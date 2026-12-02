@@ -305,7 +305,9 @@ def main():
     translated = skipped = kept = 0
     current = set()
     for doc in targets():
-        rel = str(doc.relative_to(ROOT))
+        # always posix: the phase/--only filters below (and the cache keys) are
+        # forward-slash paths, but relative_to() returns OS separators on Windows.
+        rel = doc.relative_to(ROOT).as_posix()
         if args.phase and f"/{args.phase}/" not in f"/{rel}":
             continue
         current.add(rel)
