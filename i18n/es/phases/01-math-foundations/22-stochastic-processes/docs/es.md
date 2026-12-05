@@ -61,7 +61,7 @@ Este escalado $\sqrt{n}$ aparece en todas partes en ML. El ruido del SGD escala 
 
 El movimiento browniano es la base matemática de la difusión. Modela el agitamiento aleatorio de las partículas en un fluido, las fluctuaciones de los precios de las acciones y -- lo más importante -- el proceso de ruido en los modelos de difusión.
 
-**La ruina del jugador.** Un paseador aleatorio que comienza en la posición $k$, con barreras absorbentes en 0 y $N$. ¿Cuál es la probabilidad de llegar a $N$ antes que a 0? Para un paseo justo: $P(\text{reach } N) = k/N$. Esto es sorprendentemente simple y elegante. Se conecta con la teoría de martingalas -- el paseo aleatorio justo es una martingala (valor futuro esperado = valor actual).
+**La ruina del jugador.** Un caminante aleatorio que comienza en la posición $k$, con barreras absorbentes en 0 y $N$. ¿Cuál es la probabilidad de llegar a $N$ antes que a 0? Para un paseo justo: $P(\text{reach } N) = k/N$. Esto es sorprendentemente simple y elegante. Se conecta con la teoría de martingalas -- el paseo aleatorio justo es una martingala (valor futuro esperado = valor actual).
 
 ### Cadenas de Markov
 
