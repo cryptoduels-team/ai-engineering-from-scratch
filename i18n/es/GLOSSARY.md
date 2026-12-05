@@ -98,11 +98,11 @@ base.
 
 ## Ortografía y estilo manual
 
-- **Conjugación**: tercera persona imperativos plurales (`Instalen`, no `Instala tu`).
+- **Tuteo universal en imperativos**: `Instala tú` / `Ejecuta tú`. Nunca `usted`, nunca imperativos en ustedes (`Instalen`).
 - **Sistema operativo neutro**: "sistema operativo" siempre; nunca "el OS".
 - **Números decimales**: coma decimal (`3,14`) como convención es-ES neutra; en código
   conservar punto (los centinelas lo protegen).
-- **Percentíl / porcentaje**: "porcentaje" para %.
+- **Percentil / porcentaje**: "porcentaje" para %.
 - **Puntuación española**: `¿` y `¡` siempre en interrogativas/exclamativas. Vigilar que
   no queden abiertas sin cerrar (bug conocido de MT: `¿ Quieres` sin cerrar).
 - **Espaciado de centinelas**: nunca dejar texto pegado a un span protegido

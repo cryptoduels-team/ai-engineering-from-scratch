@@ -31,6 +31,26 @@ def failed_lessons(lang='es'):
             issues.append(f"sentinel-mismatch en={E.count('⁣')} es={S.count('⁣')}")
         if re.search(r'PROTECT\d+', S):
             issues.append('placeholder-leak')
+        # malformed sentinels the translator may have mangled (e.g. PROPECT7,
+        # PROTECT1O7, zero-width chars inside the token): any U+2063-wrapped
+        # token that is not exactly PROTECT<digits> means corrupted restore.
+        for tok in re.findall(r'⁣([^⁣]{0,24})⁣', S):
+            if not re.fullmatch(r'PROTECT\d+', tok):
+                issues.append(f'bad-sentinel:{tok!r}')
+        # untranslated中控 English prose: count prose lines (non-code, non-table,
+        # non-link-only, len>80) that are byte-identical to the English source.
+        elines = E.splitlines(); slines = S.splitlines()
+        ident = 0; prose = 0
+        in_code = False
+        for line in slines:
+            if line.strip().startswith('```'):
+                in_code = not in_code; continue
+            if in_code or line.startswith('|') or len(line.strip()) < 80:
+                continue
+            prose += 1
+            if line in elines: ident += 1
+        if prose >= 10 and ident / max(prose, 1) > 0.15:
+            issues.append(f'untranslated-prose {ident}/{prose} lines identical to en')
         hits = [label for pat, label in NO_ACEPTAR if re.search(pat, S, re.I)]
         if hits: issues.append('glossary:' + ','.join(hits))
         if issues: problems.append((str(es.relative_to(ROOT)), issues))
