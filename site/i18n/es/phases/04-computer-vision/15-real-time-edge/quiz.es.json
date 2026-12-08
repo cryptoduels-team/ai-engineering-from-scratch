@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Haces un benchmark de un modelo y reportas 'promedio de 12 ms por imagen en una 4090'. ¿Qué falta?",
+      "options": [
+        "El nombre del dataset",
+        "El tamaño del modelo",
+        "Nada; eso es un benchmark completo",
+        "Los percentiles (p50/p95/p99), la disciplina de warmup y la sincronización de CUDA; un promedio solo oculta la latencia de las colas y puede medir el despacho del kernel en lugar de su ejecución"
+      ],
+      "correct": 3,
+      "explanation": "La latencia en producción se mide en percentiles porque los sistemas en tiempo real fallan por las colas, no por los promedios. Sin warmup, la compilación JIT infla las primeras mediciones. Sin torch.cuda.synchronize, los lanzamientos de kernel en la GPU retornan antes de que el kernel termine, así que mides el despacho, no la ejecución. Los tres tienen que estar bien para que el número sea significativo."
+    },
+    {
+      "stage": "pre",
+      "question": "Los FLOPs y la latencia en el dispositivo no se correlacionan perfectamente. ¿Por qué?",
+      "options": [
+        "Diferentes operaciones tienen distinta afinidad con el hardware; las convoluciones depthwise pueden tener menos FLOPs pero están limitadas por la memoria en las GPU, mientras que las convoluciones densas usan los Tensor Cores de forma eficiente. El ancho de banda de memoria, la sobrecarga de lanzamiento de kernel y el comportamiento de la cache también moldean la latencia más allá de los FLOPs brutos",
+        "Los contadores de FLOPs están rotos",
+        "Los FLOPs ignoran el tamaño de batch",
+        "PyTorch cuenta mal los FLOPs"
+      ],
+      "correct": 0,
+      "explanation": "Los FLOPs son un proxy barato. La latencia real (wall-clock) depende de qué tan bien una operación aprovecha las fortalezas del hardware: las multiplicaciones de matrices densas saturan los Tensor Cores; las convoluciones depthwise se estancan en el ancho de banda de memoria; la atención se estanca en lecturas de memoria de longitud de secuencia^2. Para búsqueda de arquitecturas los FLOPs son útiles; para decisiones de despliegue, mide en el dispositivo objetivo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuánta precisión pierde típicamente la cuantización INT8 estática posterior al entrenamiento en modelos de visión clase ImageNet?",
+      "options": [
+        "Siempre 0; es sin pérdidas",
+        "20+ puntos; inutilizable",
+        "5-10 puntos porcentuales",
+        "0.1-1 puntos porcentuales cuando se calibra correctamente; los modelos de convolución con BatchNorm fusionada se comportan particularmente bien bajo INT8"
+      ],
+      "correct": 3,
+      "explanation": "El PTQ estático en modelos de visión bien calibrados pierde desde una fracción de punto hasta alrededor de 1 punto. Las pérdidas mayores vienen de (a) datos de calibración insuficientes, (b) cuantizar activaciones con outliers extremos (se corrige con cuantización por canal o clipping), (c) capas BatchNorm sin fusionar. Cuando eso se maneja, INT8 es prácticamente gratis."
+    },
+    {
+      "stage": "post",
+      "question": "Tu app móvil necesita un modelo de visión de menos de 10 MB con latencia inferior a 10 ms. ¿Qué backbone eliges?",
+      "options": [
+        "ResNet-50",
+        "ConvNeXt-Large",
+        "ViT-Base",
+        "MobileNetV3-Small o EfficientNet-Lite-B0 cuantizados a INT8; ambos apuntan a este presupuesto y compilan limpiamente a TFLite / Core ML"
+      ],
+      "correct": 3,
+      "explanation": "La visión móvil que se despliega en 2026 sigue dominada por MobileNetV3 y las variantes de EfficientNet-Lite porque fueron diseñadas para este presupuesto: convoluciones depthwise, h-swish, squeeze-excite y preparación para la cuantización desde el primer día. ResNet-50 y ViT-Base pesan más de 100 MB en FP32 y más de 25 MB en INT8, y exceden el presupuesto de tamaño antes de que se mida siquiera la latencia."
+    },
+    {
+      "stage": "post",
+      "question": "Exportas un modelo de PyTorch a ONNX con opset 17 y falla con 'Unsupported operator'. ¿Cuáles son las causas más probables?",
+      "options": [
+        "El modelo tiene demasiados parámetros",
+        "La forma de la entrada es incorrecta",
+        "La biblioteca ONNX está desactualizada",
+        "(1) Una operación personalizada que no tiene equivalente en ONNX; (2) una ruta de control de flujo no determinista que el tracing no puede capturar; (3) una interacción tensor-escalar que es implícita en Python pero no tiene equivalente en ONNX. Soluciones: reemplazar la operación, usar `torch.jit.script` para el control de flujo o actualizar el opset"
+      ],
+      "correct": 3,
+      "explanation": "La exportación a ONNX usa tracing por defecto, así que todo lo que el tracing no puede capturar —control de flujo en tiempo de ejecución, ramas a nivel de Python, operaciones CUDA personalizadas— falla. La mayoría de los fallos se reducen a un único nodo que no tiene equivalente en ONNX (a menudo una operación personalizada pequeña o una llamada a torch.special.*). La solución es reemplazar la operación, cambiar a `torch.jit.script` o pasar a un opset más reciente donde la operación exista."
+    }
+  ]
+}

@@ -1,31 +1,31 @@
-# Channels and colliding writes
+# Canales y escrituras que colisionan
 
-> Give every key that two nodes write in one superstep a reducer before you deploy: a conflict breaks every later read of the thread, and only a reducer repairs it.
+> Dale a cada clave que dos nodos escriben en un superstep un reducer antes de desplegar: un conflicto rompe toda lectura posterior del thread, y solo un reducer lo repara.
 
-You add a second branch to a graph that works. Both branches ask the model for a value and set `x`. The first run fails with `InvalidUpdateError`. You open the thread in your admin page to look. That read fails with the same error, and so does a retry of the run, and so does a new turn.
+Agregas una segunda rama a un grafo que funciona. Ambas ramas le piden un valor a un modelo y fijan `x`. El primer run falla con `InvalidUpdateError`. Abres el thread en tu página de administración para verlo. Esa lectura falla con el mismo error, y un reintento del run también, y un turno nuevo también.
 
-When you finish this section, you can say what each channel type does with zero, one, or two writes in a superstep. You can also repair a thread that a conflict broke, and say when a message id can change across a resume.
+Al terminar esta sección puedes decir qué hace cada tipo de canal con cero, una o dos escrituras en un superstep. También puedes reparar un thread que un conflicto rompió, y decir cuándo un id de mensaje puede cambiar a través de una reanudación.
 
-## Seven channels, three cases
+## Siete canales, tres casos
 
-**Channel:** the object that holds one key of the graph state, or one internal value of the loop. `apply_writes` calls its `update` once per superstep with all the writes for it.
+**Canal:** el objeto que contiene una clave del estado del grafo, o un valor interno del bucle. `apply_writes` llama a su `update` una vez por superstep con todas las escrituras para él.
 
-The capture drives each channel class directly with the same list of writes that `apply_writes` would pass. This part calls no model, because it tests the channel classes alone. The table is the result at `langgraph` 1.2.22:
+La captura maneja cada clase de canal directamente con la misma lista de escrituras que `apply_writes` pasaría. Esta parte no llama a ningún modelo, porque prueba las clases de canal solas. La tabla es el resultado en `langgraph` 1.2.22:
 
-| Channel | Used for | No write | One write | Two writes in one superstep |
+| Canal | Se usa para | Sin escritura | Una escritura | Dos escrituras en un superstep |
 |---|---|---|---|---|
-| `LastValue` | a state key with no reducer | keeps the value | replaces it | raises `InvalidUpdateError` |
-| `BinaryOperatorAggregate` | a key with a reducer, such as `add_messages` | keeps the value | folds it in | folds both, in task-path order |
-| `Topic(accumulate=False)` | `__pregel_tasks`, the queue of `Send` | clears the queue | holds it | holds both |
-| `EphemeralValue(guard=True)` | `__start__`, the input | clears it, new version | holds it | raises |
-| `EphemeralValue(guard=False)` | `branch:to:<node>`, `jump_to` | clears it, new version | holds it | keeps the last |
-| `NamedBarrierValue` | `join:a+b:c`, an edge that waits for several nodes | keeps the names seen | adds the name | adds both |
-| `DeltaChannel` (beta) | a message list that saves writes instead of values | keeps the value | one reducer call | one reducer call for both |
+| `LastValue` | una clave de estado sin reducer | conserva el valor | lo reemplaza | lanza `InvalidUpdateError` |
+| `BinaryOperatorAggregate` | una clave con reducer, como `add_messages` | conserva el valor | la pliega | pliega ambas, en orden de task-path |
+| `Topic(accumulate=False)` | `__pregel_tasks`, la cola de `Send` | limpia la cola | la conserva | conserva ambas |
+| `EphemeralValue(guard=True)` | `__start__`, la entrada | la limpia, versión nueva | la conserva | lanza |
+| `EphemeralValue(guard=False)` | `branch:to:<node>`, `jump_to` | la limpia, versión nueva | la conserva | conserva la última |
+| `NamedBarrierValue` | `join:a+b:c`, una arista que espera varios nodos | conserva los nombres vistos | agrega el nombre | agrega ambas |
+| `DeltaChannel` (beta) | una lista de mensajes que guarda escrituras en vez de valores | conserva el valor | una llamada al reducer | una llamada al reducer por ambas |
 
-The rows come from the channel code: `LastValue` raises on more than one value {{code libs/langgraph/langgraph/channels/last_value.py:56-64}}. `BinaryOperatorAggregate` folds each value and refuses two `Overwrite` values {{code libs/langgraph/langgraph/channels/binop.py:127-148}}. The two ephemeral channels clear on an empty update {{code libs/langgraph/langgraph/channels/ephemeral_value.py:55-68}}. A `Topic` without `accumulate` empties itself first on every update {{code libs/langgraph/langgraph/channels/topic.py:77-85}}. The barrier adds each name it knows {{code libs/langgraph/langgraph/channels/named_barrier_value.py:56-67}}. `DeltaChannel` passes the whole list of writes to its reducer in one call {{code libs/langgraph/langgraph/channels/delta.py:159-183}}.
+Las filas vienen del código de los canales: `LastValue` lanza con más de un valor {{code libs/langgraph/langgraph/channels/last_value.py:56-64}}. `BinaryOperatorAggregate` pliega cada valor y rehúsa dos valores `Overwrite` {{code libs/langgraph/langgraph/channels/binop.py:127-148}}. Los dos canales ephemeral se limpian en un update vacío {{code libs/langgraph/langgraph/channels/ephemeral_value.py:55-68}}. Un `Topic` sin `accumulate` se vacía a sí mismo primero en cada update {{code libs/langgraph/langgraph/channels/topic.py:77-85}}. El barrier agrega cada nombre que conoce {{code libs/langgraph/langgraph/channels/named_barrier_value.py:56-67}}. `DeltaChannel` pasa la lista completa de escrituras a su reducer en una llamada {{code libs/langgraph/langgraph/channels/delta.py:159-183}}.
 
 ```listing
-title: one channel, three updates
+title: un canal, tres updates
 source: capture/lab/internals/02-channels/trace.txt
 lang: text
 ---
@@ -35,17 +35,17 @@ lang: text
   update([2, 3]) -> RAISES InvalidUpdateError: At key 'x': Can receive only one value per step. Use an Annotated key to handle multiple values.; available=True get=1 checkpoint()=1
 ```
 
-## The conflict that breaks a thread
+## El conflicto que rompe un thread
 
-The error itself is documented in [section 6.1](#s-stategraph-state-and-reducers). What happens to the thread after it is not.
+El error en sí está documentado en [la sección 6.1](#s-stategraph-state-and-reducers). Lo que le pasa al thread después no lo está.
 
-The capture runs `START -> a` and `START -> b` on `InMemorySaver`, with Qwen3 4B on the x86 server guest. `a` asks the model for the digit 1 and returns it as `x`, and `b` does the same for 2. `x` has no reducer. The raise comes from the update phase, after both node bodies and both model calls ran {{code libs/langgraph/langgraph/pregel/_loop.py:732}} {{code libs/langgraph/langgraph/pregel/_algo.py:319}}:
+La captura ejecuta `START -> a` y `START -> b` en `InMemorySaver`, con Qwen3 4B en el guest del servidor x86. `a` le pide al modelo el dígito 1 y lo devuelve como `x`, y `b` hace lo mismo con 2. `x` no tiene reducer. El raise viene de la fase de update, después de que ambos cuerpos de nodo y ambas llamadas al modelo corrieron {{code libs/langgraph/langgraph/pregel/_loop.py:732}} {{code libs/langgraph/langgraph/pregel/_algo.py:319}}:
 
 ```listing
-title: the raise, and the writes saved before it
+title: el raise, y las escrituras guardadas antes de él
 source: capture/lab/internals/02-channels/trace.txt
 lang: text
-note: The frame list and the per-checkpoint dump are cut.
+note: La lista de frames y el dump por checkpoint están cortados.
 ---
 raised InvalidUpdateError: At key 'x': Can receive only one value per step. Use an Annotated key to handle multiple values.
 …
@@ -58,17 +58,17 @@ raw saver.get_tuple works: checkpoint step=0 pending_writes=[('26351ed0', 'x', 1
 invoke(None) resume raises again: InvalidUpdateError; node bodies re-run on resume: [] (empty means the saved writes were reapplied, not re-executed)
 ```
 
-Both writes were saved as pending writes of the checkpoint at step 0. `get_state` applies pending writes to build the state it returns {{code libs/langgraph/langgraph/pregel/main.py:1326-1333}}. So it calls the same `LastValue.update` with the same two values, and it raises the same error. `invoke(None)` reapplies the same writes and raises without running a node or the model. Only the raw saver reads the thread.
+Ambas escrituras se guardaron como escrituras pendientes del checkpoint en el paso 0. `get_state` aplica las escrituras pendientes para construir el estado que devuelve {{code libs/langgraph/langgraph/pregel/main.py:1326-1333}}. Así que llama al mismo `LastValue.update` con los mismos dos valores, y lanza el mismo error. `invoke(None)` reaplica las mismas escrituras y lanza sin ejecutar ningún nodo ni el modelo. Solo el saver crudo lee el thread.
 
-## Repairing a broken thread
+## Reparando un thread roto
 
-**We measured** four ways out on the x86 server guest with Qwen3 4B, one run each, with the same graph and `InMemorySaver`. The file made 14 model calls in all:
+**Medimos** cuatro salidas en el guest del servidor x86 con Qwen3 4B, un run cada una, con el mismo grafo y `InMemorySaver`. El archivo hizo 14 llamadas al modelo en total:
 
 ```listing
-title: four repairs of a thread with a LastValue conflict
+title: cuatro reparaciones de un thread con un conflicto de LastValue
 source: capture/lab/internals/02-channels/repair.txt
 lang: text
-note: The checkpoint id in the update_state result is cut, and so are parts 3 and 4.
+note: El id del checkpoint en el resultado de update_state está cortado, y también las partes 3 y 4.
 ---
 ## 1. same graph, after the raise
 get_state: raises InvalidUpdateError: At key 'x': Can receive only one value per step. Use an Annotated key to handle multiple v
@@ -83,30 +83,30 @@ invoke(None): ok -> {'x': 3}
 node bodies run by invoke(None): []; model calls so far 8
 ```
 
-`update_state` wrote a new checkpoint, and the next `invoke(None)` ran both nodes and both model calls again, then raised again. A new turn raised too, because the graph is still wrong. A fork from the input checkpoint ran both nodes and raised. Only a fixed schema helped. The same saver with `x: Annotated[int, operator.add]` read the thread at once and finished the run. No node ran again, so no model call was paid twice.
+`update_state` escribió un checkpoint nuevo, y el siguiente `invoke(None)` ejecutó ambos nodos y ambas llamadas al modelo de nuevo, y luego lanzó de nuevo. Un turno nuevo también lanzó, porque el grafo sigue estando mal. Un fork desde el checkpoint de entrada ejecutó ambos nodos y lanzó. Solo un schema arreglado ayudó. El mismo saver con `x: Annotated[int, operator.add]` leyó el thread de inmediato y terminó el run. Ningún nodo corrió de nuevo, así que ninguna llamada al modelo se pagó dos veces.
 
-[Figure](#fig-2-2) draws the broken run and the repair.
+[La figura](#fig-2-2) dibuja el run roto y la reparación.
 
 ```figure
 id: fig-2-2
 kind: sequence
-title: a LastValue conflict, the reads that fail after it, and the repair
-claim: Both writes are saved before the update raises, so every read replays the conflict until a schema with a reducer reapplies the same saved writes.
-caption: Read top to bottom. Teal arrows are pending writes saved to InMemorySaver, rose arrows are raises, and the lower block is the same thread under the fixed graph. From capture/lab/internals/02-channels/trace.txt and capture/lab/internals/02-channels/repair.txt.
+title: un conflicto de LastValue, las lecturas que fallan después de él, y la reparación
+claim: Ambas escrituras se guardan antes de que el update lance, así que cada lectura repite el conflicto hasta que un schema con reducer reaplica las mismas escrituras guardadas.
+caption: Lee de arriba abajo. Las flechas teal son escrituras pendientes guardadas en InMemorySaver, las flechas rosa son raises, y el bloque de abajo es el mismo thread bajo el grafo arreglado. De capture/lab/internals/02-channels/trace.txt y capture/lab/internals/02-channels/repair.txt.
 ```
 
-So a conflict needs no data repair. Deploy the reducer, and every broken thread finishes from its saved writes. The reducer you pick decides the value: `operator.add` gave 3 here, which is the input 0 plus 1 plus 2. Choose the reducer for what the key means, and expect it to see the writes in task-path order.
+Así que un conflicto no necesita reparación de datos. Despliega el reducer, y cada thread roto termina desde sus escrituras guardadas. El reducer que elijas decide el valor: `operator.add` dio 3 aquí, que es la entrada 0 más 1 más 2. Elige el reducer por lo que la clave significa, y espera que vea las escrituras en orden de task-path.
 
-## The add_messages id race
+## La carrera de ids de add_messages
 
-**add_messages:** the reducer of a message list. It replaces a message with the same id, removes the message that a `RemoveMessage` names, and appends the rest.
+**add_messages:** el reducer de una lista de mensajes. Reemplaza un mensaje con el mismo id, elimina el mensaje que un `RemoveMessage` nombra, y agrega el resto.
 
-A message with no id gets a new `uuid4` inside `add_messages`. The reducer sets it on the message object itself {{code libs/langgraph/langgraph/graph/message.py:199-205}}. That happens in the update phase. By then, the loop has already passed the same object to the background `put_writes` of the checkpointer. So the saved pending write has the id only if serialization ran after the reducer.
+Un mensaje sin id recibe un `uuid4` nuevo dentro de `add_messages`. El reducer lo pone en el objeto de mensaje mismo {{code libs/langgraph/langgraph/graph/message.py:199-205}}. Eso pasa en la fase de update. Para entonces, el bucle ya pasó el mismo objeto al `put_writes` en background del checkpointer. Así que la escritura pendiente guardada tiene el id solo si la serialización corrió después del reducer.
 
-A reply from a chat model already carries an id, which LangChain sets from the run, so the race cannot touch it. The test node returns the model reply and a second message that it builds from the reply text, with no id:
+Una respuesta de un chat model ya trae un id, que LangChain fija desde el run, así que la carrera no puede tocarla. El nodo de prueba devuelve la respuesta del modelo y un segundo mensaje que construye a partir del texto de la respuesta, sin id:
 
 ```listing
-title: the node of the race test
+title: el nodo de la prueba de carrera
 source: capture/lab/internals/02-channels/race.py
 lang: python
 ---
@@ -116,23 +116,23 @@ lang: python
         return {"messages": [r, AIMessage(content="copied: " + r.text)]}
 ```
 
-**We measured** it on the x86 server guest with Qwen3 4B, two runs of 200, on `InMemorySaver` with `durability="async"`. All 400 model replies carried an id when the node returned. The built message was saved with its id in 200 of 200 runs, both times. A control with no model, where the node returns the built message at once, gave 200 of 200 twice. The same control with a 0.6 s sleep in the node saved 4 of 200 writes without an id:
+**Medimos** esto en el guest del servidor x86 con Qwen3 4B, dos runs de 200, en `InMemorySaver` con `durability="async"`. Las 400 respuestas del modelo traían un id cuando el nodo devolvió. El mensaje construido se guardó con su id en 200 de 200 runs, ambas veces. Un control sin modelo, donde el nodo devuelve el mensaje construido de inmediato, dio 200 de 200 dos veces. El mismo control con un sleep de 0.6 s en el nodo guardó 4 de 200 escrituras sin id:
 
 ```listing
-title: the control run that lost the id
+title: el run de control que perdió el id
 source: capture/lab/internals/02-channels/race_control_sleep06.txt
 lang: text
 ---
   {"with id": 196, "without id": 4}
 ```
 
-So the race is rare, and only a message that your own code builds is exposed. When the saved write has no id, a resume reapplies it and `add_messages` gives the message a second, different id. A client that streamed the first id and later edits or removes the message by id then misses it. The loop gives stable ids only to messages in a `DeltaChannel` {{code libs/langgraph/langgraph/pregel/_messages.py:516-547}}. Set `id=str(uuid4())` on every message you build, so the reducer never has to.
+Así que la carrera es rara, y solo un mensaje que construye tu propio código está expuesto. Cuando la escritura guardada no tiene id, una reanudación la reaplica y `add_messages` le da al mensaje un segundo id, distinto. Un cliente que transmitió el primer id y luego edita o elimina el mensaje por id lo pierde. El bucle da ids estables solo a los mensajes en un `DeltaChannel` {{code libs/langgraph/langgraph/pregel/_messages.py:516-547}}. Pon `id=str(uuid4())` en cada mensaje que construyas, para que el reducer nunca tenga que hacerlo.
 
 ```takeaways
-- Give every key that two nodes can write in one superstep a reducer.
-- After a LastValue conflict, deploy the reducer and resume with invoke(None), because the saved writes are reapplied.
-- Use update_state only to make the thread readable, because only a reducer stops the next run from raising.
-- Set an id on every message your code builds, because model replies have one and built messages do not.
+- Dale a cada clave que dos nodos puedan escribir en un superstep un reducer.
+- Después de un conflicto de LastValue, despliega el reducer y reanuda con invoke(None), porque las escrituras guardadas se reaplican.
+- Usa update_state solo para hacer el thread legible, porque solo un reducer evita que el siguiente run lance.
+- Pon un id en cada mensaje que construya tu código, porque las respuestas del modelo traen uno y los mensajes construidos no.
 ```
 
 Sources: capture/lab/internals/02-channels/trace.txt, capture/lab/internals/02-channels/run.py, capture/lab/internals/02-channels/repair.txt, capture/lab/internals/02-channels/repair.py, capture/lab/internals/02-channels/race.py, capture/lab/internals/02-channels/race_run1.txt, capture/lab/internals/02-channels/race_run2.txt, capture/lab/internals/02-channels/race_control.py, capture/lab/internals/02-channels/race_control_nodelay_run1.txt, capture/lab/internals/02-channels/race_control_nodelay_run2.txt, capture/lab/internals/02-channels/race_control_sleep06.txt, capture/lab/internals/common/instrument.py, capture/lab/internals/common/real.py; libs/langgraph/langgraph/channels/last_value.py, libs/langgraph/langgraph/channels/binop.py, libs/langgraph/langgraph/channels/ephemeral_value.py, libs/langgraph/langgraph/channels/topic.py, libs/langgraph/langgraph/channels/named_barrier_value.py, libs/langgraph/langgraph/channels/delta.py, libs/langgraph/langgraph/graph/message.py, libs/langgraph/langgraph/pregel/_messages.py, libs/langgraph/langgraph/pregel/_loop.py, libs/langgraph/langgraph/pregel/_algo.py, and libs/langgraph/langgraph/pregel/main.py at langgraph 1.2.22.

@@ -1,42 +1,42 @@
-# The run endpoint: StreamingResponse and one task per run
+# El endpoint de runs: StreamingResponse y una tarea por run
 
-> Start each run as its own asyncio task that writes events to a queue, so the HTTP response only reads, and a client that leaves cannot cancel the run.
+> Arranca cada run como su propia tarea asyncio que escribe eventos a una queue, para que la respuesta HTTP solo lea, y un cliente que se vaya no pueda cancelar el run.
 
-You put `agent.astream` inside a FastAPI route and return its chunks as server-sent events. It works until a phone loses signal halfway through a refund. When a client disconnects, Starlette cancels the task group of the response {{code starlette/responses.py:247-285}}. The cancel reaches `astream` too, because it runs in that group.
+Pones `agent.astream` dentro de una route de FastAPI y devuelves sus chunks como server-sent events. Funciona hasta que un teléfono pierde señal a mitad de un reembolso. Cuando un cliente se desconecta, Starlette cancela el task group de la respuesta {{code starlette/responses.py:247-285}}. El cancel también alcanza a `astream`, porque corre en ese grupo.
 
-When you finish this section, you can build the shape that this part uses. A route starts a run, a task owns it, and a stream only reads. You can also say which events the client gets, and in what order.
+Al terminar esta sección puedes construir la forma que usa esta parte. Una route arranca un run, una tarea lo posee, y un stream solo lee. También puedes decir qué eventos recibe el cliente, y en qué orden.
 
-## The service on one page
+## El servicio en una página
 
-The reference service is one FastAPI app with one `create_agent` and one Postgres database. It has six routes.
+El servicio de referencia es una app FastAPI con un `create_agent` y una base de datos Postgres. Tiene seis routes.
 
-| Route | What it does |
+| Route | Qué hace |
 |---|---|
-| `POST /threads` | creates a thread and records its owner |
-| `POST /threads/{id}/runs` | starts a run with a user message, and streams its events |
-| `POST /threads/{id}/approve` | answers a pending approval, and streams the rest of the run |
-| `GET /threads/{id}/state` | returns the messages, the next nodes, and the pending interrupts |
-| `GET /memories` | lists the notes saved for the caller |
-| `GET /healthz` | reports that the process is up |
+| `POST /threads` | crea un thread y registra su owner |
+| `POST /threads/{id}/runs` | arranca un run con un mensaje del usuario, y hace stream de sus eventos |
+| `POST /threads/{id}/approve` | responde una aprobación pendiente, y hace stream del resto del run |
+| `GET /threads/{id}/state` | devuelve los mensajes, los next nodes y los interrupts pendientes |
+| `GET /memories` | lista las notas guardadas para quien llama |
+| `GET /healthz` | reporta que el proceso está arriba |
 
-The agent has six tools, a middleware stack that [section 9.5](#s-timeouts-retries-backup-model-and-shutdown) explains, and the Postgres checkpointer and store of [section 9.2](#s-postgres-checkpointer-store-and-owner-check). The model is a setting: `ollama:<name>` or `anthropic:<name>`.
+El agente tiene seis herramientas, un stack de middleware que explica [la sección 9.5](#s-timeouts-retries-backup-model-and-shutdown), y el checkpointer y store de Postgres de [la sección 9.2](#s-postgres-checkpointer-store-and-owner-check). El modelo es un setting: `ollama:<name>` o `anthropic:<name>`.
 
-The stack has eight middleware, and three of them add nodes. [Figure](#fig-9-1b) draws the compiled graph of `build_agent` from its Mermaid text. The kit builds it with models that are never called, and with a stand-in for the OpenTelemetry module. `Tracing` and `ToolTimeout` have only wrap hooks, so the stand-in changes no node.
+El stack tiene ocho middleware, y tres de ellos agregan nodos. [La figura](#fig-9-1b) dibuja el grafo compilado de `build_agent` desde su texto Mermaid. El kit lo construye con modelos que nunca se llaman, y con un sustituto para el módulo OpenTelemetry. `Tracing` y `ToolTimeout` solo tienen wrap hooks, así que el sustituto no cambia ningún nodo.
 
 ```figure
 id: fig-9-1b
 kind: structure
-title: the graph of the service agent
-claim: Four hook nodes from three middleware sit around model, and ModelCallLimitMiddleware can end the run before or after the model call.
-caption: Read from __start__ at the top. Blue boxes are hook nodes. The other five middleware wrap the model call or the tool calls and add no node. From capture/out/54-draw-service-agent.txt.
+title: el grafo del agente del servicio
+claim: Cuatro nodos de hook de tres middleware se sientan alrededor de model, y ModelCallLimitMiddleware puede terminar el run antes o después de la llamada a modelo.
+caption: Lee desde __start__ arriba. Las cajas azules son nodos de hook. Los otros cinco middleware envuelven la llamada a modelo o las llamadas a herramienta y no agregan nodo. De capture/out/54-draw-service-agent.txt.
 ```
 
-## A task owns the run
+## Una tarea posee el run
 
-**Run task:** the `asyncio` task that iterates `agent.astream` for one run and puts each event on a queue. The route starts it and returns at once. The response reads the queue.
+**Run task:** la tarea `asyncio` que itera `agent.astream` para un run y pone cada evento en una queue. La route la arranca y devuelve al instante. La respuesta lee la queue.
 
 ```listing
-title: the route starts a task, and the response reads its queue
+title: la route arranca una tarea, y la respuesta lee su queue
 source: capture/lab/prodapp-mac/code/app/server.py
 lang: python
 ---
@@ -50,10 +50,10 @@ lang: python
         return queue
 ```
 
-Three things come from that split. A client that disconnects ends the response, and the run task does not see it. The service keeps a list of active tasks, so a shutdown can wait for them, as [section 9.5](#s-timeouts-retries-backup-model-and-shutdown) shows. The thread lock is taken before the task starts and released in its `finally`. So a second run on the same thread gets 409 at once.
+Tres cosas vienen de esa separación. Un cliente que se desconecta termina la respuesta, y la run task no lo ve. El servicio mantiene una lista de tareas activas, así que un shutdown puede esperarlas, como muestra [la sección 9.5](#s-timeouts-retries-backup-model-and-shutdown). El lock del thread se toma antes de que arranque la tarea y se libera en su `finally`. Así que un segundo run en el mismo thread recibe 409 al instante.
 
 ```listing
-title: the run task releases the lock, then sends done
+title: la run task libera el lock, y luego envía done
 source: capture/lab/prodapp-mac/code/app/server.py
 lang: python
 ---
@@ -69,19 +69,19 @@ lang: python
             queue.put_nowait(None)
 ```
 
-The order in the `finally` matters. The lock is released before `done` is sent. Otherwise a client that starts its next run when it reads `done` can race the release and get a 409.
+El orden en el `finally` importa. El lock se libera antes de enviar `done`. Si no, un cliente que arranca su siguiente run al leer `done` puede competir con el release y recibir un 409.
 
-**We measured** what a client that leaves does to a run, on the Mac with Qwen3 4B, five trials. Each trial asked a FAQ question and closed the connection after the first SSE event, 245 to 1910 ms after the request. It then posted a second message to the thread at once, and read the state until the run ended.
+**Medimos** lo que le hace a un run un cliente que se va, en el Mac con Qwen3 4B, cinco trials. Cada trial pidió una pregunta de FAQ y cerró la conexión después del primer evento SSE, 245 a 1910 ms después de la petición. Luego posteó un segundo mensaje al thread al instante, y leyó el estado hasta que el run terminó.
 
-- The second post got 409 in 5 of 5 trials, because the first run still held the thread.
-- The run finished in 5 of 5 trials, with status `done` after 3.56 to 4.71 s. Each thread ended with the human message, a `search_faq` call, its result, and a final answer.
+- El segundo post recibió 409 en 5 de 5 trials, porque el primer run aún tenía el thread.
+- El run terminó en 5 de 5 trials, con status `done` después de 3.56 a 4.71 s. Cada thread terminó con el mensaje humano, una llamada `search_faq`, su resultado y una respuesta final.
 
-## The events on the stream
+## Los eventos en el stream
 
-The run task asks `astream` for two stream modes at once, `messages` and `updates`, with `version="v2"`. It turns each part into `token`, `tool_call`, `tool_result`, or `interrupt`. The run task adds `done` at the end, and `error` when the run raises.
+La run task le pide a `astream` dos stream modes a la vez, `messages` y `updates`, con `version="v2"`. Convierte cada parte en `token`, `tool_call`, `tool_result` o `interrupt`. La run task agrega `done` al final, y `error` cuando el run lanza.
 
 ```listing
-title: how stream parts become SSE events
+title: cómo las partes de stream se vuelven eventos SSE
 source: capture/lab/prodapp-mac/code/app/server.py
 lang: python
 ---
@@ -100,34 +100,34 @@ def to_events(part):
             continue
 ```
 
-The filter on the node name is there for a reason. The summarization middleware runs as a node of its own. Its update removes every message and writes the summary and the kept messages back {{code libs/langchain_v1/langchain/agents/middleware/summarization.py:551-557}}. So it repeats AI messages that the client has already seen. Without the filter, a client would get those `tool_call` events again. Tokens come only from the `model` node, so the text of a summary never reaches the client.
+El filtro por el nombre del nodo está por una razón. El middleware de summarization corre como un nodo propio. Su update remueve cada mensaje y escribe el resumen y los mensajes conservados de vuelta {{code libs/langchain_v1/langchain/agents/middleware/summarization.py:551-557}}. Así que repite mensajes AI que el cliente ya vio. Sin el filtro, un cliente recibiría esos eventos `tool_call` de nuevo. Los tokens vienen solo del nodo `model`, así que el texto de un resumen nunca llega al cliente.
 
-**We measured** one conversation of three requests on the Mac with Qwen3 4B, and recorded the time that each event reached the client. The model was already loaded.
+**Medimos** una conversación de tres peticiones en el Mac con Qwen3 4B, y registramos el tiempo que cada evento tardó en llegar al cliente. El modelo ya estaba cargado.
 
-| Request | First event | Events, in order | `done` |
+| Petición | Primer evento | Eventos, en orden | `done` |
 |---|---|---|---|
-| order question | `tool_call` at 682 ms | `tool_call`, `tool_result` at 698 ms, 30 tokens from 1016 ms | 1527 ms |
-| refund of 8900 cents | `tool_call` at 2090 ms | `tool_call`, `interrupt` at 2122 ms | 2125 ms, status `interrupted` |
-| approve | `tool_result` at 32 ms | `tool_result`, 38 tokens from 765 ms | 2158 ms |
+| pregunta de orden | `tool_call` a 682 ms | `tool_call`, `tool_result` a 698 ms, 30 tokens desde 1016 ms | 1527 ms |
+| reembolso de 8900 cents | `tool_call` a 2090 ms | `tool_call`, `interrupt` a 2122 ms | 2125 ms, status `interrupted` |
+| aprobación | `tool_result` a 32 ms | `tool_result`, 38 tokens desde 765 ms | 2158 ms |
 
-Each `tool_call` event reached the client within 30 ms of the end of its model call. The approval request was one `interrupt` event, and the stream ended 3 ms after it with `done` and status `interrupted`. The approve request skipped the model: its first event was the refund result, 32 ms after the request.
+Cada evento `tool_call` llegó al cliente dentro de 30 ms del fin de su llamada a modelo. La petición de aprobación fue un evento `interrupt`, y el stream terminó 3 ms después con `done` y status `interrupted`. La petición de aprobación saltó el modelo: su primer evento fue el resultado del reembolso, 32 ms después de la petición.
 
-The first request of an earlier capture, sent right after the drain trials had used Qwen3 14B, took 15.42 s. Its first model call took 13.4 s while Qwen3 4B loaded again. Keep the model loaded on a shared server, or the first customer after a switch waits for it.
+La primera petición de una captura anterior, enviada justo después de que los trials de drain habían usado Qwen3 14B, tomó 15.42 s. Su primera llamada a modelo tomó 13.4 s mientras Qwen3 4B se volvía a cargar. Mantén el modelo cargado en un servidor compartido, o el primer cliente después de un switch lo espera.
 
 ```figure
 id: fig-9-1
 kind: timeline
-title: three requests, the spans of each run, and the events the client read
-claim: The client read each tool call when its model call ended, and the approval request arrived as one interrupt event that ended the stream.
-caption: Each panel is one HTTP request, in milliseconds after it was sent. The upper row is the run task, with model and tool spans. The lower row is the client, with each SSE event at the time it arrived. From capture/lab/prodapp-mac/summary/stream-mac.json.
+title: tres peticiones, los spans de cada run y los eventos que leyó el cliente
+claim: El cliente leyó cada llamada a herramienta cuando su llamada a modelo terminó, y la petición de aprobación llegó como un evento interrupt que terminó el stream.
+caption: Cada panel es una petición HTTP, en milisegundos después de haber sido enviada. La fila superior es la run task, con spans de modelo y herramienta. La fila inferior es el cliente, con cada evento SSE en el momento en que llegó. De capture/lab/prodapp-mac/summary/stream-mac.json.
 ```
 
-## A heartbeat while a run waits
+## Un heartbeat mientras un run espera
 
-A run can wait a long time before its first event, for example behind other runs at the model server. Until then the stream sends no byte, and an HTTP client counts that as a dead connection. The service writes an SSE comment line when no event has come for 15 s. A client must ignore lines that start with a colon, so the comment carries no data.
+Un run puede esperar mucho tiempo antes de su primer evento, por ejemplo detrás de otros runs en el servidor de modelo. Hasta entonces el stream no envía ningún byte, y un cliente HTTP cuenta eso como una conexión muerta. El servicio escribe una línea de comentario SSE cuando ningún evento ha venido en 15 s. Un cliente debe ignorar las líneas que empiezan con dos puntos, así que el comentario no lleva datos.
 
 ```listing
-title: the stream reader, with a comment line every 15 s of silence
+title: el reader del stream, con una línea de comentario cada 15 s de silencio
 source: capture/lab/prodapp-mac/code/app/server.py
 lang: python
 ---
@@ -147,32 +147,32 @@ async def sse(queue):
         yield f"event: {name}\ndata: {json.dumps(data, default=str)}\n\n"
 ```
 
-**We measured** the 50-user load cell of [section 9.7](#s-workers-the-advisory-lock-and-cost) again, with one worker and Qwen3 4B on the Mac, one run. The clients kept their read timeout of 120 s.
+**Medimos** otra vez la celda de carga de 50 usuarios de [la sección 9.7](#s-workers-the-advisory-lock-and-cost), con un worker y Qwen3 4B en el Mac, un run. Los clientes mantuvieron su read timeout de 120 s.
 
-| | Requests | Client read timeouts | Runs the clients saw end | Runs the server ended | Median and max s per run |
+| | Peticiones | Read timeouts de cliente | Runs que los clientes vieron terminar | Runs que terminó el servidor | Mediana y máx s por run |
 |---|---|---|---|---|---|
-| without a heartbeat | 157 | 48 | 107 | 155, of which 19 `cancelled` at shutdown | 164.7 and 193.8 |
-| with a heartbeat | 200 | 0 | 192 | 192, none cancelled | 194.8 and 286.7 |
+| sin heartbeat | 157 | 48 | 107 | 155, de los cuales 19 `cancelled` en el shutdown | 164.7 y 193.8 |
+| con heartbeat | 200 | 0 | 192 | 192, ninguno cancelado | 194.8 y 286.7 |
 
-With the heartbeat every session sent all four requests, and the slowest run took 286.7 s with no timeout. The other 8 requests were approves that got 409, because the model had proposed no refund. The runs took longer because more of them reached the model, and the server still finished 0.231 runs each second.
+Con el heartbeat cada sesión envió las cuatro peticiones, y el run más lento tomó 286.7 s sin timeout. Las otras 8 peticiones fueron approves que recibieron 409, porque el modelo no había propuesto ningún reembolso. Los runs tomaron más tiempo porque más de ellos llegaron al modelo, y el servidor aún terminó 0.231 runs por segundo.
 
-The Mac was loaded for this run, at a load average of 32.78. Read the seconds as upper bounds and the counts as the result. The heartbeat keeps a client attached. It does not make the model faster.
+El Mac estaba cargado para este run, con un load average de 32.78. Lee los segundos como cotas superiores y los conteos como el resultado. El heartbeat mantiene a un cliente pegado. No hace al modelo más rápido.
 
 ```figure
 id: fig-9-1c
 kind: comparison
-title: what 50 clients saw, without and with a heartbeat on the stream
-claim: With a comment line every 15 s, 0 of 200 requests timed out, against 48 sessions lost to read timeouts without it.
-caption: Each bar is one run of the load cell with 50 users and one worker. The parts are the requests that ended done, interrupted for approval, rejected with 409, and lost to a client read timeout. From capture/lab/prodapp-mac/summary/fix-mac.json.
+title: lo que vieron 50 clientes, sin y con un heartbeat en el stream
+claim: Con una línea de comentario cada 15 s, 0 de 200 peticiones hizo timeout, contra 48 sesiones perdidas a read timeouts sin él.
+caption: Cada barra es un run de la celda de carga con 50 usuarios y un worker. Las partes son las peticiones que terminaron done, interrupted por aprobación, rechazadas con 409 y perdidas a un read timeout de cliente. De capture/lab/prodapp-mac/summary/fix-mac.json.
 ```
 
 ```takeaways
-- Run each agent run in its own asyncio task, and stream from a queue that the task fills.
-- Keep a registry of active run tasks, so shutdown can wait for them.
-- Release the thread lock before you send the done event.
-- Send tool events from the model and tools nodes only, so summaries do not repeat them.
-- Answer 409 while a thread has a pending approval or an active run.
-- Send an SSE comment line when a run has been silent for 15 s.
+- Corre cada run de agente en su propia tarea asyncio, y haz stream desde una queue que la tarea llena.
+- Mantén un registro de run tasks activas, para que el shutdown pueda esperarlas.
+- Libera el lock del thread antes de enviar el evento done.
+- Envía eventos de herramienta solo desde los nodos model y tools, para que los resúmenes no los repitan.
+- Responde 409 mientras un thread tenga una aprobación pendiente o un run activo.
+- Envía una línea de comentario SSE cuando un run ha estado en silencio 15 s.
 ```
 
 Sources: capture/lab/prodapp-mac/code/app/server.py, capture/lab/prodapp-mac/code/app/agent.py, capture/out/54-draw-service-agent.txt, capture/s_draw.py, capture/lab/prodapp-mac/code/scripts/capture_stream.py, capture/lab/prodapp-mac/code/scripts/disconnect_real.py, capture/lab/prodapp-mac/summary/stream-mac.json, capture/lab/prodapp-mac/summary/disconnect-mac.json, capture/lab/prodapp-mac/runs/stream/stream-events.jsonl, capture/lab/prodapp-mac/runs/stream/stream.spans.jsonl, capture/lab/prodapp-mac/runs/disconnect/disconnect-trials.json, capture/lab/prodapp-mac/summary/fix-mac.json, capture/lab/prodapp-mac/runs/fix/load/load-summary.json, capture/lab/prodapp-mac/runs/load/load-summary.json; libs/langgraph/langgraph/pregel/main.py at langgraph 1.2.22; starlette/responses.py at starlette 1.10.0.

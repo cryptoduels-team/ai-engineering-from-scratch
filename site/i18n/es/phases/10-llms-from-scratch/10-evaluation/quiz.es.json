@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Por qué benchmarks como MMLU se han vuelto menos útiles para comparar modelos de frontera?",
+      "options": [
+        "Evalúan los temas equivocados",
+        "MMLU fue diseñado para modelos más pequeños",
+        "Los modelos de frontera han saturado MMLU (con puntuaciones de 86-89%), comprimiendo el leaderboard en un rango donde las diferencias son ruido estadístico",
+        "Las preguntas son demasiado fáciles"
+      ],
+      "correct": 2,
+      "explanation": "Cuando GPT-4, Claude 3 y Llama 3 obtienen todos 86-89% en MMLU, una diferencia de 1 punto no es significativa. El benchmark ya no discrimina entre modelos y, aun así, sigue dominando la cultura de los leaderboards.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué es la Ley de Goodhart en el contexto de la evaluación de LLM?",
+      "options": [
+        "Cuando una medida se convierte en un objetivo, deja de ser una buena medida -- los modelos y los equipos optimizan por los benchmarks en lugar de por capacidades reales",
+        "Una ley sobre el escalado de modelos",
+        "Un teorema sobre los mecanismos de atención",
+        "Una regla sobre las programaciones de la tasa de aprendizaje"
+      ],
+      "correct": 0,
+      "explanation": "Los laboratorios optimizan por las puntuaciones de los benchmarks (contaminación de datos, prompting específico del benchmark). La puntuación sube, pero la capacidad en el mundo real no necesariamente mejora. Tu propia evaluación específica para tu tarea es la única medida confiable.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué es el enfoque de evaluación LLM-as-judge?",
+      "options": [
+        "Tener a un juez humano evaluar cada respuesta",
+        "Usar un LLM potente (por ejemplo, GPT-4) para puntuar respuestas según rúbricas, reemplazando la costosa evaluación humana a escala",
+        "Entrenar un clasificador aparte para la evaluación",
+        "Usar el modelo para evaluarse a sí mismo"
+      ],
+      "correct": 1,
+      "explanation": "LLM-as-judge usa un modelo capaz para puntuar respuestas según criterios definidos. Es más barato y más rápido que la evaluación humana, aunque tiene sesgos (por ejemplo, preferir respuestas verbosas) que deben calibrarse.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Por qué es importante construir una suite de evaluación propia en lugar de depender de benchmarks públicos?",
+      "options": [
+        "Los benchmarks públicos siempre están mal",
+        "Las evaluaciones personalizadas son más fáciles de construir",
+        "Los benchmarks públicos son demasiado costosos",
+        "Los benchmarks públicos evalúan capacidades generales; tu aplicación tiene requisitos específicos que solo una evaluación personalizada puede medir"
+      ],
+      "correct": 3,
+      "explanation": "Un modelo que obtiene 90% en MMLU puede fallar en tu tarea específica (por ejemplo, extraer fechas de documentos legales en tu formato). Solo una evaluación personalizada con tus datos, tus casos límite y tus criterios de éxito mide lo que realmente importa.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué es la contaminación de datos en el contexto de los benchmarks de LLM?",
+      "options": [
+        "Cuando los datos de entrenamiento están corruptos",
+        "Cuando las preguntas del benchmark aparecen en los datos de preentrenamiento del modelo, inflando las puntuaciones sin reflejar la capacidad real",
+        "Cuando los datos de evaluación están mal etiquetados",
+        "Cuando el modelo genera datos incorrectos"
+      ],
+      "correct": 1,
+      "explanation": "Si las preguntas de MMLU aparecieron en el corpus de entrenamiento, el modelo memorizó las respuestas en lugar de razonar sobre ellas. Esto infla las puntuaciones y hace que las comparaciones entre benchmarks no sean confiables. Es un problema cada vez más frecuente a medida que los corpus de entrenamiento se expanden.",
+      "stage": "post"
+    }
+  ]
+}

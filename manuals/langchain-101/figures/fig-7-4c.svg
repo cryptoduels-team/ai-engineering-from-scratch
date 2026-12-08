@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 382" role="img" aria-labelledby="fig-7-4c-title fig-7-4c-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-7-4c-title">The 20 file tasks: plain loop, deep agent, and deep agent on the disk</title>
-  <desc id="fig-7-4c-desc">A grid of the 20 file tasks for three models and three harnesses. A filled square is a pass, a rose square a fail. A green dot under a square marks a run where the model wrote with a Deep Agents file tool, and a grey dot a run where it only read with one. With the default backend those tools write to the agent state, and the checker reads the disk. Qwen3 4B passed 16 plain, 2 as a default deep agent, and 16 with FilesystemBackend. Qwen3 8B passed 17, 5 and 9. Claude Haiku 5.5 passed 20, 20 and 19.</desc>
-  <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">MODEL, HARNESS</text>
-  <text x="204" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">FILES01 TO FILES20</text>
+  <title id="fig-7-4c-title">Las 20 tasks de files: loop plain, deep agent, y deep agent en el disco</title>
+  <desc id="fig-7-4c-desc">Una cuadrícula de las 20 tasks de files para tres modelos y tres harnesses. Un cuadrado lleno es un pass, un cuadrado rosa un fail. Un punto verde bajo un cuadrado marca una run donde el modelo escribió con una tool de archivos de Deep Agents, y un punto gris una run donde solo leyó con una. Con el backend default esas tools escriben en el state del agent, y el checker lee el disco. Qwen3 4B pasó 16 plain, 2 como deep agent default, y 16 con FilesystemBackend. Qwen3 8B pasó 17, 5 y 9. Claude Haiku 5.5 pasó 20, 20 y 19.</desc>
+  <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">MODELO, HARNESS</text>
+  <text x="204" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">FILES01 A FILES20</text>
   <text x="620" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">PASS</text>
   <text x="566" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">BUILT-IN</text>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <text x="20" y="65" font-size="11" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">Haiku 5.5</text>
-  <text x="100" y="65" font-size="11" fill="var(--m-violet-ink, #5b4fa3)">plain loop</text>
+  <text x="100" y="65" font-size="11" fill="var(--m-violet-ink, #5b4fa3)">loop plain</text>
   <rect x="204" y="54" width="12" height="13" fill="var(--m-violet-ink, #5b4fa3)"/>
   <rect x="219" y="54" width="12" height="13" fill="var(--m-violet-ink, #5b4fa3)"/>
   <rect x="234" y="54" width="12" height="13" fill="var(--m-violet-ink, #5b4fa3)"/>
@@ -59,7 +59,7 @@
   <rect x="489" y="80" width="12" height="13" fill="var(--m-blue-ink, #2f5d9a)"/>
   <text x="560" y="91" font-size="11" text-anchor="end" fill="var(--m-green-ink, #336b40)">6/20</text>
   <text x="620" y="91" font-size="11" text-anchor="end" font-weight="700" fill="var(--m-ink, #1a1a1a)">20/20</text>
-  <text x="100" y="117" font-size="11" fill="var(--m-blue-ink, #2f5d9a)">deep, on disk</text>
+  <text x="100" y="117" font-size="11" fill="var(--m-blue-ink, #2f5d9a)">deep, en disco</text>
   <rect x="204" y="106" width="12" height="13" fill="var(--m-blue-ink, #2f5d9a)"/>
   <rect x="219" y="106" width="12" height="13" fill="var(--m-blue-ink, #2f5d9a)"/>
   <rect x="234" y="106" width="12" height="13" fill="var(--m-blue-ink, #2f5d9a)"/>
@@ -93,7 +93,7 @@
   </g>
   <g data-beat="2"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/>
   <text x="20" y="155" font-size="11" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">Qwen3 8B</text>
-  <text x="100" y="155" font-size="11" fill="var(--m-violet-ink, #5b4fa3)">plain loop</text>
+  <text x="100" y="155" font-size="11" fill="var(--m-violet-ink, #5b4fa3)">loop plain</text>
   <rect x="204" y="144" width="12" height="13" fill="var(--m-violet-ink, #5b4fa3)"/>
   <rect x="219" y="144" width="12" height="13" fill="var(--m-violet-ink, #5b4fa3)"/>
   <rect x="234" y="144" width="12" height="13" fill="var(--m-violet-ink, #5b4fa3)"/>
@@ -148,7 +148,7 @@
   <rect x="489" y="170" width="12" height="13" fill="var(--m-rose-ink, #b0344d)"/>
   <text x="560" y="181" font-size="11" text-anchor="end" fill="var(--m-green-ink, #336b40)">9/20</text>
   <text x="620" y="181" font-size="11" text-anchor="end" font-weight="700" fill="var(--m-ink, #1a1a1a)">5/20</text>
-  <text x="100" y="207" font-size="11" fill="var(--m-blue-ink, #2f5d9a)">deep, on disk</text>
+  <text x="100" y="207" font-size="11" fill="var(--m-blue-ink, #2f5d9a)">deep, en disco</text>
   <rect x="204" y="196" width="12" height="13" fill="var(--m-blue-ink, #2f5d9a)"/>
   <rect x="219" y="196" width="12" height="13" fill="var(--m-blue-ink, #2f5d9a)"/>
   <rect x="234" y="196" width="12" height="13" fill="var(--m-blue-ink, #2f5d9a)"/>
@@ -183,7 +183,7 @@
   </g>
   <g data-beat="3"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/>
   <text x="20" y="245" font-size="11" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">Qwen3 4B</text>
-  <text x="100" y="245" font-size="11" fill="var(--m-violet-ink, #5b4fa3)">plain loop</text>
+  <text x="100" y="245" font-size="11" fill="var(--m-violet-ink, #5b4fa3)">loop plain</text>
   <rect x="204" y="234" width="12" height="13" fill="var(--m-violet-ink, #5b4fa3)"/>
   <rect x="219" y="234" width="12" height="13" fill="var(--m-violet-ink, #5b4fa3)"/>
   <rect x="234" y="234" width="12" height="13" fill="var(--m-violet-ink, #5b4fa3)"/>
@@ -247,7 +247,7 @@
   <circle cx="495" cy="279" r="2" fill="var(--m-ink-mute, #6f6f6a)"/>
   <text x="560" y="271" font-size="11" text-anchor="end" fill="var(--m-green-ink, #336b40)">18/20</text>
   <text x="620" y="271" font-size="11" text-anchor="end" font-weight="700" fill="var(--m-ink, #1a1a1a)">2/20</text>
-  <text x="100" y="297" font-size="11" fill="var(--m-blue-ink, #2f5d9a)">deep, on disk</text>
+  <text x="100" y="297" font-size="11" fill="var(--m-blue-ink, #2f5d9a)">deep, en disco</text>
   <rect x="204" y="286" width="12" height="13" fill="var(--m-blue-ink, #2f5d9a)"/>
   <circle cx="210" cy="305" r="2.6" fill="var(--m-green-ink, #336b40)"/>
   <rect x="219" y="286" width="12" height="13" fill="var(--m-blue-ink, #2f5d9a)"/>
@@ -290,9 +290,9 @@
   <text x="620" y="297" font-size="11" text-anchor="end" font-weight="700" fill="var(--m-ink, #1a1a1a)">16/20</text>
   </g>
   <circle cx="24" cy="326" r="2.6" fill="var(--m-green-ink, #336b40)"/>
-  <text x="34" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">wrote with write_file, edit_file, or delete</text>
+  <text x="34" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">escribió con write_file, edit_file o delete</text>
   <circle cx="344" cy="326" r="2" fill="var(--m-ink-mute, #6f6f6a)"/>
-  <text x="354" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">read only: ls, glob, read_file</text>
-  <text x="20" y="352" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">default: StateBackend, files live in the agent state. on disk: FilesystemBackend on the task folder.</text>
-  <text x="20" y="370" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Every row also had the five task tools that write the folder. The checker reads the folder.</text>
+  <text x="354" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">solo lectura: ls, glob, read_file</text>
+  <text x="20" y="352" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">default: StateBackend, los archivos viven en el state. en disco: FilesystemBackend en la carpeta.</text>
+  <text x="20" y="370" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada fila también tenía las cinco tools de task que escriben la carpeta. El checker lee la carpeta.</text>
 </svg>

@@ -8,16 +8,16 @@ const runs = load(path.join(__dirname, '../../capture/gpu/summary/gb10.json')).l
 const series = [
   { key: 'fp8', name: 'FP8 + FP8 KV', hue: 'green' },
   { key: 'eagle3', name: 'EAGLE-3', hue: 'violet' },
-  { key: 'default', name: 'BF16 default', hue: 'plum' },
-  { key: 'no-cuda-graph', name: 'no CUDA graph', hue: 'grey', dash: 'dashed' },
+  { key: 'default', name: 'BF16 por defecto', hue: 'plum' },
+  { key: 'no-cuda-graph', name: 'sin CUDA graph', hue: 'grey', dash: 'dashed' },
 ];
 
 module.exports = figure('fig-5-1c', {
   height: 340,
-  title: 'Output throughput against concurrency on a GB10, three seeds per point',
-  desc: 'Qwen3-30B-A3B on one NVIDIA GB10, 512 tokens in and 128 out. FP8 rises to 441 tokens per second at concurrency 64, BF16 to 235. EAGLE-3 leads BF16 up to 32 and reaches 276 at 64. The run without CUDA graphs lies on top of the default. Bands show the lowest and highest of three seeds.',
+  title: 'Throughput de salida contra concurrencia en un GB10, tres seeds por punto',
+  desc: 'Qwen3-30B-A3B en una NVIDIA GB10, 512 tokens de entrada y 128 de salida. FP8 sube a 441 tokens por segundo en concurrencia 64, BF16 a 235. EAGLE-3 lidera a BF16 hasta 32 y llega a 276 en 64. El run sin CUDA graphs yace sobre el por defecto. Las bandas muestran el más bajo y el más alto de tres seeds.',
 }, f => {
-  const c = chart(f, { x: 66, y: 56, w: 540, h: 230, xScale: 'log2', xDomain: [1, 64], yDomain: [0, 500], xTicks: [1, 2, 4, 8, 16, 32, 64], yTicks: [0, 100, 200, 300, 400, 500], xLabel: 'max concurrency (benchmark client)', yLabel: 'output tokens per second' });
+  const c = chart(f, { x: 66, y: 56, w: 540, h: 230, xScale: 'log2', xDomain: [1, 64], yDomain: [0, 500], xTicks: [1, 2, 4, 8, 16, 32, 64], yTicks: [0, 100, 200, 300, 400, 500], xLabel: 'concurrencia máxima (cliente del benchmark)', yLabel: 'tokens de salida por segundo' });
   for (const s of series) {
     const points = runs[s.key].points;
     c.band(points.map(p => [p.x, p.output_throughput.min]), points.map(p => [p.x, p.output_throughput.max]), { hue: s.hue });

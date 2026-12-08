@@ -26,55 +26,55 @@ const stuckFrom = Math.floor(Math.min(...stuck.map(item => item.watched_seconds)
 const rows = [
   {
     hue: 'teal',
-    state: ['any state, with a tag', 'made before the stop'],
+    state: ['cualquier estado, con tag', 'hecho antes del stop'],
     act: 'create actor --tag',
-    how: ['a new actor from the tag,', 'then send requests to it'],
-    result: `200 after ${one(rescue[0].seconds_after_create)} s`,
-    cost: [`${rescue.length} of ${rescue.length} rescues, on the`, 'other node. New actor name'],
+    how: ['actor nuevo desde el tag,', 'luego manda requests a él'],
+    result: `200 tras ${one(rescue[0].seconds_after_create)} s`,
+    cost: [`${rescue.length} de ${rescue.length} rescates, en el`, 'otro node. Nombre de actor nuevo'],
   },
   {
     hue: 'amber',
-    state: ['SUSPENDED, --mode sync,', 'no request since the stop'],
-    act: 'wait, then one revert',
-    how: ['for workers UNAVAILABLE,', `${Math.round(down.min)} to ${Math.round(down.max)} s after the stop`],
-    result: `revert ${one(quiet.commands.runs[0].seconds)} s, 200 in ${two(quiet.served[0].seconds)} s`,
-    cost: ['on the other node', 'nothing lost'],
+    state: ['SUSPENDED, --mode sync,', 'sin request desde el stop'],
+    act: 'espera, luego un revert',
+    how: ['para workers UNAVAILABLE,', `${Math.round(down.min)} a ${Math.round(down.max)} s tras el stop`],
+    result: `revert ${one(quiet.commands.runs[0].seconds)} s, 200 en ${two(quiet.served[0].seconds)} s`,
+    cost: ['en el otro node', 'nada perdido'],
   },
   {
     hue: 'amber',
-    state: ['SUSPENDED in the default', 'mode, snapshot PENDING'],
-    act: 'send no command',
-    how: ['wait for the node, then', 'send the request only'],
-    result: `200 in ${two(pendingOk.seconds)} s`,
-    cost: [`${Math.round(pendingOk.t - pending.node_start_t)} s after the node start.`, `A revert first loses ${pendingOk.count - 1 - (pendingReverted.count - 1)} calls`],
+    state: ['SUSPENDED en el modo', 'default, snapshot PENDING'],
+    act: 'no mandes comando',
+    how: ['espera el node, luego', 'manda solo la request'],
+    result: `200 en ${two(pendingOk.seconds)} s`,
+    cost: [`${Math.round(pendingOk.t - pending.node_start_t)} s tras el start del node.`, `Un revert primero pierde ${pendingOk.count - 1 - (pendingReverted.count - 1)} calls`],
   },
   {
     hue: 'rose',
-    state: ['got a request: RESUMING,', 'then CRASHED. Or RUNNING'],
-    act: 'no revert, no delete',
-    how: ['wait for the node, then', 'one revert'],
-    result: `revert ${one(crashed.revert_after_return[0].seconds)} s, 200 in ${two(crashed.served_after_return[0].seconds)} s`,
-    cost: [`RUNNING: 200 in ${two(running.served_after_return[0].seconds)} s, work`, 'since the snapshot is lost'],
+    state: ['recibió request: RESUMING,', 'luego CRASHED. O RUNNING'],
+    act: 'sin revert, sin delete',
+    how: ['espera el node, luego', 'un revert'],
+    result: `revert ${one(crashed.revert_after_return[0].seconds)} s, 200 en ${two(crashed.served_after_return[0].seconds)} s`,
+    cost: [`RUNNING: 200 en ${two(running.served_after_return[0].seconds)} s, trabajo`, 'desde que el snapshot se perdió'],
   },
   {
     hue: 'rose',
     dash: 'dashed',
-    state: ['REVERTING or DELETING,', 'from an earlier command'],
-    act: 'wait for the node',
-    how: [`${failed} of ${failed} reverts failed.`, 'With atelet back: revert'],
-    result: `revert ${one(last.seconds)} s, 200 in ${two(lastOk.seconds)} s`,
-    cost: ['in 1 run. In 4 runs: still', `REVERTING ${stuckFrom} s after return`],
+    state: ['REVERTING o DELETING,', 'de un comando anterior'],
+    act: 'espera el node',
+    how: [`${failed} de ${failed} reverts fallaron.`, 'atelet de vuelta: revert'],
+    result: `revert ${one(last.seconds)} s, 200 en ${two(lastOk.seconds)} s`,
+    cost: ['en 1 run. En 4 runs: aún', `REVERTING ${stuckFrom} s tras el return`],
   },
 ];
 
 module.exports = figure('fig-8-2d', {
   height: 498,
-  title: 'A node stopped: what to do with one actor',
-  desc: `A decision figure with five rows, from the node-stop runs on a cluster with two worker nodes. Row one: with a tag made before the stop, a new actor from the tag served its first request ${one(rescue[0].seconds_after_create)} seconds after the create command, in ${rescue.length} of ${rescue.length} rescues. Row two: an actor suspended with mode sync that got no request can be reverted after the workers show UNAVAILABLE, ${Math.round(down.min)} to ${Math.round(down.max)} seconds after the stop, and the revert took ${one(quiet.commands.runs[0].seconds)} seconds. Row three: an actor suspended in the default mode with a pending snapshot needs no command and served a request ${Math.round(pendingOk.t - pending.node_start_t)} seconds after the node start. Row four: an actor that got a request or was running needs the node back and then one revert. Row five: an actor left in REVERTING or DELETING by a command during the outage stays there until the node returns.`,
+  title: 'Un node detenido: qué hacer con un actor',
+  desc: `Una figura de decisión con cinco filas, a partir de las runs de node-stop en un cluster con dos worker nodes. Fila uno: con un tag hecho antes del stop, un actor nuevo desde el tag sirvió su primera petición ${one(rescue[0].seconds_after_create)} segundos tras el comando create, en ${rescue.length} de ${rescue.length} rescates. Fila dos: un actor suspendido con mode sync que no recibió ninguna request puede revertirse tras mostrar los workers UNAVAILABLE, ${Math.round(down.min)} a ${Math.round(down.max)} segundos tras el stop, y el revert tomó ${one(quiet.commands.runs[0].seconds)} segundos. Fila tres: un actor suspendido en el modo default con un snapshot pendiente no necesita comando y sirvió una petición ${Math.round(pendingOk.t - pending.node_start_t)} segundos tras el start del node. Fila cuatro: un actor que recibió una request o estaba en running necesita el node de vuelta y luego un revert. Fila cinco: un actor dejado en REVERTING o DELETING por un comando durante el outage se queda ahí hasta que el node regresa.`,
 }, f => {
-  f.kicker(20, 18, 'The actor at the stop');
-  f.kicker(212, 18, 'What to do');
-  f.kicker(404, 18, 'What we measured');
+  f.kicker(20, 18, 'El actor en el stop');
+  f.kicker(212, 18, 'Qué hacer');
+  f.kicker(404, 18, 'Qué medimos');
   rows.forEach((row, index) => {
     const y = 28 + index * 90;
     const state = f.box({ x: 20, y, w: 178, h: 72, hue: row.hue, dash: row.dash, align: 'left', pad: 9, sub: row.state });
@@ -83,5 +83,5 @@ module.exports = figure('fig-8-2d', {
     f.arrow(state.right(), [act.x - 1, state.cy], { style: 'call' });
     f.arrow(act.right(), [result.x - 1, act.cy], { style: index === 4 ? 'fail' : 'state' });
   });
-  f.text(20, 484, 'One run for each case on two worker nodes, Envoy dataplane, default timers.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 484, 'Una run por caso en dos worker nodes, dataplane Envoy, timers default.', { size: 11, serif: true, hue: 'ink-soft' });
 });

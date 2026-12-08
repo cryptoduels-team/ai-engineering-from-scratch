@@ -111,31 +111,37 @@ test('plain static preview rewrites every route-producing site surface', () => {
 
   const links = hrefs.map(testLink);
   loadRouteRuntime('http://127.0.0.1:8000/site/index.html', links);
-  assert.equal(links.every(link => /^(?:lesson|certification)\.html\?/.test(link.value())), true);
+  // http preview keeps extensionless hrefs: an `npx serve` preview 301-strips the
+  // query when redirecting /lesson.html to /lesson, so forcing .html would lose
+  // ?path= and every click would fall back to the default lesson.
+  const bad = links.filter(link => !/^(?:lesson|certification)\?/.test(link.value()));
+  if (bad.length) console.log('REJECTS:', bad.map(l => l.getAttribute('href')).slice(0, 5));
+  assert.equal(bad.length, 0, bad.map(l => l.getAttribute('href')).join(', '));
 
   const directFileLinks = runtimeRouteLinks('learning-paths.html').map(testLink);
   loadRouteRuntime('file:///tmp/ai-engineering-from-scratch/site/learning-paths.html', directFileLinks);
   assert.equal(directFileLinks.every(link => link.value().startsWith('lesson.html?')), true);
-  assert.match(fs.readFileSync(path.join(__dirname, 'learning-paths.html'), 'utf8'), />Study specialist lessons<\/a>/);
+  assert.match(fs.readFileSync(path.join(__dirname, 'learning-paths.html'), 'utf8'), />Estudia lecciones especializadas<\/span>/);
 });
 
 test('shared adapter covers dynamically inserted links, click races, and command palette navigation', () => {
   const runtime = loadRouteRuntime('http://localhost:8000/site/index.html');
   const inserted = testLink('lesson?path=phases%2F00-setup-and-tooling%2F01-dev-environment');
   runtime.mutate({ type: 'childList', addedNodes: [inserted] });
-  assert.equal(inserted.value(), 'lesson.html?path=phases%2F00-setup-and-tooling%2F01-dev-environment');
+  // The http-preview runtime keeps extensionless hrefs (see test above).
+  assert.equal(inserted.value(), 'lesson?path=phases%2F00-setup-and-tooling%2F01-dev-environment');
 
   inserted.setAttribute('href', 'certification?id=claude-ccar-f');
   runtime.mutate({ type: 'attributes', target: inserted, addedNodes: [] });
-  assert.equal(inserted.value(), 'certification.html?id=claude-ccar-f');
+  assert.equal(inserted.value(), 'certification?id=claude-ccar-f');
 
   const immediate = testLink('lesson?path=phases%2F14-agent-engineering%2F47-outcomes-before-output');
   runtime.click(immediate);
-  assert.equal(immediate.value(), 'lesson.html?path=phases%2F14-agent-engineering%2F47-outcomes-before-output');
+  assert.equal(immediate.value(), 'lesson?path=phases%2F14-agent-engineering%2F47-outcomes-before-output');
 
   assert.equal(
     navigationDestination('certification?id=claude-ccar-f', runtime.api),
-    'certification.html?id=claude-ccar-f'
+    'certification?id=claude-ccar-f'
   );
 });
 
@@ -165,7 +171,7 @@ test('all page links use clean production URLs and remain usable in static previ
   for (const page of pages) {
     const clean = page === 'index.html' ? './' : page.slice(0, -5);
     assert.equal(production.api.adaptHref(page + '?id=x&stage=y#main'), clean + '?id=x&stage=y#main', page);
-    if (page !== 'index.html') assert.equal(preview.api.adaptHref(clean + '?id=x&stage=y#main'), page + '?id=x&stage=y#main', page);
+    if (page !== 'index.html') assert.equal(preview.api.adaptHref(clean + '?id=x&stage=y#main'), clean + '?id=x&stage=y#main', page);
   }
   for (const href of ['https://elsewhere.example/projects.html', '//elsewhere.example/lesson.html', '#main', 'style.css', '/api/resource?path=/project.html']) {
     assert.equal(production.api.adaptHref(href), href);

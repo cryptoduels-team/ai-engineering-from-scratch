@@ -16,73 +16,73 @@ related: []
 updated: 2026-11-03
 ---
 
-A teammate benchmarked EAGLE-3 on Qwen/Qwen3-8B on one L4 with the random dataset and saw the time per token fall by half at 8 users. In production, with 32 concurrent chat users, the output throughput did not rise and the first token came later. The acceptance length in the log looks fine. What happened?
+Un compañero hizo benchmark de EAGLE-3 en Qwen/Qwen3-8B en una L4 con el dataset aleatorio y vio el tiempo por token caer a la mitad a 8 usuarios. En producción, con 32 usuarios de chat concurrentes, el throughput de output no subió y el primer token llegó más tarde. La longitud de aceptación en el log se ve bien. ¿Qué pasó?
 
-## Short answer
+## Respuesta corta
 
-Two things, and the acceptance length hides both. On a 24 GB card the draft weights took pool space: the KV pool fell from 24,094 to 9,951 tokens, about 15 of the 640-token requests, so at 32 users most requests waited for a slot and the median first token went from 2,970 to 8,040 ms. The dataset also matters: at 32 users EAGLE-3 gave 1.6 times the output on GSM8K and code prompts and no more output on the random set or on ShareGPT, because the draft only pays when the GPU has idle time to spend on guesses.
+Dos cosas, y la longitud de aceptación esconde ambas. En una tarjeta de 24 GB los pesos del draft tomaron espacio de pool: el pool KV cayó de 24,094 a 9,951 tokens, unas 15 de las requests de 640 tokens, de modo que a 32 usuarios la mayoría de los requests esperaron un slot y el primer token mediano pasó de 2,970 a 8,040 ms. El dataset también importa: a 32 usuarios EAGLE-3 dio 1.6 veces el output en prompts de GSM8K y de código y nada más de output en el conjunto aleatorio o en ShareGPT, porque el draft solo rinde cuando la GPU tiene tiempo ocioso que gastar en predicciones.
 
-## Full answer
+## Respuesta completa
 
-### The L4 sweep
+### El sweep de la L4
 
-The default server against the EAGLE-3 server with the `Tengyunw/qwen3_8b_eagle3` draft, three seeds per point, 512 tokens in and 128 out:
+El servidor default contra el servidor EAGLE-3 con el draft `Tengyunw/qwen3_8b_eagle3`, tres seeds por punto, 512 tokens de entrada y 128 de salida:
 
-| Concurrency | Default median TPOT | EAGLE-3 median TPOT | Default output tok/s | EAGLE-3 output tok/s |
+| Concurrencia | TPOT mediano default | TPOT mediano EAGLE-3 | Output tok/s default | Output tok/s EAGLE-3 |
 |---|---|---|---|---|
 | 1 | 60.16 ms | 25.61 ms | 13.42 | 31.81 |
 | 8 | 66.01 ms | 35.58 ms | 112.62 | 181.55 |
 | 32 | 96.18 ms | 43.82 ms | 270.11 | 269.42 |
 | 64 | 107.42 ms | 51.50 ms | 250.85 | 245.34 |
 
-The acceptance length was 2.73 to 2.74 tokens per step at every concurrency. Each token came out 1.6 to 2.3 times faster at every load. From concurrency 32 the server delivered no more tokens per second than the default.
+La longitud de aceptación fue de 2.73 a 2.74 tokens por paso en toda concurrencia. Cada token salió 1.6 a 2.3 veces más rápido en toda carga. Desde la concurrencia 32 el servidor entregó nada más de tokens por segundo que el default.
 
-### The pool explains the first half
+### El pool explica la primera mitad
 
-The startup log of the EAGLE-3 server shows the price of a draft on a small card. The target alone had a pool of 24,094 tokens. With the draft loaded, the pool held 9,951 tokens, about 15 requests of 640 tokens, and the draft took nearly 60 percent of the pool. With 15 requests in the pool, the rest waited for a slot. At concurrency 32 the median first token was 8,040 ms with EAGLE-3 and 2,970 ms without it.
+El log de arranque del servidor EAGLE-3 muestra el precio de un draft en una tarjeta pequeña. El target solo tenía un pool de 24,094 tokens. Con el draft cargado, el pool sostuvo 9,951 tokens, unas 15 requests de 640 tokens, y el draft tomó cerca del 60 por ciento del pool. Con 15 requests en el pool, el resto esperó un slot. En la concurrencia 32 el primer token mediano fue de 8,040 ms con EAGLE-3 y 2,970 ms sin él.
 
-The same log line shows `max_running_requests=48`. The speculative handlers set that cap when you do not set it, with one warning that scrolls away before the first request. On the GB10, where the pool had room, the cap was the limit instead: at 64 users throughput was still higher with speculation, 276.32 against 235.38 tokens per second, but the median first token was 7,772 ms against 557 ms, because 16 requests waited behind the 48.
+La misma línea del log muestra `max_running_requests=48`. Los handlers especulativos fijan ese tope cuando tú no lo fijas, con una advertencia que se desplaza antes del primer request. En la GB10, donde el pool tenía room, el tope fue el límite en vez de eso: a 64 usuarios el throughput aún fue más alto con especulación, 276.32 contra 235.38 tokens por segundo, pero el primer token mediano fue de 7,772 ms contra 557 ms, porque 16 requests esperaron detrás de los 48.
 
-### The dataset explains the second half
+### El dataset explica la segunda mitad
 
-The random dataset at this version takes the first turn of ShareGPT conversations and cuts or repeats it to 512 tokens, with the end token ignored. The manual then ran the same L4 sweep on four datasets with the clock locked at 900 MHz and a flush before each run:
+El dataset aleatorio en esta versión toma el primer turno de las conversaciones de ShareGPT y lo corta o repite a 512 tokens, con el token final ignorado. El manual luego corrió el mismo sweep de la L4 en cuatro datasets con el reloj fijado en 900 MHz y un flush antes de cada corrida:
 
-| Dataset | Median TPOT at 8 users, default / EAGLE-3 / NGRAM | Output tok/s at 32 users, default / EAGLE-3 / NGRAM |
+| Dataset | TPOT mediano a 8 usuarios, default / EAGLE-3 / NGRAM | Output tok/s a 32 usuarios, default / EAGLE-3 / NGRAM |
 |---|---|---|
-| random | 67.6 to 68.2 / 33.8 to 39.4 / 68.2 to 71.4 ms | 250 to 254 / 239 to 242 / 236 to 250 |
-| ShareGPT | 66.4 to 68.6 / 39.5 to 43.1 / 69.5 to 72.4 ms | 281 to 288 / 277 to 283 / 245 to 256 |
-| GSM8K | 65.5 / 33.3 to 34.3 / 54.6 to 55.0 ms | 397 / 648 to 660 / 433 to 435 |
-| code | 65.9 to 66.4 / 36.8 / 58.2 to 58.8 ms | 365 to 366 / 566 to 581 / 377 to 386 |
+| aleatorio | 67.6 a 68.2 / 33.8 a 39.4 / 68.2 a 71.4 ms | 250 a 254 / 239 a 242 / 236 a 250 |
+| ShareGPT | 66.4 a 68.6 / 39.5 a 43.1 / 69.5 a 72.4 ms | 281 a 288 / 277 a 283 / 245 a 256 |
+| GSM8K | 65.5 / 33.3 a 34.3 / 54.6 a 55.0 ms | 397 / 648 a 660 / 433 a 435 |
+| código | 65.9 a 66.4 / 36.8 / 58.2 a 58.8 ms | 365 a 366 / 566 a 581 / 377 a 386 |
 
-EAGLE-3 cut the time per token about in half at 8 users on every dataset, with an acceptance length of 2.35 to 2.78. At 32 users it gave 1.6 times the output on GSM8K and code. On the random set and ShareGPT it gave no more output, and its first token came 2 to 3 times later, because the draft took pool space that the queue needed. NGRAM helped only on GSM8K and code, by about 1.1 to 1.2 times at 8 users, and on the other two sets it was slower, with a P99 ITL of 244 to 779 ms.
+EAGLE-3 recortó el tiempo por token casi a la mitad a 8 usuarios en cada dataset, con una longitud de aceptación de 2.35 a 2.78. A 32 usuarios dio 1.6 veces el output en GSM8K y código. En el conjunto aleatorio y ShareGPT no dio más output, y su primer token llegó 2 a 3 veces más tarde, porque el draft tomó espacio de pool que la cola necesitaba. NGRAM ayudó solo en GSM8K y código, por unas 1.1 a 1.2 veces a 8 usuarios, y en los otros dos conjuntos fue más lento, con un P99 ITL de 244 a 779 ms.
 
-### The card and the model decide
+### La tarjeta y el modelo deciden
 
-The same feature on the GB10 with the mixture-of-experts Qwen3-30B-A3B held its gain at every load, 1.56 to 1.89 times shorter time per token, and still gave 1.17 times the throughput at 64 users. The manual's reading: a dense model reads all its weights per step, so a larger batch already uses the spare compute, while the expert model reads only the experts that the step's tokens chose and the verify pass scores four positions with weights it already read. That is one model and one GPU.
+La misma feature en la GB10 con el mixture-of-experts Qwen3-30B-A3B sostuvo su ganancia en toda carga, tiempos por token 1.56 a 1.89 veces más cortos, y aun dio 1.17 veces el throughput a 64 usuarios. La lectura del manual: un modelo dense lee todos sus pesos por paso, así que un batch más grande ya usa el cómputo de sobra, mientras que el modelo de expertos lee solo los expertos que los tokens del paso eligieron y el verify pass puntúa cuatro posiciones con pesos que ya leyó. Eso es un modelo y una GPU.
 
-Other teams found the same limits. A benchmark study found that synthetic prompts overstated speculative throughput by 23 percent on average, that the best draft length fell to 1 as the batch grew, and that random token ids left 20 to 30 percent of the experts idle in some layers. A 2025 study of serving benchmarks saw the median TPOT 1.3 times lower and the P99 TPOT 1.16 times higher with speculation, and a later first token because the draft runs its own prefill.
+Otros equipos encontraron los mismos límites. Un estudio de benchmark encontró que los prompts sintéticos exageraban el throughput especulativo 23 por ciento en promedio, que la mejor longitud de draft caía a 1 a medida que crecía el batch, y que los ids de tokens aleatorios dejaban 20 a 30 por ciento de los expertos ociosos en algunas capas. Un estudio de 2025 sobre benchmarks de servicio vio el TPOT mediano 1.3 veces más bajo y el P99 TPOT 1.16 veces más alto con especulación, y un primer token más tarde porque el draft corre su propio prefill.
 
-### What to do
+### Qué hacer
 
-1. Read the `KV Cache is allocated` line of the speculative server and compare it with the plain server.
-2. Set `--max-running-requests` yourself, from the concurrency where your sweep shows speculation still wins.
-3. Benchmark with your own prompts and real output lengths, with `--disable-ignore-eos`, and read `accept len` on them.
-4. Compare the P99 ITL and the P99 TTFT, not only the median.
-5. Turn speculation on for interactive traffic with a few users per replica; leave it off for batch jobs and for high concurrency on a card where the pool is the limit.
+1. Lee la línea `KV Cache is allocated` del servidor especulativo y compárala con la del servidor plano.
+2. Fija `--max-running-requests` tú mismo, desde la concurrencia donde tu sweep muestra que la especulación aun gana.
+3. Haz benchmark con tus propios prompts y largos de output reales, con `--disable-ignore-eos`, y lee `accept len` sobre ellos.
+4. Compara el P99 ITL y el P99 TTFT, no solo la mediana.
+5. Enciende la especulación para tráfico interactivo con unos cuantos usuarios por réplica; déjala apagada para jobs batch y para alta concurrencia en una tarjeta donde el pool es el límite.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** The log showed 2.73 accepted tokens per step whatever the load. Why did that not predict the throughput? Expected: acceptance measures how well the draft guesses, not whether the GPU has idle time for the guesses or whether the pool has room; the draft took pool space, the queue grew, so each token was faster and the server was not.
-- **Level 3:** Which startup lines should the teammate have read? Expected: the allocated KV cache line, 9,951 tokens against 24,094 without the draft, and the running-request cap of 48 that speculation sets when you do not.
-- **Level 4:** On the GB10 with Qwen3-30B-A3B the gain held at 64 users. Why would an expert model behave differently? Expected: a dense model reads all its weights per step and a larger batch already uses the spare compute; the expert model reads only the experts that the step's tokens chose, and the verify pass scores four positions with weights it already read, so the gain held at 1.56 times or more; the manual calls this a reading from one model and one GPU.
+- **Nivel 3:** El log mostró 2.73 tokens aceptados por paso sea cual sea la carga. ¿Por qué eso no predijo el throughput? Esperado: la aceptación mide qué tan bien predice el draft, no si la GPU tiene tiempo ocioso para las predicciones o si el pool tiene room; el draft tomó espacio de pool, la cola creció, así que cada token fue más rápido y el servidor no.
+- **Nivel 3:** ¿Qué líneas del arranque debió leer el compañero? Esperado: la línea del KV cache asignado, 9,951 tokens contra 24,094 sin el draft, y el tope de requests en corrida de 48 que la especulación fija cuando tú no.
+- **Nivel 4:** En la GB10 con Qwen3-30B-A3B la ganancia se sostuvo a 64 usuarios. ¿Por qué un modelo de expertos se comportaría diferente? Esperado: un modelo dense lee todos sus pesos por paso y un batch más grande ya usa el cómputo de sobra; el modelo de expertos lee solo los expertos que los tokens del paso eligieron, y el verify pass puntúa cuatro posiciones con pesos que ya leyó, así que la ganancia se sostuvo en 1.56 veces o más; el manual llama a esto una lectura de un modelo y una GPU.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The acceptance length is fine, so speculation is working." It measures the draft's guesses, not the server; on the L4 each token came 1.6 to 2.3 times faster at every load and the server delivered no more tokens per second from 32 users.
-- "Random prompts are real text, so the benchmark is realistic." The random set cuts or repeats the first turn of ShareGPT conversations to 512 tokens with the end token ignored; on GSM8K and code prompts speculation gave 1.6 times the output at 32 users, and on ShareGPT it gave none.
-- "Raise --max-running-requests to let more users in." On the L4 the pool held about 15 requests, so a higher cap changes nothing; the pool was the limit, and the draft took nearly 60 percent of it.
-- "Use NGRAM instead, it needs no draft weights." It helped only on GSM8K and code, by about 1.1 to 1.2 times at 8 users, and on the other two sets it was slower with a P99 ITL of 244 to 779 ms.
+- "La longitud de aceptación está bien, así que la especulación está trabajando." Mide las predicciones del draft, no al servidor; en la L4 cada token salió 1.6 a 2.3 veces más rápido en toda carga y el servidor entregó nada más de tokens por segundo desde 32 usuarios.
+- "Los prompts aleatorios son texto real, así que el benchmark es realista." El conjunto aleatorio corta o repite el primer turno de las conversaciones de ShareGPT a 512 tokens con el token final ignorado; en prompts de GSM8K y de código la especulación dio 1.6 veces el output a 32 usuarios, y en ShareGPT no dio ninguno.
+- "Sube --max-running-requests para dejar entrar más usuarios." En la L4 el pool sostuvo unas 15 requests, así que un tope más alto no cambia nada; el pool era el límite, y el draft tomó cerca del 60 por ciento de él.
+- "Usa NGRAM en vez de eso, no necesita pesos de draft." Ayudó solo en GSM8K y código, por unas 1.1 a 1.2 veces a 8 usuarios, y en los otros dos conjuntos fue más lento con un P99 ITL de 244 a 779 ms.
 
-## Taught in
+## Enseñado en
 
-[The SGLang speculative decoding section](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md) has the L4 and GB10 sweeps and the four-dataset test.
+[La sección de speculative decoding de SGLang](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md) tiene los sweeps de la L4 y la GB10 y la prueba de los cuatro datasets.

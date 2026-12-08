@@ -1,51 +1,51 @@
-Backpropagation computes the gradient of the loss with respect to every weight of a network. You run the forward pass once, keep the values that the backward pass needs, and then apply the chain rule from the loss back to the input. In this problem, you write both passes for a network with two sigmoid layers and a mean squared error loss.
+La retropropagación calcula el gradiente de la pérdida respecto de cada peso de una red. Ejecutas la pasada hacia adelante una vez, guardas los valores que la hacia atrás necesita y aplicas la regla de la cadena desde la pérdida de vuelta a la entrada. En este problema escribes ambas pasadas para una red con dos capas sigmoid y pérdida de error cuadrático medio.
 
-## Task
+## Tarea
 
-Write three functions.
+Escribe tres funciones.
 
-1. `mlp_forward(x, params)` runs the network on a batch and returns `(output, cache)`.
-2. `mse_loss(predicted, target)` returns the mean squared error.
-3. `mlp_backward(params, cache, target)` returns the gradient of the loss with respect to each parameter.
+1. `mlp_forward(x, params)` ejecuta la red sobre un lote y devuelve `(output, cache)`.
+2. `mse_loss(predicted, target)` devuelve el error cuadrático medio.
+3. `mlp_backward(params, cache, target)` devuelve el gradiente de la pérdida respecto de cada parámetro.
 
-The forward pass for a batch `x` of shape `(N, n_in)` is:
+La pasada hacia adelante para un lote `x` de forma `(N, n_in)` es:
 
 $$z_1 = x W_1 + b_1, \quad a_1 = \sigma(z_1), \quad z_2 = a_1 W_2 + b_2, \quad a_2 = \sigma(z_2)$$
 
-Here $\sigma(z) = 1 / (1 + e^{-z})$ is the sigmoid. The output is $a_2$. The bias vectors add to every row.
+Aquí $\sigma(z) = 1 / (1 + e^{-z})$ es la sigmoid. La salida es $a_2$. Los vectores de sesgo se suman a cada fila.
 
-The loss is the mean over all $N \cdot n_{out}$ entries:
+La pérdida es la media sobre todas las $N \cdot n_{out}$ entradas:
 
 $$L = \frac{1}{N \, n_{out}} \sum_{i,j} (a_{2,ij} - y_{ij})^2$$
 
-The cache is your own choice. It can be any Python object. The checks pass the cache from your `mlp_forward` to your `mlp_backward` and do not read it.
+La cache queda a tu elección. Puede ser cualquier objeto de Python. Las comprobaciones pasan la cache de tu `mlp_forward` a tu `mlp_backward` y no la leen.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `x` | float array | `(N, n_in)` | one row for each example |
-| `params` | dict of float arrays | see below | the parameters of the network |
-| `params["W1"]` | float array | `(n_in, n_hidden)` | the weights of the hidden layer |
-| `params["b1"]` | float array | `(n_hidden,)` | the bias of the hidden layer |
-| `params["W2"]` | float array | `(n_hidden, n_out)` | the weights of the output layer |
-| `params["b2"]` | float array | `(n_out,)` | the bias of the output layer |
-| `predicted` | float array | `(N, n_out)` | the output of `mlp_forward` |
-| `target` | float array | `(N, n_out)` | the target values, from 0 to 1 |
-| `cache` | any | | the second value that your `mlp_forward` returns |
+| `x` | array float | `(N, n_in)` | una fila por ejemplo |
+| `params` | dict de arrays float | ver abajo | los parámetros de la red |
+| `params["W1"]` | array float | `(n_in, n_hidden)` | los pesos de la capa oculta |
+| `params["b1"]` | array float | `(n_hidden,)` | el sesgo de la capa oculta |
+| `params["W2"]` | array float | `(n_hidden, n_out)` | los pesos de la capa de salida |
+| `params["b2"]` | array float | `(n_out,)` | el sesgo de la capa de salida |
+| `predicted` | array float | `(N, n_out)` | la salida de `mlp_forward` |
+| `target` | array float | `(N, n_out)` | los valores objetivo, de 0 a 1 |
+| `cache` | cualquiera | | el segundo valor que devuelve tu `mlp_forward` |
 
-- `mlp_forward` returns a tuple `(output, cache)`. `output` is a float array of shape `(N, n_out)`.
-- `mse_loss` returns a Python `float`.
-- `mlp_backward` returns a dict with the keys `"W1"`, `"b1"`, `"W2"` and `"b2"`. Each value is a float array with the shape of that parameter. It is the partial derivative of $L$ with respect to that parameter.
+- `mlp_forward` devuelve una tupla `(output, cache)`. `output` es un array float de forma `(N, n_out)`.
+- `mse_loss` devuelve un `float` de Python.
+- `mlp_backward` devuelve un dict con las claves `"W1"`, `"b1"`, `"W2"` y `"b2"`. Cada valor es un array float con la forma de ese parámetro. Es la derivada parcial de $L$ respecto de ese parámetro.
 
-## Constraints
+## Restricciones
 
 - `1 <= N <= 64`, `1 <= n_in, n_hidden, n_out <= 16`.
-- Weights and inputs can be large. A pre-activation can be 1000 or more. No output or gradient can be NaN or infinite.
-- Do not change `x`, `target` or the arrays in `params`.
-- Use numpy only.
+- Los pesos y las entradas pueden ser grandes. Una pre-activación puede ser 1000 o más. Ninguna salida o gradiente puede ser NaN o infinito.
+- No cambies `x`, `target` ni los arrays de `params`.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 x = np.array([[0.0, 1.0], [1.0, 0.0]])

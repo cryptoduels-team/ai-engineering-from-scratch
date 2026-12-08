@@ -1,19 +1,19 @@
-## Why the merge must not overlap
+## Por qué el merge no debe solaparse
 
-The pair `(a, a)` in `[a, a, a]` matches at position 0 and at position 1. Both matches use the middle symbol. One symbol cannot become part of two new symbols, so the scan skips past a match. The result `[new, a]` keeps every original symbol exactly once. Decoding then gives back the same bytes.
+El par `(a, a)` en `[a, a, a]` hace match en la posición 0 y en la posición 1. Ambos matches usan el símbolo del medio. Un símbolo no puede formar parte de dos símbolos nuevos, así que el escaneo salta más allá de un match. El resultado `[new, a]` conserva cada símbolo original exactamente una vez. El decoding luego devuelve los mismos bytes.
 
-## Why a fixed tie rule
+## Por qué una regla de desempate fija
 
-Pair counts tie often in a small corpus. Python's `max` on a dict returns the first key with the highest count, and that key depends on the order in which the words came in. A tie rule on the pair itself makes training deterministic. Two runs over the same corpus then give the same merge table, and the same text gives the same ids.
+Los conteos de pares empatan a menudo en un corpus pequeño. El `max` de Python sobre un dict devuelve la primera clave con el conteo más alto, y esa clave depende del orden en que entraron las palabras. Una regla de desempate sobre el par mismo hace que el entrenamiento sea determinista. Dos ejecuciones sobre el mismo corpus dan entonces la misma tabla de merges, y el mismo texto da los mismos ids.
 
-## Why the minimum count of 2
+## Por qué el conteo mínimo es 2
 
-A pair that occurs once saves one symbol in one word. It adds an id to the vocabulary that the model almost never sees. The capstone stops training at that point.
+Un par que aparece una sola vez ahorra un símbolo en una palabra. Agrega al vocabulario un id que el modelo casi nunca ve. El capstone detiene el entrenamiento en ese punto.
 
-## Speed
+## Velocidad
 
-This loop counts every pair again after each merge. A production trainer keeps the pair counts and updates only the words that contain the merged pair. The result is the same.
+Este loop cuenta todos los pares de nuevo después de cada merge. Un trainer de producción mantiene los conteos de pares y actualiza solo las palabras que contienen el par fusionado. El resultado es el mismo.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The encoder applies the merge list in training order to new text. The tokenizer lesson in the LLM phase adds pre-tokenization and special tokens around the same merge step.
+El encoder aplica la lista de merges en orden de entrenamiento a texto nuevo. La lección del tokenizer en la fase de LLM agrega pre-tokenización y tokens especiales alrededor de este mismo paso de merge.

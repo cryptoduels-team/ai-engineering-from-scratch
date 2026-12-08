@@ -1,0 +1,78 @@
+{
+  "lesson": "46-gradient-accumulation",
+  "title": "Gradient Accumulation",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la identidad del batch efectivo que expresa la acumulación de gradientes?",
+      "options": [
+        "effective_batch = micro_batch / accum_steps",
+        "effective_batch = world_size únicamente",
+        "effective_batch = micro_batch + accum_steps",
+        "effective_batch = micro_batch * accum_steps"
+      ],
+      "correct": 3,
+      "explanation": "El micro batch es lo que cabe en la memoria; los pasos de acumulación son cuántas pasadas de forward + backward acumulan gradientes en el mismo buffer antes de un paso del optimizador."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué la pérdida debe dividirse entre accum_steps antes del backward en cada micro batch?",
+      "options": [
+        "Hace que la curva de pérdida se vea más bonita",
+        "Evita los NaN",
+        "Se requiere solo para precisión mixta",
+        "PyTorch suma los gradientes en param.grad de forma predeterminada, así que sin la división el gradiente acumulado es N veces demasiado grande y el paso del optimizador es N veces demasiado agresivo"
+      ],
+      "correct": 3,
+      "explanation": "El buffer de acumulación es una suma. Escalar por 1/N en cada micro batch devuelve esa suma a la misma escala que produciría un único backward de batch completo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo se ejecuta el paso del optimizador dentro del bucle de acumulación?",
+      "options": [
+        "Nunca; el optimizador se reemplaza",
+        "Dos veces por ventana, por seguridad",
+        "Después de cada micro batch",
+        "Solo después del último micro batch en la ventana de acumulación"
+      ],
+      "correct": 3,
+      "explanation": "Hacer un paso a mitad de la acumulación contamina cada parámetro del que depende el resto de la ejecución. El paso del optimizador se dispara una vez por batch efectivo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué envuelve el contexto no_sync en una ejecución real con múltiples GPU?",
+      "options": [
+        "El data loader",
+        "Los micro batches no finales, para que el all-reduce de gradientes se dispare solo después del último backward en lugar de N veces",
+        "El paso del optimizador",
+        "La pasada forward"
+      ],
+      "correct": 1,
+      "explanation": "El no_sync de DDP omite la operación colectiva de gradientes. Envolver todos menos el último micro batch convierte N colectivas por paso efectivo en una sola."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué verifica la función equivalence_check en main.py?",
+      "options": [
+        "Que la pérdida converge",
+        "Que los gradientes son cero",
+        "Que un único backward de lote completo y un backward fragmentado en accum_steps con loss / N producen el mismo buffer de gradientes y los mismos parámetros tras el paso, dentro de una pequeña tolerancia",
+        "Que el throughput es constante"
+      ],
+      "correct": 2,
+      "explanation": "El límite de la aserción es una diferencia absoluta máxima por debajo de 1e-4. Sin el escalado de la pérdida, la diferencia se dispara; con el escalado, se queda en el ruido de punto flotante."
+    },
+    {
+      "stage": "post",
+      "question": "Al leer la curva de throughput frente al lote efectivo, ¿qué se mantiene más o menos constante y qué escala?",
+      "options": [
+        "El throughput sube porque el modelo se vuelve más rápido",
+        "Ambas métricas escalan linealmente con accum",
+        "Las muestras por segundo se saturan cerca del límite del hardware, mientras que el tiempo real por paso del optimizador escala linealmente con accum_steps; lo que cae son los pasos del optimizador por segundo",
+        "Las muestras por segundo bajan al aumentar el lote efectivo"
+      ],
+      "correct": 2,
+      "explanation": "Cada micro lote cuesta el mismo forward + backward. La acumulación compra suavizado estadístico por paso del optimizador, no throughput bruto; la curva es una comprobación útil frente a las creencias populares."
+    }
+  ]
+}

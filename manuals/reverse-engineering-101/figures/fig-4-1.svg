@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 486" role="img" aria-labelledby="fig-4-1-title fig-4-1-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-4-1-title">One open and three questions over MCP</title>
-  <desc id="fig-4-1-desc">Four lifelines: the agent, the rea MCP server, the Ghidra client inside rea, and the Java bridge inside analyzeHeadless. open_binary returns in about 1.6 seconds after the provider readiness checks, with no headless import yet. list_procedures makes the client start: a private runtime root, a Unix socket, a hashed copy of the target, then java with AnalyzeHeadless, -import, -readOnly and -deleteProject, then a ping handshake, then one JSON request line and one reply. The Evidence returns after 5 to 7 seconds. procedure_assembly on the same socket takes under 100 ms.</desc>
+  <title id="fig-4-1-title">Una apertura y tres preguntas por MCP</title>
+  <desc id="fig-4-1-desc">Cuatro líneas de vida: el agent, el servidor rea MCP, el client de Ghidra dentro de rea y el bridge de Java dentro de analyzeHeadless. open_binary responde en unos 1.6 segundos tras las comprobaciones de preparación del proveedor, sin import headless todavía. list_procedures hace que el client arranque: una raíz privada de runtime, un socket Unix, una copia hasheada del objetivo, luego java con AnalyzeHeadless, -import, -readOnly y -deleteProject, luego un handshake ping, luego una línea de petición JSON y una respuesta. El Evidence regresa tras 5 a 7 segundos. procedure_assembly sobre el mismo socket toma menos de 100 ms.</desc>
   <defs><marker id="fig-4-1-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker></defs>
   <rect x="48" y="10" width="124" height="30" fill="var(--m-plum-fill, #f4e6ef)" stroke="var(--m-plum-ink, #8a3d72)"/>
   <text x="110" y="28.6" font-size="12" text-anchor="middle" font-weight="700">AGENT</text>
@@ -19,8 +19,8 @@
   <line x1="110" y1="76" x2="259" y2="76" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-4-1-head-ink)"/>
   <rect class="m-knock" x="144.05" y="59.03" width="81.9" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="185" y="70" font-size="11.5" text-anchor="middle">open_binary</text>
-  <rect class="m-knock" x="45.38" y="80.42" width="279.24" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="185" y="91" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">about 1.6 s of readiness checks, no import yet</text>
+  <rect class="m-knock" x="6.77" y="80.42" width="356.46" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="185" y="91" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">unos 1.6 s de comprobaciones de preparación, sin import aún</text>
   <circle cx="24" cy="118" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="24" y="122" font-size="11" text-anchor="middle">2</text>
   <line x1="260" y1="118" x2="111" y2="118" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-4-1-head-ink)"/>
@@ -37,7 +37,7 @@
   <rect class="m-knock" x="307.85" y="185.03" width="54.3" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="335" y="196" font-size="11.5" text-anchor="middle">start()</text>
   <rect class="m-knock" x="242.9" y="206.42" width="184.2" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="335" y="217" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">rea-ghidra-* root, bridge.sock</text>
+  <text x="335" y="217" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">raíz rea-ghidra-*, bridge.sock</text>
   <circle cx="24" cy="244" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="24" y="248" font-size="11" text-anchor="middle">5</text>
   <line x1="410" y1="244" x2="559" y2="244" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-4-1-head-ink)"/>
@@ -50,34 +50,34 @@
   <line x1="560" y1="286" x2="411" y2="286" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-4-1-head-ink)"/>
   <rect class="m-knock" x="457.85" y="269.03" width="54.3" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="485" y="280" font-size="11.5" text-anchor="middle">ping ok</text>
-  <rect class="m-knock" x="372.11" y="290.42" width="225.78" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="485" y="301" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">analysis_complete true, token checked</text>
+  <rect class="m-knock" x="363.2" y="290.42" width="243.6" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="485" y="301" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">analysis_complete true, token verificado</text>
   <circle cx="24" cy="328" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="24" y="332" font-size="11" text-anchor="middle">7</text>
   <line x1="410" y1="328" x2="559" y2="328" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-4-1-head-ink)"/>
   <rect class="m-knock" x="388.85" y="311.03" width="192.3" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="485" y="322" font-size="11.5" text-anchor="middle">{id, token, method, params}</text>
   <rect class="m-knock" x="401.81" y="332.42" width="166.38" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="485" y="343" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">one JSON line on the socket</text>
+  <text x="485" y="343" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una línea JSON en el socket</text>
   <circle cx="24" cy="370" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="24" y="374" font-size="11" text-anchor="middle">8</text>
   <line x1="560" y1="370" x2="411" y2="370" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-4-1-head-ink)"/>
   <rect class="m-knock" x="409.55" y="353.03" width="150.9" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="485" y="364" font-size="11.5" text-anchor="middle">{id, ok true, result}</text>
   <rect class="m-knock" x="410.72" y="374.42" width="148.56" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="485" y="385" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">13 functions, 4 external</text>
+  <text x="485" y="385" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">13 funciones, 4 externas</text>
   <circle cx="24" cy="412" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="24" y="416" font-size="11" text-anchor="middle">9</text>
   <line x1="260" y1="412" x2="111" y2="412" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-4-1-head-ink)"/>
   <rect class="m-knock" x="113" y="395.03" width="144" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="185" y="406" font-size="11.5" text-anchor="middle">Evidence ev_3c6350b2</text>
-  <rect class="m-knock" x="78.05" y="416.42" width="213.9" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="185" y="427" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">5 to 7 s, import plus auto-analysis</text>
+  <rect class="m-knock" x="75.08" y="416.42" width="219.84" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="185" y="427" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">de 5 a 7 s, import más auto-análisis</text>
   <circle cx="24" cy="454" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="24" y="458" font-size="11" text-anchor="middle">10</text>
   <line x1="110" y1="454" x2="259" y2="454" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-4-1-head-ink)"/>
   <rect class="m-knock" x="95.75" y="437.03" width="178.5" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="185" y="448" font-size="11.5" text-anchor="middle">procedure_assembly _grade</text>
-  <rect class="m-knock" x="89.93" y="458.42" width="190.14" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="185" y="469" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">under 100 ms on the same socket</text>
+  <rect class="m-knock" x="81.02" y="458.42" width="207.96" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="185" y="469" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">menos de 100 ms en el mismo socket</text>
 </svg>

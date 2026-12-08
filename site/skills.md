@@ -1,195 +1,195 @@
 # Skills · AI Engineering from Scratch
 
-Canonical page: https://aiengineeringfromscratch.com/skills.html
+Página canónica: https://aiengineeringfromscratch.com/skills.html
 
-Install every skill: `npx skills add rohitg00/ai-engineering-from-scratch`. One skill: add `--skill <name>`. Works with Claude, Cursor, Codex, OpenClaw, Hermes, or any agent that reads SKILL.md.
+Instala todas las skills: `npx skills add rohitg00/ai-engineering-from-scratch`. Una sola skill: añade `--skill <nombre>`. Funciona con Claude, Cursor, Codex, OpenClaw, Hermes o cualquier agente que lea SKILL.md.
 
-## 01 Start
+## 01 Empieza
 
-Use these once, on your first day with the course.
+Úsalas una vez, el primer día con el curso.
 
 ### start-learning (v1.0.0)
 
-Asks about your goals and time, runs the placement quiz, and writes a study plan the other skills follow.
+Pregunta por tus objetivos y tu tiempo, ejecuta el quiz de nivel y escribe un plan de estudio que siguen las demás skills.
 
-- Say: "start learning", "set up the course"
-- Writes: LEARNING.md
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill start-learning`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/start-learning/SKILL.md
+- Di: "start learning", "set up the course"
+- Escribe: LEARNING.md
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill start-learning`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/start-learning/SKILL.md
 
 ### find-your-level (v1.0.0)
 
-A short adaptive quiz that tells you which phase to start in and which lessons you can skip.
+Un quiz corto y adaptativo que te dice en qué fase empezar y qué lecciones puedes saltarte.
 
-- Say: "find my level", "where should I start"
-- Writes: Nothing. It prints a starting point.
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill find-your-level`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/find-your-level/SKILL.md
+- Di: "find my level", "where should I start"
+- Escribe: Nada. Imprime un punto de partida.
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill find-your-level`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/find-your-level/SKILL.md
 
 ### course-guide (v1.0.0)
 
-Give it a topic, a question, or an error. It names the lessons that teach it and the next command to run.
+Dale un tema, una pregunta o un error. Nombra las lecciones que lo enseñan y el siguiente comando a ejecutar.
 
-- Say: "which lesson covers RAG", "I am stuck on attention"
-- Writes: Nothing. It points you to lessons.
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill course-guide`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/course-guide/SKILL.md
+- Di: "which lesson covers RAG", "I am stuck on attention"
+- Escribe: Nada. Te señala lecciones.
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill course-guide`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/course-guide/SKILL.md
 
-## 02 Learn and practise
+## 02 Aprende y practica
 
-Use these every session. They read and update your plan.
+Úsalas en cada sesión. Leen y actualizan tu plan.
 
 ### learn (v1.0.0)
 
-Teaches your next lesson section by section in the terminal, asks questions, and records what you finished.
+Enseña tu siguiente lección sección por sección en el terminal, hace preguntas y registra lo que terminaste.
 
-- Say: "/learn", "teach me the next lesson"
-- Writes: LEARNING.md
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill learn`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/learn/SKILL.md
+- Di: "/learn", "teach me the next lesson"
+- Escribe: LEARNING.md
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill learn`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/learn/SKILL.md
 
 ### lesson-screen (v1.0.0)
 
-Opens a screen in your browser next to the terminal. It shows the lesson figure for each step and traces the code with real values. It also builds a figure for your lesson while you learn, from a blueprint to a 3D model. After the quiz, it writes a practice page with a timed drill and spaced review. Without a local browser, it gives you the lesson page instead.
+Abre una pantalla en tu navegador junto al terminal. Muestra la figura de la lección en cada paso y traza el código con valores reales. También construye una figura para tu lección mientras aprendes, de un blueprint a un modelo 3D. Tras el quiz, escribe una página de práctica con un ejercicio cronometrado y repaso espaciado. Sin un navegador local, te da la página de la lección.
 
-- Say: "open the lesson screen", "build a figure for this lesson"
-- Writes: A .lesson-screen folder with each screen it showed
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill lesson-screen`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/lesson-screen/SKILL.md
+- Di: "open the lesson screen", "build a figure for this lesson"
+- Escribe: Una carpeta .lesson-screen con cada pantalla que mostró
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill lesson-screen`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/lesson-screen/SKILL.md
 
 ### check-understanding (v1.0.0)
 
-Quizzes you on a phase and tells you which lessons to read again before you move on.
+Te hace un quiz de una fase y te dice qué lecciones releer antes de seguir.
 
-- Say: "quiz me on phase 3", "check my understanding"
-- Writes: Nothing. It prints your score and what to review.
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill check-understanding`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/check-understanding/SKILL.md
+- Di: "quiz me on phase 3", "check my understanding"
+- Escribe: Nada. Imprime tu puntuación y qué repasar.
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill check-understanding`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/check-understanding/SKILL.md
 
 ### build-project (v1.0.0)
 
-Guides one stage of a course project per session. It gives hints only. You write the code and run the stage grader.
+Guía una etapa de un proyecto del curso por sesión. Solo da pistas. Tú escribes el código y ejecutas el corrector de la etapa.
 
-- Say: "build a project", "continue my project"
-- Writes: PROJECTS-LEARNING.md
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill build-project`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/build-project/SKILL.md
+- Di: "build a project", "continue my project"
+- Escribe: PROJECTS-LEARNING.md
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill build-project`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/build-project/SKILL.md
 
-## 03 Focused paths
+## 03 Rutas enfocadas
 
-Use these to study one topic lesson by lesson.
+Úsalas para estudiar un tema lección a lección.
 
 ### learn-mcp (v1.0.0)
 
-One lesson at a time through the Model Context Protocol path: clients, servers, transports, security, gateways, and conformance.
+Una lección cada vez por la ruta del Model Context Protocol: clientes, servidores, transports, seguridad, gateways y conformidad.
 
-- Say: "teach me MCP", "continue the MCP path"
-- Writes: MCP-LEARNING.md
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill learn-mcp`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/learn-mcp/SKILL.md
+- Di: "teach me MCP", "continue the MCP path"
+- Escribe: MCP-LEARNING.md
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill learn-mcp`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/learn-mcp/SKILL.md
 
 ### learn-agent-skills (v1.0.0)
 
-One lesson at a time through the Agent Skills path: write, find, run, secure, test, package, and port skills.
+Una lección cada vez por la ruta de Agent Skills: escribir, encontrar, ejecutar, asegurar, testear, empaquetar y portar skills.
 
-- Say: "teach me agent skills", "continue the skills path"
-- Writes: AGENT-SKILLS-LEARNING.md
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill learn-agent-skills`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/learn-agent-skills/SKILL.md
+- Di: "teach me agent skills", "continue the skills path"
+- Escribe: AGENT-SKILLS-LEARNING.md
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill learn-agent-skills`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/learn-agent-skills/SKILL.md
 
 ### learn-reverse-engineering (v1.0.0)
 
-One lesson at a time through the Reverse Engineering path: read a compiled program you built, decode it, lift it, record evidence, and prove a rebuild equal.
+Una lección cada vez por la ruta de Reverse Engineering: leer un programa compilado que construiste, decodificarlo, extraerlo, registrar evidencia y demostrar una reconstrucción igual.
 
-- Say: "teach me reverse engineering", "continue the reverse engineering path"
-- Writes: REVERSE-ENGINEERING-LEARNING.md
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill learn-reverse-engineering`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/learn-reverse-engineering/SKILL.md
+- Di: "teach me reverse engineering", "continue the reverse engineering path"
+- Escribe: REVERSE-ENGINEERING-LEARNING.md
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill learn-reverse-engineering`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/learn-reverse-engineering/SKILL.md
 
-## 04 Certification prep
+## 04 Preparación de certificaciones
 
-Use these to prepare for an exam with lessons, labs, and timed practice.
+Úsalas para prepararte para un examen con lecciones, labs y práctica cronometrada.
 
 ### claude-certification (v1.0.0)
 
-Tutor for the four independent Claude certification tracks: choose a track, learn lesson by lesson, run labs, and take practice exams.
+Tutor para las cuatro vías independientes de certificación de Claude: elige una vía, aprende lección a lección, ejecuta labs y haz exámenes de práctica.
 
-- Say: "prepare for the Claude certification", "resume my certification"
-- Writes: CLAUDE-CERTIFICATION.md
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill claude-certification`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/claude-certification/SKILL.md
+- Di: "prepare for the Claude certification", "resume my certification"
+- Escribe: CLAUDE-CERTIFICATION.md
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill claude-certification`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/claude-certification/SKILL.md
 
 ### mcpa-certification (v1.0.0)
 
-Tutor for the Model Context Protocol Associate exam: lessons, practical labs, and practice questions with feedback.
+Tutor para el examen Model Context Protocol Associate: lecciones, labs prácticos y preguntas de práctica con feedback.
 
-- Say: "prepare for MCPA", "MCPA practice exam"
-- Writes: MCPA-CERTIFICATION.md
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill mcpa-certification`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/mcpa-certification/SKILL.md
+- Di: "prepare for MCPA", "MCPA practice exam"
+- Escribe: MCPA-CERTIFICATION.md
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill mcpa-certification`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/mcpa-certification/SKILL.md
 
-## 05 Interview practice
+## 05 Práctica de entrevista
 
-Use this to practise for an AI engineering interview, one question or one incident at a time.
+Úsala para practicar una entrevista de ingeniería de IA, una pregunta o un incidente cada vez.
 
 ### interview-prep (v1.0.0)
 
-Asks one interview question or one incident scenario and waits for your answer. Then it grades the answer against the interview bank, asks follow-ups one at a time, and sends each gap to the lesson or manual section that teaches it.
+Hace una pregunta de entrevista o un escenario de incidente y espera tu respuesta. Luego califica la respuesta contra el banco de entrevistas, hace preguntas de seguimiento de una en una y envía cada hueco a la lección o sección del manual que la enseña.
 
-- Say: "mock interview", "run an incident scenario"
-- Writes: INTERVIEW-LEARNING.md
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill interview-prep`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/interview-prep/SKILL.md
+- Di: "mock interview", "run an incident scenario"
+- Escribe: INTERVIEW-LEARNING.md
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill interview-prep`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/interview-prep/SKILL.md
 
-## 06 Make figures and manuals
+## 06 Crea figuras y manuales
 
-Use these to make figures and manuals that match this site.
+Úsalas para crear figuras y manuales que encajen con este sitio.
 
 ### course-style (v1.0.0)
 
-Colours for light and dark, fonts, figure labels, and the plain technical English rules. The other skills in this group read it.
+Colores para claro y oscuro, fuentes, etiquetas de figuras y las reglas de inglés técnico sencillo. Las demás skills de este grupo la leen.
 
-- Say: "use the course style", "check this text for plain English"
-- Writes: Nothing. Other skills read it.
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill course-style`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/course-style/SKILL.md
+- Di: "use the course style", "check this text for plain English"
+- Escribe: Nada. Las demás skills la leen.
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill course-style`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/course-style/SKILL.md
 
 ### blueprint-figure (v1.0.0)
 
-Static SVG figures for lessons, READMEs, and manuals. It has nine figure kinds, colour rules, and checks for label size and overlap.
+Figuras SVG estáticas para lecciones, READMEs y manuales. Tiene nueve tipos de figura, reglas de color y comprobaciones de tamaño y solape de etiquetas.
 
-- Say: "draw a figure of the request path", "make FIG_012 for this lesson"
-- Writes: An SVG file
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill blueprint-figure`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/blueprint-figure/SKILL.md
+- Di: "draw a figure of the request path", "make FIG_012 for this lesson"
+- Escribe: Un archivo SVG
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill blueprint-figure`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/blueprint-figure/SKILL.md
 
 ### motion-figure (v1.1.0)
 
-Animated and interactive figures: SVG animations, slider widgets, figures with controls and a computed result, and dither bands like the one at the top of this page.
+Figuras animadas e interactivas: animaciones SVG, widgets con slider, figuras con controles y un resultado calculado, y bandas dither como la del principio de esta página.
 
-- Say: "animate this concept", "show how this system works"
-- Writes: A lesson figure, a standalone figure, or a dither band
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill motion-figure`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/motion-figure/SKILL.md
+- Di: "animate this concept", "show how this system works"
+- Escribe: Una figura de lección, una figura independiente o una banda dither
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill motion-figure`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/motion-figure/SKILL.md
 
 ### isometric-explainer (v1.0.0)
 
-An interactive isometric machine that shows a process step by step. A tested state model drives it. Controls let you break a part and see what fails.
+Una máquina isométrica interactiva que muestra un proceso paso a paso. La gobierna un modelo de estados testeado. Los controles permiten romper una parte y ver qué falla.
 
-- Say: "explain how a cache evicts entries as a machine", "make an isometric explainer for this lesson"
-- Writes: A standalone HTML page and its source
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill isometric-explainer`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/isometric-explainer/SKILL.md
+- Di: "explain how a cache evicts entries as a machine", "make an isometric explainer for this lesson"
+- Escribe: Una página HTML independiente y su fuente
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill isometric-explainer`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/isometric-explainer/SKILL.md
 
 ### write-manual (v1.1.0)
 
-A long manual about one tool at one pinned version, with sources, a table of contents, offline captures of every listing, figures, and an audit.
+Un manual largo sobre una herramienta en una versión fijada, con fuentes, índice, capturas offline de cada listado, figuras y una auditoría.
 
-- Say: "write a manual for this tool", "start a 101 manual"
-- Writes: A manual folder: manual.json, sections, figures, captures
-- Install: `npx skills add rohitg00/ai-engineering-from-scratch --skill write-manual`
-- Source: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/write-manual/SKILL.md
+- Di: "write a manual for this tool", "start a 101 manual"
+- Escribe: Una carpeta de manual: manual.json, secciones, figuras, capturas
+- Instala: `npx skills add rohitg00/ai-engineering-from-scratch --skill write-manual`
+- Fuente: https://github.com/rohitg00/ai-engineering-from-scratch/blob/main/skills/write-manual/SKILL.md
 
-## 07 Lesson artifacts
+## 07 Artefactos de lecciones
 
-409 skills and 100 prompts live under `phases/**/outputs/`. Install with `python3 scripts/install_skills.py <target> --phase <n>` or `--tag <tag>`.
+409 skills y 100 prompts viven en `phases/**/outputs/`. Instala con `python3 scripts/install_skills.py <target> --phase <n>` o `--tag <tag>`.

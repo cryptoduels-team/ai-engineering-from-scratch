@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" role="img" aria-labelledby="fig-5-3-title fig-5-3-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-5-3-title">Crash trials that charged the order twice</title>
-  <desc id="fig-5-3-desc">A grid of dots, one dot per trial, for six rows of saver and durability mode and five kill points, in two panels. The left panel is the graph on the Mac with no model, five trials per cell: 80 of 150 ran the effect twice. The right panel is the Qwen3 4B agent on the x86 server guest with no key, one bar of twenty trials per cell with the count that charged twice: 331 of 560 killed trials charged twice. Every kill inside the tool charged twice, and sync with a kill after the step charged once.</desc>
-  <text x="140" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">GRAPH, THE MAC, NO MODEL</text>
+  <title id="fig-5-3-title">Intentos de crash que cobraron la orden dos veces</title>
+  <desc id="fig-5-3-desc">Una cuadrícula de puntos, un punto por intento, para seis filas de saver y modo de durabilidad y cinco puntos de kill, en dos paneles. El panel izquierdo es el grafo en el Mac sin modelo, cinco intentos por celda: 80 de 150 corrieron el efecto dos veces. El panel derecho es el agent Qwen3 4B en el guest servidor x86 sin key, una barra de veinte intentos por celda con el conteo que cobró dos veces: 331 de 560 intentos matados cobraron dos veces. Cada kill dentro de la tool cobró dos veces, y sync con un kill después del step cobró una vez.</desc>
+  <text x="140" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">GRAFO, EL MAC, SIN MODELO</text>
   <text x="164" y="42" font-size="11" text-anchor="middle" font-weight="700">1</text>
   <text x="212" y="42" font-size="11" text-anchor="middle" font-weight="700">2</text>
   <text x="260" y="42" font-size="11" text-anchor="middle" font-weight="700">3</text>
@@ -269,11 +269,11 @@
   <line x1="20" y1="141" x2="620" y2="141" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="5 4"/>
   <text x="20" y="264" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">1 before_tool   2 inside_tool   3 before_put_writes   4 before_put   5 after_tool</text>
   <circle cx="26" cy="290" r="3.2" fill="var(--m-rose-ink, #b0344d)"/>
-  <text x="36" y="294" font-size="11" class="m-serif" fill="var(--m-rose-ink, #b0344d)">charged twice</text>
+  <text x="36" y="294" font-size="11" class="m-serif" fill="var(--m-rose-ink, #b0344d)">cobró dos veces</text>
   <circle cx="140" cy="290" r="3.2" fill="var(--m-teal-ink, #18696a)"/>
-  <text x="150" y="294" font-size="11" class="m-serif" fill="var(--m-teal-ink, #18696a)">charged once</text>
+  <text x="150" y="294" font-size="11" class="m-serif" fill="var(--m-teal-ink, #18696a)">cobró una vez</text>
   <circle cx="250" cy="290" r="2.8" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
-  <text x="260" y="294" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">not killed, exit mode never reached it</text>
-  <text x="20" y="318" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Totals: graph 80 of 150, agent 331 of 560 killed with no key.</text>
-  <text x="20" y="334" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Keyed on the thread and order id: graph 0 of 150, agent 0 of 140 killed.</text>
+  <text x="260" y="294" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">sin matar, modo exit nunca lo alcanzó</text>
+  <text x="20" y="318" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Totales: grafo 80 de 150, agent 331 de 560 matados sin key.</text>
+  <text x="20" y="334" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Con key en thread y order id: grafo 0 de 150, agent 0 de 140 matados.</text>
 </svg>

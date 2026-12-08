@@ -1,51 +1,51 @@
-Logistic regression is a linear model with a sigmoid on the output. The output is the probability of class 1. Gradient descent on the binary cross-entropy loss trains it. The same loss and gradient return in every neural network classifier with two classes.
+La regresión logística es un modelo lineal con una sigmoid en la salida. La salida es la probabilidad de la clase 1. El descenso de gradiente sobre la pérdida de entropía cruzada binaria la entrena. La misma pérdida y el mismo gradiente reaparecen en todo clasificador de red neuronal con dos clases.
 
-## Task
+## Tarea
 
-Write four functions.
+Escribe cuatro funciones.
 
-1. `sigmoid(z)` returns $\sigma(z) = 1 / (1 + e^{-z})$ for each element of `z`.
-2. `compute_loss(X, y, w, b)` returns the mean binary cross-entropy of the model $p = \sigma(X w + b)$.
-3. `compute_gradients(X, y, w, b)` returns `(dw, db)`, the gradient of that mean loss with respect to `w` and `b`.
-4. `fit(X, y, learning_rate, epochs)` trains the model with full batch gradient descent and returns `(w, b, loss_history)`.
+1. `sigmoid(z)` devuelve $\sigma(z) = 1 / (1 + e^{-z})$ para cada elemento de `z`.
+2. `compute_loss(X, y, w, b)` devuelve la entropía cruzada binaria media del modelo $p = \sigma(X w + b)$.
+3. `compute_gradients(X, y, w, b)` devuelve `(dw, db)`, el gradiente de esa pérdida media respecto de `w` y `b`.
+4. `fit(X, y, learning_rate, epochs)` entrena el modelo con descenso de gradiente por lote completo y devuelve `(w, b, loss_history)`.
 
-The loss of one example is $-[y \log p + (1 - y) \log(1 - p)]$. With $z = x \cdot w + b$, the same value is $\log(1 + e^z) - y z$. The loss is the mean over the `n` examples.
+La pérdida de un ejemplo es $-[y \log p + (1 - y) \log(1 - p)]$. Con $z = x \cdot w + b$, el mismo valor es $\log(1 + e^z) - y z$. La pérdida es la media sobre los `n` ejemplos.
 
-The gradients are $dw = X^T (p - y) / n$ and $db = \frac{1}{n} \sum_i (p_i - y_i)$.
+Los gradientes son $dw = X^T (p - y) / n$ y $db = \frac{1}{n} \sum_i (p_i - y_i)$.
 
-`fit` starts with `w` as a zero vector and `b = 0.0`. Each epoch does these steps:
+`fit` empieza con `w` como vector de ceros y `b = 0.0`. Cada época hace estos pasos:
 
-1. Compute `(dw, db)` at the current `w` and `b`.
-2. Move `w` and `b` one step against their gradients. The step is `learning_rate` times the gradient.
-3. Append the loss at the new `w` and `b` to `loss_history`.
+1. Calcula `(dw, db)` en el `w` y `b` actuales.
+2. Mueve `w` y `b` un paso en contra de sus gradientes. El paso es `learning_rate` por el gradiente.
+3. Añade a `loss_history` la pérdida en el `w` y `b` nuevos.
 
-Large values of $|z|$ overflow `np.exp`. The sigmoid and the loss must be correct for any finite `z`. Do not clip the probabilities.
+Valores grandes de $|z|$ desbordan `np.exp`. La sigmoid y la pérdida deben ser correctas para cualquier `z` finito. No recortes las probabilidades.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `z` | float array | any shape | the input of `sigmoid` |
-| `X` | float array | `(n, d)` | one example in each row |
-| `y` | float array | `(n,)` | the label of each example, 0.0 or 1.0 |
-| `w` | float array | `(d,)` | the weights |
-| `b` | float | scalar | the bias |
-| `learning_rate` | float | scalar | the step size |
-| `epochs` | int | scalar | the number of gradient steps, 0 or more |
+| `z` | array float | cualquier forma | la entrada de `sigmoid` |
+| `X` | array float | `(n, d)` | un ejemplo en cada fila |
+| `y` | array float | `(n,)` | la etiqueta de cada ejemplo, 0.0 o 1.0 |
+| `w` | array float | `(d,)` | los pesos |
+| `b` | float | escalar | el sesgo |
+| `learning_rate` | float | escalar | el tamaño de paso |
+| `epochs` | int | escalar | el número de pasos de gradiente, 0 o más |
 
-- `sigmoid` returns a float array with the shape of `z`.
-- `compute_loss` returns a Python `float`.
-- `compute_gradients` returns a float array of shape `(d,)` and a Python `float`.
-- `fit` returns a float array of shape `(d,)`, a Python `float` and a list of `epochs` floats.
+- `sigmoid` devuelve un array float con la forma de `z`.
+- `compute_loss` devuelve un `float` de Python.
+- `compute_gradients` devuelve un array float de forma `(d,)` y un `float` de Python.
+- `fit` devuelve un array float de forma `(d,)`, un `float` de Python y una lista de `epochs` floats.
 
-## Constraints
+## Restricciones
 
-- `1 <= n <= 1000` and `1 <= d <= 50`.
-- `z` can be any finite float, also values such as `1000.0` and `-1000.0`.
-- Do not change the input arrays.
-- Use numpy only.
+- `1 <= n <= 1000` y `1 <= d <= 50`.
+- `z` puede ser cualquier float finito, también valores como `1000.0` y `-1000.0`.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 sigmoid(np.array([-2.0, 0.0, 2.0, 1000.0, -1000.0]))

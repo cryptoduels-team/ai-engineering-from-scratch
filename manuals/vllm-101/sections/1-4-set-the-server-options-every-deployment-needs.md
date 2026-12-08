@@ -1,92 +1,92 @@
-# Set the server options every deployment needs
+# Fija las opciones de servidor que todo despliegue necesita
 
-> A handful of server options decide who can reach the server, what name clients send, and what the log keeps.
+> Un puñado de opciones de servidor decide quién puede llegar al servidor, qué nombre envían los clientes, y qué guarda el log.
 
-Your first server works, and now other programs must call it. When you finish this section, you can set the address, the model name, the API key, the chat template, and the logging.
+Tu primer servidor funciona, y ahora otros programas deben llamarlo. Al terminar esta sección puedes fijar la dirección, el nombre del modelo, la API key, el chat template, y el logging.
 
-We did not measure the speed of these options. We checked the address, the model name, the API key, the YAML file, and the removed log flag on an L4 with the small Qwen3-0.6B. The rest comes from the vLLM documentation and the source at 0.31.0.
+No medimos la velocidad de estas opciones. Comprobamos la dirección, el nombre del modelo, la API key, el archivo YAML, y el flag de log eliminado en una L4 con el Qwen3-0.6B pequeño. El resto viene de la documentación de vLLM y del código fuente en 0.31.0.
 
-## Pick the address and the port
+## Elige la dirección y el puerto
 
-| Option | Default at 0.31.0 | Set it when |
+| Opción | Valor por defecto en 0.31.0 | Fíjala cuando |
 |---|---|---|
-| `--host` | not set, so the server listens on every network interface | the server must answer only one interface, such as `127.0.0.1` for a local test |
-| `--port` | 8000 | another program holds port 8000, or you run two servers on one machine |
+| `--host` | sin fijar, así que el servidor escucha en toda interfaz de red | el servidor debe responder solo en una interfaz, como `127.0.0.1` para una prueba local |
+| `--port` | 8000 | otro programa ocupa el puerto 8000, o corres dos servidores en una máquina |
 
-The default listens on every interface, so other machines on the network can reach the server. For a test on your own machine, set `--host 127.0.0.1`.
+El valor por defecto escucha en toda interfaz, así que otras máquinas de la red pueden llegar al servidor. Para una prueba en tu propia máquina, fija `--host 127.0.0.1`.
 
-## Give the model a stable name
+## Dale al modelo un nombre estable
 
-By default, the model name in the API is the name you passed to `vllm serve`, such as `Qwen/Qwen3-8B`. Clients must send that exact name. `--served-model-name` sets the name that clients use instead:
+Por defecto, el nombre del modelo en la API es el nombre que pasaste a `vllm serve`, como `Qwen/Qwen3-8B`. Los clientes deben enviar ese nombre exacto. `--served-model-name` fija el nombre que usan los clientes en su lugar:
 
 ```bash
 vllm serve Qwen/Qwen3-8B --served-model-name chat
 ```
 
-Clients now send `"model": "chat"`. You can then move to a new checkpoint without a change in the clients. The name also labels the metrics as `model_name`. If you give more than one name, the server answers to each of them.
+Los clientes ahora envían `"model": "chat"`. Puedes mudarte a un checkpoint nuevo sin un cambio en los clientes. El nombre también etiqueta las métricas como `model_name`. Si das más de un nombre, el servidor responde a cada uno.
 
-## Require an API key
+## Exige una API key
 
-`--api-key` makes the server require the key in the `Authorization` header. You can also set it with the `VLLM_API_KEY` environment variable, which keeps the key out of the process list.
+`--api-key` hace que el servidor exija la key en el encabezado `Authorization`. También puedes fijarla con la variable de entorno `VLLM_API_KEY`, que mantiene la key fuera de la lista de procesos.
 
-Stop any server that already runs on port 8000. Then start the server with a key in the first terminal:
+Detén cualquier servidor que ya corra en el puerto 8000. Luego arranca el servidor con una key en el primer terminal:
 
 ```bash
 VLLM_API_KEY=change-me vllm serve Qwen/Qwen3-8B --host 127.0.0.1 2>&1 | tee server.log
 ```
 
-When the server is ready, send a request with the key from a second terminal:
+Cuando el servidor esté listo, envía una petición con la key desde un segundo terminal:
 
 ```bash
 curl http://localhost:8000/v1/models -H "Authorization: Bearer change-me"
 ```
 
-The key protects only the routes under `/v1`, `/v2`, `/inference`, and `/cohere`. Other routes on the same port, such as `/invocations`, `/metrics`, and `/health`, stay open. We checked this on an L4. Without the key, `/v1/models` returned 401. `/health` and `/metrics` returned 200, and so did a chat request to `/invocations`.
+La key protege solo las rutas bajo `/v1`, `/v2`, `/inference`, y `/cohere`. Otras rutas en el mismo puerto, como `/invocations`, `/metrics`, y `/health`, quedan abiertas. Comprobamos esto en una L4. Sin la key, `/v1/models` regresó 401. `/health` y `/metrics` regresaron 200, y lo mismo hizo una petición de chat a `/invocations`.
 
-So the key does not make the server safe on a public network. Put a gateway in front of it, as [the production page](#s-run-vllm-in-production) says.
+Así que la key no vuelve seguro al servidor en una red pública. Pon un gateway delante de él, como dice [la página de producción](#s-run-vllm-in-production).
 
-## Fix the chat template
+## Arregla el chat template
 
-vLLM formats chat messages with the chat template from the model repository. Some repositories have no template or a wrong one. Then the model sees a badly formatted prompt and answers poorly.
+vLLM formatea los mensajes de chat con el chat template del repositorio del modelo. Algunos repositorios no tienen template o tienen uno equivocado. Entonces el modelo ve un prompt mal formateado y responde mal.
 
-`--chat-template` takes a file path or the template text. `--default-chat-template-kwargs` sets template values for every request, such as `'{"enable_thinking": false}'` for Qwen3. A request can still set its own `chat_template_kwargs`. [The reasoning models page](#s-serve-reasoning-models) uses this for Qwen3.
+`--chat-template` toma una ruta de archivo o el texto del template. `--default-chat-template-kwargs` fija valores del template para cada petición, como `'{"enable_thinking": false}'` para Qwen3. Una petición aún puede fijar sus propios `chat_template_kwargs`. [La página de modelos de razonamiento](#s-serve-reasoning-models) usa esto para Qwen3.
 
-## Control what the log keeps
+## Controla lo que guarda el log
 
-| Option | Default | What it does |
+| Opción | Valor por defecto | Qué hace |
 |---|---|---|
-| `--enable-log-requests` | off | writes one line for each request, with its ID and parameters |
-| `--max-log-len` | no limit | cuts the prompt text in those lines to this many characters |
-| `VLLM_LOGGING_LEVEL` | `INFO` | sets the vLLM log level, such as `DEBUG` for a hard problem |
-| `--uvicorn-log-level` | `info` | sets the log level of the HTTP server |
-| `--disable-uvicorn-access-log` | off | removes the line for each HTTP request, such as each `/health` probe |
+| `--enable-log-requests` | off | escribe una línea por cada petición, con su ID y sus parámetros |
+| `--max-log-len` | sin límite | corta el texto del prompt en esas líneas a esta cantidad de caracteres |
+| `VLLM_LOGGING_LEVEL` | `INFO` | fija el nivel de log de vLLM, como `DEBUG` para un problema difícil |
+| `--uvicorn-log-level` | `info` | fija el nivel de log del servidor HTTP |
+| `--disable-uvicorn-access-log` | off | elimina la línea de cada petición HTTP, como cada sondas `/health` |
 
-With `--enable-log-requests` at the `DEBUG` level, the request lines include the prompt. Do not use that setting on a server that handles private data.
+Con `--enable-log-requests` en el nivel `DEBUG`, las líneas de petición incluyen el prompt. No uses esa configuración en un servidor que maneja datos privados.
 
-Older releases had a `--disable-log-requests` flag. At 0.31.0 that flag does not exist, and the request lines are off unless you turn them on.
+Versiones anteriores tenían un flag `--disable-log-requests`. En 0.31.0 ese flag no existe, y las líneas de petición están apagadas salvo que las enciendas.
 
-## Turn off usage statistics
+## Apaga las estadísticas de uso
 
-vLLM sends anonymous usage data about the hardware and the model configuration by default. To turn it off, set `VLLM_NO_USAGE_STATS=1` or `DO_NOT_TRACK=1` in the environment of the server.
+vLLM envía datos anónimos de uso sobre el hardware y la configuración del modelo por defecto. Para apagarlo, fija `VLLM_NO_USAGE_STATS=1` o `DO_NOT_TRACK=1` en el entorno del servidor.
 
-## Keep the options in a file
+## Guarda las opciones en un archivo
 
-`vllm serve --config config.yaml` reads the options from a YAML file. Each key is the long name of a flag without the two dashes, such as `served-model-name: chat`. An option on the command line wins over the same option in the file.
+`vllm serve --config config.yaml` lee las opciones de un archivo YAML. Cada clave es el nombre largo de un flag sin los dos guiones, como `served-model-name: chat`. Una opción en la línea de comandos gana sobre la misma opción en el archivo.
 
-## Check the options
+## Comprueba las opciones
 
-Read the `non-default args` line near the top of the log. It lists every option that you changed from its default:
+Lee la línea `non-default args` cerca del inicio del log. Lista cada opción que cambiaste desde su valor por defecto:
 
 ```bash
 grep "non-default args" server.log
 ```
 
-Then call `/v1/models` with and without the key. Without it, the server returns HTTP 401.
+Luego llama `/v1/models` con y sin la key. Sin ella, el servidor regresa HTTP 401.
 
 ```takeaways
-- Set --host to 127.0.0.1 for a local test, because the default listens on every interface.
-- Set --served-model-name, so clients keep one name across checkpoints.
-- Use an API key and a gateway, because the key protects only some routes.
+- Fija --host en 127.0.0.1 para una prueba local, porque el valor por defecto escucha en toda interfaz.
+- Fija --served-model-name, para que los clientes conserven un nombre a través de checkpoints.
+- Usa una API key y un gateway, porque la key protege solo algunas rutas.
 ```
 
 Sources: vLLM documentation at v0.31.0 (docs/configuration/serve_args.md, docs/usage/usage_stats.md, docs/usage/security.md, docs/usage/troubleshooting.md), the vLLM source at v0.31.0 (vllm/entrypoints/launchers/cli_args.py, vllm/entrypoints/launchers/launcher.py, vllm/engine/arg_utils.py, vllm/config/model.py, vllm/envs.py), capture/gpu/out-gb10/server-load-vllm.log, capture/gpu/out-l4/livecheck-2026-10-22.txt.

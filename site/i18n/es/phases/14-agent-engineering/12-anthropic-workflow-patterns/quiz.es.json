@@ -1,0 +1,90 @@
+{
+  "lesson": "12-anthropic-workflow-patterns",
+  "title": "Anthropic's Workflow Patterns: Simple Over Complex",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cómo distingue Anthropic un flujo de trabajo de un agente?",
+      "options": [
+        "Los flujos de trabajo son grafos predefinidos que pertenecen al ingeniero; los agentes son dirección dinámica de herramientas que pertenece al modelo",
+        "Los flujos de trabajo son sin estado; los agentes tienen estado",
+        "Los flujos de trabajo se ejecutan en CPUs; los agentes necesitan GPUs",
+        "Los flujos de trabajo usan embeddings; los agentes usan herramientas"
+      ],
+      "correct": 0,
+      "explanation": "Flujo de trabajo = ruta de código predefinida que pertenece al ingeniero; agente = el modelo es quien posee el grafo."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son las tres capacidades del LLM aumentado que sustentan los cinco patrones?",
+      "options": [
+        "Búsqueda (recuperación), herramientas (acciones), memoria (persistencia)",
+        "Vector, KV, grafo",
+        "Planificar, ejecutar, reflexionar",
+        "Embeddings, ajuste fino, RAG"
+      ],
+      "correct": 0,
+      "explanation": "La unidad atómica es un LLM con recuperación, herramientas y memoria conectadas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál NO es uno de los cinco patrones de flujo de trabajo de Anthropic?",
+      "options": [
+        "Evaluador-optimizador",
+        "Destilación de gradientes",
+        "Encadenamiento de prompts",
+        "Enrutamiento"
+      ],
+      "correct": 1,
+      "explanation": "Los cinco son encadenamiento de prompts, enrutamiento, paralelización, orquestador-trabajadores y evaluador-optimizador. La destilación de gradientes es un concepto de entrenamiento."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles son las dos formas que toma la paralelización?",
+      "options": [
+        "Síncrona y asíncrona",
+        "Con estado y sin estado",
+        "Caliente y fría",
+        "Seccionamiento (diferentes fragmentos) y votación (el mismo prompt N veces, con agregación)"
+      ],
+      "correct": 3,
+      "explanation": "La paralelización es seccionamiento o votación; ambas hacen N llamadas en paralelo y agregan los resultados."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál patrón de flujo de trabajo generaliza Self-Refine?",
+      "options": [
+        "Orquestador-trabajadores",
+        "Evaluador-optimizador",
+        "Encadenamiento de prompts",
+        "Enrutamiento"
+      ],
+      "correct": 1,
+      "explanation": "Evaluator-optimizer es el nombre que usa Anthropic para el patrón iterativo Self-Refine / CRITIC."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo superan los flujos de trabajo a los agentes, según la lección?",
+      "options": [
+        "Siempre",
+        "Solo en GPU",
+        "En tareas predecibles, con costos o requisitos de cumplimiento acotados, donde el grafo se puede enumerar y auditar",
+        "Solo para chat"
+      ],
+      "correct": 2,
+      "explanation": "Los flujos de trabajo son más baratos, más fáciles de depurar y auditables; elígelos cuando los pasos se puedan conocer."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es el punto de partida recomendado por defecto en la lección?",
+      "options": [
+        "Un framework multiagente",
+        "Hacer ajuste fino del modelo",
+        "Construir un MCTS personalizado",
+        "Llamadas directas a la API; agrega frameworks solo cuando el estado duradero, la concurrencia de actores o el plantillado de roles justifiquen su costo"
+      ],
+      "correct": 3,
+      "explanation": "Schluntz y Zhang: empieza de forma simple; agrega complejidad del framework solo cuando esté justificada."
+    }
+  ]
+}

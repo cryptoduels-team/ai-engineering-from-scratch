@@ -16,55 +16,55 @@ related: [multi-agent/why-a-fresh-context-wins]
 updated: 2026-11-03
 ---
 
-In a lead-and-workers research system, two workers answered overlapping sub-questions with numbers that contradict each other. The final report contains one of the numbers and no mention of the other. The user found the second number in a source and asks why the report hid it. Where did the system fail, and what do you change?
+En un sistema de investigación de lead-and-workers, dos workers respondieron sub-preguntas solapadas con números que se contradicen. El reporte final contiene uno de los números y ninguna mención del otro. El usuario encontró el segundo número en una fuente y pregunta por qué el reporte lo escondió. ¿Dónde falló el sistema, y qué cambias?
 
-## Short answer
+## Respuesta corta
 
-The lead resolved a synthesis conflict by picking one side in silence, which the lesson calls the worst failure in this pattern, because the user never learns that a disagreement happened. Two upstream causes made it likely: the decomposition gave two workers the same ground, and no worker had a scope that stopped it from drifting into the other's territory. The fix is a lead that detects contradiction between worker outputs and either re-asks with a narrower question or writes the disagreement into the answer, plus provenance on every synthesized claim.
+El lead resolvió un conflicto de síntesis escogiendo un lado en silencio, lo cual la lección llama el peor fallo de este patrón, porque el usuario nunca aprende que ocurrió un desacuerdo. Dos causas aguas abajo lo hicieron probable: la descomposición le dio a dos workers el mismo terreno, y ningún worker tenía un scope que lo impidiera derivar al territorio del otro. El arreglo es un lead que detecta contradicción entre los outputs de los workers y o bien re-pregunta con una pregunta más estrecha o escribe el desacuerdo en la respuesta, más procedencia en cada claim sintetizado.
 
-## Full answer
+## Respuesta completa
 
-### Three failure modes in the pattern
+### Tres failure modes del patrón
 
-| Failure | What happened here |
+| Fallo | Qué pasó aquí |
 |---|---|
-| The lead hallucinates the plan | Sub-questions overlapped, so two workers researched the same fact |
-| Workers over-explore | A worker without a scope boundary drifted past its question into another's |
-| Synthesis conflict | Two contradictory facts arrived, and the lead picked one without a note |
+| El lead alucina el plan | Las sub-preguntas se solaparon, así que dos workers investigaron el mismo hecho |
+| Los workers sobreexploran | Un worker sin frontera de scope derivó pasado su pregunta hacia la de otro |
+| Conflicto de síntesis | Llegaron dos hechos contradictorios, y el lead escogió uno sin nota |
 
-The third is the one the user saw. The first two made it happen.
+El tercero es el que vio el usuario. Los dos primeros lo hicieron pasar.
 
-### Detect the conflict without a model
+### Detecta el conflicto sin un modelo
 
-The lesson asks how to detect contradiction without a model call. Canonicalize the claims: extract each number with its unit and the entity it describes, key it by sub-question, and compare. Two different values under one key is a conflict. For non-numeric claims, flag a key only when the two workers state different claims. Different cited sources alone are not a conflict. Let the lead handle a flagged key.
+La lección pregunta cómo detectar contradicción sin una llamada a modelo. Canonicaliza los claims: extrae cada número con su unidad y la entidad que describe, asígnale una llave por sub-pregunta, y compara. Dos valores distintos bajo una llave son un conflicto. Para claims no numéricos, marca una llave solo cuando los dos workers afirman claims diferentes. Diferentes fuentes citadas por sí solas no son un conflicto. Deja que el lead maneje una llave marcada.
 
-### What the lead does with a conflict
+### Qué hace el lead con un conflicto
 
-1. **Re-ask.** Spawn a worker on a tighter question aimed at the disagreement, which adds a round.
-2. **Surface it.** Write both values into the answer with their sources and say that they disagree.
-3. **Never pick in silence.** A chosen value with no note is the failure in the prompt.
+1. **Re-pregunta.** Genera un worker sobre una pregunta más apretada apuntando al desacuerdo, lo cual agrega una ronda.
+2. **Exponlo.** Escribe ambos valores en la respuesta con sus fuentes y di que discrepan.
+3. **Nunca escojas en silencio.** Un valor escogido sin nota es el fallo del enunciado.
 
-### Prevent the overlap
+### Previene el solape
 
-Decompose broad first and narrow later, and give each worker an explicit scope in its prompt: the sub-question, what is out of scope, and the sources to prefer. Add a worker timeout at about twice the median runtime and a token cap per worker, so that a worker that wanders is cut and the lead re-spawns with a narrower question or proceeds without it.
+Descompón lo amplio primero y estrecha después, y dale a cada worker un scope explícito en su prompt: la sub-pregunta, qué está fuera de scope, y las fuentes a preferir. Agrega un timeout de worker de unas dos veces el runtime mediano y un tope de tokens por worker, de modo que un worker que deambula se corta y el lead lo re-genera con una pregunta más estrecha o procede sin él.
 
-### Provenance on the synthesis
+### Procedencia en la síntesis
 
-Each claim in the final answer carries the worker and the source it came from. That makes the hidden second number impossible, because a claim with two sources shows two values, and it makes the post-mortem a read of the trace instead of a guess.
+Cada claim de la respuesta final lleva al worker y la fuente de la que vino. Eso hace imposible el segundo número escondido, porque un claim con dos fuentes muestra dos valores, y hace del post-mortem una lectura del trace en vez de una suposición.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why is a silent pick worse than a wrong pick with a note? Expected: a noted disagreement lets the reader check the sources, while a silent pick presents an unresolved fact as settled.
-- **Level 3:** The re-ask adds a round and the latency target is tight. What do you do? Expected: surface the disagreement in the answer instead of re-asking, and record the key for a later run.
-- **Level 4:** How do you test the conflict detector? Expected: feed it worker outputs with a planted contradiction on one key and matching values on others, and assert that exactly that key is flagged.
-- **Level 4:** The two workers agree and are both wrong. What catches that? Expected: nothing in the lead, because agreement is not correctness, so an independent verifier with its own source access has to check the claim.
+- **Nivel 3:** ¿Por qué una elección silenciosa es peor que una elección equivocada con nota? Esperado: un desacuerdo anotado le permite al lector revisar las fuentes, mientras que una elección silenciosa presenta un hecho no resuelto como zanjado.
+- **Nivel 3:** El re-pregunta agrega una ronda y el objetivo de latencia está apretado. ¿Qué haces? Esperado: expón el desacuerdo en la respuesta en vez de re-preguntar, y registra la llave para una corrida posterior.
+- **Nivel 4:** ¿Cómo pruebas el detector de conflictos? Esperado: aliméntalo con outputs de workers con una contradicción plantada en una llave y valores coincidentes en otras, y afirma que exactamente esa llave queda marcada.
+- **Nivel 4:** Los dos workers coinciden y están ambos equivocados. ¿Qué atrapa eso? Esperado: nada en el lead, porque el acuerdo no es correctitud, así que un verifier independiente con su propio acceso a fuentes tiene que revisar el claim.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Add a rule to the lead's prompt that says be careful with numbers." The lead did not know a conflict existed, and a prompt does not compare worker outputs.
-- "Trust the worker with the higher confidence." Confidence is not correctness, and the user still never learns that a disagreement happened.
-- "Run three workers per sub-question and take the majority." A majority can be wrong together, it triples the cost, and the overlap that caused the conflict stays in the plan.
+- "Agrega una regla al prompt del lead que diga tener cuidado con los números." El lead no sabía que existía un conflicto, y un prompt no compara outputs de workers.
+- "Confía en el worker con mayor confianza." La confianza no es correctitud, y el usuario aun nunca aprende que ocurrió un desacuerdo.
+- "Corre tres workers por sub-pregunta y toma la mayoría." Una mayoría puede equivocarse junto, triplica el costo, y el solape que causó el conflicto se queda en el plan.
 
-## Taught in
+## Enseñado en
 
-The [supervisor pattern lesson](../../../phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/) names the synthesis conflict and the worker timeout and token cap.
+La [lección del patrón supervisor](../../../phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/) nombra el conflicto de síntesis y el timeout y el tope de tokens del worker.

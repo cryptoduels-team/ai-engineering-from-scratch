@@ -1,22 +1,22 @@
-# agents, models, and providers
+# agents, models y providers
 
-> `agents` is the only required block, a model reference is `provider/model` or a name from `models`, and `providers` sets a reusable endpoint such as Docker Model Runner.
+> `agents` es el único bloque requerido, una referencia de modelo es `provider/model` o un nombre de `models`, y `providers` fija un endpoint reutilizable como Docker Model Runner.
 
-You open `capture/fixtures/agents/files.yaml` and find `model: local` on the agent, a `local` entry under `models`, and `provider: dmr` inside that entry. A second file, `dmr.yaml`, adds a `providers` block with a URL, and its run never reaches the recorder.
+Abres `capture/fixtures/agents/files.yaml` y encuentras `model: local` en el agente, una entrada `local` bajo `models` y `provider: dmr` dentro de esa entrada. Un segundo archivo, `dmr.yaml`, agrega un bloque `providers` con una URL, y su run nunca llega al grabador.
 
-When you finish this section, you can follow an agent's `model` value to the endpoint it calls, and predict what `auto` picks.
+Al terminar esta sección puedes seguir el valor `model` de un agente hasta el endpoint que llama, y predecir qué elige `auto`.
 
-## The file and its schema
+## El archivo y su esquema
 
-**Agent file:** a YAML or HCL document that matches `agent-schema.json`, the schema of Docker Agent v16. Its root allows 16 keys and requires one: `agents`, a map of agent configurations with at least one agent {{schema agents}}. A misspelled top-level key fails the load, because the parser rejects unknown top-level keys {{docs-agent Configuration Overview}}.
+**Agent file:** un documento YAML o HCL que coincide con `agent-schema.json`, el esquema de Docker Agent v16. Su raíz permite 16 claves y requiere una: `agents`, un mapa de configuraciones de agente con al menos un agente {{schema agents}}. Una clave de primer nivel mal escrita falla la carga, porque el parser rechaza claves de primer nivel desconocidas {{docs-agent Configuration Overview}}.
 
-`version` is a string from `"0"` to `"16"` in the schema enum. The same docs page still gives `15` as the current version {{docs-agent Configuration Overview}}. The capture files declare `"16"` and load, so this manual follows the schema. When you load an older config, Docker Agent migrates it to the latest schema {{docs-agent Configuration Overview}}. The agent that `share pull` fetched from `agentcatalog/pirate` declares `version: "2"` and names `openai/gpt-4.1` inline (`16-share-pull-agent.yaml`).
+`version` es una cadena de `"0"` a `"16"` en el enum del esquema. La misma página de docs todavía da `15` como la versión actual {{docs-agent Configuration Overview}}. Los archivos de la captura declaran `"16"` y cargan, así que este manual sigue el esquema. Cuando cargas una config más antigua, Docker Agent la migra al esquema más reciente {{docs-agent Configuration Overview}}. El agente que `share pull` trajo de `agentcatalog/pirate` declara `version: "2"` y nombra `openai/gpt-4.1` inline (`16-share-pull-agent.yaml`).
 
 ```listing
-title: the agent file of the single-agent runs
+title: el agent file de los runs de un solo agente
 source: capture/fixtures/agents/files.yaml
 lang: yaml
-note: Nothing is cut. The same file drives the runs in the session, eval, and share sections.
+note: No se corta nada. El mismo archivo maneja los runs en las secciones de session, eval y share.
 ---
 version: "16"
 
@@ -40,40 +40,40 @@ models:
     temperature: 0
 ```
 
-## Agent keys
+## Claves del agente
 
-**Agent:** one entry under `agents`, named by its key. The first agent of the team runs unless `--agent` names another {{help-agent docker-agent run}}. The schema `AgentConfig` lists the keys, and these are the ones the capture files use or rely on.
+**Agente:** una entrada bajo `agents`, nombrada por su clave. El primer agente del equipo corre salvo que `--agent` nombre a otro {{help-agent docker-agent run}}. El esquema `AgentConfig` lista las claves, y estas son las que usan o dependen los archivos de la captura.
 
-| Key | In the capture | Schema rule |
+| Clave | En la captura | Regla del esquema |
 |---|---|---|
-| `model` | `local`, `qwen`, `dmr/ai/qwen3`, `openai/gpt-4.1` | a model name or `provider/model` {{schema AgentConfig}} |
-| `instruction` | a block string in every file | the system prompt: a string, or a list joined with blank lines |
-| `max_iterations` | `8` in `files.yaml`, `3` for `writer` | an integer from 0 |
-| `max_consecutive_tool_calls` | not set | identical calls before the agent stops, and 0 means the default of 5 |
-| `redact_secrets` | not set | `true` by default: a builtin scrubs secrets on three hook events |
-| `toolsets`, `sub_agents`, `handoffs`, `hooks` | `files.yaml`, `team.yaml`, `guarded.yaml` | [toolsets](#s-toolsets-and-mcps), [delegation](#s-sub-agents-transfer-task-and-background-agents), [permissions](#s-permissions-safety-and-hooks) |
+| `model` | `local`, `qwen`, `dmr/ai/qwen3`, `openai/gpt-4.1` | un nombre de modelo o `provider/model` {{schema AgentConfig}} |
+| `instruction` | una cadena de bloque en cada archivo | el system prompt: una cadena, o una lista unida con líneas en blanco |
+| `max_iterations` | `8` en `files.yaml`, `3` para `writer` | un entero desde 0 |
+| `max_consecutive_tool_calls` | sin definir | llamadas idénticas antes de que el agente pare, y 0 significa el defecto de 5 |
+| `redact_secrets` | sin definir | `true` por defecto: un builtin limpia secretos en tres eventos de hook |
+| `toolsets`, `sub_agents`, `handoffs`, `hooks` | `files.yaml`, `team.yaml`, `guarded.yaml` | [toolsets](#s-toolsets-and-mcps), [delegación](#s-sub-agents-transfer-task-and-background-agents), [permisos](#s-permissions-safety-and-hooks) |
 
-## Model references
+## Referencias de modelo
 
-**Model reference:** the value of `model` on an agent. It takes five forms:
+**Referencia de modelo:** el valor de `model` en un agente. Toma cinco formas:
 
-- `provider/model` inline, such as `dmr/ai/qwen3` in `greeter.yaml` {{docs-agent Models}}.
-- a name under `models`, such as `local`, with `provider`, `model`, and parameters such as `temperature: 0`.
-- a `first_available` list: at load time, Docker Agent picks the first candidate that has its credentials configured {{docs-agent Models}}.
-- an alloy: two references with a comma between them, which the runtime alternates in one conversation.
-- `auto`: the first cloud provider that has a configured credential, then a pulled Model Runner model {{docs-agent Set Up a Model}}.
+- `provider/model` inline, como `dmr/ai/qwen3` en `greeter.yaml` {{docs-agent Models}}.
+- un nombre bajo `models`, como `local`, con `provider`, `model` y parámetros como `temperature: 0`.
+- una lista `first_available`: en la carga, Docker Agent elige el primer candidato que tiene sus credenciales configuradas {{docs-agent Models}}.
+- un alloy: dos referencias con una coma entre ellas, que el runtime alterna en una conversación.
+- `auto`: el primer proveedor de nube que tiene una credencial configurada, y luego un modelo de Model Runner traído {{docs-agent Set Up a Model}}.
 
-`run --model [agent=]provider/model` replaces the reference for one run {{help-agent docker-agent run}}. On the recording Mac, `doctor` resolved `auto` to `dmr/docker.io/ai/qwen3:4b` with only the 4B tag pulled (`25-doctor.txt`). With no Model Runner, it named `dmr/ai/qwen3:latest` and reported no usable model (`16-doctor.txt`).
+`run --model [agent=]provider/model` reemplaza la referencia para un solo run {{help-agent docker-agent run}}. En el Mac de la grabación, `doctor` resolvió `auto` a `dmr/docker.io/ai/qwen3:4b` con solo el tag 4B traído (`25-doctor.txt`). Sin Model Runner, nombró `dmr/ai/qwen3:latest` y reportó que no hay ningún modelo usable (`16-doctor.txt`).
 
-## providers and the Model Runner endpoint
+## providers y el endpoint de Model Runner
 
-**Provider definition:** an entry under `providers` with an underlying `provider` (default `openai`), a `base_url`, a `token_key`, and defaults that its models inherit {{docs-agent Provider Definitions}}.
+**Definición de provider:** una entrada bajo `providers` con un `provider` subyacente (defecto `openai`), un `base_url`, un `token_key` y valores por defecto que heredan sus modelos {{docs-agent Provider Definitions}}.
 
 ```listing
-title: a named provider for Docker Model Runner
+title: un provider con nombre para Docker Model Runner
 source: capture/fixtures/agents/dmr.yaml
 lang: yaml
-note: The agents block is cut.
+note: El bloque agents se corta.
 ---
 version: "16"
 
@@ -90,25 +90,25 @@ models:
 …
 ```
 
-`files.yaml` names `provider: dmr` with no `base_url`, and then Docker Agent finds the DMR endpoint by itself {{docs-agent Docker Model Runner}}. It runs `docker model status --json`, which `16-dry-run.txt` prints inside its error when no Docker daemon answers. An eval container has no `docker` CLI, so the same discovery fails there, as [eval](#s-session-db-sessions-diff-and-eval) shows.
+`files.yaml` nombra `provider: dmr` sin `base_url`, y entonces Docker Agent encuentra el endpoint de DMR por sí solo {{docs-agent Docker Model Runner}}. Ejecuta `docker model status --json`, que `16-dry-run.txt` imprime dentro de su error cuando ningún daemon de Docker responde. Un contenedor de eval no tiene la CLI `docker`, así que el mismo descubrimiento falla ahí, como muestra [eval](#s-session-db-sessions-diff-and-eval).
 
-With an explicit `base_url`, `dmr.yaml` answered `Hello` ([the capture](manuals/docker-sandboxes-101/capture/out/25-run-dmr.txt)). That run is live in every capture, because an explicit `base_url` bypasses the `--record` proxy and leaves the cassette empty ([kit notes](manuals/docker-sandboxes-101/capture/README.md)). Set `base_url` when discovery cannot work, and leave it out when you want a cassette.
+Con un `base_url` explícito, `dmr.yaml` respondió `Hello` ([la captura](manuals/docker-sandboxes-101/capture/out/25-run-dmr.txt)). Ese run está en vivo en todas las capturas, porque un `base_url` explícito evita el proxy de `--record` y deja el cassette vacío ([notas del kit](manuals/docker-sandboxes-101/capture/README.md)). Define `base_url` cuando el descubrimiento no pueda funcionar, y omítelo cuando quieras un cassette.
 
-Provider ids changed too. `doctor` prints `fireworks-ai`, `togetherai`, and `moonshotai`, and the docs Models table lists `fireworks`, `together`, and `moonshot`. This manual prints the ids that `doctor` prints ([conflict C58](#s-ref-sources-and-the-conflicts-register)), and [the providers table](#s-ref-providers-and-models) has the rest. A named patch under `flavors` changes any of these blocks at run time with `--flavor` {{help-agent docker-agent run}}, and the capture ran none.
+Los ids de provider también cambiaron. `doctor` imprime `fireworks-ai`, `togetherai` y `moonshotai`, y la tabla Models de las docs lista `fireworks`, `together` y `moonshot`. Este manual imprime los ids que imprime `doctor` ([el conflicto C58](#s-ref-sources-and-the-conflicts-register)), y [la tabla de providers](#s-ref-providers-and-models) tiene el resto. Un parche con nombre bajo `flavors` cambia cualquiera de estos bloques en tiempo de run con `--flavor` {{help-agent docker-agent run}}, y la captura no corrió ninguno.
 
 ```figure
 id: fig-5-2
 kind: structure
-title: two ways a model reference reaches Model Runner
-claim: `files.yaml` resolves `local` to the `dmr` provider and finds the endpoint itself, while `dmr.yaml` resolves `qwen` through `providers.runner` to a fixed URL.
-caption: Read each column top down, from the agent to the endpoint. Violet blocks are agent entries and plum blocks are model and provider entries. The bottom row is the `auto` decision as `doctor` printed it. From capture/fixtures/agents/files.yaml, capture/fixtures/agents/dmr.yaml, capture/out/16-doctor.txt, 16-dry-run.txt, and 25-doctor.txt.
+title: dos formas en que una referencia de modelo alcanza a Model Runner
+claim: `files.yaml` resuelve `local` al provider `dmr` y encuentra el endpoint por sí solo, mientras que `dmr.yaml` resuelve `qwen` a través de `providers.runner` a una URL fija.
+caption: Lee cada columna de arriba hacia abajo, del agente al endpoint. Los bloques violet son entradas de agente y los bloques plum son entradas de modelo y provider. La fila inferior es la decisión de `auto` como la imprimió `doctor`. De capture/fixtures/agents/files.yaml, capture/fixtures/agents/dmr.yaml, capture/out/16-doctor.txt, 16-dry-run.txt y 25-doctor.txt.
 ```
 
 ```takeaways
-- Give every agent file a `version` string and only top-level keys from the schema.
-- Name models under `models` so that parameters such as `temperature` live in one place.
-- Set `base_url` only when discovery cannot work, because it bypasses `--record`.
-- Read the `auto` line of `docker-agent doctor` before you rely on `auto`.
+- Dale a cada agent file una cadena `version` y solo claves de primer nivel del esquema.
+- Nombra los modelos bajo `models` para que parámetros como `temperature` vivan en un solo lugar.
+- Define `base_url` solo cuando el descubrimiento no pueda funcionar, porque evita `--record`.
+- Lee la línea de `auto` de `docker-agent doctor` antes de confiar en `auto`.
 ```
 
 Sources: schema agents, AgentConfig (research/sources/agent-schema.json); docs-agent Configuration Overview, Models, Set Up a Model, Provider Definitions, Docker Model Runner (research/sources/docs-docker-agent.md, pages configuration/overview, concepts/models, getting-started/set-up-a-model, providers/custom, providers/dmr); help-agent docker-agent run (research/sources/help-docker-agent.md); conflict C58 (research/conflicts-register.md); capture/README.md; capture/fixtures/agents/files.yaml, dmr.yaml, greeter.yaml; capture/out/16-doctor.txt, 16-dry-run.txt, 16-share-pull-agent.yaml, 25-doctor.txt, 25-run-dmr.txt

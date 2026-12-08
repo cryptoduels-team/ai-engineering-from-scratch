@@ -16,47 +16,47 @@ related: [rag/design-rag-over-company-docs, rag/faithfulness-vs-relevance]
 updated: 2026-11-03
 ---
 
-Your document assistant answers every question, including the ones the corpus does not cover, and the invented answers are the ones users remember. Design the path that lets the system say it does not know, and say how you measure that the path works.
+Tu asistente de documentos responde cada pregunta, incluidas las que el corpus no cubre, y las respuestas inventadas son las que los usuarios recuerdan. Diseña el path que le deja al sistema decir que no sabe, y di cómo mides que el path funciona.
 
-## Short answer
+## Respuesta corta
 
-Log the reranker's rank-1 score for every query and refuse when it falls below a corpus-specific threshold, instead of handing weak chunks to the generator. Tell the generator to answer only from the snippets, to cite every claim and to say it does not know when the snippets do not answer. Measure refusal calibration: on questions whose answer is not in the store, count how often the system refuses, and track the false confidence rate.
+Loggea la nota rank-1 del reranker para cada query y rechaza cuando cae por debajo de un umbral específico del corpus, en vez de entregarle chunks débiles al generador. Dile al generador que responda solo desde los snippets, que cite cada claim y que diga que no sabe cuando los snippets no responden. Mide la calibración del rechazo: en preguntas cuya respuesta no está en el store, cuenta con qué frecuencia el sistema rechaza, y trackea el false confidence rate.
 
-## Full answer
+## Respuesta completa
 
-### Gate 1: before generation
+### Puerta 1: antes de la generación
 
-The reranker lesson logs the rank-1 cross-encoder score. A query whose top score sits below a corpus-specific threshold is an out-of-domain hit, and the end-to-end lesson refuses on it: the generator returns the refusal text with no citation. The production capstone calls this an unsure mode and measures the drop in false confidence. The question answering lesson starts simpler, with a threshold on the top retrieval similarity, and tunes it on a held-out set.
+La lección de reranker loggea la nota cross-encoder rank-1. Una query cuya nota más alta se sitúa por debajo de un umbral específico del corpus es un hit fuera de dominio, y la lección end-to-end la rechaza: el generador devuelve el texto de rechazo sin citación. El capstone de producción lo llama unsure mode y mide la caída en la falsa confianza. La lección de question answering arranca más simple, con un umbral sobre la similitud top de recuperación, y lo tunea sobre un set held-out.
 
-### Gate 2: inside generation
+### Puerta 2: dentro de la generación
 
-The prompt tells the model to use only the snippets, to cite every claim with its anchor, and to say it does not know when the snippets do not answer. The question answering lesson measured that the explicit grounding and refusal instruction cuts hallucination by 40 to 60 percent against a naive prompt.
+El prompt le dice al modelo que use solo los snippets, que cite cada claim con su anchor, y que diga que no sabe cuando los snippets no responden. La lección de question answering midió que la instrucción explícita de grounding y rechazo corta la alucinación en 40 a 60 por ciento contra un prompt ingenuo.
 
-### Gate 3: after generation
+### Puerta 3: después de la generación
 
-Parse the answer and check each claim against the passage that its anchor cites. A claim without an anchor, or with an anchor whose passage does not state the claim, is dropped or sent back for a re-ask. An answer that slipped past the score gate then cannot ship a claim that its cited passage does not support.
+Parsea la respuesta y revisa cada claim contra el pasaje que su anchor cita. Un claim sin anchor, o con un anchor cuyo pasaje no enuncia el claim, se suelta o se devuelve para un re-preguntar. Una respuesta que se coló pasado el gate de nota entonces no puede enviar un claim que su pasaje citado no soporte.
 
-### How to measure it
+### Cómo medirlo
 
-- **Refusal calibration.** On a set of questions with no answer in the store, the share that the system refuses.
-- **False confidence rate.** The share of those questions that got an answer anyway.
-- **Wrong refusal rate.** On in-corpus questions, the share refused. A threshold that is too high fails here.
+- **Calibración del rechazo.** Sobre un set de preguntas sin respuesta en el store, la porción que el sistema rechaza.
+- **False confidence rate.** La porción de esas preguntas que igualmente recibió una respuesta.
+- **Wrong refusal rate.** Sobre preguntas in-corpus, la porción rechazada. Un umbral demasiado alto falla aquí.
 
-Move the threshold on the held-out set, never on production anecdotes, and re-tune it when the embedder, the reranker or the corpus changes.
+Mueve el umbral sobre el set held-out, nunca sobre anécdotas de producción, y re-túnelo cuando cambie el embedder, el reranker o el corpus.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Where does the threshold come from? Expected: the distribution of rank-1 scores on a held-out set with known in-corpus and out-of-corpus questions; it is specific to the corpus.
-- **Level 3:** What does the generator prompt need beyond "use only the context"? Expected: cite each claim with its anchor and say it does not know when the snippets do not answer; the explicit instruction cut hallucination by 40 to 60 percent in the question answering lesson.
-- **Level 4:** Too many refusals are also a failure. How do you balance it? Expected: track the false confidence rate on out-of-corpus questions next to the wrong refusal rate on in-corpus questions, and move the threshold on the held-out set.
-- **Level 4:** How does the citation post-filter work with the refusal gate? Expected: each claim is checked against the passage its anchor cites, and a claim with no anchor or with a passage that does not state it is dropped or re-asked, so a weak answer that passed the score gate cannot ship an unsupported claim.
+- **Nivel 3:** ¿De dónde viene el umbral? Esperado: de la distribución de notas rank-1 sobre un set held-out con preguntas in-corpus y out-of-corpus conocidas; es específico del corpus.
+- **Nivel 3:** ¿Qué necesita el prompt del generador besides "usa solo el contexto"? Esperado: citar cada claim con su anchor y decir que no sabe cuando los snippets no responden; la instrucción explícita cortó la alucinación en 40 a 60 por ciento en la lección de question answering.
+- **Nivel 4:** Demasiados rechazos también son una falla. ¿Cómo lo balanceas? Esperado: trackea el false confidence rate en preguntas out-of-corpus al lado del wrong refusal rate en preguntas in-corpus, y mueve el umbral sobre el set held-out.
+- **Nivel 4:** ¿Cómo funciona el post-filter de citaciones con el gate de rechazo? Esperado: cada claim se revisa contra el pasaje que su anchor cita, y un claim sin anchor o con un pasaje que no lo enuncia se suelta o se re-pregunta, para que una respuesta débil que pasó el gate de nota no pueda enviar un claim sin soporte.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Tell the model to be careful." An instruction cannot see the retrieval scores; the first gate belongs before generation.
-- "Refuse when retrieval returns fewer than k chunks." A count is not confidence; weak chunks still fill k slots.
-- "Set the threshold once from the fixture." It is corpus specific and moves when the embedder, the reranker or the corpus changes.
+- "Dile al modelo que tenga cuidado." Una instrucción no puede ver las scores de recuperación; la primera puerta pertenece antes de la generación.
+- "Rechaza cuando la recuperación devuelve menos de k chunks." Un conteo no es confianza; los chunks débiles aún llenan k slots.
+- "Fija el umbral una vez desde el fixture." Es específico del corpus y se mueve cuando cambian el embedder, el reranker o el corpus.
 
-## Taught in
+## Enseñado en
 
-The lesson [end-to-end RAG](../../../phases/19-capstone-projects/69-end-to-end-rag-system/) builds the refuse path and the cited generator, the lesson [question answering](../../../phases/05-nlp-foundations-to-advanced/13-question-answering/) defines refusal calibration, the capstone [production RAG](../../../phases/19-capstone-projects/08-production-rag-chatbot/) adds the unsure mode, and the lesson [cross-encoder](../../../phases/19-capstone-projects/66-reranker-cross-encoder/) logs the rank-1 score.
+La lección de [RAG end-to-end](../../../phases/19-capstone-projects/69-end-to-end-rag-system/) construye el path de rechazo y el generador citado, la lección de [question answering](../../../phases/05-nlp-foundations-to-advanced/13-question-answering/) define la calibración del rechazo, el capstone de [RAG de producción](../../../phases/19-capstone-projects/08-production-rag-chatbot/) añade el unsure mode, y la lección de [cross-encoder](../../../phases/19-capstone-projects/66-reranker-cross-encoder/) loggea la nota rank-1.

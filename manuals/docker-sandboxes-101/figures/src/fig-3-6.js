@@ -3,7 +3,7 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const lanes = [
-  { x: 20, name: 'sbx CLI', hue: 'grey' },
+  { x: 20, name: 'CLI sbx', hue: 'grey' },
   { x: 145, name: 'secret store', hue: 'teal' },
   { x: 270, name: 'm101-secret', hue: 'blue' },
   { x: 395, name: 'proxy :3128', hue: 'indigo' },
@@ -25,8 +25,8 @@ const rows = [
 
 module.exports = figure('fig-3-6', {
   height: 540,
-  title: 'One custom secret from the keychain to the receiver',
-  desc: 'Five lifelines: the sbx CLI, the secret store, the sandbox m101-secret, the forward proxy on gateway.docker.internal:3128, and the receiver on 127.0.0.1:18080. The CLI stores M101_RECV_KEY for host.docker.internal and localhost and gets the placeholder sbx-cs-<rand>, which the new sandbox carries in its environment. curl inside sends the placeholder as a Bearer token to host.docker.internal:18080. The proxy reads the stored value and forwards the request to localhost:18080 with the real value, and the receiver answers 204. A direct connection to gateway.docker.internal:18080 bypasses the forward proxy and is blocked by the transparent proxy with no swap. Removing the secret updates running sandboxes at once.',
+  title: 'Un secreto custom desde el keychain hasta el receiver',
+  desc: 'Cinco líneas de vida: la CLI de sbx, el almacén de secretos, la sandbox m101-secret, el proxy de forward en gateway.docker.internal:3128 y el receiver en 127.0.0.1:18080. La CLI guarda M101_RECV_KEY para host.docker.internal y localhost y recibe el placeholder sbx-cs-<rand>, que la sandbox nueva lleva en su entorno. curl adentro manda el placeholder como Bearer token a host.docker.internal:18080. El proxy lee el valor guardado y reenvía la petición a localhost:18080 con el valor real, y el receiver responde 204. Una conexión directa a gateway.docker.internal:18080 evita el proxy de forward y es bloqueada por el proxy transparente sin swap. Quitar el secreto actualiza las sandboxes en marcha al instante.',
 }, f => {
   for (const lane of lanes) {
     f.box({ x: lane.x, y: 10, w: 110, h: 30, hue: lane.hue, title: lane.name, titleSize: 11 });

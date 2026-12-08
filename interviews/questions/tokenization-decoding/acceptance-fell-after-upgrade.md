@@ -16,53 +16,53 @@ related: [tokenization-decoding/choose-the-draft-for-a-new-model, tokenization-d
 updated: 2026-11-03
 ---
 
-Two changes shipped in one week: the target model moved to its next version, and a new customer whose traffic is mostly code was routed onto the same cluster. Speculative decoding has been on for months. Since then the mean inter-token latency fell 25 percent, the P99 rose 15 percent, and throughput at the usual concurrency is down. Diagnose it.
+Dos cambios salieron en una semana: el modelo target pasó a su siguiente versión, y un cliente nuevo cuyo tráfico es mayormente código fue ruteado al mismo cluster. El speculative decoding ha estado prendido meses. Desde entonces la latencia inter-token media cayó 25 por ciento, el P99 subió 15 por ciento, y el throughput en la concurrencia usual está abajo. Diagnósticalo.
 
-## Short answer
+## Respuesta corta
 
-Both changes attack acceptance. The draft head was trained against the previous target version, so its distribution drifted and more drafts reject; the code traffic shifts the input distribution away from the general chat data the head was trained on, where acceptance falls into the 0.4 to 0.6 band. A rejected draft costs a verify and a re-roll, two passes that serialize under a full batch, which is exactly a tail that worsens while the mean still improves. Read acceptance per traffic slice and per target version from the engine's speculative metrics, retrain or roll back to a head aligned with the new target, and gate speculation per request class.
+Ambos cambios atacan la aceptación. El draft head fue entrenado contra la versión target anterior, así que su distribución derivó y más drafts se rechazan; el tráfico de código desplaza la distribución de entrada lejos del dato de chat general en que se entrenó el head, donde la aceptación cae a la banda de 0.4 a 0.6. Un draft rechazado cuesta una verify y un re-roll, dos pasadas que se serializan bajo un batch lleno, lo cual es exactamente una cola que empeora mientras la media aún mejora. Lee la aceptación por slice de tráfico y por versión target desde las métricas de speculative del engine, reentrena o haz rollback a un head alineado con el nuevo target, y gatea la especulación por clase de solicitud.
 
-## Full answer
+## Respuesta completa
 
-### Why mean and tail move in opposite directions
+### Por qué la media y la cola se mueven en direcciones opuestas
 
-Most requests still accept most drafts, so their inter-token latency falls and the mean improves. The requests that reject early pay the draft steps, the verify and a second target pass for the correction, and under a full batch those passes queue behind each other. The tail is where the rejected requests live. Watch P99, not P50.
+La mayoría de las solicitudes aún acepta la mayoría de los drafts, así que su latencia inter-token baja y la media mejora. Las solicitudes que rechazan temprano pagan los pasos del draft, la verify y una segunda pasada del target para la corrección, y bajo un batch lleno esas pasadas se encolan una detrás de otra. La cola es donde viven las solicitudes rechazadas. Mira el P99, no el P50.
 
-### Cause one: a draft one version behind
+### Causa uno: un draft una versión atrás
 
-A hidden-state draft is trained to predict a specific target's next token from that target's features. A new target version changes the features and the distribution, and the draft's agreement with it drops. The capstone's first exercise is to measure this degradation and to build the alert for it.
+Un hidden-state draft se entrena para predecir el siguiente token de un target específico desde las features de ese target. Una nueva versión del target cambia las features y la distribución, y la acordación del draft con él cae. El primer ejercicio del capstone es medir esta degradación y construir la alerta para ella.
 
-### Cause two: a domain the head never saw
+### Causa dos: un dominio que el head nunca vio
 
-A head trained on general chat sits at 0.6 to 0.8 acceptance there and at 0.4 to 0.6 on code, medical or legal traffic. Code tokens are predictable for a draft trained on code, and poorly predicted by one that was not. Below an acceptance of about 0.55 at high concurrency speculation is net negative, so the new customer may have pushed the cluster under the floor.
+Un head entrenado en chat general se sienta en 0.6 a 0.8 de aceptación allí y en 0.4 a 0.6 en tráfico médico, legal o de código. Los tokens de código son predecibles para un draft entrenado en código, y mal predecidos por uno que no lo fue. Por debajo de una aceptación de alrededor de 0.55 con alta concurrencia la especulación es neta negativa, así que el cliente nuevo puede haber empujado el cluster bajo el piso.
 
-### The diagnosis
+### El diagnóstico
 
-1. Pull accepted draft tokens and proposed draft tokens per request from the engine, divide the first by the second, and split by target version and by customer or request class. One number for the whole cluster hides both causes.
-2. Compare the chat slice before and after the upgrade: if it fell, the version drift is real.
-3. Compare the code slice against the chat slice at the same version: if it sits far lower, the domain shift is real.
-4. Confirm the tail story by bucketing P99 by acceptance; the slow tail should be the low-acceptance slice.
+1. Saca del engine los draft tokens aceptados y los draft tokens propuestos por solicitud, divide el primero por el segundo, y separa por versión target y por cliente o clase de solicitud. Un solo número para todo el cluster esconde ambas causas.
+2. Compara el slice de chat antes y después del upgrade: si cayó, la deriva de versión es real.
+3. Compara el slice de código contra el slice de chat en la misma versión: si se sienta mucho más bajo, el shift de dominio es real.
+4. Confirma la historia de la cola bucketeando el P99 por aceptación; la cola lenta debería ser el slice de baja aceptación.
 
-### The fix
+### La corrección
 
-- Retrain the head against the new target version, or roll the target back until the aligned head is ready.
-- Route the code customer to a plain decode pool, or train a code-specific head; the training job is light next to fine-tuning the target.
-- Gate speculation per request class on measured acceptance, with an n-gram or draft-free fallback below the floor.
-- Alert on acceptance per slice so the next version bump cannot ship without the draft.
+- Reentrena el head contra la nueva versión del target, o haz rollback del target hasta que el head alineado esté listo.
+- Rutea al cliente de código a un pool de decode simple, o entrena un head específico de código; el job de entrenamiento es ligero al lado del fine-tuning del target.
+- Gatea la especulación por clase de solicitud sobre aceptación medida, con un fallback de n-gram o sin draft por debajo del piso.
+- Alerta sobre aceptación por slice para que el próximo bump de versión no pueda salir sin el draft.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why can the mean improve while throughput falls? Expected: the accepted requests get faster, but the rejected ones consume two target passes each, and at a full batch that extra work displaces other requests.
-- **Level 4:** Design the alert in two sentences. Expected: compute acceptance per slice and per target version over a short window and compare against the baseline recorded at rollout; page when a slice crosses the floor or drops a fixed share from its baseline.
-- **Level 4:** What is the fallback when acceptance drops on one slice only? Expected: switch that slice to an n-gram draft or to plain decoding while the head is retrained, and keep speculation where it still pays.
-- **Level 4:** How does this change your release process? Expected: a target upgrade ships together with a draft trained against it, and the benchmark that gates the release reports acceptance and P99 per slice.
+- **Nivel 3:** ¿Por qué puede mejorar la media mientras el throughput cae? Esperado: las solicitudes aceptadas se vuelven más rápidas, pero las rechazadas consumen dos pasadas del target cada una, y con un batch lleno ese trabajo extra desplaza a otras solicitudes.
+- **Nivel 4:** Diseña la alerta en dos oraciones. Esperado: computa la aceptación por slice y por versión target sobre una ventana corta y compárala contra la línea base registrada en el rollout; pagina cuando un slice cruza el piso o cae una parte fija desde su línea base.
+- **Nivel 4:** ¿Cuál es el fallback cuando la aceptación cae en un solo slice? Esperado: cambia ese slice a un draft de n-gram o al decoding simple mientras se reentrena el head, y mantén la especulación donde aún rinde.
+- **Nivel 4:** ¿Cómo cambia esto tu proceso de release? Esperado: un upgrade del target sale junto con un draft entrenado contra él, y el benchmark que gatea el release reporta aceptación y P99 por slice.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Increase the draft length to win back throughput." More drafts at low acceptance are mostly rejected and their cost is still paid; the tail gets worse.
-- "Turn speculation off everywhere." The chat slice may still pay; gate by slice and fix the head.
-- "The new target is just slower; speculation has nothing to do with it." A plain-decode benchmark of the new target settles that in minutes, and the mean improving while the tail worsens points at rejections.
+- "Sube la longitud del draft para recuperar throughput." Más drafts con baja aceptación en su mayoría se rechazan y su costo aún se paga; la cola empeora.
+- "Apaga la especulación en todas partes." El slice de chat aún puede rendir; gatea por slice y arregla el head.
+- "El nuevo target simplemente es más lento; la especulación no tiene nada que ver." Un benchmark de decode simple del nuevo target lo zanja en minutos, y la media mejorando mientras la cola empeora apunta a rechazos.
 
-## Taught in
+## Enseñado en
 
-The [speculative decoding server capstone](../../../phases/19-capstone-projects/14-speculative-decoding-server/) sets the drift measurement and the fallback exercises, the [production EAGLE-3 lesson](../../../phases/17-infrastructure-and-production/05-eagle3-speculative-decoding/) explains the tail and the acceptance floor, and the [EAGLE-3 lesson](../../../phases/10-llms-from-scratch/15-speculative-decoding-eagle3/) explains why the draft is tied to one target version.
+El [capstone del servidor de speculative decoding](../../../phases/19-capstone-projects/14-speculative-decoding-server/) fija los ejercicios de medición de deriva y de fallback, la [lección de producción de EAGLE-3](../../../phases/17-infrastructure-and-production/05-eagle3-speculative-decoding/) explica la cola y el piso de aceptación, y la [lección de EAGLE-3](../../../phases/10-llms-from-scratch/15-speculative-decoding-eagle3/) explica por qué el draft está atado a una versión del target.

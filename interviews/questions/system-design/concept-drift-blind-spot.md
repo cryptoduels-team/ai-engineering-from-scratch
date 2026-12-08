@@ -16,53 +16,53 @@ related: [system-design/drift-monitoring-design, system-design/fraud-check-100ms
 updated: 2026-11-03
 ---
 
-A payment model's accuracy, measured as labels arrive, fell from 0.946 to between 0.76 and 0.79. The feature monitors and the score distribution stayed quiet the whole time. The team proposes retraining on the last quarter of labeled data tonight. What happened, why did the monitors miss it, and is the proposal right?
+La precisión de un modelo de pagos, medida a medida que llegan las etiquetas, cayó de 0.946 a entre 0.76 y 0.79. Los monitores de features y la distribución de puntajes se mantuvieron tranquilos todo el tiempo. La propuesta del equipo es una reentrenación nocturna con el trimestre final de datos etiquetados. ¿Qué ocurrió, por qué los monitores se quedaron quietos, y acierta la propuesta?
 
-## Short answer
+## Respuesta corta
 
-The relation between inputs and labels changed while the inputs themselves did not, which is concept drift. Input and prediction monitors compare distributions of features and scores, so a change in the conditional label distribution is invisible to them, and only the outcome monitor can see it, after the label delay. Retraining tonight on the last quarter is the wrong move: most of those labels still describe the old relation, so the model relearns it; collect labels from after the change first, then retrain on them.
+La relación entre inputs y etiquetas cambió mientras los inputs mismos no, lo cual es concept drift. Los monitores de input y de predicción comparan distribuciones de features y puntajes, así que un cambio en la distribución condicional de etiquetas les es invisible, y solo el monitor de outcomes puede verlo, después del retraso de etiqueta. Reentrenar esta noche con el último trimestre es la movida equivocada: la mayoría de esas etiquetas aún describen la relación vieja, así que el modelo la reaprende; colecta etiquetas de después del cambio primero, luego reentrena con ellas.
 
-## Full answer
+## Respuesta completa
 
-### Three kinds of drift
+### Tres clases de drift
 
-| Drift | What changes | Which monitor sees it |
+| Drift | Qué cambia | Qué monitor lo ve |
 |---|---|---|
-| Covariate | The input distribution | Input monitors |
-| Prior | The label rate | Prediction and outcome monitors |
-| Concept | The label given the input | Outcome monitors only |
+| Covariable | La distribución de entrada | Monitores de entrada |
+| Prior | La tasa de etiquetas | Monitores de predicción y de outcomes |
+| Concepto | La etiqueta dada la entrada | Solo monitores de outcomes |
 
-Covariate drift moves features and often leaves accuracy alone. Prior drift moves the positive rate. Concept drift changes which answer is right for the same input, so nothing upstream of the label moves.
+El drift de covariable mueve features y a menudo deja la precisión sola. El drift de prior mueve la tasa de positivos. El drift de concepto cambia cuál respuesta es correcta para la misma entrada, así que nada aguas arriba de la etiqueta se mueve.
 
-### What the demo shows
+### Qué muestra la demo
 
-The lesson's stream injects both kinds. During the covariate segment the PSI and the KS statistic alert on the amount feature while accuracy stays between 0.89 and 0.95. During the concept segment the inputs are identical to the reference, both input monitors stay at their clean values, and accuracy falls from 0.946 to the 0.76 to 0.79 range. The accuracy alert fires 1000 events after the change, and the label delay of 500 events accounts for half of that lag.
+El stream de la lección inyecta ambos tipos. Durante el segmento de covariable el PSI y la estadística KS alertan sobre el feature de monto mientras la precisión se mantiene entre 0.89 y 0.95. Durante el segmento de concepto los inputs son idénticos a la referencia, ambos monitores de entrada se quedan en sus valores limpios, y la precisión cae de 0.946 al rango de 0.76 a 0.79. La alerta de precisión dispara 1000 eventos después del cambio, y el retraso de etiqueta de 500 eventos explica la mitad de esa demora.
 
-### Why the lag
+### Por qué la demora
 
-The outcome monitor always looks one label delay into the past, because it can only score the events whose outcome has arrived. The persistence rule, which requires consecutive drift windows before an alert, adds the rest. Both are deliberate: without them the alert rate is unusable.
+El monitor de outcomes siempre mira una etiqueta de retraso hacia el pasado, porque solo puede puntuar los eventos cuyo outcome ya llegó. La regla de persistencia, que requiere ventanas de drift consecutivas antes de una alerta, agrega el resto. Ambas son deliberadas: sin ellas la tasa de alertas es injusable.
 
-### Why the retraining proposal is wrong
+### Por qué la propuesta de reentrenamiento está mal
 
-Retraining answers covariate drift into regions with little data. Concept drift needs labels from after the change. A quarter of labels where the change happened late in the window teaches mostly the old concept. The right sequence is: confirm the change point from the outcome monitor, gather enough labels past it, retrain on those, test on the most recent labeled slice, roll out through shadow and canary, and reset the reference window to the new training data.
+Reentrenar responde al drift de covariable en regiones con poca data. El drift de concepto necesita etiquetas de después del cambio. Un trimestre de etiquetas donde el cambio ocurrió tarde en la ventana enseña sobre todo el concepto viejo. La secuencia correcta es: confirmar el punto de cambio desde el monitor de outcomes, reunir suficientes etiquetas pasándolo, reentrenar con esas, probar en el slice etiquetado más reciente, hacer rollout por shadow y canary, y resetear la ventana de referencia a los nuevos datos de entrenamiento.
 
-### What to do tonight
+### Qué hacer esta noche
 
-Route more cases to review if the business impact is large, as a temporary measure while labels from after the change arrive. A threshold move is the lesson's action for prior drift. For concept drift it helps only when the boundary moved on the same score, and it cannot restore a risk order that changed. Keep the model; replace it only with labels that describe the new relation.
+Rutea más casos a revisión si el impacto de negocio es grande, como medida temporal mientras llegan las etiquetas de después del cambio. Un movimiento de umbral es la acción de la lección para drift de prior. Para drift de concepto solo ayuda cuando la frontera se movió sobre el mismo puntaje, y no puede restaurar un orden de riesgo que cambió. Mantén el modelo; reemplázalo solo con etiquetas que describan la nueva relación.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Which signal could you add that reacts before the labels? Expected: none for pure concept drift; a proxy such as a review queue outcome or a faster partial label is the only earlier signal.
-- **Level 3:** How does a performance estimator that uses predicted probabilities behave here? Expected: it assumes the calibration still holds, so it misses concept drift; the lesson notes that such estimators handle covariate shift and not concept drift.
-- **Level 4:** How do you choose how many post-change labels are enough? Expected: enough to test the retrained model on a recent held-out slice with a tolerance you set in advance; the test on recent labels is the gate, not a count.
-- **Level 4:** After retraining, the input monitors start to alert on the clean reference. Why? Expected: the reference window was not reset to the new training data, so it compares live traffic with an old distribution.
+- **Nivel 3:** ¿Qué señal podrías agregar que reaccione antes que las etiquetas? Esperado: ninguna para drift de concepto puro; un proxy como el outcome de una cola de revisión o una etiqueta parcial más rápida es la única señal anterior.
+- **Nivel 3:** ¿Cómo se comporta aquí un estimador de performance que usa probabilidades predichas? Esperado: supone que la calibración aún se sostiene, así que se pierde el drift de concepto; la lección nota que tales estimadores manejan covariate shift y no drift de concepto.
+- **Nivel 4:** ¿Cómo eliges cuántas etiquetas post-cambio son suficientes? Esperado: bastantes para probar el modelo reentrenado en un slice reservado reciente con una tolerancia que fijes de antemano; la prueba sobre etiquetas recientes es el gate, no un conteo.
+- **Nivel 4:** Después del reentrenamiento, los monitores de entrada empiezan a alertar sobre la referencia limpia. ¿Por qué? Esperado: la ventana de referencia no se reseteó a los nuevos datos de entrenamiento, así que compara tráfico live con una distribución vieja.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The feature monitors are broken; nothing changed in the inputs." They worked as designed; the inputs did not change, the labels did.
-- "Retrain on everything so the model sees the new pattern." The old labels outnumber the new ones and the model relearns the old relation.
-- "Shorten the windows to catch it faster." Smaller windows add noise and false alarms; the lag here comes from the label delay, which windows cannot remove.
+- "Los monitores de features están rotos; nada cambió en los inputs." Funcionaron como fue diseñados; los inputs no cambiaron, las etiquetas sí.
+- "Reentrena con todo para que el modelo vea el patrón nuevo." Las etiquetas viejas superan a las nuevas y el modelo reaprende la relación vieja.
+- "Acorta las ventanas para atraparlo más rápido." Las ventanas más pequeñas agregan ruido y falsas alarmas; la demora aquí viene del retraso de etiqueta, que las ventanas no pueden quitar.
 
-## Taught in
+## Enseñado en
 
-The [model monitoring lesson](../../../phases/02-ml-fundamentals/20-model-monitoring-and-drift/) runs the stream with injected covariate and concept drift and shows which monitor reacts to each.
+La [lección de monitoreo de modelos](../../../phases/02-ml-fundamentals/20-model-monitoring-and-drift/) corre el stream con drift de covariable y de concepto inyectados y muestra qué monitor reacciona a cada uno.

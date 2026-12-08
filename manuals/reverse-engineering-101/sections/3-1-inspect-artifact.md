@@ -1,32 +1,32 @@
 # inspect-artifact
 
-> inspect-artifact reads the file as a container, hashes it, names its format, and returns one Evidence record that tells you which tool to run next.
+> inspect-artifact lee el archivo como un contenedor, lo hashea, nombra su formato y devuelve un registro Evidence que te dice qué herramienta correr después.
 
-You built `ledger-arm64-O1` from `ledger.c` and `ledger-main.c` with clang. An agent is about to analyze it, and you want the first call to be cheap, offline, and honest about what it did not do. `inspect-artifact` is that call. It needs no Ghidra, it returns in about a second, and its record ends with the name of the next tool.
+Compilaste `ledger-arm64-O1` desde `ledger.c` y `ledger-main.c` con clang. Un agent está por analizarlo, y quieres que la primera llamada sea barata, offline y honesta sobre lo que no hizo. `inspect-artifact` es esa llamada. No necesita Ghidra, devuelve en cerca de un segundo, y su registro termina con el nombre de la siguiente herramienta.
 
-When you finish this section, you can run `inspect-artifact` on a file you built and read its manifest and its one occurrence. You can also say why the record names `open_binary` as the next probe.
+Al terminar esta sección puedes correr `inspect-artifact` sobre un archivo que compilaste y leer su manifest y su única occurrence. También puedes decir por qué el registro nombra `open_binary` como la siguiente sonda.
 
-## One command, one record
+## Un comando, un registro
 
 ```listing
-title: the command and its exit
+title: el comando y su exit
 source: capture/out/00-commands.txt
 lang: text
-note: Two lines from the command index. The time in parentheses changes on every run and is cut.
+note: Dos líneas del índice de comandos. El tiempo entre paréntesis cambia en cada corrida y está cortado.
 ---
 $ rea inspect-artifact fixtures/ledger-arm64-O1 --format json
 [exit 0] (…) -> 03-inspect-artifact.json
 ```
 
-The record comes from the provider `rea-artifact-graph`, named "REA safe artifact graph provider", version 1. No analysis engine runs. The tool opens the file, hashes it, names the format from the header, and builds an inventory of the file as a container.
+El registro viene del proveedor `rea-artifact-graph`, nombrado "REA safe artifact graph provider", versión 1. Ningún motor de análisis corre. La herramienta abre el archivo, lo hashea, nombra el formato desde la cabecera, y construye un inventario del archivo como contenedor.
 
-**Artifact graph:** the inventory rea builds of one file and the files inside it. A node is one distinct content, identified by its SHA-256. An occurrence is one place where that content appears, with a logical path. An edge joins a container to a member.
+**Artifact graph:** el inventario que rea construye de un archivo y los archivos dentro de él. Un nodo es un contenido distinto, identificado por su SHA-256. Una occurrence es un lugar donde ese contenido aparece, con un logical path. Una arista une un contenedor con un miembro.
 
 ```listing
-title: the head of the record
+title: la cabeza del registro
 source: capture/out/03-inspect-artifact.json
 lang: json
-note: The substeps array and everything after it are cut. The capture kit masks local_path.
+note: El array substeps y todo lo que sigue están cortados. El kit de captura enmascara local_path.
 ---
 {
   "evidence_id": "ev_0e878985…",
@@ -53,17 +53,17 @@ note: The substeps array and everything after it are cut. The capture kit masks 
 }
 ```
 
-The SHA-256 is the one `00-fixtures.txt` lists for the file, and every later record about this file carries the same digest. The `format` is `mach-o`, read from the magic bytes. The `architecture` is `null`. This provider does not read `cputype`, and [the next section](#s-inspect-binary-layout-and-the-load-image) shows the tool that does. The one parameter is `integrity_policy`, set to `fail`.
+El SHA-256 es el que `00-fixtures.txt` lista para el archivo, y cada registro posterior sobre este archivo lleva el mismo digest. El `format` es `mach-o`, leído de los bytes mágicos. La `architecture` es `null`. Este proveedor no lee `cputype`, y [la siguiente sección](#s-inspect-binary-layout-and-the-load-image) muestra la herramienta que sí. El único parámetro es `integrity_policy`, fijado a `fail`.
 
-## The manifest and the occurrence
+## El manifest y la occurrence
 
-The record has one substep, `inventory_artifact`, with `status: "completed"` and its own Evidence record nested inside. Its manifest counts the graph.
+El registro tiene un substep, `inventory_artifact`, con `status: "completed"` y su propio registro Evidence anidado dentro. Su manifest cuenta el grafo.
 
 ```listing
-title: the manifest, the node, and the occurrence
+title: el manifest, el nodo y la occurrence
 source: capture/out/03-inspect-artifact.json
 lang: json
-note: Cut from the inventory substep to the manifest counts, the one node, and the one occurrence.
+note: Cortado del substep inventory hasta los conteos del manifest, el único nodo y la única occurrence.
 ---
 "manifest": {
   "manifest_id": "agm_8e2e5c4c…",
@@ -102,15 +102,15 @@ note: Cut from the inventory substep to the manifest counts, the one node, and t
 ],
 ```
 
-One node, one occurrence, no edges. The executable is its own container and has no members. The limitation "Artifact has no child container entries." says the same in words. The node reports `size: 33872`, the byte count in `00-fixtures.txt`, and `content_state: "materialized"`. The occurrence has `logical_path: "."`, the root, and `artifact_kind: "executable"`. For an `.asar` or a `.zip`, this is where every member file would appear with its own node and path.
+Un nodo, una occurrence, sin aristas. El ejecutable es su propio contenedor y no tiene miembros. La limitation "Artifact has no child container entries." lo dice en palabras. El nodo reporta `size: 33872`, el conteo de bytes en `00-fixtures.txt`, y `content_state: "materialized"`. La occurrence tiene `logical_path: "."`, la raíz, y `artifact_kind: "executable"`. Para un `.asar` o un `.zip`, aquí es donde aparecería cada archivo miembro con su propio nodo y path.
 
-## Branches and the next probe
+## Ramas y la siguiente sonda
 
 ```listing
-title: what the inspection did not do
+title: lo que la inspección no hizo
 source: capture/out/03-inspect-artifact.json
 lang: json
-note: The hypotheses and contradictions arrays are empty and are cut with the coverage block.
+note: Los arrays de hipótesis y contradicciones están vacíos y se cortan con el bloque de coverage.
 ---
 "unexplored_branches": [
   {
@@ -135,25 +135,25 @@ note: The hypotheses and contradictions arrays are empty and are cut with the co
 ],
 ```
 
-rea builds one unexplored branch for every next probe it lists, with the reason `format-specific-analysis-required`. The second limitation is a constant in the same file. The record is `observed` with authority `shipped-artifact`: rea read the bytes of the file you gave it and derived nothing from another record. The `coverage` block reports `complete-within-substeps` with one substep, one observation, one branch, one probe, and nothing omitted.
+rea construye una unexplored branch por cada siguiente sonda que lista, con la razón `format-specific-analysis-required`. La segunda limitation es una constante en el mismo archivo. El registro es `observed` con authority `shipped-artifact`: rea leyó los bytes del archivo que le diste y no derivó nada de otro registro. El bloque `coverage` reporta `complete-within-substeps` con un substep, una observación, una rama, una sonda, y nada omitido.
 
 ```figure
 id: fig-3-1
 kind: tree
-title: the inspect-artifact record for ledger-arm64-O1
-claim: One cheap read gives a hashed subject, a one-node inventory, and an explicit branch that names open_binary as the next probe.
-caption: Read from the top. The teal box is the record, the green boxes are what it saw, and the amber box is what it left for a later tool. From capture/out/03-inspect-artifact.json.
+title: el registro inspect-artifact para ledger-arm64-O1
+claim: Una lectura barata da un subject hasheado, un inventario de un nodo y una rama explícita que nombra open_binary como la siguiente sonda.
+caption: Lee desde arriba. La caja teal es el registro, las cajas green son lo que vio, y la caja amber es lo que dejó para una herramienta posterior. De capture/out/03-inspect-artifact.json.
 ```
 
-## What the record is not
+## Lo que el registro no es
 
-The record is not a format parse. It holds no load commands, no sections, no symbols, and no entry point. For those, [the next section](#s-inspect-binary-layout-and-the-load-image) runs `inspect-macho`. For a function, [Part 4](#s-open-binary-and-the-headless-bridge) binds Ghidra with `open_binary`, the tool the branch names. The whole record is 198 lines, and most of them repeat the subject digest. That repetition is the point: every nested record can stand alone and still name the same bytes.
+El registro no es un parse de formato. No guarda load commands, secciones, símbolos ni punto de entrada. Para eso, [la siguiente sección](#s-inspect-binary-layout-and-the-load-image) corre `inspect-macho`. Para una función, [la Parte 4](#s-open-binary-and-the-headless-bridge) bindea Ghidra con `open_binary`, la herramienta que nombra la rama. El registro entero tiene 198 líneas, y la mayoría repite el digest del subject. Esa repetición es el punto: cada registro anidado puede pararse solo y aún nombrar los mismos bytes.
 
 ```takeaways
-- Run `inspect-artifact` first: it needs no engine and returns in about a second.
-- Read `node_count`, `occurrence_count`, and `edge_count` before you treat a container as flat.
-- Treat `unexplored_branches` as the list of tools the record did not run.
-- Carry the subject `sha256` into every later record about the same file.
+- Corre `inspect-artifact` primero: no necesita motor y devuelve en cerca de un segundo.
+- Lee `node_count`, `occurrence_count` y `edge_count` antes de tratar un contenedor como plano.
+- Trata `unexplored_branches` como la lista de herramientas que el registro no corrió.
+- Lleva el `sha256` del subject a cada registro posterior sobre el mismo archivo.
 ```
 
 Sources: capture/out/00-commands.txt, capture/out/00-fixtures.txt, capture/out/03-inspect-artifact.json; rea 6.7.0 at 27dc42d: src/application/InvestigationProviders.ts, src/domain/artifactInspection.ts, src/artifacts/inventory/reader.ts

@@ -1,8 +1,8 @@
-title: the loop of the heat guard
+title: el bucle del guardián de calor
 source: manuals/miles-101/capture/gpu/heat-guard.sh
 lines: 14-28
 lang: bash
-note: Read the two thresholds, the two timers and which container it pauses.
+note: Lee los dos umbrales, los dos timers y a qué contenedor pausa.
 ---
 while [ ! -f "$DONE" ]; do
   t=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | head -1)

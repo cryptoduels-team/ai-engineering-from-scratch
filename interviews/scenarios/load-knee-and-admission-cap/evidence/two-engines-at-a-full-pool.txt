@@ -1,8 +1,8 @@
-title: two engines with the same pool, from 1 to 64 users
+title: dos motores con el mismo pool, de 1 a 64 usuarios
 source: manuals/sglang-101/sections/5-3-reading-other-peoples-benchmarks.md
 lines: 115-121
 lang: text
-note: At 64 users, read the median TTFT and the P99 ITL of each engine.
+note: Con 64 usuarios, lee la mediana de TTFT y el P99 ITL de cada motor.
 ---
 | Concurrency | Output tok/s, SGLang / vLLM | Median TTFT, SGLang / vLLM | P99 ITL, SGLang / vLLM | Median SM clock, SGLang / vLLM |
 |---|---|---|---|---|

@@ -1,0 +1,22 @@
+phase02 01-what-is-machine-learning OK 414 2026-12-03T05:43:22Z
+phase02 02-linear-regression OK 553 2026-12-03T05:45:50Z
+phase02 03-logistic-regression OK 528 2026-12-03T05:46:56Z
+phase02 04-decision-trees OK 474 2026-12-03T05:48:05Z
+phase02 05-support-vector-machines OK 389 2026-12-03T05:49:26Z
+phase02 06-knn-and-distances OK 382 2026-12-03T05:50:53Z
+phase02 07-unsupervised-learning OK 500 2026-12-03T05:54:12Z
+phase02 08-feature-engineering OK 585 2026-12-03T05:56:11Z
+phase02 09-model-evaluation OK 678 2026-12-03T05:59:15Z
+phase02 10-bias-variance FAILED 2026-12-03T06:09:15Z
+phase02 10-bias-variance OK 467 2026-12-03T06:12:43Z
+phase02 11-ensemble-methods OK 354 2026-12-03T06:20:25Z
+phase02 12-hyperparameter-tuning OK 564 2026-12-03T06:24:54Z
+phase02 13-ml-pipelines OK 358 2026-12-03T06:26:10Z
+phase02 14-naive-bayes OK 462 2026-12-03T06:30:35Z
+phase02 15-time-series OK 462 2026-12-03T06:33:15Z
+phase02 16-anomaly-detection OK 488 2026-12-03T06:36:10Z
+phase02 17-imbalanced-data OK 541 2026-12-03T06:40:11Z
+phase02 18-feature-selection OK 537 2026-12-03T06:42:55Z
+phase02 19-ml-system-design OK 390 2026-12-03T06:51:06Z
+phase02 20-model-monitoring-and-drift OK 349 2026-12-03T07:10:42Z
+phase02 21-feature-stores-and-training-serving-skew OK 402 2026-12-03T07:14:52Z

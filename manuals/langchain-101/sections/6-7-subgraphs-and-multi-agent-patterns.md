@@ -1,22 +1,22 @@
-# Subgraphs and multi-agent patterns
+# Subgrafos y patrones multi-agente
 
-> A subgraph shares the keys of its parent and runs in its own namespace, and its whole output passes through the parent reducers, which can add old entries twice.
+> Un subgrafo comparte las claves de su padre y corre en su propio namespace, y toda su salida pasa por los reducers del padre, que pueden agregar entradas viejas dos veces.
 
-You build one graph that checks a draft and add it as a node of a larger graph. The run works, but the log of steps in the parent holds the first entry twice. Nothing in the subgraph wrote it twice. The parent reducer added the whole output of the subgraph to its own list.
+Construyes un grafo que revisa un borrador y lo agregas como nodo de un grafo más grande. El run funciona, pero el log de steps del padre sostiene la primera entrada dos veces. Nada en el subgrafo la escribió dos veces. El reducer del padre agregó toda la salida del subgrafo a su propia lista.
 
-When you finish this section, you can add a graph or an agent as a node and read the namespace of its chunks. You can also pause inside it and choose a pattern for several agents.
+Al terminar esta sección puedes agregar un grafo o un agente como nodo y leer el namespace de sus chunks. También puedes pausar dentro de él y elegir un patrón para varios agentes.
 
-## A graph as a node
+## Un grafo como nodo
 
-**Subgraph:** a compiled graph used as a node of another graph. When the two state schemas share keys, the subgraph reads and writes the keys of the parent.
+**Subgrafo:** un grafo compilado usado como nodo de otro grafo. Cuando los dos schemas de estado comparten claves, el subgrafo lee y escribe las claves del padre.
 
-The kit inner graph upper-cases a text and asks if the result is fine. The outer graph adds `!`, runs the inner graph, and finishes. Both use the schema `Inner`, whose `steps` key has the reducer `operator.add`:
+El grafo interno del kit pone en mayúsculas un texto y pregunta si el resultado está bien. El grafo externo agrega `!`, corre el grafo interno y termina. Los dos usan el schema `Inner`, cuya clave `steps` tiene el reducer `operator.add`:
 
 ```listing
-title: the inner graph and the outer graph
+title: el grafo interno y el grafo externo
 source: capture/s_graph.py
 lang: python
-note: The schema and the node functions of the inner graph are cut.
+note: El schema y las funciones de nodo del grafo interno están cortados.
 ---
     inner = StateGraph(Inner)
     inner.add_node("shout", shout)
@@ -35,29 +35,29 @@ note: The schema and the node functions of the inner graph are cut.
     app = outer.compile(checkpointer=InMemorySaver())
 ```
 
-The inner graph has no checkpointer of its own. Only the outer graph gets `InMemorySaver`. `get_graph(xray=True)` draws the inner nodes inside a box named `inner`, with ids such as `inner:shout`.
+El grafo interno no tiene checkpointer propio. Solo el grafo externo recibe `InMemorySaver`. `get_graph(xray=True)` dibuja los nodos internos dentro de una caja nombrada `inner`, con ids como `inner:shout`.
 
-[Figure](#fig-6-7b) draws the parent graph both ways, from the Mermaid text of each call.
+[La figura](#fig-6-7b) dibuja el grafo padre de las dos formas, desde el texto Mermaid de cada llamada.
 
 ```figure
 id: fig-6-7b
 kind: comparison
-title: one parent graph, with and without xray
-claim: get_graph() shows the subgraph as one node named inner, and get_graph(xray=True) opens it into shout and ask_ok inside a box.
-caption: Read each column from the top. The dashed box on the right is the subgraph. The parent edges reach its first node and leave its last node. From capture/out/52-draw-subgraph.txt.
+title: un grafo padre, con y sin xray
+claim: get_graph() muestra el subgrafo como un nodo nombrado inner, y get_graph(xray=True) lo abre en shout y ask_ok dentro de una caja.
+caption: Lee cada columna de arriba hacia abajo. La caja punteada de la derecha es el subgrafo. Las aristas del padre llegan a su primer nodo y salen de su último nodo. De capture/out/52-draw-subgraph.txt.
 ```
 
 ## Namespaces
 
-**Namespace:** the path of a subgraph run inside its parent, such as `inner:<task id>`. Stream chunks, checkpoints, and state carry it.
+**Namespace:** el camino de un run de subgrafo dentro de su padre, como `inner:<task id>`. Los chunks del stream, los checkpoints y el estado lo llevan.
 
-`stream(..., subgraphs=True)` yields pairs of a namespace and a chunk. The root graph has the empty namespace. The interrupt of `ask_ok` came twice, once from the subgraph and once from the root:
+`stream(..., subgraphs=True)` entrega pares de un namespace y un chunk. El grafo raíz tiene el namespace vacío. El interrupt de `ask_ok` vino dos veces, una del subgrafo y otra de la raíz:
 
 ```listing
-title: chunks with their namespaces
+title: chunks con sus namespaces
 source: capture/out/36-subgraphs.txt
 lang: json
-note: The four chunks of the first run, cut to the namespace and the first key.
+note: Los cuatro chunks del primer run, cortados al namespace y la primera clave.
 ---
   "namespace": [],
   "chunk": {
@@ -80,14 +80,14 @@ note: The four chunks of the first run, cut to the namespace and the first key.
     "__interrupt__": [
 ```
 
-While the run waits, `get_state(config, subgraphs=True)` shows both levels. The parent waits on the node `inner`, and the subgraph waits on `ask_ok`. The state of the task holds the values inside the subgraph. A resume with `"yes"` on the parent thread reached `ask_ok` and finished both graphs.
+Mientras el run espera, `get_state(config, subgraphs=True)` muestra los dos niveles. El padre espera en el nodo `inner`, y el subgrafo espera en `ask_ok`. El estado de la tarea sostiene los valores dentro del subgrafo. Una reanudación con `"yes"` en el thread del padre llegó a `ask_ok` y terminó ambos grafos.
 
-## The output passes through the parent reducer
+## La salida pasa por el reducer del padre
 
-This is the final state after the resume:
+Este es el estado final después de la reanudación:
 
 ```listing
-title: the final state of the outer graph
+title: el estado final del grafo externo
 source: capture/out/36-subgraphs.txt
 lang: json
 ---
@@ -103,33 +103,33 @@ lang: json
 }
 ```
 
-`outer.prepare` appears twice, and no node wrote it twice. The subgraph started with `steps` set to `["outer.prepare"]` and added its two entries. It returned all three as its output. The parent applied that output as one update, and `operator.add` joined it to the list that already held `outer.prepare`. [Figure](#fig-6-7) follows the list through the run.
+`outer.prepare` aparece dos veces, y ningún nodo lo escribió dos veces. El subgrafo arrancó con `steps` fijado en `["outer.prepare"]` y agregó sus dos entradas. Devolvió las tres como su salida. El padre aplicó esa salida como una actualización, y `operator.add` la unió a la lista que ya sostenía `outer.prepare`. [La figura](#fig-6-7) sigue la lista a través del run.
 
 ```figure
 id: fig-6-7
 kind: flow
-title: the steps list through a subgraph
-claim: The subgraph returns the whole steps list it was given, and operator.add in the parent joins it again, so outer.prepare appears twice.
-caption: Read from left to right. Each box shows steps after one node, and the dashed frame is the subgraph namespace. The rose entry is the copy that the parent reducer added. From capture/out/36-subgraphs.txt.
+title: la lista steps a través de un subgrafo
+claim: El subgrafo devuelve toda la lista steps que le dieron, y operator.add en el padre la une de nuevo, así que outer.prepare aparece dos veces.
+caption: Lee de izquierda a derecha. Cada caja muestra steps después de un nodo, y el marco punteado es el namespace del subgrafo. La entrada rosa es la copia que agregó el reducer del padre. De capture/out/36-subgraphs.txt.
 ```
 
-Any reducer that only appends adds the copy. `add_messages` replaces a message that has the same id, as [section 6.1](#s-stategraph-state-and-reducers) showed, so its copies replace the originals.
+Cualquier reducer que solo agrega suma la copia. `add_messages` reemplaza un mensaje que tiene el mismo id, como mostró [la sección 6.1](#s-stategraph-state-and-reducers), así que sus copias reemplazan los originales.
 
-Two changes avoid the copy. Call the subgraph inside a node and return only its new entries, or give the subgraph a schema without the shared key. The subgraphs page describes the first as the way for schemas that share no keys {{docs oss/python/langgraph/use-subgraphs}}. The kit does not run either change, or a subgraph with `add_messages`, yet. Captures of them come in the next edition, with the other open items of [section 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
+Dos cambios evitan la copia. Llama al subgrafo dentro de un nodo y devuelve solo sus entradas nuevas, o dale al subgrafo un schema sin la clave compartida. La página de subgrafos describe el primero como el camino para schemas que no comparten claves {{docs oss/python/langgraph/use-subgraphs}}. El kit aún no corre ninguno de los dos cambios, ni un subgrafo con `add_messages`. Las capturas de ellos vienen en la próxima edición, con los otros ítems abiertos de [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
 
-## Persistence of a subgraph
+## Persistencia de un subgrafo
 
-`compile` of a subgraph takes `checkpointer=None`, `True`, or `False`. `None`, the default, gives each call of the subgraph its own fresh state, and it uses the checkpointer of the parent for interrupts. `True` keeps the state of the subgraph across calls on the thread, and `False` turns checkpoints off {{docs oss/python/langgraph/use-subgraphs}}. The kit used `None`, and the interrupt inside the subgraph paused and resumed through the parent. The kit does not run `True` or `False` yet. They come in the next edition, with the other open items of [section 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
+El `compile` de un subgrafo toma `checkpointer=None`, `True` o `False`. `None`, el defecto, le da a cada llamada del subgrafo su propio estado nuevo, y usa el checkpointer del padre para los interrupts. `True` conserva el estado del subgrafo entre llamadas en el thread, y `False` apaga los checkpoints {{docs oss/python/langgraph/use-subgraphs}}. El kit usó `None`, y el interrupt dentro del subgrafo pausó y reanudó a través del padre. El kit aún no corre `True` ni `False`. Vienen en la próxima edición, con los otros ítems abiertos de [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
 
-## An agent as a node
+## Un agente como nodo
 
-A `create_agent` graph is a compiled graph, so it can be a node. The kit adds an agent named `adder` to a graph with `MessagesState`. The stream with `subgraphs=True` showed the three node runs of the agent in its own namespace, then one chunk for `adder` in the root:
+Un grafo de `create_agent` es un grafo compilado, así que puede ser un nodo. El kit agrega un agente nombrado `adder` a un grafo con `MessagesState`. El stream con `subgraphs=True` mostró los tres runs de nodo del agente en su propio namespace, y luego un chunk para `adder` en la raíz:
 
 ```listing
-title: an agent in a parent graph
+title: un agente en un grafo padre
 source: capture/out/45-subgraph-agent.txt
 lang: json
-note: The first and the last of four chunks.
+note: El primero y el último de cuatro chunks.
 ---
 {
   "namespace": [
@@ -148,21 +148,21 @@ note: The first and the last of four chunks.
 }
 ```
 
-The approval lab of [section 6.5](#s-human-in-the-loop-batched-and-per-call) also ran a Qwen3 4B agent in per-call mode as a subgraph, 3 runs. Two calls that needed approval were answered one at a time, and each tool ran once.
+El lab de aprobaciones de [la sección 6.5](#s-human-in-the-loop-batched-and-per-call) también corrió un agente Qwen3 4B en modo per-call como subgrafo, 3 runs. Dos llamadas que necesitaban aprobación fueron respondidas una por una, y cada herramienta corrió una vez.
 
-## Patterns for several agents
+## Patrones para varios agentes
 
-The multi-agent page of the docs names five patterns: subagents, `handoffs`, skills, a router, and a custom workflow {{docs oss/python/langchain/multi-agent/index}}. It also says that one agent with the right tools and prompt often does as well as several agents. The subagents page says that the `langgraph-supervisor` package is no longer maintained {{docs oss/python/langchain/multi-agent/subagents}}.
+La página multi-agente de las docs nombra cinco patrones: subagentes, `handoffs`, skills, un router y un workflow a medida {{docs oss/python/langchain/multi-agent/index}}. También dice que un agente con las herramientas y el prompt correctos a menudo hace tanto como varios agentes. La página de subagentes dice que el paquete `langgraph-supervisor` ya no se mantiene {{docs oss/python/langchain/multi-agent/subagents}}.
 
-**Subagent:** an agent that another agent calls as a tool. The caller sees only the last message of the subagent.
+**Subagente:** un agente que otro agente llama como una herramienta. Quien llama solo ve el último mensaje del subagente.
 
-Deep Agents gives every agent a `task` tool that starts a subagent. In the kit run, the main agent called `task` with a description that it wrote, and the subagent answered in one sentence:
+Deep Agents le da a cada agente una herramienta `task` que arranca un subagente. En el run del kit, el agente principal llamó `task` con una descripción que él escribió, y el subagente respondió en una frase:
 
 ```listing
-title: the task call and its answer
+title: la llamada task y su respuesta
 source: capture/out/41-deep-agent.txt
 lang: json
-note: The fourth model call of the main agent and the ToolMessage that answered it.
+note: La cuarta llamada a modelo del agente principal y el ToolMessage que la respondió.
 ---
         "name": "task",
         "args": {
@@ -177,23 +177,23 @@ note: The fourth model call of the main agent and the ToolMessage that answered 
     "name": "task",
 ```
 
-The model call of the subagent was the fifth of six calls. It got two messages, its own system prompt and the description, and its tools had no `task`. The main agent saw one `ToolMessage` with the answer of the subagent. So a subagent keeps its work out of the context of its caller. Part 7 covers Deep Agents.
+La llamada a modelo del subagente fue la quinta de seis llamadas. Recibió dos mensajes, su propio system prompt y la descripción, y sus herramientas no tenían `task`. El agente principal vio un solo `ToolMessage` con la respuesta del subagente. Así que un subagente mantiene su trabajo fuera del contexto de quien lo llama. La parte 7 cubre Deep Agents.
 
-## Five patterns on one task suite
+## Cinco patrones en una suite de tareas
 
-**We measured** the five patterns on the 30-task subset of [section 1.2](#s-do-you-need-langchain), with `langchain` 1.5.0 and `deepagents` 0.7.38. Five domain agents split the tools of the suite: `shop`, `orders_db`, `docs`, `files`, and `notes`. The patterns were:
+**Medimos** los cinco patrones en el subconjunto de 30 tareas de [la sección 1.2](#s-do-you-need-langchain), con `langchain` 1.5.0 y `deepagents` 0.7.38. Cinco agentes de dominio reparten las herramientas de la suite: `shop`, `orders_db`, `docs`, `files` y `notes`. Los patrones fueron:
 
-- **single:** one agent with all tools and the five domain guides in its prompt.
-- **subagents:** a Deep Agents coordinator that calls each domain agent through `task`.
-- **`handoffs`:** the domain agents as graph nodes, with a `transfer_to_<agent>` tool that returns `Command(goto=..., graph=Command.PARENT)`.
-- **skills:** one agent with a `load_skill` tool that adds a domain guide to its prompt.
-- **router:** a classifier that sends parallel requests to the domain agents, then a synthesizer agent.
+- **single:** un agente con todas las herramientas y las cinco guías de dominio en su prompt.
+- **subagents:** un coordinador Deep Agents que llama a cada agente de dominio a través de `task`.
+- **`handoffs`:** los agentes de dominio como nodos del grafo, con una herramienta `transfer_to_<agent>` que devuelve `Command(goto=..., graph=Command.PARENT)`.
+- **skills:** un agente con una herramienta `load_skill` que agrega una guía de dominio a su prompt.
+- **router:** un clasificador que envía peticiones paralelas a los agentes de dominio, y luego un agente sintetizador.
 
-Claude Haiku 5.5 ran through the API from the Mac. Qwen3 14B ran on Ollama 0.31.1 on the same Mac, at temperature 0 and seed 42. Each cell is one run for each of 30 tasks.
+Claude Haiku 5.5 corrió por la API desde el Mac. Qwen3 14B corrió en Ollama 0.31.1 en el mismo Mac, con temperature 0 y seed 42. Cada celda es un run por cada una de 30 tareas.
 
-The Mac was shared. The load average was between 2.7 and 9.1 in the six samples we logged. The Ollama server was busy with other jobs. We stopped a run of gpt-oss 20B before its first task, so it has no row.
+El Mac estaba compartido. El load average estuvo entre 2.7 y 9.1 en las seis muestras que registramos. El servidor Ollama estaba ocupado con otros jobs. Detuvimos un run de gpt-oss 20B antes de su primera tarea, así que no tiene fila.
 
-| Pattern | Haiku passed | Haiku calls | Haiku prompt tokens | Haiku dollars | 14B passed | 14B calls | 14B prompt tokens |
+| Patrón | Haiku pasó | Llamadas Haiku | Prompt tokens Haiku | Dólares Haiku | 14B pasó | Llamadas 14B | Prompt tokens 14B |
 |---|---|---|---|---|---|---|---|
 | single | 30 | 160 | 521,013 | $0.0130 | 22 | 140 | 251,620 |
 | subagents | 30 | 271 | 1,247,292 | $0.0380 | 17 | 164 | 425,288 |
@@ -201,41 +201,41 @@ The Mac was shared. The load average was between 2.7 and 9.1 in the six samples 
 | skills | 30 | 194 | 314,352 | $0.0129 | 15 | 159 | 151,631 |
 | router | 25 | 226 | 317,648 | $0.0237 | 18 | 187 | 105,174 |
 
-On Haiku, four patterns passed 30 of 30, and the router passed 25. The router lost 3 chain tasks and 1 each in sql and retrieval, all with the category `wrong_final_state`. The cost differs more than the score. The subagent pattern used 2.4 times the prompt tokens of the single agent and cost 2.9 times the dollars. The `handoffs` and skills patterns cost the same as the single agent. [Figure](#fig-6-7c) shows one chain task in each pattern.
+En Haiku, cuatro patrones pasaron 30 de 30, y el router pasó 25. El router perdió 3 tareas chain y 1 en cada una de sql y retrieval, todos con la categoría `wrong_final_state`. El costo difiere más que el puntaje. El patrón de subagentes usó 2.4 veces los prompt tokens del agente single y costó 2.9 veces los dólares. Los patrones `handoffs` y skills costaron lo mismo que el agente single. [La figura](#fig-6-7c) muestra una tarea chain en cada patrón.
 
 ```figure
 id: fig-6-7c
 kind: timeline
-title: one chain task in each of five patterns on Haiku
-claim: On one chain task the five patterns used 5 to 7 model calls, and the subagent pattern ran two agents one after the other.
-caption: Each box is one model call, numbered in order, in the lane of the agent that made it. Triangles mark tool calls. From capture/lab/summary/multiagent-mac.json.
+title: una tarea chain en cada uno de cinco patrones en Haiku
+claim: En una tarea chain los cinco patrones usaron 5 a 7 llamadas a modelo, y el patrón de subagentes corrió dos agentes uno después del otro.
+caption: Cada caja es una llamada a modelo, numerada en orden, en el carril del agente que la hizo. Los triángulos marcan llamadas a herramienta. De capture/lab/summary/multiagent-mac.json.
 ```
 
-A task with three user turns shows the cost of a pattern more clearly. On `multi07` every pattern passed. The single agent made 9 model calls and read 30.2k prompt tokens. The subagent pattern made 16 calls and read 72.6k, and the router made 18 calls. [Figure](#fig-6-7d) draws the five runs, with the start of each user turn.
+Una tarea con tres turnos de usuario muestra el costo de un patrón más claro. En `multi07` todos los patrones pasaron. El agente single hizo 9 llamadas a modelo y leyó 30.2k prompt tokens. El patrón de subagentes hizo 16 llamadas y leyó 72.6k, y el router hizo 18 llamadas. [La figura](#fig-6-7d) dibuja los cinco runs, con el inicio de cada turno de usuario.
 
 ```figure
 id: fig-6-7d
 kind: timeline
-title: a three-turn task in each of five patterns on Haiku
-claim: On a three-turn task the single agent made 9 model calls, and the other patterns made 12 to 18.
-caption: Each box is one model call, numbered in order, in the lane of the agent that made it. Dashed lines mark the start of a user turn. From capture/lab/summary/multiagent-mac.json.
+title: una tarea de tres turnos en cada uno de cinco patrones en Haiku
+claim: En una tarea de tres turnos el agente single hizo 9 llamadas a modelo, y los otros patrones hicieron 12 a 18.
+caption: Cada caja es una llamada a modelo, numerada en orden, en el carril del agente que la hizo. Las líneas punteadas marcan el inicio de un turno de usuario. De capture/lab/summary/multiagent-mac.json.
 ```
 
-On Qwen3 14B the picture is different. The single agent passed 22 of 30, and no pattern did better. Subagents passed 17 and skills passed 15. Both passed 0 of 6 file tasks and 0 of 6 multiturn tasks. Subagents failed 13 tasks and skills failed 15, most with `wrong_final_state`. The intervals of all five cells overlap, so only those zeros are clear.
+En Qwen3 14B la imagen es distinta. El agente single pasó 22 de 30, y ningún patrón hizo mejor. Subagents pasó 17 y skills pasó 15. Ambos pasaron 0 de 6 tareas de archivos y 0 de 6 tareas multiturn. Subagents falló 13 tareas y skills falló 15, la mayoría con `wrong_final_state`. Los intervalos de las cinco celdas se solapan, así que solo esos ceros son claros.
 
-Each 14B cell is one run per task on a loaded shared Mac, so a second run can move single tasks.
+Cada celda de 14B es un run por tarea en un Mac compartido y cargado, así que un segundo run puede mover tareas individuales.
 
-The 14B wall time per task ran from 91 s to 315 s, and it says more about the load than about the pattern.
+El wall time de 14B por tarea fue de 91 s a 315 s, y dice más sobre la carga que sobre el patrón.
 
 
 
 ```takeaways
-- Expect a subgraph with a shared appending key to add its input entries twice.
-- Return only new entries from a subgraph when the parent key has an appending reducer.
-- Read the namespace of each chunk with stream(subgraphs=True).
-- Resume an interrupt inside a subgraph on the thread of the parent.
-- Start with one agent, and add a subagent when a task needs its own context.
-- Measure the pattern on your model, because subagents and skills passed 0 of 6 multiturn tasks on Qwen3 14B.
+- Espera que un subgrafo con una clave compartida que agrega sume dos veces sus entradas de entrada.
+- Devuelve solo las entradas nuevas de un subgrafo cuando la clave del padre tiene un reducer que agrega.
+- Lee el namespace de cada chunk con stream(subgraphs=True).
+- Reanuda un interrupt dentro de un subgrafo en el thread del padre.
+- Empieza con un agente, y agrega un subagente cuando una tarea necesite su propio contexto.
+- Mide el patrón en tu modelo, porque subagents y skills pasaron 0 de 6 tareas multiturn en Qwen3 14B.
 ```
 
 Sources: capture/s_graph.py, capture/out/36-subgraphs.txt, capture/out/52-draw-subgraph.txt, capture/out/45-subgraph-agent.txt, capture/out/41-deep-agent.txt; capture/lab/summary/approvals-x86.json, capture/lab/summary/multiagent-mac.json, capture/lab/multiagent/runs/patterns-haiku.jsonl, capture/lab/multiagent/runs/patterns-qwen3-14b.jsonl, capture/lab/multiagent/kit/patterns.py, capture/lab/multiagent/logs/uptime.log; libs/langgraph/langgraph/pregel/main.py and libs/langgraph/langgraph/types.py at langgraph 1.2.22; libs/deepagents/deepagents/graph.py at deepagents==0.7.38; docs.langchain.com at docs commit 04d4d4a (oss/python/langgraph/use-subgraphs, oss/python/langchain/multi-agent/index, oss/python/langchain/multi-agent/subagents).

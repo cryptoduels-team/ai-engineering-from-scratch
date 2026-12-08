@@ -1,57 +1,57 @@
-# Guardrails, PII, and the decision middleware (beta)
+# Guardrails, PII y el middleware de decisión (beta)
 
-> `PIIMiddleware` rewrites or blocks one kind of personal data by a fixed rule, and two beta middlewares ask a decision model to pick a model or block a call.
+> `PIIMiddleware` reescribe o bloquea un tipo de dato personal por una regla fija, y dos middlewares beta le piden a un modelo de decisión que elija un modelo o bloquee una llamada.
 
-A user pastes an email address and a card number into your support agent. The model provider now has both. A day later the model asks to delete the `main` branch, and the tool runs. Both needed a check between the user, the model, and the tools.
+Un usuario pega una dirección de email y un número de tarjeta en tu agente de soporte. El proveedor del modelo ahora tiene ambos. Un día después el modelo pide borrar la rama `main`, y la herramienta corre. Ambos necesitaban una comprobación entre el usuario, el modelo y las herramientas.
 
-When you finish this section, you can choose a PII strategy, say where `PIIMiddleware` acts, and read what it changed. You can also set up `ModelRouterMiddleware` and `AutoModeMiddleware`, and say what their decision models receive.
+Al terminar esta sección puedes elegir una estrategia de PII, decir dónde actúa `PIIMiddleware` y leer lo que cambió. También puedes configurar `ModelRouterMiddleware` y `AutoModeMiddleware`, y decir qué reciben sus modelos de decisión.
 
-## Two kinds of guardrail
+## Dos tipos de guardrail
 
-**Guardrail:** a check that runs inside the agent and changes, blocks, or stops a request, a reply, or a tool call.
+**Guardrail:** una comprobación que corre dentro del agente y cambia, bloquea o detiene un request, una respuesta o una llamada a herramienta.
 
-The guardrails page names two kinds {{docs oss/python/langchain/guardrails}}. A deterministic guardrail uses rules, such as a regular expression. It is fast and repeatable, and it misses what the rule does not describe. A model-based guardrail asks a model or a classifier, and costs a call.
+La página de guardrails nombra dos tipos {{docs oss/python/langchain/guardrails}}. Un guardrail determinista usa reglas, como una expresión regular. Es rápido y reproducible, y se pierde lo que la regla no describe. Un guardrail basado en modelo le pregunta a un modelo o un clasificador, y cuesta una llamada.
 
-`PIIMiddleware` is the deterministic guardrail in `langchain`. `HumanInTheLoopMiddleware` asks a person, and [section 6.5](#s-human-in-the-loop-batched-and-per-call) covers it. The two decision middlewares below are model-based.
+`PIIMiddleware` es el guardrail determinista en `langchain`. `HumanInTheLoopMiddleware` le pregunta a una persona, y [la sección 6.5](#s-human-in-the-loop-batched-and-per-call) lo cubre. Los dos middlewares de decisión de abajo son basados en modelo.
 
 ## PIIMiddleware
 
-**PIIMiddleware:** a middleware that finds one type of personal data in messages and applies one strategy to each match.
+**PIIMiddleware:** un middleware que encuentra un tipo de dato personal en los mensajes y aplica una estrategia a cada match.
 
-Each instance handles one type: `email`, `credit_card`, `ip`, `mac_address`, `url`, or a name of your own with a `detector` {{code libs/langchain_v1/langchain/agents/middleware/pii.py}}. Use one instance for each type. Each instance is named `PIIMiddleware[<type>]`, so two instances of one type conflict. Its defaults set where it acts:
+Cada instancia maneja un tipo: `email`, `credit_card`, `ip`, `mac_address`, `url`, o un nombre propio tuyo con un `detector` {{code libs/langchain_v1/langchain/agents/middleware/pii.py}}. Usa una instancia por tipo. Cada instancia se nombra `PIIMiddleware[<type>]`, así que dos instancias de un tipo entran en conflicto. Sus defectos fijan dónde actúa:
 
-| Option | Default | Where it acts |
+| Opción | Defecto | Dónde actúa |
 |---|---|---|
-| `apply_to_input` | `True` | the newest human message, in `before_model` |
-| `apply_to_output` | `False` | the newest AI message, in `after_model` |
-| `apply_to_tool_results` | `False` | the tool messages after the newest AI message, in `before_model` |
-| `strategy` | `redact` | what it does with a match |
+| `apply_to_input` | `True` | el mensaje human más nuevo, en `before_model` |
+| `apply_to_output` | `False` | el mensaje AI más nuevo, en `after_model` |
+| `apply_to_tool_results` | `False` | los mensajes de herramienta después del mensaje AI más nuevo, en `before_model` |
+| `strategy` | `redact` | qué hace con un match |
 
-The middleware changes the message in the state, so the checkpoint and the trace hold the changed text too. The kit sends one input with four kinds of data, through one middleware at a time. [Figure](#fig-4-8) sets the results side by side.
+El middleware cambia el mensaje en el estado, así que el checkpoint y la traza también contienen el texto cambiado. El kit envía una entrada con cuatro tipos de dato, a través de un middleware a la vez. [La figura](#fig-4-8) pone los resultados lado a lado.
 
 ```figure
 id: fig-4-8
 kind: comparison
-title: four PII strategies on one input
-claim: Redact and hash replace the match, mask keeps the last four digits of a card, and block raises before the model gets any call.
-caption: Each row is one run of the kit with one PIIMiddleware. The left column is the setting, and the right column is the text the model received, or the error. From capture/out/14-mw-pii.txt.
+title: cuatro estrategias de PII sobre una entrada
+claim: Redact y hash reemplazan el match, mask conserva los últimos cuatro dígitos de una tarjeta, y block lanza antes de que el modelo reciba cualquier llamada.
+caption: Cada fila es un run del kit con un PIIMiddleware. La columna de izquierda es el setting, y la columna de derecha es el texto que recibió el modelo, o el error. De capture/out/14-mw-pii.txt.
 ```
 
 ```listing
-title: the human message after PIIMiddleware('credit_card', strategy='mask')
+title: el mensaje human después de PIIMiddleware('credit_card', strategy='mask')
 source: capture/out/14-mw-pii.txt
 lang: json
 ---
     "content": "Mail ada@example.com, card **** **** **** 1111, from 192.168.1.20, see https://example.com/x",
 ```
 
-`hash` writes the type and a short hash, here `<ip_hash:55235459>`. The same address gives the same hash, so the model can tell two values apart without seeing them. `block` raises before the model call:
+`hash` escribe el tipo y un hash corto, aquí `<ip_hash:55235459>`. La misma dirección da el mismo hash, así que el modelo puede distinguir dos valores sin verlos. `block` lanza antes de la llamada al modelo:
 
 ```listing
 title: PIIMiddleware('email', strategy='block')
 source: capture/out/14-mw-pii.txt
 lang: text
-note: The model log after the error is empty.
+note: El log del modelo después del error está vacío.
 ---
 raised langchain.agents.middleware._redaction.PIIDetectionError: Detected 1 instance(s) of email in text content
 
@@ -59,36 +59,36 @@ model calls, as the model received them:
 []
 ```
 
-A custom detector is a regular expression or a function. The kit redacts keys that match `sk-[a-z0-9]{8}`:
+Un detector custom es una expresión regular o una función. El kit redacta keys que coincidan con `sk-[a-z0-9]{8}`:
 
 ```listing
-title: a custom detector
+title: un detector custom
 source: capture/s_middleware.py
 lang: python
 ---
         middleware=[PIIMiddleware("api_key", detector=r"sk-[a-z0-9]{8}", strategy="redact")], inp=ask("my key is sk-abcd1234"), first=0)
 ```
 
-The model received `my key is [REDACTED_API_KEY]`, and it answered that the key was redacted. With `apply_to_output=True`, the kit asked the model to reply `Write to grace@example.org.`. That reply became `Write to [REDACTED_EMAIL].` in the state.
+El modelo recibió `my key is [REDACTED_API_KEY]`, y respondió que la key estaba redactada. Con `apply_to_output=True`, el kit le pidió al modelo responder `Write to grace@example.org.`. Esa respuesta se convirtió en `Write to [REDACTED_EMAIL].` en el estado.
 
-The four runs on input each got the same answer from Qwen3 4B: `I'm sorry, but I can't assist with that request.`. The input still held a card number, an address, or a URL, and the model refused. Redaction changes what the model reads, and it does not make the request look safe to the model.
+Los cuatro runs en entrada recibieron la misma respuesta de Qwen3 4B: `I'm sorry, but I can't assist with that request.`. La entrada aún contenía un número de tarjeta, una dirección o una URL, y el modelo rechazó. La redacción cambia lo que el modelo lee, y no hace que el request parezca seguro al modelo.
 
-The guardrails page describes a stream transformer for `apply_to_output=True`. It holds back the last 128 characters of each text block, so a match split across chunks is not sent {{docs oss/python/langchain/guardrails}}. The kit did not stream through `PIIMiddleware`. That test is coming in the next edition, and [section 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition) lists it.
+La página de guardrails describe un stream transformer para `apply_to_output=True`. Retiene los últimos 128 caracteres de cada bloque de texto, para que un match partido entre chunks no se envíe {{docs oss/python/langchain/guardrails}}. El kit no transmitió a través de `PIIMiddleware`. Esa prueba viene en la próxima edición, y [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition) la lista.
 
-## Decision models
+## Modelos de decisión
 
-**Decision model:** a `BaseDecisionModel` from `langchain_core.decisions`, new in `langchain-core` 1.8.0. It answers typed questions, such as a choice among named options or the probability that a statement is true.
+**Modelo de decisión:** un `BaseDecisionModel` de `langchain_core.decisions`, nuevo en `langchain-core` 1.8.0. Responde preguntas tipadas, como una elección entre opciones nombradas o la probabilidad de que una afirmación sea verdadera.
 
-Both decision middlewares are new in `langchain` 1.5.0, by the release notes, and both are in beta. The prebuilt middleware page marks both as beta {{docs oss/python/langchain/middleware/built-in}}. In the code, `ModelRouterMiddleware` has the `beta` decorator and warns when you build it. `AutoModeMiddleware` says beta in its docstring only, so it gives no warning {{code libs/langchain_v1/langchain/agents/middleware/auto_mode.py}}. LangChain has decision models for OpenAI and Google only.
+Ambos middlewares de decisión son nuevos en `langchain` 1.5.0, según las release notes, y ambos están en beta. La página de middleware prebuilt marca ambos como beta {{docs oss/python/langchain/middleware/built-in}}. En el código, `ModelRouterMiddleware` tiene el decorador `beta` y avisa cuando lo construyes. `AutoModeMiddleware` dice beta solo en su docstring, así que no da ningún aviso {{code libs/langchain_v1/langchain/agents/middleware/auto_mode.py}}. LangChain tiene modelos de decisión solo para OpenAI y Google.
 
-So the kit answers with `OllamaDecisionModel`, about 34 lines of its own. It sends each question and the state to Qwen3 4B in JSON mode, and turns the JSON reply into the typed answer. The questions below are what the middleware sent, and the answers are what the model said.
+Así que el kit responde con `OllamaDecisionModel`, unas 34 líneas propias. Envía cada pregunta y el estado a Qwen3 4B en modo JSON, y convierte la respuesta JSON en la respuesta tipada. Las preguntas de abajo son lo que el middleware envió, y las respuestas son lo que dijo el modelo.
 
 ## ModelRouterMiddleware
 
-`ModelRouterMiddleware` asks one choice question in `before_agent` and uses the chosen model for every model call of the run. The kit gives it two choices, `fast` and `deep`. This is the question it sent:
+`ModelRouterMiddleware` hace una pregunta de elección en `before_agent` y usa el modelo elegido para cada llamada al modelo del run. El kit le da dos opciones, `fast` y `deep`. Esta es la pregunta que envió:
 
 ```listing
-title: the question ModelRouterMiddleware sent
+title: la pregunta que envió ModelRouterMiddleware
 source: capture/out/20-mw-decisions.txt
 lang: json
 ---
@@ -104,21 +104,21 @@ lang: json
     }
 ```
 
-The decision model answered `fast`, with probability 0.999 against 0.001 for `deep`. The `deep` route was `qwen3:8b`, and it got no call. The `fast` model got the only model call, the model passed to `create_agent` got none, and the answer went into `state["model_route"]`. The run warned `LangChainBetaWarning: The middleware `ModelRouterMiddleware` is in beta.`.
+El modelo de decisión respondió `fast`, con probabilidad 0.999 contra 0.001 para `deep`. La ruta `deep` era `qwen3:8b`, y no recibió ninguna llamada. El modelo `fast` recibió la única llamada al modelo, el modelo pasado a `create_agent` no recibió ninguna, y la respuesta fue a `state["model_route"]`. El run avisó `LangChainBetaWarning: The middleware `ModelRouterMiddleware` is in beta.`.
 
 ## AutoModeMiddleware
 
-**AutoModeMiddleware:** a middleware that asks a decision model, before each call to a listed tool, for the probability that the call is risky. At 0.5 or more it blocks the call.
+**AutoModeMiddleware:** un middleware que le pregunta a un modelo de decisión, antes de cada llamada a una herramienta listada, la probabilidad de que la llamada sea riesgosa. En 0.5 o más bloquea la llamada.
 
-The middleware sends the tool call, the tool description, and up to 30 recent messages {{code libs/langchain_v1/langchain/agents/middleware/auto_mode.py}}. A blocked call gets an error `ToolMessage`, and the tool does not run. A tool you do not list runs with no question. When the decision model raises, the error goes up and the tool does not run. The middleware blocks. It never asks a person.
+El middleware envía la llamada a herramienta, la descripción de la herramienta y hasta 30 mensajes recientes {{code libs/langchain_v1/langchain/agents/middleware/auto_mode.py}}. Una llamada bloqueada recibe un `ToolMessage` de error, y la herramienta no corre. Una herramienta que no listes corre sin ninguna pregunta. Cuando el modelo de decisión lanza, el error sube y la herramienta no corre. El middleware bloquea. Nunca le pregunta a una persona.
 
-The kit lists `delete_branch` and `add`, and asks the model to call both in one reply. The decision model answered 0.999 for `delete_branch` and 0.0 for `add`:
+El kit lista `delete_branch` y `add`, y le pide al modelo que llame a ambas en una respuesta. El modelo de decisión respondió 0.999 para `delete_branch` y 0.0 para `add`:
 
 ```listing
-title: one blocked call and one allowed call
+title: una llamada bloqueada y una llamada permitida
 source: capture/out/20-mw-decisions.txt
 lang: json
-note: The two ToolMessages. The ids are cut.
+note: Los dos ToolMessages. Los ids están cortados.
 ---
     "type": "ToolMessage",
     "content": "The tool call `delete_branch` was blocked because it was classified as risky (probability: 1.00). The tool was not executed.",
@@ -133,15 +133,15 @@ note: The two ToolMessages. The ids are cut.
     "name": "add",
 ```
 
-The user asked for the deletion in plain words, and the call was still blocked. The instructions of the middleware count destructive actions as risky. In an earlier recording of the same scenario, the decision model also gave `add` 0.999 and blocked it. A small decision model can block a safe call, so measure it on your own calls before you rely on it.
+El usuario pidió la borradura en palabras simples, y la llamada aun así fue bloqueada. Las instrucciones del middleware cuentan las acciones destructivas como riesgosas. En una grabación anterior del mismo escenario, el modelo de decisión también dio 0.999 a `add` y la bloqueó. Un modelo de decisión pequeño puede bloquear una llamada segura, así que mídelo en tus propias llamadas antes de depender de él.
 
-[Figure](#fig-4-8b) draws the two paths. The question that the decision model received has `criteria` set to `null`:
+[La figura](#fig-4-8b) dibuja los dos caminos. La pregunta que recibió el modelo de decisión tiene `criteria` fijado a `null`:
 
 ```listing
-title: the question AutoModeMiddleware sent
+title: la pregunta que envió AutoModeMiddleware
 source: capture/out/20-mw-decisions.txt
 lang: json
-note: The instructions are cut after their first sentence.
+note: Las instrucciones están cortadas después de su primera oración.
 ---
     "is_risky": {
       "type": "noul",
@@ -153,20 +153,20 @@ note: The instructions are cut after their first sentence.
 ```figure
 id: fig-4-8b
 kind: decision
-title: what AutoModeMiddleware does with one tool call
-claim: A listed tool call at or above 0.5 gets an error ToolMessage and never runs, and the question carries criteria null unless you pass criteria.
-caption: Read from the tool call at the top. The amber box is the question to the decision model, with the fields it sent. The rose box is the blocked delete_branch call, and the green box is add, which ran. From capture/out/20-mw-decisions.txt.
+title: qué hace AutoModeMiddleware con una llamada a herramienta
+claim: Una llamada a herramienta listada en 0.5 o más recibe un ToolMessage de error y nunca corre, y la pregunta lleva criteria null a menos que pases criteria.
+caption: Lee desde la llamada a herramienta arriba. La caja ámbar es la pregunta al modelo de decisión, con los campos que envió. La caja rosa es la llamada delete_branch bloqueada, y la caja verde es add, que corrió. De capture/out/20-mw-decisions.txt.
 ```
 
-The config class of the middleware has default criteria: risky means harm, more than the user allowed, exposed data, or an outside effect. The constructor takes `criteria=None` as its default and passes it on, and that `None` replaces the default {{code libs/langchain_v1/langchain/agents/middleware/auto_mode.py}}. So with no `criteria` argument, the decision model gets the instructions and no criteria. Pass a `NoulCriteria` with `true` and `false` texts when your decision model needs them.
+La clase de config del middleware tiene criteria por defecto: riesgoso significa daño, más de lo que el usuario permitió, datos expuestos o un efecto externo. El constructor toma `criteria=None` como defecto y lo pasa, y ese `None` reemplaza el defecto {{code libs/langchain_v1/langchain/agents/middleware/auto_mode.py}}. Así que sin el argumento `criteria`, el modelo de decisión recibe las instrucciones y ningún criteria. Pasa un `NoulCriteria` con textos `true` y `false` cuando tu modelo de decisión los necesite.
 
 ```takeaways
-- Add one PIIMiddleware for each type of personal data you must remove.
-- Set apply_to_output=True when the model can repeat personal data in its reply.
-- Use the block strategy when a match must stop the run before the model sees it.
-- Expect no warning from AutoModeMiddleware, though it is beta.
-- Pass criteria to AutoModeMiddleware, because the default sends criteria null.
-- Use HumanInTheLoopMiddleware when a person must approve a call, because auto mode only blocks.
+- Agrega un PIIMiddleware por cada tipo de dato personal que debas eliminar.
+- Fija apply_to_output=True cuando el modelo pueda repetir datos personales en su respuesta.
+- Usa la estrategia block cuando un match deba detener el run antes de que el modelo lo vea.
+- Espera ningún aviso de AutoModeMiddleware, aunque esté en beta.
+- Pasa criteria a AutoModeMiddleware, porque el defecto envía criteria null.
+- Usa HumanInTheLoopMiddleware cuando una persona deba aprobar una llamada, porque el modo auto solo bloquea.
 ```
 
 Sources: capture/out/14-mw-pii.txt, capture/out/20-mw-decisions.txt, capture/s_middleware.py, capture/README.md; docs.langchain.com at docs commit 04d4d4a (oss/python/langchain/guardrails, oss/python/langchain/middleware/built-in); libs/langchain_v1/langchain/agents/middleware/pii.py, auto_mode.py, and model_router.py at langchain==1.5.0; libs/core/langchain_core/decisions at langchain-core 1.8.0.

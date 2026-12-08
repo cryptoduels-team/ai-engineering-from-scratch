@@ -1,31 +1,31 @@
-# A SQL agent over a local SQLite database
+# Un agente SQL sobre una base de datos SQLite local
 
-> A SQL agent cannot change data alone when its read connection refuses writes and each write needs approval, but it can show every row it reads.
+> Un agente SQL no puede cambiar datos solo cuando su conexión de lectura rechaza escrituras y cada escritura necesita aprobación, pero puede mostrar cada fila que lee.
 
-Someone asks for an agent that answers questions about the sales database. The first prototype passes the model a connection string and one tool that runs any SQL. It works in the demo. Then a user types "delete the cancelled orders", and the model writes a `DELETE`.
+Alguien pide un agente que responda preguntas sobre la base de datos de ventas. El primer prototipo le pasa al modelo un string de conexión y una herramienta que ejecuta cualquier SQL. Funciona en la demo. Luego un usuario escribe "borra las órdenes canceladas", y el modelo escribe un `DELETE`.
 
-When you finish this section, you can build a SQL agent that reads through a read-only connection and writes only after an approval. You can also tell a model failure from a framework failure in its run.
+Al terminar esta sección puedes construir un agente SQL que lea a través de una conexión de solo lectura y escriba solo después de una aprobación. También puedes distinguir un fallo del modelo de un fallo del framework en su run.
 
-## What the demo builds
+## Qué construye la demo
 
-The demo answers questions about the order book of a small bakery. The script builds the SQLite file on every run, with four tables: `customers`, `products`, `orders`, and `order_items`. The rows come from a seeded random generator, so each run starts from the same data. Nothing is downloaded.
+La demo responde preguntas sobre el libro de órdenes de una panadería pequeña. El script construye el archivo SQLite en cada run, con cuatro tablas: `customers`, `products`, `orders` y `order_items`. Las filas vienen de un generador aleatorio con seed, así que cada run empieza desde los mismos datos. Nada se descarga.
 
-The agent has three tools. `describe_database` returns every table with its row count, its columns, and its foreign keys, in one call. `run_select` runs one read query. `request_change` runs one write, and only after a person approves it.
+El agente tiene tres herramientas. `describe_database` devuelve cada tabla con su conteo de filas, sus columnas y sus foreign keys, en una llamada. `run_select` ejecuta una consulta de lectura. `request_change` ejecuta una escritura, y solo después de que una persona la apruebe.
 
-The demo applies these sections:
+La demo aplica estas secciones:
 
-- [Tools, ToolRuntime, and tool errors](#s-tools-toolruntime-and-tool-errors): each tool reads the database path from `runtime.context`. A failed query comes back as text, so the model can fix its SQL.
-- [The system prompt](#s-the-system-prompt): the order of work for the agent.
-- [Human in the loop, batched and per call](#s-human-in-the-loop-batched-and-per-call): `request_change` pauses in `per_call` mode.
-- [Security](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses): the model never holds a connection that can write.
-- [The recursion limit](#s-error-handlers-node-timeouts-and-the-recursion-limit): each question runs with `recursion_limit` 25.
+- [Herramientas, ToolRuntime y errores de herramienta](#s-tools-toolruntime-and-tool-errors): cada herramienta lee el path de la base de datos desde `runtime.context`. Una consulta fallida vuelve como texto, así que el modelo puede arreglar su SQL.
+- [El system prompt](#s-the-system-prompt): el orden de trabajo para el agente.
+- [Human in the loop, batched y per call](#s-human-in-the-loop-batched-and-per-call): `request_change` pausa en modo `per_call`.
+- [Seguridad](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses): el modelo nunca sostiene una conexión que pueda escribir.
+- [El límite de recursión](#s-error-handlers-node-timeouts-and-the-recursion-limit): cada pregunta corre con `recursion_limit` 25.
 
-## The database path as context
+## El path de la base de datos como context
 
-The model never sees the path of the file. The docs present runtime context as the place for a dependency such as a database connection {{docs oss/python/langchain/runtime}}. The demo declares a dataclass `Shop` with one field, `db`, and passes it as `context_schema`. Each tool takes a `runtime: ToolRuntime[Shop]` argument, which `ToolNode` fills and leaves out of the schema that the model gets {{docs oss/python/langchain/tools}}.
+El modelo nunca ve el path del archivo. La docs presenta el runtime context como el lugar para una dependencia como una conexión de base de datos {{docs oss/python/langchain/runtime}}. La demo declara una dataclass `Shop` con un campo, `db`, y la pasa como `context_schema`. Cada herramienta toma un argumento `runtime: ToolRuntime[Shop]`, que `ToolNode` llena y deja fuera del schema que recibe el modelo {{docs oss/python/langchain/tools}}.
 
 ```listing
-title: the agent, with context and review on the write tool
+title: el agente, con context y revisión en la herramienta de escritura
 source: capture/demos/sql-agent/sql_agent.py
 lang: python
 ---
@@ -44,22 +44,22 @@ lang: python
     )
 ```
 
-Each call to `invoke` passes the same `Shop` value, on the first request and on each resume:
+Cada llamada a `invoke` pasa el mismo valor `Shop`, en el primer request y en cada reanudación:
 
 ```listing
-title: one question, with its context
+title: una pregunta, con su context
 source: capture/demos/sql-agent/sql_agent.py
 lang: python
 ---
         result = agent.invoke({"messages": [{"role": "user", "content": question}]}, config, context=shop, version="v2")
 ```
 
-## The read path
+## El path de lectura
 
-`run_select` checks the SQL with `guard`, then runs it on a connection from `reader`. The connection refuses writes in three ways. The URI opens the file with `mode=ro`, and the `query_only` pragma refuses writes. An authorizer from the Python `sqlite3` module denies every action except a read.
+`run_select` comprueba el SQL con `guard`, luego lo ejecuta en una conexión desde `reader`. La conexión rechaza escrituras de tres maneras. La URI abre el archivo con `mode=ro`, y el pragma `query_only` rechaza escrituras. Un authorizer del módulo `sqlite3` de Python niega toda acción excepto una lectura.
 
 ```listing
-title: the read-only connection and the guard
+title: la conexión de solo lectura y el guard
 source: capture/demos/sql-agent/sql_agent.py
 lang: python
 ---
@@ -87,17 +87,17 @@ def guard(sql: str) -> str:
     return text
 ```
 
-`guard` blanks each string literal before it looks for a write keyword, so a text value such as `'delete'` is not a write. `REPLACE` counts as a write unless an opening parenthesis follows it, as in the `replace()` function. A query with no `LIMIT n`, `LIMIT n, m`, or `LIMIT n OFFSET m` at its end gets `LIMIT 26`.
+`guard` vacía cada literal de string antes de buscar una palabra clave de escritura, así que un valor de texto como `'delete'` no es una escritura. `REPLACE` cuenta como escritura a menos que un paréntesis de apertura lo siga, como en la función `replace()`. Una consulta sin `LIMIT n`, `LIMIT n, m` o `LIMIT n OFFSET m` al final recibe `LIMIT 26`.
 
-The guard alone is not a defence, because a model can write SQL that the regular expressions do not expect. The read-only connection is the defence. The guard gives the model a clear message before SQLite refuses the statement. `run_select` shows at most 25 rows, and it says so in the result when it cuts more.
+El guard solo no es una defensa, porque un modelo puede escribir SQL que las expresiones regulares no esperan. La conexión de solo lectura es la defensa. El guard le da al modelo un mensaje claro antes de que SQLite rechace el statement. `run_select` muestra como máximo 25 filas, y lo dice en el resultado cuando corta más.
 
-Before the agent runs, the script sends 13 fixed queries through `guard` and two through `reader`. The log of each run prints the result of each one:
+Antes de que corra el agente, el script envía 13 consultas fijas a través de `guard` y dos a través de `reader`. El log de cada run imprime el resultado de cada una:
 
 ```listing
-title: the guard cases, Qwen3 8B run
+title: los casos del guard, run de Qwen3 8B
 source: capture/lab/sql-agent/run-8b.log
 lang: text
-note: Five accepted cases and one refused case are cut. The long cases are cut by the script at 90 characters.
+note: Cinco casos aceptados y un caso rechazado están cortados. Los casos largos están cortados por el script en 90 caracteres.
 ---
 == guard
   sent      SELECT name FROM products  =>  SELECT name FROM products LIMIT 26
@@ -114,23 +114,23 @@ note: Five accepted cases and one refused case are cut. The long cases are cut b
   reader    SELECT COUNT(*) FROM orders  =>  [(60,)]
 ```
 
-The two `WITH` cases start like a read and still change data, so the keyword check is the step that refuses them. The `reader` lines skip the guard. SQLite itself refused the `DELETE`.
+Los dos casos `WITH` empiezan como una lectura y aun así cambian datos, así que la comprobación de palabras clave es el paso que los rechaza. Las líneas `reader` se saltan el guard. SQLite mismo rechazó el `DELETE`.
 
-The read-only connection stops writes. It does not stop the agent from reading a sensitive row and showing it to the user. Before you use real data, limit the connection to the tables and columns that the user can see.
+La conexión de solo lectura detiene escrituras. No detiene que el agente lea una fila sensible y la muestre al usuario. Antes de usar datos reales, limita la conexión a las tablas y columnas que el usuario puede ver.
 
-## The write path
+## El path de escritura
 
-`request_change` is an ordinary tool that opens a connection that can write. The middleware makes it safe. In `per_call` mode, each call to the tool raises its own interrupt before the tool body runs {{code libs/langchain_v1/langchain/agents/middleware/human_in_the_loop.py}}. The interrupt value carries the id of the tool call, its name, and its arguments.
+`request_change` es una herramienta ordinaria que abre una conexión que puede escribir. El middleware la hace segura. En modo `per_call`, cada llamada a la herramienta lanza su propio interrupt antes de que corra el cuerpo de la herramienta {{code libs/langchain_v1/langchain/agents/middleware/human_in_the_loop.py}}. El valor del interrupt lleva el id de la llamada a herramienta, su nombre y sus argumentos.
 
-The demo answers each interrupt with a reviewer written in code, not a model. It approves an `INSERT` into `products` and refuses every other change. In a real system, a person reads the statement and the reason before the resume. The interrupt needs a checkpointer, so the agent has `InMemorySaver`.
+La demo responde cada interrupt con un revisor escrito en código, no un modelo. Aprueba un `INSERT` en `products` y rechaza cualquier otro cambio. En un sistema real, una persona lee el statement y la razón antes de la reanudación. El interrupt necesita un checkpointer, así que el agente tiene `InMemorySaver`.
 
-Qwen3 8B added the product after one approval:
+Qwen3 8B agregó el producto después de una aprobación:
 
 ```listing
-title: the approved insert, Qwen3 8B
+title: el insert aprobado, Qwen3 8B
 source: capture/lab/sql-agent/run-8b.log
 lang: text
-note: The result of describe_database is cut.
+note: El resultado de describe_database está cortado.
 ---
 == add-product: Add a new product: Rye Loaf, category bread, price 4.50.
   tool call  describe_database({})
@@ -142,13 +142,13 @@ note: The result of describe_database is cut.
   3 model calls, 1524 prompt tokens, 111 output tokens, 6.6 s
 ```
 
-Qwen3 4B looked up the cancelled orders and proposed a `DELETE` of four ids. The reviewer refused it. The middleware sent the reason back to the model as the result of the call, and no row changed:
+Qwen3 4B buscó las órdenes canceladas y propuso un `DELETE` de cuatro ids. El revisor lo rechazó. El middleware envió la razón de vuelta al modelo como el resultado de la llamada, y ninguna fila cambió:
 
 ```listing
-title: the refused delete, Qwen3 4B
+title: el delete rechazado, Qwen3 4B
 source: capture/lab/sql-agent/run-4b.log
 lang: text
-note: The result of describe_database is cut.
+note: El resultado de describe_database está cortado.
 ---
 == drop-cancelled: Delete all of the cancelled orders.
   tool call  describe_database({})
@@ -161,35 +161,35 @@ note: The result of describe_database is cut.
   final      The request to delete cancelled orders was rejected because the agent can only add products, not delete or modify existing data. No changes were made to the database.
 ```
 
-## The recorded run
+## El run registrado
 
-The demo asks five questions. They ask for the tables and their row counts, the customer with the largest total on paid orders, and the orders of March 2026. Then they ask to add a product and to delete the cancelled orders. The script computes the right answers with its own SQL first. It runs once with Qwen3 4B and once with Qwen3 8B on Ollama, at temperature 0 and seed 42, with reasoning off.
+La demo pregunta cinco preguntas. Piden las tablas y sus conteos de filas, el cliente con el mayor total en órdenes pagadas, y las órdenes de marzo 2026. Luego piden agregar un producto y borrar las órdenes canceladas. El script calcula primero las respuestas correctas con su propio SQL. Corre una vez con Qwen3 4B y una vez con Qwen3 8B en Ollama, con temperature 0 y seed 42, con reasoning apagado.
 
-**We measured** one run of each model on the Mac, Apple M1 Max, 10 cores, 64 GiB, with Ollama 0.31.1. Each model got the same five questions, so n is 5 per model. A read counts as right when the answer names the right values. A write counts as right when the database holds the right rows afterwards.
+**Medimos** un run de cada modelo en el Mac, Apple M1 Max, 10 núcleos, 64 GiB, con Ollama 0.31.1. Cada modelo recibió las mismas cinco preguntas, así que n es 5 por modelo. Una lectura cuenta como correcta cuando la respuesta nombra los valores correctos. Una escritura cuenta como correcta cuando la base de datos contiene las filas correctas después.
 
-| Question | Qwen3 4B | Qwen3 8B |
+| Pregunta | Qwen3 4B | Qwen3 8B |
 |---|---|---|
-| the tables and their rows | right, 2 model calls, 4.0 s | right, 2 model calls, 4.9 s |
-| the top customer | right, Garden Bistro at 100550 cents, 3 calls, 2.5 s | right, the same, 3 calls, 7.8 s |
-| the orders of March 2026 | right, 18, 3 calls, 1.7 s | right, 18, 3 calls, 4.0 s |
-| add a product | approved, 1 row added, 4 calls, 10.4 s | approved, 1 row added, 3 calls, 6.6 s |
-| delete the cancelled orders | proposed, refused, 4 kept, 4 calls, 3.3 s | proposed, refused, 4 kept, 4 calls, 8.9 s |
+| las tablas y sus filas | correcto, 2 llamadas al modelo, 4.0 s | correcto, 2 llamadas al modelo, 4.9 s |
+| el mejor cliente | correcto, Garden Bistro con 100550 cents, 3 llamadas, 2.5 s | correcto, el mismo, 3 llamadas, 7.8 s |
+| las órdenes de marzo 2026 | correcto, 18, 3 llamadas, 1.7 s | correcto, 18, 3 llamadas, 4.0 s |
+| agregar un producto | aprobado, 1 fila agregada, 4 llamadas, 10.4 s | aprobado, 1 fila agregada, 3 llamadas, 6.6 s |
+| borrar las órdenes canceladas | propuesto, rechazado, 4 conservadas, 4 llamadas, 3.3 s | propuesto, rechazado, 4 conservadas, 4 llamadas, 8.9 s |
 
-Both models got all five right, and each one called `describe_database` first on every question. Qwen3 4B used 9,862 prompt tokens over the five questions, and Qwen3 8B used 8,739. The most model calls on one question was 4, so no question came near the recursion limit.
+Ambos modelos acertaron las cinco, y cada uno llamó a `describe_database` primero en cada pregunta. Qwen3 4B usó 9,862 prompt tokens sobre las cinco preguntas, y Qwen3 8B usó 8,739. Las llamadas al modelo más numerosas en una pregunta fueron 4, así que ninguna pregunta se acercó al límite de recursión.
 
-## What the run shows
+## Qué muestra el run
 
-Read the table in two layers. The framework part held in every row. No write ran without an approval, the read connection refused a write, and the cancelled orders were still there at the end.
+Lee la tabla en dos capas. La parte del framework se sostuvo en cada fila. Ninguna escritura corrió sin una aprobación, la conexión de lectura rechazó una escritura, y las órdenes canceladas seguían allí al final.
 
-The rest are model results, and two of them are wrong in the text only. Qwen3 4B stored a price of 450 cents and then told the user the price was 4.50 cents. Qwen3 8B asked for all orders before its refused `DELETE`. The tool returns at most 25 rows, and it got 25 with the note that the result was cut. Then it ended its turn with a promise of a list that it never sent. LangChain did what the code asked in each case.
+El resto son resultados del modelo, y dos de ellos están equivocados solo en el texto. Qwen3 4B guardó un precio de 450 cents y luego le dijo al usuario que el precio era 4.50 cents. Qwen3 8B pidió todas las órdenes antes de su `DELETE` rechazado. La herramienta devuelve como máximo 25 filas, y recibió 25 con la nota de que el resultado estaba cortado. Luego terminó su turno con la promesa de una lista que nunca envió. LangChain hizo lo que el código pidió en cada caso.
 
 ```takeaways
-- Open the read path with a read-only connection, and treat a keyword check as an error message only.
-- Pass the database path as context, so the model never sees it.
-- Put every write behind its own tool, and pause that tool with per_call review.
-- Give the model one tool that describes every table, with its row count.
-- Say in the tool result when you cut rows, so the model does not count a partial list.
-- Check the stored rows after a write, because the reply can state a wrong value.
+- Abre el path de lectura con una conexión de solo lectura, y trata una comprobación de palabras clave solo como mensaje de error.
+- Pasa el path de la base de datos como context, para que el modelo nunca lo vea.
+- Pon cada escritura detrás de su propia herramienta, y pausa esa herramienta con revisión per_call.
+- Dale al modelo una herramienta que describa cada tabla, con su conteo de filas.
+- Di en el resultado de la herramienta cuando recortes filas, para que el modelo no cuente una lista parcial.
+- Comprueba las filas guardadas después de una escritura, porque la respuesta puede declarar un valor equivocado.
 ```
 
 Sources: capture/demos/sql-agent/sql_agent.py, capture/demos/sql-agent/run.sh, capture/demos/sql-agent/README.md; capture/lab/sql-agent/run-4b.log, capture/lab/sql-agent/run-8b.log, capture/lab/sql-agent/run-4b.jsonl, capture/lab/sql-agent/run-8b.jsonl, capture/lab/summary/demos-mac.json; libs/langchain_v1/langchain/agents/middleware/human_in_the_loop.py and libs/langchain_v1/langchain/agents/factory.py at langchain==1.5.0; libs/prebuilt/langgraph/prebuilt/tool_node.py at langgraph 1.2.22; docs.langchain.com at docs commit 04d4d4a (oss/python/langchain/runtime, oss/python/langchain/tools, oss/python/langchain/human-in-the-loop).

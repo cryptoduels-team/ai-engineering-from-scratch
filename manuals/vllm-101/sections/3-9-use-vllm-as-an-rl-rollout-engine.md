@@ -1,38 +1,38 @@
-# Use vLLM as an RL rollout engine
+# Usa vLLM como engine de rollouts de RL
 
-> An RL trainer borrows the server between steps, and vLLM gives it routes to sleep, wake, and load new weights.
+> Un trainer de RL toma prestado el servidor entre pasos, y vLLM le da rutas para dormir, despertar, y cargar pesos nuevos.
 
-Your RL trainer must generate rollouts and then update the weights. When you finish this section, you can name the control routes an RL framework calls.
+Tu trainer de RL debe generar rollouts y luego actualizar los pesos. Al terminar esta sección puedes nombrar las rutas de control que llama un framework de RL.
 
-## The loop
+## El loop
 
-An RL step has two halves. The rollout half generates answers with the current weights. The training half computes a loss and updates the weights. Then the generator needs the new weights before the next rollout.
+Un paso de RL tiene dos mitades. La mitad de rollout genera respuestas con los pesos actuales. La mitad de entrenamiento calcula una pérdida y actualiza los pesos. Luego el generador necesita los pesos nuevos antes del siguiente rollout.
 
-On one set of GPUs, the two halves take turns on the same memory. The generator must give its memory back during training and take it again after. The vLLM server provides the pieces for this, and many RL frameworks call them. The vLLM documentation lists verl, OpenRLHF, TRL, NeMo-RL, SkyRL, Prime-RL, and others among its users.
+En un mismo conjunto de GPUs, las dos mitades se turnan en la misma memoria. El generador debe devolver su memoria durante el entrenamiento y tomarla de nuevo después. El servidor vLLM provee las piezas para esto, y muchos frameworks de RL las llaman. La documentación de vLLM lista verl, OpenRLHF, TRL, NeMo-RL, SkyRL, Prime-RL, y otros entre sus usuarios.
 
-## The pieces
+## Las piezas
 
-The routes below exist only when you start the server with `VLLM_SERVER_DEV_MODE=1`. They free memory, replace weights, and run methods on every worker. Never expose a server in this mode outside the network of the trainer.
+Las rutas de abajo existen solo cuando arrancas el servidor con `VLLM_SERVER_DEV_MODE=1`. Liberan memoria, reemplazan pesos, y corren métodos en cada worker. Nunca expongas un servidor en este modo fuera de la red del trainer.
 
-**Sleep mode.** Start the server with `--enable-sleep-mode`. A call to `/sleep` frees GPU memory, and `/wake_up` takes it back. At the deeper of its two levels, sleep drops the weights too, which suits a step where the trainer sends new weights anyway. `--sleep-preserve-parameter-names` keeps frozen weights on the GPU, so they do not move each step.
+**Sleep mode.** Arranca el servidor con `--enable-sleep-mode`. Una llamada a `/sleep` libera memoria de GPU, y `/wake_up` la recupera. En el nivel más profundo de sus dos niveles, el sleep suelta los pesos también, lo que calza con un paso donde el trainer envía pesos nuevos de todos modos. `--sleep-preserve-parameter-names` conserva los pesos congelados en la GPU, así que no se mueven cada paso.
 
-**Pause and resume.** `/pause` stops new generation, and `/resume` starts it again. A pause can abort the running requests, wait for them, or keep them.
+**Pause y resume.** `/pause` detiene la generación nueva, y `/resume` la reanuda. Una pausa puede abortar las peticiones activas, esperarlas, o conservarlas.
 
-**Weight updates.** The trainer starts a transfer with `/init_weight_transfer_engine`, then calls `/start_weight_update`, sends the weights, and calls `/finish_weight_update`. The transfer can run over NCCL between GPUs or through CUDA memory handles on one machine. `/update_weight_version` records which version the next rollouts use.
+**Actualizaciones de pesos.** El trainer inicia una transferencia con `/init_weight_transfer_engine`, luego llama a `/start_weight_update`, envía los pesos, y llama a `/finish_weight_update`. La transferencia puede correr sobre NCCL entre GPUs o a través de handles de memoria CUDA en una sola máquina. `/update_weight_version` registra qué versión usan los siguientes rollouts.
 
-**Collective calls.** `/collective_rpc` runs a method on every worker. Frameworks use it for setup that vLLM does not cover.
+**Llamadas colectivas.** `/collective_rpc` corre un método en cada worker. Los frameworks lo usan para setup que vLLM no cubre.
 
-**External launch.** With `--distributed-executor-backend external_launcher`, a launcher such as `torchrun` starts the vLLM workers inside the trainer's processes. Some colocated frameworks use this path.
+**Lanzamiento externo.** Con `--distributed-executor-backend external_launcher`, un launcher como `torchrun` arranca los workers de vLLM dentro de los procesos del trainer. Algunos frameworks colocados usan este camino.
 
-## Try sleep and wake by hand
+## Prueba sleep y wake a mano
 
-Start a server in development mode with sleep mode on. `--host 127.0.0.1` keeps the control routes on your own machine:
+Arranca un servidor en modo desarrollo con sleep mode encendido. `--host 127.0.0.1` mantiene las rutas de control en tu propia máquina:
 
 ```bash
 VLLM_SERVER_DEV_MODE=1 vllm serve Qwen/Qwen3-8B --enable-sleep-mode --host 127.0.0.1 2>&1 | tee server.log
 ```
 
-In a second terminal, put the server to sleep, check it, and wake it:
+En un segundo terminal, envía el servidor a dormir, compruébalo, y despiértalo:
 
 ```bash
 curl -X POST 'http://localhost:8000/sleep?level=1'
@@ -41,55 +41,55 @@ curl -X POST 'http://localhost:8000/wake_up'
 curl http://localhost:8000/is_sleeping
 ```
 
-The two POST routes return HTTP 200 with an empty body. The first `/is_sleeping` call returns `{"is_sleeping":true}`, and the second returns `{"is_sleeping":false}`. Run `nvidia-smi` between the calls to see the GPU memory fall during the sleep and rise after the wake.
+Las dos rutas POST devuelven HTTP 200 con un cuerpo vacío. La primera llamada a `/is_sleeping` devuelve `{"is_sleeping":true}`, y la segunda devuelve `{"is_sleeping":false}`. Corre `nvidia-smi` entre las llamadas para ver caer la memoria de GPU durante el sleep y subir después del wake.
 
-We ran these calls at level 1 with the small Qwen3-0.6B on an L4. Each POST returned 200 with an empty body, and the sleep took 1.9 s. The GPU memory fell from 14,861 MiB to 4,245 MiB and came back after the wake. The log line `Sleep mode freed 10.37 GiB memory` confirms the sleep.
+Corrimos estas llamadas en nivel 1 con el pequeño Qwen3-0.6B en una L4. Cada POST devolvió 200 con un cuerpo vacío, y el sleep tomó 1.9 s. La memoria de GPU cayó de 14,861 MiB a 4,245 MiB y volvió después del wake. La línea del log `Sleep mode freed 10.37 GiB memory` confirma el sleep.
 
-## Know the sleep mode problems at 0.31.0
+## Conoce los problemas de sleep mode en 0.31.0
 
-Three problems with sleep mode are known at 0.31.0. We did not reproduce them ourselves:
+Tres problemas con sleep mode se conocen en 0.31.0. Nosotros no los reproducimos:
 
-- **A level 2 wake does not reload a speculative draft.** Issue 52479 reports that the weight reload covers only the target model. The target model then rejects every draft token, so decode falls to about the speed with no speculation. The output stays correct, and no error appears. The issue is open.
-- **A level 2 sleep clears calibrated KV scales.** On compressed-tensors checkpoints with an FP8 KV cache, the first request after a reload of the weights returned NaN logprobs and a wrong first token. Release 0.32.0 fixes this.
-- **A weight update during sleep stops the engine.** Issue 57853 reports a segfault when the trainer sends weights after `/sleep` and before `/wake_up`. The API server stays up, and every later request fails. The issue is open.
+- **Un wake de nivel 2 no recarga un draft especulativo.** El issue 52479 reporta que la recarga de pesos cubre solo el target model. El target model entonces rechaza cada token de draft, así que el decode cae a una velocidad cercana a la de sin especulación. La salida sigue correcta, y no aparece ningún error. El issue está abierto.
+- **Un sleep de nivel 2 borra KV scales calibrados.** En checkpoints compressed-tensors con una caché KV FP8, la primera petición después de recargar los pesos devolvió logprobs NaN y un primer token equivocado. La versión 0.32.0 lo arregla.
+- **Una actualización de pesos durante el sleep detiene el engine.** El issue 57853 reporta un segfault cuando el trainer envía pesos después de `/sleep` y antes de `/wake_up`. El API server se queda arriba, y cada petición posterior falla. El issue está abierto.
 
-So after each level 2 wake, reload the weights, reset the prefix cache, and read the speculative acceptance counters. Always wake the server before the trainer sends weights.
+Así que después de cada wake de nivel 2, recarga los pesos, reinicia la caché de prefijos, y lee los contadores de acceptance especulativa. Despierta siempre el servidor antes de que el trainer envíe pesos.
 
-## Check the rollout logprobs
+## Comprueba los logprobs de los rollouts
 
-The trainer often compares the logprobs that vLLM returned with the logprobs it computes itself. The two never match exactly, because the kernels differ. A small, steady gap is normal. A gap that grows means the weights did not reach the generator. Track the gap every step. [The reproducibility page](#s-get-reproducible-outputs) explains why the same weights still give different numbers.
+El trainer a menudo compara los logprobs que devolvió vLLM con los logprobs que calcula él mismo. Los dos nunca coinciden exactamente, porque los kernels difieren. Una brecha pequeña y estable es normal. Una brecha que crece significa que los pesos no llegaron al generador. Rastrea la brecha en cada paso. [La página de reproducibilidad](#s-get-reproducible-outputs) explica por qué los mismos pesos aún dan números diferentes.
 
-Before you read the gap, check which logprob vLLM returns. With top-p or top-k, the two values differ for most tokens.
+Antes de leer la brecha, comprueba qué logprob devuelve vLLM. Con top-p o top-k, los dos valores difieren en la mayoría de los tokens.
 
-**Logprobs mode:** the server option `--logprobs-mode`, which picks the value that vLLM returns for each token. The default is `raw_logprobs`, the logprob over the full vocabulary. `processed_logprobs` gives the logprob after the sampling settings change the distribution. Two more modes, `raw_logits` and `processed_logits`, return logits.
+**Modo de logprobs:** la opción de servidor `--logprobs-mode`, que escoge el valor que vLLM devuelve por cada token. El valor por defecto es `raw_logprobs`, el logprob sobre el vocabulario completo. `processed_logprobs` da el logprob después de que las opciones de muestreo cambian la distribución. Dos modos más, `raw_logits` y `processed_logits`, devuelven logits.
 
-We checked both logprob modes on the second GPU of our L4 node on 2026-10-23. We used `Qwen/Qwen3-0.6B` in BF16, 16 prompts of 48 tokens, temperature 1, and top-p 0.9. A float32 Transformers pass over the same tokens gave the reference. That GPU is shared and has no clock lock, but the clock does not change these values.
+Comprobamos ambos modos de logprob en la segunda GPU de nuestro nodo L4 el 2026-10-23. Usamos `Qwen/Qwen3-0.6B` en BF16, 16 prompts de 48 tokens, temperature 1, y top-p 0.9. Un pase de Transformers en float32 sobre los mismos tokens dio la referencia. Esa GPU se comparte y no tiene clock lock, pero el clock no cambia estos valores.
 
 ```listing
-title: returned logprob minus the full-vocabulary reference
+title: logprob devuelto menos la referencia del vocabulario completo
 source: capture/gpu/out-l4/logprobs-top-p.txt
 lang: text
-note: The two vLLM rows. The SGLang rows are cut.
+note: Las dos filas de vLLM. Las filas de SGLang están cortadas.
 ---
 engine and mode                                  returned minus reference, median   median absolute
 vLLM --logprobs-mode raw_logprobs                0.0000                             0.005
 vLLM --logprobs-mode processed_logprobs          +0.0527
 ```
 
-- `raw_logprobs` matched the full-vocabulary logprob, with a median absolute gap of 0.005 from the kernels.
-- `processed_logprobs` was higher by minus the log of the probability mass that top-p kept. The residual against that formula had a median of 8e-9.
-- At top-p 0.9, the kept mass was below 0.99 for most sampled tokens, and the median shift was about 0.053.
+- `raw_logprobs` igualó el logprob del vocabulario completo, con una brecha absoluta mediana de 0.005 por los kernels.
+- `processed_logprobs` fue más alto en menos el log de la masa de probabilidad que top-p conservó. El residual contra esa fórmula tuvo una mediana de 8e-9.
+- Con top-p 0.9, la masa conservada estuvo por debajo de 0.99 en la mayoría de los tokens muestreados, y el desplazamiento mediano fue de unos 0.053.
 
-So compare `raw_logprobs` with a trainer that scores over the full vocabulary. Compare `processed_logprobs` only with a trainer that scores over the same kept set.
+Así que compara `raw_logprobs` con un trainer que puntúa sobre el vocabulario completo. Compara `processed_logprobs` solo con un trainer que puntúa sobre el mismo conjunto conservado.
 
-Not measured on our hardware. We ran only that one level 1 check and the logprob check, both with small models. We have not timed a level 2 sleep or a weight update. Our Miles 101 manual measures the same loop with SGLang as the generator.
+No medido en nuestro hardware. Corrimos solo esa comprobación de nivel 1 y la comprobación de logprob, ambas con modelos pequeños. No hemos cronometrado un sleep de nivel 2 ni una actualización de pesos. Nuestro manual Miles 101 mide el mismo loop con SGLang como generador.
 
 ```takeaways
-- Sleep frees GPU memory for training, and wake takes it back.
-- A weight update is a transfer that the trainer starts and finishes through the server routes.
-- Track the gap between the generator and the trainer logprobs on every step.
-- Match --logprobs-mode to the way your trainer scores tokens.
-- At 0.31.0, read the draft acceptance after a level 2 wake, and wake before a weight update.
+- Sleep libera memoria de GPU para el entrenamiento, y wake la recupera.
+- Una actualización de pesos es una transferencia que el trainer inicia y termina a través de las rutas del servidor.
+- Rastrea la brecha entre los logprobs del generador y del trainer en cada paso.
+- Iguala --logprobs-mode a la forma en que tu trainer puntúa los tokens.
+- En 0.31.0, lee la acceptance del draft después de un wake de nivel 2, y despierta antes de una actualización de pesos.
 ```
 
 Sources: the vLLM source at v0.31.0 (vllm/config/model.py, vllm/config/parallel.py, vllm/entrypoints/serve/dev/sleep/api_router.py, vllm/entrypoints/serve/dev/rlhf/api_router.py, vllm/entrypoints/serve/dev/rpc/api_router.py, vllm/distributed/weight_transfer/base.py, vllm/distributed/weight_transfer/factory.py, vllm/distributed/weight_transfer/nccl_engine.py, vllm/distributed/weight_transfer/ipc_engine.py), vLLM documentation at v0.31.0 (docs/training/rlhf.md, docs/training/async_rl.md, docs/features/sleep_mode.md, docs/training/weight_transfer/), the release notes for v0.31.0 and v0.32.0, vLLM issues 52479 and 57853, the release notes for v0.32.0 (level 2 sleep and calibrated KV scales), capture/gpu/out-l4/livecheck-2026-10-22.txt, capture/gpu/out-l4/logprobs-top-p.txt.

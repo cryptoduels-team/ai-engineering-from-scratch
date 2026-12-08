@@ -1,8 +1,8 @@
-title: the total-assembly claim
+title: la afirmación de ensamblaje total
 source: manuals/reverse-engineering-101/capture/out/10-mcp-22-verify-reconstruction.json
 lines: 195-199
 lang: json
-note: The observed status is the status of one dimension of one comparison record.
+note: El estado observado es el estado de una dimensión de un registro de comparación.
 ---
                 "claim_id": "total-assembly",
                 "kind": "structural-function",

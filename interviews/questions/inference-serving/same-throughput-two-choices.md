@@ -16,21 +16,21 @@ related: []
 updated: 2026-11-03
 ---
 
-On one L4 with Qwen/Qwen3-8B and the same 24,096-token pool, a closed-loop sweep at 64 users gives vLLM 241 tokens of output per second and SGLang 257, so the engines tie on throughput. Yet the chat team says one of them is unusable at that load and the other is fine. What are they seeing, and which engine do you choose for chat?
+En una L4 con Qwen/Qwen3-8B y el mismo pool de 24,096 tokens, un sweep de loop cerrado a 64 usuarios le da a vLLM 241 tokens de output por segundo y a SGLang 257, de modo que los engines empatan en throughput. Aun así el equipo de chat dice que uno de ellos es inutilizable a esa carga y el otro está bien. ¿Qué están viendo, y qué engine eliges para chat?
 
-## Short answer
+## Respuesta corta
 
-They are seeing two different choices at a full pool. At 64 users vLLM ran 40 requests and kept 11 waiting with its pool 99.5 percent full, so its first token came 1.7 times sooner, 10,953 against 18,356 ms, but each new prefill shared the step with the running decodes and the P99 gap between tokens was 1,363 ms against 114 on SGLang, which ran 37 requests and kept 27 waiting. For chat, read the P99 ITL next to the first token at your real load and traffic shape, because the two engines pick different sides of that trade by default, and one flag on SGLang moved its side.
+Están viendo dos elecciones diferentes con el pool lleno. A 64 usuarios vLLM corrió 40 requests y mantuvo 11 esperando con su pool 99.5 por ciento lleno, así que su primer token llegó 1.7 veces antes, 10,953 contra 18,356 ms, pero cada prefill nuevo compartió el paso con los decodes en corrida y la brecha P99 entre tokens fue de 1,363 ms contra 114 en SGLang, que corrió 37 requests y mantuvo 27 esperando. Para chat, lee el P99 ITL junto al primer token en tu carga real y forma de tráfico, porque los dos engines eligen lados diferentes de ese trade por defecto, y un flag en SGLang movió su lado.
 
-## Full answer
+## Respuesta completa
 
-### Matched pools, matched clocks
+### Pools igualados, relojes igualados
 
-The manual made three choices so that only the engine differed. The vLLM server got `--num-gpu-blocks-override 1506`, 1,506 blocks of 16 tokens, which is 24,096 tokens, while SGLang sized 24,094 tokens for itself. Both ran in one session on one GPU, every run started at 72 C or below, and a run with a median SM clock under 1,000 MHz was set aside and repeated, up to three times. The vLLM server got `--max-model-len 8192`, which every request fits, and its sampler build problem was worked around; the benchmark is greedy, so the sampler does not change the output.
+El manual hizo tres elecciones para que solo diferara el engine. El servidor vLLM recibió `--num-gpu-blocks-override 1506`, 1,506 bloques de 16 tokens, que son 24,096 tokens, mientras SGLang dimensionó 24,094 tokens para sí mismo. Ambos corrieron en una sesión en una GPU, cada corrida empezó a 72 C o menos, y una corrida con un reloj SM mediano por debajo de 1,000 MHz se apartó y se repitió, hasta tres veces. El servidor vLLM recibió `--max-model-len 8192`, en el que cabe cada request, y se sorteó su problema de build del sampler; el benchmark es greedy, así que el sampler no cambia el output.
 
-### The closed loop
+### El loop cerrado
 
-| Concurrency | Output tok/s, SGLang / vLLM | Median TTFT, SGLang / vLLM | P99 ITL, SGLang / vLLM | Median SM clock, SGLang / vLLM |
+| Concurrencia | Output tok/s, SGLang / vLLM | TTFT mediano, SGLang / vLLM | P99 ITL, SGLang / vLLM | Reloj SM mediano, SGLang / vLLM |
 |---|---|---|---|---|
 | 1 | 13.84 / 13.51 | 185 / 192 ms | 104 / 105 ms | 1,290 / 1,290 MHz |
 | 8 | 112.46 / 112.79 | 170 / 253 ms | 71 / 68 ms | 1,485 / 1,470 MHz |
@@ -38,45 +38,45 @@ The manual made three choices so that only the engine differed. The vLLM server 
 | 32 | 271.28 / 273.93 | 2,871 / 1,813 ms | 102 / 619 ms | 1,320 / 1,275 MHz |
 | 64 | 256.62 / 241.39 | 18,356 / 10,953 ms | 114 / 1,363 ms | 1,215 / 1,013 MHz |
 
-Up to 32 users the engines were within 3 percent on throughput and within 6 percent on the time per token. Below the point where the pool fills, SGLang gave the first token sooner, 170 against 253 ms at 8 users.
+Hasta 32 usuarios los engines estuvieron dentro del 3 por ciento en throughput y dentro del 6 por ciento en el tiempo por token. Por debajo del punto donde el pool se llena, SGLang dio el primer token antes, 170 contra 253 ms a 8 usuarios.
 
-### What the stats lines show
+### Lo que muestran las líneas de stats
 
-Above that point the engines made different choices. SGLang ran 37 requests and kept 27 waiting, with the pool 92 percent full. vLLM ran 40 requests and kept 11 waiting, filled 99.5 percent of its pool, and prefilled new prompts at 460 tokens per second while it did. More requests started, so their first token came sooner. Each new prefill then shared the step with the running decodes, so the streams stalled. The clock caveat belongs with the last row: even after three tries the vLLM runs at 64 users had a median clock of 1,013 MHz against 1,215, so part of the throughput gap is the card. The 12-times gap in the inter-token tail is too large for a 17 percent clock difference.
+Pasado ese punto los engines hicieron elecciones diferentes. SGLang corrió 37 requests y mantuvo 27 esperando, con el pool 92 por ciento lleno. vLLM corrió 40 requests y mantuvo 11 esperando, llenó 99.5 por ciento de su pool, y prefilleó prompts nuevos a 460 tokens por segundo mientras lo hacía. Arrancaron más requests, así que sus primeros tokens llegaron antes. Cada prefill nuevo luego compartió el paso con los decodes en corrida, así que los streams se estancaron. La salvedad del reloj pertenece a la última fila: incluso tras tres intentos las corridas de vLLM a 64 usuarios tuvieron un reloj mediano de 1,013 MHz contra 1,215, así que parte de la brecha de throughput es la tarjeta. La brecha de 12 veces en la cola inter-token es demasiado grande para una diferencia de reloj de 17 por ciento.
 
-### A fixed arrival rate
+### Una tasa de llegada fija
 
-Up to 2 requests per second the engines tied on throughput, SGLang gave the first token sooner, 284 against 317 ms at 0.5 per second, and vLLM had the shorter time per token, 68 against 74 ms at 1 per second. At 2 per second vLLM served a median of 1.36 requests per second within the latency target and SGLang 0.88, with overlapping seed ranges. From 4 per second both fell behind the arrivals, and the same admission choice appeared: vLLM gave 286.6 against 257.5 tokens per second, 11 percent more, and its P99 time per token was 187 against 127 ms.
+Hasta 2 requests por segundo los engines empataron en throughput, SGLang dio el primer token antes, 284 contra 317 ms a 0.5 por segundo, y vLLM tuvo el tiempo por token más corto, 68 contra 74 ms a 1 por segundo. A 2 por segundo vLLM sirvió una mediana de 1.36 requests por segundo dentro del objetivo de latencia y SGLang 0.88, con rangos de seeds superpuestos. Desde 4 por segundo ambos quedaron atrás de las llegadas, y apareció la misma elección de admisión: vLLM dio 286.6 contra 257.5 tokens por segundo, 11 por ciento más, y su P99 tiempo por token fue de 187 contra 127 ms.
 
-### Waves and mixed lengths
+### Olas y longitudes mixtas
 
-With fixed prompt lengths at 16 users, requests arrive in waves, and the engines tied on throughput while vLLM gave the first token sooner, 1,499 against 1,775 ms, and SGLang kept the stream smooth, with a P99 ITL of 81 against 502 ms. With mixed lengths vLLM led by default: 169.6 against 159.6 tokens per second and a P99 ITL of 191 against 363 ms. Then `--enable-mixed-chunk` on SGLang, which puts the running decodes into the prefill batch, closed that gap to 193 against 191 ms, at the cost of a worse P99 ITL with fixed lengths, from 81 to 203 ms.
+Con longitudes de prompt fijas a 16 usuarios, los requests llegan en olas, y los engines empataron en throughput mientras vLLM dio el primer token antes, 1,499 contra 1,775 ms, y SGLang mantuvo el stream suave, con un P99 ITL de 81 contra 502 ms. Con longitudes mixtas vLLM lideró por defecto: 169.6 contra 159.6 tokens por segundo y un P99 ITL de 191 contra 363 ms. Luego `--enable-mixed-chunk` en SGLang, que pone los decodes en corrida dentro del prefill batch, cerró esa brecha a 193 contra 191 ms, al costo de un P99 ITL peor con longitudes fijas, de 81 a 203 ms.
 
-### Shared prompts
+### Prompts compartidos
 
-With a shared system prompt both caches hit, and both engines kept the median first token under 500 ms at every shared length. With the cache off SGLang took 14,706 ms and vLLM 13,353 at 4,096 shared tokens. The cache is the result, not the engine.
+Con un system prompt compartido ambas cachés hiterearon, y ambos engines mantuvieron el primer token mediano bajo 500 ms en cada longitud compartida. Con la caché apagada SGLang tomó 14,706 ms y vLLM 13,353 con 4,096 tokens compartidos. La caché es el resultado, no el engine.
 
-### The GB10
+### La GB10
 
-On the GB10 the two engines gave the same output at 32 and 64 users, and the vLLM P99 ITL was about twice as high, 478 against 220 ms at 32 users.
+En la GB10 los dos engines dieron el mismo output a 32 y 64 usuarios, y el P99 ITL de vLLM fue cerca del doble de alto, 478 contra 220 ms a 32 usuarios.
 
-### How to pick
+### Cómo elegir
 
-On this card with unique prompts the choice was mostly a latency decision, and the shape of the traffic picked the winner. When requests arrived together, at a full pool or in waves, SGLang protected the stream and vLLM the first token. With mixed lengths vLLM led by default and one flag removed the lead. Decide on model support, startup time and the hardware you have, then measure your own length mix, and read the P99 ITL next to the first token. Compare engines at matched pools and matched clocks, or not at all.
+En esta tarjeta con prompts únicos la elección fue mayormente una decisión de latencia, y la forma del tráfico escogió al ganador. Cuando los requests llegaban juntos, con el pool lleno o en olas, SGLang protegía el stream y vLLM el primer token. Con longitudes mixtas vLLM lideró por defecto y un flag quitó el liderazgo. Decide por soporte del modelo, tiempo de arranque y el hardware que tienes, luego mide tu propia mezcla de longitudes, y lee el P99 ITL junto al primer token. Compara engines con pools igualados y relojes igualados, o no los compares.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why did vLLM give the sooner first token and the worse stream at the same throughput? Expected: it admitted more requests, 40 against 37, and filled 99.5 percent of its pool while it prefilled new prompts at 460 tokens per second; each new prefill shared the step with the running decodes, so the streams stalled while the first tokens came sooner.
-- **Level 4:** With mixed prompt lengths vLLM led on the stream, and then SGLang tied it. What changed? Expected: the mixed-chunk flag put the running decodes into the prefill batch, so a new prompt no longer stopped the stream; the P99 ITL fell from 363 to 193 ms with mixed lengths, and the cost was a worse P99 ITL with fixed lengths, 81 to 203 ms, because whole waves then shared steps with decodes.
-- **Level 4:** A published comparison shows one engine 29 percent ahead. What do you ask before you believe it? Expected: the versions and the date, whether the workload matches yours including the share of repeated prefix, whether the memory budgets and context flags were matched, whether the concurrency passed the decode graph limit, whether the flags were mapped correctly, and who paid for the test.
+- **Nivel 3:** ¿Por qué vLLM dio el primer token más rápido y el stream peor al mismo throughput? Esperado: admitió más requests, 40 contra 37, y llenó 99.5 por ciento de su pool mientras prefilleaba prompts nuevos a 460 tokens por segundo; cada prefill nuevo compartió el paso con los decodes en corrida, así que los streams se estancaron mientras los primeros tokens llegaban antes.
+- **Nivel 4:** Con longitudes de prompt mixtas vLLM lideró el stream, y luego SGLang lo empató. ¿Qué cambió? Esperado: el flag de mixed-chunk puso los decodes en corrida dentro del prefill batch, así que un prompt nuevo ya no detenía el stream; el P99 ITL cayó de 363 a 193 ms con longitudes mixtas, y el costo fue un P99 ITL peor con longitudes fijas, de 81 a 203 ms, porque las olas enteras luego compartieron pasos con decodes.
+- **Nivel 4:** Una comparación publicada muestra un engine 29 por ciento adelante. ¿Qué preguntas antes de creerla? Esperado: las versiones y la fecha, si el workload calza con el tuyo incluyendo la proporción de prefijo repetido, si los presupuestos de memoria y los flags de contexto se igualaron, si la concurrencia pasó el límite del decode graph, si los flags se mapearon correctamente, y quién pagó la prueba.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "They tie on throughput, so pick either." At 64 users the P99 gap between tokens was 1,363 ms on one and 114 on the other at the same output; for chat that is the number the users feel.
-- "The engine with the sooner first token is better for chat." It bought the first token with stalls in the stream; the P99 ITL was 12 times higher, and no cap fixed it; read both numbers.
-- "The faster engine in the benchmark is faster." Compare only at matched pools and clocks; one published test left one engine at its automatic memory fraction and the other at 0.9 of GPU memory, so the two pools differed.
-- "The result transfers to our mixed traffic." The winner changed with the traffic shape: at a full pool and in waves one engine protected the stream, with mixed lengths the other led by default, and one flag removed that lead; measure your own length mix.
+- "Empatan en throughput, así que escoge cualquiera." A 64 usuarios la brecha P99 entre tokens fue de 1,363 ms en uno y 114 en el otro al mismo output; para chat ese es el número que sienten los usuarios.
+- "El engine con el primer token más rápido es mejor para chat." Compró el primer token con stalls en el stream; el P99 ITL fue 12 veces más alto, y ningún tope lo arregló; lee ambos números.
+- "El engine más rápido en el benchmark es más rápido." Compara solo con pools y relojes igualados; una prueba publicada dejó un engine en su fracción de memoria automática y el otro en 0.9 de la memoria de GPU, así que los dos pools diferían.
+- "El resultado transfiere a nuestro tráfico mixto." El ganador cambió con la forma del tráfico: con el pool lleno y en olas un engine protegía el stream, con longitudes mixtas el otro lideró por defecto, y un flag quitó ese liderazgo; mide tu propia mezcla de longitudes.
 
-## Taught in
+## Enseñado en
 
-[Reading other people's SGLang benchmarks](../../../manuals/sglang-101/sections/5-3-reading-other-peoples-benchmarks.md) has the matched-pool comparison, and [Tune chat for many users](../../../manuals/vllm-101/sections/3-1-tune-chat-for-many-users.md) adds the GB10 P99 ITL.
+[Reading other people's SGLang benchmarks](../../../manuals/sglang-101/sections/5-3-reading-other-peoples-benchmarks.md) tiene la comparación con pools igualados, y [Tune chat for many users](../../../manuals/vllm-101/sections/3-1-tune-chat-for-many-users.md) agrega el P99 ITL de la GB10.

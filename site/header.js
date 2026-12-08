@@ -10,7 +10,7 @@
   var CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
   var NARROW_HEADER_QUERY = '(max-width: 820px)';
   var NARRATION_VERSION = '20260829a';
-  var UI_I18N_VERSION = '20261010a';
+  var UI_I18N_VERSION = '20261207a';
   var STAR_NUDGE_VERSION = '20261013a';
   var THEME_MENU_VERSION = '20261029a';
   var COMPACT_HEADER_QUERY = '(max-width: 1180px)';
@@ -73,12 +73,19 @@
     var pathname = boundary < 0 ? href : href.slice(0, boundary);
     var suffix = boundary < 0 ? '' : href.slice(boundary);
     var pages = '(index|about|catalog|glossary|roadmap|developer|contact|privacy|sponsors|projects|project|learning-paths|certifications|certification|assessment|lesson|blogs|manuals|manual-[a-z0-9-]+|inside-an-ai-agent|inside-a-decompiler|inside-an-llm-serving-gpu|skills|how-to-learn|highlights|playground|whats-new|landscape)';
-    if (isStaticPreview(locationValue)) {
+    // file:// preview needs real .html files (no server rewrite). An http
+    // static preview (npx serve) 301-strips the query when redirecting
+    // /lesson.html?path=... to /lesson, and cannot resolve /learn/<pretty>
+    // routes (those are Vercel rewrites) — keep raw extensionless hrefs there.
+    var currentLoc = locationValue || (typeof window !== 'undefined' ? window.location : null);
+    if (currentLoc && currentLoc.protocol === 'file:') {
       return pathname.replace(new RegExp('(^|/)' + pages + '$'), '$1$2.html') + suffix;
     }
     var cleanPathname = pathname.replace(new RegExp('(^|/)' + pages + '\\.html$'), function (_, prefix, page) {
       return page === 'index' ? (prefix || './') : prefix + page;
     });
+    if (isStaticPreview(currentLoc)) return cleanPathname + suffix;
+    // Production: rewrite lesson?path=<pretty-short> to the canonical /learn/ route.
     return cleanLessonHref(cleanPathname, suffix) || cleanPathname + suffix;
   }
 
@@ -214,6 +221,15 @@
     document.head.appendChild(script);
   }
 
+  function ensureLangPersist() {
+    if (document.querySelector('script[data-aifs-lang-persist]')) return;
+    var script = document.createElement('script');
+    script.src = 'lang-persist.js?v=1';
+    script.async = true;
+    script.setAttribute('data-aifs-lang-persist', '1');
+    document.head.appendChild(script);
+  }
+
   function ensureStarNudge() {
     if (window.AIFSStarNudge || document.querySelector('script[data-aifs-star-nudge]')) return;
     var script = document.createElement('script');
@@ -315,20 +331,20 @@
   }
 
   function addNavigationLinks(nav) {
-    ensureNavigationLink(nav, 'learning-paths.html', 'Learning Paths', '');
-    ensureNavigationLink(nav, 'how-to-learn.html', 'How to Learn', '');
-    ensureNavigationLink(nav, 'projects.html', 'Projects', '');
-    ensureNavigationLink(nav, 'manuals.html', 'Manuals', '');
-    ensureNavigationLink(nav, '/cheatsheets', 'Cheat Sheets', '');
-    ensureNavigationLink(nav, '/practice', 'Practice', '');
-    ensureNavigationLink(nav, '/interviews', 'Interviews', '');
+    ensureNavigationLink(nav, 'learning-paths.html', 'Rutas de aprendizaje', '');
+    ensureNavigationLink(nav, 'how-to-learn.html', 'Cómo aprender', '');
+    ensureNavigationLink(nav, 'projects.html', 'Proyectos', '');
+    ensureNavigationLink(nav, 'manuals.html', 'Manuales', '');
+    ensureNavigationLink(nav, '/cheatsheets', 'Hojas de referencia', '');
+    ensureNavigationLink(nav, '/practice', 'Práctica', '');
+    ensureNavigationLink(nav, '/interviews', 'Entrevistas', '');
     ensureNavigationLink(nav, 'skills.html', 'Skills', '');
-    ensureNavigationLink(nav, 'highlights.html', 'My Highlights', '');
-    ensureNavigationLink(nav, '/blogs', 'Blogs & Guides', '');
-    ensureNavigationLink(nav, 'landscape.html', 'Landscape', '');
-    ensureNavigationLink(nav, '/whats-new', "What's New", '');
-    ensureNavigationLink(nav, 'certifications.html', 'Certifications', 'header-mobile-only');
-    ensureNavigationLink(nav, 'sponsors.html', 'Sponsor us', 'header-mobile-only');
+    ensureNavigationLink(nav, 'highlights.html', 'Mis destacados', '');
+    ensureNavigationLink(nav, '/blogs', 'Blogs y guías', '');
+    ensureNavigationLink(nav, 'landscape.html', 'Ecosistema', '');
+    ensureNavigationLink(nav, '/whats-new', 'Novedades', '');
+    ensureNavigationLink(nav, 'certifications.html', 'Certificaciones', 'header-mobile-only');
+    ensureNavigationLink(nav, 'sponsors.html', 'Patrocina el proyecto', 'header-mobile-only');
   }
 
   function navigationKey(href) {
@@ -527,13 +543,13 @@
   var BANNER_KEY = 'aifs:banner:dismissed';
   var BANNER_ID = 'manuals-20261114';
   var BANNER_HTML = '<div class="site-banner-inner">'
-    + '<span class="site-banner-tag">New</span>'
+    + '<span class="site-banner-tag">Nuevo</span>'
     + '<p class="site-banner-text">'
-    + '<span class="site-banner-long">Detailed manuals for LangChain, Agent Substrate, vLLM, Miles, SGLang, A2A, Docker Sandboxes and Reverse Engineering. </span>'
-    + '<span class="site-banner-short">Detailed manuals. </span>'
-    + '<a class="site-banner-link" href="manuals.html">Read the manuals<span aria-hidden="true"> →</span></a>'
+    + '<span class="site-banner-long">Manuales detallados para LangChain, Agent Substrate, vLLM, Miles, SGLang, A2A, Docker Sandboxes e ingeniería inversa. </span>'
+    + '<span class="site-banner-short">Manuales detallados. </span>'
+    + '<a class="site-banner-link" href="manuals.html">Ir a los manuales<span aria-hidden="true"> →</span></a>'
     + '</p>'
-    + '<button type="button" class="site-banner-close" aria-label="Dismiss the manuals announcement">'
+    + '<button type="button" class="site-banner-close" aria-label="Cierra el anuncio de manuales">'
     + '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">'
     + '<path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" fill="none"/></svg>'
     + '</button></div>';
@@ -635,16 +651,17 @@
     for (var i = 0; i < headers.length; i++) setupNavigation(headers[i]);
     var footers = document.querySelectorAll('.footer-links');
     for (var j = 0; j < footers.length; j++) {
-      ensureNavigationLink(footers[j], '/blogs', 'Blogs & Guides', '');
+      ensureNavigationLink(footers[j], '/blogs', 'Blogs y guías', '');
+      ensureNavigationLink(footers[j], '/blogs', 'Blogs y guías', '');
       ensureNavigationLink(footers[j], 'skills.html', 'Skills', '');
-      ensureNavigationLink(footers[j], '/practice', 'Practice', '');
-      ensureNavigationLink(footers[j], '/interviews', 'Interviews', '');
-      ensureNavigationLink(footers[j], 'highlights.html', 'My Highlights', '');
+      ensureNavigationLink(footers[j], '/practice', 'Práctica', '');
+      ensureNavigationLink(footers[j], '/interviews', 'Entrevistas', '');
+      ensureNavigationLink(footers[j], 'highlights.html', 'Mis destacados', '');
     }
     loadStars();
     ensureThemeMenu();
     ensureNarration();
-    ensureUiI18n();
+    ensureUiI18n(); ensureLangPersist();
     ensureNewsletter();
     ensureStarNudge();
   }

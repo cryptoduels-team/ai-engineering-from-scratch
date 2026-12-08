@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Qué representa la función de pérdida en el entrenamiento de redes neuronales?",
+      "options": [
+        "La programación de la tasa de aprendizaje",
+        "Una medida diferenciable de qué tan equivocadas son las predicciones del modelo, que el optimizador minimiza",
+        "El número de predicciones incorrectas",
+        "El tamaño del conjunto de datos de entrenamiento"
+      ],
+      "correct": 1,
+      "explanation": "La función de pérdida mapea las predicciones y los objetivos a un único escalar que el optimizador minimiza mediante descenso de gradiente. Debe ser diferenciable para que se puedan calcular los gradientes.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Por qué se prefiere la entropía cruzada sobre MSE en las tareas de clasificación?",
+      "options": [
+        "La entropía cruzada castiga exponencialmente las predicciones incorrectas con alta confianza mediante -log(p), mientras que MSE produce gradientes débiles cerca de 0 y 1",
+        "La entropía cruzada no requiere etiquetas",
+        "MSE solo funciona para regresión",
+        "La entropía cruzada es más rápida de calcular"
+      ],
+      "correct": 0,
+      "explanation": "Cuando un modelo predice con alta confianza la clase incorrecta (p cerca de 0 para la clase verdadera), -log(p) produce una pérdida enorme y un gradiente fuerte. MSE produce gradientes débiles en la misma situación porque la sigmoide es plana cerca de 0 y 1.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué sucede si usas la pérdida MSE para clasificación binaria?",
+      "options": [
+        "Los gradientes explotan",
+        "El entrenamiento diverge inmediatamente",
+        "El modelo entrena con normalidad",
+        "El modelo puede minimizar la pérdida prediciendo 0.5 para todo, logrando MSE=0.25 sin aprender"
+      ],
+      "correct": 3,
+      "explanation": "Con MSE en un conjunto de datos binario balanceado, predecir 0.5 para cada entrada da MSE=0.25 — el mínimo alcanzable sin discriminación. El modelo satisface la pérdida sin aprender ningún patrón útil.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué hace el suavizado de etiquetas y por qué es útil?",
+      "options": [
+        "Suaviza la programación de la tasa de aprendizaje",
+        "Reemplaza los objetivos duros de 0/1 por valores suaves como 0.1/0.9, evitando predicciones con exceso de confianza y mejorando la generalización",
+        "Elimina las etiquetas con ruido del conjunto de datos",
+        "Aplica un promedio móvil a la pérdida"
+      ],
+      "correct": 1,
+      "explanation": "El suavizado de etiquetas cambia los objetivos de [0,0,1,0] a [0.025,0.025,0.925,0.025] (con alpha=0.1). Esto evita que el modelo lleve los logits al infinito para alcanzar objetivos duros, reduciendo el exceso de confianza.",
+      "stage": "post"
+    },
+    {
+      "question": "En la pérdida contrastiva (InfoNCE), ¿qué papel desempeña el parámetro de temperatura?",
+      "options": [
+        "Controla la nitidez de la distribución de similitud — una temperatura más baja implica una separación más difícil entre positivos y negativos",
+        "Establece el número de muestras negativas",
+        "Controla la tasa de aprendizaje",
+        "Determina la dimensión de los embeddings"
+      ],
+      "correct": 0,
+      "explanation": "La temperatura divide los puntajes de similitud antes del softmax. Una temperatura más baja (por ejemplo, 0.07) crea una distribución más nítida en la que el modelo debe separar claramente los positivos de los negativos. Una temperatura más alta es más tolerante.",
+      "stage": "post"
+    }
+  ]
+}

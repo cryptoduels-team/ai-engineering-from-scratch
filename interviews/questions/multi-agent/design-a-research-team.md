@@ -16,78 +16,78 @@ related: [multi-agent/why-a-fresh-context-wins, multi-agent/the-verifier-that-ca
 updated: 2026-11-03
 ---
 
-Take-home. Design a research system in which one lead agent plans and several workers search in parallel, for a product where users ask open questions and expect a cited answer. Deliver a design document with the lead and worker prompts in outline, the shared memory, the failure modes you expect and the mitigation for each, the operational limits, and the cost model. Say what you would cut if the budget were halved.
+Take-home. Diseña un sistema de investigación en el que un lead agent planea y varios workers buscan en paralelo, para un producto donde los usuarios hacen preguntas abiertas y esperan una respuesta citada. Entrega un documento de diseño con los prompts del lead y de los workers en outline, la memoria compartida, los failure modes que esperas y la mitigación para cada uno, los límites operacionales, y el modelo de costo. Di qué recortarías si el presupuesto se redujera a la mitad.
 
-## Short answer
+## Respuesta corta
 
-The lead decomposes the question into sub-questions, scales the number of workers to the question's complexity, and synthesizes the worker summaries without reading raw sources. Each worker has a fresh context, an explicit scope, a timeout at about twice the median runtime and a token cap. Shared memory carries provenance on every entry, is append-only, and is checked by a read-only verifier that re-fetches sources and reports on its own channel. Every outbound call sits behind a circuit breaker, the system is deployed with versions side by side, and the cost model states up front that the pattern spends about 15 times the tokens of a single agent.
+El lead descompone la pregunta en sub-preguntas, escala el número de workers a la complejidad de la pregunta, y sintetiza los summaries de los workers sin leer fuentes crudas. Cada worker tiene un contexto fresco, un scope explícito, un timeout de unas dos veces el runtime mediano y un tope de tokens. La memoria compartida lleva procedencia en cada entrada, es append-only, y la revisa un verifier de solo-lectura que re-obtiene las fuentes y reporta por su propio canal. Cada llamada saliente va detrás de un circuit breaker, el sistema se despliega con versiones lado a lado, y el modelo de costo declara desde el inicio que el patrón gasta unas 15 veces los tokens de un agent único.
 
-## Full answer
+## Respuesta completa
 
-### The lead
+### El lead
 
-- Prompt outline: decompose, delegate, synthesize, never research directly.
-- Scale effort to the query: a simple question gets one agent and a few tool calls, and a complex one gets more than ten workers. The lead estimates this, not the caller.
-- Decompose broad first, then spawn deeper workers where a sub-answer warrants it.
-- Synthesis with provenance: every claim in the answer names the worker and the source it came from.
-- Conflict handling: when two workers return contradictory facts, re-ask with a narrower question or surface the disagreement, never pick in silence.
+- Outline del prompt: descomponer, delegar, sintetizar, nunca investigar directamente.
+- Escalar el esfuerzo a la query: una pregunta simple recibe un agent y unos cuantos tool calls, y una compleja recibe más de diez workers. El lead estima esto, no quien llama.
+- Descomponer lo amplio primero, luego generar workers más profundos donde una sub-respuesta lo justifique.
+- Síntesis con procedencia: cada claim de la respuesta nombra al worker y la fuente de la que vino.
+- Manejo de conflictos: cuando dos workers devuelven hechos contradictorios, re-pregunta con una pregunta más estrecha o expón el desacuerdo, nunca elige en silencio.
 
-### The workers
+### Los workers
 
-- Prompt outline: one sub-question, the sources to prefer, what is out of scope, the output shape.
-- Fresh context per worker, so the lead's planning tokens never enter a worker's window.
-- A timeout at about twice the median worker runtime, after which the lead re-spawns with a narrower scope or proceeds without the result.
-- A hard token cap per worker, on the order of ten times the expected synthesis input, so one runaway worker cannot spend the budget.
+- Outline del prompt: una sub-pregunta, las fuentes a preferir, qué está fuera de scope, la forma de la salida.
+- Contexto fresco por worker, para que los tokens de planeación del lead nunca entren en la ventana de un worker.
+- Un timeout de unas dos veces el runtime mediano del worker, tras el cual el lead lo re-genera con un scope más estrecho o procede sin el resultado.
+- Un tope duro de tokens por worker, del orden de diez veces el input esperado de la síntesis, para que un worker desbocado no gaste el presupuesto.
 
-### Shared memory
+### Memoria compartida
 
-- Every entry carries the writer, the timestamp, the prompt hash and the source it cites.
-- The log is append-only; a correction supersedes and references the entry it replaces.
-- A read-only verifier re-fetches cited sources, flags mismatches, and writes only to a verification channel that the lead and a human read.
-- Monitor the share of writes that are supersessions as an early sign of a hallucinating writer.
+- Cada entrada lleva el writer, el timestamp, el hash del prompt y la fuente que cita.
+- El log es append-only; una corrección supersede y referencia la entrada que reemplaza.
+- Un verifier de solo-lectura re-obtiene las fuentes citadas, marca discrepancias, y escribe solo a un canal de verificación que leen el lead y un humano.
+- Monitoriza la proporción de escrituras que son supersesiones como señal temprana de un writer que alucina.
 
-### Failure modes and mitigations
+### Failure modes y mitigaciones
 
-| Expected failure | Mitigation |
+| Fallo esperado | Mitigación |
 |---|---|
-| The lead decomposes the wrong question | Log the decomposition and compare it with the user's question before workers start |
-| Workers over-explore | Explicit scope, timeout and token cap |
-| Two workers disagree | Detect by canonicalized claims per sub-question; re-ask or surface |
-| Memory poisoning | Provenance, append-only, read-only verifier |
-| Retry storm against a search or fetch service | Circuit breakers that open at 5 to 10 percent error rate and capped retry budgets |
-| Silent wrong answer | A golden set of questions with known answers, run weekly, and sampled human review |
+| El lead descompone la pregunta equivocada | Registra la descomposición y compárrala con la pregunta del usuario antes de que empiecen los workers |
+| Los workers sobreexploran | Scope explícito, timeout y tope de tokens |
+| Dos workers discrepan | Detecta por claims canonicalizados por sub-pregunta; re-pregunta o expón |
+| Memory poisoning | Procedencia, append-only, verifier de solo-lectura |
+| Tormenta de retries contra un servicio de búsqueda o fetch | Circuit breakers que abren a 5-10 por ciento de tasa de error y presupuestos de retry con tope |
+| Respuesta equivocada silenciosa | Un golden set de preguntas con respuestas conocidas, corrido semanalmente, y revisión humana por muestreo |
 
-### Operations
+### Operaciones
 
-- Trace the lead's plan, each worker's tool calls and the synthesis, so that a wrong answer can be traced to a worker and a source.
-- Deploy new versions beside old ones and let long-running questions finish on the version they started on.
-- Run the failure-mode audit each quarter on a sample of about 1000 traces and rank mitigations by failures removed.
+- Traza el plan del lead, los tool calls de cada worker y la síntesis, para que una respuesta equivocada se pueda rastrear a un worker y una fuente.
+- Despliega versiones nuevas junto a las viejas y deja que las preguntas de vida larga terminen en la versión con la que empezaron.
+- Corre la auditoría de failure modes cada trimestre sobre una muestra de unos 1000 traces y rankea las mitigaciones por fallos removidos.
 
-### Cost model
+### Modelo de costo
 
-State the measured multiplier: the pattern costs about 15 times the tokens of a single agent, and about 80 percent of the quality variance on a browsing benchmark is explained by token usage. Report tokens and wall-clock beside answer quality for every question class.
+Declara el multiplicador medido: el patrón cuesta unas 15 veces los tokens de un agent único, y cerca del 80 por ciento de la varianza de calidad en un benchmark de browsing se explica por el uso de tokens. Reporta tokens y wall-clock junto a la calidad de respuesta para cada clase de pregunta.
 
-### With half the budget
+### Con la mitad del presupuesto
 
-Keep the lead's scaling rule and raise the complexity that a question must reach before the lead adds workers, so that more questions go to one agent. Keep provenance and the verifier, because they are cheap and they protect the cited answer. Cut worker count per question before you cut the verifier, and cut debate rounds entirely.
+Mantén la regla de escalado del lead y sube la complejidad que una pregunta debe alcanzar antes de que el lead agregue workers, para que más preguntas vayan a un agent único. Mantén la procedencia y el verifier, porque son baratos y protegen la respuesta citada. Recorta el conteo de workers por pregunta antes de recortar el verifier, y recorta las rondas de debate por completo.
 
-### What we grade
+### Lo que calificamos
 
-The outlined prompts, the memory schema with provenance fields, the failure table with one mitigation per row, the three operational limits with the reason for each number, and a cost section that shows the multiplier rather than hiding it.
+Los prompts en outline, el schema de memoria con los campos de procedencia, la tabla de fallos con una mitigación por fila, los tres límites operacionales con la razón de cada número, y una sección de costo que muestre el multiplicador en vez de esconderlo.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why does the lead never read raw sources, even to check a worker? Expected: its window is for planning and synthesis, and the check belongs to the verifier, which re-fetches the source without writing to the pool.
-- **Level 3:** A worker returns a summary with no source. What does the design do with it? Expected: provenance marks the entry as uncited, the lead weighs it lower, and the verifier cannot check it, so the answer either omits it or labels it.
-- **Level 4:** Which one component would you keep if you could keep only one beyond the lead and the workers? Expected: the read-only verifier with provenance, because a cited answer that is wrong is the failure the product cannot survive.
-- **Level 4:** How do you know the system is still working next quarter? Expected: the golden set run weekly, the supersession and flag rates, the agreement rate across parallel workers, and the quarterly audit.
+- **Nivel 3:** ¿Por qué el lead nunca lee fuentes crudas, ni siquiera para revisar a un worker? Esperado: su ventana es para planeación y síntesis, y la revisión le pertenece al verifier, que re-obtiene la fuente sin escribir al pool.
+- **Nivel 3:** Un worker devuelve un summary sin fuente. ¿Qué hace el diseño con eso? Esperado: la procedencia marca la entrada como sin citar, el lead la pondera más bajo, y el verifier no puede revisarla, así que la respuesta la omite o la etiqueta.
+- **Nivel 4:** ¿Qué componente conservarías si solo pudieras conservar uno más allá del lead y los workers? Esperado: el verifier de solo-lectura con procedencia, porque una respuesta citada que está equivocada es el fallo que el producto no puede sobrevivir.
+- **Nivel 4:** ¿Cómo sabes que el sistema sigue funcionando el próximo trimestre? Esperado: el golden set corrido semanalmente, las tasas de supersesión y de marcas, la tasa de acuerdo entre workers en paralelo, y la auditoría trimestral.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Give every worker the full conversation so it has context." That spends the fresh-context advantage and copies the lead's planning into every window.
-- "Let the lead resolve conflicts by picking the better-written answer." A silent pick hides the disagreement from the user, and the design must re-ask or surface it.
-- "Skip the verifier, because the lead already reads the worker summaries." The lead compares summaries with each other, not with the sources, and shared summaries can share a hallucination.
+- "Dale a cada worker la conversación completa para que tenga contexto." Eso gasta la ventaja del contexto fresco y copia la planeación del lead en cada ventana.
+- "Deja que el lead resuelva conflictos escogiendo la respuesta mejor escrita." Una elección en silencio esconde el desacuerdo del usuario, y el diseño debe re-preguntar o exponerlo.
+- "Sáltate el verifier, porque el lead ya lee los summaries de los workers." El lead compara summaries entre sí, no con las fuentes, y los summaries compartidos pueden compartir una alucinación.
 
-## Taught in
+## Enseñado en
 
-The [supervisor pattern lesson](../../../phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/) gives the lead, the workers and the limits, the [shared memory lesson](../../../phases/16-multi-agent-and-swarms/13-shared-memory-blackboard/) gives the provenance fields and the read-only checker, and the [failure modes lesson](../../../phases/16-multi-agent-and-swarms/23-failure-modes-mast-groupthink/) gives the breaker and the audit.
+La [lección del patrón supervisor](../../../phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/) da el lead, los workers y los límites, la [lección de memoria compartida](../../../phases/16-multi-agent-and-swarms/13-shared-memory-blackboard/) da los campos de procedencia y el checker de solo-lectura, y la [lección de failure modes](../../../phases/16-multi-agent-and-swarms/23-failure-modes-mast-groupthink/) da el breaker y la auditoría.

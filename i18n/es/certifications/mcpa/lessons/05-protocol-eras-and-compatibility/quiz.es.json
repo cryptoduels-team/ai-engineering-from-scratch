@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes de enviar cualquier otra petición, ¿cómo sabe un cliente dual-era si un servidor MCP por stdio es moderno o legacy?",
+      "options": [
+        "Asume que todos los servidores son modernos hasta que una petición posterior falle",
+        "Envía primero una sonda server/discover y lee la forma de la respuesta",
+        "Lee un banner de versión que el servidor imprime en stderr al arrancar",
+        "Abre dos conexiones y compara siempre cuánto tarda cada una en responder"
+      ],
+      "correct": 1,
+      "explanation": "Un cliente dual-era sondea con server/discover antes de nada: un DiscoverResult, un error moderno reconocido o un resultado no moderno apuntan cada uno a una era diferente."
+    },
+    {
+      "stage": "check",
+      "question": "Un cliente dual-era por stdio sondea a un servidor y recibe un error JSON-RPC con código -32022. ¿Qué debe hacer el cliente a continuación?",
+      "options": [
+        "Retroceder de inmediato al handshake legacy para ese servidor en concreto",
+        "Tratar al servidor como permanentemente inaccesible y dejar de intentar contactarlo",
+        "Reintentar la misma petición usando una versión que el propio error lista como soportada",
+        "Esperar un número fijo de segundos y repetir la petición idéntica"
+      ],
+      "correct": 2,
+      "explanation": "UnsupportedProtocolVersionError es un error moderno reconocido, así que el servidor es moderno: el cliente reintenta con una versión de data.supported en lugar de retroceder a legacy."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué resultado de una sonda server/discover significa que el servidor es moderno pero habla otra versión de la que pidió el cliente?",
+      "options": [
+        "Un error no reconocido que el cliente nunca ha visto, sin datos de versión",
+        "Un DiscoverResult que lista exactamente la versión que el cliente había pedido",
+        "Ninguna respuesta en absoluto dentro del timeout de sonda configurado por el propio cliente",
+        "Un error de versión reconocido que también nombra las versiones que sí soporta"
+      ],
+      "correct": 3,
+      "explanation": "Un error moderno reconocido como UnsupportedProtocolVersionError identifica aún a un servidor moderno, solo que necesita una versión diferente mutuamente soportada."
+    },
+    {
+      "stage": "check",
+      "question": "En el transporte Streamable HTTP, ¿cómo debe decidir un cliente dual-era si un servidor que acaba de responder con 400 Bad Request es moderno o legacy?",
+      "options": [
+        "Leer el body de la respuesta; un error moderno reconocido sigue significando moderno",
+        "Tratar toda respuesta 400 como prueba de que el servidor solo habla la revisión legacy",
+        "Reintentar exactamente la misma petición sin modificar hasta que el servidor la acepte de alguna forma",
+        "Cerrar la conexión y pedirle a quien la configuró que pruebe con otro servidor"
+      ],
+      "correct": 0,
+      "explanation": "Los servidores modernos también responden 400 para errores de versión, capacidades y encabezados, por lo que un cliente dual-era inspecciona el body en busca de un error moderno reconocido antes de asumir legacy."
+    },
+    {
+      "stage": "post",
+      "question": "La suposición cacheada de un cliente de que un servidor concreto es moderno resulta equivocada en la siguiente llamada. ¿Qué dice la especificación que puede hacer el cliente?",
+      "options": [
+        "Nada en absoluto; una decisión de era cacheada nunca puede revisarse después",
+        "Re-sondear al servidor, ya que una era cacheada puede verificarse de nuevo si falla",
+        "Bloquear permanentemente esa dirección de servidor para todos los demás clientes que se conecten",
+        "Cambiar la era de todos los demás servidores cacheados a legacy, como precaución"
+      ],
+      "correct": 1,
+      "explanation": "Los clientes deben cachear la decisión de era por la vida del proceso o del origen, y pueden re-sondear si esa suposición cacheada falla más adelante."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué elimina 2026-07-28 y un cliente escrito para la revisión vigente nunca debe enviar a un servidor moderno?",
+      "options": [
+        "Una petición tools/call que nombra una herramienta que el servidor nunca ha listado",
+        "Una petición server/discover enviada antes de cualquier otra petición en la conexión",
+        "Una petición que abre la conexión con un handshake de versión y capacidades",
+        "Una petición resources/read que nombra un URI que el servidor no reconoce"
+      ],
+      "correct": 2,
+      "explanation": "El handshake y la sesión que antes usaba para abrir una conexión ya no existen en 2026-07-28; cada petición ahora lleva su propia versión y capacidades en _meta."
+    }
+  ]
+}

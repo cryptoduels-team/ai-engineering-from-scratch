@@ -16,46 +16,46 @@ related: [production-mlops/narrow-auto-remediation, production-mlops/prediction-
 updated: 2026-11-03
 ---
 
-An incident triage agent proposes a root cause for every alert. The on-call team stopped trusting it after several confident wrong answers. Which pattern from the SRE lesson raises the trust in its output, and what does the team do when the pattern says the agent is unsure?
+Un agente de triaje de incidentes propone una causa raíz para cada alerta. El equipo de on-call dejó de confiar en él después de varias respuestas seguras equivocadas. ¿Qué patrón de la lección de SRE eleva la confianza en su salida, y qué hace el equipo cuando el patrón dice que el agente no está seguro?
 
-## Short answer
+## Respuesta corta
 
-Run two models independently on the same incident. When they agree on the root cause, confidence is high. When they disagree, the system escalates to a person with both hypotheses and their evidence visible, instead of picking one. The pattern filters invented root causes at a low cost, and the disagreement itself tells the responder that the incident is uncertain.
+Corre dos modelos de forma independiente sobre el mismo incidente. Cuando coinciden en la causa raíz, la confianza es alta. Cuando discrepan, el sistema escala a una persona con ambas hipótesis y su evidencia visible, en vez de escoger una. El patrón filtra causas raíz inventadas a bajo costo, y la discrepancia misma le dice al respondiente que el incidente es incierto.
 
-## Full answer
+## Respuesta completa
 
-### Adversarial evaluation
+### Evaluación adversarial
 
-The lesson names the pattern after a product that ships it: two models analyze the same incident on their own. Agreement is confidence. Disagreement is an escalation with both hypotheses shown. It is simple, and it is an effective filter against a confident wrong answer, because two independent analyses rarely invent the same cause.
+La lección nombra el patrón por un producto que lo envía: dos modelos analizan el mismo incidente por su cuenta. El acuerdo es confianza. La discrepancia es una escalación con ambas hipótesis mostradas. Es simple, y es un filtro efectivo contra una respuesta segura equivocada, porque dos análisis independientes rara vez inventan la misma causa.
 
-### Where it sits in the architecture
+### Dónde se sienta en la arquitectura
 
-A supervisor splits the incident into sub-queries. Specialized agents with tool access search the logs, run the metric queries and retrieve the runbooks. The supervisor assembles a hypothesis with evidence and shows it to a person, who approves or redirects. Only then does an action run, and only from a narrow approved set. The two-model check sits at the hypothesis step, before the person sees it.
+Un supervisor parte el incidente en sub-queries. Agentes especializados con acceso a tools buscan en los logs, corren las queries de métricas y recuperan los runbooks. El supervisor ensambla una hipótesis con evidencia y se la muestra a una persona, que aprueba o redirige. Solo entonces corre una acción, y solo desde un conjunto estrecho aprobado. La verificación de dos modelos se sienta en el paso de hipótesis, antes de que la persona la vea.
 
-### What the person does on a disagreement
+### Qué hace la persona ante una discrepancia
 
-Reads both hypotheses and the evidence that each one cites. Picks one, redirects the agents, or starts the manual investigation with two leads instead of none. The lesson's division of labor holds: the agent proposes hypotheses and queries, and the person makes the judgment call.
+Lee ambas hipótesis y la evidencia que cada una cita. Escoge una, redirige a los agentes, o arranca la investigación manual con dos leads en vez de ninguno. La división del trabajo de la lección se sostiene: el agente propone hipótesis y queries, y la persona toma la decisión de juicio.
 
-### What the agents remember
+### Lo que los agentes recuerdan
 
-Runbooks and postmortems live in a vector store, and both models retrieve from it on every incident. Operational memory survives team turnover, and a new engineer's first incident has the full history behind it.
+Los runbooks y postmortems viven en un vector store, y ambos modelos recuperan de él en cada incidente. La memoria operativa sobrevive la rotación del equipo, y el primer incidente de un ingeniero nuevo tiene toda la historia detrás.
 
-### The limit of agreement
+### El límite del acuerdo
 
-Two models that share training data can agree and be wrong together. Agreement raises confidence, it is not proof. Require every hypothesis to cite the log lines and the metric queries behind it, so that the responder can check the evidence and not the eloquence.
+Dos modelos que comparten datos de entrenamiento pueden acordar y estar equivocados juntos. El acuerdo eleva la confianza, no es prueba. Exige a cada hipótesis citar las líneas de log y las queries de métricas detrás de ella, para que el respondiente pueda revisar la evidencia y no la elocuencia.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why is a split verdict useful to the responder? Expected: it marks the incident as uncertain and gives the responder two candidate causes with their evidence.
-- **Level 3:** Both models agree and both are wrong. How do you catch it? Expected: require each hypothesis to cite evidence that the responder can check, and keep the human approval before any action.
-- **Level 3:** What does the pattern cost? Expected: two model runs per incident plus the latency of the slower one, which is small next to the first twenty minutes of a manual investigation that the lesson says are automatable.
+- **Nivel 2:** ¿Por qué un veredicto dividido le sirve al respondiente? Esperado: marca el incidente como incierto y le da al respondiente dos causas candidatas con su evidencia.
+- **Nivel 3:** Ambos modelos coinciden y ambos están equivocados. ¿Cómo lo atrapas? Esperado: exige a cada hipótesis citar evidencia que el respondiente pueda revisar, y mantén la aprobación humana antes de cualquier acción.
+- **Nivel 3:** ¿Qué cuesta el patrón? Esperado: dos corridas de modelo por incidente más la latencia de la más lenta, lo que es pequeño al lado de los primeros veinte minutos de una investigación manual que la lección dice que son automatizables.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Ask one model twice at temperature zero." A repeat of the same model shares its blind spots. The pattern needs independent analyses.
-- "Let an agreed hypothesis trigger the fix on its own." Agreement raises confidence. The person still approves the action, and only narrow actions are automated at all.
-- "Disagreement proves the agent is useless." It means the incident is uncertain, which is exactly when a person should look.
+- "Pregúntale a un modelo dos veces a temperatura cero." Una repetición del mismo modelo comparte sus puntos ciegos. El patrón necesita análisis independientes.
+- "Deja que una hipótesis acordada dispare el arreglo por su cuenta." El acuerdo eleva la confianza. La persona aún aprueba la acción, y solo las acciones estrechas están automatizadas en absoluto.
+- "La discrepancia prueba que el agente es inútil." Significa que el incidente es incierto, que es exactamente cuando una persona debería mirar.
 
-## Taught in
+## Enseñado en
 
-The [SRE for AI lesson](../../../phases/17-infrastructure-and-production/23-sre-for-ai/) describes the adversarial evaluation pattern and the supervisor architecture with human approval.
+La [lección de SRE for AI](../../../phases/17-infrastructure-and-production/23-sre-for-ai/) describe el patrón de evaluación adversarial y la arquitectura de supervisor con aprobación humana.

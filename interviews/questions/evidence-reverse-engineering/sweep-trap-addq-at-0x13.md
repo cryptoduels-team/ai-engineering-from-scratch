@@ -16,43 +16,43 @@ related: [evidence-reverse-engineering/addend-0x10-table-0x14]
 updated: 2026-11-03
 ---
 
-A 24-byte function keeps a four-byte table `31 c0 90 48` inside its body and jumps over it with `jmp 0x14`. `llvm-objdump -d` prints `xorl %eax, %eax`, `nop`, and `addq $0x1, %rax` at `0x13`; every byte decodes and a `retq` is present. Name the three ways this listing is wrong, say which method gets it right and why the reference tool shares the mistake, and say what agreement between your decoder and that tool does and does not prove.
+Una función de 24 bytes guarda una tabla de cuatro bytes `31 c0 90 48` dentro de su cuerpo y salta por encima con `jmp 0x14`. `llvm-objdump -d` imprime `xorl %eax, %eax`, `nop`, y `addq $0x1, %rax` en `0x13`; cada byte decodifica y hay un `retq` presente. Nombra las tres formas en que este listing está mal, di qué método lo acierta y por qué la herramienta de referencia comparte el error, y di qué prueba y qué no prueba la coincidencia entre tu decoder y esa herramienta.
 
-## Short answer
+## Respuesta corta
 
-The listing is wrong three times: the jump at `0xe` targets `0x14` and no instruction in the listing starts there; the instruction that runs at `0x14` is a 32-bit `addl $0x1, %eax`, while the listing shows a 64-bit `addq` one byte early because the table's last byte `48` was swallowed as a REX prefix; and the four table bytes appear as code. Recursive descent from the symbol follows the jump, decodes six instructions, reads `addl` at the target and claims no table or padding byte. `llvm-objdump` is itself a linear sweep, so it inherits the sweep's blind spot: agreement with it checks the decoder on instruction boundaries, and only the descent checks which instructions run.
+El listing está mal tres veces: el jump en `0xe` tiene como objetivo `0x14` y ninguna instrucción del listing empieza ahí; la instrucción que corre en `0x14` es un `addl $0x1, %eax` de 32 bits, mientras que el listing muestra un `addq` de 64 bits un byte antes porque el último byte de la tabla, `48`, fue tragado como prefijo REX; y los cuatro bytes de la tabla aparecen como código. El recursive descent desde el símbolo sigue el jump, decodifica seis instrucciones, lee `addl` en el objetivo y no reclama byte de tabla ni de padding. `llvm-objdump` es en sí mismo un linear sweep, así que hereda el punto ciego del sweep: coincidir con él revisa el decoder en los límites de instrucción, y solo el descent revisa qué instrucciones corren.
 
-## Full answer
+## Respuesta completa
 
-### Two methods, opposite failures
+### Dos métodos, fallos opuestos
 
-A linear sweep starts at the first byte of the code section, decodes one instruction, continues at the byte after it, and stops at the end; data inside code gets decoded as instructions, and on x86 the decoder usually re-synchronises within a few bytes, which is why the error is hard to see and why the method is said to fail silently. Recursive descent starts at a known entry, follows direct jumps and both arms of a conditional, continues after a call, stops at a return, and keeps a visited set. Its failure is the opposite one: an indirect jump has no target in its bytes, so the walk stops there and every block reachable only through it stays unknown, which is what happens at `jmpq *%rax` in the unoptimized `grade`.
+Un linear sweep empieza en el primer byte de la sección de código, decodifica una instrucción, continúa en el byte después de ella, y se detiene al final; los datos dentro del código se decodifican como instrucciones, y en x86 el decoder normalmente se re-sincroniza en unos cuantos bytes, y por eso el error es difícil de ver y por qué se dice que el método falla en silencio. El recursive descent empieza en una entrada conocida, sigue jumps directos y ambos brazos de un condicional, continúa después de un call, se detiene en un return, y mantiene un set de visitados. Su fallo es el opuesto: un jump indirecto no tiene objetivo en sus bytes, así que el recorrido se detiene ahí y todo bloque alcanzable solo a través de él se queda desconocido, que es lo que pasa en `jmpq *%rax` en el `grade` sin optimizar.
 
-### The trap under five tools
+### La trampa bajo cinco herramientas
 
-The comparison harness reports the sweep with 8 instruction starts in the trap range, with extra starts at `0x10`, `0x12` and `0x13` and a missing start at `0x14`. Three graph builders report 6 starts, 2 blocks and 1 edge, and leave `0x10` to `0x14` unclaimed. One framework also invents a function on the table bytes, two instructions in a four-byte block, so the REX byte at `0x13` belongs to no instruction. The last finding is the useful one: no graph builder decodes `0x10` to `0x14`, so those bytes sit inside a function and are data.
+El harness de comparación reporta el sweep con 8 instruction starts en el rango de la trap, con starts extra en `0x10`, `0x12` y `0x13` y un start faltante en `0x14`. Tres constructores de graph reportan 6 starts, 2 bloques y 1 edge, y dejan `0x10` a `0x14` sin reclamar. Un framework además inventa una función sobre los bytes de la tabla, dos instrucciones en un bloque de cuatro bytes, así que el byte REX en `0x13` no pertenece a ninguna instrucción. El último hallazgo es el útil: ningún constructor de graph decodifica `0x10` a `0x14`, así que esos bytes están dentro de una función y son datos.
 
-### What the oracle is for
+### Para qué sirve el oráculo
 
-The decoder must agree with `llvm-objdump -d` on every instruction of every fixture, and it does, on 86, 56, 84 and 11 instructions, 237 in all. That agreement proves the decoder reads prefixes, opcodes, ModRM, SIB, displacements and immediates the way the manual says. It proves nothing about reachability, because the oracle never asked. A measurement of nine disassemblers on 981 compiler-generated binaries found inline data rarer than the literature assumed and function starts the hard primitive; the trap is rare in compiler output, and the indirect jump is common.
+El decoder debe coincidir con `llvm-objdump -d` en cada instrucción de cada fixture, y lo hace, en 86, 56, 84 y 11 instrucciones, 237 en total. Esa coincidencia prueba que el decoder lee prefijos, opcodes, ModRM, SIB, desplazamientos e inmediatos como dice el manual. No prueba nada sobre alcanzabilidad, porque el oráculo nunca lo preguntó. Una medición de nueve desensambladores sobre 981 binarios generados por compilador encontró datos inline más raros de lo que la literatura asumía y function starts como la primitiva difícil; la trampa es rara en la salida del compilador, y el jump indirecto es común.
 
-### Byte accounting
+### Contabilidad de bytes
 
-Compare the two methods byte by byte. Bytes that only the sweep claims are padding, data, code behind an indirect jump, or code of a function with no known entry. The sweep decodes the whole section, so these are the bytes to account for. Bytes the descent claims are the ones it reaches from that entry; that is reachability, not proof that they run.
+Compara los dos métodos byte por byte. Los bytes que solo reclama el sweep son padding, datos, código detrás de un jump indirecto, o código de una función sin entrada conocida. El sweep decodifica la sección entera, así que estos son los bytes que hay que contabilizar. Los bytes que reclama el descent son los que alcanza desde esa entrada; eso es alcanzabilidad, no prueba de que corran.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Change the last table byte from `48` to `e8` and rebuild. What does the sweep print? Expected: a `callq` that swallows the `addl` and the `retq`, with a target outside the section; the function appears to have no return.
-- **Level 3:** Why does the descent stop at `jmpq *%rax` in the unoptimized `grade`, and what fixes it? Expected: no target is in the bytes; the resolver reads the five relocations of the table and pushes four distinct targets.
-- **Level 3:** What does "fail silently" mean in operational terms? Expected: the decoder re-synchronises within a few bytes and detects nothing unless it hits an invalid opcode, so a wrong listing looks complete.
-- **Level 4:** How do you classify bytes that the descent does not claim? Expected: padding, data, code behind an indirect jump, or part of a function with no known entry; account for every byte as one of these or as reached by the descent.
+- **Nivel 2:** Cambia el último byte de la tabla de `48` a `e8` y reconstruye. ¿Qué imprime el sweep? Esperado: un `callq` que se traga el `addl` y el `retq`, con un objetivo fuera de la sección; la función parece no tener return.
+- **Nivel 3:** ¿Por qué el descent se detiene en `jmpq *%rax` en el `grade` sin optimizar, y qué lo arregla? Esperado: ningún objetivo está en los bytes; el resolver lee las cinco relocations de la tabla y empuja cuatro objetivos distintos.
+- **Nivel 3:** ¿Qué significa "fail silently" en términos operativos? Esperado: el decoder se re-sincroniza en unos cuantos bytes y no detecta nada a menos que topa con un opcode inválido, así que un listing equivocado se ve completo.
+- **Nivel 4:** ¿Cómo clasificas los bytes que el descent no reclama? Esperado: padding, datos, código detrás de un jump indirecto, o parte de una función sin entrada conocida; contabiliza cada byte como uno de estos o como alcanzado por el descent.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The reference tool is right because it is the reference." It is a sweep; it is the oracle for decoding, not for reachability.
-- "Use the descent alone." It stops at indirect jumps and leaves reachable code unknown until a table is recovered.
-- "Every byte decoded, so the listing is complete." A listing says which bytes form which instruction, not which instructions run.
+- "La herramienta de referencia tiene la razón porque es la referencia." Es un sweep; es el oráculo para decodificar, no para alcanzabilidad.
+- "Usa solo el descent." Se detiene en jumps indirectos y deja código alcanzable desconocido hasta que se recupera una tabla.
+- "Todos los bytes decodifican, así que el listing está completo." Un listing dice qué bytes forman qué instrucción, no qué instrucciones corren.
 
-## Taught in
+## Enseñado en
 
-The [disassembly lesson](../../../phases/13-tools-and-protocols/33-disassembly-and-control-flow/) builds both methods and the trap fixture, and the [landscape lesson](../../../phases/13-tools-and-protocols/37-the-reverse-engineering-landscape/) runs five tools over it and accounts for every byte.
+La [lección de desensamblado](../../../phases/13-tools-and-protocols/33-disassembly-and-control-flow/) construye ambos métodos y el fixture de la trampa, y la [lección del landscape](../../../phases/13-tools-and-protocols/37-the-reverse-engineering-landscape/) corre cinco herramientas sobre él y contabiliza cada byte.

@@ -4,8 +4,8 @@ const { figure } = require('../../../_shared/figkit.js');
 
 module.exports = figure('fig-6-3b', {
   height: 236,
-  title: 'The KVPoll states of one transfer',
-  desc: 'Four states in a row: Bootstrapping 1, WaitingForInput 2, Transferring 3, and Success 4. Each moves to the next. Below them, Failed 0 can be reached from bootstrapping, waiting, and transferring.',
+  title: 'Los estados KVPoll de una transferencia',
+  desc: 'Cuatro estados en fila: Bootstrapping 1, WaitingForInput 2, Transferring 3 y Success 4. Cada uno pasa al siguiente. Debajo, Failed 0 se puede alcanzar desde bootstrapping, waiting y transferring.',
 }, f => {
   const states = [
     { x: 20, title: 'Bootstrapping', sub: 'KVPoll 1' },
@@ -13,7 +13,7 @@ module.exports = figure('fig-6-3b', {
     { x: 332, title: 'Transferring', sub: 'KVPoll 3' },
     { x: 488, title: 'Success', sub: 'KVPoll 4' },
   ];
-  f.kicker(20, 22, 'one request, one transfer');
+  f.kicker(20, 22, 'una petición, una transferencia');
   const boxes = states.map((state, index) => f.box({ x: state.x, y: 34, w: 140, h: 50, hue: index === 3 ? 'teal' : 'amber', title: state.title, titleSize: 12, sub: [state.sub] }));
   for (let i = 0; i < boxes.length - 1; i += 1) {
     f.arrow(boxes[i].right(), [boxes[i + 1].x - 1, boxes[i].cy], { style: 'state' });

@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un interlocutor pide un agente de soporte autónomo. ¿Qué debe establecer el arquitecto primero?",
+      "options": [
+        "El número de subagentes especialistas y el protocolo de traspaso entre ellos",
+        "El marco de orquestación, la topología de hospedaje y la región de despliegue preferida",
+        "La familia de modelos, la ventana de contexto y el presupuesto de tokens que encaja con el volumen de soporte esperado",
+        "El resultado de negocio, la línea de base, el límite de autoridad y el coste del error"
+      ],
+      "correct": 3,
+      "explanation": "El descubrimiento debe definir la decisión, el resultado deseado, la línea de base actual, la autoridad y las consecuencias antes de poder evaluar un patrón técnico. Las elecciones de modelo y marco siguen a esos requisitos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué afirmación es un indicador de nivel de servicio y no un objetivo ni un acuerdo?",
+      "options": [
+        "El porcentaje de borradores evaluados con una citación de política activa válida",
+        "El equipo aprobará el lanzamiento solo si la calidad de la citación mejora durante el piloto",
+        "Los clientes elegibles reciben una primera respuesta dentro de la ventana contractual de cuatro horas",
+        "Al menos el 98 por ciento de los borradores debería citar la política activa"
+      ],
+      "correct": 0,
+      "explanation": "El SLI es la señal medida. El objetivo del 98 por ciento es un SLO, y la promesa contractual de respuesta es un SLA. Elegir una herramienta es ninguna de las dos."
+    },
+    {
+      "stage": "check",
+      "question": "Un flujo propuesto automatiza la ejecución de reembolsos, pero la política exige aprobación por encima de un umbral. ¿Qué clase de requisito hace explícito el conflicto de arquitectura?",
+      "options": [
+        "Requisito de rendimiento de nivel de servicio",
+        "Requisito de seguridad y autoridad",
+        "Requisito de calidad y evaluación del modelo",
+        "Requisito de automatización funcional"
+      ],
+      "correct": 1,
+      "explanation": "El umbral de aprobación limita la autoridad de la acción y previene un resultado de alto impacto. Es una restricción de seguridad y autorización, no una preferencia de presentación ni de modelo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué debe un piloto medir el tiempo de revisión humana además de la calidad del modelo?",
+      "options": [
+        "El tiempo de revisión demuestra si la política de aprobación debe cubrir cada borrador generado",
+        "El tiempo de revisión determina el tamaño de contexto y el nivel de modelo necesarios para cada solicitud",
+        "La revisión humana puede desplazar el cuello de botella en lugar de reducir el trabajo total",
+        "El tiempo de revisión mide directamente la calidad del modelo"
+      ],
+      "correct": 2,
+      "explanation": "Un sistema puede generar buenos borradores y aun así fracasar en el objetivo de negocio si el coste de la revisión borra el tiempo ahorrado. La revisión humana es un paso operativo con su propia latencia, capacidad y calidad."
+    },
+    {
+      "stage": "post",
+      "question": "Un flujo de reclamaciones estable tiene pasos conocidos y objetivos estrictos de latencia. ¿Qué arquitectura inicial es la más defendible?",
+      "options": [
+        "Una sola llamada a Claude con salida estructurada y validación tras cada reclamación completada",
+        "Un agente acotado que selecciona dinámicamente el siguiente paso dentro de límites explícitos de herramientas",
+        "Un par planificador-ejecutor con traspasos acotados",
+        "Un flujo determinista con Claude solo donde se requiere juicio"
+      ],
+      "correct": 3,
+      "explanation": "Los pasos conocidos y la latencia estricta favorecen la orquestación determinista. Claude puede manejar tareas de juicio acotadas mientras el flujo mantiene secuencia, permisos y manejo de fallos explícitos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué hace útil un registro de decisión de arquitectura durante una revisión posterior?",
+      "options": [
+        "Registra el contexto, las alternativas, la decisión, las consecuencias y el plan de verificación",
+        "Registra el diagrama de componentes final y el propietario del despliegue",
+        "Almacena las métricas operativas, las alertas y las trazas necesarias para verificar la arquitectura",
+        "Congela el razonamiento original para que los mantenedores posteriores no puedan revertir el diseño aprobado"
+      ],
+      "correct": 0,
+      "explanation": "Un ADR preserva por qué la elección encajaba con la evidencia y las restricciones de entonces, incluidas las alternativas rechazadas y las consecuencias. Ese contexto hace que la reversión o la revisión futura sea racional."
+    }
+  ]
+}

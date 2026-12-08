@@ -1,8 +1,8 @@
-title: the fourth start: the linker cannot find the CUDA runtime library
+title: el cuarto arranque: el linker no encuentra la librería CUDA runtime
 source: manuals/sglang-101/capture/gpu/incidents/l4-toolchain-failures.txt
 lines: 14-18
 lang: text
-note: The JIT module of SGLang links against -lcudart and the linker finds no such file.
+note: El módulo JIT de SGLang enlaza contra -lcudart y el linker no encuentra ese archivo.
 ---
 === attempt: out-l4-nolibcudart/server-default.log
 /usr/bin/ld: cannot find -lcudart: No such file or directory

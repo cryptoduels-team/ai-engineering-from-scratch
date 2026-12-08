@@ -1,24 +1,24 @@
-# Lab notes
+# Notas de laboratorio
 
-> The machine, the image, the seeds, and the thermal rule behind every measured number in this manual.
+> La máquina, la imagen, las semillas y la regla térmica detrás de cada número medido de este manual.
 
-This page is reference. It lists how each number in the manual was made, so you can repeat the run or judge the result.
+Esta página es de referencia. Lista cómo se hizo cada número del manual, para que puedas repetir el run o juzgar el resultado.
 
-## Machine and image
+## Máquina e imagen
 
-| Item | Value |
+| Ítem | Valor |
 |---|---|
-| Machine | NVIDIA DGX Spark, one GB10 GPU, 128 GB of unified memory |
-| Memory that Ray reported | 121.69 GB |
-| Image | `radixark/miles@sha256:c64fa344e3a86715f03c0a1b6a422c474e0035355591a2f6da87bf52a74c52da`, arm64 |
-| Miles in the image | main `08752a1283`, 2026-10-15 |
-| SGLang in the image | `0.5.22.dev46+g7b6993a` |
-| Model | `Qwen/Qwen3-0.6B`, unless the run name gives another size |
-| Data | GSM8K prompts with a binary math reward |
+| Máquina | NVIDIA DGX Spark, una GPU GB10, 128 GB de memoria unificada |
+| Memoria que reportó Ray | 121.69 GB |
+| Imagen | `radixark/miles@sha256:c64fa344e3a86715f03c0a1b6a422c474e0035355591a2f6da87bf52a74c52da`, arm64 |
+| Miles en la imagen | main `08752a1283`, 2026-10-15 |
+| SGLang en la imagen | `0.5.22.dev46+g7b6993a` |
+| Modelo | `Qwen/Qwen3-0.6B`, salvo que el nombre del run dé otro tamaño |
+| Datos | prompts de GSM8K con un reward math binario |
 
-## Default run settings
+## Configuraciones del run por defecto
 
-Every run used these settings unless its name says otherwise:
+Cada run usó estas configuraciones salvo que su nombre diga otra cosa:
 
 | Setting | Value |
 |---|---|
@@ -34,21 +34,21 @@ Every run used these settings unless its name says otherwise:
 
 ## Runs
 
-| Run | Steps | Seed | What changed |
+| Run | Pasos | Semilla | Qué cambió |
 |---|---|---|---|
-| plain | 12 | default | none, before the heat guard |
-| plain-48 | 48 | default | none, before the heat guard |
-| plain-48-s2, plain-48-s3 | 48 | 2, 3 | none |
-| e6a-base | 12 | 1 | none |
-| e6b, e6c, e6d | 12 | 1 | deterministic inference on Triton, FlashInfer, and Triton again |
-| e11-topp-topk | 12 | 1 | top-p 0.95 and top-k 64 |
-| e3b, e3c, e3d | 12 | 1 | offload only the KV cache, keep the engine loaded at memory fraction 0.25, keep the trainer loaded |
-| e4-0.6b, e4-1.7b | 4 | 1 | answers cut at 256 tokens, model size |
-| e2-n4, e2-n16 | 24 | 1 | 4 and 16 answers per prompt |
-| e3e, e3f | 12 | 1 | a same-day pair at memory fraction 0.25, default offload and the engine kept loaded |
-| e2b-dapo-filter | 12 | 1 | the DAPO zero-variance filter, with batches of 48 prompts |
+| plain | 12 | por defecto | nada, antes del guard de calor |
+| plain-48 | 48 | por defecto | nada, antes del guard de calor |
+| plain-48-s2, plain-48-s3 | 48 | 2, 3 | nada |
+| e6a-base | 12 | 1 | nada |
+| e6b, e6c, e6d | 12 | 1 | inferencia determinista en Triton, FlashInfer, y Triton de nuevo |
+| e11-topp-topk | 12 | 1 | top-p 0.95 y top-k 64 |
+| e3b, e3c, e3d | 12 | 1 | offload solo de la caché KV, mantener el motor cargado con fracción de memoria 0.25, mantener el entrenador cargado |
+| e4-0.6b, e4-1.7b | 4 | 1 | respuestas cortadas a 256 tokens, tamaño de modelo |
+| e2-n4, e2-n16 | 24 | 1 | 4 y 16 respuestas por prompt |
+| e3e, e3f | 12 | 1 | un par del mismo día con fracción de memoria 0.25, offload por defecto y el motor mantenido cargado |
+| e2b-dapo-filter | 12 | 1 | el filtro de varianza cero de DAPO, con lotes de 48 prompts |
 
-Four runs failed and are left out of every table: two true on-policy runs that stopped at start, and two Qwen3-4B runs that Ray stopped. Our run queue gave each run a time limit, and stopped the container when the limit came. The e2-n16 and e2b-dapo-filter runs had finished all their steps and were shutting down at that time. The summary marks them as partial.
+Cuatro runs fallaron y quedan fuera de cada tabla: dos runs true on-policy que se detuvieron al iniciar, y dos runs de Qwen3-4B que Ray detuvo. Nuestra cola de runs dio a cada run un límite de tiempo, y detuvo el contenedor cuando llegó el límite. Los runs e2-n16 y e2b-dapo-filter habían terminado todos sus pasos y se estaban apagando en ese momento. El resumen los marca como parciales.
 
 ## The heat guard
 
@@ -56,37 +56,37 @@ The GB10 runs hot under sustained load, so a script pauses the Miles container w
 
 The pause log holds 1,005 pauses, each with its resume, up to 2026-10-22.
 
-## The timing rule
+## La regla de tiempo
 
-A pause adds wall-clock time to the phase it falls in. So every time in this manual comes from steps that no pause touched, with one exception. The DAPO filter run of section 3.2 had no clean step, so its rollout times take the pause time out of each step instead:
+Una pausa agrega wall-clock time a la fase en la que cae. Así que todo tiempo de este manual viene de pasos que ninguna pausa tocó, con una excepción. El run del filtro DAPO de la sección 3.2 no tuvo ningún paso limpio, así que sus tiempos de rollout le restan el tiempo de pausa a cada paso en su lugar:
 
-- **Rollout times:** the rollout window ends at the timestamp of the rollout metrics line and lasts `perf/rollout_time`. A step counts when that window overlaps no pause.
-- **Whole-step times:** the window ends at the timestamp of the trainer metrics line and lasts `perf/step_time`. A step counts when that window overlaps no pause.
+- **Tiempos de rollout:** la ventana de rollout termina en el timestamp de la línea de métricas de rollout y dura `perf/rollout_time`. Un paso cuenta cuando esa ventana no se solapa con ninguna pausa.
+- **Tiempos de paso completo:** la ventana termina en el timestamp de la línea de métricas del entrenador y dura `perf/step_time`. Un paso cuenta cuando esa ventana no se solapa con ninguna pausa.
 
-The summary file stores both medians, all steps and clean steps, with the number of clean steps next to each. Under the heat guard, few whole steps escape a pause. So whole-step times in this manual come from `plain` and `plain-48`. Both ran before we added the heat guard, so no pause could touch them. `plain-48` ended at 00:11 on 2026-10-18, and the guard logged its first pause at 10:57 that day.
+El archivo de resumen guarda ambas medianas, todos los pasos y pasos limpios, con el número de pasos limpios junto a cada una. Bajo el guard de calor, pocos pasos completos escapan una pausa. Así que los tiempos de paso completo de este manual vienen de `plain` y `plain-48`. Ambos corrieron antes de agregar el guard de calor, así que ninguna pausa pudo tocarlos. `plain-48` terminó a las 00:11 del 2026-10-18, y el guard registró su primera pausa a las 10:57 de ese día.
 
-## Check the stored outputs
+## Comprueba las salidas guardadas
 
-The capture kit checks the stored outputs without a GPU. It replays the watchdog rule on the stored error times of the 16-answer run. It also marks the pauses again from the pause log, and it computes every median again from the stored steps. The raw run logs stay on the GB10. With those logs, the kit can also build the summary again and compare it with the stored one.
+El kit de captura comprueba las salidas guardadas sin una GPU. Reproduce la regla del watchdog sobre los tiempos de error guardados del run de 16 respuestas. También marca las pausas de nuevo desde el log de pausas, y recalcula cada mediana desde los pasos guardados. Los logs crudos de los runs se quedan en el GB10. Con esos logs, el kit también puede reconstruir el resumen y compararlo con el guardado.
 
-## Compare the same steps
+## Compara los mismos pasos
 
-A median over clean steps can still mislead. The default setting gave a 47.5 s rollout in `plain-48` and 59.1 s in the 6 clean steps of `e6a-base`. On the same 6 step numbers, `plain-48` took 60.9 s. The rollout time follows the answer length, so compare times on the same step numbers.
+Una mediana sobre pasos limpios aún puede engañar. La configuración por defecto dio un rollout de 47.5 s en `plain-48` y 59.1 s en los 6 pasos limpios de `e6a-base`. Sobre los mismos 6 números de paso, `plain-48` tomó 60.9 s. El tiempo de rollout sigue la longitud de respuesta, así que compara tiempos sobre los mismos números de paso.
 
-## Results from one run
+## Resultados de un run {#s-ref-lab-notes-results-from-one-run}
 
-These numbers rest on one run, and each page that uses them says so:
+Estos números se apoyan en un run, y cada página que los usa lo dice:
 
-- The rollout time with the engine kept loaded, in section 2.2. A same-day pair gave 1 to 3 percent on one seed.
-- The cost of deterministic inference, in section 4.5.
-- The group sizes of 4 and 16 answers, in section 3.1.
-- The reward and the rollout cost of the DAPO filter, in section 3.2. Its rollout times take the pause time out, because no step was clean.
+- El tiempo de rollout con el motor mantenido cargado, en la sección 2.2. Un par del mismo día dio 1 a 3 por ciento en una semilla.
+- El costo de la inferencia determinista, en la sección 4.5.
+- Los tamaños de grupo de 4 y 16 respuestas, en la sección 3.1.
+- El reward y el costo de rollout del filtro DAPO, en la sección 3.2. Sus tiempos de rollout le restan el tiempo de pausa, porque ningún paso fue limpio.
 
 
-## Why the first offload pair does not hold
+## Por qué no se sostiene el primer par de offload
 
-Our first pair compared `e6a-base` with `e3c`. It showed a clean rollout median of 59.1 s for the default and 52.0 s with the engine kept loaded, a gain of 12 percent. The two runs also used different engine memory fractions, 0.4 and 0.25, and their clean steps were different steps.
+Nuestro primer par comparó `e6a-base` con `e3c`. Mostró una mediana de rollout limpia de 59.1 s para el por defecto y 52.0 s con el motor mantenido cargado, una ganancia de 12 por ciento. Los dos runs también usaron fracciones de memoria del motor distintas, 0.4 y 0.25, y sus pasos limpios fueron pasos distintos.
 
-Step 10 was clean in both runs. The engine kept loaded took 46.7 s with answers of 599 tokens. The default took 56.3 s with answers of 695 tokens. The rollout time follows the answer length, so the shorter answers explain most of that gap. The same-day pair `e3e` and `e3f` then changed only the offload setting, and gave 1 to 3 percent.
+El paso 10 fue limpio en ambos runs. El motor mantenido cargado tomó 46.7 s con respuestas de 599 tokens. El por defecto tomó 56.3 s con respuestas de 695 tokens. El tiempo de rollout sigue la longitud de respuesta, así que las respuestas más cortas explican la mayor parte de esa brecha. El par del mismo día `e3e` y `e3f` cambió entonces solo la configuración de offload, y dio 1 a 3 por ciento.
 
 Sources: capture/gpu/heat-guard.sh; capture/run.py; capture/gpu/watchdog_replay.py; capture/gpu/out-gb10/image-identity.txt; capture/gpu/miles_grpo.py; capture/gpu/summarize_miles.py; capture/gpu/summary/miles-gb10-lab.json; capture/gpu/out-gb10/thermostat.log; capture/gpu/out-gb10/unpaused-timing.txt; capture/gpu/out-gb10/ray-oom-4b.log.

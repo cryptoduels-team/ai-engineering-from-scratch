@@ -8,12 +8,12 @@ const data = load(path.join(__dirname, '../../capture/lab/summary/replay-fork-ma
 const byId = Object.fromEntries(data.tree.map(node => [node.id, node]));
 const children = id => data.tree.filter(node => node.parent === id);
 const label = node => `step ${node.step}, ${node.source}`;
-const sub = node => `x = ${node.x === null ? 'none' : node.x}, next ${node.next.length ? node.next.join(', ') : 'none'}`;
+const sub = node => `x = ${node.x === null ? 'null' : node.x}, next ${node.next.length ? node.next.join(', ') : 'ninguno'}`;
 
 module.exports = figure('fig-6-6', {
   height: 400,
-  title: 'Three branches of one thread',
-  desc: `A tree of the ${data.tree.length} checkpoints of one thread. The first run saved steps -1 to 3 with x from none to 3. From the checkpoint at step 1, whose next node is b, a replay added a fork checkpoint at step 2 with x 1 and two loop checkpoints that end with x 3. update_state on the same checkpoint added an update checkpoint at step 2 with x 100, and the run from it ended with x 102. Every old checkpoint stayed.`,
+  title: 'Tres ramas de un thread',
+  desc: `Un árbol de los ${data.tree.length} checkpoints de un thread. La primera run guardó los steps -1 a 3 con x de none a 3. Desde el checkpoint en el step 1, cuyo siguiente nodo es b, un replay agregó un checkpoint fork en el step 2 con x 1 y dos checkpoints loop que terminan con x 3. update_state en el mismo checkpoint agregó un checkpoint update en el step 2 con x 100, y la run desde él terminó con x 102. Cada checkpoint viejo se quedó.`,
 }, f => {
   const box = (node, cx, y, hue) => f.box({ x: cx, y, w: 176, h: 42, hue, title: label(node), sub: sub(node), anchor: 'middle', titleSize: 12 });
   const trunk = ['c0', 'c1', 'c2'];
@@ -23,7 +23,7 @@ module.exports = figure('fig-6-6', {
   });
   const branches = children('c2').sort((a, b) => ['loop', 'fork', 'update'].indexOf(a.source) - ['loop', 'fork', 'update'].indexOf(b.source));
   const xs = [112, 320, 528];
-  const names = ['the first run', 'the replay', 'update_state'];
+  const names = ['la primera run', 'el replay', 'update_state'];
   branches.forEach((head, i) => {
     f.path(`M320 ${12 + 2 * 60 + 42} V178 H${xs[i]} V${200 - 1}`, { style: 'write' });
     f.text(xs[i], 192, names[i].toUpperCase(), { size: 11, spacing: 1.2, hue: 'ink-mute', anchor: 'middle', knock: true });
@@ -38,5 +38,5 @@ module.exports = figure('fig-6-6', {
       y += 60;
     }
   });
-  f.text(20, 392, 'Each box is one checkpoint from one run on the Mac. Old checkpoints are never removed.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 392, 'Cada caja es un checkpoint de una run en el Mac. Los checkpoints viejos nunca se eliminan.', { size: 11, serif: true, hue: 'ink-soft' });
 });

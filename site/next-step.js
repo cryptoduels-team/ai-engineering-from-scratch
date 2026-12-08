@@ -72,18 +72,18 @@
     var step = start.nextStep(progress);
     if (!step) return null;
     var result = { level: step.level, path: step.path || null, title: step.title || '', minutes: step.minutes || null, reason: step.reason || '', href: '' };
-    if (step.goal && step.reason) result.reason = 'Next for your goal: ' + step.reason + '.';
+    if (step.goal && step.reason) result.reason = 'Lo siguiente para tu objetivo: ' + step.reason + '.';
     if (result.path && isDone(progress, result.path)) {
       var after = nextOpenAfter(result.path, progress, phases);
       result.title = '';
       result.minutes = null;
       if (after) {
         result.path = after;
-        result.reason = 'The lesson after the one you finished.';
+        result.reason = 'La lección después de la que terminaste.';
       } else {
         result.path = null;
         result.href = step.level === 'advanced' ? 'catalog' : START_PAGE;
-        result.reason = step.level === 'advanced' ? 'Search every lesson.' : 'Pick what to learn next.';
+        result.reason = step.level === 'advanced' ? 'Busca entre todas las lecciones.' : 'Elige qué aprender después.';
       }
     }
     if (result.path) {
@@ -93,7 +93,7 @@
     } else {
       if (!result.href) result.href = step.href || START_PAGE;
       result.href = pageHref(result.href);
-      if (!result.title) result.title = result.href === 'catalog.html' ? 'Open the lesson catalog' : 'Choose a goal';
+      if (!result.title) result.title = result.href === 'catalog.html' ? 'Abre el catálogo de lecciones' : 'Elige un objetivo';
     }
     return result;
   }
@@ -129,7 +129,7 @@
       el.classList.add('next-step--new');
       var newLink = node(doc, 'a', 'next-step-new');
       newLink.href = START_PAGE;
-      newLink.appendChild(node(doc, 'span', '', 'New here? Pick where to start'));
+      newLink.appendChild(node(doc, 'span', '', '¿Nuevo aquí? Elige por dónde empezar'));
       newLink.appendChild(node(doc, 'span', 'next-step-arrow', '→')).setAttribute('aria-hidden', 'true');
       el.appendChild(newLink);
       return null;
@@ -141,7 +141,7 @@
     }
     el.hidden = false;
     el.setAttribute('data-level', result.level);
-    el.appendChild(node(doc, 'p', 'next-step-label', 'Your next step'));
+    el.appendChild(node(doc, 'p', 'next-step-label', 'Tu próximo paso'));
     var main = node(doc, 'a', 'next-step-main');
     main.href = result.href;
     var head = node(doc, 'span', 'next-step-head');
@@ -149,11 +149,11 @@
     if (result.minutes) head.appendChild(node(doc, 'span', 'next-step-time', result.minutes + ' min'));
     main.appendChild(head);
     if (result.reason) main.appendChild(node(doc, 'span', 'next-step-reason', result.reason));
-    var go = node(doc, 'span', 'next-step-go', result.path ? 'Open lesson ' : 'Open ');
+    var go = node(doc, 'span', 'next-step-go', result.path ? 'Abrir lección ' : 'Abrir ');
     go.appendChild(node(doc, 'span', '', '→')).setAttribute('aria-hidden', 'true');
     main.appendChild(go);
     el.appendChild(main);
-    var change = node(doc, 'a', 'next-step-change', 'Change level');
+    var change = node(doc, 'a', 'next-step-change', 'Cambiar nivel');
     change.href = START_PAGE;
     el.appendChild(change);
     return result;

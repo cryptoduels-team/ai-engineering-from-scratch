@@ -1,15 +1,15 @@
 ## Hint 1
 
-To give one time to each row, reshape `t` to `(B, 1, ...)` with one 1 for each axis of `x0` after the first. A scalar `t` needs no reshape.
+Para dar un mismo tiempo a cada fila, redimensiona `t` a `(B, 1, ...)` con un 1 por cada eje de `x0` después del primero. Un escalar `t` no necesita reshape.
 
 ## Hint 2
 
-For the loss, compute the error array first. Reshape it to `(B, -1)`, sum the squares over axis 1, and take the mean of the `B` values.
+Para la pérdida, calcula primero el array de errores. Redimensiona a `(B, -1)`, suma los cuadrados sobre el eje 1 y toma la media de los `B` valores.
 
 ## Hint 3
 
-The time of step $k$ is the start of the step, $k / n$, not its end. Use `np.full(B, k / n)` for the time array.
+El tiempo del paso $k$ es el inicio del paso, $k / n$, no su final. Usa `np.full(B, k / n)` para el array de tiempos.
 
 ## Hint 4
 
-Start the sampler from a new float array, for example `np.array(x0, dtype=float)`. Then write `x = x + dt * v`, so the array of the caller does not change.
+Empieza el muestreador (sampler) desde un array flotante nuevo, por ejemplo `np.array(x0, dtype=float)`. Luego escribe `x = x + dt * v`, para que el array del llamador no cambie.

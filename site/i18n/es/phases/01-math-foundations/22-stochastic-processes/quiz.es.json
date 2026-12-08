@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué es la propiedad de Markov?",
+      "options": [
+        "Todos los estados son igualmente probables en cada paso",
+        "El siguiente estado depende solo del estado actual, no de la historia de los estados anteriores",
+        "El proceso siempre vuelve a su estado inicial",
+        "El proceso debe tener un número finito de estados"
+      ],
+      "correct": 1,
+      "explanation": "La propiedad de Markov (ausencia de memoria) significa que P(X_{t+1} = j | X_t = i, X_{t-1}, ...) = P(X_{t+1} = j | X_t = i). El futuro depende solo de dónde estás, no de cómo llegaste hasta allí. Esto permite una representación compacta mediante una matriz de transición."
+    },
+    {
+      "stage": "pre",
+      "question": "En una caminata aleatoria en 1D, ¿cómo escala la distancia esperada desde el origen con el número de pasos n?",
+      "options": [
+        "Logarítmicamente: proporcional a log(n)",
+        "Como la raíz cuadrada: proporcional a sqrt(n)",
+        "Se mantiene constante independientemente de n",
+        "Linealmente: proporcional a n"
+      ],
+      "correct": 1,
+      "explanation": "Cada paso es +/-1 con la misma probabilidad. La varianza después de n pasos es n, así que la desviación estándar (la distancia típica desde el origen) es sqrt(n). Después de 10,000 pasos, la distancia esperada es de unos 100, no de 10,000."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la distribución estacionaria de una cadena de Markov?",
+      "options": [
+        "La distribución uniforme sobre todos los estados",
+        "La distribución inicial de los estados",
+        "La distribución de los estados después de exactamente una transición",
+        "La distribución que no cambia bajo la matriz de transición: pi * P = pi"
+      ],
+      "correct": 3,
+      "explanation": "La distribución estacionaria pi satisface pi * P = pi — aplicar la matriz de transición la deja sin cambios. Representa la fracción de tiempo a largo plazo que se pasa en cada estado. Para una cadena irreducible y aperiódica, cualquier distribución inicial converge a pi."
+    },
+    {
+      "stage": "post",
+      "question": "En la dinámica de Langevin x_{t+1} = x_t - dt * grad(U) + sqrt(2*T*dt) * z, ¿qué sucede cuando la temperatura T se acerca a 0?",
+      "options": [
+        "El proceso diverge a infinito",
+        "El proceso se convierte en una caminata aleatoria pura",
+        "El proceso se convierte en descenso de gradiente puro (optimización determinista)",
+        "El proceso se congela en la posición inicial"
+      ],
+      "correct": 2,
+      "explanation": "Cuando T = 0, el término de ruido sqrt(2*T*dt)*z desaparece, quedando x_{t+1} = x_t - dt * grad(U), que es el descenso de gradiente estándar. Con un valor alto de T, el ruido domina y el proceso es casi una caminata aleatoria. Un valor intermedio de T equilibra la exploración y la explotación."
+    },
+    {
+      "stage": "post",
+      "question": "En un modelo de difusión, ¿qué hace el proceso hacia adelante con una muestra de datos a lo largo de T pasos?",
+      "options": [
+        "Aumenta la nitidez de la imagen eliminando el ruido en cada paso",
+        "Agrega gradualmente ruido gaussiano hasta que la muestra se convierte en ruido puro, siguiendo una cadena de Markov",
+        "Comprime la imagen a una resolución más baja",
+        "Aplica transformaciones aprendidas para generar nuevos datos"
+      ],
+      "correct": 1,
+      "explanation": "El proceso hacia adelante es una cadena de Markov: x_t = sqrt(alpha_t) * x_{t-1} + sqrt(1 - alpha_t) * noise. Después de T pasos, x_T es aproximadamente N(0, I): ruido gaussiano puro. Luego, el proceso inverso (aprendido por una red neuronal) elimina el ruido paso a paso para generar nuevos datos."
+    }
+  ]
+}

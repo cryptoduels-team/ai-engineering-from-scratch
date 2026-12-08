@@ -26,58 +26,58 @@ source:
   - manuals/sglang-101/sections/r-3-incident-index.md
 ---
 
-## Situation
+## Situación
 
-A team gets time on a GB10 desktop that several people share, and starts an SGLang server for `Qwen/Qwen3-30B-A3B-Instruct-2507`. Three starts in one afternoon stall after the weights load. The server log stops, the scheduler process is alive but does nothing for a while, then the log continues as if nothing happened. Nobody sees an error.
+Un equipo obtiene tiempo en un desktop GB10 que varias personas comparten, y arranca un servidor SGLang para `Qwen/Qwen3-30B-A3B-Instruct-2507`. Tres arranques en una tarde se detienen después de cargar los pesos. El log del servidor se para, el proceso del scheduler está vivo pero no hace nada por un rato, luego el log continúa como si nada hubiera pasado. Nadie ve un error.
 
-That afternoon the on-call channel also gets pages from a kernel-log alert. Nine bursts of an NVIDIA driver line that says `Out of memory` arrive between 13:52 and 16:46, up to 13 lines in one minute. The team puts the two things together: the driver is faulty, and the server leaks memory until the driver fails. They ask to move the model to a smaller, dedicated card. The owner of the desktop asks you to review before anyone changes hardware.
+Esa tarde el canal de on-call también recibe pages de una alerta del kernel-log. Nueve ráfagas de una línea del driver de NVIDIA que dice `Out of memory` llegan entre 13:52 y 16:46, hasta 13 líneas en un minuto. El equipo junta las dos cosas: el driver está defectuoso, y el servidor filtra memoria hasta que el driver falla. Piden mover el modelo a una tarjeta más pequeña y dedicada. El dueño del desktop te pide que revises antes de que nadie cambie hardware.
 
-## Evidence
+## Evidencia
 
-- [the guard log around the first pause](evidence/first-pause.txt)
-- [two more pauses in the next hour](evidence/two-more-pauses.txt)
-- [the weights and the pool of a default start that was kept](evidence/the-pool-size.txt)
-- [the driver line in the kernel log, counted by minute](evidence/driver-bursts.txt)
-- [what the manual can and cannot say about the three pauses](evidence/what-is-not-proven.txt)
-- [the driver bursts and the position of the manual](evidence/alert-on-health.txt)
-- [how to start on a shared machine with unified memory](evidence/the-container-rule.txt)
+- [el log del guard alrededor de la primera pausa](evidence/first-pause.txt)
+- [dos pausas más en la siguiente hora](evidence/two-more-pauses.txt)
+- [los pesos y el pool de un arranque default que se guardó](evidence/the-pool-size.txt)
+- [la línea del driver en el kernel log, contada por minuto](evidence/driver-bursts.txt)
+- [lo que el manual puede y no puede decir sobre las tres pausas](evidence/what-is-not-proven.txt)
+- [las ráfagas del driver y la posición del manual](evidence/alert-on-health.txt)
+- [cómo arrancar en una máquina compartida con unified memory](evidence/the-container-rule.txt)
 
-## Questions
+## Preguntas
 
-1. The scheduler stopped and later continued, and the server log shows no error. Which process stopped it, and on what rule?
-2. The guard saw one process grow by tens of GiB in five seconds. Which allocation is that likely to be, and how do you check it against a start whose log was kept?
-3. The three pauses report different growth. What can you conclude from the guard log alone, and what can you not?
-4. Nine bursts of the driver line fell on one day. What does the manual claim about them, and what would it take to tie one burst to one start?
-5. Which alert do you keep and which do you remove, and what is the start procedure for this machine from now on?
+1. El scheduler se paró y luego continuó, y el log del servidor no muestra error. ¿Qué proceso lo paró, y en qué regla?
+2. El guard vio un proceso crecer en decenas de GiB en cinco segundos. ¿Qué asignación es probablemente, y cómo lo chequeas contra un arranque cuyo log se guardó?
+3. Las tres pausas reportan crecimientos diferentes. ¿Qué puedes concluir solo del log del guard, y qué no?
+4. Nueve ráfagas de la línea del driver cayeron en un día. ¿Qué afirma el manual sobre ellas, y qué haría falta para atar una ráfaga a un arranque?
+5. ¿Qué alerta mantienes y cuál remueves, y cuál es el procedimiento de arranque para esta máquina de ahora en adelante?
 
-## Walkthrough
+## Recorrido
 
-1. **Read the guard log first.** The desktop runs a memory guard daemon for its other users. It stops the process that grows fastest when free memory gets low. Its first entry reads `Critical: 34.2 GiB left before the freeze zone`, and the same second it paused `sglang::schedul` because it grew 36.7 GiB in 5s. Eight seconds later the guard logged `Back to normal: 28.9 GiB available`. The scheduler was the fastest-growing process on the machine, so the guard was correct by its own rule. That is the stall the team saw, and no server log records it, because the server was not told anything.
-2. **Match the growth against a kept start.** The default start that the manual kept shows what the scheduler allocates right after the weights: a KV pool that holds 227,243 tokens, with 10.40 GB for K and 10.40 GB for V, allocated in a few seconds, with 54.84 GB free before and 31.22 GB free after. The manual reads the 36.7 GiB as the size of a KV pool allocation. It also notes a field report of 25 to 40 GB of short-lived allocations outside the fraction, from the autotuner and the graph capture, and says plainly that the guard log does not separate the pool from those. So the growth is the startup allocation of a server on unified memory, and its exact split is not proven.
-3. **Read the other two pauses with the same care.** They report 9.4 GiB and 28.1 GiB of growth, and each time the guard reported normal within seconds. The server logs of those three starts were not kept, so nobody can say which allocation each pause caught. The manual's table of six kept starts shows why a single number would mislead anyway: the same weights measured between 54.78 and 57.92 GB, and the pools ran from 216,775 to 258,017 tokens, because the kernel's file cache changed during each load. What the guard log does prove is a process that grows by tens of GiB in seconds and then stops growing. A leak would keep the guard busy after the pool line, and no entry shows that.
-4. **Read the driver bursts as a count, not a verdict.** The kernel line is `NV_ERR_NO_MEMORY` from the driver's allocator. The bursts are dated 2026-10-16, the day of the first test and sweep starts, with 3 to 13 lines per minute. The manual kept no server logs from that day, so it cannot match a burst to a start and refuses to. What it can say is that every server in its later captures became healthy and finished its benchmarks. To tie a burst to a start you would need the server log with timestamps and the free-memory log of the machine for the same minute.
-5. **Turn the reading into a procedure.** The manual's position for a shared GB10 has four steps: start SGLang in a container with a memory limit, start below the fraction of 0.7 that its kit used, log the free memory of the machine once a second during startup, and raise the fraction only after you saw the peak. Add two more from the same page: pass `--mem-fraction-static` on purpose, and tell the other users of the machine before you start. For the guard, the manual agreed with the owner to stop it for the time of its runs. On the alert, the position is one sentence: do not alert on the driver line alone, alert when a server does not become healthy.
+1. **Lee primero el log del guard.** El desktop corre un daemon de memory guard para sus otros usuarios. Para el proceso que crece más rápido cuando la memoria libre baja. Su primera entrada lee `Critical: 34.2 GiB left before the freeze zone`, y en el mismo segundo pausó `sglang::schedul` porque creció 36.7 GiB en 5s. Ocho segundos después el guard loggeó `Back to normal: 28.9 GiB available`. El scheduler era el proceso de crecimiento más rápido en la máquina, así que el guard fue correcto por su propia regla. Ese es el stall que vio el equipo, y ningún log del servidor lo registra, porque al servidor no se le dijo nada.
+2. **Matchea el crecimiento contra un arranque guardado.** El arranque default que el manual guardó muestra lo que el scheduler asigna justo después de los pesos: un pool KV que contiene 227,243 tokens, con 10.40 GB para K y 10.40 GB para V, asignados en unos segundos, con 54.84 GB libres antes y 31.22 GB libres después. El manual lee los 36.7 GiB como el tamaño de una asignación de pool KV. También nota un reporte de campo de 25 a 40 GB de asignaciones de vida corta fuera de la fracción, del autotuner y de la captura de graphs, y dice claro que el log del guard no separa el pool de esas. Así que el crecimiento es la asignación de arranque de un servidor en unified memory, y su split exacto no está probado.
+3. **Lee las otras dos pausas con el mismo cuidado.** Reportan 9.4 GiB y 28.1 GiB de crecimiento, y cada vez el guard reportó normal en segundos. Los logs del servidor de esos tres arranques no se guardaron, así que nadie puede decir qué asignación atrapó cada pausa. La tabla del manual de seis arranques guardados muestra por qué un número solo induciría a error de todos modos: los mismos pesos medidos entre 54.78 y 57.92 GB, y los pools fueron de 216,775 a 258,017 tokens, porque la file cache del kernel cambió durante cada carga. Lo que el log del guard sí prueba es un proceso que crece en decenas de GiB en segundos y luego deja de crecer. Un leak mantendría al guard ocupado después de la línea del pool, y ninguna entrada muestra eso.
+4. **Lee las ráfagas del driver como un conteo, no como un veredicto.** La línea del kernel es `NV_ERR_NO_MEMORY` desde el allocator del driver. Las ráfagas están fechadas 2026-10-16, el día de los primeros arranques de test y sweep, con 3 a 13 líneas por minuto. El manual no guardó logs del servidor de ese día, así que no puede matchear una ráfaga a un arranque y se niega a hacerlo. Lo que sí puede decir es que cada servidor en sus captures posteriores se puso saludable y terminó sus benchmarks. Para atar una ráfaga a un arranque necesitarías el log del servidor con timestamps y el log de memoria libre de la máquina para el mismo minuto.
+5. **Convierte la lectura en un procedimiento.** La posición del manual para una GB10 compartida tiene cuatro pasos: arranca SGLang en un container con un límite de memoria, arranca debajo de la fracción de 0.7 que usó su kit, loggea la memoria libre de la máquina una vez por segundo durante el arranque, y sube la fracción solo después de haber visto el pico. Añade dos más desde la misma página: pasa `--mem-fraction-static` a propósito, y avisa a los otros usuarios de la máquina antes de arrancar. Para el guard, el manual acordó con el dueño pararlo durante el tiempo de sus corridas. Sobre la alerta, la posición es una sentencia: no alertes por la línea del driver sola, alerta cuando un servidor no se pone saludable.
 
-## Resolution
+## Resolución
 
-As far as the evidence shows, the server did not leak and the driver was not faulty. A guard that watches the whole machine paused the scheduler while it allocated its pool, three times, and resumed it each time within seconds. The driver bursts fell on the same day, and the captures hold no link from any burst to a failed start or to a user who saw an error.
+En la medida en que muestra la evidencia, el servidor no filtraba memoria y el driver no estaba defectuoso. Un guard que vigila toda la máquina pausó al scheduler mientras asignaba su pool, tres veces, y lo reanudó cada vez en segundos. Las ráfagas del driver cayeron en el mismo día, y los captures no guardan ningún enlace desde ninguna ráfaga a un arranque fallido o a un usuario que vio un error.
 
-The team kept the model on the GB10 and changed how it starts: an explicit fraction, a container with a memory cap, a free-memory log during startup, and an agreement with the owner about the guard while the server runs. The kernel-line page was replaced with a health alert on the server's ready line and its health endpoint, which in the kept start returned 503 before the ready line and 200 after it. The measurement that supports the change is the set of later starts, which reached their pool lines and ran their benchmarks with no pause and no page.
+El equipo mantuvo el modelo en la GB10 y cambió cómo arranca: una fracción explícita, un container con un cap de memoria, un log de memoria libre durante el arranque, y un acuerdo con el dueño sobre el guard mientras el servidor corre. La página del kernel-line fue reemplazada con una alerta de health sobre la línea de ready del servidor y su endpoint de health, que en el arranque guardado devolvió 503 antes de la línea de ready y 200 después de ella. La medición que apoya el cambio es el set de arranques posteriores, que llegaron a sus líneas de pool y corrieron sus benchmarks sin ninguna pausa y sin ningún page.
 
-Two things stay open, and the write-up says so. No capture ties a driver burst to a start, and the field report of allocations outside the fraction is from before this version and was not measured here.
+Dos cosas quedan abiertas, y el write-up lo dice. Ningún capture ata una ráfaga del driver a un arranque, y el reporte de campo de asignaciones fuera de la fracción es de antes de esta versión y no se midió aquí.
 
-## Wrong turns
+## Desvíos
 
-- "The server leaks memory until the driver fails." The guard logged normal within seconds of each pause, and no entry shows growth after the pool was in place. A pool of tens of GB allocated in seconds is the design, not a leak.
-- "Replace the driver." The bursts carry no user-visible failure in the captures, and every later server became healthy. A line in the kernel log is not an incident until a user or a probe sees one.
-- "Raise the fraction, so the pool is allocated once and the guard stops complaining." The fraction sets the pool size. A larger pool grows faster and leaves less for the other users. Lower it, cap the container, and watch the peak.
-- "Match each burst to a start from the timestamps." Without the server logs of that day the match is a guess, and the manual refused to make it. Keep the logs that let you correlate before you correlate.
-- "Move to a smaller dedicated card." That trades a shared machine for a smaller pool and gives up the result that the GB10 served every later run. Fix the start procedure first, then decide.
+- "El servidor filtra memoria hasta que el driver falla." El guard loggeó normal en segundos de cada pausa, y ninguna entrada muestra crecimiento después de que el pool estuvo en su lugar. Un pool de decenas de GB asignado en segundos es el diseño, no un leak.
+- "Reemplaza el driver." Las ráfagas no llevan ningún fallo visible al usuario en los captures, y cada servidor posterior se puso saludable. Una línea en el kernel log no es un incidente hasta que un usuario o una sonda ve uno.
+- "Sube la fracción, para que el pool se asigne una vez y el guard deje de quejarse." La fracción fija el tamaño del pool. Un pool más grande crece más rápido y deja menos para los otros usuarios. Bájala, capa el container, y mira el pico.
+- "Matchea cada ráfaga a un arranque desde los timestamps." Sin los logs del servidor de ese día el match es una suposición, y el manual se negó a hacerla. Guarda los logs que te permiten correlacionar antes de correlacionar.
+- "Muévete a una tarjeta dedicada más pequeña." Eso cambia una máquina compartida por un pool más pequeño y renuncia al resultado que la GB10 sirvió en cada corrida posterior. Arregla primero el procedimiento de arranque, luego decide.
 
-## Generalize
+## Generaliza
 
-On unified memory, a KV pool is memory that the whole machine gives up in a few seconds, and every guard, daemon and user on that machine sees it go. Treat the start of a server as an event that you announce, cap and log, not as something that happens inside one process. When an alert fires, ask what it measured and who was harmed. Keep the logs that let you connect an event to a cause, and when they are missing, write down that the connection is not proven instead of asserting it.
+En unified memory, un pool KV es memoria que toda la máquina cede en unos segundos, y cada guard, daemon y usuario en esa máquina lo ve irse. Trata el arranque de un servidor como un evento que anuncias, capas y loggeas, no como algo que pasa dentro de un proceso. Cuando una alerta dispara, pregunta qué midió y a quién dañó. Guarda los logs que te permiten conectar un evento con una causa, y cuando falten, escribe que la conexión no está probada en vez de afirmarla.
 
-## Taught in
+## Enseñado en
 
-The memory page of SGLang 101 records the pauses and the driver bursts in [a pool that other programs see](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#a-pool-that-other-programs-see) and gives the start procedure in [memory outside the fraction](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#memory-outside-the-fraction), and [the incident index](../../../manuals/sglang-101/sections/r-3-incident-index.md#our-capture) lists both with their status.
+La página de memoria de SGLang 101 registra las pausas y las ráfagas del driver en [un pool que otros programas ven](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#a-pool-that-other-programs-see) y da el procedimiento de arranque en [memoria fuera de la fracción](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#memory-outside-the-fraction), y [el índice de incidentes](../../../manuals/sglang-101/sections/r-3-incident-index.md#our-capture) lista ambos con su status.

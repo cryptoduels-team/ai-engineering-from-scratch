@@ -3,15 +3,15 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const columns = [
-  { x: 16, kicker: 'v1, two modes', outer: 'a tuple', outerSub: ['(mode, data)', 'shape changes with modes'], inner: 'data', innerSub: ['(ToolMessage, metadata)', 'langgraph_node: tools'], where: 'chunk 3 of messages' },
-  { x: 222, kicker: 'v2, any modes', outer: 'a StreamPart dict', outerSub: ['type, ns, data', 'type: messages'], inner: 'data', innerSub: ['message: ToolMessage', 'metadata: node tools'], where: 'part 3' },
-  { x: 428, kicker: 'v3 event', outer: 'an event frame', outerSub: ['type, method, params, seq', 'method: tools'], inner: 'params.data', innerSub: ['event: tool-finished', 'output: ToolMessage'], where: 'seq 9' },
+  { x: 16, kicker: 'v1, dos modes', outer: 'una tuple', outerSub: ['(mode, data)', 'la forma cambia por mode'], inner: 'data', innerSub: ['(ToolMessage, metadata)', 'langgraph_node: tools'], where: 'chunk 3 de messages' },
+  { x: 222, kicker: 'v2, cualquier mode', outer: 'un dict StreamPart', outerSub: ['type, ns, data', 'type: messages'], inner: 'data', innerSub: ['message: ToolMessage', 'metadata: node tools'], where: 'part 3' },
+  { x: 428, kicker: 'v3 event', outer: 'un event frame', outerSub: ['type, method, params, seq', 'method: tools'], inner: 'params.data', innerSub: ['event: tool-finished', 'output: ToolMessage'], where: 'seq 9' },
 ];
 
 module.exports = figure('fig-5-1b', {
   height: 270,
-  title: 'The same tool result in v1, v2, and v3',
-  desc: 'Three columns, one per stream API, each carrying the ToolMessage 5 of the add tool. v1 with two modes yields a tuple of the mode and the data, and the data is the ToolMessage with its metadata. v2 yields a StreamPart dict with type, ns, and data. v3 yields an event frame with type, method, params, and seq, where method is tools and the data is the tool-finished event with the ToolMessage as output.',
+  title: 'El mismo resultado de herramienta en v1, v2 y v3',
+  desc: 'Tres columnas, una por API de stream, cada una trae el ToolMessage 5 de la herramienta add. v1 con dos modes devuelve una tuple del mode y los data, y los data son el ToolMessage con su metadata. v2 devuelve un dict StreamPart con type, ns y data. v3 devuelve un event frame con type, method, params y seq, donde method es tools y los data son el event tool-finished con el ToolMessage como output.',
 }, f => {
   columns.forEach(col => {
     f.kicker(col.x, 18, col.kicker);
@@ -22,5 +22,5 @@ module.exports = figure('fig-5-1b', {
   });
   f.rule(217, 10, 217, 226, { dash: 'dashed' });
   f.rule(423, 10, 423, 226, { dash: 'dashed' });
-  f.text(16, 254, 'All three carry the same ToolMessage, with content 5 and the tool_call_id of the call.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(16, 254, 'Las tres traen el mismo ToolMessage, con content 5 y el tool_call_id de la call.', { size: 11, serif: true, hue: 'ink-soft' });
 });

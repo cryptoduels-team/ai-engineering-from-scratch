@@ -26,55 +26,55 @@ source:
   - manuals/sglang-101/sections/4-4-speculative-decoding.md
 ---
 
-## Situation
+## Situación
 
-A team adds EAGLE-3 speculation to its mixture-of-experts server on a GB10. They take the draft model and the shape from the cookbook: three steps, a top-k of one, four draft tokens. The start fails inside the draft worker with a `ValueError` about two context lengths, and the scheduler child exits.
+Un equipo añade especulación EAGLE-3 a su servidor mixture-of-experts en una GB10. Toman el draft model y la forma del cookbook: tres pasos, un top-k de uno, cuatro draft tokens. El arranque falla dentro del draft worker con un `ValueError` sobre dos context lengths, y el hijo del scheduler sale.
 
-Earlier the same day a colleague turned on the same feature for the dense 8B model on an L4, with its own trained draft, and the server came up without any change. The team concludes that the draft published for the 30B model is defective and prepares an issue for its authors, with a request for a new draft. You are asked to look at the two logs before the issue goes out.
+Esa misma mañana un compañero encendió la misma feature para el modelo denso 8B en una L4, con su propio draft entrenado, y el servidor subió sin ningún cambio. El equipo concluye que el draft publicado para el modelo 30B está defectuoso y prepara un issue para sus autores, con una petición de un draft nuevo. Te piden que mires los dos logs antes de que el issue salga.
 
-## Evidence
+## Evidencia
 
-- [the end of the traceback of the refused start](evidence/the-refusal.txt)
-- [the 8B target and its draft on an L4, with no override](evidence/l4-draft-loaded.txt)
-- [the settings line of the L4 start](evidence/l4-pool-and-context.txt)
-- [the command of the start that worked](evidence/the-command-that-started.txt)
-- [the same check with the override set](evidence/override-accepted.txt)
-- [the two pools of the target and the draft](evidence/pool-with-draft.txt)
-- [what the override does and does not do](evidence/what-the-variable-does.txt)
+- [el final del traceback del arranque rechazado](evidence/the-refusal.txt)
+- [el target 8B y su draft en una L4, sin override](evidence/l4-draft-loaded.txt)
+- [la línea de configuración del arranque de la L4](evidence/l4-pool-and-context.txt)
+- [el comando del arranque que sí funcionó](evidence/the-command-that-started.txt)
+- [el mismo chequeo con el override setado](evidence/override-accepted.txt)
+- [los dos pools del target y del draft](evidence/pool-with-draft.txt)
+- [lo que el override hace y lo que no](evidence/what-the-variable-does.txt)
 
-## Questions
+## Preguntas
 
-1. Which component raised the error, the target or the draft, and which two numbers does the check compare?
-2. The L4 pair started with no change. What differs between the two draft configs?
-3. The error message names an environment variable. What does setting it change, and what does it leave as it was?
-4. Read the pool lines of the start that worked. What did the draft cost in memory, and which request limit did speculation set?
-5. The benchmark prompts had 512 tokens. Which incident in the manual shows what a draft with 2,048 positions does on long inputs, and how would you test that before production?
+1. ¿Qué componente levantó el error, el target o el draft, y qué dos números compara el chequeo?
+2. La pareja de la L4 arrancó sin ningún cambio. ¿Qué diferencia a las dos configuraciones de draft?
+3. El mensaje de error nombra una variable de environment. ¿Qué cambia setearla, y qué deja como estaba?
+4. Lee las líneas de pool del arranque que funcionó. ¿Cuánto costó en memoria el draft, y qué límite de requests fijó la especulación?
+5. Los prompts del benchmark tenían 512 tokens. ¿Qué incidente del manual muestra lo que hace un draft con 2,048 posiciones en inputs largos, y cómo lo probarías antes de producción?
 
-## Walkthrough
+## Recorrido
 
-1. **Read the traceback from the bottom up to the first frame you recognise.** The frames run from the scheduler into `maybe_init_draft_worker`, then into the EAGLE draft worker, then into a model config, and the error is raised in `_derive_context_length`. So the check belongs to the draft's model config. It compares the target's context length, 262144, with the length it derived for the draft, 2048, and refuses because the target is larger. The last sentence of the message names the way out: set `SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1`.
-2. **Compare with the L4 pair.** On the L4 the target loaded with 6.41 GB free, the draft of type `LlamaForCausalLMEagle3` loaded 1.90 GB more, the pool came out at 8,827 tokens, and the settings line reads `context_len=40960`. That draft declares 40,960 positions, the same as its target, so the check had nothing to refuse. The variable belongs to one draft config, not to EAGLE-3. The manual's rule is to compare `max_position_embeddings` in both configs before you set it.
-3. **Read the start that worked.** The cookbook command for this pair begins with the variable. With it set, the same warning about 262144 against 2048 still prints, and the next line says what changed: the draft's `max_position_embeddings` is overridden to 262144. The manual is exact about the meaning. The variable only removes the check. It does not teach the draft to read long prompts.
-4. **Read what the draft cost.** The target pool holds 216,775 tokens at 9.92 GB each for K and V. The draft has a pool with the same token count at 0.21 GB each, after loading 1.58 GB of weights in 1.30 s. The start also reset `max_running_requests` to 48, the cap that every speculation handler sets when you do not set it yourself. On the L4 the same draft design cut the pool from 24,094 tokens to 8,827, so on a small card the draft takes the memory that the batch needs.
-5. **Find the incident that the override hides.** Issue #6783 in the manual's incident list ran a 70B model with EAGLE-3 and a draft config of 2,048 positions and no rope scaling. Acceptance was 3.2 tokens at 1k input, 1.6 at 3k and 1.2 at 10k, and at 10k the server produced 63.9 tokens per second against 102.7 without speculation. Adding rope scaling and 131,072 positions to the draft config fixed it. The manual's GB10 run used 512-token prompts and says that it tells you nothing about long contexts. The test is to read `accept len` on the decode log lines, or `sglang:spec_accept_length` from the metrics, on your own longest prompts, and to compare the time per token with speculation off at the same prompts.
+1. **Lee el traceback de abajo hacia arriba hasta el primer frame que reconozcas.** Los frames van del scheduler a `maybe_init_draft_worker`, luego al draft worker de EAGLE, luego a una configuración de modelo, y el error se levanta en `_derive_context_length`. Así que el chequeo pertenece a la configuración de modelo del draft. Compara el context length del target, 262144, con la longitud que derivó para el draft, 2048, y rechaza porque el target es más grande. La última sentencia del mensaje nombra la salida: setea `SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1`.
+2. **Compara con la pareja de la L4.** En la L4 el target cargó con 6.41 GB libres, el draft de tipo `LlamaForCausalLMEagle3` cargó 1.90 GB más, el pool salió en 8,827 tokens, y la línea de configuración lee `context_len=40960`. Ese draft declara 40,960 posiciones, las mismas que su target, así que el chequeo no tenía nada que rechazar. La variable pertenece a una configuración de draft, no a EAGLE-3. La regla del manual es comparar `max_position_embeddings` en ambas configuraciones antes de setearla.
+3. **Lee el arranque que funcionó.** El comando del cookbook para esta pareja empieza con la variable. Con ella setada, el mismo warning sobre 262144 contra 2048 aún se imprime, y la siguiente línea dice qué cambió: el `max_position_embeddings` del draft es sobreescrito a 262144. El manual es exacto sobre el significado. La variable solo quita el chequeo. No le enseña al draft a leer prompts largos.
+4. **Lee lo que costó el draft.** El pool del target contiene 216,775 tokens con 9.92 GB cada uno para K y V. El draft tiene un pool con el mismo conteo de tokens con 0.21 GB cada uno, después de cargar 1.58 GB de pesos en 1.30 s. El arranque también reseteó `max_running_requests` a 48, el cap que fija cada handler de especulación cuando tú no lo fijas. En la L4 el mismo diseño de draft recortó el pool de 24,094 tokens a 8,827, así que en una tarjeta pequeña el draft toma la memoria que el batch necesita.
+5. **Busca el incidente que el override esconde.** El issue #6783 en la lista de incidentes del manual corrió un modelo 70B con EAGLE-3 y una configuración de draft de 2,048 posiciones y sin rope scaling. La aceptación era 3.2 tokens con input de 1k, 1.6 con 3k y 1.2 con 10k, y con 10k el servidor produjo 63.9 tokens por segundo contra 102.7 sin especulación. Añadir rope scaling y 131,072 posiciones a la configuración del draft lo arregló. La corrida en GB10 del manual usó prompts de 512 tokens y dice que eso no te dice nada sobre contextos largos. La prueba es leer `accept len` en las líneas de log de decode, o `sglang:spec_accept_length` desde las métricas, en tus prompts más largos propios, y comparar el tiempo por token con la especulación apagada en los mismos prompts.
 
-## Resolution
+## Resolución
 
-The draft is not defective. Its config declares 2,048 positions, and the context length check refuses that against a 262,144-token target. The cookbook's command sets the variable for this pair, and with it the server started with a target pool of 216,775 tokens, a draft of 1.58 GB, and a cap of 48 running requests. The issue to the draft's authors was not sent.
+El draft no está defectuoso. Su configuración declara 2,048 posiciones, y el chequeo de context length rechaza eso contra un target de 262,144 tokens. El comando del cookbook setea la variable para esta pareja, y con ella el servidor arrancó con un pool de target de 216,775 tokens, un draft de 1.58 GB, y un cap de 48 requests corriendo. El issue a los autores del draft no se envió.
 
-The team then treated the variable as a removed check rather than a fix. They measured the acceptance length on their longest prompts with the decode log and the endpoint for metrics, and set `--max-running-requests` themselves from the concurrency where speculation still won in their sweep. If acceptance falls on long prompts the way it did in issue #6783, the next step is a draft config with rope scaling and enough positions, or no speculation for that traffic, not a larger override.
+Luego el equipo trató la variable como un chequeo quitado en vez de un fix. Midieron la longitud de aceptación en sus prompts más largos con el log de decode y el endpoint de métricas, y setearon `--max-running-requests` ellos mismos desde la concurrencia donde la especulación aún ganaba en su sweep. Si la aceptación cae en prompts largos como pasó en el issue #6783, el siguiente paso es una configuración de draft con rope scaling y posiciones suficientes, o nada de especulación para ese tráfico, no un override más grande.
 
-## Wrong turns
+## Desvíos
 
-- "The draft model is broken, ask for a new one." The draft loaded and served once the check was removed. A config that declares 2,048 positions is a limit of that draft, not a defect in its weights.
-- "Set the variable everywhere EAGLE-3 runs." The L4 draft needed no variable, because its positions matched its target. Set it only for the draft config that needs it, after you compared the two configs.
-- "The override fixed it, so long prompts are fine." The override removes a check. In issue #6783 a draft with 2,048 positions fell to 1.2 accepted tokens at 10k input and made the server slower than no speculation.
-- "Lower the target's context length to 2048 so the check passes." That caps every request at the draft's limit and gives up the long contexts the 30B model was chosen for. Fix the draft config or test the limit instead.
+- "El draft model está roto, pide uno nuevo." El draft cargó y sirvió una vez que el chequeo fue quitado. Una configuración que declara 2,048 posiciones es un límite de ese draft, no un defecto en sus pesos.
+- "Setea la variable donde sea que corra EAGLE-3." El draft de la L4 no necesitó variable, porque sus posiciones matcheaban su target. Sethéala solo para la configuración de draft que la necesite, después de haber comparado las dos configuraciones.
+- "El override lo arregló, así que los prompts largos están bien." El override quita un chequeo. En el issue #6783 un draft con 2,048 posiciones cayó a 1.2 tokens aceptados con input de 10k y puso al servidor más lento que sin especulación.
+- "Baja el context length del target a 2048 para que el chequeo pase." Eso capa cada request al límite del draft y renuncia a los contextos largos por los que se eligió el modelo 30B. Arregla la configuración del draft o prueba el límite en vez de eso.
 
-## Generalize
+## Generaliza
 
-A refusal at startup is a contract check between two components, and the fastest way out is to turn the check off. Before you do, read what each side declared and what the check protects. An override that removes a check leaves the mismatch in place, so the measurement that the check stood in for, here the acceptance length on long prompts, becomes your job. Compare the two configs, remove the check only for the pair that needs it, and measure what it guarded.
+Un rechazo al arrancar es un chequeo de contrato entre dos componentes, y la salida más rápida es apagar el chequeo. Antes de hacerlo, lee qué declaró cada lado y qué protege el chequeo. Un override que quita un chequeo deja el mismatch en su lugar, así que la medición que el chequeo suplantara, aquí la longitud de aceptación en prompts largos, se vuelve tu trabajo. Compara las dos configuraciones, quita el chequeo solo para la pareja que lo necesite, y mide lo que él cuidaba.
 
-## Taught in
+## Enseñado en
 
-The speculative decoding page of SGLang 101 records both starts in [what we measured on a GB10](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md#what-we-measured-on-a-gb10), gives the cap in [the limit nobody asked for](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md#the-limit-nobody-asked-for), and lists the long-prompt failure under [incidents](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md#incidents).
+La página de speculative decoding de SGLang 101 registra ambos arranques en [lo que medimos en una GB10](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md#what-we-measured-on-a-gb10), da el cap en [el límite que nadie pidió](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md#the-limit-nobody-asked-for), y lista el fallo de prompts largos bajo [incidents](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md#incidents).

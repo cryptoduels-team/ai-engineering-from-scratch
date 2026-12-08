@@ -1,42 +1,42 @@
-A language model gives one logit for each token of the vocabulary. The decoder must pick the next token from these logits. Temperature, top-k and top-p change the distribution before the draw. Every chat model in the course uses this sampling step.
+Un modelo de lenguaje da un logit por cada token del vocabulario. El decoder debe elegir el siguiente token a partir de esos logits. La temperatura, top-k y top-p cambian la distribución antes de la tirada. Todos los modelos de chat del curso usan este paso de muestreo.
 
-## Task
+## Tarea
 
-Write four functions. Each `logits` argument is a 1D float array of length $V$.
+Escribe cuatro funciones. Cada argumento `logits` es un array float 1D de longitud $V$.
 
-1. `top_k_filter(logits, k)` keeps the `k` largest logits and sets every other entry to `-np.inf`. Sort by logit, highest first. When two logits are equal, the lower index comes first. If `k >= V`, keep every entry.
-2. `top_p_filter(logits, p)` computes $\mathrm{softmax}(z)$ and sorts the tokens by probability, highest first, with the same tie rule. It keeps the shortest prefix of the sorted tokens whose cumulative probability is $\ge p$. The token that makes the sum reach $p$ is kept. If no prefix reaches $p$ because of rounding, keep every token. Every other entry becomes `-np.inf`.
-3. `sampling_probs(logits, temperature=1.0, top_k=None, top_p=None)` returns the final distribution. Apply the steps in this order:
-   1. Divide the logits by `temperature`.
-   2. If `top_k` is not `None`, apply `top_k_filter`.
-   3. If `top_p` is not `None`, apply `top_p_filter` to the result of step 2.
-   4. Take the softmax. A removed token gets probability exactly 0.
-4. `sample(logits, rng, temperature=1.0, top_k=None, top_p=None)` draws one token index. Compute the probabilities with `sampling_probs`. Call `u = rng.random()` exactly once. Let $c$ be the cumulative sum of the probabilities in vocabulary order. Return the smallest index $i$ with $u < c_i$. If no index satisfies this because of rounding, return the largest index that has a probability above 0.
+1. `top_k_filter(logits, k)` conserva los `k` logits mayores y pone todas las demás entradas a `-np.inf`. Ordena por logit, de mayor a menor. Cuando dos logits son iguales, el índice menor va primero. Si `k >= V`, conserva todas las entradas.
+2. `top_p_filter(logits, p)` calcula $\mathrm{softmax}(z)$ y ordena los tokens por probabilidad, de mayor a menor, con la misma regla de desempate. Conserva el prefijo más corto de los tokens ordenados cuya probabilidad acumulada es $\ge p$. El token que hace que la suma llegue a $p$ se conserva. Si ningún prefijo llega a $p$ por redondeo, conserva todos los tokens. Toda otra entrada se vuelve `-np.inf`.
+3. `sampling_probs(logits, temperature=1.0, top_k=None, top_p=None)` devuelve la distribución final. Aplica los pasos en este orden:
+   1. Divide los logits por `temperature`.
+   2. Si `top_k` no es `None`, aplica `top_k_filter`.
+   3. Si `top_p` no es `None`, aplica `top_p_filter` al resultado del paso 2.
+   4. Toma el softmax. Un token eliminado recibe probabilidad exactamente 0.
+4. `sample(logits, rng, temperature=1.0, top_k=None, top_p=None)` saca el índice de un token. Calcula las probabilidades con `sampling_probs`. Llama `u = rng.random()` exactamente una vez. Sea $c$ la suma acumulada de las probabilidades en orden de vocabulario. Devuelve el menor índice $i` que cumple $u < c_i$. Si ningún índice lo cumple por redondeo, devuelve el índice mayor con probabilidad por encima de 0.
 
-The softmax of $z$ is $e^{z_i} / \sum_j e^{z_j}$. Entries equal to `-np.inf` get probability 0.
+El softmax de $z` es $e^{z_i} / \sum_j e^{z_j}$. Las entradas iguales a `-np.inf` reciben probabilidad 0.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `logits` | float array | `(V,)` | one score for each token |
-| `k` | int | scalar | the number of tokens to keep, `k >= 1` |
-| `p` | float | scalar | the probability mass to keep, `0 < p <= 1` |
-| `temperature` | float | scalar | the divisor of the logits, `temperature > 0` |
-| `rng` | `np.random.Generator` | object | the source of the random number |
+| `logits` | array float | `(V,)` | una puntuación por token |
+| `k` | int | escalar | el número de tokens a conservar, `k >= 1` |
+| `p` | float | escalar | la masa de probabilidad a conservar, `0 < p <= 1` |
+| `temperature` | float | escalar | el divisor de los logits, `temperature > 0` |
+| `rng` | `np.random.Generator` | objeto | la fuente del número aleatorio |
 
-- `top_k_filter` and `top_p_filter` return a float array of shape `(V,)`. Kept entries have their input values. Removed entries are `-np.inf`.
-- `sampling_probs` returns a float array of shape `(V,)` that sums to 1.
-- `sample` returns an `int`.
+- `top_k_filter` y `top_p_filter` devuelven un array float de forma `(V,)`. Las entradas conservadas tienen sus valores de entrada. Las eliminadas son `-np.inf`.
+- `sampling_probs` devuelve un array float de forma `(V,)` que suma 1.
+- `sample` devuelve un `int`.
 
-## Constraints
+## Restricciones
 
 - `1 <= V <= 50000`.
 - Logits are finite floats and can be larger than 700.
-- Do not change the input array.
-- Use numpy only.
+- No cambies el array de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 logits = np.array([2.0, 1.0, 0.5, 0.5, -1.0])
@@ -47,7 +47,7 @@ top_k_filter(logits, 3)
 [ 2.   1.   0.5 -inf -inf]
 ```
 
-Indices 2 and 3 have the same logit. The lower index 2 is kept.
+Los índices 2 y 3 tienen el mismo logit. Se conserva el índice menor, el 2.
 
 ```python
 top_p_filter(logits, 0.8)
@@ -57,7 +57,7 @@ top_p_filter(logits, 0.8)
 [ 2.   1.   0.5 -inf -inf]
 ```
 
-The sorted probabilities have the cumulative sums 0.5365, 0.7339 and 0.8536. The third token makes the sum reach 0.8, so it is kept.
+Las probabilidades ordenadas tienen las sumas acumuladas 0.5365, 0.7339 y 0.8536. El tercer token hace que la suma llegue a 0.8, así que se conserva.
 
 ```python
 sampling_probs(logits, temperature=0.5, top_k=3)

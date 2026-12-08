@@ -91,7 +91,7 @@ test('catalog page loads the shared progress runtime before the catalog helpers'
   const catalogAt = html.indexOf('<script src="catalog.js?v=');
   assert.ok(progressAt > 0 && catalogAt > progressAt);
   assert.match(html, /data-sort="number"[^>]*>No\./);
-  assert.match(html, /data-sort="status"[^>]*>Content /);
+  assert.match(html, /data-sort="status"[^>]*>Contenido /);
   assert.match(html, /id="catalogProgress"/);
   assert.doesNotMatch(html, /aifs:progress/);
 });
@@ -123,7 +123,7 @@ test('lessons that need JSPI count as browser lessons only where JSPI works', ()
 test('catalog page offers language and where-it-runs filters kept in the URL', () => {
   const html = fs.readFileSync(path.join(__dirname, 'catalog.html'), 'utf8');
   assert.match(html, /id="catalogLang"/);
-  assert.match(html, /id="catalogRuns"[^>]*>\s*<option value="">Where it runs<\/option>\s*<option value="browser">In the browser<\/option>\s*<option value="local">On your computer<\/option>/);
+  assert.match(html, /id="catalogRuns"[^>]*>\s*<option value="">Dónde se ejecuta<\/option>\s*<option value="browser">En el navegador<\/option>\s*<option value="local">En tu computadora<\/option>/);
   assert.match(html, /fetch\('playground-map\.json'\)/);
   assert.match(html, /searchParams\.set\('language'/);
   assert.match(html, /searchParams\.set\('runs'/);

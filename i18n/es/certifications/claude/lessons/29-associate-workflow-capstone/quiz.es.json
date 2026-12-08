@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el entregable central del capstone?",
+      "options": [
+        "Un prompt pulido que redacta el brief semanal directamente desde el archivo de fuentes aprobado",
+        "Una comparación memorizada de modelos, límites de contexto, superficies de producto y disponibilidad de funcionalidades",
+        "Un servicio de publicación automático que elimina la aprobación humana del proceso de reporte recurrente",
+        "Un workflow de decisión gobernado con fuentes, validación, autoridad, handoff y recuperación"
+      ],
+      "correct": 3,
+      "explanation": "El capstone integra el conjunto completo de habilidades Associate alrededor de un workflow observable y revisable."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué congelar un snapshot semanal de fuentes?",
+      "options": [
+        "Para asegurar que la generación y la revisión se refieran a la misma frontera de evidencia versionada",
+        "Para eliminar la necesidad de propiedad de las fuentes porque la versión establece autoridad automáticamente",
+        "Para reemplazar las citaciones de afirmaciones con un enlace al archivo semanal",
+        "Para garantizar que cada fuente permanezca correcta permanentemente después del tiempo de corte documentado"
+      ],
+      "correct": 0,
+      "explanation": "Un snapshot hace la ejecución reproducible y expone cambios que requieren una revisión delta separada."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué propiedad del capstone pertenece a la validación determinista en Python?",
+      "options": [
+        "Si el liderazgo prefiere el tono, el encuadre y el nivel de detalle del brief",
+        "Si el ID de fuente de cada afirmación existe en el registro versionado usado para la ejecución",
+        "Si el revisor asignado tiene suficiente competencia y autoridad de decisión",
+        "Si las políticas de fuentes producen resultados éticamente suficientes para las personas afectadas"
+      ],
+      "correct": 1,
+      "explanation": "La integridad referencial es exacta y repetible. La suficiencia ética y la cualificación del revisor requieren juicio organizacional."
+    },
+    {
+      "stage": "check",
+      "question": "Una fuente firmada cambia después de que el director aprueba el brief. ¿Qué debería ocurrir?",
+      "options": [
+        "Pedirle al modelo que ignore los campos cambiados para que el borrador aprobado permanezca reproducible frente a su prompt anterior",
+        "Publicar el brief aprobado y registrar el cambio de la fuente para el siguiente ciclo de reporte semanal",
+        "Invalidar la puerta de publicación, comparar la fuente nueva con el snapshot aprobado y revisar el delta",
+        "Eliminar el snapshot anterior y reconstruir el registro de fuentes para que los revisores solo vean la evidencia más reciente"
+      ],
+      "correct": 2,
+      "explanation": "La aprobación aplica a un snapshot de evidencia particular. Un cambio material debe evaluarse antes del lanzamiento."
+    },
+    {
+      "stage": "post",
+      "question": "El workflow omite repetidamente una excepción regional. ¿Cuál es la respuesta más sólida?",
+      "options": [
+        "Pausar la región hasta que sus entradas coincidan con el formato de reporte estándar usado en otros lugares",
+        "Refuerzar el lenguaje de confianza para que los revisores puedan distinguir las conclusiones de las excepciones regionales",
+        "Seguir corrigiendo la excepción regional manualmente durante cada revisión humana semanal",
+        "Añadir el fallo al conjunto de evaluación y reparar los controles de fuente, prompt o cobertura"
+      ],
+      "correct": 3,
+      "explanation": "Un caso duradero y una reparación del sistema cierran el bucle de aprendizaje y previenen la recurrencia."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo está el capstone listo para un lanzamiento limitado?",
+      "options": [
+        "Después de que pasen las pruebas normales y de fallo, se resuelvan los bloqueos, funcionen la autoridad humana y el plan alternativo, y se verifiquen los hechos actuales del producto",
+        "Cuando cada etapa del workflow esté automatizada, la variación de entrada haya sido eliminada y el lanzamiento ya no dependa de intervención humana",
+        "Después de que una demostración de extremo a extremo pase y el equipo registre cada defecto restante para monitorearlo durante el piloto",
+        "Cuando se seleccione el modelo de mayor capacidad y sus resultados de benchmark superen la línea base para el caso de workflow promedio"
+      ],
+      "correct": 0,
+      "explanation": "La preparación es evidencia sobre calidad, gobernanza, operaciones, recuperación y configuración actual del producto."
+    }
+  ]
+}

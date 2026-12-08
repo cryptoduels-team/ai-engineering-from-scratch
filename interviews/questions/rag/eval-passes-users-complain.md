@@ -16,48 +16,48 @@ related: [rag/diagnose-from-the-metric-table, rag/take-home-stratified-eval]
 updated: 2026-11-03
 ---
 
-Your RAG eval reports high recall, high MRR, high faithfulness and high answer relevance, and the weekly drift dashboard is flat. Support still forwards a stream of wrong answers from one business unit. As the staff engineer on the system, what do you conclude, and what do you change in the eval program itself?
+Tu eval de RAG reporta recall alto, MRR alto, faithfulness alta y relevancia de respuesta alta, y el dashboard semanal de drift está plano. Soporte aún forward-ea un stream de respuestas equivocadas de una unidad de negocio. Como ingeniero staff del sistema, ¿qué concluyes, y qué cambias en el programa de eval mismo?
 
-## Short answer
+## Respuesta corta
 
-Conclude that the eval set does not represent that unit's traffic: all four metrics can be high on queries that nobody asks. Add their real queries to the qrels, slice every metric by query class and document type, and check whether their documents are chunked by a splitter that fits their format. Then change the program: tier the qrels, review them on a schedule so they do not rot, and treat a per-slice drop as a release blocker.
+Concluye que el set de eval no representa el tráfico de esa unidad: las cuatro métricas pueden estar altas en queries que nadie hace. Añade sus queries reales a los qrels, shortea cada métrica por clase de query y tipo de documento, y revisa si sus documentos están chunkeados por un splitter que calce con su formato. Luego cambia el programa: tier-ea los qrels, revísalos en un schedule para que no se podran, y trata una caída por slice como un release blocker.
 
-## Full answer
+## Respuesta completa
 
-### The row in the table
+### La fila en la tabla
 
-The eval lesson ends its diagnosis table with this exact pattern: all four metrics high, users still complain, likely cause an unrepresentative eval set, fix by expanding the qrels with real user queries. A dashboard that tracks the same set every week stays flat for the same reason.
+La lección de eval termina su tabla de diagnóstico con este patrón exacto: las cuatro métricas altas, los usuarios aún se quejan, causa probable un set de eval no representativo, arreglo expandiendo los qrels con queries reales de usuarios. Un dashboard que trackea el mismo set cada semana se queda plano por la misma razón.
 
-### Why averages hide it
+### Por qué los promedios lo escon
 
-A 90 percent average recall can hide one query class that always misses. The lesson's rule is to slice the qrels by class, such as literal, paraphrased and multi-topic, and report each slice. The chunking lesson adds the other axis: a query-type-stratified set, because multi-hop queries reveal different winners than factoid queries.
+Un recall promedio de 90 por ciento puede esconder una clase de query que siempre falla. La regla de la lección es shortear los qrels por clase, como literal, parafraseada y multi-tema, y reportar cada slice. La lección de chunking añade el otro eje: un set estratificado por tipo de query, porque las queries multi-hop revelan ganadores distintos que las factoides.
 
-### The changes to the program
+### Los cambios al programa
 
-1. **Expand the qrels with that unit's real queries**, labeled by a domain expert with gold ids and answers, as the production capstone does for its golden set of 200 pairs with citations.
-2. **Tag every qrel** with query class and document type, and report every metric per slice.
-3. **Persist the per-query trace** per run, so that when a complaint arrives you can look up the matching qrel and see whether the eval would have caught it.
-4. **Schedule a qrels review.** Gold answers drift as the corpus changes; the lesson schedules a quarterly review.
-5. **Lock the chunker in the qrels header**, and check that the splitter in production fits that unit's document format.
-6. **Tier the sets**: 20 queries in CI, 200 nightly, 2000 weekly, and make a per-slice drop a release blocker.
+1. **Expande los qrels con las queries reales de esa unidad**, etiquetadas por un experto de dominio con gold ids y respuestas, como hace el capstone de producción para su golden set de 200 pares con citaciones.
+2. **Etiqueta cada qrel** con clase de query y tipo de documento, y reporta cada métrica por slice.
+3. **Persiste el trace por query** por run, para que cuando llegue una queja puedas buscar el qrel que matchea y ver si el eval lo habría atrapado.
+4. **Agenda una revisión de qrels.** Las respuestas gold derivan conforme el corpus cambia; la lección agenda una revisión trimestral.
+5. **Lockea el chunker en el header de los qrels**, y revisa que el splitter en producción calce con el formato de documentos de esa unidad.
+6. **Tier-ea los sets**: 20 queries en CI, 200 nightly, 2000 semanalmente, y haz de una caída por slice un release blocker.
 
-### What the dashboard should have shown
+### Lo que el dashboard debería haber mostrado
 
-The capstone's drift dashboard tracks retrieval quality weekly and alerts on a 5 percent drop. It can only alert on the traffic it contains. Once the unit's queries are in the set, the same alert starts to mean something for them.
+El dashboard de drift del capstone trackea calidad de recuperación semanalmente y alerta sobre una caída de 5 por ciento. Solo puede alertar sobre el tráfico que contiene. Una vez que las queries de la unidad estén en el set, la misma alerta empieza a significar algo para ellos.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why can every metric be high while the answers are wrong? Expected: the metrics are computed on the eval set, and that set lacks the queries and documents where the failures happen.
-- **Level 4:** What is the first concrete change to the qrels? Expected: add that unit's real queries with expert-labeled gold ids and answers, tagged with query class and document type for slicing.
-- **Level 4:** How do you keep the qrels honest over time? Expected: a scheduled review, quarterly in the lesson, because gold answers drift as the corpus changes, plus a check that the chunker in the qrels header is the one in production.
-- **Level 4:** Why was the drift dashboard flat while quality fell? Expected: it tracks the same unrepresentative set every week; an alert on that set says nothing about traffic it does not contain.
+- **Nivel 3:** ¿Por qué pueden estar todas las métricas altas mientras las respuestas están mal? Esperado: las métricas se computan sobre el set de eval, y ese set carece de las queries y documentos donde las fallas ocurren.
+- **Nivel 4:** ¿Cuál es el primer cambio concreto a los qrels? Esperado: añade las queries reales de esa unidad con gold ids y respuestas etiquetadas por experto, con tag de clase de query y tipo de documento para el slicing.
+- **Nivel 4:** ¿Cómo mantienes los qrels honestos con el tiempo? Esperado: una revisión programada, trimestral en la lección, porque las respuestas gold derivan conforme el corpus cambia, más una verificación de que el chunker en el header de los qrels es el de producción.
+- **Nivel 4:** ¿Por qué el dashboard de drift estaba plano mientras la calidad caía? Esperado: trackea el mismo set no representativo cada semana; una alerta sobre ese set no dice nada sobre el tráfico que no contiene.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The metrics are high, so the complaints are user error." The metrics grade the eval set, not the traffic; the complaints are the missing data.
-- "Raise the thresholds." Tighter thresholds on the wrong queries still measure the wrong queries.
-- "Replace the eval with a bigger public benchmark." A public set has nothing from that unit; the fix is their real queries, labeled.
+- "Las métricas están altas, así que las quejas son error de usuario." Las métricas califican el set de eval, no el tráfico; las quejas son el dato faltante.
+- "Sube los umbrales." Umbrales más tensoos sobre las queries equivocadas aún miden las queries equivocadas.
+- "Reemplaza el eval con un benchmark público más grande." Un set público no tiene nada de esa unidad; el arreglo son sus queries reales, etiquetadas.
 
-## Taught in
+## Enseñado en
 
-The lesson [RAG evaluation](../../../phases/19-capstone-projects/68-rag-eval-precision-recall/) names the unrepresentative set, per-slice reporting, qrels rot and the tiers, the capstone [production RAG](../../../phases/19-capstone-projects/08-production-rag-chatbot/) sets the golden set and the drift alert, and the lesson [chunking strategies](../../../phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag/) stratifies the queries by type.
+La lección de [evaluación de RAG](../../../phases/19-capstone-projects/68-rag-eval-precision-recall/) nombra el set no representativo, el reporte por slice, la podredumbre de qrels y los tiers, el capstone de [RAG de producción](../../../phases/19-capstone-projects/08-production-rag-chatbot/) fija el golden set y la alerta de drift, y la lección de [chunking strategies](../../../phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag/) estratifica las queries por tipo.

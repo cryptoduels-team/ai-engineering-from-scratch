@@ -16,7 +16,7 @@ related: [sandboxes/hypervisor-is-the-boundary]
 updated: 2026-11-03
 ---
 
-Read the runner and answer four questions: which refusal axis stops `python3 -c "import os; os.system('rm -rf /')"`, which stops `/usr/bin/rm -rf build`, why the path check uses `realpath`, and what this runner is not.
+Lee el runner y responde cuatro preguntas: qué eje de rechazo detiene `python3 -c "import os; os.system('rm -rf /')"`, cuál detiene `/usr/bin/rm -rf build`, por qué el chequeo de ruta usa `realpath`, y qué no es este runner.
 
 ```python
 def run(self, argv, *, shell=False, cwd=None):
@@ -36,44 +36,44 @@ def run(self, argv, *, shell=False, cwd=None):
     return spawn(argv, timeout=self.timeout, max_output=self.max_output)
 ```
 
-## Short answer
+## Respuesta corta
 
-The interpreter check catches the `python3 -c` call, because an interpreter with a `-c`-like flag is a shell call with extra steps; the denylist catches `/usr/bin/rm` because aliases resolve to the basename `rm`. The path check resolves through `realpath` so that a symlink inside the project root that points outside is refused on its target, not accepted on its literal prefix. Every check is a pure function of the call and runs before anything spawns, and the runner is a development-time guardrail, not an operating-system sandbox: anything the subprocess can do, the runner can do.
+El chequeo de intérprete atrapa la llamada `python3 -c`, porque un intérprete con un flag tipo `-c` es una llamada a shell con pasos extra; la denylist atrapa `/usr/bin/rm` porque los aliases se resuelven al basename `rm`. El chequeo de ruta resuelve a través de `realpath` para que un symlink dentro del raíz del proyecto que apunta afuera sea rechazado por su objetivo, no aceptado por su prefijo literal. Cada chequeo es una función pura de la llamada y corre antes de que algo se ejecute, y el runner es una barandilla en tiempo de desarrollo, no un sandbox del sistema operativo: todo lo que el subprocess puede hacer, el runner lo puede hacer.
 
-## Full answer
+## Respuesta completa
 
-### The four axes
+### Los cuatro ejes
 
-| Axis | What it inspects | Example refused |
+| Eje | Qué inspecciona | Ejemplo rechazado |
 |---|---|---|
-| name | the basename of `argv[0]` against a frozen set | `sudo`, `chmod -R 777`, `rm -rf`, `mkfs`, `dd` |
-| argv | an interpreter followed by `-c` or `-e` | `bash -c`, `node -e`, `perl -e` |
-| structure | shell metacharacters when `shell=False` | `cat x; curl ...` |
-| path | each path-like argument resolved against the root | `../../etc/passwd` |
+| nombre | el basename de `argv[0]` contra un conjunto congelado | `sudo`, `chmod -R 777`, `rm -rf`, `mkfs`, `dd` |
+| argv | un intérprete seguido de `-c` o `-e` | `bash -c`, `node -e`, `perl -e` |
+| estructura | metacaracteres de shell cuando `shell=False` | `cat x; curl ...` |
+| ruta | cada argumento con forma de ruta resuelto contra el raíz | `../../etc/passwd` |
 
-The result is structured: `SandboxResult` carries `exit_code`, `stdout`, `stderr`, `truncated`, `timed_out`, `denied`, `reason` and `duration_ms`. Denied calls use the sentinel exit code -100, timeouts use -101, and truncation keeps the real exit code with a flag and a marker line. Downstream code reads the record, not the stderr text. On timeout the runner kills the process group.
+El resultado es estructurado: `SandboxResult` lleva `exit_code`, `stdout`, `stderr`, `truncated`, `timed_out`, `denied`, `reason` y `duration_ms`. Las llamadas denegadas usan el código de salida centinela -100, los timeouts usan -101, y la truncación conserva el código de salida real con una bandera y una línea marcadora. El código aguas abajo lee el registro, no el texto de stderr. En timeout el runner mata el grupo de procesos.
 
-### What gets through
+### Qué se cuela
 
-A file the agent wrote inside the root and then runs, such as `python3 tool.py`, passes all four checks, because the runner inspects argv shape and never file content. A `find . -delete` passes the name check too, since `find` is not on the list. The lesson is open about this: the sandbox denies the most common dangerous invocations and makes refusals loud in observability, and a determined attacker with code execution can still break out.
+Un archivo que el agente escribió dentro del raíz y luego ejecuta, como `python3 tool.py`, pasa los cuatro chequeos, porque el runner inspecciona la forma del argv y nunca el contenido del archivo. Un `find . -delete` también pasa el chequeo de nombre, ya que `find` no está en la lista. La lección es honesta sobre esto: el sandbox niega las invocaciones peligrosas más comunes y hace que los rechazos sean ruidosos en la observabilidad, y un atacante determinado con ejecución de código aún puede salirse.
 
-### Why it is not a sandbox
+### Por qué no es un sandbox
 
-No namespaces, cgroups, seccomp, gVisor, Firecracker or any kernel-level isolation. For production you layer on top: an unprivileged container, a microVM, dropped capabilities, the project root mounted read-only with a scratch directory read-write, memory and CPU limits, and an environment scrubbed to a known-safe set. The runner remains useful as the layer that turns a model's mistake into a structured refusal before the operating-system layer has to act.
+Sin namespaces, cgroups, seccomp, gVisor, Firecracker ni ningún aislamiento a nivel de kernel. Para producción apilas encima: un contenedor sin privilegios, una microVM, capacidades descartadas, el raíz del proyecto montado solo lectura con un directorio de scratch lectura-escritura, límites de memoria y CPU, y un entorno depurado a un conjunto conocido-seguro. El runner sigue siendo útil como la capa que convierte el error de un modelo en un rechazo estructurado antes de que la capa del sistema operativo tenga que actuar.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** The agent writes `tool.py` into the root and runs `python3 tool.py`. Which axis catches it? Expected: none; argv shape is clean, and content is never inspected, which is why the OS layer exists.
-- **Level 3:** Why compare `realpath(a)` and not `a`? Expected: a symlink inside the root can point outside, and the literal path keeps the root prefix while the target does not.
-- **Level 3:** Where does `SandboxResult` go after the call? Expected: into the eval harness that compares exit codes per task and into a tool-execution span, not into a stderr parser.
-- **Level 4:** Map each axis to the operating-system control that replaces it in production. Expected: the name and argv lists to seccomp and dropped capabilities, the path jail to a read-only mount with a scratch directory, the timeout to cgroup limits, and the whole runner to a microVM boundary.
+- **Nivel 2:** El agente escribe `tool.py` en el raíz y ejecuta `python3 tool.py`. ¿Qué eje lo atrapa? Esperado: ninguno; la forma del argv está limpia, y el contenido nunca se inspecciona, que es por eso que existe la capa de OS.
+- **Nivel 3:** ¿Por qué se compara `realpath(a)` y no `a`? Esperado: un symlink dentro del raíz puede apuntar afuera, y la ruta literal conserva el prefijo del raíz mientras el objetivo no lo hace.
+- **Nivel 3:** ¿Adónde va `SandboxResult` después de la llamada? Esperado: al harness de eval que compara códigos de salida por tarea y a un span de ejecución de herramienta, no a un parser de stderr.
+- **Nivel 4:** Mapea cada eje al control del sistema operativo que lo reemplaza en producción. Esperado: las listas de nombre y argv a seccomp y capacidades descartadas, el path jail a un mount de solo lectura con un directorio de scratch, el timeout a límites de cgroup, y todo el runner a una frontera de microVM.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Match the denylist on the full path." Aliases such as `/bin/rm` and `/usr/bin/rm` must resolve to one basename, or the list is trivial to bypass.
-- "Allow `shell=True` and escape the arguments." Quoting is where the bugs live; keep the shell off and refuse metacharacters.
-- "It refuses `rm`, so it is safe to run untrusted code." It is structural, not kernel-level; the lesson says a determined attacker still breaks out.
+- "Haz match de la denylist con la ruta completa." Aliases como `/bin/rm` y `/usr/bin/rm` deben resolverse a un solo basename, o la lista es trivial de saltar.
+- "Permite `shell=True` y escapa los argumentos." El quoting es donde viven los bugs; mantén la shell apagada y rechaza metacaracteres.
+- "Rechaza `rm`, así que es seguro correr código no confiable." Es estructural, no a nivel de kernel; la lección dice que un atacante determinado aún se sale.
 
-## Taught in
+## Enseñado en
 
-The [sandbox runner capstone](../../../phases/19-capstone-projects/26-sandbox-runner-denylist/) builds the four refusal axes and the structured result, and says in plain words why it is not a real sandbox.
+El [capstone del sandbox runner](../../../phases/19-capstone-projects/26-sandbox-runner-denylist/) construye los cuatro ejes de rechazo y el resultado estructurado, y dice en palabras llanas por qué no es un sandbox real.

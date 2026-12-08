@@ -1,0 +1,78 @@
+{
+  "lesson": "05-constitutional-ai-rlaif",
+  "title": "Constitutional AI and RLAIF",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la sustitución central en Constitutional AI frente al RLHF estándar?",
+      "options": [
+        "Elimina por completo el modelo de recompensa",
+        "Usa prompts sintéticos en lugar de prompts reales",
+        "Reemplaza al etiquetador humano de preferencias por un etiquetador de IA que lee una lista de principios",
+        "Reemplaza PPO por DPO"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace la primera fase (SFT) de Constitutional AI?",
+      "options": [
+        "Genera principios sintéticos mediante clustering de los comentarios de los etiquetadores",
+        "Produce una respuesta inicial, la critica con base en un principio de la constitución muestreado, luego la revisa y usa esa revisión como objetivo de SFT",
+        "Realiza PPO con una recompensa derivada de la constitución",
+        "Entrena un modelo de recompensa únicamente con preferencias generadas por IA"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace la segunda fase (RLAIF)?",
+      "options": [
+        "Omite PPO y aplica una única pérdida supervisada",
+        "Entrena un modelo de recompensa con preferencias generadas por IA a partir de un modelo de feedback y ejecuta PPO contra él",
+        "Hace que humanos vuelvan a etiquetar las salidas de SFT",
+        "Destila la constitución dentro del tokenizer"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el orden de los niveles en la constitución de Claude de cuatro niveles de Anthropic de enero de 2026?",
+      "options": [
+        "Útil > ético en general > reglas de la plataforma > evitar catástrofes",
+        "Evitar resultados catastróficos > seguir las directrices de Anthropic > ético en general > útil y sincero",
+        "Ético en general > útil > reglas de la plataforma > evitar catástrofes",
+        "Reglas de la plataforma > evitar catástrofes > útil > ético en general"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué modo de fallo NO se soluciona necesariamente al pasar de RLHF a RLAIF?",
+      "options": [
+        "Escasez de etiquetadores",
+        "Costo de los etiquetadores",
+        "Reward hacking / Ley de Goodhart",
+        "Inconsistencia psicológica de los etiquetadores"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es el cambio principal entre Constitutional Classifiers v1 y v2 (2026)?",
+      "options": [
+        "v2 aumentó la sobrecarga computacional del 1% al 23,7%",
+        "v2 eliminó el clasificador y se basó solo en la constitución",
+        "v2 redujo la sobrecarga computacional del 23,7% a cerca del 1%, con una baja tasa de ataques exitosos",
+        "v2 solo se ejecuta sobre la entrada, no sobre la salida"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

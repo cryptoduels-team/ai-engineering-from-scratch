@@ -1,8 +1,8 @@
-title: the three health endpoints and the two settings behind them
+title: los tres endpoints de health y los dos settings detrás
 source: manuals/sglang-101/sections/7-1-operating-sglang.md
 lines: 86-90
 lang: text
-note: Find the endpoint that sends no request to the model, and the default of the generation setting.
+note: Busca el endpoint que no envía ninguna solicitud al modelo, y el valor por defecto del setting de generación.
 ---
 - `/ready` returns 200 when the tokenizer manager is ready and 503 before that.
 - `/health` and `/health_generate` share one handler. They return 503 while the server starts and while it shuts down.

@@ -1,15 +1,26 @@
 {
   "id": "mlp-backprop",
-  "title": "Backpropagation through a two-layer MLP",
+  "title": "Retropropagación en un MLP de dos capas",
   "kind": "implement",
-  "summary": "Forward pass with a cache and a backward pass that returns the gradient of every weight and bias of a two-layer sigmoid network.",
+  "summary": "Pasada hacia adelante con una cache y una hacia atrás que devuelve el gradiente de cada peso y sesgo de una red sigmoid de dos capas.",
   "difficulty": "hard",
-  "tags": ["backpropagation", "gradients", "mlp", "chain-rule"],
+  "tags": [
+    "backpropagation",
+    "gradients",
+    "mlp",
+    "chain-rule"
+  ],
   "lesson": "phases/03-deep-learning-core/03-backpropagation",
   "cheatsheet": "neural-net-basics",
   "minutes": 40,
-  "entry": ["mlp_forward", "mse_loss", "mlp_backward"],
-  "collections": ["deep-learning-core"],
+  "entry": [
+    "mlp_forward",
+    "mse_loss",
+    "mlp_backward"
+  ],
+  "collections": [
+    "deep-learning-core"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "divide_by_batch_only": "Divides the loss gradient by N, not by N times n_out, so the gradient is too large when n_out is more than 1.",

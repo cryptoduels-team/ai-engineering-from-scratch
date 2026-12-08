@@ -16,49 +16,49 @@ related: [multi-agent/a-worker-died-mid-run]
 updated: 2026-11-03
 ---
 
-A swarm runtime uses one thread per in-flight model call. At peak it holds about 10,000 calls at once. Estimate the memory the threads take before any work is done, say what those threads are doing most of the time, and say what you would change.
+Un runtime de swarm usa un thread por cada llamada de modelo en vuelo. En pico sostiene unas 10,000 llamadas a la vez. Estima la memoria que ocupan los threads antes de hacer cualquier trabajo, di qué están haciendo esos threads la mayor parte del tiempo, y di qué cambiarías.
 
-## Short answer
+## Respuesta corta
 
-A thread stack is about 1 MB, so 10,000 threads need about 10 GB of memory for stacks alone, before the first token arrives. Those threads are idle about 99 percent of the time, waiting for the next token from a model service. Move the model calls to cooperative fibers through asynchronous I/O, where the same 10,000 calls fit in one process, and keep threads or processes only for CPU-bound work such as embeddings.
+Un stack de thread es de unos 1 MB, así que 10,000 threads necesitan unos 10 GB de memoria solo para stacks, antes de que llegue el primer token. Esos threads están ociosos cerca del 99 por ciento del tiempo, esperando el siguiente token de un servicio de modelo. Mueve las llamadas al modelo a fibers cooperativas a través de I/O asíncrono, donde las mismas 10,000 llamadas caben en un proceso, y deja threads o procesos solo para trabajo ligado a CPU como los embeddings.
 
-## Full answer
+## Respuesta completa
 
-### The estimate
+### La estimación
 
-| Quantity | Value |
+| Cantidad | Valor |
 |---|---|
-| Stack per thread | about 1 MB |
-| Concurrent calls | 10,000 |
-| Memory for stacks | about 10 GB |
+| Stack por thread | unos 1 MB |
+| Llamadas concurrentes | 10,000 |
+| Memoria para stacks | unos 10 GB |
 
-That is the cost of holding the calls open, not of doing anything with them. A model call is I/O bound. The thread sends a request and then waits for tokens, and it is idle for about 99 percent of its life.
+Ese es el costo de mantener las llamadas abiertas, no de hacer nada con ellas. Una llamada al modelo está ligada por I/O. El thread envía una request y luego espera tokens, y está ocioso cerca del 99 por ciento de su vida.
 
-### What fibers change
+### Qué cambian las fibers
 
-Cooperative fibers yield on I/O instead of holding a stack while they wait. In the lesson's demo, 500 concurrent simulated calls finish in under one second on the asynchronous version, while the thread version takes several seconds and uses orders of magnitude more memory per concurrent unit. At agent scale, asynchronous I/O is the architecture, not an optimization.
+Las fibers cooperativas ceden en I/O en vez de sostener un stack mientras esperan. En la demo de la lección, 500 llamadas simuladas concurrentes terminan en menos de un segundo en la versión asíncrona, mientras que la versión con threads toma varios segundos y usa órdenes de magnitud más memoria por unidad concurrente. A escala de agents, el I/O asíncrono es la arquitectura, no una optimización.
 
-### The exception
+### La excepción
 
-CPU-bound post-processing wants threads or processes: embedding, tokenizer tricks, anything that computes rather than waits. Separate the I/O layer from the CPU layer and give each its own concurrency model.
+El post-procesamiento ligado a CPU quiere threads o procesos: embedding, trucos del tokenizer, cualquier cosa que compute en vez de esperar. Separa la capa de I/O de la capa de CPU y dale a cada una su propio modelo de concurrencia.
 
-### How this fits the rest of the runtime
+### Cómo esto encaja con el resto del runtime
 
-The asynchronous layer handles the calls in flight. Durability is a separate concern: a checkpoint per step under a run id so that a crash of the process loses the in-flight calls and nothing else, and any worker resumes from the last checkpoint. Peak load at ten times the average is a reason for both: fibers to hold the calls cheaply, and queues with leases to spread them across workers.
+La capa asíncrona maneja las llamadas en vuelo. La durabilidad es una preocupación separada: un checkpoint por paso bajo un run id de modo que un crash del proceso pierda las llamadas en vuelo y nada más, y cualquier worker reanude desde el último checkpoint. La carga pico diez veces el promedio es una razón para ambas: fibers para sostener las llamadas barato, y colas con leases para esparcirlas entre workers.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why does the thread count matter more than the request count? Expected: each thread holds a stack whether or not it is doing work, so memory scales with concurrency, not with throughput.
-- **Level 2:** What breaks if you run the embedding step on the asynchronous loop? Expected: a CPU-bound task blocks the loop, so every waiting call stalls behind it, which is why CPU work goes to threads or processes.
-- **Level 3:** The memory fits after the change. What is the next limit? Expected: the model service's rate limits and the queue depth, so the runtime needs back-pressure and a lease per run rather than more concurrency.
-- **Level 3:** How do you prove the change before you ship it? Expected: run the lesson's comparison on your own call shape, measure wall-clock and peak memory for both versions at the same concurrency, and keep the numbers next to the decision.
+- **Nivel 2:** ¿Por qué importa más el conteo de threads que el conteo de requests? Esperado: cada thread sostiene un stack esté o no haciendo trabajo, así que la memoria escala con la concurrencia, no con el throughput.
+- **Nivel 2:** ¿Qué se rompe si corres el paso de embedding en el loop asíncrono? Esperado: una tarea ligada a CPU bloquea el loop, así que cada llamada en espera se estanca detrás de ella, y por eso el trabajo de CPU va a threads o procesos.
+- **Nivel 3:** La memoria cabe tras el cambio. ¿Cuál es el siguiente límite? Esperado: los rate limits del servicio de modelo y la profundidad de la cola, así que el runtime necesita back-pressure y un lease por corrida en vez de más concurrencia.
+- **Nivel 3:** ¿Cómo demuestras el cambio antes de enviarlo? Esperado: corre la comparación de la lección sobre tu propia forma de llamada, mide wall-clock y memoria pico de ambas versiones a la misma concurrencia, y deja los números junto a la decisión.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Add memory until the threads fit." Memory for idle stacks is waste, and the next peak needs more, while fibers remove the cost.
-- "Make the threads smaller with a reduced stack size." A smaller stack is still a stack per idle call, and the idle time stays at 99 percent.
-- "Use fibers for everything, including embeddings." A CPU-bound step on the cooperative loop blocks every waiting call, so the CPU layer keeps threads or processes.
+- "Agrega memoria hasta que los threads caben." La memoria para stacks ociosos es desperdicio, y el próximo pico necesita más, mientras que las fibers eliminan el costo.
+- "Haz los threads más pequeños con un stack size reducido." Un stack más pequeño sigue siendo un stack por llamada ociosa, y el tiempo ocioso se queda en 99 por ciento.
+- "Usa fibers para todo, incluidos los embeddings." Un paso ligado a CPU en el loop cooperativo bloquea cada llamada en espera, así que la capa de CPU conserva threads o procesos.
 
-## Taught in
+## Enseñado en
 
-The [production scaling lesson](../../../phases/16-multi-agent-and-swarms/22-production-scaling-queues-checkpoints/) runs the asynchronous and thread versions side by side.
+La [lección de escalado en producción](../../../phases/16-multi-agent-and-swarms/22-production-scaling-queues-checkpoints/) corre las versiones asíncrona y de threads lado a lado.

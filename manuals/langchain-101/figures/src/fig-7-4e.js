@@ -15,11 +15,11 @@ const loops = graph.edges.filter(e => e.from === e.to).map(e => e.from);
 
 module.exports = figure('fig-7-4e', {
   height: plan.bottom + 44,
-  title: 'The graph of a deep agent',
-  desc: `The compiled graph of create_deep_agent with tools=[add], drawn from its draw_mermaid output. It has ${s.nodes} nodes. PatchToolCallsMiddleware.before_agent runs before model, and _ParentNotifierMiddleware.after_agent runs before the end. The tools node holds ${tools.length} tools: ${tools.join(', ')}. The ${loops.join(', ')} node also has a conditional edge back to itself.`,
+  title: 'El grafo de un deep agent',
+  desc: `El grafo compilado de create_deep_agent con tools=[add], dibujado desde su salida draw_mermaid. Tiene ${s.nodes} nodos. PatchToolCallsMiddleware.before_agent corre antes de model, y _ParentNotifierMiddleware.after_agent corre antes del final. El nodo tools guarda ${tools.length} tools: ${tools.join(', ')}. El nodo ${loops.join(', ')} también tiene una arista conditional de vuelta a sí mismo.`,
 }, f => {
-  f.kicker(20, 20, 'get_graph() of create_deep_agent');
-  f.text(620, 20, `${s.nodes} nodes, ${tools.length} tools`, { size: 11, anchor: 'end', hue: 'ink-soft' });
+  f.kicker(20, 20, 'get_graph() de create_deep_agent');
+  f.text(620, 20, `${s.nodes} nodos, ${tools.length} tools`, { size: 11, anchor: 'end', hue: 'ink-soft' });
   gl.draw(f, plan);
-  gl.legend(f, plan.bottom + 30);
+  gl.legend(f, plan.bottom + 30, { plain: 'arista plain', conditional: 'conditional, elegida en tiempo de run' });
 });

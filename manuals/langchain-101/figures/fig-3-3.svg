@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="fig-3-3-title fig-3-3-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-3-3-title">The fields of an AIMessage and its ToolMessage</title>
-  <desc id="fig-3-3-desc">Three cards read from one agent run. The first is the AIMessage that asks for a tool: content &quot;&quot;, id lc_run--&lt;uuid-2&gt;-0, and tool_calls with name add, args {a: 2, b: 3}, and id &lt;uuid-3&gt;. The second is the ToolMessage that answers it: content &quot;5&quot;, name add, tool_call_id &lt;uuid-3&gt;, and status success. A dashed line joins the id &lt;uuid-3&gt; in the tool call to tool_call_id &lt;uuid-3&gt;. The third, below, is the final AIMessage with content &quot;2 + 3 = 5.&quot; and no tool_calls, which ends the loop. A reply from a real provider also carries usage_metadata, such as 12 input and 6 output tokens in the messages capture.</desc>
+  <title id="fig-3-3-title">Los campos de un AIMessage y su ToolMessage</title>
+  <desc id="fig-3-3-desc">Tres tarjetas leídas de una run de agent. La primera es el AIMessage que pide una herramienta: content &quot;&quot;, id lc_run--&lt;uuid-2&gt;-0, y tool_calls con name add, args {a: 2, b: 3}, e id &lt;uuid-3&gt;. La segunda es el ToolMessage que la responde: content &quot;5&quot;, name add, tool_call_id &lt;uuid-3&gt;, y status success. Una línea punteada une el id &lt;uuid-3&gt; de la tool call con tool_call_id &lt;uuid-3&gt;. La tercera, abajo, es el AIMessage final con content &quot;2 + 3 = 5.&quot; y sin tool_calls, que termina el loop. La respuesta de un provider real también trae usage_metadata, como 12 de input y 6 de output tokens en el capture de mensajes.</desc>
   <defs><marker id="fig-3-3-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="fig-3-3-head-plum" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-plum-ink, #8a3d72)"/></marker></defs>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <rect x="20" y="14" width="280" height="200" fill="var(--m-plum-fill, #f4e6ef)" stroke="var(--m-plum-ink, #8a3d72)"/>
@@ -33,22 +33,22 @@
   <text x="468" y="160" font-size="11.5">success</text>
   <path d="M209.2 180 L318 180 L318 132 L339 132" fill="none" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-dasharray="5 4" stroke-linejoin="round" marker-end="url(#fig-3-3-head-ink)"/>
   <circle class="m-packet" r="3.5" fill="var(--m-ink, #1a1a1a)" opacity="0"><animateMotion path="M209.2 180 L318 180 L318 132 L339 132" keyPoints="0;0;1;1" keyTimes="0;0.429;0.821;1" calcMode="linear" dur="1.4s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.429;0.486;0.821;1" dur="1.4s" begin="indefinite" fill="freeze"/></circle>
-  <rect class="m-knock" x="294.21" y="187.42" width="47.58" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="318" y="198" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">same id</text>
+  <rect class="m-knock" x="291.24" y="187.42" width="53.52" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="318" y="198" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">mismo id</text>
   </g>
   <g data-beat="3"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/>
   <line x1="400" y1="214" x2="400" y2="241" stroke="var(--m-plum-ink, #8a3d72)" stroke-width="1.2" marker-end="url(#fig-3-3-head-plum)"/>
   <circle class="m-packet" r="3.5" fill="var(--m-plum-ink, #8a3d72)" opacity="0"><animateMotion path="M400 214 L400 241" keyPoints="0;0;1;1" keyTimes="0;0.6;0.875;1" calcMode="linear" dur="2s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6;0.64;0.875;1" dur="2s" begin="indefinite" fill="freeze"/></circle>
-  <text x="410" y="232" font-size="11" class="m-serif" fill="var(--m-plum-ink, #8a3d72)">the next model call reads both</text>
+  <text x="410" y="232" font-size="11" class="m-serif" fill="var(--m-plum-ink, #8a3d72)">la siguiente call al modelo lee ambos</text>
   <rect x="20" y="242" width="600" height="112" fill="var(--m-plum-fill, #f4e6ef)" stroke="var(--m-plum-ink, #8a3d72)"/>
-  <text x="34" y="264" font-size="13" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">AIMessage, the final answer</text>
+  <text x="34" y="264" font-size="13" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">AIMessage, la respuesta final</text>
   <text x="34" y="292" font-size="11.5" fill="var(--m-ink-soft, #4a4a4a)">content</text>
   <text x="148" y="292" font-size="11.5">&quot;2 + 3 = 5.&quot;</text>
   <text x="34" y="316" font-size="11.5" fill="var(--m-ink-soft, #4a4a4a)">tool_calls</text>
-  <text x="148" y="316" font-size="11.5">none, so the agent stops</text>
+  <text x="148" y="316" font-size="11.5">ninguno, así el agent se detiene</text>
   <text x="34" y="340" font-size="11.5" fill="var(--m-ink-soft, #4a4a4a)">usage_metadata</text>
-  <text x="148" y="340" font-size="11.5">12 in, 6 out, when the provider reports it</text>
+  <text x="148" y="340" font-size="11.5">12 in, 6 out, cuando el provider lo reporta</text>
   </g>
-  <text x="20" y="376" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">The request for a tool is in tool_calls, already parsed, and its content is empty.</text>
-  <text x="20" y="392" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">The ToolMessage repeats the id of the call it answers.</text>
+  <text x="20" y="376" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">La petición de una herramienta está en tool_calls, ya parseada, y su content está vacío.</text>
+  <text x="20" y="392" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">El ToolMessage repite el id de la call a la que responde.</text>
 </svg>

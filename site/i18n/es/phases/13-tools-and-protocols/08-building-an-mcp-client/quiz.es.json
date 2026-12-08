@@ -1,0 +1,78 @@
+{
+  "lesson": "08-building-an-mcp-client",
+  "title": "Building an MCP Client: Discovery, Routing, and Dual-Era Fallback",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué debe enviar primero un cliente stdio de doble era?",
+      "options": [
+        "Mcp-Session-Id",
+        "server/discover",
+        "initialize",
+        "HTTP GET"
+      ],
+      "correct": 1,
+      "explanation": "La sonda de descubrimiento crea un límite claro entre los metadatos modernos por solicitud y la inicialización heredada."
+    },
+    {
+      "stage": "check",
+      "question": "Una sonda de descubrimiento devuelve -32022 con una versión compatible para ambos. ¿Qué debe hacer el cliente?",
+      "options": [
+        "Reintentar el descubrimiento moderno con la versión compatible",
+        "Enviar initialize",
+        "Abrir un HTTP GET",
+        "Ignorar el servidor"
+      ],
+      "correct": 0,
+      "explanation": "-32022 es evidencia moderna reconocida, así que el cliente permanece moderno y reintenta."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué condición es suficiente para seleccionar la era heredada?",
+      "options": [
+        "Cualquier error -32601",
+        "El par está en una lista de permitidos heredada",
+        "El par está en la lista de permitidos y una sonda initialize acotada devuelve un resultado heredado válido y compatible",
+        "Un tiempo de espera agotado en el descubrimiento, por sí solo"
+      ],
+      "correct": 2,
+      "explanation": "La lista de permitidos permite una sonda, pero solo un resultado initialize positivo y estructuralmente válido para una revisión heredada configurada demuestra la era heredada."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo debe manejar un cliente dos herramientas llamadas search?",
+      "options": [
+        "Sobrescribir una silenciosamente",
+        "Confiar en el orden de inicio",
+        "Anteponer un prefijo o rechazar según la política declarada",
+        "Crear una sesión de protocolo"
+      ],
+      "correct": 2,
+      "explanation": "Un prefijo explícito o el rechazo mantienen el enrutamiento visible y determinista."
+    },
+    {
+      "stage": "post",
+      "question": "Un resultado heredado omite resultType después de que el cliente negoció una era heredada. ¿Cómo se interpreta?",
+      "options": [
+        "Como input_required",
+        "Como complete",
+        "Como un error de transporte",
+        "Como server/discover"
+      ],
+      "correct": 1,
+      "explanation": "Los clientes tratan un resultType ausente de versiones anteriores del protocolo como complete."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué debe suceder después de una pérdida de un transporte moderno antes de que se reanude el enrutamiento?",
+      "options": [
+        "Reconectar, redescubrir y relistar",
+        "Reanudar con Last-Event-ID",
+        "Hacer eco de Mcp-Session-Id",
+        "Reutilizar los metadatos de la conexión antigua"
+      ],
+      "correct": 0,
+      "explanation": "El cliente reconstruye el registro de pares y reintenta solo las operaciones seguras con nuevos identificadores de solicitud."
+    }
+  ]
+}

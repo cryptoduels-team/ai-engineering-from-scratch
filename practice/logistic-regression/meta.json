@@ -1,15 +1,27 @@
 {
   "id": "logistic-regression",
-  "title": "Logistic regression from scratch",
+  "title": "Regresión logística desde cero",
   "kind": "implement",
-  "summary": "A stable sigmoid, the binary cross-entropy loss and its gradient, and a gradient descent loop that records the loss.",
+  "summary": "Una sigmoid estable, la pérdida de entropía cruzada binaria y su gradiente, y un bucle de descenso de gradiente que registra la pérdida.",
   "difficulty": "medium",
-  "tags": ["logistic-regression", "classification", "gradients", "numerical-stability"],
+  "tags": [
+    "logistic-regression",
+    "classification",
+    "gradients",
+    "numerical-stability"
+  ],
   "lesson": "phases/02-ml-fundamentals/03-logistic-regression",
   "cheatsheet": "classical-ml",
   "minutes": 25,
-  "entry": ["sigmoid", "compute_loss", "compute_gradients", "fit"],
-  "collections": ["classical-ml"],
+  "entry": [
+    "sigmoid",
+    "compute_loss",
+    "compute_gradients",
+    "fit"
+  ],
+  "collections": [
+    "classical-ml"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "bias_not_updated": "Computes the bias gradient but never updates the bias in fit.",

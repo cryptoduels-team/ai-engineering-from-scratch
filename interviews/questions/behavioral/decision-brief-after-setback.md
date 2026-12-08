@@ -16,51 +16,51 @@ related: [behavioral/prototype-became-production, behavioral/feedback-ratchet-ow
 updated: 2026-11-03
 ---
 
-Tell me about a project where the evidence turned against your plan. What did you do inside your own authority, and how did you present the situation to the person who had to decide?
+Cuéntame sobre un proyecto donde la evidencia se puso en contra de tu plan. ¿Qué hiciste dentro de tu propia autoridad y cómo presentaste la situación a la persona que tenía que decidir?
 
-## Short answer
+## Respuesta corta
 
-I separate what I observed from what was reported and what I inferred, name the setback and the evidence that changed my understanding, and move the reversible work I am allowed to do while the blocked decision waits. Then I write a short brief for the decision owner: the user problem and the new evidence, at least two options including a cheaper manual or no-build option where it is credible, the tradeoffs in quality, effort, cost and risk, my recommendation with its remaining uncertainty, and the decision needed with its owner and date.
+Separo lo que observé de lo que se reportó y de lo que inferí, nombro el contratiempo y la evidencia que cambió mi entendimiento, y muevo el trabajo reversible que me está permitido hacer mientras la decisión bloqueada espera. Luego escribo un brief corto para el dueño de la decisión: el problema del usuario y la nueva evidencia, al menos dos opciones incluyendo una opción manual más barata o de no construir donde sea creíble, los tradeoffs en calidad, esfuerzo, costo y riesgo, mi recomendación con su incertidumbre restante, y la decisión necesaria con su dueño y fecha.
 
-## Full answer
+## Respuesta completa
 
-### Establish what happened
+### Establece qué pasó
 
-A setback is a failed assumption, an unusable result, an unexpected cost or a delayed handoff. I record the user, the task, the current workflow and the outcome I wanted, and link a consented observation, a redacted record or a reproducible trace. Simulated observations stay labeled as simulated. I do not invent interviews, approvals or adoption.
+Un contratiempo es una suposición que falló, un resultado inutilizable, un costo inesperado o un handoff retrasado. Registro el usuario, la tarea, el workflow actual y el resultado que quería, y enlazo una observación consentida, un registro redactado o un trace reproducible. Las observaciones simuladas quedan etiquetadas como simuladas. No invento entrevistas, aprobaciones ni adopción.
 
-### Progress inside my authority
+### Avanza dentro de mi autoridad
 
-I list the unknowns and pick the cheapest reversible action that resolves the most consequential one. I state what I can decide, what an existing agreement bounds, and what needs authorization. Preparing a redacted offline replay while waiting for permission to use customer data is initiative. Expanding my own access is not.
+Listo las incógnitas y elijo la acción reversible más barata que resuelve la de mayor consecuencia. Enuncio lo que puedo decidir, lo que acota un acuerdo existente y lo que necesita autorización. Preparar un replay offline redactado mientras espero permiso para usar datos de clientes es iniciativa. Ampliar mi propio acceso no lo es.
 
-### The brief
+### El brief
 
-The brief is for someone who does not need the implementation detail:
+El brief es para alguien que no necesita el detalle de implementación:
 
-- the user problem and the evidence that changed the plan;
-- at least two options, with a cheaper manual or no-build option where it is credible;
-- the tradeoffs in quality, interaction design, effort, operating cost and risk;
-- my recommendation, the remaining uncertainty and the decision needed;
-- the decision owner, the affected stakeholders and the date the decision is needed.
+- el problema del usuario y la evidencia que cambió el plan;
+- al menos dos opciones, con una opción manual más barata o de no construir donde sea creíble;
+- los tradeoffs en calidad, diseño de interacción, esfuerzo, costo operativo y riesgo;
+- mi recomendación, la incertidumbre restante y la decisión necesaria;
+- el dueño de la decisión, los stakeholders afectados y la fecha en que se necesita la decisión.
 
-I ask a peer to represent an affected stakeholder and challenge one tradeoff, and I record whether the objection changes the recommendation. Role-play stays labeled; it cannot stand in for the real stakeholder's agreement.
+Pido a un par que represente a un stakeholder afectado y cuestione un tradeoff, y registro si la objeción cambia la recomendación. El role-play queda etiquetado; no puede sustituir el acuerdo del stakeholder real.
 
-### Close the loop
+### Cierra el loop
 
-I recommend continue, change or stop against criteria declared in advance. If the evidence is inconclusive, I name the missing observation and the next bounded test. The decision owner's response goes in the record, or stays pending if none was made. Human review and correction time count as part of the workflow: a faster model response can still make the whole task slower or harder to trust.
+Recomiendo continuar, cambiar o detenerme contra criterios declarados de antemano. Si la evidencia es inconclusa, nombro la observación faltante y el siguiente test acotado. La respuesta del dueño de la decisión entra al registro, o queda pendiente si no se dio ninguna. La revisión humana y el tiempo de corrección cuentan como parte del workflow: una respuesta más rápida del modelo puede volver la tarea completa más lenta o más difícil de confiar.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why include a no-build option whenever it is credible? Expected: narrowing the workflow or keeping a manual step can be the better decision; without that option the brief only asks for permission to continue.
-- **Level 3:** What goes next to each number in the outcome comparison? Expected: the sample counts, the exclusions and the evidence links, with the same metric definition and comparable windows for baseline and follow-up.
-- **Level 4:** A simulated walkthrough passed every step. What claim can you make? Expected: a bounded learning claim only; unobserved real-user behavior stays a named gap with the next observation needed to close it.
-- **Level 4:** How do you turn the setback into a change in how the team delivers? Expected: pick one process improvement with an owner and a review date, then keep, revise or retire it on evidence.
+- **Nivel 3:** ¿Por qué incluir una opción de no construir siempre que sea creíble? Expected: acotar el workflow o mantener un paso manual puede ser la mejor decisión; sin esa opción el brief solo pide permiso para continuar.
+- **Nivel 3:** ¿Qué va junto a cada número en la comparación de resultados? Expected: los conteos de muestra, las exclusiones y los enlaces de evidencia, con la misma definición de métrica y ventanas comparables para baseline y seguimiento.
+- **Nivel 4:** Un walkthrough simulado pasó cada paso. ¿Qué afirmación puedes hacer? Expected: solo una afirmación de aprendizaje acotado; el comportamiento real no observado de usuarios queda como una brecha nombrada con la siguiente observación necesaria para cerrarla.
+- **Nivel 4:** ¿Cómo conviertes el contratiempo en un cambio en cómo entrega el equipo? Expected: elige una mejora de proceso con dueño y fecha de revisión, luego mantenla, revísala o retírala con evidencia.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Wait for the decision before doing anything." Reversible, authorized work can move forward; only the blocked decision waits.
-- "Present the recommendation alone to keep it simple." The owner needs the options and the tradeoffs to make a decision rather than approve a conclusion.
-- "Report the measured gain and leave out the review time." The complete task includes human review and correction; a faster model can still make the task slower.
+- "Espera la decisión antes de hacer nada." El trabajo reversible y autorizado puede avanzar; solo espera la decisión bloqueada.
+- "Presenta la recomendación sola para mantenerlo simple." El dueño necesita las opciones y los tradeoffs para tomar una decisión en vez de aprobar una conclusión.
+- "Reporta la ganancia medida y omite el tiempo de revisión." La tarea completa incluye revisión y corrección humanas; un modelo más rápido puede volver la tarea más lenta.
 
-## Taught in
+## Enseñado en
 
-The [feedback ratchet lesson](../../../phases/14-agent-engineering/54-build-the-feedback-ratchet/) gives the decision brief, the authority rule and the acceptance rubric.
+La [lección del feedback ratchet](../../../phases/14-agent-engineering/54-build-the-feedback-ratchet/) da el decision brief, la regla de autoridad y la rúbrica de aceptación.

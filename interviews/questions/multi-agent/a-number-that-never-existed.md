@@ -16,49 +16,49 @@ related: [multi-agent/two-workers-return-different-facts]
 updated: 2026-11-03
 ---
 
-Three agents share a memory on a research task. A retrieval agent reads a page and writes that a study found a 42 percent improvement. The page says 4.2 percent. A summarizer builds on the entry, an analyst recommends adoption on the strength of the number, and the final report cites it. No agent crashed and no test failed. What is this failure called, why is it structural, and what are the three changes that stop it?
+Tres agents comparten una memoria en una tarea de investigación. Un agent de retrieval lee una página y escribe que un estudio encontró una mejora del 42 por ciento. La página dice 4.2 por ciento. Un summarizer construye sobre la entrada, un analyst recomienda adopción con la fuerza del número, y el reporte final lo cita. Ningún agent crasheó y ningún test falló. ¿Cómo se llama este fallo, por qué es estructural, y cuáles son los tres cambios que lo detienen?
 
-## Short answer
+## Respuesta corta
 
-This is memory poisoning. One agent's hallucination entered the shared state, and every agent downstream read it as a verified fact, so the error was turned into evidence as it moved. It is structural because any shared memory without provenance and without an independent verifier will do this eventually. The three changes are provenance on every write, an append-only log where corrections supersede instead of overwrite, and at least one read-only verifier that re-fetches sources and reports on a separate channel.
+Esto es memory poisoning. La alucinación de un agent entró al estado compartido, y todo agent aguas abajo la leyó como un hecho verificado, así que el error se volvió evidencia mientras se movía. Es estructural porque cualquier memoria compartida sin procedencia y sin un verifier independiente terminará haciendo esto. Los tres cambios son procedencia en cada escritura, un log append-only donde las correcciones superseden en vez de sobreescribir, y al menos un verifier de solo-lectura que re-obtiene las fuentes y reporta por un canal separado.
 
-## Full answer
+## Respuesta completa
 
-### Why it is worse than a crash
+### Por qué es peor que un crash
 
-Without shared state, the retrieval agent's error stays in its own context, and a downstream agent that re-fetches the page might catch it. With shared state, the first agent's context becomes everyone's context. The symptom is a slow decay of accuracy, not a failure. By the time a human notices, the reasoning chain is several steps deep and the root cause is one of the first entries ever written. The lesson places this family second in the measured taxonomy of multi-agent failures.
+Sin estado compartido, el error del agent de retrieval se queda en su propio contexto, y un agent aguas abajo que re-obtenga la página podría atraparlo. Con estado compartido, el contexto del primer agent se convierte en el contexto de todos. El síntoma es una decaimiento lento de la precisión, no un fallo. Para cuando un humano lo nota, la cadena de razonamiento tiene varios pasos de profundidad y la causa raíz es una de las primeras entradas jamás escritas. La lección coloca esta familia en segundo lugar en la taxonomía medida de fallos multi-agent.
 
-### The three mitigations
+### Las tres mitigaciones
 
-| Change | What it does |
+| Cambio | Qué hace |
 |---|---|
-| Provenance on every write | Each entry records who wrote it, when, under what prompt, and which source it cites, so a downstream reader can weigh an entry by where it came from |
-| Append-only with supersession | A correction is a new entry that points at the one it replaces, so the audit trail stays and a reader can see that a value was contested |
-| A read-only verifier | An agent that reads the pool, re-fetches the cited sources, flags a mismatch, and has no write handle to the pool |
+| Procedencia en cada escritura | Cada entrada registra quién la escribió, cuándo, bajo qué prompt, y qué fuente cita, así que un lector aguas abajo puede ponderar una entrada por de dónde vino |
+| Append-only con supersesión | Una corrección es una entrada nueva que apunta a la que reemplaza, así que la pista de auditoría se conserva y un lector puede ver que un valor fue controvertido |
+| Un verifier de solo-lectura | Un agent que lee el pool, re-obtiene las fuentes citadas, señala una discrepancia, y no tiene handle de escritura al pool |
 
-In the lesson's demo the verifier finds that the entry does not match the fetched text, the entry is flagged, and the analyst sees the flag before it writes its verdict.
+En la demo de la lección el verifier encuentra que la entrada no coincide con el texto obtenido, la entrada queda marcada, y el analyst ve la marca antes de escribir su veredicto.
 
-### Why the verifier must not write
+### Por qué el verifier no debe escribir
 
-If the verifier's output goes back into the pool, a poisoned pool poisons the verifier, and the verifier's verdicts carry the poison further. Its findings go to a human or to a separate decision agent on their own channel. It can still be fooled by a bad entry, but it checks each entry against the original source, and its mistakes never become shared facts.
+Si la salida del verifier vuelve al pool, un pool envenenado envenena al verifier, y los veredictos del verifier llevan el veneno más lejos. Sus hallazgos van a un humano o a un agent de decisión separado por su propio canal. Aun puede ser engañado por una entrada mala, pero comprueba cada entrada contra la fuente original, y sus errores nunca se convierten en hechos compartidos.
 
-### What to monitor
+### Qué monitorizar
 
-Log the share of writes that supersede an earlier entry. A rising share is early evidence that agents are correcting each other more often, which is how poisoning shows up before anyone reads a wrong report.
+Registra la proporción de escrituras que superseden una entrada anterior. Una proporción al alza es evidencia temprana de que los agents se están corrigiendo entre sí más seguido, que es cómo se ve el envenenamiento antes de que alguien lea un reporte equivocado.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why does provenance help a reader who cannot re-fetch the source? Expected: the reader can see that one claim rests on one retrieval with no citation, and weigh it lower than a claim with a source and a verifier flag.
-- **Level 2:** What does the analyst do when it sees a flag on the entry it depends on? Expected: it withholds the recommendation or writes it with the flag attached, and the final report carries a retraction instead of the number.
-- **Level 3:** Which of the three changes would topic partitioning of the memory replace? Expected: none, because partitions limit which agents read an entry, and a poisoned entry in one topic still poisons everyone subscribed to it.
-- **Level 3:** The verifier itself hallucinates a mismatch. What is the damage? Expected: a false flag on a correct entry, which a human on the verification channel can clear, and no new false fact in the pool because the verifier cannot write.
+- **Nivel 2:** ¿Por qué ayuda la procedencia a un lector que no puede re-obtener la fuente? Esperado: el lector puede ver que un claim descansa en una sola retrieval sin cita, y ponderarlo más bajo que un claim con una fuente y una marca del verifier.
+- **Nivel 2:** ¿Qué hace el analyst cuando ve una marca en la entrada de la que depende? Esperado: se guarda la recomendación o la escribe con la marca adjunta, y el reporte final lleva una retractación en vez del número.
+- **Nivel 3:** ¿Cuál de los tres cambios reemplazaría la partición por tema de la memoria? Esperado: ninguno, porque las particiones limitan qué agents leen una entrada, y una entrada envenenada en un tema aun envenena a todos sus suscritos.
+- **Nivel 3:** El verifier mismo alucina una discrepancia. ¿Cuál es el daño? Esperado: una marca falsa sobre una entrada correcta, que un humano en el canal de verificación puede limpiar, y ningún hecho falso nuevo en el pool porque el verifier no puede escribir.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Add a line to every prompt that says to verify numbers." The summarizer and the analyst had no source to verify against, only the shared entry, and a prompt does not give them one.
-- "Let the verifier correct the entry in place." An in-place correction destroys the audit trail and gives the verifier a write handle that a poisoned pool can turn against it.
-- "Switch from a shared pool to passing messages." Messages are shared state with extra copying, and a wrong number in a message poisons the receiver the same way.
+- "Agrega una línea a cada prompt que diga verificar números." El summarizer y el analyst no tenían fuente contra la cual verificar, solo la entrada compartida, y un prompt no les da una.
+- "Deja que el verifier corrija la entrada en el lugar." Una corrección in situ destruye la pista de auditoría y le da al verifier un handle de escritura que un pool envenenado puede volver contra él.
+- "Cámbiate de un pool compartido a pasar mensajes." Los mensajes son estado compartido con copia extra, y un número equivocado en un mensaje envenena al receptor del mismo modo.
 
-## Taught in
+## Enseñado en
 
-The [shared memory lesson](../../../phases/16-multi-agent-and-swarms/13-shared-memory-blackboard/) runs the poisoning scenario with and without the read-only verifier.
+La [lección de memoria compartida](../../../phases/16-multi-agent-and-swarms/13-shared-memory-blackboard/) corre el escenario de envenenamiento con y sin el verifier de solo-lectura.

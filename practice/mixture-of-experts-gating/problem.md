@@ -1,47 +1,47 @@
-A mixture of experts layer sends each token to a few experts out of many. A router gives one logit for each expert. The layer keeps the top k experts and mixes their outputs with gate weights. The Switch Transformer paper adds an auxiliary loss so that the router spreads the tokens over all experts.
+Una capa mixture of experts manda cada token a unos pocos expertos de entre muchos. Un router da un logit por experto. La capa conserva los k expertos principales y mezcla sus salidas con pesos de puerta. El paper del Switch Transformer añade una pérdida auxiliar para que el router reparta los tokens entre todos los expertos.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `route(logits, top_k)` returns the chosen experts and their gates for each token.
-2. `load_balancing_loss(logits, top_k)` returns the auxiliary load-balancing loss as a float.
+1. `route(logits, top_k)` devuelve los expertos elegidos y sus puertas para cada token.
+2. `load_balancing_loss(logits, top_k)` devuelve la pérdida auxiliar de balanceo como float.
 
-**Routing.** For each token, sort the experts by logit, largest first. Keep the first $k$ experts. When two logits are equal, the expert with the lower index comes first. The gates are a softmax over the $k$ chosen logits only:
+**Enrutado.** Para cada token, ordena los expertos por logit, de mayor a menor. Conserva los primeros $k$ expertos. Cuando dos logits son iguales, el experto de índice menor va primero. Las puertas son un softmax sobre solo los $k$ logits elegidos:
 
 $$g_{t,j} = \frac{\exp(z_{t,j})}{\sum_{i \in \text{top-}k(t)} \exp(z_{t,i})}$$
 
-This is the same as the full softmax over all $E$ experts, renormalized over the $k$ chosen experts. The gates of a token sum to 1. Column $j$ of the gates belongs to the expert in column $j$ of `top_idx`.
+Es lo mismo que el softmax completo sobre los $E$ expertos, renormalizado sobre los $k$ elegidos. Las puertas de un token suman 1. La columna $j$ de las puertas pertenece al experto de la columna $j$ de `top_idx`.
 
-**Load-balancing loss.** Let $T$ be the number of tokens and $E$ the number of experts.
+**Pérdida de balanceo.** Sea $T$ el número de tokens y $E$ el número de expertos.
 
-- $f_i$ is the fraction of the $T k$ assignments that go to expert $i$: the number of tokens that have $i$ in their top $k$, divided by $T k$.
-- $P_i = \frac{1}{T} \sum_t p_{t,i}$, where $p_t$ is the full softmax of the logits of token $t$ over all $E$ experts.
-- The loss is $\mathcal{L} = E \sum_{i=1}^{E} f_i P_i$.
+- $f_i$ es la fracción de las $T k` asignaciones que van al experto $i`: el número de tokens que tienen $i` en su top $k, dividido por $T k`.
+- $P_i = \frac{1}{T} \sum_t p_{t,i}$, donde $p_t$ es el softmax completo de los logits del token $t$ sobre los $E$ expertos.
+- La pérdida es $\mathcal{L} = E \sum_{i=1}^{E} f_i P_i$.
 
-With $k = 1$ this is the loss of the paper. The loss is 1 when the router is uniform. It grows toward $E$ when all tokens go to one expert.
+Con $k = 1` es la pérdida del paper. La pérdida es 1 cuando el router es uniforme. Crece hacia $E cuando todos los tokens van a un experto.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `logits` | float array | `(T, E)` | the router logit of each token for each expert |
-| `top_k` | int | | the number of experts for each token |
+| `logits` | array float | `(T, E)` | el logit del router de cada token para cada experto |
+| `top_k` | int | | el número de expertos por token |
 
-- `route` returns a tuple `(top_idx, gates)`.
-- `top_idx` is an int array of shape `(T, top_k)`. Row `t` holds the chosen expert indices, largest logit first.
-- `gates` is a float array of shape `(T, top_k)`.
-- `load_balancing_loss` returns a Python float.
+- `route` devuelve una tupla `(top_idx, gates)`.
+- `top_idx` es un array int de forma `(T, top_k)`. La fila `t` contiene los índices de los expertos elegidos, mayor logit primero.
+- `gates` es un array float de forma `(T, top_k)`.
+- `load_balancing_loss` devuelve un float de Python.
 
-## Constraints
+## Restricciones
 
-- `1 <= T <= 256`, `1 <= E <= 64` and `1 <= top_k <= E`.
-- Logits can have an absolute value of 1000. The gates must stay finite.
-- $f_i$ comes from counts. Do not use the probabilities for $f_i$.
-- Do not change the input array.
-- Use numpy only.
+- `1 <= T <= 256`, `1 <= E <= 64` y `1 <= top_k <= E`.
+- Los logits pueden llegar a un valor absoluto de 1000. Las puertas deben permanecer finitas.
+- $f_i$ viene de conteos. No uses las probabilidades para $f_i$.
+- No cambies el array de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 logits = np.array([[2.0, 1.0, 0.5, -1.0], [0.0, 3.0, 3.0, 1.0], [1.0, 1.0, 1.0, 1.0]])

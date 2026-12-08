@@ -1,15 +1,25 @@
 {
   "id": "power-iteration",
-  "title": "Power iteration for the top eigenpair",
+  "title": "Iteración de potencia para el mayor par autovalor-autovector",
   "kind": "implement",
-  "summary": "The top eigenvalue and eigenvector of a symmetric matrix by power iteration, with a tolerance, an iteration limit and a sign rule.",
+  "summary": "El mayor autovalor y autovector de una matriz simétrica por iteración de potencia, con tolerancia, límite de iteraciones y regla de signo.",
   "difficulty": "medium",
-  "tags": ["eigenvalues", "power-iteration", "linear-algebra", "svd"],
+  "tags": [
+    "eigenvalues",
+    "power-iteration",
+    "linear-algebra",
+    "svd"
+  ],
   "lesson": "phases/01-math-foundations/11-singular-value-decomposition",
   "cheatsheet": "linear-algebra",
   "minutes": 25,
-  "entry": ["fix_sign", "power_iteration"],
-  "collections": ["math-foundations"],
+  "entry": [
+    "fix_sign",
+    "power_iteration"
+  ],
+  "collections": [
+    "math-foundations"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "argmax_without_abs": "Uses np.argmax(v) in the sign rule, so it ignores a large negative entry.",

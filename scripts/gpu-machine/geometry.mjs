@@ -117,7 +117,7 @@ function buildL4() {
   const die = T.box(cx - 10, cy - 10, 3.4, cx + 10, cy + 10, 4.2, { material: "si", tone: "mid" }, { r: 0.3, steps: 1 })
     + `<path class="core" data-core="tok" d="${T.quad(cx - 9, cy - 9, cx - 1.4, cy - 1, 4.2)}"/><path class="core" data-core="sched" d="${T.quad(cx - 0.4, cy - 9, cx + 9, cy - 1, 4.2)}"/><path class="core" data-core="detok" d="${T.quad(cx - 9, cy, cx + 9, cy + 9, 4.2)}"/>`;
   put("hostdie", "hostdie", [cx, cy, 3.8], die, 1);
-  const ihs = T.box(cx - 16, cy - 16, 3.4, cx + 16, cy + 16, 5.2, { material: "steel", tone: "lo" }, { r: 1.4 }) + T.box(cx - 12, cy - 12, 5.2, cx + 12, cy + 12, 7.4, { material: "steel", tone: "mid" }, { r: 1, bevel: 0.3 }) + T.sil(cx - 16, cy - 16, 3.4, cx + 16, cy + 16, 7.4) + T.text(cx, cy + 2, 7.4, "HOST CPU", 2.6);
+  const ihs = T.box(cx - 16, cy - 16, 3.4, cx + 16, cy + 16, 5.2, { material: "steel", tone: "lo" }, { r: 1.4 }) + T.box(cx - 12, cy - 12, 5.2, cx + 12, cy + 12, 7.4, { material: "steel", tone: "mid" }, { r: 1, bevel: 0.3 }) + T.sil(cx - 16, cy - 16, 3.4, cx + 16, cy + 16, 7.4) + T.text(cx, cy + 2, 7.4, "CPU HOST", 2.6);
   put("ihs", "ihs", [cx, cy, 6], ihs, 3);
 
   const lanes = [];
@@ -264,15 +264,15 @@ function buildL4() {
     pool: [],
   };
   rig.LABELS = [
-    { id: "ingress", text: "PROMPT IN", stations: ["ingress"], asm: "ingress", at: [124, -86, 7] },
+    { id: "ingress", text: "ENTRADA DE PROMPT", stations: ["ingress"], asm: "ingress", at: [124, -86, 7] },
     { id: "tokenizer", text: "TOKENIZER", stations: ["tokenizer"], asm: "ihs", at: [cx - 6, cy - 6, 7.4] },
     { id: "scheduler", text: "SCHEDULER", stations: ["scheduler"], asm: "ihs", at: [cx + 6, cy - 6, 7.4] },
-    { id: "detok", text: "DETOKENIZER", stations: ["detok"], asm: "ihs", at: [cx, cy + 7, 7.4] },
+    { id: "detok", text: "DETOKENIZADOR", stations: ["detok"], asm: "ihs", at: [cx, cy + 7, 7.4] },
     { id: "link", text: "PCIE GEN4 X16", stations: ["link"], asm: "link", at: [30, -47, 24] },
     { id: "sms", text: "58 SMs · TENSOR CORES", stations: ["sms"], asm: "die", at: [-2, -10, dieTop] },
     { id: "l2", text: "L2 · 48 MB", stations: ["weights"], asm: "die", at: [16, -2, dieTop] },
-    { id: "weights", text: "WEIGHTS", stations: ["weights"], asm: "mem", at: [-35, -4, 15.1] },
-    { id: "pool", text: "KV POOL", stations: ["pool"], asm: "mem", at: [45, 12, 15.1] },
+    { id: "weights", text: "PESOS", stations: ["weights"], asm: "mem", at: [-35, -4, 15.1] },
+    { id: "pool", text: "POOL KV", stations: ["pool"], asm: "mem", at: [45, 12, 15.1] },
     { id: "mem", text: "GDDR6 · 300 GB/s", stations: [], asm: "mem", at: [45, -20, 15.1] },
   ];
   return rig;
@@ -405,15 +405,15 @@ function buildGB10() {
     pool: [],
   };
   rig.LABELS = [
-    { id: "ingress", text: "PROMPT IN", stations: ["ingress"], asm: "ingress", at: [-107, 68, 7] },
+    { id: "ingress", text: "ENTRADA DE PROMPT", stations: ["ingress"], asm: "ingress", at: [-107, 68, 7] },
     { id: "tokenizer", text: "TOKENIZER", stations: ["tokenizer"], asm: "die", at: [-45, -33, top] },
     { id: "scheduler", text: "SCHEDULER", stations: ["scheduler"], asm: "die", at: [-40, 13, top] },
-    { id: "detok", text: "DETOKENIZER", stations: ["detok"], asm: "die", at: [-30, -26, top] },
+    { id: "detok", text: "DETOKENIZADOR", stations: ["detok"], asm: "die", at: [-30, -26, top] },
     { id: "link", text: "NVLINK-C2C", stations: ["link"], asm: "link", at: [0, -14, 3.1] },
-    { id: "sms", text: "SM FIELD · TENSOR CORES", stations: ["sms"], asm: "die", at: [40, -30, top] },
+    { id: "sms", text: "CAMPO DE SMs · TENSOR CORES", stations: ["sms"], asm: "die", at: [40, -30, top] },
     { id: "l2", text: "L2 · 24 MB", stations: ["weights"], asm: "die", at: [44, -6, top] },
-    { id: "weights", text: "WEIGHTS", stations: ["weights"], asm: "mem", at: [-27, -80, 1.6] },
-    { id: "pool", text: "KV POOL", stations: ["pool"], asm: "mem", at: [80, 50, 1.6] },
+    { id: "weights", text: "PESOS", stations: ["weights"], asm: "mem", at: [-27, -80, 1.6] },
+    { id: "pool", text: "POOL KV", stations: ["pool"], asm: "mem", at: [80, 50, 1.6] },
     { id: "mem", text: "LPDDR5X · 273 GB/s", stations: [], asm: "mem", at: [80, -80, 1.6] },
   ];
   return rig;

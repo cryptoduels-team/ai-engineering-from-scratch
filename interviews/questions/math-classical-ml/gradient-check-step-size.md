@@ -16,49 +16,49 @@ related: [math-classical-ml/grad-accumulate-plus-equals, math-classical-ml/varia
 updated: 2026-11-03
 ---
 
-You add a new layer to a from-scratch network and run a gradient check. The relative error between the analytical and the numerical gradient is about 1e-3 for one weight. A teammate says the backward pass has a bug. Before you agree, how do you decide whether the fault is in the backward pass or in the check itself?
+Agregas una capa nueva a una red desde cero y corres una comprobación de gradiente. El error relativo entre el gradiente analítico y el numérico es de unos 1e-3 para un peso. Un compañero dice que el backward pass tiene un bug. Antes de estar de acuerdo, ¿cómo decides si la falla está en el backward pass o en la propia comprobación?
 
-## Short answer
+## Respuesta corta
 
-A relative error near 1e-3 is in the warning band, so first make the check trustworthy. Use the two-sided difference, set the step to the range from 1e-5 to 1e-7, run the check in float64, and compute the relative error with the max of both magnitudes in the denominator. If the error stays near 1e-3 or grows under those conditions, the backward pass is wrong; if it drops below 1e-5, the check was at fault.
+Un error relativo cerca de 1e-3 está en la banda de advertencia, así que primero haz confiable la comprobación. Usa la diferencia bilateral, fija el paso en el rango de 1e-5 a 1e-7, corre la comprobación en float64, y computa el error relativo con el max de ambas magnitudes en el denominador. Si el error se queda cerca de 1e-3 o crece bajo esas condiciones, el backward pass está mal; si baja de 1e-5, la falla era de la comprobación.
 
-## Full answer
+## Respuesta completa
 
-### What the check computes
+### Qué computa la comprobación
 
-The numerical gradient for one weight is the centered difference: the loss at the weight plus h, minus the loss at the weight minus h, divided by 2h. Its truncation error shrinks with h squared, while the one-sided difference only shrinks with h. The relative error compares it with the analytical value:
+El gradiente numérico para un peso es la diferencia centrada: la loss en el peso más h, menos la loss en el peso menos h, dividida entre 2h. Su error de truncamiento se achica con h al cuadrado, mientras que la diferencia unilateral solo se achica con h. El error relativo lo compara con el valor analítico:
 
 ```text
 rel_error = |analytical - numerical| / max(|analytical|, |numerical|, 1e-8)
 ```
 
-The lesson's thresholds: below 1e-7 is a clean match, below 1e-5 is acceptable, above 1e-3 points at a bug, and above 1 means the gradient is wrong.
+Los umbrales de la lección: por debajo de 1e-7 es un match limpio, por debajo de 1e-5 es aceptable, por encima de 1e-3 apunta a un bug, y por encima de 1 significa que el gradiente está mal.
 
-### Ways the check lies
+### Formas en que la comprobación miente
 
-1. **Step too large.** The difference measures the slope of a chord, not the tangent. Shrink h.
-2. **Step too small.** The two losses are nearly equal, and their subtraction suffers catastrophic cancellation: the true difference is below the rounding noise, and the noise becomes the leading digits. In float32 this happens early, so run the check in float64 and keep h between 1e-5 and 1e-7.
-3. **A kink at the test point.** A ReLU or a max has no derivative at zero, and a step that crosses the kink measures two different slopes. Check at points away from the kink, or on inputs where the active side is known.
-4. **Stochastic parts.** Dropout or a random data order between the two loss evaluations changes the loss for a reason other than h. Fix the seed and run in evaluation mode.
-5. **A wrong denominator.** Dividing by the analytical value alone blows up when it is near zero. Use the max of both magnitudes with a floor.
+1. **Paso demasiado grande.** La diferencia mide la pendiente de una cuerda, no de la tangente. Achica h.
+2. **Paso demasiado pequeño.** Las dos losses son casi iguales, y su resta sufre cancelación catastrófica: la diferencia verdadera está por debajo del ruido de redondeo, y el ruido se vuelve los dígitos principales. En float32 esto pasa temprano, así que corre la comprobación en float64 y mantén h entre 1e-5 y 1e-7.
+3. **Un quiebre en el punto de prueba.** Una ReLU o un max no tiene derivada en cero, y un paso que cruza el quiebre mide dos pendientes distintas. Comprueba en puntos lejos del quiebre, o en inputs donde se conoce el lado activo.
+4. **Partes estocásticas.** Dropout o un orden aleatorio de datos entre las dos evaluaciones de la loss cambia la loss por una razón distinta de h. Fija la seed y corre en modo de evaluación.
+5. **Un denominador equivocado.** Dividir solo por el valor analítico explota cuando está cerca de cero. Usa el max de ambas magnitudes con un piso.
 
-### Then look at the backward pass
+### Luego mira el backward pass
 
-With a trustworthy check, a stable 1e-3 is a bug. Check one parameter group at a time to find the layer, and compare the local derivative of each operation with its formula. The autodiff lesson's engine compares each new operation against a finite difference as part of adding it, which is the habit that prevents this situation.
+Con una comprobación confiable, un 1e-3 estable es un bug. Revisa un grupo de parámetros a la vez para encontrar la capa, y compara la derivada local de cada operación con su fórmula. El motor de la lección de autodiff compara cada operación nueva contra una diferencia finita como parte de agregarla, que es el hábito que previene esta situación.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why prefer the two-sided formula over the one-sided one? Expected: its error falls with h squared instead of h, so a moderate h gives a close estimate without cancellation.
-- **Level 3:** Why not run the check on every step of production training? Expected: it needs two forward passes for each parameter, so it is far too slow; it belongs in unit tests and in debugging.
-- **Level 4:** The error is tiny for most weights and large for a few in one layer. What does that pattern say? Expected: the layer's backward pass is right in general and wrong on one path, such as a shared input whose contributions were overwritten rather than added, or a kink at those weights.
-- **Level 4:** How do you check a layer that contains a random mask? Expected: fix the seed so both loss evaluations use the same mask, or run the check in evaluation mode where the mask is off.
+- **Nivel 3:** ¿Por qué se prefiere la fórmula bilateral sobre la unilateral? Esperado: su error cae con h al cuadrado en vez de con h, así que un h moderado da una estimación cercana sin cancelación.
+- **Nivel 3:** ¿Por qué no correr la comprobación en cada paso del entrenamiento de producción? Esperado: necesita dos forward passes por cada parámetro, así que es demasiado lenta; pertenece a los tests unitarios y al debugging.
+- **Nivel 4:** El error es diminuto para la mayoría de los pesos y grande para unos cuantos en una capa. ¿Qué dice ese patrón? Esperado: el backward pass de la capa está bien en general y mal en un camino, como un input compartido cuyas contribuciones fueron sobrescritas en vez de sumadas, o un quiebre en esos pesos.
+- **Nivel 4:** ¿Cómo compruebas una capa que contiene una máscara aleatoria? Esperado: fija la seed para que ambas evaluaciones de la loss usen la misma máscara, o corre la comprobación en modo de evaluación donde la máscara está apagada.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Make h as small as possible for the most accurate derivative." Below the rounding scale the subtraction cancels and the result is noise. There is a floor on h, around 1e-7 in float64.
-- "A relative error of 1e-3 is close enough, ship it." The lesson puts 1e-3 at the bug boundary. A stable error there means a wrong gradient that will slow or break training.
-- "Use the absolute difference instead of a relative one." A large gradient and a tiny one need different tolerances. The relative error with a floored denominator handles both.
+- "Haz h lo más pequeño posible para la derivada más exacta." Por debajo de la escala de redondeo la resta se cancela y el resultado es ruido. Hay un piso para h, alrededor de 1e-7 en float64.
+- "Un error relativo de 1e-3 está lo suficientemente cerca, envíalo." La lección pone 1e-3 en la frontera del bug. Un error estable ahí significa un gradiente equivocado que frenará o romperá el entrenamiento.
+- "Usa la diferencia absoluta en vez de una relativa." Un gradiente grande y uno diminuto necesitan tolerancias distintas. El error relativo con un denominador con piso maneja ambos.
 
-## Taught in
+## Enseñado en
 
-The [numerical stability lesson](../../../phases/01-math-foundations/13-numerical-stability/) gives the centered difference, the relative error and its thresholds, and the [chain rule and autodiff lesson](../../../phases/01-math-foundations/05-chain-rule-and-autodiff/) builds the check into the engine.
+La [lección de estabilidad numérica](../../../phases/01-math-foundations/13-numerical-stability/) da la diferencia centrada, el error relativo y sus umbrales, y la [lección de regla de la cadena y autodiff](../../../phases/01-math-foundations/05-chain-rule-and-autodiff/) integra la comprobación en el motor.

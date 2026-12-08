@@ -22,22 +22,22 @@ const rows = [
   ['prepare', 'outer', prepared],
   ['shout', 'inner', waiting],
   ['ask_ok', 'inner', returned],
-  ['operator.add', 'parent update', [...parent, '+', ...mark(returned)]],
+  ['operator.add', 'update parent', [...parent, '+', ...mark(returned)]],
   ['finish', 'outer', [...parent, ...mark(returned), final[final.length - 1]]],
 ];
 
 module.exports = figure('fig-6-7', {
   height: 380,
-  title: 'The steps list through a subgraph',
-  desc: 'Five rows from top to bottom, each a node and the steps list after it. prepare writes outer.prepare. Inside the namespace of the subgraph inner, shout adds inner.shout and ask_ok adds inner.ask_ok=yes, so the subgraph returns three entries. The parent applies that output with operator.add to its list that already holds outer.prepare, so outer.prepare appears twice. finish adds outer.finish, and the final list has five entries.',
+  title: 'La lista de steps a través de un subgraph',
+  desc: 'Cinco filas de arriba abajo, cada una es un nodo y la lista de steps después de él. prepare escribe outer.prepare. Dentro del namespace del subgraph inner, shout agrega inner.shout y ask_ok agrega inner.ask_ok=yes, así que el subgraph devuelve tres entradas. El parent aplica esa salida con operator.add a su lista que ya tiene outer.prepare, así que outer.prepare aparece dos veces. finish agrega outer.finish, y la lista final tiene cinco entradas.',
 }, f => {
-  f.kicker(20, 18, 'node');
-  f.kicker(128, 18, 'steps after the node');
+  f.kicker(20, 18, 'nodo');
+  f.kicker(128, 18, 'steps después del nodo');
   f.rect(10, 92, 620, 126, { hue: 'indigo', dash: 'dashed', fill: 'none' });
   f.text(620, 210, 'namespace inner:<uuid-1>', { size: 11, anchor: 'end', hue: 'indigo', serif: true });
   rows.forEach(([node, where, items], i) => {
     const y = 32 + i * 66;
-    const hue = where === 'parent update' ? 'grey' : 'indigo';
+    const hue = where === 'update parent' ? 'grey' : 'indigo';
     f.box({ x: 16, y, w: 100, h: 42, hue, title: node, sub: where, titleSize: 11.5, pad: 4 });
     if (i < rows.length - 1) f.arrow([66, y + 42], [66, y + 65], { style: 'call' });
     let x = 128;
@@ -55,5 +55,5 @@ module.exports = figure('fig-6-7', {
       x += w + 6;
     });
   });
-  f.text(20, 372, 'The rose entry is the copy that operator.add in the parent added to its own list.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 372, 'La entrada rosa es la copia que operator.add en el parent agregó a su propia lista.', { size: 11, serif: true, hue: 'ink-soft' });
 });

@@ -4,13 +4,13 @@ const { figure } = require('../../../_shared/figkit.js');
 
 module.exports = figure('fig-5-3', {
   height: 262,
-  title: 'Three empty lists and what each one proves',
-  desc: 'Three columns. A: the _percent_change dossier reports callees as an empty array with relationship coverage complete, which means every resolved call reference was returned, so no resolved callee was seen and calls at run time are not proven absent. B: export_evidence_bundle reports zero unknowns, because no record_unknown call was made, so no question was written and questions can still exist. C: rea compare lists a record with an empty right_evidence_ids array and classifies it unknown as an unresolved branch, because the bundle has no completeness marker, so the record is in one bundle only and removal is not concluded.',
+  title: 'Tres listas vacías y lo que cada una prueba',
+  desc: 'Tres columnas. A: el dossier de _percent_change reporta callees como un arreglo vacío con relationship coverage complete, lo que significa que cada referencia de llamada resuelta fue devuelta, así que no se vio ningún callee resuelto y las llamadas en tiempo de ejecución no quedan probadas ausentes. B: export_evidence_bundle reporta cero unknowns, porque no se hizo ninguna llamada record_unknown, así que no se escribió ninguna pregunta y las preguntas todavía pueden existir. C: rea compare lista un registro con un arreglo right_evidence_ids vacío y lo clasifica unknown como una rama sin resolver, porque el bundle no tiene un marker de completitud, así que el registro está en un solo bundle y la eliminación no se concluye.',
 }, f => {
   const columns = [
-    { x: 20, kicker: 'A · analyze_function', top: { title: '"callees": []', sub: 'ev_b492c85e' }, middle: { title: 'coverage: complete', sub: ['every resolved call', 'reference returned'] }, bottom: { title: 'no resolved callee seen', sub: 'runtime calls not proven' } },
-    { x: 225, kicker: 'B · the bundle export', top: { title: '"unknowns": 0', sub: '10-mcp-14, bundle O1' }, middle: { title: 'no record_unknown call', sub: ['the session held no', 'ResidualUnknown yet'] }, bottom: { title: 'no question was written', sub: 'questions can still exist' } },
-    { x: 430, kicker: 'C · rea compare', top: { title: '"right_evidence_ids": []', sub: 'one record of bundle O1', titleSize: 11 }, middle: { title: 'classification: unknown', sub: ['unresolved_branch, no', 'completeness marker'] }, bottom: { title: 'in one bundle only', sub: 'removal is not concluded' } },
+    { x: 20, kicker: 'A · analyze_function', top: { title: '"callees": []', sub: 'ev_b492c85e' }, middle: { title: 'coverage: complete', sub: ['cada referencia de llamada', 'resuelta fue devuelta'] }, bottom: { title: 'ningún callee resuelto', sub: 'llamadas runtime sin probar' } },
+    { x: 225, kicker: 'B · la exportación del bundle', top: { title: '"unknowns": 0', sub: '10-mcp-14, bundle O1' }, middle: { title: 'sin record_unknown', sub: ['la sesión aún no tenía', 'ningún ResidualUnknown'] }, bottom: { title: 'no se escribió pregunta', sub: 'las preguntas aún existen' } },
+    { x: 430, kicker: 'C · rea compare', top: { title: '"right_evidence_ids": []', sub: 'un registro del bundle O1', titleSize: 11 }, middle: { title: 'classification: unknown', sub: ['unresolved_branch, sin', 'completeness marker'] }, bottom: { title: 'en un solo bundle', sub: 'no se concluye la baja' } },
   ];
   columns.forEach(column => {
     f.kicker(column.x, 18, column.kicker);

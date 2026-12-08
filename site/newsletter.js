@@ -15,24 +15,24 @@
     section.setAttribute('aria-labelledby', id + '-title');
     section.innerHTML = `<div class="newsletter-strip">
       <div class="newsletter-copy">
-        <h2 id="${id}-title">${lesson ? 'AI Engineering Newsletter' : 'Learn AI from scratch. Stay ahead of what’s next.'}</h2>
-        <p>${lesson ? 'Practical lessons and updates on AI, DevOps, and cloud native. One email a week.' : 'Practical lessons, tools worth trying, and the week’s key developments across AI, DevOps, and cloud native. One free email, every week.'}</p>
+        <h2 id="${id}-title">${lesson ? 'AI Engineering Newsletter' : 'Aprende IA desde cero. Adelántate a lo que viene.'}</h2>
+        <p>${lesson ? 'Lecciones prácticas y novedades de IA, DevOps y cloud native. Un correo a la semana.' : 'Lecciones prácticas, herramientas que vale la pena probar y las novedades clave de la semana en IA, DevOps y cloud native. Un correo gratuito cada semana.'}</p>
       </div>
       <div class="newsletter-signup">
         <form action="${publicationUrl}/subscribe" method="get" aria-describedby="${id}-note">
-          <label class="newsletter-email-label" for="${id}-email">Email address</label>
+          <label class="newsletter-email-label" for="${id}-email">Correo electrónico</label>
           <div class="newsletter-input-row">
-            <input id="${id}-email" name="email" type="email" placeholder="Your email address" autocomplete="email" required>
-            <button type="submit">Subscribe free <span aria-hidden="true">↗</span></button>
+            <input id="${id}-email" name="email" type="email" placeholder="Tu correo electrónico" autocomplete="email" required>
+            <button type="submit">Suscribirse gratis <span aria-hidden="true">↗</span></button>
           </div>
         </form>
-        <p id="${id}-note" class="newsletter-note">Free. Unsubscribe anytime. Finish signup on Substack.</p>
+        <p id="${id}-note" class="newsletter-note">Gratis. Cancela cuando quieras. Termina el registro en Substack.</p>
       </div>
     </div>`;
     return section;
   }
 
-  function newsletterLink(label = 'Newsletter') {
+  function newsletterLink(label = 'Boletín') {
     const link = document.createElement('a');
     link.href = publicationUrl + '/subscribe';
     link.textContent = label;
@@ -60,7 +60,7 @@
     close.type = 'button';
     close.className = 'newsletter-modal-close';
     close.textContent = 'Close ×';
-    close.setAttribute('aria-label', 'Close newsletter signup');
+    close.setAttribute('aria-label', 'Cerrar el registro del boletín');
     close.autofocus = true;
     close.addEventListener('click', function () { element.close(); });
     element.append(close, signupSection('dialog'));
@@ -105,13 +105,13 @@
       return;
     }
     const placements = {
-      'learning-paths': ['#overview', 'after', 'Keep building your AI skills, every week.', 'learning-paths-container'],
-      catalog: ['.catalog-header', 'append', 'Get practical lessons and the week’s AI updates.'],
-      certifications: ['.cert-hero', 'after', 'Keep learning as AI tools and practices evolve.', 'cert-container'],
-      certification: ['#trackProgramNotice', 'before', 'Keep building beyond your study plan.', 'cert-container'],
-      glossary: ['.glossary-explorer', 'after', 'Turn AI concepts into practical skills.'],
-      roadmap: ['.roadmap-workspace', 'after', 'Keep your learning connected to what’s next.', 'roadmap-container'],
-      developer: ['.trust-page', 'append', 'Follow the tools and ideas shaping AI engineering.']
+      'learning-paths': ['#overview', 'after', 'Sigue construyendo tus skills de IA, cada semana.', 'learning-paths-container'],
+      catalog: ['.catalog-header', 'append', 'Lecciones prácticas y las novedades de IA de la semana.'],
+      certifications: ['.cert-hero', 'after', 'Sigue aprendiendo a medida que evolucionan las herramientas y prácticas de IA.', 'cert-container'],
+      certification: ['#trackProgramNotice', 'before', 'Sigue construyendo más allá de tu plan de estudio.', 'cert-container'],
+      glossary: ['.glossary-explorer', 'after', 'Convierte conceptos de IA en habilidades prácticas.'],
+      roadmap: ['.roadmap-workspace', 'after', 'Mantén tu aprendizaje conectado con lo que viene.', 'roadmap-container'],
+      developer: ['.trust-page', 'append', 'Sigue las herramientas y las ideas que dan forma a la ingeniería de IA.']
     };
     const placement = placements[page];
     if (!placement) return;
@@ -121,12 +121,12 @@
     const callout = document.createElement('aside');
     callout.id = 'newsletter-cta';
     callout.className = 'newsletter-callout ' + container;
-    callout.setAttribute('aria-label', 'AI Engineering Newsletter');
+    callout.setAttribute('aria-label', 'Boletín de AI Engineering');
     const row = document.createElement('div');
     row.className = 'newsletter-callout-row';
     const copy = document.createElement('p');
     copy.textContent = message;
-    row.append(copy, newsletterLink('Get the free newsletter →'));
+    row.append(copy, newsletterLink('Recibe el boletín gratuito →'));
     callout.append(row);
     target[position](callout);
   }
@@ -156,7 +156,7 @@
     if (readers) {
       readers.after(signupSection('home'));
       const colophon = document.querySelector('.colophon p');
-      if (colophon) colophon.textContent = colophon.textContent.replace('No paywall, no signup.', 'No paywall, no account required.');
+      if (colophon) colophon.textContent = colophon.textContent.replace('No paywall, no signup.', 'Sin muro de pago ni registro.');
     } else {
       addPagePlacement();
       addLessonPlacement();

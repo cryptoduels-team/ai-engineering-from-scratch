@@ -1,23 +1,23 @@
-# Sources
+# Fuentes
 
-> This page ranks the sources of the manual by authority.
+> Esta página ordena las fuentes del manual por autoridad.
 
-Use this page to judge how much weight a statement in the manual carries.
+Usa esta página para juzgar cuánto peso lleva un enunciado del manual.
 
-When two sources disagree, the higher one wins, and the page says so.
+Cuando dos fuentes discrepan, gana la de mayor rango, y la página lo dice.
 
-| Rank | Source | What the manual takes from it |
+| Rango | Fuente | Qué toma el manual de ella |
 |---|---|---|
-| 1 | the vLLM source at release 0.31.0 | every default, every flag name, and every mechanism in Part 8 |
-| 2 | our own runs on an NVIDIA L4 and a DGX Spark | every number marked as measured |
-| 3 | vLLM issues and pull requests | known failures and the history of each feature |
-| 4 | the vLLM release notes | what each release added, changed, or removed |
-| 5 | the vLLM documentation at release 0.31.0 | documented behavior, checked against the source |
-| 6 | papers | the original design of PagedAttention and speculative decoding |
-| 7 | blog posts and talks by the vLLM team and others | context and history, never a default or a number |
+| 1 | el código fuente de vLLM en el release 0.31.0 | cada valor por defecto, cada nombre de flag, y cada mecanismo en la Parte 8 |
+| 2 | nuestros propios runs en una NVIDIA L4 y un DGX Spark | cada número marcado como medido |
+| 3 | los issues y pull requests de vLLM | las fallas conocidas y la historia de cada función |
+| 4 | las notas de versión de vLLM | qué agregó, cambió, o eliminó cada release |
+| 5 | la documentación de vLLM en el release 0.31.0 | comportamiento documentado, comprobado contra el código fuente |
+| 6 | los papers | el diseño original de PagedAttention y de la decodificación especulativa |
+| 7 | posts de blog y charlas del equipo de vLLM y de otros | contexto e historia, nunca un valor por defecto ni un número |
 
-## What we did not use
+## Lo que no usamos
 
-We did not use benchmark numbers from vendors or from other teams as evidence for a decision. Where the manual reports a result from another team, it names the team once and says that the number is theirs.
+No usamos números de benchmark de proveedores ni de otros equipos como evidencia para una decisión. Donde el manual reporta un resultado de otro equipo, nombra al equipo una vez y dice que el número es de ellos.
 
 Sources: this manual.

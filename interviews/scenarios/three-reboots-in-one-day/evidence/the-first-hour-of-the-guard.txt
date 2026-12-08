@@ -1,8 +1,8 @@
-title: the first pauses and the rule change
+title: las primeras pausas y el cambio de regla
 source: manuals/miles-101/capture/gpu/out-gb10/thermostat.log
 lines: 1-12
 lang: text
-note: The limits were 80 C and 68 C first, and changed to 84 C and 74 C that morning.
+note: Los límites eran 80 C y 68 C al inicio, y cambiaron a 84 C y 74 C esa mañana.
 ---
 2026-10-18T10:57:59Z pause at 80C
 2026-10-18T10:58:14Z resume at 68C

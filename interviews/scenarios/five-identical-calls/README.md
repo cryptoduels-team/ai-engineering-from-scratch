@@ -27,58 +27,58 @@ source:
   - manuals/docker-sandboxes-101/sections/5-5-permissions-safety-and-hooks.md
 ---
 
-## Situation
+## Situación
 
-A coordinator agent runs in a nightly job with `--exec`, and nobody watches a terminal. Its agent file gives it one sub-agent, a writer, and the `background_agents` toolset, so that it can start the writer in the background, wait, and repeat the writer's sentence. The job has worked for weeks when the coordinator used `transfer_task`. A teammate changed the user message to ask for a background agent, and the next run stopped with exit 1 and the line `Agent terminated: detected 5 consecutive identical calls to run_background_agent`.
+Un agent coordinador corre en un job nocturno con `--exec`, y nadie mira una terminal. Su archivo de agent le da un sub-agent, un writer, y el toolset `background_agents`, para que pueda iniciar al writer en background, esperar, y repetir la sentencia del writer. El job ha funcionado por semanas cuando el coordinador usaba `transfer_task`. Un compañero cambió el mensaje de usuario para pedir un background agent, y la siguiente corrida se detuvo con exit 1 y la línea `Agent terminated: detected 5 consecutive identical calls to run_background_agent`.
 
-The teammate reads the line as a runtime bug: the model was working, and the runtime killed it. The proposed fix is to raise the limit on repeated calls and to swap the model. You review the run before either change ships.
+El compañero lee la línea como un bug del runtime: el modelo estaba trabajando, y el runtime lo mató. El fix propuesto es subir el límite en llamadas repetidas y cambiar el modelo. Revisas la corrida antes de que cualquiera de los dos cambios salga.
 
-## Evidence
+## Evidencia
 
-- [the coordinator agent of the team file](evidence/the-team-file.txt)
-- [the same coordinator one run earlier, with transfer_task](evidence/a-delegation-that-needed-no-approval.txt)
-- [the user message, the first background-agent call, and what came back](evidence/the-first-call-and-its-answer.txt)
-- [the next five calls and their five answers](evidence/five-more-rounds.txt)
-- [one round in the event stream, from the tool call to the next message](evidence/one-round-in-the-event-stream.txt)
-- [the last line of the run](evidence/the-termination.txt)
-- [what each safety mode does with a call that no pattern matched](evidence/the-safety-modes.txt)
+- [el agent coordinador del archivo de team](evidence/the-team-file.txt)
+- [el mismo coordinador una corrida antes, con transfer_task](evidence/a-delegation-that-needed-no-approval.txt)
+- [el mensaje de usuario, la primera llamada de background-agent, y lo que volvió](evidence/the-first-call-and-its-answer.txt)
+- [las siguientes cinco llamadas y sus cinco respuestas](evidence/five-more-rounds.txt)
+- [una ronda en el event stream, desde la tool call hasta el siguiente mensaje](evidence/one-round-in-the-event-stream.txt)
+- [la última línea de la corrida](evidence/the-termination.txt)
+- [qué hace cada modo de safety con una llamada que ningún patrón matcheó](evidence/the-safety-modes.txt)
 
-## Questions
+## Preguntas
 
-1. Before you open the event stream, list what the model could have received after its first call, and what a well-behaved agent does with each answer.
-2. The runtime asked for a confirmation six times, and nobody answered. Why did the asks happen, and what turned each ask into a rejection?
-3. Compare the arguments of the six calls. What changed after the first round, and what does that tell you about how the model read the answer?
-4. Name the gate that ended the run, its default, and why the same agent file worked one run earlier.
-5. Write the change to the agent file or the command that lets a headless coordinator start a background agent, and say what you would leave as it is.
+1. Antes de abrir el event stream, lista lo que el modelo podría haber recibido después de su primera llamada, y qué hace un agent bien comportado con cada respuesta.
+2. El runtime pidió una confirmación seis veces, y nadie respondió. ¿Por qué pasaron los asks, y qué convirtió cada ask en un rechazo?
+3. Compara los argumentos de las seis llamadas. ¿Qué cambió después de la primera ronda, y qué te dice eso sobre cómo leyó el modelo la respuesta?
+4. Nombra el gate que terminó la corrida, su default, y por qué el mismo archivo de agent funcionó una corrida antes.
+5. Escribe el cambio al archivo de agent o al comando que deja a un coordinador headless iniciar un background agent, y di qué dejarías como está.
 
-## Walkthrough
+## Recorrido
 
-1. **Read the agent file.** The root agent has `max_iterations: 6`, `sub_agents: [writer]`, `handoffs: [reviewer]`, and one toolset of type `background_agents`. The file has no `permissions` block, and the command chose no safety mode. So any call that is not approved by default has to ask someone.
-2. **Read the first round.** The runtime raised `tool_call_confirmation` for `run_background_agent`, with `safety_label` `unknown` in the metadata. Under `--exec` there is no terminal to answer, so the runtime turned the question into a refusal. The tool response went back to the model as plain text: `The user rejected the tool call.`
-3. **Read the five rounds after it.** The model sent the same call again, five times, with the same agent and the same task. It dropped `expected_output` after the first round and changed nothing else. A rejection is a final answer about that call. The model treated it as a transient error and retried.
-4. **Read one round in the event stream.** The tool call carries `safety_label: unknown`. The two hook events are `tool_input_transform` and `tool_response_transform`, the built-in transforms, and both report `allowed: true`. No `pre_tool_use` hook and no allow pattern decided anything. The result has `isError: true`, then `message_added`, and the next model turn starts from the same state.
-5. **Read the last line.** The runtime stopped the run after five identical calls in a row. The manual names the limit, `max_consecutive_tool_calls`, and a value of 0 means the default of 5. The runtime caught a loop that the model did not. One run earlier the same coordinator called `transfer_task`, which is the one tool that is always approved without a prompt, so that run raised no confirmation.
-6. **Read the safety-mode table.** A run that chose no mode keeps the old default: read-only tools run, and every other tool asks. The background-agent tool is not read-only and its label is `unknown`. Under `restricted` an unknown label is denied, and under `strict` or `balanced` it asks again. Only an `allow` pattern or `autonomous` lets the call through. The manual adds that inside a running task, a call that would ask is denied automatically, so a headless coordinator needs an allow rule for `run_background_agent` and for the tools its sub-agents call.
+1. **Lee el archivo de agent.** El agent root tiene `max_iterations: 6`, `sub_agents: [writer]`, `handoffs: [reviewer]`, y un toolset de tipo `background_agents`. El archivo no tiene bloque `permissions`, y el comando no eligió modo de safety. Así que cualquier llamada que no esté aprobada por default tiene que pedirle a alguien.
+2. **Lee la primera ronda.** El runtime levantó `tool_call_confirmation` para `run_background_agent`, con `safety_label` `unknown` en los metadata. Bajo `--exec` no hay terminal para responder, así que el runtime convirtió la pregunta en un rechazo. La respuesta del tool volvió al modelo como texto plano: `The user rejected the tool call.`
+3. **Lee las cinco rondas después de ella.** El modelo envió la misma llamada de nuevo, cinco veces, con el mismo agent y la misma tarea. Tiró `expected_output` después de la primera ronda y no cambió nada más. Un rechazo es una respuesta final sobre esa llamada. El modelo lo trató como un error transitorio y reintentó.
+4. **Lee una ronda en el event stream.** La tool call lleva `safety_label: unknown`. Los dos eventos de hook son `tool_input_transform` y `tool_response_transform`, los transforms built-in, y ambos reportan `allowed: true`. Ningún hook `pre_tool_use` y ningún patrón allow decidió nada. El resultado tiene `isError: true`, luego `message_added`, y el siguiente turno de modelo empieza desde el mismo estado.
+5. **Lee la última línea.** El runtime detuvo la corrida después de cinco llamadas idénticas seguidas. El manual nombra el límite, `max_consecutive_tool_calls`, y un valor de 0 significa el default de 5. El runtime atrapó un loop que el modelo no. Una corrida antes el mismo coordinador llamó `transfer_task`, que es la única herramienta que siempre se aprueba sin prompt, así que esa corrida no levantó ninguna confirmación.
+6. **Lee la tabla de modos de safety.** Una corrida que no eligió modo mantiene el default viejo: las tools de solo-lectura corren, y cada otra tool pregunta. El tool de background-agent no es de solo-lectura y su label es `unknown`. Bajo `restricted` un label unknown es negado, y bajo `strict` o `balanced` pregunta de nuevo. Solo un patrón `allow` o `autonomous` deja pasar la llamada. El manual añade que dentro de una tarea en corrida, una llamada que preguntaría es negada automáticamente, así que un coordinador headless necesita una regla allow para `run_background_agent` y para las tools que llaman sus sub-agents.
 
-## Resolution
+## Resolución
 
-The cause is a headless run with a tool whose label is `unknown` and no allow pattern. Every call asked, every ask became a rejection, and the model repeated the call. The repeat limit worked as designed: it turned an endless loop into one exit code.
+La causa es una corrida headless con una tool cuyo label es `unknown` y sin patrón allow. Cada llamada preguntó, cada ask se volvió un rechazo, y el modelo repitió la llamada. El límite de repetición funcionó como fue diseñado: convirtió un loop sin fin en un exit code.
 
-The fix is a permission, not a higher limit. Add an `allow` pattern for `run_background_agent` to the agent file, and allow patterns for the tools the writer will call, then rerun with `--exec`. The manual did not run the repaired configuration, so the check is yours: the first `run_background_agent` call must return a task id in the stream instead of a rejection, and the run must end with the writer's sentence and exit 0. Keep the limit at its default. Keep the safety mode out of `autonomous`.
+El fix es un permiso, no un límite más alto. Añade un patrón `allow` para `run_background_agent` al archivo de agent, y patrones allow para las tools que el writer va a llamar, luego re-corre con `--exec`. El manual no corrió la configuración reparada, así que el check es tuyo: la primera llamada `run_background_agent` debe devolver un task id en el stream en vez de un rechazo, y la corrida debe terminar con la sentencia del writer y exit 0. Mantén el límite en su default. Mantén el modo de safety fuera de `autonomous`.
 
-The proof that the permission was the cause is already in the stream: every round shows a confirmation with no one to answer it, a result with `isError: true`, and no rule or hook in the decision. The run with `transfer_task` on the same file shows the other side: a tool that needs no approval ran once and returned.
+La prueba de que el permiso era la causa ya está en el stream: cada ronda muestra una confirmación con nadie para responderla, un resultado con `isError: true`, y ninguna regla o hook en la decisión. La corrida con `transfer_task` en el mismo archivo muestra el otro lado: una tool que no necesita aprobación corrió una vez y volvió.
 
-## Wrong turns
+## Desvíos
 
-- "Raise the limit on consecutive calls so the run can finish." Every call hit the same rejection. More rounds give more rejections, and the limit is the only thing that ended the run.
-- "Run the job with `--yolo`." That is `--safety autonomous`: every tool is allowed, including every tool of the sub-agents. One allow pattern for one tool is the smaller change.
-- "The model is at fault, swap it." The model received an error string and nothing else. Another model can retry the same way, and the runtime holds the gate for that reason. Check the permission before the model.
-- "Add a `pre_tool_use` hook that answers allow." From a preempting hook, an allow verdict is advice. The hook can deny or ask, and it cannot grant.
+- "Sube el límite en llamadas consecutivas para que la corrida pueda terminar." Cada llamada chocó con el mismo rechazo. Más rondas dan más rechazos, y el límite es lo único que terminó la corrida.
+- "Corre el job con `--yolo`." Eso es `--safety autonomous`: cada tool está permitida, incluida cada tool de los sub-agents. Un patrón allow para una tool es el cambio más pequeño.
+- "La culpa es del modelo, cámbialo." El modelo recibió un string de error y nada más. Otro modelo puede reintentar igual, y el runtime sostiene el gate por esa razón. Revisa el permiso antes que el modelo.
+- "Añade un hook `pre_tool_use` que responda allow." Desde un hook preemptivo, un veredicto allow es un consejo. El hook puede negar o pedir, y no puede conceder.
 
-## Generalize
+## Generaliza
 
-A tool result that returns to the model as text is an input the model may ignore. When a run has nobody to answer a question, give the agent explicit allow patterns for the tools it must call and nothing more, and keep the runtime limits that stop a repeated step. Read a termination line as a gate that worked, then find the reason the model needed it.
+Un resultado de tool que vuelve al modelo como texto es un input que el modelo puede ignorar. Cuando una corrida no tiene a nadie para responder una pregunta, dale al agent patrones allow explícitos para las tools que debe llamar y nada más, y mantén los límites del runtime que detienen un paso repetido. Lee una línea de terminación como un gate que funcionó, luego busca la razón por la que el modelo lo necesitó.
 
-## Taught in
+## Enseñado en
 
-[The sub-agents section](../../../manuals/docker-sandboxes-101/sections/5-4-sub-agents-transfer-task-and-background-agents.md) records this run, [the permissions section](../../../manuals/docker-sandboxes-101/sections/5-5-permissions-safety-and-hooks.md#the-order-and-what-a-hook-can-change) gives the decision order, and [the failure modes lesson](../../../phases/14-agent-engineering/26-failure-modes-agentic/) names a repeated step as a failure to gate.
+[La sección de sub-agents](../../../manuals/docker-sandboxes-101/sections/5-4-sub-agents-transfer-task-and-background-agents.md) registra esta corrida, [la sección de permisos](../../../manuals/docker-sandboxes-101/sections/5-5-permissions-safety-and-hooks.md#the-order-and-what-a-hook-can-change) da el orden de decisiones, y [la lección de failure modes](../../../phases/14-agent-engineering/26-failure-modes-agentic/) nombra un paso repetido como un fallo a la hora de gatear.

@@ -1,26 +1,26 @@
-# Interrupted states: INPUT_REQUIRED and AUTH_REQUIRED
+# Estados interrumpidos: INPUT_REQUIRED y AUTH_REQUIRED
 
-> A task can stop and wait for you, and the two kinds of waiting are answered in different places: input on the task itself, authorization outside the protocol.
+> Una tarea puede detenerse y esperarte, y las dos clases de espera se responden en lugares distintos: la entrada en la tarea misma, la autorización fuera del protocolo.
 
-The planner sends `code-reviewer` a diff of `payments-api` and asks for a review. The reviewer cannot start, because it does not know which branch the diff is against. Later the planner asks `deployer` to deploy build `2026.10.06-1` to staging, and that task stops until an operator approves it.
+El planner envía a `code-reviewer` un diff de `payments-api` y pide una revisión. El revisor no puede empezar, porque no sabe contra qué rama está el diff. Más tarde el planner le pide a `deployer` desplegar el build `2026.10.06-1` a staging, y esa tarea se detiene hasta que un operador la apruebe.
 
-Neither task has failed. When you finish this section, you can recognize an interrupted task, answer it in the right place, and detect the moment it resumes.
+Ninguna de las dos tareas falló. Al terminar esta sección puedes reconocer una tarea interrumpida, responderla en el lugar correcto, y detectar el momento en que se reanuda.
 
-## Two states that wait
+## Dos estados que esperan
 
-**Interrupted state:** a state in which the agent has stopped work and needs something before it can continue. The proto marks exactly two states this way, `TASK_STATE_INPUT_REQUIRED` and `TASK_STATE_AUTH_REQUIRED`, and the proto marks each of them as interrupted {{proto TaskState}}.
+**Estado interrumpido:** un estado en el que el agente detuvo el trabajo y necesita algo antes de poder continuar. El proto marca exactamente dos estados de esta manera, `TASK_STATE_INPUT_REQUIRED` y `TASK_STATE_AUTH_REQUIRED`, y marca cada uno como interrumpido {{proto TaskState}}.
 
-An interrupted task keeps its id, history, and artifacts, and its status message says what the agent needs. A blocking `SendMessage` returns as soon as the task reaches either state {{spec §3.2.2}}. `TASK_STATE_INPUT_REQUIRED` needs an answer, sent as a new message on the same task. `TASK_STATE_AUTH_REQUIRED` needs a credential or an approval, sent outside A2A, and the task can resume without a client message.
+Una tarea interrumpida conserva su id, su historial y sus artifacts, y su mensaje de status dice qué necesita el agente. Un `SendMessage` bloqueante devuelve en cuanto la tarea alcanza cualquiera de los dos estados {{spec §3.2.2}}. `TASK_STATE_INPUT_REQUIRED` necesita una respuesta, enviada como mensaje nuevo sobre la misma tarea. `TASK_STATE_AUTH_REQUIRED` necesita una credencial o una aprobación, enviada fuera de A2A, y la tarea puede reanudarse sin un mensaje del cliente.
 
-## Answering on the same task
+## Responder sobre la misma tarea
 
-The reviewer creates task `e5c95b09` for the planner's diff, stops, and the blocking call returns the task with its question:
+El revisor crea la tarea `e5c95b09` para el diff del planner, se detiene, y la llamada bloqueante devuelve la tarea con su pregunta:
 
 ```listing
-title: the first reply: a task that asks a question
+title: la primera respuesta: una tarea que hace una pregunta
 source: capture/out/06-input-required.http
 lang: json
-note: The envelope above the task, the ids inside the status message, and the history are cut. The history holds only the planner's first message.
+note: El envelope sobre la tarea, los ids dentro del mensaje de status y el historial están recortados. El historial guarda solo el primer mensaje del planner.
 ---
     "task": {
       "id": "e5c95b09-6d4b-4b3b-8693-91e81472d12f",
@@ -41,34 +41,34 @@ note: The envelope above the task, the ids inside the status message, and the hi
       …
 ```
 
-The answer is an ordinary `SendMessage` that names the task: the client continues with a new message that has the same `taskId` and `contextId` {{spec §3.4.3}}. The planner answers `main` with both ids. The second reply returns the same task in `TASK_STATE_COMPLETED`, with the `review.json` artifact. [Figure](#fig-input-required) follows the whole exchange.
+La respuesta es un `SendMessage` ordinario que nombra la tarea: el cliente continúa con un mensaje nuevo que tiene el mismo `taskId` y `contextId` {{spec §3.4.3}}. El planner responde `main` con ambos ids. La segunda respuesta devuelve la misma tarea en `TASK_STATE_COMPLETED`, con el artifact `review.json`. [La figura](#fig-input-required) sigue todo el intercambio.
 
 ```figure
 id: fig-input-required
 kind: sequence
-title: the review question and its answer
-claim: The question arrives as the status message of a paused task, and the answer is a new message that carries the same task and context ids.
-caption: Read top to bottom. Steps 1 to 3 are the first `SendMessage` and its reply, and steps 4 to 9 answer the question on the same task. Ids are shortened to 8 characters. From capture/out/06-input-required.http.
+title: la pregunta de la revisión y su respuesta
+claim: La pregunta llega como mensaje de status de una tarea en pausa, y la respuesta es un mensaje nuevo que lleva los mismos ids de tarea y de contexto.
+caption: Lee de arriba abajo. Los pasos 1 a 3 son el primer `SendMessage` y su respuesta, y los pasos 4 a 9 responden la pregunta sobre la misma tarea. Los ids se acortan a 8 caracteres. From capture/out/06-input-required.http.
 ```
 
-## Authorization that arrives outside A2A
+## Autorización que llega fuera de A2A
 
-An agent can need permission partway through a task, for example human approval before a destructive action {{spec §7.6}}. Such an agent must move the task to `TASK_STATE_AUTH_REQUIRED` {{spec §7.6.1}}. The credential takes another road:
+Un agente puede necesitar permiso a mitad de una tarea, por ejemplo la aprobación humana antes de una acción destructiva {{spec §7.6}}. Dicho agente debe mover la tarea a `TASK_STATE_AUTH_REQUIRED` {{spec §7.6.1}}. La credencial toma otro camino:
 
 ```rule
-label: where the credential travels
+label: dónde viaja la credencial
 source: spec §7.6.1
 ---
-An agent must get credentials through a channel outside A2A. The exception is an in-band mechanism that the two sides agreed on outside A2A or through an extension.
+Un agente debe obtener credenciales por un canal fuera de A2A. La excepción es un mecanismo in-band sobre el que las dos partes acordaron fuera de A2A o mediante una extensión.
 ```
 
-The deployer's third stream frame names the place where an operator approves:
+El tercer frame de stream del deployer nombra el lugar donde un operador aprueba:
 
 ```listing
-title: frame 3: the deploy asks for approval
+title: frame 3: el deploy pide aprobación
 source: capture/out/07-auth-required.events.json
 lang: json
-note: The JSON-RPC envelope and the ids inside the status message are cut.
+note: El envelope JSON-RPC y los ids dentro del mensaje de status están recortados.
 ---
           "statusUpdate": {
             "taskId": "ecf2dcb6-79c8-48f8-8868-24a0541781f4",
@@ -89,48 +89,48 @@ note: The JSON-RPC envelope and the ids inside the status message are cut.
           }
 ```
 
-The approval never enters the protocol. In the kit an operator sends `POST /approve/<task id>` to the deployer, as [the kit README](manuals/a2a-101/capture/README.md) lists. No client message follows. After the agent receives the credential, it is allowed to continue the task at once. The client does not have to send another message {{spec §7.6.1}}.
+La aprobación nunca entra al protocolo. En el kit un operador envía `POST /approve/<task id>` al deployer, como lista [el README del kit](manuals/a2a-101/capture/README.md). No sigue ningún mensaje del cliente. Después de que el agente recibe la credencial, puede continuar la tarea al instante. El cliente no tiene que enviar otro mensaje {{spec §7.6.1}}.
 
-A client that is itself an agent can pass the request upstream by moving its own task to `TASK_STATE_AUTH_REQUIRED` {{spec §7.6.2}}. [Security schemes and in-task authorization](#s-security-schemes-and-in-task-authorization) covers what such a chain does to credentials.
+Un cliente que es a su vez un agente puede pasar la petición aguas arriba moviendo su propia tarea a `TASK_STATE_AUTH_REQUIRED` {{spec §7.6.2}}. [Esquemas de seguridad y autorización dentro de la tarea](#s-security-schemes-and-in-task-authorization) cubre qué le hace una cadena así a las credenciales.
 
 ```figure
 id: fig-auth-required
 kind: sequence
-title: a deploy that waits for an operator
-claim: The deploy waits in `TASK_STATE_AUTH_REQUIRED` while the stream stays open, and the operator's approval travels outside A2A before the same stream carries the result.
-caption: Read top to bottom. Steps 2 to 4 and 7 to 9 are the six frames of one stream. Steps 5 and 6 are plain HTTP outside A2A. Ids are shortened to 8 characters. From capture/out/07-auth-required.http.
+title: un deploy que espera a un operador
+claim: El deploy espera en `TASK_STATE_AUTH_REQUIRED` mientras el stream se mantiene abierto, y la aprobación del operador viaja fuera de A2A antes de que el mismo stream lleve el resultado.
+caption: Lee de arriba abajo. Los pasos 2 a 4 y 7 a 9 son los seis frames de un stream. Los pasos 5 y 6 son HTTP simple fuera de A2A. Los ids se acortan a 8 caracteres. From capture/out/07-auth-required.http.
 ```
 
-## When the stream closes
+## Cuando se cierra el stream
 
-In this capture the stream stays open through the wait. Closing is a MUST only at terminal states {{spec §3.1.2}}, and the HTTP+JSON binding closes at a terminal state or at an interrupted state {{spec §11.7}}. An agent that waits for a credential outside A2A should keep its open response streams after it moves the task to `TASK_STATE_AUTH_REQUIRED` {{spec §7.6.1}}. The specification does not settle this ([conflict D3](#s-ref-sources)).
+En esta captura el stream se mantiene abierto durante la espera. Cerrar es un MUST solo en estados terminales {{spec §3.1.2}}, y el binding HTTP+JSON cierra en un estado terminal o en un estado interrumpido {{spec §11.7}}. Un agente que espera una credencial fuera de A2A debería mantener sus streams de respuesta abiertos después de mover la tarea a `TASK_STATE_AUTH_REQUIRED` {{spec §7.6.1}}. La especificación no zanja esto ([conflicto D3](#s-ref-sources)).
 
-Upstream, [PR #2270](https://github.com/a2aproject/A2A/pull/2270) on branch `dev-1.1`, approved on 2026-09-29 and unreleased, makes both interrupted states non-terminal. It says that entering one does not require closing a stream. On `main`, §11.7 and the streaming guide still close at both kinds of state.
+Aguas arriba, [PR #2270](https://github.com/a2aproject/A2A/pull/2270) en la rama `dev-1.1`, aprobado el 2026-09-29 y sin publicar, hace no-terminales a los dos estados interrumpidos. Dice que entrar en uno no requiere cerrar un stream. En `main`, §11.7 y la guía de streaming siguen cerrando en ambos tipos de estado.
 
-The kit closes at `TASK_STATE_INPUT_REQUIRED` and stays open through `TASK_STATE_AUTH_REQUIRED`, as the kit README lists. The SDKs split the same way:
+El kit cierra en `TASK_STATE_INPUT_REQUIRED` y se mantiene abierto a través de `TASK_STATE_AUTH_REQUIRED`, como lista el README del kit. Los SDK se dividen igual:
 
-| SDK | When the server closes a `SendStreamingMessage` stream |
+| SDK | Cuándo el servidor cierra un stream de `SendStreamingMessage` |
 |---|---|
-| a2a-python 1.2.2 | when the agent's `execute()` call returns, so the agent code decides {{sdk src/a2a/server/agent_execution/active_task.py}} |
-| a2a-go | after a `Message`, a terminal state, or `TASK_STATE_INPUT_REQUIRED`, and it stays open through `TASK_STATE_AUTH_REQUIRED` {{sdk-go internal/taskupdate/final.go at v2.6.0}} |
-| a2a-java | after a terminal state, a `Message`, or an error, and both interrupted states keep it open after `execute()` returns {{sdk-java events/EventConsumer.java at v1.4.0.Final}} |
-| a2a-js | after a terminal state, `TASK_STATE_INPUT_REQUIRED`, or a `Message`, and `TASK_STATE_AUTH_REQUIRED` keeps it open {{sdk-js src/server/events/execution_event_queue.ts at v1.3.0}} |
-| a2a-dotnet | when the handler returns or calls a `TaskUpdater` method for a terminal or interrupted state {{sdk-dotnet src/A2A/Server/TaskUpdater.cs at v1.0.0-preview2}} |
-| a2a-rs | after a terminal event or when the executor's stream ends, with no rule for interrupted states {{sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1}} |
+| a2a-python 1.2.2 | cuando regresa la llamada `execute()` del agente, así que lo decide el código del agente {{sdk src/a2a/server/agent_execution/active_task.py}} |
+| a2a-go | después de un `Message`, un estado terminal o `TASK_STATE_INPUT_REQUIRED`, y se mantiene abierto a través de `TASK_STATE_AUTH_REQUIRED` {{sdk-go internal/taskupdate/final.go at v2.6.0}} |
+| a2a-java | después de un estado terminal, un `Message` o un error, y ambos estados interrumpidos lo mantienen abierto después de que `execute()` regresa {{sdk-java events/EventConsumer.java at v1.4.0.Final}} |
+| a2a-js | después de un estado terminal, `TASK_STATE_INPUT_REQUIRED` o un `Message`, y `TASK_STATE_AUTH_REQUIRED` lo mantiene abierto {{sdk-js src/server/events/execution_event_queue.ts at v1.3.0}} |
+| a2a-dotnet | cuando el handler regresa o llama un método de `TaskUpdater` para un estado terminal o interrumpido {{sdk-dotnet src/A2A/Server/TaskUpdater.cs at v1.0.0-preview2}} |
+| a2a-rs | después de un evento terminal o cuando termina el stream del executor, sin regla para estados interrumpidos {{sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1}} |
 
-A closed stream ends your watching, never the task. Call `GetTask`, and if the task is not terminal, act on its state and call `SubscribeToTask`, as [SendStreamingMessage and SubscribeToTask](#s-streaming-and-subscribe-to-task) shows.
+Un stream cerrado termina tu vigilancia, nunca la tarea. Llama a `GetTask`, y si la tarea no es terminal, actúa según su estado y llama a `SubscribeToTask`, como muestra [SendStreamingMessage y SubscribeToTask](#s-streaming-and-subscribe-to-task).
 
-## Keep watching while someone else acts
+## Mantén la vigilancia mientras alguien más actúa
 
-Without an open stream, the client can miss task updates {{spec §7.6.2}}, so subscribe with `SubscribeToTask`, register a webhook, or poll with `GetTask`.
+Sin un stream abierto, el cliente puede perderse actualizaciones de la tarea {{spec §7.6.2}}, así que suscríbete con `SubscribeToTask`, registra un webhook, o haz poll con `GetTask`.
 
-The kit's planner subscribes. Its blocking `SendMessage` returns task `a31361b3` in `TASK_STATE_AUTH_REQUIRED`, and it calls `SubscribeToTask` at once, in exchanges 7 and 8 of `19-planner.http`. It alerts the operator only after the first frame arrives, because the specification defines no replay of earlier events.
+El planner del kit se suscribe. Su `SendMessage` bloqueante devuelve la tarea `a31361b3` en `TASK_STATE_AUTH_REQUIRED`, y llama a `SubscribeToTask` al instante, en los intercambios 7 y 8 de `19-planner.http`. Avisa al operador solo después de que llega el primer frame, porque la especificación no define replay de eventos anteriores.
 
 ```takeaways
-- Answer `TASK_STATE_INPUT_REQUIRED` with a new message that carries the task's `taskId` and `contextId`.
-- Pass a `TASK_STATE_AUTH_REQUIRED` request to whoever approves it, through a channel outside A2A.
-- Subscribe, register a webhook, or poll before anyone acts on an approval request.
-- Call `GetTask` whenever a stream closes, because servers disagree on when that happens.
+- Responde `TASK_STATE_INPUT_REQUIRED` con un mensaje nuevo que lleve el `taskId` y el `contextId` de la tarea.
+- Pasa una petición `TASK_STATE_AUTH_REQUIRED` a quien la apruebe, por un canal fuera de A2A.
+- Suscríbete, registra un webhook o haz poll antes de que alguien actúe sobre una petición de aprobación.
+- Llama a `GetTask` cada vez que se cierra un stream, porque los servidores discrepan sobre cuándo pasa.
 ```
 
 Sources: spec §3.1.2, §3.2.2, §3.4.3, §7.6, §7.6.1, §7.6.2, §11.7 (research/sources/specification.md); proto TaskState (research/sources/a2a.proto); sdk src/a2a/server/agent_execution/active_task.py (a2a-python 1.2.2); sdk-go internal/taskupdate/final.go at v2.6.0; sdk-java server-common/src/main/java/org/a2aproject/sdk/server/events/EventConsumer.java at v1.4.0.Final; sdk-js src/server/events/execution_event_queue.ts at v1.3.0; sdk-dotnet src/A2A/Server/TaskUpdater.cs at v1.0.0-preview2; sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1; a2aproject/A2A PR #2270 (unreleased, branch dev-1.1); capture/out/06-input-required.http, 07-auth-required.http, 07-auth-required.events.json, 19-planner.http; capture/planner.py; capture/README.md

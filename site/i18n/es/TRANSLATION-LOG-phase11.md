@@ -1,0 +1,17 @@
+phase11 01-prompt-engineering OK 1027 2026-12-03T00:35:02Z
+phase11 02-few-shot-cot OK 577 2026-12-03T00:37:08Z
+phase11 03-structured-outputs OK 551 2026-12-03T00:38:46Z
+phase11 04-embeddings OK 512 2026-12-03T00:42:08Z
+phase11 05-context-engineering OK 593 2026-12-03T00:43:45Z
+phase11 06-rag OK 435 2026-12-03T00:45:58Z
+phase11 07-advanced-rag OK 534 2026-12-03T00:54:35Z
+phase11 08-fine-tuning-lora OK 550 2026-12-03T00:57:28Z
+phase11 09-function-calling OK 730 2026-12-03T01:02:13Z
+phase11 10-evaluation OK 862 2026-12-03T01:06:21Z
+phase11 11-caching-cost OK 911 2026-12-03T01:15:25Z
+phase11 12-guardrails OK 900 2026-12-03T01:17:55Z
+phase11 13-production-app OK 1168 2026-12-03T01:21:20Z
+phase11 14-model-context-protocol OK 267 2026-12-03T01:24:17Z
+phase11 15-prompt-caching OK 241 2026-12-03T01:28:19Z
+phase11 16-langgraph-state-machines OK 209 2026-12-03T01:30:42Z
+phase11 17-agent-framework-tradeoffs OK 137 2026-12-03T01:32:18Z

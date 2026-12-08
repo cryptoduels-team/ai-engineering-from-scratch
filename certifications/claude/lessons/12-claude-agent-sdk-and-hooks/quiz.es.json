@@ -1,0 +1,78 @@
+{
+  "lesson": "12-claude-agent-sdk-and-hooks",
+  "title": "El Agent SDK es un harness, no un permiso",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué afirmación distingue correctamente los niveles principales de harness de agentes?",
+      "options": [
+        "Agent SDK es el nombre tipado para REST sin procesar, mientras que Tool Runner solo está disponible dentro de Managed Agents",
+        "Tool Runner maneja un bucle de herramientas de Messages, Agent SDK añade un harness más amplio y Managed Agents añade un servicio remoto orientado a eventos",
+        "Managed Agents transfiere la autorización de negocio y la validación del estado final al agente configurado",
+        "Tool Runner, Agent SDK y Managed Agents difieren principalmente en calidad del modelo y en el nombre; los tres poseen el mismo límite de bucle, herramientas y sesión"
+      ],
+      "correct": 1,
+      "explanation": "Estas superficies automatizan cantidades distintas de estado, herramientas, sesiones y hospedaje. Ninguna transfiere la autorización de negocio, la política de tenant ni la verificación de resultados."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué control debe denegar un comando peligroso antes de que se ejecute?",
+      "options": [
+        "Un evaluador de estado final después de la ejecución",
+        "Una instrucción de sesión que pida al agente explicar los comandos arriesgados antes de usarlos",
+        "Un hook de política pre-herramienta respaldado por un sandbox",
+        "Un hook post-herramienta que redacte el resultado del comando antes de que llegue al modelo"
+      ],
+      "correct": 2,
+      "explanation": "Un hook pre-herramienta puede bloquear antes de los efectos secundarios. El sandbox limita el daño si el código de política falla, mientras que las comprobaciones post-herramienta llegan demasiado tarde para impedir la ejecución."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo está más justificado un subagente?",
+      "options": [
+        "Cuando la finalización de la tarea y las aprobaciones deben permanecer dentro del contexto privado de un modelo",
+        "Cuando el trabajo determinista necesita un contexto separado",
+        "Cuando varios agentes necesitan acceso de escritura sin restricciones a los mismos archivos al mismo tiempo",
+        "Cuando un revisor independiente necesita contexto aislado y herramientas de solo lectura"
+      ],
+      "correct": 3,
+      "explanation": "Los subagentes justifican su coste mediante aislamiento, permisos reducidos, evaluación independiente o trabajo verdaderamente paralelo y acotado."
+    },
+    {
+      "stage": "check",
+      "question": "La conexión SSE de un agente gestionado se cierra después de un evento session.status_running. No se observó ningún evento end_turn persistido. ¿Qué debe hacer la aplicación?",
+      "options": [
+        "Reconectar o listar los eventos persistidos desde el cursor almacenado y conciliar el estado de la sesión",
+        "Marcar la sesión como completada porque cerrar la SSE es la forma de transporte de end_turn",
+        "Iniciar una sesión de reemplazo y copiar solo el texto de vista previa en ella",
+        "Repetir la llamada a la herramienta más reciente porque, al no haber evento terminal, no se ejecutó"
+      ],
+      "correct": 0,
+      "explanation": "Los deltas del stream y el estado de la conexión no son evidencia duradera de finalización. Persiste los IDs de eventos y los cursores, deduplica las reproducciones y usa la máquina de estados persistida de la sesión."
+    },
+    {
+      "stage": "post",
+      "question": "Claude propone hacer clic en un botón de compra a partir de una captura de pantalla. ¿Qué secuencia de controles es la más fuerte?",
+      "options": [
+        "Ejecutar un clic dentro del sandbox porque sus coordenadas están tipadas, y luego pedirle al usuario que confirme la compra después de que aparezca",
+        "Validar la captura de pantalla nueva y el objetivo, exigir aprobación humana dentro del límite, ejecutar la acción en un sandbox y luego verificar una captura nueva",
+        "Usar un agente gestionado para que el sandbox integrado autorice acciones financieras automáticamente",
+        "Confiar en la etiqueta de riesgo del modelo cuando el clasificador de inyección de prompts del proveedor no solicitó confirmación"
+      ],
+      "correct": 1,
+      "explanation": "Computer Use sigue ejecutándose en el cliente. El estado visual nuevo, la validación de la acción tipada, el sandbox, la aprobación humana por las consecuencias y la evidencia posterior a la acción forman el límite de control."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué evidencia valida mejor una tarea de agente de larga duración de tres sprints?",
+      "options": [
+        "El resumen del agente registra la finalización tras cada sprint y la salida final es coherente",
+        "La misma sesión se retoma con éxito después de cada compactación sin perder su lista de tareas",
+        "Cada sprint tiene un artefacto durable, pruebas de aceptación, traza y decisión de un evaluador independiente",
+        "Subagentes separados completan cada sprint y coinciden en el estado final"
+      ],
+      "correct": 2,
+      "explanation": "La coherencia a largo plazo proviene de contratos acotados y verificación externa, no del autoinforme, la compactación ni el número de agentes."
+    }
+  ]
+}

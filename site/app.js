@@ -22,13 +22,21 @@
     initFadeObserver();
   });
 
+  function isEs() {
+    return window.AIFS_currentLang && window.AIFS_currentLang() === 'es';
+  }
+
+  function phaseNameOf(p) {
+    return (isEs() && p && p.name_es) ? p.name_es : (p && p.name) || '';
+  }
+
   function populateCurriculumSummary() {
     if (typeof PHASES === 'undefined' || !Array.isArray(PHASES)) return;
     var lessonTotal = PHASES.reduce(function (total, phase) {
       return total + (Array.isArray(phase.lessons) ? phase.lessons.length : 0);
     }, 0);
-    var lessonLabel = countLabel(lessonTotal, 'lesson', 'lessons');
-    var phaseLabel = countLabel(PHASES.length, 'phase', 'phases');
+    var lessonLabel = countLabel(lessonTotal, 'lección', 'lecciones');
+    var phaseLabel = countLabel(PHASES.length, 'fase', 'fases');
     var values = {
       mastheadLessonCount: lessonLabel,
       mastheadPhaseCount: phaseLabel,
@@ -150,24 +158,24 @@
           if (lp && window.AIFSProgress.isLessonComplete(lp)) done++;
         }
       }
-      var count = done > 0 ? done + ' / ' + total : total + (total === 1 ? ' lesson' : ' lessons');
+      var count = done > 0 ? done + ' / ' + total : total + (total === 1 ? ' lección' : ' lecciones');
       var statusClass = escapeHtml(String(p.status || 'planned').replace(/ /g, '-'));
       var num = String(p.id).padStart(2, '0');
       var finished = total > 0 && done >= total;
       var isNext = !finished && !nextMarked && total > 0;
       if (isNext) nextMarked = true;
       var action = '';
-      if (finished) action = 'Done';
-      else if (done > 0) action = 'Continue';
-      else if (isNext) action = 'Start here';
+      if (finished) action = 'Hecha';
+      else if (done > 0) action = 'Continuar';
+      else if (isNext) action = 'Empieza aquí';
       var percent = total > 0 ? Math.round(done / total * 100) : 0;
       var cardClass = 'phase-card';
       if (isNext) cardClass += ' is-next';
       if (done > 0 && !finished) cardClass += ' is-started';
       if (finished) cardClass += ' is-done';
-      html += '<div class="' + cardClass + '" data-phase="' + i + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Open Phase ' + num + ': ' + escapeHtml(p.name) + '">';
-      html += '<div class="phase-card-top"><span class="phase-card-num" dir="ltr">Phase ' + num + '</span><span class="toc-status ' + statusClass + '"></span></div>';
-      html += '<h3 class="phase-card-name">' + escapeHtml(p.name) + '</h3>';
+      html += '<div class="' + cardClass + '" data-phase="' + i + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Abrir Fase ' + num + ': ' + escapeHtml(phaseNameOf(p)) + '">';
+      html += '<div class="phase-card-top"><span class="phase-card-num" dir="ltr">Fase ' + num + '</span><span class="toc-status ' + statusClass + '"></span></div>';
+      html += '<h3 class="phase-card-name">' + escapeHtml(phaseNameOf(p)) + '</h3>';
       html += '<p class="phase-card-desc">' + escapeHtml(p.desc || '') + '</p>';
       if (done > 0) html += '<div class="phase-card-bar" aria-hidden="true"><span style="width:' + percent + '%"></span></div>';
       html += '<div class="phase-card-foot"><span class="phase-card-count">' + count + '</span>' + (action ? '<span class="phase-card-action">' + action + '</span>' : '') + '</div>';
@@ -309,8 +317,8 @@
     modalReturnPhase = origin ? origin.getAttribute('data-phase') : null;
 
     document.getElementById('modalPhaseNum').textContent = 'PHASE ' + String(p.id).padStart(2, '0');
-    document.getElementById('modalTitle').textContent = p.name;
-    document.getElementById('modalDesc').textContent = p.desc;
+    document.getElementById('modalTitle').textContent = phaseNameOf(p);
+    document.getElementById('modalDesc').textContent = (isEs() && p.desc_es) ? p.desc_es : p.desc;
     var searchInput = document.getElementById('modalSearch');
     if (searchInput) searchInput.value = '';
     var hubLink = document.getElementById('modalPhaseLink');
@@ -318,7 +326,7 @@
       hubLink.hidden = !p.hub;
       if (p.hub) {
         hubLink.setAttribute('href', p.hub);
-        hubLink.textContent = 'Open the ' + p.name + ' overview';
+        hubLink.textContent = 'Abre la vista general de ' + phaseNameOf(p);
       }
     }
 
@@ -354,29 +362,29 @@
       var lessonPath = pathMatch ? pathMatch[1] : '';
       var userComplete = hasProgress && lessonPath && window.AIFSProgress.isLessonComplete(lessonPath);
       if (userComplete) userDone++;
-      if (query && (l.name || '').toLowerCase().indexOf(query) === -1) continue;
+      if (query && ([l.name, l.name_es].filter(Boolean).some(function (n) { return n.toLowerCase().indexOf(query) !== -1; })) === false) continue;
 
       var canOpen = (l.status === 'complete' || userComplete) && lessonPath;
       var lessonUrl = canOpen ? 'lesson?path=' + encodeURIComponent(lessonPath) : '';
-      var lessonLabel = escapeHtml(l.name);
+      var lessonLabel = escapeHtml(window.AIFS_currentLang && window.AIFS_currentLang() === 'es' && l.name_es ? l.name_es : l.name);
       var lessonMeta = '<span class="modal-lesson-meta"><span class="modal-lesson-type" data-type="' + escapeHtml(l.type) + '"' + (l.combines ? ' title="Combines: ' + escapeHtml(l.combines) + '"' : '') + '>' + escapeHtml(l.type) + '</span><span aria-hidden="true">·</span><span class="modal-lesson-lang">' + escapeHtml(l.lang) + '</span></span>';
 
       var lessonCopy = '<span class="modal-lesson-copy"><span class="modal-lesson-name" dir="auto" title="' + lessonLabel + '">' + lessonLabel + '</span>' + lessonMeta + '</span>';
 
       html += '<div class="modal-lesson' + (userComplete ? ' user-done' : '') + '">';
       if (canOpen) {
-        html += '<a href="' + lessonUrl + '" class="modal-lesson-open" aria-label="Open lesson: ' + lessonLabel + '">';
+        html += '<a href="' + lessonUrl + '" class="modal-lesson-open" aria-label="Abrir lección: ' + lessonLabel + '">';
         html += lessonCopy;
-        html += '<span class="modal-lesson-cta">' + (userComplete ? 'Review' : 'Open lesson') + '<span aria-hidden="true">→</span></span></a>';
+        html += '<span class="modal-lesson-cta">' + (userComplete ? 'Repasar' : 'Abrir lección') + '<span aria-hidden="true">→</span></span></a>';
       } else {
         html += '<span class="modal-lesson-open is-unavailable" aria-disabled="true">';
         html += lessonCopy;
-        html += '<span class="modal-lesson-cta">Coming soon</span></span>';
+        html += '<span class="modal-lesson-cta">Próximamente</span></span>';
       }
 
       var toggleHtml = '';
       if (hasProgress && canOpen) {
-        toggleHtml = '<button type="button" class="modal-lesson-toggle' + (userComplete ? ' done' : '') + '" data-path="' + lessonPath + '" title="' + (userComplete ? 'Mark as not done' : 'Mark complete') + '" aria-label="' + (userComplete ? 'Mark as not done' : 'Mark complete') + '"><span class="modal-lesson-check" aria-hidden="true">' + (userComplete ? '✓' : '') + '</span><span class="modal-lesson-toggle-label">' + (userComplete ? 'Done' : 'Mark done') + '</span></button>';
+        toggleHtml = '<button type="button" class="modal-lesson-toggle' + (userComplete ? ' done' : '') + '" data-path="' + lessonPath + '" title="' + (userComplete ? 'Marcar como no completada' : 'Marcar como completada') + '" aria-label="' + (userComplete ? 'Marcar como no completada' : 'Marcar como completada') + '"><span class="modal-lesson-check" aria-hidden="true">' + (userComplete ? '✓' : '') + '</span><span class="modal-lesson-toggle-label">' + (userComplete ? 'Hecha' : 'Marcar hecha') + '</span></button>';
       }
       html += toggleHtml;
       html += '</div>';
@@ -411,12 +419,12 @@
       var pct = Math.round((userDone / p.lessons.length) * 100);
       if (progEl) {
         progEl.style.display = '';
-        progEl.innerHTML = '<span><strong class="modal-progress-count">' + formatCount(userDone) + '</strong> of ' + countLabel(p.lessons.length, 'lesson', 'lessons') + ' complete</span><span class="modal-progress-pct">' + pct + '%</span>';
+        progEl.innerHTML = '<span><strong class="modal-progress-count">' + formatCount(userDone) + '</strong> de ' + countLabel(p.lessons.length, 'lección', 'lecciones') + ' completadas</span><span class="modal-progress-pct">' + pct + '%</span>';
       }
       if (barEl && barFill) {
         barEl.style.display = '';
         barEl.setAttribute('role', 'progressbar');
-        barEl.setAttribute('aria-label', p.name + ' progress');
+        barEl.setAttribute('aria-label', phaseNameOf(p) + ' progress');
         barEl.setAttribute('aria-valuemin', '0');
         barEl.setAttribute('aria-valuemax', '100');
         barEl.setAttribute('aria-valuenow', String(pct));

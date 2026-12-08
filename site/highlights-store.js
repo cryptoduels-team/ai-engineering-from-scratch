@@ -260,32 +260,32 @@
     options = options || {};
     var origin = options.origin || 'https://aiengineeringfromscratch.com';
     var paths = selectionPaths(state, selection).sort();
-    var out = ['# Highlights', ''];
+    var out = ['# Destacados', ''];
     var count = 0;
     for (var i = 0; i < paths.length; i++) {
       var page = state.pages[paths[i]];
       var items = page ? selectedItems(state, selection, paths[i]) : [];
       if (!items.length) continue;
       out.push('## ' + markdownLine(page.title || paths[i]), '');
-      out.push('Source: ' + origin + '/' + page.url, '');
+      out.push('Fuente: ' + origin + '/' + page.url, '');
       for (var j = 0; j < items.length; j++) {
         var item = items[j];
         count++;
         out.push('> ' + markdownLine(item.quote.exact), '');
         if (item.originalExact && item.originalExact !== item.quote.exact) {
-          out.push('Originally highlighted: ' + markdownLine(item.originalExact), '');
+          out.push('Texto originalmente destacado: ' + markdownLine(item.originalExact), '');
         }
-        var meta = ['Colour: ' + item.color];
-        if (item.sectionTitle) meta.push('Section: ' + markdownLine(item.sectionTitle));
-        if (item.lang !== 'en') meta.push('Language: ' + item.lang);
-        if (item.status === 'orphaned') meta.push('Status: orphaned (the text changed)');
-        if (item.status === 'moved') meta.push('Status: re-anchored' + (item.confidence !== null ? ' (' + Math.round(item.confidence * 100) + '% match)' : ''));
-        if (item.review === 'conflict') meta.push('Status: conflict copy from an import');
+        var meta = ['Color: ' + item.color];
+        if (item.sectionTitle) meta.push('Sección: ' + markdownLine(item.sectionTitle));
+        if (item.lang !== 'en') meta.push('Idioma: ' + item.lang);
+        if (item.status === 'orphaned') meta.push('Estado: huérfano (el texto cambió)');
+        if (item.status === 'moved') meta.push('Estado: reanclado' + (item.confidence !== null ? ' (' + Math.round(item.confidence * 100) + '% de coincidencia)' : ''));
+        if (item.review === 'conflict') meta.push('Estado: copia en conflicto de una importación');
         out.push(meta.join(' \u00b7 '), '');
-        if (item.note) out.push('Note: ' + markdownLine(item.note), '');
+        if (item.note) out.push('Nota: ' + markdownLine(item.note), '');
       }
     }
-    if (!count) out.push('No highlights yet.', '');
+    if (!count) out.push('Aún no hay destacados.', '');
     return out.join('\n');
   }
 

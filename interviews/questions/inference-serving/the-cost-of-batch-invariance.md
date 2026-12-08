@@ -16,59 +16,59 @@ related: []
 updated: 2026-11-03
 ---
 
-Your evaluation team wants bit-identical outputs from the live server and asks you to enable batch invariance for all traffic. What does it change, what does it cost, and what would you say?
+Tu equipo de evaluación quiere outputs bit a bit idénticos del servidor en vivo y te pide encender la invariancia de batch para todo el tráfico. ¿Qué cambia, qué cuesta, y qué dirías?
 
-## Short answer
+## Respuesta corta
 
-The mode replaces the kernels that split their sums by the batch size with kernels that keep one reduction order, so one request gives the same logits alone and in a batch. It costs speed, most at low concurrency: on our L4 the small model paid 2.4 times the time per token at one user and 1.4 times at 32, and Qwen3-8B paid 1.4 times at 8 users with 27 percent less output. I would turn it on for evaluation and rollout servers and leave it off for production traffic, after I measured the cost at the concurrency we serve, because on SGLang with the default backend it also turns prefix caching off.
+El modo reemplaza los kernels que parten sus sumas por el tamaño del batch con kernels que mantienen un orden de reducción único, de modo que un request da los mismos logits solo y en un batch. Cuesta velocidad, sobre todo con baja concurrencia: en nuestra L4 el modelo pequeño pagó 2.4 veces el tiempo por token con un usuario y 1.4 veces a 32, y Qwen3-8B pagó 1.4 veces a 8 usuarios con 27 por ciento menos de output. Lo encendería para servidores de evaluación y de rollout y lo dejaría apagado para tráfico de producción, después de haber medido el costo a la concurrencia a la que servimos, porque en SGLang con el backend default también apaga el prefix caching.
 
-## Full answer
+## Respuesta completa
 
-### What the mode switches
+### Lo que el modo cambia
 
-On vLLM, `VLLM_BATCH_INVARIANT=1` needs a GPU of compute capability 8.0 or higher, which includes the L4 and the GB10, and it turns off speed features that change the order of the sums, such as custom all-reduce with tensor parallelism. At 0.31.0 it is in beta.
+En vLLM, `VLLM_BATCH_INVARIANT=1` necesita una GPU con compute capability 8.0 o superior, lo cual incluye la L4 y la GB10, y apaga features de velocidad que cambian el orden de las sumas, como el custom all-reduce con paralelismo de tensor. En 0.31.0 está en beta.
 
-On SGLang, `--enable-deterministic-inference` replaces the matrix multiply, the log-softmax, the mean, the RMS norm and the batched multiply with batch-invariant kernels, forces the plain sampling backend, sets the all-reduce to a tree so that tensor-parallel sums add in a fixed order, accepts only some attention backends, turns the radix cache off unless the backend is one that supports it, and gives every request without a `sampling_seed` the seed 42. The cache rule matters most: with the default backend on the GB10 the log said that the radix cache is not compatible, so every repeated prefix paid its full prefill again. On the L4 the mode picked a different backend that keeps the cache on.
+En SGLang, `--enable-deterministic-inference` reemplaza la multiplicación de matriz, el log-softmax, la media, la norma RMS y la multiplicación batched con kernels batch-invariant, fuerza al backend de muestreo plano, fija el all-reduce a un árbol para que las sumas de paralelismo de tensor se sumen en un orden fijo, acepta solo algunos attention backends, apaga el radix cache a menos que el backend sea uno que lo soporte, y le da a cada request sin un `sampling_seed` la seed 42. La regla de la caché importa más: con el backend default en la GB10 el log decía que el radix cache no es compatible, así que cada prefijo repetido pagó su prefill completo otra vez. En la L4 el modo escogió un backend diferente que mantiene la caché encendida.
 
-### What the manual measured
+### Lo que midió el manual
 
-vLLM on the L4 with the clock locked at 900 MHz, Qwen3-0.6B, runs in the order default, batch-invariant, default again, two seeds each with a cache reset before each run:
+vLLM en la L4 con el reloj fijado en 900 MHz, Qwen3-0.6B, corridas en el orden default, batch-invariant, default otra vez, dos seeds cada una con un reset de caché antes de cada corrida:
 
-| Users | Median TPOT, default / batch-invariant | Output tok/s, default / batch-invariant |
+| Usuarios | TPOT mediano, default / batch-invariant | Output tok/s, default / batch-invariant |
 |---|---|---|
-| 1 | 6.9 / 16.9 ms (2.4x) | 140.6 / 58.7 (58% lower) |
-| 8 | 9.9 / 18.2 ms (1.8x) | 755 / 420 (44% lower) |
-| 32 | 18.8 / 25.9 ms (1.4x) | 1,565 / 1,154 (26% lower) |
+| 1 | 6.9 / 16.9 ms (2.4x) | 140.6 / 58.7 (58% menor) |
+| 8 | 9.9 / 18.2 ms (1.8x) | 755 / 420 (44% menor) |
+| 32 | 18.8 / 25.9 ms (1.4x) | 1,565 / 1,154 (26% menor) |
 
-On Qwen3-8B at 8 users the time per token was 1.4 times longer and the output 27 percent lower; at 32 users 1.3 times and 23 percent. The relative cost fell as more users shared each step, and it was larger on the small model.
+En Qwen3-8B a 8 usuarios el tiempo por token fue 1.4 veces más largo y el output 27 por ciento menor; a 32 usuarios 1.3 veces y 23 por ciento. El costo relativo cayó a medida que más usuarios compartieron cada paso, y fue mayor en el modelo pequeño.
 
-SGLang on the GB10 with Qwen3-30B-A3B, one run per server at concurrency 8: output fell from 78.92 to 64.83 tokens per second, 18 percent, and the median time per token rose from 97.30 to 117.43 ms. The radix cache was off in that run, so a workload with shared prefixes pays more than this number shows.
+SGLang en la GB10 con Qwen3-30B-A3B, una corrida por servidor a concurrencia 8: el output cayó de 78.92 a 64.83 tokens por segundo, 18 por ciento, y el tiempo mediano por token subió de 97.30 a 117.43 ms. El radix cache estaba apagado en esa corrida, de modo que un workload con prefijos compartidos paga más de lo que este número muestra.
 
-### What other teams measured
+### Lo que midieron otros equipos
 
-A post on nondeterminism ran 1,000 Qwen3-8B requests on vLLM in 26 s by default, 55 s with batch-invariant kernels, and 42 s with a better attention kernel. A 2026 study measured batch-invariant kernels at more than twice the latency and up to 74 percent less throughput. A verification study found that the modes of both engines gave different logits under some changes in execution, such as prompt chunking and KV cache reuse. The manual did not measure these itself.
+Un post sobre no determinismo corrió 1,000 requests de Qwen3-8B en vLLM en 26 s por defecto, 55 s con kernels batch-invariant, y 42 s con un mejor kernel de atención. Un estudio de 2026 midió kernels batch-invariant con más del doble de latencia y hasta 74 por ciento menos throughput. Un estudio de verificación encontró que los modos de ambos engines daban logits diferentes bajo algunos cambios en la ejecución, como el chunking de prompts y la reutilización de la KV caché. El manual no midió esto él mismo.
 
-### What the mode does not cover
+### Lo que el modo no cubre
 
-At 0.31.0 a vLLM model that picks its own attention backend skips the check, so its output can still depend on the batch; the next release checks every attention layer, and a fix for expert models with data, tensor and expert parallelism under compile is not in it. On SGLang a hybrid state-space model was reported as not batch-invariant, some newer architectures are not yet supported, a sliding-window kernel gave several greedy outputs in prefix mode with the issue still open, and one speculative algorithm gave different text after a restart because kernel autotuning picked different tactics on each start.
+En 0.31.0 un modelo de vLLM que escoge su propio attention backend se salta la comprobación, de modo que su output aun puede depender del batch; el siguiente release comprueba cada capa de atención, y un arreglo para modelos de expertos con paralelismo de datos, tensor y expertos bajo compile no está en él. En SGLang se reportó que un modelo híbrido de espacio de estado no es batch-invariant, algunas arquitecturas más nuevas aun no son soportadas, un kernel de sliding-window dio varios outputs greedy en modo prefijo con el issue aún abierto, y un algoritmo especulativo dio texto diferente tras un reinicio porque el autotuning de kernels escogió tácticas diferentes en cada arranque.
 
-### What I would say
+### Lo que diría
 
-Use the mode where identical bits are the product: reinforcement learning rollouts and evaluations that must reproduce. Keep production traffic on the default kernels, where prefix caching and faster kernels are worth more than identical bits. Measure the cost at the concurrency you serve, not at one point, and test the exact setup: model, attention backend, parallel layout, chunk size and cache setting. Flush the cache between two runs you compare, and keep the dtype the same.
+Usa el modo donde los bits idénticos son el producto: rollouts de reinforcement learning y evaluaciones que deben reproducirse. Mantén el tráfico de producción en los kernels default, donde el prefix caching y los kernels más rápidos valen más que bits idénticos. Mide el costo a la concurrencia a la que sirves, no en un punto, y prueba el setup exacto: modelo, attention backend, layout de paralelismo, tamaño de chunk y setting de caché. Haz flush de la caché entre dos corridas que compares, y mantén el dtype igual.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why did the relative cost shrink at higher concurrency? Expected: the invariant kernels give up the fast splits that an idle GPU would use, and that loss is a larger share of a small step; with more rows per step the fixed order costs a smaller share, 1.4 times at 32 users against 2.4 at one.
-- **Level 3:** On SGLang the 18 percent understates the cost for a chat workload. Why? Expected: with the default attention backend deterministic mode turns the radix cache off, so every repeated prefix pays its full prefill again; pick a backend that keeps the cache where the GPU supports it.
-- **Level 4:** Two servers both run the mode and still give different greedy text for one prompt. Name three causes. Expected: different hardware or engine version; a model path the mode does not cover, such as an attention layer that picks its own backend or a hybrid state-space layer; and kernel autotuning that picked different tactics on each start.
+- **Nivel 3:** ¿Por qué se encogió el costo relativo a mayor concurrencia? Esperado: los kernels invariantes renuncian a las particiones rápidas que una GPU ociosa usaría, y esa pérdida es una porción mayor de un paso pequeño; con más filas por paso el orden fijo cuesta una porción menor, 1.4 veces a 32 usuarios contra 2.4 a uno.
+- **Nivel 3:** En SGLang el 18 por ciento subestima el costo para un workload de chat. ¿Por qué? Esperado: con el attention backend default el modo determinista apaga el radix cache, así que cada prefijo repetido paga su prefill completo otra vez; escoge un backend que mantenga la caché donde la GPU lo soporte.
+- **Nivel 4:** Dos servidores ambos corren el modo y aun dan texto greedy diferente para un prompt. Nombra tres causas. Esperado: hardware o versión de engine diferentes; un path de modelo que el modo no cubre, como una capa de atención que escoge su propio backend o una capa híbrida de espacio de estado; y autotuning de kernels que escogió tácticas diferentes en cada arranque.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The mode has no cost when the GPU is idle." The cost is largest at low concurrency, 2.4 times the time per token at one user on the small model, because the invariant kernels give up the fast splits that an idle GPU would use.
-- "Turn it on for production, because correctness comes first." Production traffic gains more from prefix caching and fast kernels than from identical bits; the manual's position is to use the mode for rollouts and evaluations and to measure the cost at the concurrency you serve.
-- "The flag covers every model." At 0.31.0 a model that picks its own attention backend skips the check, hybrid state-space layers are not covered, and a fix for expert models under compile is not in the next release; test the exact setup.
-- "The seed 42 makes sampled requests reproducible." It makes every request without a sampling_seed draw the same random numbers, which is reproducible and also identical across users; set a sampling_seed per request that must reproduce.
+- "El modo no tiene costo cuando la GPU está ociosa." El costo es mayor con baja concurrencia, 2.4 veces el tiempo por token con un usuario en el modelo pequeño, porque los kernels invariantes renuncian a las particiones rápidas que una GPU ociosa usaría.
+- "Enciéndelo para producción, porque la corrección va primero." El tráfico de producción gana más del prefix caching y de los kernels rápidos que de bits idénticos; la posición del manual es usar el modo para rollouts y evaluaciones y medir el costo a la concurrencia a la que sirves.
+- "El flag cubre cada modelo." En 0.31.0 un modelo que escoge su propio attention backend se salta la comprobación, las capas híbridas de espacio de estado no están cubiertas, y un arreglo para modelos de expertos bajo compile no está en el siguiente release; prueba el setup exacto.
+- "La seed 42 hace reproducibles los requests muestreados." Hace que cada request sin un sampling_seed dibuje los mismos números aleatorios, lo cual es reproducible y también idéntico entre usuarios; fija un sampling_seed por request que deba reproducirse.
 
-## Taught in
+## Enseñado en
 
-[Get reproducible outputs](../../../manuals/vllm-101/sections/3-8-get-reproducible-outputs.md) measures the cost on the L4, and [the SGLang deterministic inference section](../../../manuals/sglang-101/sections/4-6-deterministic-inference-and-logprobs.md) lists what the flag switches.
+[Get reproducible outputs](../../../manuals/vllm-101/sections/3-8-get-reproducible-outputs.md) mide el costo en la L4, y [la sección de inferencia determinista de SGLang](../../../manuals/sglang-101/sections/4-6-deterministic-inference-and-logprobs.md) lista lo que el flag cambia.

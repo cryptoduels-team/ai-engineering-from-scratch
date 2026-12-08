@@ -16,53 +16,53 @@ related: [cost-capacity/budget-circuit-breaker]
 updated: 2026-11-03
 ---
 
-Your SLA is a P99 time to first token under 320 ms. The model alone measures 300 ms at P99. You are choosing a gateway to put in front of it. Which classes of gateway fit in the budget, and what do you do when the one you want does not?
+Tu SLA es un time to first token P99 por debajo de 320 ms. El modelo solo mide 300 ms en P99. Estás eligiendo un gateway para ponerle delante. ¿Qué clases de gateway caben en el presupuesto, y qué haces cuando el que quieres no cabe?
 
-## Short answer
+## Respuesta corta
 
-The gateway has at most 20 ms at the tail. An edge-managed gateway at 1 to 3 ms and a high-performance gateway at 3 to 8 ms fit, a lightweight proxy at 5 to 15 ms fits with little margin, and a control-plane gateway at 20 to 40 ms does not. If you need the features of the slow one, split the roles: keep the fast gateway on the request path, run the heavy features out of band, or buy the budget back from the model with a faster first token.
+El gateway tiene como máximo 20 ms en la cola. Un gateway edge-managed de 1 a 3 ms y un gateway de alto rendimiento de 3 a 8 ms caben, un proxy ligero de 5 a 15 ms cabe con poco margen, y un gateway de control-plane de 20 a 40 ms no cabe. Si necesitas las features del lento, divide los roles: mantén el gateway rápido en la ruta de los requests, corre las features pesadas fuera de banda, o recompra el presupuesto desde el modelo con un primer token más rápido.
 
-## Full answer
+## Respuesta completa
 
-### The budget
+### El presupuesto
 
-The target is 320 ms and the model takes 300 ms, so the gateway may add 20 ms, and that is at the tail. A P99 target means the gateway's own P99, not its median, and a gateway that is quick when idle can be slow under load. The sum of the two tails is a screening estimate only. Before you commit to the SLA, measure the end-to-end first-token P99 through the gateway under load.
+El objetivo son 320 ms y el modelo toma 300 ms, así que el gateway puede agregar 20 ms, y eso es en la cola. Un objetivo P99 significa el P99 propio del gateway, no su mediana, y un gateway que es rápido cuando está ocioso puede ser lento bajo carga. La suma de las dos colas es solo una estimación de cribado. Antes de comprometerte con el SLA, mide el P99 de primer token end-to-end a través del gateway bajo carga.
 
-### The classes
+### Las clases
 
-| Class | Overhead in the lesson | Fits |
+| Clase | Overhead en la lección | Cabe |
 |---|---|---|
-| edge-managed, zero-ops | 1 to 3 ms | yes |
-| high-performance, built on a mature API gateway | 3 to 8 ms | yes |
-| lightweight open-source proxy | 5 to 15 ms | with little margin |
-| control plane with guardrails and audit | 20 to 40 ms | no |
+| edge-managed, cero ops | 1 a 3 ms | sí |
+| alto rendimiento, construido sobre un API gateway maduro | 3 a 8 ms | sí |
+| proxy open-source ligero | 5 a 15 ms | con poco margen |
+| control plane con guardrails y auditoría | 20 a 40 ms | no |
 
-The lesson's rule of thumb matches: for a P99 under 100 ms, pick the edge or the high-performance class. For a P99 under 500 ms, any class works.
+La regla práctica de la lección coincide: para un P99 bajo 100 ms, elige la clase edge o la de alto rendimiento. Para un P99 bajo 500 ms, cualquier clase sirve.
 
-### When you want the slow one
+### Cuando quieres el lento
 
-The control-plane class brings PII redaction, jailbreak detection and audit trails. Three ways to keep them inside the budget:
+La clase de control plane trae redacción de PII, detección de jailbreak y pistas de auditoría. Tres maneras de mantenerlas dentro del presupuesto:
 
-1. Split the roles. Put the fast gateway on the request path and run observability and audit off the path. The lesson notes that production deployments combine an observability tool with a scale gateway in exactly this split.
-2. Keep only what must be inline. Redaction has to run before the provider sees the prompt, so it stays on the path. Audit and tracing do not.
-3. Buy back budget from the model. Prefix caching lowers the first-token time, and a faster model tier does too.
+1. Divide los roles. Pon el gateway rápido en la ruta de los requests y corre la observabilidad y la auditoría fuera de la ruta. La lección nota que los despliegues en producción combinan una herramienta de observabilidad con un gateway de escala en exactamente esta división.
+2. Conserva solo lo que debe ir inline. La redacción debe correr antes de que el proveedor vea el prompt, así que se queda en la ruta. La auditoría y el tracing no.
+3. Recompra presupuesto desde el modelo. El prefix caching baja el tiempo de primer token, y un tier de modelo más rápido también.
 
-### Scale decides as well
+### La escala también decide
 
-The lightweight proxy breaks down around 2000 requests per second with an 8 GB footprint in the published benchmark, and the lesson places it below 500 requests per second. If the traffic will grow past that, the high-performance class is the only one that fits both the latency and the scale.
+El proxy ligero se derrumba alrededor de 2000 requests por segundo con un footprint de 8 GB en el benchmark publicado, y la lección lo coloca por debajo de 500 requests por segundo. Si el tráfico va a crecer más allá de eso, la clase de alto rendimiento es la única que cabe tanto en la latencia como en la escala.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why measure the gateway at P99 and not at its median? Expected: the SLA is a P99, and the gateway's tail adds to the model's tail.
-- **Level 3:** The slow gateway's value is PII redaction. How do you keep it inside the budget? Expected: keep the redaction inline because it must run before the provider sees the prompt, move observability and audit off the path, and then measure whether the remaining overhead fits.
-- **Level 3:** Traffic will triple next year. Which class survives? Expected: the lightweight proxy breaks down around 2000 requests per second, so plan the move to the high-performance class before that.
+- **Nivel 2:** ¿Por qué medir el gateway en P99 y no en su mediana? Expected: el SLA es un P99, y la cola del gateway se suma a la cola del modelo.
+- **Nivel 3:** El valor del gateway lento es la redacción de PII. ¿Cómo la mantienes dentro del presupuesto? Expected: mantén la redacción inline porque debe correr antes de que el proveedor vea el prompt, mueve la observabilidad y la auditoría fuera de la ruta, y luego mide si el overhead restante cabe.
+- **Nivel 3:** El tráfico se triplicará el año próximo. ¿Qué clase sobrevive? Expected: el proxy ligero se derrumba alrededor de 2000 requests por segundo, así que planea la mudanza a la clase de alto rendimiento antes de eso.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Every gateway adds a few milliseconds, pick on features." The lesson's overheads run from 1 to 40 ms, and 40 ms is twice this budget.
-- "Put the gateway behind the model, not in front." The gateway routes and falls back before the model. Behind the model it protects nothing.
-- "Add the gateway's median to the model's P99." Two tails do not add that way. Measure the gateway's own tail under load.
+- "Todo gateway agrega unos cuantos milisegundos, elige por features." Los overheads de la lección van de 1 a 40 ms, y 40 ms es el doble de este presupuesto.
+- "Pon el gateway detrás del modelo, no delante." El gateway enruta y hace fallback antes del modelo. Detrás del modelo no protege nada.
+- "Suma la mediana del gateway al P99 del modelo." Dos colas no se suman así. Mide la cola propia del gateway bajo carga.
 
-## Taught in
+## Enseñado en
 
-The [AI gateways lesson](../../../phases/17-infrastructure-and-production/19-ai-gateways/) gives the latency overhead per gateway class and the scale ceilings.
+La [lección de AI gateways](../../../phases/17-infrastructure-and-production/19-ai-gateways/) da el overhead de latencia por clase de gateway y los techos de escala.

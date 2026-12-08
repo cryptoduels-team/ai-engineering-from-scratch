@@ -16,53 +16,53 @@ related: [transformers/causal-mask-minus-infinity]
 updated: 2026-11-03
 ---
 
-Three products land on your desk: a search ranking model over documents, a coding assistant that writes code, and a speech-to-text system. Which transformer shape do you pick for each, and what does the pretraining loss have to do with the choice?
+Tres productos aterrizan en tu escritorio: un modelo de ranking de búsqueda sobre documentos, un asistente de código que escribe código, y un sistema de speech-to-text. ¿Qué forma de transformer escoges para cada uno, y qué tiene que ver la pérdida de pre-entrenamiento con la elección?
 
-## Short answer
+## Respuesta corta
 
-Encoder-only for ranking and embeddings, decoder-only for generation, and encoder-decoder when the input is a clear source sequence such as audio to transcribe. An encoder reads both sides of every position and trains on masked prediction, which gives strong representations and no way to generate. A decoder trains on next-token prediction behind a causal mask, so it can generate, and it scales cleanest, which is why it won language. The loss decides whether the model can produce text at all.
+Encoder-only para ranking y embeddings, decoder-only para generación, y encoder-decoder cuando el input es una secuencia fuente clara como audio para transcribir. Un encoder lee ambos lados de cada posición y entrena con predicción enmascarada, lo cual da representaciones fuertes y ninguna manera de generar. Un decoder entrena con predicción de siguiente token detrás de una máscara causal, así que puede generar, y escala lo más limpio, que es por lo que ganó el lenguaje. La pérdida decide si el modelo puede producir texto en absoluto.
 
-## Full answer
+## Respuesta completa
 
-### The three skeletons
+### Los tres esqueletos
 
-| Need | Shape | Why |
+| Necesidad | Forma | Por qué |
 |---|---|---|
-| Classification, embeddings, question answering over text | Encoder-only | Bidirectional attention sees the whole input at once |
-| Text generation, chat, code, reasoning | Decoder-only | Causal mask plus next-token loss; one pass of attention and FFN per layer |
-| Structured input to structured output, translation, speech recognition | Encoder-decoder | The encoder owns the source; the decoder generates and reads it through cross-attention |
+| Clasificación, embeddings, respuesta de preguntas sobre texto | Encoder-only | La atención bidireccional ve todo el input a la vez |
+| Generación de texto, chat, código, razonamiento | Decoder-only | Máscara causal más pérdida de siguiente token; una pasada de atención y FFN por capa |
+| Input estructurado a output estructurado, traducción, reconocimiento de voz | Encoder-decoder | El encoder es dueño de la fuente; el decoder genera y la lee a través de cross-attention |
 
-### The one line that separates them
+### La línea que los separa
 
-A decoder predicts each token's probability given the tokens before it. An encoder predicts a masked token given the unmasked ones. Same block, same attention, different mask and different target. Only the first loss produces a model that can continue a sequence.
+Un decoder predice la probabilidad de cada token dados los tokens antes de él. Un encoder predice un token enmascarado dados los no enmascarados. Mismo bloque, misma atención, máscara distinta y target distinto. Solo la primera pérdida produce un modelo que puede continuar una secuencia.
 
 ### Cross-attention
 
-A decoder block in an encoder-decoder model has three sublayers: masked self-attention, cross-attention and the FFN. In cross-attention the queries come from the decoder and the keys and values come from the encoder output. It is the only place where information flows from the source to the output. A pure decoder drops it.
+Un bloque de decoder en un modelo encoder-decoder tiene tres subcapas: self-attention enmascarada, cross-attention y la FFN. En la cross-attention las queries vienen del decoder y las keys y values vienen de la salida del encoder. Es el único lugar donde la información fluye de la fuente al output. Un decoder puro la suelta.
 
-### Why decoder-only won language
+### Por qué decoder-only ganó el lenguaje
 
-It handles comprehension and generation with one architecture, it scales cleanly, and in-context learning let one model follow examples without a new head per task. Encoder-decoder is still the best fit when the input has a strong source identity: a waveform, a sentence in another language, a table to summarize.
+Maneja comprensión y generación con una arquitectura, escala limpiamente, y el in-context learning dejó que un modelo siguiera ejemplos sin una cabeza nueva por tarea. Encoder-decoder sigue siendo el mejor ajuste cuando el input tiene una identidad de fuente fuerte: una forma de onda, una oración en otro lenguaje, una tabla para resumir.
 
-### The three answers
+### Las tres respuestas
 
-1. Ranking: an encoder, or an embedding model built on one, because you need a representation of the whole document and no generation.
-2. Coding assistant: a decoder, because the product is generation and the causal loss is what makes generation possible.
-3. Speech-to-text: an encoder-decoder, because the audio is a source sequence of its own kind and the text is a different sequence.
+1. Ranking: un encoder, o un modelo de embedding construido sobre uno, porque necesitas una representación del documento completo y ninguna generación.
+2. Asistente de código: un decoder, porque el producto es generación y la pérdida causal es lo que hace posible la generación.
+3. Speech-to-text: un encoder-decoder, porque el audio es una secuencia fuente de su propia clase y el texto es una secuencia distinta.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Which sublayer exists only in the encoder-decoder shape? Expected: cross-attention, with queries from the decoder and keys and values from the encoder.
-- **Level 3:** Why can a decoder-only model also do comprehension tasks? Expected: the same next-token model answers a question by continuing a prompt, and in-context learning lets it follow examples without a task head.
-- **Level 3:** When would you still choose encoder-decoder for a text task? Expected: when the input is a clear source sequence that the output transforms, such as translation or summarization of a fixed document.
-- **Level 4:** The ranking team wants to reuse the decoder they already serve. How? Expected: prompt it and read the logits of a label token, or attach a head and fine-tune; weigh the cost against an encoder that scores documents in one pass.
+- **Nivel 2:** ¿Qué subcapa existe solo en la forma encoder-decoder? Esperado: cross-attention, con queries del decoder y keys y values del encoder.
+- **Nivel 3:** ¿Por qué un modelo decoder-only también puede hacer tareas de comprensión? Esperado: el mismo modelo de siguiente token responde una pregunta continuando un prompt, y el in-context learning le deja seguir ejemplos sin una cabeza de tarea.
+- **Nivel 3:** ¿Cuándo seguirías eligiendo encoder-decoder para una tarea de texto? Esperado: cuando el input es una secuencia fuente clara que el output transforma, como traducción o resumen de un documento fijo.
+- **Nivel 4:** El equipo de ranking quiere reusar el decoder que ya sirve. ¿Cómo? Esperado: hazle prompting y lee los logits de un token de etiqueta, o adjunta una cabeza y fine-tunea; pesa el costo contra un encoder que puntúa documentos en una pasada.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "A decoder-only model cannot classify." It can, by prompting or by adding a head; the point is that an encoder is often cheaper for that job.
-- "An encoder generates text one token at a time." It has no causal loss and predicts masked positions; it is not trained to continue a sequence.
-- "Every transformer block has cross-attention." Only the decoder blocks of an encoder-decoder model have it.
+- "Un modelo decoder-only no puede clasificar." Puede, por prompting o agregando una cabeza; el punto es que un encoder a menudo es más barato para ese trabajo.
+- "Un encoder genera texto un token a la vez." No tiene pérdida causal y predice posiciones enmascaradas; no está entrenado para continuar una secuencia.
+- "Todo bloque transformer tiene cross-attention." Solo los bloques de decoder de un modelo encoder-decoder la tienen.
 
-## Taught in
+## Enseñado en
 
-The [full transformer lesson](../../../phases/07-transformers-deep-dive/05-full-transformer/) gives the three shapes and the picking table, and the [causal language modeling lesson](../../../phases/07-transformers-deep-dive/07-gpt-causal-language-modeling/) contrasts the two losses.
+La [lección del transformer completo](../../../phases/07-transformers-deep-dive/05-full-transformer/) da las tres formas y la tabla de elección, y la [lección de modelado causal de lenguaje](../../../phases/07-transformers-deep-dive/07-gpt-causal-language-modeling/) contrasta las dos pérdidas.

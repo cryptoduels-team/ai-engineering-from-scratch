@@ -1,18 +1,18 @@
 # list_strings
 
-> list_strings returns every string that Ghidra defined as Data, which includes loader metadata and symbol fragments, and excludes any text Ghidra did not define.
+> list_strings devuelve cada string que Ghidra definió como Data, lo que incluye metadatos del loader y fragmentos de símbolos, y excluye todo texto que Ghidra no definió.
 
-You expect five labels and three format strings. `list_strings` returns 39 items, among them `/usr/lib/dyld`, `_label`, `_`, and an empty string. Each one is a real run of bytes in the file. The list is complete for what Ghidra defined, and it is only that.
+Esperas cinco etiquetas y tres format strings. `list_strings` devuelve 39 ítems, entre ellos `/usr/lib/dyld`, `_label`, `_`, y un string vacío. Cada uno es una corrida real de bytes en el archivo. La lista es completa para lo que Ghidra definió, y solo eso.
 
-When you finish this section, you can place each of the 39 strings in its load command. You can also say what an empty result does and does not prove.
+Al terminar esta sección puedes ubicar cada uno de los 39 strings en su load command. También puedes decir qué prueba y qué no prueba un resultado vacío.
 
-## The call
+## La llamada
 
 ```listing
-title: list_strings and three of its items
+title: list_strings y tres de sus ítems
 source: capture/out/10-mcp-08-list-strings.json
 lang: json
-note: The request arguments, three items cut from the 39, and the two string limitations of the seven.
+note: Los argumentos de la petición, tres ítems cortados de los 39, y las dos limitations de string de las siete.
 ---
 "name": "list_strings",
 "arguments": {}
@@ -55,59 +55,59 @@ note: The request arguments, three items cut from the 39, and the two string lim
 ],
 ```
 
-The bridge walks every defined data item in the program and keeps the ones with a string value. For each it records the charset, whether a required terminator is missing, and the byte length. Each item is a `Data` object that Ghidra's loader or analyzers created. A run of printable bytes that no analyzer turned into `Data` is not in the list. The first limitation is fixed in rea, and the docs say the same:
+El bridge recorre cada ítem de datos definido en el programa y conserva los que tienen un valor string. Para cada uno registra el charset, si falta un terminador requerido, y la longitud en bytes. Cada ítem es un objeto `Data` que crearon el loader o los analizadores de Ghidra. Una corrida de bytes imprimibles que ningún analizador convirtió en `Data` no está en la lista. La primera limitation está fija en rea, y los docs dicen lo mismo:
 
 ```rule
-label: what an empty result proves
+label: qué prueba un resultado vacío
 source: ghidra §Admitted inventory semantics
 ---
 Packed or undefined literals, Rust strings among them, can be missing from the list. An empty result does not prove that the text is not in the file.
 ```
 
-`termination` has two values. `missing` means a string type that needs a null byte has none. `present_or_not_required` covers everything else, because Ghidra cannot tell a present terminator from a layout that needs none. `byte_length` counts the terminator: `F` is two bytes.
+`termination` tiene dos valores. `missing` significa que un tipo de string que necesita un byte null no lo tiene. `present_or_not_required` cubre todo lo demás, porque Ghidra no puede distinguir un terminador presente de un layout que no necesita ninguno. `byte_length` cuenta el terminador: `F` son dos bytes.
 
-## Thirty-nine strings in six places
+## Treinta y nueve strings en seis lugares
 
-Sort the 39 addresses and they fall into six runs. Each run is one load command from [section 3.2](#s-inspect-binary-layout-and-the-load-image).
+Ordena las 39 direcciones y caen en seis corridas. Cada corrida es un load command de [la sección 3.2](#s-inspect-binary-layout-and-the-load-image).
 
-| Where | Addresses | Count | Examples |
+| Dónde | Direcciones | Conteo | Ejemplos |
 |---|---|---|---|
-| load command strings in the header | `0x100000404`, `0x100000490` | 2 | `/usr/lib/dyld`, `/usr/lib/libSystem.B.dylib` |
-| `__TEXT,__cstring`, file 1904 | `0x100000770` to `0x1000007cf` | 10 | `F`, `D`, `C`, `B`, `A`, `usage: ledger <before> <after> [score...]\n`, `change %d%%\n`, `total %d\n`, `score %d grade %s\n`, and one empty string |
-| `LC_DYLD_CHAINED_FIXUPS` import names, file 32768 | `0x100008069` to `0x1000080a7` | 6 | `___stack_chk_fail`, `_atoi`, `_printf` |
-| `LC_DYLD_EXPORTS_TRIE` edge labels, file 32944 | `0x1000080b2` to `0x100008111` | 7 | `_`, `_label`, `grade`, `main`, `percent_change`, `total` |
-| `LC_SYMTAB` string table, file 33304 | `0x10000821a` to `0x1000082a5` | 13 | `__mh_execute_header`, `_grade_label`, `_labels` |
-| `LC_CODE_SIGNATURE` identifier, file 33456 | `0x10000831c` | 1 | `ledger-arm64-O1` |
+| strings de load command en la cabecera | `0x100000404`, `0x100000490` | 2 | `/usr/lib/dyld`, `/usr/lib/libSystem.B.dylib` |
+| `__TEXT,__cstring`, archivo 1904 | `0x100000770` a `0x1000007cf` | 10 | `F`, `D`, `C`, `B`, `A`, `usage: ledger <before> <after> [score...]\n`, `change %d%%\n`, `total %d\n`, `score %d grade %s\n`, y un string vacío |
+| nombres de import de `LC_DYLD_CHAINED_FIXUPS`, archivo 32768 | `0x100008069` a `0x1000080a7` | 6 | `___stack_chk_fail`, `_atoi`, `_printf` |
+| etiquetas de arista de `LC_DYLD_EXPORTS_TRIE`, archivo 32944 | `0x1000080b2` a `0x100008111` | 7 | `_`, `_label`, `grade`, `main`, `percent_change`, `total` |
+| tabla de strings de `LC_SYMTAB`, archivo 33304 | `0x10000821a` a `0x1000082a5` | 13 | `__mh_execute_header`, `_grade_label`, `_labels` |
+| identificador de `LC_CODE_SIGNATURE`, archivo 33456 | `0x10000831c` | 1 | `ledger-arm64-O1` |
 
-The ten in `__cstring` are the program's own text. The section is 95 bytes, and Ghidra's block for it in [section 3.4](#s-analyze-overview) is 96. The block runs to the start of `__const` at `0x1000007d0`. The extra byte at `0x1000007cf` is the alignment pad, and Ghidra defined it as an empty string of length 1. That item is real and harmless, and you will see pads like it in every linked image.
+Los diez en `__cstring` son el texto propio del programa. La sección tiene 95 bytes, y el bloque de Ghidra para ella en [la sección 3.4](#s-analyze-overview) tiene 96. El bloque corre hasta el inicio de `__const` en `0x1000007d0`. El byte extra en `0x1000007cf` es el pad de alineación, y Ghidra lo definió como un string vacío de longitud 1. Ese ítem es real e inofensivo, y verás pads como él en toda imagen linkeada.
 
-The export trie is a prefix tree of the exported names. Its edges carry shared prefixes once. Ghidra's string data therefore holds seven fragments, `_`, `_label`, `_mh_execute_header`, `grade`, `main`, `percent_change`, and `total`, and not the six export names. The string table of `LC_SYMTAB` holds the thirteen full names, which match the `nsyms` of 13. The last string is the code signature's identifier, the output file name that the linker embedded. That is why the capture kit warns that a different output name gives different bytes.
+El trie de exports es un árbol de prefijos de los nombres exportados. Sus aristas llevan los prefijos compartidos una vez. Los datos de string de Ghidra guardan siete fragmentos: `_`, `_label`, `_mh_execute_header`, `grade`, `main`, `percent_change` y `total`, no los seis nombres de export. La tabla de strings de `LC_SYMTAB` guarda los trece nombres completos, que coinciden con los `nsyms` de 13. El último string es el identificador de la firma de código, el nombre del archivo de salida que incrustó el linker. Por eso el kit de captura advierte que un nombre de salida diferente da bytes diferentes.
 
 ```figure
 id: fig-4-7
 kind: structure
-title: the 39 strings of ledger-arm64-O1 by load command
-claim: Ten of the 39 strings are the program's text, and the other 29 are names and paths that the loader and the linker keep in the file.
-caption: Read top to bottom by address. Each row names the load command, the address range, the count, and one example. From capture/out/10-mcp-08-list-strings.json and 04-inspect-macho.json.
+title: los 39 strings de ledger-arm64-O1 por load command
+claim: Diez de los 39 strings son el texto del programa, y los otros 29 son nombres y paths que el loader y el linker guardan en el archivo.
+caption: Lee de arriba abajo por dirección. Cada fila nombra el load command, el rango de direcciones, el conteo y un ejemplo. De capture/out/10-mcp-08-list-strings.json y 04-inspect-macho.json.
 ```
 
-## Strings a function refers to
+## Strings a los que refiere una función
 
-The dossier of `_grade_label` has a `referenced_strings` facet with one item, `F` at `0x100000770`, from the load at `0x1000005c8`. The function does not load `F`. It loads a pointer from `_labels` at `0x100004030`, the 40-byte `__const` in `__DATA_CONST` that holds five pointers to the five labels. Ghidra followed the first pointer and recorded the string behind it, and its `referenced_names` facet lists both `_labels` and `s_F_100000770` from the same instruction. Read a referenced string as a string the function can reach, not as the only one.
+El dossier de `_grade_label` tiene una faceta `referenced_strings` con un ítem, `F` en `0x100000770`, desde la carga en `0x1000005c8`. La función no carga `F`. Carga un puntero desde `_labels` en `0x100004030`, el `__const` de 40 bytes en `__DATA_CONST` que guarda cinco punteros a las cinco etiquetas. Ghidra siguió el primer puntero y registró el string detrás de él. Su faceta `referenced_names` lista tanto `_labels` como `s_F_100000770` desde la misma instrucción. Lee un string referenciado como un string que la función puede alcanzar, no como el único.
 
-In the x86-64 object the same five labels sit in `.rodata.str1.1`, the ten-byte block in [section 3.4](#s-analyze-overview), and `string_count` is 20. [Lesson 32](phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch) reads the ELF string tables that hold the other ten.
+En el objeto x86-64 las mismas cinco etiquetas están en `.rodata.str1.1`, el bloque de diez bytes de [la sección 3.4](#s-analyze-overview), con `string_count` 20. [La lección 32](phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch) lee las tablas de strings de ELF que guardan los otros diez.
 
-## What the inventory cannot prove
+## Lo que el inventario no puede probar
 
-The limit is in the first word of the rule: `defined`. Three kinds of text are not `Data`. A compiler can pack a string into a struct. The analyzer can skip a string without a terminator. A program can build a string at run time. The list has none of them.
+El límite está en la primera palabra de la regla: `defined`. Tres clases de texto no son `Data`. Un compilador puede empaquetar un string dentro de un struct. El analizador puede saltarse un string sin terminador. Un programa puede construir un string en tiempo de ejecución. La lista no tiene ninguno de ellos.
 
-The capture target has none of those, so the 39 items are the whole file. For a target you did not build, treat an absent string as unknown. When you know an address, `read_bytes` returns the bytes and `xrefs` returns who uses them, as the limitation says. [Section 5.2](#s-residual-unknowns-and-coverage) shows how rea records that kind of unknown.
+El objetivo de la captura no tiene ninguno de esos, así que los 39 ítems son todo el archivo. Para un objetivo que no compilaste, trata un string ausente como desconocido. Cuando conoces una dirección, `read_bytes` devuelve los bytes y `xrefs` devuelve quién los usa, como dice la limitation. [La sección 5.2](#s-residual-unknowns-and-coverage) muestra cómo rea registra ese tipo de desconocido.
 
 ```takeaways
-- Sort the string addresses and map each run to a load command before you read the values.
-- Expect symbol names, library paths, trie fragments, and pads in every linked image.
-- Treat an absent string as unknown, then use `read_bytes` on an address you know.
-- Read `referenced_strings` as the text a function reaches through a load. Expect the function to use more.
+- Ordena las direcciones de los strings y mapea cada corrida a un load command antes de leer los valores.
+- Espera nombres de símbolos, paths de biblioteca, fragmentos de trie, y pads en toda imagen linkeada.
+- Trata un string ausente como desconocido, y luego usa `read_bytes` sobre una dirección que conoces.
+- Lee `referenced_strings` como el texto que una función alcanza a través de una carga. Espera que la función use más.
 ```
 
 Sources: capture/out/10-mcp-08-list-strings.json, capture/out/04-inspect-macho.json, capture/out/05-analyze-arm64-O1.json, capture/out/10-mcp-12-analyze-function-grade-label-O1.json, capture/fixtures/ledger-arm64-O1, capture/README.md; rea 6.7.0 at 27dc42d: bridge/ghidra/ReaGhidraBridge.java, src/ghidra/GhidraProviderCapabilities.ts; rea docs/ghidra-provider.md

@@ -1,0 +1,78 @@
+{
+  "lesson": "14-multi-round-trip-requests-and-elicitation",
+  "title": "Multi Round-Trip Requests y elicitation",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Una llamada a una tool necesita que el usuario confirme una acción destructiva antes de que un servidor stateless 2026-07-28 pueda terminarla. ¿Qué ocurre?",
+      "options": [
+        "El servidor se bloquea en el sitio hasta que un worker de fondo resuelve la confirmación por él",
+        "El servidor guarda la llamada en memoria y espera a que un endpoint de confirmación separado sea alcanzado eventualmente",
+        "El servidor termina la llamada con un resultado input_required y el cliente reintenta como una petición nueva",
+        "El servidor abre un stream e impulsa una petición iniciada por el servidor mientras la llamada original permanece abierta"
+      ],
+      "correct": 2,
+      "explanation": "MRTR sustituye a las peticiones iniciadas por el servidor: el servidor termina la llamada original con resultType input_required, y el cliente recoge la entrada y luego reintenta la petición de forma independiente."
+    },
+    {
+      "stage": "check",
+      "question": "Cuando el cliente reintenta un tools/call después de recoger las respuestas listadas en inputRequests, ¿qué debe ser cierto del id JSON-RPC?",
+      "options": [
+        "Se omite por completo porque el reintento se responde en el stream de respuesta original",
+        "Reutiliza el id de la respuesta input_required para que el servidor pueda emparejar su estado",
+        "Lo elige el servidor y lo devuelve al cliente dentro de requestState",
+        "Es un id completamente nuevo, porque el reintento cuenta como una petición independiente"
+      ],
+      "correct": 3,
+      "explanation": "El reintento es una petición completamente independiente, por lo que su id JSON-RPC debe diferir del id usado en la llamada original que recibió input_required."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué está obligado a hacer un cliente con el campo requestState que lleva un resultado input_required?",
+      "options": [
+        "Devolverlo en el reintento exactamente igual, sin inspeccionar ni alterar su contenido",
+        "Fusionarlo con clientInfo para que el servidor pueda leerlo de vuelta de un campo fiable",
+        "Cachearlo junto con la definición de la tool para que llamadas futuras reutilicen el mismo valor",
+        "Decodificarlo localmente para comprobar si el sello de caducidad codificado ya venció"
+      ],
+      "correct": 0,
+      "explanation": "requestState es opaco para el cliente; el cliente debe devolverlo sin cambios en el reintento y no debe analizarlo, inspeccionarlo ni modificarlo de ninguna forma."
+    },
+    {
+      "stage": "check",
+      "question": "¿A qué conjunto de peticiones del cliente puede un servidor responder con un resultado input_required bajo MRTR?",
+      "options": [
+        "Solo a peticiones que ya llevan un valor de progressToken dentro de su bloque _meta",
+        "tools/call, prompts/get y resources/read, y nada más en todo el protocolo",
+        "A cualquier petición del cliente, ya que input_required funciona aquí como una señal de pausa de propósito general",
+        "Solo a server/discover, ya que se trata como el único punto de entrada del protocolo para ello"
+      ],
+      "correct": 1,
+      "explanation": "Los servidores solo pueden enviar InputRequiredResult en tools/call, prompts/get y resources/read; toda otra petición del cliente debe terminar siempre con resultType complete."
+    },
+    {
+      "stage": "post",
+      "question": "El requestState de un reintento lleva una firma válida y no ha caducado, pero se emitió para un principal autenticado distinto del que lo presenta ahora. ¿Qué debe hacer el servidor?",
+      "options": [
+        "Aceptarlo, ya que una firma HMAC intacta ya demuestra que el estado es fiable",
+        "Aceptarlo solo después de pedir al modelo que confirme el principal en texto plano",
+        "Rechazarlo, porque requestState permanece ligado al único principal para el que se emitió",
+        "Aceptarlo una vez y marcar la discrepancia para que un humano la revise en una auditoría posterior"
+      ],
+      "correct": 2,
+      "explanation": "La integridad por sí sola no basta: requestState debe estar ligado al principal autenticado para el que se emitió, y una discrepancia debe rechazarse incluso cuando la firma verifica."
+    },
+    {
+      "stage": "post",
+      "question": "Una tool de despliegue necesita el número de tarjeta de pago del usuario antes de poder continuar. ¿Cómo debería recopilar ese valor bajo 2026-07-28?",
+      "options": [
+        "Saltarse la elicitation y dejar que el modelo infiera un valor verosímil a partir de la conversación",
+        "Colocar la petición dentro de clientInfo para que el cliente pueda precargarla por el modelo",
+        "Enviar una petición elicitation/create en modo form con un requestedSchema para los campos de la tarjeta",
+        "Usar la elicitation en modo URL para que la interacción quede fuera del propio cliente MCP"
+      ],
+      "correct": 3,
+      "explanation": "Los servidores no deben usar el modo form para datos sensibles como credenciales de pago; la elicitation en modo URL mantiene la interacción fuera de banda, de modo que el valor nunca transita por el cliente MCP."
+    }
+  ]
+}

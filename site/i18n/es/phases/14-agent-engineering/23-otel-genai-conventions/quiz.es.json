@@ -1,0 +1,90 @@
+{
+  "lesson": "23-otel-genai-conventions",
+  "title": "OpenTelemetry GenAI Semantic Conventions",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué nombre de span representa una ejecución de un agente en las convenciones de GenAI?",
+      "options": [
+        "invoke_agent (opcionalmente con el sufijo gen_ai.agent.name)",
+        "agent.start",
+        "agent_loop",
+        "run_chain"
+      ],
+      "correct": 0,
+      "explanation": "invoke_agent es el nombre canónico; el atributo con el nombre del agente aparece en el nombre del span cuando está definido."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son las tres categorías de span que define el SIG de GenAI?",
+      "options": [
+        "Frontend, backend, db",
+        "Lectura, escritura, ejecución",
+        "Latencia, error, rendimiento",
+        "Modelo/cliente, agente, herramienta"
+      ],
+      "correct": 3,
+      "explanation": "Las categorías son modelo/cliente (llamadas a LLM), agente (creación/invocación) y herramienta (por cada invocación)."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo un span invoke_agent usa el kind CLIENT en lugar de INTERNAL?",
+      "options": [
+        "Siempre INTERNAL",
+        "CLIENT solo para HTTPS",
+        "Siempre CLIENT",
+        "CLIENT para servicios de agentes remotos (OpenAI Assistants, Bedrock Agents); INTERNAL para frameworks dentro del proceso (LangChain, CrewAI, ReAct local)"
+      ],
+      "correct": 3,
+      "explanation": "Las llamadas a agentes remotos son CLIENT; las ejecuciones de agentes dentro del proceso son INTERNAL."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la regla predeterminada para la captura de contenido (entradas y salidas)?",
+      "options": [
+        "Capturar todo de forma predeterminada",
+        "Las instrumentaciones NO DEBERÍAN capturar de forma predeterminada; la captura es opt-in mediante los atributos gen_ai.*",
+        "Capturar solo en caso de errores",
+        "Capturar solo la salida, nunca la entrada"
+      ],
+      "correct": 1,
+      "explanation": "Tener la captura de contenido desactivada de forma predeterminada protege la información personal identificable (PII) y los secretos; el opt-in es explícito."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué atributo identifica al corpus o almacén consultado en una recuperación?",
+      "options": [
+        "gen_ai.data_source.id",
+        "gen_ai.provider.name",
+        "gen_ai.agent.name",
+        "gen_ai.request.model"
+      ],
+      "correct": 0,
+      "explanation": "gen_ai.data_source.id etiqueta el corpus o almacén de RAG consultado por la recuperación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué recomienda la lección para almacenar el contenido del prompt en producción?",
+      "options": [
+        "Almacenar el contenido externamente (S3, log store) y registrar en su lugar los IDs de referencia en el span",
+        "Capturar los prompts completos en cada span como texto plano",
+        "Cifrar los prompts en los atributos del span",
+        "Nunca almacenar ningún contenido"
+      ],
+      "correct": 0,
+      "explanation": "El almacenamiento externo con IDs de puntero evita que la información de identificación personal (PII) se filtre a trazas que el equipo de operaciones puede leer."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo activas la vista previa experimental estable de las convenciones de GenAI?",
+      "options": [
+        "Pagar por una licencia",
+        "Editar la configuración del colector de OTel",
+        "Establecer OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental",
+        "Recompilar el SDK desde el código fuente"
+      ],
+      "correct": 2,
+      "explanation": "La variable de entorno fija las convenciones experimentales para que los atributos no se renombren de forma silenciosa."
+    }
+  ]
+}

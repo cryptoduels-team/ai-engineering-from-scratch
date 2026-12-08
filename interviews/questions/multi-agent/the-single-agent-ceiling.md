@@ -16,45 +16,45 @@ related: []
 updated: 2026-11-03
 ---
 
-Your single agent does well on small tasks. Pointed at a codebase of 200 files in three languages, with tests that need infrastructure and an external API to research first, it stops making progress. The team proposes a model with a bigger window. What is the ceiling it hit, and would a bigger window remove it?
+Tu agent único lo hace bien en tareas pequeñas. Apuntado a un codebase de 200 archivos en tres lenguajes, con tests que necesitan infraestructura y una API externa que investigar primero, deja de hacer progreso. El equipo propone un modelo con una ventana más grande. ¿Cuál es el techo que golpeó, y una ventana más grande lo quitaría?
 
-## Short answer
+## Respuesta corta
 
-The task exceeds what one loop, one window and one system prompt can carry, and a bigger window only moves one of three limits. Context saturates as tool results pile up, so details from an early turn are gone by turn 30, and one prompt that asks the model to research, code, review and test produces an agent that does each one poorly. One loop reads file A, then B, then C, with no parallelism. The fix for all three is to split the work so that each agent has one job, one window and one prompt.
+La tarea excede lo que un loop, una ventana y un system prompt pueden cargar, y una ventana más grande solo mueve uno de tres límites. El contexto se satura a medida que se acumulan resultados de tools, así que los detalles de un turno temprano se perdieron para el turno 30, y un prompt que le pide al modelo investigar, codear, revisar y testear produce un agent que hace cada una mal. Un loop lee el archivo A, luego B, luego C, sin paralelismo. El arreglo para los tres es dividir el trabajo de modo que cada agent tenga un trabajo, una ventana y un prompt.
 
-## Full answer
+## Respuesta completa
 
-### Three things break
+### Tres cosas se rompen
 
-1. **Context saturation.** Tool results accumulate. By turn 30 the agent has consumed about 150k tokens of file contents, command output and its own reasoning, and the detail from turn 5 is lost. Reading 50 large files can pass a 200k window.
-2. **Role confusion.** A system prompt that says you are a researcher, a coder, a reviewer and a tester produces an agent that half-researches, half-codes and never finishes the review.
-3. **Sequential bottleneck.** The agent reads three files in three serial model calls and three serial tool executions. Nothing runs at the same time.
+1. **Saturación de contexto.** Los resultados de tools se acumulan. Para el turno 30 el agent ha consumido unos 150k tokens de contenido de archivos, salida de comandos y su propio razonamiento, y el detalle del turno 5 se perdió. Leer 50 archivos grandes puede pasar una ventana de 200k.
+2. **Confusión de rol.** Un system prompt que dice que eres investigador, coder, reviewer y tester produce un agent que hace medio investiga, medio codea y nunca termina la revisión.
+3. **Cuello de botella secuencial.** El agent lee tres archivos en tres llamadas a modelo secuenciales y tres ejecuciones de tools secuenciales. Nada corre al mismo tiempo.
 
-### What a bigger window changes
+### Qué cambia una ventana más grande
 
-It delays the first limit and does nothing for the other two. The agent still forgets what it read 40 tool calls ago, because the problem is attention over a long history, not the hard limit. The prompt still asks one model to be four roles. The loop is still serial.
+Retrasa el primer límite y no hace nada por los otros dos. El agent aun olvida lo que leyó hace 40 tool calls, porque el problema es la atención sobre un historial largo, no el límite duro. El prompt aun le pide a un modelo ser cuatro roles. El loop aun es secuencial.
 
-### The split
+### La división
 
-Give each agent one job, one window and one prompt tuned for that job. The researcher reads documents and outputs only the facts needed for implementation. The coder receives those facts and writes code. The reviewer receives the code and finds bugs. The researcher's reading never enters the reviewer's window, because each agent receives only the messages addressed to it.
+Dale a cada agent un trabajo, una ventana y un prompt afinado para ese trabajo. El investigador lee documentos y outputa solo los hechos necesarios para la implementación. El coder recibe esos hechos y escribe código. El reviewer recibe el código y encuentra bugs. La lectura del investigador nunca entra en la ventana del reviewer, porque cada agent recibe solo los mensajes dirigidos a él.
 
-### When to stay single
+### Cuándo quedarse single
 
-The lesson's rule of thumb: a task that takes fewer than 20 tool calls and fits in 100k tokens stays with one agent. Splitting costs more total tokens, adds coordination logic that has its own bugs, and turns debugging from reading one conversation into tracing messages across several.
+La regla práctica de la lección: una tarea que toma menos de 20 tool calls y cabe en 100k tokens se queda con un agent. Dividir cuesta más tokens en total, agrega lógica de coordinación que tiene sus propios bugs, y convierte el debugging de leer una conversación en trazar mensajes a través de varias.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** Which of the three limits does parallelism address? Expected: the sequential bottleneck only, because reading three files at once does not shrink any one window or sharpen any one prompt.
-- **Level 2:** Why does a specialized prompt improve each stage? Expected: a prompt that covers one role can be specific about inputs, outputs and what to ignore, while a prompt for four roles has to be generic.
-- **Level 2:** What is the cost that the split always adds? Expected: more total tokens, because each agent is a separate model call, plus latency and coordination logic.
-- **Level 3:** Where does information get lost in a multi-agent split? Expected: at every agent boundary, where one agent's full context is compressed into a message for the next.
+- **Nivel 1:** ¿Cuál de los tres límites aborda el paralelismo? Esperado: solo el cuello de botella secuencial, porque leer tres archivos a la vez no achica ninguna ventana ni afina ningún prompt.
+- **Nivel 2:** ¿Por qué un prompt especializado mejora cada etapa? Esperado: un prompt que cubre un rol puede ser específico sobre inputs, outputs y qué ignorar, mientras que un prompt para cuatro roles tiene que ser genérico.
+- **Nivel 2:** ¿Cuál es el costo que la división siempre agrega? Esperado: más tokens en total, porque cada agent es una llamada a modelo separada, más la latencia y la lógica de coordinación.
+- **Nivel 3:** ¿Dónde se pierde información en una división multi-agent? Esperado: en cada frontera de agent, donde el contexto completo de un agent se comprime en un mensaje para el siguiente.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "A bigger context window solves it." The window moves one limit and leaves role confusion and the serial loop untouched.
-- "A longer, more detailed system prompt covers the roles." A single prompt that covers four roles is the cause of role confusion, not the cure.
-- "Always split, because specialists are better." Below about 20 tool calls and 100k tokens, the split adds cost and bugs for no gain.
+- "Una ventana de contexto más grande lo resuelve." La ventana mueve un límite y deja la confusión de rol y el loop secuencial intactos.
+- "Un system prompt más largo y detallado cubre los roles." Un prompt único que cubre cuatro roles es la causa de la confusión de rol, no la cura.
+- "Divide siempre, porque los especialistas son mejores." Por debajo de unas 20 tool calls y 100k tokens, la división agrega costo y bugs sin ganancia.
 
-## Taught in
+## Enseñado en
 
-The [why multi-agent lesson](../../../phases/16-multi-agent-and-swarms/01-why-multi-agent/) names the three limits and the rule of thumb for staying single.
+La [lección de por qué multi-agent](../../../phases/16-multi-agent-and-swarms/01-why-multi-agent/) nombra los tres límites y la regla práctica para quedarse single.

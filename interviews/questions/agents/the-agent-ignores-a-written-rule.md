@@ -16,50 +16,50 @@ related: [agents/router-or-manual, agents/rules-the-workbench-can-check]
 updated: 2026-11-03
 ---
 
-A rule says that no migration file may change without an approval. It lives in `docs/database.md`, which `docs/architecture.md` links, which the top-level instructions file links. The root file also says to always use the ORM, while the database document says to write raw SQL in migrations. The agent changed a migration twice this week without asking. Find the causes and fix them in order.
+Una regla dice que ningún archivo de migración puede cambiar sin una aprobación. Vive en `docs/database.md`, que `docs/architecture.md` linkea, que el archivo de instrucciones de nivel superior linkea. El archivo raíz también dice usar siempre el ORM, mientras que el documento de base de datos dice escribir SQL crudo en las migraciones. El agent cambió una migración dos veces esta semana sin preguntar. Encuentra las causas y arréglalas en orden.
 
-## Short answer
+## Respuesta corta
 
-There are three independent causes, and any one of them is enough. The rule is three hops from the router, past the two-hop reachability limit, so the agent never loads it, and it is prose with no check, so nothing refuses the write even when the agent reads it. And the root file conflicts with the database document, and conflicting instructions silently move an agent from asking to guessing. Fix the reach first, make the rule an approval-category rule with a block-severity check, and remove the conflict.
+Hay tres causas independientes, y cualquiera de ellas basta. La regla está a tres saltos del router, más allá del límite de alcanzabilidad de dos saltos, así que el agent nunca la carga, y es prosa sin comprobación, así que nada se niega a la escritura aunque el agent la lea. Y el archivo raíz conflictúa con el documento de base de datos, y las instrucciones conflicting mueven silenciosamente a un agent de preguntar a adivinar. Arregla primero el alcance, haz de la regla una regla de categoría approval con una comprobación de severidad block, y elimina el conflicto.
 
-## Full answer
+## Respuesta completa
 
-### Cause one: reachability
+### Causa uno: alcanzabilidad
 
-The agent should reach any rule in at most two hops from the router. This rule needs three. The router must link every topic document by path, so `docs/database.md` belongs in the router, and the rule itself belongs in `docs/agent-rules.md`, which the agent reads at every startup. A pointer that does not resolve is a worse failure than a missing rule, so check that each path in the router exists, and make a broken link a startup violation.
+El agent debería llegar a cualquier regla en a lo sumo dos saltos desde el router. Esta regla necesita tres. El router debe linkear cada documento de tema por path, así que `docs/database.md` pertenece al router, y la regla en sí pertenece a `docs/agent-rules.md`, que el agent lee en cada arranque. Un puntero que no resuelve es una falla peor que una regla faltante, así que comprueba que cada path en el router exista, y haz de un link roto una violación de arranque.
 
-### Cause two: an aspirational rule
+### Causa dos: una regla aspiracional
 
-"Do not change migrations without approval" is a wish until a check exists. Rewrite it as an approval-category rule with a slug, a one-line description, a `check` that compares the diff against `migrations/**` and looks for an approval record, and `block` severity. The runtime refuses on block. The checker reports it. An override needs a human signature in the audit log.
+"No cambies migraciones sin aprobación" es un deseo hasta que existe una comprobación. Reescríbela como una regla de categoría approval con un slug, una descripción de una línea, un `check` que compare el diff contra `migrations/**` y busque un registro de aprobación, y severidad `block`. El runtime se niega en block. El checker lo reporta. Un override necesita una firma humana en el log de auditoría.
 
-### Cause three: conflicting instructions
+### Causa tres: instrucciones conflicting
 
-The root file requires the ORM everywhere. The database document requires raw SQL inside migration files. The agent cannot satisfy both, and the measured effect of conflicting instructions is a quiet shift from an interactive mode, where the agent asks, to a greedy mode, where it guesses. One measurement in the lesson put the resolve rate at 48.8 percent without the conflict and 28 percent with it. An agent in greedy mode does not ask for approval. Number the priorities instead of stacking them flat, or scope the ORM rule to application code and the SQL rule to migrations so that they no longer overlap.
+El archivo raíz exige el ORM en todas partes. El documento de base de datos exige SQL crudo dentro de los archivos de migración. El agent no puede satisfacer ambas, y el efecto medido de las instrucciones conflicting es un cambio silencioso de un modo interactivo, donde el agent pregunta, a un modo greedy, donde adivina. Una medición en la lección puso la tasa de resolve en 48.8 por ciento sin el conflicto y 28 por ciento con él. Un agent en modo greedy no pide aprobación. Numera las prioridades en vez de apilarlas planas, o acota la regla del ORM al código de aplicación y la regla del SQL a las migraciones para que ya no se solapen.
 
-### The order
+### El orden
 
-1. Move the rule into the rules file and link the database document from the router. Now the agent reads it.
-2. Add the check and the severity. Now the runtime refuses.
-3. Resolve the conflict. Now the agent asks instead of guessing.
-4. Add a workbench lint that fails when the router is over its line budget or references a missing file, so the regression cannot return.
+1. Mueve la regla al archivo de reglas y linkea el documento de base de datos desde el router. Ahora el agent la lee.
+2. Agrega la comprobación y la severidad. Ahora el runtime se niega.
+3. Resuelve el conflicto. Ahora el agent pregunta en vez de adivinar.
+4. Agrega un lint del workbench que falle cuando el router exceda su presupuesto de líneas o referencie un archivo faltante, para que la regresión no pueda volver.
 
-### Prove it
+### Pruébalo
 
-Run the checker over this week's two runs. The rule report must show the approval rule failing on both, with block severity. Then run the agent on a task that touches a migration and confirm that it opens an approval request before the write.
+Corre el checker sobre las dos corridas de esta semana. El reporte de la regla debe mostrar la regla de aprobación fallando en ambas, con severidad block. Luego corre el agent en una tarea que toque una migración y confirma que abre una solicitud de aprobación antes de la escritura.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why does a shorter root file help here? Expected: a short router is read in full on every session and on every pull request review, so a pointer to the database document stays current and reachable.
-- **Level 3:** The team wants to keep the rule in the database document because that is where the context is. What do you do? Expected: keep the explanation there, put the rule and its check in the rules file, and link both from the router, so the rule is two hops away and still has its context.
-- **Level 4:** How would you find two rules that contradict each other before an incident? Expected: a lint that flags two rules whose scopes overlap with different verbs, and a review habit of numbering priorities in the router.
-- **Level 4:** The checker passes in CI, and the agent still edits a migration in a live session. Where is the gap? Expected: the checker runs after the fact, so the same check must also run as a pre-tool hook in the runtime, where it can refuse the write before it happens.
+- **Nivel 3:** ¿Por qué ayuda aquí un archivo raíz más corto? Expected: un router corto se lee completo en cada sesión y en cada revisión de pull request, así que un puntero al documento de base de datos se mantiene al día y alcanzable.
+- **Nivel 3:** El equipo quiere mantener la regla en el documento de base de datos porque ahí está el contexto. ¿Qué haces? Expected: mantén la explicación ahí, pon la regla y su comprobación en el archivo de reglas, y linkea ambos desde el router, para que la regla esté a dos saltos y aún tenga su contexto.
+- **Nivel 4:** ¿Cómo encontrarías dos reglas que se contradicen antes de un incidente? Expected: un lint que marque dos reglas cuyos scopes se solapan con verbos distintos, y un hábito de revisión de numerar prioridades en el router.
+- **Nivel 4:** El checker pasa en CI, y el agent aún edita una migración en una sesión live. ¿Dónde está el hueco? Expected: el checker corre a posteriori, así que la misma comprobación debe correr también como hook pre-tool en el runtime, donde puede negarse a la escritura antes de que ocurra.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Add the rule to the system prompt in capital letters." Emphasis does not add a check, and the conflict in the router still pushes the agent toward guessing.
-- "The model is ignoring instructions, so switch models." The rule was unreachable, uncheckable and contradicted, and a different model meets the same three problems.
-- "Delete the ORM rule, since it caused the conflict." The ORM rule is correct for application code, so scope it rather than delete it.
+- "Agrega la regla al prompt de sistema en mayúsculas." La énfasis no agrega una comprobación, y el conflicto en el router aún empuja al agent a adivinar.
+- "El modelo está ignorando las instrucciones, así que cambia de modelo." La regla era inalcanzable, incomprobable y contradictoria, y un modelo distinto encuentra los mismos tres problemas.
+- "Borra la regla del ORM, ya que causó el conflicto." La regla del ORM es correcta para el código de aplicación, así que acótalala en vez de borrarla.
 
-## Taught in
+## Enseñado en
 
-The [executable constraints lesson](../../../phases/14-agent-engineering/33-instructions-as-executable-constraints/) sets the two-hop rule and the five categories, and the [minimal workbench lesson](../../../phases/14-agent-engineering/32-minimal-agent-workbench/) measures the cost of instructions that contradict each other.
+La [lección de constraints ejecutables](../../../phases/14-agent-engineering/33-instructions-as-executable-constraints/) fija la regla de dos saltos y las cinco categorías, y la [lección del workbench mínimo](../../../phases/14-agent-engineering/32-minimal-agent-workbench/) mide el costo de instrucciones que se contradicen.

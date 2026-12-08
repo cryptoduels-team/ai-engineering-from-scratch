@@ -1,0 +1,78 @@
+{
+  "lesson": "19-transports-and-http-headers",
+  "title": "Los transportes y el contrato de encabezados HTTP",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un equipo debate si Streamable HTTP y stdio necesitan formatos de mensajes MCP distintos. ¿Qué dice la especificación de 2026-07-28?",
+      "options": [
+        "Solo las peticiones Streamable HTTP llevan versión de protocolo y capacidades; las peticiones stdio no.",
+        "Streamable HTTP requiere una versión de JSON-RPC más reciente de la que el transporte stdio puede usar.",
+        "Cada binding de transporte define su propio conjunto privado de métodos y tipos de resultado.",
+        "La semántica de los mensajes es idéntica en todas partes; solo difieren el enmarcado y la entrega de metadatos."
+      ],
+      "correct": 3,
+      "explanation": "La semántica del protocolo es idéntica en todo transporte; stdio y Streamable HTTP solo difieren en cómo se enmarcan los mensajes y en cómo viajan a su lado metadatos como la versión de protocolo y las capacidades."
+    },
+    {
+      "stage": "check",
+      "question": "Un gateway reenvía una petición tools/call cuyo encabezado MCP-Protocol-Version no se ajusta a la versión de protocolo que lleva el _meta del cuerpo de la petición. ¿Qué debe hacer el servidor?",
+      "options": [
+        "Rechazarla con HTTP 400 y un error JSON-RPC HeaderMismatch.",
+        "Acunar un Mcp-Session-Id nuevo para la petición y continuar procesando con normalidad.",
+        "Rechazarla con un UnsupportedProtocolVersionError que nombre las versiones que soporta.",
+        "Confiar en el valor del encabezado y continuar procesando la petición con normalidad."
+      ],
+      "correct": 0,
+      "explanation": "El encabezado MCP-Protocol-Version debe ser igual a la versión de protocolo del _meta del cuerpo de la petición; cuando no coinciden, el servidor rechaza la petición con HTTP 400 y un error JSON-RPC HeaderMismatch (-32020)."
+    },
+    {
+      "stage": "check",
+      "question": "El inputSchema de una tool marca su parámetro region con x-mcp-header fijado a Region, y el argumento de la llamada para region es el valor ASCII simple us-west1. ¿Qué debe contener el encabezado Mcp-Param-Region?",
+      "options": [
+        "Nada en absoluto, porque x-mcp-header solo se aplica al encabezado Mcp-Name.",
+        "El valor simple us-west1, sin cambios, porque no necesita codificación base64 con centinela.",
+        "El valor codificado en base64, porque todo encabezado de parámetro espejado necesita codificación.",
+        "El valor codificado por percent-encoding con escapes de URL, en vez del formato de centinela base64."
+      ],
+      "correct": 1,
+      "explanation": "Los valores de encabezado usan el formato de centinela base64 solo cuando no pueden representarse con seguridad como ASCII simple, como caracteres no ASCII, caracteres de control, espacios en blanco al inicio o final, o un valor que coincida con el patrón de centinela; un valor simple como us-west1 se refleja sin cambios."
+    },
+    {
+      "stage": "check",
+      "question": "Un servidor Streamable HTTP recibe un POST cuyo encabezado Origin no coincide con ningún origin que permita. ¿Qué exige la especificación aquí?",
+      "options": [
+        "Responder 401 Unauthorized, porque Origin se trata como prueba de autenticación.",
+        "Registrar el desajuste pero continuar procesando la petición como si nada.",
+        "Responder 403 Forbidden, porque esto defiende contra ataques de DNS rebinding.",
+        "Aceptarla de todos modos si la petición también lleva un bearer token válido."
+      ],
+      "correct": 2,
+      "explanation": "Los servidores Streamable HTTP validan el encabezado Origin en cada conexión para prevenir ataques de DNS rebinding y responden 403 Forbidden cuando está presente y no está permitido; la validación de Origin es una defensa además de la autenticación, no un sustituto de ella."
+    },
+    {
+      "stage": "post",
+      "question": "Un cliente envía un GET HTTP al endpoint MCP esperando que se abra el antiguo stream de eventos independiente. ¿Cómo responde un servidor moderno de 2026-07-28?",
+      "options": [
+        "Con 404 Not Found, porque GET nunca formó parte de ningún transporte MCP.",
+        "Abriendo un stream SSE y enviando un evento endpoint, como antes.",
+        "Acunando un Mcp-Session-Id nuevo e iniciando una sesión nueva para él.",
+        "Con 405 Method Not Allowed, porque el endpoint moderno solo acepta POST."
+      ],
+      "correct": 3,
+      "explanation": "El transporte Streamable HTTP de 2026-07-28 eliminó el stream GET independiente y las sesiones de protocolo; un servidor moderno responde a un GET o DELETE en el endpoint MCP con 405 Method Not Allowed en vez de abrir el obsoleto stream de eventos HTTP+SSE."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué un POST de notification aceptado devuelve 202 Accepted sin cuerpo, en vez de un resultado JSON-RPC?",
+      "options": [
+        "Porque una notification nunca recibe respuesta JSON-RPC; solo se acusa recibo de su entrega.",
+        "Porque las notifications siempre fallan la validación, así que el servidor no devuelve nada útil.",
+        "Porque el 202 en sí lleva un resultado JSON-RPC cuyo resultType es accepted.",
+        "Porque el cliente ya aprende el resultado solo con el encabezado Mcp-Method."
+      ],
+      "correct": 0,
+      "explanation": "Una notification no tiene id y nunca recibe una respuesta JSON-RPC; el transporte en su lugar acusa recibo de su entrega con HTTP 202 Accepted y sin cuerpo, lo cual es un resultado de nivel de transporte y no un resultado JSON-RPC que lleve un resultType."
+    }
+  ]
+}

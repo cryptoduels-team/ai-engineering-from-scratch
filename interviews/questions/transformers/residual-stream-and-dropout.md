@@ -16,50 +16,50 @@ related: [transformers/pre-norm-vs-post-norm]
 updated: 2026-11-03
 ---
 
-A transformer block has two skip paths, one around attention and one around the feed-forward network. What do they do for training, which of the two sublayers moves information between tokens, and why does a dropout layer placed on the skip path itself break something?
+Un bloque transformer tiene dos rutas de skip, una alrededor de la atención y otra alrededor de la red feed-forward. ¿Qué hacen para el entrenamiento, cuál de las dos subcapas mueve información entre tokens, y por qué una capa de dropout colocada en la ruta de skip misma rompe algo?
 
-## Short answer
+## Respuesta corta
 
-The skip path makes the gradient additive across depth, so its norm stays in scale through a twelve-layer stack instead of shrinking at every layer, and it lets each block learn a small update to a running representation instead of a full replacement. Only attention mixes tokens; the MLP applies the same two layers to every position on its own. Dropout belongs after the attention softmax, on the attention output before the residual add, and after the second linear of the MLP; on the skip path it breaks the identity that carries the gradient, and early stacks that did this trained brittly.
+La ruta de skip hace que el gradiente sea aditivo a través de la profundidad, de modo que su norma se mantiene en escala a través de un stack de doce capas en vez de encogerse en cada capa, y deja que cada bloque aprenda una actualización pequeña a una representación en marcha en vez de un reemplazo completo. Solo la atención mezcla tokens; el MLP aplica las mismas dos capas a cada posición por su cuenta. El dropout pertenece después del softmax de la atención, en la salida de la atención antes del residual add, y después del segundo lineal del MLP; en la ruta de skip rompe la identidad que porta el gradiente, y los stacks tempranos que hicieron esto entrenaban con fragilidad.
 
-## Full answer
+## Respuesta completa
 
-### The block as a function
+### El bloque como función
 
-A decoder block takes a tensor of shape `(batch, sequence, embedding)` and returns the same shape. Inside, two sublayers do the work:
+Un bloque de decoder recibe un tensor de forma `(batch, sequence, embedding)` y devuelve la misma forma. Adentro, dos subcapas hacen el trabajo:
 
 ```text
 x = x + attention(norm(x))
 x = x + mlp(norm(x))
 ```
 
-Each line is an additive update to the stream that flows top to bottom through every block. The lesson calls that tensor the residual stream.
+Cada línea es una actualización aditiva al stream que fluye de arriba a abajo a través de cada bloque. La lección llama a ese tensor el residual stream.
 
-### Why the additive path matters
+### Por qué importa la ruta aditiva
 
-Without the skip path, gradients vanish past about six layers. With it, the gradient of the loss with respect to an early layer has a direct term that does not pass through the sublayers, so depth adds terms instead of multiplying attenuations. The second effect is representational: a block does not have to reproduce its input; it adds what it learned.
+Sin la ruta de skip, los gradientes se desvanecen pasadas unas seis capas. Con ella, el gradiente de la pérdida con respecto a una capa temprana tiene un término directo que no pasa por las subcapas, así que la profundidad suma términos en vez de multiplicar atenuaciones. El segundo efecto es representacional: un bloque no tiene que reproducir su input; agrega lo que aprendió.
 
-### Who talks to whom
+### Quién le habla a quién
 
-Attention is the only place tokens exchange information. The MLP is position-wise: the same weights apply to every token independently, with a hidden width of four times the embedding width and a GELU in the classic block. The modern block uses SwiGLU, three matrices at about 2.6 times the width so that the parameter count matches the old four-times MLP, and it drops the bias terms.
+La atención es el único lugar donde los tokens intercambian información. El MLP es position-wise: los mismos pesos se aplican a cada token independientemente, con un ancho hidden de cuatro veces el ancho del embedding y una GELU en el bloque clásico. El bloque moderno usa SwiGLU, tres matrices a unas 2.6 veces el ancho para que el conteo de parámetros matchee el MLP viejo de cuatro veces, y suelta los términos de bias.
 
-### Dropout on the branches, never on the identity
+### Dropout en las ramas, nunca en la identidad
 
-Attention dropout after the softmax, residual dropout on the attention output, and residual dropout after the second linear of the MLP. Dropout applied to the identity term randomly removes part of it, and the gradient path that made depth tractable is no longer reliable.
+Dropout de la atención después del softmax, dropout residual en la salida de la atención, y dropout residual después del segundo lineal del MLP. El dropout aplicado al término de identidad remueve parte de él al azar, y la ruta de gradiente que hacía tractable la profundidad deja de ser confiable.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Which sublayer would you remove if the model only needed per-token transformations? Expected: attention; the MLP never looks across positions.
-- **Level 3:** Why does the modern FFN use an expansion of about 2.6 instead of 4? Expected: SwiGLU has three weight matrices, so 2.6 times the width matches the parameter count of the two-matrix MLP at 4 times.
-- **Level 3:** Why do modern stacks drop the bias terms in the linear layers? Expected: the lesson reports a slight perplexity improvement and a smaller model.
-- **Level 4:** A reviewer wants to regularize a small model by dropping out the identity term. Your answer? Expected: no; keep dropout on the branch outputs, because the additive identity is what lets the gradient reach early layers.
+- **Nivel 2:** ¿Qué subcapa removerías si el modelo solo necesitara transformaciones por token? Esperado: la atención; el MLP nunca mira a través de las posiciones.
+- **Nivel 3:** ¿Por qué la FFN moderna usa una expansión de ~2.6 en vez de 4? Esperado: SwiGLU tiene tres matrices de peso, así que 2.6 veces el ancho matchea el conteo de parámetros del MLP de dos matrices a 4 veces.
+- **Nivel 3:** ¿Por qué los stacks modernos sueltan los términos de bias en las capas lineales? Esperado: la lección reporta una ligera mejora de perplejidad y un modelo más pequeño.
+- **Nivel 4:** Un revisor quiere regularizar un modelo pequeño haciendo dropout del término de identidad. ¿Tu respuesta? Esperado: no; mantén el dropout en las salidas de las ramas, porque la identidad aditiva es lo que deja que el gradiente alcance las capas tempranas.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The skip path exists to keep the output shape equal to the input shape." The shape would match anyway; the skip path is about gradient flow and additive updates.
-- "Dropout anywhere inside the block is equivalent." Dropout on the identity term damages the gradient path; dropout on the branch outputs does not.
-- "The feed-forward network mixes information between tokens." It applies the same MLP to each position alone; mixing happens only in attention.
+- "La ruta de skip existe para mantener la salida igual a la forma del input." La forma matchearía de todos modos; la ruta de skip trata sobre el flujo del gradiente y las actualizaciones aditivas.
+- "Dropout en cualquier parte del bloque es equivalente." El dropout en el término de identidad daña la ruta del gradiente; el dropout en las salidas de las ramas no.
+- "La red feed-forward mezcla información entre tokens." Aplica el mismo MLP a cada posición sola; el mezclado pasa solo en la atención.
 
-## Taught in
+## Enseñado en
 
-The [full transformer lesson](../../../phases/07-transformers-deep-dive/05-full-transformer/) names the six pieces of the block, and the [block capstone](../../../phases/19-capstone-projects/34-transformer-block/) explains the residual stream and the dropout placement.
+La [lección del transformer completo](../../../phases/07-transformers-deep-dive/05-full-transformer/) nombra las seis piezas del bloque, y el [capstone del bloque](../../../phases/19-capstone-projects/34-transformer-block/) explica el residual stream y el placement del dropout.

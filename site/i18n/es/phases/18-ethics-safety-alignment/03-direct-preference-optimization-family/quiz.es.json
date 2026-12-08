@@ -1,0 +1,78 @@
+{
+  "lesson": "03-direct-preference-optimization-family",
+  "title": "The Direct Preference Optimization Family",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué DPO puede omitir el entrenamiento de un modelo de recompensa explícito?",
+      "options": [
+        "Los datos de preferencia no requieren una recompensa escalar",
+        "DPO entrena implícitamente su propio modelo de recompensa en un segundo bucle de optimización",
+        "El óptimo cerrado de RLHF permite expresar la recompensa como un log-ratio de políticas, que se sustituye en la pérdida de Bradley-Terry",
+        "Las preferencias de Bradley-Terry resultan invariantes a la función de recompensa"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué modo de fallo aborda principalmente IPO (Azar et al., 2024) en DPO?",
+      "options": [
+        "La necesidad de datos emparejados",
+        "La dependencia de una política de referencia",
+        "El sesgo de longitud de la respuesta elegida",
+        "Brecha implícita de recompensa no acotada a partir de probabilidades de preferencia muy pequeñas"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo recurrirías a KTO en lugar de DPO?",
+      "options": [
+        "Cuando tienes etiquetas individuales no emparejadas (deseable / indeseable) y quieres usar utilidades de aversión a la pérdida",
+        "Cuando solo tienes datos emparejados con márgenes amplios",
+        "Cuando debes garantizar una deriva nula de la recompensa implícita",
+        "Cuando quieres eliminar por completo la penalización KL"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué propiedad es exclusiva de SimPO en comparación con DPO?",
+      "options": [
+        "Elimina la política de referencia y normaliza la log-verosimilitud por la longitud de la secuencia",
+        "Usa una pérdida de odds-ratio con NLL",
+        "Reemplaza la log-sigmoide de Bradley-Terry por un mapeo identidad",
+        "Mantiene la política de referencia y añade un margen"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es el problema de la 'respuesta elegida degradada' en DPO que aborda BPO?",
+      "options": [
+        "La respuesta elegida se muestrea con baja probabilidad durante la inferencia",
+        "La respuesta elegida se vuelve más larga que la rechazada",
+        "DPO puede reducir la log-probabilidad absoluta de la respuesta elegida siempre que la log-probabilidad de la rechazada caiga más rápido",
+        "La respuesta elegida no está presente en el soporte de la política de referencia"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Rafailov et al. (NeurIPS 2024), sobre las leyes de escala de los algoritmos de alineación directa, muestran:",
+      "options": [
+        "DPO sobreoptimiza, pero IPO y SimPO no",
+        "Los DAA eliminan Goodhart por diseño",
+        "La sobreoptimización desaparece cuando los datos emparejados superan los 100 000 ejemplos",
+        "Los DAA presentan la misma forma de sobreoptimización de pico y colapso de Gao et al. en la recompensa dorada"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

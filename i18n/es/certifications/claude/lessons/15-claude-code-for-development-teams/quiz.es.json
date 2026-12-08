@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el propósito más fuerte de un CLAUDE.md de proyecto?",
+      "options": [
+        "Registrar valores de entorno del proyecto, incluidos los secretos necesarios por los comandos de desarrollo habituales",
+        "Actuar como un contrato compacto de incorporación con comandos, estructura y restricciones no evidentes",
+        "Sustituir las pruebas deterministas y los hooks por reglas de repositorio en lenguaje natural más fuertes",
+        "Almacenar referencias de API completas para que cada sesión pueda trabajar sin abrir otros archivos"
+      ],
+      "correct": 1,
+      "explanation": "Una guía de proyecto esbelta ofrece hechos repetidos del repositorio y rutas a fuentes más profundas sin consumir cada sesión con un manual."
+    },
+    {
+      "stage": "check",
+      "question": "Un desarrollador quiere que Claude Code aplique ediciones de archivos sin pedirlo, mientras que otros comandos del terminal sigan requiriendo aprobación. ¿Qué modo de permisos coincide con ese límite?",
+      "options": [
+        "default",
+        "bypassPermissions",
+        "acceptEdits",
+        "dontAsk"
+      ],
+      "correct": 2,
+      "explanation": "acceptEdits elimina la aprobación por edición pero preserva las comprobaciones de permiso para otros comandos. No autoriza publicar, desplegar ni trabajo arbitrario de shell."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué deben revisarse la configuración del equipo y los hooks como si fueran código?",
+      "options": [
+        "Afectan al comportamiento local de los desarrolladores pero no pueden alterar la ejecución headless o automatizada",
+        "Solo los hooks ejecutables pueden cambiar permisos o fronteras de confianza",
+        "Son seguros cuando se versionan porque el historial del repositorio proporciona un rollback automático",
+        "Pueden cambiar permisos, herramientas, ejecución y fronteras de confianza"
+      ],
+      "correct": 3,
+      "explanation": "La configuración puede conceder comportamiento de shell, sistema de archivos, red, MCP y ciclo de vida. Un archivo de configuración mal analizado puede crear un comportamiento efectivo inseguro."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo debe un hook de comando devolver una denegación estructurada de PermissionRequest?",
+      "options": [
+        "Exit 0 con una decisión JSON de PermissionRequest en hookSpecificOutput",
+        "Exit 1 e imprimir la decisión JSON a stderr para que la semántica de fallo normal de Unix bloquee la solicitud",
+        "Exit 0 con texto plano en stdout y depender del texto para anular las reglas de denegación coincidentes",
+        "Exit 2 e imprimir la decisión JSON a stdout para que Claude Code parsee y aplique ambas señales"
+      ],
+      "correct": 0,
+      "explanation": "El control estructurado requiere exit 0 y stdout solo JSON. Exit 2 es una ruta de bloqueo separada que usa stderr; el JSON impreso junto a ella se ignora."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué diseño de CI es el más seguro para la revisión automatizada de pull requests?",
+      "options": [
+        "Un plugin de revisión fijado con todas las herramientas disponibles activadas dentro del directorio de trabajo principal",
+        "Permisos mínimos, checkout aislado, ejecución acotada, artefacto estructurado y revisión humana",
+        "Acceso de solo lectura al repositorio más secretos de producción para pruebas de integración en cambios de forks",
+        "Un token de escritura, red abierta y merge directo cuando los checks pasan"
+      ],
+      "correct": 1,
+      "explanation": "La ejecución headless elimina la supervisión interactiva, por lo que los límites de capacidad, tiempo, tokens, red y acciones públicas deben hacerse más estrictos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué distingue el Code Review gestionado de Anthropic del GitHub Action oficial de Claude Code?",
+      "options": [
+        "El Code Review gestionado puede leer la guía del repositorio, mientras que el Action no puede cargar CLAUDE.md ni Skills",
+        "El Code Review gestionado se convierte automáticamente en un check requerido de GitHub, mientras que el Action solo puede dejar comentarios opcionales",
+        "El Code Review gestionado está hospedado; el Action se ejecuta en un workflow propiedad del repositorio",
+        "El Code Review gestionado es solo para repositorios privados, mientras que el Action está limitado a repositorios públicos"
+      ],
+      "correct": 2,
+      "explanation": "El Code Review gestionado se ejecuta en la infraestructura de Anthropic e informa hallazgos sin aprobar ni bloquear. El Action oficial se ejecuta dentro del workflow del equipo, donde se configuran permisos, desencadenantes, herramientas y secretos del repositorio."
+    }
+  ]
+}

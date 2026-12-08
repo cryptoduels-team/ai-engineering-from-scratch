@@ -1,0 +1,90 @@
+{
+  "lesson": "21-computer-use-agents",
+  "title": "Computer Use: Claude, OpenAI CUA, Gemini",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué entrada recibe Claude computer use y qué emite?",
+      "options": [
+        "Capturas de pantalla como entrada (basado en visión), comandos de teclado/ratón como salida",
+        "Árbol de accesibilidad como entrada, comandos de teclado/ratón como salida",
+        "DOM XML como entrada, JavaScript como salida",
+        "JSON como entrada, SQL como salida"
+      ],
+      "correct": 0,
+      "explanation": "Claude lee píxeles y emite acciones de teclado/ratón; no se utiliza la API de accesibilidad del sistema operativo."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la característica de seguridad distintiva de Gemini 2.5 Computer Use?",
+      "options": [
+        "Un servicio de seguridad por paso que evalúa cada acción antes de ejecutarla y rechaza las que no son seguras",
+        "Modo de solo lectura de forma predeterminada",
+        "Reglas WAF fijas en el código",
+        "CAPTCHAs obligatorios"
+      ],
+      "correct": 0,
+      "explanation": "Gemini 2.5 Computer Use incluye un clasificador de seguridad por paso como característica definitoria."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué identifica la lección como entrada no confiable en los tres modelos?",
+      "options": [
+        "Nada; todo es confiable",
+        "Solo las respuestas HTTPS",
+        "Capturas de pantalla, texto del DOM, salidas de herramientas, contenido de PDF, cualquier contenido recuperado",
+        "Solo el contenido de los PDF"
+      ],
+      "correct": 2,
+      "explanation": "Solo las instrucciones directas del usuario cuentan como permiso; todo lo demás no es confiable."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué cifras de OSWorld / WebArena cita la lección para OpenAI CUA en su lanzamiento?",
+      "options": [
+        "Cifras no reportadas",
+        "OSWorld 99%, WebArena 99%",
+        "OSWorld 0%, WebArena 0%",
+        "OSWorld 38.1%, WebArena 58.1%, WebVoyager 87%"
+      ],
+      "correct": 3,
+      "explanation": "Esas fueron las cifras de lanzamiento citadas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál patrón de defensa NO está en la lista de convergencia de 2026?",
+      "options": [
+        "Lista permitida/lista bloqueada de destinos de navegación",
+        "Clasificador de seguridad por paso",
+        "Intervención humana para acciones sensibles",
+        "Hacer clic automático en los diálogos para ahorrar tiempo"
+      ],
+      "correct": 3,
+      "explanation": "Hacer clic automático en los diálogos es lo contrario de seguro; la lección recomienda una confirmación explícita."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es el principal ataque que la lección destaca contra los agentes de uso de la computadora?",
+      "options": [
+        "Interrupciones de red",
+        "Retraso en las actualizaciones del sistema operativo",
+        "Renderizado lento",
+        "Una página o un PDF malicioso que incrusta instrucciones en el contenido recuperado y que el modelo interpreta como intención del usuario"
+      ],
+      "correct": 3,
+      "explanation": "Confiar en las capturas de pantalla o en el texto del DOM como si fueran permiso es el fallo canónico de la inyección indirecta de prompt."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo se recomienda específicamente la confirmación con intervención humana?",
+      "options": [
+        "Nunca",
+        "En acciones sensibles como inicio de sesión, compra o eliminación de archivos",
+        "Solo cuando el modelo lo pide",
+        "En navegación de solo lectura"
+      ],
+      "correct": 1,
+      "explanation": "Las acciones sensibles (dinero, exposición de datos, inicios de sesión nuevos) requieren una confirmación humana explícita."
+    }
+  ]
+}

@@ -1,15 +1,15 @@
-## Why the output equals the target
+## Por qué la salida coincide con el objetivo
 
-Take one draft token. Token $x$ comes out in two ways. The draft proposes $x$ and the rule accepts it, with probability $q(x) \min(1, p(x)/q(x)) = \min(p(x), q(x))$. Or the rule rejects the draft token, with probability $1 - \alpha$, and the residual gives $x$. The residual is $\max(0, p(x) - q(x)) / (1 - \alpha)$, because the sum of $\max(0, p - q)$ is $1 - \alpha$. The sum of the two terms is $\min(p, q) + \max(0, p - q) = p(x)$. The check on the exact distribution tests this identity.
+Toma un token del borrador. El token $x$ sale de dos maneras. El borrador propone $x$ y la regla lo acepta, con probabilidad $q(x) \min(1, p(x)/q(x)) = \min(p(x), q(x))$. O la regla rechaza el token del borrador, con probabilidad $1 - \alpha$, y la residual da $x$. La residual es $\max(0, p(x) - q(x)) / (1 - \alpha)$, porque la suma de $\max(0, p - q)$ es $1 - \alpha$. La suma de los dos términos es $\min(p, q) + \max(0, p - q) = p(x)$. La comprobación de la distribución exacta verifica esta identidad.
 
-## The speed
+## La velocidad
 
-Each step calls the target model once and gives from 1 to $\gamma + 1$ tokens. With independent acceptances at rate $\alpha$, the mean is $(1 - \alpha^{\gamma + 1}) / (1 - \alpha)$. A draft that is close to the target gives a high $\alpha$. The paper shows that $\alpha$ is also $1 - \frac{1}{2} \lVert p - q \rVert_1$, one minus the total variation distance.
+Cada paso llama al modelo objetivo una vez y da de 1 a $\gamma + 1$ tokens. Con aceptaciones independientes a tasa $\alpha$, la media es $(1 - \alpha^{\gamma + 1}) / (1 - \alpha)$. Un borrador cercano al objetivo da una $\alpha$ alta. El paper muestra que $\alpha$ también es $1 - \frac{1}{2} \lVert p - q \rVert_1$, uno menos la distancia de variación total.
 
-## The names of p and q
+## Los nombres de p y q
 
-This problem uses the letters of the paper: $p$ for the target and $q$ for the draft. The lesson code uses the opposite letters. The rule is the same.
+Este problema usa las letras del paper: $p$ para el objetivo y $q$ para el borrador. El código de la lección usa las letras opuestas. La regla es la misma.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The lessons on Medusa and EAGLE replace the separate draft model with extra heads on the target model. The verify step stays the same.
+Las lecciones de Medusa y EAGLE reemplazan el modelo borrador separado por cabezales extra en el modelo objetivo. El paso de verificación se queda igual.

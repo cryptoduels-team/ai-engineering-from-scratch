@@ -3,21 +3,21 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const rows = [
-  { seen: '503 after 5.06 s', body: ['no worker has room for the actor'], cause: 'the pool is full', why: ['every worker is reserved'], hue: 'violet', fix: 'free a worker', how: ['suspend, or add workers'] },
-  { seen: '503 in 0.07 s', body: ['AssignWorker prerequisite not met'], cause: 'actor is CRASHED', why: ['only SUSPENDED resumes'], hue: 'amber', fix: 'revert the actor', how: ['kubectl ate revert actor'] },
-  { seen: '500 in 0.08 s', body: ['error resuming actor lab-c/x1'], cause: 'node copy is gone', why: ['lost before the upload'], hue: 'teal', fix: 'revert the actor', how: ['recent calls are lost'] },
-  { seen: 'timeout, then 500', body: ['error resuming actor lab-e/e-run'], cause: 'Postgres is away', why: ['the row is not readable'], hue: 'teal', fix: 'restore the database', how: ['resumes lag 27 s'] },
-  { seen: '503 after 3 to 5 s', body: ['actor lab-e/e-run unavailable'], cause: 'no ate-api-server', why: ['the router got no answer'], hue: 'blue', fix: 'check its pods', how: ['then check Postgres'] },
-  { seen: '503 in 0.06 s', body: ['upstream connect error', 'reason: connection termination'], cause: 'the process exited', why: ['state stays RUNNING'], hue: 'green', fix: 'suspend, then revert', how: ['use --mode sync'] },
+  { seen: '503 tras 5.06 s', body: ['no worker has room for the actor'], cause: 'pool lleno', why: ['cada worker reservado'], hue: 'violet', fix: 'libera un worker', how: ['suspend, o añade workers'] },
+  { seen: '503 en 0.07 s', body: ['AssignWorker prerequisite not met'], cause: 'actor CRASHED', why: ['solo SUSPENDED reanuda'], hue: 'amber', fix: 'revierte el actor', how: ['kubectl ate revert actor'] },
+  { seen: '500 en 0.08 s', body: ['error resuming actor lab-c/x1'], cause: 'copia node fuera', why: ['perdida antes del upload'], hue: 'teal', fix: 'revierte el actor', how: ['llamadas post se pierden'] },
+  { seen: 'timeout, luego 500', body: ['error resuming actor lab-e/e-run'], cause: 'Postgres fuera', why: ['la fila no es legible'], hue: 'teal', fix: 'restaura la database', how: ['resumes tardan 27 s'] },
+  { seen: '503 tras 3 a 5 s', body: ['actor lab-e/e-run unavailable'], cause: 'sin ate-api-server', why: ['router sin respuesta'], hue: 'blue', fix: 'revisa sus pods', how: ['luego revisa Postgres'] },
+  { seen: '503 en 0.06 s', body: ['upstream connect error', 'reason: connection termination'], cause: 'proceso salió', why: ['estado queda RUNNING'], hue: 'green', fix: 'suspend, luego revert', how: ['usa --mode sync'] },
 ];
 
 module.exports = figure('fig-8-3', {
   height: 420,
-  title: 'From a failed request to its cause',
-  desc: 'Six failed requests in rows. Each row gives the status code, the delay, and the body that the client saw, then the cause that our runs proved, then the fix. Two rows have a 500 and four have a 503, and the delay and the body tell them apart.',
+  title: 'De una request fallida a su causa',
+  desc: 'Seis requests fallidas en filas. Cada fila da el status code, el delay, y el body que vio el client, luego la causa que probaron nuestras runs, y luego el fix. Dos filas tienen un 500 y cuatro tienen un 503, y el delay y el body las distinguen.',
 }, f => {
-  f.kicker(20, 20, 'the client saw');
-  f.kicker(262, 20, 'cause');
+  f.kicker(20, 20, 'lo que vio el client');
+  f.kicker(262, 20, 'causa');
   f.kicker(450, 20, 'fix');
   rows.forEach((row, index) => {
     const y = 30 + index * 64;

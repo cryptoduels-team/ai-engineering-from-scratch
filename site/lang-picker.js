@@ -24,13 +24,15 @@
     return !!code && code !== 'en' && LANGS.some(function (l) { return l.code === code; });
   }
   function current() {
-    if (isCertificationLesson()) return 'en';
+    // Native-Spanish fork: certification lessons render in Spanish by default.
+    if (isCertificationLesson()) return 'es';
     var q = new URLSearchParams(location.search).get('lang');
     if (supported(q)) return q;
     if (applied) return applied;
     var saved = '';
     try { saved = localStorage.getItem('lang') || ''; } catch (_) {}
-    return supported(saved) ? saved : 'en';
+    // This fork ships in Spanish: when the visitor has no saved language, default to 'es'.
+    return supported(saved) ? saved : (supported('es') ? 'es' : 'en');
   }
   function nativeOf(code) {
     for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === code) return LANGS[i].native;
@@ -232,7 +234,7 @@
   function init() {
     var host = document.getElementById('langPicker');
     if (isCertificationLesson()) {
-      applyDir('en');
+      applyDir('es');
       if (host) host.hidden = true;
       return;
     }

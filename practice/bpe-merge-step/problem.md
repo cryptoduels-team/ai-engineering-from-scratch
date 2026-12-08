@@ -1,43 +1,43 @@
-Byte-Pair Encoding builds a tokenizer vocabulary from a corpus. It counts how often each pair of adjacent symbols occurs. It merges the most frequent pair into a new symbol. Then it repeats. The merge list that this loop makes is the tokenizer that a language model reads its text with.
+Byte-Pair Encoding construye el vocabulario de un tokenizador a partir de un corpus. Cuenta con qué frecuencia aparece cada par de símbolos adyacentes. Fusiona el par más frecuente en un símbolo nuevo. Luego repite. La lista de fusiones que este bucle produce es el tokenizador con el que un modelo de lenguaje lee su texto.
 
-## Task
+## Tarea
 
-The corpus is a dict. Each key is a word as a tuple of integer symbol ids. Each value is the number of times the word occurs.
+El corpus es un dict. Cada clave es una palabra como tupla de ids de símbolos enteros. Cada valor es el número de veces que aparece la palabra.
 
-Write four functions.
+Escribe cuatro funciones.
 
-1. `count_pairs(units)` returns a dict from each adjacent pair `(a, b)` to its count. A pair in a word adds the frequency of the word. Pairs do not cross from one word to the next.
-2. `best_pair(pairs)` returns the pair with the highest count. When two or more pairs have the highest count, return the smallest pair in tuple order. For example, `(2, 9)` is smaller than `(5, 1)`. When `pairs` is empty, return `None`.
-3. `apply_merge(symbols, pair, new_id)` returns a tuple in which each occurrence of `pair` is replaced by `new_id`. Scan from left to right. After a match, continue after the second symbol of the match, so two matches never share a symbol.
-4. `train(units, num_merges, first_id=256)` runs up to `num_merges` merge steps. Each step counts the pairs, picks the best pair and merges it in every word. Merge number $i$, from 0, gets the id `first_id + i`. Stop early when there are no pairs or when the best pair has a count less than 2.
+1. `count_pairs(units)` devuelve un dict que lleva de cada par adyacente `(a, b)` a su contador. Un par en una palabra añade la frecuencia de la palabra. Los pares no cruzan de una palabra a la siguiente.
+2. `best_pair(pairs)` devuelve el par con el contador más alto. Cuando dos o más pares tienen el contador más alto, devuelve el par menor en orden de tuplas. Por ejemplo, `(2, 9)` es menor que `(5, 1)`. Cuando `pairs` está vacío, devuelve `None`.
+3. `apply_merge(symbols, pair, new_id)` devuelve una tupla en la que cada aparición de `pair` se reemplaza por `new_id`. Recorre de izquierda a derecha. Tras una coincidencia, continúa después del segundo símbolo de la coincidencia, así que dos coincidencias nunca comparten un símbolo.
+4. `train(units, num_merges, first_id=256)` ejecuta hasta `num_merges` pasos de fusión. Cada paso cuenta los pares, elige el mejor par y lo fusiona en cada palabra. La fusión número $i$, contando desde 0, recibe el id `first_id + i`. Para antes de tiempo cuando no hay pares o cuando el mejor par tiene un contador menor que 2.
 
-`train` returns a tuple `(merges, units)`. `merges` is a list of `(pair, new_id)` tuples in training order. `units` is the merged corpus as a new dict.
+`train` devuelve una tupla `(merges, units)`. `merges` es una lista de tuplas `(pair, new_id)` en orden de entrenamiento. `units` es el corpus fusionado como dict nuevo.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `units` | dict of tuple of int to int | any number of words | each word as a tuple of symbol ids, mapped to its frequency |
-| `pairs` | dict of tuple to int | any size | pair counts, as `count_pairs` returns them |
-| `symbols` | tuple of int | length 0 or more | one word |
-| `pair` | tuple of two int | `(a, b)` | the pair to merge |
-| `new_id` | int | scalar | the id of the merged symbol |
-| `num_merges` | int | scalar | the largest number of merges, 0 or more |
-| `first_id` | int | scalar | the id of the first merge |
+| `units` | dict de tupla de int a int | cualquier número de palabras | cada palabra como tupla de ids de símbolos, mapeada a su frecuencia |
+| `pairs` | dict de tupla a int | cualquier tamaño | contadores de pares, como los devuelve `count_pairs` |
+| `symbols` | tupla de int | longitud 0 o más | una palabra |
+| `pair` | tupla de dos int | `(a, b)` | el par a fusionar |
+| `new_id` | int | escalar | el id del símbolo fusionado |
+| `num_merges` | int | escalar | el máximo número de fusiones, 0 o más |
+| `first_id` | int | escalar | el id de la primera fusión |
 
-- `count_pairs` returns a dict from pair tuples to int.
-- `best_pair` returns a tuple of two int, or `None`.
-- `apply_merge` returns a tuple of int.
-- `train` returns a tuple `(list of (pair, int), dict)`.
+- `count_pairs` devuelve un dict de tuplas de par a int.
+- `best_pair` devuelve una tupla de dos int, o `None`.
+- `apply_merge` devuelve una tupla de int.
+- `train` devuelve una tupla `(lista de (par, int), dict)`.
 
-## Constraints
+## Restricciones
 
-- Up to 100 words, each of length 0 to 20. Frequencies are 1 or more.
-- `new_id` and the ids from `first_id` do not occur in the corpus before the merge.
-- Do not change the input dict or the input tuples.
-- Use Python and the standard library. numpy is available.
+- Hasta 100 palabras, cada una de longitud 0 a 20. Las frecuencias son 1 o más.
+- `new_id` y los ids desde `first_id` no aparecen en el corpus antes de la fusión.
+- No cambies el dict de entrada ni las tuplas de entrada.
+- Usa Python y la biblioteca estándar. numpy está disponible.
 
-## Examples
+## Ejemplos
 
 ```python
 units = {(1, 2, 3): 5, (1, 2): 3, (2, 3, 2, 3): 2}
@@ -66,4 +66,4 @@ train(words, 4)
  {(259,): 5, (259, 101, 114): 2, (110, 101, 119, 257): 6, (119, 105, 100, 257): 3})
 ```
 
-In the first step, `(101, 115)` and `(115, 116)` both have count 9. The smaller pair `(101, 115)` wins the tie.
+En el primer paso, `(101, 115)` y `(115, 116)` tienen ambos contador 9. El par menor `(101, 115)` gana el desempate.

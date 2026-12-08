@@ -4,7 +4,7 @@
   "examCode": "MCPA",
   "credential": "Model Context Protocol Associate",
   "shortName": "MCP Associate",
-  "level": "Foundational",
+  "level": "Fundamentos",
   "accent": "blue",
   "badge": {
     "imageUrl": "https://training.linuxfoundation.org/wp-content/uploads/2026/06/MCPA_Badge-1.png",
@@ -12,14 +12,14 @@
     "height": 300,
     "shape": "square"
   },
-  "summary": "Prove you understand how the Model Context Protocol works: its hosts, clients, servers, and tools, the message flow and primitives that connect them, and the trust boundaries that keep the connection safe.",
-  "audience": "AI engineers, platform engineers, and AI governance professionals who connect agents to external systems and need to reason about how the protocol works and how its components communicate.",
+  "summary": "Demuestra que entiendes cómo funciona el Model Context Protocol: sus hosts, clientes, servidores y herramientas, el flujo de mensajes y las primitivas que los conectan, y los límites de confianza que mantienen la conexión segura.",
+  "audience": "Ingenieros de IA, ingenieros de plataformas y profesionales de gobernanza de IA que conectan agentes a sistemas externos y necesitan razonar sobre cómo funciona el protocolo y cómo se comunican sus componentes.",
   "recommendedExperience": [
-    "Foundational knowledge of JSON-RPC or a similar message-based protocol",
-    "Experience calling LLM APIs such as OpenAI, Anthropic, or a local model",
-    "Understanding of agentic patterns such as tool use and the think-act-observe loop",
-    "Basic security literacy: API keys, OAuth 2.1, token handling, and authentication headers",
-    "Ability to read an MCP server manifest and its capability definitions"
+    "Conocimiento fundamental de JSON-RPC o un protocolo basado en mensajes similar",
+    "Experiencia llamando API de LLM como OpenAI, Anthropic o un modelo local",
+    "Comprensión de patrones agénticos como el uso de herramientas y el ciclo pensar-actuar-observar",
+    "Base de seguridad: API keys, OAuth 2.1, manejo de tokens y encabezados de autenticación",
+    "Capacidad de leer el manifiesto de un servidor MCP y sus definiciones de capacidad"
   ],
   "exam": {
     "items": 60,
@@ -28,67 +28,67 @@
     "validityMonths": 24,
     "eligibilityMonths": 12,
     "retakes": 1,
-    "level": "Beginner",
+    "level": "Principiante",
     "specVersion": "2026-07-28",
     "itemCountPublished": false,
     "passingScorePublished": false,
-    "format": "Multiple choice",
-    "delivery": "Online proctored",
+    "format": "Opción múltiple",
+    "delivery": "Supervisado en línea",
     "effective": "September 2026",
     "officialGuideUrl": "https://training.linuxfoundation.org/certification/model-context-protocol-associate-mcpa/"
   },
   "domains": [
     {
       "id": "mcp-fundamentals",
-      "name": "MCP Fundamentals",
+      "name": "Fundamentos de MCP",
       "weight": 16,
       "objectives": [
-        "Explain the purpose and scope of MCP and the integration problem it standardizes between AI applications and external systems",
-        "Describe the core MCP concepts of hosts, clients, servers, primitives, and the stateless JSON-RPC request model",
-        "Reason about interoperability, protocol versioning, and the value of one open protocol over per-system custom integrations",
-        "Read the MCP specification, its revision history, and its feature lifecycle to tell current, deprecated, and removed behavior apart"
+        "Explica el propósito y el alcance de MCP y el problema de integración que estandariza entre aplicaciones de IA y sistemas externos",
+        "Describe los conceptos centrales de MCP: hosts, clientes, servidores, primitivas y el modelo de peticiones JSON-RPC sin estado",
+        "Razona sobre interoperabilidad, versionado del protocolo y el valor de un protocolo abierto frente a integraciones personalizadas por sistema",
+        "Lee la especificación MCP, su historial de revisiones y su ciclo de vida de features para distinguir el comportamiento actual, obsoleto y eliminado"
       ]
     },
     {
       "id": "architecture-and-components",
-      "name": "Architecture and Components",
+      "name": "Arquitectura y componentes",
       "weight": 14,
       "objectives": [
-        "Read the schemas and structured data that define MCP messages, tool definitions, capabilities, and server manifests",
-        "Distinguish the responsibilities of MCP hosts, clients, and servers and how discovery and capability negotiation connect them",
-        "Trace the model interaction flow from a user request through the host, model, client, and server and back into model context"
+        "Lee los esquemas y datos estructurados que definen mensajes MCP, definiciones de herramientas, capacidades y manifiestos de servidores",
+        "Distingue las responsabilidades de hosts, clientes y servidores MCP, y cómo el descubrimiento y la negociación de capacidades los conectan",
+        "Traza el flujo de interacción con el modelo desde una petición del usuario hasta el host, el modelo, el cliente y el servidor, y de vuelta al contexto del modelo"
       ]
     },
     {
       "id": "interactions-and-execution",
-      "name": "Interactions and Execution",
+      "name": "Interacciones y ejecución",
       "weight": 26,
       "objectives": [
-        "Apply the request, notification, subscription, and multi round-trip interaction patterns and handle each result type",
-        "Handle protocol errors and tool execution errors, including version, capability, header, and validation failures",
-        "Walk the tool invocation lifecycle from discovery and selection through call, user input, progress, cancellation, and result",
-        "Identify the protocol primitives and utilities, including tools, resources, prompts, completion, caching, pagination, transports, and deprecated client features"
+        "Aplica los patrones de interacción de petición, notificación, suscripción y multi round-trip, y maneja cada tipo de resultado",
+        "Maneja errores de protocolo y errores de ejecución de herramientas, incluyendo fallos de versión, capacidad, encabezados y validación",
+        "Recorre el ciclo de vida de la invocación de herramientas desde el descubrimiento y la selección hasta la llamada, la entrada del usuario, el progreso, la cancelación y el resultado",
+        "Identifica las primitivas y utilidades del protocolo, incluyendo tools, resources, prompts, completion, caché, paginación, transportes y features de cliente obsoletas"
       ]
     },
     {
       "id": "security-and-governance",
-      "name": "Security and Governance",
+      "name": "Seguridad y gobernanza",
       "weight": 24,
       "objectives": [
-        "Locate the trust boundaries between host, client, server, model, and the tools and content a server exposes",
-        "Apply OAuth-based authorization, client registration, scopes, and user consent so a user approves what a server may see and do",
-        "Choose risk and safety controls against tool poisoning, injection, token misuse, and over-broad access",
-        "Design auditability and observability so protocol activity can be traced, attributed, and reviewed"
+        "Ubica los límites de confianza entre host, cliente, servidor, modelo y las herramientas y contenidos que expone un servidor",
+        "Aplica autorización basada en OAuth, registro de clientes, scopes y consentimiento del usuario para que el usuario apruebe lo que un servidor puede ver y hacer",
+        "Elige controles de riesgo y seguridad contra tool poisoning, inyección, mal uso de tokens y accesos demasiado amplios",
+        "Diseña auditabilidad y observabilidad para que la actividad del protocolo pueda trazarse, atribuirse y revisarse"
       ]
     },
     {
       "id": "use-cases-and-ecosystem",
-      "name": "Use Cases and Ecosystem",
+      "name": "Casos de uso y ecosistema",
       "weight": 20,
       "objectives": [
-        "Map the roles, responsibilities, governance, and adoption patterns of teams building and deploying MCP",
-        "Select operational use cases and the primitives or extensions that fit each one",
-        "Reason about ecosystem portability across clients, servers, SDKs, extensions, gateways, and registries"
+        "Mapea roles, responsabilidades, gobernanza y patrones de adopción de los equipos que construyen y despliegan MCP",
+        "Selecciona casos de uso operativos y las primitivas o extensiones que encajan en cada uno",
+        "Razona sobre portabilidad del ecosistema entre clientes, servidores, SDKs, extensiones, gateways y registros"
       ]
     }
   ],
@@ -375,88 +375,88 @@
   "deepDives": [
     {
       "path": "phases/13-tools-and-protocols/06-mcp-fundamentals",
-      "label": "Stateless Requests and Discovery",
-      "reason": "Build the per-request metadata model and server/discover from first principles"
+      "label": "Peticiones sin estado y descubrimiento",
+      "reason": "Construye el modelo de metadatos por petición y server/discover desde primeros principios"
     },
     {
       "path": "phases/13-tools-and-protocols/07-building-an-mcp-server",
-      "label": "Building a Server",
-      "reason": "Implement tools, resources, and prompts on the stateless core"
+      "label": "Construir un servidor",
+      "reason": "Implementa herramientas, recursos y prompts sobre el núcleo sin estado"
     },
     {
       "path": "phases/13-tools-and-protocols/08-building-an-mcp-client",
-      "label": "Building a Client",
-      "reason": "Drive servers you did not write through discovery and capability negotiation"
+      "label": "Construir un cliente",
+      "reason": "Maneja servidores que no escribiste mediante descubrimiento y negociación de capacidades"
     },
     {
       "path": "phases/13-tools-and-protocols/09-mcp-transports",
-      "label": "Transports",
-      "reason": "Frame stdio and Streamable HTTP correctly, including the required headers"
+      "label": "Transportes",
+      "reason": "Enmarca stdio y Streamable HTTP correctamente, incluyendo los encabezados requeridos"
     },
     {
       "path": "phases/13-tools-and-protocols/10-mcp-resources-and-prompts",
-      "label": "Resources and Prompts",
-      "reason": "Application-driven context and user-controlled templates in depth"
+      "label": "Recursos y prompts",
+      "reason": "Contexto dirigido por la aplicación y plantillas controladas por el usuario en profundidad"
     },
     {
       "path": "phases/13-tools-and-protocols/11-mcp-sampling",
-      "label": "Model Completions Through the Client",
-      "reason": "The deprecated sampling feature, how it works under MRTR, and its migration"
+      "label": "Completions de modelo a través del cliente",
+      "reason": "La feature obsoleta de sampling, cómo funciona bajo MRTR y su migración"
     },
     {
       "path": "phases/13-tools-and-protocols/12-mcp-roots-and-elicitation",
-      "label": "Scope and User Input",
-      "reason": "Roots, elicitation, and multi round-trip requests in depth"
+      "label": "Scope y entrada del usuario",
+      "reason": "Roots, elicitation y peticiones multi round-trip en profundidad"
     },
     {
       "path": "phases/13-tools-and-protocols/13-mcp-async-tasks",
-      "label": "Durable Long-Running Work",
-      "reason": "Task handles, polling, and mid-flight input"
+      "label": "Trabajo duradero de larga duración",
+      "reason": "Handles de tareas, polling y entrada en vuelo"
     },
     {
       "path": "phases/13-tools-and-protocols/14-mcp-apps",
-      "label": "Interactive Interfaces",
-      "reason": "Sandboxed UI resources rendered by the host"
+      "label": "Interfaces interactivas",
+      "reason": "Recursos de UI en sandbox renderizados por el host"
     },
     {
       "path": "phases/13-tools-and-protocols/15-mcp-security-tool-poisoning",
-      "label": "Tool Poisoning Defenses",
-      "reason": "Untrusted descriptions, results, and definition drift"
+      "label": "Defensas contra tool poisoning",
+      "reason": "Descripciones y resultados no confiables y deriva de definiciones"
     },
     {
       "path": "phases/13-tools-and-protocols/16-mcp-security-oauth-2-1",
-      "label": "Authorization",
-      "reason": "OAuth 2.1, protected resource metadata, and audience binding"
+      "label": "Autorización",
+      "reason": "OAuth 2.1, metadatos de recurso protegido y vinculación de audience"
     },
     {
       "path": "phases/13-tools-and-protocols/18-mcp-auth-production",
-      "label": "Production Tokens",
-      "reason": "Token handling, rotation, and step-up authorization in deployed systems"
+      "label": "Tokens de producción",
+      "reason": "Manejo de tokens, rotación y autorización escalonada en sistemas desplegados"
     },
     {
       "path": "phases/13-tools-and-protocols/17-mcp-gateways-and-registries",
-      "label": "Gateways and Registries",
-      "reason": "Routing, policy enforcement, and registry admission"
+      "label": "Gateways y registros",
+      "reason": "Enrutamiento, aplicación de políticas y admisión en registros"
     },
     {
       "path": "phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content",
-      "label": "Tool Contracts and Content",
-      "reason": "Schemas, structured content, and content blocks under load"
+      "label": "Contratos de herramientas y contenido",
+      "reason": "Esquemas, contenido estructurado y bloques de contenido bajo carga"
     },
     {
       "path": "phases/13-tools-and-protocols/29-mcp-reliability-cancellation-and-flow-control",
-      "label": "Reliability and Flow Control",
-      "reason": "Cancellation races, progress, and timeouts"
+      "label": "Confiabilidad y control de flujo",
+      "reason": "Carreras de cancelación, progreso y timeouts"
     },
     {
       "path": "phases/13-tools-and-protocols/30-mcp-registry-supply-chain-and-drift",
-      "label": "Supply Chain and Drift",
-      "reason": "Registry trust and definition drift detection"
+      "label": "Cadena de suministro y deriva",
+      "reason": "Confianza del registro y detección de deriva de definiciones"
     },
     {
       "path": "phases/13-tools-and-protocols/31-mcp-conformance-versioning-and-operations",
-      "label": "Conformance and Operations",
-      "reason": "Versioning, conformance tests, and release evidence"
+      "label": "Conformidad y operaciones",
+      "reason": "Versionado, pruebas de conformidad y evidencia de lanzamiento"
     }
   ],
   "assessments": [
@@ -464,28 +464,28 @@
       "id": "mcpa-f-diagnostic",
       "path": "certifications/mcpa/assessments/mcpa-f/diagnostic.json",
       "kind": "diagnostic",
-      "title": "MCPA Foundations Diagnostic",
+      "title": "Diagnóstico de fundamentos MCPA",
       "timeLimitMinutes": 30
     },
     {
       "id": "mcpa-f-mock-01",
       "path": "certifications/mcpa/assessments/mcpa-f/mock-01.json",
       "kind": "mock",
-      "title": "MCPA Full-Length Mock 1: Operational Scenarios",
+      "title": "Mock completo MCPA 1: escenarios operativos",
       "timeLimitMinutes": 90
     },
     {
       "id": "mcpa-f-mock-02",
       "path": "certifications/mcpa/assessments/mcpa-f/mock-02.json",
       "kind": "mock",
-      "title": "MCPA Full-Length Mock 2: Wire-Level Messages",
+      "title": "Mock completo MCPA 2: mensajes a nivel de wire",
       "timeLimitMinutes": 90
     },
     {
       "id": "mcpa-f-mock-03",
       "path": "certifications/mcpa/assessments/mcpa-f/mock-03.json",
       "kind": "mock",
-      "title": "MCPA Full-Length Mock 3: Design and Security Trade-offs",
+      "title": "Mock completo MCPA 3: tradeoffs de diseño y seguridad",
       "timeLimitMinutes": 90
     }
   ]

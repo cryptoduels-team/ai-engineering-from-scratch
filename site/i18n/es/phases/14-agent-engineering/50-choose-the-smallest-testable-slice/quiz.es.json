@@ -1,0 +1,78 @@
+{
+  "lesson": "50-choose-the-smallest-testable-slice",
+  "title": "Choose the Smallest Testable Slice",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué hace que un fragmento pequeño sea útil?",
+      "options": [
+        "Tiene poco código",
+        "Evita la incertidumbre real",
+        "Puede cambiar una decisión importante",
+        "Tiene una interfaz muy pulida"
+      ],
+      "correct": 2,
+      "explanation": "El tamaño solo importa en relación con la evidencia decisiva."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué se debe definir antes de comparar fragmentos candidatos?",
+      "options": [
+        "Un nombre de versión",
+        "Un marco de trabajo",
+        "Una arquitectura final",
+        "El conjunto de evidencias requeridas"
+      ],
+      "correct": 3,
+      "explanation": "La elegibilidad depende de cubrir los supuestos riesgosos que necesitan evidencia."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué una maqueta barata de un tablero puede ser el mínimo equivocado?",
+      "options": [
+        "Es demasiado reversible",
+        "Tiene usuarios",
+        "Puede quitarle a la prueba la incertidumbre de datos y operativa",
+        "Los tableros siempre son malos"
+      ],
+      "correct": 2,
+      "explanation": "Un fragmento que evita el mecanismo arriesgado no puede responder la decisión."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la respuesta correcta ante un fragmento con puntuación alta que carece de las evidencias requeridas?",
+      "options": [
+        "Rechazarlo por no ser elegible",
+        "Aumentar su puntuación",
+        "Seleccionarlo",
+        "Llamarlo producción"
+      ],
+      "correct": 0,
+      "explanation": "La cobertura es un filtro previo a la optimización."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué agregar una regla de detención?",
+      "options": [
+        "Para evitar la medición",
+        "Para especificar qué evidencia provocaría reformular, revisar o abandonar",
+        "Para limitar la documentación",
+        "Para que todos los resultados respalden la idea"
+      ],
+      "correct": 1,
+      "explanation": "Un experimento debe ser capaz de cambiar la decisión."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué segmento es, en general, más seguro para probar el diagnóstico?",
+      "options": [
+        "Auto-remediación en producción",
+        "Una reproducción de solo lectura sobre incidentes representativos",
+        "Una migración",
+        "Una plataforma completa"
+      ],
+      "correct": 1,
+      "explanation": "La reproducción permite probar la incógnita principal con menor consecuencia y alta reversibilidad."
+    }
+  ]
+}

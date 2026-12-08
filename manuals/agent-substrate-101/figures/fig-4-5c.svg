@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 368" role="img" aria-labelledby="fig-4-5c-title fig-4-5c-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-4-5c-title">The worker restore of each actor, alone and inside a burst</title>
-  <desc id="fig-4-5c-desc">One dot for each of 1192 restores that atelet logged on one node with 24 vCPU. Alone, the restore inside the worker took a median of 0.27 s in 20 restores. Inside 8 bursts of 134 to 150 restores, a median of 75 to 116 ran at the same time, and the median restore took 2.1 to 2.9 s. Each burst finished 35 to 41 restores each second.</desc>
+  <title id="fig-4-5c-title">El restore del worker de cada actor, solo y dentro de un burst</title>
+  <desc id="fig-4-5c-desc">Un punto por cada uno de los 1192 restores que atelet registró en un node con 24 vCPU. Solo, el restore dentro del worker tomó una mediana de 0.27 s en 20 restores. Dentro de 8 bursts de 134 a 150 restores, una mediana de 75 a 116 corrió al mismo tiempo, y el restore mediano tomó 2.1 a 2.9 s. Cada burst terminó 35 a 41 restores por segundo.</desc>
   <line x1="22" y1="18" x2="34" y2="18" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="2.4"/>
-  <text x="40" y="22" font-size="11" fill="var(--m-violet-ink, #5b4fa3)">a burst: median, box of the middle half, line from 5 to 95 percent</text>
+  <text x="40" y="22" font-size="11" fill="var(--m-violet-ink, #5b4fa3)">un burst: mediana, caja del medio, línea de 5 a 95 por ciento</text>
   <circle cx="26" cy="40" r="2" fill="var(--m-green-ink, #336b40)"/>
-  <text x="36" y="44" font-size="11" fill="var(--m-green-ink, #336b40)">one restore alone</text>
-  <text x="200" y="44" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">number over a burst: median count of restores at once</text>
+  <text x="36" y="44" font-size="11" fill="var(--m-green-ink, #336b40)">un restore solo</text>
+  <text x="200" y="44" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">número sobre un burst: conteo mediano de restores a la vez</text>
   <line x1="50" y1="318" x2="610" y2="318" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="44" y="322" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">0</text>
   <line x1="50" y1="288.5" x2="610" y2="288.5" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
@@ -21,7 +21,7 @@
   <line x1="50" y1="318" x2="610" y2="318" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <line x1="50" y1="82" x2="50" y2="318" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <line x1="81.11" y1="318" x2="81.11" y2="322" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
-  <text x="81.11" y="335" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">alone</text>
+  <text x="81.11" y="335" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">solo</text>
   <line x1="143.33" y1="318" x2="143.33" y2="322" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="143.33" y="335" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">burst 1</text>
   <line x1="205.56" y1="318" x2="205.56" y2="322" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -38,7 +38,7 @@
   <text x="516.67" y="335" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">burst 7</text>
   <line x1="578.89" y1="318" x2="578.89" y2="322" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="578.89" y="335" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">burst 8</text>
-  <text x="50" y="70" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">seconds of the worker restore, each actor</text>
+  <text x="50" y="70" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">segundos del restore del worker, cada actor</text>
   <circle cx="66.11" cy="302.96" r="1.6" fill="var(--m-green-ink, #336b40)"/>
   <circle cx="84.65" cy="302.31" r="1.6" fill="var(--m-green-ink, #336b40)"/>
   <circle cx="73.19" cy="302.66" r="1.6" fill="var(--m-green-ink, #336b40)"/>
@@ -92,5 +92,5 @@
   <line x1="565.89" y1="159.41" x2="591.89" y2="159.41" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="2.4"/>
   <text x="578.89" y="94" font-size="11" text-anchor="middle" fill="var(--m-ink, #1a1a1a)">102</text>
   <text x="81.11" y="277.89" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-green-ink, #336b40)">0.27 s</text>
-  <text x="330" y="356" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">bursts of 134 to 150 resumes; each burst finished 35 to 41 restores each second</text>
+  <text x="330" y="356" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">bursts de 134 a 150 resumes; cada burst terminó 35 a 41 restores por segundo</text>
 </svg>

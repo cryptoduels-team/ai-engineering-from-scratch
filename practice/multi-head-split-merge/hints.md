@@ -1,15 +1,15 @@
 ## Hint 1
 
-First reshape `(B, T, D)` to `(B, T, H, d_head)`. This reshape cuts the last axis into `H` blocks of `d_head` neighbor columns, which is what the task asks for.
+Primero redimensiona `(B, T, D)` a `(B, T, H, d_head)`. Este reshape corta el último eje en `H` bloques de `d_head` columnas contiguas, que es lo que pide la tarea.
 
 ## Hint 2
 
-The head axis must come before the token axis. Swap axes 1 and 2 with `transpose(0, 2, 1, 3)`. A direct reshape to `(B, H, T, d_head)` has the right shape but puts the wrong numbers in each head.
+El eje de cabezas debe quedar antes que el eje de tokens. Intercambia los ejes 1 y 2 con `transpose(0, 2, 1, 3)`. Un reshape directo a `(B, H, T, d_head)` tiene la forma correcta pero pone los números equivocados en cada cabeza.
 
 ## Hint 3
 
-`merge_heads` does the two steps in the opposite order: first move the head axis back next to the feature axis, then reshape.
+`merge_heads` hace los dos pasos en orden inverso: primero mueve el eje de cabezas de nuevo junto al eje de características, y luego redimensiona.
 
 ## Hint 4
 
-After the split, the attention is the same as single-head attention with two batch axes. Use `np.swapaxes(k, -1, -2)` for the transpose and divide by `sqrt(d_head)`, not by `sqrt(D)`.
+Después del split, la atención es igual que la atención de una sola cabeza con dos ejes de batch. Usa `np.swapaxes(k, -1, -2)` para la transposición y divide por `sqrt(d_head)`, no por `sqrt(D)`.

@@ -12,7 +12,7 @@ const columns = [
       ['percent-change-assembly', 'status pass, observed_status unchanged'],
     ],
     comparison: ['compare_functions ev_2161e17a', ['left ev_b492c85e (ledger-arm64-O1)', 'right ev_142cc943 (ledger-arm64-O2)']],
-    tail: { hue: 'grey', title: 'no unknown in the claim scope', sub: 'its unknown names overall and references', style: 'reply', label: 'unknown_ids empty' },
+    tail: { hue: 'grey', title: 'ningún unknown en el alcance', sub: 'su unknown nombra overall y references', style: 'reply', label: 'unknown_ids empty' },
   },
   {
     x: 330,
@@ -29,8 +29,8 @@ const columns = [
 
 module.exports = figure('fig-7-1', {
   height: 392,
-  title: 'Four claims over two comparison records',
-  desc: 'A tree. The verification record ev_ccbaea4b at the top has status fail with two passed and two failed claims. Its left column holds the two percent_change claims, pseudocode and assembly, both pass with observed_status unchanged, pointing at the comparison record ev_2161e17a whose left side is ev_b492c85e from ledger-arm64-O1 and right side ev_142cc943 from ledger-arm64-O2. That comparison is unknown on references, and its residual unknown names only overall and references, so neither claim lists it. The right column holds the two total claims, both fail with observed_status changed, pointing at the comparison record ev_40ba96d8 with sides ev_a1fe53ff and ev_bfe3275b, which recorded the residual unknown unk_823f4184, Function comparison is changed.',
+  title: 'Cuatro claims sobre dos registros de comparación',
+  desc: 'Un árbol. El registro de verificación ev_ccbaea4b arriba tiene status fail con dos claims passed y dos failed. Su columna izquierda guarda los dos claims de percent_change, pseudocode y assembly, ambos pass con observed_status unchanged, apuntando al registro de comparación ev_2161e17a cuyo lado izquierdo es ev_b492c85e de ledger-arm64-O1 y el derecho ev_142cc943 de ledger-arm64-O2. Esa comparación es unknown en references, y su residual unknown nombra solo overall y references, así que ningún claim lo lista. La columna derecha guarda los dos claims de total, ambos fail con observed_status changed, apuntando al registro de comparación ev_40ba96d8 con lados ev_a1fe53ff y ev_bfe3275b, que registró el residual unknown unk_823f4184, Function comparison is changed.',
 }, f => {
   const top = f.box({ x: 150, y: 14, w: 340, h: 48, hue: 'blue', title: 'verify_reconstruction ev_ccbaea4b', sub: 'status fail: 2 passed, 2 failed, 0 unknown' });
   for (const column of columns) {

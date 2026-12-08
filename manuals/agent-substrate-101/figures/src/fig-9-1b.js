@@ -31,12 +31,12 @@ const samples = run.capacity.filter(sample => sample.t <= END).length;
 
 module.exports = figure('fig-9-1b', {
   height: 326,
-  title: 'Three actors share room for two, for ten minutes',
-  desc: `A timeline of ${END} seconds on the second x86 server guest. The worker has room for two actors of one CPU each. The actor busy gets a request each 5 seconds and runs for the whole time. The actor bursty gets five requests each 150 seconds, and the suspender suspends it ${suspends.filter(s => s.actor === 'bursty').length} times after 30 quiet seconds. The actor rare gets two requests and is suspended ${suspends.filter(s => s.actor === 'rare').length} times. All ${requests.length} requests returned 200. The worker had one CPU booked in ${one} of ${samples} samples and two in the rest.`,
+  title: 'Tres actores comparten espacio para dos, durante diez minutos',
+  desc: `Una línea de tiempo de ${END} segundos en el segundo guest x86 server. El worker tiene espacio para dos actores de una CPU cada uno. El actor busy recibe una request cada 5 segundos y corre todo el tiempo. El actor bursty recibe cinco requests cada 150 segundos, y el suspender lo suspende ${suspends.filter(s => s.actor === 'bursty').length} veces tras 30 segundos en silencio. El actor rare recibe dos requests y es suspendido ${suspends.filter(s => s.actor === 'rare').length} veces. Las ${requests.length} requests regresaron 200. El worker tenía una CPU reservada en ${one} de ${samples} muestras y dos en el resto.`,
 }, f => {
   const top = 40;
-  f.text(16, top + 16, 'CPU booked', { size: 12, weight: 700 });
-  f.text(16, top + 31, 'of 2 CPUs', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(16, top + 16, 'CPU reservada', { size: 12, weight: 700 });
+  f.text(16, top + 31, 'de 2 CPUs', { size: 11, serif: true, hue: 'ink-soft' });
   const cap = run.capacity.filter(sample => sample.t <= END);
   cap.forEach((sample, index) => {
     const next = index + 1 < cap.length ? cap[index + 1].t : END;
@@ -45,7 +45,7 @@ module.exports = figure('fig-9-1b', {
   });
   f.rule(X0, top + 34, X1, top + 34, { hue: 'violet' });
   f.rule(X0, top + 4, X1, top + 4, { hue: 'violet', dash: 'dashed', opacity: 0.6 });
-  f.text(X1, top - 4, '2 CPUs, the pool is full', { size: 11, hue: 'violet', anchor: 'end' });
+  f.text(X1, top - 4, '2 CPUs, el pool está lleno', { size: 11, hue: 'violet', anchor: 'end' });
 
   actors.forEach((name, index) => {
     const y = 108 + index * 48;
@@ -62,9 +62,9 @@ module.exports = figure('fig-9-1b', {
     f.rule(px(t), axis, px(t), axis + 5, { hue: 'ink' });
     f.text(px(t), axis + 18, String(t / 60), { size: 11, anchor: 'middle', hue: 'ink-soft' });
   }
-  f.text((X0 + X1) / 2, axis + 36, 'minutes from the first request', { size: 11.5, serif: true, hue: 'ink-soft', anchor: 'middle' });
+  f.text((X0 + X1) / 2, axis + 36, 'minutos desde la primera request', { size: 11.5, serif: true, hue: 'ink-soft', anchor: 'middle' });
   f.rule(X0, axis + 50, X0, axis + 62, { hue: 'amber', width: 2 });
-  f.text(X0 + 8, axis + 60, 'suspend after 30 quiet seconds', { size: 11, hue: 'amber' });
+  f.text(X0 + 8, axis + 60, 'suspend tras 30 s en silencio', { size: 11, hue: 'amber' });
   f.dot(X0 + 250, axis + 56, { hue: 'ink', r: 2.6 });
-  f.text(X0 + 258, axis + 60, 'request that resumed the actor', { size: 11 });
+  f.text(X0 + 258, axis + 60, 'request que reanudó el actor', { size: 11 });
 });

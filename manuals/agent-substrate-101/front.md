@@ -1,10 +1,10 @@
-# How to read this manual
+# Cómo leer este manual
 
-> Install Agent Substrate on a kind cluster from the release images, wake one actor with a request, and then learn each part with the number we measured for it.
+> Instala Agent Substrate en un cluster kind desde las imágenes de release, despierta un actor con una petición, y aprende cada parte con sus números medidos.
 
-This manual is for the engineer who runs agents on Kubernetes and must decide if Agent Substrate fits. It starts with a cluster that answers a request. It ends with a table that takes you from an error text to its cause.
+Este manual es para quien ejecuta agentes en Kubernetes y debe decidir si Agent Substrate le sirve. Empieza con un cluster que responde una petición. Termina con una tabla que lleva de un texto de error a su causa.
 
-These commands create a kind cluster, install Agent Substrate v1.0.0 from the release images, and create one actor:
+Estos comandos crean un cluster kind, instalan Agent Substrate v1.0.0 desde las imágenes de release, y crean un actor:
 
 ```bash
 git clone --branch v1.0.0 https://github.com/agent-substrate/substrate.git
@@ -22,74 +22,74 @@ kubectl ate create actor my-counter-1 -a ate-demo-counter --template counter
 kubectl ate proxy actor my-counter-1 -a ate-demo-counter
 ```
 
-The last command stays in the foreground and listens on port 8000. In a second terminal, send the actor a request:
+El último comando se queda en primer plano y escucha en el puerto 8000. En una segunda terminal, envíale una petición al actor:
 
 ```bash
 curl -X POST http://localhost:8000/
 ```
 
-The actor answers with a count, and each new request adds one. [Section 2.1](#s-install-with-ate-setup) runs the install step by step, with the output to expect and the fix for each error we hit. [Section 2.3](#s-your-first-actor-and-the-proxy) explains the actor and the proxy.
+El actor responde con un conteo, y cada petición nueva suma uno. [La sección 2.1](#s-install-with-ate-setup) ejecuta la instalación paso a paso, con la salida esperada y la solución para cada error. [La sección 2.3](#s-your-first-actor-and-the-proxy) explica el actor y el proxy.
 
-You need Go 1.27, Docker, `git`, and `kubectl`. The release has no `ate-setup` binary, so the installer runs with `go run` from the checkout. The release does have `kubectl-ate` binaries, and [section 2.2](#s-kubectl-ate) installs one without Go.
+Necesitas Go 1.27, Docker, `git`, y `kubectl`. El release no trae un binario `ate-setup`, así que el instalador corre con `go run` desde el checkout. El release sí trae binarios de `kubectl-ate`, y [la sección 2.2](#s-kubectl-ate) instala uno sin Go.
 
-**We measured** this install once on a second x86 server guest (16 vCPU, 23 GB). The kind cluster took 55 s, `deploy ate-system` took 162 s, and `deploy demo counter` took 94 s. The whole path took about five minutes.
+**Medimos** esta instalación una vez en un guest de servidor x86 (16 vCPU, 23 GB). El cluster kind tomó 55 s, `deploy ate-system` tomó 162 s, y `deploy demo counter` tomó 94 s. Todo el camino tomó unos cinco minutos.
 
-**We measured** the same install once on an Apple silicon laptop under Docker Desktop, with 10 CPU and 8 GB for Docker. The kind cluster took 119 s, and `deploy ate-system` took 702 s. Suspend and resume worked there with the gVisor sandbox class. The laptop and the server guest are different machines, so do not compare their seconds.
+**Medimos** la misma instalación una vez en una laptop Apple silicon bajo Docker Desktop, con 10 CPU y 8 GB para Docker. El cluster kind tomó 119 s, y `deploy ate-system` tomó 702 s. Suspend y resume funcionaron ahí con la clase de sandbox gVisor. La laptop y el guest del servidor son máquinas distintas, así que no compares sus segundos.
 
-Do not build from source for a first install. The command without `--image-repo` and `--image-tag` builds every image, and it needs the Docker buildx plugin and a Rust compile. On the x86 server guest (24 vCPU, 47 GB, nested KVM) it failed once and then took 266 s. That guest is another machine than the one above, so the difference in seconds is indicative only.
+No compile desde el código fuente para una primera instalación. El comando sin `--image-repo` y `--image-tag` compila cada imagen, y necesita el plugin de Docker buildx y una compilación de Rust. En el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado) falló una vez y después tomó 266 s. Ese guest es otra máquina que la de arriba, así que la diferencia de segundos es solo indicativa.
 
-## What you can do after this manual
+## Lo que puedes hacer después de este manual
 
-- Install Agent Substrate on a kind cluster from the release images, create an actor, and send it a request.
-- Predict how long an actor takes to resume from the memory that holds data in it, and choose between an asynchronous and a synchronous suspend.
-- Size a WorkerPool, and say what a client sees when the pool is full.
-- Write an egress policy, inject a credential, and choose between the Envoy and the agentgateway dataplane.
-- Find the cause of a 500 or a 503 from its text, and bring a crashed actor back with `RevertActor`.
+- Instala Agent Substrate en un cluster kind desde las imágenes de release, crea un actor, y envíale una petición.
+- Predice cuánto tarda un actor en reanudar desde la memoria que sostiene datos, y elige entre un suspend asíncrono y uno síncrono.
+- Dimensiona un WorkerPool, y di qué ve un cliente cuando el pool está lleno.
+- Escribe una política de egress, inyecta una credencial, y elige entre el dataplane de Envoy y el de agentgateway.
+- Encuentra la causa de un 500 o un 503 desde su texto, y trae de vuelta un actor caído con `RevertActor`.
 
-## Who this manual is for
+## Para quién es este manual
 
-You run agents on Kubernetes, or you plan to. You know pods, Services, and `kubectl`. You have not used Agent Substrate, and you want to know what it does and what it costs before you depend on it.
+Ejecutas agentes en Kubernetes, o planeas hacerlo. Conoces pods, Services, y `kubectl`. No has usado Agent Substrate, y quieres saber qué hace y cuánto cuesta antes de depender de él.
 
-The Agent Substrate documentation describes each object and each flag. This manual tells you what happened when we ran them. We installed v1.0.0 on our own clusters, broke it on purpose, and timed it. Where our run disagrees with a page of the documentation, we say so and we show the recording.
+La documentación de Agent Substrate describe cada objeto y cada flag. Este manual te cuenta qué pasó cuando los ejecutamos. Instalamos v1.0.0 en nuestros propios clusters, lo rompimos a propósito, y lo cronometramos. Cuando nuestra ejecución discrepa de una página de la documentación, lo decimos y mostramos la grabación.
 
-We hold eight positions, and each one comes from a run. [Section 1.1](#s-what-substrate-does-and-what-it-leaves-to-you) lists them with the number behind each one. The first position matters most: Substrate does not suspend an idle actor, so something that you run must do it.
+Defendemos ocho posiciones, y cada una viene de una ejecución. [La sección 1.1](#s-what-substrate-does-and-what-it-leaves-to-you) las lista con el número detrás de cada una. La primera posición importa más: Substrate no suspende un actor inactivo, así que algo que tú ejecutas debe hacerlo.
 
-## Coming in the next edition
+## Lo que viene en la próxima edición
 
-All our clusters but one had one kind node, and the sandbox class was gVisor in every run behind Parts 1 and 2. Our object stores outside the cluster ran on the same guest and on a second guest of the same server. Our scale runs used one node, with up to 300 workers and 300 resumes at one time. The next edition adds a run on GKE, a cloud bucket, and more than one node at scale.
+Todos nuestros clusters menos uno tenían un nodo kind. La clase de sandbox fue gVisor en cada run detrás de las partes 1 y 2. Nuestros object stores fuera del cluster corrían en el mismo guest y en un segundo guest del mismo servidor. Nuestros runs de escala usaron un nodo, con hasta 300 workers y 300 resumes a la vez. La próxima edición agrega un run en GKE, un bucket de la nube, y más de un nodo a escala.
 
-The only real model in our runs was a small open model on CPU, behind kagent and behind Agent Executor. So no model time in this manual is the time of a GPU or of a hosted model. A run with a hosted model and one on a GPU are planned for the next edition.
+El único modelo real en nuestros runs fue un modelo abierto pequeño en CPU, detrás de kagent y detrás de Agent Executor. Así que ningún tiempo de modelo en este manual es el tiempo de una GPU o de un modelo hospedado. Un run con un modelo hospedado y uno en una GPU están planeados para la próxima edición.
 
-Each section says so where one of those limits applies. [How this manual was made](#s-ref-how-this-manual-was-made) describes the machines and the method. [Coming in the next edition](#s-next-edition) lists every planned run.
+Cada sección lo dice cuando aplica uno de esos límites. [Cómo se hizo este manual](#s-ref-how-this-manual-was-made) describe las máquinas y el método. [Lo que viene en la próxima edición](#s-next-edition) lista cada run planeado.
 
-## How the parts are ordered
+## Cómo se ordenan las partes
 
-Part 1 is Substrate on one page: what it does, and one request from the client to the actor. Part 2 installs it and creates your first actor. Part 3 is the actor: its template, its states, suspend, resume, and what a snapshot keeps.
+La parte 1 es Substrate en una página: qué hace, y una petición desde el cliente hasta el actor. La parte 2 lo instala y crea tu primer actor. La parte 3 es el actor: su template, sus estados, suspend, resume, y lo que guarda un snapshot.
 
-Part 4 is capacity: worker pools, sandbox classes, and a full pool. Part 5 is identity, and Part 6 is the network in both directions. Part 7 connects kagent and agentgateway, and it says when Substrate is the wrong choice. Part 8 operates and debugs a cluster. The Reference holds the lookup tables:
+La parte 4 es capacidad: worker pools, clases de sandbox, y un pool lleno. La parte 5 es identidad, y la parte 6 es la red en ambas direcciones. La parte 7 conecta kagent y agentgateway, y dice cuándo Substrate es la mala elección. La parte 8 opera y depura un cluster. La referencia guarda las tablas de consulta:
 
 ```parts
 ```
 
-Each section ends with a short list of actions. Read those first when you need an answer today. Read the rest when you want the reason.
+Cada sección termina con una lista corta de acciones. Léelas primero cuando necesites una respuesta hoy. Lee el resto cuando quieras el motivo.
 
-Four lessons go deeper into the ideas that this manual applies. [The production runtimes lesson](phases/14-agent-engineering/29-production-runtimes) compares the ways to run an agent in production. [The durable execution lesson](phases/15-autonomous-systems/12-durable-execution) and [the checkpoints and rollback lesson](phases/15-autonomous-systems/16-checkpoints-rollback) build the ideas behind suspend, resume, and revert. [The AI gateways lesson](phases/17-infrastructure-and-production/19-ai-gateways) covers the gateway in front of a model. This manual stays with Agent Substrate.
+Cuatro lecciones van más a fondo sobre las ideas que este manual aplica. [La lección de runtimes de producción](phases/14-agent-engineering/29-production-runtimes) compara las formas de ejecutar un agente en producción. [La lección de ejecución durable](phases/15-autonomous-systems/12-durable-execution) y [la lección de checkpoints y rollback](phases/15-autonomous-systems/16-checkpoints-rollback) construyen las ideas detrás de suspend, resume, y revert. [La lección de gateways de IA](phases/17-infrastructure-and-production/19-ai-gateways) cubre el gateway delante de un modelo. Este manual se queda con Agent Substrate.
 
-## Colour in figures
+## El color en las figuras
 
-Each hue keeps one meaning in every figure:
+Cada tono mantiene un significado en todas las figuras:
 
 ```palette
 ```
 
-[Figure 0.1](#fig-0-1) teaches the arrow styles with exchanges from our recordings. A solid arrow is a call, and a dashed arrow in the same ink is its reply. The other six styles each mark one kind of event, and the colour of the arrow matches the table above.
+[La figura 0.1](#fig-0-1) enseña los estilos de flecha con intercambios de nuestras grabaciones. Una flecha sólida es una llamada, y una flecha discontinua del mismo tono es su respuesta. Los otros seis estilos marcan cada uno un tipo de evento, y el color de la flecha coincide con la tabla de arriba.
 
 ```figure
 id: fig-0-1
 kind: sequence
-title: reading a sequence figure in this manual
-claim: Each arrow style marks one kind of exchange, and every label is a real name, message, or number from our recorded runs.
-caption: Read each numbered row from the tail of the arrow to its head. The note under each label names the style. From capture/lab/B-lifecycle/10-trace.tsv, capture/lab/I-capacity/01-unplanned-full-pool-503.tsv, capture/lab/F-egress/envoy/20-results.txt, and capture/lab/K-kagent/session1/egress-policy-actor.yaml.
+title: cómo leer una figura de secuencia en este manual
+claim: Cada estilo de flecha marca un tipo de intercambio, y cada etiqueta es un nombre, mensaje, o número real de nuestros runs grabados.
+caption: Lee cada fila numerada desde la cola de la flecha hasta su cabeza. La nota bajo cada etiqueta nombra el estilo. Las filas provienen de capture/lab/B-lifecycle/10-trace.tsv, capture/lab/I-capacity/01-unplanned-full-pool-503.tsv, capture/lab/F-egress/envoy/20-results.txt, y capture/lab/K-kagent/session1/egress-policy-actor.yaml.
 ```
 
 Sources: manual.json; capture/lab/summary/install-steps.json, capture/lab/G-dataplane/00-install/steps.tsv, capture/lab/M-mac-arm64/02-steps.tsv, capture/lab/A-quickstart/02-steps.tsv, capture/lab/A-quickstart/20-deploy-ate-system.FAILED-no-buildx.log, capture/lab/_scripts/g2-install-envoy.sh, capture/lab/_scripts/m2-install.sh, capture/lab/B-lifecycle/10-trace.tsv; docs/get-started/quickstart.md, cmd/ate-setup/README.md, and cmd/ate-setup/commands.md at v1.0.0.

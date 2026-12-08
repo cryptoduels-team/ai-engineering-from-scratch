@@ -16,15 +16,15 @@ related: [coding/bpe-merge-no-overlap, coding/tokenizer-roundtrip-specials]
 updated: 2026-11-03
 ---
 
-You get a corpus as a dictionary from words, each a tuple of byte ids, to the number of times the word occurs. Write the training loop that produces an ordered list of merges, and state the three rules that make the loop deterministic. Then tell me what the loop must not do to the caller's data.
+Recibes un corpus como un diccionario que va de palabras, cada una una tupla de byte ids, al número de veces que la palabra ocurre. Escribe el training loop que produce una lista ordenada de merges, y enuncia las tres reglas que hacen que el loop sea determinista. Luego dime qué no le debe hacer el loop a los datos del caller.
 
-## Short answer
+## Respuesta corta
 
-Each step counts every adjacent pair inside each word, weighted by the word frequency, picks the pair with the highest count, rewrites every occurrence of that pair into one new id, and records the merge. The three rules are: pairs never cross a word boundary, ties go to the smallest pair in tuple order, and the loop stops when no pair repeats. The input dictionary and its tuples are never changed; the loop builds a new corpus each step.
+Cada paso cuenta todos los pares adyacentes dentro de cada palabra, ponderado por la frecuencia de la palabra, elige el par con el conteo más alto, reescribe cada ocurrencia de ese par en un nuevo id, y registra el merge. Las tres reglas son: los pares nunca cruzan una frontera de palabra, los empates van al par más pequeño en orden de tupla, y el loop se detiene cuando ningún par se repite. El diccionario de entrada y sus tuplas nunca cambian; el loop construye un corpus nuevo en cada paso.
 
-## Full answer
+## Respuesta completa
 
-### The loop
+### El loop
 
 ```python
 def train(units, num_merges, first_id=256):
@@ -41,33 +41,33 @@ def train(units, num_merges, first_id=256):
     return merges, units
 ```
 
-The first ids are reserved for the raw bytes, so the first merge gets the next free id and each later merge gets the next one. The merge list in training order is the tokenizer. Encoding fresh text applies the same merges in the same order, so a change of order at inference decodes a different stream of ids.
+Los primeros ids están reservados para los bytes crudos, así que el primer merge recibe el siguiente id libre y cada merge posterior recibe el siguiente. La lista de merges en orden de entrenamiento es el tokenizer. Codificar texto nuevo aplica los mismos merges en el mismo orden, así que un cambio de orden en inferencia decodifica un flujo de ids distinto.
 
-### Weighted counts
+### Contajes ponderados
 
-A pair inside a word that occurs five times adds five to the count, not one. Counting each occurrence once makes rare long words outvote common short ones, and the merge order changes. Pairs do not cross from the end of one word to the start of the next; the word split is what keeps merges inside words and lets them generalize.
+Un par dentro de una palabra que ocurre cinco veces suma cinco al conteo, no uno. Contar cada ocurrencia una sola vez hace que palabras largas raras voten contra las comunes cortas, y el orden de merge cambia. Los pares no cruzan del final de una palabra al inicio de la siguiente; la separación por palabras es lo que mantiene los merges dentro de las palabras y les permite generalizar.
 
-### Ties and the stop rule
+### Empates y la regla de paro
 
-Two pairs with the same count must resolve the same way on every run, so the smallest pair in tuple order wins. Without a fixed rule, dictionary order decides and two training runs on the same corpus produce different tokenizers. The loop stops early when the best count is below two, because a pair that occurs once does not compress anything and only spends vocabulary slots.
+Dos pares con el mismo conteo deben resolverse igual en cada corrida, así que gana el par más pequeño en orden de tupla. Sin una regla fija, decide el orden del diccionario y dos corridas de entrenamiento sobre el mismo corpus producen tokenizers distintos. El loop se detiene antes cuando el mejor conteo está por debajo de dos, porque un par que ocurre una vez no comprime nada y solo gasta lugares de vocabulario.
 
-### Do not change the input
+### No cambies la entrada
 
-The caller's dictionary and tuples stay as they were. Clearing and refilling the dictionary in place, or rewriting tuples through a list, changes data the caller may still use. Each step builds a new dictionary from the merged words.
+El diccionario y las tuplas del caller quedan como estaban. Vaciar y rellenar el diccionario in place, o reescribir tuplas a través de una lista, cambia datos que el caller puede seguir usando. Cada paso construye un diccionario nuevo a partir de las palabras fusionadas.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does the symbol count fall as training proceeds, and what does that do to the cost of a step? Expected: each merge shortens words, so the pair count over the corpus shrinks and later steps are cheaper.
-- **Level 2:** What does the tie rule protect? Expected: reproducibility; the same corpus must give the same merge list on every machine.
-- **Level 3:** Two words merge into the same tuple after a step. What must the new dictionary do? Expected: add their frequencies together instead of keeping only the last one.
-- **Level 3:** How does the vocabulary size relate to the number of merges? Expected: the base byte block plus one id per merge, plus any reserved special ids.
+- **Nivel 2:** ¿Por qué baja el conteo de símbolos a medida que avanza el entrenamiento, y qué le hace al costo de un paso? Expected: cada merge acorta las palabras, así que el conteo de pares sobre el corpus se encoge y los pasos posteriores son más baratos.
+- **Nivel 2:** ¿Qué protege la regla de empate? Expected: la reproducibilidad; el mismo corpus debe dar la misma lista de merges en cada máquina.
+- **Nivel 3:** Dos palabras se fusionan en la misma tupla después de un paso. ¿Qué debe hacer el diccionario nuevo? Expected: sumar sus frecuencias en vez de conservar solo la última.
+- **Nivel 3:** ¿Cómo se relaciona el tamaño del vocabulario con el número de merges? Expected: el bloque base de bytes más un id por merge, más cualquier id especial reservado.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Count each pair once per word." Frequency weighting is what makes common pairs win early.
-- "Take the first pair with the maximum count." Dictionary order is not stable across inputs, so the tokenizer becomes irreproducible.
-- "Keep merging until the budget is spent." A pair that appears once gains nothing and wastes vocabulary.
+- "Cuenta cada par una vez por palabra." La ponderación por frecuencia es lo que hace que los pares comunes ganen temprano.
+- "Toma el primer par con el conteo máximo." El orden del diccionario no es estable entre inputs, así que el tokenizer se vuelve irreproducible.
+- "Sigue fusionando hasta agotar el presupuesto." Un par que aparece una vez no gana nada y desperdicia vocabulario.
 
-## Taught in
+## Enseñado en
 
-The [BPE from scratch lesson](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) gives the training loop and the merge table contract, the [tokenizers lesson](../../../phases/10-llms-from-scratch/01-tokenizers/) walks a merge sequence by hand, and the [BPE practice](../../../practice/bpe-merge-step/) checks the tie rule and the stop rule.
+La [lección de BPE desde cero](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) da el training loop y el contrato de la tabla de merge, la [lección de tokenizers](../../../phases/10-llms-from-scratch/01-tokenizers/) recorre a mano una secuencia de merge, y la [práctica de BPE](../../../practice/bpe-merge-step/) revisa la regla de empate y la regla de paro.

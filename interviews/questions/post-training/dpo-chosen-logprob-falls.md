@@ -16,48 +16,48 @@ related: [post-training/dpo-implicit-reward]
 updated: 2026-11-03
 ---
 
-During a DPO run the loss falls and the reward margin that the trainer logs grows every epoch. Yet the model's samples get shorter and less fluent, and the policy now gives the chosen training answers a lower probability than they had under the reference. Explain the mechanism and what you change.
+Durante un run de DPO la pérdida baja y el reward margin que registra el trainer crece cada época. Aun así los samples del modelo se hacen más cortos y menos fluidos, y la política ahora da a las respuestas elegidas del entrenamiento una probabilidad más baja que la que tenían bajo la referencia. Explica el mecanismo y qué cambias.
 
-## Short answer
+## Respuesta corta
 
-The DPO loss cares only about the difference of two log ratios. It can lower the probability of the chosen answer as long as the rejected answer falls faster, and the margin still grows. This is the degraded chosen response failure: the policy moves probability mass away from both training answers, often toward short degenerate outputs. Log the absolute chosen log-probability, add a penalty on downward moves of the chosen term as the behavior-preserving variant does or switch to a loss with a bounded margin, and keep a generation eval next to the margin.
+La pérdida de DPO solo le importa la diferencia de dos log ratios. Puede bajar la probabilidad de la respuesta elegida mientras la respuesta rechazada cae más rápido, y el margen sigue creciendo. Esta es la falla de degraded chosen response: la política mueve masa de probabilidad lejos de ambas respuestas de entrenamiento, a menudo hacia salidas cortas degeneradas. Registra la log-probabilidad absoluta del chosen, añade una penalización sobre movimientos a la baja del término chosen como hace la variante que preserva el comportamiento, o cambia a una pérdida con margen acotado, y mantén un eval de generación al lado del margen.
 
-## Full answer
+## Respuesta completa
 
-### Why the margin can lie
+### Por qué el margen puede mentir
 
-The DPO gradient pushes the chosen log ratio up and the rejected log ratio down, but only their difference enters the loss. If the rejected answers are easy to suppress, the cheapest way to grow the margin is to suppress them hard while the chosen answers drift down too. The implicit reward gap is also unbounded: a weak preference can produce an arbitrarily large gap. Nothing in the loss asks the policy to keep generating the chosen answers.
+El gradiente de DPO empuja hacia arriba el log ratio del chosen y hacia abajo el del rejected, pero solo su diferencia entra en la pérdida. Si las respuestas rechazadas son fáciles de suprimir, la forma más barata de crecer el margen es suprimirlas fuerte mientras las respuestas elegidas derivan hacia abajo también. La brecha de reward implícita tampoco está acotada: una preferencia débil puede producir una brecha arbitrariamente grande. Nada en la pérdida le pide a la política seguir generando las respuestas elegidas.
 
-### What you log
+### Qué registras
 
-- The absolute chosen log-probability under the policy, per epoch, next to the margin. The capstone's margin function reports the difference; add the chosen term alone.
-- Sample lengths and a small generation eval. A margin that grows while samples degrade is the signature.
-- The KL to the reference. The move away from both answers shows up as a growing distance.
+- La log-probabilidad absoluta del chosen bajo la política, por época, al lado del margen. La función de margen del capstone reporta la diferencia; añade el término chosen solo.
+- Longitudes de samples y un pequeño eval de generación. Un margen que crece mientras los samples se degradan es la firma.
+- El KL hacia la referencia. El alejarse de ambas respuestas aparece como una distancia creciente.
 
-### The fixes
+### Los arreglos
 
-1. A penalty on downward moves of the chosen log-probability. The behavior-preserving variant of the family adds that one correction and reports a gain over plain DPO on reasoning tasks.
-2. A bounded margin. The identity-mapping variant replaces the log sigmoid with a squared error on a target of one over two beta, so the gap and the preference strength stay proportional.
-3. A conservative beta and early stopping, chosen against a generation eval, not against the training margin.
-4. Better pairs. Pairs where both answers are rare under the reference produce arbitrary implicit rewards; filter them.
+1. Una penalización sobre movimientos a la baja de la log-probabilidad del chosen. La variante que preserva el comportamiento de la familia añade esa corrección y reporta una ganancia sobre DPO simple en tareas de razonamiento.
+2. Un margen acotado. La variante de identity-mapping reemplaza el log sigmoid por un error cuadrático sobre un objetivo de uno sobre dos beta, de modo que la brecha y la fuerza de la preferencia se mantienen proporcionales.
+3. Un beta conservador y early stopping, elegidos contra un eval de generación, no contra el margen de entrenamiento.
+4. Mejores pares. Los pares donde ambas respuestas son raras bajo la referencia producen rewards implícitas arbitrarias; fíltralos.
 
-### Why this is still over-optimization
+### Por qué esto sigue siendo sobreoptimización
 
-Direct alignment methods remove the explicit reward model, not the proxy. The quantity they optimize is a ratio against the reference, and that ratio can be pushed to places the preference data never covered. The same peak-and-collapse curve that reward models show appears here across KL budgets.
+Los métodos de alignment directo remueven el reward model explícito, no el proxy. La cantidad que optimizan es una razón contra la referencia, y esa razón puede empujarse a lugares que los datos de preferencia nunca cubrieron. La misma curva de pico-y-colapso que muestran los reward models aparece aquí a través de presupuestos KL.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why does length matter in this failure? Expected: a long rejected answer has a more negative total log-probability by construction, so suppressing it is cheap and the gap grows for the wrong reason; length normalization removes that incentive.
-- **Level 3:** How does a reference-free, length-normalized loss change the picture? Expected: it scores the average log-probability per token with a margin, which removes the length bias and the reference, but it also removes the anchor, so drift needs its own guard.
-- **Level 4:** Which variant do you pick when preference strengths vary widely across pairs? Expected: the bounded one; it keeps the gap proportional to the preference, so strong pairs do not saturate the loss and weak pairs do not blow up.
-- **Level 4:** Does a lower beta help here? Expected: no; a lower beta lets the policy move further from the reference for the same margin, which makes the degradation worse.
+- **Nivel 3:** ¿Por qué importa la longitud en esta falla? Esperado: una respuesta rechazada larga tiene por construcción una log-probabilidad total más negativa, así que suprimirla es barato y la brecha crece por la razón equivocada; la normalización de longitud remueve ese incentivo.
+- **Nivel 3:** ¿Cómo cambia el panorama una pérdida sin referencia y normalizada por longitud? Esperado: puntúa la log-probabilidad promedio por token con un margen, lo que remueve el sesgo de longitud y la referencia, pero también remueve el ancla, así que la deriva necesita su propia guarda.
+- **Nivel 4:** ¿Qué variante eliges cuando las fuerzas de preferencia varían mucho entre pares? Esperado: la acotada; mantiene la brecha proporcional a la preferencia, de modo que los pares fuertes no saturan la pérdida y los pares débiles no explotan.
+- **Nivel 4:** ¿Ayuda un beta más bajo aquí? Esperado: no; un beta más bajo deja que la política se mueva más lejos de la referencia por el mismo margen, lo que empeora la degradación.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The margin grows, so training works; the samples are a decoding problem." The margin can grow while both answers lose probability; the generation eval is the objective, not the margin.
-- "Raise beta until the samples recover." A higher beta slows the drift but does not change the direction of the gradient on the chosen term; the penalty on that term does.
-- "Train more epochs; the chosen probability will come back." The loss has no term that rewards a higher chosen probability on its own, so more epochs push further the same way.
+- "El margen crece, así que el entrenamiento funciona; los samples son un problema de decoding." El margen puede crecer mientras ambas respuestas pierden probabilidad; el eval de generación es el objetivo, no el margen.
+- "Sube beta hasta que los samples se recuperen." Un beta más alto frena la deriva pero no cambia la dirección del gradiente sobre el término chosen; la penalización sobre ese término sí.
+- "Entrena más épocas; la probabilidad del chosen volverá." La pérdida no tiene ningún término que premie por sí solo una mayor probabilidad del chosen, así que más épocas empujan más lejos del mismo modo.
 
-## Taught in
+## Enseñado en
 
-The [DPO family lesson](../../../phases/18-ethics-safety-alignment/03-direct-preference-optimization-family/) names this chosen-answer failure and the variants that fix it, and the [DPO capstone](../../../phases/19-capstone-projects/40-dpo-from-scratch/) derives the gradient that pushes the chosen up and the rejected down.
+La [lección de la familia DPO](../../../phases/18-ethics-safety-alignment/03-direct-preference-optimization-family/) nombra esta falla del chosen y las variantes que la arreglan, y el [capstone de DPO](../../../phases/19-capstone-projects/40-dpo-from-scratch/) deriva el gradiente que empuja arriba el chosen y abajo el rejected.

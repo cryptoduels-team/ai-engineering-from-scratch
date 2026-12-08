@@ -1,19 +1,19 @@
-# Index of figures
+# Índice de figuras
 
-> Every figure of this manual, in order, by the one claim it makes.
+> Cada figura de este manual, en orden, por la única afirmación que hace su caption.
 
-Each row links to its figure. Measured numbers in a figure come from [our runs on the GPUs](manuals/vllm-101/capture/gpu), and each section links the files it uses. The colours follow the palette of the front matter:
+Cada fila enlaza a su figura. Los números medidos en una figura vienen de [nuestros runs en las GPUs](manuals/vllm-101/capture/gpu), y cada sección enlaza los archivos que usa. Los colores siguen la paleta de las páginas iniciales:
 
-- blue is the vLLM server: the API server process and the engine core
-- violet is the model and its forward pass: kernels, attention backends, CUDA graphs
-- green is the KV cache: blocks, the block pool, cached prefixes
-- plum is model compute: prefill and decode steps
-- olive is the client and the network: HTTP, the OpenAI API, the benchmark client
-- indigo is streams and messages between processes, and streamed tokens
-- amber is lifecycle: request states and scheduler steps
-- teal is durable state: weights on disk, host memory, offloaded KV
-- rose is failure: out of memory, preemption, aborts, crashes
-- grey is outside vLLM: the operating system, other programs, the GPU driver
+- el azul es el servidor vLLM: el proceso API server y el engine core
+- el violeta es el modelo y su forward pass: kernels, backends de atención, CUDA graphs
+- el verde es la caché KV: bloques, el block pool, prefijos en caché
+- el color ciruela es el cómputo del modelo: pasos de prefill y decode
+- el color oliva es el cliente y la red: HTTP, la API de OpenAI, el cliente de benchmark
+- el índigo son los streams y los mensajes entre procesos, y los tokens en streaming
+- el ámbar es el ciclo de vida: estados de petición y pasos del scheduler
+- el teal es el estado duradero: pesos en disco, memoria del host, KV en offload
+- el rosa es una falla: falta de memoria, preemption, aborts, caídas
+- el gris está fuera de vLLM: el sistema operativo, otros programas, el driver de GPU
 
 ```figure-index
 ```

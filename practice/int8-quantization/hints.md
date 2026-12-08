@@ -1,15 +1,15 @@
 ## Hint 1
 
-The scale uses the magnitude. Take `np.max(np.abs(tensor))`, not `np.max(tensor)`. A tensor with a large negative value must still fit in the range.
+La escala usa la magnitud. Toma `np.max(np.abs(tensor))`, no `np.max(tensor)`. Un tensor con un valor negativo grande todavía debe caber en el rango.
 
 ## Hint 2
 
-Divide by the scale, round with `np.round`, clip to `[-127, 127]`, and only then cast with `.astype(np.int8)`. A cast without the round cuts off the fraction.
+Divide por la escala, redondea con `np.round`, recorta a `[-127, 127]`, y solo entonces convierte con `.astype(np.int8)`. Una conversión sin el redondeo corta la fracción.
 
 ## Hint 3
 
-For the per-row case, take the maximum over `axis=1` with `keepdims=True`. The scales then have shape `(R, 1)` and broadcast against the `(R, C)` tensor.
+Para el caso por fila, toma el máximo sobre `axis=1` con `keepdims=True`. Las escalas entonces tienen forma `(R, 1)` y se difundan contra el tensor `(R, C)`.
 
 ## Hint 4
 
-Use `np.where` to put `1.0` in place of the scale of a row whose maximum is 0. Return the scales with `reshape(-1)`, so that one row gives shape `(1,)` and not a scalar.
+Usa `np.where` para poner `1.0` en lugar de la escala de una fila cuyo máximo es 0. Devuelve las escalas con `reshape(-1)`, para que una fila dé forma `(1,)` y no un escalar.

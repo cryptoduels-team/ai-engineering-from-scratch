@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué la autoatención clásica escala el producto punto por 1/sqrt(d_k)?",
+      "options": [
+        "Para que los valores de salida queden entre 0 y 1",
+        "Para normalizar los vectores query y key a longitud unitaria",
+        "Para evitar que los productos punto crezcan demasiado en dimensiones altas, lo que empujaría al softmax hacia regiones con gradientes diminutos",
+        "Para reducir el costo computacional de la multiplicación de matrices"
+      ],
+      "correct": 2,
+      "explanation": "Cuando d_k es grande, el producto punto de vectores aleatorios crece de forma proporcional a sqrt(d_k). Sin escalado, el softmax recibe entradas grandes y produce salidas casi one-hot en las que los gradientes se desvanecen."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son las tres proyecciones en la autoatención?",
+      "options": [
+        "Codificador, decodificador y atención cruzada",
+        "Query, key y value: cada uno es una proyección lineal aprendida de la misma entrada",
+        "Embedding, posición y segmento",
+        "Entrada, oculta y salida"
+      ],
+      "correct": 1,
+      "explanation": "La autoatención proyecta la entrada mediante tres matrices de pesos distintas para producir queries (¿qué estoy buscando?), keys (¿qué contengo?) y values (¿qué produzco si hay coincidencia?)."
+    },
+    {
+      "stage": "post",
+      "question": "En la atención multi-cabeza con 8 cabezas y d_model=512, ¿cuál es la dimensión de cada cabeza?",
+      "options": [
+        "512: cada cabeza ve la dimensión completa",
+        "64: d_model se reparte de forma uniforme entre las cabezas (512/8=64)",
+        "4096: cada cabeza expande la representación",
+        "8: una dimensión por cabeza"
+      ],
+      "correct": 1,
+      "explanation": "La atención multi-cabeza divide d_model en h cabezas, y cada una opera sobre d_k = d_model/h dimensiones. Con 512/8 = 64 dimensiones por cabeza, el costo computacional total equivale al de la atención de una sola cabeza en toda la dimensión."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué evita la máscara causal en la atención autorregresiva?",
+      "options": [
+        "Evita que cada posición atienda a posiciones futuras, de modo que el modelo solo pueda usar el contexto pasado al predecir el siguiente token",
+        "Evita que el modelo atienda a su propia posición",
+        "Evita que el modelo atienda a los tokens de relleno (padding)",
+        "Evita que los pesos de atención se vuelvan demasiado grandes"
+      ],
+      "correct": 0,
+      "explanation": "En la generación autorregresiva, el token t no debe ver los tokens t+1, t+2, etc. La máscara causal fija las posiciones futuras en -infinito antes del softmax, anulando así sus pesos de atención."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la autoatención tiene una complejidad O(n^2) en la longitud de la secuencia n?",
+      "options": [
+        "Porque el modelo tiene n capas apiladas una sobre otra",
+        "Porque la retropropagación a través de la atención requiere n^2 cálculos de gradiente",
+        "Porque las capas feedforward posteriores a la atención son cuadráticas",
+        "Porque cada token calcula puntuaciones de atención con todos los demás tokens, lo que genera una matriz de atención de n x n"
+      ],
+      "correct": 3,
+      "explanation": "La multiplicación de matrices QK^T produce una matriz de atención de n x n, donde la entrada (i,j) es la atención del token i al token j. Tanto el cálculo como la memoria escalan de forma O(n^2), y por eso los modelos de contexto largo necesitan técnicas como FlashAttention."
+    }
+  ]
+}

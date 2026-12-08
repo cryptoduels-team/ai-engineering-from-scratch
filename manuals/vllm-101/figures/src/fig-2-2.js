@@ -4,28 +4,28 @@ const { figure } = require('../../../_shared/figkit.js');
 
 module.exports = figure('fig-2-2', {
   height: 300,
-  title: 'Where the start fails tells you which setting to change',
-  desc: 'A start can fail at three points. If loading the weights fails, the model is too big for the GPU, so use FP8 weights or more GPUs. If the memory check fails, other programs hold memory, so lower the memory fraction. If the KV check fails, the maximum length needs more cache than is free, so lower the maximum length.',
+  title: 'Dónde falla el inicio te dice qué ajuste cambiar',
+  desc: 'Un inicio puede fallar en tres puntos. Si falla al cargar los pesos, el modelo es demasiado grande para la GPU, así que usa pesos FP8 o más GPUs. Si falla la revisión de memoria, otros programas sostienen memoria, así que baja la fracción de memoria. Si falla la revisión de KV, la longitud máxima necesita más cache de la libre, así que baja la longitud máxima.',
 }, f => {
-  f.kicker(20, 18, 'the log stops at');
+  f.kicker(20, 18, 'el log se detiene en');
   const stages = [
-    { x: 20, title: 'loading weights', sub: 'before the load line' },
-    { x: 226, title: 'memory check', sub: 'free memory is less' },
-    { x: 432, title: 'KV check', sub: 'max seq len needs' },
+    { x: 20, title: 'cargando pesos', sub: 'antes de la línea de load' },
+    { x: 226, title: 'revisión de memoria', sub: 'la memoria libre es menor' },
+    { x: 432, title: 'revisión de KV', sub: 'max seq len pide' },
   ];
   stages.forEach(s => f.box({ x: s.x, y: 28, w: 188, h: 50, hue: 'blue', title: s.title, sub: s.sub }));
-  f.kicker(20, 120, 'the cause');
+  f.kicker(20, 120, 'la causa');
   const causes = [
-    { x: 20, title: 'weights too big', sub: 'for this GPU' },
-    { x: 226, title: 'memory is shared', sub: 'other programs hold it' },
-    { x: 432, title: 'cache too small', sub: 'for one full request' },
+    { x: 20, title: 'pesos muy grandes', sub: 'para esta GPU' },
+    { x: 226, title: 'memoria compartida', sub: 'otros programas la usan' },
+    { x: 432, title: 'cache demasiado chica', sub: 'para una petición completa' },
   ];
   causes.forEach(c => f.box({ x: c.x, y: 130, w: 188, h: 50, hue: 'rose', title: c.title, sub: c.sub }));
-  f.kicker(20, 222, 'change this');
+  f.kicker(20, 222, 'cambia esto');
   const fixes = [
-    { x: 20, title: 'FP8 weights', sub: 'or --tensor-parallel-size' },
-    { x: 226, title: 'lower the fraction', sub: '--gpu-memory-utilization' },
-    { x: 432, title: 'shorter context', sub: '--max-model-len' },
+    { x: 20, title: 'pesos FP8', sub: 'o --tensor-parallel-size' },
+    { x: 226, title: 'baja la fracción', sub: '--gpu-memory-utilization' },
+    { x: 432, title: 'contexto más corto', sub: '--max-model-len' },
   ];
   fixes.forEach(c => f.box({ x: c.x, y: 232, w: 188, h: 50, hue: 'green', title: c.title, sub: c.sub }));
   [114, 320, 526].forEach(x => {

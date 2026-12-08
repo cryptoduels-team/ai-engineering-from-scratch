@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el entrenamiento de difusión puede elegir directamente cualquier paso de tiempo t en lugar de simular la cadena de Markov directa paso a paso?",
+      "options": [
+        "Es una aproximación que ignora los pasos intermedios",
+        "Lo requiere el autograd de PyTorch",
+        "Porque la composición de muchas sumas gaussianas sigue dando una gaussiana, lo que produce una forma cerrada q(x_t|x_0) = N(sqrt(alpha_bar_t) x_0, (1 - alpha_bar_t) I) que puedes muestrear en un solo paso",
+        "Porque x_t es independiente de x_0"
+      ],
+      "correct": 2,
+      "explanation": "Las sumas gaussianas repetidas se cierran analíticamente. El producto acumulado alpha_bar_t codifica 'cuánta señal queda después de t pasos', y puedes muestrear x_t directamente sin ejecutar la cadena. Por eso el entrenamiento de difusión es O(1) por paso en lugar de O(T)."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué predice en realidad la red neuronal de un DDPM?",
+      "options": [
+        "La siguiente imagen x_{t-1} directamente",
+        "La etiqueta de clase de la entrada",
+        "El ruido epsilon que se añadió en el paso t, del cual se deriva analíticamente la media de x_{t-1}",
+        "La relación señal a ruido"
+      ],
+      "correct": 2,
+      "explanation": "DDPM parametriza el modelo para predecir epsilon. Dada la predicción de ruido y el programa de ruido, la media y la varianza gaussianas de x_{t-1} tienen forma cerrada. Predecir epsilon en lugar de x_0 o x_{t-1} simplifica la pérdida a un MSE simple y da gradientes numéricamente mejores."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué DDIM logra una calidad de muestreo similar a la de DDPM con ~20x menos pasos?",
+      "options": [
+        "DDIM genera imágenes más pequeñas",
+        "DDIM reformula el muestreo como una EDO determinista cuya trayectoria puede discretizarse con muchos menos pasos y aun así llegar a casi el mismo punto final; no requiere reentrenamiento",
+        "DDIM usa una arquitectura de modelo más rápida",
+        "DDIM cambia la función objetivo del entrenamiento"
+      ],
+      "correct": 1,
+      "explanation": "La observación clave de DDIM es que el proceso inverso, al reparametrizarse de forma determinista, se convierte en una EDO que unos pocos pasos aproximan bien. El modelo (pesos y pérdida) no cambia respecto a DDPM; solo difiere el muestreador. Puedes usar indistintamente un checkpoint de DDPM con un muestreador DDIM, DPM-Solver o Euler."
+    },
+    {
+      "stage": "post",
+      "question": "Graficas `alpha_bar_t` para un programa beta lineal con T=1000 y ves que cae a casi cero hacia t=600. ¿Por qué importa esto?",
+      "options": [
+        "No importa",
+        "alpha_bar_t debe ser cero al final",
+        "PyTorch requiere un programa lineal",
+        "Los últimos 40% de los pasos de tiempo apenas aportan señal; entrenar esos pasos le enseña a la red a eliminar ruido que ya es aproximadamente N(0, I), lo que desperdicia capacidad. Los programas coseno o sigmoide lo corrigen distribuyendo la inyección de ruido de forma más uniforme"
+      ],
+      "correct": 3,
+      "explanation": "Los programas beta lineales terminan el proceso de difusión demasiado pronto. Hacia t=600 la señal ya está destruida; entrenar y muestrear hasta t=600-1000 no aporta nada. Los programas coseno (Nichol & Dhariwal) conservan la señal por más tiempo, y por eso los modelos modernos los usan, especialmente a resoluciones más bajas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el condicionamiento temporal se añade a la U-Net mediante un embedding sinusoidal en lugar de un paso de tiempo one-hot?",
+      "options": [
+        "El one-hot violaría la regla de la cadena",
+        "Los vectores one-hot son demasiado grandes",
+        "Un embedding sinusoidal es suave en t, lo que permite a la red interpolar entre pasos de tiempo que no ha visto de forma exacta y codifica información de escala que la arquitectura puede usar de manera aditiva en varias capas de profundidad",
+        "BatchNorm exige que sea sinusoidal"
+      ],
+      "correct": 2,
+      "explanation": "Los embeddings sinusoidales le dan a la red una representación continua de t en múltiples frecuencias. Cualquier paso de tiempo es un punto único en ese espacio de embeddings, y los pasos de tiempo cercanos tienen embeddings cercanos. Eso permite que el modelo generalice a lo largo de todos los valores de T con muchos menos parámetros que un embedding aprendido por paso de tiempo. Es la misma idea que la codificación posicional de los transformers."
+    }
+  ]
+}

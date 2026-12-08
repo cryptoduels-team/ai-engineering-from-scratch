@@ -24,57 +24,57 @@ source:
   - manuals/miles-101/sections/1-2-add-a-watchdog.md
 ---
 
-## Situation
+## Situación
 
-An RL team wants an accuracy score on a held-out math set during its long GRPO runs. Before they touch the long run, they do the right thing and add the eval flags to a 2-step smoke test, with the interval set to every step. The job stops before it finishes step 0, with a Ray task error from the eval task after thousands of HTTP 503 lines. They run it again. It stops the same way.
+Un equipo de RL quiere un score de accuracy en un set de matemáticas held-out durante sus corridas GRPO largas. Antes de tocar la corrida larga, hacen lo correcto y añaden las flags de eval a un smoke test de 2 pasos, con el intervalo setado a cada paso. El job se detiene antes de terminar el paso 0, con un error de Ray task desde el eval task después de miles de líneas HTTP 503. Lo corren de nuevo. Se detiene igual.
 
-In the review, one engineer says the rollout engine died, as in the dead-engine incident, and wants the watchdog tuned. Another says the test set is too large for one GPU. The lead asks for a design that puts an eval score next to each step of the long run without this risk, and asks what the two failed tries prove and what they do not.
+En la revisión, un engineer dice que el rollout engine murió, como en el incidente del engine muerto, y quiere que se ajuste el watchdog. Otro dice que el test set es demasiado grande para una GPU. El lead pide un diseño que ponga un score de eval al lado de cada paso de la corrida larga sin este riesgo, y pregunta qué prueban los dos intentos fallidos y qué no.
 
-## Evidence
+## Evidencia
 
-- [two tries of eval on the training engines, both before step 0](evidence/two-eval-tries.txt)
-- [two 2-step runs of the same day without eval, which reached step 0 and step 1](evidence/same-day-runs-without-eval.txt)
-- [the flags that run eval on the training engines](evidence/eval-command.txt)
-- [how eval on the training engines works, and what happened on the GB10](evidence/what-the-manual-saw.txt)
-- [the three places where eval can run, and the limits of the fleet](evidence/three-places.txt)
-- [what the router is and what a 503 from it means](evidence/router-and-503.txt)
+- [dos intentos de eval en los engines de entrenamiento, ambos antes del paso 0](evidence/two-eval-tries.txt)
+- [dos corridas de 2 pasos del mismo día sin eval, que llegaron al paso 0 y al paso 1](evidence/same-day-runs-without-eval.txt)
+- [las flags que corren eval en los engines de entrenamiento](evidence/eval-command.txt)
+- [cómo funciona eval en los engines de entrenamiento, y qué pasó en la GB10](evidence/what-the-manual-saw.txt)
+- [los tres lugares donde eval puede correr, y los límites de la flota](evidence/three-places.txt)
+- [qué es el router y qué significa un 503 desde él](evidence/router-and-503.txt)
 
-## Questions
+## Preguntas
 
-1. Compare this failure with a run whose engine died. Which component raised, which component retried, and why did this job stop while that one hung for an hour?
-2. The same recipe ran twice that day without the eval flags. What do those two runs rule out?
-3. Name what the two failed tries prove about the router and the eval client, and name the one thing they do not prove.
-4. Which component in this layout answered 503, and why does the count of those lines not tell you the cause?
-5. Lay out the three places eval can run, with the cost and the limit of each, and pick one for a long run on this machine.
-6. Write the gate that every eval configuration passes before it joins a long run, and the signal that proves it passed.
+1. Compara este fallo con una corrida cuyo engine murió. ¿Qué componente levantó el error, qué componente reintentó, y por qué este job se detuvo mientras que aquel se colgó por una hora?
+2. La misma receta corrió dos veces ese día sin las flags de eval. ¿Qué descartan esas dos corridas?
+3. Nombra lo que los dos intentos fallidos prueban sobre el router y el client de eval, y nombra lo único que no prueban.
+4. ¿Qué componente en este layout respondió 503, y por qué el conteo de esas líneas no te dice la causa?
+5. Expón los tres lugares donde eval puede correr, con el costo y el límite de cada uno, y elige uno para una corrida larga en esta máquina.
+6. Escribe el gate que pasa toda configuración de eval antes de unirse a una corrida larga, y la señal que prueba que pasó.
 
-## Walkthrough
+## Recorrido
 
-1. **Read the two tries.** Both ran the 2-step recipe with `--eval-interval 1` and the GSM8K test file. Both finished zero steps. The first wrote 5311 lines of `503 Service Unavailable`, the second 4339, and each ended with `ray.exceptions.RayTaskError` raised inside `RolloutExecutor.eval()`, from an `HTTPStatusError`. The eval client raised on the status code. This job did not hang, it failed and stopped. In the run whose engine died, the training rollout path retried the same status for 63 minutes and never raised. Two paths, two behaviors on one status code.
-2. **Read the runs without eval.** The tracker checks of the same day ran the same 2-step recipe, on the same image and machine, and logged `step 0` and `step 1`. They differ from the failed tries only in the eval flags. So the recipe, the engine start and the trainer were healthy that day. The eval flags are the change that broke the job.
-3. **Read what the eval sends.** The documented command sets the interval in steps and names the test split that the launcher downloads. With the interval at 1, the first eval ran at once, and the manual's record says that it sent the 1,319 test questions and that the router answered 503 to them. That is the whole burst: one eval of 1,319 prompts, many of them refused, counted as 5311 and 4339 error lines.
-4. **Separate what is proven from what is not.** The router is the small service that forwards each rollout request to an engine, and 503 is what it returns when no engine can take the request. So the evidence proves that, at the moment of the eval, the router had no engine that would take those requests, and that the eval client treats that status as fatal. It does not prove why the engine was not available at that moment. The manual ran this twice and did not find the cause. A design that depends on the cause being known is not available.
-5. **Read the three places.** On the training engines, the default, rollout production stops while the eval runs, the engines already hold the current weights, and on this machine the path failed twice. On a dedicated fleet, `--eval-num-gpus N` takes N GPUs of the job for eval and training never stops for it, with `eval/lag_steps` telling how late each score arrives, but the fleet cannot be combined with a checkpoint eval function and rollout fault tolerance does not work with it. Through your own service, `--eval-function-path` runs a checkpoint eval function, and the cost is only the checkpoint export.
-6. **Place the two proposals.** The watchdog guards a run that never stops. This job stopped by itself, so a watchdog finds no container and exits. The size of the test set is a guess with no measurement behind it, because the manual did not isolate the cause, and the only way to test the guess is the same 2-step smoke test with a smaller set.
+1. **Lee los dos intentos.** Ambos corrieron la receta de 2 pasos con `--eval-interval 1` y el archivo de test GSM8K. Ambos terminaron cero pasos. El primero escribió 5311 líneas de `503 Service Unavailable`, el segundo 4339, y cada uno terminó con `ray.exceptions.RayTaskError` levantado dentro de `RolloutExecutor.eval()`, desde un `HTTPStatusError`. El client de eval levantó en el status code. Este job no se colgó, falló y se detuvo. En la corrida cuyo engine murió, el path de rollout de entrenamiento reintentó el mismo status por 63 minutos y nunca levantó. Dos paths, dos comportamientos sobre un mismo status code.
+2. **Lee las corridas sin eval.** Los tracker checks del mismo día corrieron la misma receta de 2 pasos, en la misma imagen y máquina, y loggearon `step 0` y `step 1`. Difieren de los intentos fallidos solo en las flags de eval. Así que la receta, el arranque del engine y el trainer estaban saludables ese día. Las flags de eval son el cambio que rompió el job.
+3. **Lee lo que envía el eval.** El comando documentado setea el intervalo en pasos y nombra el test split que el launcher descarga. Con el intervalo en 1, el primer eval corrió de inmediato, y el registro del manual dice que envió las 1,319 preguntas de test y que el router respondió 503 a ellas. Esa es toda la ráfaga: un eval de 1,319 prompts, muchos rechazados, contado como 5311 y 4339 líneas de error.
+4. **Separa lo probado de lo no probado.** El router es el servicio pequeño que reenvía cada request de rollout a un engine, y 503 es lo que devuelve cuando ningún engine puede tomar el request. Así que la evidencia prueba que, en el momento del eval, el router no tenía ningún engine que tomara esos requests, y que el client de eval trata ese status como fatal. No prueba por qué el engine no estaba disponible en ese momento. El manual corrió esto dos veces y no encontró la causa. Un diseño que depende de que la causa se conozca no está disponible.
+5. **Lee los tres lugares.** En los engines de entrenamiento, el default, la producción de rollout se detiene mientras corre el eval, los engines ya sostienen los pesos actuales, y en esta máquina el path falló dos veces. En una flota dedicada, `--eval-num-gpus N` toma N GPUs del job para eval y el entrenamiento nunca se detiene por ella, con `eval/lag_steps` diciendo qué tan tarde llega cada score, pero la flota no se puede combinar con una función de eval de checkpoint y la tolerancia a fallos de rollout no funciona con ella. A través de tu propio servicio, `--eval-function-path` corre una función de eval de checkpoint, y el costo es solo la exportación del checkpoint.
+6. **Coloca las dos propuestas.** El watchdog custodia una corrida que nunca se detiene. Este job se detuvo solo, así que un watchdog no encuentra contenedor y sale. El tamaño del test set es una suposición sin medición detrás, porque el manual no aisló la causa, y la única forma de probar la suposición es el mismo smoke test de 2 pasos con un set más pequeño.
 
-## Resolution
+## Resolución
 
-The two tries prove that eval on the training engines fails on this machine at the first eval, loudly and before step 0, and that the cause is open. The team should not add that mode to a long run, and the smoke test did its job by failing first. For the long run on one GB10, run eval through a checkpoint eval function with `--eval-function-path`, which costs only the checkpoint export and keeps the training engines out of the eval. When a second GPU is available, use a dedicated fleet with `--eval-num-gpus 1`, give its engines their own memory share with `--eval-sglang-mem-fraction-static 0.9`, read `eval/lag_steps`, and accept that rollout fault tolerance is off with that layout.
+Los dos intentos prueban que eval en los engines de entrenamiento falla en esta máquina en el primer eval, ruidosamente y antes del paso 0, y que la causa está abierta. El equipo no debería añadir ese modo a una corrida larga, y el smoke test hizo su trabajo al fallar primero. Para la corrida larga en una GB10, corre eval a través de una función de eval de checkpoint con `--eval-function-path`, que solo cuesta la exportación del checkpoint y mantiene los engines de entrenamiento fuera del eval. Cuando haya una segunda GPU disponible, usa una flota dedicada con `--eval-num-gpus 1`, dale a sus engines su propia porción de memoria con `--eval-sglang-mem-fraction-static 0.9`, lee `eval/lag_steps`, y acepta que la tolerancia a fallos de rollout está apagada con ese layout.
 
-The gate stays: each new eval setting runs on the 2-step recipe first, with the interval at 1, and passes only when the log shows `step 0`, `step 1` and an eval score, with no `RayTaskError`. Keep the watchdog for the engine-death case, which is a different failure with a different signature.
+El gate se queda: cada nueva configuración de eval corre primero en la receta de 2 pasos, con el intervalo en 1, y pasa solo cuando el log muestra `step 0`, `step 1` y un score de eval, sin `RayTaskError`. Mantén el watchdog para el caso de muerte de engine, que es un fallo diferente con una firma diferente.
 
-## Wrong turns
+## Desvíos
 
-- "The engine died, tune the watchdog." The job raised and stopped within its first step. The watchdog exists for the opposite case, a job that keeps sending requests to a dead engine and never fails.
-- "Cut the test set to a few hundred questions and start the long run." The cause is not known, so a smaller set is a guess. Test it on the 2-step recipe, and only a pass earns a place in the long run.
-- "Set the interval to 10 so that eval runs less often." The failure happened at the first eval. A longer interval moves the first eval later into a long run, where the same stop costs the work of every step before it.
-- "Use the fleet together with rollout fault tolerance." Rollout fault tolerance does not work with a dedicated fleet in this version. Pick one.
-- "Eval on the training engines is free, because they already hold the weights." It stops rollout production for the whole eval, and on this machine it stopped the job.
+- "El engine murió, ajusta el watchdog." El job levantó y se detuvo dentro de su primer paso. El watchdog existe para el caso opuesto, un job que sigue enviando requests a un engine muerto y nunca falla.
+- "Recorta el test set a unas pocas cientos de preguntas y arranca la corrida larga." La causa no se conoce, así que un set más pequeño es una suposición. Pruébalo en la receta de 2 pasos, y solo un pass gana un lugar en la corrida larga.
+- "Setea el intervalo en 10 para que eval corra menos seguido." El fallo pasó en el primer eval. Un intervalo más largo mueve el primer eval más tarde dentro de una corrida larga, donde la misma detención cuesta el trabajo de cada paso anterior a él.
+- "Usa la flota junto con la tolerancia a fallos de rollout." La tolerancia a fallos de rollout no funciona con una flota dedicada en esta versión. Elige una.
+- "Eval en los engines de entrenamiento es gratis, porque ya sostienen los pesos." Detiene la producción de rollout durante todo el eval, y en esta máquina detuvo el job.
 
-## Generalize
+## Generaliza
 
-A smoke test that fails is a result, not a delay. Record what the failure proves and what it leaves open, and design around the open part instead of guessing at it. When one dependency answers the same error to two clients, know how each client treats it, because a retry turns an outage into a hang and a raise turns it into a fast stop. Keep the work that must not stop, here training, on different engines from the work that may fail, here eval, and let every new configuration earn its place through the same short test.
+Un smoke test que falla es un resultado, no una demora. Registra lo que el fallo prueba y lo que deja abierto, y diseña alrededor de la parte abierta en vez de suponer sobre ella. Cuando una dependencia responde el mismo error a dos clients, sabe cómo trata cada client ese error, porque un retry convierte una caída en un hang y un raise lo convierte en una detención rápida. Mantén el trabajo que no debe detenerse, aquí el entrenamiento, en engines diferentes del trabajo que puede fallar, aquí el eval, y deja que cada nueva configuración gane su lugar a través del mismo test corto.
 
-## Taught in
+## Enseñado en
 
-The Miles manual lays out the three places for eval and records the two failed tries in [the eval fleet page](../../../manuals/miles-101/sections/6-2-run-a-separate-eval-fleet.md), defines the router and the 503 in [the watchdog page](../../../manuals/miles-101/sections/1-2-add-a-watchdog.md), and gives the fault tolerance limits in [the failures page](../../../manuals/miles-101/sections/6-3-survive-failures.md).
+El manual de Miles expone los tres lugares para eval y registra los dos intentos fallidos en [la página del eval fleet](../../../manuals/miles-101/sections/6-2-run-a-separate-eval-fleet.md), define el router y el 503 en [la página del watchdog](../../../manuals/miles-101/sections/1-2-add-a-watchdog.md), y da los límites de tolerancia a fallos en [la página de failures](../../../manuals/miles-101/sections/6-3-survive-failures.md).

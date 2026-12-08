@@ -248,7 +248,7 @@ test('the deadline starts at the first answer and an answered sitting still time
   assert.equal(attempts.length, 1);
   assert.equal(attempts[0].timedOut, true);
   assert.equal(attempts[0].correct, 1);
-  assert.match(tab.el('assessmentMount').innerHTML, /PRACTICE RESULT/);
+  assert.match(tab.el('assessmentMount').innerHTML, /RESULTADO DE PRÁCTICA/);
 });
 
 test('a second tab cannot resurrect or resubmit a sitting already submitted elsewhere', () => {
@@ -265,7 +265,7 @@ test('a second tab cannot resurrect or resubmit a sitting already submitted else
 
   tabB.answer('q2', 1);
   assert.equal(storedMeta(storage).draft, null);
-  assert.match(tabB.el('assessmentMount').innerHTML, /PRACTICE RESULT/);
+  assert.match(tabB.el('assessmentMount').innerHTML, /RESULTADO DE PRÁCTICA/);
   tabB.submit();
   assert.equal(storedAttempts(storage).length, 1);
 });
@@ -281,7 +281,7 @@ test('a storage event from another tab switches a stale sitting to the stored re
   clock.time += MINUTE;
   tabA.submit();
   tabB.storageEvent('aifs:cert-progress:v2:' + encodeURIComponent('mock-a@1'));
-  assert.match(tabB.el('assessmentMount').innerHTML, /PRACTICE RESULT/);
+  assert.match(tabB.el('assessmentMount').innerHTML, /RESULTADO DE PRÁCTICA/);
   assert.equal(tabB.activeTimers(), 0);
   clock.time += 60 * MINUTE;
   tabB.tick();
@@ -326,10 +326,10 @@ test('a failed attempt write shows the result without a resumable latest-result 
   tab.answer('q1', 0);
   storage.failWrites = true;
   tab.submit();
-  assert.match(tab.el('assessmentMount').innerHTML, /PRACTICE RESULT/);
+  assert.match(tab.el('assessmentMount').innerHTML, /RESULTADO DE PRÁCTICA/);
   assert.ok(!tab.historyUrls.some(url => url.includes('result=latest')));
-  assert.doesNotMatch(tab.el('assessmentMount').innerHTML, /Revisit latest result/);
-  assert.match(tab.el('assessmentMount').innerHTML, /Result not saved/);
+  assert.doesNotMatch(tab.el('assessmentMount').innerHTML, /Volver al último resultado/);
+  assert.match(tab.el('assessmentMount').innerHTML, /Resultado no guardado/);
 });
 
 test('a saved attempt keeps the revisit link and shows no unsaved warning', () => {
@@ -339,7 +339,7 @@ test('a saved attempt keeps the revisit link and shows no unsaved warning', () =
   const tab = loadTab({ storage, clock, page: 'assessment', search: '?id=mock-a', certifications });
   tab.answer('q1', 0);
   tab.submit();
-  assert.match(tab.el('assessmentMount').innerHTML, /Revisit latest result/);
+  assert.match(tab.el('assessmentMount').innerHTML, /Volver al último resultado/);
   assert.doesNotMatch(tab.el('assessmentMount').innerHTML, /Result not saved/);
 });
 
@@ -348,9 +348,9 @@ test('track progress refreshes the attempted count when an attempt is recorded',
   const clock = makeClock(START);
   const certifications = certificationData(0);
   const tab = loadTab({ storage, clock, page: 'track', search: '?id=t1', certifications });
-  assert.match(tab.el('trackProgress').innerHTML, /0 of 1 assessment attempted/);
+  assert.match(tab.el('trackProgress').innerHTML, /0 de 1 evaluación intentadas/);
   tab.api.recordAttempt('mock-a', 1, validAttempt());
-  assert.match(tab.el('trackProgress').innerHTML, /1 of 1 assessment attempted/);
+  assert.match(tab.el('trackProgress').innerHTML, /1 de 1 evaluación intentadas/);
 });
 
 test('legacy v1 attempts are still migrated and read', () => {
@@ -395,14 +395,14 @@ test('a retake after failed writes does not restore the submitted sitting', () =
   storage.failWrites = true;
   clock.time += MINUTE;
   tab.submit();
-  assert.match(tab.el('assessmentMount').innerHTML, /PRACTICE RESULT/);
+  assert.match(tab.el('assessmentMount').innerHTML, /RESULTADO DE PRÁCTICA/);
   const form = tab.el('assessmentForm');
   Object.keys(form.listeners).forEach(type => { form.listeners[type] = []; });
   tab.el('assessmentRetake').dispatch('click', {});
   assert.doesNotMatch(tab.el('assessmentMount').innerHTML, / checked/);
   clock.time += MINUTE;
   tab.answer('q2', 1);
-  assert.doesNotMatch(tab.el('assessmentMount').innerHTML, /PRACTICE RESULT/);
+  assert.doesNotMatch(tab.el('assessmentMount').innerHTML, /RESULTADO DE PRÁCTICA/);
   assert.equal(tab.api.getDraft('mock-a', 1).startedAt, START + 2 * MINUTE);
 });
 
@@ -456,5 +456,5 @@ test('a started sitting whose answers were all cleared still records a timeout a
   const attempts = storedAttempts(storage);
   assert.equal(attempts.length, 1);
   assert.equal(attempts[0].timedOut, true);
-  assert.match(back.el('assessmentMount').innerHTML, /PRACTICE RESULT/);
+  assert.match(back.el('assessmentMount').innerHTML, /RESULTADO DE PRÁCTICA/);
 });

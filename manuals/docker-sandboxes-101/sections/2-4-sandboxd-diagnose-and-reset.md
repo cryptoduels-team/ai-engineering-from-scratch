@@ -1,20 +1,20 @@
-# sandboxd, sbx diagnose, and sbx reset
+# sandboxd, sbx diagnose y sbx reset
 
-> One daemon owns every sandbox, its socket and log live under one state directory, and two commands check that daemon and wipe it.
+> Un daemon posee todas las sandboxes, su socket y su log viven bajo un directorio de estado, y dos comandos comprueban ese daemon y lo borran.
 
-`sbx ls` hangs, or a command fails with `ensure daemon: daemon exited unexpectedly`, and you need to know which process answers, where it writes, and how to start over. Every verb in this part talks to one host daemon, `sandboxd`, over a Unix socket. When you finish this section, you can find the socket and the log, read the thirteen checks of `sbx diagnose`, and say what `sbx reset` deletes.
+`sbx ls` se queda colgado, o un comando falla con `ensure daemon: daemon exited unexpectedly`, y necesitas saber qué proceso responde, dónde escribe y cómo empezar de cero. Cada verbo de esta parte habla con un solo daemon del host, `sandboxd`, por un Unix socket. Al terminar esta sección puedes encontrar el socket y el log, leer las trece comprobaciones de `sbx diagnose`, y decir qué borra `sbx reset`.
 
 ## sandboxd
 
-**sandboxd:** the host daemon behind every local `sbx` verb, managed with `sbx daemon start`, `stop`, `restart`, `status`, and `log-level set`. The settings commands use the local daemon to read evaluated values and manage overrides, and they start it when it is not running {{help-sbx sbx settings}}. So the first probe of `sbx settings list` printed `Starting sandboxd daemon...` before its table. `sbx daemon start -d` runs it in the background. `--policy allow-all`, `balanced`, or `deny-all` initializes the global network policy at the same time, which [sbx policy init](#s-sbx-policy-init-allow-deny-and-check-network) covers. `sbx daemon log-level set TARGET LEVEL` changes one log category, `proxy`, `general`, or `all`.
+**sandboxd:** el daemon del host detrás de cada verbo `sbx` local, administrado con `sbx daemon start`, `stop`, `restart`, `status` y `log-level set`. Los comandos de configuraciones usan el daemon local para leer valores evaluados y manejar overrides, y lo inician cuando no está corriendo {{help-sbx sbx settings}}. Así que la primera prueba de `sbx settings list` imprimió `Starting sandboxd daemon...` antes de su tabla. `sbx daemon start -d` lo corre en segundo plano. `--policy allow-all`, `balanced` o `deny-all` inicializa la política de red global al mismo tiempo, que [sbx policy init](#s-sbx-policy-init-allow-deny-and-check-network) cubre. `sbx daemon log-level set TARGET LEVEL` cambia una categoría de log, `proxy`, `general` o `all`.
 
-`sbx daemon status --json` names the socket and the log, both under `~/Library/Application Support/com.docker.sandboxes/sandboxes/sandboxd/` on the recording Mac, where `$HOME` is a capture mask.
+`sbx daemon status --json` nombra el socket y el log, ambos bajo `~/Library/Application Support/com.docker.sandboxes/sandboxes/sandboxd/` en el Mac de la grabación, donde `$HOME` es una máscara de la captura.
 
 ```listing
-title: where the daemon listens and writes
+title: dónde escucha y escribe el daemon
 source: capture/out/02-daemon-status.json
 lang: json
-note: Nothing is cut.
+note: No se corta nada.
 ---
 {
   "status": "running",
@@ -23,33 +23,33 @@ note: Nothing is cut.
 }
 ```
 
-The log is JSON lines with `time`, `level`, `msg`, `version`, and often a `runtime`, the sandbox name, and [the lifecycle section](#s-sbx-run-create-stop-and-rm) reads two of them. Since v0.43.0 the local daemon checks the operating-system user of each connection on Unix sockets and Windows named pipes {{rel-sbx v0.43.0}}. Since v0.46.0 a second daemon on a state directory that is in use fails with an error and leaves the running daemon alone {{docs-sbx release-notes}}.
+El log son líneas JSON con `time`, `level`, `msg`, `version`, y a menudo un `runtime`, el nombre de la sandbox, y [la sección del ciclo de vida](#s-sbx-run-create-stop-and-rm) lee dos de ellos. Desde v0.43.0 el daemon local comprueba el usuario del sistema operativo de cada conexión en Unix sockets y Windows named pipes {{rel-sbx v0.43.0}}. Desde v0.46.0 un segundo daemon sobre un directorio de estado en uso falla con un error y deja en paz al daemon en marcha {{docs-sbx release-notes}}.
 
-## The state directory
+## El directorio de estado
 
-**State directory:** the tree where sandboxd keeps sandboxes, images, policies, and its socket. On macOS it is `~/Library/Application Support/com.docker.sandboxes/`, on Windows `%LOCALAPPDATA%\DockerSandboxes`, and on Linux the state is in three directories {{docs-sbx Removing all state}}: `~/.local/state/sandboxes/`, `~/.cache/sandboxes/`, and `~/.config/sandboxes/`. Release v0.29.0 added the `SANDBOXES_STORAGE_ROOT` override {{rel-sbx v0.29.0}}, and v0.31.0 moved the state directory symlink from `/tmp` to `~/.sbx/run/` {{rel-sbx v0.31.0}}. The daemon binds its containerd socket under that symlink. The `sbx kit builder history` help pages, captured in a shell that could not bind sockets, end in `failed to create unix socket on $HOME/.sbx/run/d/containerd/containerd.sock.ttrpc` {{help-sbx sbx kit builder history}}.
+**Directorio de estado:** el árbol donde sandboxd guarda sandboxes, imágenes, políticas y su socket. En macOS es `~/Library/Application Support/com.docker.sandboxes/`, en Windows `%LOCALAPPDATA%\DockerSandboxes`, y en Linux el estado vive en tres directorios {{docs-sbx Removing all state}}: `~/.local/state/sandboxes/`, `~/.cache/sandboxes/` y `~/.config/sandboxes/`. La versión v0.29.0 agregó el override `SANDBOXES_STORAGE_ROOT` {{rel-sbx v0.29.0}}, y v0.31.0 movió el symlink del directorio de estado de `/tmp` a `~/.sbx/run/` {{rel-sbx v0.31.0}}. El daemon liga su socket de containerd bajo ese symlink. Las páginas de help de `sbx kit builder history`, capturadas en un shell que no podía ligar sockets, terminan en `failed to create unix socket on $HOME/.sbx/run/d/containerd/containerd.sock.ttrpc` {{help-sbx sbx kit builder history}}.
 
-Two more trees matter. The first is the shared skills store at `sandboxes/agent-skills` under the state directory {{docs-sbx agent-skills}}. The second is the audit log under `~/Library/Logs/com.docker.sandboxes/sandboxes/auditkit/`, where each file is named `audit-<utc-timestamp>-<process-uuid>-<seq>.jsonl` {{docs-sbx audit}}. The 2025 plugin kept its VMs under `~/.docker/sandboxes/vm/` and its images under `~/.docker/sandboxes/image-cache/`, which [the migration section](#s-from-docker-sandbox-and-cagent-to-sbx-and-docker-agent) maps. [Figure](#fig-2-3) draws the macOS tree, and [the settings table](#s-ref-settings-keys-environment-variables-and-paths) lists every path for the three systems.
+Dos árboles más importan. El primero es el almacén compartido de skills en `sandboxes/agent-skills` bajo el directorio de estado {{docs-sbx agent-skills}}. El segundo es el log de auditoría bajo `~/Library/Logs/com.docker.sandboxes/sandboxes/auditkit/`, donde cada archivo se nombra `audit-<utc-timestamp>-<process-uuid>-<seq>.jsonl` {{docs-sbx audit}}. El plugin de 2025 guardaba sus VMs en `~/.docker/sandboxes/vm/` y sus imágenes en `~/.docker/sandboxes/image-cache/`, que [la sección de migración](#s-from-docker-sandbox-and-cagent-to-sbx-and-docker-agent) mapea. [La figura](#fig-2-3) dibuja el árbol de macOS, y [la tabla de configuraciones](#s-ref-settings-keys-environment-variables-and-paths) lista cada ruta para los tres sistemas.
 
 ```figure
 id: fig-2-3
 kind: tree
-title: the sandboxd state directory on macOS
-claim: Everything sandboxd owns on macOS sits under one Application Support directory, with the audit log under Logs and a symlink at ~/.sbx/run.
-caption: Read top down. Solid lines are containment, the dashed line is the symlink, and the grey dashed box is the 2025 plugin's tree, deleted by docker sandbox reset. From capture/out/02-daemon-status.json, research/sources/docs-sandboxes.md, help-sbx.md, and sbx-releases.md.
+title: el directorio de estado de sandboxd en macOS
+claim: Todo lo que sandboxd posee en macOS vive bajo un directorio de Application Support, con el log de auditoría bajo Logs y un symlink en ~/.sbx/run.
+caption: Lee de arriba hacia abajo. Las líneas sólidas son contención, la línea discontinua es el symlink, y la caja gris discontinua es el árbol del plugin de 2025, borrado por docker sandbox reset. De capture/out/02-daemon-status.json, research/sources/docs-sandboxes.md, help-sbx.md y sbx-releases.md.
 ```
 
 ## sbx diagnose
 
-`sbx diagnose` runs thirteen checks in four groups and prints a pass, a warning, or a failure for each. Installation finds the binary, its version, the daemon, and a diagnostics bundle. Platform confirms `kern.hv_support is 1` and finds `mkfs.erofs` with its default block size and the guest kernel page size. Storage checks the state directory, its permissions, and the free space. Connection checks the version match, the socket, the SSH client config, and the sign-in.
+`sbx diagnose` ejecuta trece comprobaciones en cuatro grupos e imprime un pase, una advertencia o un fallo por cada una. Installation encuentra el binario, su versión, el daemon y un paquete de diagnóstico. Platform confirma `kern.hv_support is 1` y encuentra `mkfs.erofs` con su tamaño de bloque por defecto y el tamaño de página del kernel del guest. Storage comprueba el directorio de estado, sus permisos y el espacio libre. Connection comprueba la coincidencia de versión, el socket, la configuración del cliente SSH y el inicio de sesión.
 
-The page-size check exists because v0.43.0 made diagnose warn when its default block size is larger than the page size of the sandbox kernel {{rel-sbx v0.43.0}}. On the recording Mac the block size is 4096 bytes and the guest page size is 16384 bytes, which `getconf PAGESIZE` inside `m101-demo` confirms.
+La comprobación del tamaño de página existe porque v0.43.0 hizo que diagnose avisara cuando su tamaño de bloque por defecto es mayor que el tamaño de página del kernel de la sandbox {{rel-sbx v0.43.0}}. En el Mac de la grabación el tamaño de bloque es de 4096 bytes y el tamaño de página del guest es de 16384 bytes, lo que `getconf PAGESIZE` dentro de `m101-demo` confirma.
 
 ```listing
-title: the two platform checks and the summary
+title: las dos comprobaciones de Platform y el resumen
 source: capture/out/02-diagnose.json
 lang: json
-note: Cut to the Virtualization and mkfs.erofs checks and the summary. The byte counts are masked as <n>.
+note: Cortado a las comprobaciones de Virtualization y mkfs.erofs y al resumen. Los conteos de bytes se enmascaran como <n>.
 ---
 {
   "version": "1.0",
@@ -80,28 +80,28 @@ note: Cut to the Virtualization and mkfs.erofs checks and the summary. The byte 
 }
 ```
 
-`--json` gives a `version`, a `checks` array with `name`, `status`, `message`, `detail`, and `hint`, and a `summary` with `pass`, `warn`, `fail`, and `skip` counts. `-o github-issue` formats the same report for a bug report, and `--upload` sends a bundle to Docker support. `diagnostics.autoUpload` in [sbx settings list](#s-sbx-settings-list) is the consent for automatic uploads.
+`--json` da un `version`, un array `checks` con `name`, `status`, `message`, `detail` y `hint`, y un `summary` con los conteos `pass`, `warn`, `fail` y `skip`. `-o github-issue` formatea el mismo reporte para un bug report, y `--upload` envía un paquete a soporte de Docker. `diagnostics.autoUpload` en [sbx settings list](#s-sbx-settings-list) es el consentimiento para las subidas automáticas.
 
 ## sbx reset
 
-`sbx reset` returns the install to a freshly installed state, and the help lists the steps {{help-sbx sbx reset}}:
+`sbx reset` devuelve la instalación a un estado recién instalado, y el help lista los pasos {{help-sbx sbx reset}}:
 
-- stop running sandboxes, with a 30 s timeout
-- clear the image cache and the internal registries
-- delete all sandbox state and all policies
-- remove the managed SSH configuration
-- clear the sessions and the history of the Gordon assistant {{help-sbx sbx reset}}
-- delete stored secrets, unless `--preserve-secrets`
-- sign out, stop the daemon, and remove the state, cache, and config directories
+- detener las sandboxes en marcha, con un timeout de 30 s
+- limpiar la caché de imágenes y los registries internos
+- borrar todo el estado de las sandboxes y todas las políticas
+- eliminar la configuración SSH administrada
+- limpiar las sesiones y el historial del asistente Gordon {{help-sbx sbx reset}}
+- borrar los secretos guardados, salvo con `--preserve-secrets`
+- cerrar sesión, detener el daemon y eliminar los directorios de estado, caché y configuración
 
-The docs give Gordon no role in a sandbox, so this manual repeats that one item and claims nothing more, as [conflict C33](#s-ref-sources-and-the-conflicts-register) rules. The docs use the command after an upgrade. A newer `sbx` can move the local database to a schema that older binaries cannot read {{docs-sbx sbx reset}}. Then `--preserve-secrets` keeps your secrets through that.
+Las docs no le dan a Gordon ningún rol en una sandbox, así que este manual repite ese solo punto y no afirma nada más, como resuelve [el conflicto C33](#s-ref-sources-and-the-conflicts-register). Las docs usan el comando después de una actualización. Un `sbx` más nuevo puede mover la base de datos local a un esquema que los binarios antiguos no pueden leer {{docs-sbx sbx reset}}. Entonces `--preserve-secrets` conserva tus secretos a través de eso.
 
-The last resort is to delete the state directory by hand after `sbx reset`. Your workspaces stay where they are. The docs say that host workspace files stay on your host when a sandbox is removed, and `sbx reset` lists only state, cache, and config directories. Commands that help text names but the help tree does not list, such as `sbx mount`, are collected in [sbx settings list](#s-sbx-settings-list).
+El último recurso es borrar el directorio de estado a mano después de `sbx reset`. Tus workspaces se quedan donde están. Las docs dicen que los archivos del workspace del host se quedan en tu host cuando se elimina una sandbox, y `sbx reset` lista solo los directorios de estado, caché y configuración. Los comandos que el help text nombra pero el árbol de help no lista, como `sbx mount`, se recogen en [sbx settings list](#s-sbx-settings-list).
 
 ```takeaways
-- Run `sbx daemon status --json` first, and open the `daemon.log` it names.
-- Read `sbx diagnose --json` before you file an issue, and attach the `-o github-issue` output.
-- Run `sbx reset --preserve-secrets` after a schema upgrade, and expect every sandbox and policy to go.
+- Ejecuta `sbx daemon status --json` primero, y abre el `daemon.log` que nombra.
+- Lee `sbx diagnose --json` antes de abrir un issue, y adjunta la salida de `-o github-issue`.
+- Ejecuta `sbx reset --preserve-secrets` después de una actualización de esquema, y espera que se vaya toda sandbox y toda política.
 ```
 
 Sources: help-sbx sbx daemon, sbx daemon start, sbx daemon log-level set, sbx diagnose, sbx reset, sbx settings, sbx kit builder history (research/sources/help-sbx.md); rel-sbx v0.29.0, v0.31.0, v0.43.0 (research/sources/sbx-releases.md); docs-sbx release-notes, Removing all state, agent-skills, audit, usage (research/sources/docs-sandboxes.md); research/sources/probes/sbx-diagnose.txt, sbx-settings-list.txt; help-legacy-docker-sandbox.md (docker sandbox reset); conflict C33 (research/conflicts-register.md); capture/out/02-daemon-status.json, 02-daemon-status.txt, 02-diagnose.json, 02-diagnose.txt, 04-auto-stop.txt, 04-guest.txt

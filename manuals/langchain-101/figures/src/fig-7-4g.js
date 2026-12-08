@@ -6,14 +6,14 @@ const { load } = require('../../../_shared/chart.js');
 
 const S = load(path.join(__dirname, '../../capture/lab/bench2/summary-bench2.json'));
 const H = S.ptc['claude-haiku-5-5'];
-const ARMS = [['ptc', 'eval tool, plain prompt', 'green'], ['nudge', 'eval tool, prompt asks for it', 'indigo']];
+const ARMS = [['ptc', 'eval tool, prompt plain', 'green'], ['nudge', 'eval tool, el prompt la pide', 'indigo']];
 const METRICS = [
   ['model calls', c => c.calls_sum, v => String(v)],
   ['prompt tokens', c => c.in_sum, v => `${(v / 1e6).toFixed(2)}M`],
   ['output tokens', c => c.out_sum, v => `${(v / 1000).toFixed(1)}k`],
-  ['dollars', c => c.cost, v => `$${v.toFixed(3)}`],
+  ['dólares', c => c.cost, v => `$${v.toFixed(3)}`],
   ['eval calls', c => c.eval_calls, v => String(v)],
-  ['eval errors', c => c.eval_errors, v => String(v)],
+  ['errores de eval', c => c.eval_errors, v => String(v)],
 ];
 const ids = Object.keys(H.ptc.tasks);
 const SQ = 11;
@@ -30,24 +30,24 @@ const ev = a => ids.filter(t => H[a].tasks[t].ev > 0).length;
 
 module.exports = figure('fig-7-4g', {
   height: BARS_Y + METRICS.length * (2 * RH + GAP) + 50,
-  title: 'Claude Haiku 5.5 with the eval tool, with and without a prompt that asks for it',
-  desc: `Two strips of the 39 chain and sql tasks, one square per task, show which runs called the eval tool: ${ev('ptc')} runs without the prompt and ${ev('nudge')} runs with it. Every task passed in both arms. Below, paired bars compare model calls, prompt tokens, output tokens, dollars, eval calls and eval errors of the two arms: ${H.ptc.calls_sum} and ${H.nudge.calls_sum} calls, and $${H.ptc.cost.toFixed(3)} and $${H.nudge.cost.toFixed(3)}.`,
+  title: 'Claude Haiku 5.5 con la eval tool, con y sin un prompt que la pide',
+  desc: `Dos tiras de las 39 tasks de chain y sql, un cuadrado por task, muestran qué runs llamaron a la eval tool: ${ev('ptc')} runs sin el prompt y ${ev('nudge')} runs con él. Todas las tasks pasaron en ambos brazos. Abajo, barras pareadas comparan model calls, prompt tokens, output tokens, dólares, eval calls y errores de eval de los dos brazos: ${H.ptc.calls_sum} y ${H.nudge.calls_sum} calls, y $${H.ptc.cost.toFixed(3)} y $${H.nudge.cost.toFixed(3)}.`,
 }, f => {
-  f.kicker(20, 22, 'each square is one task');
-  f.kicker(620, 22, `${ids.length} tasks, all passed`, { anchor: 'end' });
+  f.kicker(20, 22, 'cada cuadrado es una task');
+  f.kicker(620, 22, `${ids.length} tasks, todas pasaron`, { anchor: 'end' });
   f.rule(20, 32, 620, 32, { hue: 'ink-mute' });
   ARMS.forEach(([a, label, hue], i) => {
     f.beat(i + 1);
     const y = stripY(i);
-    f.text(X0, y - 6, `${label}: ${ev(a)} of ${ids.length} runs called eval`, { size: 11, weight: 700, hue });
+    f.text(X0, y - 6, `${label}: ${ev(a)} de ${ids.length} runs llamaron eval`, { size: 11, weight: 700, hue });
     ids.forEach((t, j) => {
       const used = H[a].tasks[t].ev > 0;
       f.rect(X0 + j * STEP, y, SQ, SQ, used ? { fill: color(`${hue}-ink`), stroke: 'none' } : { fill: color(`${hue}-fill`), stroke: color(`${hue}-ink`), strokeWidth: 0.8 });
     });
   });
   f.beat(0);
-  f.text(X0, stripY(1) + 32, 'Dark square: the run called eval. Pale square: it used the task tools directly.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.kicker(20, BARS_Y - 8, 'two arms, same 39 tasks');
+  f.text(X0, stripY(1) + 32, 'Cuadrado oscuro: la run llamó a eval. Cuadrado pálido: usó las tools de la task directamente.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.kicker(20, BARS_Y - 8, 'dos brazos, mismas 39 tasks');
   let y = BARS_Y;
   METRICS.forEach(([name, get, show], g) => {
     f.beat(g % 2 + 1);
@@ -64,5 +64,5 @@ module.exports = figure('fig-7-4g', {
     y += 2 * RH + GAP;
   });
   f.beat(0);
-  f.text(20, y + 2, 'Green is the plain prompt and indigo is the prompt that asks for eval.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, y + 2, 'Verde es el prompt plain y índigo es el prompt que pide eval.', { size: 11, serif: true, hue: 'ink-soft' });
 });

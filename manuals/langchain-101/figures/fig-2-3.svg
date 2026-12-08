@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="fig-2-3-title fig-2-3-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-2-3-title">How long each finished task waits for its put_writes, in one sync run</title>
-  <desc id="fig-2-3-desc">Four panels, one per superstep of one create_agent run with Qwen3 4B, durability sync, on SqliteSaver on the x86 server guest. Each panel spans 7 ms after the first task of the step returned. The upper lane is the loop: a dot for each task that returned and an amber line where the next superstep starts. The lower lane is the background saver: filled blocks are put calls that store a checkpoint, and outlined blocks are put_writes calls that store the writes of one task. A rose band runs from each task&#39;s return to the end of its put_writes. Those spans were 3.0 to 4.4 ms, in one run on a loaded guest. In step 3, the checkpoint put ended before the put_writes of the task 7f67758b. Between the panels the model ran for seconds.</desc>
+  <title id="fig-2-3-title">Cuánto espera cada task terminada por su put_writes, en una run sync</title>
+  <desc id="fig-2-3-desc">Cuatro paneles, uno por superstep de una run de create_agent con Qwen3 4B, durabilidad sync, sobre SqliteSaver en el guest servidor x86. Cada panel abarca 7 ms después de que la primera task del step regresó. El carril superior es el loop: un punto por cada task que regresó y una línea ámbar donde empieza el siguiente superstep. El carril inferior es el saver en background: los bloques rellenos son llamadas put que guardan un checkpoint, y los bloques contorneados son llamadas put_writes que guardan las writes de una task. Una banda rosa va de la regreso de cada task al final de su put_writes. Esos intervalos fueron 3.0 a 4.4 ms, en una run en un guest cargado. En el step 3, el put del checkpoint terminó antes que el put_writes de la task 7f67758b. Entre los panels el modelo corrió por segundos.</desc>
   <text x="20" y="100" font-size="12" font-weight="700" fill="var(--m-indigo-ink, #4b4f9e)">loop</text>
   <text x="20" y="164" font-size="12" font-weight="700" fill="var(--m-teal-ink, #18696a)">saver</text>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
@@ -97,19 +97,19 @@
   </g>
   <circle cx="30" cy="300" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="30" y="304" font-size="11" text-anchor="middle">1</text>
-  <text x="46" y="304" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">step 3: the checkpoint put ends, sync stops waiting, and step 4 starts</text>
+  <text x="46" y="304" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">step 3: termina el put del checkpoint, sync deja de esperar y empieza el step 4</text>
   <circle cx="30" cy="322" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-rose-ink, #b0344d)" stroke-width="1"/>
   <text x="30" y="326" font-size="11" text-anchor="middle" fill="var(--m-rose-ink, #b0344d)">2</text>
-  <text x="46" y="326" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">the put_writes of 7f67758b ends 1.4 ms later</text>
+  <text x="46" y="326" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">el put_writes de 7f67758b termina 1.4 ms después</text>
   <circle cx="26" cy="356" r="3.5" fill="var(--m-indigo-ink, #4b4f9e)"/>
-  <text x="36" y="360" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">task returned</text>
+  <text x="36" y="360" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">task regresó</text>
   <rect x="150" y="349" width="12" height="12" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
   <text x="168" y="360" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">put</text>
   <rect x="214" y="349" width="12" height="12" fill="var(--m-paper, #fafaf5)" stroke="var(--m-teal-ink, #18696a)"/>
   <text x="232" y="360" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">put_writes</text>
   <rect x="320" y="354" width="16" height="3" fill="var(--m-rose-ink, #b0344d)"/>
-  <text x="342" y="360" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">not durable, 3.0 to 4.4 ms</text>
+  <text x="342" y="360" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">no duradero, 3.0 a 4.4 ms</text>
   <line x1="26" y1="370" x2="26" y2="384" stroke="var(--m-amber-ink, #85590c)" stroke-width="1.6"/>
-  <text x="36" y="382" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">next superstep starts</text>
-  <text x="232" y="382" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">between panels: the next task and its seconds</text>
+  <text x="36" y="382" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">empieza el siguiente superstep</text>
+  <text x="232" y="382" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">entre panels: la siguiente task y sus segundos</text>
 </svg>

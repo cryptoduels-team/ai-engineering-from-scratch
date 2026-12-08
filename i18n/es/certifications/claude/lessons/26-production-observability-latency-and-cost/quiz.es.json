@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un dashboard muestra 99,9 por ciento de llamadas de API exitosas, pero los usuarios reportan respuestas incorrectas. ¿Qué falta?",
+      "options": [
+        "Una temperature de generación menor registrada como atributo en cada span de modelo exitoso",
+        "Evaluación de calidad de tarea y de trayectoria conectada a las trazas del sistema",
+        "Un modelo mayor para los errores semánticos",
+        "Una métrica de reintento de transporte que separe los fallos HTTP transitorios de las solicitudes exitosas en el primer intento"
+      ],
+      "correct": 1,
+      "explanation": "El éxito de transporte solo prueba que el protocolo se completó. El sistema necesita evidencia sobre recuperación, herramientas, validación, calidad del estado final y resultados aguas abajo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué un equipo debería monitorear la latencia P95 además de P50?",
+      "options": [
+        "P95 combina tiempo de respuesta y precisión del modelo para que un equipo pueda detectar degradación de calidad en solicitudes lentas",
+        "P95 aproxima la solicitud más lenta",
+        "P95 expone rutas lentas como reintentos, contextos grandes y timeouts de herramientas que la mediana oculta",
+        "P50 es inestable en volúmenes de tráfico de producción, mientras que P95 permanece comparable con cualquier tamaño de muestra"
+      ],
+      "correct": 2,
+      "explanation": "La mediana describe la ruta ordinaria. Los percentiles de cola revelan un grupo más lento que puede dominar las quejas de usuarios y el comportamiento de timeout."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué comparación de costes mejor respalda las decisiones de enrutamiento de modelos?",
+      "options": [
+        "El cargo promedio del proveedor por llamada de modelo, incluyendo tokens de entrada en caché y fuera de caché",
+        "El gasto mensual de infraestructura de la aplicación distribuido entre todas las tareas intentadas, con independencia de la aceptación",
+        "El precio de tokens de salida de cada modelo multiplicado por la longitud media de completado",
+        "El coste total de modelo, herramientas, reintentos, revisión y corrección por resultado de tarea aceptado"
+      ],
+      "correct": 3,
+      "explanation": "Una llamada más barata puede generar más reintentos y revisión. El coste por resultado exitoso incorpora la trayectoria completa y permite una comparación justa de arquitecturas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el propósito principal de una traza distribuida en una aplicación de Claude?",
+      "options": [
+        "Conectar los spans de modelo, recuperación, herramientas, validación, reintento y aprobación de una trayectoria",
+        "Almacenar entradas de usuario completas y credenciales para que cada fallo de producción pueda reproducirse desde un registro",
+        "Garantizar la corrección de la tarea probando que cada span requerido de modelo, recuperación y herramienta se completó con éxito",
+        "Reemplazar las métricas agregadas del servicio"
+      ],
+      "correct": 0,
+      "explanation": "Una traza revela dónde ocurrieron el tiempo y el fallo a lo largo de la ruta de extremo a extremo. Las métricas agregan comportamiento, mientras que las evaluaciones determinan la corrección."
+    },
+    {
+      "stage": "post",
+      "question": "Después de un release, la latencia P95 y el coste suben mientras P50 se mantiene estable. ¿Qué investigación es más útil?",
+      "options": [
+        "Tratar la mediana estable como evidencia de que el release es saludable y esperar a que la cola converja con más tráfico",
+        "Inspeccionar reintentos de rutas lentas, límites de tasa, entradas grandes, timeouts de herramientas y fallos de caché por versión de release",
+        "Desactivar la trazabilidad detallada porque la colección añadida de spans es la causa más probable del mayor coste y de la latencia de cola",
+        "Acortar todos los prompts con mayor uso medio de tokens"
+      ],
+      "correct": 1,
+      "explanation": "La forma apunta a un grupo lento en lugar de un enlentecimiento universal. Las trazas y estratos versionados pueden identificar reintentos, herramientas, tamaño de entrada y comportamiento de caché en ese grupo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué política de rollout es más sólida para una nueva variante de arquitectura?",
+      "options": [
+        "Hacer canary de la variante mientras se monitorean errores de transporte y latencia, y luego evaluar la calidad de tarea después de alcanzar todo el tráfico",
+        "Enrutar primero todo el tráfico de bajo riesgo a la variante más barata y luego añadir evaluación de calidad si aumentan las quejas de usuarios",
+        "Shadow, canary, expansión protegida y rollback automático usando puertas de calidad, seguridad, latencia y coste",
+        "Publicar para todos los usuarios después de la suite offline y una demostración de producción exitosa, y luego comparar métricas agregadas con el release anterior"
+      ],
+      "correct": 2,
+      "explanation": "La exposición progresiva limita el daño mientras se recopila evidencia en vivo. Varias puertas impiden que una mejora económica oculte una regresión de calidad o seguridad."
+    }
+  ]
+}

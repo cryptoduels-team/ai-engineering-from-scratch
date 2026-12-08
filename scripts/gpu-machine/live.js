@@ -12,6 +12,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const n = (value) => Math.round(value).toLocaleString("en-US");
 const escapeHtml = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const pick = (value, gpu) => (value && typeof value === "object" && !Array.isArray(value) ? value[gpu] : value);
+const STATUS_TEXT = { served: "atendida", queued: "en cola", recomputed: "recalculada", throttled: "limitada por calor" };
 const pillLayer = svg.querySelector("[data-pills]");
 
 const RIGS = {};
@@ -155,7 +156,7 @@ function timingOf(sim, beats) {
   });
 }
 function badgeOf(timing) {
-  if (!timing) return "not timed";
+  if (!timing) return "sin tiempo";
   const ratio = (timing.anim * 1000) / timing.real;
   return ratio >= 1 ? `x1/${Math.round(ratio).toLocaleString("en-US")}` : `x${Math.round(1 / ratio).toLocaleString("en-US")}`;
 }
@@ -236,7 +237,7 @@ function advance(dt) {
     state.pose.hot = [];
     render(state.sim.events.length - 1);
     const o = state.sim.outcome;
-    $("[data-gm-live]").textContent = `Run finished: ${o.status}. ${o.text}`;
+    $("[data-gm-live]").textContent = `Corrida terminada: ${STATUS_TEXT[o.status] || o.status}. ${o.text}`;
     syncButtons();
     if (mode === "auto" && !renderMode) setTimeout(() => mode === "auto" && state.done && play(), 1600);
   }
@@ -460,10 +461,10 @@ function drawCut(r, pose) {
     if (node.dataset.c !== c) node.dataset.c = c;
   });
   pose.sm ? cutSm.setAttribute("data-on", "") : cutSm.removeAttribute("data-on");
-  let text = `KV pool: ${n(ev ? ev.poolUsed : 0)} of ${n(s.kvPagesTotal)} slots in use`;
-  if (ev && (ev.type === "decode" || ev.type === "decode-rest") && pose.sm) text = `result: +${n(s.tokensPerStep)} token${s.tokensPerStep === 1 ? "" : "s"}, +${n(s.tokensPerStep)} KV slot${s.tokensPerStep === 1 ? "" : "s"}`;
-  else if (ev && ev.type === "prefill") text = `result: ${n(ev.size)} KV slots written`;
-  else if (ev && (ev.type === "decode" || ev.type === "decode-rest")) text = s.weightReadShare === null ? "cause: the weights of the picked experts stream in" : `cause: ${n(s.weightReadShare * 100)}% of the step is this read`;
+  let text = `Pool KV: ${n(ev ? ev.poolUsed : 0)} de ${n(s.kvPagesTotal)} ranuras en uso`;
+  if (ev && (ev.type === "decode" || ev.type === "decode-rest") && pose.sm) text = `resultado: +${n(s.tokensPerStep)} token${s.tokensPerStep === 1 ? "" : "es"}, +${n(s.tokensPerStep)} ranura${s.tokensPerStep === 1 ? "" : "s"} KV`;
+  else if (ev && ev.type === "prefill") text = `resultado: ${n(ev.size)} ranuras KV escritas`;
+  else if (ev && (ev.type === "decode" || ev.type === "decode-rest")) text = s.weightReadShare === null ? "causa: los pesos de los expertos elegidos llegan en flujo" : `causa: ${n(s.weightReadShare * 100)}% del paso es esta lectura`;
   cutTok.textContent = text;
 }
 
@@ -475,7 +476,7 @@ function drawSound(r) {
   let at = null;
   if (ev) {
     const step = M.STEPS[M.stepOf(ev.type)];
-    word = ev.type === "queue" ? "wait..." : ev.type === "decode-rest" ? "whoosh whoosh" : step.sound;
+    word = ev.type === "queue" ? "espera..." : ev.type === "decode-rest" ? "whoosh whoosh" : step.sound;
     const station = { reuse: "pool", first: "sms" }[ev.type] || ev.station;
     const label = r.LABELS.find((l) => l.stations.includes(station)) || r.LABELS.find((l) => l.id === station);
     if (label) at = explodedAt(r, label);
@@ -492,7 +493,7 @@ function drawDisplay(r, pose) {
   const s = state.sim.serve;
   const ev = state.shown >= 0 ? state.sim.events[state.shown] : null;
   const used = ev ? ev.poolUsed : 0;
-  const lines = [s.tokS === null ? "tok/s  --" : `tok/s  ${s.tokS.toLocaleString("en-US")}`, `KV  ${Math.round((used / s.kvPagesTotal) * 100)}%  ${n(s.running)} run ${n(s.waiting)} wait`, `read  ${n(pose.gbs)}/${s.peakGBs} GB/s`];
+  const lines = [s.tokS === null ? "tok/s  --" : `tok/s  ${s.tokS.toLocaleString("en-US")}`, `KV  ${Math.round((used / s.kvPagesTotal) * 100)}%  ${n(s.running)} en marcha ${n(s.waiting)} en espera`, `lectura  ${n(pose.gbs)}/${s.peakGBs} GB/s`];
   const key = lines.join("|") + r.name;
   if (key === lastDisplay) return;
   lastDisplay = key;
@@ -516,7 +517,7 @@ function drawGauge(pose) {
   $("[data-gauge-needle]").setAttribute("y2", (92 - Math.sin(angle) * 44).toFixed(1));
   const end = [70 + Math.cos(angle) * 50, 92 - Math.sin(angle) * 50];
   $("[data-gauge-fill]").setAttribute("d", f > 0.001 ? `M20 92A50 50 0 0 1 ${end[0].toFixed(1)} ${end[1].toFixed(1)}` : "");
-  $("[data-gauge-value]").textContent = value ? `${n(value)} GB/s` : state.sim.decode.effectiveGBs === null && state.sim.decode.tpot ? "not computed" : "idle";
+  $("[data-gauge-value]").textContent = value ? `${n(value)} GB/s` : state.sim.decode.effectiveGBs === null && state.sim.decode.tpot ? "no calculado" : "inactivo";
   $("[data-gauge]").setAttribute("transform", narrow.matches ? "translate(196 532)" : "translate(6 4)");
   const cursor = $("[data-step-cursor]");
   cursor.style.left = step >= 0 ? `${(clamp(step, 0, 1) * 100).toFixed(1)}%` : "-10px";
@@ -591,7 +592,7 @@ function breakOne() {
 }
 function repair() {
   load(M.DEFAULTS, { autoplay: true });
-  flash("Repaired: L4, BF16, 8 users, cool card, graphs and radix cache on.");
+  flash("Reparado: L4, BF16, 8 usuarios, tarjeta fresca, CUDA graphs y caché radix activados.");
 }
 function toggleExplode() {
   state.explode.target = state.explode.target ? 0 : 1;
@@ -600,7 +601,7 @@ function toggleExplode() {
   kick();
 }
 
-const FRACTION_TEXT = { "0.85": "0.85 (kit default)", "0.74": "0.74 (smaller)", "0.7": "0.70 (kit default)", "0.82": "0.82 (larger)" };
+const FRACTION_TEXT = { "0.85": "0.85 (predeterminado)", "0.74": "0.74 (menor)", "0.7": "0.70 (predeterminado)", "0.82": "0.82 (mayor)" };
 function syncControls() {
   const c = state.config;
   $("#gm-gpu").value = c.gpu;
@@ -627,10 +628,10 @@ function syncControls() {
 function syncButtons() {
   if (state.sim) syncSteps();
   const run = $("[data-gm-run]");
-  run.textContent = state.playing ? "Pause" : state.done ? "Run again" : state.shown >= 0 ? "Resume" : "Run";
+  run.textContent = state.playing ? "Pausa" : state.done ? "Ejecutar de nuevo" : state.shown >= 0 ? "Reanudar" : "Ejecutar";
   run.setAttribute("aria-pressed", String(state.playing));
   $("[data-gm-explode]").setAttribute("aria-pressed", String(Boolean(state.explode.target)));
-  $("[data-gm-explode]").textContent = state.explode.target ? "Assemble" : "Explode";
+  $("[data-gm-explode]").textContent = state.explode.target ? "Ensamblar" : "Explotar";
 }
 function writeUrl() {
   const params = new URLSearchParams(M.encode(state.config));
@@ -649,7 +650,7 @@ function flash(text) {
   flashTimer = setTimeout(() => delete node.dataset.on, 3200);
 }
 
-const ms = (value) => (value === null || value === undefined ? "not measured" : `${value.toLocaleString("en-US", { maximumFractionDigits: 2 })} ms`);
+const ms = (value) => (value === null || value === undefined ? "sin medir" : `${value.toLocaleString("en-US", { maximumFractionDigits: 2 })} ms`);
 function renderStatic() {
   const sim = state.sim;
   const c = sim.config;
@@ -657,30 +658,30 @@ function renderStatic() {
   const mem = sim.memory;
   const point = sim.point;
   $("[data-gm-model]").textContent = `${D.machine[c.gpu].model} · ${c.dtype.toUpperCase()} · ${D.specs[c.gpu].name}`;
-  const work = c.workload === "unique" ? `${n(c.users)} user${c.users === 1 ? "" : "s"}, 512 tokens in, 128 out` : `8 users, 4 groups, a ${n(c.shared)}-token shared system prompt, 128-token question, 64 out`;
+  const work = c.workload === "unique" ? `${n(c.users)} usuario${c.users === 1 ? "" : "s"}, 512 tokens de entrada, 128 de salida` : `8 usuarios, 4 grupos, un prompt de sistema compartido de ${n(c.shared)} tokens, una pregunta de 128 tokens, 64 de salida`;
   $("[data-gm-work]").textContent = work;
-  const read = dec.readGB === null ? "the experts that the batch picks" : D.dense[c.gpu] ? `${dec.readGB.toLocaleString("en-US")} GB` : `about ${dec.readGB.toLocaleString("en-US")} GB (an estimate from about 3 billion active parameters)`;
+  const read = dec.readGB === null ? "los expertos que elige el batch" : D.dense[c.gpu] ? `${dec.readGB.toLocaleString("en-US")} GB` : `unos ${dec.readGB.toLocaleString("en-US")} GB (una estimación a partir de unos 3000 millones de parámetros activos)`;
   $("[data-step-text]").innerHTML = dec.floorMs !== null && dec.tpot
-    ? `One decode step: <strong>${ms(dec.tpot)}</strong> measured. Reading ${read} at the peak ${dec.bandwidth} GB/s takes at least <strong>${ms(dec.floorMs)}</strong>, so the weight read is <strong>${Math.round(dec.share * 100)}%</strong> of the step.${sim.launch ? ` Without CUDA graphs the step was ${sim.launch.delta >= 0 ? `${ms(sim.launch.delta)} longer` : `${ms(-sim.launch.delta)} shorter`}.` : ""}`
+    ? `Un paso de decodificación: <strong>${ms(dec.tpot)}</strong> medido. Leer ${read} a los ${dec.bandwidth} GB/s pico toma al menos <strong>${ms(dec.floorMs)}</strong>, así que la lectura de pesos es <strong>${Math.round(dec.share * 100)}%</strong> del paso.${sim.launch ? ` Sin CUDA graphs el paso fue ${sim.launch.delta >= 0 ? `${ms(sim.launch.delta)} más largo` : `${ms(-sim.launch.delta)} más corto`}.` : ""}`
     : dec.tpot
-      ? `One decode step: <strong>${ms(dec.tpot)}</strong> measured. ${escapeHtml(dec.basis[0].toUpperCase() + dec.basis.slice(1))}.`
-      : `This setting was not measured, so the page shows no step time. ${escapeHtml(dec.basis[0].toUpperCase() + dec.basis.slice(1))}.`;
+      ? `Un paso de decodificación: <strong>${ms(dec.tpot)}</strong> medido. ${escapeHtml(dec.basis[0].toUpperCase() + dec.basis.slice(1))}.`
+      : `Esta configuración no se midió, así que la página no muestra tiempo de paso. ${escapeHtml(dec.basis[0].toUpperCase() + dec.basis.slice(1))}.`;
   $("[data-step-read]").style.width = dec.share !== null ? `${(dec.share * 100).toFixed(1)}%` : "0%";
   $("[data-step-rest]").style.width = dec.share !== null ? `${((1 - dec.share) * 100).toFixed(1)}%` : dec.tpot ? "100%" : "0%";
-  $("[data-gauge-peak]").textContent = `of ${dec.bandwidth} GB/s peak`;
+  $("[data-gauge-peak]").textContent = `de ${dec.bandwidth} GB/s pico`;
   const tpc = sim.pool / mem.kvCells;
   $("[data-gm-memory]").innerHTML = [
-    ["w", "Weights", `${mem.weightsGiB} GB`, `${mem.weightCells} cells`],
-    ["kv", "KV pool", `${mem.kvGiB} GB, ${n(sim.pool)} tokens`, `${mem.kvCells} cells, about ${n(tpc)} tokens each`],
-    ["rest", "Runtime, graphs and free", `${mem.restGiB} GB`, `${mem.restCells} cells`],
+    ["w", "Pesos", `${mem.weightsGiB} GB`, `${mem.weightCells} celdas`],
+    ["kv", "Pool KV", `${mem.kvGiB} GB, ${n(sim.pool)} tokens`, `${mem.kvCells} celdas, unas ${n(tpc)} tokens cada una`],
+    ["rest", "Runtime, graphs y libre", `${mem.restGiB} GB`, `${mem.restCells} celdas`],
   ].map(([k, name, size, cells]) => `<li><i class="gm-key" data-c="${k}"></i><span><strong>${name}</strong> ${escapeHtml(size)}</span><span>${escapeHtml(cells)}</span></li>`).join("");
-  $("[data-gm-memory-note]").textContent = `${mem.totalGiB} GB of memory as the driver reports it, drawn as ${mem.cells} cells over ${D.rigs[c.gpu].CHIPS} packages. Every package holds a slice of every region, because the memory controllers interleave addresses across the channels. Sizes are from the startup logs; the GB unit is the one SGLang prints.`;
+  $("[data-gm-memory-note]").textContent = `${mem.totalGiB} GB de memoria según los reporta el driver, dibujados como ${mem.cells} celdas en ${D.rigs[c.gpu].CHIPS} paquetes. Cada paquete guarda una porción de cada región, porque los controladores de memoria intercalan direcciones entre los canales. Los tamaños vienen de los logs de arranque; la unidad GB es la que imprime SGLang.`;
   const outcome = sim.outcome;
   $("[data-gm-outcome]").textContent = outcome.text;
   const status = $("[data-gm-status]");
-  status.textContent = outcome.status;
+  status.textContent = STATUS_TEXT[outcome.status] || outcome.status;
   status.dataset.status = outcome.status;
-  $("[data-gm-measured]").textContent = point ? `Measured run: ${sim.run.set === "l4-hot" ? "the hot L4 sweep" : sim.run.set === "l4" ? "the cooled L4 sweep" : "the GB10 sweep"}, ${sim.run.key}, three seeds, median shown.` : "No run matches this setting. The pool and the arithmetic still come from the logs.";
+  $("[data-gm-measured]").textContent = point ? `Corrida medida: ${sim.run.set === "l4-hot" ? "la barrida de la L4 caliente" : sim.run.set === "l4" ? "la barrida de la L4 enfriada" : "la barrida del GB10"}, ${sim.run.key}, tres semillas, mediana mostrada.` : "Ninguna corrida coincide con esta configuración. El pool y la aritmética siguen viniendo de los logs.";
 }
 
 const stepButtons = $$("[data-gm-stepbtn]");
@@ -713,7 +714,7 @@ function syncSteps() {
   const step = M.STEPS[current];
   const shown = state.shown;
   $("[data-gm-hint]").textContent = `${current + 1}. ${step.hint}`;
-  $("[data-gm-badge]").textContent = state.done ? "done" : shown >= 0 ? badgeOf(state.timing[shown]) : "ready";
+  $("[data-gm-badge]").textContent = state.done ? "hecho" : shown >= 0 ? badgeOf(state.timing[shown]) : "listo";
   $$("[data-gm-mode]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.gmMode === mode)));
 }
 function playStep(index) {
@@ -749,20 +750,20 @@ function render(index) {
   const c = sim.config;
   const point = sim.point;
   const corner = document.querySelector("[data-readout]");
-  if (corner) corner.textContent = ev ? `step ${ev.index + 1} of ${sim.events.length} · ${ev.type}` : `ready · ${sim.events.length} steps`;
-  $("[data-gm-stage-name]").textContent = ev ? `${pick(C.NAMES[ev.station], c.gpu) || ev.station} · ${ev.trace}` : "Ready · press Run";
+  if (corner) corner.textContent = ev ? `paso ${ev.index + 1} de ${sim.events.length} · ${ev.type}` : `listo · ${sim.events.length} pasos`;
+  $("[data-gm-stage-name]").textContent = ev ? `${pick(C.NAMES[ev.station], c.gpu) || ev.station} · ${ev.trace}` : "Listo · pulsa Ejecutar";
   const sv = sim.serve;
   const used = ev ? ev.poolUsed : 0;
-  $("[data-gm-pool]").textContent = `${n(used)} of ${n(sv.kvPagesTotal)} tokens · ${Math.round((used / sv.kvPagesTotal) * 100)}%`;
-  $("[data-gm-running]").textContent = `${n(sv.running)} running · ${n(sv.waiting)} held back`;
-  $("[data-gm-tps]").textContent = `${n(sv.tokensPerStep)} per step`;
-  $("[data-gm-share]").textContent = sv.weightReadShare !== null ? `${Math.round(sv.weightReadShare * 100)}% of the step` : "not computed";
+  $("[data-gm-pool]").textContent = `${n(used)} de ${n(sv.kvPagesTotal)} tokens · ${Math.round((used / sv.kvPagesTotal) * 100)}%`;
+  $("[data-gm-running]").textContent = `${n(sv.running)} en marcha · ${n(sv.waiting)} en espera`;
+  $("[data-gm-tps]").textContent = `${n(sv.tokensPerStep)} por paso`;
+  $("[data-gm-share]").textContent = sv.weightReadShare !== null ? `${Math.round(sv.weightReadShare * 100)}% del paso` : "no calculado";
   $("[data-gm-tpot]").textContent = ms(sv.stepMs);
-  $("[data-gm-toks]").textContent = sv.tokS !== null ? `${sv.tokS.toLocaleString("en-US")} tok/s` : "not measured";
+  $("[data-gm-toks]").textContent = sv.tokS !== null ? `${sv.tokS.toLocaleString("en-US")} tok/s` : "sin medir";
   $("[data-gm-ttft]").textContent = ms(sv.firstTokenMs);
-  $("[data-gm-clock]").textContent = point && point.smMhz ? `${n(point.smMhz)} MHz SM · ${point.maxTemp} C` : c.clock === "hot" ? "360 MHz SM · 87 C (nvidia-smi)" : "not recorded";
+  $("[data-gm-clock]").textContent = point && point.smMhz ? `${n(point.smMhz)} MHz SM · ${point.maxTemp} C` : c.clock === "hot" ? "360 MHz SM · 87 C (nvidia-smi)" : "sin registrar";
   const list = $("[data-gm-trace]");
-  list.innerHTML = sim.events.slice(0, index + 1).map((item) => `<li data-type="${item.type}"><span class="gm-n">${String(item.index + 1).padStart(2, "0")}</span><span class="gm-t">${item.type}</span><span class="gm-d">${escapeHtml(item.trace)}${item.clock !== null && item.clock !== undefined ? ` <em>at ${n(item.clock)} ms</em>` : ""}</span></li>`).join("");
+  list.innerHTML = sim.events.slice(0, index + 1).map((item) => `<li data-type="${item.type}"><span class="gm-n">${String(item.index + 1).padStart(2, "0")}</span><span class="gm-t">${item.type}</span><span class="gm-d">${escapeHtml(item.trace)}${item.clock !== null && item.clock !== undefined ? ` <em>a los ${n(item.clock)} ms</em>` : ""}</span></li>`).join("");
   list.scrollTop = list.scrollHeight;
   syncSteps();
 }
@@ -798,7 +799,7 @@ $("[data-gm-copy]").addEventListener("click", async () => {
   const url = location.href.replace(/([?&])still\b&?/, "$1").replace(/[?&]$/, "");
   try {
     await navigator.clipboard.writeText(url);
-    flash("Link copied. It opens with these switches set.");
+    flash("Enlace copiado. Se abre con estos interruptores activados.");
   } catch (error) {
     flash(url);
   }
@@ -832,11 +833,11 @@ function inspect(part) {
   const info = part ? C.INFO[part] : null;
   $$("[data-gm-part]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.gmPart === part)));
   if (!info) {
-    panel.innerHTML = `<p class="gm-muted">Select a part of the machine, or pick one from the list, to see what it does for one request.</p>`;
+    panel.innerHTML = `<p class="gm-muted">Selecciona una pieza de la máquina, o elige una de la lista, para ver qué hace en una petición.</p>`;
     kick();
     return;
   }
-  panel.innerHTML = `<p class="gm-label">${escapeHtml(pick(C.NAMES[part], gpu))}</p><h3>${escapeHtml(pick(info.name, gpu))}</h3><p class="gm-kicker">${escapeHtml(pick(info.is, gpu))}</p><dl><dt>What it does</dt><dd>${escapeHtml(pick(info.does, gpu))}</dd><dt>Why it matters</dt><dd>${escapeHtml(pick(info.why, gpu))}</dd><dt>Without it</dt><dd>${escapeHtml(pick(info.without, gpu))}</dd></dl><a class="gm-lesson" href="${info.lesson.href}">${escapeHtml(info.lesson.title)} →</a>`;
+  panel.innerHTML = `<p class="gm-label">${escapeHtml(pick(C.NAMES[part], gpu))}</p><h3>${escapeHtml(pick(info.name, gpu))}</h3><p class="gm-kicker">${escapeHtml(pick(info.is, gpu))}</p><dl><dt>Qué hace</dt><dd>${escapeHtml(pick(info.does, gpu))}</dd><dt>Por qué importa</dt><dd>${escapeHtml(pick(info.why, gpu))}</dd><dt>Sin ella</dt><dd>${escapeHtml(pick(info.without, gpu))}</dd></dl><a class="gm-lesson" href="${info.lesson.href}">${escapeHtml(info.lesson.title)} →</a>`;
   kick();
 }
 $$("[data-gm-part]").forEach((button) => button.addEventListener("click", () => inspect(state.selected === button.dataset.gmPart ? null : button.dataset.gmPart)));

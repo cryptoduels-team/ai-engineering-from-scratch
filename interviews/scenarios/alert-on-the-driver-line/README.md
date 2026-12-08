@@ -26,53 +26,53 @@ source:
   - manuals/sglang-101/sections/7-1-operating-sglang.md
 ---
 
-## Situation
+## Situación
 
-A platform team runs SGLang on desktop machines with unified memory, which several teams share. After a memory incident elsewhere, they add an alert rule to the kernel log: page on-call whenever the GPU driver logs `NV_ERR_NO_MEMORY`. On the first afternoon the rule pages nine times between 13:52 and 16:46. Each page is a burst of 3 to 13 identical lines inside one minute, then silence.
+Un equipo de plataforma ejecuta SGLang en máquinas de escritorio con memoria unificada, que varios equipos comparten. Después de un incidente de memoria en otro lugar, agregan una regla de alerta al log del kernel: pagina al on-call siempre que el driver de GPU registre `NV_ERR_NO_MEMORY`. La primera tarde, la regla pagina nueve veces entre 13:52 y 16:46. Cada pagina es una ráfaga de 3 a 13 líneas idénticas dentro de un minuto, y luego silencio.
 
-On-call finds no user complaint, no failed request and every server healthy. The team proposes to keep the rule and raise its threshold so that only a long burst pages. You review the alert design before the next on-call week, with the burst table, the server log of one start on that machine and the manual.
+El on-call no encuentra ninguna queja de usuario, ninguna petición fallida, y cada servidor saludable. El equipo propone mantener la regla y subir su umbral para que solo una ráfaga larga pagina. Revisas el diseño de la alerta antes de la siguiente semana de on-call, con la tabla de ráfagas, el log del servidor de un arranque en esa máquina y el manual.
 
-## Evidence
+## Evidencia
 
-- [the kernel log bursts that the alert rule matched, by minute](evidence/the-alert-feed.txt)
-- [a server start on the same machine: the probe before and after the ready line](evidence/a-server-that-became-healthy.txt)
-- [the weights and the pool of one start on unified memory](evidence/the-startup-memory-moves.txt)
-- [what the manual says about the driver line and what it could not match](evidence/what-the-manual-could-match.txt)
-- [the row of the incident index for this line](evidence/the-incident-index-row.txt)
+- [las ráfagas del log del kernel que coincidieron con la regla de alerta, por minuto](evidence/the-alert-feed.txt)
+- [un arranque de servidor en la misma máquina: la sonda antes y después de la línea de listo](evidence/a-server-that-became-healthy.txt)
+- [los pesos y el pool de un arranque en memoria unificada](evidence/the-startup-memory-moves.txt)
+- [lo que dice el manual sobre la línea del driver y lo que no pudo emparejar](evidence/what-the-manual-could-match.txt)
+- [la fila del índice de incidentes para esta línea](evidence/the-incident-index-row.txt)
 
-## Questions
+## Preguntas
 
-1. Read the burst table. What pattern do the timestamps and the counts show, and what does a server do at those moments?
-2. The server log shows a 503 and then a 200 on the health route. Which signal did on-call need, and did the rule carry it?
-3. The manual could not match each burst to one start. Why not, and what does that say about the evidence you keep?
-4. Design the alert: which signal pages a person, which signal is a diagnostic, and where does the driver line go?
-5. Which runbook turns this page into a five-minute check instead of an investigation?
+1. Lee la tabla de ráfagas. ¿Qué patrón muestran los timestamps y los conteos, y qué hace un servidor en esos momentos?
+2. El log del servidor muestra un 503 y luego un 200 en la ruta de health. ¿Qué señal necesitaba el on-call, y la regla la llevaba?
+3. El manual no pudo emparejar cada ráfaga con un arranque. ¿Por qué no, y qué dice eso sobre la evidencia que guardas?
+4. Diseña la alerta: ¿qué señal pagina a una persona, qué señal es un diagnóstico, y adónde va la línea del driver?
+5. ¿Qué runbook convierte esta pagina en un chequeo de cinco minutos en vez de una investigación?
 
-## Walkthrough
+## Recorrido
 
-1. **Read the shape of the bursts.** Nine minutes carry lines, over about three hours of 2026-10-16, and every burst sits inside a single minute. The manual dates them: that was the day of the first test and sweep starts on that machine. A server start on unified memory is a burst of allocation. In the startup listing the weights settle at 57.75 GB, and three seconds later the pool takes 10.40 GB for keys and 10.40 GB for values. The manual's position is that every other program on the machine sees that memory go. The driver line is something the machine prints around a start, and the rule paged on starts.
-2. **Read the signal that matters.** In the server log the first health probe returns 503 at 14:19:12, because the server is still starting. Two seconds later the ready line prints, and the probe at 14:19:15 returns 200. That transition answers the on-call question: did the server come up and serve? The driver line answers nothing about that. It fires on an allocation whether the start succeeds or fails, so it carries no health information at all.
-3. **Read what could not be matched.** The manual says the server logs of that day were not kept, so no burst can be matched to one start, and that every server in the later captures became healthy and finished its benchmarks. The incident index records the same status and the same rule: alert on health, not on this line. The evidence lesson sits inside that sentence. A kernel line without the server log of the same minute is a clue with no suspect. Keep both logs, with timestamps, or you cannot say which process caused which line.
-4. **Design the alert.** Page on a server that does not reach its ready line inside its start budget, and on a server that stops answering its readiness probe after it was ready. Page on a queue that grows for longer than the users accept. Turn the driver line into a counter on the dashboard, attached to a page as context and never a page on its own. On a shared machine of this kind the manual adds two more measures: run the server in a container with a memory limit, and log the free memory of the machine once a second during startup, so that the next burst comes with the number that explains it.
-5. **Write the runbook.** The SRE lesson gives the shape: symptom, hypothesis, verify, act. Symptom: a burst of the driver line. Hypothesis: a server allocated its pool in that minute. Verify: find a start in the server log within the same minute, and read the health transition after its ready line. Act: nothing if the server became healthy; if a start failed, the startup page of the manual takes over. With the logs kept, this is a five-minute check.
+1. **Lee la forma de las ráfagas.** Nueve minutos llevan líneas, a lo largo de unas tres horas del 2026-10-16, y cada ráfaga cabe dentro de un solo minuto. El manual las fecha: ese era el día de los primeros arranques de test y sweep en esa máquina. Un arranque de servidor en memoria unificada es una ráfaga de asignación. En el listado de arranque los pesos se asientan en 57.75 GB, y tres segundos después el pool toma 10.40 GB para keys y 10.40 GB para values. La posición del manual es que todo otro programa en la máquina ve esa memoria irse. La línea del driver es algo que la máquina imprime alrededor de un arranque, y la regla paginaba en arranques.
+2. **Lee la señal que importa.** En el log del servidor la primera sonda de health devuelve 503 a las 14:19:12, porque el servidor aún está arrancando. Dos segundos después se imprime la línea de listo, y la sonda de 14:19:15 devuelve 200. Esa transición responde la pregunta del on-call: ¿el servidor subió y sirvió? La línea del driver no responde nada de eso. Dispara en una asignación tanto si el arranque tiene éxito como si falla, así que no lleva información de salud alguna.
+3. **Lee lo que no se pudo emparejar.** El manual dice que los logs del servidor de ese día no se guardaron, así que ninguna ráfaga puede emparejarse con un arranque, y que cada servidor en los captures posteriores quedó saludable y terminó sus benchmarks. El índice de incidentes registra el mismo estado y la misma regla: alerta por health, no por esta línea. La lección de evidencia vive dentro de esa frase. Una línea del kernel sin el log del servidor del mismo minuto es una pista sin sospechoso. Guarda ambos logs, con timestamps, o no podrás decir qué proceso causó qué línea.
+4. **Diseña la alerta.** Pagina por un servidor que no llega a su línea de listo dentro de su presupuesto de arranque, y por un servidor que deja de responder su sonda de readiness después de haber estado listo. Pagina por una cola que crece más de lo que los usuarios aceptan. Convierte la línea del driver en un contador en el dashboard, adjunto a una pagina como contexto y nunca una pagina por sí sola. En una máquina compartida de este tipo el manual agrega dos medidas más: ejecuta el servidor en un contenedor con un límite de memoria, y registra la memoria libre de la máquina una vez por segundo durante el arranque, para que la próxima ráfaga venga con el número que la explica.
+5. **Escribe el runbook.** La lección de SRE da la forma: síntoma, hipótesis, verificar, actuar. Síntoma: una ráfaga de la línea del driver. Hipótesis: un servidor asignó su pool en ese minuto. Verificar: encuentra un arranque en el log del servidor dentro del mismo minuto, y lee la transición de health después de su línea de listo. Actuar: nada si el servidor quedó saludable; si un arranque falló, toma el relevo la página de arranque del manual. Con los logs guardados, esto es un chequeo de cinco minutos.
 
-## Resolution
+## Resolución
 
-The rule measured allocations, not failures. It paged on every start of a healthy server, nine times in one afternoon, and gave on-call nothing to act on. The rule is retired as a pager and kept as a diagnostic counter. The pages that replace it are the health transitions: a start that does not reach its ready line in its budget, and a ready server whose probe fails. On the days with server logs, every start on that machine reached its ready line, so the health rule pages zero times where the driver rule paged on every start.
+La regla medía asignaciones, no fallos. Paginaba en cada arranque de un servidor saludable, nueve veces en una tarde, y no le daba al on-call nada sobre qué actuar. La regla se retira como paginadora y se queda como contador de diagnóstico. Las paginas que la reemplazan son las transiciones de health: un arranque que no llega a su línea de listo en su presupuesto, y un servidor listo cuya sonda falla. En los días con logs del servidor, cada arranque en esa máquina llegó a su línea de listo, así que la regla de health pagina cero veces donde la regla del driver paginaba en cada arranque.
 
-Two changes to the evidence come with it. The kernel log and the server log of each machine are kept together, so that a future burst can be matched to a process. During startup the machine's free memory is logged once a second, which puts the allocation that the driver line reports next to the pool size the server prints. The threshold proposal is dropped, because a higher threshold silences a rule that was never a signal.
+Con eso vienen dos cambios en la evidencia. El log del kernel y el log del servidor de cada máquina se guardan juntos, para que una ráfaga futura pueda emparejarse con un proceso. Durante el arranque se registra la memoria libre de la máquina una vez por segundo, lo que pone la asignación que reporta la línea del driver junto al tamaño de pool que imprime el servidor. La propuesta de umbral se descarta, porque un umbral más alto silencia una regla que nunca fue una señal.
 
-## Wrong turns
+## Desvíos
 
-- "Raise the threshold so that only a long burst pages." The bursts were 3 to 13 lines. A threshold above them silences the rule on a day like this one, and on a worse day it still says nothing about whether a server serves.
-- "Lower the memory fraction until the driver stops complaining." Nobody matched a burst to a start, so nobody knows that a smaller pool removes the line, and a smaller pool costs users at every load. Set the fraction on purpose for the shared machine, for its own reason.
-- "Keep the page, a driver error is always serious." Every server in the later captures became healthy. A page with no action teaches on-call to ignore pages.
-- "Drop the line from the log pipeline." Keep it as a diagnostic next to the health signal. It dates an allocation, and with the server logs kept it names the process.
+- "Sube el umbral para que solo una ráfaga larga pagina." Las ráfagas eran de 3 a 13 líneas. Un umbral por encima de ellas silencia la regla en un día como este, y en un día peor sigue sin decir nada sobre si un servidor sirve.
+- "Baja la fracción de memoria hasta que el driver deje de quejarse." Nadie emparejó una ráfaga con un arranque, así que nadie sabe que un pool más pequeño quita la línea, y un pool más pequeño le cuesta a los usuarios en cada carga. Fija la fracción a propósito para la máquina compartida, por su propia razón.
+- "Mantén la pagina, un error del driver siempre es serio." Cada servidor en los captures posteriores quedó saludable. Una pagina sin acción le enseña al on-call a ignorar las paginas.
+- "Quita la línea del pipeline de logs." Guárdala como diagnóstico junto a la señal de health. Fecha una asignación, y con los logs del servidor guardados nombra el proceso.
 
-## Generalize
+## Generaliza
 
-Alert on the symptom a user would feel, and keep the mechanism lines as diagnostics. A line that fires on normal work pages you on every success. Before a rule pages a person, replay it against a known-good day, and keep the logs that let you match each firing to a cause.
+Alerta por el síntoma que un usuario sentiría, y guarda las líneas del mecanismo como diagnósticos. Una línea que dispara en trabajo normal te pagina en cada éxito. Antes de que una regla pagine a una persona, repléala contra un día bueno conocido, y guarda los logs que te permitan emparejar cada disparo con una causa.
 
-## Taught in
+## Enseñado en
 
-The SGLang manual records the bursts and sets the rule in [the shared-pool part of the memory page](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#a-pool-that-other-programs-see), lists the status in [the incident index](../../../manuals/sglang-101/sections/r-3-incident-index.md), names the health endpoints in [the operating page](../../../manuals/sglang-101/sections/7-1-operating-sglang.md), and [the SRE for AI lesson](../../../phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md#runbooks-as-code) gives the runbook shape.
+El manual de SGLang registra las ráfagas y fija la regla en [la parte de pool compartido de la página de memoria](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#a-pool-that-other-programs-see), lista el estado en [el índice de incidentes](../../../manuals/sglang-101/sections/r-3-incident-index.md), nombra los endpoints de health en [la página de operación](../../../manuals/sglang-101/sections/7-1-operating-sglang.md), y [la lección de SRE for AI](../../../phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md#runbooks-as-code) da la forma del runbook.

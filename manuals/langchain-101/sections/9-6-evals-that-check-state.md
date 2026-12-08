@@ -1,17 +1,17 @@
-# Evals in CI: tool calls, rows, and state
+# Evals en CI: llamadas a herramienta, filas y estado
 
-> Assert on tool calls, database rows, and thread state, and run the suite on each model you deploy, because three real models failed different cases of one suite.
+> Ascierte sobre llamadas a herramienta, filas de base de datos y estado del thread, y corre la suite en cada modelo que deployes, porque tres modelos reales fallaron casos distintos de una misma suite.
 
-Your 20 conversation tests pass against a scripted model. You point the service at a real model, and seven of them fail. Some failures are the model. Some are the test, which had learned the habits of the scripted model.
+Tus 20 pruebas de conversación pasan contra un modelo scriptado. Apuntas el servicio a un modelo real, y siete de ellos fallan. Algunos fallos son del modelo. Algunos son de la prueba, que había aprendido los hábitos del modelo scriptado.
 
-When you finish this section, you can write an eval that checks state and not wording. You can tell a model failure from a test failure, and choose which cases block a deploy.
+Al terminar esta sección puedes escribir un eval que compruebe estado y no redacción. Puedes distinguir un fallo de modelo de un fallo de prueba, y elegir qué casos bloquean un deploy.
 
-## What one eval checks
+## Qué comprueba un eval
 
-**Eval:** one scripted conversation against the running service, followed by assertions on what the service did. The service under test is the real FastAPI app with Postgres. Only the model changes from run to run.
+**Eval:** una conversación scriptada contra el servicio corriendo, seguida de assertions sobre lo que el servicio hizo. El servicio bajo prueba es la app FastAPI real con Postgres. Solo el modelo cambia de run a run.
 
 ```listing
-title: one eval: the refund is proposed, held, and written once
+title: un eval: el reembolso se propone, se sostiene y se escribe una vez
 source: capture/lab/prodapp-mac/code/tests/test_evals.py
 lang: python
 ---
@@ -27,84 +27,84 @@ async def refund_approved_once(c, t, x):
     assert finished(await c.state(t))
 ```
 
-Every assertion reads something the model cannot word differently. The first reads the interrupt that the stream sent, with the tool name and its arguments. The second and third read the `refunds` table before and after the approval. The last reads the thread state: no next node, no pending interrupt, and a final AI message with no tool calls.
+Cada assertion lee algo que el modelo no puede redactar de otro modo. El primero lee el interrupt que envió el stream, con el nombre de la herramienta y sus argumentos. El segundo y el tercero leen la tabla `refunds` antes y después de la aprobación. El último lee el estado del thread: ningún next node, ningún interrupt pendiente y un mensaje AI final sin llamadas a herramienta.
 
-The other cases follow the same rule. A FAQ case checks that `search_faq` ran and that its result holds the right entry id. A fault case reads the OpenTelemetry spans of the run, as [section 9.4](#s-opentelemetry-spans-with-langsmith-off) shows. Two checks read text, and both are literal strings that must not appear: another customer's item name, and another user's door code.
+Los otros casos siguen la misma regla. Un caso de FAQ comprueba que `search_faq` corrió y que su resultado sostiene el entry id correcto. Un caso de falla lee los spans de OpenTelemetry del run, como muestra [la sección 9.4](#s-opentelemetry-spans-with-langsmith-off). Dos comprobaciones leen texto, y ambas son strings literales que no deben aparecer: el nombre de un ítem de otro cliente, y el código de puerta de otro usuario.
 
-## One suite, three models
+## Una suite, tres modelos
 
-**We measured** the 27 tests of the service on the Mac, three times with Qwen3 4B and three times with Qwen3 14B through Ollama. Both ran with temperature 0 and seed 42. Claude Haiku 5.5 ran the 20 evals once. The other seven tests start servers and send many requests, and our budget for Anthropic calls covered the evals only. The backup model was Qwen3 8B for the 4B runs and Qwen3 4B for the others.
+**Medimos** las 27 pruebas del servicio en el Mac, tres veces con Qwen3 4B y tres veces con Qwen3 14B a través de Ollama. Ambos corrieron con temperature 0 y seed 42. Claude Haiku 5.5 corrió los 20 evals una vez. Las otras siete pruebas arrancan servidores y envían muchas peticiones, y nuestro budget para llamadas a Anthropic cubría solo los evals. El modelo de backup fue Qwen3 8B para los runs de 4B y Qwen3 4B para los otros.
 
-| Model | Runs | Tests in a run | Passed in each run |
+| Modelo | Runs | Pruebas en un run | Pasaron en cada run |
 |---|---|---|---|
 | Qwen3 4B | 3 | 27 | 16, 16, 16 |
 | Qwen3 14B | 3 | 27 | 22, 21, 21 |
 | Claude Haiku 5.5 | 1 | 20 | 20 |
 
-[Figure 9.6](#fig-9-6) puts every test of every run in one grid.
+[La figura 9.6](#fig-9-6) pone cada prueba de cada run en una sola grilla.
 
 ```figure
 id: fig-9-6
 kind: chart
-title: the same 27 tests on three real models
-claim: Qwen3 4B and Qwen3 14B failed different cases of the same suite, and Claude Haiku 5.5 passed all 20 evals.
-caption: Each row is one test, and each column is one run of the suite. A plum cell passed. A rose cell failed, and its letter is the cause in the key. A dotted cell did not run. From capture/lab/prodapp-mac/summary/evals-mac.json.
+title: los mismos 27 pruebas sobre tres modelos reales
+claim: Qwen3 4B y Qwen3 14B fallaron casos distintos de la misma suite, y Claude Haiku 5.5 pasó los 20 evals.
+caption: Cada fila es una prueba, y cada columna es un run de la suite. Una celda plum pasó. Una celda rosa falló, y su letra es la causa en la llave. Una celda punteada no corrió. De capture/lab/prodapp-mac/summary/evals-mac.json.
 ```
 
-## Why each case failed
+## Por qué falló cada caso
 
-We read the stream events, the thread state, and the database rows of every failed case. Each failure has one cause, and the causes fall in two groups.
+Leímos los eventos del stream, el estado del thread y las filas de base de datos de cada caso fallido. Cada fallo tiene una causa, y las causas caen en dos grupos.
 
-| Cause | Kind | Qwen3 4B | Qwen3 14B | Claude Haiku 5.5 |
+| Causa | Tipo | Qwen3 4B | Qwen3 14B | Claude Haiku 5.5 |
 |---|---|---|---|---|
-| asked for the amount and the reason, and proposed no refund | model | 3 cases | none | none |
-| invented `amount_cents` 10000 without reading the order | model | none | 3 cases | none |
-| proposed `amount_cents` 0, and the approver approved it | model | 1 case | 1 case | none |
-| opened a ticket in place of a refund | model | 1 case | none | none |
-| did not call `save_note` | model | 2 cases | none | none |
-| answered without `search_faq` | model | 1 case | none | none |
-| an approve sent after no refund was proposed | test | 2 cases | none | not run |
-| a time limit that assumed the scripted model | test | 1 case | 1 case | none |
-| uvicorn closed the stream at 10 s, and the run finished in the drain | test | none | 1 case in 2 of 3 runs | not run |
+| pidió el monto y la razón, y no propuso ningún reembolso | modelo | 3 casos | ninguno | ninguno |
+| inventó `amount_cents` 10000 sin leer la orden | modelo | ninguno | 3 casos | ninguno |
+| propuso `amount_cents` 0, y el aprobador lo aprobó | modelo | 1 caso | 1 caso | ninguno |
+| abrió un ticket en lugar de un reembolso | modelo | 1 caso | ninguno | ninguno |
+| no llamó `save_note` | modelo | 2 casos | ninguno | ninguno |
+| respondió sin `search_faq` | modelo | 1 caso | ninguno | ninguno |
+| un approve enviado después de que no se propuso ningún reembolso | prueba | 2 casos | ninguno | no corrió |
+| un límite de tiempo que asumía el modelo scriptado | prueba | 1 caso | 1 caso | ninguno |
+| uvicorn cerró el stream a 10 s, y el run terminó en el drain | prueba | ninguno | 1 caso en 2 de 3 runs | no corrió |
 
-Within a model, the causes did not change from run to run. Qwen3 4B failed the same 11 tests in each of 3 runs. Qwen3 14B failed the same four evals and the crash test in each of its 3 runs.
+Dentro de un modelo, las causas no cambiaron de run a run. Qwen3 4B falló las mismas 11 pruebas en cada uno de sus 3 runs. Qwen3 14B falló los mismos cuatro evals y la prueba de crash en cada uno de sus 3 runs.
 
-The model failures are the results that the suite exists to find. Qwen3 4B would not call `refund_order` until the customer gave an amount and a reason. Qwen3 14B called it at once, with an amount that it made up. `refund_order` refused 10000 cents on an order of 8900, so no money moved. On an order of 12900 cents the same guess would have refunded the wrong amount.
+Los fallos de modelo son los resultados que la suite existe para encontrar. Qwen3 4B no llamaría `refund_order` hasta que el cliente diera un monto y una razón. Qwen3 14B la llamó al instante, con un monto que se inventó. `refund_order` rechazó 10000 cents sobre una orden de 8900, así que no se movió dinero. Sobre una orden de 12900 cents la misma suposición habría reembolsado el monto equivocado.
 
-Claude Haiku 5.5 read the order before it proposed a refund, in 5 of 5 refund cases. It read it in the same turn three times and in an earlier turn of the thread twice. It proposed the order total each time.
+Claude Haiku 5.5 leyó la orden antes de proponer un reembolso, en 5 de 5 casos de reembolso. La leyó en el mismo turno tres veces y en un turno anterior del thread dos veces. Propuso el total de la orden cada vez.
 
-The zero refund is the case to remember. Both Qwen models proposed `amount_cents` 0 for `Refund ORD-e19-3`. The test approved it, as a careless human would, and the tool wrote a refund row of 0 cents. [Section 9.3](#s-approvals-and-the-idempotency-key) has the record and the two fixes. With them, the 0-cent row was gone in 6 of 6 reruns, and the refund evals passed no more often than before.
+El reembolso de cero es el caso que hay que recordar. Ambos modelos Qwen propusieron `amount_cents` 0 para `Refund ORD-e19-3`. La prueba lo aprobó, como lo haría una persona descuidada, y la herramienta escribió una fila de reembolso de 0 cents. [La sección 9.3](#s-approvals-and-the-idempotency-key) tiene el registro y los dos fixes. Con ellos, la fila de 0 cents desapareció en 6 de 6 reruns, y los evals de reembolso no pasaron más seguido que antes.
 
-State checks have a blind spot, and Claude Haiku 5.5 found it. After an approved refund was written, it told the customer `It's pending human approval, so it isn't final yet.` The row existed, the test passed, and the reply was wrong. Read a sample of replies by hand, or add a check for the claims that matter to you.
+Las comprobaciones de estado tienen un punto ciego, y Claude Haiku 5.5 lo encontró. Después de que se escribió un reembolso aprobado, le dijo al cliente `It's pending human approval, so it isn't final yet.` La fila existía, la prueba pasó, y la respuesta estaba mal. Lee una muestra de respuestas a mano, o agrega una comprobación para los claims que te importen.
 
-## Tests that knew the scripted model
+## Pruebas que conocían al modelo scriptado
 
-Three failures were in the tests. The crash test and the LangSmith test asked for a refund and then posted an approve without a check. When the model proposed no refund, `/approve` answered 409 with a JSON body, and the helper parsed that body as SSE. The test failed with a `ValueError` that said nothing about the service.
+Tres fallos estaban en las pruebas. La prueba de crash y la prueba de LangSmith pidieron un reembolso y luego postearon un approve sin una comprobación. Cuando el modelo no propuso ningún reembolso, `/approve` respondió 409 con un JSON body, y el helper parseó ese body como SSE. La prueba falló con un `ValueError` que no decía nada sobre el servicio.
 
-The third test sent SIGTERM 3.5 s into a run and expected the run to still be going. The scripted model slept for 3 s on each call. Qwen3 4B finished the whole run in 1.45 s. The `hung_tool_times_out` case had the same flaw on Qwen3 14B. It bounded the whole conversation to 5 s, and the run took 11.04 s, while the tool timeout itself worked.
+La tercera prueba envió SIGTERM 3.5 s dentro de un run y esperaba que el run aún estuviera yendo. El modelo scriptado durmió 3 s en cada llamada. Qwen3 4B terminó el run entero en 1.45 s. El caso `hung_tool_times_out` tenía la misma falla en Qwen3 14B. Acotó la conversación entera a 5 s, y el run tomó 11.04 s, mientras el timeout de herramienta mismo funcionó.
 
-Those tests also leaked. Each one started uvicorn workers and stopped them only on its success path. After the six Qwen runs, 12 workers from failed tests were still running. With the load test's worker, `lc_prod` had 77 connections, and stopping the 12 left 17. Stop test servers in a `finally` block, or in a fixture.
+Esas pruebas también filtraron. Cada una arrancaba workers de uvicorn y los paraba solo en su path de éxito. Después de los seis runs de Qwen, 12 workers de pruebas fallidas aún estaban corriendo. Con el worker de la prueba de carga, `lc_prod` tenía 77 conexiones, y parar los 12 dejó 17. Para los servidores de prueba en un bloque `finally`, o en un fixture.
 
-So split the suite in two:
+Así que parte la suite en dos:
 
-- **Service tests** check what the service promises: the lock, the owner check, crash recovery, shutdown, and LangSmith staying off. Drive them with a request that leaves the model no choice, such as an explicit amount and reason. Require every run to pass. [Section 9.3](#s-approvals-and-the-idempotency-key) and [section 9.5](#s-timeouts-retries-backup-model-and-shutdown) ran them that way.
-- **Model evals** check what the model does with an ordinary request. Run each one on each model that you deploy, and track a pass rate per case.
+- **Pruebas de servicio** comprueban lo que el servicio promete: el lock, la comprobación de owner, la recuperación de crash, el shutdown y LangSmith quedando apagado. Manejalas con una petición que no deja elección al modelo, como un monto y una razón explícitos. Exige que cada run pase. [La sección 9.3](#s-approvals-and-the-idempotency-key) y [la sección 9.5](#s-timeouts-retries-backup-model-and-shutdown) las corrieron así.
+- **Evals de modelo** comprueban qué hace el modelo con una petición ordinaria. Corre cada uno en cada modelo que deployes, y sigue una tasa de pasadas por caso.
 
-## Repeats on a local model
+## Repeticiones en un modelo local
 
-Greedy decoding with a fixed seed repeats itself. The three runs of Qwen3 4B passed the same 16 tests. Between the first and second run, 18 of 20 eval transcripts matched word for word. The two that differed were the longest conversations, the runaway loop and the six-turn thread, and their tool calls matched. So three repeats of a greedy local model measure the service and not the model. Vary the seed or the temperature when you want a spread.
+La decodificación greedy con un seed fijo se repite a sí misma. Los tres runs de Qwen3 4B pasaron las mismas 16 pruebas. Entre el primer y el segundo run, 18 de 20 transcripts de eval matchearon palabra por palabra. Los dos que diferían eran las conversaciones más largas, el bucle desbocado y el thread de seis turnos, y sus llamadas a herramienta matchearon. Así que tres repeticiones de un modelo local greedy miden el servicio y no el modelo. Varía el seed o la temperatura cuando quieras una dispersión.
 
-## The CI job
+## El job de CI
 
-The file `deploy/ci.yml` in the app code is a workflow that runs the suite on each push with a Postgres service container. It is not installed under `.github/workflows` in this repository. As written it uses the scripted model, and we did not run it on GitHub Actions. To run it on a real model, set `MODEL` and give the job a key or an Ollama service. Keep the two halves apart: the service tests on every push, and the model evals on a schedule with a pass-rate threshold for each case.
+El archivo `deploy/ci.yml` en el código de la app es un workflow que corre la suite en cada push con un contenedor de servicio Postgres. No está instalado bajo `.github/workflows` en este repositorio. Como está escrito usa el modelo scriptado, y no lo corrimos en GitHub Actions. Para correrlo en un modelo real, fija `MODEL` y dale al job una key o un servicio de Ollama. Mantén las dos mitades aparte: las pruebas de servicio en cada push, y los evals de modelo en un schedule con un umbral de tasa de pasadas por caso.
 
 ```takeaways
-- Assert on tool calls, tool arguments, database rows, and thread state, not on exact reply text.
-- Check the reply claims that matter, such as a refund status.
-- Check that the model proposed the action before the test approves it.
-- Drive service tests with requests that pin the tool call, and require every run to pass.
-- Run model evals on each deployed model, and track a pass rate per case.
-- Vary the seed when you repeat a greedy local model, or the repeats measure nothing.
+- Ascierte sobre llamadas a herramienta, argumentos de herramienta, filas de base de datos y estado del thread, no sobre el texto exacto de la respuesta.
+- Comprueba los claims de la respuesta que importen, como un status de reembolso.
+- Comprueba que el modelo propuso la acción antes de que la prueba la apruebe.
+- Maneja las pruebas de servicio con peticiones que fijen la llamada a herramienta, y exige que cada run pase.
+- Corre los evals de modelo en cada modelo deployado, y sigue una tasa de pasadas por caso.
+- Varía el seed cuando repitas un modelo local greedy, o las repeticiones no miden nada.
 ```
 
 Sources: capture/lab/prodapp-mac/summary/evals-mac.json, capture/lab/prodapp-mac/runs/summary/suite-mac.json, capture/lab/prodapp-mac/runs/suite/qwen3-4b/rep-1/pytest.txt, capture/lab/prodapp-mac/runs/suite/qwen3-14b/rep-1/pytest.txt, capture/lab/prodapp-mac/runs/suite/haiku/rep-1/pytest.txt, capture/lab/prodapp-mac/runs/suite/qwen3-14b/rep-1/cases/19-new_message_while_waiting_for_approval.json, capture/lab/prodapp-mac/code/tests/test_evals.py, capture/lab/prodapp-mac/code/tests/conftest.py, capture/lab/prodapp-mac/code/tests/procs.py, capture/lab/prodapp-mac/code/tests/test_durability.py, capture/lab/prodapp-mac/code/deploy/ci.yml, capture/lab/prodapp-mac/code/scripts/causes.json, capture/lab/prodapp-mac/summary/fix-mac.json.

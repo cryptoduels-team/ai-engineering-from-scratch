@@ -16,53 +16,53 @@ related: [rag/judge-grades-its-own-work, rag/recall-at-k-first]
 updated: 2026-11-03
 ---
 
-Two answer-grade metrics sit in your RAG eval report: faithfulness and answer relevance. A teammate says they measure the same thing and wants to drop one. Explain what each one grades, and give one answer that scores high on one and low on the other.
+Dos métricas de calificación de respuesta se sientan en tu reporte de eval de RAG: faithfulness y answer relevance. Un compañero dice que miden lo mismo y quiere soltar una. Explica qué califica cada una, y da una respuesta que scoree alto en una y bajo en la otra.
 
-## Short answer
+## Respuesta corta
 
-Faithfulness asks whether each claim in the answer is supported by the retrieved context. Answer relevance asks whether the answer addresses the question. A grounded summary of the retrieved chunks that never gets to the question scores high on faithfulness and low on relevance, and a short direct answer from the model's own memory scores high on relevance and low on faithfulness.
+Faithfulness pregunta si cada claim en la respuesta está soportado por el contexto recuperado. Answer relevance pregunta si la respuesta aborda la pregunta. Un resumen grounded de los chunks recuperados que nunca llega a la pregunta scorea alto en faithfulness y bajo en relevancia, y una respuesta corta directa desde la memoria del propio modelo scorea alto en relevancia y bajo en faithfulness.
 
-## Full answer
+## Respuesta completa
 
-### How each one is computed
+### Cómo se computa cada una
 
-| Metric | Input to the judge | Output |
+| Métrica | Input al judge | Salida |
 |---|---|---|
-| Faithfulness | one claim from the answer, plus the retrieved context | yes or no, aggregated to the fraction of claims that pass |
-| Answer relevance | the question, plus the answer | does the answer address the question |
+| Faithfulness | un claim de la respuesta, más el contexto recuperado | sí o no, agregado a la fracción de claims que pasan |
+| Answer relevance | la pregunta, más la respuesta | si la respuesta aborda la pregunta |
 
-The eval splits the answer into sentence-shaped claims first. Faithfulness is also called groundedness, support or attribution. In its production form, the question answering lesson describes it as entailment between claim and context, and relevance as generating hypothetical questions from the answer and comparing them with the real one.
+El eval divide la respuesta en claims de shape de oración primero. Faithfulness también se llama groundedness, support o attribution. En su forma de producción, la lección de question answering la describe como entailment entre claim y contexto, y la relevancia como generar preguntas hipotéticas desde la respuesta y compararlas con la real.
 
-### Why both stay
+### Por qué las dos se quedan
 
-Each one catches a failure the other cannot see:
+Cada una atrapa una falla que la otra no puede ver:
 
-- Faithfulness catches an invented fact, because the fact has no support in the context.
-- Relevance catches an answer that wandered, because the judge never sees the context and only asks whether the question was answered.
+- Faithfulness atrapa un hecho inventado, porque el hecho no tiene soporte en el contexto.
+- Relevancia atrapa una respuesta que vagó, porque el judge nunca ve el contexto y solo pregunta si la pregunta fue respondida.
 
-The diagnosis table in the eval lesson uses the pair. High MRR with low faithfulness points at the generation prompt. High faithfulness with low relevance points at the query rewriter or the prompt.
+La tabla de diagnóstico en la lección de eval usa el par. MRR alto con faithfulness baja apunta al prompt de generación. Faithfulness alta con relevancia baja apunta al query rewriter o al prompt.
 
-### No gold answer needed
+### No se necesita gold answer
 
-Both are judged against the context and the question, not against a reference answer. That lets you score live traffic without labels, next to context precision and context recall for the retrieval side.
+Ambas se juzgan contra el contexto y la pregunta, no contra una respuesta de referencia. Eso te deja scorear tráfico en vivo sin labels, al lado de context precision y context recall para el lado de recuperación.
 
-### The offline stand-in
+### El sustituto offline
 
-The lesson ships a deterministic judge based on token overlap above a threshold, so the eval runs with no network call. It cannot read meaning, so production swaps it for a model judge from a different family than the generator.
+La lección envía un judge determinista basado en overlap de tokens sobre un umbral, para que el eval corra sin llamada de red. No puede leer significado, así que producción lo cambia por un judge modelo de una familia distinta a la del generador.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Which of the two catches a hallucination? Expected: faithfulness, because an invented fact has no support in the retrieved context.
-- **Level 2:** Low relevance with high faithfulness points at which stage? Expected: the query rewriter or the generation prompt; the context was about something else, or the answer drifted from the question.
-- **Level 3:** Why does neither metric need a reference answer? Expected: both are judged against the context and the question, which is what makes them usable on live traffic.
-- **Level 3:** What is the limit of the lesson's offline judge? Expected: it counts token overlap above a threshold, so it cannot read meaning; production uses a model judge, from a different family than the generator.
+- **Nivel 2:** ¿Cuál de las dos atrapa una alucinación? Esperado: faithfulness, porque un hecho inventado no tiene soporte en el contexto recuperado.
+- **Nivel 2:** ¿A qué etapa apunta relevancia baja con faithfulness alta? Esperado: al query rewriter o al prompt de generación; el contexto era sobre otra cosa, o la respuesta derivó de la pregunta.
+- **Nivel 3:** ¿Por qué ninguna métrica necesita una respuesta de referencia? Esperado: ambas se juzgan contra el contexto y la pregunta, lo que las hace usables sobre tráfico en vivo.
+- **Nivel 3:** ¿Cuál es el límite del judge offline de la lección? Esperado: cuenta overlap de tokens sobre un umbral, así que no puede leer significado; producción usa un judge modelo, de una familia distinta a la del generador.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "They are the same, a faithful answer is relevant." A faithful answer can summarize the context and ignore the question.
-- "Relevance is enough when retrieval is good." Relevance never sees the context, so an answer from the model's own memory can be relevant and ungrounded.
-- "Faithfulness needs a gold answer." It is judged against the retrieved context, which is why it works on live traffic.
+- "Son lo mismo, una respuesta fiel es relevante." Una respuesta fiel puede resumir el contexto e ignorar la pregunta.
+- "Relevancia basta cuando la recuperación es buena." Relevancia nunca ve el contexto, así que una respuesta desde la memoria del modelo puede ser relevante y no grounded.
+- "Faithfulness necesita una gold answer." Se juzga contra el contexto recuperado, que es por lo que funciona sobre tráfico en vivo.
 
-## Taught in
+## Enseñado en
 
-The lesson [RAG evaluation](../../../phases/19-capstone-projects/68-rag-eval-precision-recall/) defines both metrics and the stand-in judge, and the lesson [question answering](../../../phases/05-nlp-foundations-to-advanced/13-question-answering/) gives the production forms.
+La lección de [evaluación de RAG](../../../phases/19-capstone-projects/68-rag-eval-precision-recall/) define ambas métricas y el judge sustituto, y la lección de [question answering](../../../phases/05-nlp-foundations-to-advanced/13-question-answering/) da las formas de producción.

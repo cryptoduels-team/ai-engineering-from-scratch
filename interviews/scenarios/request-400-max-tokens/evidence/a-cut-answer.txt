@@ -1,8 +1,8 @@
-title: a request that the server cut at its own cap
+title: una solicitud que el servidor cortó en su propio límite
 source: manuals/vllm-101/capture/gpu/out-l4/livecheck-2026-10-22.txt
 lines: 19-22
 lang: text
-note: With max_tokens of 64 the finish reason is length, and the reasoning field holds the start of the answer.
+note: Con max_tokens de 64, el finish reason es length y el campo reasoning guarda el inicio de la respuesta.
 ---
 == c03 thinking on, 64 tokens
 finish length

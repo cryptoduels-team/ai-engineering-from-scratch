@@ -1,60 +1,60 @@
-# Understand what happens to your request
+# Entiende lo que le pasa a tu petición
 
-> A request spends one short phase reading the prompt and a longer phase writing the answer, and four numbers measure those two phases.
+> Una petición gasta una fase corta leyendo el prompt y una fase más larga escribiendo la respuesta, y cuatro números miden esas dos fases.
 
-You sent a request and the answer came back, slowly at first and then token by token. When you finish this section, you can name the two phases of a request and the four numbers that every benchmark in this manual reports.
+Enviaste una petición y la respuesta regresó, lenta al principio y luego token por token. Al terminar esta sección puedes nombrar las dos fases de una petición y los cuatro números que reporta cada benchmark de este manual.
 
-**Our result:** on our DGX Spark, 64 users got eight times the output of one user. Each user waited about 7.5 times longer for every token.
+**Nuestro resultado:** en nuestro DGX Spark, 64 usuarios obtuvieron ocho veces la salida de un usuario. Cada usuario esperó unas 7.5 veces más por cada token.
 
-## Two phases
+## Dos fases
 
-**Prefill:** the step that reads the whole prompt at once and writes its keys and values into the KV cache. One prefill step handles many prompt tokens, so the GPU is busy with math.
+**Prefill:** el paso que lee todo el prompt de una vez y escribe sus claves y sus valores en la caché KV. Un paso de prefill maneja muchos tokens de prompt, así que la GPU está ocupada con aritmética.
 
-**Decode:** the steps that write the answer, one token per request per step. Each step reads all the model weights to make one token for each running request. The GPU waits for memory more than for math.
+**Decode:** los pasos que escriben la respuesta, un token por petición por paso. Cada paso lee todos los pesos del modelo para hacer un token por cada petición activa. La GPU espera más por memoria que por aritmética.
 
-vLLM does not run the two phases as separate stages. Each scheduler step has one token budget. Running requests get their next decode token first. Then the scheduler spends the rest of the budget on prompt tokens, in chunks. A long prompt can take several steps. [Part 8](#s-why-one-token-budget-replaces-a-prefill-phase) explains why vLLM works this way.
+vLLM no corre las dos fases como etapas separadas. Cada paso del scheduler tiene un presupuesto de tokens. Las peticiones activas reciben primero su siguiente token de decode. Luego el scheduler gasta el resto del presupuesto en tokens de prompt, en chunks. Un prompt largo puede tomar varios pasos. [La Parte 8](#s-why-one-token-budget-replaces-a-prefill-phase) explica por qué vLLM funciona así.
 
 ```figure
 id: fig-1-3
 kind: flow
-title: one request through three processes
-claim: A request crosses three processes: the API server tokenizes it, the engine core schedules it, and a GPU worker runs the model.
-caption: Solid arrows carry the request forward, dashed arrows carry token ids back, and the dotted arrow is the text stream. From the vLLM source at v0.31.0.
+title: una petición a través de tres procesos
+claim: Una petición cruza tres procesos: el API server la tokeniza, el engine core la agenda, y un worker de GPU corre el modelo.
+caption: Las flechas sólidas llevan la petición hacia adelante, las flechas discontinuas llevan ids de token de vuelta, y la flecha punteada es el stream de texto. Del código fuente de vLLM en v0.31.0.
 ```
 
-## Four numbers
+## Cuatro números
 
-| Number | What it measures | Who feels it |
+| Número | Qué mide |Quién lo siente |
 |---|---|---|
-| TTFT, time to first token | the wait from the request to the first token, mostly queue time and prefill | a user who waits for the answer to start |
-| TPOT, time per output token | the mean time between tokens after the first one | a user who reads a long answer |
-| ITL, inter-token latency | each gap between two tokens, so its 99th percentile shows the worst stalls | a user who sees the stream stop and start |
-| Throughput | output tokens per second for all users together | the person who pays for the GPU |
+| TTFT, tiempo hasta el primer token | la espera desde la petición hasta el primer token, sobre todo tiempo de cola y prefill | el usuario que espera que empiece la respuesta |
+| TPOT, tiempo por token de salida | el tiempo medio entre tokens después del primero | el usuario que lee una respuesta larga |
+| ITL, latencia inter-token | cada intervalo entre dos tokens, así que su percentil 99 muestra las peores paradas | el usuario que ve el stream detenerse y arrancar |
+| Rendimiento (throughput) | tokens de salida por segundo de todos los usuarios juntos | la persona que paga la GPU |
 
-## One server, two loads
+## Un servidor, dos cargas
 
-The numbers trade against each other as users grow. Here is our DGX Spark serving Qwen3-30B-A3B with vLLM 0.31.0, from one user to 64 users at the same time.
+Los números se intercambian entre sí a medida que crecen los usuarios. Aquí está nuestro DGX Spark sirviendo Qwen3-30B-A3B con vLLM 0.31.0, de un usuario a 64 usuarios a la vez.
 
-| Users at the same time | Median TTFT | Median TPOT | Output tokens per second |
+| Usuarios a la vez | Mediana de TTFT | Mediana de TPOT | Tokens de salida por segundo |
 |---|---|---|---|
 | 1 | 257 ms | 32.3 ms | 29.5 |
 | 64 | 965 ms | 243.8 ms | 239.3 |
 
-With 64 users, the server wrote about eight times as many tokens per second. Each user waited almost four times as long for the first token, and each token took more than seven times as long. A busy server is cheaper per token and slower for each user.
+Con 64 usuarios, el servidor escribió unos ocho veces más tokens por segundo. Cada usuario esperó casi cuatro veces más por el primer token, y cada token tomó más de siete veces más. Un servidor ocupado es más barato por token y más lento para cada usuario.
 
-Every tuning page in this manual moves one of these four numbers. Each page says which number it moves and which number it costs.
+Cada página de ajuste de este manual mueve uno de estos cuatro números. Cada página dice qué número mueve y qué número cuesta.
 
 ```figure
 id: fig-1-3b
 kind: chart
-title: one server, two loads
-claim: On our DGX Spark, 64 users got eight times the total output of one user, and each user waited about 7.5 times longer for every token.
-caption: Read the left chart for the server and the right chart for one user. Bands span the lowest and highest of three runs. From capture/gpu/summary/gb10.json.
+title: un servidor, dos cargas
+claim: En nuestro DGX Spark, 64 usuarios obtuvieron ocho veces la salida total de un usuario, y cada usuario esperó unas 7.5 veces más por cada token.
+caption: Lee el gráfico izquierdo para el servidor y el derecho para un usuario. Las bandas van del valor más bajo al más alto de tres runs. De capture/gpu/summary/gb10.json.
 ```
 
 ```takeaways
-- Report TTFT, TPOT, P99 ITL, and throughput together.
-- Pick the number your users feel before you tune.
+- Reporta TTFT, TPOT, P99 ITL, y rendimiento juntos.
+- Elige el número que sienten tus usuarios antes de ajustar.
 ```
 
 Sources: vLLM documentation at v0.31.0 (docs/design/metrics.md, docs/configuration/optimization.md), capture/gpu/summary/gb10.json (load.vllm), capture/gpu/out-gb10/server-load-vllm.log.

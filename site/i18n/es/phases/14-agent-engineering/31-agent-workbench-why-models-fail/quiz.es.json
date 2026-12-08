@@ -1,0 +1,90 @@
+{
+  "lesson": "31-agent-workbench-why-models-fail",
+  "title": "Agent Workbench Engineering: Why Capable Models Still Fail",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué identifica la lección como la causa raíz de los fallos de los agentes en tareas reales?",
+      "options": [
+        "Datos de entrenamiento desactualizados",
+        "Fallos del entorno de trabajo: faltan superficies alrededor del modelo, no limitaciones del LLM",
+        "Red lenta",
+        "Parámetros insuficientes del modelo"
+      ],
+      "correct": 1,
+      "explanation": "El modelo no se equivoca respecto a Python; se equivoca respecto al trabajo. Faltan superficies alrededor del modelo."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son las siete superficies del entorno de trabajo que nombra la lección?",
+      "options": [
+        "Read, write, exec, fork, exit, wait, kill",
+        "Planificar, actuar, reflexionar, refinar, debatir, votar, lanzar",
+        "Instrucciones, estado, alcance, retroalimentación, verificación, revisión, traspaso",
+        "Entrenar, evaluar, desplegar, monitorear, reentrenar, escalar, retirar"
+      ],
+      "correct": 2,
+      "explanation": "Las siete superficies son instrucciones, estado, alcance, retroalimentación, verificación, revisión y traspaso."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál NO es una de las ocho primitivas de sistemas distribuidos a las que la lección mapea las superficies?",
+      "options": [
+        "Worker",
+        "Retropropagación",
+        "Función",
+        "Trigger"
+      ],
+      "correct": 1,
+      "explanation": "Las ocho primitivas son función, worker, trigger, runtime, HTTP/RPC, cola, persistencia de sesión y política de autorización."
+    },
+    {
+      "stage": "check",
+      "question": "¿Entre qué valores movió la tasa de éxito el cambio de harness que reportó Vercel?",
+      "options": [
+        "Del 50% al 70%, al agregar RAG",
+        "Del 20% al 60%",
+        "Del 0% al 100%, al cambiar de modelo",
+        "Del 80% al 100%, al eliminar el 80% de las herramientas del agente"
+      ],
+      "correct": 3,
+      "explanation": "Eliminar el 80% de las herramientas llevó al agente de Vercel de un 80% a un 100% de éxito."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué demuestra Terminal Bench 2.0 sobre el modelo frente al harness?",
+      "options": [
+        "El mismo modelo pasó de estar fuera del top 30 al puesto cinco cambiando solo el harness",
+        "Los modelos, por sí solos, determinan el ranking",
+        "Solo importan las GPUs",
+        "Los cambios en el harness no importan"
+      ],
+      "correct": 0,
+      "explanation": "«Anatomy of an Agent Harness», de LangChain: mismo modelo, cambio de harness, salto de más de 25 puestos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué recomienda la lección hacer cuando escuchas vocabulario nuevo sobre harness?",
+      "options": [
+        "Rechazarlo",
+        "Esperar a que OpenAI lo estandarice",
+        "Adoptar el vocabulario tal cual",
+        "Traducirlo a primitivas (función, worker, trigger, runtime, HTTP/RPC, cola, persistencia, política) antes de adoptarlo"
+      ],
+      "correct": 3,
+      "explanation": "Razona a partir de primitivas, no de taxonomías de proveedores; el vocabulario cambia, pero la ingeniería no."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué lugar ocupa el historial del chat en relación con el workbench?",
+      "options": [
+        "El chat es el sistema de registro",
+        "El chat es volátil; el repo es el sistema de registro",
+        "Ambos son equivalentes",
+        "Ninguno de los dos importa"
+      ],
+      "correct": 1,
+      "explanation": "El ciclo se cierra sobre el archivo de estado, no sobre el historial del chat."
+    }
+  ]
+}

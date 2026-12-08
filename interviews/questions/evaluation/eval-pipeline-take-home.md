@@ -16,48 +16,48 @@ related: [evaluation/regression-gate-ci, evaluation/perplexity-padding-and-shift
 updated: 2026-11-03
 ---
 
-Take home. We give you a small instruction tuned model, a held out corpus, a set of short factual prompts with gold answers, a set of open form prompts with reference answers, and no network access. Build an evaluation pipeline that reports more than one number and explains its aggregate, and describe how it would run in CI once a network and a judge model are available. What do you deliver, and what do you leave out on purpose?
+Take-home. Te damos un modelo pequeño instruction tuned, un corpus held-out, un set de prompts fácticos cortos con respuestas gold, un set de prompts de forma abierta con respuestas de referencia, y sin acceso a red. Construye un pipeline de evaluación que reporte más de un número y explique su agregado, y describe cómo correría en CI una vez que haya red y un modelo judge. ¿Qué entregas, y qué dejas fuera a propósito?
 
-## Short answer
+## Respuesta corta
 
-Deliver one runnable file with four evals: held out perplexity with honest token accounting, normalized exact match on the factual set, token F1 on the open form set, and a deterministic mock judge on a 1 to 5 scale with the same interface a real judge will have. Report every per eval number, a weighted aggregate with the weights in a config, and per example records for diagnosis. Leave out the real judge, intervals on the aggregate and anything that needs a network, and say so in the readme.
+Entrega un archivo runnable con cuatro evals: perplexity held-out con contabilidad honesta de tokens, exact match normalizado sobre el set fáctico, token F1 sobre el set abierto, y un mock judge determinista en una escala de 1 a 5 con la misma interfaz que tendrá un judge real. Reporta cada número por eval, un agregado ponderado con los pesos en una config, y registros por ejemplo para diagnóstico. Deja fuera el judge real, los intervalos del agregado y todo lo que necesite red, y dilo en el readme.
 
-## Full answer
+## Respuesta completa
 
-### The four evals
+### Los cuatro evals
 
-Each eval covers a dimension the others miss. Perplexity says whether the model fits the language at all. Exact match says whether it produces the gold string on short answers. Token F1 forgives paraphrase on open answers. The judge scores quality that string metrics cannot see. Each is a function from the model and a dataset to a result with the metric, the per example details and a name.
+Cada eval cubre una dimensión que las demás pierden. La perplexity dice si el modelo encaja con el lenguaje en absoluto. El exact match dice si produce la cadena gold en respuestas cortas. El token F1 perdona la paráfrasis en respuestas abiertas. El judge puntúa calidad que las métricas de cadena no ven. Cada uno es una función del modelo y un dataset hacia un resultado con la métrica, los detalles por ejemplo y un nombre.
 
-### The details a reviewer checks
+### Los detalles que revisa un revisor
 
-- **Perplexity.** Sum the loss over real target positions, exclude pad targets from the denominator, shift the targets by one, divide once at the end.
-- **Normalization.** Lowercase, strip, collapse whitespace, drop trailing terminal punctuation when the sides differ only by it. Token F1 is one when both sides are empty and zero when only one is.
-- **Mock judge.** A 5 when the normalized strings match, a 4 at token F1 of at least 0.8, a 3 between 0.5 and 0.8, a 2 between 0.2 and 0.5, a 1 otherwise, with a one line rationale. It is not a judge. It fixes the interface so a real model is a one function swap.
+- **Perplexity.** Suma la loss sobre las posiciones de objetivo reales, excluye los objetivos pad del denominador, desplaza los objetivos en uno, y divide una vez al final.
+- **Normalización.** Minúsculas, strip, colapsa espacios en blanco, quita la puntuación terminal final cuando los lados solo difieren en ella. El token F1 es uno cuando ambos lados están vacíos y cero cuando solo uno lo está.
+- **Mock judge.** Un 5 cuando las cadenas normalizadas coinciden, un 4 con token F1 de al menos 0.8, un 3 entre 0.5 y 0.8, un 2 entre 0.2 y 0.5, un 1 en otro caso, con una razón de una línea. No es un judge. Fija la interfaz para que un modelo real sea un swap de una función.
 
-### The aggregate
+### El agregado
 
-Normalize each eval into the unit range: perplexity as one over one plus the log of perplexity, exact match and F1 as they are, the judge divided by 5. The default weights are 0.2, 0.3, 0.3 and 0.2. Put them in a config and print them in the report, because the choice is a product decision, not a fact. Write the report with stable JSON keys and a table for the terminal.
+Normaliza cada eval al rango unitario: perplexity como uno entre uno más el log de la perplexity, exact match y F1 como están, el judge dividido entre 5. Los pesos por defecto son 0.2, 0.3, 0.3 y 0.2. Ponlos en una config e imprímelos en el reporte, porque la elección es una decisión de producto, no un hecho. Escribe el reporte con keys JSON estables y una tabla para el terminal.
 
-### The CI story
+### La historia de CI
 
-When a network exists, swap the mock judge for a real one and calibrate it against at least 50 hand labeled cases, with a Spearman correlation of 0.7 or more, before its scores gate anything. Grow the suite to about 200 cases, compare two runs with Wilson and bootstrap intervals, block on a regression beyond 0.3 on any criterion, trigger on prompt and model paths, and upload the report as an artifact.
+Cuando exista una red, cambia el mock judge por uno real y calíbralo contra al menos 50 casos etiquetados a mano, con una correlación de Spearman de 0.7 o más, antes de que sus scores gateen algo. Crece la suite a unos 200 casos, compara dos corridas con intervalos Wilson y bootstrap, bloquea sobre una regresión más allá de 0.3 en cualquier criterio, dispara sobre rutas de prompt y modelo, y sube el reporte como artifact.
 
-### What to leave out and why
+### Qué dejar fuera y por qué
 
-The real judge, because there is no network and no human labels to calibrate it. Intervals on the aggregate, because the weights make it a product number; put intervals on the components. Contamination checks, because the training corpus is not provided. Say each omission in the readme.
+El judge real, porque no hay red ni etiquetas humanas para calibrarlo. Intervalos en el agregado, porque los pesos lo hacen un número de producto; pon intervalos en los componentes. Chequeos de contaminación, porque el corpus de entrenamiento no está provisto. Di cada omisión en el readme.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why keep a mock judge in the deliverable at all? Expected: it fixes the interface and the aggregation path so the real judge is a one function swap, and it keeps the loop runnable offline.
-- **Level 3:** Why is the weighted mean a product decision? Expected: weights encode what the product values; the pipeline exposes them in config and reports every component so a reviewer can see what the aggregate hides.
-- **Level 4:** What is the first thing you add when a network appears? Expected: a real judge behind the same function, then a calibration run against hand labels before any of its scores gate anything.
+- **Nivel 3:** ¿Por qué mantener un mock judge en la entrega en absoluto? Expected: fija la interfaz y el camino de agregación para que el judge real sea un swap de una función, y mantiene el loop runnable offline.
+- **Nivel 3:** ¿Por qué la media ponderada es una decisión de producto? Expected: los pesos codifican lo que el producto valora; el pipeline los expone en config y reporta cada componente para que un revisor vea lo que el agregado esconde.
+- **Nivel 4:** ¿Cuál es lo primero que agregas cuando aparece una red? Expected: un judge real detrás de la misma función, luego un run de calibración contra etiquetas a mano antes de que ninguno de sus scores gatee algo.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "One accuracy number is the deliverable." A single metric never describes a model; the brief asks for several and for an explanation of the aggregate.
-- "Skip perplexity, it is not a task metric." It is the cheapest check that the model fits the language at all, and wrong accounting there is what a reviewer looks for.
-- "Hard code the weights." The weights are the product decision; expose them and print them next to the numbers.
+- "Un número de precisión es la entrega." Una métrica única nunca describe un modelo; el brief pide varias y una explicación del agregado.
+- "Sáltate la perplexity, no es una métrica de tarea." Es la comprobación más barata de que el modelo encaja con el lenguaje en absoluto, y la contabilidad equivocada allí es lo que busca un revisor.
+- "Fija los pesos en el código duro." Los pesos son la decisión de producto; expónlos e imprímelos junto a los números.
 
-## Taught in
+## Enseñado en
 
-The [eval pipeline capstone](../../../phases/19-capstone-projects/41-eval-pipeline/) builds the four evals and the aggregator, the [evaluation and testing lesson](../../../phases/11-llm-engineering/10-evaluation/) adds the CI gate, and the [LLM evaluation frameworks lesson](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) gives the judge calibration rules.
+El [capstone del pipeline de eval](../../../phases/19-capstone-projects/41-eval-pipeline/) construye los cuatro evals y el agregador, la [lección de evaluación y testing](../../../phases/11-llm-engineering/10-evaluation/) agrega la puerta de CI, y la [lección de frameworks de evaluación de LLMs](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) da las reglas de calibración del judge.

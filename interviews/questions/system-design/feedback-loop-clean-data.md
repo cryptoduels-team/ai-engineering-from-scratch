@@ -16,56 +16,56 @@ related: [system-design/churn-model-system, system-design/fraud-check-100ms, sys
 updated: 2026-11-03
 ---
 
-Three systems retrain monthly on their own production data: a churn model that sends save offers, a fraud model that blocks payments, and a ranking model that orders a feed. Each one gets a little worse after every retrain. Explain the shared cause, design the data layer that prevents it, and say what each training row must carry for the fix to work.
+Tres sistemas reentrenan mensualmente con sus propios datos de producción: un modelo de churn que envía ofertas de rescate, un modelo de fraude que bloquea pagos, y un modelo de ranking que ordena un feed. Cada uno se pone un poco peor después de cada reentrenamiento. Explica la causa compartida, diseña la capa de datos que la previene, y di qué debe portar cada fila de entrenamiento para que la corrección funcione.
 
-## Short answer
+## Respuesta corta
 
-Each model's decisions change the data that trains its next version, which is a feedback loop. Offers keep users who would have churned, so high-risk users look loyal; blocked payments never get a chargeback, so fraud disappears from the blocked region; the feed shows only its top items, so only those collect clicks. The fix is to keep data the model did not influence: a random holdout that never receives the intervention, a small share of random decisions, and a log that stores the score and the decision with every row, joined to features as of the decision time so training can separate influenced from clean data.
+Las decisiones de cada modelo cambian los datos que entrenan su siguiente versión, lo cual es un feedback loop. Las ofertas retienen a usuarios que habrían hecho churn, así que los usuarios de alto riesgo parecen leales; los pagos bloqueados nunca reciben un chargeback, así que el fraude desaparece de la región bloqueada; el feed muestra solo sus top items, así que solo esos acumulan clicks. La corrección es conservar datos que el modelo no influenció: un holdout aleatorio que nunca recibe la intervención, una pequeña parte de decisiones aleatorias, y un log que guarda el puntaje y la decisión con cada fila, unido a las features en el tiempo de la decisión para que el entrenamiento separe datos influenciados de limpios.
 
-## Full answer
+## Respuesta completa
 
-### Three shapes of the same loop
+### Tres formas del mismo loop
 
-| System | How the decision hides the label | What the retrain learns |
+| Sistema | Cómo la decisión esconde la etiqueta | Qué aprende el reentrenamiento |
 |---|---|---|
-| Churn offers | Offers retain some at-risk users | Their features do not predict churn |
-| Fraud blocks | A blocked payment has no outcome | The blocked region looks safe |
-| Feed ranking | Only shown items can be clicked | The current top items are the only good ones |
+| Ofertas de churn | Las ofertas retienen a algunos usuarios en riesgo | Sus features no predicen churn |
+| Bloqueos de fraude | Un pago bloqueado no tiene outcome | La región bloqueada parece segura |
+| Ranking de feed | Solo los items mostrados pueden ser clickeados | Los top items actuales son los únicos buenos |
 
-The loop is listed among the main sources of technical debt in production ML systems because it is silent: every retrain looks fine on its own held-out data, which is also influenced.
+El loop está listado entre las principales fuentes de deuda técnica en sistemas ML de producción porque es silencioso: cada reentrenamiento se ve bien en sus propios datos de holdout, los cuales también están influenciados.
 
-### The data layer
+### La capa de datos
 
-1. A random holdout group that never receives the intervention. Its outcomes are the clean estimate of the base rate and the clean labels for training.
-2. A small share of random decisions on live traffic, for example payments that are not blocked or items shown out of order, so the blocked and unshown regions keep producing labels. The share is sized as the smallest that keeps enough labels from those regions.
-3. Logging of the score, the decision and the assignment with every row at decision time.
-4. Features joined as of the decision time, with the point-in-time rule from the feature store, so that a row's inputs are what the model saw and not a later snapshot that already reflects the outcome.
+1. Un grupo holdout aleatorio que nunca recibe la intervención. Sus outcomes son la estimación limpia de la tasa base y las etiquetas limpias para entrenamiento.
+2. Una pequeña parte de decisiones aleatorias en tráfico live, por ejemplo pagos que no se bloquean o items mostrados fuera de orden, para que las regiones bloqueada y no mostrada sigan produciendo etiquetas. La parte se dimensiona como la más pequeña que conserva suficientes etiquetas de esas regiones.
+3. Registro del puntaje, la decisión y la asignación con cada fila en tiempo de decisión.
+4. Features unidas as-of el tiempo de decisión, con la regla point-in-time del feature store, para que los inputs de una fila sean lo que el modelo vio y no una snapshot posterior que ya refleja el outcome.
 
-### What a training row carries
+### Qué porta una fila de entrenamiento
 
-The entity and the decision time, the features as of that time, the model score, the decision taken, the group it belonged to, the label and the label time. With those fields training can select clean rows, weight influenced rows, or model the decision as a feature. Without the decision and the group, influenced and clean rows are indistinguishable and the loop is invisible.
+La entidad y el tiempo de decisión, las features as-of ese tiempo, el puntaje del modelo, la decisión tomada, el grupo al que perteneció, la etiqueta y el tiempo de etiqueta. Con esos campos el entrenamiento puede seleccionar filas limpias, ponderar filas influenciadas, o modelar la decisión como una feature. Sin la decisión y el grupo, las filas influenciadas y limpias son indistinguibles y el loop es invisible.
 
-### Why the feature store is part of it
+### Por qué el feature store es parte de esto
 
-A naive join on the entity returns the newest feature snapshot for every label, which copies the outcome into the input. The same mistake inside a feedback loop is worse: the newest snapshot also reflects the intervention. The as-of join with a TTL makes each row describe the moment of the decision, and the created timestamp check keeps a backfill from reading data that arrived later.
+Un join ingenuo por la entidad devuelve la snapshot de feature más reciente para cada etiqueta, lo cual copia el outcome dentro del input. El mismo error dentro de un feedback loop es peor: la snapshot más reciente también refleja la intervención. El join as-of con un TTL hace que cada fila describa el momento de la decisión, y el chequeo del timestamp de creación evita que un backfill lea datos que llegaron después.
 
-### Measuring the fix
+### Midiendo la corrección
 
-The holdout gives the business metric: the outcome in the treated group against the holdout group. It also gives the retrain test: evaluate the new model on holdout rows only, so the score is not inflated by the model's own decisions. A model that improves on influenced data and not on the holdout has learned the loop.
+El holdout da la métrica de negocio: el outcome en el grupo tratado contra el grupo holdout. También da la prueba de reentrenamiento: evalúa el modelo nuevo solo en filas del holdout, para que el puntaje no se infle por las propias decisiones del modelo. Un modelo que mejora en datos influenciados y no en el holdout aprendió el loop.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why is a time split alone not enough here? Expected: the recent period is also influenced by the deployed model; time ordering prevents future leakage but not intervention bias.
-- **Level 4:** The random non-blocking share costs real fraud. How do you argue for it? Expected: as the price of clean labels against the cost of a model that drifts blind; size it to the minimum that keeps enough labeled fraud from the blocked region.
-- **Level 4:** How does the exposure loop in ranking differ from the other two? Expected: the label is never collected rather than hidden; random exposure of lower-ranked items is the only way to learn their click rate.
-- **Level 4:** A retrain evaluated on the holdout is worse than on the full set. Which number do you trust? Expected: the holdout; the full set rewards the model for agreeing with its own past decisions.
+- **Nivel 3:** ¿Por qué un split temporal solo no basta aquí? Esperado: el período reciente también está influenciado por el modelo desplegado; el orden temporal previene filtración futura pero no sesgo de intervención.
+- **Nivel 4:** La parte aleatoria de no bloqueo cuesta fraude real. ¿Cómo lo argumentas? Esperado: como el precio de las etiquetas limpias contra el costo de un modelo que deriva a ciegas; dimensiónala al mínimo que conserve suficiente fraude etiquetado de la región bloqueada.
+- **Nivel 4:** ¿En qué se diferencia el loop de exposición en ranking de los otros dos? Esperado: la etiqueta nunca se colecta en vez de estar escondida; la exposición aleatoria de items de rank más bajo es la única forma de aprender su tasa de click.
+- **Nivel 4:** Un reentrenamiento evaluado en el holdout resulta peor que en el conjunto completo. ¿A cuál número confías? Esperado: al holdout; el conjunto completo premia al modelo por acordar con sus propias decisiones pasadas.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "More training data fixes a drifting model." The new data is influenced; more of it entrenches the loop.
-- "A random train and test split shows the real performance." Both halves are influenced; only a holdout that never saw the intervention is clean.
-- "Log the decision later from the outcome table." The decision and the assignment must be recorded at decision time, with the features as of that time, or the join leaks the outcome.
+- "Más datos de entrenamiento arreglan un modelo que deriva." Los datos nuevos están influenciados; más de ellos entierra el loop.
+- "Un split aleatorio de train y test muestra la performance real." Ambas mitades están influenciadas; solo un holdout que nunca vio la intervención está limpio.
+- "Registra la decisión después desde la tabla de outcomes." La decisión y la asignación deben registrarse en tiempo de decisión, con las features as-of ese tiempo, o el join filtra el outcome.
 
-## Taught in
+## Enseñado en
 
-The [ML system design lesson](../../../phases/02-ml-fundamentals/19-ml-system-design/) names the three feedback loops and the shared fix, and the [feature store lesson](../../../phases/02-ml-fundamentals/21-feature-stores-and-training-serving-skew/) gives the as-of join that keeps each training row at the decision time.
+La [lección de diseño de sistemas ML](../../../phases/02-ml-fundamentals/19-ml-system-design/) nombra los tres feedback loops y la corrección compartida, y la [lección del feature store](../../../phases/02-ml-fundamentals/21-feature-stores-and-training-serving-skew/) da el join as-of que mantiene cada fila de entrenamiento en el tiempo de decisión.

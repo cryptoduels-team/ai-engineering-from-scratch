@@ -1,12 +1,12 @@
-# Check if your GPU can run true on-policy mode
+# Comprueba si tu GPU puede correr el modo true on-policy
 
-> True on-policy mode makes the trainer and the engine match bit for bit, but only for the models and GPUs its contract covers.
+> El modo true on-policy hace que el entrenador y el motor coincidan bit a bit, pero solo para los modelos y las GPUs que cubre su contrato.
 
-True on-policy mode promises a gap of exactly 0 between the trainer and the engine. On our GB10 it did not start, and the run did not tell us so.
+El modo true on-policy promete una brecha de exactamente 0 entre el entrenador y el motor. En nuestro GB10 no inició, y el run no nos lo dijo.
 
-When you finish this section, you can check your GPU and model before you plan a true on-policy run.
+Al terminar esta sección puedes comprobar tu GPU y tu modelo antes de planear un run true on-policy.
 
-## Check the contract before you start
+## Revisa el contrato antes de iniciar
 
 The Miles versions we checked have one true on-policy contract. It covers dense Qwen3 models: Qwen3-0.6B and three Qwen3-4B variants. Both sides must run FlashAttention 3: the engine as its attention backend, and the trainer as its attention implementation.
 
@@ -15,40 +15,40 @@ FlashAttention 3 is built for Hopper GPUs. The engine check accepts compute capa
 1. Your GPU is a Hopper GPU, such as an H100 or an H200.
 2. Your model is in the contract.
 
-If either answer is no, true on-policy mode cannot start.
+Si alguna respuesta es no, el modo true on-policy no puede iniciar.
 
-## What happens on another GPU
+## Qué pasa en otra GPU
 
-Our GB10 is a Blackwell GPU with compute capability 12.1. The engine stopped during startup:
+Nuestro GB10 es una GPU Blackwell con compute capability 12.1. El motor se detuvo durante el arranque:
 
 ```listing
-title: FlashAttention 3 refuses the GB10
+title: FlashAttention 3 rechaza el GB10
 source: capture/gpu/out-gb10/engine-died-503.log
 lang: text
-note: The first engine lines of the true on-policy run.
+note: Las primeras líneas del motor del run true on-policy.
 ---
 [2026-10-17 21:03:03] Enable deterministic inference because of legacy rl_on_policy_target.
 AssertionError: FlashAttention v3 Backend requires SM>=80 and SM<=90. Please use `--attention-backend flashinfer`.
 ```
 
-The trainer kept going and sent requests to the dead engine for an hour. [Section 1.2](#s-add-a-watchdog) shows that part, and the watchdog that stops it.
+El entrenador siguió y le envió peticiones al motor muerto durante una hora. [La sección 1.2](#s-add-a-watchdog) muestra esa parte, y el watchdog que la detiene.
 
-The error suggests FlashInfer. Do not take that advice for true on-policy mode, because the contract names FlashAttention 3 on both sides. With FlashInfer you get a normal run, not a bit-exact one.
+El error sugiere FlashInfer. No sigas ese consejo para el modo true on-policy, porque el contrato nombra FlashAttention 3 en los dos lados. Con FlashInfer obtienes un run normal, no uno bit a bit.
 
-## What to use instead
+## Qué usar en su lugar
 
-Outside the contract, watch the gap and lower it where you can:
+Fuera del contrato, vigila la brecha y bájala donde puedas:
 
-- [Section 4.4](#s-lower-the-logprob-gap) lowers the part that comes from top-p and top-k sampling.
-- [Section 4.5](#s-use-deterministic-inference) makes the engine repeat itself, which helps you repeat an experiment.
-- [Section 5.2](#s-check-the-first-step) checks that the gap at step 0 is in a healthy range.
+- [La sección 4.4](#s-lower-the-logprob-gap) baja la parte que viene del muestreo con top-p y top-k.
+- [La sección 4.5](#s-use-deterministic-inference) hace que el motor se repita a sí mismo, lo que te ayuda a repetir un experimento.
+- [La sección 5.2](#s-check-the-first-step) comprueba que la brecha en el paso 0 esté en un rango sano.
 
-On our GB10, every step of every finished Qwen3-0.6B run without top-p or top-k gave a gap between 0.0136 and 0.0164. That is the range to compare against on this setup.
+En nuestro GB10, cada paso de cada run terminado de Qwen3-0.6B sin top-p ni top-k dio una brecha entre 0.0136 y 0.0164. Ese es el rango contra el que comparar en esta configuración.
 
 ```takeaways
-- Before you plan true on-policy mode, check the GPU generation and the model list.
-- Add a watchdog, because a failed engine start does not stop the run.
-- Outside the contract, watch the gap and lower the sampler part of it.
+- Antes de planear el modo true on-policy, comprueba la generación de la GPU y la lista de modelos.
+- Agrega un watchdog, porque un arranque de motor fallido no detiene el run.
+- Fuera del contrato, vigila la brecha y baja la parte del sampler.
 ```
 
 Sources: capture/gpu/out-gb10/engine-died-503.log; capture/gpu/summary/miles-gb10-lab.json (logprob_abs_diff per run); Miles true on-policy contract and model profiles at main 08752a12.

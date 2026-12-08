@@ -1,28 +1,28 @@
-# Security schemes and in-task authorization
+# Esquemas de seguridad y autorización dentro de la tarea
 
-> The card declares which credentials an agent accepts, HTTP checks them on every request, and a running task can still stop to ask for an approval.
+> La card declara qué credenciales acepta un agente, HTTP las revisa en cada petición, y una tarea en curso aun puede detenerse para pedir una aprobación.
 
-The planner's last delegation goes to `deployer`, the only agent in the kit that guards its endpoint. A request without a token gets HTTP 401 before any A2A method runs. A request with the token starts a deploy that stops again, in `TASK_STATE_AUTH_REQUIRED`, until an operator approves it.
+La última delegación del planner va a `deployer`, el único agente del kit que custodia su endpoint. Una petición sin token recibe HTTP 401 antes de que corra ningún método A2A. Una petición con el token inicia un deploy que se detiene de nuevo, en `TASK_STATE_AUTH_REQUIRED`, hasta que un operador lo apruebe.
 
-[Figure](#fig-credential-path) follows that credential from the card to the approval. When you finish this section, you can read a card's security fields, send what they ask for, and scope tasks to their owner.
+[La figura](#fig-credential-path) sigue esa credencial desde la card hasta la aprobación. Al terminar esta sección puedes leer los campos de seguridad de una card, enviar lo que pidan, y acotar tareas a su dueño.
 
 ```figure
 id: fig-credential-path
 kind: flow
-title: one credential, from the card to an in-task approval
-claim: The card names the scheme, HTTP rejects a request without the token before A2A runs, and a running task can still stop for an approval.
-caption: Read top to bottom, in five steps. From step 2 on, the left box is what the planner sends and the right box is what deployer answers. Grey boxes sit outside A2A. The task id is shortened to 8 characters. From capture/out/01-agent-cards.http, 18-extended-card.http, and 07-auth-required.http.
+title: una credencial, de la card a una aprobación dentro de la tarea
+claim: La card nombra el esquema, HTTP rechaza una petición sin el token antes de que A2A corra, y una tarea en curso aun puede detenerse por una aprobación.
+caption: Lee de arriba abajo, en cinco pasos. Desde el paso 2, la caja izquierda es lo que envía el planner y la caja derecha es lo que responde deployer. Las cajas grises están fuera de A2A. El id de tarea se acorta a 8 caracteres. From capture/out/01-agent-cards.http, 18-extended-card.http, and 07-auth-required.http.
 ```
 
-## What the card declares
+## Lo que declara la card
 
-Only the deployer's card carries security fields, so `test-runner` and `code-reviewer` accept any caller.
+Solo la card del deployer lleva campos de seguridad, así que `test-runner` y `code-reviewer` aceptan cualquier llamante.
 
 ```listing
-title: the security fields on the deployer card
+title: los campos de seguridad en la card del deployer
 source: capture/out/01-agent-cards.http
 lang: json
-note: Cut from the deployer card. The two fields sit between capabilities and defaultInputModes.
+note: Recortado de la card del deployer. Los dos campos quedan entre capabilities y defaultInputModes.
 ---
   "securitySchemes": {
     "bearer": {
@@ -43,56 +43,56 @@ note: Cut from the deployer card. The two fields sit between capabilities and de
   ],
 ```
 
-**Security scheme:** one entry in the card's `securitySchemes` map. The key, here `bearer`, is a name the agent picks. The value holds exactly one of five variants: `apiKeySecurityScheme`, `httpAuthSecurityScheme`, `oauth2SecurityScheme`, `openIdConnectSecurityScheme`, or `mtlsSecurityScheme` {{proto SecurityScheme}}.
+**Esquema de seguridad:** una entrada en el mapa `securitySchemes` de la card. La clave, aquí `bearer`, es un nombre que escoge el agente. El valor guarda exactamente uno de cinco variante: `apiKeySecurityScheme`, `httpAuthSecurityScheme`, `oauth2SecurityScheme`, `openIdConnectSecurityScheme`, o `mtlsSecurityScheme` {{proto SecurityScheme}}.
 
-**Security requirement:** one entry in `securityRequirements`. Its `schemes` map names schemes from `securitySchemes`, and each name maps to "the required scopes" {{proto SecurityRequirement}} in a `StringList` whose only field is `list`. The deployer names `bearer` with an empty `list`, so the token alone is enough.
+**Requisito de seguridad:** una entrada en `securityRequirements`. Su mapa `schemes` nombra esquemas de `securitySchemes`, y cada nombre mapea a "los scopes requeridos" {{proto SecurityRequirement}} en un `StringList` cuyo único campo es `list`. El deployer nombra `bearer` con un `list` vacío, así que el token solo basta.
 
-The §8.5 sample card still says `security` where the proto says `securityRequirements` {{spec §8.5}} ([conflict D6](#s-ref-sources)). The migration guide calls the implicit and password flows removed {{docs whats-new-v1}}, while the proto keeps both as deprecated {{proto OAuthFlows}} ([conflict D11](#s-ref-sources)), so offer neither.
+La card de muestra de §8.5 todavía dice `security` donde el proto dice `securityRequirements` {{spec §8.5}} ([conflicto D6](#s-ref-sources)). La guía de migración llama eliminados a los flujos implícito y password {{docs whats-new-v1}}, mientras que el proto conserva ambos como deprecated {{proto OAuthFlows}} ([conflicto D11](#s-ref-sources)), así que no ofrezcas ninguno.
 
-## How credentials travel
+## Cómo viajan las credenciales
 
-The client gets the credential outside A2A and sends it in the headers or metadata of the transport on every A2A request {{spec §7.3}}. That header carries a secret, so a production deployment must encrypt its traffic: HTTPS for the HTTP bindings, and TLS for gRPC {{spec §7.1}}. The specification recommends TLS 1.3 or later {{spec §7.1}}, and the enterprise guide TLS 1.2 or later {{docs enterprise-ready}} ([conflict D18](#s-ref-sources)).
+El cliente obtiene la credencial fuera de A2A y la envía en los headers o metadata del transporte en cada petición A2A {{spec §7.3}}. Ese header lleva un secreto, así que un despliegue a producción debe cifrar su tráfico: HTTPS para los bindings HTTP, y TLS para gRPC {{spec §7.1}}. La especificación recomienda TLS 1.3 o posterior {{spec §7.1}}, y la guía enterprise TLS 1.2 o posterior {{docs enterprise-ready}} ([conflicto D18](#s-ref-sources)).
 
-Without it, `deployer` answers HTTP 401 with a `WWW-Authenticate` challenge before any A2A method runs, as [extended cards and signatures](#s-extended-cards-and-signatures) shows.
+Sin él, `deployer` responde HTTP 401 con un desafío `WWW-Authenticate` antes de que corra ningún método A2A, como muestra [cards extendidas y firmas](#s-extended-cards-and-signatures).
 
 ```rule
-label: every request, checked against the card
+label: cada petición, revisada contra la card
 source: spec §7.4
 ---
-The server must authenticate every incoming request with the credentials that it receives and the authentication requirements that it declares.
+El servidor debe autenticar cada petición entrante con las credenciales que recibe y los requisitos de autenticación que declara.
 ```
 
-## Authorization scope: a task you cannot see does not exist
+## Alcance de autorización: una tarea que no puedes ver no existe
 
-Each implementation decides its own authorization logic {{spec §7.5}}. The specification fixes how a refusal looks: a server must not reveal that a resource exists when the client has no access to it {{spec §3.3.2}}. So another caller's task gets the same `TaskNotFoundError` as a task that never existed. The same section lists one case for an authorization error: access to a task that another user created {{spec §3.3.2}}. That error would confirm that the task exists ([conflict D36](#s-ref-sources)). Answer with the not-found error.
+Cada implementación decide su propia lógica de autorización {{spec §7.5}}. La especificación fija cómo se ve una negativa: un servidor no debe revelar que existe un recurso cuando el cliente no tiene acceso a él {{spec §3.3.2}}. Así que la tarea de otro llamante recibe el mismo `TaskNotFoundError` que una tarea que nunca existió. La misma sección lista un caso para un error de autorización: el acceso a una tarea que creó otro usuario {{spec §3.3.2}}. Ese error confirmaría que la tarea existe ([conflicto D36](#s-ref-sources)). Responde con el error not-found.
 
-The check runs first: authorization checks must happen before any database query or operation that could leak information {{spec §13.1}}. `ListTasks` must scope its results to the caller even when the request has no filter {{spec §13.1}}. The SDKs differ on who the owner is:
+La revisión corre primero: las revisiones de autorización deben ocurrir antes de cualquier consulta a base de datos u operación que podría filtrar información {{spec §13.1}}. `ListTasks` debe acotar sus resultados al llamante incluso cuando la petición no trae filtro {{spec §13.1}}. Los SDK discrepan sobre quién es el dueño:
 
-| Implementation | Owner scope | Another caller's task |
+| Implementación | Alcance del dueño | Tarea de otro llamante |
 |---|---|---|
-| Kit | none, and the deployer needs one shared bearer token | returned |
-| a2a-python 1.2.2 | task stores keyed by the call context's `user_name`, and every unauthenticated caller has the empty name {{sdk src/a2a/server/owner_resolver.py}} {{sdk src/a2a/auth/user.py}} | `TaskNotFoundError` |
-| a2a-js 1.3.0 | tenant and owner in every store, with `unknown` for an anonymous caller {{sdk-js src/server/owner_resolver.ts at v1.3.0}} | `TaskNotFoundError` |
-| a2a-java 1.4.0.Final | a `TaskAuthorizationProvider` interface with no implementation in the release, and without one every task operation fails closed {{sdk-java server-common/src/main/java/org/a2aproject/sdk/server/auth/TaskAuthorizationProvider.java at v1.4.0.Final}} | `TaskNotFoundError` |
-| a2a-go 2.6.0 | the in-memory store records the call's user name, and an empty name makes `ListTasks` fail with `ErrUnauthenticated` {{sdk-go a2asrv/taskstore/inmemory.go at v2.6.0}} | `ErrTaskNotFound` once a name is set |
-| a2a-dotnet 1.0.0-preview2 | none, because the store and the handler carry no principal {{sdk-dotnet src/A2A/Server/ITaskStore.cs at v1.0.0-preview2}} | returned |
-| a2a-rs a2a-server-lf-v0.5.1 | none in the stores, and an opt-in `RequestAuthorizer` sees only the headers and the task id {{sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1}} | returned |
+| Kit | ninguno, y el deployer necesita un bearer token compartido | devuelta |
+| a2a-python 1.2.2 | almacenes de tareas claveados por el `user_name` del contexto de llamada, y todo llamante sin autenticar tiene el nombre vacío {{sdk src/a2a/server/owner_resolver.py}} {{sdk src/a2a/auth/user.py}} | `TaskNotFoundError` |
+| a2a-js 1.3.0 | tenant y dueño en cada almacén, con `unknown` para un llamante anónimo {{sdk-js src/server/owner_resolver.ts at v1.3.0}} | `TaskNotFoundError` |
+| a2a-java 1.4.0.Final | una interfaz `TaskAuthorizationProvider` sin implementación en la versión, y sin una toda operación de tarea falla cerrado {{sdk-java server-common/src/main/java/org/a2aproject/sdk/server/auth/TaskAuthorizationProvider.java at v1.4.0.Final}} | `TaskNotFoundError` |
+| a2a-go 2.6.0 | el almacén en memoria registra el nombre de usuario de la llamada, y un nombre vacío hace que `ListTasks` falle con `ErrUnauthenticated` {{sdk-go a2asrv/taskstore/inmemory.go at v2.6.0}} | `ErrTaskNotFound` una vez fijado un nombre |
+| a2a-dotnet 1.0.0-preview2 | ninguno, porque el almacén y el handler no llevan principal {{sdk-dotnet src/A2A/Server/ITaskStore.cs at v1.0.0-preview2}} | devuelta |
+| a2a-rs a2a-server-lf-v0.5.1 | ninguno en los almacenes, y un `RequestAuthorizer` opt-in solo ve los headers y el id de tarea {{sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1}} | devuelta |
 
-Without an authentication middleware that fills in the user, every task is visible to every caller.
+Sin un middleware de autenticación que rellene el usuario, toda tarea es visible para todo llamante.
 
-## In-task authorization
+## Autorización dentro de la tarea
 
-**In-task authorization:** an agent's request for permission partway through a task, through `TASK_STATE_AUTH_REQUIRED` {{spec §7.6}}, which [interrupted states](#s-input-required-and-auth-required) follows frame by frame. The kit's `POST /approve/<task id>` checks no credentials, so anyone who learns the task id can approve. A real approval channel authenticates the operator and records who approved.
+**Autorización dentro de la tarea:** la petición de permiso de un agente a mitad de una tarea, mediante `TASK_STATE_AUTH_REQUIRED` {{spec §7.6}}, que [estados interrumpidos](#s-input-required-and-auth-required) sigue frame por frame. El `POST /approve/<task id>` del kit no revisa credenciales, así que quien descubra el id de tarea puede aprobar. Un canal de aprobación real autentica al operador y registra quién aprobó.
 
-A client that is itself an agent can pass the request up a chain of tasks in `TASK_STATE_AUTH_REQUIRED` {{spec §7.6.2}}. An in-band credential then passes through every agent in the chain {{spec §7.6.3}}. So bind it to the agent that asked, and only that agent can use it {{spec §7.6.3}}.
+Un cliente que es a su vez un agente puede pasar la petición por una cadena de tareas en `TASK_STATE_AUTH_REQUIRED` {{spec §7.6.2}}. Una credencial in-band pasa entonces por cada agente de la cadena {{spec §7.6.3}}. Así que lígala al agente que la pidió, y solo ese agente puede usarla {{spec §7.6.3}}.
 
-[PR #2081](https://github.com/a2aproject/A2A/pull/2081) added §7.6.4 to main on 2026-07-30, after v1.0.1, and no release carries it yet. It says that an agent must not treat the move to `TASK_STATE_AUTH_REQUIRED` on its own as permission for any operation {{spec-main §7.6.4}}. A credential obtained there does not authorize later messages unless the implementation, the issuer, or an extension says so {{spec-main §7.6.4}}. The kit keys each approval by task id, so one approval resumes one deploy, and its bearer check runs on every later request.
+[PR #2081](https://github.com/a2aproject/A2A/pull/2081) añadió §7.6.4 a main el 2026-07-30, después de v1.0.1, y aún ninguna versión lo lleva. Dice que un agente no debe tratar el movimiento a `TASK_STATE_AUTH_REQUIRED` por su cuenta como permiso para ninguna operación {{spec-main §7.6.4}}. Una credencial obtenida allí no autoriza mensajes posteriores salvo que la implementación, el emisor, o una extensión lo digan {{spec-main §7.6.4}}. El kit clavea cada aprobación por id de tarea, así que una aprobación reanuda un deploy, y su revisión de bearer corre en cada petición posterior.
 
 ```takeaways
-- Send the credential that `securityRequirements` names in an HTTP header on every request.
-- Answer `TaskNotFoundError` for every task the caller is not allowed to see.
-- Route each approval in `TASK_STATE_AUTH_REQUIRED` through a channel that authenticates the operator.
-- Treat an approval as covering one task, and check authorization again on every later message.
+- Envía la credencial que nombra `securityRequirements` en un header HTTP en cada petición.
+- Responde `TaskNotFoundError` por toda tarea que el llamante no pueda ver.
+- Enruta cada aprobación en `TASK_STATE_AUTH_REQUIRED` por un canal que autentique al operador.
+- Trata una aprobación como cubriendo una tarea, y revisa la autorización de nuevo en cada mensaje posterior.
 ```
 
 Sources: spec §3.3.2, §7.1, §7.3, §7.4, §7.5, §7.6, §7.6.2, §7.6.3, §8.5, §13.1 (research/sources/specification.md); spec-main §7.6.4 (research/sources/specification-main.md, main 679ab3a, unreleased); proto SecurityScheme, SecurityRequirement, StringList, OAuthFlows (research/sources/a2a.proto); docs/topics/enterprise-ready.md and docs/whats-new-v1.md at v1.0.1; sdk src/a2a/server/owner_resolver.py, src/a2a/auth/user.py, src/a2a/server/tasks/inmemory_task_store.py at a2a-python 1.2.2; sdk-js src/server/owner_resolver.ts at v1.3.0; sdk-java server-common/src/main/java/org/a2aproject/sdk/server/auth/TaskAuthorizationProvider.java at v1.4.0.Final; sdk-go a2asrv/taskstore/inmemory.go at v2.6.0; sdk-dotnet src/A2A/Server/ITaskStore.cs at v1.0.0-preview2; sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1; a2aproject/A2A PR #2081 (unreleased, on main); capture/out/01-agent-cards.http, 07-auth-required.http, 18-extended-card.http; capture/planner.py, capture/a2a_ref.py, capture/README.md

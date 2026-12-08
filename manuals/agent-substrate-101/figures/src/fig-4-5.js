@@ -15,11 +15,11 @@ function slots(f, x, y, count, perRow, style, size = SLOT) {
 
 module.exports = figure('fig-4-5', {
   height: 330,
-  title: 'Running actors per worker follow the CPU that the worker reports',
-  desc: 'Two columns. On the left, each of two workers with a limit of 2 CPUs reports 2000 millicores and holds two actors that declare 1 CPU each. A fifth actor has no room and its request returns 503 after 5.06 seconds. On the right, one kagent worker with no limits on a node with 16 vCPUs reports 16000 millicores. With 24 turns at the same time, 16 actors run and 8 wait.',
+  title: 'Los actores en running por worker siguen la CPU que reporta el worker',
+  desc: 'Dos columnas. A la izquierda, cada uno de dos workers con un límite de 2 CPUs reporta 2000 millicores y retiene dos actores que declaran 1 CPU cada uno. Un quinto actor no tiene espacio y su petición regresa 503 tras 5.06 segundos. A la derecha, un worker kagent sin límites en un node con 16 vCPUs reporta 16000 millicores. Con 24 turnos al mismo tiempo, 16 actores corren y 8 esperan.',
 }, f => {
-  f.kicker(20, 18, 'Limits set: cpu 2, memory 3Gi');
-  f.kicker(336, 18, 'No limits, node with 16 vCPUs');
+  f.kicker(20, 18, 'Límites fijados: cpu 2, memory 3Gi');
+  f.kicker(336, 18, 'Sin límites, node con 16 vCPUs');
   f.rule(320, 8, 320, 322, { dash: 'dashed' });
 
   const running = { fill: color('green-fill'), stroke: color('green-ink') };
@@ -36,22 +36,22 @@ module.exports = figure('fig-4-5', {
   f.text(227, 114, 'CPU 2000/2000', { size: 11, anchor: 'middle', hue: 'ink-soft' });
 
   slots(f, 49, 150, 1, 1, refused);
-  f.text(90, 162, 'fifth actor b0-5', { size: 11.5, weight: 700, hue: 'rose' });
-  f.text(90, 178, '503 after 5.06 s', { size: 11, hue: 'rose' });
-  f.text(20, 218, 'capacity: 2 workers x 2 CPUs = 4 actors', { size: 11.5 });
-  f.text(20, 236, 'each actor declares 1000 millicores', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 252, 'memory was not the limit: 512Mi of 3008Mi', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(90, 162, 'quinto actor b0-5', { size: 11.5, weight: 700, hue: 'rose' });
+  f.text(90, 178, '503 tras 5.06 s', { size: 11, hue: 'rose' });
+  f.text(20, 218, 'capacidad: 2 workers x 2 CPUs = 4 actores', { size: 11.5 });
+  f.text(20, 236, 'cada actor declara 1000 millicores', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 252, 'la memoria no era el límite: 512Mi de 3008Mi', { size: 11, serif: true, hue: 'ink-soft' });
 
   f.rect(336, 34, 284, 196, { hue: 'violet' });
   f.text(478, 52, 'worker kagent-default', { size: 11.5, anchor: 'middle', weight: 700 });
   slots(f, 345, 62, 16, 8, running, 28);
-  f.text(478, 146, 'CPU 16000/16000, 16 turns run', { size: 11, anchor: 'middle', hue: 'ink-soft' });
+  f.text(478, 146, 'CPU 16000/16000, 16 turns corren', { size: 11, anchor: 'middle', hue: 'ink-soft' });
   slots(f, 345, 162, 8, 8, waiting, 28);
-  f.text(478, 210, '8 more turns wait for a free CPU', { size: 11, anchor: 'middle', hue: 'amber' });
-  f.text(336, 252, '24 turns at once, all completed', { size: 11.5 });
-  f.text(336, 270, 'in 4.3 to 7.8 s in the kagent run', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(478, 210, '8 turns más esperan CPU libre', { size: 11, anchor: 'middle', hue: 'amber' });
+  f.text(336, 252, '24 turns a la vez, todos completos', { size: 11.5 });
+  f.text(336, 270, 'en 4.3 a 7.8 s en la run de kagent', { size: 11, serif: true, hue: 'ink-soft' });
 
-  const legend = [[running, 'running actor, 1 CPU', 20], [waiting, 'waits', 180], [refused, 'refused', 244]];
+  const legend = [[running, 'actor en running, 1 CPU', 20], [waiting, 'esperan', 180], [refused, 'rechazado', 244]];
   for (const [style, label, x] of legend) {
     f.rect(x, 298, 14, 12, style);
     f.text(x + 20, 308, label, { size: 11, serif: true, hue: 'ink-soft' });

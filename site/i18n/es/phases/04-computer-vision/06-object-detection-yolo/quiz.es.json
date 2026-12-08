@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un detector YOLO con grilla 13x13, 3 anchors por celda y 20 clases produce una salida de la head con forma (N, 13, 13, 3, 25). ¿Por qué la última dimensión es 25?",
+      "options": [
+        "Es un padding a la siguiente potencia de 2",
+        "25 es el número de clases en COCO",
+        "4 coordenadas de caja + 1 bias + 20 clases",
+        "4 coordenadas de caja + 1 objectness + 20 clases = 5 + C"
+      ],
+      "correct": 3,
+      "explanation": "Cada anchor emite cuatro objetivos de regresión de caja (tx, ty, tw, th), una puntuación de objectness y C logits de clase. En los detectores estilo YOLO, la dimensión por anchor siempre es 5 + C. En COCO con 80 clases es 85; en PASCAL VOC con 20 es 25."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué YOLO predice tx, ty a través de una sigmoid antes de sumar la celda de la grilla?",
+      "options": [
+        "La convolución lo requiere: la sigmoid es necesaria",
+        "Para evitar NaN durante el entrenamiento",
+        "Para normalizarlos a [0, 1] y que el centro quede dentro de la celda y no pueda escaparse al territorio de una celda vecina",
+        "Para hacer la caja más grande"
+      ],
+      "correct": 2,
+      "explanation": "sigmoid(tx) está en [0, 1], así que (sigmoid(tx) + cell_x) * stride coloca el centro en algún punto dentro de la celda en la columna cell_x. Esta restricción hace que cada celda sea responsable solo de los objetos centrados en su propia área, que es la suposición que vuelve estable el entrenamiento basado en grillas."
+    },
+    {
+      "stage": "post",
+      "question": "Tu detector predice 15 cajas alrededor de un solo objeto después de la head. Aplicas NMS con iou_threshold=0.45 y obtienes 1 caja. ¿Qué hizo NMS?",
+      "options": [
+        "Promedió las 15 predicciones",
+        "Ordenó las 15 cajas por puntuación, conservó la de mayor puntuación y eliminó toda caja cuyo IoU con ella superara 0.45; las otras 14 se solapaban con la ganadora por encima del umbral, así que quedó una",
+        "Eligió una sobreviviente al azar",
+        "Fusionó las cajas geométricamente"
+      ],
+      "correct": 1,
+      "explanation": "NMS es una deduplicación voraz: ordenar por puntuación, conservar la mejor, eliminar todo lo que esté cerca de ella (IoU > umbral) y repetir. No fusiona ni promedia. Por eso los benchmarks de latencia de detección incluyen el tiempo de NMS y por eso los modelos modernos como RT-DETR lo reemplazan con una alternativa aprendida."
+    },
+    {
+      "stage": "post",
+      "question": "Tu modelo tiene mAP@0.5 = 0.75 pero mAP@0.5:0.95 = 0.32. ¿Cuál es la interpretación más precisa?",
+      "options": [
+        "El dataset tiene demasiadas clases",
+        "El modelo encuentra los objetos correctos pero sus cajas no están bien localizadas: funciona bien con IoU 0.5 y falla con IoU 0.7 o más",
+        "El modelo está roto; mAP@0.5 debe ser igual a mAP@0.5:0.95",
+        "El umbral de inferencia es demasiado alto"
+      ],
+      "correct": 1,
+      "explanation": "mAP@0.5 es indulgente con la localización; mAP@0.5:0.95 promedia sobre umbrales estrictos hasta 0.95. Una brecha grande entre ambos significa que las cajas están más o menos en el lugar correcto pero no ajustadas. Soluciones típicas: pérdida de caja CIoU/DIoU, features de mayor resolución, conjuntos de anchors mejor ajustados al dataset."
+    },
+    {
+      "stage": "post",
+      "question": "Los pesos de la pérdida de YOLO, lambda_coord=5.0 y lambda_noobj=0.5, reflejan de forma aproximada los del artículo original. ¿Qué codifican estas proporciones?",
+      "options": [
+        "El hecho de que la mayoría de las celdas no contienen ningún objeto, así que las celdas sin objeto deben tener un peso menor o dominarían la pérdida total; y el hecho de que la regresión de cajas es una pérdida de menor escala que la entropía cruzada, por lo que necesita un peso mayor para producir gradientes comparables",
+        "Compensaciones de memoria de la GPU",
+        "El número de anclas por celda",
+        "Elecciones aleatorias que los autores nunca justificaron"
+      ],
+      "correct": 0,
+      "explanation": "En una cuadrícula de 13x13 hay 169 celdas, con uno a cinco objetos habitualmente. Las más de 160 celdas vacías todas contribuyen a la pérdida de objetividad (objectness); sin un lambda_noobj pequeño, abrumarían la señal positiva. En cambio, la pérdida MSE de cajas es numéricamente pequeña frente a la entropía cruzada, así que lambda_coord > 1 mantiene sus gradientes en un rango comparable. Ambas proporciones buscan equilibrar las magnitudes de los gradientes de cada componente."
+    }
+  ]
+}

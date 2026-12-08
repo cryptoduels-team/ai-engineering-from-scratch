@@ -1,0 +1,78 @@
+{
+  "lesson": "76-collective-ops-from-scratch",
+  "title": "Collective Ops From Scratch",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el costo de ancho de banda por rank de ring allreduce para un tensor de T bytes en N ranks?",
+      "options": [
+        "N * T bytes",
+        "T log2(N) bytes",
+        "T bytes",
+        "2T(N-1)/N bytes"
+      ],
+      "correct": 3,
+      "explanation": "Ring allreduce mueve dos veces N-1 chunks de tamaño T/N (reduce-scatter y luego allgather); el total por rank es 2T(N-1)/N, independiente del tamaño del clúster."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué la malla de colas de esta lección es un sustituto honesto de NCCL en un clúster real?",
+      "options": [
+        "Descarga las reducciones al hardware",
+        "Se ejecuta en núcleos CUDA",
+        "Implementa el mismo patrón de comunicación (envíos punto a punto ordenados alrededor de un anillo); solo cambia el medio",
+        "Comprime los mensajes"
+      ],
+      "correct": 2,
+      "explanation": "La corrección algorítmica depende del patrón de comunicación, no del medio; el anillo de colas expone las mismas formas de carrera y la misma programación de chunks que el ring allreduce de NCCL."
+    },
+    {
+      "stage": "check",
+      "question": "Después de la mitad de reduce-scatter de ring allreduce, ¿qué contiene el rank r?",
+      "options": [
+        "La suma reducida de un chunk (un N-ésimo del tensor)",
+        "La suma reducida de dos chunks",
+        "El tensor completo sin reducir",
+        "Nada"
+      ],
+      "correct": 0,
+      "explanation": "Reduce-scatter deja la suma de un chunk en un rank; la mitad de allgather luego rota esos chunks ya completados alrededor del anillo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué usar un broadcast en árbol en lugar de N-1 envíos directos desde la fuente?",
+      "options": [
+        "Los árboles son obligatorios en PyTorch",
+        "Los envíos directos pierden paquetes",
+        "Los árboles duplican el conjunto de poseedores por ronda; la profundidad es log2(N), así que la latencia escala como log, no como N",
+        "Los árboles usan menos memoria"
+      ],
+      "correct": 2,
+      "explanation": "Los log2(N) saltos dominan cuando la latencia por salto es el cuello de botella; N-1 envíos secuenciales pagan ese piso de latencia N veces."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué verificar contra torch.distributed gloo con la misma entrada?",
+      "options": [
+        "Gloo es más rápido",
+        "Gloo es la referencia legal para la semántica de las operaciones colectivas; una salida idéntica byte a byte demuestra que tu algoritmo concuerda con la especificación antes de ejecutarse en un clúster real",
+        "Gloo no requiere configuración previa",
+        "Gloo escribe JSONL automáticamente"
+      ],
+      "correct": 1,
+      "explanation": "Sin una referencia, la primitiva parece correcta hasta el paso 10000 de un entrenamiento real; gloo ofrece el resultado correcto, byte a byte, en CPU."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo gana el allreduce en árbol frente al allreduce en anillo?",
+      "options": [
+        "Siempre",
+        "Cuando los mensajes son grandes",
+        "Mensajes pequeños o enlaces de alta latencia; el conteo de saltos log2(N) supera al término de ancho de banda 2T(N-1)/N por debajo del punto de cruce",
+        "Nunca"
+      ],
+      "correct": 2,
+      "explanation": "NCCL elige el anillo por encima de ~1 MB y el árbol por debajo; el punto de cruce es ancho de banda frente a latencia según la topología del clúster dado."
+    }
+  ]
+}

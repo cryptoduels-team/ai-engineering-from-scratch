@@ -1,51 +1,51 @@
-Quantization stores each weight as a small integer and one float scale. Fewer bits save memory, but each bit removed doubles the rounding step. One large outlier makes it worse, because the outlier sets the scale. In this lab you sweep the bit width from 2 to 8 on a weight matrix with outliers. You measure the error with one scale for the whole matrix and with one scale for each row.
+La cuantización guarda cada peso como un entero pequeño y una escala float. Menos bits ahorran memoria, pero cada bit que se quita duplica el paso de redondeo. Un outlier grande lo empeora, porque el outlier fija la escala. En este laboratorio barres el ancho de bits de 2 a 8 sobre una matriz de pesos con outliers. Mides el error con una escala para toda la matriz y con una por fila.
 
-`support.py` gives `make_weights(seed)`. It returns a `(64, 128)` matrix of normal weights with standard deviation 0.02, and six outliers near $\pm 0.25$ in six different rows. It also gives the grid `BITS` and the error limit `THRESHOLD = 0.05`. The starter gives `qrange(num_bits)`, which returns the signed range $(q_{min}, q_{max}) = (-2^{b-1}, 2^{b-1} - 1)$.
+`support.py` da `make_weights(seed)`. Devuelve una matriz `(64, 128)` de pesos normales con desviación estándar 0.02 y seis outliers cerca de $\pm 0.25$ en seis filas distintas. También da la rejilla `BITS` y el límite de error `THRESHOLD = 0.05`. El initial code da `qrange(num_bits)`, que devuelve el rango con signo $(q_{min}, q_{max}) = (-2^{b-1}, 2^{b-1} - 1)$.
 
-## Task
+## Tarea
 
-Write six helper functions and `answers()`.
+Escribe seis funciones auxiliares y `answers()`.
 
-1. `quantize_symmetric(tensor, num_bits)` returns `(quantized, scale)`. The scale is $s = \max \lvert W \rvert / q_{max}$. If $\max \lvert W \rvert = 0$, use $s = 1.0$. The codes are `round(W / s)` clipped to $[q_{min}, q_{max}]$, as integers. Use `np.round`, which rounds a halfway value to the even integer.
-2. `quantize_per_row(tensor, num_bits)` does the same with one scale for each row. It returns the codes and a float array of shape `(rows,)`. A row of zeros gets the scale 1.0.
-3. `dequantize(quantized, scale)` returns the float array `quantized * scale`. If `scale` is a 1D array, row $i$ uses `scale[i]`.
-4. `relative_error(original, reconstructed)` returns $\lVert W - \hat W \rVert_F / \lVert W \rVert_F$.
-5. `bit_sweep(tensor, bits, per_row)` returns a float array with one relative error for each bit width in `bits`. It uses `quantize_per_row` when `per_row` is `True`, else `quantize_symmetric`.
-6. `smallest_bits(bits, errors, threshold)` returns the smallest bit width whose error is less than or equal to `threshold`. If no bit width passes, it returns `None`.
+1. `quantize_symmetric(tensor, num_bits)` devuelve `(quantized, scale)`. La escala es $s = \max \lvert W \rvert / q_{max}$. Si $\max \lvert W \rvert = 0$, usa $s = 1.0$. Los códigos son `round(W / s)` recortados a $[q_{min}, q_{max}]$, como enteros. Usa `np.round`, que redondea el valor intermedio al entero par.
+2. `quantize_per_row(tensor, num_bits)` hace lo mismo con una escala por fila. Devuelve los códigos y un array float de forma `(rows,)`. Una fila de ceros recibe la escala 1.0.
+3. `dequantize(quantized, scale)` devuelve el array float `quantized * scale`. Si `scale` es un array 1D, la fila $i$ usa `scale[i]`.
+4. `relative_error(original, reconstructed)` devuelve $\lVert W - \hat W \rVert_F / \lVert W \rVert_F$.
+5. `bit_sweep(tensor, bits, per_row)` devuelve un array float con un error relativo por ancho de bits de `bits`. Usa `quantize_per_row` cuando `per_row` es `True`, y si no `quantize_symmetric`.
+6. `smallest_bits(bits, errors, threshold)` devuelve el ancho de bits menor cuyo error es menor o igual que `threshold`. Si ningún ancho pasa, devuelve `None`.
 
-Then do the experiment in `answers()`.
+Haz después el experimento en `answers()`.
 
-1. Make the weights with `make_weights(seed=0)`.
-2. Change the bit width over `BITS`. Measure the relative error with one scale for the matrix.
-3. Do step 2 again with one scale for each row.
-4. Report the smallest bit width under `THRESHOLD` for each method as `smallest_bits_per_tensor` and `smallest_bits_per_row`.
-5. Report the 4 bit errors as `error_4bit_per_tensor` and `error_4bit_per_row`. Report their ratio, per tensor divided by per row, as `per_row_gain_4bit`.
+1. Genera los pesos con `make_weights(seed=0)`.
+2. Barre el ancho de bits sobre `BITS`. Mide el error relativo con una escala para la matriz.
+3. Repite el paso 2 con una escala por fila.
+4. Informa el menor ancho de bits bajo `THRESHOLD` de cada método como `smallest_bits_per_tensor` y `smallest_bits_per_row`.
+5. Informa los errores de 4 bits como `error_4bit_per_tensor` y `error_4bit_per_row`. Informa su razón, por tensor dividido por por fila, como `per_row_gain_4bit`.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `tensor` | float array | `(rows, cols)` | the weight matrix |
-| `num_bits` | int | scalar | the bit width $b$, from 2 to 8 |
-| `quantized` | int array | `(rows, cols)` | the integer codes |
-| `scale` | float or float array | scalar or `(rows,)` | one scale, or one scale for each row |
-| `bits` | list of ints | `(k,)` | the bit widths of the sweep, in increasing order |
-| `errors` | list or float array | `(k,)` | one error for each bit width |
+| `tensor` | array float | `(rows, cols)` | la matriz de pesos |
+| `num_bits` | int | escalar | el ancho de bits $b$, de 2 a 8 |
+| `quantized` | array int | `(rows, cols)` | los códigos enteros |
+| `scale` | float o array float | escalar o `(rows,)` | una escala, o una por fila |
+| `bits` | list of ints | `(k,)` | los anchos de bits del barrido, en orden creciente |
+| `errors` | lista o array float | `(k,)` | un error por ancho de bits |
 
-- `quantize_symmetric` returns an int array and a Python `float`.
-- `quantize_per_row` returns an int array and a float array of shape `(rows,)`.
-- `dequantize` returns a float array of shape `(rows, cols)`.
-- `relative_error` returns a float. `bit_sweep` returns a float array of shape `(k,)`.
-- `answers()` returns a dict with the five keys above. Each value is a Python `float`.
+- `quantize_symmetric` devuelve un array int y un `float` de Python.
+- `quantize_per_row` devuelve un array int y un array float de forma `(rows,)`.
+- `dequantize` devuelve un array float de forma `(rows, cols)`.
+- `relative_error` devuelve un float. `bit_sweep` devuelve un array float de forma `(k,)`.
+- `answers()` devuelve un dict con las cinco claves anteriores. Cada valor es un `float` de Python.
 
-## Constraints
+## Restricciones
 
-- `1 <= rows, cols <= 256`. The original matrix in `relative_error` is not all zeros.
-- Do not change the input arrays.
-- Do not round the answers. The checks accept a relative difference of `1e-6` from the reference run.
-- Use numpy and the standard library only.
+- `1 <= rows, cols <= 256`. La matriz original en `relative_error` no es toda ceros.
+- No cambies los arrays de entrada.
+- No redondees las respuestas. Las comprobaciones aceptan una diferencia relativa de `1e-6` respecto de la ejecución de referencia.
+- Usa solo numpy y la biblioteca estándar.
 
-## Examples
+## Ejemplos
 
 ```python
 W = np.array([[0.5, -1.0, 0.25], [0.0, 0.0, 0.0]])
@@ -57,7 +57,7 @@ quantize_symmetric(W, 4)
        [ 0,  0,  0]], dtype=int32), 0.14285714285714285)
 ```
 
-The value $0.5 / s = 3.5$ is halfway, so it rounds to the even integer 4.
+El valor $0.5 / s = 3.5$ está en el punto medio, así que redondea al entero par 4.
 
 ```python
 quantize_per_row(W, 4)[1]

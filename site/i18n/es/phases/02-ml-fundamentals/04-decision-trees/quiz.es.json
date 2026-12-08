@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "trees-pre-1",
+      "stage": "pre",
+      "question": "¿Qué mide la impureza de Gini en un nodo de un árbol de decisión?",
+      "options": [
+        "El número total de muestras en el nodo",
+        "La probabilidad de clasificar erróneamente una muestra elegida al azar dada la distribución de clases en ese nodo",
+        "La correlación entre las características",
+        "La profundidad del nodo en el árbol"
+      ],
+      "correct": 1,
+      "explanation": "La impureza de Gini = 1 - sum(p_k^2). Mide con qué frecuencia se clasificaría erróneamente una muestra elegida al azar si se etiquetara según la distribución de clases en ese nodo. Nodo puro = 0."
+    },
+    {
+      "id": "trees-pre-2",
+      "stage": "pre",
+      "question": "¿Cuál es la principal ventaja de los modelos basados en árboles frente a las redes neuronales para datos tabulares?",
+      "options": [
+        "Los árboles se entrenan más rápido en hardware GPU",
+        "Los árboles manejan tipos de características mixtos, requieren menos preprocesamiento y son más interpretables",
+        "Los árboles pueden procesar imágenes y texto de forma nativa",
+        "Los árboles siempre tienen un sesgo menor que las redes neuronales"
+      ],
+      "correct": 1,
+      "explanation": "Los árboles manejan de forma nativa características numéricas y categóricas sin necesidad de codificación, requieren un preprocesamiento mínimo y producen reglas interpretables. Las redes neuronales destacan en datos espaciales/secuenciales, no en tablas planas."
+    },
+    {
+      "id": "trees-post-1",
+      "stage": "post",
+      "question": "¿Por qué un bosque aleatorio usa TANTO muestreo bootstrap COMO subconjuntos aleatorios de características en cada división?",
+      "options": [
+        "Para reducir la profundidad de los árboles individuales",
+        "Para garantizar que cada árbol vea todos los puntos de datos al menos una vez",
+        "Para acelerar el entrenamiento reduciendo el tamaño del conjunto de datos",
+        "Para crear árboles diversos y decorrelacionados, de modo que el promedio reduzca la varianza sin aumentar el sesgo"
+      ],
+      "correct": 3,
+      "explanation": "Ambas fuentes de aleatoriedad hacen que los árboles sean diversos. Sin la aleatorización de las características, todos los árboles se dividirían en la misma característica dominante. La diversidad es lo que hace que el promedio sea eficaz para reducir la varianza."
+    },
+    {
+      "id": "trees-post-2",
+      "stage": "post",
+      "question": "Un nodo contiene 8 perros y 2 gatos. ¿Cuál es su impureza de Gini?",
+      "options": [
+        "0.20",
+        "0.50",
+        "0.32",
+        "0.0"
+      ],
+      "correct": 2,
+      "explanation": "Gini = 1 - (0.8^2 + 0.2^2) = 1 - (0.64 + 0.04) = 0.32. El nodo tiene mayormente perros pero no es puro, así que Gini está entre 0 (puro) y 0.5 (el máximo para el caso binario)."
+    },
+    {
+      "id": "trees-post-3",
+      "stage": "post",
+      "question": "¿Hacia qué tipo de característica está sesgada la importancia de características de MDI (Mean Decrease in Impurity)?",
+      "options": [
+        "Características binarias con solo dos valores",
+        "Características con baja varianza",
+        "Características de alta cardinalidad con muchos puntos de división posibles",
+        "Características altamente correlacionadas con la variable objetivo"
+      ],
+      "correct": 2,
+      "explanation": "MDI está sesgado hacia las características de alta cardinalidad porque ofrecen más puntos de división posibles, lo que les da más oportunidades de reducir la impureza por casualidad. La importancia por permutación es más confiable."
+    }
+  ]
+}

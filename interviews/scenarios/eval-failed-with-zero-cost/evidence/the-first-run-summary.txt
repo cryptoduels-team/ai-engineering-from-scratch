@@ -1,8 +1,8 @@
-title: the summary block of the first run
+title: el bloque de resumen de la primera run
 source: manuals/docker-sandboxes-101/capture/out/22-eval-run.json
 lines: 14-27
 lang: json
-note: Every total is 0, and sessions is null.
+note: Cada total es 0 y sessions es null.
 ---
   "summary": {
     "total_evals": 2,

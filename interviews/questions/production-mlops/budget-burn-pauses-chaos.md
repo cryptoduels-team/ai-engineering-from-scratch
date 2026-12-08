@@ -16,53 +16,53 @@ related: [production-mlops/chaos-before-you-start, production-mlops/retries-that
 updated: 2026-11-03
 ---
 
-You run a chaos experiment in production. One model provider returns rate-limit errors for part of the fleet, so that you can watch the fallback. Alerts start to fire while it runs. Design the safety plane that keeps this from turning into an incident, and explain how on-call tells an experiment failure from a natural one.
+Corres un experimento de chaos en producción. Un proveedor de modelos devuelve errores de rate-limit para parte de la flota, para que puedas vigilar el fallback. Las alertas empiezan a dispararse mientras corre. Diseña el plano de seguridad que evita que esto se convierta en un incidente, y explica cómo on-call distingue una falla del experimento de una natural.
 
-## Short answer
+## Respuesta corta
 
-Three guards sit in the safety plane: a burn-rate alert that pauses the experiment when the daily error-budget burn passes twice the expected rate, suppression windows that silence the non-experiment alerts inside the blast radius, and a tag on the trace id of every error that the experiment causes. On-call reads the tag. An untagged error inside the window is natural and gets the normal response.
+Tres guardas están en el plano de seguridad: una alerta de burn-rate que pausa el experimento cuando el burn diario del presupuesto de errores pasa el doble de la tasa esperada, ventanas de supresión que silencian las alertas no del experimento dentro del blast radius, y una etiqueta en el trace id de cada error que el experimento causa. On-call lee la etiqueta. Un error sin etiqueta dentro de la ventana es natural y recibe la respuesta normal.
 
-## Full answer
+## Respuesta completa
 
-### The planes
+### Los planos
 
-The lesson splits the system into a control plane that schedules the experiment, a target plane of services, pods and data stores, a safety plane with the kill switch, suppression windows, blast-radius limits and error-budget gates, and an observability plane that correlates every error with a trace id. The findings feed back into the SLO, the runbooks and the code.
+La lección parte el sistema en un control plane que agenda el experimento, un target plane de servicios, pods y stores de datos, un safety plane con el kill switch, ventanas de supresión, límites de blast radius y puertas del presupuesto de errores, y un observability plane que correlaciona cada error con un trace id. Los hallazgos retroalimentan el SLO, los runbooks y el código.
 
-### The three guards
+### Las tres guardas
 
-1. **Burn-rate pause.** The experiment is allowed to spend error budget, because that is what a controlled failure does. The gate fires when the daily burn exceeds 2x the expected rate, and it pauses the experiment on its own.
-2. **Suppression windows.** Alerts that the experiment is designed to trigger are silenced for the blast radius and the duration. Nothing outside the radius is silenced.
-3. **Trace-id correlation.** Every experiment-induced error carries a tag, so that on-call can separate it from natural failures without a conversation.
+1. **Pausa por burn-rate.** Se permite al experimento gastar presupuesto de errores, porque eso es lo que hace una falla controlada. La puerta dispara cuando el burn diario excede 2x la tasa esperada, y pausa el experimento por sí sola.
+2. **Ventanas de supresión.** Las alertas que el experimento está diseñado para disparar se silencian durante el blast radius y la duración. Nada fuera del radio se silencia.
+3. **Correlación por trace-id.** Cada error inducido por el experimento lleva una etiqueta, para que on-call pueda separarlo de las fallas naturales sin una conversación.
 
-The kill switch is a fourth, manual control. It stops the experiment at once and belongs to on-call, not to the scheduler.
+El kill switch es un cuarto control, manual. Detiene el experimento de inmediato y pertenece a on-call, no al scheduler.
 
-### How on-call reads an alert during the window
+### Cómo lee on-call una alerta durante la ventana
 
-- A tagged error inside the blast radius is the experiment working. It is logged, not paged.
-- An untagged error inside the window is natural. It takes the normal response.
-- An error outside the blast radius is natural, because the experiment did not touch it.
-- If the burn continues after the pause, the cause is natural, or the experiment broke something that does not recover alone. Run the incident response and roll back the last change.
+- Un error etiquetado dentro del blast radius es el experimento funcionando. Se registra, no se pagea.
+- Un error sin etiqueta dentro de la ventana es natural. Toma la respuesta normal.
+- Un error fuera del blast radius es natural, porque el experimento no lo tocó.
+- Si el burn continúa después de la pausa, la causa es natural, o el experimento rompió algo que no se recupera solo. Corre la respuesta al incidente y haz rollback del último cambio.
 
-### What this experiment should teach
+### Lo que este experimento debería enseñar
 
-The lesson notes that most teams discover their fallback was never fully tested. Record the time from the first rate-limit error to the first successful fallback, and compare it with the SLA. Record whether the gateway's retries amplified the load before the fallback engaged.
+La lección señala que la mayoría de los equipos descubre que su fallback nunca fue totalmente testeado. Registra el tiempo desde el primer error de rate-limit hasta el primer fallback exitoso, y compáralo con el SLA. Registra si los reintentos del gateway amplificaron la carga antes de que el fallback se activara.
 
-### Size the blast radius
+### Dimensiona el blast radius
 
-Choose a share of the fleet small enough that the fallback capacity on the other providers covers it, and write that share into the experiment definition. A larger share tests more and risks a real outage when the fallback is slower than you believed.
+Elige una porción de la flota lo bastante pequeña para que la capacidad de fallback en los otros proveedores la cubra, y escribe esa porción en la definición del experimento. Una porción mayor testea más y arriesga una caída real cuando el fallback es más lento de lo que creías.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why gate at twice the expected burn and not at any burn? Expected: an experiment is meant to spend some budget. The gate catches the case where it spends far more than planned.
-- **Level 4:** The burn keeps rising after the pause. What does that tell you? Expected: the cause is natural, or the experiment broke something that does not recover on its own. Run the incident response and roll back the last change.
-- **Level 4:** How do you pick the blast radius for a provider outage experiment? Expected: a share small enough that the fallback capacity covers it, written into the experiment definition and reviewed with on-call.
+- **Nivel 3:** ¿Por qué la puerta está en el doble del burn esperado y no en cualquier burn? Esperado: un experimento está destinado a gastar algo de presupuesto. La puerta atrapa el caso en que gasta mucho más de lo planeado.
+- **Nivel 4:** El burn sigue subiendo después de la pausa. ¿Qué te dice eso? Esperado: la causa es natural, o el experimento rompió algo que no se recupera por sí solo. Corre la respuesta al incidente y haz rollback del último cambio.
+- **Nivel 4:** ¿Cómo eliges el blast radius para un experimento de caída de proveedor? Esperado: una porción lo bastante pequeña para que la capacidad de fallback la cubra, escrita en la definición del experimento y revisada con on-call.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Silence all alerts during the experiment." A natural incident in the same window goes unseen. Silence only the blast radius, and keep tagged errors visible.
-- "Run it in staging, so no safety plane is needed." Staging cannot show the fallback under real traffic. The safety plane is what makes production acceptable.
-- "The burn-rate alert is the kill switch." The alert pauses the experiment. The kill switch stops it at once, and it should be a separate manual control.
+- "Silencia todas las alertas durante el experimento." Un incidente natural en la misma ventana pasa desapercibido. Silencia solo el blast radius, y mantén los errores etiquetados visibles.
+- "Corre en staging, para que no se necesite plano de seguridad." Staging no puede mostrar el fallback bajo tráfico real. El plano de seguridad es lo que hace aceptable producción.
+- "La alerta de burn-rate es el kill switch." La alerta pausa el experimento. El kill switch lo detiene de inmediato, y debería ser un control manual separado.
 
-## Taught in
+## Enseñado en
 
-The [chaos engineering lesson](../../../phases/17-infrastructure-and-production/24-chaos-engineering-llm/) defines the four planes, the burn-rate pause, suppression windows and trace-id correlation.
+La [lección de chaos engineering](../../../phases/17-infrastructure-and-production/24-chaos-engineering-llm/) define los cuatro planos, la pausa por burn-rate, las ventanas de supresión y la correlación por trace-id.

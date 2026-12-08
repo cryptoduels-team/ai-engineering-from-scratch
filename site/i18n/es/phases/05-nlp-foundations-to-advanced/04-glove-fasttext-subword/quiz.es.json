@@ -1,0 +1,102 @@
+{
+  "lesson": "04-glove-fasttext-subword",
+  "title": "GloVe, FastText, and Subword Embeddings",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué aportó GloVe frente a Word2Vec?",
+      "options": [
+        "Una red neuronal más profunda",
+        "Embeddings de n-gramas de subpalabras",
+        "Factorización directa de la matriz de co-ocurrencia palabra-palabra con una pérdida ponderada",
+        "Tokenización a nivel de byte"
+      ],
+      "correct": 2,
+      "explanation": "GloVe factoriza la matriz global de co-ocurrencias con un log-loss ponderado de forma cuidadosa."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué problema resuelve FastText que Word2Vec y GloVe no resuelven?",
+      "options": [
+        "Reducir el costo de entrenamiento",
+        "Transferencia multilingüe",
+        "Desambiguación de la polisemia",
+        "Producir vectores para palabras no vistas componiendo n-gramas de caracteres"
+      ],
+      "correct": 3,
+      "explanation": "FastText compone un vector de palabra a partir de sus n-gramas de subpalabras, así que las palabras OOV también reciben un vector razonable."
+    },
+    {
+      "stage": "check",
+      "question": "En GloVe, ¿qué papel cumple la función de ponderación f(x) = (x/x_max)^alpha?",
+      "options": [
+        "Selecciona muestras negativas",
+        "Normaliza los vectores a longitud unitaria",
+        "Inicializa los pesos de forma aleatoria",
+        "Reduce el peso de los pares extremadamente frecuentes para que no dominen la pérdida"
+      ],
+      "correct": 3,
+      "explanation": "La ponderación evita que co-ocurrencias omnipresentes como (the, and) dominen el entrenamiento."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo decide el paso de fusión de BPE qué par combinar a continuación?",
+      "options": [
+        "Un par aleatorio",
+        "El par que aparece primero en orden lexicográfico",
+        "El par de tokens adyacentes más frecuente en todo el corpus",
+        "El par con el IDF más alto"
+      ],
+      "correct": 2,
+      "explanation": "BPE fusiona de forma iterativa el par adyacente más frecuente."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué GPT-2 usa BPE a nivel de bytes?",
+      "options": [
+        "El vocabulario base de 256 bytes cubre cualquier entrada, lo que elimina por completo los tokens fuera de vocabulario",
+        "Los bytes se entrenan más rápido que los caracteres",
+        "Los bytes conservan implícitamente las mayúsculas y minúsculas",
+        "El BPE a nivel de bytes se salta el entrenamiento de fusiones"
+      ],
+      "correct": 0,
+      "explanation": "Empezar con 256 bytes significa que cualquier cadena UTF-8 se tokeniza; nada queda fuera de vocabulario."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué tokenizer deberías usar al hacer ajuste fino de un transformer preentrenado?",
+      "options": [
+        "Siempre BPE a nivel de bytes",
+        "Siempre SentencePiece",
+        "El que tenga el vocabulario más grande",
+        "El tokenizer exacto con el que se distribuyó el modelo; una discrepancia rompe los embeddings"
+      ],
+      "correct": 3,
+      "explanation": "La discrepancia entre tokenizer y modelo corrompe las entradas de forma silenciosa; empareja siempre el tokenizer con el modelo con el que se distribuyó."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo elegirías FastText en lugar de GloVe para obtener vectores de palabras preentrenados?",
+      "options": [
+        "Cuando necesites un modelo de 50d",
+        "Cuando la latencia sea más crítica",
+        "Cuando el corpus sea muy pequeño",
+        "Para idiomas morfológicamente ricos o dominios con neologismos y errores ortográficos frecuentes"
+      ],
+      "correct": 3,
+      "explanation": "La composición de subpalabras de FastText maneja flexiones, neologismos y errores ortográficos que GloVe no puede."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué unidad forma la base de los vocabularios de WordPiece, BPE y SentencePiece?",
+      "options": [
+        "Oraciones",
+        "Palabras completas",
+        "Párrafos",
+        "Fragmentos de subpalabras (caracteres, n-gramas o fusiones aprendidas) por debajo del nivel de palabra"
+      ],
+      "correct": 3,
+      "explanation": "Los tres son tokenizers de subpalabras; se diferencian en cómo se aprenden las fusiones o los fragmentos, no en ser de subpalabras."
+    }
+  ]
+}

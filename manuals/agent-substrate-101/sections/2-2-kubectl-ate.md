@@ -1,16 +1,16 @@
 # kubectl ate
 
-> `kubectl ate` talks to `ate-api-server` and reads Postgres, and without `--token-file` every caller acts as one shared identity.
+> `kubectl ate` habla con `ate-api-server` y lee Postgres, y sin `--token-file` cada llamador actúa como una identidad compartida.
 
-You type `kubectl get actors` on a cluster that runs Agent Substrate, and Kubernetes answers that it has no such resource. The actor exists. You asked the wrong server. Actors, templates, and workers are rows in the Substrate database, and one plugin reads them.
+Escribes `kubectl get actors` en un cluster que ejecuta Agent Substrate, y Kubernetes responde que no tiene ese recurso. El actor existe. Preguntaste al servidor equivocado. Los actores, templates, y workers son filas en la base de datos de Substrate, y un plugin las lee.
 
-When you finish this section, you can install `kubectl ate` and say how each command reaches the control plane. You can also explain the warning that it prints on every call.
+Al terminar esta sección puedes instalar `kubectl ate` y decir cómo cada comando alcanza al control plane. También puedes explicar la advertencia que imprime en cada llamada.
 
-## Install the plugin
+## Instala el plugin
 
-**Plugin:** `kubectl-ate` is one binary. When it is on your `PATH`, `kubectl` runs it for every command that starts with `kubectl ate`.
+**Plugin:** `kubectl-ate` es un solo binario. Cuando está en tu `PATH`, `kubectl` lo ejecuta para cada comando que empieza con `kubectl ate`.
 
-The release publishes the binary for Linux and macOS, on amd64 and arm64. There is no Windows build {{docs}}. Download the file and its checksum, check it, and install it:
+El release publica el binario para Linux y macOS, en amd64 y arm64. No hay build para Windows {{docs}}. Descarga el archivo y su checksum, verifícalo, e instálalo:
 
 ```bash
 BASE=https://github.com/agent-substrate/substrate/releases/download/v1.0.0
@@ -21,56 +21,56 @@ mkdir -p ~/.local/bin
 install -m 0755 kubectl-ate-linux-amd64 ~/.local/bin/kubectl-ate
 ```
 
-On a Mac with Apple silicon, the file is `kubectl-ate-darwin-arm64`. If you have the checkout and Go, you can build the plugin from the tag:
+En un Mac con Apple silicon, el archivo es `kubectl-ate-darwin-arm64`. Si tienes el checkout y Go, puedes compilar el plugin desde el tag:
 
 ```bash
 go install ./cmd/kubectl-ate
 ```
 
-`kubectl` finds the plugin only on your `PATH`. Check that `~/.local/bin` is on it, or the directory `$(go env GOPATH)/bin` when you use `go install`.
+`kubectl` encuentra el plugin solo en tu `PATH`. Comprueba que `~/.local/bin` esté en él, o el directorio `$(go env GOPATH)/bin` cuando uses `go install`.
 
-**We measured** the build once on an x86 server guest with 16 vCPU and 23 GB. `go install` took 5 s after the install of the control plane, because the Go modules were already on disk. In our runs we always built the plugin from the tag. We checked that both release files exist, and we did not time the download.
+**Medimos** la compilación una vez en un guest de servidor x86 con 16 vCPU y 23 GB. `go install` tomó 5 s después de la instalación del control plane, porque los módulos de Go ya estaban en disco. En nuestros runs siempre compilamos el plugin desde el tag. Verificamos que ambos archivos de release existen, y no medimos la descarga.
 
-Check the version before you go on:
+Comprueba la versión antes de seguir:
 
 ```bash
 kubectl ate --version
 ```
 
-## How a command reaches the control plane
+## Cómo un comando alcanza al control plane
 
-`kubectl ate` does not ask the Kubernetes API for actors. It uses your kubeconfig to open a port-forward to the Service `api` in the namespace `ate-system`. Without `--token-file`, it also uses the kubeconfig to request a token for the shared `ate-client` ServiceAccount. Then it sends a gRPC request through that port-forward to `ate-api-server`, and `ate-api-server` answers from Postgres {{code}}. [Figure 2.2](#fig-2-2) shows that path beside the path of a plain `kubectl` command.
+`kubectl ate` no le pide actores a la API de Kubernetes. Usa tu kubeconfig para abrir un port-forward al Service `api` en el namespace `ate-system`. Sin `--token-file`, también usa el kubeconfig para solicitar un token para la ServiceAccount compartida `ate-client`. Luego envía una petición gRPC a través de ese port-forward a `ate-api-server`, y `ate-api-server` responde desde Postgres {{code}}. [La Figura 2.2](#fig-2-2) muestra ese camino junto al camino de un comando `kubectl` normal.
 
 ```figure
 id: fig-2-2
 kind: flow
-title: where kubectl ate and kubectl read from
-claim: kubectl ate reads atespaces, templates, actors, and workers from Postgres through ate-api-server, and kubectl reads only three custom resources from etcd.
-caption: The top row is every kubectl ate command except proxy. The bottom row is plain kubectl. The dashed box is the identity that the top row uses by default. From capture/lab/A-quickstart/50-create-actor.log and capture/lab/A-quickstart/60-state.log.
+title: desde dónde leen kubectl ate y kubectl
+claim: kubectl ate lee atespaces, templates, actores, y workers desde Postgres a través de ate-api-server, y kubectl lee solo tres custom resources desde etcd.
+caption: La fila de arriba es cada comando kubectl ate excepto proxy. La fila de abajo es kubectl normal. La caja punteada es la identidad que la fila de arriba usa por defecto. De capture/lab/A-quickstart/50-create-actor.log y capture/lab/A-quickstart/60-state.log.
 ```
 
-Two facts follow from the figure.
+Dos hechos se siguen de la figura.
 
-First, each command opens its own port-forward. So `kubectl ate` needs a working Kubernetes API server, and your account needs the right to port-forward into `ate-system`. With kube-apiserver down, a command fails like this:
+Primero, cada comando abre su propio port-forward. Así que `kubectl ate` necesita un Kubernetes API server funcional, y tu cuenta necesita el derecho de hacer port-forward dentro de `ate-system`. Con kube-apiserver caído, un comando falla así:
 
 ```listing
-title: a kubectl ate command while kube-apiserver is down
+title: un comando kubectl ate mientras kube-apiserver está caído
 source: capture/lab/E-dependency-loss/16-T3-cli-during.txt
 lang: text
 ---
 Error: failed to connect to ate-api-server: getting api service: Get "https://127.0.0.1:44015/api/v1/namespaces/ate-system/services/api": EOF
 ```
 
-Actors kept serving requests during that outage. Only the CLI and the proxy failed. [Section 2.3](#s-your-first-actor-and-the-proxy) has the numbers.
+Los actores siguieron sirviendo peticiones durante esa caída. Solo el CLI y el proxy fallaron. [La sección 2.3](#s-your-first-actor-and-the-proxy) tiene los números.
 
-Second, the flag `--endpoint` skips the port-forward. A program inside the cluster passes the address of `ate-api-server` and dials it directly. Its pod must be in a namespace with the label `ate.dev/api-access=true` {{docs}}. We did not set that label ourselves, and we did see the network rule behind it in the kagent run. A pod in `default` could not reach the API, and a pod in `kagent` could. [Section 5.1](#s-client-authentication) has that probe.
+Segundo, la flag `--endpoint` omite el port-forward. Un programa dentro del cluster pasa la dirección de `ate-api-server` y le conecta directamente. Su pod debe estar en un namespace con la etiqueta `ate.dev/api-access=true` {{docs}}. Nosotros no pusimos esa etiqueta, y sí vimos la regla de red detrás de ella en el run con kagent. Un pod en `default` no podía alcanzar la API, y un pod en `kagent` sí. [La sección 5.1](#s-client-authentication) tiene esa sonda.
 
-## The shared identity warning
+## La advertencia de la identidad compartida
 
-Every command in our recordings starts with the same line:
+Cada comando en nuestras grabaciones empieza con la misma línea:
 
 ```listing
-title: the first actor, created without a token file
+title: el primer actor, creado sin un archivo de token
 source: capture/lab/A-quickstart/50-create-actor.log
 lang: text
 ---
@@ -79,38 +79,38 @@ ATESPACE           NAME           TEMPLATE                   STATE              
 ate-demo-counter   my-counter-1   ate-demo-counter/counter   ACTOR_STATE_SUSPENDED   <none>                    1         0s
 ```
 
-**Shared identity:** the ServiceAccount `ate-client` in `ate-system`. When you pass no token, the plugin asks Kubernetes for a token of that ServiceAccount and sends it to `ate-api-server` {{code}}.
+**Identidad compartida:** la ServiceAccount `ate-client` en `ate-system`. Cuando no pasas un token, el plugin le pide a Kubernetes un token de esa ServiceAccount y se lo envía a `ate-api-server` {{code}}.
 
-The warning is correct, and you must not ignore it on a shared cluster. Every person and every script that can port-forward into `ate-system` is the same caller to Substrate. An access policy cannot tell them apart, because it sees one name.
+La advertencia es correcta, y no debes ignorarla en un cluster compartido. Toda persona y todo script que pueda hacer port-forward dentro de `ate-system` es el mismo llamador para Substrate. Una política de acceso no puede distinguirlos, porque ve un solo nombre.
 
-On a kind cluster on your own machine, the shared identity is fine. On a cluster with more than one team, give each caller a token and pass it with `--token-file`. [Section 5.1](#s-client-authentication) shows which token to use, and [section 5.2](#s-access-policies) limits what a caller can do in an atespace.
+En un cluster kind en tu propia máquina, la identidad compartida está bien. En un cluster con más de un equipo, dale a cada llamador un token y pásalo con `--token-file`. [La sección 5.1](#s-client-authentication) muestra qué token usar, y [la sección 5.2](#s-access-policies) limita lo que un llamador puede hacer en un atespace.
 
-Our scripts removed the line from their output with `grep -v '^Warning: no --token-file'`. Do that in a script that parses a table. Do not do it for people.
+Nuestros scripts quitaron esa línea de su salida con `grep -v '^Warning: no --token-file'`. Hazlo en un script que analiza una tabla. No lo hagas para personas.
 
-## The commands of the first day
+## Los comandos del primer día
 
-An actor is addressed by its atespace and its name, so most commands need `-a` with an atespace. No default atespace exists {{docs}}.
+Un actor se direcciona por su atespace y su nombre, así que la mayoría de los comandos necesita `-a` con un atespace. No existe ningún atespace por defecto {{docs}}.
 
-| Command | What it does |
+| Comando | Qué hace |
 |---|---|
-| `kubectl ate get actors -a ate-demo-counter` | lists the actors of one atespace |
-| `kubectl ate get actors -A` | lists the actors of all atespaces |
-| `kubectl ate get actor my-counter-1 -a ate-demo-counter -o yaml` | prints one actor with its snapshots |
-| `kubectl ate create actor my-counter-1 -a ate-demo-counter --template counter` | creates an actor from a template |
-| `kubectl ate suspend actor my-counter-1 -a ate-demo-counter` | writes a snapshot and frees the worker |
-| `kubectl ate resume actor my-counter-1 -a ate-demo-counter` | restores the actor onto a worker |
-| `kubectl ate revert actor my-counter-1 -a ate-demo-counter` | returns a crashed actor to its last durable snapshot |
-| `kubectl ate logs actor my-counter-1 -a ate-demo-counter` | prints the logs of the actor on its worker |
-| `kubectl ate get workers` | lists the workers with their used CPU and memory |
-| `kubectl ate proxy actor my-counter-1 -a ate-demo-counter` | forwards a local port to the actor |
+| `kubectl ate get actors -a ate-demo-counter` | lista los actores de un atespace |
+| `kubectl ate get actors -A` | lista los actores de todos los atespaces |
+| `kubectl ate get actor my-counter-1 -a ate-demo-counter -o yaml` | imprime un actor con sus snapshots |
+| `kubectl ate create actor my-counter-1 -a ate-demo-counter --template counter` | crea un actor desde un template |
+| `kubectl ate suspend actor my-counter-1 -a ate-demo-counter` | escribe un snapshot y libera el worker |
+| `kubectl ate resume actor my-counter-1 -a ate-demo-counter` | restaura el actor sobre un worker |
+| `kubectl ate revert actor my-counter-1 -a ate-demo-counter` | devuelve un actor crashed a su último snapshot durable |
+| `kubectl ate logs actor my-counter-1 -a ate-demo-counter` | imprime los logs del actor en su worker |
+| `kubectl ate get workers` | lista los workers con su CPU y memoria usadas |
+| `kubectl ate proxy actor my-counter-1 -a ate-demo-counter` | reenvía un puerto local al actor |
 
-`-o json` and `-o yaml` print the full object. Use them when you debug, because the table hides the snapshots. This is the new actor as JSON:
+`-o json` y `-o yaml` imprimen el objeto completo. Úsalos cuando depures, porque la tabla oculta los snapshots. Este es el actor nuevo como JSON:
 
 ```listing
-title: the status of a new actor
+title: el estado de un actor nuevo
 source: capture/lab/B-lifecycle/00-actor-before.json
 lang: json
-note: Cut from the actor object. The metadata and the sandbox version attributes are cut.
+note: Recortado del objeto actor. Los metadata y los atributos de versión del sandbox están recortados.
 ---
   "status": {
     "lastAssignedGeneration": 1,
@@ -128,17 +128,17 @@ note: Cut from the actor object. The metadata and the sandbox version attributes
     "state": "ACTOR_STATE_SUSPENDED"
 ```
 
-The actor has never run, and it already has one snapshot. The owner is a tag, and the tag belongs to the template. [Section 3.1](#s-actortemplate-and-the-golden-snapshot) explains that snapshot. [The command reference](#s-ref-kubectl-ate) lists every command and flag.
+El actor nunca ha corrido, y ya tiene un snapshot. El owner es un tag, y el tag pertenece al template. [La sección 3.1](#s-actortemplate-and-the-golden-snapshot) explica ese snapshot. [La referencia de comandos](#s-ref-kubectl-ate) lista cada comando y flag.
 
-## Three mistakes we made
+## Tres errores que cometimos
 
-**`-A` on workers.** A worker belongs to a Kubernetes namespace and not to an atespace. The flag that works for actors fails for workers:
+**`-A` en workers.** Un worker pertenece a un namespace de Kubernetes y no a un atespace. La flag que funciona para actores falla para workers:
 
 ```listing
-title: -A is not a flag of get worker
+title: -A no es una flag de get worker
 source: capture/lab/A-quickstart/60-state.log
 lang: text
-note: The rest of the usage text is cut.
+note: El resto del texto de uso está recortado.
 ---
 Error: unknown flag "-A"
 …
@@ -147,18 +147,18 @@ Error: unknown flag "-A"
   -n, --namespace string       scope output to a specific Kubernetes namespace
 ```
 
-Run `kubectl ate get workers` with no flag to see all workers.
+Ejecuta `kubectl ate get workers` sin ninguna flag para ver todos los workers.
 
-**`kubectl get` for an actor.** `kubectl get actor` and `kubectl get actortemplate` return nothing, because those objects are not custom resources. `kubectl get workerpool` does work, because a WorkerPool is one {{docs}}.
+**`kubectl get` para un actor.** `kubectl get actor` y `kubectl get actortemplate` no devuelven nada, porque esos objetos no son custom resources. `kubectl get workerpool` sí funciona, porque un WorkerPool es uno {{docs}}.
 
-**A flag from an old guide.** Guides for v0.x create an actor with `--template-ref`. At v1.0.0 the flag is `--template` {{code}}. [Section 8.4](#s-upgrade-and-stale-advice) lists the other changes.
+**Una flag de una guía antigua.** Las guías de v0.x crean un actor con `--template-ref`. En v1.0.0 la flag es `--template` {{code}}. [La sección 8.4](#s-upgrade-and-stale-advice) lista los otros cambios.
 
 ```takeaways
-- Install the kubectl-ate release binary and check its checksum, or build it from the tag.
-- Use kubectl ate for actors, templates, and workers, and plain kubectl for WorkerPools.
-- Pass -a with an atespace on every actor command.
-- Pass --token-file on any cluster that more than one person uses.
-- Use -o yaml when you debug an actor, because the table hides its snapshots.
+- Instala el binario de release de kubectl-ate y verifica su checksum, o compílanlo desde el tag.
+- Usa kubectl ate para actores, templates, y workers, y kubectl normal para WorkerPools.
+- Pasa -a con un atespace en cada comando de actor.
+- Pasa --token-file en cualquier cluster que use más de una persona.
+- Usa -o yaml cuando depures un actor, porque la tabla oculta sus snapshots.
 ```
 
 Sources: capture/lab/A-quickstart/50-create-actor.log, capture/lab/A-quickstart/60-state.log, capture/lab/A-quickstart/02-steps.tsv, capture/lab/summary/install-steps.json, capture/lab/B-lifecycle/00-actor-before.json, capture/lab/E-dependency-loss/16-T3-cli-during.txt, capture/lab/_scripts/g6-switch-agw.sh, capture/lab/_scripts/m1-crossbuild.sh; docs/reference/kubectl-ate.md, docs/dev/releasing.md, docs/guides/authentication.md, cmd/kubectl-ate/internal/cmd, and internal/ateclient/builder.go at v1.0.0.

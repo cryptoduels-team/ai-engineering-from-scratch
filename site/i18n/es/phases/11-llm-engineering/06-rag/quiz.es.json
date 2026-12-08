@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Qué significa RAG y qué problema resuelve?",
+      "options": [
+        "Recurrent Attention Generation -- mejora de los mecanismos de atención",
+        "Retrieval-Augmented Generation -- darle a los LLM acceso a conocimiento externo con el que no fueron entrenados",
+        "Reduced Architecture Generation -- hacer que los modelos sean más pequeños",
+        "Random Augmented Generation -- generar salidas aleatorias"
+      ],
+      "correct": 1,
+      "explanation": "RAG recupera documentos relevantes de una base de conocimiento externa y los añade al prompt. Esto le da al LLM acceso a información actualizada y específica del dominio sin necesidad de reentrenar.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Por qué se prefiere RAG sobre el ajuste fino en la mayoría de las aplicaciones fundamentadas en conocimiento?",
+      "options": [
+        "RAG es más barato, se actualiza al instante cuando cambian los documentos y ofrece atribución de fuentes; el ajuste fino es costoso y envejece",
+        "RAG produce mejores modelos",
+        "El ajuste fino no funciona",
+        "RAG usa menos memoria"
+      ],
+      "correct": 0,
+      "explanation": "El ajuste fino cuesta miles de dólares, produce un modelo estático que envejece a medida que cambian los documentos y no ofrece atribución de fuentes. RAG se actualiza al instante (solo hay que actualizar el almacén de documentos), cuesta únicamente embeddings + almacenamiento y puede citar sus fuentes.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuál es el orden correcto de los pasos en un pipeline básico de RAG?",
+      "options": [
+        "Dividir los documentos en fragmentos, generar embeddings de los fragmentos, almacenarlos en la base de datos vectorial, generar el embedding de la consulta, recuperar fragmentos similares, generar la respuesta con el contexto",
+        "Generar, recuperar, generar embeddings, dividir en fragmentos",
+        "Generar el embedding de la consulta, generar la respuesta, recuperar documentos",
+        "Almacenar documentos, consultar al LLM, añadir documentos a la respuesta"
+      ],
+      "correct": 0,
+      "explanation": "Ingesta: dividir los documentos en fragmentos -> generar embeddings de los fragmentos -> almacenarlos en la base de datos vectorial. Tiempo de consulta: generar el embedding de la consulta del usuario -> recuperar los fragmentos similares top-K -> añadir los fragmentos al prompt -> generar una respuesta fundamentada en el contexto recuperado.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cuál es un modo de fallo común en los sistemas básicos de RAG?",
+      "options": [
+        "Los embeddings son demasiado grandes",
+        "La base de datos vectorial se bloquea",
+        "Los fragmentos recuperados son semánticamente similares a la consulta, pero no contienen la respuesta real (por ejemplo, devolver 'estrategia de ingresos' cuando se piden 'las cifras de ingresos del Q3')",
+        "El LLM se niega a responder"
+      ],
+      "correct": 2,
+      "explanation": "La búsqueda semántica encuentra texto que 'suena como' la consulta, no necesariamente texto que la 'responda'. Una consulta sobre ingresos podría recuperar fragmentos que hablan de la estrategia de ingresos en lugar del fragmento que contiene la cifra real.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cómo evalúas la calidad de RAG?",
+      "options": [
+        "Comprobando si el LLM produce alguna salida",
+        "Usando tanto métricas de recuperación (¿encontramos los fragmentos correctos?) como métricas de generación (¿la respuesta es fiel al contexto recuperado?)",
+        "Midiendo únicamente el tiempo de respuesta",
+        "Contando la cantidad de documentos recuperados"
+      ],
+      "correct": 1,
+      "explanation": "La evaluación de RAG tiene dos partes: la calidad de la recuperación (precisión/recall de los fragmentos recuperados frente a los datos de referencia) y la calidad de la generación (fidelidad al contexto, relevancia respecto de la consulta y ausencia de alucinaciones más allá de la información recuperada).",
+      "stage": "post"
+    }
+  ]
+}

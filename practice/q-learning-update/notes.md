@@ -1,15 +1,15 @@
-## Off policy and on policy
+## Off policy y on policy
 
-Q-learning uses the max over the next actions. So it learns the values of the greedy policy, while the agent explores with another policy. This is an off policy method. SARSA uses the next action of the policy that runs. So it learns the values of the epsilon-greedy policy itself. On cliff walking, SARSA learns a safer path because its values include the cost of the random steps.
+Q-learning usa el max sobre las acciones siguientes. Así aprende los valores de la política codiciosa (greedy), mientras el agente explora con otra política. Este es un método off policy. SARSA usa la acción siguiente de la política que se ejecuta. Así aprende los valores de la propia política epsilon-greedy. En cliff walking, SARSA aprende un camino más seguro porque sus valores incluyen el costo de los pasos aleatorios.
 
-## Why the terminal rule matters
+## Por qué importa la regla terminal
 
-A terminal state has no future. If the target adds $\gamma \max Q[s']$ at a terminal step, the values near the goal take the values of a state that the agent never leaves. The values then grow or drift and the policy can loop.
+Un estado terminal no tiene futuro. Si el objetivo suma $\gamma \max Q[s']$ en un paso terminal, los valores cerca de la meta toman los valores de un estado del que el agente nunca sale. Los valores entonces crecen o derivan y la política puede entrar en un bucle.
 
-## Why the order of the random draws matters
+## Por qué importa el orden de los sorteos aleatorios
 
-A seeded run gives the same result only when every call uses the generator in the same order. A second draw in each call changes every later action. The checks compare your actions with the actions of the stated order.
+Una ejecución con semilla da el mismo resultado solo cuando cada llamada usa el generador en el mismo orden. Un segundo sorteo en cada llamada cambia todas las acciones posteriores. Las comprobaciones comparan tus acciones con las acciones del orden indicado.
 
-## Where this goes next
+## Hacia dónde va esto
 
-DQN replaces the table with a network and uses the same Q-learning target. It adds a target network and a replay buffer to keep the target stable.
+DQN reemplaza la tabla con una red y usa el mismo objetivo de Q-learning. Añade una red objetivo y un buffer de repetición (replay) para mantener el objetivo estable.

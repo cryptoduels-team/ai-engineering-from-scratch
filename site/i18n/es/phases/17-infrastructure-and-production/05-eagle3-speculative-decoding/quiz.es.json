@@ -1,0 +1,78 @@
+{
+  "lesson": "05-eagle3-speculative-decoding",
+  "title": "EAGLE-3 Speculative Decoding in Production",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué la decodificación especulativa aprovecha una brecha que existe en la decodificación simple?",
+      "options": [
+        "La decodificación no se beneficia del batching",
+        "La decodificación está limitada por la memoria, así que la GPU pasa la mayor parte del tiempo ociosa esperando lecturas de los pesos desde la HBM",
+        "La decodificación está limitada por el cómputo, así que añadir más cómputo es gratis",
+        "La decodificación requiere más ancho de banda de red que el prefill"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué mide la tasa de aceptación alpha?",
+      "options": [
+        "La sobrecarga de latencia del modelo borrador",
+        "Fracción de los tokens propuestos por el borrador que el modelo objetivo acepta",
+        "Tasa de aciertos del cache KV",
+        "Fracción de la memoria de la GPU usada durante la decodificación"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué cambia en EAGLE-3 respecto a EAGLE-2 y hace que alpha suba a aproximadamente 0.6-0.8 en chat general?",
+      "options": [
+        "La cabeza borrador se entrena sobre varias capas del modelo objetivo en lugar de solo sobre la última capa",
+        "Usa un modelo borrador de tamaño completo de la misma familia",
+        "Se ejecuta en la CPU en lugar de en la GPU",
+        "Elimina por completo el paso de verificación"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por debajo de qué valor de alpha dice la lección que la decodificación especulativa se vuelve neta negativa a alta concurrencia en la mayor parte del hardware de 2026?",
+      "options": [
+        "0.85",
+        "0.95",
+        "0.05",
+        "0.55"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué métrica deberías vigilar más de cerca después de activar EAGLE-3, incluso si el ITL medio baja?",
+      "options": [
+        "Uso de memoria de la GPU",
+        "Tiempo de arranque en frío",
+        "Latencia E2E media",
+        "El ITL P99, porque los dos pasajes con borradores rechazados pueden serializarse cuando el batch está lleno"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la decodificación especulativa es opt-in (no viene activada por defecto) en vLLM 2026 según la lección?",
+      "options": [
+        "Es incompatible con PagedAttention",
+        "Solo funciona en GPUs Blackwell",
+        "Requiere una licencia aparte",
+        "La tasa de aceptación depende de la carga de trabajo, y activarlo sin medir alpha es una antipatrón en producción"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

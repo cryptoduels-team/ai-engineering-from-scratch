@@ -1,54 +1,54 @@
-# The correction methods for the gap
+# Los métodos de corrección para la brecha
 
-> Miles has several ways to deal with the gap between the trainer and the engine, and each one fixes a different cause.
+> Miles tiene varias formas de lidiar con la brecha entre el entrenador y el motor, y cada una arregla una causa distinta.
 
-[Section 8.1](#s-why-rl-owns-an-engine) names five sources of disagreement: tokens, routing, sampling, numbers, and staleness. Miles has a method for each. Some methods remove a cause, and others only reduce its effect on the gradient.
+[La sección 8.1](#s-why-rl-owns-an-engine) nombra cinco fuentes de discrepancia: tokens, routing, sampling, números y staleness. Miles tiene un método para cada una. Algunos métodos eliminan una causa, y otros solo reducen su efecto en el gradiente.
 
-When you finish this section, you can explain which correction fixes which cause, and which of them we measured.
+Al terminar esta sección puedes explicar qué corrección arregla qué causa, y cuál de ellos medimos.
 
-## Two kinds of method
+## Dos kinds de método
 
-**A method that removes a cause** makes the two sides compute the same thing. After it, that part of the gap is gone.
+**Un método que elimina una causa** hace que los dos lados computen lo mismo. Después de él, esa parte de la brecha desaparece.
 
-**A method that reweights** leaves the gap in place and changes how much each token counts in the loss. It keeps a token that the two sides disagree on from pulling the update too far.
+**Un método que repondera** deja la brecha en su lugar y cambia cuánto cuenta cada token en la loss. Evita que un token en el que los dos lados discrepan jale la actualización demasiado lejos.
 
-Remove causes first, because every reweighting adds variance to the gradient.
+Elimina causas primero, porque cada reponderación agrega varianza al gradiente.
 
-## The methods
+## Los métodos
 
-| Method | Kind | Cause it targets | How to turn it on |
+| Método | Kind | Cause a la que apunta | Cómo activarlo |
 |---|---|---|---|
-| Sampling replay | removes | top-p and top-k sampling | a positive `--rollout-top-k`, with or without `--rollout-top-p` below 1 |
-| Routing replay | removes | MoE expert choices | `--use-rollout-routing-replay` |
-| Token-in, token-out sessions | removes | text round trips between turns | `--use-session-server` |
-| True on-policy mode | removes | all kernel differences | the contract in [section 8.3](#s-why-true-on-policy-is-a-contract) |
-| Truncated importance sampling | reweights | any remaining gap | `--use-tis --tis-clip 2.0` |
-| A custom importance or rejection function | reweights | any remaining gap | `--custom-tis-function-path`, with a masked version in the Miles examples |
-| Engine log probabilities in the ratio | changes the reference | the denominator of the ratio | `--use-rollout-logprobs` |
-| Score centering | changes the loss | drift in the score of off-policy samples | `--loss-type score_centering` |
-| A sample age limit | drops samples | staleness | `--max-weight-staleness` |
+| Sampling replay | elimina | sampling con top-p y top-k | un `--rollout-top-k` positivo, con o sin `--rollout-top-p` debajo de 1 |
+| Routing replay | elimina | las elecciones de expertos MoE | `--use-rollout-routing-replay` |
+| Sesiones token-in, token-out | elimina | ida y vuelta de texto entre turns | `--use-session-server` |
+| Modo true on-policy | elimina | todas las diferencias de kernel | el contrato de [la sección 8.3](#s-why-true-on-policy-is-a-contract) |
+| Importance sampling truncado | repondera | cualquier brecha restante | `--use-tis --tis-clip 2.0` |
+| Una función de importance o rejection personalizada | repondera | cualquier brecha restante | `--custom-tis-function-path`, con una versión enmascarada en los ejemplos de Miles |
+| Log probabilidades del motor en la razón | cambia la referencia | el denominador de la razón | `--use-rollout-logprobs` |
+| Score centering | cambia la loss | deriva en el score de muestras off-policy | `--loss-type score_centering` |
+| Un límite de edad de muestra | descarta muestras | staleness | `--max-weight-staleness` |
 
-**Truncated importance sampling:** each token gets the ratio of the trainer probability to the engine probability as a weight, and the weight is capped. The cap keeps one token from dominating the update.
+**Importance sampling truncado:** cada token recibe la razón de la probabilidad del entrenador sobre la del motor como peso, y el peso tiene tope. El tope evita que un token domine la actualización.
 
-**Score centering:** a separate loss that uses the top-k probabilities of the engine's sampler to correct the score of off-policy samples. It turns on an FP32 output layer in the engine, which costs serving compute and memory.
+**Score centering:** una loss separada que usa las probabilidades top-k del sampler del motor para corregir el score de muestras off-policy. Activa una capa de salida FP32 en el motor, lo que cuesta compute y memoria de serving.
 
-## What we measured
+## Lo que medimos
 
-On our GB10 with Qwen3-0.6B, two of these touched our runs:
+En nuestro GB10 con Qwen3-0.6B, dos de estos tocaron nuestros runs:
 
-- Sampling replay lowered the gap by 11.5 percent, from 0.0153 to 0.0135. [Section 4.4](#s-lower-the-logprob-gap) has the run.
-- Deterministic inference is not on the list, because it removes no cause of the gap. It made the engine repeat itself, and the gap did not move. [Section 4.5](#s-use-deterministic-inference) has the runs.
+- El sampling replay bajó la brecha un 11.5 por ciento, de 0.0153 a 0.0135. [La sección 4.4](#s-lower-the-logprob-gap) tiene el run.
+- La inferencia determinista no está en la lista, porque no elimina ninguna causa de la brecha. Hizo que el motor se repitiera, y la brecha no se movió. [La sección 4.5](#s-use-deterministic-inference) tiene los runs.
 
-We have not run the other methods. Most of them only matter with a MoE model, multi-turn rollouts, low precision, async training, or a Hopper GPU.
+No hemos ejecutado los otros métodos. La mayoría solo importa con un modelo MoE, rollouts multi-turn, baja precisión, entrenamiento async, o una GPU Hopper.
 
-## Our view
+## Nuestra opinión
 
-Read the gap before you pick a method. On a dense model with plain sampling, a flat gap of about 0.015 is the kernel difference of that setup. A reweighting method only hides it. A gap that grows after a change points to a cause you added: a new sampler, a MoE model, FP8 rollout, or older samples. Match the method to that cause.
+Lee la brecha antes de elegir un método. En un modelo denso con sampling normal, una brecha plana de unos 0.015 es la diferencia de kernels de esa configuración. Un método de reponderación solo la esconde. Una brecha que crece tras un cambio señala una causa nueva: un sampler, un modelo MoE, rollout FP8, o muestras antiguas. Empareja el método con esa causa.
 
 ```takeaways
-- Remove a cause before you reweight its effect.
-- Match each method to its source: sampler, routing, tokens, kernels, or staleness.
-- Measure the gap before and after each method, on the same seed.
+- Elimina una causa antes de reponderar su efecto.
+- Empareja cada método con su fuente: sampler, routing, tokens, kernels o staleness.
+- Mide la brecha antes y después de cada método, con la misma semilla.
 ```
 
 Sources: Miles importance sampling, routing replay, sampling replay, score centering, and async arguments at main 08752a12; Miles train-infer mismatch example; capture/gpu/summary/miles-gb10-lab.json (runs.e6a-base, runs.e11-topp-topk, runs.e6b-det-triton, runs.e6c-det-flashinfer).

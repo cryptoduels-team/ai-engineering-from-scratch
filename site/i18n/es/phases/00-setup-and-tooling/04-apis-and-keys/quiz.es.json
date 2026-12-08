@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Para qué se usa una API key al llamar a un servicio de LLM?",
+      "options": [
+        "Cifrar los datos que se envían al servidor",
+        "Autenticar tu identidad y autorizar las solicitudes",
+        "Comprimir las solicitudes para reducir el ancho de banda",
+        "Seleccionar qué lenguaje de programación usa el servidor"
+      ],
+      "correct": 1,
+      "explanation": "Una API key es una cadena única que identifica tu cuenta, autoriza tus solicitudes y permite al proveedor realizar un seguimiento del uso y la facturación."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué nunca se deben escribir las API keys directamente en el código fuente?",
+      "options": [
+        "Python no puede leer literales de cadena de más de 50 caracteres",
+        "Los proveedores de API bloquean las claves que aparecen en archivos de código fuente",
+        "Las API keys escritas directamente en el código hacen que este se ejecute más lentamente",
+        "Se pueden incluir accidentalmente en un commit de git y quedar expuestas públicamente"
+      ],
+      "correct": 3,
+      "explanation": "Las API keys escritas directamente en el código fuente corren el riesgo de incluirse en el control de versiones y subirse a repositorios públicos, donde pueden ser extraídas y utilizadas indebidamente por otras personas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la forma recomendada de almacenar API keys para el desarrollo local?",
+      "options": [
+        "En un archivo .env que está listado en .gitignore",
+        "En el README.md para acceder fácilmente",
+        "En una variable de Python al principio de tu script",
+        "En el requirements.txt junto a las versiones de los paquetes"
+      ],
+      "correct": 0,
+      "explanation": "Un archivo .env almacena las claves como variables de entorno y debe añadirse a .gitignore para que nunca se incluya en el control de versiones. Los SDK leen las claves de las variables de entorno automáticamente."
+    },
+    {
+      "stage": "post",
+      "question": "En la llamada directa a la API HTTP de Anthropic, ¿qué encabezado contiene la API key?",
+      "options": [
+        "Authorization: Bearer sk-ant-...",
+        "Content-Type: application/json",
+        "anthropic-version: 2023-06-01",
+        "x-api-key: sk-ant-..."
+      ],
+      "correct": 3,
+      "explanation": "La API de Anthropic usa el encabezado 'x-api-key' para la autenticación, no el patrón 'Authorization: Bearer', que es más común. Esto es específico del diseño de su API."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué sucede cuando excedes el límite de velocidad de una API?",
+      "options": [
+        "Tu solicitud se pone en cola y se procesa automáticamente más tarde",
+        "El servidor devuelve un error (normalmente HTTP 429) y debes esperar antes de reintentar",
+        "Tu clave de API se revoca de forma permanente",
+        "La API descarta tu solicitud en silencio sin dar ninguna respuesta"
+      ],
+      "correct": 1,
+      "explanation": "La limitación de velocidad devuelve HTTP 429 (Too Many Requests). Debes esperar y reintentar, normalmente con backoff exponencial. Los límites de velocidad evitan el abuso y garantizan un uso justo."
+    }
+  ]
+}

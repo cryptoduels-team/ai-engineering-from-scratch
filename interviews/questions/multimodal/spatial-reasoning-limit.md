@@ -16,55 +16,55 @@ related: [multimodal/vlm-three-parts]
 updated: 2026-11-03
 ---
 
-A warehouse team wants a general vision-language model to answer "which shelf is the item on" and "is the box on top of or under the pallet" from camera frames. They plan to ship as soon as a demo works on ten images. What do you tell them?
+Un equipo de almacén quiere un modelo vision-language general para responder "¿en qué estante está el artículo?" y "¿la caja está encima o debajo del pallet" a partir de frames de cámara. Planean lanzar en cuanto una demo funcione en diez imágenes. ¿Qué les dices?
 
-## Short answer
+## Respuesta corta
 
-Spatial relations are the weak spot of today's general-purpose vision-language models: on benchmarks of above and below, left and right, counting and distance they score about 50 to 60 percent, below human level. A demo on ten images proves nothing about that distribution. Build a labelled eval of a few hundred frames with the exact questions first, measure the model, and compare it with a specialised detection or depth model whose box geometry you post-process; if the general model stays, fine-tune it on the task and keep a human-review route for low-confidence answers.
+Las relaciones espaciales son el punto débil de los modelos vision-language de propósito general de hoy: en benchmarks de arriba y abajo, izquierda y derecha, conteo y distancia sacan cerca de 50 a 60 por ciento, por debajo del nivel humano. Una demo en diez imágenes no prueba nada sobre esa distribución. Construye primero un eval etiquetado de unos cientos de frames con las preguntas exactas, mide el modelo, y compáralo con un modelo de detección o de profundidad especializado cuya geometría de cajas haces post-proceso; si el modelo general se queda, hazle fine-tuning en la tarea y mantén una ruta de revisión humana para respuestas de baja confianza.
 
-## Full answer
+## Respuesta completa
 
-### Why the general model struggles
+### Por qué al modelo general le cuesta
 
-The model sees projected patch tokens and reasons in language. It learned what is in an image from caption pairs that rarely say where exactly. The lesson's figure for spatial reasoning benchmarks is 50 to 60 percent, and its recommended alternatives for pure spatial tasks are a keypoint or pose estimator, a depth model, or a detector with the box geometry post-processed.
+El modelo ve tokens de parche proyectados y razona en lenguaje. Aprendió qué hay en una imagen a partir de pares de captions que rara vez dicen dónde exactamente. La cifra de la lección para benchmarks de razonamiento espacial es de 50 a 60 por ciento, y sus alternativas recomendadas para tareas puramente espaciales son un estimador de keypoints o de pose, un modelo de profundidad, o un detector con la geometría de cajas post-procesada.
 
-### What a real eval looks like
+### Cómo se ve un eval real
 
-- A few hundred frames from the warehouse cameras, not stock photos, with the two question types written the way the operators will ask them.
-- Labels from two people, with the agreement measured.
-- A split by lighting and camera position, because the demo images will not cover them.
-- A confusion matrix per question type, not one accuracy number.
+- Unos cientos de frames de las cámaras del almacén, no fotos de stock, con los dos tipos de pregunta escritos como los hará los operadores.
+- Etiquetas de dos personas, con la concordancia medida.
+- Un split por iluminación y posición de cámara, porque las imágenes de la demo no las van a cubrir.
+- Una matriz de confusión por tipo de pregunta, no un solo número de precisión.
 
-### The alternatives
+### Las alternativas
 
-| Approach | Strength | Cost |
+| Enfoque | Fortaleza | Costo |
 |---|---|---|
-| Detector plus box geometry | exact image-plane above, under, left and right from coordinates | labels for the object classes; no language interface |
-| Depth model plus detector | distance and stacking | calibration per camera |
-| General VLM, zero-shot | any question in plain language | weak on spatial relations; hallucination risk |
-| General VLM, fine-tuned | a plain-language interface with the domain learned | 5,000 to 50,000 labelled examples and hours of GPU time |
+| Detector más geometría de cajas | arriba, debajo, izquierda y derecha exactas en el plano de imagen desde las coordenadas | etiquetas para las clases de objeto; sin interfaz de lenguaje |
+| Modelo de profundidad más detector | distancia y apilamiento | calibración por cámara |
+| VLM general, zero-shot | cualquier pregunta en lenguaje natural | débil en relaciones espaciales; riesgo de alucinación |
+| VLM general, con fine-tuning | una interfaz en lenguaje natural con el dominio aprendido | de 5,000 a 50,000 ejemplos etiquetados y horas de GPU |
 
-### If the VLM stays
+### Si el VLM se queda
 
-Fine-tune with low-rank adapters on the attention and projector layers, which the lesson sizes at rank 16 to 64 on one datacenter GPU for 2 to 10 hours. Then monitor hallucination in production: a cross-modal error rate flags answers where the text confidence is high but the image-text similarity is low, and routes them to review.
+Haz fine-tuning con adapters de bajo rango en las capas de atención y de projector, que la lección dimensiona en rank 16 a 64 sobre una GPU de datacenter en 2 a 10 horas. Luego monitorea la alucinación en producción: una tasa de error cross-modal marca respuestas donde la confianza del texto es alta pero la similitud imagen-texto es baja, y las enruta a revisión.
 
-### What to tell them
+### Qué decirles
 
-Ship a measured system, not a demo. Ten images is a smoke test. The eval decides between the detector route and the fine-tuned model, and the hallucination monitor stays whichever route wins.
+Lanza un sistema medido, no una demo. Diez imágenes es un smoke test. El eval decide entre la ruta del detector y el modelo con fine-tuning, y el monitor de alucinación se queda gane la ruta que gane.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does a model that captions well fail at which object is on top? Expected: captions describe content, not geometry; the training pairs rarely contain precise relations, and fine position fades as the language model reasons over projected tokens.
-- **Level 2:** What does the detector route lose? Expected: the plain-language interface and the open vocabulary; it answers only the relations you compute from boxes, for the classes you labelled.
-- **Level 3:** How many frames does the eval need, and how do you decide? Expected: enough that each question type and each camera condition has tens of examples; a few hundred in total is the floor, and you grow it where the confusion matrix is unstable.
-- **Level 3:** How does a stronger encoder change the picture? Expected: self-supervised encoders carry more dense spatial features and lead vision-centric benchmarks; swapping the encoder and retraining the projector is the lesson's hard exercise for these tasks.
+- **Nivel 2:** ¿Por qué un modelo que hace buenos captions falla en qué objeto está encima? Esperado: los captions describen contenido, no geometría; los pares de entrenamiento rara vez contienen relaciones precisas, y la posición fina se desvanece a medida que el language model razona sobre tokens proyectados.
+- **Nivel 2:** ¿Qué pierde la ruta del detector? Esperado: la interfaz en lenguaje natural y el vocabulario abierto; solo responde las relaciones que calculas de las cajas, para las clases que etiquetaste.
+- **Nivel 3:** ¿Cuántos frames necesita el eval, y cómo lo decides? Esperado: suficientes para que cada tipo de pregunta y cada condición de cámara tengan decenas de ejemplos; unos cientos en total es el piso, y lo haces crecer donde la matriz de confusión es inestable.
+- **Nivel 3:** ¿Cómo cambia el panorama un encoder más fuerte? Esperado: los encoders auto-supervisados llevan más features espaciales densas y lideran los benchmarks centrados en visión; cambiar el encoder y reentrenar el projector es el ejercicio difícil de la lección para estas tareas.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The demo worked on ten images, so it works." Ten images cannot cover the cameras, the lighting or the relation types; the benchmark figure for this kind of question is near a coin flip for some relations.
-- "A bigger VLM will fix spatial reasoning." Size lifts language reasoning more than geometry; the lesson's advice for pure spatial tasks is a specialised model.
-- "Fine-tune on the demo images." Tens of examples teach nothing and overfit; the fine-tuning route needs thousands of labelled frames and an eval that is separate from them.
+- "La demo funcionó en diez imágenes, así que funciona." Diez imágenes no pueden cubrir las cámaras, la iluminación ni los tipos de relación; la cifra de benchmark para este tipo de pregunta está cerca de una moneda al aire para algunas relaciones.
+- "Un VLM más grande arreglará el razonamiento espacial." El tamaño eleva el razonamiento de lenguaje más que la geometría; el consejo de la lección para tareas puramente espaciales es un modelo especializado.
+- "Haz fine-tuning con las imágenes de la demo." Decenas de ejemplos no enseñan nada y sobreajustan; la ruta de fine-tuning necesita miles de frames etiquetados y un eval separado de ellos.
 
-## Taught in
+## Enseñado en
 
-The [vision-language models lesson](../../../phases/04-computer-vision/25-vision-language-models/) gives the spatial reasoning figure, the fine-tuning budget and the cross-modal error rate.
+La [lección de vision-language models](../../../phases/04-computer-vision/25-vision-language-models/) da la cifra de razonamiento espacial, el presupuesto de fine-tuning y la tasa de error cross-modal.

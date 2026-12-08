@@ -1,0 +1,78 @@
+{
+  "lesson": "33-multihead-self-attention",
+  "title": "Multi-Head Self-Attention",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué un bloque de autoatención eficiente usa una única capa lineal que produce 3*D características?",
+      "options": [
+        "Es matemáticamente equivalente a tres capas Linear(D, D) y se ejecuta como un solo matmul",
+        "Reduce la cantidad de parámetros del modelo",
+        "Impone compartir pesos entre Q, K y V",
+        "Evita la necesidad de una máscara causal"
+      ],
+      "correct": 0,
+      "explanation": "Apilar tres matrices de proyección (D, D) en una sola matriz (3D, D) produce las mismas salidas, pero el paso hacia adelante es un único matmul apto para aceleradores."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la relación entre d_model, n_heads y d_head?",
+      "options": [
+        "d_head = d_model * n_heads",
+        "d_head = d_model + n_heads",
+        "d_head es independiente de d_model",
+        "d_head = d_model // n_heads y d_model debe ser divisible por n_heads"
+      ],
+      "correct": 3,
+      "explanation": "El bloque divide d_model en partes iguales entre las cabezas. La restricción d_model % n_heads == 0 se aplica en la construcción."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué valor se usa en el factor de escala de la atención con producto punto escalado?",
+      "options": [
+        "sqrt(d_head)",
+        "sqrt(n_heads)",
+        "sqrt(d_model)",
+        "sqrt(seq_len)"
+      ],
+      "correct": 0,
+      "explanation": "Las puntuaciones se dividen por sqrt(d_head), la dimensión de la cabeza sobre la que el matmul contrae. Esto mantiene acotada la varianza de las puntuaciones a medida que d_head crece."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo logra que la máscara causal impida que la posición t atienda a la posición t+1?",
+      "options": [
+        "Multiplicando por cero las claves de las posiciones futuras",
+        "Estableciendo en infinito negativo las entradas de puntuación por encima de la diagonal antes de softmax",
+        "Eliminando los tokens futuros de la entrada",
+        "Usando una cabeza de atención distinta para el futuro"
+      ],
+      "correct": 1,
+      "explanation": "Establecer las entradas futuras en -inf obliga a softmax a asignarles peso cero. Las posiciones pasadas y presentes conservan una distribución de pesos válida."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el bloque termina con una proyección de salida Linear(D, D) después de fusionar las cabezas?",
+      "options": [
+        "Para permitir que el modelo mezcle información entre las cabezas",
+        "Para igualar el tamaño del vocabulario del modelo",
+        "Para normalizar las activaciones a media cero",
+        "Es necesario para que autograd rastree los gradientes"
+      ],
+      "correct": 0,
+      "explanation": "Sin la proyección de salida, las salidas de las cabezas solo se combinarían en capas posteriores. La proyección le da al bloque un lugar para mezclar las cabezas en el mismo paso."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué te dice una matriz de pesos de atención de forma (B, H, T, T)?",
+      "options": [
+        "A qué posiciones de clave atiende cada posición de consulta, por cabeza y por elemento del lote",
+        "La similitud coseno entre los vectores de consulta y valor",
+        "Los logits de salida para el siguiente token",
+        "Cuántos parámetros tiene cada cabeza"
+      ],
+      "correct": 0,
+      "explanation": "La fila t de la matriz por cabeza es la distribución sobre las posiciones de clave que usa la posición de consulta t. Inspeccionarla muestra dónde mira cada cabeza."
+    }
+  ]
+}

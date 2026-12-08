@@ -1,15 +1,26 @@
 {
   "id": "softmax-cross-entropy",
-  "title": "Stable softmax and cross-entropy",
+  "title": "Softmax estable y entropía cruzada",
   "kind": "implement",
-  "summary": "Batched softmax, mean cross-entropy and its gradient, without overflow for large logits.",
+  "summary": "Softmax por lotes, entropía cruzada media y su gradiente, sin overflow para logits grandes.",
   "difficulty": "easy",
-  "tags": ["softmax", "loss-functions", "gradients", "numerical-stability"],
+  "tags": [
+    "softmax",
+    "loss-functions",
+    "gradients",
+    "numerical-stability"
+  ],
   "lesson": "phases/03-deep-learning-core/05-loss-functions",
   "cheatsheet": "deep-learning-training",
   "minutes": 20,
-  "entry": ["softmax", "cross_entropy", "cross_entropy_grad"],
-  "collections": ["deep-learning-core"],
+  "entry": [
+    "softmax",
+    "cross_entropy",
+    "cross_entropy_grad"
+  ],
+  "collections": [
+    "deep-learning-core"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "global_max": "Takes the maximum and the sum over the whole batch, not over each row.",

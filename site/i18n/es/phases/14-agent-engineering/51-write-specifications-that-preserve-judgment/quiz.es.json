@@ -1,0 +1,78 @@
+{
+  "lesson": "51-write-specifications-that-preserve-judgment",
+  "title": "Specifications That Preserve Judgment",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el punto medio útil entre la especificación insuficiente y la excesiva?",
+      "options": [
+        "Ningún plan",
+        "Una solicitud más larga",
+        "Un script de implementación completo",
+        "Un contrato ejecutable que fija invariantes y evidencias y preserva decisiones reversibles"
+      ],
+      "correct": 3,
+      "explanation": "El contrato limita los resultados y el riesgo sin guiar cada detalle de la implementación."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué decisión debería quedar fijada normalmente?",
+      "options": [
+        "El nombre de una variable local",
+        "Si el sistema puede escribir en producción",
+        "Una división reversible de archivos",
+        "El orden de las funciones auxiliares privadas"
+      ],
+      "correct": 1,
+      "explanation": "La autoridad y las acciones de alto impacto requieren una decisión que le pertenezca a un humano."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es una decisión acotada?",
+      "options": [
+        "El agente no puede actuar",
+        "El agente puede elegir dentro de límites seguros explícitos",
+        "La elección es aleatoria",
+        "No hay prueba alguna"
+      ],
+      "correct": 1,
+      "explanation": "Los límites preservan un juicio útil y mantienen el riesgo controlado."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se combinan los ejemplos con los invariantes?",
+      "options": [
+        "Reducen toda ambigüedad",
+        "Los ejemplos demuestran toda regla universal",
+        "Sustituyen a los resultados",
+        "Los ejemplos revelan la intención, mientras que los invariantes establecen las condiciones que siempre deben cumplirse"
+      ],
+      "correct": 3,
+      "explanation": "Los casos concretos y las restricciones universales cumplen roles distintos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué prueba corresponde a una afirmación sobre un recorrido de usuario?",
+      "options": [
+        "Una observación del recorrido en el navegador o de extremo a extremo",
+        "Una anotación de tipos",
+        "Solo una prueba unitaria local",
+        "Un plan"
+      ],
+      "correct": 0,
+      "explanation": "La prueba debe operar en la misma capa que la afirmación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué registrar el razonamiento de las decisiones bloqueadas?",
+      "options": [
+        "Para impedir todo cambio",
+        "Para hacer que el archivo sea más largo",
+        "Para que la evidencia posterior pueda revisar la elección sin arqueología",
+        "Para ocultar la incertidumbre"
+      ],
+      "correct": 2,
+      "explanation": "Las razones trazables permiten que las especificaciones evolucionen de manera deliberada."
+    }
+  ]
+}

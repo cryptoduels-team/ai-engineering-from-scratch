@@ -1,20 +1,20 @@
-# Postgres and the object store
+# Postgres y el object store
 
-> Every actor, template, and worker is a row in Postgres, every durable snapshot is an object in a bucket, and you must protect both to keep one actor.
+> Cada actor, template, y worker es una fila en Postgres, cada snapshot durable es un objeto en un bucket, y debes proteger ambos para conservar un actor.
 
-You run `kubectl get crd` on a new install and look for the actors. You find three kinds, and none of them is an actor. The actor you created a minute ago answers requests, so it exists somewhere. It exists in a database that the install started for you, and its memory is a set of files in a bucket.
+Ejecutas `kubectl get crd` en una instalación nueva y buscas los actores. Encuentras tres kinds, y ninguno es un actor. El actor que creaste hace un minuto responde peticiones, así que existe en algún lugar. Existe en una base de datos que la instalación inició para ti, y su memoria es un conjunto de archivos en un bucket.
 
-When you finish this section, you can say which store holds each part of an actor. You can read a snapshot address, and you can estimate the disk that suspended actors use on a node and in the bucket.
+Al terminar esta sección puedes decir qué store guarda cada parte de un actor. Puedes leer una dirección de snapshot, y puedes estimar el disco que usan los actores suspendidos en un nodo y en el bucket.
 
-## Actors are rows in Postgres
+## Los actores son filas en Postgres
 
-The install creates three CustomResourceDefinitions. They describe worker capacity, and nothing else.
+La instalación crea tres CustomResourceDefinitions. Describen capacidad de worker, y nada más.
 
 ```listing
-title: the three kinds that Kubernetes knows
+title: los tres kinds que Kubernetes conoce
 source: capture/lab/A-quickstart/60-state.log
 lang: text
-note: Four consecutive lines from the state dump after the install.
+note: Cuatro líneas consecutivas del volcado de estado después de la instalación.
 ---
 NAME                       SCOPE        VERSIONS      CREATED AT
 csidriverconfigs.ate.dev   Cluster      v1(storage)   2026-11-12T10:05:33Z
@@ -22,55 +22,55 @@ sandboxconfigs.ate.dev     Cluster      v1(storage)   2026-11-12T10:05:33Z
 workerpools.ate.dev        Namespaced   v1(storage)   2026-11-12T10:05:33Z
 ```
 
-Everything else is a row. **The code** creates one schema, named `substrate` by default, with these tables.
+Todo lo demás es una fila. **El código** crea un schema, con nombre `substrate` por defecto, con estas tablas.
 
-| Table | What a row is | Who writes it |
+| Tabla | Qué es una fila | Quién la escribe |
 |---|---|---|
-| `atespaces` | one atespace | `ate-api-server`, on `CreateAtespace` |
-| `actors` | one actor, with its state and its snapshot list | every lifecycle call |
-| `actor_egress_policies` | the egress policy of one actor | the egress policy calls |
-| `actor_templates` | one ActorTemplate | `CreateActorTemplate` |
-| `tags` | one named copy of a snapshot | `CreateTag`, and the golden snapshot of each template |
-| `workers` | one worker pod that registered | `ate-controller` and `atelet` |
-| `worker_assignments` | which actor holds which worker | resume, suspend, and crash reports |
-| `worker_outbox` | a change feed of worker rows | the same transaction as each worker change |
-| `worker_outbox_trim` | the mark up to which old rows of the feed were removed | the maintenance of the feed |
-| `leases` | one lock on one actor, tag, template, or worker | each workflow, renewed while it runs |
-| `global_access_policy`, `atespace_access_policies` | role bindings | the access policy calls |
+| `atespaces` | un atespace | `ate-api-server`, en `CreateAtespace` |
+| `actors` | un actor, con su estado y su lista de snapshots | cada llamada de lifecycle |
+| `actor_egress_policies` | la política de egress de un actor | las llamadas de política de egress |
+| `actor_templates` | un ActorTemplate | `CreateActorTemplate` |
+| `tags` | una copia con nombre de un snapshot | `CreateTag`, y el golden snapshot de cada template |
+| `workers` | un pod worker que se registró | `ate-controller` y `atelet` |
+| `worker_assignments` | qué actor sostiene qué worker | resume, suspend, y reportes de crash |
+| `worker_outbox` | un feed de cambios de filas de worker | la misma transacción que cada cambio de worker |
+| `worker_outbox_trim` | la marca hasta donde se removieron las filas viejas del feed | el mantenimiento del feed |
+| `leases` | un lock sobre un actor, tag, template, o worker | cada workflow, renovado mientras corre |
+| `global_access_policy`, `atespace_access_policies` | role bindings | las llamadas de política de acceso |
 
-The same schema holds five tables of the OpenFGA authorizer that runs inside `ate-api-server`. Grants and actors are in one database, so one backup holds both.
+El mismo schema guarda cinco tablas del authorizer OpenFGA que corre dentro de `ate-api-server`. Los grants y los actores están en una base de datos, así que un backup sostiene ambos.
 
-**Lease:** a row in `leases` that gives one workflow the right to change one resource. The workflow renews it, and the lease expires 30 seconds after its last renewal. A workflow that loses its lease stops.
+**Lease:** una fila en `leases` que le da a un workflow el derecho de cambiar un recurso. El workflow lo renueva, y el lease expira 30 segundos después de su última renovación. Un workflow que pierde su lease se detiene.
 
-This design has three results that you will meet.
+Este diseño tiene tres resultados que encontrarás.
 
-- `kubectl get`, `kubectl describe`, and a Kubernetes watch cannot see an actor. Use `kubectl ate get actor`, as [section 2.2](#s-kubectl-ate) shows.
-- A backup of etcd does not contain one actor. A backup of the cluster that skips Postgres restores worker pools and no workloads.
-- Each row has a `uid` and a `version`. A write that names an old version fails. That is why an egress policy update needs both values from a fresh `get`, as [section 6.2](#s-egresspolicy-and-default-deny) shows.
+- `kubectl get`, `kubectl describe`, y un watch de Kubernetes no pueden ver un actor. Usa `kubectl ate get actor`, como muestra [la sección 2.2](#s-kubectl-ate).
+- Un backup de etcd no contiene un actor. Un backup del cluster que salta Postgres restaura worker pools y ningún workload.
+- Cada fila tiene un `uid` y una `version`. Una escritura que nombra una versión vieja falla. Por eso una actualización de política de egress necesita ambos valores de un `get` fresco, como muestra [la sección 6.2](#s-egresspolicy-and-default-deny).
 
-## The bundled Postgres has one replica
+## El Postgres incluido tiene una réplica
 
-On kind, `ate-setup` installs Postgres for you. **The code** deploys it as a StatefulSet with `replicas: 1`, the image `postgres:18-alpine`, and a 500 GiB volume claim that the kind overlay makes smaller. Our install shows it as one pod, `postgres-0`, with two containers.
+En kind, `ate-setup` instala Postgres por ti. **El código** lo despliega como un StatefulSet con `replicas: 1`, la imagen `postgres:18-alpine`, y un volume claim de 500 GiB que el overlay de kind hace más pequeño. Nuestra instalación lo muestra como un pod, `postgres-0`, con dos contenedores.
 
-`ate-api-server` connects with two logins. The owner login runs schema migrations. The read-write login serves requests. Both use client certificates, so the bundled database holds no password.
+`ate-api-server` se conecta con dos logins. El login owner corre migraciones de schema. El login read-write sirve peticiones. Ambos usan certificados de cliente, así que la base de datos incluida no guarda password.
 
-The kagent distribution differs here. Our kagent cluster had no Postgres in `ate-system`. It ran one PostgreSQL 18.4 Deployment, `kagent-postgresql`, in the `kagent` namespace. The kagent install manifest sets `POSTGRES_HOST_AUTH_METHOD=trust` on it, which accepts a login with no password from a client that reaches it. [Section 7.1](#s-kagent-on-substrate) covers that install.
+La distribución de kagent difiere aquí. Nuestro cluster de kagent no tenía Postgres en `ate-system`. Ejecutó un Deployment PostgreSQL 18.4, `kagent-postgresql`, en el namespace `kagent`. El manifest de instalación de kagent le fija `POSTGRES_HOST_AUTH_METHOD=trust`, lo que acepta un login sin password desde un cliente que le llegue. [La sección 7.1](#s-kagent-on-substrate) cubre esa instalación.
 
-The manifests give the bundled database no replica and no failover. `ate-api-server` runs two replicas, and both depend on that one pod. [Section 8.2](#s-when-a-dependency-is-down) shows what a client sees for the 61 seconds that we took it away.
+Los manifests le dan a la base de datos incluida ninguna réplica y ningún failover. `ate-api-server` ejecuta dos réplicas, y ambas dependen de ese único pod. [La sección 8.2](#s-when-a-dependency-is-down) muestra lo que ve un cliente durante los 61 segundos que la quitamos.
 
-**Our position:** treat the bundled Postgres as a test fixture. For any cluster that people depend on, point `ate-api-server` at a database that has a standby and a backup.
+**Nuestra posición:** trata el Postgres incluido como un fixture de prueba. Para cualquier cluster de que la gente dependa, apunta `ate-api-server` a una base de datos que tenga un standby y un backup.
 
-## Use an external Postgres
+## Usa un Postgres externo
 
-We ran one install against a Postgres outside the cluster. The bullets after the run come from the code and the documentation at the tag.
+Ejecutamos una instalación contra un Postgres fuera del cluster. Los bullets después del run vienen del código y la documentación en el tag.
 
-**We measured** this once on the x86 server guest (24 vCPU, 47 GB, nested KVM), on a new kind cluster from the release images. Postgres 18 ran in a container on the guest, outside the kind network, with TLS and password logins. The install took three tries. The first was our mistake with an installer variable. The second failed in the database step, and `ate-setup deploy ate-system` then failed after 198 s. The third deploy took 29 s.
+**Medimos** esto una vez en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), en un cluster kind nuevo de las imágenes de release. Postgres 18 corrió en un contenedor en el guest, fuera de la red de kind, con logins TLS y password. La instalación tomó tres intentos. El primero fue nuestro error con una variable del instalador. El segundo falló en el paso de la base de datos, y `ate-setup deploy ate-system` falló después tras 198 s. El tercer deploy tomó 29 s.
 
 ```listing
-title: the database script, run without a transaction
+title: el script de la base de datos, ejecutado sin transacción
 source: capture/lab/U-pg-upgrade-scale/10-extpg-install/20-pg-setup-attempt2-no-transaction.log
 lang: text
-note: Five lines of the output of psql. The script built a role name from a setting that was already gone.
+note: Cinco líneas de la salida de psql. El script construyó un nombre de role desde un ajuste que ya había desaparecido.
 ---
 ERROR:  zero-length delimited identifier at or near """"
 LINE 1: CREATE ROLE "" NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE N...
@@ -79,51 +79,51 @@ QUERY:  CREATE ROLE "" NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION
 CONTEXT:  PL/pgSQL function inline_code_block line 28 at EXECUTE
 ```
 
-The database guide tells you to run `setup.sql` with an administrator connection {{docs}}. The script stores its inputs with `set_config` in a form that lasts for one transaction {{code}}. Run from a pipe, each statement is its own transaction, so the role name was empty when the script used it. With `psql --single-transaction` the same file ran with no error. The installer wraps the script in `BEGIN` and `COMMIT` for the bundled database {{code}}. The guide does not say that you must do the same.
+La guía de la base de datos te dice ejecutar `setup.sql` con una conexión de administrador {{docs}}. El script guarda sus entradas con `set_config` en una forma que dura una transacción {{code}}. Ejecutado desde una tubería, cada statement es su propia transacción, así que el nombre de role estaba vacío cuando el script lo usó. Con `psql --single-transaction` el mismo archivo corrió sin error. El instalador envuelve el script en `BEGIN` y `COMMIT` para la base de datos incluida {{code}}. La guía no dice que debes hacer lo mismo.
 
-While the roles were missing, `ate-api-server` logged `password authentication failed` every 2 s. Read that line as a database that was never set up, and not only as a wrong password.
+Mientras los roles faltaban, `ate-api-server` registró `password authentication failed` cada 2 s. Lee esa línea como una base de datos que nunca se preparó, y no solo como un password incorrecto.
 
-Four things differed from the bundled install:
+Cuatro cosas diferían de la instalación incluida:
 
-- Two environment variables carry the connection strings: `ATE_API_POSTGRES_READ_WRITE_CONNECTION_STRING` and `ATE_API_POSTGRES_OWNER_CONNECTION_STRING`. The flag `--ateapi-postgres-server-ca-file` gives the CA of the server.
-- `sslmode=verify-full` worked with an IP address in the server certificate. All 14 connections of `ate-api-server` used TLS 1.3.
-- The install deployed no `postgres` StatefulSet. It still deployed the `postgres` NetworkPolicy, which then selects no pod.
-- The install record on disk held no connection string, and the installer asks for both strings again on a retry.
+- Dos variables de environment llevan las connection strings: `ATE_API_POSTGRES_READ_WRITE_CONNECTION_STRING` y `ATE_API_POSTGRES_OWNER_CONNECTION_STRING`. El flag `--ateapi-postgres-server-ca-file` da la CA del servidor.
+- `sslmode=verify-full` funcionó con una dirección IP en el certificado del servidor. Las 14 conexiones de `ate-api-server` usaron TLS 1.3.
+- La instalación no desplegó ningún StatefulSet `postgres`. Sí desplegó la NetworkPolicy `postgres`, que entonces no selecciona ningún pod.
+- El registro de instalación en disco no tenía connection string, y el instalador pide ambas strings de nuevo en un reintento.
 
-**We measured** the lifecycle on that cluster. `create actor` took 0.24 s and the first request 0.48 s, once each. A synchronous suspend took a median of 0.86 s (0.59 to 1.16), and the resume after it 0.31 s (0.25 to 0.74), in 10 cycles. Another install ran on the guest in those minutes, so read these times as upper values. The count continued across every suspend.
+**Medimos** el lifecycle en ese cluster. `create actor` tomó 0.24 s y la primera petición 0.48 s, una vez cada uno. Un suspend síncrono tomó una mediana de 0.86 s (0.59 a 1.16), y el resume después de él 0.31 s (0.25 a 0.74), en 10 ciclos. Otra instalación corrió en el guest en esos minutos, así que lee estos tiempos como valores superiores. El conteo continuó a través de cada suspend.
 
-**We measured** one outage of that database, 60.6 s long. A running actor failed 62 of 211 requests: 54 client timeouts at 9 s and 8 answers of 500. It answered again 0.7 s after the database was ready. New resumes failed in 19 of 43 requests, and the last failed one was sent 28.7 s after ready. The bundled database gave the same pattern, 66 of 158 requests and 27 s, as [section 8.2](#s-when-a-dependency-is-down) shows. So an outside Postgres removes the single pod, and it does not shorten an outage by itself.
+**Medimos** una caída de esa base de datos, de 60.6 s. Un actor en ejecución falló 62 de 211 peticiones: 54 timeouts de cliente a los 9 s y 8 respuestas de 500. Respuesta de nuevo 0.7 s después de que la base de datos estuvo lista. Nuevos resumes fallaron en 19 de 43 peticiones, y el último fallido se envió 28.7 s después de lista. La base de datos incluida dio el mismo patrón, 66 de 158 peticiones y 27 s, como muestra [la sección 8.2](#s-when-a-dependency-is-down). Así que un Postgres externo remueve el pod único, y no acorta una caída por sí solo.
 
-### The same install with Postgres on another machine
+### La misma instalación con Postgres en otra máquina
 
-**We measured** a second install with the database on another machine, once. The cluster was a new kind cluster on the second x86 server guest (16 vCPU, 23 GB). Postgres 18 ran in a container on another guest of the same server, over TLS 1.3 with `sslmode=verify-full`. `setup.sql` ran over that network with `psql --single-transaction` and returned 0. The deploy took 173 s, while bucket cycles ran on the same guest. The same three settings were enough, and the install again deployed no `postgres` StatefulSet.
+**Medimos** una segunda instalación con la base de datos en otra máquina, una vez. El cluster era un cluster kind nuevo en el segundo guest de servidor x86 (16 vCPU, 23 GB). Postgres 18 corrió en un contenedor en otro guest del mismo servidor, sobre TLS 1.3 con `sslmode=verify-full`. `setup.sql` corrió sobre esa red con `psql --single-transaction` y devolvió 0. El deploy tomó 173 s, mientras los ciclos de bucket corrían en el mismo guest. Los mismos tres ajustes fueron suficientes, y la instalación de nuevo no desplegó ningún StatefulSet `postgres`.
 
-The two guests reach each other through the user-mode network of the hypervisor. One query took a median of 0.56 ms on that path. We then added 20 ms toward the database with `tc netem`, and one query took 26.5 ms.
+Los dos guests se llegan a través de la red en modo usuario del hypervisor. Una query tomó una mediana de 0.56 ms en esa ruta. Luego agregamos 20 ms hacia la base de datos con `tc netem`, y una query tomó 26.5 ms.
 
-| Delay added toward Postgres | One query, median, n=20 | Synchronous suspend, median (range), n=10 | Resume, median (range), n=10 | Request to a running actor, median, n=10 |
+| Retraso agregado hacia Postgres | Una query, mediana, n=20 | Suspend síncrono, mediana (rango), n=10 | Resume, mediana (rango), n=10 | Petición a un actor en ejecución, mediana, n=10 |
 |---|---|---|---|---|
-| none | 0.56 ms | 0.64 s (0.61 to 0.70) | 0.32 s (0.30 to 0.36) | 0.03 s |
-| 20 ms | 26.5 ms | 1.13 s (1.01 to 1.81) | 0.82 s (0.71 to 1.20) | 0.08 s |
+| ninguno | 0.56 ms | 0.64 s (0.61 a 0.70) | 0.32 s (0.30 a 0.36) | 0.03 s |
+| 20 ms | 26.5 ms | 1.13 s (1.01 a 1.81) | 0.82 s (0.71 a 1.20) | 0.08 s |
 
-So 20 ms of round trip to the database added about 0.5 s to a suspend and to a resume. A request to a running actor paid 0.05 s. A suspend and a resume each make several database calls in a row, and each call pays the round trip. [Section 8.2](#s-when-a-dependency-is-down) has two outages of this database.
+Así que 20 ms de viaje de ida y vuelta a la base de datos agregaron unos 0.5 s a un suspend y a un resume. Una petición a un actor en ejecución pagó 0.05 s. Un suspend y un resume hacen cada uno varias llamadas de base de datos seguidas, y cada llamada paga el viaje de ida y vuelta. [La sección 8.2](#s-when-a-dependency-is-down) tiene dos caídas de esta base de datos.
 
-The rest of this part comes from the code and the documentation at the tag.
+El resto de esta parte viene del código y la documentación en el tag.
 
-- `ate-api-server` takes two connection strings: `--postgres-owner-connection-string` and `--postgres-read-write-connection-string`. The owner role runs migrations, and the read-write role serves requests. The default role names are `substrate_owner` and `substrate_readwrite`.
-- The repository includes an overlay for Cloud SQL through its proxy. Any other PostgreSQL service is yours to connect.
-- The Cloud SQL scaling guide of the project says that a connection pooler in transaction mode does not work. Its reason is a session that listens for worker changes {{docs}}. The code at the tag does not match that reason. The worker watch reads the `worker_outbox` table every 50 ms, and the advisory locks last for one transaction {{code}}. A run with a pooler is planned for the next edition. Until then, use session mode, or test transaction mode yourself.
-- The first replica of a new release migrates the schema, and no migration is rolled back. Take a backup before an upgrade, as [section 8.4](#s-upgrade-and-stale-advice) describes.
-- The largest public load report names Postgres as the limit. With 9,000 sandboxes in use, the database ran at 53 to 60 of 64 cores while the API servers were idle. That number is from an issue against a release candidate, and it is not our result.
+- `ate-api-server` toma dos connection strings: `--postgres-owner-connection-string` y `--postgres-read-write-connection-string`. El role owner corre migraciones, y el role read-write sirve peticiones. Los nombres de role por defecto son `substrate_owner` y `substrate_readwrite`.
+- El repositorio incluye un overlay para Cloud SQL a través de su proxy. Cualquier otro servicio PostgreSQL es tuyo para conectar.
+- La guía de escalado de Cloud SQL del proyecto dice que un connection pooler en modo transaction no funciona. Su razón es una sesión que escucha cambios de worker {{docs}}. El código en el tag no concuerda con esa razón. El watch de worker lee la tabla `worker_outbox` cada 50 ms, y los advisory locks duran una transacción {{code}}. Un run con un pooler está planeado para la próxima edición. Hasta entonces, usa modo session, o prueba el modo transaction tú mismo.
+- La primera réplica de un release nuevo migra el schema, y ninguna migración se revierte. Toma un backup antes de un upgrade, como describe [la sección 8.4](#s-upgrade-and-stale-advice).
+- El reporte de carga público más grande nombra a Postgres como el límite. Con 9,000 sandboxes en uso, la base de datos corrió a 53 a 60 de 64 cores mientras los API servers estaban en reposo. Ese número es de un issue contra un release candidate, y no es nuestro resultado.
 
-## A snapshot address has the atespace and the actor uid in it
+## Una dirección de snapshot tiene el atespace y el actor uid en ella
 
-A durable snapshot is a directory of objects under one prefix. The actor row stores the address.
+Un snapshot durable es un directorio de objetos bajo un prefijo. La fila del actor guarda la dirección.
 
 ```listing
-title: where the snapshot of my-counter-1 lives
+title: dónde vive el snapshot de my-counter-1
 source: capture/lab/B-lifecycle/23-actor-after-sync-suspend.yaml
 lang: yaml
-note: The snapshot entry after a synchronous suspend. The sandbox runtime attributes are cut.
+note: La entrada de snapshot después de un suspend síncrono. Los atributos del runtime de sandbox están recortados.
 ---
   snapshots:
   - actorTemplateUid: 71a3a39c-5f37-4d6e-937f-9c314fea7668
@@ -139,129 +139,129 @@ note: The snapshot entry after a synchronous suspend. The sandbox runtime attrib
   state: ACTOR_STATE_SUSPENDED
 ```
 
-Read the address from left to right: the snapshot location, `atespaces`, the atespace, `actors`, the actor uid, `snapshots`, and the snapshot uuid. A tag has its own prefix, with `tags` and the tag uid in place of the actor part. The path uses the uid, so a new actor with an old name never reads the snapshot of the deleted one.
+Lee la dirección de izquierda a derecha: la ubicación de snapshots, `atespaces`, el atespace, `actors`, el actor uid, `snapshots`, y el uuid del snapshot. Un tag tiene su propio prefijo, con `tags` y el tag uid en lugar de la parte del actor. La ruta usa el uid, así que un actor nuevo con un nombre viejo nunca lee el snapshot del borrado.
 
-On kind the bucket is rustfs, an S3-compatible server that runs as one pod in `ate-system`. The address still starts with `gs://`. The scheme names the location that the installer set, and the object store plugin decides which service receives the bytes. Do not read the scheme as proof that data went to Google Cloud.
+En kind el bucket es rustfs, un servidor compatible con S3 que corre como un pod en `ate-system`. La dirección aún empieza con `gs://`. El scheme nombra la ubicación que fijó el instalador, y el plugin de object store decide qué servicio recibe los bytes. No leas el scheme como prueba de que los datos fueron a Google Cloud.
 
-Two more facts come from the code and the documentation at the tag. An actor owns one durable snapshot at a time, and the next successful suspend releases the one before it. `ate-api-server` deletes the objects before it drops the row. A failure between the two steps leaves the row in `ACTOR_STATE_DELETING` with its objects gone, and a repeated delete finishes the work. It does not leave objects with no row.
+Dos hechos más vienen del código y la documentación en el tag. Un actor es dueño de un snapshot durable a la vez, y el siguiente suspend exitoso libera el anterior. `ate-api-server` borra los objetos antes de soltar la fila. Un fallo entre los dos pasos deja la fila en `ACTOR_STATE_DELETING` con sus objetos ya borrados, y un delete repetido termina el trabajo. No deja objetos sin fila.
 
-[Figure 8.1](#fig-8-1) puts the three places together.
+[La Figura 8.1](#fig-8-1) pone juntos los tres lugares.
 
 ```figure
 id: fig-8-1
 kind: structure
-title: the three places that hold an actor
-claim: Postgres holds the record of each actor, the bucket holds its durable snapshot, and the node disk holds a second copy for 30 minutes.
-caption: The cylinder is Postgres, the bucket is the object store, and the tray on the node is the node disk. The labels of each store give its names and the size we measured with 25 suspended actors. From capture/lab/C-resume-vs-size/20-storage-footprint.txt, capture/lab/C-resume-vs-size/23-storage-after-delete.txt, and the schema migration at v1.0.0.
+title: los tres lugares que sostienen un actor
+claim: Postgres sostiene el registro de cada actor, el bucket sostiene su snapshot durable, y el disco del nodo sostiene una segunda copia por 30 minutos.
+caption: El cilindro es Postgres, el bucket es el object store, y la bandeja en el nodo es el disco del nodo. Las etiquetas de cada store dan sus nombres y el tamaño que medimos con 25 actores suspendidos. De capture/lab/C-resume-vs-size/20-storage-footprint.txt, capture/lab/C-resume-vs-size/23-storage-after-delete.txt, y la migración de schema en v1.0.0.
 ```
 
-## What 25 suspended actors cost in disk
+## Cuánto cuestan 25 actores suspendidos en disco
 
-A snapshot with memory fidelity is as large as the memory that holds data in the actor. Our ballast actor holds random bytes, so every MiB holds data and it shows the worst case. The same actor with 500 MiB of zero bytes had a snapshot of 4.6 MiB on the node, as [section 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives) shows.
+Un snapshot con fidelidad de memoria es tan grande como la memoria que sostiene datos en el actor. Nuestro actor ballast sostiene bytes aleatorios, así que cada MiB sostiene datos y muestra el peor caso. El mismo actor con 500 MiB de bytes en cero tuvo un snapshot de 4.6 MiB en el nodo, como muestra [la sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives).
 
-**We measured** the disk use on an x86 server guest (24 vCPU, 47 GB, nested KVM), with one run and 25 suspended actors. Five actors each held 0, 50, 200, 500, and 1,000 MiB, which is 8,750 MiB in total.
+**Medimos** el uso de disco en un guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), con un run y 25 actores suspendidos. Cinco actores sostuvieron cada uno 0, 50, 200, 500, y 1,000 MiB, que son 8,750 MiB en total.
 
-| Place | With 25 suspended actors | After the 25 actors were deleted |
+| Lugar | Con 25 actores suspendidos | Después de borrar los 25 actores |
 |---|---|---|
-| Node, `/var/lib/ate/snapshots` | 8,801 MiB | 1 MiB |
-| Node, `/var/lib/ate/snapshot-cache` | 1,765 MiB | 1,765 MiB |
+| Nodo, `/var/lib/ate/snapshots` | 8,801 MiB | 1 MiB |
+| Nodo, `/var/lib/ate/snapshot-cache` | 1,765 MiB | 1,765 MiB |
 | Bucket, `ate-snapshots` | 10,824 MiB | 2,064 MiB |
 
-[The footprint chart in section 3.4](#fig-3-4c) shows the same numbers as bars.
+[La gráfica de footprint en la sección 3.4](#fig-3-4c) muestra los mismos números como barras.
 
-The node held one copy of each snapshot, 8,801 MiB for 8,750 MiB of actor memory. The bucket held the same data plus 2,064 MiB of golden snapshots, which stay as long as their templates exist. The snapshot cache did not shrink when the actors went away. `atelet` trims it on its own schedule.
+El nodo sostuvo una copia de cada snapshot, 8,801 MiB para 8,750 MiB de memoria de actor. El bucket sostuvo los mismos datos más 2,064 MiB de golden snapshots, que se quedan mientras existan sus templates. El cache de snapshots no se encogió cuando los actores se fueron. `atelet` lo recorta en su propio horario.
 
-The node copy is the part that people forget. After an asynchronous suspend, `atelet` keeps the files on the node for 30 minutes, as [section 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives) shows. Those files sit in a host directory that Kubernetes charges to no pod. A public issue reports a node that crossed its disk pressure threshold this way, after which the kubelet evicted the worker pods.
+La copia de nodo es la parte que la gente olvida. Después de un suspend asíncrono, `atelet` conserva los archivos en el nodo por 30 minutos, como muestra [la sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives). Esos archivos están en un directorio del host que Kubernetes le cobra a ningún pod. Un issue público reporta un nodo que cruzó su umbral de presión de disco de esta forma, después del cual el kubelet echó a los pods worker.
 
-**Our position:** size the node disk for the memory of every actor that can suspend on that node inside 30 minutes, plus the snapshot cache. Size the bucket for the memory of every suspended actor, plus one golden snapshot for each template. For memory fidelity, count the memory that holds data and add about 1 percent: our node held 8,801 MiB for 8,750 MiB. Keep free space above both numbers. A files-only snapshot is far smaller. For an actor with one small file in its volume, it was 44 KiB on the node and 48 KiB in the bucket.
+**Nuestra posición:** dimensiona el disco del nodo para la memoria de cada actor que pueda suspenderse en ese nodo dentro de 30 minutos, más el cache de snapshots. Dimensiona el bucket para la memoria de cada actor suspendido, más un golden snapshot por cada template. Para fidelidad de memoria, cuenta la memoria que sostiene datos y agrega cerca de 1 por ciento: nuestro nodo sostuvo 8,801 MiB para 8,750 MiB. Mantén espacio libre por encima de ambos números. Un snapshot files-only es mucho más pequeño. Para un actor con un archivo pequeño en su volumen, eran 44 KiB en el nodo y 48 KiB en el bucket.
 
-## A bucket outside the cluster, and what distance costs
+## Un bucket fuera del cluster, y lo que cuesta la distancia
 
-Every other run in this manual used a bucket in the cluster. For this part we moved the bucket out and added network delay. [Figure 8.1b](#fig-8-1b) shows every cycle.
+Cada otro run en este manual usó un bucket en el cluster. Para esta parte movimos el bucket afuera y agregamos retraso de red. [La Figura 8.1b](#fig-8-1b) muestra cada ciclo.
 
 ```figure
 id: fig-8-1b
 kind: chart
-title: a bucket outside the cluster, with 20 and 100 ms of added round trip
-claim: With 20 ms of added round trip, a resume of 1,000 MiB from the bucket took 10.2 s and not 4.8 s.
-caption: Read each panel left to right, from the bucket in the cluster to the bucket outside it with more delay. Each dot is one cycle, and a line joins the medians of one size. The steps on the horizontal axis are not to scale. From capture/lab/summary/object-store-x86.json.
+title: un bucket fuera del cluster, con 20 y 100 ms de viaje de ida y vuelta agregado
+claim: Con 20 ms de viaje de ida y vuelta agregado, un resume de 1,000 MiB desde el bucket tomó 10.2 s y no 4.8 s.
+caption: Lee cada panel de izquierda a derecha, del bucket en el cluster al bucket fuera de él con más retraso. Cada punto es un ciclo, y una línea une las medianas de un tamaño. Los pasos en el eje horizontal no están a escala. De capture/lab/summary/object-store-x86.json.
 ```
 
-**We measured** this on the second x86 server guest (16 vCPU, 23 GB), with five cycles for each cell unless the table says less. One cycle is a suspend with `--mode sync`, a wait until the node copy is gone, and one request. `atelet` ran with an upload delay of 3 s and a detach delay of 10 s, for these runs only. The outside bucket was rustfs in a container on the same guest, outside the kind network. We added the delay with `tc netem`, and a connection from a node then took 20.3 and 100.4 ms. All 49 requests returned 200.
+**Medimos** esto en el segundo guest de servidor x86 (16 vCPU, 23 GB), con cinco ciclos para cada celda a menos que la tabla diga menos. Un ciclo es un suspend con `--mode sync`, una espera hasta que la copia de nodo desaparezca, y una petición. `atelet` corrió con un retraso de subida de 3 s y un retraso de detach de 10 s, solo para estos runs. El bucket externo era rustfs en un contenedor en el mismo guest, fuera de la red de kind. Agregamos el retraso con `tc netem`, y una conexión desde un nodo tomó entonces 20.3 y 100.4 ms. Las 49 peticiones devolvieron 200.
 
-| Bucket | Added round trip | Data in memory | Synchronous suspend, median (range) | Resume from the bucket, median (range) |
+| Bucket | Viaje de ida y vuelta agregado | Datos en memoria | Suspend síncrono, mediana (rango) | Resume desde el bucket, mediana (rango) |
 |---|---|---|---|---|
-| In the cluster | none | 0 MiB | 0.52 s (0.44 to 0.55) | 0.25 s (0.22 to 0.28) |
-| In the cluster | none | 200 MiB | 2.07 s (1.83 to 2.21) | 1.04 s (0.91 to 1.09) |
-| In the cluster | none | 1,000 MiB | 6.44 s (5.32 to 7.11) | 4.50 s (4.49 to 4.84) |
-| Outside | none | 0 MiB | 0.47 s (0.45 to 0.55) | 0.25 s (0.22 to 0.34) |
-| Outside | none | 200 MiB | 2.14 s (1.84 to 2.31) | 1.08 s (1.03 to 1.10) |
-| Outside | none | 1,000 MiB | 7.09 s (5.80 to 7.23) | 4.79 s (4.54 to 4.95) |
-| Outside | 20 ms | 0 MiB | 0.66 s (0.61 to 0.76) | 0.37 s (0.35 to 0.45) |
-| Outside | 20 ms | 200 MiB | 2.70 s (2.44 to 2.81) | 2.50 s (2.49 to 2.71) |
-| Outside | 20 ms | 1,000 MiB, 4 cycles | 8.39 s (7.17 to 8.90) | 10.24 s (9.62 to 10.87) |
-| Outside | 100 ms | 0 MiB | 1.53 s (1.41 to 1.59) | 0.94 s (0.86 to 1.06) |
+| En el cluster | ninguno | 0 MiB | 0.52 s (0.44 a 0.55) | 0.25 s (0.22 a 0.28) |
+| En el cluster | ninguno | 200 MiB | 2.07 s (1.83 a 2.21) | 1.04 s (0.91 a 1.09) |
+| En el cluster | ninguno | 1,000 MiB | 6.44 s (5.32 a 7.11) | 4.50 s (4.49 a 4.84) |
+| Afuera | ninguno | 0 MiB | 0.47 s (0.45 a 0.55) | 0.25 s (0.22 a 0.34) |
+| Afuera | ninguno | 200 MiB | 2.14 s (1.84 a 2.31) | 1.08 s (1.03 a 1.10) |
+| Afuera | ninguno | 1,000 MiB | 7.09 s (5.80 a 7.23) | 4.79 s (4.54 a 4.95) |
+| Afuera | 20 ms | 0 MiB | 0.66 s (0.61 a 0.76) | 0.37 s (0.35 a 0.45) |
+| Afuera | 20 ms | 200 MiB | 2.70 s (2.44 a 2.81) | 2.50 s (2.49 a 2.71) |
+| Afuera | 20 ms | 1,000 MiB, 4 ciclos | 8.39 s (7.17 a 8.90) | 10.24 s (9.62 a 10.87) |
+| Afuera | 100 ms | 0 MiB | 1.53 s (1.41 a 1.59) | 0.94 s (0.86 a 1.06) |
 
-Three results come out of the table. Moving the bucket out of the cluster, with no delay, changed little. A round trip of 20 ms more than doubled the resume at 200 and at 1,000 MiB, and the suspend grew less. At 100 ms even an actor with no data paid: its resume went from 0.25 s to 0.94 s.
+Tres resultados salen de la tabla. Mover el bucket fuera del cluster, sin retraso, cambió poco. Un viaje de ida y vuelta de 20 ms más que duplicó el resume a 200 y a 1,000 MiB, y el suspend creció menos. A 100 ms hasta un actor sin datos pagó: su resume pasó de 0.25 s a 0.94 s.
 
-Read the limits before you use these numbers. The bucket ran on the same guest, so the delay was emulated, and the bucket shared one disk and one CPU with the node. Bandwidth was not limited. Two cells at 100 ms were missing in that run, and the next part has them. The fifth cycle of 1,000 MiB at 20 ms is still missing. The next part also moves the bucket to another machine.
+Lee los límites antes de usar estos números. El bucket corrió en el mismo guest, así que el retraso fue emulado, y el bucket compartió un disco y una CPU con el nodo. El ancho de banda no estaba limitado. Dos celdas a 100 ms faltaron en ese run, y la siguiente parte las tiene. El quinto ciclo de 1,000 MiB a 20 ms aún falta. La siguiente parte también mueve el bucket a otra máquina.
 
-**Our position:** measure the round trip from your nodes to your bucket before you promise a resume time. Keep the bucket in the region of the cluster. An actor that must wake fast needs its node copy. Set the detach delay to the longest idle time of that actor, as [section 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives) describes.
+**Nuestra posición:** mide el viaje de ida y vuelta desde tus nodos a tu bucket antes de prometer un tiempo de resume. Mantén el bucket en la región del cluster. Un actor que debe despertar rápido necesita su copia de nodo. Fija el retraso de detach al tiempo inactivo más largo de ese actor, como describe [la sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives).
 
-## A bucket on another machine
+## Un bucket en otra máquina
 
-We then put the bucket on another machine. [Figure 8.1c](#fig-8-1c) shows every cycle.
+Luego pusimos el bucket en otra máquina. [La Figura 8.1c](#fig-8-1c) muestra cada ciclo.
 
 ```figure
 id: fig-8-1c
 kind: chart
-title: a bucket on another guest, with TLS, a rate limit, and added delay
-claim: With the bucket on another guest, a request to an actor of 1,000 MiB got a 504 after 10 s and its first 200 after 12 s.
-caption: Read each panel left to right, from the plain path to the paths with a limit. Each dot is one cycle, a short line is the median of a group, and the number above a group is the MiB of data. The vertical scale grows by ten at each step. From capture/lab/summary/remote-store-x86.json.
+title: un bucket en otro guest, con TLS, un rate limit, y retraso agregado
+claim: Con el bucket en otro guest, una petición a un actor de 1,000 MiB recibió 504 a los 10 s y su primer 200 a los 12 s.
+caption: Lee cada panel de izquierda a derecha, de la ruta simple a las rutas con un límite. Cada punto es un ciclo, una línea corta es la mediana de un grupo, y el número arriba de un grupo son los MiB de datos. La escala vertical crece por diez en cada paso. De capture/lab/summary/remote-store-x86.json.
 ```
 
-**We measured** this on the second x86 server guest (16 vCPU, 23 GB), with five cycles for each cell unless the table says less. The bucket was rustfs in a container on another guest of the same server.
+**Medimos** esto en el segundo guest de servidor x86 (16 vCPU, 23 GB), con cinco ciclos para cada celda a menos que la tabla diga menos. El bucket era rustfs en un contenedor en otro guest del mismo servidor.
 
-The method was the one above, with one change. When a request returned 504, the client sent it again each second until the first 200, and it sent no `revert`. So the last column is an upper value, about 1 s coarse. All 51 cycles ended with 200 and the right count.
+El método fue el de arriba, con un cambio. Cuando una petición devolvió 504, el cliente la envió de nuevo cada segundo hasta el primer 200, y no envió ningún `revert`. Así que la última columna es un valor superior, con una coarsez de unos 1 s. Los 51 ciclos terminaron con 200 y el conteo correcto.
 
-The path decides every number here. The two guests reach each other through the user-mode network of the hypervisor. A connection from a node took 0.7 to 1.8 ms in five tries. A copy of 300 MiB took 3.9 s up and 4.5 s down, which includes about 1 s to start the client. That is about 100 MiB each second.
+La ruta decide cada número aquí. Los dos guests se llegan a través de la red en modo usuario del hypervisor. Una conexión desde un nodo tomó 0.7 a 1.8 ms en cinco intentos. Una copia de 300 MiB tomó 3.9 s subida y 4.5 s bajada, lo que incluye unos 1 s para iniciar el cliente. Eso son unos 100 MiB por segundo.
 
-| Path to the bucket | Data in memory | Synchronous suspend, median (range) | First answer | Request to the first 200, median (range) |
+| Ruta al bucket | Datos en memoria | Suspend síncrono, mediana (rango) | Primera respuesta | Petición al primer 200, mediana (rango) |
 |---|---|---|---|---|
-| Plain HTTP | 0 MiB | 0.49 s (0.47 to 0.56) | 200 | 0.28 s (0.26 to 0.30) |
-| Plain HTTP | 200 MiB | 3.07 s (3.00 to 3.15) | 200 | 2.64 s (2.63 to 2.68) |
-| Plain HTTP | 1,000 MiB | 13.10 s (11.73 to 14.06) | 504 after 10.05 s, 5 of 5 | 12.15 s (11.44 to 12.45) |
-| TLS | 0 MiB | 0.48 s (0.46 to 0.52) | 200 | 0.26 s (0.25 to 0.32) |
-| TLS | 200 MiB | 4.96 s (4.64 to 5.01) | 200 | 2.54 s (2.48 to 2.61) |
-| TLS | 1,000 MiB | 20.78 s (20.12 to 22.35) | 504, 5 of 5 | 12.45 s (12.24 to 12.72) |
-| Plain HTTP, limited to 100 Mbit/s | 200 MiB | 18.63 s (18.42 to 18.90) | 504, 5 of 5 | 18.06 s (17.90 to 18.20) |
-| Plain HTTP, limited to 20 Mbit/s | 200 MiB | 88.50 s (88.32 to 88.55) | 504, 5 of 5 | 87.80 s (87.79 to 87.86) |
-| Plain HTTP, 100 ms added | 0 MiB | 1.54 s (1.35 to 1.79) | 200 | 1.98 s (1.46 to 2.15) |
-| Plain HTTP, 100 ms added | 200 MiB | 107.4 s (106.8 to 107.6) | 504, 5 of 5 | 55.1 s (54.7 to 55.2) |
-| Plain HTTP, 100 ms added | 1,000 MiB, 1 cycle | 424.2 s | 504 | 213.4 s |
+| HTTP simple | 0 MiB | 0.49 s (0.47 a 0.56) | 200 | 0.28 s (0.26 a 0.30) |
+| HTTP simple | 200 MiB | 3.07 s (3.00 a 3.15) | 200 | 2.64 s (2.63 a 2.68) |
+| HTTP simple | 1,000 MiB | 13.10 s (11.73 a 14.06) | 504 después de 10.05 s, 5 de 5 | 12.15 s (11.44 a 12.45) |
+| TLS | 0 MiB | 0.48 s (0.46 a 0.52) | 200 | 0.26 s (0.25 a 0.32) |
+| TLS | 200 MiB | 4.96 s (4.64 a 5.01) | 200 | 2.54 s (2.48 a 2.61) |
+| TLS | 1,000 MiB | 20.78 s (20.12 a 22.35) | 504, 5 de 5 | 12.45 s (12.24 a 12.72) |
+| HTTP simple, limitado a 100 Mbit/s | 200 MiB | 18.63 s (18.42 a 18.90) | 504, 5 de 5 | 18.06 s (17.90 a 18.20) |
+| HTTP simple, limitado a 20 Mbit/s | 200 MiB | 88.50 s (88.32 a 88.55) | 504, 5 de 5 | 87.80 s (87.79 a 87.86) |
+| HTTP simple, 100 ms agregados | 0 MiB | 1.54 s (1.35 a 1.79) | 200 | 1.98 s (1.46 a 2.15) |
+| HTTP simple, 100 ms agregados | 200 MiB | 107.4 s (106.8 a 107.6) | 504, 5 de 5 | 55.1 s (54.7 a 55.2) |
+| HTTP simple, 100 ms agregados | 1,000 MiB, 1 ciclo | 424.2 s | 504 | 213.4 s |
 
-Four results come out of the table.
+Cuatro resultados salen de la tabla.
 
-- **Another machine costs more than another container.** With no shaping, 200 MiB resumed in 2.64 s, against 1.08 s with the bucket on the same guest. 1,000 MiB took 12.15 s against 4.79 s.
-- **A resume that passes 10 s returns 504 first.** In 26 of these 51 cycles the first answer was a 504 after 10.05 s. The resume went on, and a later request returned 200 with the state. [Section 4.4](#s-request-parking) explains the limit.
-- **Bandwidth sets the time once the snapshot is large.** At 20 Mbit/s, 200 MiB took 88 s in each direction. That is close to the size divided by the rate.
-- **A synchronous suspend has no fixed limit while data moves.** One suspend ran 424 s and succeeded.
+- **Otra máquina cuesta más que otro contenedor.** Sin shaping, 200 MiB resumió en 2.64 s, contra 1.08 s con el bucket en el mismo guest. 1,000 MiB tomó 12.15 s contra 4.79 s.
+- **Un resume que pasa 10 s devuelve 504 primero.** En 26 de estos 51 ciclos la primera respuesta fue un 504 después de 10.05 s. El resume siguió, y una petición posterior devolvió 200 con el estado. [La sección 4.4](#s-request-parking) explica el límite.
+- **El ancho de banda fija el tiempo cuando el snapshot es grande.** A 20 Mbit/s, 200 MiB tomó 88 s en cada dirección. Eso está cerca del tamaño dividido por la tasa.
+- **Un suspend síncrono no tiene límite fijo mientras los datos se mueven.** Un suspend corrió 424 s y tuvo éxito.
 
-Do not read the rows with 100 ms as the rows of a real link. On this path, the same copy of 300 MiB took 55 s in each direction with the delay, which is about 5.5 MiB each second. The user-mode network passes each connection through a process on the host, and delay cut its rate by a factor of about 18. We did not measure a real link with 100 ms, so we cannot give its numbers.
+No leas las filas con 100 ms como las filas de un enlace real. En esta ruta, la misma copia de 300 MiB tomó 55 s en cada dirección con el retraso, lo que son unos 5.5 MiB por segundo. La red en modo usuario pasa cada conexión a través de un proceso en el host, y el retraso cortó su tasa por un factor de unos 18. No medimos un enlace real con 100 ms, así que no podemos dar sus números.
 
-**We measured** the two cells that the earlier run missed, with the method of that run and five cycles each. The bucket was in a container on the same guest, with 100 ms added. At 200 MiB the synchronous suspend took a median of 7.17 s (5.26 to 8.43). The request took 8.74 s (6.98 to 12.83) to its first 200. At 1,000 MiB the suspend took 14.17 s (12.89 to 14.66), and the request took 16.16 s (16.05 to 16.47). Six of these ten requests got a 504 first.
+**Medimos** las dos celdas que el run anterior perdió, con el método de ese run y cinco ciclos cada una. El bucket estaba en un contenedor en el mismo guest, con 100 ms agregados. A 200 MiB el suspend síncrono tomó una mediana de 7.17 s (5.26 a 8.43). La petición tomó 8.74 s (6.98 a 12.83) a su primer 200. A 1,000 MiB el suspend tomó 14.17 s (12.89 a 14.66), y la petición tomó 16.16 s (16.05 a 16.47). Seis de estas diez peticiones recibieron un 504 primero.
 
-So the same 200 MiB with the same delay took 8.74 s on one path and 55.1 s on the other.
+Así que los mismos 200 MiB con el mismo retraso tomaron 8.74 s en una ruta y 55.1 s en la otra.
 
-### TLS to the bucket
+### TLS al bucket
 
-Substrate v1.0.0 has no install setting for the CA of a bucket. **The code** builds the client of the object store plugin from the default configuration of the AWS SDK {{code}}. That SDK reads the variable `AWS_CA_BUNDLE`. So we gave the plugin a CA with a patch.
+Substrate v1.0.0 no tiene ajuste de instalación para la CA de un bucket. **El código** construye el cliente del plugin de object store desde la configuración por defecto del SDK de AWS {{code}}. Ese SDK lee la variable `AWS_CA_BUNDLE`. Así que le dimos al plugin una CA con un parche.
 
 ```listing
-title: the patch that gives the object store plugin a CA
+title: el parche que le da una CA al plugin de object store
 source: capture/lab/X-remote-store-pg/_scripts/x1-store.sh
 lang: bash
-note: Four lines of the script of the run. One line is left out, and the patch line is cut in its middle. The patch adds a volume, a mount, and one variable to the plugin container.
+note: Cuatro líneas del script del run. Una línea está fuera, y la línea del parche está cortada en su medio. El parche agrega un volumen, un mount, y una variable al contenedor del plugin.
 ---
   kc -n ate-system create configmap x-store-ca --from-file=ca.crt=$HOME/x/tls/ca.crt --dry-run=client -o yaml | kc apply -f - >> 11-patches.log 2>&1
   for w in ds/atelet deploy/ate-api-server; do
@@ -270,28 +270,28 @@ note: Four lines of the script of the run. One line is left out, and the patch l
     kc -n ate-system patch $w --type=json -p "[{\"op\":\"add\",\"path\":\"/spec/template/spec/volumes/-\",\"value\":{\"name\":\"x-store-ca\",\"configMap\":{\"name\":\"x-store-ca\"}}},…{\"op\":\"add\",\"path\":\"/spec/template/spec/initContainers/$i/env/-\",\"value\":{\"name\":\"AWS_CA_BUNDLE\",\"value\":\"/x-store-ca/ca.crt\"}}]" >> 11-patches.log 2>&1
 ```
 
-In the script, `kc` is `kubectl` with the kubeconfig of the cluster. The plugin runs in `atelet` and in `ate-api-server`, so the patch goes to both.
+En el script, `kc` es `kubectl` con el kubeconfig del cluster. El plugin corre en `atelet` y en `ate-api-server`, así que el parche va a ambos.
 
-**We measured** the result on the same guest. A client with the CA completed a handshake with TLS 1.3, and `curl` without the CA stopped with exit code 60. In the table, TLS cost time in the suspend only. A suspend of 200 MiB took 4.96 s against 3.07 s, and one of 1,000 MiB took 20.78 s against 13.10 s. The resume times stayed inside the range of the plain path.
+**Medimos** el resultado en el mismo guest. Un cliente con la CA completó un handshake con TLS 1.3, y `curl` sin la CA paró con código de salida 60. En la tabla, TLS costó tiempo solo en el suspend. Un suspend de 200 MiB tomó 4.96 s contra 3.07 s, y uno de 1,000 MiB tomó 20.78 s contra 13.10 s. Los tiempos de resume se mantuvieron dentro del rango de la ruta simple.
 
-**Our position:** treat this patch as your own change, and check it after each `ate-setup deploy` and each upgrade. The installer does not know the variable, so a new deploy can write the container without it.
+**Nuestra posición:** trata este parche como tu propio cambio, y revisarlo después de cada `ate-setup deploy` y cada upgrade. El instalador no conoce la variable, así que un deploy nuevo puede escribir el contenedor sin ella.
 
-## Coming next
+## Lo que viene
 
-Our object store was rustfs in every run. It ran in the cluster, in a container on the same guest, and on another guest of the same server. Our outside Postgres ran on the same guest and on another guest. The next edition adds Google Cloud Storage, Amazon S3, and a real link with 100 ms of delay. It also adds a managed database, a Postgres restore, and a bucket restore. [Coming in the next edition](#s-next-edition) has the full list.
+Nuestro object store fue rustfs en cada run. Corrió en el cluster, en un contenedor en el mismo guest, y en otro guest del mismo servidor. Nuestro Postgres externo corrió en el mismo guest y en otro guest. La próxima edición agrega Google Cloud Storage, Amazon S3, y un enlace real con 100 ms de retraso. También agrega una base de datos gestionada, un restore de Postgres, y un restore de bucket. [Lo que viene en la próxima edición](#s-next-edition) tiene la lista completa.
 
-Until those runs, we give no tested backup procedure. Two backups at the same clock time are not one consistent backup. A suspend or a delete between them leaves rows and objects out of step.
+Hasta esos runs, no damos ningún procedimiento de backup probado. Dos backups a la misma hora del reloj no son un backup consistente. Un suspend o un delete entre ellos deja filas y objetos fuera de sincronía.
 
 ```takeaways
-- List actors with `kubectl ate get actor`, because Kubernetes holds no actor object.
-- Back up Postgres and the bucket together, and restore them together.
-- Replace the bundled single-replica Postgres before people depend on the cluster.
-- Read the atespace and the actor uid from `snapshotUri` when you look for a snapshot in the bucket.
-- Size node disk for the memory of all actors that suspend there in 30 minutes.
-- Run `setup.sql` in one transaction when you prepare an outside Postgres.
-- Measure the round trip from your nodes to the bucket before you promise a resume time.
-- Send a request again after a 504 on a resume from a far bucket, and send no revert.
-- Give the object store plugin a CA with `AWS_CA_BUNDLE`, because the install has no setting for it.
+- Lista actores con `kubectl ate get actor`, porque Kubernetes no guarda ningún objeto actor.
+- Haz backup de Postgres y del bucket juntos, y restaurarlos juntos.
+- Reemplaza el Postgres incluido de una réplica antes de que la gente dependa del cluster.
+- Lee el atespace y el actor uid desde `snapshotUri` cuando busques un snapshot en el bucket.
+- Dimensiona el disco del nodo para la memoria de todos los actores que suspendan ahí en 30 minutos.
+- Ejecuta `setup.sql` en una transacción cuando prepares un Postgres externo.
+- Mide el viaje de ida y vuelta desde tus nodos al bucket antes de prometer un tiempo de resume.
+- Reenvía una petición después de un 504 en un resume desde un bucket lejano, y no envíes revert.
+- Dale al plugin de object store una CA con `AWS_CA_BUNDLE`, porque la instalación no tiene ajuste para ello.
 ```
 
 Sources: capture/lab/summary/external-postgres-x86.json, capture/lab/summary/object-store-x86.json, capture/lab/U-pg-upgrade-scale/10-extpg-install/steps.tsv, capture/lab/U-pg-upgrade-scale/10-extpg-install/20-pg-setup-attempt2-no-transaction.log, capture/lab/U-pg-upgrade-scale/10-extpg-install/20-pg-setup.log, capture/lab/U-pg-upgrade-scale/10-extpg-install/29-deploy-diff.txt, capture/lab/U-pg-upgrade-scale/10-extpg-install/31-api-server-log-db-not-provisioned.txt, capture/lab/U-pg-upgrade-scale/10-extpg-install/30-deploy-attempt2-db-not-provisioned.log, capture/lab/U-pg-upgrade-scale/10-extpg-install/41-ate-system-objects.txt, capture/lab/U-pg-upgrade-scale/10-extpg-install/43-pg-connections-and-tables.txt, capture/lab/T-drain-store/90-store-cycles.tsv, capture/lab/T-drain-store/83-netem-rtt.txt, capture/lab/T-drain-store/82-atelet-args-patched.txt, capture/lab/summary/validation-memory-x86.json, capture/lab/summary/validation-fidelity-x86.json, capture/lab/A-quickstart/60-state.log, capture/lab/B-lifecycle/23-actor-after-sync-suspend.yaml, capture/lab/C-resume-vs-size/20-storage-footprint.txt, capture/lab/C-resume-vs-size/23-storage-after-delete.txt, capture/lab/summary/footprint-x86.json, capture/lab/K-kagent/inventory/workloads.txt (the PostgreSQL Deployment); go/core/pkg/install/bundled_postgres.yaml at kagent v1.0.0 (the trust setting); cmd/ateapi/main.go (the Postgres flags), docs/dev/cloud-sql-scaling-guide.md and issue #3702 (the load report); cmd/ateapi/internal/store/atepg/migrations/000001_initial.sql (the tables), cmd/ateapi/internal/store/atepg/lease.go (the lease), manifests/ate-install/postgres/postgres.yaml (replicas, image, volume claim), manifests/ate-install/ate-api-server.yaml (replicas) and manifests/ate-install/kind/ at v1.0.0; docs/guides/postgres.md, docs/guides/node-storage.md and docs/reference/api-guide.md (snapshot layout, delete order) at v1.0.0; issue #3101 (disk pressure from node-local snapshots)., capture/lab/summary/remote-store-x86.json, capture/lab/summary/remote-postgres-x86.json, capture/lab/X-remote-store-pg/22-store-cycles.tsv, capture/lab/X-remote-store-pg/13-path.txt, capture/lab/X-remote-store-pg/19-tls-store-check.txt, capture/lab/X-remote-store-pg/_scripts/x1-store.sh, capture/lab/X-remote-store-pg/40-pg-install/steps.tsv, capture/lab/X-remote-store-pg/40-pg-install/30-pg-setup.log, capture/lab/X-remote-store-pg/40-pg-install/10-pg-reach.txt, capture/lab/X-remote-store-pg/40-pg-install/51-ate-system-objects.txt, capture/lab/X-remote-store-pg/50-pg-tests/05-pg-round-trip.txt, capture/lab/X-remote-store-pg/50-pg-tests/11-cycles-delay0.tsv, capture/lab/X-remote-store-pg/50-pg-tests/11-cycles-delay20.tsv, capture/lab/X-remote-store-pg/50-pg-tests/12-running-requests-delay0.tsv, capture/lab/X-remote-store-pg/50-pg-tests/12-running-requests-delay20.tsv

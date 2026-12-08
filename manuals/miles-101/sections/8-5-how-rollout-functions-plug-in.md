@@ -1,49 +1,49 @@
-# How rollout functions plug in
+# Cómo se conectan las rollout functions
 
-> Generate, reward, filter, and loss functions plug into Miles by an import path, so a new recipe changes code without a fork.
+> Las funciones de generate, reward, filter y loss se conectan a Miles por una ruta de importación, así que una receta nueva cambia código sin un fork.
 
-Every RL recipe changes something: how answers are generated, how they are scored, which groups the trainer keeps. If each change needed a fork, every team would carry its own copy of Miles. Miles avoids that with a set of flags that each take a Python import path.
+Cada receta de RL cambia algo: cómo se generan las respuestas, cómo se puntúan, qué grupos conserva el entrenador. Si cada cambio requiriera un fork, cada equipo cargaría su propia copia de Miles. Miles evita eso con un conjunto de flags que cada uno toma una ruta de importación de Python.
 
-When you finish this section, you can explain where a custom function plugs into a step, and choose the smallest hook for your change.
+Al terminar esta sección puedes explicar dónde se conecta una función personalizada a un paso. También puedes elegir el hook más pequeño para tu cambio.
 
-## How a path becomes a function
+## Cómo una ruta se convierte en función
 
-Each of these flags takes a path like `my_package.my_module.my_function`. Miles imports the module and takes the function from it. Miles also checks a small registry first, but only its own tests fill that registry.
+Cada una de estas flags toma una ruta como `my_package.my_module.my_function`. Miles importa el módulo y toma la función de él. Miles también revisa primero un pequeño registro, pero solo sus propias pruebas llenan ese registro.
 
-So your function lives in your own file, outside the Miles source. Mount the file into the container, or install it as a package, and pass its path.
+Así que tu función vive en tu propio archivo, fuera del código fuente de Miles. Monta el archivo dentro del contenedor, o instálalo como paquete, y pasa su ruta.
 
-## The hooks, in the order a step uses them
+## Los hooks, en el orden en que un paso los usa
 
-| Hook | Flag | What your function does |
+| Hook | Flag | Qué hace tu función |
 |---|---|---|
-| Rollout | `--rollout-function-path` | replaces the whole rollout of a step |
-| Generate | `--custom-generate-function-path` | generates the answer for one sample, inside the default rollout |
-| Reward | `--custom-rm-path` | scores one sample |
-| Group filter | `--dynamic-sampling-filter-path` | keeps or drops the answers of one prompt as a group |
-| Buffer filter | `--buffer-filter-path` | selects the groups that leave the buffer |
-| Sample filter | `--rollout-sample-filter-path` | decides which samples take part in the loss |
-| Data buffer | `--custom-async-data-buffer-path` | replaces the buffer of finished groups in fully async mode |
-| Loss | `--custom-loss-function-path`, with `--loss-type custom_loss` | computes the loss |
+| Rollout | `--rollout-function-path` | reemplaza todo el rollout de un paso |
+| Generate | `--custom-generate-function-path` | genera la respuesta para una muestra, dentro del rollout por defecto |
+| Reward | `--custom-rm-path` | puntúa una muestra |
+| Group filter | `--dynamic-sampling-filter-path` | conserva o descarta las respuestas de un prompt como grupo |
+| Buffer filter | `--buffer-filter-path` | selecciona los grupos que salen del buffer |
+| Sample filter | `--rollout-sample-filter-path` | decide qué muestras participan en la loss |
+| Data buffer | `--custom-async-data-buffer-path` | reemplaza el buffer de grupos terminados en modo fully async |
+| Loss | `--custom-loss-function-path`, con `--loss-type custom_loss` | computa la loss |
 
-## Use the smallest hook
+## Usa el hook más pequeño
 
-Each hook down the table replaces less of Miles. Pick the lowest one that covers your change:
+Cada hook más abajo en la tabla reemplaza menos de Miles. Elige el más bajo que cubra tu cambio:
 
-- A new scoring rule needs only the reward hook.
-- A multi-turn or tool-calling agent needs the generate hook. [Section 3.3](#s-train-an-agent) shows the built-in ones.
-- A DAPO-style filter needs only the group filter. Miles has one built in that drops groups where every answer got the same reward.
-- Replace the whole rollout only when the step itself changes shape.
+- Una regla de puntuación nueva solo necesita el hook de reward.
+- Un agente multi-turn o de tool calls necesita el hook de generate. [La sección 3.3](#s-train-an-agent) muestra los integrados.
+- Un filtro estilo DAPO solo necesita el group filter. Miles tiene uno integrado que descarta grupos donde todas las respuestas obtuvieron el mismo reward.
+- Reemplaza todo el rollout solo cuando el paso mismo cambia de forma.
 
-A smaller hook keeps the rest of Miles working for you: batching, the metrics, and the gap checks. Partial rollout keeps working only when the generate function supports it. The built-in multi-turn and agent generate functions do not, as [section 4.2](#s-handle-long-responses) shows.
+Un hook más pequeño deja el resto de Miles trabajando para ti: el batching, las métricas y las revisiones de brecha. El partial rollout sigue funcionando solo cuando la generate function lo soporta. Las generate functions multi-turn y de agente integradas no lo hacen, como muestra [la sección 4.2](#s-handle-long-responses).
 
-## Fork only when no hook fits
+## Haz fork solo cuando ningún hook sirva
 
-Some teams fork Miles or slime to add a hook that does not exist yet. The Miles issue tracker shows that pattern: a contributor fork with a regression test, then an issue. If you fork, keep the change small and send it back, so that your fork does not drift from the main line.
+Algunos equipos hace fork de Miles o de slime para agregar un hook que aún no existe. El rastreador de issues de Miles muestra ese patrón: un fork de contribuidor con una prueba de regresión, luego un issue. Si haces fork, mantén el cambio pequeño y envíalo de vuelta. Así tu fork no se aleja de la línea principal.
 
 ```takeaways
-- Write a custom function in your own file, and pass its import path.
-- Use the smallest hook that covers your change.
-- Fork only to add a hook, and send the hook back.
+- Escribe una función personalizada en tu propio archivo, y pasa su ruta de importación.
+- Usa el hook más pequeño que cubra tu cambio.
+- Haz fork solo para agregar un hook, y envíalo de vuelta.
 ```
 
 Sources: Miles function registry, rollout, reward, filter, data buffer, and loss arguments at main 08752a12; Miles issues 4238 and 3714 with their contributor forks.

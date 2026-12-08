@@ -1,8 +1,8 @@
-title: the same caps again, with three seeds
+title: los mismos límites otra vez, con tres seeds
 source: manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md
 lines: 144-147
 lang: text
-note: The single kit run against a sweep with seeds 1, 2 and 3 on the same machine.
+note: La run única del kit frente a un barrido con seeds 1, 2 y 3 en la misma máquina.
 ---
 | Cap | Single kit run, median TTFT | Three seeds, median TTFT (lowest to highest) |
 |---|---|---|

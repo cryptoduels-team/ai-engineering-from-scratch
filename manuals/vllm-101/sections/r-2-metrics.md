@@ -1,49 +1,49 @@
-# Metrics
+# Métricas
 
-> This page lists the vLLM metrics the manual uses and the page that uses each one.
+> Esta página lista las métricas de vLLM que usa el manual y la página que usa cada una.
 
-Use this page to find a metric that a section names.
+Usa esta página para encontrar una métrica que nombre una sección.
 
-vLLM exports the metrics at `/metrics` in the Prometheus format. Every name starts with `vllm:`.
+vLLM exporta las métricas en `/metrics` en el formato de Prometheus. Cada nombre empieza con `vllm:`.
 
-Every counter shows on `/metrics` with a `_total` suffix, as these tables list it.
+Cada contador aparece en `/metrics` con el sufijo `_total`, como las lista estas tablas.
 
-## Load and memory
+## Carga y memoria
 
-| Metric | Type | What it counts | Page |
+| Métrica | Tipo | Qué cuenta | Página |
 |---|---|---|---|
-| `vllm:num_requests_running` | gauge | requests that the engine works on now | [health](#s-check-that-the-server-is-healthy) |
-| `vllm:num_requests_waiting` | gauge | requests in the queue | [health](#s-check-that-the-server-is-healthy) |
-| `vllm:kv_cache_usage_perc` | gauge | the share of the KV cache in use, from 0 to 1 | [health](#s-check-that-the-server-is-healthy) |
-| `vllm:num_preemptions_total` | counter | requests stopped to free blocks | [troubleshooting](#s-troubleshoot-by-symptom) |
+| `vllm:num_requests_running` | gauge | las peticiones en las que el engine trabaja ahora | [salud](#s-check-that-the-server-is-healthy) |
+| `vllm:num_requests_waiting` | gauge | las peticiones en la cola | [salud](#s-check-that-the-server-is-healthy) |
+| `vllm:kv_cache_usage_perc` | gauge | la parte de la caché KV en uso, de 0 a 1 | [salud](#s-check-that-the-server-is-healthy) |
+| `vllm:num_preemptions_total` | counter | peticiones detenidas para liberar bloques | [troubleshooting](#s-troubleshoot-by-symptom) |
 
-## Latency
+## Latencia
 
-| Metric | Type | What it counts |
+| Métrica | Tipo | Qué cuenta |
 |---|---|---|
-| `vllm:time_to_first_token_seconds` | histogram | the time from arrival to the first token |
-| `vllm:inter_token_latency_seconds` | histogram | the time between two tokens of one request |
-| `vllm:request_time_per_output_token_seconds` | histogram | the mean time for each output token of a request |
-| `vllm:request_queue_time_seconds` | histogram | the time a request waited before it ran |
+| `vllm:time_to_first_token_seconds` | histograma | el tiempo desde la llegada hasta el primer token |
+| `vllm:inter_token_latency_seconds` | histograma | el tiempo entre dos tokens de una petición |
+| `vllm:request_time_per_output_token_seconds` | histograma | el tiempo medio por cada token de salida de una petición |
+| `vllm:request_queue_time_seconds` | histograma | el tiempo que esperó una petición antes de correr |
 
-## Cache and tokens
+## Caché y tokens
 
-| Metric | Type | What it counts | Page |
+| Métrica | Tipo | Qué cuenta | Página |
 |---|---|---|---|
-| `vllm:prefix_cache_queries_total` | counter | prompt tokens looked up in the prefix cache | [troubleshooting](#s-troubleshoot-by-symptom) |
-| `vllm:prefix_cache_hits_total` | counter | prompt tokens found in the prefix cache | [troubleshooting](#s-troubleshoot-by-symptom) |
-| `vllm:prompt_tokens_total` | counter | prompt tokens processed | |
-| `vllm:generation_tokens_total` | counter | output tokens generated | |
+| `vllm:prefix_cache_queries_total` | counter | tokens de prompt buscados en la caché de prefijos | [troubleshooting](#s-troubleshoot-by-symptom) |
+| `vllm:prefix_cache_hits_total` | counter | tokens de prompt encontrados en la caché de prefijos | [troubleshooting](#s-troubleshoot-by-symptom) |
+| `vllm:prompt_tokens_total` | counter | tokens de prompt procesados | |
+| `vllm:generation_tokens_total` | counter | tokens de salida generados | |
 
-## Speculative decoding
+## Decodificación especulativa
 
-| Metric | Type | What it counts | Page |
+| Métrica | Tipo | Qué cuenta | Página |
 |---|---|---|---|
-| `vllm:spec_decode_num_draft_tokens_total` | counter | tokens the proposer guessed | [speculative decoding](#s-how-speculative-decoding-checks-drafts) |
-| `vllm:spec_decode_num_accepted_tokens_total` | counter | guessed tokens the target model kept | [speculative decoding](#s-how-speculative-decoding-checks-drafts) |
+| `vllm:spec_decode_num_draft_tokens_total` | counter | los tokens que adivinó el proponente | [decodificación especulativa](#s-how-speculative-decoding-checks-drafts) |
+| `vllm:spec_decode_num_accepted_tokens_total` | counter | los tokens adivinados que el modelo objetivo conservó | [decodificación especulativa](#s-how-speculative-decoding-checks-drafts) |
 
-## What our runs recorded
+## Lo que registraron nuestros runs
 
-Our benchmark client recorded TTFT, TPOT, ITL, and throughput for each request. A sampler recorded the GPU clock and temperature every second. We did not scrape `/metrics` during the sweeps.
+Nuestro cliente de benchmark registró TTFT, TPOT, ITL, y rendimiento para cada petición. Un muestreador registró el clock y la temperatura de la GPU cada segundo. No hicimos scrape de `/metrics` durante las barridas.
 
 Sources: vLLM documentation at v0.31.0 (docs/design/metrics.md), the vLLM source at v0.31.0 (vllm/v1/metrics/loggers.py).

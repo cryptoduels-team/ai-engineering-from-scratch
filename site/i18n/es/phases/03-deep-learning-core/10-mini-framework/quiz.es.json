@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Qué tres responsabilidades tiene la abstracción Module en un framework de aprendizaje profundo?",
+      "options": [
+        "Cargar datos, preprocesar datos, aumentar datos",
+        "forward() para el cálculo, backward() para los gradientes, parameters() para los pesos entrenables",
+        "Compilar, optimizar, desplegar",
+        "Tokenizar, incrustar, decodificar"
+      ],
+      "correct": 1,
+      "explanation": "Todo Module implementa forward() para calcular la salida, backward() para propagar los gradientes y parameters() para exponer los pesos entrenables. Esta interfaz uniforme permite componer cualquier módulo con cualquier otro.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Por qué Sequential procesa los módulos en orden inverso durante la pasada hacia atrás?",
+      "options": [
+        "El orden inverso usa menos memoria",
+        "Los gradientes fluyen desde la pérdida hacia atrás a través de la red, por lo que la última capa calcula los gradientes primero",
+        "Evita la explosión de gradientes",
+        "Es arbitrario: cualquiera de las dos direcciones funciona"
+      ],
+      "correct": 1,
+      "explanation": "La pasada hacia atrás comienza en la pérdida y propaga los gradientes hacia la entrada. La última capa recibe primero el gradiente de la pérdida, calcula sus gradientes locales y los pasa a la capa anterior.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Por qué optimizer.zero_grad() es una llamada separada en lugar de hacerse automáticamente?",
+      "options": [
+        "Permite la acumulación de gradientes a lo largo de varios lotes antes de dar un único paso del optimizador",
+        "Facilita la depuración",
+        "Ahorra memoria",
+        "Es un error de diseño de PyTorch"
+      ],
+      "correct": 0,
+      "explanation": "Separar zero_grad de step habilita la acumulación de gradientes: puedes ejecutar backward() varias veces (a través de mini-lotes) y sumar los gradientes antes de llamar a step(). Esto simula tamaños de lote mayores.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cuál es el orden correcto de las operaciones en un bucle de entrenamiento?",
+      "options": [
+        "backward, forward, zero_grad, step",
+        "forward, loss, zero_grad, backward, step",
+        "forward, zero_grad, backward, loss, step",
+        "zero_grad, forward, loss, backward, step"
+      ],
+      "correct": 3,
+      "explanation": "El patrón estándar: zero_grad (limpia los gradientes antiguos), forward (calcula las predicciones), loss (calcula la pérdida escalar), backward (calcula los gradientes), step (actualiza los parámetros). Equivocarse en este orden causa errores sutiles.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cuál es el papel del DataLoader en el framework?",
+      "options": [
+        "Divide los datos en lotes y, opcionalmente, los mezcla entre épocas para el descenso de gradiente por mini-lotes",
+        "Calcula la función de pérdida",
+        "Inicializa los pesos",
+        "Entrena el modelo"
+      ],
+      "correct": 0,
+      "explanation": "El DataLoader se encarga de dos cuestiones prácticas: el procesamiento por lotes (no puedes cargar todos los datos en memoria) y la mezcla (un orden aleatorio evita que el modelo memorice la secuencia de los datos).",
+      "stage": "post"
+    }
+  ]
+}

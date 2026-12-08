@@ -1,15 +1,15 @@
-## Why the shift works
+## Por qué funciona el desplazamiento
 
-For any constant $c$, $e^{z_i - c} / \sum_j e^{z_j - c} = e^{z_i} / \sum_j e^{z_j}$. With $c = \max_j z_j$, every exponent is 0 or less, so each term is in $(0, 1]$ and the sum is at least 1. Overflow cannot occur, and the sum is never 0.
+Para cualquier constante $c$, $e^{z_i - c} / \sum_j e^{z_j - c} = e^{z_i} / \sum_j e^{z_j}$. Con $c = \max_j z_j$, cada exponente es 0 o menor, así que cada término está en $(0, 1]$ y la suma es al menos 1. El desbordamiento no puede ocurrir, y la suma nunca es 0.
 
-## Why log-softmax and not log of softmax
+## Por qué log-softmax y no logaritmo del softmax
 
-When the correct class has a probability below about $10^{-308}$, softmax rounds it to 0 and `np.log` returns minus infinity. The form $z_y - c - \log \sum_j e^{z_j - c}$ never computes that small number, so the loss stays finite. This is the log-sum-exp trick.
+Cuando la clase correcta tiene una probabilidad por debajo de aproximadamente $10^{-308}$, el softmax la redondea a 0 y `np.log` devuelve menos infinito. La forma $z_y - c - \log \sum_j e^{z_j - c}$ nunca calcula ese número tan pequeño, así que la pérdida se queda finita. Este es el truco de log-sum-exp.
 
-## The gradient
+## El gradiente
 
-The derivative of $-\log p_y$ with respect to $z_i$ is $p_i - [i = y]$. The full Jacobian of softmax cancels out, which is why frameworks fuse softmax and cross-entropy into one operation. The lesson builds the same gradient for one example in `cce_gradient`.
+La derivada de $-\log p_y$ con respecto a $z_i$ es $p_i - [i = y]$. El Jacobiano completo del softmax se cancela, y por eso los frameworks fusionan el softmax y la entropía cruzada en una sola operación. La lección construye el mismo gradiente para un ejemplo en `cce_gradient`.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The same pattern returns in the attention lessons: attention weights are a softmax over each row of scores, with a mask applied before the shift.
+El mismo patrón regresa en las lecciones de atención: los pesos de atención son un softmax sobre cada fila de puntuaciones, con una máscara aplicada antes del desplazamiento.

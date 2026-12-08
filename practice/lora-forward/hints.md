@@ -1,15 +1,15 @@
 ## Hint 1
 
-Compute the base output and the adapter output apart, then add them. The base output is `x @ W.T + b`.
+Calcula por separado la salida del modelo base y la salida del adaptador, y luego súmalas. La salida del modelo base es `x @ W.T + b`.
 
 ## Hint 2
 
-The rank is `A.shape[0]`. Do not read it from `W` or from `x`.
+El rank es `A.shape[0]`. No lo leas de `W` ni de `x`.
 
 ## Hint 3
 
-The adapter path first projects `x` down to `r` values with `A`, then up to `out_features` values with `B`. Multiply that path by `alpha / r`.
+La ruta del adaptador primero proyecta `x` hacia abajo a `r` valores con `A`, y luego hacia arriba a `out_features` valores con `B`. Multiplica esa ruta por `alpha / r`.
 
 ## Hint 4
 
-For the merge, `B @ A` has the shape of `W`. Return a new array. Do not add into `W` with `+=`. For the count, add the sizes of `A` and `B`.
+Para la fusión (merge), `B @ A` tiene la forma de `W`. Devuelve un array nuevo. No sumes dentro de `W` con `+=`. Para el conteo, suma los tamaños de `A` y de `B`.

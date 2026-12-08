@@ -16,55 +16,55 @@ related: [protocols/roots-are-not-a-sandbox]
 updated: 2026-11-03
 ---
 
-Inside a Docker sandbox the agent runs as uid 1000 in the `sudo` and `docker` groups, and `docker version` answers with a server. A teammate concludes that the sandbox is no safer than a container running as root. Where is the wall, and what does the agent own inside it?
+Dentro de un sandbox de Docker el agente corre como uid 1000 en los grupos `sudo` y `docker`, y `docker version` responde con un servidor. Un compañero concluye que el sandbox no es más seguro que un contenedor corriendo como root. ¿Dónde está el muro, y qué es propiedad del agente dentro de él?
 
-## Short answer
+## Respuesta corta
 
-The wall is the hypervisor line under the guest kernel, not the user inside. The documentation puts it plainly: the agent is a non-root user with sudo rights inside the VM, the hypervisor boundary isolates the agent, and privilege separation inside the VM does not. Everything below that line belongs to the agent, including a private Docker Engine whose images never appear in `docker ps` on the host, and the host offers no Docker API to the sandbox at all.
+El muro es la línea del hypervisor bajo el kernel invitado, no el usuario adentro. La documentación lo dice claro: el agente es un usuario no root con derechos de sudo dentro de la VM, la frontera del hypervisor aísla al agente, y la separación de privilegios dentro de la VM no lo hace. Todo por debajo de esa línea pertenece al agente, incluyendo un Docker Engine privado cuyas imágenes nunca aparecen en `docker ps` en el host, y el host no ofrece ninguna API de Docker al sandbox en absoluto.
 
-## Full answer
+## Respuesta completa
 
-### Five layers, read from inside
+### Cinco capas, leídas desde adentro
 
-`sbx diagnose` names the platform: `kern.hv_support is 1` is hardware virtualization, and the guest runs on the host hypervisor. From inside, `uname`, `id`, `docker version` and `mount` show a guest kernel on `aarch64` with 16 KiB pages (`getconf PAGESIZE` prints 16384), user `agent` with uid 1000, a Docker Engine server with its own containerd, and the workspace as a `virtiofs` mount at the same absolute path as on the host.
+`sbx diagnose` nombra la plataforma: `kern.hv_support is 1` es virtualización por hardware, y el invitado corre sobre el hypervisor del host. Desde adentro, `uname`, `id`, `docker version` y `mount` muestran un kernel invitado en `aarch64` con páginas de 16 KiB (`getconf PAGESIZE` imprime 16384), usuario `agent` con uid 1000, un servidor Docker Engine con su propio containerd, y el workspace como un mount `virtiofs` en la misma ruta absoluta que en el host.
 
-The documentation names five isolation layers: hypervisor, network, Docker Engine, workspace and credential. The engine inside is the agent's. Images it builds live in the VM, and the agent cannot reach the daemon on your host. There is no Moby API from the host either, so REST clients that expect one do not work, and `sbx exec` is the way in.
+La documentación nombra cinco capas de aislamiento: hypervisor, red, Docker Engine, workspace y credencial. El engine de adentro es del agente. Las imágenes que construye viven en la VM, y el agente no puede alcanzar al daemon en tu host. Tampoco hay API de Moby desde el host, así que los clientes REST que esperan una no funcionan, y `sbx exec` es la entrada.
 
-### The doors through the wall
+### Las puertas a través del muro
 
-Count the lines in the guest environment that cross the line:
+Cuenta las líneas del entorno invitado que cruzan la línea:
 
-| Door | The guest line |
+| Puerta | La línea del invitado |
 |---|---|
-| mount | `host on <workspace> type virtiofs (rw,...)`, plus a read-only bind of `/etc/resolv.conf` |
-| network | `HTTPS_PROXY` pointing at `gateway.docker.internal:3128` |
-| secret | a provider key variable set to the sentinel `proxy-managed` |
-| MCP | `MCP_GATEWAY_URL` pointing at `mcp-gateway.docker.internal/mcp` |
-| SSH agent | `SSH_AUTH_SOCK=/run/ssh-agent.sock` forwarded through `gateway.docker.internal:3129` |
+| mount | `host on <workspace> type virtiofs (rw,...)`, más un bind de solo lectura de `/etc/resolv.conf` |
+| red | `HTTPS_PROXY` apuntando a `gateway.docker.internal:3128` |
+| secret | una variable de key del proveedor fijada al centinela `proxy-managed` |
+| MCP | `MCP_GATEWAY_URL` apuntando a `mcp-gateway.docker.internal/mcp` |
+| SSH agent | `SSH_AUTH_SOCK=/run/ssh-agent.sock` reenviado a través de `gateway.docker.internal:3129` |
 
-Each door is a place where host policy applies. Nothing the agent does with sudo changes which doors exist.
+Cada puerta es un lugar donde la política del host aplica. Nada de lo que el agente hace con sudo cambia cuáles puertas existen.
 
-### What the teammate gets right
+### Qué acierta el compañero
 
-Inside the VM, the agent owns the filesystem, the engine and every process. A build that assumes 4 KiB pages fails on this guest. The VM has limits of its own: memory defaults to half of host memory, clamped between 512 MiB and 32 GiB, and `--cpus 0` means every host CPU, at most 16 on Linux arm64. None of that is a control; it is a budget.
+Dentro de la VM, el agente es dueño del filesystem, el engine y todo proceso. Un build que asume páginas de 4 KiB falla en este invitado. La VM tiene límites propios: la memoria por defecto es la mitad de la memoria del host, acotada entre 512 MiB y 32 GiB, y `--cpus 0` significa todos los CPUs del host, como máximo 16 en Linux arm64. Nada de eso es un control; es un presupuesto.
 
-### One thing that is not inside
+### Una cosa que no está adentro
 
-An MCP server registered on the host with `--command` runs on the host with the permissions of your host user, outside the engine boundary and outside network policy. Only a server the agent starts inside the VM is subject to the sandbox rules.
+Un servidor MCP registrado en el host con `--command` corre en el host con los permisos de tu usuario del host, fuera de la frontera del engine y fuera de la política de red. Solo un servidor que el agente inicie dentro de la VM está sujeto a las reglas del sandbox.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** The agent runs `docker build` and the host's `docker ps` shows nothing. Why? Expected: the engine and its image store live inside the VM; the host daemon is a different engine.
-- **Level 2:** A compiled tool crashes inside with a page-size error. What is different about the guest? Expected: the guest kernel uses 16 KiB pages, which `getconf PAGESIZE` reports as 16384, and `sbx diagnose` compares the `mkfs.erofs` block size against it.
-- **Level 2:** Name each path by which something from the host enters the VM. Expected: the workspace mount, the proxy for network, secret sentinels, the MCP gateway URL and the forwarded SSH agent.
-- **Level 3:** Which registered MCP server is not covered by the wall? Expected: one added with `--command`, which runs on the host as your user and is not under network policy.
+- **Nivel 1:** El agente corre `docker build` y el `docker ps` del host no muestra nada. ¿Por qué? Esperado: el engine y su almacén de imágenes viven dentro de la VM; el daemon del host es un engine distinto.
+- **Nivel 2:** Una herramienta compilada dentro falla con un error de tamaño de página. ¿Qué tiene de diferente el invitado? Esperado: el kernel invitado usa páginas de 16 KiB, que `getconf PAGESIZE` reporta como 16384, y `sbx diagnose` compara el tamaño de bloque de `mkfs.erofs` contra él.
+- **Nivel 2:** Nombra cada ruta por la que algo del host entra a la VM. Esperado: el mount del workspace, el proxy para la red, los centinelas de secrets, la URL del gateway MCP y el agente SSH reenviado.
+- **Nivel 3:** ¿Qué servidor MCP registrado no queda cubierto por el muro? Esperado: uno agregado con `--command`, que corre en el host como tu usuario y no está bajo la política de red.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "sudo inside means root on my laptop." The user inside is a guest user; the hypervisor is the control, and the docs say privilege separation inside is not.
-- "The sandbox shares my Docker daemon." Each sandbox runs its own Docker Engine, and the host offers no API to the VM.
-- "It needs no account because it runs without Docker Desktop." `sbx` runs without Desktop and still refuses to create a sandbox without a sign-in; the FAQ gives the reasons.
+- "Sudo adentro significa root en mi laptop." El usuario adentro es un usuario invitado; el hypervisor es el control, y los docs dicen que la separación de privilegios adentro no lo es.
+- "El sandbox comparte mi daemon de Docker." Cada sandbox corre su propio Docker Engine, y el host no ofrece API a la VM.
+- "No necesita cuenta porque corre sin Docker Desktop." `sbx` corre sin Desktop y aun así se niega a crear un sandbox sin un sign-in; el FAQ da las razones.
 
-## Taught in
+## Enseñado en
 
-The [microVM boundary section](../../../manuals/docker-sandboxes-101/sections/3-1-sbx-diagnose-and-the-microvm-boundary.md) reads the guest from inside and names the five doors, and the [MCP section](../../../manuals/docker-sandboxes-101/sections/3-6-sbx-mcp-add-load-and-static-mcp.md) shows the one server that runs on the host.
+La [sección de la frontera microVM](../../../manuals/docker-sandboxes-101/sections/3-1-sbx-diagnose-and-the-microvm-boundary.md) lee el invitado desde adentro y nombra las cinco puertas, y la [sección MCP](../../../manuals/docker-sandboxes-101/sections/3-6-sbx-mcp-add-load-and-static-mcp.md) muestra el único servidor que corre en el host.

@@ -16,53 +16,53 @@ related: [transformers/pre-norm-vs-post-norm, transformers/residual-stream-and-d
 updated: 2026-11-03
 ---
 
-You inherit a decoder block written in the 2017 style: layer normalization after the residual add, a ReLU feed-forward network at four times the width, sinusoidal absolute positions summed into the input, bias terms on every linear layer, and full multi-head attention. Review it against what production decoders ship today and justify each change you ask for.
+Heras un bloque de decoder escrito al estilo 2017: normalización de capa después del residual add, una red feed-forward ReLU a cuatro veces el ancho, posiciones absolutas sinusoidales sumadas al input, términos de bias en cada capa lineal, y full multi-head attention. Revísalo contra lo que los decoders de producción envían hoy y justifica cada cambio que pidas.
 
-## Short answer
+## Respuesta corta
 
-Move the normalization in front of each sublayer and switch it to RMSNorm; replace the ReLU network with SwiGLU at about 2.6 times the width so that its three matrices match the old parameter count; replace the sinusoid with rotation of the queries and keys; drop the biases; and use grouped-query attention to shrink the decode-time cache. Every change is one function substitution and the tensor shapes do not move. The evidence: pre-norm trains deep without warmup tricks, SwiGLU gains about half a point of perplexity in the published model papers, rotation gives relative position and a knob for long context, and grouped-query cuts cache memory by the ratio of query heads to key-value heads.
+Mueve la normalización al frente de cada subcapa y cámbiala a RMSNorm; reemplaza la red ReLU con SwiGLU a unas 2.6 veces el ancho para que sus tres matrices matcheen el conteo de parámetros viejo; reemplaza la sinusoidal con rotación de las queries y keys; suelta los bias; y usa grouped-query attention para encoger el cache en tiempo de decode. Cada cambio es una sustitución de función y las formas de los tensor no se mueven. La evidencia: pre-norm entrena profundo sin trucos de warmup, SwiGLU gana unas media punto de perplejidad en los papers de modelos publicados, la rotación da posición relativa y una perilla para contexto largo, y grouped-query recorta la memoria de cache por la razón de query heads a key-value heads.
 
-## Full answer
+## Respuesta completa
 
-### The review table
+### La tabla de revisión
 
-| Component | As written | Ask for | Why |
+| Componente | Como está escrito | Pedir | Por qué |
 |---|---|---|---|
-| Normalization | LayerNorm after the add | RMSNorm before the sublayer | pre-norm trains deep stacks without warmup; RMSNorm drops the mean subtraction at equal stability |
-| FFN activation | ReLU | SwiGLU | about 0.5 point of perplexity in the published comparisons |
-| FFN expansion | 4 with two matrices | about 2.6 with three matrices | same parameter budget |
-| Position | sinusoid on the embedding | rotation of Q and K | relative position for free and a base to scale for long context |
-| Attention | full multi-head | grouped-query, or latent | fewer key-value heads in the cache, nearly full quality |
-| Bias terms | yes | no | slight perplexity gain and a smaller model |
+| Normalización | LayerNorm después del add | RMSNorm antes de la subcapa | pre-norm entrena stacks profundos sin warmup; RMSNorm suelta la sustracción de la media con igual estabilidad |
+| Activación de la FFN | ReLU | SwiGLU | unas 0.5 punto de perplejidad en las comparaciones publicadas |
+| Expansión de la FFN | 4 con dos matrices | ~2.6 con tres matrices | mismo presupuesto de parámetros |
+| Posición | sinusoidal en el embedding | rotación de Q y K | posición relativa gratis y una base para escalar para contexto largo |
+| Atención | full multi-head | grouped-query, o latent | menos key-value heads en el cache, casi toda la calidad |
+| Términos de bias | sí | no | ligera ganancia de perplejidad y un modelo más pequeño |
 
-### What stays
+### Lo que se queda
 
-The skeleton: embedding, a stack of blocks that each add attention and an FFN to the residual stream, a final norm and a head. The shift-by-one cross-entropy. The causal mask. The capstone architecture in the lesson is exactly this skeleton with the modern pieces plugged in, and its head is tied to the token embedding.
+El esqueleto: embedding, un stack de bloques que cada uno agrega atención y una FFN al residual stream, una norm final y una cabeza. La cross-entropy shift-by-one. La máscara causal. La arquitectura del capstone en la lección es exactamente este esqueleto con las piezas modernas enchufadas, y su cabeza está atada al token embedding.
 
-### How to land the changes safely
+### Cómo aterrizas los cambios con seguridad
 
-1. Make each substitution behind a flag and confirm the output shape after every swap, the way the lesson's build step does.
-2. Train the old and the new block on a small copy task for a fixed number of steps and compare the loss; the lesson's exercise uses 100 steps of a toy task.
-3. Use the fused attention call from the framework so that a tiled kernel is dispatched when the inputs allow it.
-4. Keep a final norm before the head, which pre-norm requires and post-norm did not.
+1. Haz cada sustitución detrás de un flag y confirma la forma de la salida después de cada swap, del modo en que el paso de construcción de la lección lo hace.
+2. Entrena el bloque viejo y el nuevo en una tarea pequeña de copia por un número fijo de pasos y compara la pérdida; el ejercicio de la lección usa 100 pasos de una tarea de juguete.
+3. Usa la llamada de atención fusionada del framework para que se despache un kernel tileado cuando los inputs lo permitan.
+4. Mantén una norm final antes de la cabeza, que pre-norm requiere y post-norm no.
 
-### What needs a retrain
+### Qué necesita un re-entrenamiento
 
-All of these change the function the block computes, so a checkpoint trained with the old block cannot adopt them by editing code. Grouped-query is the exception the literature treats specially: a trained multi-head checkpoint can be converted and fine-tuned.
+Todos estos cambian la función que el bloque computa, así que un checkpoint entrenado con el bloque viejo no puede adoptarlos editando código. Grouped-query es la excepción que la literatura trata especialmente: un checkpoint multi-head entrenado puede convertirse y hacer fine-tune.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why is the SwiGLU expansion about 2.6 and not 4? Expected: three matrices instead of two, chosen so that the total parameters match the old network.
-- **Level 3:** Which of the six changes can be applied to an existing checkpoint without retraining? Expected: none cleanly; grouped-query can be converted with a fine-tune, the rest change the function and need training.
-- **Level 4:** What would you refuse to change in the review? Expected: the residual skeleton, the causal mask and the next-token loss; the modern block refined the pieces, not the frame.
-- **Level 4:** The team wants to keep the sinusoid because it has no parameters. Your answer? Expected: rotation also has no parameters, applies inside attention, encodes relative distance and extends to longer contexts by scaling its base.
+- **Nivel 3:** ¿Por qué la expansión de SwiGLU es ~2.6 y no 4? Esperado: tres matrices en vez de dos, escogidas para que los parámetros totales matcheen la red vieja.
+- **Nivel 3:** ¿Cuál de los seis cambios se puede aplicar a un checkpoint existente sin re-entrenamiento? Esperado: ninguno limpiamente; grouped-query se puede convertir con un fine-tune, el resto cambian la función y necesitan entrenamiento.
+- **Nivel 4:** ¿Qué te negarías a cambiar en la revisión? Esperado: el esqueleto residual, la máscara causal y la pérdida de siguiente token; el bloque moderno refinó las piezas, no el marco.
+- **Nivel 4:** El equipo quiere mantener la sinusoidal porque no tiene parámetros. ¿Tu respuesta? Esperado: la rotación tampoco tiene parámetros, aplica dentro de la atención, codifica distancia relativa y extiende a contextos más largos escalando su base.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "RMSNorm is a cheaper approximation that costs accuracy." The lesson records it as at least as stable with one fewer operation.
-- "SwiGLU doubles the feed-forward parameters." At about 2.6 times the width its three matrices match the old two-matrix count.
-- "Pre-norm removes the need for any final normalization." It adds the need: the residual stream is unnormalized, so the head needs a final norm.
+- "RMSNorm es una aproximación más barata que cuesta precisión." La lección la registra como al menos tan estable con una operación menos.
+- "SwiGLU duplica los parámetros de la feed-forward." A unas 2.6 veces el ancho sus tres matrices matchean el conteo viejo de dos matrices.
+- "Pre-norm remueve la necesidad de cualquier normalización final." Agrega la necesidad: el residual stream está sin normalizar, así que la cabeza necesita una norm final.
 
-## Taught in
+## Enseñado en
 
-The [full transformer lesson](../../../phases/07-transformers-deep-dive/05-full-transformer/) gives the 2017 against 2026 table, the [capstone](../../../phases/07-transformers-deep-dive/14-build-a-transformer-capstone/) assembles the modern block, and the [positional encoding lesson](../../../phases/07-transformers-deep-dive/04-positional-encoding/) covers the rotation.
+La [lección del transformer completo](../../../phases/07-transformers-deep-dive/05-full-transformer/) da la tabla de 2017 contra 2026, el [capstone](../../../phases/07-transformers-deep-dive/14-build-a-transformer-capstone/) ensambla el bloque moderno, y la [lección de encoding posicional](../../../phases/07-transformers-deep-dive/04-positional-encoding/) cubre la rotación.

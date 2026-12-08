@@ -1,15 +1,15 @@
-## Why a group baseline
+## Por qué una línea base por grupo
 
-PPO subtracts a value estimate to reduce the variance of the policy gradient, and it needs a second network to learn that value. GRPO samples several answers to the same prompt and uses their mean reward as the baseline. Division by the group standard deviation puts easy and hard prompts on the same scale. A group where every answer gets the same reward has zero advantage and gives no gradient.
+PPO resta una estimación de valor para reducir la varianza del gradiente de la política, y necesita una segunda red para aprender ese valor. GRPO muestrea varias respuestas al mismo prompt y usa su recompensa media como línea base. La división por la desviación estándar del grupo pone los prompts fáciles y difíciles en la misma escala. Un grupo donde todas las respuestas reciben la misma recompensa tiene ventaja cero y no da gradiente.
 
-## Why the k3 estimator
+## Por qué el estimador k3
 
-The exact KL needs a sum over the whole vocabulary at each position. The k3 estimator needs only the log probabilities of the sampled tokens. It is never negative, because $x - \log x - 1 \ge 0$ for $x > 0$. Its mean over tokens sampled from $\pi_\theta$ is the exact KL divergence, so it is unbiased. The paper puts this penalty in the loss and not in the reward.
+La KL exacta necesita una suma sobre todo el vocabulario en cada posición. El estimador k3 solo necesita las probabilidades logarítmicas de los tokens muestreados. Nunca es negativo, porque $x - \log x - 1 \ge 0$ para $x > 0$. Su media sobre tokens muestreados de $\pi_\theta$ es la divergencia KL exacta, así que es insesgado. El artículo pone esta penalización en la pérdida y no en la recompensa.
 
-## What the clip does
+## Qué hace el clip
 
-When $A > 0$, the gain stops at a ratio of $1 + \epsilon$. When $A < 0$, the loss stops at $1 - \epsilon$. The minimum keeps the pessimistic term, so one batch cannot move the policy far from the policy that sampled it.
+Cuando $A > 0$, la ganancia se detiene en una razón de $1 + \epsilon$. Cuando $A < 0$, la pérdida se detiene en $1 - \epsilon$. El mínimo conserva el término pesimista, así que un lote no puede mover la política lejos de la política que la muestreó.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The lesson runs GRPO on a small verifier bandit. The constitutional AI lesson in phase 10 uses the same advantage for language models. Some later variants average over all tokens of the group in place of each answer, which changes the weight of long answers.
+La lección ejecuta GRPO sobre un bandito verificador pequeño. La lección de AI constitucional en la fase 10 usa la misma ventaja para modelos de lenguaje. Algunas variantes posteriores promedian sobre todos los tokens del grupo en lugar de cada respuesta, lo que cambia el peso de las respuestas largas.

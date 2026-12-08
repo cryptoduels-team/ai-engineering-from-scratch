@@ -1,0 +1,78 @@
+{
+  "lesson": "71-classical-metrics",
+  "title": "Classical Metrics",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué se elige el tokenizer en la capa de métricas y no en la capa del runner?",
+      "options": [
+        "Los tokenizers son específicos de cada modelo y el runner no puede ver el modelo",
+        "El tokenizer define qué cuenta como coincidencia de token; cambiarlo altera el benchmark",
+        "Las implementaciones de las métricas son O(n) sin importar qué tokenizer se elija",
+        "Numpy requiere un tokenizer en el momento de la importación"
+      ],
+      "correct": 1,
+      "explanation": "BLEU y F1 son sensibles a la tokenización. Vincular el tokenizer a la métrica hace que los puntajes sean reproducibles y te permite señalar la regla exacta."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué hace la precisión de n-gramas modificada que no hace la precisión de n-gramas simple?",
+      "options": [
+        "Recorta el conteo de cada n-grama del candidato al máximo conteo observado en alguna referencia",
+        "Se ejecuta más rápido que la precisión simple",
+        "Usa una base de logaritmo distinta",
+        "Devuelve un valor entre 0 y 100 en lugar de entre 0 y 1"
+      ],
+      "correct": 0,
+      "explanation": "Recortar con el límite de la referencia evita que un candidato infle su puntaje repitiendo una palabra de alta precisión una y otra vez."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué BLEU usa una penalización por brevedad?",
+      "options": [
+        "Los candidatos largos hacen que la media geométrica sea numéricamente inestable",
+        "La penalización por brevedad reemplaza el límite del conteo de n-gramas",
+        "Compensa el suavizado aditivo-uno",
+        "Sin ella, un candidato muy corto que coincide con unas pocas palabras obtiene una precisión alta y un BLEU injustamente alto"
+      ],
+      "correct": 3,
+      "explanation": "La precisión por sí sola premia las salidas cortas. BP reduce el peso de los candidatos más cortos que la referencia usando exp(1 - r/c)."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué compara ROUGE-L?",
+      "options": [
+        "La distancia de Levenshtein entre las cadenas del candidato y la referencia",
+        "La precisión de 4-gramas frente a cualquier 4-grama de la referencia",
+        "La subsecuencia común más larga de las secuencias de tokens del candidato y de la referencia",
+        "El índice de Jaccard a nivel de caracteres"
+      ],
+      "correct": 2,
+      "explanation": "ROUGE-L usa la longitud de la LCS y luego calcula la precisión (LCS/cand-len) y el recall (LCS/ref-len), combinados mediante F-beta."
+    },
+    {
+      "stage": "check",
+      "question": "¿En qué caso el F1 a nivel de token devuelve 1.0?",
+      "options": [
+        "Cuando la predicción y el objetivo comparten exactamente un token",
+        "Cuando la predicción es un superconjunto del objetivo con ruido adicional",
+        "Cuando la predicción está vacía y el objetivo no está vacío",
+        "Cuando la predicción y el objetivo están ambos vacíos"
+      ],
+      "correct": 3,
+      "explanation": "Por convención, vacío-vacío es una coincidencia perfecta. Cualquier objetivo no vacío con una predicción vacía da 0.0."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué en la función score se hace el dispatch en metric_name en lugar de en category?",
+      "options": [
+        "El runner no tiene acceso al campo category",
+        "Permite que la misma categoría use distintas métricas entre tareas y mantiene el dispatcher agnóstico de la métrica",
+        "Category es más difícil de validar que metric_name",
+        "metric_name es más corto que category"
+      ],
+      "correct": 1,
+      "explanation": "metric_name es el contrato. Una tarea de resumen puede usar rouge_l en un registro y bleu_4 en otro; al dispatcher no le importa."
+    }
+  ]
+}

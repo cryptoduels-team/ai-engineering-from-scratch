@@ -16,51 +16,51 @@ related: [multimodal/image-tokens-per-image]
 updated: 2026-11-03
 ---
 
-A model must take a prompt with any number of images, some small and some large, interleaved with text, and then caption the last image from a few in-context examples. Explain the module that makes the number and the size of the images manageable, and how a text token knows which image to look at.
+Un modelo debe recibir un prompt con cualquier cantidad de imágenes, unas pequeñas y otras grandes, intercaladas con texto, y luego describir la última imagen a partir de unos pocos ejemplos in-context. Explica el módulo que hace manejable el número y el tamaño de las imágenes, y cómo un token de texto sabe a qué imagen mirar.
 
-## Short answer
+## Respuesta corta
 
-A resampler with a fixed set of learned latent vectors turns the patch tokens of each image into a fixed number of visual tokens. In the reference design, 64 latents attend over however many patches the encoder produced, 196 for a small image or 900 for a large one, through six blocks of cross-attention and self-attention, and every image exits as 64 tokens of one width. Text tokens then read those tokens through gated cross-attention layers inserted between the frozen language model blocks, and a mask lets each text token attend only to the latents of the most recent image before it in the sequence.
+Un resampler con un conjunto fijo de vectores latentes aprendidos convierte los tokens de parche de cada imagen en una cantidad fija de tokens visuales. En el diseño de referencia, 64 latentes hacen attention sobre los patches que haya producido el encoder, 196 para una imagen pequeña o 900 para una grande, a través de seis bloques de cross-attention y self-attention, y cada imagen sale como 64 tokens de un mismo ancho. Los tokens de texto luego leen esos tokens a través de capas de gated cross-attention insertadas entre los bloques del language model congelado, y una máscara permite que cada token de texto atienda solo a los latentes de la imagen más reciente antes de él en la secuencia.
 
-## Full answer
+## Respuesta completa
 
-### The resampler
+### El resampler
 
-Each block does two things. The K latents cross-attend to the N patch tokens, with queries from the latents and keys and values from the patches; then the latents run self-attention and a feed-forward layer among themselves. After six blocks the output is K tokens of width 1024, whatever N was. For video the resampler runs on each frame, with a temporal position encoding, so the frame count times 64 is the token count of the clip.
+Cada bloque hace dos cosas. Los K latentes hacen cross-attention sobre los N tokens de parche, con queries de los latentes y keys y values de los parches; luego los latentes hacen self-attention y una capa feed-forward entre ellos. Después de seis bloques la salida es K tokens de ancho 1024, fuera cual fuera N. Para video el resampler corre sobre cada frame, con un encoding de posición temporal, de modo que el conteo de frames por 64 es el conteo de tokens del clip.
 
-### Why fixed matters
+### Por qué importa lo fijo
 
-Interleaved prompts have zero, one or many images. With a fixed count per image, what any one text token sees in cross-attention has the same shape whatever the prompt. The total grows with the image count, but each text token reads one image's latents.
+Los prompts intercalados tienen cero, una o muchas imágenes. Con un conteo fijo por imagen, lo que cualquier token de texto ve en cross-attention tiene la misma forma sea cual sea el prompt. El total crece con el conteo de imágenes, pero cada token de texto lee los latentes de una imagen.
 
-### The gated bridge
+### El bridge gated
 
-Between every fourth block of the frozen language model sits a new cross-attention layer with a residual gate: the output equals the block output plus the hyperbolic tangent of a learned scalar times the cross-attention. The scalar starts at zero, so at initialization the new layers do nothing, and the model is exactly the pretrained text model.
+Entre cada cuarto bloque del language model congelado se sienta una nueva capa de cross-attention con un residual gate: la salida es igual a la salida del bloque más la tangente hiperbólica de un escalar aprendido por la cross-attention. El escalar empieza en cero, así que en la inicialización las nuevas capas no hacen nada, y el modelo es exactamente el modelo de texto preentrenado.
 
-### The mask
+### La máscara
 
-In a sequence like image A, caption A, image B, caption B, image C, question, a text token attends only to the resampler tokens of the most recent image before it; the other images are masked. Attending to all preceding images is a valid alternative; the reference design chose the most recent one.
+En una secuencia como imagen A, caption A, imagen B, caption B, imagen C, pregunta, un token de texto atiende solo a los tokens del resampler de la imagen más reciente antes de él; las otras imágenes están enmascaradas. Atender a todas las imágenes anteriores es una alternativa válida; el diseño de referencia eligió la más reciente.
 
-### In-context few-shot
+### Few-shot in-context
 
-Three image and caption pairs followed by a new image form a prompt that the frozen language model already knows how to complete. The gated layers feed it image content, and its in-context learning carries over without a gradient step. That is the point of keeping the language model frozen and the gate at zero.
+Tres pares de imagen y caption seguidos de una imagen nueva forman un prompt que el language model congelado ya sabe cómo completar. Las capas gated le alimentan contenido de imagen, y su aprendizaje in-context se transfiere sin un paso de gradiente. Ese es el punto de mantener el language model congelado y el gate en cero.
 
-### Against the single-input bridge
+### Frente al bridge de entrada única
 
-The query-based bridge from the earlier lesson also uses learned queries, but once, at the input layer, with 32 queries. The resampler plus gated cross-attention reads the latents every few layers, which costs more parameters and compute and buys interleaving and few-shot behavior.
+El bridge basado en queries de la lección anterior también usa queries aprendidos, pero una sola vez, en la capa de entrada, con 32 queries. El resampler más la gated cross-attention leen los latentes cada pocas capas, lo que cuesta más parámetros y compute y compra intercalado y comportamiento few-shot.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does the latent side supply the query vectors and the patch side the rest, not the other way around? Expected: the output has one row per query, so queries from the latents give a fixed number of rows; the reverse would give one row per patch again.
-- **Level 2:** What does the temporal encoding do for video? Expected: each frame gives the same 64 latents, so without a time signal the model cannot tell the first frame from the last; the encoding marks the frame index.
-- **Level 3:** Why mask to the most recent image instead of all preceding images? Expected: it keeps the shape each text token sees constant and matches the interleaved reading order, where a caption describes the image before it; seeing all images is the alternative with a different trade-off.
-- **Level 3:** A fine-tune of a model like this lost text-only quality. Where do you look? Expected: the gate; if it opened too wide too fast, visual noise overwrote the text residual stream, so compare the gate values by layer with the base.
+- **Nivel 2:** ¿Por qué el lado latente suministra los vectores de query y el lado de parches el resto, y no al revés? Esperado: la salida tiene una fila por query, así que los queries de los latentes dan una cantidad fija de filas; lo inverso daría una fila por parche de nuevo.
+- **Nivel 2:** ¿Qué hace el encoding temporal para video? Esperado: cada frame da los mismos 64 latentes, así que sin una señal de tiempo el modelo no puede distinguir el primer frame del último; el encoding marca el índice del frame.
+- **Nivel 3:** ¿Por qué enmascarar hasta la imagen más reciente en vez de todas las anteriores? Esperado: mantiene constante la forma que ve cada token de texto y coincide con el orden de lectura intercalado, donde un caption describe la imagen anterior a él; ver todas las imágenes es la alternativa con otro trade-off.
+- **Nivel 3:** Un fine-tune de un modelo así perdió calidad solo de texto. ¿Dónde miras? Esperado: el gate; si se abrió demasiado ancho demasiado rápido, el ruido visual sobrescribió el residual stream de texto, así que compara los valores del gate por capa con el base.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Pad every image to the same number of patches." Padding wastes compute on large images and loses detail on small ones; the resampler gives a fixed count without either.
-- "Let the text tokens attend to all image patches directly." The count then varies per image and per prompt, and a prompt with many images floods the attention; the latents keep it fixed.
-- "Initialize the gate open so that the model learns faster." An open gate at step zero destroys the frozen language model's text behavior; a start at zero is what preserves it.
+- "Rellena cada imagen al mismo número de parches." El padding desperdicia compute en imágenes grandes y pierde detalle en las pequeñas; el resampler da un conteo fijo sin ninguna de las dos.
+- "Deja que los tokens de texto atiendan directamente a todos los parches de imagen." El conteo entonces varía por imagen y por prompt, y un prompt con muchas imágenes inunda la atención; los latentes lo mantienen fijo.
+- "Inicializa el gate abierto para que el modelo aprenda más rápido." Un gate abierto en el paso cero destruye el comportamiento de texto del language model congelado; un arranque en cero es lo que lo preserva.
 
-## Taught in
+## Enseñado en
 
-The [Flamingo lesson](../../../phases/12-multimodal-ai/04-flamingo-gated-cross-attention/) walks the resampler, the gated layers and the interleaved mask, and the [BLIP-2 lesson](../../../phases/12-multimodal-ai/03-blip2-qformer-bridge/) gives the query bridge that it is compared with.
+La [lección de Flamingo](../../../phases/12-multimodal-ai/04-flamingo-gated-cross-attention/) recorre el resampler, las capas gated y la máscara intercalada, y la [lección de BLIP-2](../../../phases/12-multimodal-ai/03-blip2-qformer-bridge/) da el query bridge con el que se lo compara.

@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué significa un valor p de 0.03 en una prueba de hipótesis?",
+      "options": [
+        "Hay una probabilidad del 3% de observar datos así de extremos si la hipótesis nula fuera verdadera",
+        "El modelo mejoró un 3%",
+        "Hay una probabilidad del 3% de que la hipótesis nula sea verdadera",
+        "El 97% de los datos respalda la hipótesis alternativa"
+      ],
+      "correct": 0,
+      "explanation": "El valor p es la probabilidad de observar datos tan extremos como los que obtuviste, asumiendo que la hipótesis nula es verdadera. NO es la probabilidad de que H0 sea verdadera — este es el malentendido más común de todos en estadística."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué divides por (n-1) en lugar de por n al calcular la varianza muestral?",
+      "options": [
+        "Convierte la varianza en desviación estándar",
+        "Solo se aplica cuando el tamaño de la muestra es impar",
+        "Hace que el cálculo sea más rápido",
+        "Tiene en cuenta el hecho de que la media muestral no es la verdadera media poblacional (corrección de Bessel)"
+      ],
+      "correct": 3,
+      "explanation": "La corrección de Bessel (dividir por n-1) compensa el sesgo introducido al usar la media muestral en lugar de la verdadera media poblacional. Sin ella, la varianza muestral subestima sistemáticamente la verdadera varianza poblacional."
+    },
+    {
+      "stage": "post",
+      "question": "Pruebas 20 configuraciones de modelo diferentes con alfa = 0.05. ¿Cuál es la probabilidad aproximada de obtener al menos un falso positivo?",
+      "options": [
+        "5%",
+        "25%",
+        "95%",
+        "64%"
+      ],
+      "correct": 3,
+      "explanation": "P(al menos un falso positivo) = 1 - (1 - 0.05)^20 = 1 - 0.95^20 ≈ 0.64 (64%). Este es el problema de comparaciones múltiples. La corrección de Bonferroni lo aborda probando cada una con alfa/20 = 0.0025."
+    },
+    {
+      "stage": "post",
+      "question": "El modelo A obtiene 0.9234 y el modelo B obtiene 0.9237 en 1 millón de muestras de prueba, con un valor p = 0.001. ¿Qué deberías concluir?",
+      "options": [
+        "El modelo A es mejor porque se probó primero",
+        "El modelo B es significativamente mejor y debería desplegarse de inmediato",
+        "La diferencia es estadísticamente significativa, pero una mejora del 0.03% puede no ser significativa en la práctica",
+        "La prueba es inválida porque el tamaño de la muestra es demasiado grande"
+      ],
+      "correct": 2,
+      "explanation": "Con 1 millón de muestras, incluso las diferencias trivialmente pequeñas se vuelven estadísticamente significativas. El valor p confirma que la diferencia es real, pero el tamaño del efecto (una ganancia de precisión del 0.03%) puede no justificar el costo de ingeniería del despliegue. Informa siempre tanto el valor p como el tamaño del efecto."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué ventaja tiene el bootstrap sobre la prueba t pareada para comparar dos modelos de aprendizaje automático?",
+      "options": [
+        "El bootstrap solo se puede usar con redes neuronales",
+        "El bootstrap siempre produce valores p más pequeños",
+        "El bootstrap no requiere supuestos distribucionales y funciona con cualquier métrica (AUC, F1, mediana)",
+        "El bootstrap necesita menos muestras para alcanzar la significancia"
+      ],
+      "correct": 2,
+      "explanation": "El remuestreo bootstrap estima la distribución muestral de cualquier estadístico mediante remuestreo con reemplazo. A diferencia de la prueba t, no asume normalidad. Funciona con cualquier métrica — AUC, F1, precision@k, mediana — sin necesidad de una fórmula cerrada."
+    }
+  ]
+}

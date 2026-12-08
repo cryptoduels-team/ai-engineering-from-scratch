@@ -31,14 +31,14 @@ const right = [
 
 module.exports = figure('fig-3-5', {
   height: 346,
-  title: 'The two overviews side by side',
-  desc: 'Two columns. Left, the arm64 Mach-O executable: Ghidra document target-01b5d08b08fb.bin with 12 memory blocks, 13 procedures and 39 strings, listing every block from __TEXT at 0x100000000 to the EXTERNAL block at 0x10000c000. Right, the x86-64 ELF relocatable object: document target-9a4a8082ba5e.o with 10 blocks, 4 procedures and 20 strings, from .text at 0x100000 to _elfSectionHeaders in its own address space. Both records come from the rea-workflow provider with confidence derived.',
+  title: 'Los dos panoramas lado a lado',
+  desc: 'Dos columnas. A la izquierda, el ejecutable Mach-O arm64: el document target-01b5d08b08fb.bin de Ghidra con 12 bloques de memoria, 13 procedimientos y 39 strings, que lista cada bloque desde __TEXT en 0x100000000 hasta el bloque EXTERNAL en 0x10000c000. A la derecha, el objeto relocatable ELF x86-64: el document target-9a4a8082ba5e.o con 10 bloques, 4 procedimientos y 20 strings, desde .text en 0x100000 hasta _elfSectionHeaders en su propio espacio de direcciones. Ambos registros vienen del proveedor rea-workflow con confianza derived.',
 }, f => {
   f.kicker(20, 18, 'A · ledger-arm64-O1 · mach-o arm64');
   f.kicker(336, 18, 'B · ledger-x86_64-O1.o · elf x86_64');
   f.rule(320, 8, 320, 338, { dash: 'dashed' });
-  f.box({ x: 20, y: 28, w: 284, h: 46, hue: 'green', title: 'target-01b5d08b08fb.bin', sub: '12 segments · 13 procedures · 39 strings' });
-  f.box({ x: 336, y: 28, w: 284, h: 46, hue: 'green', title: 'target-9a4a8082ba5e.o', sub: '10 segments · 4 procedures · 20 strings' });
+  f.box({ x: 20, y: 28, w: 284, h: 46, hue: 'green', title: 'target-01b5d08b08fb.bin', sub: ['12 segmentos · 13 procedimientos', '39 strings'] });
+  f.box({ x: 336, y: 28, w: 284, h: 46, hue: 'green', title: 'target-9a4a8082ba5e.o', sub: ['10 segmentos · 4 procedimientos', '20 strings'] });
   left.forEach((line, index) => f.text(20, 100 + index * 16, line, { size: 11 }));
   right.forEach((line, index) => f.text(336, 100 + index * 16, line, { size: 11 }));
   f.box({ x: 20, y: 296, w: 284, h: 40, hue: 'violet', title: 'rea-workflow · confidence derived', titleSize: 12 });

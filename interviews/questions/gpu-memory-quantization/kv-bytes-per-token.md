@@ -16,62 +16,62 @@ related: []
 updated: 2026-11-03
 ---
 
-You are given two model configs. Model A: 36 layers, 8 KV heads, head size 128. Model B: 48 layers, 4 KV heads, head size 128, and almost four times the parameters. Estimate the KV cache bytes per token of each in BF16, say which one fits more users in a KV pool of the same size, and explain why the parameter count misled you if it did.
+Te dan dos configs de modelo. Modelo A: 36 capas, 8 KV heads, head size 128. Modelo B: 48 capas, 4 KV heads, head size 128, y casi cuatro veces los parámetros. Estima los bytes de KV cache por token de cada uno en BF16, di cuál cabe en más usuarios en un pool de KV del mismo tamaño, y explica por qué el conteo de parámetros te engañó si es que lo hizo.
 
-## Short answer
+## Respuesta corta
 
-KV bytes per token are 2 times layers times KV heads times head size times bytes per value, where the 2 counts the key and the value. Model A, which is Qwen/Qwen3-8B, holds 2 x 36 x 8 x 128 x 2 bytes, which is 144 KiB per token; model B, which is Qwen/Qwen3-30B-A3B, holds 2 x 48 x 4 x 128 x 2 bytes, which is 98,304 bytes or 96 KiB. The bigger model keeps fewer bytes per token and fits more users in the same pool, because the KV heads and the layers decide the cost and the parameter count does not. On one card the bigger model also needs room for weights almost four times larger, so its pool is smaller, and it can fit fewer users in total.
+Los bytes de KV por token son 2 por capas por KV heads por head size por bytes por value, donde el 2 cuenta la key y el value. El modelo A, que es Qwen/Qwen3-8B, sostiene 2 x 36 x 8 x 128 x 2 bytes, que son 144 KiB por token; el modelo B, que es Qwen/Qwen3-30B-A3B, sostiene 2 x 48 x 4 x 128 x 2 bytes, que son 98,304 bytes o 96 KiB. El modelo más grande mantiene menos bytes por token y cabe en más usuarios en el mismo pool, porque las KV heads y las capas deciden el costo y el conteo de parámetros no. En una sola tarjeta el modelo más grande además necesita espacio para pesos casi cuatro veces más grandes, así que su pool es más pequeño, y puede caber en menos usuarios en total.
 
-## Full answer
+## Respuesta completa
 
-### The formula, checked against a log
+### La fórmula, contrastada con un log
 
 ```text
 KV bytes per token = 2 x layers x KV heads x head size x bytes per value
 ```
 
-Read the first three numbers from the model config as `num_hidden_layers`, `num_key_value_heads` and `head_dim`. In BF16 a value takes 2 bytes; with an FP8 cache it takes 1 byte. SGLang prints the result at startup. For Qwen3-0.6B the log said `bytes_per_slot=114688`, and the pool line gave every term: 28 layers, 8 KV heads, a head dimension of 128 and bfloat16. The product is 2 x 28 x 8 x 128 x 2, which is 114,688 bytes or 112 KiB. The formula and the log agree to the byte.
+Lee los primeros tres números de la config del modelo como `num_hidden_layers`, `num_key_value_heads` y `head_dim`. En BF16 un value ocupa 2 bytes; con una cache FP8 ocupa 1 byte. SGLang imprime el resultado al arranque. Para Qwen3-0.6B el log decía `bytes_per_slot=114688`, y la línea del pool daba cada término: 28 capas, 8 KV heads, una dimensión de head de 128 y bfloat16. El producto es 2 x 28 x 8 x 128 x 2, que son 114,688 bytes o 112 KiB. La fórmula y el log coinciden al byte.
 
-### The same arithmetic on public configs
+### La misma aritmética sobre configs públicas
 
-| Model | Attention | Bytes per token in BF16 | Per GPU |
+| Model | Attention | Bytes por token en BF16 | Por GPU |
 |---|---|---|---|
-| Qwen3-0.6B | GQA, 28 layers, 8 KV heads | 112 KiB | 112 KiB on one GPU |
-| Qwen3-8B | GQA, 36 layers, 8 KV heads | 144 KiB | 144 KiB on one GPU |
-| Qwen3-30B-A3B | GQA, 48 layers, 4 KV heads | 96 KiB | 96 KiB on one GPU |
-| Llama-3.1-8B | GQA, 32 layers, 8 KV heads | 128 KiB | 128 KiB on one GPU |
-| Llama-3.1-70B | GQA, 80 layers, 8 KV heads | 320 KiB | 40 KiB with 8-way tensor parallelism |
-| DeepSeek-V3 | MLA, 61 layers, latent 512 plus 64 | 68.6 KiB | 68.6 KiB on every GPU |
+| Qwen3-0.6B | GQA, 28 capas, 8 KV heads | 112 KiB | 112 KiB en una GPU |
+| Qwen3-8B | GQA, 36 capas, 8 KV heads | 144 KiB | 144 KiB en una GPU |
+| Qwen3-30B-A3B | GQA, 48 capas, 4 KV heads | 96 KiB | 96 KiB en una GPU |
+| Llama-3.1-8B | GQA, 32 capas, 8 KV heads | 128 KiB | 128 KiB en una GPU |
+| Llama-3.1-70B | GQA, 80 capas, 8 KV heads | 320 KiB | 40 KiB con paralelismo de tensor de 8 vías |
+| DeepSeek-V3 | MLA, 61 capas, latent 512 más 64 | 68.6 KiB | 68.6 KiB en cada GPU |
 
-Two results surprise most people. A 0.6B model costs almost as much per token as an 8B model. A 100,000-token conversation on Llama-3.1-8B holds 12.2 GiB of KV, which is close to the size of the weights.
+Dos resultados sorprenden a la mayoría. Un modelo de 0.6B cuesta casi lo mismo por token que un modelo de 8B. Una conversación de 100,000 tokens en Llama-3.1-8B sostiene 12.2 GiB de KV, que está cerca del tamaño de los pesos.
 
-### Why parameters mislead
+### Por qué los parámetros engañan
 
-With grouped-query attention several query heads share one key and value head, so modern models have far fewer KV heads than attention heads, and the KV head count is a design choice that does not follow the parameter count. The mixture-of-experts model has almost four times the weights of the dense 8B model and keeps two thirds of its bytes per token.
+Con grouped-query attention varias query heads comparten una key y una value head, así que los modelos modernos tienen muchas menos KV heads que attention heads, y el conteo de KV heads es una decisión de diseño que no sigue el conteo de parámetros. El modelo de mixture-of-experts tiene casi cuatro veces los pesos del modelo denso de 8B y mantiene dos tercios de sus bytes por token.
 
-Multi-head latent attention stores one compressed latent per token instead of separate keys and values per head. It is small per token, but every tensor-parallel rank stores the full latent, so adding GPUs with tensor parallelism does not add tokens.
+Multi-head latent attention guarda un latent comprimido por token en vez de keys y values separados por head. Es pequeño por token, pero cada rank de paralelismo de tensor guarda el latent completo, así que agregar GPUs con paralelismo de tensor no agrega tokens.
 
-### Turn bytes into a pool
+### Convierte bytes en un pool
 
-The engine gives the cache what is left after the weights and the startup profile. On the GB10 with the 30B model, 31.32 GiB of KV memory at 96 KiB per token holds about 342,000 tokens. On the L4 with Qwen3-8B, a pool of 24,096 tokens at 144 KiB is 3.31 GiB. Divide the pool by the context that one user holds, prompt plus output, for the users that fit. An FP8 cache halves the bytes: for the 30B model each token took 49,152 bytes instead of 98,304, and together with FP8 weights the GB10 pool grew from 227,243 to 1,083,008 tokens.
+El motor da a la cache lo que queda tras los pesos y el perfil de arranque. En la GB10 con el modelo de 30B, 31.32 GiB de memoria de KV a 96 KiB por token sostienen unos 342,000 tokens. En la L4 con Qwen3-8B, un pool de 24,096 tokens a 144 KiB son 3.31 GiB. Divide el pool entre el contexto que sostiene un usuario, prompt más salida, para obtener los usuarios que caben. Una cache FP8 reduce los bytes a la mitad: para el modelo de 30B cada token ocupaba 49,152 bytes en vez de 98,304, y junto con pesos FP8 el pool de la GB10 creció de 227,243 a 1,083,008 tokens.
 
-### Where to read it
+### Dónde leerlo
 
-vLLM prints `Available KV cache memory` and `GPU KV cache size` with the maximum concurrency at the full length. SGLang prints `bytes_per_slot` or the `KV Cache is allocated` line with the token count, and `max_total_num_tokens` is the result of the whole calculation. Check that the computed number and the log agree before you plan.
+vLLM imprime `Available KV cache memory` y `GPU KV cache size` con la concurrencia máxima a la longitud completa. SGLang imprime `bytes_per_slot` o la línea `KV Cache is allocated` con el conteo de tokens, y `max_total_num_tokens` es el resultado de todo el cálculo. Comprueba que el número calculado y el log coincidan antes de planear.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Qwen3-0.6B has 28 layers and 8 KV heads with a head size of 128. What does one token cost, and what did the log say? Expected: 2 x 28 x 8 x 128 x 2 bytes, 114,688 bytes or 112 KiB; the startup log printed bytes_per_slot=114688, so the formula and the log agree to the byte.
-- **Level 3:** A dense 70B model with 80 layers and 8 KV heads is split across 8 GPUs by tensor parallelism. What does each GPU hold per token? Expected: 320 KiB in total and 40 KiB on each GPU, because tensor parallelism splits the KV heads across the ranks.
-- **Level 4:** Why does the same split not help a latent-attention model? Expected: that attention stores one compressed latent per token, about 68.6 KiB for the 61-layer model, which cannot be split across heads; every rank stores the full latent, so eight GPUs hold eight copies and add no tokens.
+- **Nivel 2:** Qwen3-0.6B tiene 28 capas y 8 KV heads con un head size de 128. ¿Cuánto cuesta un token y qué decía el log? Esperado: 2 x 28 x 8 x 128 x 2 bytes, 114,688 bytes o 112 KiB; el log de arranque imprimió bytes_per_slot=114688, así que la fórmula y el log coinciden al byte.
+- **Nivel 3:** Un modelo denso de 70B con 80 capas y 8 KV heads se divide entre 8 GPUs por paralelismo de tensor. ¿Cuánto sostiene cada GPU por token? Esperado: 320 KiB en total y 40 KiB en cada GPU, porque el paralelismo de tensor divide las KV heads entre los ranks.
+- **Nivel 4:** ¿Por qué el mismo split no ayuda a un modelo de latent attention? Esperado: esa attention guarda un latent comprimido por token, unos 68.6 KiB para el modelo de 61 capas, que no se puede dividir entre heads; cada rank guarda el latent completo, así que ocho GPUs sostienen ocho copias y no agregan tokens.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "A bigger model always needs more KV cache per token." The layer count and the KV heads decide the cost; the 30B expert model keeps 96 KiB per token against 144 KiB for the 8B dense model.
-- "A small model needs a small cache." Qwen3-0.6B keeps 112 KiB per token, almost as much as an 8B model, because it has 28 layers and 8 KV heads.
-- "Tensor parallelism always adds KV capacity." It splits the KV heads of a grouped-query model, but a latent-attention model stores the full latent on every rank, so more ranks add no tokens.
-- "Count the weights and subtract from the card to get the cache." The engine also keeps a startup profile and graph memory; read the available KV memory and the pool size in the startup log, then divide by the bytes per token.
+- "Un modelo más grande siempre necesita más KV cache por token." El conteo de capas y las KV heads deciden el costo; el modelo experto de 30B mantiene 96 KiB por token contra 144 KiB del modelo denso de 8B.
+- "Un modelo pequeño necesita una cache pequeña." Qwen3-0.6B mantiene 112 KiB por token, casi lo mismo que un modelo de 8B, porque tiene 28 capas y 8 KV heads.
+- "El paralelismo de tensor siempre agrega capacidad de KV." Divide las KV heads de un modelo grouped-query, pero un modelo de latent attention guarda el latent completo en cada rank, así que más ranks no agregan tokens.
+- "Cuenta los pesos y réstalalos de la tarjeta para obtener la cache." El motor también guarda un perfil de arranque y memoria de graphs; lee la memoria KV disponible y el tamaño del pool en el log de arranque, y luego divide entre los bytes por token.
 
-## Taught in
+## Enseñado en
 
-[Count the memory before you pick a GPU](../../../manuals/vllm-101/sections/2-1-count-the-memory-before-you-pick-a-gpu.md) and [The KV pool and bytes per token](../../../manuals/sglang-101/sections/3-1-kv-bytes-per-token-and-the-kv-pool.md) derive the formula and check it against the logs, and [the SGLang quantization section](../../../manuals/sglang-101/sections/4-3-quantization.md) halves it with FP8.
+[Count the memory before you pick a GPU](../../../manuals/vllm-101/sections/2-1-count-the-memory-before-you-pick-a-gpu.md) y [The KV pool and bytes per token](../../../manuals/sglang-101/sections/3-1-kv-bytes-per-token-and-the-kv-pool.md) derivan la fórmula y la contrastan con los logs, y [la sección de cuantización de SGLang](../../../manuals/sglang-101/sections/4-3-quantization.md) la reduce a la mitad con FP8.

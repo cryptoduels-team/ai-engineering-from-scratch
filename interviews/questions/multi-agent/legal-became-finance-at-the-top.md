@@ -16,57 +16,57 @@ related: [multi-agent/two-workers-return-different-facts]
 updated: 2026-11-03
 ---
 
-A three-level agent hierarchy reviews a contract. The top manager splits the work into an engineering branch and a legal branch, each with its own sub-manager and workers. The final report is complete and confident, and it contains finance findings where the legal review should be. Nobody asked a finance question. Trace the failure and say what you change in the design.
+Una jerarquía de agents de tres niveles revisa un contrato. El manager del tope parte el trabajo en una rama de ingeniería y una rama legal, cada una con su sub-manager y sus workers. El reporte final está completo y confiado, y contiene hallazgos de finanzas donde debería estar la revisión legal. Nadie preguntó una pregunta de finanzas. Traza el fallo y di qué cambias en el diseño.
 
-## Short answer
+## Respuesta corta
 
-The top manager mislabeled the legal branch as finance when it decomposed the task. The sub-manager did what it was given, the workers did finance work well, and the top synthesizer reported finance findings. The error surfaced only at the top, one level away from any point where a human could have caught it. The design fixes are a depth cap of two, provenance on every synthesis, a logged decomposition that is checked against the original question, and a canary worker that is always asked the user's question unchanged.
+El manager del tope etiquetó mal la rama legal como finanzas cuando descompuso la tarea. El sub-manager hizo lo que se le dio, los workers hicieron bien trabajo de finanzas, y el sintetizador del tope reportó hallazgos de finanzas. El error se hizo visible solo en el tope, un nivel lejos de cualquier punto donde un humano podría haberlo detectado. Los arreglos de diseño son un tope de profundidad de dos, procedencia en cada síntesis, una descomposición grabada que se comprueba contra la pregunta original, y un worker canario al que siempre se le pregunta la pregunta del usuario sin cambio.
 
-## Full answer
+## Respuesta completa
 
-### Why hierarchy hides this
+### Por qué la jerarquía esconde esto
 
-A human manager has stable knowledge of what each team does. A model manager re-derives the whole structure every turn from whatever is in its context. A small drift in that context changes the decomposition, and every level below works on the drifted version in good faith. The lesson names three failure modes, and this incident is the first:
+Un manager humano tiene conocimiento estable de qué hace cada equipo. Un manager modelo re-deriva toda la estructura cada turno a partir de lo que hay en su contexto. Una pequeña deriva en ese contexto cambia la descomposición, y cada nivel debajo trabaja de buena fe en la versión derivada. La lección nombra tres failure modes, y este incidente es el primero:
 
-| Failure | Mechanism |
+| Fallo | Mecanismo |
 |---|---|
-| Task assignment error | The manager hallucinates a decomposition and sends work to the wrong branch |
-| Output misinterpretation | A sub-manager returns "unable to verify claim X" and the top reports "claim X not confirmed", and meaning drifts at every level |
-| Consensus loop | Two sub-managers disagree, the top asks them to reconcile, they re-delegate, workers re-run, and the loop continues until a step limit |
+| Error de asignación de tarea | El manager alucina una descomposición y manda trabajo a la rama equivocada |
+| Mala interpretación de la salida | Un sub-manager regresa "unable to verify claim X" y el tope reporta "claim X not confirmed", y el significado deriva en cada nivel |
+| Loop de consenso | Dos sub-managers discrepan, el tope les pide reconciliar, re-delegan, los workers re-corren, y el loop continúa hasta un límite de pasos |
 
-### Trace it
+### Trázalo
 
-1. Read the top manager's decomposition log. The branch label is "finance", not "legal".
-2. Read the sub-manager's input. It received a finance task and had no way to know it was wrong.
-3. Read the synthesis. It cites finance findings. The original legal question appears nowhere.
+1. Lee el log de descomposición del manager del tope. La etiqueta de la rama es "finance", no "legal".
+2. Lee el input del sub-manager. Recibió una tarea de finanzas y no tenía forma de saber que estaba mal.
+3. Lee la síntesis. Cita hallazgos de finanzas. La pregunta legal original no aparece en ninguna parte.
 
-The side-by-side of what was asked and what was delivered is the whole diagnosis.
+El lado a lado de lo que se pidió y lo que se entregó es todo el diagnóstico.
 
-### The design changes
+### Los cambios de diseño
 
-- **Cap the depth at two.** Three levels already hide most errors from observability.
-- **Provenance on every synthesis.** Each node's summary cites the leaf outputs that produced it, so a report can be traced to the workers who wrote it.
-- **Alert on decomposition drift.** Log the manager's decomposition at each step and compare it with the user's question. When the decomposition no longer covers the question, fire an alert before the workers start.
-- **A canary worker per sub-manager.** One worker is always asked the original question unchanged. When the canary's answer disagrees with the synthesized answer, the manager stops and escalates instead of merging.
-- **An explicit reconciliation budget.** Set the rounds before the top must commit, usually two.
+- **Topa la profundidad en dos.** Tres niveles ya esconden la mayoría de los errores de la observabilidad.
+- **Procedencia en cada síntesis.** El summary de cada nodo cita los outputs de las hojas que lo produjeron, así que un reporte se puede trazar a los workers que lo escribieron.
+- **Alerta sobre deriva de descomposición.** Registra la descomposición del manager en cada paso y compárrala con la pregunta del usuario. Cuando la descomposición ya no cubre la pregunta, dispara una alerta antes de que empiecen los workers.
+- **Un worker canario por sub-manager.** A un worker siempre se le pregunta la pregunta original sin cambio. Cuando la respuesta del canario discrepa de la respuesta sintetizada, el manager se detiene y escala en vez de fusionar.
+- **Un presupuesto explícito de reconciliación.** Fija las rondas antes de que el tope deba comprometerse, usualmente dos.
 
-### The deciding question
+### La pregunta decisiva
 
-Before you keep the hierarchy, ask whether the task has independent sub-teams or is a linear flow that looks like a tree. A contract review with legal and engineering branches is a real tree. A task where step two needs step one is a pipeline, and sequential beats hierarchical there.
+Antes de mantener la jerarquía, pregunta si la tarea tiene sub-equipos independientes o es un flow lineal que parece un árbol. Una revisión de contrato con ramas legal e ingeniería es un árbol real. Una tarea donde el paso dos necesita al paso uno es una pipeline, y ahí lo secuencial le gana a lo jerárquico.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** How many levels did the error travel before the output diverged from the question? Expected: one, because the mislabel happened at the top and every level below executed it faithfully, which is why the depth cap is two.
-- **Level 3:** The canary's answer and the merged answer differ. What does the manager do? Expected: stop, record both answers with provenance, and escalate to a human or re-decompose, never merge the two.
-- **Level 4:** How do you detect meaning drift between levels? Expected: compare each node's summary with the leaf outputs it cites, and flag a summary that changes the modality of a claim, such as unverified becoming false.
-- **Level 4:** The reconciliation loop keeps hitting its step limit. What does that tell you? Expected: the limit is now a hyperparameter that hides a disagreement, so either the decomposition is wrong or the question has no single answer, and the top must report the disagreement.
+- **Nivel 3:** ¿Cuántos niveles viajó el error antes de que la salida divergiera de la pregunta? Esperado: uno, porque el mal etiquetado ocurrió en el tope y cada nivel debajo lo ejecutó fielmente, y por eso el tope de profundidad es dos.
+- **Nivel 3:** La respuesta del canario y la respuesta fusionada difieren. ¿Qué hace el manager? Esperado: detenerse, registrar ambas respuestas con procedencia, y escalar a un humano o re-descomponer, nunca fusionar las dos.
+- **Nivel 4:** ¿Cómo detectas la deriva de significado entre niveles? Esperado: compara el summary de cada nodo con los outputs de hoja que cita, y marca un summary que cambia la modalidad de un claim, como un no verificado volviéndose falso.
+- **Nivel 4:** El loop de reconciliación sigue golpeando su límite de pasos. ¿Qué te dice eso? Esperado: el límite es ahora un hiperparámetro que esconde un desacuerdo, así que o la descomposición está mal o la pregunta no tiene respuesta única, y el tope debe reportar el desacuerdo.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Add a fourth level to check the third." More levels hide more errors from observability, and the fix is fewer levels with provenance.
-- "Tell the sub-manager to double-check the task it receives." The sub-manager had no access to the original question, and a canary worker is the mechanism that gives it one.
-- "Use a bigger model for the top manager." A bigger manager still re-derives the structure each turn from its context, and the mislabel is a context drift, not a capability gap.
+- "Agrega un cuarto nivel para revisar el tercero." Más niveles esconden más errores de la observabilidad, y el arreglo es menos niveles con procedencia.
+- "Dile al sub-manager que verifique dos veces la tarea que recibe." El sub-manager no tenía acceso a la pregunta original, y un worker canario es el mecanismo que le da uno.
+- "Usa un modelo más grande para el manager del tope." Un manager más grande aun re-deriva la estructura cada turno desde su contexto, y el mal etiquetado es una deriva de contexto, no una brecha de capacidad.
 
-## Taught in
+## Enseñado en
 
-The [hierarchical architecture lesson](../../../phases/16-multi-agent-and-swarms/06-hierarchical-architecture/) runs the happy path against the mislabeled path and lists the guards.
+La [lección de arquitectura jerárquica](../../../phases/16-multi-agent-and-swarms/06-hierarchical-architecture/) corre el camino feliz contra el camino mal etiquetado y lista los guards.

@@ -16,47 +16,47 @@ related: [sandboxes/sentinel-is-not-the-key]
 updated: 2026-11-03
 ---
 
-A teammate spent an hour installing a toolchain inside a sandbox and wants everyone to start from it tomorrow. One option is `sbx template save` and a tar; the other is a kit that declares the install steps. Compare the two, and name what a template carries that a kit never does.
+Un compañero pasó una hora instalando una toolchain dentro de un sandbox y quiere que todos arranquen desde ahí mañana. Una opción es `sbx template save` y un tar; la otra es un kit que declara los pasos de instalación. Compara las dos, y nombra qué porta una plantilla que un kit nunca porta.
 
-## Short answer
+## Respuesta corta
 
-A template is a snapshot of the container filesystem stored as an image, reused with `sbx run --pull never -t TAG AGENT` and carried to another host as an OCI tar through `sbx template load`; it is fast and exact, and it is bytes nobody reviews. A kit declares install commands, files, hosts and credentials, so it is readable, signable and re-resolved at creation, and a template holds none of those runtime settings. The template does hold every file an agent wrote inside, including any key written to disk, which is why credentials belong in `sbx secret` and not in a saved sandbox.
+Una plantilla es una snapshot del filesystem del contenedor guardada como imagen, reutilizada con `sbx run --pull never -t TAG AGENT` y llevada a otro host como un tar OCI a través de `sbx template load`; es rápida y exacta, y son bytes que nadie revisa. Un kit declara comandos de instalación, archivos, host y credenciales, así que es legible, firmable y se re-resuelve en la creación, y una plantilla no retiene ninguno de esos ajustes de runtime. La plantilla sí retiene todo archivo que un agente escribió adentro, incluyendo cualquier key escrita a disco, que es por lo que las credenciales pertenecen a `sbx secret` y no a un sandbox guardado.
 
-## Full answer
+## Respuesta completa
 
-### What a template holds and leaves out
+### Qué guarda una plantilla y qué deja fuera
 
-Mounted filesystems are not in it: the host workspace and the engine's store are excluded, so a saved template is not a backup of the whole sandbox. Everything else in the container filesystem is in it. Agent configuration files such as the agent's settings file are rewritten every time a sandbox is created, so edits there do not survive either. The kit still supplies the runtime settings, credentials and network rules; the template supplies image content only.
+Los filesystems montados no están en ella: el workspace del host y el almacén del engine están excluidos, así que una plantilla guardada no es un backup de todo el sandbox. Todo lo demás en el filesystem del contenedor sí está. Los archivos de configuración del agente, como el archivo de ajustes del agente, se reescriben cada vez que se crea un sandbox, así que las ediciones ahí tampoco sobreviven. El kit sigue suministrando los ajustes de runtime, las credenciales y las reglas de red; la plantilla suministra solo contenido de imagen.
 
-### The mechanics that trip people
+### La mecánica que trastabilla a la gente
 
-`sbx template save SANDBOX TAG` needs a stopped sandbox; the recorded attempt on a running one printed `cannot save a running sandbox`. The image goes to the sandbox runtime's own store, which is separate from the host daemon's store, so `docker image inspect` on the host finds nothing and `sbx template ls` is the right command. The exported tar had 24 entries in OCI layout, and `sbx template load FILE` imports it on another host with no registry involved. Name the agent the template was built for when you reuse it; a template built for one agent and run as another prints a warning that the sandbox can fail.
+`sbx template save SANDBOX TAG` necesita un sandbox detenido; el intento grabado sobre uno en ejecución imprimió `cannot save a running sandbox`. La imagen va al almacén propio del runtime de sandboxes, que es separado del almacén del daemon del host, así que `docker image inspect` en el host no encuentra nada y `sbx template ls` es el comando correcto. El tar exportado tenía 24 entradas en layout OCI, y `sbx template load FILE` lo importa en otro host sin registry de por medio. Nombra el agente para el que se construyó la plantilla cuando la reutilices; una plantilla construida para un agente y corrida como otro imprime una advertencia de que el sandbox puede fallar.
 
-### The same trade in `sbx move`
+### El mismo intercambio en `sbx move`
 
-Moving a sandbox to the cloud captures the filesystem as a template image and uploads it. Kit network rules and the local environment travel inside the image. The host bind mount, the secrets in the store, local policy rules, host port bindings and running processes stay behind. Credential files written by an interactive sign-in are ordinary files, so they travel unless you delete them first. Moving back to local can stage up to 32 GiB in the host's temporary directory.
+Mover un sandbox al cloud captura el filesystem como una imagen de plantilla y la sube. Las reglas de red del kit y el entorno local viajan dentro de la imagen. El bind mount del host, los secrets en el almacén, las reglas de política local, los bindings de puerto del host y los procesos en ejecución se quedan atrás. Los archivos de credenciales escritos por un sign-in interactivo son archivos ordinarios, así que viajan salvo que los elimines primero. Mover la vuelta a local puede preparar hasta 32 GiB en el directorio temporal del host.
 
-### The decision
+### La decisión
 
-| Need | Pick |
+| Necesidad | Escoge |
 |---|---|
-| exact bytes, today, one team | template, with secrets kept out of files |
-| review, signature, re-resolution, policy | kit |
-| a policy or a credential | kit, because a template cannot express it |
+| bytes exactos, hoy, un equipo | plantilla, con secrets mantenidos fuera de los archivos |
+| revisión, firma, re-resolución, política | kit |
+| una política o una credencial | kit, porque una plantilla no puede expresarlo |
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** `sbx template save` on the running sandbox failed. What is the sequence? Expected: `sbx stop`, then save with `--output` for the tar, then `sbx run --pull never -t TAG AGENT` with the same agent.
-- **Level 2:** The host's `docker image ls` does not list the template. Where is it? Expected: in the sandbox runtime's image store, which the host daemon does not share; use `sbx template ls`.
-- **Level 3:** An agent signed in to a service interactively inside the sandbox. What happens to that credential on `sbx move` or `template save`? Expected: it is a file in the container filesystem and travels in the image unless deleted first.
-- **Level 3:** A colleague wants the same allowed hosts as the template's author. Does the template give them that? Expected: no; network rules come from a kit or a policy, and a template carries image content only.
+- **Nivel 2:** `sbx template save` en el sandbox en ejecución falló. ¿Cuál es la secuencia? Esperado: `sbx stop`, luego guardar con `--output` para el tar, luego `sbx run --pull never -t TAG AGENT` con el mismo agente.
+- **Nivel 2:** El `docker image ls` del host no lista la plantilla. ¿Dónde está? Esperado: en el almacén de imágenes del runtime de sandboxes, que el daemon del host no comparte; usa `sbx template ls`.
+- **Nivel 3:** Un agente hizo sign-in a un servicio interactivamente dentro del sandbox. ¿Qué pasa con esa credencial en `sbx move` o `template save`? Esperado: es un archivo en el filesystem del contenedor y viaja en la imagen salvo que se elimine antes.
+- **Nivel 3:** Un colega quiere los mismos host permitidos que el autor de la plantilla. ¿La plantilla le da eso? Esperado: no; las reglas de red vienen de un kit o una política, y una plantilla porta solo contenido de imagen.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "A template is a backup of the sandbox." Mounted workspaces and the engine's store are excluded.
-- "The template carries the allowed hosts." The kit carries runtime settings; the template carries bytes.
-- "Keys inside are safe because the environment shows `proxy-managed`." The sentinel is safe; a value an agent wrote to a file is copied with the file.
+- "Una plantilla es un backup del sandbox." Los workspaces montados y el almacén del engine están excluidos.
+- "La plantilla porta los host permitidos." El kit porta los ajustes de runtime; la plantilla porta bytes.
+- "Las keys de adentro son seguras porque el entorno muestra `proxy-managed`." El centinela es seguro; un valor que un agente escribió en un archivo se copia con el archivo.
 
-## Taught in
+## Enseñado en
 
-The [template section](../../../manuals/docker-sandboxes-101/sections/2-3-sbx-template-save-and-load.md) records the refused save, the separate store and the tar, and the [cloud section](../../../manuals/docker-sandboxes-101/sections/7-1-sbx-cloud-run-move-and-ttl.md) lists what `sbx move` carries.
+La [sección de plantillas](../../../manuals/docker-sandboxes-101/sections/2-3-sbx-template-save-and-load.md) registra el guardado rechazado, el almacén separado y el tar, y la [sección del cloud](../../../manuals/docker-sandboxes-101/sections/7-1-sbx-cloud-run-move-and-ttl.md) lista qué lleva `sbx move`.

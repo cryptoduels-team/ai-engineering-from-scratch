@@ -16,48 +16,48 @@ related: [deep-learning/pick-the-peak-rate-and-schedule, deep-learning/half-the-
 updated: 2026-11-03
 ---
 
-A run trains for hours with a smooth loss. Then, within three logging intervals, the loss jumps, becomes inf, and every value after that is NaN. The same recipe worked on a smaller model. Give your ranked list of causes, the evidence that separates them, and the changes that keep it from happening again.
+Un run entrena durante horas con una loss suave. Luego, dentro de tres intervalos de logging, la loss salta, se vuelve inf, y todo valor después de eso es NaN. La misma receta funcionó en un modelo más pequeño. Da tu lista de causas ordenada, la evidencia que las separa, y los cambios que evitan que vuelva a pasar.
 
-## Short answer
+## Respuesta corta
 
-A clean run that dies late is almost always an oversized update: the peak learning rate is too high for the larger model, a rare batch produced a huge gradient, or the schedule reached its peak at a point where the model was already sensitive. The logs separate the cases: for an explosion the gradient norm spikes before the loss does, while a forward pass overflow, such as a softmax without the max shift or a normalization over a zero variance, shows a normal norm and a loss that goes to inf in one step. Fix with gradient clipping by norm at 1.0, a lower peak with warmup, and a loss computed from logits, then resume from the last good checkpoint.
+Un run limpio que muere tarde es casi siempre un update desmedido: la learning rate pico es demasiado alta para el modelo más grande, un batch raro produjo un gradiente enorme, o el schedule alcanzó su pico en un punto donde el modelo ya era sensible. Los logs separan los casos: para una explosión la norma del gradiente hace spike antes que la loss, mientras que un overflow del forward pass, como un softmax sin el shift del max o una normalización sobre varianza cero, muestra una norma normal y una loss que va a inf en un paso. Corrige con gradient clipping por norma en 1.0, un pico más bajo con warmup, y una loss calculada desde logits, luego reanuda desde el último checkpoint bueno.
 
-## Full answer
+## Respuesta completa
 
-### Rank the causes
+### Ordena las causas
 
-1. **Update too large for this model.** The debugging lesson's table: a loss that goes NaN after some steps means the learning rate is too high, and the first move is to reduce it by 10 times. The peak that was safe on the smaller model is close to the edge on the larger one. The capstone lesson advises sweeping the peak on a small model as a prior, and says the optimum shifts with size, so confirm rather than copy.
-2. **One bad batch.** A single outlier batch produces a gradient large enough to corrupt every weight in one step. Without clipping, nothing stops it.
-3. **Schedule position.** Check where the schedule was when the loss jumped. A short warmup or a peak reached at the wrong time puts the largest steps on a model that cannot take them.
-4. **Forward pass overflow.** An exp in a hand written softmax without the max shift, a log of zero, or a division by a zero variance in a normalization. These produce inf at once, usually at the first step, so they rank low for a run that was clean for hours, but a rare batch can trigger them late.
+1. **Update demasiado grande para este modelo.** La tabla de la lección de debugging: una loss que se vuelve NaN después de algunos pasos significa que la learning rate es demasiado alta, y la primera movida es reducirla 10 veces. El pico que era seguro en el modelo más pequeño está cerca del borde en el más grande. La lección del capstone aconseja barrer el pico en un modelo pequeño como prior, y dice que el óptimo se desplaza con el tamaño, así que confirma en vez de copiar.
+2. **Un batch malo.** Un solo batch outlier produce un gradiente lo bastante grande como para corromper cada peso en un paso. Sin clipping, nada lo detiene.
+3. **Posición del schedule.** Revisa dónde estaba el schedule cuando la loss saltó. Un warmup corto o un pico alcanzado en el momento equivocado pone los pasos más grandes sobre un modelo que no puede tomarlos.
+4. **Overflow del forward pass.** Un exp en un softmax escrito a mano sin el shift del max, un log de cero, o una división por varianza cero en una normalización. Estos producen inf de inmediato, usualmente en el primer paso, así que ranquean bajo para un run que estuvo limpio horas, pero un batch raro puede dispararlos tarde.
 
-### What the logs show
+### Qué muestran los logs
 
-- The gradient L2 norm logged beside the learning rate every step. The capstone lesson's rule: a divergent run shows the norm spike before the loss does. An overflow shows a normal norm and a loss that is inf in a single step.
-- Per-layer gradient statistics. The debugging lesson flags a layer whose mean absolute gradient exceeds 100 as exploding and shows which layer went first.
-- Replay. Load the last good checkpoint, feed the batch from the failing step, and watch the norm. If that batch alone reproduces the spike, it is the trigger; if it does not, the schedule or the rate is.
-- Anomaly detection in the autograd engine, to name the operation that produced the first NaN.
+- La norma L2 del gradiente registrada junto a la learning rate cada paso. La regla de la lección del capstone: un run divergente muestra el spike de la norma antes que la loss. Un overflow muestra una norma normal y una loss que es inf en un solo paso.
+- Estadísticas de gradiente por capa. La lección de debugging marca una capa cuya media del gradiente absoluto excede 100 como explotando, y muestra qué capa fue primero.
+- Replay. Carga el último checkpoint bueno, alimenta el batch del paso que falla, y observa la norma. Si ese batch solo reproduce el spike, es el disparador; si no, el schedule o la rate lo son.
+- Detección de anomalías en el motor de autograd, para nombrar la operación que produjo el primer NaN.
 
-### Changes that prevent a repeat
+### Cambios que previenen una repetición
 
-- Clip the gradient by its global norm at 1.0 before the step. Clipping by norm keeps the direction; clipping each element does not.
-- Lower the peak and keep a warmup of 1 to 5 percent of the steps, so the largest steps arrive after the optimizer statistics settle.
-- Compute the loss from logits with a fused, stable function, and keep epsilons in logs and divisions.
-- Checkpoint often enough that a resume costs minutes, and alert on a NaN loss so the run stops at the first bad step rather than hours later.
+- Clipea el gradiente por su norma global en 1.0 antes del paso. El clipping por norma conserva la dirección; clippear cada elemento no.
+- Baja el pico y mantén un warmup de 1 a 5 por ciento de los pasos, para que los pasos más grandes lleguen después de que se estabilicen las estadísticas del optimizador.
+- Computa la loss desde logits con una función fusionada y estable, y mantén epsilon en logs y divisiones.
+- Haz checkpoint con suficiente frecuencia para que un resume cueste minutos, y alerta sobre una loss NaN para que el run pare en el primer paso malo en vez de horas después.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** What in the logs separates an oversized update from a forward pass overflow? Expected: the gradient norm rises over several steps before the loss for an explosion; an overflow shows a normal norm and a loss that goes to inf in a single step.
-- **Level 4:** Why clip by norm rather than by value? Expected: clipping by norm scales the whole gradient and keeps its direction; clipping each element changes the direction.
-- **Level 4:** Why did the recipe work on the smaller model? Expected: the peak that was safe there sits near the edge for the larger one; a sweep on the small model is a prior, and the optimum shifts with size, so verify rather than copy.
-- **Level 4:** What do you add so the run never dies silently again? Expected: log the gradient norm beside the learning rate each step, alert on a NaN loss, checkpoint often enough to resume, and restart with clipping and a warmup.
+- **Nivel 3:** ¿Qué en los logs separa un update desmedido de un overflow del forward pass? Expected: la norma del gradiente sube durante varios pasos antes que la loss en una explosión; un overflow muestra una norma normal y una loss que va a inf en un solo paso.
+- **Nivel 4:** ¿Por qué clippear por norma en vez de por valor? Expected: el clipping por norma escala todo el gradiente y conserva su dirección; clippear cada elemento cambia la dirección.
+- **Nivel 4:** ¿Por qué funcionó la receta en el modelo más pequeño? Expected: el pico que allí era seguro se sienta cerca del borde para el más grande; un sweep en el modelo pequeño es un prior, y el óptimo se desplaza con el tamaño, así que verifica en vez de copiar.
+- **Nivel 4:** ¿Qué agregas para que el run nunca más muera en silencio? Expected: registra la norma del gradiente junto a la learning rate cada paso, alerta sobre una loss NaN, haz checkpoint con suficiente frecuencia para reanudar, y reinicia con clipping y un warmup.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Add an epsilon to the loss and restart." An epsilon fixes a log of zero at step one; a late explosion comes from the update size, and the run will die again.
-- "Halve the learning rate and hope." Halving is a guess; the lesson's move is a 10 times reduction, together with clipping and a check of the schedule position.
-- "NaN means the data has a bad row." A bad row shows in the first epoch, not after hours of clean training; replay the failing batch on the checkpoint before you blame it.
+- "Agrega un epsilon a la loss y reinicia." Un epsilon arregla un log de cero en el paso uno; una explosión tardía viene del tamaño del update, y el run volverá a morir.
+- "Reduce a la mitad la learning rate y espera." Reducir a la mitad es una conjetura; la movida de la lección es una reducción 10 veces, junto con clipping y una revisión de la posición del schedule.
+- "NaN significa que los datos tienen una fila mala." Una fila mala se muestra en el primer epoch, no después de horas de entrenamiento limpio; reproduce el batch fallando en el checkpoint antes de culparlo.
 
-## Taught in
+## Enseñado en
 
-The [debugging lesson](../../../phases/03-deep-learning-core/13-debugging-neural-networks/) gives the NaN rows of the master table, the [optimizers lesson](../../../phases/03-deep-learning-core/06-optimizers/) places clipping in the loop, the [learning rate schedules lesson](../../../phases/03-deep-learning-core/09-learning-rate-schedules/) covers warmup and peak, and the [cosine warmup capstone](../../../phases/19-capstone-projects/44-cosine-lr-warmup/) logs the norm of the gradient next to the rate.
+La [lección de debugging](../../../phases/03-deep-learning-core/13-debugging-neural-networks/) da las filas de NaN de la tabla maestra, la [lección de optimizers](../../../phases/03-deep-learning-core/06-optimizers/) coloca el clipping en el loop, la [lección de schedules de learning rate](../../../phases/03-deep-learning-core/09-learning-rate-schedules/) cubre warmup y pico, y el [capstone de warmup cosine](../../../phases/19-capstone-projects/44-cosine-lr-warmup/) registra la norma del gradiente junto a la rate.

@@ -16,29 +16,29 @@ related: [protocols/header-body-mismatch-order, protocols/descriptor-pin-rug-pul
 updated: 2026-11-03
 ---
 
-You deploy a remote MCP server that accepts tokens from two authorization servers, one for staff and one for partners. Design the client enrollment, the per-request token validation and the key handling so that three things hold: a token minted for a sibling MCP server is refused, a signing key rotation causes no outage, and a client steered to a hostile token endpoint never hands over its authorization code.
+Despliegas un servidor MCP remoto que acepta tokens de dos authorization servers, uno para el staff y otro para partners. Diseña la enrollación de clientes, la validación de tokens por request y el manejo de llaves de manera que tres cosas se sostengan: un token minteado para un servidor MCP hermano es rechazado, una rotación de llave de firma no causa outage, y un cliente steered a un token endpoint hostil nunca entrega su authorization code.
 
-## Short answer
+## Respuesta corta
 
-Publish RFC 9728 protected-resource metadata that names both issuers, and treat that list as the issuer allow-list. Enroll a client with its pre-registered credentials when it has an explicit relationship with that issuer, otherwise with a Client ID Metadata Document when the issuer advertises support, and use deprecated dynamic registration only as an explicit fallback with the correct `application_type`. On every request validate the pinned `iss`, an `aud` equal to this server's canonical resource URI, `exp` and the scope the tool needs; answer `401` for an invalid token and `403` with `insufficient_scope` for a valid token that lacks the scope. Refresh the JWKS on a schedule and re-fetch once on an unknown `kid`, and let the client record the issuer before it redirects and compare the RFC 9207 `iss` in the authorization response exactly before it redeems the code.
+Publica metadata de protected-resource RFC 9728 que nombre ambos issuers, y trata esa lista como el issuer allow-list. Enrolla un cliente con sus credenciales pre-registradas cuando tiene una relación explícita con ese issuer; de otro modo con un Client ID Metadata Document cuando el issuer anuncia soporte, y usa el registro dinámico deprecado solo como un fallback explícito con el `application_type` correcto. En cada request valida el `iss` pineado, un `aud` igual a la URI de recurso canónica de este servidor, `exp` y el scope que la tool necesita; responde `401` por un token inválido y `403` con `insufficient_scope` por un token válido que carece del scope. Refresca el JWKS en un schedule y re-fetch-ea una vez ante un `kid` desconocido, y deja que el cliente registre el issuer antes de redirigir y compare el `iss` de RFC 9207 en la respuesta de autorización exactamente antes de canjear el code.
 
-## Full answer
+## Respuesta completa
 
-### Discovery and the deployment gate
+### Discovery y la puerta de despliegue
 
-The client starts from the MCP resource URL, fetches the RFC 9728 document, selects an advertised authorization server and fetches its RFC 8414 metadata. Keep the resource path when you build the well-known URL: a resource served at the path `/mcp` resolves to `/.well-known/oauth-protected-resource/mcp` on the same host. Before trusting an issuer, check the metadata mechanically: `S256` must be advertised or you stop, `response_types_supported` is `["code"]`, and at least one enrollment path exists.
+El cliente arranca desde la URL del recurso MCP, fetch-ea el documento RFC 9728, selecciona un authorization server anunciado y fetch-ea su metadata RFC 8414. Mantén el path del recurso cuando construyas la URL well-known: un recurso servido en el path `/mcp` resuelve a `/.well-known/oauth-protected-resource/mcp` en el mismo host. Antes de confiar en un issuer, revisa la metadata mecánicamente: `S256` debe estar anunciado o paras, `response_types_supported` es `["code"]`, y existe al menos un path de enrollación.
 
-### Enrollment priority
+### Prioridad de enrollación
 
-| Path | When | Note |
+| Path | Cuándo | Nota |
 |---|---|---|
-| pre-registered client | an explicit relationship with that issuer exists | credentials keyed by issuer |
-| Client ID Metadata Document | the issuer advertises support | the HTTPS URL with a path is the `client_id` and the document's `client_id` equals it |
-| dynamic registration | neither of the above | deprecated; declare `native` or `web`; never a silent fallback after a CIMD failure |
+| cliente pre-registrado | existe una relación explícita con ese issuer | credenciales keyed por issuer |
+| Client ID Metadata Document | el issuer anuncia soporte | la URL HTTPS con path es el `client_id` y el `client_id` del documento lo iguala |
+| registro dinámico | ninguno de los anteriores | deprecado; declara `native` o `web`; nunca un fallback silencioso tras una falla de CIMD |
 
-Fetching a CIMD is an SSRF-sensitive operation for the issuer. Store issuer-minted credentials under the exact issuer and access tokens under `(issuer, resource)`. If discovery moves from one issuer to another, re-evaluate trust and never send the first issuer's secret, registration token or tokens to the second. A CIMD URL is portable because it is self-hosted, not minted.
+Fetchear un CIMD es una operación sensible a SSRF para el issuer. Almacena credenciales minteadas por el issuer bajo el issuer exacto y access tokens bajo `(issuer, resource)`. Si el discovery se mueve de un issuer a otro, re-evalúa la confianza y nunca envíes el secreto, registration token o tokens del primer issuer al segundo. Una URL CIMD es portable porque es self-hosted, no minteada.
 
-### Validation on every request
+### Validación en cada request
 
 ```text
 token.iss in protected_resource_metadata.authorization_servers
@@ -47,38 +47,38 @@ token.exp in the future
 required scope present
 ```
 
-A missing `aud` is a rejection, never a wildcard. The replay walkthrough: a token for `notes.example.com` presented to `tasks.example.com` passes the issuer check and fails the audience check, and the server returns `401` with `WWW-Authenticate: Bearer error="invalid_token"` and a `resource_metadata` pointer. The spec calls this access-token privilege restriction. Never forward the inbound token to a downstream API; obtain a separate downstream token.
+Un `aud` faltante es un rechazo, nunca un wildcard. El walkthrough del replay: un token para `notes.example.com` presentado a `tasks.example.com` pasa el chequeo de issuer y falla el chequeo de audience, y el servidor devuelve `401` con `WWW-Authenticate: Bearer error="invalid_token"` y un puntero `resource_metadata`. La spec lo llama access-token privilege restriction. Nunca forwardes el token entrante a una API downstream; obtén un token downstream separado.
 
-### Rotate at the issuer, refresh at the server
+### Rota en el issuer, refresca en el servidor
 
-The issuer rotates by publishing the next key before retiring the previous one, so two keys at once is the steady state. The resource server only refreshes: a scheduled job overwrites `cache[issuer] = {keys, fetched_at}`, and a token with an unknown `kid` triggers one synchronous re-fetch and then fails if the key is still missing. Never wire the cache miss to rotate-and-mint: the new key still does not match, and attacker-chosen `kid` values become a key-creation denial of service.
+El issuer rota publicando la siguiente llave antes de retirar la anterior, así que dos llaves a la vez es el steady state. El resource server solo refresca: un job scheduled sobreescribe `cache[issuer] = {keys, fetched_at}`, y un token con un `kid` desconocido dispara un re-fetch síncrono y luego falla si la llave aún falta. Nunca cables el cache miss a rotate-and-mint: la llave nueva aún no matchea, y los valores `kid` elegidos por un atacante se vuelven un key-creation denial of service.
 
-### The mix-up defense lives in the client
+### La defensa de mix-up vive en el cliente
 
-A hostile authorization server can steer a client to redeem an honest issuer's code at the attacker's token endpoint. PKCE does not stop it, because the client hands its `code_verifier` to whatever endpoint it was steered to. The client records the expected issuer before redirecting and compares the returned `iss` as a plain string, with no case folding, slash or port normalization, before it sends the code anywhere.
+Un authorization server hostil puede steerear un cliente para que canje el code de un issuer honesto en el token endpoint del atacante. PKCE no lo detiene, porque el cliente entrega su `code_verifier` a cualquier endpoint al que fue steereado. El cliente registra el issuer esperado antes de redirigir y compara el `iss` devuelto como un string simple, sin case folding ni normalización de slash o puerto, antes de enviar el code a cualquier parte.
 
-### Declared failure policy
+### Política de falla declarada
 
-| Failure | Behavior |
+| Falla | Comportamiento |
 |---|---|
-| scheduled JWKS refresh fails, known `kid` still cached | continue only within a declared stale-on-error window |
-| unknown `kid` and the one refresh fails | reject |
-| introspection unavailable for an opaque token | fail closed; never convert a network error into `active: true` |
-| issuer metadata changes unexpectedly | stop new enrollment and token acquisition |
+| el refresh scheduled del JWKS falla, `kid` conocido aún cacheado | continúa solo dentro de una ventana stale-on-error declarada |
+| `kid` desconocido y el único refresh falla | rechaza |
+| introspección no disponible para un token opaco | falla cerrada; nunca conviertas un error de red en `active: true` |
+| la metadata del issuer cambia inesperadamente | para la enrollación nueva y la adquisición de tokens |
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why is a per-connection token check not enough? Expected: there is no protocol session; every request carries its own bearer token and is validated on its own.
-- **Level 3:** A scope step-up is needed for one tool. What does the server return? Expected: `403` with `WWW-Authenticate: Bearer error="insufficient_scope"` naming the scope and the `resource_metadata` URL; the client obtains consent and retries with a new request id.
-- **Level 4:** Two concurrent step-ups produce two tokens with different scopes. Which does the validator use? Expected: the token presented on the request, never a lookup of "the user's current scope", which would open a time-of-check race.
-- **Level 4:** The partner issuer changes its issuer URL in discovery. What may the client reuse? Expected: only a portable CIMD URL; prior issuer-minted credentials, registration tokens and access tokens are refused, and the client re-enrolls.
+- **Nivel 3:** ¿Por qué un chequeo de token por conexión no basta? Esperado: no hay sesión de protocolo; cada request lleva su propio bearer token y se valida por su cuenta.
+- **Nivel 3:** Se necesita un step-up de scope para una tool. ¿Qué devuelve el servidor? Esperado: `403` con `WWW-Authenticate: Bearer error="insufficient_scope"` nombrando el scope y la URL `resource_metadata`; el cliente obtiene el consentimiento y reintenta con un request id nuevo.
+- **Nivel 4:** Dos step-ups concurrentes producen dos tokens con scopes distintos. ¿Cuál usa el validador? Esperado: el token presentado en la request, nunca un lookup de "el scope actual del usuario", lo que abriría una carrera de time-of-check.
+- **Nivel 4:** El issuer de partners cambia su URL de issuer en el discovery. ¿Qué puede reusar el cliente? Esperado: solo una URL CIMD portable; las credenciales minteadas por el issuer previo, los registration tokens y los access tokens son rechazados, y el cliente se re-enrolla.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Any token from our own identity provider is fine." A token minted for a sibling server passes the issuer check; only the audience check refuses it.
-- "Fetch the JWKS once at boot." The validator rejects every token after the next rotation until a restart; refresh on a schedule and once on a miss.
-- "Fall back to dynamic registration when CIMD validation fails." A security failure must not select a weaker enrollment path; the fallback is an explicit configuration decision.
+- "Cualquier token de nuestro propio identity provider está bien." Un token minteado para un servidor hermano pasa el chequeo de issuer; solo el chequeo de audience lo rechaza.
+- "Fetcha el JWKS una vez al boot." El validador rechaza cada token tras la próxima rotación hasta un restart; refresca en un schedule y una vez ante un miss.
+- "Haz fallback a registro dinámico cuando falle la validación de CIMD." Una falla de seguridad no debe seleccionar un path de enrollación más débil; el fallback es una decisión de configuración explícita.
 
-## Taught in
+## Enseñado en
 
-The [OAuth lesson](../../../phases/13-tools-and-protocols/16-mcp-security-oauth-2-1/) builds the enrollment and the flow, and the [production auth lesson](../../../phases/13-tools-and-protocols/18-mcp-auth-production/) adds JWKS refresh, audience replay and the failure table.
+La [lección de OAuth](../../../phases/13-tools-and-protocols/16-mcp-security-oauth-2-1/) construye la enrollación y el flow, y la [lección de auth de producción](../../../phases/13-tools-and-protocols/18-mcp-auth-production/) añade el refresh del JWKS, el replay de audience y la tabla de fallas.

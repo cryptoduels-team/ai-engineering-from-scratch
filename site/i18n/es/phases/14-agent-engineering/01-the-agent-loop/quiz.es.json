@@ -1,0 +1,90 @@
+{
+  "lesson": "01-the-agent-loop",
+  "title": "The Agent Loop: Observe, Think, Act",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué un LLM por sí solo se comporta como un autocompletado en lugar de como un agente?",
+      "options": [
+        "No puede leer archivos, ejecutar consultas ni verificar afirmaciones contra el mundo exterior",
+        "Su ventana de contexto es demasiado pequeña para contener una pregunta",
+        "Solo emite un token a la vez",
+        "Se niega a responder sin un prompt de sistema"
+      ],
+      "correct": 0,
+      "explanation": "Un LLM sin bucle y sin herramientas solo puede producir texto a partir de sus pesos; no puede observar el estado ni actuar sobre él."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son las tres etiquetas que aparecen en la traza canónica de ReAct de Yao et al. 2022?",
+      "options": [
+        "Prompt, Response, Reward",
+        "Plan, Execute, Reflect",
+        "Thought, Action, Observation",
+        "System, User, Assistant"
+      ],
+      "correct": 2,
+      "explanation": "ReAct intercala líneas de Thought, Action y Observation en un solo flujo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de estos NO es uno de los cinco ingredientes que la lección lista para un bucle de agente?",
+      "options": [
+        "Registro de herramientas",
+        "Búfer de mensajes",
+        "Formateador de observaciones",
+        "Optimizador de gradiente"
+      ],
+      "correct": 3,
+      "explanation": "Los cinco ingredientes son el búfer de mensajes, el registro de herramientas, la condición de parada, el presupuesto de turnos y el formateador de observaciones. Los optimizadores de gradiente pertenecen al entrenamiento, no al bucle de inferencia."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el papel del presupuesto de turnos en el bucle?",
+      "options": [
+        "Controla cuántas herramientas expone el registro",
+        "Aplica un límite de tasa al proveedor del LLM",
+        "Fija un tope estricto de iteraciones del bucle para evitar agentes descontrolados",
+        "Limita la cantidad de tokens por respuesta"
+      ],
+      "correct": 2,
+      "explanation": "El presupuesto de turnos es un tope de iteraciones del bucle; los agentes de 2026 suelen ejecutar entre 40 y 400 pasos y necesitan un tope adecuado a la tarea."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué cambió en el giro hacia el razonamiento nativo de 2025-2026 en comparación con los tokens Thought basados en prompt?",
+      "options": [
+        "Ahora los tokens Thought se emiten en un canal de razonamiento separado que se transmite entre turnos",
+        "Los modelos dejaron de usar llamadas a herramientas y dependen únicamente de la cadena de razonamiento",
+        "Las observaciones se eliminan por completo del prompt",
+        "El flujo de control del bucle se reemplazó por un DAG"
+      ],
+      "correct": 0,
+      "explanation": "El contenido del razonamiento pasa a un canal dedicado (a menudo cifrado entre proveedores), pero el flujo de control observar-pensar-actuar no cambia."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la lección dice que las salidas de las herramientas son entrada no confiable?",
+      "options": [
+        "Los entornos de ejecución de las herramientas son lentos y poco confiables",
+        "El contenido recuperado puede llevar instrucciones ocultas como delete-the-repo y solo la entrada directa del usuario cuenta como permiso",
+        "Los resultados de las herramientas siempre son más grandes que la ventana de contexto del modelo",
+        "El proveedor elimina los bytes de salida de las herramientas de forma predeterminada"
+      ],
+      "correct": 1,
+      "explanation": "La documentación de OpenAI CUA afirma explícitamente que solo las instrucciones directas del usuario cuentan como permiso; las salidas de las herramientas pueden llevar instrucciones adversarias y deben tratarse como no confiables."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la lección sostiene que todos los frameworks de 2026 siguen ejecutando ReAct internamente?",
+      "options": [
+        "Porque LangGraph obliga a todos los demás frameworks a heredar de él",
+        "Porque los proveedores exigen las palabras clave de ReAct en el prompt",
+        "Porque Yao et al. tienen una patente sobre el bucle",
+        "Porque el flujo de control observar-pensar-actuar es invariante; los frameworks difieren en el checkpointing, los actores, las plantillas de rol y el trazado en torno a él."
+      ],
+      "correct": 3,
+      "explanation": "Las diferencias entre Claude Agent SDK, OpenAI Agents SDK, LangGraph, AutoGen, CrewAI, Agno y Mastra tienen que ver con lo que envuelve el bucle, no con el bucle en sí."
+    }
+  ]
+}

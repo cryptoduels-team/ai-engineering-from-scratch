@@ -15,17 +15,17 @@ const warm = calls.slice(1, 5).map(call => call.seconds).sort((a, b) => a - b);
 const typical = (warm[1] + warm[2]) / 2;
 const extra = calls[0].seconds - typical;
 const last = calls[calls.length - 1];
-const label = name => (name === 'call-after-idle' ? 'request 6' : name.replace('call-', 'request '));
+const label = name => (name === 'call-after-idle' ? 'petición 6' : name.replace('call-', 'petición '));
 
 module.exports = figure('fig-1-2b', {
   height: 336,
-  title: 'Six requests to my-counter-1, and its state in the 900 seconds between the last two',
-  desc: `The upper part has six horizontal bars with the client time of each request through kubectl ate proxy on the x86 server guest: ${calls.map(call => `${label(call.name)} ${call.seconds.toFixed(3)} s`).join(', ')}. The first bar is amber because it includes the resume from the golden snapshot, which adds about ${extra.toFixed(2)} s. The other bars are green because the actor was already running. The lower part is a time axis of the ${Math.round(end - start)} seconds with no request between request 5 and request 6. It has one dot for each of the ${watch.length} state samples, and all ${running.length} are in the row ACTOR_STATE_RUNNING. The row ACTOR_STATE_SUSPENDED is empty.`,
+  title: 'Seis peticiones a my-counter-1, y su estado en los 900 segundos entre las dos últimas',
+  desc: `La parte superior tiene seis barras horizontales con el tiempo del cliente de cada petición a través de kubectl ate proxy en el guest servidor x86: ${calls.map(call => `${label(call.name)} ${call.seconds.toFixed(3)} s`).join(', ')}. La primera barra es ámbar porque incluye el resume desde el golden snapshot, que añade unos ${extra.toFixed(2)} s. Las otras barras son verdes porque el actor ya estaba en running. La parte inferior es un eje temporal de los ${Math.round(end - start)} segundos sin petición entre la petición 5 y la 6. Tiene un punto por cada una de las ${watch.length} muestras de estado, y las ${running.length} están en la fila ACTOR_STATE_RUNNING. La fila ACTOR_STATE_SUSPENDED está vacía.`,
 }, f => {
   const x0 = 170;
   const scale = 1000;
   const px = value => x0 + value * scale;
-  f.kicker(20, 18, 'client time of each request');
+  f.kicker(20, 18, 'tiempo del cliente de cada petición');
   calls.forEach((call, index) => {
     const y = 30 + index * 22;
     const hue = index === 0 ? 'amber' : 'green';
@@ -33,14 +33,14 @@ module.exports = figure('fig-1-2b', {
     f.rect(x0, y, call.seconds * scale, 15, { fill: color(`${hue}-ink`), stroke: 'none' });
     f.text(px(call.seconds) + 8, y + 12, `${call.seconds.toFixed(3)} s`, { size: 11.5, hue, weight: index === 0 ? 700 : undefined });
   });
-  f.text(x0 - 10, 30 + 5 * 22 + 26, 'after 900 s idle', { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
+  f.text(x0 - 10, 30 + 5 * 22 + 26, 'tras 900 s idle', { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
   f.rule(px(typical), 26, px(typical), 166, { hue: 'ink', dash: 'dashed' });
   const nx = px(0.15);
   f.leader([nx + 60, 80], [nx + 60, 46], { hue: 'amber' });
-  f.text(nx, 94, `about ${extra.toFixed(2)} s more than requests 2 to 5:`, { size: 11, serif: true, hue: 'amber' });
-  f.text(nx, 108, 'the resume from the golden snapshot', { size: 11, serif: true, hue: 'amber' });
+  f.text(nx, 94, `unos ${extra.toFixed(2)} s más que las peticiones 2 a 5:`, { size: 11, serif: true, hue: 'amber' });
+  f.text(nx, 108, 'el resume desde el golden snapshot', { size: 11, serif: true, hue: 'amber' });
   f.rule(nx, 136, nx + 20, 136, { hue: 'ink', dash: 'dashed' });
-  f.text(nx + 28, 140, `${typical.toFixed(3)} s, the median of requests 2 to 5`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(nx + 28, 140, `${typical.toFixed(3)} s, la mediana de las peticiones 2 a 5`, { size: 11, serif: true, hue: 'ink-soft' });
 
   f.rule(x0, 166, px(0.4), 166, { hue: 'ink' });
   f.rule(x0, 26, x0, 166, { hue: 'ink' });
@@ -48,13 +48,13 @@ module.exports = figure('fig-1-2b', {
     f.rule(px(tick), 166, px(tick), 170, { hue: 'ink' });
     f.text(px(tick), 183, tick === 0 ? '0' : tick.toFixed(1), { size: 11, anchor: 'middle', hue: 'ink-soft' });
   }
-  f.text(px(0.4) + 12, 183, 'seconds', { size: 11.5, serif: true, hue: 'ink-soft' });
+  f.text(px(0.4) + 12, 183, 'segundos', { size: 11.5, serif: true, hue: 'ink-soft' });
 
   const t0 = 170;
   const t1 = 600;
   const span = 930;
   const tx = value => t0 + (value / span) * (t1 - t0);
-  f.kicker(20, 216, 'state of my-counter-1 between request 5 and request 6');
+  f.kicker(20, 216, 'estado de my-counter-1 entre la petición 5 y la 6');
   f.text(620, 216, `${running.length} of ${watch.length} samples`, { size: 11.5, weight: 700, hue: 'green', anchor: 'end' });
   const rowY = { ACTOR_STATE_RUNNING: 252, ACTOR_STATE_SUSPENDED: 276 };
   f.rule(t0, rowY.ACTOR_STATE_RUNNING, t1, rowY.ACTOR_STATE_RUNNING, { hue: 'ink-mute', opacity: 0.25 });
@@ -62,16 +62,16 @@ module.exports = figure('fig-1-2b', {
   f.text(t0 - 10, rowY.ACTOR_STATE_RUNNING + 4, 'ACTOR_STATE_RUNNING', { size: 11, anchor: 'end', weight: 700, hue: 'green' });
   f.text(t0 - 10, rowY.ACTOR_STATE_SUSPENDED + 4, 'ACTOR_STATE_SUSPENDED', { size: 11, anchor: 'end', hue: 'ink-mute' });
   for (const sample of watch) f.dot(tx(sample.t), rowY[sample.state], { hue: sample.state === 'ACTOR_STATE_RUNNING' ? 'green' : 'amber', r: 2.6 });
-  f.text((t0 + t1) / 2, rowY.ACTOR_STATE_SUSPENDED + 4, `${watch.length - running.length} samples: no idle timer suspended the actor`, { size: 11, serif: true, hue: 'ink-soft', anchor: 'middle', knock: true });
+  f.text((t0 + t1) / 2, rowY.ACTOR_STATE_SUSPENDED + 4, `${watch.length - running.length} muestras: ningún timer idle suspendió el actor`, { size: 11, serif: true, hue: 'ink-soft', anchor: 'middle', knock: true });
 
   f.rule(tx(0), 230, tx(0), 290, { hue: 'ink' });
   f.rule(tx(end - start), 230, tx(end - start), 290, { hue: 'ink' });
-  f.text(tx(0) + 6, 238, 'request 5', { size: 11, hue: 'ink-soft' });
-  f.text(tx(end - start) - 6, 238, `request 6, ${last.seconds.toFixed(3)} s`, { size: 11, hue: 'ink-soft', anchor: 'end' });
+  f.text(tx(0) + 6, 238, 'petición 5', { size: 11, hue: 'ink-soft' });
+  f.text(tx(end - start) - 6, 238, `petición 6, ${last.seconds.toFixed(3)} s`, { size: 11, hue: 'ink-soft', anchor: 'end' });
   f.rule(t0, 290, t1, 290, { hue: 'ink' });
   for (let tick = 0; tick <= 900; tick += 150) {
     f.rule(tx(tick), 290, tx(tick), 294, { hue: 'ink' });
     f.text(tx(tick), 307, String(tick), { size: 11, anchor: 'middle', hue: 'ink-soft' });
   }
-  f.text((t0 + t1) / 2, 326, 'seconds with no request, one state sample every 15 s', { size: 11.5, serif: true, hue: 'ink-soft', anchor: 'middle' });
+  f.text((t0 + t1) / 2, 326, 'segundos sin petición, una muestra de estado cada 15 s', { size: 11.5, serif: true, hue: 'ink-soft', anchor: 'middle' });
 });

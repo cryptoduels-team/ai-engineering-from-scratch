@@ -1,41 +1,41 @@
-A vector search finds the documents whose embeddings point in the same direction as a query embedding. Cosine similarity measures that direction and ignores the length of the vectors. The retrieval step of a RAG system starts with this search.
+Una búsqueda vectorial encuentra los documentos cuyos embeddings apuntan en la misma dirección que el embedding de una consulta. La similitud coseno mide esa dirección e ignora la longitud de los vectores. El paso de recuperación de un sistema RAG empieza con esta búsqueda.
 
-## Task
+## Tarea
 
-Write three functions.
+Escribe tres funciones.
 
-1. `normalize_rows(X)` returns a copy of `X` with each row divided by its L2 norm.
-2. `cosine_similarity_matrix(Q, D)` returns the cosine similarity of each query row against each document row.
-3. `top_k(Q, D, k)` returns, for each query, the indices of the `k` documents with the highest cosine similarity.
+1. `normalize_rows(X)` devuelve una copia de `X` con cada fila dividida por su norma L2.
+2. `cosine_similarity_matrix(Q, D)` devuelve la similitud coseno de cada fila de consulta contra cada fila de documento.
+3. `top_k(Q, D, k)` devuelve, para cada consulta, los índices de los `k` documentos con mayor similitud coseno.
 
-The cosine similarity of vectors $q$ and $d$ is $\frac{q \cdot d}{\lVert q \rVert \, \lVert d \rVert}$.
+La similitud coseno de los vectores $q$ y $d$ es $\frac{q \cdot d}{\lVert q \rVert \, \lVert d \rVert}$.
 
-Zero vector rule: a row with norm 0 has no direction. `normalize_rows` leaves it as a row of zeros. Its cosine similarity with any vector is `0.0`.
+Regla de vector cero: una fila con norma 0 no tiene dirección. `normalize_rows` la deja como una fila de ceros. Su similitud coseno con cualquier vector es `0.0`.
 
-Tie rule: `top_k` sorts the scores from high to low. When two documents have the same score, the document with the lower index comes first.
+Regla de desempate: `top_k` ordena las puntuaciones de mayor a menor. Cuando dos documentos tienen la misma puntuación, el de índice menor va primero.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `X` | float array | `(n, dim)` | any matrix of row vectors |
-| `Q` | float array | `(n_queries, dim)` | one query embedding in each row |
-| `D` | float array | `(n_docs, dim)` | one document embedding in each row |
-| `k` | int | scalar | the number of documents to return for each query |
+| `X` | array float | `(n, dim)` | cualquier matriz de vectores fila |
+| `Q` | array float | `(n_queries, dim)` | un embedding de consulta en cada fila |
+| `D` | array float | `(n_docs, dim)` | un embedding de documento en cada fila |
+| `k` | int | escalar | el número de documentos a devolver por consulta |
 
-- `normalize_rows` returns a new float array of shape `(n, dim)`.
-- `cosine_similarity_matrix` returns a float array of shape `(n_queries, n_docs)`. Entry `(i, j)` is the score of query `i` against document `j`.
-- `top_k` returns an int array of shape `(n_queries, k)`. Row `i` holds document indices, best first.
+- `normalize_rows` devuelve un array float nuevo de forma `(n, dim)`.
+- `cosine_similarity_matrix` devuelve un array float de forma `(n_queries, n_docs)`. La entrada `(i, j)` es la puntuación de la consulta `i` contra el documento `j`.
+- `top_k` devuelve un array int de forma `(n_queries, k)`. La fila `i` contiene índices de documentos, del mejor al peor.
 
-## Constraints
+## Restricciones
 
-- `1 <= n_queries <= 64`, `1 <= n_docs <= 1000` and `1 <= dim <= 1024`.
+- `1 <= n_queries <= 64`, `1 <= n_docs <= 1000` y `1 <= dim <= 1024`.
 - `1 <= k <= n_docs`.
-- Rows of `Q` and `D` can be zero vectors.
-- Do not change the input arrays.
-- Use numpy only.
+- Las filas de `Q` y `D` pueden ser vectores cero.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 normalize_rows(np.array([[3.0, 4.0], [0.0, 0.0], [0.0, -2.0]]))
@@ -67,4 +67,4 @@ top_k(Q, D, 2)
  [2 0]]
 ```
 
-For the second query, documents 0 and 1 have the same score. The tie rule puts document 0 first.
+Para la segunda consulta, los documentos 0 y 1 tienen la misma puntuación. La regla de desempate pone el documento 0 primero.

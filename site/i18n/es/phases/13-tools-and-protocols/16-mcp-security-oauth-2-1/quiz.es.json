@@ -1,0 +1,78 @@
+{
+  "lesson": "16-mcp-security-oauth-2-1",
+  "title": "MCP Authorization: CIMD, Issuer Binding, PKCE, and Step-Up",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué mecanismo se prefiere para la inscripción de nuevos clientes OAuth MCP a partir del 2026-07-28?",
+      "options": [
+        "Un token de acceso en la URL",
+        "Mcp-Session-Id",
+        "Documentos de metadatos del ID de cliente",
+        "Registro dinámico de clientes"
+      ],
+      "correct": 2,
+      "explanation": "Se prefiere CIMD; DCR está obsoleto y se conserva como vía de compatibilidad."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué application_type debe declarar un cliente de escritorio con redirección loopback durante el mecanismo de respaldo de DCR?",
+      "options": [
+        "web",
+        "stateless",
+        "native",
+        "confidential"
+      ],
+      "correct": 2,
+      "explanation": "Los clientes de escritorio, móviles, de línea de comandos y loopback son aplicaciones nativas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debe hacer un cliente con el valor iss de una respuesta de autorización?",
+      "options": [
+        "Normalizarlo y comparar nombres de host",
+        "Almacenarlo como clientInfo",
+        "Ignorarlo después de que PKCE tenga éxito",
+        "Compararlo exactamente con el emisor registrado antes de usar la respuesta"
+      ],
+      "correct": 3,
+      "explanation": "La verificación del emisor según RFC 9207 evita que las respuestas de autorización se mezclen entre emisores."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo debe un cliente indexar las credenciales OAuth emitidas por el emisor y los tokens de acceso?",
+      "options": [
+        "Credenciales emitidas por el emisor, indexadas por emisor, y tokens por emisor más recurso",
+        "Todos los registros y tokens bajo un solo nombre de cliente global",
+        "Solo por el nombre para mostrar del servidor",
+        "Por el identificador de sesión del protocolo"
+      ],
+      "correct": 0,
+      "explanation": "Las claves por emisor y por recurso evitan que las credenciales emitidas crucen autoridades de seguridad o audiencias. Una URL de CIMD autoalojada sigue siendo portátil."
+    },
+    {
+      "stage": "post",
+      "question": "Un recurso devuelve 403 con el scope notes:delete. ¿Cuál es el siguiente paso correcto?",
+      "options": [
+        "Añadir notes:delete localmente sin autorización",
+        "Explicar el scope, obtener el consentimiento, autorizar para él y luego reintentar con un nuevo request id",
+        "Enviar el token de MCP a una API downstream",
+        "Reutilizar el token actual e ignorar el challenge"
+      ],
+      "correct": 1,
+      "explanation": "El step-up obtiene un token recién autorizado antes de reintentar la operación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la URL de metadatos de la RFC 9728 para el recurso MCP https://notes.example.com/mcp?",
+      "options": [
+        "https://notes.example.com/.well-known/oauth-protected-resource/mcp",
+        "https://auth.example.com/.well-known/oauth-protected-resource",
+        "https://notes.example.com/.well-known/oauth-protected-resource",
+        "https://notes.example.com/mcp/.well-known/oauth-protected-resource"
+      ],
+      "correct": 0,
+      "explanation": "La RFC 9728 conserva la ruta del recurso protegido después del segmento well-known, por lo que el sufijo /mcp es obligatorio."
+    }
+  ]
+}

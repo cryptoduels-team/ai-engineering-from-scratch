@@ -1,0 +1,78 @@
+{
+  "lesson": "43-frame-the-task-before-code",
+  "title": "Frame the Task Before Code",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál debería ser la primera unidad de trabajo confiable de un agente de codificación?",
+      "options": [
+        "Un marco de tarea respaldado por evidencia del repositorio",
+        "Una llamada al modelo",
+        "Una edición",
+        "Un pull request"
+      ],
+      "correct": 0,
+      "explanation": "El marco de tarea establece hechos, límites, incógnitas y pruebas antes de la implementación."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de estas afirmaciones es un hecho del repositorio?",
+      "options": [
+        "La prueba de respuesta duplicada espera 409 en tests/test_accounts.py:44",
+        "La API probablemente usa 409",
+        "409 parece convencional",
+        "La API debería usar 409"
+      ],
+      "correct": 0,
+      "explanation": "Un hecho lleva un comprobante concreto que se puede inspeccionar."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué nombrar rutas prohibidas?",
+      "options": [
+        "Para seleccionar un modelo",
+        "Para definir el espacio negativo del cambio",
+        "Para hacer el prompt más largo",
+        "Para evitar ejecutar pruebas"
+      ],
+      "correct": 1,
+      "explanation": "Las rutas permitidas por sí solas no indican qué trabajo adyacente tentador debe quedar intacto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo debe una incógnita que requiere a un humano pausar al agente?",
+      "options": [
+        "Siempre que cualquier archivo sea desconocido",
+        "Antes de cada comando",
+        "Solo después del despliegue",
+        "Cuando cambia el comportamiento del producto, el riesgo, la autoridad o el costo irreversible"
+      ],
+      "correct": 3,
+      "explanation": "Las decisiones de alto impacto requieren un checkpoint explícito antes de quedar enterradas en el código."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué hace que la evidencia de aceptación sea sólida?",
+      "options": [
+        "Se escribe después de programar",
+        "Usa muchas herramientas",
+        "Nombra el comando o la observación exactos y la afirmación que demuestra",
+        "Dice que las pruebas pasan"
+      ],
+      "correct": 2,
+      "explanation": "Una prueba específica permite que otra sesión reproduzca el cierre de la tarea."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo es suficiente el reconocimiento?",
+      "options": [
+        "Cuando la ventana de contexto está llena",
+        "Cuando cada decisión planificada tiene evidencia, autoridad delegada o una incógnita explícita",
+        "Después de una búsqueda",
+        "Después de leer todos los archivos"
+      ],
+      "correct": 1,
+      "explanation": "El reconocimiento se detiene cuando las decisiones están fundamentadas o visiblemente sin resolver."
+    }
+  ]
+}

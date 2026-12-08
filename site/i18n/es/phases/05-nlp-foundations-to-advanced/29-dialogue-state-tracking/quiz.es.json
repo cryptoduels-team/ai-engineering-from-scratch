@@ -1,0 +1,102 @@
+{
+  "lesson": "29-dialogue-state-tracking",
+  "title": "Dialogue State Tracking",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué mantiene el seguimiento del estado del diálogo entre turnos?",
+      "options": [
+        "Solo un historial de texto libre",
+        "Una transcripción con etiquetas POS",
+        "Un embedding de la conversación",
+        "Un diccionario slot-valor que representa el objetivo actual del usuario, actualizado después de cada turno"
+      ],
+      "correct": 3,
+      "explanation": "DST mantiene un mapa slot-valor estructurado sobre el cual el backend puede actuar."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué mide la precisión conjunta del objetivo (Joint Goal Accuracy, JGA)?",
+      "options": [
+        "Fracción de turnos en los que todos los slots son exactamente correctos (todo o nada)",
+        "Similitud coseno",
+        "Latencia por turno",
+        "Precisión promedio de los slots"
+      ],
+      "correct": 0,
+      "explanation": "JGA es la coincidencia estricta por turno en todos los slots; la precisión por slot es más indulgente."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué regenerar todo el estado desde el historial en cada turno maneja de forma natural las correcciones del usuario?",
+      "options": [
+        "Usa menos tokens",
+        "Se ejecuta en GPU",
+        "Evita los embeddings",
+        "Leer el historial completo permite al modelo volver a derivar el estado final, incluidas las correcciones del tipo 'en realidad...', sin lógica explícita de reversión"
+      ],
+      "correct": 3,
+      "explanation": "La regeneración del historial completo absorbe las correcciones al recalcular el estado final a partir de toda la conversación."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué patrón de 2026 garantiza un diccionario de slots válido en 5 líneas de código?",
+      "options": [
+        "Regex escrito a mano",
+        "LLM + Instructor + esquema de Pydantic con salida restringida o validada",
+        "Clasificador TF-IDF",
+        "Recuperación BM25"
+      ],
+      "correct": 1,
+      "explanation": "El esquema de Pydantic + Instructor valida automáticamente la salida de estado del LLM frente a la ontología de slots."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué versionar tu esquema de DST?",
+      "options": [
+        "Agregar nuevos slots de forma posterior invalida los datos de entrenamiento anteriores y rompe la evaluación longitudinal",
+        "Reduce la cantidad de tokens",
+        "Requerido por JSON",
+        "Ganancias de velocidad"
+      ],
+      "correct": 0,
+      "explanation": "Los cambios de esquema sin versionar rompen silenciosamente la alineación de los datos de entrenamiento y la comparabilidad de las evaluaciones."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el DST para dominios sensibles al cumplimiento normativo debe incluir una verificación basada en reglas junto con la extracción mediante LLM?",
+      "options": [
+        "Los LLM son más lentos",
+        "Las reglas evitan embeddings",
+        "Un DST basado solo en LLM puede extraer incorrectamente parámetros destructivos (monto, cuenta, fecha); una capa de reglas impone restricciones deterministas",
+        "Las reglas son multilingües"
+      ],
+      "correct": 2,
+      "explanation": "Los dominios de cumplimiento normativo requieren una imposición determinista; las reglas detectan los errores de slots que introducen los LLM."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la preocupación de costo al regenerar el estado en cada turno mediante un LLM?",
+      "options": [
+        "Deriva de embeddings",
+        "Más embeddings",
+        "Volver a leer todo el historial en cada turno genera un uso total de tokens de O(n^2); limita o resume los turnos antiguos",
+        "Costos de coseno"
+      ],
+      "correct": 2,
+      "explanation": "La regeneración del historial completo es cuadrática en función de los turnos; limita el historial o usa resúmenes móviles."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué se requieren flujos de confirmación explícitos antes de acciones destructivas en el backend?",
+      "options": [
+        "La confirmación aumenta la JGA",
+        "Incluso un buen DST tiene tasas de error de slots distintas de cero; una confirmación determinista evita acciones en la cuenta equivocada o con el monto equivocado",
+        "Requerido por los tokenizers",
+        "Latencia"
+      ],
+      "correct": 1,
+      "explanation": "Las acciones destructivas necesitan la confirmación del usuario porque el DST nunca está libre de errores."
+    }
+  ]
+}

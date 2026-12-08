@@ -28,58 +28,58 @@ source:
   - manuals/docker-sandboxes-101/sections/5-5-permissions-safety-and-hooks.md
 ---
 
-## Situation
+## Situación
 
-Two tickets arrive on the same morning about one agent file. The file gives an agent a shell toolset, an `allow` pattern for `echo`, a `deny` pattern for `rm`, and a logging hook on every shell call. Both engineers sent the same three messages: run `echo m101-ok`, run `pwd`, run `rm -rf work/m101-nothing`.
+Dos tickets llegan la misma mañana sobre un mismo archivo de agent. El archivo le da al agent un toolset de shell, un patrón `allow` para `echo`, un patrón `deny` para `rm`, y un hook de logging en cada llamada de shell. Ambos engineers enviaron los mismos tres mensajes: ejecuta `echo m101-ok`, ejecuta `pwd`, ejecuta `rm -rf work/m101-nothing`.
 
-The first engineer runs the agent in a pipeline with `--exec --safety restricted`. The ticket says that the agent refuses `rm` with the text `Tool 'shell' is denied by permissions configuration` and asks for the deny pattern to be removed, because the pipeline needs a cleanup step. The second engineer runs it on a laptop with `--exec --safety strict`. The ticket says that the agent refuses `pwd` with the text `The user rejected the tool call`, that no prompt ever appeared, and that the hook must be broken, because it answers allow on every call. You hold both tickets and the capture of both runs.
+El primer engineer ejecuta el agent en un pipeline con `--exec --safety restricted`. El ticket dice que el agent rechaza `rm` con el texto `Tool 'shell' is denied by permissions configuration` y pide que se quite el patrón deny, porque el pipeline necesita un paso de limpieza. El segundo engineer lo ejecuta en una laptop con `--exec --safety strict`. El ticket dice que el agent rechaza `pwd` con el texto `The user rejected the tool call`, que nunca apareció ningún prompt, y que el hook debe estar roto, porque responde allow en cada llamada. Tú tienes ambos tickets y el capture de ambas corridas.
 
-## Evidence
+## Evidencia
 
-- [the toolset, the hook and the two patterns of the guarded agent](evidence/the-agent-file.txt)
-- [the three commands under --safety restricted](evidence/the-restricted-run.txt)
-- [the second and third commands under --safety strict](evidence/the-strict-run.txt)
-- [the three records the hook wrote, one per call](evidence/what-the-hook-received.txt)
-- [the hook script](evidence/what-the-hook-answered.txt)
-- [the shell tool called directly, with no model in the loop](evidence/the-tool-without-the-model.txt)
-- [the order the runtime applies to every tool call](evidence/the-order-of-decisions.txt)
+- [el toolset, el hook y los dos patrones del agent guarded](evidence/the-agent-file.txt)
+- [los tres comandos bajo --safety restricted](evidence/the-restricted-run.txt)
+- [el segundo y tercer comandos bajo --safety strict](evidence/the-strict-run.txt)
+- [los tres records que escribió el hook, uno por llamada](evidence/what-the-hook-received.txt)
+- [el script del hook](evidence/what-the-hook-answered.txt)
+- [el tool de shell llamado directo, sin modelo en el loop](evidence/the-tool-without-the-model.txt)
+- [el orden que el runtime aplica a cada llamada de tool](evidence/the-order-of-decisions.txt)
 
-## Questions
+## Preguntas
 
-1. The two refusals have two wordings. Before you open the agent file, say what each wording tells you about where the decision was made.
-2. No pattern names `pwd`. Why did it run in one mode and not in the other?
-3. The hook answered allow on all three calls. Why did that change nothing, and what could the hook have changed?
-4. What does the direct tool run prove, and what does it not prove?
-5. Which ticket reports a bug, which reports the design at work, and what do you change for each?
+1. Los dos rechazos tienen dos redacciones. Antes de abrir el archivo de agent, di qué te dice cada redacción sobre dónde se tomó la decisión.
+2. Ningún patrón nombra `pwd`. ¿Por qué corrió en un modo y no en el otro?
+3. El hook respondió allow en las tres llamadas. ¿Por qué eso no cambió nada, y qué podría haber cambiado el hook?
+4. ¿Qué prueba la corrida del tool directo, y qué no prueba?
+5. ¿Qué ticket reporta un bug, qué reporta el diseño funcionando, y qué cambias para cada uno?
 
-## Walkthrough
+## Recorrido
 
-1. **Read the agent file.** One toolset of type `shell`. A `pre_tool_use` hook with `matcher: shell` and `preempt_yolo: true`, which runs a script. Under `permissions`, `allow` holds `shell:cmd=echo*` and `deny` holds `shell:cmd=rm*`. Nothing names `pwd`.
-2. **Read the restricted run.** `echo` ran and printed `m101-ok`. `pwd` ran and printed the working directory. The `rm` call never reached a tool: the response says that the configuration denies the tool. That is the `deny` pattern, which matches `rm*`.
-3. **Read the strict run.** `echo` ran again. For `pwd`, the runtime raised `tool_call_confirmation` with metadata `blast_radius: safe`, `category: fs-read`, and `safety_label: safe`. Under `strict`, every label asks. With `--exec` there was no terminal, so the ask became a rejection, and the model got a message that said the user rejected the call. The `rm` call got the same denial as in the other mode. The two wordings mark two decision points: a denial names the policy, and a rejection names the person who was asked.
-4. **Read the hook records and the script.** The hook wrote three records in the restricted run, one per call, including the `rm` call. The records carry `safety_policy: restricted` and the full `tool_input`. The script appends the record and prints `permission_decision: allow`. The order of decisions puts preempting hooks first, and from there an allow is advice only: a deny or an ask from the hook would have ended the call, an allow does not grant it. The deny pattern then blocked `rm` at the second step.
-5. **Read the direct tool run.** `debug tool` called the shell tool of the same agent file with `echo m101-direct` and printed `m101-direct` with exit 0. The tool works. The refusals are decisions, not tool failures. The direct run does not say what the model would call, so it closes only the question about the toolset.
-6. **Map each command to the order.** `echo`: step three, an allow pattern. `rm`: step two, a deny pattern, in both modes. `pwd`: no pattern, so step five, the safety mode on the label `safe`: `restricted` allows a safe label, and `strict` asks.
+1. **Lee el archivo de agent.** Un toolset de tipo `shell`. Un hook `pre_tool_use` con `matcher: shell` y `preempt_yolo: true`, que ejecuta un script. Bajo `permissions`, `allow` contiene `shell:cmd=echo*` y `deny` contiene `shell:cmd=rm*`. Nada nombra `pwd`.
+2. **Lee la corrida restricted.** `echo` corrió e imprimió `m101-ok`. `pwd` corrió e imprimió el directorio de trabajo. La llamada `rm` nunca llegó a un tool: la respuesta dice que la configuración niega el tool. Ese es el patrón `deny`, que matchea `rm*`.
+3. **Lee la corrida strict.** `echo` corrió de nuevo. Para `pwd`, el runtime levantó `tool_call_confirmation` con metadata `blast_radius: safe`, `category: fs-read`, y `safety_label: safe`. Bajo `strict`, cada label pregunta. Con `--exec` no había terminal, así que el ask se volvió un rechazo, y el modelo recibió un mensaje que decía que el usuario rechazó la llamada. La llamada `rm` recibió la misma negación que en el otro modo. Las dos redacciones marcan dos puntos de decisión: una negación nombra la política, y un rechazo nombra a la persona a la que se le preguntó.
+4. **Lee los records del hook y el script.** El hook escribió tres records en la corrida restricted, uno por llamada, incluida la llamada `rm`. Los records llevan `safety_policy: restricted` y el `tool_input` completo. El script añade el record e imprime `permission_decision: allow`. El orden de decisiones pone los hooks preemptivos primero, y de ahí un allow es solo un consejo: un deny o un ask del hook habría terminado la llamada, un allow no la concede. El patrón deny luego bloqueó `rm` en el segundo paso.
+5. **Lee la corrida del tool directo.** `debug tool` llamó al tool de shell del mismo archivo de agent con `echo m101-direct` e imprimió `m101-direct` con exit 0. El tool funciona. Los rechazos son decisiones, no fallos de tool. La corrida directa no dice qué llamaría el modelo, así que solo cierra la pregunta sobre el toolset.
+6. **Mapea cada comando al orden.** `echo`: paso tres, un patrón allow. `rm`: paso dos, un patrón deny, en ambos modos. `pwd`: sin patrón, así que paso cinco, el modo de safety sobre el label `safe`: `restricted` permite un label safe, y `strict` pregunta.
 
-## Resolution
+## Resolución
 
-The first ticket describes the policy doing its job. A `deny` pattern blocks the call in every mode, and the manual's order places it above every allow, every ask, and every mode. Keep the pattern. A pipeline that must delete files does that outside the agent, or with a narrower deny that still excludes `rm -rf`. Removing the one rule that no mode and no hook can override leaves an unattended agent with no gate.
+El primer ticket describe la política haciendo su trabajo. Un patrón `deny` bloquea la llamada en cada modo, y el orden del manual lo coloca arriba de cada allow, cada ask, y cada modo. Mantén el patrón. Un pipeline que debe borrar archivos lo hace fuera del agent, o con un deny más estrecho que aún excluya `rm -rf`. Quitar la única regla que ningún modo y ningún hook pueden sobreescribir deja a un agent desatendido sin gate.
 
-The second ticket reports a mode that does not fit an unattended run. `strict` asks on every unmatched call, and `--exec` without a terminal turns every ask into a rejection. The fix is `--safety restricted` for the laptop run, which lets a `safe` label run and refuses `destructive` and `unknown`, or an `allow` pattern for `pwd`. The hook is not broken: a preempting hook grants nothing, and its log of three records shows that it saw every call. The proof is the restricted run: `pwd` printed the working directory, `rm` stayed refused, and the hook recorded all three.
+El segundo ticket reporta un modo que no encaja en una corrida desatendida. `strict` pregunta en cada llamada sin match, y `--exec` sin terminal convierte cada ask en un rechazo. El fix es `--safety restricted` para la corrida en la laptop, que deja correr un label `safe` y rechaza `destructive` y `unknown`, o un patrón `allow` para `pwd`. El hook no está roto: un hook preemptivo no concede nada, y su log de tres records muestra que vio cada llamada. La prueba es la corrida restricted: `pwd` imprimió el directorio de trabajo, `rm` siguió rechazado, y el hook registró los tres.
 
-One line from the manual belongs in both ticket replies: the client enforces permissions, they stop accidents, and they are not a security boundary. For an agent you do not trust, run it in a sandbox.
+Una línea del manual corresponde en ambas respuestas de ticket: el client aplica los permisos, estos detienen accidentes, y no son una frontera de seguridad. Para un agent en el que no confías, ejecútalo en un sandbox.
 
-## Wrong turns
+## Desvíos
 
-- "The hook is broken, because it returned allow and the call was still refused." From a preempting hook an allow verdict is advice. Its deny or ask would have ended the call. Nothing is broken.
-- "Remove the deny pattern so the cleanup step runs in the pipeline." The deny is the one rule that no mode and no hook can override. An unattended agent with `rm` allowed has no gate left.
-- "Run with `--yolo` so nothing asks." That is `autonomous`: every unmatched call runs, `destructive` and `unknown` included. The `pwd` case needs `restricted` or one allow pattern.
-- "The shell toolset is misconfigured on the laptop." The direct run printed `m101-direct` with exit 0 against the same agent file. The tool works, and the decision layer refused.
+- "El hook está roto, porque devolvió allow y la llamada aún fue rechazada." Desde un hook preemptivo, un veredicto allow es un consejo. Su deny o ask habría terminado la llamada. Nada está roto.
+- "Quita el patrón deny para que el paso de limpieza corra en el pipeline." El deny es la única regla que ningún modo y ningún hook pueden sobreescribir. Un agent desatendido con `rm` permitido no deja gate alguno.
+- "Ejecuta con `--yolo` para que nada pregunte." Eso es `autonomous`: cada llamada sin match corre, incluidas `destructive` y `unknown`. El caso `pwd` necesita `restricted` o un patrón allow.
+- "El toolset de shell está mal configurado en la laptop." La corrida directa imprimió `m101-direct` con exit 0 contra el mismo archivo de agent. El tool funciona, y la capa de decisión rechazó.
 
-## Generalize
+## Generaliza
 
-Read the wording of a refusal first. A denial names the policy, a rejection names the user, and a prompt in a headless run becomes a rejection. Then map each call to the decision order: preempting hooks, deny, allow, ask, mode. Choose the mode by who is watching the terminal, and remember that none of this is a security boundary.
+Lee primero la redacción de un rechazo. Una negación nombra la política, un rechazo nombra al usuario, y un prompt en una corrida headless se vuelve un rechazo. Luego mapea cada llamada al orden de decisiones: hooks preemptivos, deny, allow, ask, modo. Elige el modo según quién está mirando la terminal, y recuerda que nada de esto es una frontera de seguridad.
 
-## Taught in
+## Enseñado en
 
-[The permissions section](../../../manuals/docker-sandboxes-101/sections/5-5-permissions-safety-and-hooks.md#three-calls-in-two-modes) runs these three commands in both modes and gives the decision order.
+[La sección de permisos](../../../manuals/docker-sandboxes-101/sections/5-5-permissions-safety-and-hooks.md#three-calls-in-two-modes) ejecuta estos tres comandos en ambos modos y da el orden de decisiones.

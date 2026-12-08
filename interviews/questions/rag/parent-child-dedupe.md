@@ -16,7 +16,7 @@ related: [rag/chunk-size-by-query-type, rag/cosine-is-the-default]
 updated: 2026-11-03
 ---
 
-Read this retrieval function from the chunking lesson. What problem does the two-level layout solve, what does the `seen` set do, and how many parents can the function return?
+Lee esta función de recuperación de la lección de chunking. ¿Qué problema resuelve el layout de dos niveles, qué hace el set `seen`, y cuántos parents puede devolver la función?
 
 ```python
 def retrieve_parent(child_query, mapping, encoder, top_k=3):
@@ -32,44 +32,44 @@ def retrieve_parent(child_query, mapping, encoder, top_k=3):
     return parents
 ```
 
-## Short answer
+## Respuesta corta
 
-Small child chunks are indexed for a precise match and the larger parent is returned for context, which removes the trade-off between a precise hit and enough surrounding text. The `seen` set drops a parent that several top children map to, so the prompt does not receive the same text twice. For a mapping that is not empty and a positive `top_k`, the function returns between one and `top_k` parents, fewer when children share a parent; an empty mapping or a `top_k` of zero returns none.
+Los child chunks pequeños se indexan para un match preciso y el parent más grande se devuelve para contexto, lo que remueve el trade-off entre un hit preciso y suficiente texto circundante. El set `seen` suelta un parent al que varios children top mappean, para que el prompt no reciba el mismo texto dos veces. Para un mapping que no esté vacío y un `top_k` positivo, la función devuelve entre uno y `top_k` parents, menos cuando los children comparten un parent; un mapping vacío o un `top_k` de cero no devuelve ninguno.
 
-## Full answer
+## Respuesta completa
 
-### The layout
+### El layout
 
-Standard chunking forces a choice: small chunks match precisely but lack context, large chunks carry context but cover many topics. The two-level layout indexes small children and stores the parent each child came from. The chunking lesson splits parents at 2048 and children at 256 by default, and the advanced RAG lesson draws a 512-token parent with four 128-token children. A query about one detail matches one child precisely, and the prompt receives the whole parent, including the lines around the detail.
+El chunking estándar fuerza una elección: los chunks pequeños matchean con precisión pero carecen de contexto, los grandes portan contexto pero cubren muchos temas. El layout de dos niveles indexa los children pequeños y almacena el parent del que vino cada child. La lección de chunking parte los parents a 2048 y los children a 256 por default, y la lección de RAG avanzado dibuja un parent de 512 tokens con cuatro children de 128 tokens. Una query sobre un detalle matchea un child con precisión, y el prompt recibe el parent entero, incluidas las líneas alrededor del detalle.
 
-### Walk the function
+### Recorre la función
 
-1. Encode every child and the query with normalization on, so the matrix product equals the cosine.
-2. Sort children by score and keep the top k indices.
-3. For each top child, look up its parent index; if that parent was not seen, append the parent text and mark it.
-4. Return the parents in the order of their best child.
+1. Encodea cada child y la query con normalización encendida, para que el producto de matriz iguale el coseno.
+2. Ordena los children por score y conserva los top k índices.
+3. Para cada child top, busca su parent index; si ese parent no fue visto, añade el texto del parent y márcalo.
+4. Devuelve los parents en el orden de su mejor child.
 
-### Why de-duplicate
+### Por qué deduplicar
 
-Several children of one parent often match the same query, because they sit in the same section. Without the set, the prompt would receive the same parent twice or three times and waste its context budget. The lesson calls this the key insight of the pattern.
+Varios children de un parent a menudo matchean la misma query, porque se sientan en la misma sección. Sin el set, el prompt recibiría el mismo parent dos o tres veces y desperdiciaría su presupuesto de contexto. La lección llama a esto el key insight del patrón.
 
-### What production changes
+### Qué cambia en producción
 
-The function re-encodes every child on each call. A real index stores the child vectors once and only embeds the query. The two-level layout also degrades gracefully: a poor child match still returns a reasonable parent.
+La función re-encodea cada child en cada llamada. Un índice real almacena los vectores de child una vez y solo embeddea la query. El layout de dos niveles también degrada con gracia: un match de child pobre aún devuelve un parent razonable.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why index the child and not the parent? Expected: a small chunk matches a specific question precisely, while a large chunk covers many topics and its embedding points nowhere in particular.
-- **Level 2:** Why a plain matrix product and no cosine? Expected: the vectors are normalized at encode time, so the dot product equals the cosine.
-- **Level 3:** What does this function do on every call that production code must not? Expected: it re-encodes all the children; store the child vectors once at index time and embed only the query.
-- **Level 3:** Two parents each have one matching child, and a third parent has three matching children below the cut. What does the function miss? Expected: it ranks by the best child only; a parent with several good children gets no extra credit unless you aggregate child scores per parent.
+- **Nivel 2:** ¿Por qué indexar el child y no el parent? Esperado: un chunk pequeño matchea una pregunta específica con precisión, mientras uno grande cubre muchos temas y su embedding no apunta en particular a ninguna parte.
+- **Nivel 2:** ¿Por qué un producto de matriz simple y no un coseno? Esperado: los vectores se normalizan en tiempo de encode, así que el dot product iguala el coseno.
+- **Nivel 3:** ¿Qué hace esta función en cada llamada que el código de producción no debe? Esperado: re-encodea todos los children; almacena los vectores de child una vez en tiempo de indexación y embeddea solo la query.
+- **Nivel 3:** Dos parents tienen cada uno un child que matchea, y un tercer parent tiene tres children que matchean por debajo del corte. ¿Qué se pierde? Esperado: rankea solo por el mejor child; un parent con varios buenos children no recibe crédito extra a menos que agregues los scores de children por parent.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Return the parent of every top child, duplicates included." Several children map to one parent, and the repeated text wastes the context budget.
-- "Make the child as large as the parent." Then there is no precision gain; the point is a small match unit and a large context unit.
-- "The function always returns exactly top_k parents." It returns fewer when children share a parent.
+- "Devuelve el parent de cada child top, duplicados incluidos." Varios children mappean a un parent, y el texto repetido desperdicia el presupuesto de contexto.
+- "Haz que el child sea tan grande como el parent." Entonces no hay ganancia de precisión; el punto es una unidad de match pequeña y una unidad de contexto grande.
+- "La función siempre devuelve exactamente top_k parents." Devuelve menos cuando los children comparten un parent.
 
-## Taught in
+## Enseñado en
 
-The lesson [chunking strategies](../../../phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag/) gives this function and the de-duplication insight, and the lesson [advanced RAG](../../../phases/11-llm-engineering/07-advanced-rag/) draws the parent and child layout.
+La lección de [chunking strategies](../../../phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag/) da esta función y el insight de deduplicación, y la lección de [RAG avanzado](../../../phases/11-llm-engineering/07-advanced-rag/) dibuja el layout de parent y child.

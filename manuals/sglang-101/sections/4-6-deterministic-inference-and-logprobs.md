@@ -1,53 +1,53 @@
-# --enable-deterministic-inference and logprobs
+# --enable-deterministic-inference y logprobs
 
-> The same prompt can give different tokens when the batch around it changes, and SGLang fixes the reduction order for each model and backend it has tested.
+> El mismo prompt puede dar tokens distintos cuando cambia el batch que lo rodea, y SGLang fija el orden de reducción para cada modelo y backend que ha probado.
 
-You run an evaluation twice at temperature 0 and the scores differ. You send one prompt alone and then inside a busy batch, and the second answer diverges after forty tokens. Nothing in your request changed. The server changed the batch your request ran in, and the batch changed the arithmetic.
+Corres una evaluación dos veces con temperatura 0 y los puntajes difieren. Envías un prompt solo y luego dentro de un batch ocupado, y la segunda respuesta diverge después de cuarenta tokens. Nada en tu petición cambió. El servidor cambió el batch en el que corrió tu petición, y el batch cambió la aritmética.
 
-When you finish this section, you can explain why batching changes output and what deterministic mode switches. You can also read the logprobs SGLang returns and test whether your model is deterministic.
+Al terminar esta sección puedes explicar por qué el batching cambia la salida y qué enciende el modo determinista. También puedes leer las logprobs que devuelve SGLang y probar si tu modelo es determinista.
 
-## The cost: addition order depends on the batch
+## El costo: el orden de la suma depende del batch
 
-Floating-point addition is not associative. Summing the same numbers in a different order can change the last bits of the result. A matrix multiply, a softmax, or a norm splits its sums into tiles, and many kernels pick the tile split from the batch size. A request in a batch of 1 and the same request in a batch of 37 go through different splits.
+La suma de punto flotante no es asociativa. Sumar los mismos números en otro orden puede cambiar los últimos bits del resultado. Una multiplicación de matrices, un softmax, o una normalización parte sus sumas en tiles, y muchos kernels eligen la partición de tiles desde el tamaño de batch. Una petición en un batch de 1 y la misma petición en un batch de 37 pasan por particiones distintas.
 
-A difference in the last bit can change which token has the highest logit. After one different token, every later token is conditioned on a different text. Thinking Machines described this effect in a 2025 post on nondeterminism in inference {{field Thinking Machines 2025-09}}, and SGLang built its deterministic mode on the same approach.
+Una diferencia en el último bit puede cambiar qué token tiene el logit más alto. Después de un token distinto, cada token posterior queda condicionado a un texto distinto. Thinking Machines describió este efecto en un post de 2025 sobre no determinismo en inference {{field Thinking Machines 2025-09}}, y SGLang construyó su modo determinista sobre el mismo enfoque.
 
-**Batch invariance:** a kernel property. The result for one row does not depend on the other rows in the batch, because the reduction order is fixed.
+**Invariancia de batch:** una propiedad de un kernel. El resultado de una fila no depende de las otras filas del batch, porque el orden de reducción está fijo.
 
-## What the flag switches
+## Lo que enciende el flag
 
-`--enable-deterministic-inference` is off by default. `--rl-on-policy-target fsdp` turns it on too. When it is on, startup does the following:
+`--enable-deterministic-inference` está apagado por defecto. `--rl-on-policy-target fsdp` también lo enciende. Cuando está encendido, el arranque hace lo siguiente:
 
-1. It replaces the PyTorch operators `aten::mm`, `addmm`, `_log_softmax`, `mean.dim`, `rms_norm`, and `bmm` with batch-invariant kernels.
-2. It forces the `pytorch` sampling backend.
-3. With tensor parallelism on CUDA, it sets `NCCL_ALGO=allreduce:tree`, so the all-reduce sums in a fixed order. On AMD it uses a one-stage all-reduce.
-4. It accepts only the attention backends `ascend`, `fa3`, `fa4`, `flashinfer`, `intel_xpu`, and `triton`.
-5. It turns the radix cache off unless the attention backend is `ascend`, `fa3`, `fa4`, or `triton`.
-6. It gives every request without a `sampling_seed` the seed 42.
+1. Reemplaza los operadores de PyTorch `aten::mm`, `addmm`, `_log_softmax`, `mean.dim`, `rms_norm`, y `bmm` con kernels invariantes al batch.
+2. Fuerza el backend de muestreo `pytorch`.
+3. Con paralelismo tensorial en CUDA, fija `NCCL_ALGO=allreduce:tree`, así que el all-reduce suma en un orden fijo. En AMD usa un all-reduce de una etapa.
+4. Solo acepta los backends de atención `ascend`, `fa3`, `fa4`, `flashinfer`, `intel_xpu`, y `triton`.
+5. Apaga la radix cache salvo que el backend de atención sea `ascend`, `fa3`, `fa4`, o `triton`.
+6. Da a cada petición sin `sampling_seed` la semilla 42.
 
 ```figure
 id: fig-4-9
 kind: comparison
-title: one row reduced in two batches
-claim: A default kernel splits the same row differently in two batches, and a batch-invariant kernel uses one split for every batch.
-caption: Read each column top to bottom. The row is one request, and the tiles are partial sums. From the batch-invariant operator overrides at v0.5.22.
+title: una fila reducida en dos batches
+claim: Un kernel por defecto parte la misma fila de manera distinta en dos batches, y un kernel invariante al batch usa una sola partición para cada batch.
+caption: Lee cada columna de arriba abajo. La fila es una petición, y los tiles son sumas parciales. De los overrides de operador invariante al batch en v0.5.22.
 ```
 
-The fifth point matters most for a server. With `flashinfer`, deterministic mode turns off prefix caching. Every repeated prefix pays its full prefill again. [Section 3.3](#s-radixcache) explains what that cache saves.
+El quinto punto importa más para un servidor. Con `flashinfer`, el modo determinista apaga el prefix caching. Cada prefijo repetido paga todo su prefill de nuevo. [La sección 3.3](#s-radixcache) explica qué ahorra esa caché.
 
-## Logprobs are temperature-scaled
+## Las logprobs llevan escala de temperatura
 
-**Logprob:** the log probability of a token under the distribution the server sampled from. SGLang returns it when a request sets `return_logprob` or the OpenAI `logprobs` field.
+**Logprob:** la probabilidad logarítmica de un token bajo la distribución desde la que muestreó el servidor. SGLang la devuelve cuando una petición fija `return_logprob` o el campo `logprobs` de OpenAI.
 
-The sampler computes returned logprobs as `log_softmax(logits / temperature)` when the batch is not all greedy. It returns `log_softmax(logits)` without the temperature only for all-greedy batches or when the environment variable `SGLANG_RETURN_ORIGINAL_LOGPROB` is set. A request at temperature 0.7 gets logprobs of the sharpened distribution.
+El muestreador computa las logprobs devueltas como `log_softmax(logits / temperature)` cuando el batch no es todo greedy. Devuelve `log_softmax(logits)` sin la temperatura solo para batches todo greedy o cuando la variable de entorno `SGLANG_RETURN_ORIGINAL_LOGPROB` está fijada. Una petición con temperatura 0.7 recibe logprobs de la distribución afilada.
 
-In our test, top-p did not change the returned value. The test used `return_logprob` at temperature 1 and top-p 0.9. We ran it on the second GPU of our L4 node on 2026-10-23, with `Qwen/Qwen3-0.6B` in BF16. We sent 16 prompts of 48 tokens. We compared each returned logprob with a float32 Transformers pass over the full vocabulary.
+En nuestra prueba, top-p no cambió el valor devuelto. La prueba usó `return_logprob` con temperatura 1 y top-p 0.9. La corrimos en la segunda GPU de nuestro nodo L4 el 2026-10-23, con `Qwen/Qwen3-0.6B` en BF16. Enviamos 16 prompts de 48 tokens. Comparamos cada logprob devuelta con un pase de Transformers en float32 sobre el vocabulario completo.
 
 ```listing
-title: returned logprob minus the full-vocabulary reference
+title: la logprob devuelta menos la referencia de vocabulario completo
 source: capture/gpu/out-l4/logprobs-top-p.txt
 lang: text
-note: The two SGLang rows. The vLLM rows are cut. ORIGINAL_LOGPROB is short for SGLANG_RETURN_ORIGINAL_LOGPROB.
+note: Las dos filas de SGLang. Las filas de vLLM están recortadas. ORIGINAL_LOGPROB es la forma corta de SGLANG_RETURN_ORIGINAL_LOGPROB.
 ---
 engine and mode                                  returned minus reference, median   median absolute
 …
@@ -55,19 +55,19 @@ SGLang return_logprob, ORIGINAL_LOGPROB=0        0.0000                         
 SGLang return_logprob, ORIGINAL_LOGPROB=1        0.0000                             0.0066
 ```
 
-SGLang returned the logprob from before top-p, with the environment variable at 0 or at 1. At temperature 1 the two settings compute the same value. On the same prompts, the logprob after top-p was higher by minus the log of the kept mass, a median of about 0.053. So a trainer that renormalizes over the kept tokens must not compare with this value directly. The GPU was shared and had no clock lock, which does not change these values.
+SGLang devolvió la logprob de antes de top-p, con la variable de entorno en 0 o en 1. Con temperatura 1 los dos ajustes computan el mismo valor. En los mismos prompts, la logprob después de top-p era más alta por menos el logaritmo de la masa conservada, una mediana de unos 0.053. Así que un entrenador que renormaliza sobre los tokens conservados no debe comparar con este valor directamente. La GPU era compartida y no tenía reloj fijado, lo cual no cambia estos valores.
 
-At a temperature other than 1, the scaled value is correct for sampling. It surprises anyone who compares those numbers with a model run at temperature 1. A reinforcement learning trainer that computes logprobs from the raw logits sees a mismatch on every token, and the mismatch looks like a numerical bug. [Section 7.2](#s-sglang-as-an-rl-rollout-engine) shows why that matters for training.
+Con una temperatura distinta de 1, el valor escalado es correcto para el muestreo. Sorprende a quien compare esos números con un modelo corrido con temperatura 1. Un entrenador de aprendizaje por refuerzo que computa logprobs desde los logits crudos ve una diferencia en cada token, y la diferencia parece un bug numérico. [La sección 7.2](#s-sglang-as-an-rl-rollout-engine) muestra por qué eso importa para el entrenamiento.
 
-## On Apple silicon
+## En Apple silicon
 
-Our capture ran on the MLX runtime, and MLX treats sampling differently. The help text for `--mlx-enable-sampling` says what changes.
+Nuestra captura corrió en el runtime MLX, y MLX trata el muestreo de otra manera. El texto de ayuda de `--mlx-enable-sampling` dice qué cambia.
 
 ```listing
-title: the MLX sampling flag in sglang serve --help
+title: el flag de muestreo de MLX en sglang serve --help
 source: capture/out/serve-help.txt
 lang: text
-note: Cut from the flag list. Three lines about the overlap scheduler are cut.
+note: Recortado de la lista de flags. Tres líneas sobre el overlap scheduler están recortadas.
 ---
   --mlx-enable-sampling
                         MLX backend only: sample decode tokens (temperature /
@@ -85,71 +85,71 @@ note: Cut from the flag list. Three lines about the overlap scheduler are cut.
                         applied.
 ```
 
-Without that flag, every decode step on MLX takes the token with the highest logit, whatever temperature the request asks for. Grammar masks and output logprobs also need the flag, and penalties never apply on MLX. Our capture kit sends temperature 0, so its results do not depend on this flag.
+Sin ese flag, cada paso de decode en MLX toma el token con el logit más alto, sea la temperatura que pida la petición. Las máscaras de gramática y las logprobs de salida también necesitan el flag, y los penaltis nunca se aplican en MLX. Nuestro kit de captura envía temperatura 0, así que sus resultados no dependen de este flag.
 
-## What to measure
+## Qué medir
 
-SGLang includes a test that sends one prompt in random batch sizes and counts distinct outputs. It has three modes: `single`, `prefix` for shared prefixes, and `radix_cache` for cached against uncached prefill.
+SGLang incluye una prueba que envía un prompt en tamaños de batch aleatorios y cuenta salidas distintas. Tiene tres modos: `single`, `prefix` para prefijos compartidos, y `radix_cache` para prefill en caché contra prefill sin caché.
 
 ```bash
 python3 -m sglang.test.test_deterministic --n-trials 50 --test-mode single
 python3 -m sglang.test.test_deterministic --n-start 1 --n-trials 50 --test-mode prefix
 ```
 
-Run it against your model, your attention backend, and your parallel layout. One distinct output per prompt is the pass condition. Then measure throughput with the flag on and off, because batch-invariant kernels give up some speed.
+Corre contra tu modelo, tu backend de atención, y tu layout de paralelismo. Una salida distinta por prompt es la condición de aprobada. Luego mide el rendimiento con el flag encendido y apagado, porque los kernels invariantes al batch ceden algo de velocidad.
 
-## What we measured on a GB10
+## Lo que medimos en un GB10
 
-Our probe sends one prompt at temperature 0 with 128 new tokens. It sends the prompt five times alone, then five times inside a batch of 16 with 15 other prompts. We ran it against `Qwen/Qwen3-30B-A3B-Instruct-2507` on one NVIDIA GB10, first on the default server and then with `--enable-deterministic-inference`.
+Nuestra sonda envía un prompt con temperatura 0 y 128 tokens nuevos. Envía el prompt cinco veces solo, luego cinco veces dentro de un batch de 16 con 15 otros prompts. Lo corrimos contra `Qwen/Qwen3-30B-A3B-Instruct-2507` en un solo NVIDIA GB10, primero en el servidor por defecto y luego con `--enable-deterministic-inference`.
 
-**We measured** two different answers from the default server. The first request alone and all five batched requests wrote one text. The next four requests alone wrote another text, which left the first after 238 characters. Nothing in the request changed between those runs.
+**Medimos** dos respuestas distintas del servidor por defecto. La primera petición sola y las cinco peticiones en batch escribieron un texto. Las siguientes cuatro peticiones sola escribieron otro texto, que se separó del primero a los 238 caracteres. Nada en la petición cambió entre esos runs.
 
-Our reading is that the first request computed its prompt from nothing. The four later ones found that prompt in the radix cache and ran a different prefill path. The `radix_cache` mode of the test above checks that case.
+Nuestra lectura es que la primera petición computó su prompt desde cero. Las cuatro posteriores encontraron ese prompt en la radix cache y corrieron otra ruta de prefill. El modo `radix_cache` de la prueba de arriba comprueba ese caso.
 
-With the flag on, all ten requests wrote the same text. The startup log shows the switches from the list above:
+Con el flag encendido, las diez peticiones escribieron el mismo texto. El log de arranque muestra los interruptores de la lista de arriba:
 
 ```listing
-title: what deterministic mode switched on the GB10
+title: lo que el modo determinista encendió en el GB10
 source: capture/gpu/out-gb10/server-deterministic.log
 lang: text
-note: Three lines from the startup log. Timestamps and the end of the second line are cut.
+note: Tres líneas del log de arranque. Los timestamps y el final de la segunda línea están recortados.
 ---
 … Sampling backend is set to pytorch for deterministic inference.
 … Attention backend not specified. Falling back to 'flashinfer' for deterministic inference. You can explicitly set --attention-backend to one of ['ascend', 'fa3', 'fa4', 'flashinfer', 'intel_xpu', 'tri…
 … Currently radix cache is not compatible with flashinfer attention backend for deterministic inference. It will be supported in the future.
 ```
 
-In one run per server, the price at concurrency 8 was 18 percent of the throughput. Output fell from 78.92 to 64.83 tok/s, and the median time per token rose from 97.30 to 117.43 ms. The radix cache was off, so a workload with shared prefixes pays more than this test shows.
+En un run por servidor, el precio con concurrencia 8 fue el 18 por ciento del rendimiento. La salida cayó de 78.92 a 64.83 tok/s, y el tiempo mediano por token subió de 97.30 a 117.43 ms. La radix cache estaba apagada, así que una carga de trabajo con prefijos compartidos paga más de lo que muestra esta prueba.
 
-## What we measured on an L4
+## Lo que medimos en una L4
 
-On an L4 with `Qwen/Qwen3-8B` in BF16, the four later requests alone also matched each other and not the first. The batched requests there wrote two more texts, so the default server gave four different answers to one prompt. With the flag on, all ten matched on the L4 too.
+En una L4 con `Qwen/Qwen3-8B` en BF16, las cuatro peticiones posteriores sola también casaron entre sí y no con la primera. Las peticiones en batch escribieron dos textos más ahí, así que el servidor por defecto dio cuatro respuestas distintas a un prompt. Con el flag encendido, las diez casaron en la L4 también.
 
-A later check used `Qwen/Qwen3-8B-FP8` on the second GPU of the same L4 node. The first request alone again differed from the four later ones. This time the batch added one more text, not two. With the flag on, all ten matched again.
+Una comprobación posterior usó `Qwen/Qwen3-8B-FP8` en la segunda GPU del mismo nodo L4. La primera petición sola volvió a diferir de las cuatro posteriores. Esta vez el batch agregó un texto más, no dos. Con el flag encendido, las diez casaron de nuevo.
 
-That check also showed a backend change. With the flag on and no `--attention-backend`, SGLang chose `fa3` on the L4, which is SM 8.9. The default server on the same GPU uses `flashinfer`.
+Esa comprobación también mostró un cambio de backend. Con el flag encendido y sin `--attention-backend`, SGLang eligió `fa3` en la L4, que es SM 8.9. El servidor por defecto en la misma GPU usa `flashinfer`.
 
 ```listing
-title: the attention backend that deterministic mode chose on the L4
+title: el backend de atención que el modo determinista eligió en la L4
 source: capture/gpu/out-l4/livecheck-2026-10-23.txt
 lang: text
-note: One line from the startup log, and the note under it.
+note: Una línea del log de arranque, y la nota debajo.
 ---
 Attention backend not specified. Falling back to 'fa3' for deterministic inference
 The server ran on fa3 on SM 8.9 with no error. The default server on this GPU uses flashinfer.
 ```
 
-So on this GPU the flag changes the attention backend too. With `fa3`, the fifth point of the list above keeps the radix cache on.
+Así que en esta GPU el flag cambia también el backend de atención. Con `fa3`, el quinto punto de la lista de arriba mantiene la radix cache encendida.
 
-## What the cache, the batch, and the dtype changed
+## Lo que cambiaron la caché, el batch, y el dtype
 
-We counted how many greedy outputs changed between two runs. The prompts were ShareGPT questions after one shared system prompt of about 170 tokens, with 128 output tokens and thinking off. This was on the second GPU of our L4 node with `Qwen/Qwen3-0.6B`, which its owner shares and which had no clock lock. A clock changes the speed and not the greedy tokens.
+Contamos cuántas salidas greedy cambiaron entre dos runs. Los prompts fueron preguntas de ShareGPT después de un system prompt compartido de unos 170 tokens, con 128 tokens de salida y thinking apagado. Esto fue en la segunda GPU de nuestro nodo L4 con `Qwen/Qwen3-0.6B`, que su dueño comparte y que no tenía reloj fijado. Un reloj cambia la velocidad y no los tokens greedy.
 
 ```listing
-title: outputs that differ at a concurrency of 1, out of 32
+title: salidas que difieren con una concurrencia de 1, de 32
 source: capture/gpu/out-l4/greedy-output-cache-batch-dtype.txt
 lang: text
-note: The number in brackets is the median position of the first token that differs. The vLLM column comes from the same probe on vLLM 0.31.0.
+note: El número entre paréntesis es la posición mediana del primer token que difiere. La columna de vLLM viene de la misma sonda en vLLM 0.31.0.
 ---
 comparison                     SGLang 0.6B   vLLM 0.6B
 flushed repeat against fresh   0 of 32       0 of 32
@@ -158,48 +158,48 @@ fresh against warm cache       21 of 32 (45) 11 of 32 (57)
 cache on against cache off     25 of 32 (26) 21 of 32 (48)
 ```
 
-- **One request at a time, the same cache state.** A repeat after a flush, or a repeat with the radix cache off, gave the same text for all 32 prompts.
-- **One request at a time, a warm cache.** The same prompts against a warm cache changed 21 of 32 outputs. The cache on against the cache off changed 25 of 32.
-- **64 requests at once.** Two runs with the cache off differed in 27 of 64 outputs. The batch alone changed many outputs, so the cache effect could not be separated at that load.
-- **The dtype.** We sent 64 questions at a concurrency of 1 with the cache off. BF16 against FP16 changed 51 of 64 outputs for Qwen3-0.6B and 57 of 64 for Qwen3-1.7B. The first different token came at a median position of 41 and 54. A repeat in the same dtype changed none.
+- **Una petición a la vez, el mismo estado de caché.** Un repetido después de un flush, o un repetido con la radix cache apagada, dio el mismo texto para los 32 prompts.
+- **Una petición a la vez, una caché caliente.** Los mismos prompts contra una caché caliente cambiaron 21 de 32 salidas. La caché encendida contra la apagada cambió 25 de 32.
+- **64 peticiones a la vez.** Dos runs con la caché apagada difirieron en 27 de 64 salidas. El batch solo cambió muchas salidas, así que el efecto de la caché no pudo separarse con esa carga.
+- **El dtype.** Enviamos 64 preguntas con una concurrencia de 1 y la caché apagada. BF16 contra FP16 cambió 51 de 64 salidas para Qwen3-0.6B y 57 de 64 para Qwen3-1.7B. El primer token diferente llegó en una posición mediana de 41 y 54. Un repetido en el mismo dtype no cambió ninguno.
 
-A 2026 study of two serving engines found the same cache split. Our counts come from small models on one GPU, so test your own model the same way.
+Un estudio de 2026 sobre dos motores de serving encontró la misma separación de caché. Nuestros conteos vienen de modelos pequeños en una GPU, así que prueba tu propio modelo del mismo modo.
 
-## Know the limits of our result
+## Conoce los límites de nuestro resultado
 
-Our 18 percent is one run at one concurrency on one model. Other teams measured the cost and the gaps of deterministic modes. We did not measure these results ourselves:
+Nuestro 18 por ciento es un run con una concurrencia en un modelo. Otros equipos midieron el costo y las brechas de los modos deterministas. No medimos estos resultados nosotros mismos:
 
-- **The speed cost.** Thinking Machines Lab ran 1,000 Qwen3-8B requests on vLLM in 26 s by default and in 55 s with batch-invariant kernels. A better attention kernel brought it to 42 s.
-- **A larger cost under load.** A 2026 study, CoRun, measured batch-invariant kernels at more than twice the latency and up to 74 percent less throughput.
-- **Other changes in execution.** A 2026 verification study, Vosti, tested changes such as prompt chunking and KV cache reuse. The deterministic mode of SGLang gave different logits under some of them.
+- **El costo de velocidad.** Thinking Machines Lab corrió 1,000 peticiones de Qwen3-8B en vLLM en 26 s por defecto y en 55 s con kernels invariantes al batch. Un kernel de atención mejor lo llevó a 42 s.
+- **Un costo mayor bajo carga.** Un estudio de 2026, CoRun, midió kernels invariantes al batch con más del doble de latencia y hasta 74 por ciento menos rendimiento.
+- **Otros cambios en la ejecución.** Un estudio de verificación de 2026, Vosti, probó cambios como el chunking de prompts y la reutilización de la caché KV. El modo determinista de SGLang dio logits distintos bajo algunos de ellos.
 
-So measure the cost at the concurrency you serve. Test the exact setup: the model, the attention backend, the parallel layout, the chunk size, and the cache setting.
+Así que mide el costo con la concurrencia a la que sirves. Prueba la configuración exacta: el modelo, el backend de atención, el layout de paralelismo, el tamaño de chunk, y el ajuste de la caché.
 
-## Our position
+## Nuestra posición
 
-Treat `--enable-deterministic-inference` as a promise for one model on one backend, and test that promise. Turn it on for reinforcement learning rollouts and for evaluations you want to reproduce. Leave it off for production traffic, where prefix caching and faster kernels are worth more than identical bits. Do not assume that temperature 0 alone gives identical text. On the GB10 it did not.
+Trata `--enable-deterministic-inference` como una promesa para un modelo en un backend, y prueba esa promesa. Enciéndelo para rollouts de aprendizaje por refuerzo y para evaluaciones que quieras reproducir. Déjalo apagado para tráfico de producción, donde el prefix caching y los kernels más rápidos valen más que bits idénticos. No asumas que la temperatura 0 sola da texto idéntico. En el GB10 no lo dio.
 
-Set `sampling_seed` on each request that must reproduce. Seed 42 for everyone makes every sampled request draw the same random numbers.
+Fija `sampling_seed` en cada petición que deba reproducirse. La semilla 42 para todos hace que cada petición muestreada saque los mismos números aleatorios.
 
-Run the same eval twice and compare the outputs token by token, not only the score. Between the two runs, call `POST /flush_cache` or restart the server, as [section 5.1](#s-sglang-benchmark-serving) shows. Write the cache setting and the cached tokens next to the result.
+Corre la misma evaluación dos veces y compara las salidas token por token, no solo el puntaje. Entre los dos runs, llama a `POST /flush_cache` o reinicia el servidor, como muestra [la sección 5.1](#s-sglang-benchmark-serving). Escribe el ajuste de la caché y los tokens en caché junto al resultado.
 
-## Incidents
+## Incidentes
 
-**The flag was accepted and the output still varied.** Issue #43055 (2026-10-08): gpt-oss-20b gave several different greedy outputs for one prompt in prefix mode. Comments traced it to the deterministic Triton extend kernel on sliding-window layers. It aligned KV tiles to the trimmed prefix and not to absolute positions. The issue was open when this manual was verified.
+**El flag fue aceptado y la salida aun varió.** Issue #43055 (2026-10-08): gpt-oss-20b dio varias salidas greedy distintas para un prompt en modo prefix. Los comentarios lo trazaron al kernel Triton extend determinista en capas de ventana deslizante. Alineaba los tiles KV al prefijo recortado y no a posiciones absolutas. El issue estaba abierto cuando se verificó este manual.
 
-**Some architectures are not covered yet.** Issue #43413 reported that a Mamba2 hybrid model was not batch-invariant. Issues #36174 and #31261 list DeepSeek-V4 and Qwen3.5 as not yet supported in deterministic mode.
+**Algunas arquitecturas aún no están cubiertas.** El issue #43413 reportó que un modelo híbrido Mamba2 no era invariante al batch. Los issues #36174 y #31261 listan DeepSeek-V4 y Qwen3.5 como aún no soportados en modo determinista.
 
-**A restart changed greedy output.** Issue #39597 (2026-09-15): with the DFLASH speculative algorithm, the same prompt gave different text after a restart. FlashInfer autotuning picked different kernel tactics on each start. The workaround was `--disable-flashinfer-autotune` or deterministic mode.
+**Un reinicio cambió la salida greedy.** Issue #39597 (2026-09-15): con el algoritmo especulativo DFLASH, el mismo prompt dio texto distinto después de un reinicio. El autotuning de FlashInfer elegía tácticas de kernel distintas en cada arranque. El workaround era `--disable-flashinfer-autotune` o el modo determinista.
 
 ```takeaways
-- Run sglang.test.test_deterministic on your model and backend before you rely on reproducible output.
-- Expect deterministic mode to turn off prefix caching on flashinfer. Pick triton, or fa3 and fa4 where your GPU supports them.
-- Send one prompt alone and in a batch, and count distinct outputs, before you trust temperature 0.
-- Flush the cache between two eval runs that you compare, and record the cached tokens.
-- Measure the cost of deterministic mode at the concurrency you serve, not at one point.
-- Set SGLANG_RETURN_ORIGINAL_LOGPROB when you sample at a temperature other than 1 and the trainer scores at 1.
-- Keep the dtype the same between two runs that you compare.
-- Pass --mlx-enable-sampling on Apple silicon when requests need temperature or logprobs.
+- Corre sglang.test.test_deterministic en tu modelo y backend antes de depender de una salida reproducible.
+- Espera que el modo determinista apague el prefix caching en flashinfer. Elige triton, o fa3 y fa4 donde tu GPU los soporte.
+- Envía un prompt solo y en un batch, y cuenta salidas distintas, antes de confiar en la temperatura 0.
+- Limpia la caché entre dos evaluaciones que compares, y registra los tokens en caché.
+- Mide el costo del modo determinista con la concurrencia a la que sirves, no en un solo punto.
+- Fija SGLANG_RETURN_ORIGINAL_LOGPROB cuando muestres con una temperatura distinta de 1 y el entrenador puntúe con 1.
+- Mantén el dtype igual entre dos runs que compares.
+- Pasa --mlx-enable-sampling en Apple silicon cuando las peticiones necesiten temperatura o logprobs.
 ```
 
 Sources: capture/gpu/out-gb10/determinism.txt, deterministic-determinism.txt, server-deterministic.log, bench-random-c8.txt, deterministic-bench-random-c8.txt, capture/gpu/out-l4/determinism.txt, deterministic-determinism.txt, capture/gpu/out-l4/livecheck-2026-10-23.txt, capture/gpu/out-l4/greedy-output-cache-batch-dtype.txt, capture/gpu/out-l4/logprobs-top-p.txt, capture/gpu/determinism_probe.py, python/sglang/srt/batch_invariant_ops/batch_invariant_ops.py (enable_batch_invariant_mode), arg_groups/attention_hook.py (handle_deterministic_inference), arg_groups/choices.py (DETERMINISTIC_ATTENTION_BACKEND_CHOICES, RADIX_SUPPORTED_DETERMINISTIC_ATTENTION_BACKEND), sampling/sampling_batch_info.py, layers/sampler.py, and python/sglang/test/test_deterministic.py at v0.5.22; capture/out/serve-help.txt; issues #43055, #43413, #36174, #31261, and #39597; Thinking Machines, Defeating Nondeterminism in LLM Inference (2025-09), the 1,000 Qwen3-8B requests on vLLM; python/sglang/srt/entrypoints/http_server.py (flush_cache) at v0.5.22; Patodiya, Same Request, Different Answer: Quantization Amplifies Cache-Induced Divergence in LLM Serving, arXiv 2609.04748 (2026-09, revised 2026-10); Zhao and others, CoRun: Padding is Simple and Efficient for Deterministic LLM Inference, arXiv 2608.14376 (2026-08); Qin and others, Vosti: Specifying, Implementing, and Verifying Deterministic LLM Inference, arXiv 2609.38981 (2026-09).

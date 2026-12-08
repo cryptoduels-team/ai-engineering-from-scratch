@@ -1,0 +1,78 @@
+{
+  "lesson": "44-plan-from-evidence",
+  "title": "Plan from Evidence",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué distingue un plan de ejecución de una lista de tareas?",
+      "options": [
+        "Una recomendación del modelo",
+        "Un número fijo de pasos",
+        "Más prosa",
+        "Un grafo de dependencias con evidencia y pruebas"
+      ],
+      "correct": 3,
+      "explanation": "Las dependencias, los recibos y la prueba de finalización hacen que el plan sea ejecutable y reanudable."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué definir un contrato compartido antes que sus implementaciones?",
+      "options": [
+        "Para evitar la documentación",
+        "Para retrasar todo el trabajo",
+        "Para que las superficies dependientes no inventen comportamientos contradictorios",
+        "Para que solo un agente pueda trabajar"
+      ],
+      "correct": 2,
+      "explanation": "Un contrato fijo desbloquea el trabajo paralelo seguro en superficies dependientes."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué suele revelar un ciclo de dependencias?",
+      "options": [
+        "Un buen paralelismo",
+        "Una decisión oculta sin resolver o una mala descomposición",
+        "Ejecución rápida",
+        "Evidencia sólida"
+      ],
+      "correct": 1,
+      "explanation": "Los elementos de trabajo cíclicos no pueden establecer un punto de partida válido."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo pueden dos elementos de trabajo compartir una ola de ejecución?",
+      "options": [
+        "Cuando sus dependencias están completas y, por lo demás, son independientes",
+        "Cuando tocan los mismos archivos",
+        "Cuando ninguno tiene pruebas",
+        "Cuando ambos son importantes"
+      ],
+      "correct": 0,
+      "explanation": "Una ola contiene todo el trabajo independiente que está desbloqueado en ese momento."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué adjuntar evidencia a cada elemento de trabajo?",
+      "options": [
+        "Para mostrar por qué el cambio encaja y permitir que nueva evidencia lo revise",
+        "Para reemplazar las pruebas",
+        "Para decorar el plan",
+        "Para cumplir con un objetivo de tokens"
+      ],
+      "correct": 0,
+      "explanation": "La evidencia debe justificar y ser capaz de cambiar el plan."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué hace que un plan sea reanudable?",
+      "options": [
+        "Un solo worker para todo",
+        "Un prompt inicial largo",
+        "Elementos pequeños con estado, artefactos, dependencias y pruebas",
+        "El historial del chat"
+      ],
+      "correct": 2,
+      "explanation": "Un estado duradero de los elementos permite que otra sesión continúe sin tener que redescubrirlo."
+    }
+  ]
+}

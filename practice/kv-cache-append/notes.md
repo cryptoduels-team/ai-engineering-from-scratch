@@ -1,15 +1,15 @@
-## Why the cache gives the same answer
+## Por qué la caché da la misma respuesta
 
-In a causal decoder, step $t$ attends only to steps 0 to $t$. The keys and values of those steps do not change when new tokens come. So the cache can store them once. The output of step $t$ with the cache equals row $t$ of full causal attention. The check that compares the two is the main test of any cache.
+En un decodificador causal, el paso $t$ solo atiende a los pasos 0 a $t$. Las claves y los valores de esos pasos no cambian cuando llegan tokens nuevos. Así que la caché puede almacenarlos una vez. La salida del paso $t$ con la caché equivale a la fila $t$ de la atención causal completa. La comprobación que compara las dos es la prueba principal de cualquier caché.
 
-## Why a fixed capacity
+## Por qué una capacidad fija
 
-A serving engine allocates the cache memory before it runs a request. It does not grow an array at each step, because a copy of a large cache at each step is slow. So the cache has a fixed `max_len`, and an append past the end is an error. The check before the write keeps the cache valid after the error.
+Un motor de serving asigna la memoria de la caché antes de ejecutar una petición. No hace crecer un arreglo en cada paso, porque una copia de una caché grande en cada paso es lenta. Así que la caché tiene un `max_len` fijo, y un append más allá del final es un error. La comprobación antes de la escritura mantiene la caché válida después del error.
 
-## The cost of the cache
+## El costo de la caché
 
-Each layer stores one key and one value for each token and each key and value head. The memory is $2 \times N \times \text{layers} \times \text{heads}_{kv} \times d_{head} \times \text{bytes}$. At long context this memory is often larger than the weights. Grouped query attention reduces the number of key and value heads for this reason.
+Cada capa almacena una clave y un valor por cada token y por cada cabezal de clave y valor. La memoria es $2 \times N \times \text{layers} \times \text{heads}_{kv} \times d_{head} \times \text{bytes}$. En contexto largo esta memoria a menudo es mayor que los pesos. La atención de consulta agrupada reduce el número de cabezales de clave y valor por esta razón.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The same lesson shows tiled attention with a running maximum. It computes the same softmax one block of keys at a time. Paged caches split the fixed array into blocks, so that many requests can share one pool of memory.
+La misma lección muestra la atención tileada con un máximo en marcha. Calcula el mismo softmax un bloque de claves a la vez. Las cachés paged dividen el arreglo fijo en bloques, para que muchas peticiones puedan compartir una piscina de memoria.

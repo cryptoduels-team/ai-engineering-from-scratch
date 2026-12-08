@@ -1,15 +1,15 @@
 ## Hint 1
 
-Write a softmax over the last axis first. Use `axis=-1` and `keepdims=True`, so that it works for any number of leading axes.
+Escribe primero un softmax sobre el último eje. Usa `axis=-1` y `keepdims=True`, para que funcione con cualquier número de ejes previos.
 
 ## Hint 2
 
-`K.T` reverses every axis of a 3D array. Use `np.swapaxes(K, -1, -2)` to transpose only the last two axes. The `@` operator then treats the leading axes as a batch.
+`K.T` invierte todos los ejes de un arreglo 3D. Usa `np.swapaxes(K, -1, -2)` para transponer solo los dos últimos ejes. El operador `@` trata entonces los ejes previos como un batch.
 
 ## Hint 3
 
-Apply the mask to the scores before the softmax. Put minus infinity at each blocked position with `np.where`. The exponential of minus infinity is exactly 0.
+Aplica la máscara a las puntuaciones antes del softmax. Pon menos infinito en cada posición bloqueada con `np.where`. La exponencial de menos infinito es exactamente 0.
 
 ## Hint 4
 
-Subtract the maximum of each row before `np.exp`. Each row has at least one allowed key, so the maximum is finite. `np.triu` with `k=1` gives the causal mask.
+Resta el máximo de cada fila antes de `np.exp`. Cada fila tiene al menos una clave permitida, así que el máximo es finito. `np.triu` con `k=1` da la máscara causal.

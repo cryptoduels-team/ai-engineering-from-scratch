@@ -29,22 +29,22 @@ const round = (value) => Math.round(value * 1000) / 1000;
 const SOURCES = {
   "ledger-O2": "ledger.c · percent_change · clang -O2 · ledger-x86_64-O2.o",
   "ledger-O0": "ledger.c · percent_change · clang -O0 · ledger-x86_64-O0.o",
-  trap: "sweep-trap.s · lookup · hand-written · sweep-trap.o",
+  trap: "sweep-trap.s · lookup · escrito a mano · sweep-trap.o",
 };
 
 const items = Gm.items.map((item) => ({ id: item.id, asm: item.asm, key: round(item.key) }));
 const body = Gm.items.map((item) => `<g data-i="${item.id}" data-asm="${item.asm}">${item.svg}</g>`).join("");
 const LABEL =
-  "A decompiler built as a machine on a bench, drawn in isometric view. A carriage rides one straight rail past nine stations in order: a tape reel with a magic gauge for the file header, a section cabinet with a symbol index, a decode bed with a moving cursor for disassembly, a block board with a drop bin for the control-flow graph, a lift press with an IR stack, a board of type pins, a structuring jig with two jaws, a pseudocode printer, and an evidence ledger with four trays.";
+  "Un descompilador construido como una máquina sobre un banco de trabajo, dibujado en vista isométrica. Un carro recorre un riel recto pasando por nueve estaciones en orden: un reel de cinta con un medidor mágico para el encabezado del archivo, un mueble de secciones con un índice de símbolos, una mesa de decodificación con un cursor móvil para el desensamblado, un tablero de bloques con un contenedor de descartes para el CFG, una prensa de lift con una pila IR, un tablero de pines de tipos, un molde de estructuración con dos mordazas, una impresora de pseudocódigo y un registro de evidencia con cuatro bandejas.";
 const FILTER = ink.wobbleFilter("dm-hand", 1.8);
 const svg = k.figureSvg({ width: Gm.W, height: Gm.H, label: LABEL, body: `${FILTER}<g data-layer filter="url(#dm-hand)">${body}</g><g data-pills></g><g data-sfx></g>`, className: "dm-svg" }).replace("<svg ", "<svg data-dm-svg ");
 
 const BREAK_NOTES = [
-  "Broke the symbols: the name and the end of the function are unknown.",
-  "Broke the decoder: linear sweep at -O0 decodes the padding.",
-  "Broke both: no symbols, so the sweep runs to the end of .text.",
-  "Data in code: the sweep decodes four data bytes and misses 0x14.",
-  "Data in code with descent: the jump skips the data, then the lifter stops.",
+  "Se rompieron los símbolos: el nombre y el final de la función son desconocidos.",
+  "Se rompió el decodificador: barrido lineal en -O0 decodifica el relleno.",
+  "Se rompieron ambos: sin símbolos, el barrido corre hasta el final de .text.",
+  "Datos en código: el barrido decodifica cuatro bytes de datos y pierde 0x14.",
+  "Datos en código con descenso: el salto evita los datos, luego el lifter se detiene.",
 ];
 
 function selfCheck() {
@@ -60,12 +60,12 @@ function selfCheck() {
           const fx = FIXTURE[M.keyOf(config)];
           const header = sim.events.find((ev) => ev.type === "header");
           check(`${tag}: card magic`, "7f 45 4c 46", header.magic);
-          check(`${tag}: card E_SHNUM`, fx.header.shnum, (header.trace.match(/(\d+) section headers/) || [])[1]);
+          check(`${tag}: card E_SHNUM`, fx.header.shnum, (header.trace.match(/(\d+) cabeceras de sección/) || [])[1]);
           check(`${tag}: drawers`, fx.sections.length, Pt.drawersSvg(fx.sections).match(/data-name=/g).length);
           const { run } = M.decodeOf(config);
           const decode = sim.events.find((ev) => ev.type === "decode");
           check(`${tag}: tiles`, run.insns.length, decode.insns.length);
-          const graph = Pt.graphSvg(run).match(/(\d+) BLOCKS? · (\d+) EDGES?/);
+          const graph = Pt.graphSvg(run).match(/(\d+) BLOQUES? · (\d+) ARISTAS?/);
           const cfg = sim.events.find((ev) => ev.type === "cfg");
           check(`${tag}: board blocks`, graph[1], cfg.live);
           check(`${tag}: board edges`, graph[2], run.edges.filter((edge) => run.blocks.some((b) => b.live && b.s === edge.f) && run.blocks.some((b) => b.live && b.s === edge.t)).length);
@@ -111,25 +111,25 @@ const script = [
 const wrapped = `(() => {\n${script}\n})();`;
 
 const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const TITLE = "Inside a Decompiler";
-const HOOK = "A decompiler turns bytes into code you can read. Break the machine to see which parts are facts and which are guesses.";
-const SUB = "Strip the symbols. Switch the decoder. Watch the ledger.";
-const DESCRIPTION = "An interactive machine that decompiles one small function stage by stage: header, sections, disassembly, control flow, lifting, types, structuring and pseudocode, with an evidence ledger of what was observed and what was inferred.";
+const TITLE = "Dentro de un descompilador";
+const HOOK = "Un descompilador convierte bytes en código que puedes leer. Rompe la máquina para ver qué partes son hechos y qué partes son conjeturas.";
+const SUB = "Quita los símbolos. Cambia el decodificador. Mira el registro.";
+const DESCRIPTION = "Una máquina interactiva que descompila una función pequeña etapa por etapa: encabezado, secciones, desensamblado, flujo de control, lift, tipos, estructuración y pseudocódigo, con un registro de evidencia de lo que se observó y lo que se infirió.";
 
 const parts = PART_ORDER.map((asm, i) => `<button type="button" class="dm-part" data-dm-part="${asm}" aria-pressed="false"><span class="dm-part-n">${String(i + 1).padStart(2, "0")}</span><strong>${escape(CONCEPT[asm])}</strong><span class="dm-part-s">${escape(INFO[asm].name)}</span></button>`).join("");
 const flags = (text) => escape(text).replace(/(-O\d)/g, '<span class="dm-nobr">$1</span>');
 const scenarios = SCENARIOS.map((item) => `<button type="button" class="dm-scenario" data-dm-scenario='${escape(JSON.stringify(item.config))}'><strong>${flags(item.label)}</strong><span>${flags(item.note)}</span></button>`).join("");
 
 const plate = k.plateHtml({
-  fig: "FIG_DEC · interactive simulation",
-  title: "Decompiler bench",
-  hint: "Click a part · Space runs · → steps",
-  readout: "ready",
-  body: `<div class="dm-stage" data-dm-stage tabindex="0" role="group" aria-label="Decompiler machine. Space or Enter runs or pauses. Right arrow advances one step. E explodes the machine. B breaks one stage. R repairs it. Click a part to inspect it.">${svg}<span class="dm-badge" data-dm-badge hidden></span><div class="dm-cut" data-dm-cut hidden><p class="dm-cut-t" data-dm-cut-title>Inside</p><div class="dm-cut-row"><code data-dm-cut-cause></code><span class="dm-cut-arrow" aria-hidden="true">→</span><code data-dm-cut-result></code></div></div></div>`,
+  fig: "FIG_DEC · simulación interactiva",
+  title: "Banco de trabajo del descompilador",
+  hint: "Clic en una parte · Espacio ejecuta · → avanza pasos",
+  readout: "listo",
+  body: `<div class="dm-stage" data-dm-stage tabindex="0" role="group" aria-label="Máquina descompiladora. Espacio o Enter ejecuta o pausa. La flecha derecha avanza un paso. E desarma la máquina. B rompe una etapa. R la repara. Haz clic en una parte para inspeccionarla.">${svg}<span class="dm-badge" data-dm-badge hidden></span><div class="dm-cut" data-dm-cut hidden><p class="dm-cut-t" data-dm-cut-title>Dentro</p><div class="dm-cut-row"><code data-dm-cut-cause></code><span class="dm-cut-arrow" aria-hidden="true">→</span><code data-dm-cut-result></code></div></div></div>`,
 });
 
 const html = `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -188,24 +188,24 @@ const html = `<!DOCTYPE html>
   <main id="main" class="dm">
     <div class="dm-screen">
     <section class="dm-hero">
-      <p class="dm-eyebrow">FIG_DEC · An interactive simulation</p>
+      <p class="dm-eyebrow">FIG_DEC · Una simulación interactiva</p>
       <div class="dm-hero-row">
         <h1>${TITLE}</h1>
         <p class="dm-hook">${escape(HOOK)} <span class="dm-sub">${escape(SUB)}</span></p>
       </div>
     </section>
 
-    <section class="dm-app" aria-label="The machine">
+    <section class="dm-app" aria-label="La máquina">
       <div class="dm-toolbar">
         <div class="dm-group" role="group" aria-labelledby="dm-g-run">
-          <span class="dm-group-k" id="dm-g-run">Run</span>
-          <button type="button" class="dm-btn dm-btn--primary" data-dm-run aria-pressed="false">Run</button>
-          <button type="button" class="dm-btn" data-dm-step>Step</button>
-          <button type="button" class="dm-btn dm-btn--break" data-dm-break>Break</button>
-          <button type="button" class="dm-btn" data-dm-repair>Repair</button>
-          <button type="button" class="dm-btn" data-dm-explode aria-pressed="false">Explode</button>
-          <button type="button" class="dm-btn" data-dm-reset>Reset</button>
-          <div class="dm-speed" role="group" aria-label="Animation speed">
+          <span class="dm-group-k" id="dm-g-run">Ejecución</span>
+          <button type="button" class="dm-btn dm-btn--primary" data-dm-run aria-pressed="false">Ejecutar</button>
+          <button type="button" class="dm-btn" data-dm-step>Paso</button>
+          <button type="button" class="dm-btn dm-btn--break" data-dm-break>Romper</button>
+          <button type="button" class="dm-btn" data-dm-repair>Reparar</button>
+          <button type="button" class="dm-btn" data-dm-explode aria-pressed="false">Desarmar</button>
+          <button type="button" class="dm-btn" data-dm-reset>Reiniciar</button>
+          <div class="dm-speed" role="group" aria-label="Velocidad de animación">
             <button type="button" data-dm-speed="0.5" aria-pressed="false">½×</button>
             <button type="button" data-dm-speed="1" aria-pressed="true">1×</button>
             <button type="button" data-dm-speed="2" aria-pressed="false">2×</button>
@@ -213,21 +213,21 @@ const html = `<!DOCTYPE html>
           </div>
         </div>
         <div class="dm-group" role="group" aria-labelledby="dm-g-setup">
-          <span class="dm-group-k" id="dm-g-setup">Setup</span>
-          <label class="dm-select"><span>Program</span>
+          <span class="dm-group-k" id="dm-g-setup">Configuración</span>
+          <label class="dm-select"><span>Programa</span>
             <select id="dm-program">
               <option value="ledger">percent_change</option>
-              <option value="trap">Data in code</option>
+              <option value="trap">Datos en código</option>
             </select>
           </label>
-          <label class="dm-switch"><input type="checkbox" id="dm-symbols" checked><span>Symbols</span></label>
-          <label class="dm-select"><span>Decoder</span>
+          <label class="dm-switch"><input type="checkbox" id="dm-symbols" checked><span>Símbolos</span></label>
+          <label class="dm-select"><span>Decodificador</span>
             <select id="dm-sweep">
-              <option value="descent">Recursive descent</option>
-              <option value="linear">Linear sweep</option>
+              <option value="descent">Descenso recursivo</option>
+              <option value="linear">Barrido lineal</option>
             </select>
           </label>
-          <label class="dm-select"><span>Build</span>
+          <label class="dm-select"><span>Compilación</span>
             <select id="dm-opt">
               <option value="O2">-O2</option>
               <option value="O0">-O0</option>
@@ -235,20 +235,20 @@ const html = `<!DOCTYPE html>
           </label>
         </div>
         <div class="dm-group" role="group" aria-labelledby="dm-g-look">
-          <span class="dm-group-k" id="dm-g-look">Look</span>
-          <label class="dm-range">Wobble <input type="range" id="dm-wobble" min="0" max="6" step="0.1" value="1.8"></label>
-          <span class="dm-swatches" role="group" aria-label="Body colour">${["mint", "cobalt", "mustard", "tomato", "blush"].map((name) => `<button type="button" class="dm-sw" data-dm-pal="${name}" aria-label="${name}" aria-pressed="${name === "mint"}"></button>`).join("")}</span>
-          <label class="dm-switch"><input type="checkbox" id="dm-labels" checked><span>Labels</span></label>
+          <span class="dm-group-k" id="dm-g-look">Vista</span>
+          <label class="dm-range">Tremor <input type="range" id="dm-wobble" min="0" max="6" step="0.1" value="1.8"></label>
+          <span class="dm-swatches" role="group" aria-label="Color del cuerpo">${[["mint", "menta"], ["cobalt", "cobalto"], ["mustard", "mostaza"], ["tomato", "tomate"], ["blush", "rubor"]].map(([name, label]) => `<button type="button" class="dm-sw" data-dm-pal="${name}" aria-label="${label}" aria-pressed="${name === "mint"}"></button>`).join("")}</span>
+          <label class="dm-switch"><input type="checkbox" id="dm-labels" checked><span>Etiquetas</span></label>
         </div>
         <p class="dm-sr" data-dm-live aria-live="polite"></p>
       </div>
 
       <div class="dm-center">
         <div class="dm-work">
-          <nav class="dm-steps" aria-label="Steps">
-            <div class="dm-mode" role="group" aria-label="Run mode"><button type="button" data-dm-mode="manual" aria-pressed="true">Manual</button><button type="button" data-dm-mode="auto" aria-pressed="false">Auto</button></div>
+          <nav class="dm-steps" aria-label="Pasos">
+            <div class="dm-mode" role="group" aria-label="Modo de la corrida"><button type="button" data-dm-mode="manual" aria-pressed="true">Manual</button><button type="button" data-dm-mode="auto" aria-pressed="false">Auto</button></div>
             <ol class="dm-steplist" data-dm-steplist></ol>
-            <a href="#" class="dm-restart" data-dm-restart>Start over</a>
+            <a href="#" class="dm-restart" data-dm-restart>Empezar de nuevo</a>
           </nav>
           <div class="dm-figure-col">
             <p class="dm-hint" data-dm-hint aria-live="polite">${escape(READY_HINT)}</p>
@@ -256,54 +256,54 @@ const html = `<!DOCTYPE html>
           </div>
         </div>
         <p class="dm-flash" data-dm-flash aria-live="polite"></p>
-        <div class="dm-readouts" aria-label="Live readouts">
-          <div class="dm-readout dm-readout--wide"><span>Stage</span><strong data-dm-stage-name>Ready</strong></div>
-          <div class="dm-readout"><span>Instructions</span><strong data-dm-decoded>0</strong></div>
-          <div class="dm-readout"><span>Blocks</span><strong data-dm-blocks>0</strong></div>
-          <div class="dm-readout"><span>Names and types</span><strong data-dm-names>none yet</strong></div>
-          <div class="dm-readout"><span>Unknowns</span><strong data-dm-unknowns>0</strong></div>
-          <div class="dm-readout"><span>Evidence</span><strong data-dm-evidence>0 observed</strong></div>
-          <div class="dm-readout"><span>Steps</span><strong data-dm-steps>0</strong></div>
+        <div class="dm-readouts" aria-label="Lecturas en vivo">
+          <div class="dm-readout dm-readout--wide"><span>Fase</span><strong data-dm-stage-name>Listo</strong></div>
+          <div class="dm-readout"><span>Instrucciones</span><strong data-dm-decoded>0</strong></div>
+          <div class="dm-readout"><span>Bloques</span><strong data-dm-blocks>0</strong></div>
+          <div class="dm-readout"><span>Nombres y tipos</span><strong data-dm-names>ninguno aún</strong></div>
+          <div class="dm-readout"><span>Desconocidos</span><strong data-dm-unknowns>0</strong></div>
+          <div class="dm-readout"><span>Evidencia</span><strong data-dm-evidence>0 observados</strong></div>
+          <div class="dm-readout"><span>Pasos</span><strong data-dm-steps>0</strong></div>
         </div>
-        <p class="dm-idea"><strong>The big idea</strong>A decompiler only ever reads bytes. Every station after the bytes adds a claim, and the ledger keeps what the bytes showed apart from what the machine guessed.</p>
+        <p class="dm-idea"><strong>La gran idea</strong>Un descompilador solo lee bytes. Cada estación después de los bytes añade una afirmación, y el registro separa lo que los bytes mostraron de lo que la máquina supuso.</p>
       </div>
 
-      <aside class="dm-right" aria-label="Run details">
-        <div class="dm-tabs" role="tablist" aria-label="Details">
-          <button type="button" role="tab" id="dm-tab-run" aria-controls="dm-panel-run" aria-selected="true" data-dm-tab="run">Run</button>
-          <button type="button" role="tab" id="dm-tab-try" aria-controls="dm-panel-try" aria-selected="false" tabindex="-1" data-dm-tab="try">Try</button>
-          <button type="button" role="tab" id="dm-tab-ledger" aria-controls="dm-panel-ledger" aria-selected="false" tabindex="-1" data-dm-tab="ledger">Ledger</button>
-          <button type="button" role="tab" id="dm-tab-inspect" aria-controls="dm-panel-inspect" aria-selected="false" tabindex="-1" data-dm-tab="inspect">Inspect</button>
-          <button type="button" role="tab" id="dm-tab-trace" aria-controls="dm-panel-trace" aria-selected="false" tabindex="-1" data-dm-tab="trace">Trace</button>
+      <aside class="dm-right" aria-label="Detalles de la corrida">
+        <div class="dm-tabs" role="tablist" aria-label="Detalles">
+          <button type="button" role="tab" id="dm-tab-run" aria-controls="dm-panel-run" aria-selected="true" data-dm-tab="run">Corrida</button>
+          <button type="button" role="tab" id="dm-tab-try" aria-controls="dm-panel-try" aria-selected="false" tabindex="-1" data-dm-tab="try">Prueba</button>
+          <button type="button" role="tab" id="dm-tab-ledger" aria-controls="dm-panel-ledger" aria-selected="false" tabindex="-1" data-dm-tab="ledger">Registro</button>
+          <button type="button" role="tab" id="dm-tab-inspect" aria-controls="dm-panel-inspect" aria-selected="false" tabindex="-1" data-dm-tab="inspect">Inspección</button>
+          <button type="button" role="tab" id="dm-tab-trace" aria-controls="dm-panel-trace" aria-selected="false" tabindex="-1" data-dm-tab="trace">Traza</button>
         </div>
         <div class="dm-panel" id="dm-panel-run" role="tabpanel" aria-labelledby="dm-tab-run" data-dm-panel="run">
-          <p class="dm-label">Input</p>
+          <p class="dm-label">Entrada</p>
           <p class="dm-source" data-dm-source></p>
           <p class="dm-bytes" data-dm-bytes></p>
-          <p class="dm-label">Instructions</p>
+          <p class="dm-label">Instrucciones</p>
           <ol class="dm-listing" data-dm-listing></ol>
-          <p class="dm-label">Output <span class="dm-status" data-dm-status data-status="idle">waiting</span></p>
-          <pre class="dm-output" data-dm-output>No pseudocode yet.</pre>
-          <p class="dm-honest">This is a simulation. The page does not run a decompiler in your browser. Every byte, instruction, block, IR line and line of pseudocode on this page was captured from the course lessons' own tools on the fixture objects. The motion is slowed down so you can see it. The speed badge compares each step with the real time of the lesson's Python code for that step, ${escape(Ck.SOURCE.method)} on one machine (${escape(Ck.SOURCE.machine)}); a badge with ≈ shares one timed call with the steps next to it. The 16-byte window on the decoder chip is a common x86 fetch width that this page uses to group the bytes; it is not from the fixture. Self-check at build: ${SELF.checked} numbers on the machine read from the model, ${SELF.bad} disagree.</p>
+          <p class="dm-label">Salida <span class="dm-status" data-dm-status data-status="idle">esperando</span></p>
+          <pre class="dm-output" data-dm-output>Aún no hay pseudocódigo.</pre>
+          <p class="dm-honest">Esto es una simulación. La página no ejecuta un descompilador en tu navegador. Cada byte, instrucción, bloque, línea IR y línea de pseudocódigo de esta página se capturó con las propias herramientas de las lecciones del curso sobre los objetos fixture. El movimiento va ralentizado para que puedas verlo. La insignia de velocidad compara cada paso con el tiempo real del código Python de la lección para ese paso, ${escape(Ck.SOURCE.method)} en una máquina (${escape(Ck.SOURCE.machine)}); una insignia con ≈ comparte una medición con los pasos vecinos. La ventana de 16 bytes en el chip decodificador es un ancho de fetch x86 común que esta página usa para agrupar los bytes; no viene del fixture. Autoverificación en el build: ${SELF.checked} números de la máquina leídos del modelo, ${SELF.bad} no coinciden.</p>
           <div class="dm-share">
-            <button type="button" class="dm-btn" data-dm-share>Copy link to this setup</button>
+            <button type="button" class="dm-btn" data-dm-share>Copiar enlace a esta configuración</button>
           </div>
-          <a class="dm-btn dm-poster" href="anatomy/${SLUG}-poster.png" download>Download poster</a>
+          <a class="dm-btn dm-poster" href="anatomy/${SLUG}-poster.png" download>Descargar póster</a>
         </div>
         <div class="dm-panel" id="dm-panel-try" role="tabpanel" aria-labelledby="dm-tab-try" data-dm-panel="try" hidden>
-          <p class="dm-muted">Try to break it. Each one sets the switches and decompiles the same bytes again.</p>
+          <p class="dm-muted">Inténtalo: rompe la máquina. Cada opción ajusta los interruptores y descompila los mismos bytes de nuevo.</p>
           <div class="dm-scenarios">${scenarios}</div>
         </div>
         <div class="dm-panel" id="dm-panel-ledger" role="tabpanel" aria-labelledby="dm-tab-ledger" data-dm-panel="ledger" hidden>
-          <p class="dm-muted">Each station files its findings. Observed: read from the bytes. Derived: computed from observed facts. Inferred: a claim that no observation states yet. Unknown: a gap that the machine could not close.</p>
+          <p class="dm-muted">Cada estación archiva lo que encuentra. Observado: leído de los bytes. Derivado: calculado a partir de hechos observados. Inferido: una afirmación que ninguna observación sostiene todavía. Desconocido: un vacío que la máquina no pudo cerrar.</p>
           <ol class="dm-ledger" data-dm-ledger></ol>
         </div>
         <div class="dm-panel" id="dm-panel-inspect" role="tabpanel" aria-labelledby="dm-tab-inspect" data-dm-panel="inspect" hidden>
           <div class="dm-parts">${parts}</div>
-          <div class="dm-inspect" data-dm-inspect aria-live="polite"><p class="dm-muted">Select a part of the machine, or pick one from the list, to see which stage of a decompiler it does.</p></div>
+          <div class="dm-inspect" data-dm-inspect aria-live="polite"><p class="dm-muted">Selecciona una parte de la máquina, o elige una de la lista, para ver qué etapa de un descompilador hace.</p></div>
         </div>
         <div class="dm-panel" id="dm-panel-trace" role="tabpanel" aria-labelledby="dm-tab-trace" data-dm-panel="trace" hidden>
-          <p class="dm-muted">One line for each step of the run.</p>
+          <p class="dm-muted">Una línea por cada paso de la corrida.</p>
           <ol class="dm-trace" data-dm-trace></ol>
         </div>
       </aside>
@@ -311,17 +311,17 @@ const html = `<!DOCTYPE html>
     </div>
 
     <section class="dm-why container">
-      <h2>What the machine shows</h2>
+      <h2>Lo que muestra la máquina</h2>
       <div class="dm-why-grid">
-        <p><strong>Every stage feeds the next.</strong> The header gives the sections, the sections give the bytes, the decoder gives the instructions, and the graph gives the shape. A mistake at one station rides on the carriage to every later station.</p>
-        <p><strong>Bytes do not say which bytes are code.</strong> Recursive descent follows the jumps. Linear sweep decodes every byte. On the data-in-code program, the sweep reads four data bytes as instructions and misses the real instruction at 0x14.</p>
-        <p><strong>Symbols carry names, not meaning.</strong> Strip them and the logic of the function stays the same, but the name, the size and the end become unknowns. The parameter names were never in the file.</p>
-        <p><strong>Pseudocode is a claim.</strong> The ledger keeps what the bytes showed apart from what the machine inferred. Lesson 36 proves a candidate equal by running it and rebuilding it.</p>
+        <p><strong>Cada etapa alimenta a la siguiente.</strong> El encabezado da las secciones, las secciones dan los bytes, el decodificador da las instrucciones y el grafo da la forma. Un error en una estación viaja en el carro hasta todas las estaciones posteriores.</p>
+        <p><strong>Los bytes no dicen cuáles son código.</strong> El descenso recursivo sigue los saltos. El barrido lineal decodifica cada byte. En el programa de datos en código, el barrido lee cuatro bytes de datos como instrucciones y pierde la instrucción real en 0x14.</p>
+        <p><strong>Los símbolos llevan nombres, no significado.</strong> Quita los símbolos y la lógica de la función se mantiene, pero el nombre, el tamaño y el final se vuelven desconocidos. Los nombres de los parámetros nunca estuvieron en el archivo.</p>
+        <p><strong>El pseudocódigo es una afirmación.</strong> El registro separa lo que los bytes mostraron de lo que la máquina inferió. La lección 36 prueba que un candidato es igual ejecuyándolo y reconstruyéndolo.</p>
       </div>
       <div class="dm-cta">
-        <p>Build every station from scratch.</p>
-        <a class="dm-btn dm-btn--primary" href="/lesson?path=phases%2F13-tools-and-protocols%2F32-program-anatomy-elf-from-scratch">Start with the ELF reader</a>
-        <a class="dm-btn" href="manual-reverse-engineering-101.html">Read the RE 101 manual</a>
+        <p>Construye cada estación desde cero.</p>
+        <a class="dm-btn dm-btn--primary" href="/lesson?path=phases%2F13-tools-and-protocols%2F32-program-anatomy-elf-from-scratch">Empieza con el lector ELF</a>
+        <a class="dm-btn" href="manual-reverse-engineering-101.html">Lee el manual de RE 101</a>
       </div>
     </section>
   </main>
@@ -335,7 +335,7 @@ const html = `<!DOCTYPE html>
         <a href="catalog.html">Catalog</a>
         <a href="glossary.html">Glossary</a>
         <a href="https://github.com/rohitg00/ai-engineering-from-scratch/issues/new/choose" target="_blank" rel="noopener">Report</a>
-        <a href="sponsors.html">Sponsor us</a>
+        <a href="sponsors.html">Patrocina el proyecto</a>
       </div>
     </div>
   </footer>
@@ -353,7 +353,7 @@ const html = `<!DOCTYPE html>
       });
     })();
   </script>
-  <script src="header.js?v=20261118a" defer></script>
+  <script src="header.js?v=20261207d" defer></script>
   <script>${wrapped.replace(/<\/(script)/gi, "<\\/$1")}</script>
 </body>
 </html>

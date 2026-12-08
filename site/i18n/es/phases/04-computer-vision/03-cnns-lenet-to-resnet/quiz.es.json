@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué única idea arquitectónica introdujo AlexNet (2012) que hizo que entrenar CNNs profundas fuera práctico en GPUs?",
+      "options": [
+        "Conexiones residuales",
+        "Convoluciones separables en profundidad",
+        "Reemplazar tanh por ReLU, que no satura y acelera la convergencia en unas 6 veces",
+        "Normalización por lotes"
+      ],
+      "correct": 2,
+      "explanation": "La mayor aceleración de entrenamiento de AlexNet vino de ReLU. Tanh satura con entradas grandes, positivas o negativas, lo que mata los gradientes y limita la profundidad que puedes entrenar. ReLU es lineal por partes, no satura con entradas positivas, y fue el único cambio que pasó el entrenamiento de semanas a días. El dropout y el paralelismo en GPU también importaban, pero ReLU fue lo que desbloqueó la profundidad."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué VGG prefería pilas de convoluciones 3x3 en lugar de un solo kernel más grande?",
+      "options": [
+        "Dos convoluciones 3x3 cubren el mismo campo receptivo de 5x5 con menos parámetros (18C^2 frente a 25C^2) y una ReLU adicional entre ellas",
+        "Las convoluciones 3x3 son invariantes a la rotación; la 5x5 no lo es",
+        "Los kernels más pequeños se ejecutan más rápido en CPU",
+        "Los kernels más grandes no se pueden entrenar con SGD"
+      ],
+      "correct": 0,
+      "explanation": "Dos convoluciones 3x3 apiladas ven el mismo parche de 5x5 que una convolución 5x5, pero usan menos parámetros (2 * 3 * 3 * C^2 = 18C^2 frente a 25C^2) e incluyen una no linealidad adicional. Esa ReLU extra aumenta el poder expresivo. VGG convirtió esta observación en una arquitectura completa con exactamente un tipo de bloque repetido."
+    },
+    {
+      "stage": "post",
+      "question": "ResNet introdujo conexiones residuales como y = F(x) + x. ¿Qué problema resuelve esto?",
+      "options": [
+        "Activaciones que se desvanecen en capas con ReLU",
+        "Consumo de memoria durante la retropropagación",
+        "El problema de la degradación: pasadas ~20 capas de convolución simples, la pérdida de entrenamiento empieza a empeorar porque al optimizador le cuesta aprender una aplicación identidad a través de muchas capas no lineales",
+        "Sobreajuste en la cabeza del clasificador"
+      ],
+      "correct": 2,
+      "explanation": "Antes de ResNet, la pérdida de entrenamiento empezaba a aumentar pasadas unas 20 capas, aunque la red tuviera más capacidad: el problema de la degradación. Un bloque residual puede representar la identidad de forma trivial llevando F a cero, lo que le da al optimizador un valor por defecto seguro. Con esa salida de emergencia, cada bloque adicional puede mejorar un poco la red, y así fue como las redes de más de 100 capas se volvieron entrenables."
+    },
+    {
+      "stage": "post",
+      "question": "En un BasicBlock de ResNet con in_channels=64, out_channels=128, stride=2, ¿cuál es el papel de la rama de atajo?",
+      "options": [
+        "Es un marcador de posición que se elimina en tiempo de inferencia",
+        "Es un max-pool que reduce a la mitad la dimensión espacial",
+        "Siempre es identidad; la rama principal se encarga del cambio de forma",
+        "Es una convolución 1x1 con stride 2 que iguala los canales de salida y el tamaño espacial de la rama principal para que ambas se puedan sumar"
+      ],
+      "correct": 3,
+      "explanation": "Cuando un bloque cambia el número de canales o el stride espacial, la ruta de identidad no se puede sumar directamente a la rama principal porque las formas difieren. El shortcut se convierte en una convolución 1x1 con stride=2 y C_out canales de salida, opcionalmente seguida de batch norm. La identidad directa (pass-through) se usa solo cuando in_c == out_c y stride == 1."
+    },
+    {
+      "stage": "post",
+      "question": "ResNet-18 tiene ~11,7M de parámetros y iguala o supera a VGG-16 (138M de parámetros) en ImageNet. ¿Qué implica esto sobre VGG?",
+      "options": [
+        "Los kernels de VGG eran demasiado pequeños para aprender buenas características",
+        "VGG se entrenó con un optimizador peor",
+        "La mayor parte de los parámetros de VGG se desperdician en la cabeza totalmente conectada y en la profundidad redundante más allá del punto en el que las conexiones residuales permitirían que cada capa contribuya",
+        "La precisión de VGG en ImageNet se ha medido incorrectamente"
+      ],
+      "correct": 2,
+      "explanation": "El número de parámetros de VGG-16 está dominado por su gigantesco clasificador totalmente conectado (tres capas densas sobre 25088 activaciones), y su pila profunda tradicional no puede añadir capas con la misma eficiencia que una pila residual. ResNet-18 reemplaza la cabeza FC por global average pooling más una capa lineal y usa bloques residuales, lo que en conjunto aporta unos 12x más eficiencia de parámetros con una precisión similar."
+    }
+  ]
+}

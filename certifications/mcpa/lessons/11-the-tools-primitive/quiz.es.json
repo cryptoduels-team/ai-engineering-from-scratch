@@ -1,0 +1,78 @@
+{
+  "lesson": "11-the-tools-primitive",
+  "title": "La primitiva de herramientas: llamar acciones y leer sus resultados",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Una petición tools/list ya devolvió algunas tools y un nextCursor de cadena vacía, no un campo ausente. ¿Qué debe hacer el cliente a continuación?",
+      "options": [
+        "Enviar otra petición tools/list con cursor fijado a la cadena vacía, ya que la sola presencia indica que hay más",
+        "Repetir exactamente la misma petición sin ningún cursor, ya que una cadena vacía nunca puede ser un cursor válido",
+        "Esperar pacientemente a un mensaje notifications/tools/list_changed antes de pedir otra página",
+        "Dejar de paginar de inmediato, ya que un nextCursor vacío siempre debe significar que el servidor no tiene nada más que enviar"
+      ],
+      "correct": 0,
+      "explanation": "Que nextCursor esté presente en el resultado, incluso como cadena vacía, significa que puede haber más tools; solo la ausencia del campo señala que la lista terminó."
+    },
+    {
+      "stage": "check",
+      "question": "Una llamada a una tool tiene éxito y el resultado del servidor omite isError por completo. ¿Cómo debe leer ese resultado un cliente conforme?",
+      "options": [
+        "Como isError true, porque un campo ausente siempre se lee por defecto con la interpretación más cautelosa",
+        "Como isError false, ya que un campo isError ausente significa que la llamada completa a la tool tuvo éxito",
+        "Como inválido, porque CallToolResult exige que isError esté presente en cada resultado",
+        "Como undefined, para que el cliente pregunte al servidor qué valor pretendía realmente"
+      ],
+      "correct": 1,
+      "explanation": "CallToolResult trata un isError ausente como false; el campo solo necesita aparecer, fijado en true, cuando la propia tool se topó con un problema."
+    },
+    {
+      "stage": "check",
+      "question": "Un cliente llama a tools/call nombrando una tool que el servidor nunca registró. ¿Qué respuesta encaja con MCP 2026-07-28?",
+      "options": [
+        "Un resultado normal con isError en true y una lista content vacía devuelta",
+        "Un error JSON-RPC con código -32601, ya que el propio método no pudo localizarse en el servidor",
+        "Un error JSON-RPC con código -32602, ya que la llamada nombra una tool que el servidor nunca registró",
+        "Un resultado input_required pidiendo al cliente que elija otra tool de inmediato"
+      ],
+      "correct": 2,
+      "explanation": "Una tool desconocida es un error de protocolo, código -32602 Invalid params; -32601 está reservado para un método JSON-RPC que el servidor nunca ha oído, no para una tool que falta."
+    },
+    {
+      "stage": "check",
+      "question": "Una definición de tool se envía sin ningún objeto annotations. ¿Qué debe suponer un cliente sobre su comportamiento?",
+      "options": [
+        "La tool hereda en silencio las annotations de la última tool a la que el cliente llamó",
+        "La tool no puede listarse en absoluto hasta que el servidor proporcione annotations explícitamente",
+        "readOnlyHint true y destructiveHint false, la única combinación más segura que el schema permite",
+        "readOnlyHint false, destructiveHint true, idempotentHint false, openWorldHint true: los valores por defecto del schema"
+      ],
+      "correct": 3,
+      "explanation": "Los valores por defecto de ToolAnnotations son readOnlyHint false, destructiveHint true, idempotentHint false y openWorldHint true; un objeto annotations ausente deja al cliente con esos valores cautelosos por defecto, no con una suposición segura."
+    },
+    {
+      "stage": "post",
+      "question": "La lista de tools de un servidor crece una entrada mientras un cliente ya tiene un stream subscriptions/listen abierto con toolsListChanged fijado en true. ¿Cómo se entera el cliente?",
+      "options": [
+        "El servidor envía notifications/tools/list_changed por ese stream, etiquetado con su id de suscripción",
+        "El servidor reenvía todo el resultado de tools/list por completo, sin que nadie lo pida, por ese mismo stream abierto",
+        "La siguiente respuesta de tools/call incorpora en silencio la tool nueva en su propia lista content",
+        "El cliente debe cerrar y reabrir toda su conexión antes de que ninguna tool nueva sea visible"
+      ],
+      "correct": 0,
+      "explanation": "Un cliente suscrito se entera de una lista de tools cambiada a través de notifications/tools/list_changed, que lleva el mismo subscriptionId que la petición listen que abrió el stream, y entonces vuelve a obtener la lista con un tools/list ordinario."
+    },
+    {
+      "stage": "post",
+      "question": "Una tool necesita señalar al modelo un archivo grande en lugar de incluir su contenido en el resultado. ¿Qué bloque de contenido encaja y qué debe llevar como mínimo?",
+      "options": [
+        "Un bloque image, llevando el archivo renderizado como una miniatura de previsualización pequeña",
+        "Un bloque resource_link, llevando al menos el uri del archivo y un name",
+        "Un bloque text, llevando la ruta del archivo como una cadena simple sin otros campos",
+        "Un bloque resource, llevando el texto completo del archivo o su bloque base64 inline en el resultado"
+      ],
+      "correct": 1,
+      "explanation": "Un bloque resource_link apunta a un resource por uri y name en lugar de incluirlo, lo que encaja con contenidos grandes que el modelo quizá nunca necesite leer por completo."
+    }
+  ]
+}

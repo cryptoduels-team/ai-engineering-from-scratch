@@ -1,28 +1,28 @@
-# One task, request by request
+# Una tarea, petición a petición
 
-> One streamed run of test-runner shows every piece of the protocol in order, from the card read to the moment the server closes the stream.
+> Una ejecución con stream de test-runner muestra cada pieza del protocolo en orden, desde la lectura de la card hasta el momento en que el servidor cierra el stream.
 
-Your planner wants the unit tests of `payments-api` run at commit `9f3c2e1`, and it wants to watch the log grow while they run. It already holds the card of `test-runner`, whose capabilities include `"streaming": true`, so it sends the request with `SendStreamingMessage`.
+Tu planner quiere que se ejecuten las unit tests de `payments-api` en el commit `9f3c2e1`, y quiere ver crecer el log mientras corren. Ya tiene la card de `test-runner`, cuyas capabilities incluyen `"streaming": true`, así que envía la petición con `SendStreamingMessage`.
 
-This section follows that run frame by frame, from [the streaming capture](manuals/a2a-101/capture/out/05-streaming.http), and [figure](#fig-one-streamed-task) shows it. When you finish this section, you can read any task stream and say what each frame changed in the stored task.
+Esta sección sigue esa ejecución frame por frame, desde [la captura de streaming](manuals/a2a-101/capture/out/05-streaming.http), y [la figura](#fig-one-streamed-task) la muestra. Al terminar esta sección puedes leer cualquier stream de tarea y decir qué cambió cada frame en la tarea almacenada.
 
 ```figure
 id: fig-one-streamed-task
 kind: sequence
-title: one streamed task from the card read to the close
-claim: A streamed task opens with the task itself, reports its work as status and artifact frames, and ends when the server closes the stream after the terminal status.
-caption: Read top to bottom. Unnumbered rows come before the stream, and each numbered row is one data frame, numbered as in the streaming capture. Timestamps on the right come from the kit clock, and the task id is shortened to 8 characters.
+title: una tarea con stream, desde la lectura de la card hasta el cierre
+claim: Una tarea con stream abre con la tarea misma, reporta su trabajo como frames de status y de artifact, y termina cuando el servidor cierra el stream después del status terminal.
+caption: Lee de arriba abajo. Las filas sin número van antes del stream, y cada fila numerada es un data frame, numerado como en la captura de streaming. Los timestamps de la derecha provienen del reloj del kit, y el id de tarea se acorta a 8 caracteres.
 ```
 
-## Before the first frame
+## Antes del primer frame
 
-Unless the card sets `capabilities.streaming` to `true`, the agent must refuse `SendStreamingMessage` with `UnsupportedOperationError` {{spec §3.3.4}}, as [discovery](#s-discovery-and-supported-interfaces) explains. The request itself is short:
+Salvo que la card ponga `capabilities.streaming` en `true`, el agente debe rechazar `SendStreamingMessage` con `UnsupportedOperationError` {{spec §3.3.4}}, como explica [descubrimiento](#s-discovery-and-supported-interfaces). La petición en sí es corta:
 
 ```listing
-title: the request that opens the stream
+title: la petición que abre el stream
 source: capture/out/05-streaming.http
 lang: http
-note: The first lines of the JSON-RPC envelope and its closing brackets are cut.
+note: Las primeras líneas del envelope JSON-RPC y sus corchetes de cierre están recortados.
 ---
 POST /a2a/jsonrpc HTTP/1.1
 Host: localhost:41241
@@ -43,17 +43,17 @@ Accept: text/event-stream
 …
 ```
 
-The client minted the `messageId` itself, and it sent no `taskId` and no `contextId`, so the agent creates both. The response head is `HTTP/1.1 200 OK` with `Content-Type: text/event-stream`. Each event after it is one `data:` line that holds a complete JSON-RPC response, with the request's `id` of `1` {{spec §9.4.2}}.
+El cliente generó el `messageId` él mismo, y no envió ni `taskId` ni `contextId`, así que el agente crea ambos. La cabecera de la respuesta es `HTTP/1.1 200 OK` con `Content-Type: text/event-stream`. Cada evento posterior es una línea `data:` que guarda una respuesta JSON-RPC completa, con el `id` de la petición, `1` {{spec §9.4.2}}.
 
-## Frame 1: the task appears
+## Frame 1: aparece la tarea
 
-A task stream has a fixed opening: the stream must begin with the `Task` object {{spec §3.1.2}}. This one is already in `TASK_STATE_SUBMITTED`:
+Un stream de tarea tiene una apertura fija: el stream debe comenzar con el objeto `Task` {{spec §3.1.2}}. Este ya está en `TASK_STATE_SUBMITTED`:
 
 ```listing
-title: frame 1, the new task
+title: frame 1, la tarea nueva
 source: capture/out/05-streaming.events.json
 lang: json
-note: The JSON-RPC envelope, the message parts, and the closing brackets are cut.
+note: El envelope JSON-RPC, los parts del mensaje y los corchetes de cierre están recortados.
 ---
 "task": {
   "id": "728ba084-97eb-422b-b94b-b0fe9153ce2c",
@@ -71,37 +71,37 @@ note: The JSON-RPC envelope, the message parts, and the closing brackets are cut
       …
 ```
 
-The server minted task `728ba084` and context `c026046c`, and it wrote both ids into its copy of the planner's message. From here on, the planner matches every frame to those two ids. The kit fills the optional `timestamp` of this first status {{proto TaskStatus}}, and the SDK leaves it out, as [the kit README](manuals/a2a-101/capture/README.md) lists.
+El servidor generó la tarea `728ba084` y el contexto `c026046c`, y escribió ambos ids en su copia del mensaje del planner. De aquí en adelante, el planner empareja cada frame con esos dos ids. El kit llena el `timestamp` opcional de este primer status {{proto TaskStatus}}, y el SDK lo omite, como lista [el README del kit](manuals/a2a-101/capture/README.md).
 
-## Frame 2: the work starts
+## Frame 2: empieza el trabajo
 
-Frame 2 is a `statusUpdate` that moves the task to `TASK_STATE_WORKING`, with the status message "Checking out 9f3c2e1 and starting the suite". Every status event names its task and its context, because `taskId`, `contextId`, and `status` are all REQUIRED {{proto TaskStatusUpdateEvent}}.
+El frame 2 es un `statusUpdate` que mueve la tarea a `TASK_STATE_WORKING`, con el mensaje de estado "Checking out 9f3c2e1 and starting the suite". Cada evento de status nombra su tarea y su contexto, porque `taskId`, `contextId` y `status` son todos REQUIRED {{proto TaskStatusUpdateEvent}}.
 
-## Frames 3 to 8: the results arrive in pieces
+## Frames 3 a 8: los resultados llegan por piezas
 
-The next six frames are `artifactUpdate` events, a type with no timestamp field {{proto TaskArtifactUpdateEvent}}. Frames 3 to 7 build one artifact, `test-log`, one line of the log at a time:
+Los seis frames siguientes son eventos `artifactUpdate`, un tipo sin campo timestamp {{proto TaskArtifactUpdateEvent}}. Los frames 3 a 7 construyen un artifact, `test-log`, una línea del log a la vez:
 
-- Frame 3 carries the `artifactId` `test-log`, the `name` `test-log.txt`, and the first part. It has no `append`, so it starts the artifact.
-- Frames 4, 5, and 6 repeat the `artifactId`, leave out the `name`, and set `append: true`.
-- Frame 7 sets both `append: true` and `lastChunk: true`, so the log is complete.
-- Frame 8 starts a second artifact, `summary`, in one chunk: a data part with the media type `application/json`, and `lastChunk: true`.
+- El frame 3 lleva el `artifactId` `test-log`, el `name` `test-log.txt` y el primer part. No tiene `append`, así que inicia el artifact.
+- Los frames 4, 5 y 6 repiten el `artifactId`, omiten el `name` y ponen `append: true`.
+- El frame 7 pone `append: true` y `lastChunk: true`, así que el log queda completo.
+- El frame 8 inicia un segundo artifact, `summary`, en un solo chunk: un part de datos con el media type `application/json`, y `lastChunk: true`.
 
-A `lastChunk` closes one artifact and nothing more: frame 8 carries its own while the task keeps running. [Artifact and chunks](#s-artifact-and-chunks) shows how a client joins the chunks, and what the specification leaves open.
+Un `lastChunk` cierra un artifact y nada más: el frame 8 lleva el suyo mientras la tarea sigue corriendo. [Artifact y chunks](#s-artifact-and-chunks) muestra cómo une un cliente los chunks, y qué deja abierto la especificación.
 
-## Frame 9 and the close
+## Frame 9 y el cierre
 
-Frame 9 is the last `statusUpdate`. It moves the task to `TASK_STATE_COMPLETED` at `09:00:02.250Z`, with the status message "1 failed, 11 passed". The task completed although a test failed, because the failure is part of the result.
+El frame 9 es el último `statusUpdate`. Mueve la tarea a `TASK_STATE_COMPLETED` a las `09:00:02.250Z`, con el mensaje de estado "1 failed, 11 passed". La tarea se completó aunque una prueba falló, porque el fallo es parte del resultado.
 
-Then the server closes the connection, and no frame announces it, because version 1.0 removed the `final` flag {{docs whats-new-v1}}. The rule is that the stream must close when the task reaches a terminal state {{spec §3.1.2}}. At an interrupted state, the specification contradicts itself about whether a stream closes ([conflict D3](#s-ref-sources)). [Interrupted states](#s-input-required-and-auth-required) sets out when a stream closes, and its [figure](#fig-auth-required) follows a stream that stays open.
+Luego el servidor cierra la conexión, y ningún frame lo anuncia, porque la versión 1.0 eliminó el flag `final` {{docs whats-new-v1}}. La regla es que el stream debe cerrarse cuando la tarea alcanza un estado terminal {{spec §3.1.2}}. En un estado interrumpido, la especificación se contradice sobre si un stream se cierra ([conflicto D3](#s-ref-sources)). [Estados interrumpidos](#s-input-required-and-auth-required) fija cuándo se cierra un stream, y su [figura](#fig-auth-required) sigue un stream que se mantiene abierto.
 
-## The task after the stream
+## La tarea después del stream
 
-After the close, the task remains in the store, and a client reads it back with `GetTask`. That operation reads the final state of a task after a push notification or after a stream has ended {{spec §3.1.3}}. [GetTask and ListTasks](#s-get-task-and-list-tasks) covers what it returns.
+Después del cierre, la tarea permanece en el almacén, y un cliente la vuelve a leer con `GetTask`. Esa operación lee el estado final de una tarea tras una notificación push o tras haber terminado un stream {{spec §3.1.3}}. [GetTask y ListTasks](#s-get-task-and-list-tasks) cubre lo que devuelve.
 
 ```takeaways
-- Take the task id and the context id from the first frame, and match every later frame to them.
-- Treat `lastChunk` as the end of one artifact, never as the end of the task.
-- After the stream closes, confirm the task's state with `GetTask`.
+- Toma el id de tarea y el id de contexto del primer frame, y empareja con ellos cada frame posterior.
+- Trata `lastChunk` como el fin de un artifact, nunca como el fin de la tarea.
+- Después de que el stream se cierra, confirma el estado de la tarea con `GetTask`.
 ```
 
 Sources: spec §3.1.2, §3.1.3, §3.3.4, §9.4.2 (research/sources/specification.md); proto TaskStatus, TaskStatusUpdateEvent, TaskArtifactUpdateEvent (research/sources/a2a.proto); docs whats-new-v1 (research/sources/docs.md); capture/README.md, capture/a2a_ref.py; capture/out/01-agent-cards.http, 05-streaming.http, 05-streaming.events.json

@@ -26,7 +26,7 @@ const note = text => ({ pieces: [{ text, serif: true, hue: 'ink-soft' }] });
 
 const requestLines = [
   [code('POST /a2a/jsonrpc'), code('A2A-Version: 1.0'), code('"jsonrpc": "2.0", "id": 1,'), code('"method": "GetTask",'), code('"params": {"id": "00000000"}')],
-  [code('GET /a2a/rest/tasks/00000000'), code('A2A-Version: 1.0'), note('no body: the id is in the path')],
+  [code('GET /a2a/rest/tasks/00000000'), code('A2A-Version: 1.0'), note('sin body: el id va en la path')],
 ];
 
 const replyLines = [
@@ -35,7 +35,7 @@ const replyLines = [
 ];
 
 const shared = [
-  note('google.rpc.ErrorInfo, the same object in both bindings'),
+  note('google.rpc.ErrorInfo, el mismo objeto en ambos bindings'),
   code('"@type": "type.googleapis.com/google.rpc.ErrorInfo",'),
   bold('"reason": "TASK_NOT_FOUND",'),
   code('"domain": "a2a-protocol.org",'),
@@ -44,8 +44,8 @@ const shared = [
 
 module.exports = figure('fig-task-not-found', {
   height: 396,
-  title: 'One error in two JSON bindings',
-  desc: 'Two columns. Left, a JSON-RPC GetTask for task 00000000 posted to /a2a/jsonrpc gets HTTP 200 OK with an error member: code -32001, message Task not found, and a data array. Right, the same lookup as GET /a2a/rest/tasks/00000000 gets HTTP 404 Not Found with a google.rpc.Status body: code 404, status NOT_FOUND, the same message, and a details array. Lines from data and details lead to one shared box, the google.rpc.ErrorInfo with reason TASK_NOT_FOUND, domain a2a-protocol.org, and the task id in metadata.',
+  title: 'Un error en dos bindings JSON',
+  desc: 'Dos columnas. A la izquierda, un GetTask JSON-RPC para la tarea 00000000 hecho POST a /a2a/jsonrpc recibe HTTP 200 OK con un miembro de error: code -32001, message Task not found, y un array data. A la derecha, la misma búsqueda como GET /a2a/rest/tasks/00000000 recibe HTTP 404 Not Found con un body google.rpc.Status: code 404, status NOT_FOUND, el mismo mensaje, y un array details. Las líneas de data y details llevan a una caja compartida, el google.rpc.ErrorInfo con reason TASK_NOT_FOUND, domain a2a-protocol.org y el id de la tarea en metadata.',
 }, f => {
   f.kicker(20, 18, 'A · JSON-RPC');
   f.kicker(334, 18, 'B · HTTP+JSON');

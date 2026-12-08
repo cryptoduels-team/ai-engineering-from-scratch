@@ -40,21 +40,21 @@ const total = Object.values(perCall).reduce((a, b) => a + b, 0);
 
 const cells = {
   ask: [
-    { hue: 'amber', lines: [`enter, list ${listOf(run1, 'ask')}`, plural(calls(run1, 'ask')), 'call #0 stops', `id ${askId1}`] },
-    { hue: 'amber', lines: [`enter, list ${listOf(run2b, 'ask')}`, plural(calls(run2b, 'ask')), `#0 returns ${returned(run2b, 'ask')[0]}`, `#1 stops ${askId2}`] },
-    { hue: 'teal', lines: [`enter, list ${listOf(run3, 'ask')}`, plural(calls(run3, 'ask')), `#0 replays ${returned(run3, 'ask')[0]}`, `#1 gets ${nullResume}, done`] },
+    { hue: 'amber', lines: [`enter, list ${listOf(run1, 'ask')}`, plural(calls(run1, 'ask')), 'call #0 se detiene', `id ${askId1}`] },
+    { hue: 'amber', lines: [`enter, list ${listOf(run2b, 'ask')}`, plural(calls(run2b, 'ask')), `#0 devuelve ${returned(run2b, 'ask')[0]}`, `#1 para en ${askId2}`] },
+    { hue: 'teal', lines: [`enter, list ${listOf(run3, 'ask')}`, plural(calls(run3, 'ask')), `#0 replay de ${returned(run3, 'ask')[0]}`, `#1: ${nullResume}, listo`] },
   ],
   approve: [
-    { hue: 'amber', lines: [`enter, list ${listOf(run1, 'approve')}`, plural(calls(run1, 'approve')), 'call #0 stops', `id ${approveId}`] },
-    { hue: 'teal', lines: [`enter, list ${listOf(run2b, 'approve')}`, plural(calls(run2b, 'approve')), `#0 returns ${returned(run2b, 'approve')[0]}`, 'done'] },
+    { hue: 'amber', lines: [`enter, list ${listOf(run1, 'approve')}`, plural(calls(run1, 'approve')), 'call #0 se detiene', `id ${approveId}`] },
+    { hue: 'teal', lines: [`enter, list ${listOf(run2b, 'approve')}`, plural(calls(run2b, 'approve')), `#0 devuelve ${returned(run2b, 'approve')[0]}`, 'listo'] },
     null,
   ],
   other: [
-    { hue: 'teal', lines: ['runs once', plural(calls(run1, 'other')), 'done', 'writes saved'] },
-    { hue: 'teal', dash: true, lines: ['not run', plural(calls(run2b, 'other')), 'saved writes', 'reapplied'] },
+    { hue: 'teal', lines: ['corre una vez', plural(calls(run1, 'other')), 'listo', 'writes guardadas'] },
+    { hue: 'teal', dash: true, lines: ['sin correr', plural(calls(run2b, 'other')), 'writes guardadas', 'reaplicadas'] },
     null,
   ],
-  after: [null, null, { hue: 'teal', lines: ['runs', plural(calls(run3, 'after')), 'done'] }],
+  after: [null, null, { hue: 'teal', lines: ['corre', plural(calls(run3, 'after')), 'listo'] }],
 };
 if (reapplied !== 'other' || ran(run2b, 'other') || ran(run3, 'approve') || !ran(run3, 'after')) throw new Error('fig-2-4: capture does not match the drawing');
 
@@ -71,11 +71,11 @@ const RH = 76;
 
 module.exports = figure('fig-2-4', {
   height: 520,
-  title: 'Three calls that answer three questions in two parallel nodes',
-  desc: `A grid of four nodes against four calls on one thread with InMemorySaver and Qwen3 4B on the x86 server guest. ask, approve, and other run in parallel after START, and after runs last. ask and approve each ask the model for a question before they call interrupt. Call 1 starts the run: ask stops at its first interrupt with id ${askId1}, approve stops with id ${approveId}, and other finishes. Call 2a resumes with one plain value and raises ${err}, because two interrupts wait, and makes no model call. Call 2b resumes with a map from id to answer: approve asks the model again, gets OK, and finishes. ask asks the model again, replays its first answer, asks for its second question, and stops with id ${askId2}. other does not run, because its saved writes are reapplied. Call 3 resumes with A2: ask runs a third time with two model calls and finishes, and after runs. The calls made ${perCall['run 1']}, ${perCall['run 2a']}, ${perCall['run 2b']}, and ${perCall['run 3']} model calls, ${total} for five prompts. The thread holds ${history.length} checkpoints, steps ${history.slice().reverse().join(', ')}.`,
+  title: 'Tres calls que responden tres preguntas en dos nodos en paralelo',
+  desc: `Una cuadrícula de cuatro nodos contra cuatro calls en un thread con InMemorySaver y Qwen3 4B en el guest servidor x86. ask, approve y other corren en paralelo después de START, y after corre al final. ask y approve le piden al modelo una pregunta antes de llamar interrupt. Call 1 inicia la run: ask se detiene en su primer interrupt con id ${askId1}, approve se detiene con id ${approveId}, y other termina. Call 2a reanuda con un valor plain y lanza ${err}, porque hay dos interrupts en espera, y no hace ninguna llamada al modelo. Call 2b reanuda con un mapa de id a respuesta: approve le vuelve a preguntar al modelo, recibe OK, y termina. ask le vuelve a preguntar al modelo, reproduce su primera respuesta, pide su segunda pregunta, y se detiene con id ${askId2}. other no corre, porque sus writes guardadas se reaplican. Call 3 reanuda con A2: ask corre una tercera vez con dos model calls y termina, y after corre. Las calls hicieron ${perCall['run 1']}, ${perCall['run 2a']}, ${perCall['run 2b']} y ${perCall['run 3']} model calls, ${total} para cinco prompts. El thread guarda ${history.length} checkpoints, steps ${history.slice().reverse().join(', ')}.`,
 }, f => {
   f.kicker(20, 22, 'call');
-  f.text(20, 40, 'resume value', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 40, 'valor de resume', { size: 11, serif: true, hue: 'ink-soft' });
   COLS.forEach((c, k) => {
     f.text(c.x + c.w / 2, 22, c.sub, { size: 11, anchor: 'middle', hue: 'ink-mute' });
     f.text(c.x + c.w / 2, 40, c.head, { size: 11.5, anchor: 'middle', weight: 700, hue: k === 1 ? 'rose' : 'violet' });
@@ -102,7 +102,7 @@ module.exports = figure('fig-2-4', {
   f.beat(2);
   const c2 = COLS[1];
   f.rect(c2.x, Y0, c2.w, 3 * RH - 10, { hue: 'rose', dash: 'dashed' });
-  ['Runtime', 'Error', '', '2 waiting', 'no node', 'ran'].forEach((line, i) => {
+  ['Runtime', 'Error', '', '2 esperando', 'ningún nodo', 'corrió'].forEach((line, i) => {
     if (line) f.text(c2.x + c2.w / 2, Y0 + 40 + i * 16, line, { size: 11, anchor: 'middle', hue: i < 2 ? 'rose' : 'ink-soft', weight: i < 2 ? 700 : undefined });
   });
 
@@ -114,18 +114,18 @@ module.exports = figure('fig-2-4', {
   COLS.forEach((c, k) => {
     f.text(c.x + c.w / 2, my + 14, String(perCall[c.key]), { size: 12, anchor: 'middle', hue: 'plum', weight: 700 });
     const steps = made[k];
-    f.text(c.x + c.w / 2, my + 40, steps.length ? `step ${steps.sort((a, b) => a - b).join(', step ')}` : 'none', { size: 11, anchor: 'middle', hue: steps.length ? 'teal' : 'ink-mute' });
+    f.text(c.x + c.w / 2, my + 40, steps.length ? `step ${steps.sort((a, b) => a - b).join(', step ')}` : 'ninguno', { size: 11, anchor: 'middle', hue: steps.length ? 'teal' : 'ink-mute' });
   });
-  f.text(334 + 73, my + 56, 'answers saved as writes', { size: 11, serif: true, hue: 'ink-soft', anchor: 'middle' });
-  f.text(334 + 73, my + 70, 'on the step 0 checkpoint', { size: 11, serif: true, hue: 'ink-soft', anchor: 'middle' });
+  f.text(334 + 73, my + 56, 'respuestas guardadas como writes', { size: 11, serif: true, hue: 'ink-soft', anchor: 'middle' });
+  f.text(334 + 73, my + 70, 'en el checkpoint del step 0', { size: 11, serif: true, hue: 'ink-soft', anchor: 'middle' });
 
   f.beat(0);
   const ky = 486;
   f.rect(20, ky - 11, 22, 14, { hue: 'amber' });
-  f.text(48, ky, 'stops at an interrupt', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(48, ky, 'se detiene en un interrupt', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(220, ky - 11, 22, 14, { hue: 'teal' });
-  f.text(248, ky, 'finishes', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(248, ky, 'termina', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(340, ky - 11, 22, 14, { hue: 'teal', dash: 'dashed' });
-  f.text(368, ky, 'writes reapplied, no run', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, ky + 22, `list: the resume list on entry; ${total} model calls for five prompts in all`.replace(';', ','), { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(368, ky, 'writes reaplicadas, sin run', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, ky + 22, `list: la lista de resume al entrar, ${total} model calls para cinco prompts en total`, { size: 11, serif: true, hue: 'ink-soft' });
 });

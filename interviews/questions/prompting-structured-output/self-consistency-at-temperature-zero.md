@@ -16,43 +16,43 @@ related: [prompting-structured-output/cot-when-it-hurts, prompting-structured-ou
 updated: 2026-11-03
 ---
 
-A math assistant samples five reasoning paths per question and takes a majority vote. Accuracy did not move compared with a single path, and the bill is five times higher. The team set the temperature to zero for reproducibility. What happened, and what else do you check before you keep the voting?
+Un asistente de matemáticas samplea cinco paths de razonamiento por pregunta y toma un voto de mayoría. La precisión no se movió comparada con un path solo, y la factura es cinco veces más alta. El equipo fijó la temperatura en cero para reproducibilidad. ¿Qué pasó, y qué revisas además antes de mantener el voto?
 
-## Short answer
+## Respuesta corta
 
-At temperature zero the samples should be identical, and only a nondeterministic serving stack makes them differ a little, so the five paths are close to one path counted five times and the vote changes almost nothing. The lesson samples at 0.7 so the paths differ enough for their errors to cancel. Then check that the final answer comes out in a fixed format, because without a line such as "The answer is" followed by the number the votes cannot be compared, and check that the single-path accuracy sits in the range where a vote helps, about 60 to 85 percent.
+A temperatura cero los samples deberían ser idénticos, y solo un serving stack no-determinista los hace diferir un poco, así que los cinco paths son cerca de un path counteado cinco veces y el voto cambia casi nada. La lección samplea a 0.7 para que los paths difieran lo suficiente para que sus errores se cancelen. Luego revisa que la respuesta final salga en un formato fijo, porque sin una línea como "The answer is" seguida del número los votos no se pueden comparar, y revisa que la precisión del path solo se sitúe en el rango donde un voto ayuda, cerca de 60 a 85 por ciento.
 
-## Full answer
+## Respuesta completa
 
-### What the vote needs
+### Qué necesita el voto
 
-Self-consistency works because a single chain can contain a reasoning error while independent chains rarely make the same one. Independence comes from sampling. The lesson's solver runs the same prompt N times at temperature 0.7, extracts the final number from each, and takes the most common one. The vote share is the confidence.
+Self-consistency funciona porque una cadena simple puede contener un error de razonamiento mientras cadenas independientes rara vez cometen el mismo. La independencia viene del sampleo. El solver de la lección corre el mismo prompt N veces a temperatura 0.7, extrae el número final de cada uno, y toma el más común. La porción de voto es la confianza.
 
-### Where the lift is
+### Dónde está el lift
 
-In the original experiments on a 540B model, the vote moved the grade-school math score from 56.5 percent for one chain to 74.4 percent with 40 samples. On a model that already scores 97 percent, the vote adds about one point. The technique pays most when single-chain accuracy is between 60 and 85 percent: errors are frequent but not systematic.
+En los experimentos originales sobre un modelo de 540B, el voto movió el score de matemáticas de nivel escolar de 56.5 por ciento para una cadena a 74.4 por ciento con 40 samples. Sobre un modelo que ya puntúa 97 por ciento, el voto añade cerca de un punto. La técnica paga más cuando la precisión de cadena simple está entre 60 y 85 por ciento: los errores son frecuentes pero no sistemáticos.
 
-### How many samples
+### Cuántos samples
 
-Five samples capture most of the benefit. Three is the minimum for a meaningful vote. Beyond ten the returns diminish, and every sample is a full call. Reasoning models do their own internal sampling, so the vote adds little there.
+Cinco samples capturan la mayor parte del beneficio. Tres es el mínimo para un voto significativo. Más allá de diez los retornos disminuyen, y cada sample es una llamada completa. Los modelos de razonamiento hacen su propio sampleo interno, así que el voto añade poco allí.
 
-### The format constraint
+### La restricción de formato
 
-The system prompt asks for the final answer on the last line in a fixed form. Without it the extractor has nothing to compare, and a vote over free text is noise.
+El system prompt pide la respuesta final en la última línea en una forma fija. Sin ella el extractor no tiene nada que comparar, y un voto sobre texto libre es ruido.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why 0.7 and not something much higher? Expected: enough randomness for diverse paths and not so much that the model produces gibberish.
-- **Level 2:** How are the five answers compared? Expected: the prompt forces a final line in a fixed form and the code extracts the number from it; without that, the vote has nothing to count.
-- **Level 3:** When is the vote worth five times the cost? Expected: when single-chain accuracy is in the 60 to 85 percent range; on a model at 97 percent the lift is about one point.
-- **Level 3:** How does the lesson turn the vote into a decision? Expected: the vote share is a confidence; with 4 of 5 in agreement, a confidence of 0.8, and a match with the deterministic answer, accept, otherwise escalate to a tree search.
+- **Nivel 2:** ¿Por qué 0.7 y no algo mucho más alto? Esperado: suficiente aleatoriedad para paths diversos y no tanta que el modelo produzca disparate.
+- **Nivel 2:** ¿Cómo se comparan las cinco respuestas? Esperado: el prompt fuerza una última línea en una forma fija y el código extrae el número de ella; sin eso, el voto no tiene nada que countear.
+- **Nivel 3:** ¿Cuándo vale el voto cinco veces el costo? Esperado: cuando la precisión de cadena simple está en el rango de 60 a 85 por ciento; sobre un modelo en 97 por ciento el lift es de cerca de un punto.
+- **Nivel 3:** ¿Cómo convierte la lección el voto en una decisión? Esperado: la porción de voto es una confianza; con 4 de 5 en acuerdo, una confianza de 0.8, y un match con la respuesta determinista, acepta; de otro modo escala a una búsqueda en árbol.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Temperature zero makes the vote more reliable." It makes the samples the same or nearly the same, so there is no real vote.
-- "Use forty samples like the paper." Five captures most of the benefit and more than ten shows diminishing returns; forty multiplies the cost for little gain.
-- "Voting fixes a systematic error." If most paths make the same mistake, the majority is wrong with high confidence; the vote cancels independent errors only.
+- "La temperatura cero hace el voto más confiable." Hace los samples iguales o casi iguales, así que no hay voto real.
+- "Usa cuarenta samples como el paper." Cinco captura la mayor parte del beneficio y más de diez muestra retornos decrecientes; cuarenta multiplica el costo por poca ganancia.
+- "El voto arregla un error sistemático." Si la mayoría de los paths cometen el mismo error, la mayoría está equivocada con alta confianza; el voto cancela solo errores independientes.
 
-## Taught in
+## Enseñado en
 
-The lesson [few-shot and chain-of-thought](../../../phases/11-llm-engineering/02-few-shot-cot/) builds the self-consistency solver, sets the temperature and the format constraint, and gives the sample counts.
+La lección de [few-shot y chain-of-thought](../../../phases/11-llm-engineering/02-few-shot-cot/) construye el solver de self-consistency, fija la temperatura y la restricción de formato, y da los conteos de samples.

@@ -1,116 +1,116 @@
 # --attention-backend
 
-> SGLang has many attention kernels because none wins on every GPU and model, and its default choice records regressions that someone already paid for.
+> SGLang tiene muchos kernels de atención porque ninguno gana en toda GPU y todo modelo, y su elección por defecto registra regresiones que alguien ya pagó.
 
-In January 2026 a user upgraded FlashInfer and served Qwen3-235B on H20 GPUs. Median inter-token latency went from 39.44 ms to 283.52 ms, seven times slower, and nothing else in the setup had changed. The FA3 kernel gave 56.73 ms on the same run. That report is issue #17411, and the code that picks your attention backend at v0.5.22 still cites it.
+En enero de 2026 un usuario actualizó FlashInfer y sirvió Qwen3-235B en GPUs H20. La latencia inter-token mediana fue de 39.44 ms a 283.52 ms, siete veces más lenta, y nada más del setup había cambiado. El kernel FA3 dio 56.73 ms en el mismo run. Ese reporte es el issue #17411, y el código que elige tu backend de atención en v0.5.22 todavía lo cita.
 
-When you finish this section, you can name the backend SGLang picks for your GPU and model, and explain why. You can also split prefill and decode across two backends and decide when to override the default.
+Al terminar esta sección puedes nombrar el backend que SGLang elige para tu GPU y tu modelo, y explicar por qué. También puedes dividir prefill y decode entre dos backends y decidir cuándo anular el valor por defecto.
 
-## What an attention backend is
+## Qué es un backend de atención
 
-**Attention backend:** the class that computes attention over the paged KV cache for one batch. Every backend implements the same interface. It builds per-batch metadata such as page tables and index buffers. It prepares state for CUDA graph capture and replay. It runs `forward_extend` for prefill and `forward_decode` for decode.
+**Backend de atención:** la clase que calcula la atención sobre la caché KV por páginas para un lote. Cada backend implementa la misma interfaz. Construye metadata por lote, como tablas de páginas y buffers de índices. Prepara el estado para la captura y el replay de CUDA graphs. Corre `forward_extend` para prefill y `forward_decode` para decode.
 
-The model code never calls a kernel by name. Each attention layer calls whatever backend the model runner installed at startup. So one flag swaps the kernel for every layer of every model.
+El código del modelo nunca llama a un kernel por nombre. Cada capa de atención llama al backend que el model runner instaló al arrancar. Así que un solo flag cambia el kernel de cada capa de cada modelo.
 
-At v0.5.22 the flag accepts 25 names. Two are aliases (`nsa` for `dsa`, and `compressed` for `dsv4`), so there are 23 backends.
+En v0.5.22 el flag acepta 25 nombres. Dos son alias (`nsa` por `dsa`, y `compressed` por `dsv4`), así que hay 23 backends.
 
-| Backend | What it is for |
+| Backend | Para qué sirve |
 |---|---|
-| `flashinfer` | Paged MHA and MLA. Supports speculative topk above 1 and page sizes above 1. The general default. |
-| `fa3` | FlashAttention 3 for Hopper. The Hopper default. |
-| `fa4` | FlashAttention 4, for Blackwell. Picked when a model has different K and V head widths. |
-| `trtllm_mha`, `trtllm_mla` | TensorRT-LLM kernels through FlashInfer, for Blackwell SM100 and SM103. |
-| `flashmla`, `cutedsl_mla`, `tokenspeed_mla` | Decode kernels for MLA models such as DeepSeek. |
-| `dsa`, `dsv4`, `qsa`, `minicpm_*` | Sparse attention for one model family each. |
-| `triton` | Portable Triton kernels. The default when FlashInfer cannot run the model. |
-| `torch_native`, `flex_attention` | PyTorch reference paths. `torch_native` is the default on Apple MPS and ARM64 CPUs. |
-| `aiter`, `wave` | AMD ROCm kernels. `aiter` is the default on AMD for MHA. |
-| `intel_amx`, `intel_xpu`, `ascend`, `hpc_ops` | x86 CPUs with AMX, Intel GPUs, Huawei NPUs, and Tencent kernels for SM90. |
-| `llada2_cfg_flashinfer` | A diffusion language model variant. |
+| `flashinfer` | MHA y MLA por páginas. Soporta speculative topk arriba de 1 y tamaños de página arriba de 1. El valor por defecto general. |
+| `fa3` | FlashAttention 3 para Hopper. El valor por defecto de Hopper. |
+| `fa4` | FlashAttention 4, para Blackwell. Se elige cuando un modelo tiene anchos de cabeza K y V distintos. |
+| `trtllm_mha`, `trtllm_mla` | Kernels de TensorRT-LLM a través de FlashInfer, para Blackwell SM100 y SM103. |
+| `flashmla`, `cutedsl_mla`, `tokenspeed_mla` | Kernels de decode para modelos MLA como DeepSeek. |
+| `dsa`, `dsv4`, `qsa`, `minicpm_*` | Atención dispersa para una familia de modelos cada uno. |
+| `triton` | Kernels de Triton portátiles. El valor por defecto cuando FlashInfer no puede correr el modelo. |
+| `torch_native`, `flex_attention` | Caminos de referencia de PyTorch. `torch_native` es el valor por defecto en Apple MPS y CPUs ARM64. |
+| `aiter`, `wave` | Kernels de AMD ROCm. `aiter` es el valor por defecto en AMD para MHA. |
+| `intel_amx`, `intel_xpu`, `ascend`, `hpc_ops` | CPUs x86 con AMX, GPUs Intel, NPUs de Huawei, y kernels de Tencent para SM90. |
+| `llada2_cfg_flashinfer` | Una variante de modelo de lenguaje de difusión. |
 
-## The obvious fix, and why it fails
+## La solución obvia, y por qué falla
 
-The obvious fix is to read a benchmark, find the fastest kernel, and pass it on every server. That fails because each backend has limits that a benchmark does not show.
+La solución obvia es leer un benchmark, encontrar el kernel más rápido, y pasarlo en cada servidor. Eso falla porque cada backend tiene límites que un benchmark no muestra.
 
-`trtllm_mha` rejects speculative decoding with topk above 1 and does not run on SM120. FlashInfer cannot run models that use attention sinks. `fa4` has a native page size of 128. Some backends accept FP8 KV caches and some do not. A kernel that wins on one model and GPU can refuse to start on the next.
+`trtllm_mha` rechaza speculative decoding con topk arriba de 1 y no corre en SM120. FlashInfer no puede correr modelos que usan attention sinks. `fa4` tiene un tamaño de página nativo de 128. Algunos backends aceptan cachés KV en FP8 y algunos no. Un kernel que gana en un modelo y una GPU puede negarse a arrancar en el siguiente.
 
-## How SGLang picks a default
+## Cómo elige SGLang un valor por defecto
 
-When you do not pass `--attention-backend`, startup calls one function that reads your GPU, the attention type of the model, and your speculative decoding settings.
+Cuando no pasas `--attention-backend`, el arranque llama una función que lee tu GPU, el tipo de atención del modelo, y tu configuración de speculative decoding.
 
 ```figure
 id: fig-4-3
 kind: decision
-title: the default attention backend at v0.5.22
-claim: SGLang picks the attention backend from the GPU generation and the attention type of the model, and each branch records a measured limit.
-caption: Read top to bottom. MHA models follow the left path and MLA models the right. Hopper means CUDA 12.3 or later. From get_default_attn_backend at v0.5.22.
+title: el backend de atención por defecto en v0.5.22
+claim: SGLang elige el backend de atención a partir de la generación de GPU y el tipo de atención del modelo, y cada rama registra un límite medido.
+caption: Lee de arriba abajo. Los modelos MHA siguen el camino izquierdo y los modelos MLA el derecho. Hopper significa CUDA 12.3 o posterior. De get_default_attn_backend en v0.5.22.
 ```
 
-For MHA models, such as Llama and Qwen, the order is this:
+Para modelos MHA, como Llama y Qwen, el orden es este:
 
-1. On Hopper with CUDA 12.3 or later, and no speculative topk above 1, the default is `fa3`. The code comment cites issue #17411.
-2. On Blackwell SM100 or SM103, the default is `trtllm_mha`, or `fa4` when K and V widths differ.
-3. On AMD the default is `aiter`, and on Apple MPS it is `torch_native`.
-4. In every other case the default is `flashinfer` when it is installed and the model has no attention sinks, else `triton`.
+1. En Hopper con CUDA 12.3 o posterior, y sin speculative topk arriba de 1, el valor por defecto es `fa3`. El comentario del código cita el issue #17411.
+2. En Blackwell SM100 o SM103, el valor por defecto es `trtllm_mha`, o `fa4` cuando los anchos de K y V difieren.
+3. En AMD el valor por defecto es `aiter`, y en Apple MPS es `torch_native`.
+4. En cualquier otro caso el valor por defecto es `flashinfer` cuando está instalado y el modelo no tiene attention sinks, si no `triton`.
 
-For MLA models, such as DeepSeek V3, Hopper gets `fa3` and Blackwell gets `flashinfer`. AMD gets `aiter` when each rank has 16 or 128 KV heads. A model override then moves DeepSeek V3 on SM100 to `trtllm_mla`.
+Para modelos MLA, como DeepSeek V3, Hopper recibe `fa3` y Blackwell recibe `flashinfer`. AMD recibe `aiter` cuando cada rank tiene 16 o 128 cabezas KV. Una anulación del modelo mueve luego DeepSeek V3 en SM100 a `trtllm_mla`.
 
-The docstring of the same function says FA3 is avoided when the page size is above 1. The code does not check the page size. When a comment and the code disagree, the code is what runs.
+El docstring de la misma función dice que FA3 se evita cuando el tamaño de página está arriba de 1. El código no revisa el tamaño de página. Cuando un comentario y el código discrepan, lo que corre es el código.
 
-## Two backends in one server
+## Dos backends en un servidor
 
-Prefill and decode stress different things. Prefill reads long query blocks, and decode reads one query against a long cache. `--prefill-attention-backend` and `--decode-attention-backend` set each phase separately. When they differ, SGLang wraps both in a hybrid backend that dispatches by `ForwardMode`. With speculative decoding, `--speculative-attention-mode` decides which of the two runs the verify pass. Its default is `prefill`.
+Prefill y decode estresan cosas distintas. Prefill lee bloques largos de query, y decode lee una query contra una caché larga. `--prefill-attention-backend` y `--decode-attention-backend` fijan cada fase por separado. Cuando difieren, SGLang envuelve ambos en un backend híbrido que despacha por `ForwardMode`. Con speculative decoding, `--speculative-attention-mode` decide cuál de los dos corre el paso de verify. Su valor por defecto es `prefill`.
 
-## Docs and code disagree
+## La documentación y el código discrepan
 
-The attention backend page in the docs at v0.5.22 still lists Cutlass MLA and Dual Chunk FlashAttention. PR #32114 deleted both on 2026-09-10, and neither name is a valid choice at the tag. The same page says Blackwell MHA uses `trtllm_mha`. The code picks `fa4` for models with asymmetric K and V widths. In both cases the code wins, and this manual follows the code.
+La página de backend de atención en la documentación de v0.5.22 todavía lista Cutlass MLA y Dual Chunk FlashAttention. El PR #32114 eliminó ambos el 2026-09-10, y ninguno de los dos nombres es una elección válida en el tag. La misma página dice que Blackwell MHA usa `trtllm_mha`. El código elige `fa4` para modelos con anchos K y V asimétricos. En ambos casos gana el código, y este manual sigue al código.
 
-## What to measure
+## Qué medir
 
-Read the resolved backend in the startup log before you benchmark anything. Then change one flag, rerun the same benchmark at your real concurrency, and compare inter-token latency at p50 and p99. Attention is one part of a decode step, so a faster kernel can move end-to-end numbers less than its own benchmark suggests.
+Lee el backend resuelto en el log de arranque antes de medir nada con benchmark. Luego cambia un flag, corre de nuevo el mismo benchmark a tu concurrencia real, y compara la latencia inter-token en p50 y p99. La atención es una parte de un paso de decode, así que un kernel más rápido puede mover los números end-to-end menos de lo que sugiere su propio benchmark.
 
-On our Mac capture, SGLang ran through the MLX runtime. The server arguments resolve to `torch_native`, but MLX runs its own attention path, so none of these backends ran there.
+En nuestra captura en el Mac, SGLang corrió a través del runtime MLX. Los argumentos del servidor resuelven a `torch_native`, pero MLX corre su propio camino de atención, así que ninguno de estos backends corrió ahí.
 
-## What we measured on an L4
+## Lo que medimos en una L4
 
-We ran the load sweep of [section 5.1](#s-sglang-benchmark-serving) on one L4 with `Qwen/Qwen3-8B`, three seeds per point. The default server resolved its backend to `flashinfer` and ran on 2026-10-16. The second server set `--attention-backend triton` and ran on 2026-10-18. Both had the same pool of 24,094 tokens and replayed decode graphs up to 48 running requests. Every run had a median SM clock of 1,000 MHz or more.
+Corrimos el barrido de carga de [la sección 5.1](#s-sglang-benchmark-serving) en una L4 con `Qwen/Qwen3-8B`, tres seeds por punto. El servidor por defecto resolvió su backend a `flashinfer` y corrió el 2026-10-16. El segundo servidor fijó `--attention-backend triton` y corrió el 2026-10-18. Ambos tenían el mismo pool de 24,094 tokens y reprodujeron decode graphs hasta 48 peticiones corriendo. Cada run tuvo una frecuencia de reloj SM mediana de 1,000 MHz o más.
 
 ```listing
-title: the Triton server under load
+title: el servidor Triton bajo carga
 source: capture/gpu/out-l4/server-load-triton.log
 lang: text
-note: The pool at startup, and one decode line at 33 running requests.
+note: El pool al arrancar, y una línea de decode con 33 peticiones corriendo.
 ---
 [2026-10-18 14:28:40] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 24094, K size: 1.65 GB, V size: 1.65 GB
 [2026-10-18 16:11:42] Decode batch, #running-req: 33, #token: 20422, token usage: 0.85, cuda graph: True, gen throughput (token/s): 311.50, #queue-req: 0
 ```
 
-| Concurrency | Output tok/s, flashinfer / triton | Median TPOT, flashinfer / triton | Median TTFT, flashinfer / triton |
+| Concurrencia | Output tok/s, flashinfer / triton | Median TPOT, flashinfer / triton | Median TTFT, flashinfer / triton |
 |---|---|---|---|
 | 1 | 13.42 / 13.94 | 60.16 / 59.98 ms | 189 / 183 ms |
 | 8 | 112.62 / 112.90 | 66.01 / 65.83 ms | 170 / 187 ms |
 | 32 | 270.11 / 270.91 | 96.18 / 96.99 ms | 2,970 / 2,833 ms |
 | 64 | 250.85 / 257.29 | 107.42 / 107.76 ms | 18,349 / 18,260 ms |
 
-**We measured** a tie on throughput and time per token. Throughput was within 4 percent and the median time per token within 1 ms at every concurrency. The median TTFT differed by up to 9 percent, in both directions, outside the seed spread at 2, 16, and 32 users. The two servers ran two days apart. Our reading: on a dense 8B model with contexts under 1,000 tokens, the attention kernel is a small part of each step. The weight reads set the pace.
+**Medimos** un empate en rendimiento y tiempo por token. El rendimiento estuvo dentro de 4 por ciento y el tiempo por token mediano dentro de 1 ms en cada concurrencia. La mediana del TTFT difirió hasta en 9 por ciento, en ambas direcciones, fuera de la dispersión de seeds con 2, 16, y 32 usuarios. Los dos servidores corrieron dos días separados. Nuestra lectura: en un modelo denso de 8B con contextos bajo 1,000 tokens, el kernel de atención es una parte pequeña de cada paso. Las lecturas de pesos fijan el ritmo.
 
-## Our position
+## Nuestra posición
 
-Leave `--attention-backend` unset unless you have a benchmark on your own traffic. The default encodes regressions that other users found, such as #17411, and model overrides, such as DeepSeek V3 on SM100. The same issue is also the exception: a user who measures can beat a default that a library upgrade broke. Measure, then override, and write the reason next to the flag.
+Deja `--attention-backend` sin fijar a menos que tengas un benchmark con tu propio tráfico. El valor por defecto codifica regresiones que otros usuarios encontraron, como #17411, y anulaciones de modelo, como DeepSeek V3 en SM100. El mismo issue también es la excepción: un usuario que mide puede ganarle a un valor por defecto que una actualización de biblioteca rompió. Mide, luego anula, y escribe la razón junto al flag.
 
-Prefer the backend that supports every feature you need over the one that wins a microbenchmark. Speculative decoding with topk above 1 needs `flashinfer`, `fa3`, or `triton` when the page size is above 1.
+Prefiere el backend que soporta cada feature que necesitas sobre el que gana un microbenchmark. Speculative decoding con topk arriba de 1 necesita `flashinfer`, `fa3`, o `triton` cuando el tamaño de página está arriba de 1.
 
-## Incidents
+## Incidentes
 
-**A library upgrade made Hopper seven times slower.** Issue #17411 (2026-01-20): FlashInfer 0.6.1 regressed the Hopper attention kernel. Median inter-token latency on H20 went from 39.44 ms to 283.52 ms. SGLang made `fa3` the Hopper MHA default two days later.
+**Una actualización de biblioteca volvió a Hopper siete veces más lento.** Issue #17411 (2026-01-20): FlashInfer 0.6.1 degradó el kernel de atención de Hopper. La latencia inter-token mediana en H20 fue de 39.44 ms a 283.52 ms. SGLang hizo de `fa3` el valor por defecto de MHA en Hopper dos días después.
 
-**The other engine lost its graphs.** A field report by Varad More {{field Varad More 2026-04}} measured Gemma 3 4B on one A10G at 149 tok/s on SGLang and 84 tok/s on vLLM. The cause was outside attention speed. vLLM ran that model with `--enforce-eager`, without CUDA graphs, because of its interleaved sliding-window attention. A backend comparison is only fair when both servers replay graphs.
+**El otro motor perdió sus graphs.** Un reporte de campo de Varad More {{field Varad More 2026-04}} midió Gemma 3 4B en una A10G a 149 tok/s en SGLang y 84 tok/s en vLLM. La causa estaba fuera de la velocidad de atención. vLLM corrió ese modelo con `--enforce-eager`, sin CUDA graphs, por su atención de ventana deslizante entrelazada. Una comparación de backends solo es justa cuando ambos servidores reproduces graphs.
 
 ```takeaways
-- Read the resolved attention backend in the startup log before every benchmark.
-- Leave --attention-backend unset until a benchmark on your traffic shows a better choice.
-- Check feature limits, such as speculative topk and page size, before choosing a backend.
-- Pin your kernel library versions and rerun latency tests after every upgrade.
+- Lee el backend de atención resuelto en el log de arranque antes de cada benchmark.
+- Deja --attention-backend sin fijar hasta que un benchmark con tu tráfico muestre una elección mejor.
+- Revisa los límites de features, como speculative topk y tamaño de página, antes de elegir un backend.
+- Fija las versiones de tu biblioteca de kernels y corre de nuevo las pruebas de latencia después de cada actualización.
 ```
 
 Sources: python/sglang/srt/arg_groups/model_override_base.py (get_default_attn_backend), arg_groups/choices.py (ATTENTION_BACKEND_CHOICES), layers/attention/base_attn_backend.py, layers/attention/attention_registry.py, model_executor/model_runner_components/attention_backend_setup.py, arg_groups/fields/spec.py, and docs/docs/advanced_features/attention_backend.mdx at v0.5.22; PR #32114; issue #17411; field report by Varad More (2026-04-22); capture/gpu/out-l4/server-load-triton.log, capture/gpu/summary/l4.json (load.default, load.triton).

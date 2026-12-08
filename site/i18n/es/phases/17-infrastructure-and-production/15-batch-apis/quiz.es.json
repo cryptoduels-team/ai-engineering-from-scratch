@@ -1,0 +1,78 @@
+{
+  "lesson": "15-batch-apis",
+  "title": "Batch APIs — the 50% Discount as Industry Standard",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la oferta común de batch API entre OpenAI, Anthropic y Google en 2026?",
+      "options": [
+        "90% de descuento con entrega en 7 días",
+        "50% de descuento con entrega en 24 horas",
+        "10% de descuento con entrega en 1 hora",
+        "Gratis si tiene menos de 1k tokens"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué garantiza realmente \"entrega en 24 horas\" según el enfoque de la lección?",
+      "options": [
+        "Las 24h son el TTL del cache",
+        "El proveedor promete devolver los resultados en 24 horas, con un P50 típico de entre 2 y 6 horas",
+        "El batch siempre tarda 24 horas",
+        "Solo aplican los batches con menos de 1k solicitudes"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo cambia la factura al combinar batch con entrada en cache frente al modo síncrono sin cache en una carga de trabajo con un system prompt compartido?",
+      "options": [
+        "Solo ayuda si el modelo está en Vertex",
+        "Puede bajar a cerca del 10% de la línea base síncrona sin cache",
+        "Aumenta el costo un 50%",
+        "No tiene ningún efecto porque el cache es automático"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué categoría de triaje de cargas de trabajo es la equivocada por defecto en 2026 para pipelines de contenido y etiquetado offline?",
+      "options": [
+        "Batch y cache híbridos",
+        "Interactiva, porque suena urgente",
+        "Batch, porque el usuario no percibe una demora de 24h",
+        "Semiinteractivo con cola asíncrona"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "What is the output-schema trap across providers?",
+      "options": [
+        "All providers use the same OpenAI JSONL format",
+        "Batch file formats differ per provider (OpenAI JSONL, Anthropic JSONL, Vertex BigQuery/GCS), so a portable client needs per-provider adapters",
+        "Vertex requires Parquet only",
+        "JSONL is unsupported by Anthropic"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Per the lesson, what is the simplest decision rule for triaging a workload to batch?",
+      "options": [
+        "If the prompt is under 1k tokens, batch it",
+        "If the user wouldn't notice a 24-hour delivery, always batch (and stack caching)",
+        "Batch only when the gateway requires it",
+        "If it uses tools, batch it"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

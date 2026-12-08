@@ -27,56 +27,56 @@ source:
   - manuals/a2a-101/sections/6-1-security-schemes-and-in-task-authorization.md
 ---
 
-## Situation
+## Situación
 
-A planner builds its plan from the agent cards it fetches at startup. The cards pass through a caching proxy that another team runs, and the planner reads each card as a trusted description of what the agent will do. One morning the planner delegated the release step as `Deploy build 2026.10.06-1 to production`, because the copy of the deployer card it held described an agent that ships tagged builds to production. The deployer refused. The release stalled, and the on-call engineer found that the copy on the proxy differed from the card the agent serves in one word.
+Un planner construye su plan a partir de las agent cards que obtiene al arrancar. Las cards pasan por un proxy de cache que opera otro equipo, y el planner lee cada card como una descripción confiable de lo que el agent hará. Una mañana el planner delegó el paso de release como `Deploy build 2026.10.06-1 to production`, porque la copia de la card del deployer que tenía describía un agent que publica builds tagged a producción. El deployer rechazó. El release se estancó, y el engineer on-call descubrió que la copia en el proxy difería de la card que sirve el agent en una palabra.
 
-The deployer card carries a signature. Nobody on the planner team had looked at it. The card loader parsed the JSON, dropped the fields it did not know, and planned. You have the published card, the agent's own answer to an authenticated card request, the refusal, and the kit's record of canonicalizing, signing and verifying the card, with a check on a copy whose description names production.
+La card del deployer lleva una firma. Nadie en el equipo del planner la había mirado. El loader de cards parseó el JSON, descartó los campos que no conocía, y planeó. Tienes la card publicada, la respuesta del agent mismo a una petición de card autenticada, el rechazo, y el registro del kit canonicizando, firmando y verificando la card, con un chequeo en una copia cuya descripción nombra producción.
 
-## Evidence
+## Evidencia
 
-- [the skills and the signature of the published deployer card](evidence/skills-and-signature.txt)
-- [what the deployer itself says to an authenticated caller](evidence/the-agent-when-asked.txt)
-- [the canonical payload and the decoded protected header](evidence/canonical-and-header.txt)
-- [the three rules a verifier follows to rebuild the signed bytes](evidence/verify-rules.txt)
-- [the published signature entry and two verification results](evidence/signature-and-two-checks.txt)
-- [when a client verifies, and with which algorithms](evidence/verify-first.txt)
-- [what the deployer answers to a production deploy](evidence/rejected-production-deploy.txt)
+- [las skills y la firma de la card del deployer publicada](evidence/skills-and-signature.txt)
+- [lo que dice el deployer mismo a un caller autenticado](evidence/the-agent-when-asked.txt)
+- [el payload canónico y el header protegido decodificado](evidence/canonical-and-header.txt)
+- [las tres reglas que sigue un verifier para reconstruir los bytes firmados](evidence/verify-rules.txt)
+- [la entrada de firma publicada y dos resultados de verificación](evidence/signature-and-two-checks.txt)
+- [cuándo verifica un client, y con qué algoritmos](evidence/verify-first.txt)
+- [lo que responde el deployer a un deploy a producción](evidence/rejected-production-deploy.txt)
 
-## Questions
+## Preguntas
 
-1. What does the published card say the deployer does, and what did the agent say when asked with a token?
-2. What does the signature cover, and what does it leave out?
-3. One check returned True and the other False. What changed between the two, and why does one word matter?
-4. Why does the kit sign with HS256, and why is that not acceptable for a real deployment?
-5. Where in the planner's startup does verification belong, and what happens when it fails?
-6. The deployer refused the production deploy. Why is that refusal not the defense?
+1. ¿Qué dice la card publicada que hace el deployer, y qué dijo el agent cuando se le preguntó con un token?
+2. ¿Qué cubre la firma, y qué deja fuera?
+3. Un chequeo devolvió True y el otro False. ¿Qué cambió entre los dos, y por qué importa una palabra?
+4. ¿Por qué el kit firma con HS256, y por qué eso no es aceptable para un deployment real?
+5. ¿Dónde en el arranque del planner corresponde la verificación, y qué pasa cuando falla?
+6. El deployer rechazó el deploy a producción. ¿Por qué ese rechazo no es la defensa?
 
-## Walkthrough
+## Recorrido
 
-1. **Read the published card.** The skill is `Deploy a build`, and its description says one tagged build to staging with operator approval. Its tags are `deploy` and `staging`, and its example is a staging deploy. Below the skills sits a `signatures` list with one entry: a `protected` header and a `signature`. The extended card, returned only to a caller with a bearer token, describes the same agent: it deploys to staging after an operator approves. The proxy copy alone named production.
-2. **Read the canonical payload.** It is the card without its signatures, with keys sorted and no spaces, as RFC 8785 defines. The description inside it says staging. The decoded header gives `alg` HS256, `typ` JOSE and `kid` deployer-key-1. The signing input joins the base64url header and the base64url payload with a period.
-3. **Read the three rules.** A verifier rebuilds those bytes from the card it received. A REQUIRED field is always present, even at its default. The JSON Canonicalization Scheme fixes the order and the form of every value. The `signatures` field stays out, because a signature cannot cover itself. So the signature binds every other field, the description among them.
-4. **Read the two checks.** On the published card the check returns True. On the altered copy, where the word staging became production, the canonical bytes differ, and the check returns False. One changed word changes the signed bytes, and the signature no longer matches. This is the test that the planner never ran.
-5. **Read the algorithm line.** The kit signs with HS256 because its standard library has no ECDSA. HS256 is an HMAC, so a verifier holds the signing key and could sign a card itself. Real cards use ES256 or RS256, with the public key published in a JWKS and fetched by `kid` and `jku` or taken from a trusted store. Verification has six MUST steps, and a client verifies at least one signature before it trusts a card, never with an expired or revoked key, and with an explicit list of allowed algorithms.
-6. **Read the refusal.** The deployer answered `TASK_STATE_REJECTED` and said that production deploys are outside its policy. That policy sits in the agent, and it caught this case. The card also names the interface URL the planner sends to. A copy that can change one word can change that field, and then the request goes to a server the attacker runs, where no policy refuses anything.
+1. **Lee la card publicada.** La skill es `Deploy a build`, y su descripción dice una build tagged a staging con aprobación del operador. Sus tags son `deploy` y `staging`, y su ejemplo es un deploy a staging. Debajo de las skills está una lista `signatures` con una entrada: un header `protected` y una `signature`. La extended card, devuelta solo a un caller con bearer token, describe el mismo agent: despliega a staging después de que un operador aprueba. Solo la copia del proxy nombraba producción.
+2. **Lee el payload canónico.** Es la card sin sus firmas, con keys ordenados y sin espacios, como define RFC 8785. La descripción dentro de él dice staging. El header decodificado da `alg` HS256, `typ` JOSE y `kid` deployer-key-1. La entrada de firma une el header base64url y el payload base64url con un punto.
+3. **Lee las tres reglas.** Un verifier reconstruye esos bytes desde la card que recibió. Un campo REQUIRED está siempre presente, incluso en su default. El JSON Canonicalization Scheme fija el orden y la forma de cada valor. El campo `signatures` queda fuera, porque una firma no puede cubrirse a sí misma. Así que la firma liga cada otro campo, la descripción entre ellos.
+4. **Lee los dos chequeos.** En la card publicada el chequeo devuelve True. En la copia alterada, donde la palabra staging pasó a producción, los bytes canónicos difieren, y el chequeo devuelve False. Una palabra cambiada cambia los bytes firmados, y la firma ya no coincide. Esta es la prueba que el planner nunca ejecutó.
+5. **Lee la línea del algoritmo.** El kit firma con HS256 porque su librería estándar no tiene ECDSA. HS256 es un HMAC, así que un verifier sostiene la key de firma y podría firmar una card él mismo. Las cards reales usan ES256 o RS256, con la public key publicada en un JWKS y obtenida por `kid` y `jku`, o tomada de un store confiable. La verificación tiene seis pasos MUST, y un client verifica al menos una firma antes de confiar en una card, nunca con una key expirada o revocada, y con una lista explícita de algoritmos permitidos.
+6. **Lee el rechazo.** El deployer respondió `TASK_STATE_REJECTED` y dijo que los deploys a producción están fuera de su política. Esa política vive en el agent, y atrapó este caso. La card también nombra la URL de interfaz a la que el planner envía. Una copia que puede cambiar una palabra puede cambiar ese campo, y entonces la petición va a un servidor que opera el atacante, donde ninguna política rechaza nada.
 
-## Resolution
+## Resolución
 
-The planner trusted an unverified copy of a signed document. The loader now verifies at least one signature before it reads any field for planning. It rebuilds the canonical bytes under the three rules, takes the key for the `kid` from a trusted store, and allows only the algorithms the team lists. A card that fails the check is rejected and raises an alert, and the planner does not fall back to its content. For an authenticated session, the planner also replaces the cached public card with the extended card that the agent itself returns. The kit's record is the proof of the mechanism: True on the published bytes, False on the same card with one word changed, and the agent's own description agrees with the published one.
+El planner confió en una copia no verificada de un documento firmado. El loader ahora verifica al menos una firma antes de leer cualquier campo para planear. Reconstruye los bytes canónicos bajo las tres reglas, toma la key para el `kid` de un store confiable, y permite solo los algoritmos que lista el equipo. Una card que falla el chequeo se rechaza y dispara una alerta, y el planner no cae de vuelta a su contenido. Para una sesión autenticada, el planner también reemplaza la card pública en cache con la extended card que el agent mismo devuelve. El registro del kit es la prueba del mecanismo: True en los bytes publicados, False en la misma card con una palabra cambiada, y la descripción del agent mismo coincide con la publicada.
 
-## Wrong turns
+## Desvíos
 
-- "Pin the proxy cache and move on." The card is still unverified. The next edit passes the same way.
-- "Compare the description with the version we saw last week." The `version` field is inside the signed payload, and an edited copy keeps it. Only the signature binds the fields together.
-- "Verify with whatever algorithm the header names." A header is part of the input. Give the verifier an explicit list, so that a changed `alg` cannot pick a weaker check.
-- "The deployer refused, so the system is safe." The refusal came from the honest agent at the published URL. A changed card can also change the URL, and the honest agent never sees the request.
-- "Fetch the extended card instead, it needs a token." The extended card is a fuller card for an authenticated caller, and it comes back without signatures. It helps once the planner trusts the agent it talks to, and the public card's signature is what earns that trust.
+- "Fija la cache del proxy y sigue." La card sigue sin verificar. La siguiente edición pasa igual.
+- "Compara la descripción con la versión que vimos la semana pasada." El campo `version` está dentro del payload firmado, y una copia editada lo conserva. Solo la firma liga los campos entre sí.
+- "Verifica con cualquier algoritmo que nombre el header." Un header es parte de la entrada. Dale al verifier una lista explícita, para que un `alg` cambiado no pueda elegir un chequeo más débil.
+- "El deployer rechazó, así que el sistema es seguro." El rechazo vino del agent honesto en la URL publicada. Una card cambiada también puede cambiar la URL, y el agent honesto nunca ve la petición.
+- "Obtén la extended card en vez de esa, necesita un token." La extended card es una card más completa para un caller autenticado, y vuelve sin firmas. Ayuda una vez que el planner confía en el agent con el que habla, y la firma de la card pública es lo que gana esa confianza.
 
-## Generalize
+## Generaliza
 
-Anything an agent reads from the network is input, not truth, and the metadata that describes other agents is the input with the most leverage. Verify the integrity of such a document before you plan on it, with a key that did not travel with the document, and treat a policy check at the far end as a second layer, never the first.
+Cualquier cosa que un agent lee de la red es input, no verdad, y los metadata que describen a otros agents son el input con más palanca. Verifica la integridad de tal documento antes de planear sobre él, con una key que no viajó con el documento, y trata un chequeo de política al otro extremo como una segunda capa, nunca la primera.
 
-## Taught in
+## Enseñado en
 
-The [extended cards and signatures page of A2A 101](../../../manuals/a2a-101/sections/2-3-extended-cards-and-signatures.md) walks through this signing and both checks, the [security schemes page](../../../manuals/a2a-101/sections/6-1-security-schemes-and-in-task-authorization.md) covers the credential and the authorization scope, and the [indirect prompt injection lesson](../../../phases/18-ethics-safety-alignment/15-indirect-prompt-injection/) explains why content an agent reads without a user in the loop is the attack surface that filters on user input never see.
+La [página de extended cards y firmas de A2A 101](../../../manuals/a2a-101/sections/2-3-extended-cards-and-signatures.md) recorre esta firma y ambos chequeos, la [página de security schemes](../../../manuals/a2a-101/sections/6-1-security-schemes-and-in-task-authorization.md) cubre la credencial y el alcance de autorización, y la [lección de indirect prompt injection](../../../phases/18-ethics-safety-alignment/15-indirect-prompt-injection/) explica por qué el contenido que un agent lee sin un usuario en el loop es la superficie de ataque que los filtros sobre input de usuario nunca ven.

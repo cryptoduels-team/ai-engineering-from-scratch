@@ -16,71 +16,71 @@ related: []
 updated: 2026-11-03
 ---
 
-Your server queues requests because the KV cache is full. Someone suggests `--kv-cache-dtype fp8`. What does it buy, what can it cost, and how do you check both before production?
+Tu servidor encola requests porque la KV caché está llena. Alguien sugiere `--kv-cache-dtype fp8`. ¿Qué compra, qué puede costar, y cómo compruebas ambas cosas antes de producción?
 
-## Short answer
+## Respuesta corta
 
-An FP8 KV cache stores each key and value in 1 byte instead of 2, so the same memory holds twice the tokens: for Qwen/Qwen3-8B a token falls from 144 KiB to 72 KiB, and one GiB holds about 14,600 tokens instead of about 7,300. It can cost accuracy, because FP8 needs a scale per tensor and a checkpoint without scales runs with a scale of 1.0, and it can change the attention backend, which on our L4 broke the first start. Check it with an accuracy run on your own task and with the startup log: on 500 GSM8K questions our FP8 KV run scored 90.8 percent against 91.8 in BF16, with overlapping intervals.
+Una KV caché FP8 almacena cada key y value en 1 byte en vez de 2, así que la misma memoria sostiene el doble de tokens: para Qwen/Qwen3-8B un token baja de 144 KiB a 72 KiB, y un GiB sostiene unos 14,600 tokens en vez de unos 7,300. Puede costar precisión, porque FP8 necesita un scale por tensor y un checkpoint sin scales corre con un scale de 1.0, y puede cambiar el attention backend, que en nuestra L4 rompió el primer arranque. Compruébalo con una corrida de precisión en tu propia tarea y con el log de arranque: en 500 preguntas GSM8K nuestra corrida FP8 KV puntuó 90.8 por ciento contra 91.8 en BF16, con intervalos superpuestos.
 
-## Full answer
+## Respuesta completa
 
-### What it buys
+### Qué compra
 
-Only the cache changes; the weights stay in BF16. Use the KV formula with 1 byte per value. Twice the tokens fit, so twice the users fit at the same length, or each user can have a context twice as long.
+Solo cambia la caché; los pesos se quedan en BF16. Usa la fórmula del KV con 1 byte por valor. Caben el doble de tokens, así que caben el doble de usuarios a la misma longitud, o cada usuario puede tener un contexto el doble de largo.
 
-The speed change is small. With the pool held fixed at 24,096 tokens on our L4, one user got a median TPOT of 101.8 ms against 104.1 ms in BF16, 2.3 percent faster at the same 210 MHz clock, and the seed ranges did not overlap. At 32 users the seed ranges overlapped and the FP8 run had a higher clock, so the manual claims no gain there. Two things changed together in that run, the cache dtype and the attention backend.
+El cambio de velocidad es pequeño. Con el pool fijado en 24,096 tokens en nuestra L4, un usuario obtuvo un TPOT mediano de 101.8 ms contra 104.1 ms en BF16, 2.3 por ciento más rápido al mismo reloj de 210 MHz, y los rangos de seeds no se solaparon. A 32 usuarios los rangos de seeds se solaparon y la corrida FP8 tuvo un reloj más alto, así que el manual no reclama ganancia ahí. Dos cosas cambiaron juntas en esa corrida, el dtype de la caché y el attention backend.
 
-A field report shows the capacity effect at scale. With a BF16 cache a service produced 1,558 tokens per second at 32 concurrent requests and ran out of memory at 64. With an FP8 cache it reached 2,192 tokens per second at 64, about 41 percent above the best BF16 result, while it was a few percent slower per token at every concurrency both could run. It won because twice as many requests fit: the context held in memory went from about 686,000 to about 1.37 million tokens.
+Un reporte de campo muestra el efecto de capacidad a escala. Con una caché BF16 un servicio produjo 1,558 tokens por segundo con 32 requests concurrentes y se quedó sin memoria a 64. Con una caché FP8 llegó a 2,192 tokens por segundo a 64, cerca de 41 por ciento por encima del mejor resultado BF16, mientras era unos cuantos por ciento más lento por token en cada concurrencia que ambas podían correr. Ganó porque caben el doble de requests: el contexto que se sostiene en memoria pasó de unos 686,000 a unos 1.37 millones de tokens.
 
-### What it costs
+### Qué cuesta
 
-FP8 needs a scale for each tensor. Without a scale file, every scale is 1.0. vLLM logs `Using KV cache scaling factor 1.0` and SGLang logs `Using FP8 KV cache but no scaling factors provided`. The vLLM team treats a scale of 1.0 as the worst case for accuracy; in their tests most models stayed close to BF16, and one model family on a latent-attention backend did not.
+FP8 necesita un scale para cada tensor. Sin un archivo de scale, cada scale es 1.0. vLLM registra `Using KV cache scaling factor 1.0` y SGLang registra `Using FP8 KV cache but no scaling factors provided`. El equipo de vLLM trata un scale de 1.0 como el peor caso para precisión; en sus pruebas la mayoría de los modelos se quedó cerca de BF16, y una familia de modelos en un backend de atención latente no.
 
-Our own check, on 2026-10-23, ran the first 500 GSM8K questions, 8-shot and greedy, on the L4. Qwen3-8B has no KV scales, so the FP8 KV runs used a scale of 1.0:
+Nuestra propia comprobación, el 2026-10-23, corrió las primeras 500 preguntas GSM8K, 8-shot y greedy, en la L4. Qwen3-8B no tiene KV scales, así que las corridas FP8 KV usaron un scale de 1.0:
 
-| Engine | Config | Correct | Accuracy | Wilson 95 percent interval |
+| Engine | Config | Correctas | Precisión | Intervalo Wilson 95 por ciento |
 |---|---|---|---|---|
-| vLLM | BF16 | 459/500 | 91.8% | 89.1 to 93.9 |
-| vLLM | FP8 KV cache | 454/500 | 90.8% | 87.9 to 93.0 |
-| SGLang | BF16 | 458/500 | 91.6% | 88.8 to 93.7 |
-| SGLang | FP8 KV cache | 458/500 | 91.6% | 88.8 to 93.7 |
+| vLLM | BF16 | 459/500 | 91.8% | 89.1 a 93.9 |
+| vLLM | KV caché FP8 | 454/500 | 90.8% | 87.9 a 93.0 |
+| SGLang | BF16 | 458/500 | 91.6% | 88.8 a 93.7 |
+| SGLang | KV caché FP8 | 458/500 | 91.6% | 88.8 a 93.7 |
 
-Every interval overlaps the BF16 interval, so this run did not show a difference. With 500 questions it cannot rule out a loss of a few points. It is one model and one benchmark. A model with a different attention layout can lose more.
+Cada intervalo solapa el intervalo BF16, así que esta corrida no mostró una diferencia. Con 500 preguntas no puede descartar una pérdida de unos cuantos puntos. Es un modelo y un benchmark. Un modelo con un layout de atención diferente puede perder más.
 
-### The backend trap on an L4
+### La trampa del backend en una L4
 
-The first FP8 start on our L4 failed. FlashAttention in vLLM 0.31.0 reads an FP8 cache only on Hopper and Blackwell data center GPUs, and the L4 is an Ada GPU, SM 8.9. So vLLM moved to FlashInfer, which builds its kernels on the first start, and that build failed on our node. The fix was `--attention-backend TRITON_ATTN`, which reads FP8 and needs no build, with `VLLM_USE_FLASHINFER_SAMPLER=0` for the same reason. Read the attention backend line after every change to the cache dtype.
+El primer arranque FP8 en nuestra L4 falló. FlashAttention en vLLM 0.31.0 lee una caché FP8 solo en GPUs de centro de datos Hopper y Blackwell, y la L4 es una GPU Ada, SM 8.9. Así que vLLM se movió a FlashInfer, que construye sus kernels en el primer arranque, y esa build falló en nuestro nodo. El arreglo fue `--attention-backend TRITON_ATTN`, que lee FP8 y no necesita build, con `VLLM_USE_FLASHINFER_SAMPLER=0` por la misma razón. Lee la línea del attention backend tras cada cambio al dtype de la caché.
 
-### Check that your scales load
+### Comprueba que tus scales cargan
 
-1. Search the weight index of the checkpoint for tensor names that end in `k_scale` or `v_scale`. For a checkpoint with an index, no output means no scales. A checkpoint with one weight file has no index; for it, list the tensor names with the `safetensors` Python package.
-2. Read the startup log for the scale warning. If the checkpoint has scales and the warning still prints, the loader dropped them. At 0.31.0 one model family never loads its KV scales, and the issue is open.
-3. Run your own prompts with and without FP8 and compare the answers before you go to production.
+1. Busca en el weight index del checkpoint nombres de tensors que terminen en `k_scale` o `v_scale`. Para un checkpoint con index, sin output significa sin scales. Un checkpoint con un solo archivo de pesos no tiene index; para él, lista los nombres de tensors con el paquete Python `safetensors`.
+2. Lee el log de arranque por la advertencia de escala. Si el checkpoint tiene scales y la advertencia aun se imprime, el loader los descartó. En 0.31.0 una familia de modelos nunca carga sus KV scales, y el issue está abierto.
+3. Corre tus propios prompts con y sin FP8 y compara las respuestas antes de ir a producción.
 
-The FP8 checkpoint of Qwen3-30B-A3B lists weight scales and no KV scales, so weight scales do not imply KV scales.
+El checkpoint FP8 de Qwen3-30B-A3B lista weight scales y ningún KV scale, así que los weight scales no implican KV scales.
 
-### The order of checks
+### El orden de las comprobaciones
 
-1. Is the pool the limit? Read the cache usage and the queue. If the pool has room, keep the model dtype.
-2. Search the checkpoint for KV scales.
-3. Start the server and read the backend line and the scale warning.
-4. Run an accuracy check on your own task.
-5. Measure speed at the same clock, and expect little change per token.
+1. ¿El pool es el límite? Lee el uso de caché y la cola. Si el pool tiene room, mantén el dtype del modelo.
+2. Busca KV scales en el checkpoint.
+3. Arranca el servidor y lee la línea del backend y la advertencia de escala.
+4. Corre una comprobación de precisión en tu propia tarea.
+5. Mide velocidad al mismo reloj, y espera poco cambio por token.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** The pool has room and requests do not queue. Do you still switch? Expected: no; the cache dtype is a capacity decision, and with room in the pool it buys nothing and still carries the accuracy and backend risks.
-- **Level 3:** The scale warning prints although the checkpoint has k_scale tensors. What does it mean? Expected: the loader dropped the scales; at 0.31.0 one model family never loads its KV scales and the issue is open, so the server runs with a scale of 1.0 until you change the checkpoint or the version.
-- **Level 3:** Why did the first FP8 start fail on the L4 and not on a data center GPU? Expected: the default attention backend reads an FP8 cache only on Hopper and Blackwell data center GPUs, so vLLM fell back to a backend that compiles its kernels on the first start, and that build failed; the Triton backend reads FP8 and skips the build.
-- **Level 4:** The GSM8K check gave 91.8 against 90.8 percent, and the two intervals overlap. What can you conclude? Expected: this run did not show a difference and cannot rule out a loss of a few points; it is one model and one benchmark, so run the same check on your model and task, and expect a model with another attention layout to lose more.
+- **Nivel 2:** El pool tiene room y los requests no encolan. ¿Aun cambias? Esperado: no; el dtype de la caché es una decisión de capacidad, y con room en el pool no compra nada y aun carga los riesgos de precisión y backend.
+- **Nivel 3:** Se imprime la advertencia de escala aunque el checkpoint tiene tensors k_scale. ¿Qué significa? Esperado: el loader descartó los scales; en 0.31.0 una familia de modelos nunca carga sus KV scales y el issue está abierto, así que el servidor corre con un scale de 1.0 hasta que cambies el checkpoint o la versión.
+- **Nivel 3:** ¿Por qué falló el primer arranque FP8 en la L4 y no en una GPU de centro de datos? Esperado: el attention backend default lee una caché FP8 solo en GPUs de centro de datos Hopper y Blackwell, así que vLLM cayó a un backend que compila sus kernels en el primer arranque, y esa build falló; el backend Triton lee FP8 y se salta la build.
+- **Nivel 4:** La comprobación GSM8K dio 91.8 contra 90.8 por ciento, y los dos intervalos se superponen. ¿Qué puedes concluir? Esperado: esta corrida no mostró una diferencia y no puede descartar una pérdida de unos cuantos puntos; es un modelo y un benchmark, así que corre la misma comprobación en tu modelo y tarea, y espera que un modelo con otro layout de atención pierda más.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "FP8 KV halves memory, so it doubles throughput." It doubles the tokens that fit; in the field report it was a few percent slower per token at every load both caches could run, and won only because the BF16 cache ran out at 64 requests.
-- "The checkpoint is FP8, so the KV scales are there." Weight scales and KV scales are different tensors; the FP8 checkpoint of Qwen3-30B-A3B lists weight scales and no k_scale or v_scale, so its cache ran with a scale of 1.0.
-- "Accuracy is a property of the model, so test it once." The loss depends on the model, the attention layout and the task; one family that needs calibrated scales lost accuracy with a scale of 1.0 while most models stayed close to BF16 in the same tests.
-- "The attention backend does not matter for a cache dtype." On the L4 the dtype change moved vLLM to another backend and the start failed; read the backend line after every change to the cache dtype.
+- "La KV caché FP8 reduce la memoria a la mitad, así que duplica el throughput." Duplica los tokens que caben; en el reporte de campo era unos cuantos por ciento más lenta por token en toda carga que ambas cachés podían correr, y ganó solo porque la caché BF16 se agotó a 64 requests.
+- "El checkpoint es FP8, así que los KV scales están ahí." Los weight scales y los KV scales son tensors diferentes; el checkpoint FP8 de Qwen3-30B-A3B lista weight scales y ningún k_scale o v_scale, así que su caché corrió con un scale de 1.0.
+- "La precisión es una propiedad del modelo, así que pruébala una vez." La pérdida depende del modelo, del layout de atención y de la tarea; una familia que necesita scales calibrados perdió precisión con un scale de 1.0 mientras la mayoría de los modelos se quedó cerca de BF16 en las mismas pruebas.
+- "El attention backend no importa para un dtype de caché." En la L4 el cambio de dtype movió a vLLM a otro backend y el arranque falló; lee la línea del backend tras cada cambio al dtype de la caché.
 
-## Taught in
+## Enseñado en
 
-[Fit more users with an FP8 KV cache](../../../manuals/vllm-101/sections/2-4-fit-more-users-with-an-fp8-kv-cache.md) and [the SGLang quantization section](../../../manuals/sglang-101/sections/4-3-quantization.md) measure the pool, the speed and the GSM8K accuracy on both engines.
+[Fit more users with an FP8 KV cache](../../../manuals/vllm-101/sections/2-4-fit-more-users-with-an-fp8-kv-cache.md) y [la sección de cuantización de SGLang](../../../manuals/sglang-101/sections/4-3-quantization.md) miden el pool, la velocidad y la precisión GSM8K en ambos engines.

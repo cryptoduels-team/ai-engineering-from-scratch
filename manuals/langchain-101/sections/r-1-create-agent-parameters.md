@@ -1,75 +1,75 @@
-# create_agent parameters
+# Parámetros de create_agent
 
-> `create_agent` in `langchain` 1.5.0 takes a model, tools, and 13 keyword parameters, and returns a compiled LangGraph graph with a recursion limit of 9999.
+> `create_agent` en `langchain` 1.5.0 toma un modelo, herramientas y 13 parámetros keyword, y devuelve un grafo LangGraph compilado con un límite de recursión de 9999.
 
-The tables give each parameter, its type and default at the pin, and what the code does with it. Each row names the line of `libs/langchain_v1/langchain/agents/factory.py` at `langchain==1.5.0` in its citation. [Section 4.1](#s-create-agent-and-the-graph-it-builds) explains the graph, and the last column links the section that runs each parameter.
+Las tablas dan cada parámetro, su tipo y su defecto en el pin, y lo que el código hace con él. Cada fila nombra la línea de `libs/langchain_v1/langchain/agents/factory.py` en `langchain==1.5.0` en su citation. [La sección 4.1](#s-create-agent-and-the-graph-it-builds) explica el grafo, y la última columna enlaza la sección que corre cada parámetro.
 
-## The signature
+## La signature
 
-Import it with `from langchain.agents import create_agent`. The function starts at line 895, after three typed overloads at lines 827, 849, and 873 {{code libs/langchain_v1/langchain/agents/factory.py:827-914}}. The first two parameters are positional. The others are keyword only.
+Importa con `from langchain.agents import create_agent`. La función empieza en la línea 895, después de tres overloads tipados en las líneas 827, 849 y 873 {{code libs/langchain_v1/langchain/agents/factory.py:827-914}}. Los dos primeros parámetros son posicionales. Los otros son keyword only.
 
-| Parameter | Type | Default | What the code does | Section |
+| Parámetro | Tipo | Defecto | Qué hace el código | Sección |
 |---|---|---|---|---|
-| `model` | `str` or `BaseChatModel` | required | A string goes through `init_chat_model` once, when the agent is built {{code libs/langchain_v1/langchain/agents/factory.py:1050-1051}}. | [3.2](#s-init-chat-model-and-model-profiles) |
-| `tools` | a sequence of `BaseTool`, callables, and dicts | `None` | A dict is a provider tool. It is bound to the model and never runs in the `tools` node {{code libs/langchain_v1/langchain/agents/factory.py:1135-1139}}. | [3.4](#s-tools-toolruntime-and-tool-errors) |
-| `system_prompt` | `str` or `SystemMessage` | `None` | A string becomes a `SystemMessage` {{code libs/langchain_v1/langchain/agents/factory.py:1054-1059}}. It goes first in every model request and is not stored in the state {{code libs/langchain_v1/langchain/agents/factory.py:1506-1507}}. | [3.5](#s-the-system-prompt) |
-| `middleware` | a sequence of `AgentMiddleware` | `()` | Two instances with one `name` raise `AssertionError` {{code libs/langchain_v1/langchain/agents/factory.py:1163-1165}}. Their tools join your tools {{code libs/langchain_v1/langchain/agents/factory.py:1092}}. | [4.5](#s-middleware-hooks-and-their-order) |
-| `response_format` | `ToolStrategy`, `ProviderStrategy`, `AutoStrategy`, a type, or a dict | `None` | A plain schema becomes `AutoStrategy`, which picks a strategy on each model call {{code libs/langchain_v1/langchain/agents/factory.py:1412-1422}}. | [4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy) |
-| `state_schema` | a subclass of `AgentState` | `None` | Middleware schemas merge first and this schema merges last, so its fields win {{code libs/langchain_v1/langchain/agents/factory.py:1229-1235}}. | [4.1](#s-create-agent-and-the-graph-it-builds) |
-| `context_schema` | a type | `None` | Types the `context` argument of a run. Without it, a `context` dict gives a pydantic warning in our runs. | [5.4](#s-stores-and-long-term-memory) |
-| `checkpointer` | a `Checkpointer` | `None` | Passed to `compile`. Without one, a run keeps no state between calls {{code libs/langchain_v1/langchain/agents/factory.py:1909-1916}}. | [5.2](#s-checkpointers-and-threads) |
-| `store` | a `BaseStore` | `None` | Passed to `compile`, and given to tools as `runtime.store`. | [5.4](#s-stores-and-long-term-memory) |
-| `interrupt_before` | a list of node names | `None` | Static breakpoints before the named nodes, passed to `compile`. | [6.4](#s-interrupt-and-resume) |
-| `interrupt_after` | a list of node names | `None` | Static breakpoints after the named nodes, passed to `compile`. | [6.4](#s-interrupt-and-resume) |
-| `debug` | `bool` | `False` | Passed to `compile`. | [4.1](#s-create-agent-and-the-graph-it-builds) |
-| `name` | `str` | `None` | Sets the graph name, the `name` of each model reply, and `lc_agent_name` in the run metadata {{code libs/langchain_v1/langchain/agents/factory.py:1510-1511}} {{code libs/langchain_v1/langchain/agents/factory.py:1904-1905}}. | [6.7](#s-subgraphs-and-multi-agent-patterns) |
-| `cache` | a LangGraph `BaseCache` | `None` | A node cache, passed to `compile`. It is not the model cache of `set_llm_cache`. | [4.7](#s-retries-backup-models-rate-limits-and-caching) |
-| `transformers` | a sequence of stream transformer factories | `None` | Added after `ToolCallTransformer`, `SubagentTransformer`, and the transformers of each middleware {{code libs/langchain_v1/langchain/agents/factory.py:1917-1924}}. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
+| `model` | `str` o `BaseChatModel` | obligatorio | Un string pasa por `init_chat_model` una vez, cuando se construye el agente {{code libs/langchain_v1/langchain/agents/factory.py:1050-1051}}. | [3.2](#s-init-chat-model-and-model-profiles) |
+| `tools` | una secuencia de `BaseTool`, callables y dicts | `None` | Un dict es una herramienta del proveedor. Se liga al modelo y nunca corre en el nodo `tools` {{code libs/langchain_v1/langchain/agents/factory.py:1135-1139}}. | [3.4](#s-tools-toolruntime-and-tool-errors) |
+| `system_prompt` | `str` o `SystemMessage` | `None` | Un string se vuelve un `SystemMessage` {{code libs/langchain_v1/langchain/agents/factory.py:1054-1059}}. Va primero en cada petición de modelo y no se guarda en el estado {{code libs/langchain_v1/langchain/agents/factory.py:1506-1507}}. | [3.5](#s-the-system-prompt) |
+| `middleware` | una secuencia de `AgentMiddleware` | `()` | Dos instancias con un `name` lanzan `AssertionError` {{code libs/langchain_v1/langchain/agents/factory.py:1163-1165}}. Sus herramientas se unen a las tuyas {{code libs/langchain_v1/langchain/agents/factory.py:1092}}. | [4.5](#s-middleware-hooks-and-their-order) |
+| `response_format` | `ToolStrategy`, `ProviderStrategy`, `AutoStrategy`, un tipo o un dict | `None` | Un schema plano se vuelve `AutoStrategy`, que elige una strategy en cada llamada a modelo {{code libs/langchain_v1/langchain/agents/factory.py:1412-1422}}. | [4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy) |
+| `state_schema` | una subclase de `AgentState` | `None` | Los schemas de middleware se mergearon primero y este schema mergea último, así que sus campos ganan {{code libs/langchain_v1/langchain/agents/factory.py:1229-1235}}. | [4.1](#s-create-agent-and-the-graph-it-builds) |
+| `context_schema` | un tipo | `None` | Tipa el argumento `context` de un run. Sin él, un dict `context` dio un warning de pydantic en nuestros runs. | [5.4](#s-stores-and-long-term-memory) |
+| `checkpointer` | un `Checkpointer` | `None` | Se pasa a `compile`. Sin uno, un run no conserva estado entre llamadas {{code libs/langchain_v1/langchain/agents/factory.py:1909-1916}}. | [5.2](#s-checkpointers-and-threads) |
+| `store` | un `BaseStore` | `None` | Se pasa a `compile`, y se da a las herramientas como `runtime.store`. | [5.4](#s-stores-and-long-term-memory) |
+| `interrupt_before` | una lista de nombres de nodo | `None` | Breakpoints estáticos antes de los nodos nombrados, pasados a `compile`. | [6.4](#s-interrupt-and-resume) |
+| `interrupt_after` | una lista de nombres de nodo | `None` | Breakpoints estáticos después de los nodos nombrados, pasados a `compile`. | [6.4](#s-interrupt-and-resume) |
+| `debug` | `bool` | `False` | Se pasa a `compile`. | [4.1](#s-create-agent-and-the-graph-it-builds) |
+| `name` | `str` | `None` | Fija el nombre del grafo, el `name` de cada respuesta de modelo y `lc_agent_name` en la metadata del run {{code libs/langchain_v1/langchain/agents/factory.py:1510-1511}} {{code libs/langchain_v1/langchain/agents/factory.py:1904-1905}}. | [6.7](#s-subgraphs-and-multi-agent-patterns) |
+| `cache` | un `BaseCache` de LangGraph | `None` | Un cache de nodo, pasado a `compile`. No es el cache de modelo de `set_llm_cache`. | [4.7](#s-retries-backup-models-rate-limits-and-caching) |
+| `transformers` | una secuencia de factories de stream transformer | `None` | Se agregan después de `ToolCallTransformer`, `SubagentTransformer` y los transformers de cada middleware {{code libs/langchain_v1/langchain/agents/factory.py:1917-1924}}. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
 
-The docstring says that `response_format` takes a `ToolStrategy`, a `ProviderStrategy`, or a Pydantic class. The signature also takes `AutoStrategy`, a dataclass, a `TypedDict`, and a JSON schema dict, and capture `07-structured-output.txt` runs each one {{code libs/langchain_v1/langchain/agents/factory.py:901}}.
+El docstring dice que `response_format` toma un `ToolStrategy`, un `ProviderStrategy` o una clase Pydantic. La signature también toma `AutoStrategy`, un dataclass, un `TypedDict` y un dict de JSON schema, y la captura `07-structured-output.txt` corre cada uno {{code libs/langchain_v1/langchain/agents/factory.py:901}}.
 
-## The graph it returns
+## El grafo que devuelve
 
-The return type is `CompiledStateGraph`. The code compiles the graph and then applies one run config to it {{code libs/langchain_v1/langchain/agents/factory.py:1902-1925}}.
+El tipo de retorno es `CompiledStateGraph`. El código compila el grafo y luego le aplica un run config {{code libs/langchain_v1/langchain/agents/factory.py:1902-1925}}.
 
-| Property | Value at the pin | Where it comes from |
+| Propiedad | Valor en el pin | De dónde viene |
 |---|---|---|
-| model node | `model` | `graph.add_node("model", ...)` {{code libs/langchain_v1/langchain/agents/factory.py:1614}} |
-| tool node | `tools`, a `ToolNode`, present only with client tools or a `wrap_tool_call` middleware | {{code libs/langchain_v1/langchain/agents/factory.py:1142-1151}} |
-| middleware nodes | `<name>.before_agent`, `<name>.before_model`, `<name>.after_model`, `<name>.after_agent` | capture `09-middleware-order.txt` |
+| nodo de modelo | `model` | `graph.add_node("model", ...)` {{code libs/langchain_v1/langchain/agents/factory.py:1614}} |
+| nodo de herramienta | `tools`, un `ToolNode`, presente solo con herramientas de cliente o un middleware `wrap_tool_call` | {{code libs/langchain_v1/langchain/agents/factory.py:1142-1151}} |
+| nodos de middleware | `<name>.before_agent`, `<name>.before_model`, `<name>.after_model`, `<name>.after_agent` | la captura `09-middleware-order.txt` |
 | `recursion_limit` | 9999 | {{code libs/langchain_v1/langchain/agents/factory.py:1902}} |
-| run metadata | `{"ls_integration": "langchain_create_agent"}` | {{code libs/langchain_v1/langchain/agents/factory.py:1903}} |
-| default `stream_mode` | `updates` | `StateGraph.compile` {{code libs/langgraph/langgraph/graph/state.py:1357}} |
-| parallel tool calls | one `Send("tools", [tool_call])` for each pending call, in one step | {{code libs/langchain_v1/langchain/agents/factory.py:2031-2032}} |
-| loop exit | no tool calls, or a new `structured_response` | {{code libs/langchain_v1/langchain/agents/factory.py:2015-2036}} |
+| metadata del run | `{"ls_integration": "langchain_create_agent"}` | {{code libs/langchain_v1/langchain/agents/factory.py:1903}} |
+| `stream_mode` por defecto | `updates` | `StateGraph.compile` {{code libs/langgraph/langgraph/graph/state.py:1357}} |
+| llamadas a herramienta paralelas | un `Send("tools", [tool_call])` por cada llamada pendiente, en un step | {{code libs/langchain_v1/langchain/agents/factory.py:2031-2032}} |
+| salida del bucle | ninguna llamada a herramienta, o un nuevo `structured_response` | {{code libs/langchain_v1/langchain/agents/factory.py:2015-2036}} |
 
-The `tools` node uses the default error handler of `ToolNode`. It returns a message for bad arguments and raises every other exception {{code libs/prebuilt/langgraph/prebuilt/tool_node.py:391-399}}. [Section 3.4](#s-tools-toolruntime-and-tool-errors) shows both cases.
+El nodo `tools` usa el error handler por defecto de `ToolNode`. Devuelve un mensaje para argumentos malos y lanza toda otra excepción {{code libs/prebuilt/langgraph/prebuilt/tool_node.py:391-399}}. [La sección 3.4](#s-tools-toolruntime-and-tool-errors) muestra ambos casos.
 
-## The state
+## El estado
 
-`AgentState` is a `TypedDict` with three keys {{code libs/langchain_v1/langchain/agents/middleware/types.py:351-372}}.
+`AgentState` es un `TypedDict` con tres claves {{code libs/langchain_v1/langchain/agents/middleware/types.py:351-372}}.
 
-| Key | Type | Notes |
+| Clave | Tipo | Notas |
 |---|---|---|
-| `messages` | a list of messages with the `add_messages` reducer | required |
-| `jump_to` | `"tools"`, `"model"`, or `"end"` | private and ephemeral. A node hook sets it to route the run {{code libs/langchain_v1/langchain/agents/middleware/types.py:70}} |
-| `structured_response` | your schema | left out of the input schema |
+| `messages` | una lista de mensajes con el reducer `add_messages` | obligatoria |
+| `jump_to` | `"tools"`, `"model"` o `"end"` | privada y efímera. Un hook de nodo la fija para rutear el run {{code libs/langchain_v1/langchain/agents/middleware/types.py:70}} |
+| `structured_response` | tu schema | dejada fuera del input schema |
 
-`InputAgentState` holds only `messages`. `OutputAgentState` holds `messages` and `structured_response`.
+`InputAgentState` sostiene solo `messages`. `OutputAgentState` sostiene `messages` y `structured_response`.
 
-## Arguments of a run
+## Argumentos de un run
 
-The run methods belong to the compiled graph from `langgraph` 1.2.22. `invoke` and `stream` take the same keywords, and `stream` also takes `subgraphs` {{code libs/langgraph/langgraph/pregel/main.py:2767-2783}} {{code libs/langgraph/langgraph/pregel/main.py:3948-3962}}.
+Los métodos de run pertenecen al grafo compilado de `langgraph` 1.2.22. `invoke` y `stream` toman los mismos keywords, y `stream` también toma `subgraphs` {{code libs/langgraph/langgraph/pregel/main.py:2767-2783}} {{code libs/langgraph/langgraph/pregel/main.py:3948-3962}}.
 
-| Argument | Default | Notes | Section |
+| Argumento | Defecto | Notas | Sección |
 |---|---|---|---|
-| `input` | required | A dict with `messages`, `None` to go on from a checkpoint, or a `Command` to resume. | [6.4](#s-interrupt-and-resume) |
-| `config` | `None` | Holds `recursion_limit`, `max_concurrency`, `callbacks`, and `configurable`, with `thread_id` inside `configurable`. | [5.2](#s-checkpointers-and-threads) |
-| `context` | `None` | Static data for the run, read as `runtime.context`. | [5.4](#s-stores-and-long-term-memory) |
-| `stream_mode` | `values` for `invoke`, the graph default for `stream` | [The stream reference](#s-ref-stream-modes-and-event-types) lists each mode. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
-| `durability` | `async` | `sync`, `async`, or `exit` {{code libs/langgraph/langgraph/pregel/main.py:2715}}. | [5.3](#s-durability-modes-and-a-crash-between-two-steps) |
-| `interrupt_before`, `interrupt_after` | `None` | Breakpoints for this run only. | [6.4](#s-interrupt-and-resume) |
-| `subgraphs` | `False` | `stream` only. Each chunk then carries the namespace of its subgraph. | [6.7](#s-subgraphs-and-multi-agent-patterns) |
-| `version` | `v1` | `v2` yields `StreamPart` dicts, and `invoke` returns a `GraphOutput`. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
+| `input` | obligatorio | Un dict con `messages`, `None` para continuar desde un checkpoint, o un `Command` para reanudar. | [6.4](#s-interrupt-and-resume) |
+| `config` | `None` | Sostiene `recursion_limit`, `max_concurrency`, `callbacks` y `configurable`, con `thread_id` dentro de `configurable`. | [5.2](#s-checkpointers-and-threads) |
+| `context` | `None` | Datos estáticos para el run, leídos como `runtime.context`. | [5.4](#s-stores-and-long-term-memory) |
+| `stream_mode` | `values` para `invoke`, el defecto del grafo para `stream` | [La referencia de stream](#s-ref-stream-modes-and-event-types) lista cada mode. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
+| `durability` | `async` | `sync`, `async` o `exit` {{code libs/langgraph/langgraph/pregel/main.py:2715}}. | [5.3](#s-durability-modes-and-a-crash-between-two-steps) |
+| `interrupt_before`, `interrupt_after` | `None` | Breakpoints solo para este run. | [6.4](#s-interrupt-and-resume) |
+| `subgraphs` | `False` | Solo `stream`. Cada chunk lleva entonces el namespace de su subgrafo. | [6.7](#s-subgraphs-and-multi-agent-patterns) |
+| `version` | `v1` | `v2` da dicts `StreamPart`, y `invoke` devuelve un `GraphOutput`. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
 
 Sources: libs/langchain_v1/langchain/agents/factory.py, libs/langchain_v1/langchain/agents/middleware/types.py, and libs/langchain_v1/langchain/agents/structured_output.py at langchain==1.5.0; libs/langgraph/langgraph/pregel/main.py, libs/langgraph/langgraph/graph/state.py, and libs/prebuilt/langgraph/prebuilt/tool_node.py at langgraph 1.2.22; capture/out/05-agent-graph.txt, capture/out/06-agent-run.txt, capture/out/07-structured-output.txt, capture/out/09-middleware-order.txt.

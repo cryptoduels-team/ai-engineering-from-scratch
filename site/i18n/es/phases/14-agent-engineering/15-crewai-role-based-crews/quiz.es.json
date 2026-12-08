@@ -1,0 +1,90 @@
+{
+  "lesson": "15-crewai-role-based-crews",
+  "title": "Role-Based Agent Teams — Roles, Tasks, Processes",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son las cuatro primitivas de CrewAI?",
+      "options": [
+        "Herramienta, Prompt, Modelo, Memoria",
+        "Agent, Task, Crew, Process",
+        "Node, Edge, Reducer, Checkpointer",
+        "Actor, Message, Inbox, Runtime"
+      ],
+      "correct": 1,
+      "explanation": "Agent, Task, Crew y Process son las cuatro primitivas."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el punto de partida recomendado para producción según la documentación de CrewAI?",
+      "options": [
+        "Proceso secuencial",
+        "Flow",
+        "Crew",
+        "Proceso jerárquico"
+      ],
+      "correct": 1,
+      "explanation": "La documentación dice que las apps de producción deben comenzar con Flows; integra las Crews como subpasos cuando la autonomía justifique su costo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la diferencia entre una Crew y un Flow?",
+      "options": [
+        "Flow no tiene agentes",
+        "Crew es de pago y Flow es gratis",
+        "Crew es autónoma y guiada por LLM; Flow está dirigida por eventos, pertenece al código, es determinista y se puede testear",
+        "Crew funciona solo en GPU"
+      ],
+      "correct": 2,
+      "explanation": "Crew prioriza la autonomía; Flow prioriza el determinismo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de estas NO es uno de los cuatro tipos de memoria que incluye CrewAI?",
+      "options": [
+        "Cuantificada",
+        "Entidad",
+        "Largo plazo",
+        "Corto plazo"
+      ],
+      "correct": 0,
+      "explanation": "Corto plazo, largo plazo, entidad y contexto son los cuatro. La memoria cuantificada no es un concepto de CrewAI."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es el exceso de trasfondo (backstory) y cómo recomienda la lección manejarlo?",
+      "options": [
+        "Los trasfondos de agentes de 2000 palabras desplazan el presupuesto de contexto; mantenlos concisos",
+        "Almacenar demasiadas Crews; archivar las antiguas",
+        "Llamadas lentas a Bedrock; cambia de región",
+        "Demasiadas herramientas; elimina algunas"
+      ],
+      "correct": 0,
+      "explanation": "Los trasfondos definen el tono y el criterio, pero consumen contexto si son demasiado extensos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo vale la pena elegir el proceso Hierarchical en lugar de Sequential?",
+      "options": [
+        "Cuando tienes 4 o más especialistas que necesitan un Agent gestor que enrute entre ellos",
+        "Siempre",
+        "Cuando tienes una sola tarea",
+        "Cuando no tienes ninguna herramienta"
+      ],
+      "correct": 0,
+      "explanation": "Hierarchical agrega un Agent gestor; solo vale la pena cuando varios especialistas necesitan enrutamiento dinámico."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la lección advierte contra el uso de una Crew de formato libre en producción?",
+      "options": [
+        "La variabilidad de la salida es alta y depurar se vuelve doloroso sin un wrapper de Flow",
+        "Las Crews no están soportadas",
+        "Las Crews cuestan más que los Flows",
+        "A las Crews les falta memoria"
+      ],
+      "correct": 0,
+      "explanation": "La autonomía de las Crews hace dolorosos el replay y la auditoría en producción; envuélvelas con un Flow al lanzar."
+    }
+  ]
+}

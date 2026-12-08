@@ -1,43 +1,43 @@
-Plain gradient descent steps by the current gradient only. On a long narrow valley it moves from side to side and makes slow progress. Momentum keeps a velocity that adds up past gradients, so the steps in a consistent direction grow and the side to side steps cancel. You write the momentum update from the optimizers lesson and use it to minimize a quadratic.
+El descenso de gradiente simple se mueve solo con el gradiente actual. En un valle largo y estrecho va de lado a lado y avanza despacio. El momentum guarda una velocidad que acumula los gradientes pasados, así los pasos en una dirección constante crecen y los pasos de lado a lado se cancelan. Escribes la actualización con momentum de la lección de optimizadores y la usas para minimizar una cuadrática.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `momentum_step(params, grads, velocity, lr, beta)` does one update and returns `(new_params, new_velocity)`.
-2. `minimize_quadratic(A, b, x0, lr, beta, steps, nesterov)` runs `steps` momentum updates on $f(x) = \frac{1}{2} x^T A x - b^T x$ and returns every point.
+1. `momentum_step(params, grads, velocity, lr, beta)` hace una actualización y devuelve `(new_params, new_velocity)`.
+2. `minimize_quadratic(A, b, x0, lr, beta, steps, nesterov)` ejecuta `steps` actualizaciones con momentum sobre $f(x) = \frac{1}{2} x^T A x - b^T x$ y devuelve cada punto.
 
-Use the velocity convention of the lesson. The gradient is not scaled by $1 - \beta$:
+Usa la convención de velocidad de la lección. El gradiente no se escala por $1 - \beta$:
 
 $$v \leftarrow \beta v + g, \qquad \theta \leftarrow \theta - \eta v$$
 
-The parameters move with the new velocity, not the old velocity.
+Los parámetros se mueven con la velocidad nueva, no con la antigua.
 
-The gradient of the quadratic is $\nabla f(x) = A x - b$. The velocity starts at 0. With `nesterov=False` the gradient is computed at the current point $x$. With `nesterov=True` the gradient is computed at the lookahead point $x - \eta \beta v$, where $v$ is the velocity before the update. The update of $v$ and $x$ is then the same momentum step.
+El gradiente de la cuadrática es $\nabla f(x) = A x - b$. La velocidad empieza en 0. Con `nesterov=False` el gradiente se calcula en el punto actual $x$. Con `nesterov=True` se calcula en el punto de anticipación $x - \eta \beta v$, donde $v` es la velocidad antes de la actualización. La actualización de $v` y $x` es entonces el mismo paso de momentum.
 
 ## Input and output
 
 | Name | Type | Shape | Meaning |
 |---|---|---|---|
-| `params` | float array | any shape | the current parameters |
-| `grads` | float array | same as `params` | the gradient at the current parameters |
-| `velocity` | float array | same as `params` | the velocity before this step |
+| `params` | array float | any shape | the current parameters |
+| `grads` | array float | igual que `params` | el gradiente en los parámetros actuales |
+| `velocity` | array float | same as `params` | the velocity before this step |
 | `lr` | float | scalar | the learning rate $\eta$ |
-| `beta` | float | scalar | the momentum coefficient $\beta$, from 0 to below 1 |
-| `A` | float array | `(D, D)` | a symmetric positive definite matrix |
-| `b` | float array | `(D,)` | the linear term |
-| `x0` | float array | `(D,)` | the start point |
-| `steps` | int | scalar | the number of updates, 0 or more |
+| `beta` | float | escalar | el coeficiente de momentum $\beta$, de 0 a menos de 1 |
+| `A` | array float | `(D, D)` | a symmetric positive definite matrix |
+| `b` | array float | `(D,)` | the linear term |
+| `x0` | array float | `(D,)` | the start point |
+| `steps` | int | escalar | el número de actualizaciones, 0 o más |
 | `nesterov` | bool | scalar | use the lookahead gradient |
 
-- `momentum_step` returns a tuple of two float arrays with the shape of `params`: the new parameters and the new velocity.
-- `minimize_quadratic` returns a float array of shape `(steps + 1, D)`. Row 0 is `x0`. Row `k` is the point after `k` updates.
+- `momentum_step` devuelve una tupla de dos arrays float con la forma de `params`: los parámetros nuevos y la velocidad nueva.
+- `minimize_quadratic` devuelve un array float de forma `(steps + 1, D)`. La fila 0 es `x0`. Cada fila siguiente es el punto después de un paso `k` is the point after `k` updates.
 
 ## Constraints
 
 - `1 <= D <= 10` and `0 <= steps <= 1000`.
-- Do not change the input arrays.
-- Use numpy only.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
 ## Examples
 
@@ -73,4 +73,4 @@ minimize_quadratic(A, b, np.array([0.0, 0.0]), lr=0.1, beta=0.9, steps=3, nester
  [ 1.04067 -0.48241]]
 ```
 
-The minimum of this quadratic is at $x = (1, -1)$.
+El mínimo de esta cuadrática está en $x = (1, -1)$.

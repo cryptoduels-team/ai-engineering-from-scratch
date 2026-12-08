@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un cliente MCP va a conectarse a un servidor cuyo authorization server nunca ha usado, y ya tiene información en archivo de ese authorization server. Según el orden de prioridad de registro de la especificación, ¿qué debe hacer el cliente?",
+      "options": [
+        "Registrar un cliente nuevo por completo con Dynamic Client Registration para evitar usar credenciales caducadas",
+        "Usar las credenciales pre-registradas que ya tiene en archivo para ese authorization server",
+        "Pedir a la persona que teclee un client id antes de enviar cualquier petición al servidor",
+        "Fetchar un Client ID Metadata Document de todos modos, porque ese camino siempre se prefiere a la información almacenada"
+      ],
+      "correct": 1,
+      "explanation": "Las credenciales pre-registradas van primero en el orden de prioridad; un cliente solo recurre a Client ID Metadata Documents, luego a Dynamic Client Registration y luego a la persona, cuando no hay nada en archivo para ese issuer."
+    },
+    {
+      "stage": "check",
+      "question": "Un Client ID Metadata Document se obtiene desde https://app.example.com/oauth/client.json. ¿Qué propiedad debe confirmar el authorization server antes de confiar en el documento?",
+      "options": [
+        "Que el documento se fetcheó por HTTP simple para que el authorization server pueda cachearlo",
+        "Que el documento se registró antes mediante una llamada registration_endpoint",
+        "Que el campo client_id del documento coincide con esa URL exactamente, carácter a carácter",
+        "Que el documento incluye un client secret que el authorization server pueda verificar localmente"
+      ],
+      "correct": 2,
+      "explanation": "El authorization server debe validar que el client_id dentro del documento obtenido sea igual a la URL desde la que se obtuvo, exactamente; un desajuste significa que el documento no puede confiarse como identidad de ese cliente."
+    },
+    {
+      "stage": "check",
+      "question": "Una herramienta CLI de escritorio se registra con Dynamic Client Registration y redirige a http://127.0.0.1:PORT/callback. ¿Qué application_type debe declarar?",
+      "options": [
+        "confidential, porque una herramienta CLI puede almacenar un client secret con seguridad en disco local",
+        "Debe omitir application_type, porque los servidores no OIDC siempre ignoran ese campo",
+        "web, porque el authorization server solo lee application_type para clientes de navegador",
+        "native, porque la herramienta es una aplicación alojada localmente y se alcanza por localhost"
+      ],
+      "correct": 3,
+      "explanation": "Las aplicaciones nativas, incluidas las herramientas de escritorio, las CLI y las aplicaciones locales alcanzadas por localhost, deberían declarar application_type native; omitirlo deja web por defecto bajo OIDC y puede chocar con una URI de redirección de localhost."
+    },
+    {
+      "stage": "check",
+      "question": "Las credenciales persistentes de un cliente las emitió el authorization server A. La metadata de resource protegido del mismo servidor MCP ahora nombra al authorization server B en su lugar. ¿Qué debe hacer el cliente?",
+      "options": [
+        "Tratar las credenciales como inválidas para B y volver a registrarse con el servidor correcto",
+        "Fusionar ambos authorization servers en un dominio de confianza que comparta un único client id",
+        "Reenviar las credenciales de A a B y dejar que B decida si las acepta",
+        "Seguir usando las credenciales de A, porque el resource server en sí no cambió"
+      ],
+      "correct": 0,
+      "explanation": "Las credenciales están ligadas al issuer que las emitió; cuando cambia el authorization server, el cliente no debe reutilizar las credenciales antiguas y debe re-registrarse con el nuevo."
+    },
+    {
+      "stage": "post",
+      "question": "Un proxy MCP usa un único client id estático para alcanzar a un authorization server de terceros en nombre de muchos clientes downstream registrados dinámicamente. ¿Qué exige la especificación de ese proxy?",
+      "options": [
+        "Nada extra, porque el client id estático ya representa a cada cliente downstream",
+        "Debe obtener el consentimiento de la persona para cada cliente registrado dinámicamente antes de reenviar",
+        "Debe desactivar Dynamic Client Registration por completo para cada cliente downstream que atiende",
+        "Debe rotar el client id estático cada vez que aparece un cliente downstream nuevo"
+      ],
+      "correct": 1,
+      "explanation": "Un proxy que usa un client id estático es un riesgo de confident deputy; la especificación le exige obtener el consentimiento de la persona para cada cliente registrado dinámicamente antes de reenviar la petición de ese cliente al authorization server de terceros."
+    },
+    {
+      "stage": "post",
+      "question": "Un pipeline de CI necesita llamar a un servidor MCP cada noche sin ninguna persona disponible para aprobar el acceso. ¿Qué mecanismo encaja y cómo debe enterarse el servidor de que el cliente lo soporta?",
+      "options": [
+        "Dynamic Client Registration, porque es el único flujo construido para un cliente desatendido",
+        "Enterprise-Managed Authorization, porque elimina la necesidad de cualquier access token",
+        "La extensión OAuth Client Credentials, declarada en las capacidades por petición del cliente",
+        "El flujo interactivo estándar de authorization code, aprobado una vez por adelantado por un administrador"
+      ],
+      "correct": 2,
+      "explanation": "El acceso máquina a máquina sin persona interactiva encaja en la extensión OAuth Client Credentials, que un cliente declara en io.modelcontextprotocol/clientCapabilities.extensions en cada petición; las extensiones son opt-in y nunca activas por defecto."
+    }
+  ]
+}

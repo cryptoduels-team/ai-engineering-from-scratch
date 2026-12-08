@@ -322,11 +322,11 @@ test('results group by page in store order and count everything shown', () => {
   assert.deepEqual(result.groups.map(group => group.page.path), [MANUAL, LESSON, LESSON_B]);
   assert.equal(result.total, 5);
   assert.equal(result.shown, 5);
-  assert.equal(page.countLabel(result), 'Showing all 5 highlights from 3 pages.');
+  assert.equal(page.countLabel(result), 'Mostrando los 5 destacados de 3 páginas.');
   const narrowed = page.filterPages(storePages(), criteria({ colors: ['blue'] }), NOW);
-  assert.equal(page.countLabel(narrowed), 'Showing 1 of 5 highlights from 1 page.');
-  assert.equal(page.countLabel(page.filterPages(storePages(), criteria({ query: 'zzz' }), NOW)), 'No highlights match these filters. 5 highlights saved in all.');
-  assert.equal(page.countLabel(page.filterPages([], criteria({}), NOW)), 'No highlights saved in this browser yet.');
+  assert.equal(page.countLabel(narrowed), 'Mostrando 1 de 5 destacados de 1 página.');
+  assert.equal(page.countLabel(page.filterPages(storePages(), criteria({ query: 'zzz' }), NOW)), 'Ningún destacado coincide con estos filtros. 5 destacados guardados en total.');
+  assert.equal(page.countLabel(page.filterPages([], criteria({}), NOW)), 'Aún no hay destacados guardados en este navegador.');
   const keys = page.shownKeys(narrowed);
   assert.deepEqual(page.selectionFrom(keys), { [LESSON_B]: ['b1'] });
   assert.deepEqual(page.selectionFrom([page.keyOf(LESSON, 'a1'), page.keyOf(LESSON, 'a2'), page.keyOf(MANUAL, 'm1')]), { [LESSON]: ['a1', 'a2'], [MANUAL]: ['m1'] });
@@ -335,11 +335,11 @@ test('results group by page in store order and count everything shown', () => {
 test('status badges follow the labels the lesson page uses', () => {
   const label = fields => page.badges(item('x', fields)).map(badge => badge.label);
   assert.deepEqual(label({}), []);
-  assert.deepEqual(label({ status: 'moved', confidence: 0.874, review: 'pending' }), ['Re-anchored 87% \u00b7 needs review']);
-  assert.deepEqual(label({ status: 'moved', confidence: null, review: 'confirmed' }), ['Re-anchored']);
-  assert.deepEqual(label({ status: 'orphaned' }), ['Orphaned']);
-  assert.deepEqual(label({ review: 'conflict' }), ['Conflict copy']);
-  assert.deepEqual(label({ review: 'pending' }), ['Needs review']);
+  assert.deepEqual(label({ status: 'moved', confidence: 0.874, review: 'pending' }), ['Reanclado 87% \u00b7 necesita revisión']);
+  assert.deepEqual(label({ status: 'moved', confidence: null, review: 'confirmed' }), ['Reanclado']);
+  assert.deepEqual(label({ status: 'orphaned' }), ['Huérfano']);
+  assert.deepEqual(label({ review: 'conflict' }), ['Copia en conflicto']);
+  assert.deepEqual(label({ review: 'pending' }), ['Necesita revisión']);
 });
 
 test('the page renders groups, escaped text, open links and badges', () => {
@@ -348,7 +348,7 @@ test('the page renders groups, escaped text, open links and badges', () => {
   hostile[LESSON].items[0].note = '<script>alert(1)</script>';
   const { container, keys, $ } = setup(hostile);
   assert.deepEqual(keys(), ['m1', 'a1', 'a2', 'b1', 'b2']);
-  assert.equal($('hlpCount').textContent, 'Showing all 5 highlights from 3 pages.');
+  assert.equal($('hlpCount').textContent, 'Mostrando los 5 destacados de 3 páginas.');
   assert.equal($('hlpCount').getAttribute('aria-live'), 'polite');
   const links = container.findAll(node => node.tagName === 'A' && node.hasClass('hlp-open'));
   assert.deepEqual(links.map(link => link.getAttribute('href')), [
@@ -363,10 +363,10 @@ test('the page renders groups, escaped text, open links and badges', () => {
   assert.equal(title.children[0].getAttribute('href'), 'lesson.html?path=phases%2F01-math-foundations%2F01-vectors');
   assert.ok(container.textContent.includes('<script>alert(1)</script>'));
   assert.ok(container.textContent.includes('See [diagram] for the dot product.'));
-  assert.ok(container.textContent.includes('Originally: See the diagram for the dot product.'));
-  assert.ok(container.textContent.includes('Re-anchored 87% \u00b7 needs review'));
-  assert.ok(container.textContent.includes('Conflict copy'));
-  assert.ok(container.textContent.includes('Orphaned'));
+  assert.ok(container.textContent.includes('Originalmente: See the diagram for the dot product.'));
+  assert.ok(container.textContent.includes('Reanclado 87% \u00b7 necesita revisión'));
+  assert.ok(container.textContent.includes('Copia en conflicto'));
+  assert.ok(container.textContent.includes('Huérfano'));
   assert.equal($('hlpResults').hasAttribute('data-i18n-skip'), true);
   for (const control of container.findAll(node => ['INPUT', 'SELECT'].includes(node.tagName) && node.getAttribute('type') !== 'file')) {
     const labelled = control.getAttribute('aria-label') || container.find(node => node.tagName === 'LABEL' && node.getAttribute('for') === control.id);
@@ -401,7 +401,7 @@ test('filter controls drive the rendered list and clear filters restores it', ()
   assert.equal($('hlpFrom').value, '');
   change($('hlpSearch'), 'no such text anywhere');
   assert.equal(keys().length, 0);
-  assert.ok($('hlpResults').textContent.includes('No highlights match these filters.'));
+  assert.ok($('hlpResults').textContent.includes('Ningún destacado coincide con estos filtros.'));
   assert.equal($('hlpClear').disabled, false);
   $('hlpClear').click();
   assert.equal(keys().length, 5);
@@ -416,13 +416,13 @@ test('filter controls drive the rendered list and clear filters restores it', ()
 test('selection, select all shown, and exports of the selection or of everything shown', () => {
   const { $, items, change, downloads, controller } = setup(undefined, { origin: 'https://example.test' });
   assert.equal($('hlpDelete').disabled, true);
-  assert.equal($('hlpSelected').textContent, 'None selected. Exports include all 5 highlights shown.');
+  assert.equal($('hlpSelected').textContent, 'Ninguno seleccionado. Las exportaciones incluyen los 5 destacados mostrados.');
   $('hlpExportJson').click();
   assert.equal(downloads.length, 1);
   assert.equal(downloads[0].name, 'highlights-2026-10-18.json');
   const all = JSON.parse(downloads[0].text);
   assert.deepEqual(Object.keys(all.pages).sort(), [LESSON, LESSON_B, MANUAL].sort());
-  assert.match($('hlpMessage').textContent, /Exported 5 highlights as JSON/);
+  assert.match($('hlpMessage').textContent, /Exportado: 5 destacados como JSON/);
 
   change($('hlpKind'), 'lesson');
   $('hlpSelectAll').checked = true;
@@ -435,12 +435,12 @@ test('selection, select all shown, and exports of the selection or of everything
   assert.equal(controller.selected().length, 3);
   assert.equal($('hlpSelectAll').checked, false);
   assert.equal($('hlpSelectAll').indeterminate, true);
-  assert.equal($('hlpSelected').textContent, '3 highlights selected.');
+  assert.equal($('hlpSelected').textContent, 'Seleccionados: 3 destacados.');
   $('hlpExportMd').click();
   const markdown = downloads[1];
   assert.equal(markdown.name, 'highlights-2026-10-18.md');
-  assert.match(markdown.text, /^# Highlights/);
-  assert.ok(markdown.text.includes('Source: https://example.test/lesson.html?path='));
+  assert.match(markdown.text, /^# Destacados/);
+  assert.ok(markdown.text.includes('Fuente: https://example.test/lesson.html?path='));
   assert.ok(!markdown.text.includes('A vector is an ordered list'));
   assert.ok(markdown.text.includes('Na\u00efve loops run forever.'));
   assert.ok(!markdown.text.includes('A2A 101'));
@@ -462,7 +462,7 @@ test('delete asks for confirmation inside the page, can be cancelled, and remove
   $('hlpDelete').click();
   assert.equal($('hlpConfirm').hidden, false);
   assert.equal(doc.activeElement, $('hlpConfirm'));
-  assert.match($('hlpConfirmText').textContent, /^Delete 2 highlights\? This cannot be undone\./);
+  assert.match($('hlpConfirmText').textContent, /^¿Eliminar 2 destacados\? Esto no se puede deshacer\./);
   assert.equal($('hlpConfirm').getAttribute('aria-labelledby'), 'hlpConfirmText');
   $('hlpConfirmNo').click();
   assert.equal($('hlpConfirm').hidden, true);
@@ -478,7 +478,7 @@ test('delete asks for confirmation inside the page, can be cancelled, and remove
   $('hlpConfirmYes').click();
   assert.equal($('hlpConfirm').hidden, true);
   assert.deepEqual(keys(), ['m1', 'a2', 'b2']);
-  assert.equal($('hlpMessage').textContent, 'Deleted 2 highlights.');
+  assert.equal($('hlpMessage').textContent, 'Eliminados: 2 destacados.');
   assert.equal(doc.activeElement, $('hlpCount'));
   assert.equal($('hlpDelete').disabled, true);
   assert.deepEqual(store.pages().flatMap(entry => entry.items.map(entry2 => entry2.id)).sort(), ['a2', 'b2', 'm1']);
@@ -503,27 +503,27 @@ test('sync file downloads everything and import reports counts and conflict copi
   input.files = [{ name: 'highlights-sync.json', size: 100, text: async () => JSON.stringify(incoming) }];
   await Promise.all(input.dispatch('change'));
   const summary = $('hlpSyncResult').textContent;
-  assert.match(summary, /1 added, 1 updated, 4 unchanged, 1 conflict, 0 skipped/);
-  assert.match(summary, /Conflict copy/);
+  assert.match(summary, /1 añadido, 1 actualizado, 4 sin cambios, 1 conflicto, 0 omitidos/);
+  assert.match(summary, /Copia en conflicto/);
   assert.equal(keys().length, 7);
-  assert.ok($('hlpResults').textContent.includes('Conflict copy'));
+  assert.ok($('hlpResults').textContent.includes('Copia en conflicto'));
 
   input.files = [{ name: 'bad.json', size: 10, text: async () => '{not json' }];
   await Promise.all(input.dispatch('change'));
-  assert.equal($('hlpSyncResult').textContent, 'That file is not valid JSON. Nothing was imported.');
+  assert.equal($('hlpSyncResult').textContent, 'Ese archivo no es un JSON válido. No se importó nada.');
   input.files = [{ name: 'other.json', size: 10, text: async () => JSON.stringify({ format: 'something-else', pages: {} }) }];
   await Promise.all(input.dispatch('change'));
-  assert.match($('hlpSyncResult').textContent, /not a highlights sync file/);
+  assert.match($('hlpSyncResult').textContent, /no es un archivo de sincronización/);
   input.files = [{ name: 'huge.json', size: 6 * 1024 * 1024, text: async () => '{}' }];
   input.dispatch('change');
-  assert.match($('hlpSyncResult').textContent, /more highlights than this browser can store/);
-  assert.match(page.importSummary({ ok: false, error: 'newer-schema' }), /newer version/);
-  assert.match(page.importSummary({ ok: false, error: 'too-large' }), /Nothing was imported/);
+  assert.match($('hlpSyncResult').textContent, /más destacados de los que este navegador puede guardar/);
+  assert.match(page.importSummary({ ok: false, error: 'newer-schema' }), /versión más nueva/);
+  assert.match(page.importSummary({ ok: false, error: 'too-large' }), /No se importó nada/);
 });
 
 test('empty state, storage notices, and re-render when another tab writes', () => {
   const empty = setup({});
-  assert.ok(empty.$('hlpResults').textContent.includes('No highlights yet'));
+  assert.ok(empty.$('hlpResults').textContent.includes('Aún no hay destacados'));
   assert.equal(empty.container.find(node => node.tagName === 'FORM').hidden, true);
   assert.equal(empty.$('hlpSyncImport').isShown(), true);
 
@@ -533,18 +533,18 @@ test('empty state, storage notices, and re-render when another tab writes', () =
   storage.setItem('aifs:highlights:v2', JSON.stringify(state));
   fireStorage({ key: 'aifs:highlights:v2' });
   assert.deepEqual(keys(), ['a1', 'a2', 'b1', 'b2']);
-  assert.equal($('hlpCount').textContent, 'Showing all 4 highlights from 2 pages.');
+  assert.equal($('hlpCount').textContent, 'Mostrando los 4 destacados de 2 páginas.');
 
   assert.deepEqual(page.storageNotices({ persistent: true, readOnly: false, lastError: '' }), []);
-  assert.match(page.storageNotices({ persistent: false, readOnly: false, lastError: '' })[0], /not keeping highlights/);
-  assert.match(page.storageNotices({ persistent: false, readOnly: false, lastError: 'quota' })[0], /storage is full/);
+  assert.match(page.storageNotices({ persistent: false, readOnly: false, lastError: '' })[0], /no conserva los destacados/);
+  assert.match(page.storageNotices({ persistent: false, readOnly: false, lastError: 'quota' })[0], /está lleno/);
   assert.equal(page.storageNotices({ persistent: false, readOnly: false, lastError: 'quota' }).length, 1);
-  assert.match(page.storageNotices({ persistent: true, readOnly: true, lastError: 'newer-schema' })[0], /newer version/);
+  assert.match(page.storageNotices({ persistent: true, readOnly: true, lastError: 'newer-schema' })[0], /versión más nueva/);
 
   const readOnly = setup(undefined);
   readOnly.storage.setItem('aifs:highlights:v2', JSON.stringify({ schemaVersion: 99, pages: fixturePages() }));
   readOnly.fireStorage({ key: 'aifs:highlights:v2' });
-  assert.match(readOnly.$('hlpNotices').textContent, /newer version/);
+  assert.match(readOnly.$('hlpNotices').textContent, /versión más nueva/);
   const box = readOnly.items()[0].find(child => child.getAttribute('type') === 'checkbox');
   box.checked = true;
   box.dispatch('change');
@@ -577,9 +577,9 @@ test('the page is noindex, wired into routes, navigation and cards, and kept out
   }
 
   const header = fs.readFileSync(path.join(__dirname, 'header.js'), 'utf8');
-  assert.ok(header.includes("ensureNavigationLink(nav, 'highlights.html', 'My Highlights', '');"));
+  assert.ok(header.includes("ensureNavigationLink(nav, 'highlights.html', 'Mis destacados', '');"));
   assert.ok(header.indexOf("'skills.html', 'Skills'") < header.indexOf("ensureNavigationLink(nav, 'highlights.html'"));
-  assert.ok(header.includes("ensureNavigationLink(footers[j], 'highlights.html', 'My Highlights', '');"));
+  assert.ok(header.includes("ensureNavigationLink(footers[j], 'highlights.html', 'Mis destacados', '');"));
   assert.match(header, /\|how-to-learn\|highlights(?:\|[a-z-]+)*\)'/);
   assert.ok(JSON.parse(fs.readFileSync(path.join(__dirname, 'ui-strings.json'), 'utf8')).keys.includes('My Highlights'));
 

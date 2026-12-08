@@ -1,77 +1,77 @@
-# Decide between vLLM and SGLang
+# Decide entre vLLM y SGLang
 
-> With a fixed number of users, the engines tied on throughput on our machines, and the shape of the traffic decided latency.
+> Con un número fijo de usuarios, los dos engines empataron en rendimiento en nuestras máquinas, y la forma del tráfico decidió la latencia.
 
-You are choosing a serving engine and you want a measurement, not a reputation. When you finish this section, you can match your traffic to one of our side-by-side runs and say how far the result goes.
+Estás eligiendo un engine de serving y quieres una medición, no una reputación. Al terminar esta sección puedes emparejar tu tráfico con uno de nuestros runs lado a lado y decir hasta dónde llega el resultado.
 
-**Our result:** on our L4, throughput matched within 3 percent up to 32 users. On our DGX Spark, the worst token gap of vLLM was about twice that of SGLang from 32 users.
+**Nuestro resultado:** en nuestra L4, el rendimiento empató dentro del 3 por ciento hasta 32 usuarios. En nuestro DGX Spark, la peor brecha de tokens de vLLM fue unas dos veces la de SGLang desde 32 usuarios.
 
-## Know what we compared
+## Sepa qué comparamos
 
-We ran vLLM 0.31.0 and SGLang 0.5.22 with their defaults on two machines:
+Corrimos vLLM 0.31.0 y SGLang 0.5.22 con sus valores por defecto en dos máquinas:
 
-- An NVIDIA L4 with `Qwen/Qwen3-8B` in BF16, in [the full-clock session](#l4-sessions). Both pools held about 24,100 tokens. The load runs were on 2026-10-17, and the rate and waves runs on 2026-10-18.
-- A DGX Spark with `Qwen/Qwen3-30B-A3B-Instruct-2507` in BF16. The pools held 234,960 tokens for vLLM and between 233,303 and 251,910 tokens for SGLang. Each SGLang run was on the same day as its vLLM run, 2026-10-21.
+- Una NVIDIA L4 con `Qwen/Qwen3-8B` en BF16, en [la sesión a clock completo](#l4-sessions). Los dos pools tenían unos 24,100 tokens. Los runs de carga fueron el 2026-10-17, y los runs de tasa y de olas el 2026-10-18.
+- Un DGX Spark con `Qwen/Qwen3-30B-A3B-Instruct-2507` en BF16. Los pools tenían 234,960 tokens para vLLM y entre 233,303 y 251,910 tokens para SGLang. Cada run de SGLang fue el mismo día que su run de vLLM, 2026-10-21.
 
-Each point is the median of three seeds, from [one benchmark client](#s-benchmark-your-server-in-15-minutes) for both engines. This is two models on two cards. Treat the results as a guide to what you should measure, not as a rule.
+Cada punto es la mediana de tres semillas, de [un solo cliente de benchmark](#s-benchmark-your-server-in-15-minutes) para los dos engines. Esto son dos modelos en dos tarjetas. Trata los resultados como una guía de lo que deberías medir, no como una regla.
 
-## Read the result for your traffic
+## Lee el resultado para tu tráfico
 
-| Your traffic | What we measured | Pick |
+| Tu tráfico | Lo que medimos | Elige |
 |---|---|---|
-| Many users at once, near the pool limit | Throughput tied within 3 percent up to 32 users on the L4. vLLM gave the first token sooner, SGLang gave a smoother stream. | vLLM for the first token, SGLang for the stream |
-| A fixed request rate past what the GPU can serve | At 4 requests per second, vLLM gave 11 percent more output on the L4 | vLLM |
-| Prompts of mixed length, 16 users at once | vLLM had the lower P99 ITL on both machines | vLLM by default |
-| Prompts of the same length, 16 users at once | SGLang had the lower P99 ITL on both machines | SGLang |
-| Long prompts of mixed length at a fixed rate, DGX Spark | vLLM had the lower P99 ITL at 0.5 requests per second, SGLang at 2 | measure at your rate |
-| Repeated prefixes that fit the pool | Both caches gave the first token within about 100 ms of each other | either one |
-| A mixture-of-experts model on a DGX Spark, many users | Throughput tied. The vLLM P99 ITL was about twice the SGLang value from 32 users. | SGLang for the stream |
+| Muchos usuarios a la vez, cerca del límite del pool | Rendimiento empató dentro del 3 por ciento hasta 32 usuarios en la L4. vLLM dio el primer token antes, SGLang dio un stream más suave. | vLLM por el primer token, SGLang por el stream |
+| Una tasa fija de peticiones más allá de lo que la GPU puede servir | A 4 peticiones por segundo, vLLM dio 11 por ciento más salida en la L4 | vLLM |
+| Prompts de longitud mixta, 16 usuarios a la vez | vLLM tuvo el P99 ITL más bajo en las dos máquinas | vLLM por defecto |
+| Prompts de la misma longitud, 16 usuarios a la vez | SGLang tuvo el P99 ITL más bajo en las dos máquinas | SGLang |
+| Prompts largos de longitud mixta a una tasa fija, DGX Spark | vLLM tuvo el P99 ITL más bajo a 0.5 peticiones por segundo, SGLang a 2 | mide a tu tasa |
+| Prefijos repetidos que caben en el pool | Ambas cachés dieron el primer token a menos de unos 100 ms la una de otra | cualquiera de las dos |
+| Un modelo mixture-of-experts en un DGX Spark, muchos usuarios | Rendimiento empató. El P99 ITL de vLLM fue unas dos veces el valor de SGLang desde 32 usuarios. | SGLang por el stream |
 
-## See the numbers behind each row
+## Ve los números detrás de cada fila
 
-**Many users at once, L4.** At 32 users, vLLM gave 273.9 tok/s and SGLang 271.3. The median first token took 1,813 ms on vLLM and 2,871 ms on SGLang. The P99 ITL was 619 ms on vLLM and 102 ms on SGLang. At 64 users the output differed by 6 percent. The vLLM run had a lower median clock, 1,013 against 1,215 MHz, so we do not count that gap.
+**Muchos usuarios a la vez, L4.** A 32 usuarios, vLLM dio 273.9 tok/s y SGLang 271.3. El primer token mediano tomó 1,813 ms en vLLM y 2,871 ms en SGLang. El P99 ITL fue 619 ms en vLLM y 102 ms en SGLang. Con 64 usuarios la salida difería en 6 por ciento. El run de vLLM tenía un clock mediano más bajo, 1,013 contra 1,215 MHz, así que no contamos esa brecha.
 
-These runs did not reset the prefix cache. We ran them again with a reset at 900 MHz on 2026-10-23, and the direction held. At 32 users the median first token was 2.0 to 2.1 s on vLLM and 3.2 s on SGLang. The P99 ITL was 668 to 964 ms on vLLM and 105 to 106 ms on SGLang. At 16 users it was 522 ms against 82 ms.
+Estos runs no reiniciaron la caché de prefijos. Los corrimos de nuevo con un reinicio a 900 MHz el 2026-10-23, y la dirección se mantuvo. A 32 usuarios el primer token mediano fue de 2.0 a 2.1 s en vLLM y 3.2 s en SGLang. El P99 ITL fue de 668 a 964 ms en vLLM y de 105 a 106 ms en SGLang. Con 16 usuarios fue 522 ms contra 82 ms.
 
-**A fixed rate, L4.** At 4 requests per second, vLLM gave 286.6 tok/s and SGLang 257.5. The seed ranges did not overlap. At 8 requests per second the ranges overlapped. The runs at 16 requests per second ran below our clock floor, the lowest clock we accept for a run, so we left them out.
+**Una tasa fija, L4.** A 4 peticiones por segundo, vLLM dio 286.6 tok/s y SGLang 257.5. Los rangos de semillas no se solaparon. A 8 peticiones por segundo los rangos se solaparon. Los runs a 16 peticiones por segundo corrieron por debajo de nuestro piso de clock, el clock más bajo que aceptamos para un run, así que los dejamos fuera.
 
-**Mixed and equal lengths, both machines.** Our waves workload sent 64 prompts at 16 users, with a length ratio that sets how much the prompt and output lengths vary. [The lab notes](#s-ref-lab-notes) define it. With mixed lengths on the L4, the P99 ITL was 191 ms on vLLM and 363 ms on SGLang. With equal lengths it was 502 ms on vLLM and 81 ms on SGLang. The DGX Spark showed the same direction: 188 against 198 ms with mixed lengths, and 394 against 159 ms with equal lengths.
+**Longitudes mixtas e iguales, las dos máquinas.** Nuestra carga de olas envió 64 prompts con 16 usuarios, con una razón de longitudes que fija cuánto varían las longitudes de prompt y de salida. [Las notas de laboratorio](#s-ref-lab-notes) la definen. Con longitudes mixtas en la L4, el P99 ITL fue 191 ms en vLLM y 363 ms en SGLang. Con longitudes iguales fue 502 ms en vLLM y 81 ms en SGLang. El DGX Spark mostró la misma dirección: 188 contra 198 ms con longitudes mixtas, y 394 contra 159 ms con longitudes iguales.
 
-**Mixture of experts, DGX Spark.** At 64 users, vLLM gave 239.3 tok/s and SGLang 245.1, inside the seed spread. The P99 ITL was 528 ms on vLLM and 271 ms on SGLang, and 478 against 220 ms at 32 users. The seed ranges did not overlap. The median first token was also longer on vLLM at every load from 2 users.
+**Mixture of experts, DGX Spark.** Con 64 usuarios, vLLM dio 239.3 tok/s y SGLang 245.1, dentro de la dispersión de las semillas. El P99 ITL fue 528 ms en vLLM y 271 ms en SGLang, y 478 contra 220 ms con 32 usuarios. Los rangos de semillas no se solaparon. El primer token mediano también fue más largo en vLLM en cada carga desde 2 usuarios.
 
-**Long prompts at a low rate, DGX Spark.** With prompts of about 1,000 to 4,000 tokens at 0.5 requests per second, vLLM had the lower P99 ITL, 571 against 922 ms. At 1 and 2 requests per second, SGLang had the lower one. For this sweep the SGLang pool was 7 percent larger than the vLLM pool, so read this row with care.
+**Prompts largos a una tasa baja, DGX Spark.** Con prompts de unos 1,000 a 4,000 tokens a 0.5 peticiones por segundo, vLLM tuvo el P99 ITL más bajo, 571 contra 922 ms. A 1 y 2 peticiones por segundo, SGLang tuvo el más bajo. Para esta barrida el pool de SGLang era 7 por ciento más grande que el pool de vLLM, así que lee esta fila con cuidado.
 
 ```figure
 id: fig-5-3
 kind: chart
-title: throughput on the L4
-claim: On our L4 with Qwen3-8B, vLLM and SGLang wrote the same output within 3 percent up to 32 users.
-caption: Both servers had the same KV pool. Bands span three runs. From capture/gpu/summary/l4.json.
+title: rendimiento en la L4
+claim: En nuestra L4 con Qwen3-8B, vLLM y SGLang escribieron la misma salida dentro del 3 por ciento hasta 32 usuarios.
+caption: Los dos servidores tenían el mismo pool KV. Las bandas cubren tres runs. De capture/gpu/summary/l4.json.
 ```
 
 ```figure
 id: fig-5-3b
 kind: chart
-title: the worst token gap on the GB10
-claim: On our DGX Spark, the 99th percentile token gap of vLLM was more than twice that of SGLang at 32 users.
-caption: A higher line is a choppier stream. Bands span three runs. From capture/gpu/summary/gb10.json.
+title: la peor brecha de tokens en la GB10
+claim: En nuestro DGX Spark, la brecha de tokens en el percentil 99 de vLLM fue más del doble que la de SGLang con 32 usuarios.
+caption: Una línea más alta es un stream más entrecortado. Las bandas cubren tres runs. De capture/gpu/summary/gb10.json.
 ```
 
 ## Decide
 
-Pick on the things that do not change with tuning first:
+Elige primero por las cosas que no cambian con el ajuste:
 
-1. **Model support.** Check that your model and its quantization run on the engine and the version you pin.
-2. **Startup time.** On our DGX Spark, vLLM took 330 seconds to load the 57 GiB of weights.
-3. **Your hardware.** A result on an L4 or a GB10 does not carry over to a datacenter GPU without a test.
+1. **Soporte del modelo.** Comprueba que tu modelo y su cuantización corran en el engine y en la versión que fijas.
+2. **Tiempo de arranque.** En nuestro DGX Spark, vLLM tomó 330 segundos para cargar los 57 GiB de pesos.
+3. **Tu hardware.** Un resultado en una L4 o una GB10 no se transfiere a una GPU de datacenter sin una prueba.
 
-Then run [the sweep](#s-benchmark-your-server-in-15-minutes) on your own traffic with both engines. Use one benchmark client and equal pools.
+Luego corre [la barrida](#s-benchmark-your-server-in-15-minutes) con tu propio tráfico y con los dos engines. Usa un solo cliente de benchmark y pools iguales.
 
 ```takeaways
-- With a fixed number of users, the engines tied on throughput within a few percent on both machines. At a fixed rate past capacity, vLLM gave 11 percent more on the L4.
-- vLLM gave the smoother stream with mixed prompt lengths, and SGLang with equal lengths.
-- On the DGX Spark with a mixture-of-experts model, SGLang gave the smoother stream at high load.
-- Pick on model support, startup, and hardware first, then measure your own traffic.
+- Con un número fijo de usuarios, los engines empataron en rendimiento dentro de unos pocos puntos porcentuales en las dos máquinas. A una tasa fija más allá de la capacidad, vLLM dio 11 por ciento más en la L4.
+- vLLM dio el stream más suave con longitudes de prompt mixtas, y SGLang con longitudes iguales.
+- En el DGX Spark con un modelo mixture-of-experts, SGLang dio el stream más suave con carga alta.
+- Elige primero por soporte del modelo, arranque, y hardware, y luego mide tu propio tráfico.
 ```
 
 Sources: capture/gpu/summary/l4.json (load, rate, waves, and prefix for vllm and sglang), capture/gpu/summary/gb10.json (load, mixed, and waves for vllm and sglang), capture/gpu/out-l4/server-h2h-vllm.log, capture/gpu/out-gb10/server-load-vllm.log, capture/gpu/out-l4/load-flushed-vs-unflushed.txt.

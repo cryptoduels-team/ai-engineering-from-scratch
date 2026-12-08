@@ -1,53 +1,53 @@
-# How compile and CUDA graphs are captured
+# Cómo se capturan compile y CUDA graphs
 
-> This page explains torch.compile, piecewise and full graphs, and the capture sizes.
+> Esta página explica torch.compile, los graphs piecewise y full, y los tamaños de captura.
 
-vLLM spends the last part of every start on compiling and capturing. When you finish this section, you can say what each optimization level turns on, and why a full CUDA graph cannot cover every batch.
+vLLM gasta la última parte de cada arranque en compilar y capturar. Al terminar esta sección puedes decir qué enciende cada nivel de optimización, y por qué un CUDA graph full no puede cubrir todo lote.
 
-## Two separate tools
+## Dos herramientas separadas
 
-**torch.compile** traces the model's Python code into a graph and generates fused kernels. Fusion joins small operations, such as a norm and a quantize step, into one kernel. The compiled code goes to a cache under `~/.cache/vllm/torch_compile_cache`. A second start with the same settings skips most of the work. The server finishes all compiles before it serves the first request.
+**torch.compile** traza el código Python del modelo en un graph y genera kernels fusionados. La fusión une operaciones pequeñas, como un norm y un paso de cuantización, en un solo kernel. El código compilado va a una caché bajo `~/.cache/vllm/torch_compile_cache`. Un segundo arranque con la misma configuración se salta la mayor parte del trabajo. El servidor termina todas las compilaciones antes de servir la primera petición.
 
-**A CUDA graph** records a sequence of kernel launches with fixed shapes and replays it with one CPU call. A decode step for a small batch is hundreds of short kernels, and a graph removes the CPU cost of launching each one.
+**Un CUDA graph** registra una secuencia de lanzamientos de kernel con shapes fijos y la reproduce con una sola llamada de CPU. Un paso de decode para un lote pequeño son cientos de kernels cortos, y un graph elimina el costo de CPU de lanzar cada uno.
 
-## The graph modes
+## Los modos de graph
 
-A graph needs fixed shapes, and attention does not always have them. A batch can mix prompts of different lengths. vLLM handles this with modes:
+Un graph necesita shapes fijos, y la atención no siempre los tiene. Un lote puede mezclar prompts de distintas longitudes. vLLM maneja esto con modos:
 
-| Mode | What it records |
+| Modo | Qué registra |
 |---|---|
-| `NONE` | nothing |
-| `PIECEWISE` | everything except attention, in pieces around each attention call |
-| `FULL_DECODE_ONLY` | the whole step, only for batches of single-token decodes |
-| `FULL_AND_PIECEWISE` | the whole step where the attention backend allows it, and pieces otherwise |
+| `NONE` | nada |
+| `PIECEWISE` | todo salvo la atención, en piezas alrededor de cada llamada de atención |
+| `FULL_DECODE_ONLY` | el paso completo, solo para lotes de decodes de un solo token |
+| `FULL_AND_PIECEWISE` | el paso completo donde el backend de atención lo permite, y piezas en otro caso |
 
-The default is `FULL_AND_PIECEWISE`. At run time, a dispatcher picks a mode for each batch from its token count, its request count, and whether it is uniform. If the attention backend cannot replay a full graph for a batch, the dispatcher uses the piecewise one.
+El valor por defecto es `FULL_AND_PIECEWISE`. En tiempo de ejecución, un dispatcher elige un modo para cada lote a partir de su conteo de tokens, su conteo de peticiones, y si es uniforme. Si el backend de atención no puede reproducir un graph full para un lote, el dispatcher usa el piecewise.
 
-On the L4 and the GB10, FlashAttention 2 supports full graphs only for uniform batches, such as pure decode steps. A mixed batch with a new prompt runs piecewise.
+En la L4 y la GB10, FlashAttention 2 soporta graphs full solo para lotes uniformes, como pasos de decode puros. Un lote mixto con un prompt nuevo corre piecewise.
 
-## The optimization levels
+## Los niveles de optimización
 
-`-O0` to `-O3` set compile and graphs together:
+`-O0` a `-O3` fijan compile y graphs juntos:
 
-| Level | Compile | Graphs | Fusions |
+| Nivel | Compile | Graphs | Fusiones |
 |---|---|---|---|
 | `-O0` | off | off | off |
-| `-O1` | on | piecewise | norm and activation quantize |
-| `-O2`, the default | on | full and piecewise | more, such as all-reduce with norm |
-| `-O3` | the same as `-O2` at 0.31.0 | | |
+| `-O1` | on | piecewise | norm y cuantización de activación |
+| `-O2`, el valor por defecto | on | full y piecewise | más, como all-reduce con norm |
+| `-O3` | igual a `-O2` en 0.31.0 | | |
 
-A flag that you set yourself wins over the level. `--enforce-eager` turns off compile and graphs in one switch. Since 0.31.0 it also turns off the kernel warmup at startup, which `-O0` keeps.
+Un flag que fijes tú gana sobre el nivel. `--enforce-eager` apaga compile y graphs en un solo interruptor. Desde 0.31.0 también apaga el warmup de kernels en el arranque, que `-O0` conserva.
 
-## Capture sizes
+## Tamaños de captura
 
-vLLM captures graphs for a list of batch sizes. A batch larger than the largest size runs without a full graph. `--max-cudagraph-capture-size` sets the largest size, and `--cudagraph-capture-sizes` sets the list. More sizes cost startup time and GPU memory, which comes out of the KV pool.
+vLLM captura graphs para una lista de tamaños de lote. Un lote más grande que el tamaño más grande corre sin un graph full. `--max-cudagraph-capture-size` fija el tamaño más grande, y `--cudagraph-capture-sizes` fija la lista. Más tamaños cuestan tiempo de arranque y memoria de GPU, que sale del pool KV.
 
-`vllm bench startup` measures the start with a cold and a warm compile cache, so you can see what each choice costs.
+`vllm bench startup` mide el arranque con una caché de compilación fría y una cálida, para que puedas ver cuánto cuesta cada elección.
 
 ```takeaways
-- torch.compile fuses kernels, and CUDA graphs remove launch cost. They are separate tools.
-- The default mode records full graphs where the attention backend allows it, and pieces elsewhere.
-- -O2 is the default, -O3 equals -O2 at 0.31.0, and --enforce-eager also skips the warmup.
+- torch.compile fusiona kernels, y los CUDA graphs eliminan el costo de lanzamiento. Son herramientas separadas.
+- El modo por defecto registra graphs full donde el backend de atención lo permite, y piezas en otro caso.
+- -O2 es el valor por defecto, -O3 iguala a -O2 en 0.31.0, y --enforce-eager también se salta el warmup.
 ```
 
 Sources: the vLLM source at v0.31.0 (vllm/config/compilation.py, vllm/config/model.py, vllm/v1/attention/backends/flash_attn.py, vllm/benchmarks/startup.py), vLLM documentation at v0.31.0 (docs/design/optimization_levels.md, docs/design/torch_compile.md, docs/design/cuda_graphs.md), the release notes for v0.31.0.

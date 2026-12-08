@@ -16,43 +16,43 @@ related: [sandboxes/hypervisor-is-the-boundary]
 updated: 2026-11-03
 ---
 
-An agent inside a sandbox prints its environment. The provider key variable reads `proxy-managed`, and `GH_TOKEN` looks like a real token that starts with `gho_sbxproxymanaged`. The developer had exported the real key in `~/.zshrc` and, when that failed, passed `-e KEY=value`. Explain what the agent holds, where the real value lives, and how a request still reaches the provider with a valid key.
+Un agente dentro de un sandbox imprime su entorno. La variable de key del provider lee `proxy-managed`, y `GH_TOKEN` parece un token real que empieza con `gho_sbxproxymanaged`. El desarrollador había exportado la key real en `~/.zshrc` y, cuando eso falló, pasó `-e KEY=value`. Explica qué porta el agente, dónde vive el valor real, y cómo una petición aún alcanza al provider con una key válida.
 
-## Short answer
+## Respuesta corta
 
-The agent holds a placeholder, never the value. Three sentinel formats exist: `proxy-managed` for provider keys, a token-shaped `gho_sbxproxymanaged000000000000000000000` for `GH_TOKEN`, and `sbx-cs-<rand>` for custom secrets. The value sits in the host store, the macOS Keychain, the Windows Credential Manager or the Linux Secret Service, and the host proxy swaps the placeholder for the value after the request has left the VM, only on a request to the host the secret is bound to. The host environment is not read since v0.35.0, and `-e` passes a plain variable, not a secret.
+El agente porta un placeholder, nunca el valor. Existen tres formatos de centinela: `proxy-managed` para keys de provider, un token con forma `gho_sbxproxymanaged000000000000000000000` para `GH_TOKEN`, y `sbx-cs-<rand>` para secrets personalizados. El valor está en el almacén del host, el macOS Keychain, el Windows Credential Manager o el Linux Secret Service, y el proxy del host intercambia el placeholder por el valor después de que la petición salió de la VM, solo en una petición al host al que el secret está ligado. El entorno del host no se lee desde v0.35.0, y `-e` pasa una variable simple, no un secret.
 
-## Full answer
+## Respuesta completa
 
-### Three ways in, and one that is not
+### Tres formas de entrar, y una que no es
 
-`sbx secret set` stores a value under one of 13 service names, from `-t`, stdin, `--command` or `--ref`, and `--refresh` sets a cache time with a default of 55 minutes. `sbx secret import` reads the host environment once, shows each candidate with a last-4 preview, and stores what you accept. `sbx secret set-custom` binds a value to `--host` targets and an `--env` name of your own.
+`sbx secret set` guarda un valor bajo uno de 13 nombres de servicio, desde `-t`, stdin, `--command` o `--ref`, y `--refresh` fija un tiempo de caché con un default de 55 minutos. `sbx secret import` lee el entorno del host una vez, muestra cada candidato con una previsualización de los últimos 4 caracteres, y guarda lo que aceptes. `sbx secret set-custom` liga un valor a destinos `--host` y a un nombre `--env` propio.
 
-`-e KEY=VALUE` is the fourth path and it is not a secret path. The variable lands in the agent session as plain text, and a `sbx template save` later copies it with every other file in the container filesystem.
+`-e KEY=VALUE` es el cuarto camino y no es un camino de secrets. La variable aterriza en la sesión del agente como texto simple, y un `sbx template save` posterior la copia con todos los demás archivos del filesystem del contenedor.
 
-### What the receiver on the host saw
+### Qué vio el receptor en el host
 
-The recorded run bound a custom secret to `host.docker.internal` and `localhost`, started a receiver on the host at `127.0.0.1:18080`, and sent requests from inside with the placeholder in three places. The receiver logged the real value inside `Bearer`, in an `X-Demo` header and as the whole `Authorization` value. So the swap happens on plain HTTP and it is a substring replacement anywhere in the request to a bound host.
+La corrida grabada ligó un secret personalizado a `host.docker.internal` y `localhost`, inició un receptor en el host en `127.0.0.1:18080`, y envió solicitudes desde adentro con el placeholder en tres lugares. El receptor registró el valor real dentro de `Bearer`, en un header `X-Demo` y como todo el valor de `Authorization`. Así que el intercambio ocurre en HTTP simple y es un reemplazo de subcadena en cualquier parte de la petición al host ligado.
 
-A fourth request went to a name listed in `NO_PROXY`, so curl skipped the forward proxy. The transparent path blocked it and swapped nothing. The existing sandbox never received the new custom variable; a custom secret reaches new sandboxes only. Removal is immediate for running sandboxes.
+Una cuarta petición fue a un nombre listado en `NO_PROXY`, así que curl se saltó el proxy forward. La ruta transparent la bloqueó y no intercambió nada. El sandbox existente nunca recibió la nueva variable personalizada; un secret personalizado alcanza solo sandboxes nuevos. La remoción es inmediata para sandboxes en ejecución.
 
-### The one credential path that does cross
+### El único camino de credencial que sí cruza
 
-SSH agent forwarding is on by default. The guest sees `SSH_AUTH_SOCK=/run/ssh-agent.sock` with a gateway on port 3129. The private key stays on the host, and any process inside can ask that agent to sign. `ssh.agentForwardingEnabled` turns it off, followed by a daemon restart.
+El reenvío de agente SSH está prendido por defecto. El invitado ve `SSH_AUTH_SOCK=/run/ssh-agent.sock` con un gateway en el puerto 3129. La key privada se queda en el host, y cualquier proceso adentro puede pedirle a ese agente que firme. `ssh.agentForwardingEnabled` lo apaga, seguido de un reinicio del daemon.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** Why did the export in the shell profile change nothing inside? Expected: since v0.35.0 the host environment is not read; store the value with `sbx secret set` or `sbx secret import`.
-- **Level 2:** What is the cost of `-e API_KEY=...` beyond convenience? Expected: the value is visible to the agent and to every template saved from that sandbox, and no proxy swap protects it.
-- **Level 2:** The placeholder also appears in a query string of a request to the bound host. What arrives? Expected: the real value, because the replacement is a substring swap anywhere in the request.
-- **Level 3:** Why bind a custom secret to exact hosts rather than a wide pattern? Expected: the proxy fills the placeholder on any request to a bound host, so a wide binding lets the agent deliver the value to a destination you did not intend.
+- **Nivel 1:** ¿Por qué el export en el perfil del shell no cambió nada adentro? Esperado: desde v0.35.0 el entorno del host no se lee; guarda el valor con `sbx secret set` o `sbx secret import`.
+- **Nivel 2:** ¿Cuál es el costo de `-e API_KEY=...` más allá de la conveniencia? Esperado: el valor es visible para el agente y para toda plantilla guardada desde ese sandbox, y ningún intercambio de proxy lo protege.
+- **Nivel 2:** El placeholder también aparece en un query string de una petición al host ligado. ¿Qué llega? Esperado: el valor real, porque el reemplazo es un intercambio de subcadena en cualquier parte de la petición.
+- **Nivel 3:** ¿Por qué ligar un secret personalizado a host exactos en vez de un patrón amplio? Esperado: el proxy llena el placeholder en cualquier petición al host ligado, así que una ligazón amplia deja que el agente entregue el valor a un destino que no intendiste.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The agent needs the real key or the provider call fails." The proxy adds the key after the request leaves the VM; the recorded run answered correctly with `proxy-managed` inside.
-- "`GH_TOKEN` inside is a leaked real token." It is a sentinel shaped like a token so that tools accept it; the value stays on the host.
-- "Export the key on the host and the sandbox inherits it." That path closed in v0.35.0; a tutorial that says so is out of date.
+- "El agente necesita la key real o la llamada al provider falla." El proxy agrega la key después de que la petición sale de la VM; la corrida grabada respondió correctamente con `proxy-managed` adentro.
+- "`GH_TOKEN` adentro es un token real filtrado." Es un centinela con forma de token para que las herramientas lo acepten; el valor se queda en el host.
+- "Exporta la key en el host y el sandbox la hereda." Ese camino se cerró en v0.35.0; un tutorial que diga lo contrario está desactualizado.
 
-## Taught in
+## Enseñado en
 
-The [secrets section](../../../manuals/docker-sandboxes-101/sections/3-5-sbx-secret-set-import-and-set-custom.md) records the sentinels and the receiver log, and the [first section](../../../manuals/docker-sandboxes-101/sections/1-1-sbx-and-docker-agent.md) names who owns the store and the proxy.
+La [sección de secrets](../../../manuals/docker-sandboxes-101/sections/3-5-sbx-secret-set-import-and-set-custom.md) registra los centinelas y el log del receptor, y la [primera sección](../../../manuals/docker-sandboxes-101/sections/1-1-sbx-and-docker-agent.md) nombra quién es dueño del almacén y del proxy.

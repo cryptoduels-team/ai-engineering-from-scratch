@@ -9,18 +9,18 @@ const after = kind => agent[kind].turns.find(turn => turn.phase === 'resumed');
 const memory = after('memory');
 const volumes = after('volumes');
 const rows = [
-  ['conversation', `${memory.memory_turns} of ${memory.db_turns} messages`, true, `${volumes.memory_turns} of ${volumes.db_turns} messages`, true],
-  ['loaded from SQLite at start', `${memory.rehydrated_from_db} messages`, true, `${volumes.rehydrated_from_db} messages`, true],
-  ['note in a variable', memory.note ? 'kept' : 'lost', Boolean(memory.note), volumes.note ? 'kept' : 'lost', Boolean(volumes.note)],
-  ['file under /tmp', memory.scratch_file ? 'kept' : 'lost', memory.scratch_file, volumes.scratch_file ? 'kept' : 'lost', volumes.scratch_file],
-  ['age of the process', `${memory.process_age_s} s, same process`, true, `${volumes.process_age_s} s, new process`, false],
-  ['time of this turn', `${memory.seconds.toFixed(2)} s`, true, `${volumes.seconds.toFixed(2)} s`, false],
+  ['conversation', `${memory.memory_turns} de ${memory.db_turns} messages`, true, `${volumes.memory_turns} de ${volumes.db_turns} messages`, true],
+  ['cargados de SQLite al start', `${memory.rehydrated_from_db} messages`, true, `${volumes.rehydrated_from_db} messages`, true],
+  ['nota en una variable', memory.note ? 'ok' : 'perdida', Boolean(memory.note), volumes.note ? 'ok' : 'perdida', Boolean(volumes.note)],
+  ['archivo bajo /tmp', memory.scratch_file ? 'ok' : 'perdido', memory.scratch_file, volumes.scratch_file ? 'ok' : 'perdido', volumes.scratch_file],
+  ['edad del proceso', `${memory.process_age_s} s, mismo proceso`, true, `${volumes.process_age_s} s, proceso nuevo`, false],
+  ['tiempo de este turno', `${memory.seconds.toFixed(2)} s`, true, `${volumes.seconds.toFixed(2)} s`, false],
 ];
 
 module.exports = figure('fig-9-2', {
   height: 318,
-  title: 'What the agent holds on the first turn after a suspend, under each fidelity',
-  desc: `Two columns for the same agent on its first turn after a suspend, on the second x86 server guest. Under memory fidelity it holds ${memory.memory_turns} messages, its note, its file under /tmp, and the same process at ${memory.process_age_s} seconds of age, and the turn took ${memory.seconds.toFixed(2)} seconds. Under volumes fidelity it holds ${volumes.memory_turns} messages because it loaded ${volumes.rehydrated_from_db} from SQLite, it lost the note and the file, the process is ${volumes.process_age_s} seconds old, and the turn took ${volumes.seconds.toFixed(2)} seconds.`,
+  title: 'Qué retiene el agente en el primer turno tras un suspend, bajo cada fidelity',
+  desc: `Dos columnas para el mismo agente en su primer turno tras un suspend, en el segundo guest x86 server. Bajo memory fidelity retiene ${memory.memory_turns} messages, su nota, su archivo bajo /tmp, y el mismo proceso con ${memory.process_age_s} segundos de edad, y el turno tomó ${memory.seconds.toFixed(2)} segundos. Bajo volumes fidelity retiene ${volumes.memory_turns} messages porque cargó ${volumes.rehydrated_from_db} desde SQLite, perdió la nota y el archivo, el proceso tiene ${volumes.process_age_s} segundos, y el turno tomó ${volumes.seconds.toFixed(2)} segundos.`,
 }, f => {
   const left = 214;
   const right = 430;

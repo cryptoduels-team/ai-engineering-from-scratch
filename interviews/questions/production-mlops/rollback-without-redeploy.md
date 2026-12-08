@@ -16,50 +16,50 @@ related: [production-mlops/canary-gates-above-noise, production-mlops/shadow-mod
 updated: 2026-11-03
 ---
 
-Last quarter a bad model launch took three hours to undo, because the only way back was a new deployment. You own the release path now. Design it so that the next time, the way back takes seconds. Name the pieces and say what each one holds.
+El trimestre pasado un lanzamiento de modelo malo tomó tres horas en deshacerse, porque la única manera de volver era un deployment nuevo. Ahora tú posees el path de release. Diséñalo para que la próxima vez el camino de vuelta tome segundos. Nombra las piezas y di qué sostiene cada una.
 
-## Short answer
+## Respuesta corta
 
-Separate the policy from the model. Keep the traffic split in a feature flag that a configuration change flips, and keep the model in a registry under a pinned digest that never upgrades on its own. A rollback is then two actions: revert the flag, and point the pin at the previous digest, which also restores the prompt and template version pinned with that model. Nothing is rebuilt and nothing is redeployed.
+Separa la política del modelo. Mantén el split de tráfico en un feature flag que un cambio de configuración voltea, y mantén el modelo en un registry bajo un digest fijado que nunca se upgradea solo. Un rollback son entonces dos acciones: revierte el flag, y apunta el pin al digest anterior, lo que también restaura la versión de prompt y template fijada con ese modelo. Nada se reconstruye y nada se redeploya.
 
-## Full answer
+## Respuesta completa
 
-### Two things change in a launch
+### Dos cosas cambian en un lanzamiento
 
-1. **The policy.** Which share of traffic goes to which model. It lives in a feature-flag system, and a flip takes seconds.
-2. **The model.** The artifact itself. It lives in a registry with a content digest. A pinned digest does not move when a new build appears.
+1. **La política.** Qué porción de tráfico va a qué modelo. Vive en un sistema de feature flags, y un flip toma segundos.
+2. **El modelo.** El artifact en sí. Vive en un registry con un digest de contenido. Un digest fijado no se mueve cuando aparece un build nuevo.
 
-A deployment couples the two: to change the policy you ship a new build. The lesson's rule is blunt: if your stack needs a redeploy to roll back, fix that before you roll anything out.
+Un deployment acopla los dos: para cambiar la política envías un build nuevo. La regla de la lección es contundente: si tu stack necesita un redeploy para hacer rollback, arregla eso antes de lanzar nada.
 
-### The rollback
+### El rollback
 
-Revert the flag, set the pinned digest to the previous one, and restore the gate thresholds that went with it. The lesson puts the whole sequence at seconds, against hours for a redeploy. In its opening story, the redeploy took three hours and the flag flip would have taken 30 seconds.
+Revierte el flag, fija el digest fijado al anterior, y restaura los umbrales de puerta que venían con él. La lección sitúa la secuencia completa en segundos, contra horas para un redeploy. En su historia de apertura, el redeploy tomó tres horas y el flip del flag habría tomado 30 segundos.
 
-### The same flag runs the canary
+### El mismo flag corre el canary
 
-The canary share lives in the same flag: 1, 10, 25, 50, 75 and then 100 percent. A gate breach sets the share back to zero. That makes the halt and the rollback the same mechanism, so the path you rehearse on every rollout is the path you use in an incident.
+La porción del canary vive en el mismo flag: 1, 10, 25, 50, 75 y luego 100 por ciento. Una brecha de puerta pone la porción de vuelta a cero. Eso hace que la parada y el rollback sean el mismo mecanismo, así que el path que ensayas en cada rollout es el path que usas en un incidente.
 
-### The tooling shape
+### La shape del tooling
 
-A progressive delivery controller on the cluster shifts weights at the service mesh or the ingress. A model-serving platform can carry the canary split itself. A feature-flag service holds the policy. Pick one of each, and keep the old model deployed until the new one has held at 100 percent through the gates.
+Un controlador de progressive delivery en el cluster desplaza pesos en el service mesh o el ingress. Una plataforma de model-serving puede sostener el split de canary ella misma. Un servicio de feature flags sostiene la política. Escoge uno de cada, y mantén el modelo viejo deployado hasta que el nuevo haya llegado al 100 por ciento a través de las puertas.
 
-### Rehearse it
+### Ensáyalo
 
-The lesson's exercise asks for a rollback under 60 seconds end to end. Time it in staging on every release, and treat a slower result as a release blocker.
+El ejercicio de la lección pide un rollback bajo 60 segundos end to end. Mídelo en staging en cada release, y trata un resultado más lento como un release blocker.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why pin the model by digest and not by tag? Expected: a tag can move to a new build. A digest is immutable, so the rollback target is exactly the model that ran before.
-- **Level 2:** What else must revert together with the model? Expected: the gate thresholds, and any prompt or template version that shipped with the model.
-- **Level 3:** How do you know the path works before you need it? Expected: rehearse it in staging on every release and time it end to end, against a target such as the lesson's 60 seconds.
-- **Level 3:** The new model needs a new engine image. Does the flag still work? Expected: yes, when both images run side by side and the flag chooses between them. The old deployment stays alive until the new one has held at 100 percent.
+- **Nivel 2:** ¿Por qué fijar el modelo por digest y no por tag? Esperado: un tag puede moverse a un build nuevo. Un digest es inmutable, así que el objetivo de rollback es exactamente el modelo que corrió antes.
+- **Nivel 2:** ¿Qué más debe revertir junto con el modelo? Esperado: los umbrales de puerta, y cualquier versión de prompt o template que se haya enviado con el modelo.
+- **Nivel 3:** ¿Cómo sabes que el path funciona antes de necesitarlo? Esperado: ensáyalo en staging en cada release y mídelo end to end, contra un objetivo como los 60 segundos de la lección.
+- **Nivel 3:** El modelo nuevo necesita una imagen de engine nueva. ¿El flag aún funciona? Esperado: sí, cuando ambas imágenes corren lado a lado y el flag escoge entre ellas. El deployment viejo se queda vivo hasta que el nuevo haya llegado al 100 por ciento.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Roll back by redeploying the previous image." A redeploy takes hours, and the lesson's point is to separate the rollback from the deployment.
-- "Delete the old model a day after the launch." The old model must stay available until the canary has held at full traffic through every gate.
-- "A fast rollback makes the gates unnecessary." The gates decide when to roll back. The fast path only limits the damage once they fire.
+- "Haz rollback redeployando la imagen anterior." Un redeploy toma horas, y el punto de la lección es separar el rollback del deployment.
+- "Borra el modelo viejo un día después del lanzamiento." El modelo viejo debe quedar disponible hasta que el canary haya llegado a tráfico completo a través de cada puerta.
+- "Un rollback rápido hace innecesarias las puertas." Las puertas deciden cuándo hacer rollback. El path rápido solo limita el daño una vez que disparan.
 
-## Taught in
+## Enseñado en
 
-The [progressive delivery lesson](../../../phases/17-infrastructure-and-production/20-shadow-canary-progressive/) separates policy flags from model pins and makes the rollback a configuration change.
+La [lección de progressive delivery](../../../phases/17-infrastructure-and-production/20-shadow-canary-progressive/) separa los policy flags de los model pins y hace del rollback un cambio de configuración.

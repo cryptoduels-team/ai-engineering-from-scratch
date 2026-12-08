@@ -221,7 +221,7 @@ test('written fragments keep their bytes and stale fragments are removed', t => 
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) walk(full);
-        else out[path.relative(site, full)] = fs.readFileSync(full);
+        else out[path.relative(site, full).split(path.sep).join('/')] = fs.readFileSync(full);
       }
     };
     walk(path.join(site, 'lesson-code'));

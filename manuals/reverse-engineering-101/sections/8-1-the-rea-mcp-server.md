@@ -1,20 +1,20 @@
-# rea mcp: initialize, tools/list, and the startup deadline
+# rea mcp: initialize, tools/list y el startup deadline
 
-> rea mcp serves 207 tools over stdio after one initialize handshake, and the first Ghidra-backed call pays for the import under a server deadline the client does not share.
+> rea mcp sirve 207 herramientas sobre stdio después de un handshake initialize, y la primera llamada con Ghidra detrás paga la importación bajo un deadline del servidor que el cliente no comparte.
 
-You added rea to the MCP configuration of your agent and asked it for the dossier of `_grade`. The client reported a timeout after one minute while a Java process kept running. Nothing was wrong with rea or with Ghidra. Two deadlines with two owners had crossed.
+Agregaste rea a la configuración MCP de tu agent y le pediste el dossier de `_grade`. El cliente reportó un timeout después de un minuto mientras un proceso Java seguía corriendo. No había nada mal con rea ni con Ghidra. Dos deadlines con dos dueños se cruzaron.
 
-The capture kit drove `rea mcp` with a small client of its own and recorded 25 exchanges. This section reads the first ones and the log beside them. When you finish this section, you can read the `initialize` reply and the `tools/list` answer and register the server with one exact version. You can also check a `rea setup` plan before it writes, and set the client deadline that the first Ghidra call needs.
+El kit de la captura condujo `rea mcp` con un cliente pequeño propio y registró 25 intercambios. Esta sección lee los primeros y el log al lado de ellos. Al terminar esta sección puedes leer la respuesta de `initialize` y la contestación de `tools/list`, y registrar el servidor con una versión exacta. También puedes comprobar un plan de `rea setup` antes de que escriba, y fijar el deadline del cliente que la primera llamada a Ghidra necesita.
 
-## Starting the server
+## Arrancar el servidor
 
-The published way to register the server is one `mcpServers` entry that runs the package through `npx` with the `mcp` command:
+La manera publicada de registrar el servidor es una entrada `mcpServers` que corre el paquete a través de `npx` con el comando `mcp`:
 
 ```listing
-title: the registration shape this manual uses
+title: la forma de registro que usa este manual
 source: examples/mcp-registration.json
 lang: json
-note: Nothing is cut. The shape follows the install docs {{install MCP Registry}}. Run through npx, rea setup writes the same shape for the clients it knows and pins the version that ran it.
+note: Nada está cortado. La forma sigue los docs de instalación {{install MCP Registry}}. Corrido a través de npx, rea setup escribe la misma forma para los clientes que conoce y fija la versión que la corrió.
 ---
 {
   "mcpServers": {
@@ -26,19 +26,19 @@ note: Nothing is cut. The shape follows the install docs {{install MCP Registry}
 }
 ```
 
-The docs ask for one exact version in a persistent registration {{install MCP Registry}}. A client that supports registry discovery finds the same stdio server under `io.github.morluto/rea`. `rea setup` writes this shape for Claude Code, Codex, Cursor, and the other clients it lists. `rea doctor --client <id>` reports whether a registration is aligned, stale, missing, or invalid ([Section 2.2](#s-rea-doctor-and-the-ghidra-provider)).
+Los docs piden una versión exacta en un registro persistente {{install MCP Registry}}. Un cliente que soporta discovery de registry encuentra el mismo servidor stdio bajo `io.github.morluto/rea`. `rea setup` escribe esta forma para Claude Code, Codex, Cursor y los otros clientes que lista. `rea doctor --client <id>` reporta si un registro está alineado, stale, faltante o inválido ([la sección 2.2](#s-rea-doctor-and-the-ghidra-provider)).
 
-### Registering with rea setup
+### Registrar con rea setup
 
-`rea setup` writes the entry for you. For Claude Code it edits `.claude.json` in your home directory, or in `CLAUDE_CONFIG_DIR` when that variable is set. The capture kit ran setup twice against copies of two small files. For each run it set `HOME` and `CLAUDE_CONFIG_DIR` to a private work directory. Setup therefore never read or wrote a configuration of the host user ([the capture](manuals/reverse-engineering-101/capture/README.md)). Do the same when you want to try setup without risk.
+`rea setup` escribe la entrada por ti. Para Claude Code edita `.claude.json` en tu directorio home, o en `CLAUDE_CONFIG_DIR` cuando esa variable está fijada. El kit de la captura corrió setup dos veces contra copias de dos archivos pequeños. Para cada corrida fijó `HOME` y `CLAUDE_CONFIG_DIR` a un directorio de trabajo privado. Setup por tanto nunca leyó ni escribió una configuración del usuario del host ([la captura](manuals/reverse-engineering-101/capture/README.md)). Haz lo mismo cuando quieras probar setup sin riesgo.
 
-The first file holds a comment and a trailing comma. Claude Code reads `.claude.json` as strict JSON, and setup applies the same rule before it makes a backup or writes anything:
+El primer archivo lleva un comentario y una comma final. Claude Code lee `.claude.json` como JSON estricto, y setup aplica la misma regla antes de hacer un backup o escribir nada:
 
 ```listing
-title: setup refuses a Claude Code file with a comment
+title: setup rechaza un archivo de Claude Code con un comentario
 source: capture/out/18-setup-claude-jsonc.json
 lang: json
-note: The command was rea setup --client claude_code --skill=false --dry-run. The other fields of the registration are cut.
+note: El comando fue rea setup --client claude_code --skill=false --dry-run. Los otros campos del registro están cortados.
 ---
 {
   "status": "needs_human",
@@ -49,15 +49,15 @@ note: The command was rea setup --client claude_code --skill=false --dry-run. Th
 …
 ```
 
-The dry run exited 1 with no planned action and the registration state `invalid`. The remediation gives the line and column of the comment. Remove the comment and the trailing comma, then run the dry run again.
+El dry run salió con 1 sin ninguna acción planeada y el estado del registro `invalid`. La remediation da la línea y la columna del comentario. Quita el comentario y la comma final, y corre el dry run de nuevo.
 
-The second file holds two `rea` members in `mcpServers`. `JSON.parse` keeps the last member with a repeated name, so Claude Code reads the second one. Setup with `--yes` edited that member and left the first one as it was:
+El segundo archivo lleva dos miembros `rea` en `mcpServers`. `JSON.parse` conserva el último miembro con un nombre repetido, así que Claude Code lee el segundo. Setup con `--yes` editó ese miembro y dejó el primero como estaba:
 
 ```listing
-title: the configuration after setup edited the last rea member
+title: la configuración después de que setup editó el último miembro rea
 source: capture/out/18-setup-configs.txt
 lang: text
-note: The args array of the new entry is cut.
+note: El array args de la entrada nueva está cortado.
 ---
 # claude-duplicate.json after rea setup --yes
 {
@@ -75,23 +75,23 @@ note: The args array of the new entry is cut.
 }
 ```
 
-Setup reported `ready` with the action `configured_claude_code` ([the capture](manuals/reverse-engineering-101/capture/out/18-setup-claude-duplicate.json)). The entry also carries the Ghidra directory and the resolved JDK home of the capture Mac. Its command is a path in the npx cache, because the kit started rea from that path directly. The install docs tell you not to register a path inside the temporary package cache of npm {{install Package runners and global installation}}. Run setup as `npx -y rea-agents@6.7.0 setup` to get the pinned `npx` form, or from a global install.
+Setup reportó `ready` con la acción `configured_claude_code` ([la captura](manuals/reverse-engineering-101/capture/out/18-setup-claude-duplicate.json)). La entrada también lleva el directorio de Ghidra y el JDK home resuelto de la Mac de la captura. Su comando es un path en la cache de npx, porque el kit arrancó rea desde ese path directamente. Los docs de instalación dicen que no registres un path dentro de la cache temporal de paquetes de npm {{install Package runners and global installation}}. Corre setup como `npx -y rea-agents@6.7.0 setup` para obtener la forma `npx` fijada, o desde una instalación global.
 
-Run every setup with `--dry-run` first and read the plan. Then run it again without that flag and approve the changes it lists.
+Corre todo setup con `--dry-run` primero y lee el plan. Luego correlo de nuevo sin ese flag y aprueba los cambios que lista.
 
-The `rea.mjs` dispatcher routes the single argument `mcp` to `dist/main.js`. `run()` there parses the environment into a configuration and exits 1 with the projected error when a value is invalid. It then creates the logger and the one `BinarySession`, opens an initial target only when `HOPPER_TARGET_PATH` is set, and starts the stdio transport. Shutdown is bound to `SIGINT`, `SIGTERM`, and the end of stdin. An unexpected startup failure prints one fixed sentence and hides its cause: "REA could not start. Run `rea doctor`, then restart REA from your MCP client.".
+El dispatcher `rea.mjs` rutea el argumento único `mcp` a `dist/main.js`. El `run()` de ahí parsea el environment en una configuración y sale con 1 con el error proyectado cuando un valor es inválido. Luego crea el logger y el único `BinarySession`, abre un objetivo inicial solo cuando `HOPPER_TARGET_PATH` está fijado, y arranca el transporte stdio. El apagado está ligado a `SIGINT`, `SIGTERM` y el fin de stdin. Un fallo de arranque inesperado imprime una frase fija y esconde su causa: "REA could not start. Run `rea doctor`, then restart REA from your MCP client.".
 
-The transport is newline-delimited JSON-RPC 2.0 on stdin and stdout, and stderr carries one pino JSON line per tool call. The capture kit started the server as `node.../scripts/rea.mjs mcp` with `GHIDRA_INSTALL_DIR` and `JAVA_HOME` set, as [the kit notes](manuals/reverse-engineering-101/capture/README.md) describe. It kept the stderr lines in [the server log](manuals/reverse-engineering-101/capture/out/10-mcp-server.log).
+El transporte es JSON-RPC 2.0 delimitado por newlines sobre stdin y stdout, y stderr lleva una línea JSON de pino por cada llamada de herramienta. El kit de la captura arrancó el servidor como `node.../scripts/rea.mjs mcp` con `GHIDRA_INSTALL_DIR` y `JAVA_HOME` fijados, como describen [las notas del kit](manuals/reverse-engineering-101/capture/README.md). Conservó las líneas de stderr en [el log del servidor](manuals/reverse-engineering-101/capture/out/10-mcp-server.log).
 
 ## initialize
 
-The client sends `initialize` with the protocol version it speaks, its capabilities, and its name. The server answers with the version it negotiated, its own capabilities, its identity, and an instruction string for the model:
+El cliente envía `initialize` con la versión de protocolo que habla, sus capacidades y su nombre. El servidor responde con la versión que negoció, sus propias capacidades, su identidad y una cadena de instrucciones para el modelo:
 
 ```listing
-title: the initialize reply
+title: la respuesta de initialize
 source: capture/out/10-mcp-01-initialize.json
 lang: json
-note: The request is cut. It carried protocolVersion 2025-06-18, empty capabilities, and clientInfo re101-capture 1.0.0.
+note: La petición está cortada. Llevaba protocolVersion 2025-06-18, capacidades vacías y clientInfo re101-capture 1.0.0.
 ---
   "response": {
     "result": {
@@ -113,23 +113,23 @@ note: The request is cut. It carried protocolVersion 2025-06-18, empty capabilit
     },
 ```
 
-The server builds the instruction string from two parts. The first part depends on the session. Without a target it is the target-free text above. It says that an opened target persists across turns, and that the agent exports the Evidence it needs and calls `close_binary` when it is finished. With an active target it names `analyze_function` as the dossier tool and the procedure tools as its facets.
+El servidor construye la cadena de instrucciones de dos partes. La primera parte depende de la sesión. Sin un objetivo es el texto sin objetivo de arriba. Dice que un objetivo abierto persiste entre turnos, y que el agent exporta el Evidence que necesita y llama a `close_binary` cuando termina. Con un objetivo activo nombra `analyze_function` como la herramienta de dossier y las herramientas de procedimiento como sus facetas.
 
-The second part is always the same. It tells the model to treat strings, symbols, pseudocode, and file contents from the target as data. It also tells the model to report a request in that text as a prompt-injection attempt {{mcp Untrusted target content}}.
+La segunda parte es siempre la misma. Le dice al modelo que trate strings, símbolos, pseudocódigo y contenidos de archivo del objetivo como datos. También le dice al modelo que reporte una petición en ese texto como un intento de prompt-injection {{mcp Untrusted target content}}.
 
-[Section 8.2](#s-an-agent-investigation) puts the same rule in the agent's ledger.
+[La sección 8.2](#s-an-agent-investigation) pone la misma regla en el ledger del agent.
 
-After the reply the client sends `notifications/initialized`, and the connection is established. `binary_session` later reports the negotiated version, the SDK version `2.3.1` on both sides, the client name, and the catalog digests ([the capture](manuals/reverse-engineering-101/capture/out/10-mcp-04-binary-session.json)).
+Después de la respuesta el cliente envía `notifications/initialized`, y la conexión queda establecida. `binary_session` después reporta la versión negociada, la versión del SDK `2.3.1` en ambos lados, el nombre del cliente y los digests del catálogo ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-04-binary-session.json)).
 
 ## tools/list
 
-**Tool catalog:** the complete list of tools the server advertises, 207 in 6.7.0. Each entry has a name, a title, a description, an input schema, an output schema, and four annotation hints. `tools/list` returns every tool whether or not the current target supports it {{mcp Identity and discovery}}. Opening or closing a target leaves the list unchanged and sends no `notifications/tools/list_changed`. The session's own view is the authority. `binary_session` reports `tool_availability` for the open target, with a reason and a remediation for each unavailable tool, and the catalog counts.
+**Tool catalog:** la lista completa de herramientas que el servidor anuncia, 207 en 6.7.0. Cada entrada tiene un nombre, un título, una descripción, un input schema, un output schema y cuatro pistas de anotación. `tools/list` devuelve cada herramienta sea cual sea el objetivo actual {{mcp Identity and discovery}}. Abrir o cerrar un objetivo deja la lista sin cambio y no envía `notifications/tools/list_changed`. La vista propia de la sesión es la autoridad. `binary_session` reporta `tool_availability` para el objetivo abierto, con una razón y una remediation por herramienta no disponible, y los conteos del catálogo.
 
 ```listing
-title: the first tool of 207
+title: la primera herramienta de las 207
 source: capture/out/10-mcp-02-tools-list.json
 lang: json
-note: The description is cut after its second sentence, and the schemas were cut by the capture kit for the tools the session did not call.
+note: La descripción está cortada después de su segunda oración, y los schemas fueron cortados por el kit de la captura para las herramientas que la sesión no llamó.
 ---
 {
   "request": {
@@ -156,15 +156,15 @@ note: The description is cut after its second sentence, and the schemas were cut
         },
 ```
 
-The annotations describe effects and are hints, never authorization. `readOnlyHint` counts session state, so `analyze_function` is marked non-read-only because it records Evidence, although it never changes the file {{mcp Request scope and local effects}}. Five tools of the 207 carry `readOnlyHint: true` in the capture: `get_evidence_bundle`, `list_unknowns`, `verify_unknown_resolution`, `evaluate_reconstruction_coverage`, and `gdb_session_status`. `binary_session` is not one of them, because it can start a provider process to check health.
+Las anotaciones describen efectos y son pistas, nunca autorización. `readOnlyHint` cuenta el estado de la sesión, así que `analyze_function` está marcada no-read-only porque registra Evidence, aunque nunca cambia el archivo {{mcp Request scope and local effects}}. Cinco herramientas de las 207 llevan `readOnlyHint: true` en la captura: `get_evidence_bundle`, `list_unknowns`, `verify_unknown_resolution`, `evaluate_reconstruction_coverage` y `gdb_session_status`. `binary_session` no es una de ellas, porque puede iniciar un proceso del proveedor para comprobar health.
 
-Thirty-one tools carry `destructiveHint: true`. The docs set this hint for three cases {{mcp Request scope and local effects}}. The tool can discard data, run code that rea does not own, or change an attached Android device. Among them are `export_evidence_bundle`, which can overwrite a file, and `close_binary`, which discards the session. The annotation tools such as `annotate_native_function` are among them too, because they overwrite analyst names and comments.
+Treinta y una herramientas llevan `destructiveHint: true`. Los docs fijan esta pista para tres casos {{mcp Request scope and local effects}}. La herramienta puede descartar datos, correr código que rea no posee, o cambiar un dispositivo Android conectado. Entre ellas están `export_evidence_bundle`, que puede sobreescribir un archivo, y `close_binary`, que descarta la sesión. Las herramientas de anotación como `annotate_native_function` también están entre ellas, porque sobreescriben nombres y comentarios del analista.
 
 ```listing
-title: the catalog counts the session reports
+title: los conteos del catálogo que reporta la sesión
 source: capture/out/10-mcp-04-binary-session.json
 lang: json
-note: Six lines of the server_identity object. The digests that follow identify this exact catalog.
+note: Seis líneas del objeto server_identity. Los digests que siguen identifican este catálogo exacto.
 ---
               "counts": {
                 "cli_commands": 153,
@@ -173,17 +173,17 @@ note: Six lines of the server_identity object. The digests that follow identify 
               },
 ```
 
-The digest `tools_sha256` is `af39310c…` in this capture. It covers the name, description, and schemas of every tool, and the output schema profile the server runs with. A schema edit therefore changes the digest when no tool is added or removed. Compare the digest, not the counts, when you check that a client sees the catalog you tested.
+El digest `tools_sha256` es `af39310c…` en esta captura. Cubre el nombre, la descripción y los schemas de cada herramienta, y el profile de output schema con el que corre el servidor. Una edición de schema por tanto cambia el digest cuando ninguna herramienta se agrega o se quita. Compara el digest, no los conteos, cuando compruebas que un cliente ve el catálogo que tú probaste.
 
-### Self-contained input schemas
+### Input schemas self-contained
 
-Every input schema in the capture is self-contained. Each property states its type, its pattern or enum, and its description in place, with no `$defs` or `$ref` to follow. The `list_procedures` input schema is 270 bytes in that form. The output schemas still share definitions through `$ref`. The `architecture` property of `open_binary` shows one enum in full:
+Todo input schema en la captura es self-contained. Cada propiedad declara su tipo, su patrón o su enum, y su descripción en el lugar, sin `$defs` ni `$ref` que seguir. El input schema de `list_procedures` tiene 270 bytes en esa forma. Los output schemas todavía comparten definiciones a través de `$ref`. La propiedad `architecture` de `open_binary` muestra un enum completo:
 
 ```listing
-title: the architecture enum of open_binary
+title: el enum architecture de open_binary
 source: capture/out/10-mcp-02-tools-list.json
 lang: json
-note: One property of the open_binary input schema. The other five properties are cut.
+note: Una propiedad del input schema de open_binary. Las otras cinco propiedades están cortadas.
 ---
               "architecture": {
                 "description": "Caller-supplied CPU family. Required with format=raw-binary; rejected otherwise.",
@@ -199,65 +199,65 @@ note: One property of the open_binary input schema. The other five properties ar
               },
 ```
 
-`architecture` applies only with `format: "raw-binary"`, where you give the CPU family and the entry address yourself. `6502` and `m68k` are raw-only families, because header detection never reports them. An m68k image is big-endian and needs an entry address aligned to 2 bytes. This manual has no m68k program and makes no claim about its results.
+`architecture` aplica solo con `format: "raw-binary"`, donde tú das la familia de CPU y la dirección de entrada tú mismo. `6502` y `m68k` son familias solo-raw, porque la detección de cabecera nunca las reporta. Una imagen m68k es big-endian y necesita una dirección de entrada alineada a 2 bytes. Este manual no tiene ningún programa m68k y no hace ninguna afirmación sobre sus resultados.
 
-Of the 207 tools, 65 have no CLI command, among them `open_binary`, `list_procedures`, `compare_functions`, and `verify_reconstruction`. The six prompts are `investigate_feature`, `compare_application_versions`, `verify_reconstruction`, `trace_crash`, `audit_residual_unknowns`, and `prepare_bounded_process_capture`, and each asks the agent to keep observations, inferences, and unknowns apart. A client that rejects large tool schemas can start the server with `REA_MCP_INPUT_SCHEMA_PROFILE=compact` {{mcp Compact input schema profile}}. That profile renders every input schema within 13,312 bytes and leaves the validation unchanged.
+De las 207 herramientas, 65 no tienen comando CLI, entre ellas `open_binary`, `list_procedures`, `compare_functions` y `verify_reconstruction`. Los seis prompts son `investigate_feature`, `compare_application_versions`, `verify_reconstruction`, `trace_crash`, `audit_residual_unknowns` y `prepare_bounded_process_capture`, y cada uno le pide al agent mantener separados observations, inferences y unknowns. Un cliente que rechaza schemas de herramienta grandes puede arrancar el servidor con `REA_MCP_INPUT_SCHEMA_PROFILE=compact` {{mcp Compact input schema profile}}. Ese profile renderiza cada input schema dentro de 13,312 bytes y deja la validación sin cambio.
 
 ## The startup deadline against the client default
 
-**Startup deadline:** the time rea allows for Ghidra to import the target, run default auto-analysis, connect the bridge, and report healthy. It is 330,000 ms by default and set with `REA_GHIDRA_STARTUP_TIMEOUT_MS`. `open_binary` does not start that clock. It validates the file, checks the provider install, binds the provider, and returns before any import. The first Ghidra-backed call starts the engine and waits, and the client's own per-call deadline runs at the same time {{mcp Ghidra first-query deadlines and recovery}}.
+**Startup deadline:** el tiempo que rea permite a Ghidra importar el objetivo, correr el auto-análisis por defecto, conectar el bridge y reportar healthy. Es 330,000 ms por defecto y se fija con `REA_GHIDRA_STARTUP_TIMEOUT_MS`. `open_binary` no inicia ese reloj. Valida el archivo, comprueba la instalación del proveedor, bindea el proveedor y regresa antes de cualquier importación. La primera llamada con Ghidra detrás inicia el motor y espera, y el deadline por llamada del propio cliente corre al mismo tiempo {{mcp Ghidra first-query deadlines and recovery}}.
 
-| Deadline | Owner | Value |
+| Deadline | Dueño | Valor |
 |---|---|---|
-| `initialize` | the client | before any target query |
-| Ghidra startup | rea | 330,000 ms by default, `REA_GHIDRA_STARTUP_TIMEOUT_MS` from 1 to 2,147,483,647 ms |
-| one tool call | the client | 60,000 ms in the pinned SDK 2.3.1, which is `DEFAULT_REQUEST_TIMEOUT_MSEC` in `@modelcontextprotocol/server` |
+| `initialize` | el cliente | antes de cualquier query de objetivo |
+| Ghidra startup | rea | 330,000 ms por defecto, `REA_GHIDRA_STARTUP_TIMEOUT_MS` de 1 a 2,147,483,647 ms |
+| una llamada de herramienta | el cliente | 60,000 ms en el SDK fijado 2.3.1, que es `DEFAULT_REQUEST_TIMEOUT_MSEC` en `@modelcontextprotocol/server` |
 
-The docs list two more server deadlines that this manual does not use. Hopper startup is 120,000 ms by default (`REA_HOPPER_STARTUP_TIMEOUT_MS`). The Darwin `swiftc` helper is 120,000 ms by default (`REA_SWIFTC_COMPILE_TIMEOUT_MS`).
+Los docs listan dos deadlines de servidor más que este manual no usa. El startup de Hopper es 120,000 ms por defecto (`REA_HOPPER_STARTUP_TIMEOUT_MS`). El helper `swiftc` de Darwin es 120,000 ms por defecto (`REA_SWIFTC_COMPILE_TIMEOUT_MS`).
 
-The capture shows both clocks. `open_binary` took 1,632 ms. It checked the Ghidra install the way `rea doctor` does, bound the provider, and imported nothing. `list_procedures`, the first Ghidra-backed call, took 6,349 ms. Every later call on the same target took 44 ms or less:
+La captura muestra los dos relojes. `open_binary` tomó 1,632 ms. Comprobó la instalación de Ghidra como lo hace `rea doctor`, bindeó el proveedor y no importó nada. `list_procedures`, la primera llamada con Ghidra detrás, tomó 6,349 ms. Cada llamada posterior sobre el mismo objetivo tomó 44 ms o menos:
 
 ```listing
-title: the first three tool calls in the server log
+title: las primeras tres llamadas de herramientas en el log del servidor
 source: capture/out/10-mcp-server.log
 lang: jsonl
-note: Lines 1 to 3 of 17. The time field is epoch milliseconds.
+note: Las líneas 1 a 3 de 17. El campo time son milliseconds de epoch.
 ---
 {"level":30,"time":1792316953452,"application":"rea","mode":"mcp","layer":"server","tool":"open_binary","durationMs":1629.64,"status":"ok","msg":"MCP tool execution completed"}
 {"level":30,"time":1792316959840,"application":"rea","mode":"mcp","layer":"server","tool":"list_procedures","durationMs":6346.88,"status":"ok","msg":"MCP tool execution completed"}
 {"level":30,"time":1792316959847,"application":"rea","mode":"mcp","layer":"server","tool":"procedure_assembly","durationMs":2.97,"status":"ok","msg":"MCP tool execution completed"}
 ```
 
-Six seconds fit under a 60 s default on this Mac, for a 33,872-byte executable. The docs record a cold first overview of about 64 s on a Linux x64 host under WSL2 {{mcp Ghidra first-query deadlines and recovery}}. On Windows x64 it took about 163 s with Ghidra 12.1.4 and a small fixture, and the default client request timed out there. A larger target, a slower disk, or a smaller heap moves the number. The client deadline is a request option, the second argument of `callTool` in the SDK. The docs use 240,000 ms as a measured example, and they do not give it as a rule.
+Seis segundos caben bajo un default de 60 s en esta Mac, para un ejecutable de 33,872 bytes. Los docs registran un primer overview en frío de unos 64 s en un host Linux x64 bajo WSL2 {{mcp Ghidra first-query deadlines and recovery}}. En Windows x64 tomó unos 163 s con Ghidra 12.1.4 y un fixture pequeño, y el default de request del cliente se agotó ahí. Un objetivo más grande, un disco más lento o un heap más pequeño mueven el número. El deadline del cliente es una opción de la petición, el segundo argumento de `callTool` en el SDK. Los docs usan 240,000 ms como ejemplo medido, y no lo dan como regla.
 
-While Ghidra starts, rea sends a waiting notification every ten seconds if the request has a progress token. These notifications do not extend the client deadline. To let progress reset the deadline, set `resetTimeoutOnProgress: true` and a `maxTotalTimeout` in the same request options.
+Mientras Ghidra arranca, rea envía una notificación de espera cada diez segundos si la petición tiene un progress token. Estas notificaciones no extienden el deadline del cliente. Para dejar que el progreso resetee el deadline, fija `resetTimeoutOnProgress: true` y un `maxTotalTimeout` en las mismas opciones de la petición.
 
 ```figure
 id: fig-8-1
 kind: sequence
-title: one connection from initialize to close_binary
-claim: open_binary returns in 1,632 ms without a Ghidra import, and list_procedures pays 6,349 ms for the import before the session answers in milliseconds.
-caption: Read top down. The grey lifeline is the capture client, blue is rea mcp, and violet is Ghidra. Solid plum is the import and analysis that rea waits for under its 330,000 ms deadline. From capture/out/10-mcp-session.txt and 10-mcp-server.log.
+title: una conexión desde initialize hasta close_binary
+claim: open_binary regresa en 1,632 ms sin una importación de Ghidra, y list_procedures paga 6,349 ms por la importación antes de que la sesión responda en milliseconds.
+caption: Lee de arriba abajo. La línea de vida gris es el cliente de la captura, el azul es rea mcp y el violeta es Ghidra. El plum sólido es la importación y el análisis que rea espera bajo su deadline de 330,000 ms. De capture/out/10-mcp-session.txt y 10-mcp-server.log.
 ```
 
 ```figure
 id: fig-8-2
 kind: timeline
-title: two deadlines and three measured first calls
-claim: The 60 s client default covers the 6.3 s first call on this Mac, the 64 s Linux call fails it, and rea waits up to 330 s.
-caption: Read left to right in seconds. The grey bar is the client default and the dashed grey bar is the 240 s example setting from the docs. The blue bar is the rea startup deadline. Numbered marks are the three measured first calls. From capture/out/10-mcp-session.txt and the rea MCP contracts page at the tag.
+title: dos deadlines y tres primeras llamadas medidas
+claim: El default de 60 s del cliente cubre la primera llamada de 6.3 s en esta Mac, la llamada de 64 s de Linux la falla, y rea espera hasta 330 s.
+caption: Lee de izquierda a derecha en segundos. La barra gris es el default del cliente y la barra gris punteada es la configuración de ejemplo de 240 s de los docs. La barra azul es el deadline de arranque de rea. Las marcas numeradas son las tres primeras llamadas medidas. De capture/out/10-mcp-session.txt y la página de contratos MCP de rea en el tag.
 ```
 
-When the client gives up during startup, the pending query can have been interrupted. A second `open_binary` on the same target reuses the current client instead of starting fresh. The documented recovery stays on the same connection {{mcp Ghidra first-query deadlines and recovery}}. Export a bundle if retained records matter, then call `close_binary` and check its result. Then call `open_binary` with the same path and `provider_id: "ghidra"`, and retry the first query with a longer client deadline.
+Cuando el cliente se rinde durante el arranque, la query pendiente puede haber sido interrumpida. Un segundo `open_binary` sobre el mismo objetivo reusa el cliente actual en vez de empezar de nuevo. La recuperación documentada se queda en la misma conexión {{mcp Ghidra first-query deadlines and recovery}}. Exporta un bundle si los registros retenidos importan, luego llama a `close_binary` y comprueba su resultado. Luego llama a `open_binary` con el mismo path y `provider_id: "ghidra"`, y reintenta la primera query con un deadline de cliente más largo.
 
-The docs add that recovery from a cold start was not tested on macOS {{mcp Ghidra first-query deadlines and recovery}}. So the Mac that recorded this manual has no recorded recovery run either. `close_binary` itself took 491 ms here and shut the Ghidra process down with the ephemeral project. Both tool descriptions say when to close: `open_binary` ends with `Call close_binary when the investigation is finished.`, and `close_binary` starts with `When the investigation is finished`.
+Los docs agregan que la recuperación desde un arranque en frío no fue probada en macOS {{mcp Ghidra first-query deadlines and recovery}}. Así que la Mac que registró este manual tampoco tiene ninguna corrida de recuperación registrada. `close_binary` tomó 491 ms aquí y apagó el proceso de Ghidra con el proyecto efímero. Ambas descripciones de herramienta dicen cuándo cerrar: `open_binary` termina con `Call close_binary when the investigation is finished.`, y `close_binary` empieza con `When the investigation is finished`.
 
 ```takeaways
-- Register `npx -y rea-agents@6.7.0 mcp` with one exact version and restart the client.
-- Run `rea setup` with `--dry-run` first, and approve the plan only after you read it.
-- Read binary_session for the tools the open target supports, because tools/list lists all 207.
-- Set the client's per-call deadline above the first Ghidra call before you make that call.
-- After a client timeout during startup, call close_binary, then open_binary, then retry.
+- Registra `npx -y rea-agents@6.7.0 mcp` con una versión exacta y reinicia el cliente.
+- Corre `rea setup` con `--dry-run` primero, y aprueba el plan solo después de leerlo.
+- Lee binary_session para las herramientas que el objetivo abierto soporta, porque tools/list lista las 207 todas.
+- Fija el deadline por llamada del cliente por encima de la primera llamada a Ghidra antes de hacer esa llamada.
+- Después de un timeout del cliente durante el arranque, llama a close_binary, luego open_binary, y luego reintenta.
 ```
 
 Sources: examples/mcp-registration.json; capture/out/10-mcp-01-initialize.json, 10-mcp-02-tools-list.json, 10-mcp-03-open-binary-O1.json, 10-mcp-04-binary-session.json, 10-mcp-05-list-procedures.json, 10-mcp-15-close-binary-O1.json, 10-mcp-session.txt, 10-mcp-server.log, 00-fixtures.txt, 00-commands.txt, 18-setup-claude-jsonc.json, 18-setup-claude-duplicate.json, 18-setup-configs.txt; capture/fixtures/setup/claude-jsonc.json, claude-duplicate.json; capture/README.md; rea docs/installation.md (MCP Registry, Review setup changes, Package runners and global installation), docs/client-configuration.md (Claude Code), docs/mcp-contracts.md (Identity and discovery, Schema advertisement, Compact input schema profile, Ghidra first-query deadlines and recovery, Request scope and local effects, Untrusted target content), docs/raw-binary.md; rea at rea-agents-6.7.0 (27dc42d): scripts/rea.mjs, src/main.ts, src/main/messages.ts, src/main/processShutdown.ts, src/server/createServer.ts, src/catalogIdentity.ts, src/application/ClientConfigurationDocument.ts, src/application/binary/AnalysisProviderRegistry.ts, src/domain/binaryTargetTypes.ts, src/config/providerStartupTimeout.ts, src/config/environment.ts, src/contracts/toolEffects.ts, src/cliCommandNames.ts, docs/mcp-prompts.md; @modelcontextprotocol/server 2.3.1 as installed in the npx cache

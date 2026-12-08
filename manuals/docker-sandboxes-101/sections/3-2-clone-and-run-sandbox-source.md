@@ -1,30 +1,30 @@
-# --clone and /run/sandbox/source
+# --clone y /run/sandbox/source
 
-> Bind mode gives the agent your files, `:ro` and mountless modes give it less, and `--clone` gives it a private clone whose commits come back through a git remote.
+> El modo bind le da al agente tus archivos, los modos `:ro` y mountless le dan menos, y `--clone` le da un clon privado cuyos commits regresan por un git remote.
 
-You let an agent work on a repository overnight. In the morning `git diff` is clean, and a new file sits in `.git/hooks/pre-commit`, where no diff ever shows it. The three workspace modes decide how much of your tree the agent can write. With `--clone` it can write none of it.
+Dejaste a un agente trabajar en un repositorio toda la noche. En la mañana `git diff` está limpio, y un archivo nuevo se posa en `.git/hooks/pre-commit`, donde ningún diff lo muestra nunca. Los tres modos de workspace deciden cuánto de tu árbol puede escribir el agente. Con `--clone` puede no escribir ninguno.
 
-When you finish this section, you can pick a workspace mode for a repository and fetch an agent's commits out of a clone-mode sandbox.
+Al terminar esta sección puedes elegir un modo de workspace para un repositorio y traer los commits de un agente desde una sandbox en modo clone.
 
-## Three workspace modes
+## Tres modos de workspace
 
-**Direct mount:** the workspace path mounted inside the VM at the same absolute path, read-write {{help-sbx sbx create claude}}. In `m101-demo` the agent's `pwd` is `$CAPTURE/fixtures/repo`, the same string as on the host. `git log` lists the host commits `c7dfd56 second` and `086df68 first` ([the capture](manuals/docker-sandboxes-101/capture/out/04-workspace.txt)).
+**Mount directo:** el path del workspace montado dentro de la VM en la misma ruta absoluta, lectura y escritura {{help-sbx sbx create claude}}. En `m101-demo`, el `pwd` del agente es `$CAPTURE/fixtures/repo`, la misma cadena que en el host. `git log` lista los commits del host `c7dfd56 second` y `086df68 first` ([la captura](manuals/docker-sandboxes-101/capture/out/04-workspace.txt)).
 
-The mount is virtiofs, as [the microVM boundary](#s-sbx-diagnose-and-the-microvm-boundary) showed, and the file synchronization of the legacy plugin is gone ([conflict C5](#s-ref-sources-and-the-conflicts-register)). Extra paths follow the first one, and `:ro` makes one read-only. A read-only argument can name a single file. That keeps one path out of reach in a workspace that the sandbox can otherwise write {{help-sbx sbx create claude}}.
+El mount es virtiofs, como mostró [el límite de la microVM](#s-sbx-diagnose-and-the-microvm-boundary), y la sincronización de archivos del plugin heredado desapareció ([el conflicto C5](#s-ref-sources-and-the-conflicts-register)). Las rutas extra siguen a la primera, y `:ro` hace una de solo lectura. Un argumento de solo lectura puede nombrar un solo archivo. Eso mantiene un path fuera de alcance en un workspace que la sandbox puede escribir por lo demás {{help-sbx sbx create claude}}.
 
-**Mountless:** no path on `sbx create`, so the VM has no host bind mount. The agent works in the template's working directory, `/home/agent/workspace` for Docker's templates {{docs-sbx Workspace isolation}}. `m101-policy` was created that way, and `sbx create` printed `workspace none · no workspace bind mount` ([the capture](manuals/docker-sandboxes-101/capture/out/09-create.txt)). `sbx run` without a path mounts the current directory instead, which [sbx run, create, stop, and rm](#s-sbx-run-create-stop-and-rm) warns about.
+**Mountless:** sin path en `sbx create`, así que la VM no tiene bind mount del host. El agente trabaja en el directorio de trabajo de la plantilla, `/home/agent/workspace` en las plantillas de Docker {{docs-sbx Workspace isolation}}. `m101-policy` se creó así, y `sbx create` imprimió `workspace none · no workspace bind mount` ([la captura](manuals/docker-sandboxes-101/capture/out/09-create.txt)). `sbx run` sin un path monta el directorio actual en su lugar, de lo que advierte [sbx run, create, stop y rm](#s-sbx-run-create-stop-and-rm).
 
-Direct mode needs a review step. The docs list what the agent can edit, such as Git hooks, CI configuration, `package.json` scripts, and `.claude/settings.json`. They warn that hooks do not show up in `git diff` {{docs-sbx Workspace isolation}}. A Docker Captain described this covert channel on 2026-05-26, and it is the reason clone mode exists {{blog 2026-05-26 B16}}.
+El modo directo necesita un paso de revisión. Las docs listan lo que el agente puede editar, como hooks de Git, configuración de CI, scripts de `package.json` y `.claude/settings.json`. Advierten que los hooks no aparecen en `git diff` {{docs-sbx Workspace isolation}}. Un Docker Captain describió este canal encubierto el 2026-05-26, y es la razón de que exista el modo clone {{blog 2026-05-26 B16}}.
 
-## Clone mode
+## Modo clone
 
-**--clone:** a flag at creation that runs the agent on a private clone of the host Git repository inside the container. The host repository is mounted read-only {{help-sbx sbx create}}. It replaced `--branch` in v0.31.0, and `--branch` now fails with `--branch is no longer supported; use --clone instead` {{rel-sbx v0.31.0}} ([conflict C6](#s-ref-sources-and-the-conflicts-register)). The flag is a no-op when you re-attach to an existing clone-mode sandbox {{help-sbx sbx run}}. The capture created `m101-clone` with it:
+**--clone:** una flag en la creación que ejecuta al agente sobre un clon privado del repositorio Git del host dentro del contenedor. El repositorio del host se monta solo lectura {{help-sbx sbx create}}. Reemplazó a `--branch` en v0.31.0, y `--branch` ahora falla con `--branch is no longer supported; use --clone instead` {{rel-sbx v0.31.0}} ([el conflicto C6](#s-ref-sources-and-the-conflicts-register)). La flag es un no-op cuando te re-conectas a una sandbox existente en modo clone {{help-sbx sbx run}}. La captura creó `m101-clone` con ella:
 
 ```listing
-title: creating a clone-mode sandbox
+title: crear una sandbox en modo clone
 source: capture/out/08-clone-create.txt
 lang: text
-note: The image pull and the second sbx ls row are cut.
+note: El pull de la imagen y la segunda fila del sbx ls se cortan.
 ---
 $ sbx create --clone shell $CAPTURE/fixtures/repo-clone --name m101-clone
 ✓ Git repository detected: $CAPTURE/fixtures/repo-clone
@@ -38,17 +38,17 @@ SANDBOX      AGENT   STATUS    PORTS                        WORKSPACE
 m101-clone   shell   running   127.0.0.1:<port>->9418/tcp4   $CAPTURE/fixtures/repo-clone
 ```
 
-Inside, three facts stand out ([the capture](manuals/docker-sandboxes-101/capture/out/08-clone-inside.txt)). The clone sits at the same path, `$CAPTURE/fixtures/repo-clone`, on `/dev/vde`, an ext4 volume, and its `origin` is `/run/sandbox/source`. The source mount is `host on /run/sandbox/source type virtiofs (ro,nosuid,nodev,relatime)`, and `touch /run/sandbox/source/x` fails with `Read-only file system`. A commit made inside, `81e11df from sandbox`, cannot be pushed to `origin` either: `git push` ends with `remote unpack failed: unable to create temporary object directory` ([the capture](manuals/docker-sandboxes-101/capture/out/08-clone-commit.txt)). The docs name the limit: clone mode keeps the agent from changing your host repository {{docs-sbx Clone mode}}. Reading it is still possible, so an untracked `.env` under the repository is readable inside.
+Dentro, tres hechos destacan ([la captura](manuals/docker-sandboxes-101/capture/out/08-clone-inside.txt)). El clon se sienta en la misma ruta, `$CAPTURE/fixtures/repo-clone`, en `/dev/vde`, un volumen ext4, y su `origin` es `/run/sandbox/source`. El mount de origen es `host on /run/sandbox/source type virtiofs (ro,nosuid,nodev,relatime)`, y `touch /run/sandbox/source/x` falla con `Read-only file system`. Un commit hecho dentro, `81e11df from sandbox`, tampoco se puede empujar a `origin`: `git push` termina con `remote unpack failed: unable to create temporary object directory` ([la captura](manuals/docker-sandboxes-101/capture/out/08-clone-commit.txt)). Las docs nombran el límite: el modo clone evita que el agente cambie tu repositorio del host {{docs-sbx Clone mode}}. Leerlo sigue siendo posible, así que un `.env` sin seguimiento bajo el repositorio se puede leer dentro.
 
-## Getting commits back
+## Recuperar los commits
 
-The git-daemon in the VM listens on 9418, and sbx publishes it on a loopback port. The CLI then writes a remote into the host repository's `.git/config`:
+El git-daemon en la VM escucha en 9418, y sbx lo publica en un puerto de loopback. La CLI luego escribe un remote en el `.git/config` del repositorio del host:
 
 ```listing
-title: the sandbox remote on the host, before and after a fetch
+title: el remote de la sandbox en el host, antes y después de un fetch
 source: capture/out/08-clone-host.txt
 lang: text
-note: The core.* config lines, the ls-remote output, and the fetch warning are cut.
+note: Las líneas de configuración core.*, la salida de ls-remote y la advertencia del fetch se cortan.
 ---
 $ git -C $CAPTURE/fixtures/repo-clone remote -v
 sandbox-m101-clone	git://127.0.0.1:<port>/repo-clone (fetch)
@@ -67,23 +67,23 @@ c7dfd56 second
 086df68 first
 ```
 
-Two fetch refspecs mean one fetch updates two places: `refs/remotes/sandbox-m101-clone/main` and `refs/sandboxes/m101-clone/main`. `sbx rm` removes the remote and the daemon and prints the recovery command `git branch <local-name> refs/sandboxes/m101-clone/<branch>`. In the capture, `refs/sandboxes/m101-clone/main` survived the removal ([the capture](manuals/docker-sandboxes-101/capture/out/08-clone-rm.txt)). `sbx stop` stops the daemon, and a restart assigns a new port and rewrites the remote URL {{docs-sbx Use Git with sandboxes}}. The `/root/.config/git/attributes` warning in the fetch output comes from the daemon's user inside the VM and changes nothing. `sbx kit add` keeps the clone on a named workspace volume {{help-sbx sbx kit add}}, which is the ext4 device above, and `sbx rm` cleans up the Git worktrees {{help-sbx sbx rm}}.
+Dos refspecs de fetch significan que un fetch actualiza dos lugares: `refs/remotes/sandbox-m101-clone/main` y `refs/sandboxes/m101-clone/main`. `sbx rm` elimina el remote y el daemon, e imprime el comando de recuperación `git branch <local-name> refs/sandboxes/m101-clone/<branch>`. En la captura, `refs/sandboxes/m101-clone/main` sobrevivió a la eliminación ([la captura](manuals/docker-sandboxes-101/capture/out/08-clone-rm.txt)). `sbx stop` detiene el daemon, y un reinicio asigna un puerto nuevo y reescribe la URL del remote {{docs-sbx Use Git with sandboxes}}. La advertencia de `/root/.config/git/attributes` en la salida del fetch viene del usuario del daemon dentro de la VM y no cambia nada. `sbx kit add` mantiene el clon en un volumen de workspace con nombre {{help-sbx sbx kit add}}, que es el device ext4 de arriba, y `sbx rm` limpia los worktrees de Git {{help-sbx sbx rm}}.
 
-[Figure](#fig-3-2) follows one commit from the clone to the host refs.
+[La figura](#fig-3-2) sigue un commit desde el clon hasta los refs del host.
 
 ```figure
 id: fig-3-2
 kind: flow
-title: one commit from the clone to the host
-claim: The host repository enters the VM read-only at /run/sandbox/source, the agent commits to a private clone, and git-daemon serves that clone back as a host remote.
-caption: Read from the host repository across to the clone and back down to the host refs. Solid teal arrows are the fetch that writes two refs. The dashed rose arrow is the push that the read-only mount refuses. From capture/out/08-clone-inside.txt, 08-clone-commit.txt, and 08-clone-host.txt.
+title: un commit desde el clon hasta el host
+claim: El repositorio del host entra a la VM solo lectura en /run/sandbox/source, el agente hace commits a un clon privado, y git-daemon sirve ese clon de vuelta como un remote del host.
+caption: Lee desde el repositorio del host hacia el clon y de vuelta hacia abajo hasta los refs del host. Las flechas teal sólidas son el fetch que escribe dos refs. La flecha rose discontinua es el push que el mount de solo lectura rechaza. De capture/out/08-clone-inside.txt, 08-clone-commit.txt y 08-clone-host.txt.
 ```
 
 ```takeaways
-- Use `--clone` for any agent you would not trust with `.git/hooks` and build scripts.
-- Decide the mode at `sbx create`, because `--clone` cannot be added to an existing sandbox.
-- Fetch `sandbox-<name>` before `sbx rm`, or recover branches from `refs/sandboxes/<name>/*`.
-- Keep `.env` out of a cloned repository, because the read-only mount still exposes it.
+- Usa `--clone` para cualquier agente al que no confiarías `.git/hooks` y scripts de build.
+- Decide el modo en `sbx create`, porque `--clone` no se le puede agregar a una sandbox existente.
+- Haz fetch de `sandbox-<name>` antes de `sbx rm`, o recupera ramas desde `refs/sandboxes/<name>/*`.
+- Mantén `.env` fuera de un repositorio clonado, porque el mount de solo lectura aún lo expone.
 ```
 
 Sources: help-sbx sbx create, sbx create claude, sbx run, sbx rm, sbx kit add (research/sources/help-sbx.md); docs-sbx Isolation layers, Architecture, Use Git with sandboxes, Usage (research/sources/docs-sandboxes.md); rel-sbx v0.31.0 (research/sources/sbx-releases.md); research/conflicts-register.md rows C5, C6; blog B16 (2026-05-26) from research/plan.md; capture/out/04-workspace.txt, 08-clone-create.txt, 08-clone-inside.txt, 08-clone-commit.txt, 08-clone-host.txt, 08-clone-rm.txt, 09-create.txt

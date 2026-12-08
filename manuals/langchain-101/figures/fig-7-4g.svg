@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 490" role="img" aria-labelledby="fig-7-4g-title fig-7-4g-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-7-4g-title">Claude Haiku 5.5 with the eval tool, with and without a prompt that asks for it</title>
-  <desc id="fig-7-4g-desc">Two strips of the 39 chain and sql tasks, one square per task, show which runs called the eval tool: 0 runs without the prompt and 12 runs with it. Every task passed in both arms. Below, paired bars compare model calls, prompt tokens, output tokens, dollars, eval calls and eval errors of the two arms: 173 and 187 calls, and $0.028 and $0.038.</desc>
-  <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">EACH SQUARE IS ONE TASK</text>
-  <text x="620" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">39 TASKS, ALL PASSED</text>
+  <title id="fig-7-4g-title">Claude Haiku 5.5 con la eval tool, con y sin un prompt que la pide</title>
+  <desc id="fig-7-4g-desc">Dos tiras de las 39 tasks de chain y sql, un cuadrado por task, muestran qué runs llamaron a la eval tool: 0 runs sin el prompt y 12 runs con él. Todas las tasks pasaron en ambos brazos. Abajo, barras pareadas comparan model calls, prompt tokens, output tokens, dólares, eval calls y errores de eval de los dos brazos: 173 y 187 calls, y $0.028 y $0.038.</desc>
+  <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">CADA CUADRADO ES UNA TASK</text>
+  <text x="620" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">39 TASKS, TODAS PASARON</text>
   <line x1="20" y1="32" x2="620" y2="32" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
-  <text x="20" y="64" font-size="11" font-weight="700" fill="var(--m-green-ink, #336b40)">eval tool, plain prompt: 0 of 39 runs called eval</text>
+  <text x="20" y="64" font-size="11" font-weight="700" fill="var(--m-green-ink, #336b40)">eval tool, prompt plain: 0 de 39 runs llamaron eval</text>
   <rect x="20" y="70" width="11" height="11" fill="var(--m-green-fill, #e5f0e4)" stroke="var(--m-green-ink, #336b40)" stroke-width="0.8"/>
   <rect x="34.4" y="70" width="11" height="11" fill="var(--m-green-fill, #e5f0e4)" stroke="var(--m-green-ink, #336b40)" stroke-width="0.8"/>
   <rect x="48.8" y="70" width="11" height="11" fill="var(--m-green-fill, #e5f0e4)" stroke="var(--m-green-ink, #336b40)" stroke-width="0.8"/>
@@ -47,7 +47,7 @@
   <rect x="567.2" y="70" width="11" height="11" fill="var(--m-green-fill, #e5f0e4)" stroke="var(--m-green-ink, #336b40)" stroke-width="0.8"/>
   </g>
   <g data-beat="2"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/>
-  <text x="20" y="114" font-size="11" font-weight="700" fill="var(--m-indigo-ink, #4b4f9e)">eval tool, prompt asks for it: 12 of 39 runs called eval</text>
+  <text x="20" y="114" font-size="11" font-weight="700" fill="var(--m-indigo-ink, #4b4f9e)">eval tool, el prompt la pide: 12 de 39 runs llamaron eval</text>
   <rect x="20" y="120" width="11" height="11" fill="var(--m-indigo-fill, #e9e9f6)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="0.8"/>
   <rect x="34.4" y="120" width="11" height="11" fill="var(--m-indigo-fill, #e9e9f6)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="0.8"/>
   <rect x="48.8" y="120" width="11" height="11" fill="var(--m-indigo-fill, #e9e9f6)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="0.8"/>
@@ -88,8 +88,8 @@
   <rect x="552.8" y="120" width="11" height="11" fill="var(--m-indigo-fill, #e9e9f6)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="0.8"/>
   <rect x="567.2" y="120" width="11" height="11" fill="var(--m-indigo-fill, #e9e9f6)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="0.8"/>
   </g>
-  <text x="20" y="152" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Dark square: the run called eval. Pale square: it used the task tools directly.</text>
-  <text x="20" y="180" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">TWO ARMS, SAME 39 TASKS</text>
+  <text x="20" y="152" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cuadrado oscuro: la run llamó a eval. Cuadrado pálido: usó las tools de la task directamente.</text>
+  <text x="20" y="180" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">DOS BRAZOS, MISMAS 39 TASKS</text>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <text x="20" y="205" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">model calls</text>
   <rect x="150" y="188" width="277.54" height="11" fill="var(--m-green-ink, #336b40)"/>
@@ -112,7 +112,7 @@
   <text x="458" y="296" font-size="11" font-weight="700" fill="var(--m-ink, #1a1a1a)">26.2k</text>
   </g>
   <g data-beat="2"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/>
-  <text x="20" y="331" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">dollars</text>
+  <text x="20" y="331" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">dólares</text>
   <rect x="150" y="314" width="224.33" height="11" fill="var(--m-green-ink, #336b40)"/>
   <text x="382.33" y="323" font-size="11" font-weight="700" fill="var(--m-ink, #1a1a1a)">$0.028</text>
   <rect x="150" y="329" width="300" height="11" fill="var(--m-indigo-ink, #4b4f9e)"/>
@@ -126,11 +126,11 @@
   <text x="458" y="380" font-size="11" font-weight="700" fill="var(--m-ink, #1a1a1a)">42</text>
   </g>
   <g data-beat="2"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/>
-  <text x="20" y="415" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">eval errors</text>
+  <text x="20" y="415" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">errores de eval</text>
   <line x1="150" y1="398" x2="150" y2="409" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
   <text x="158" y="407" font-size="11" font-weight="700" fill="var(--m-ink, #1a1a1a)">0</text>
   <rect x="150" y="413" width="300" height="11" fill="var(--m-indigo-ink, #4b4f9e)"/>
   <text x="458" y="422" font-size="11" font-weight="700" fill="var(--m-ink, #1a1a1a)">3</text>
   </g>
-  <text x="20" y="442" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Green is the plain prompt and indigo is the prompt that asks for eval.</text>
+  <text x="20" y="442" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Verde es el prompt plain y índigo es el prompt que pide eval.</text>
 </svg>

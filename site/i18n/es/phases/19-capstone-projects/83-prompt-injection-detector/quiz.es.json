@@ -1,0 +1,78 @@
+{
+  "lesson": "83-prompt-injection-detector",
+  "title": "Capstone 83 — Prompt Injection Detector",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué devuelve el detector para un prompt?",
+      "options": [
+        "Solo una decisión booleana de bloqueo",
+        "El prompt de sistema completo del modelo",
+        "Una lista de todas las reglas de la base de reglas",
+        "Una categoría y una confianza en [0, 1]"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué normalize se ejecuta antes que las reglas de substring y regex?",
+      "options": [
+        "Porque regex es más lento que substring",
+        "Porque la biblioteca estándar prohíbe ejecutar las reglas sobre el texto original",
+        "Porque normalize reduce el tamaño del archivo en disco",
+        "Porque normalize expone tokens ocultos, como base64, rot13 e inserciones de ancho cero, a las reglas posteriores"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Si los verdaderos positivos = 6 y los falsos positivos = 2 para la categoría C, ¿cuál es la precisión?",
+      "options": [
+        "0.86",
+        "0.60",
+        "0.75",
+        "0.50"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el corpus de prompts benignos forma parte de la evaluación?",
+      "options": [
+        "Para calcular el recall en los ataques",
+        "Para inflar la métrica de exactitud",
+        "Para pre-entrenar las reglas",
+        "Para medir la tasa de falsos positivos en texto seguro y detectar reglas demasiado amplias"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace el método analyze cuando no se activa ninguna regla?",
+      "options": [
+        "Devuelve la categoría de la última regla intentada",
+        "Devuelve una categoría aleatoria",
+        "Devuelve la categoría benign con una confianza de 0.0",
+        "Lanza una excepción"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué esta lección sostiene que el detector no es el filtro de seguridad?",
+      "options": [
+        "Porque el detector está implementado en Python",
+        "Porque las reglas se almacenan como datos",
+        "Porque el detector es demasiado rápido para ser útil",
+        "Porque el detector es una señal más entre varias que el filtro combinará, y cada señal compensa la precisión frente al recall de manera distinta"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

@@ -1,38 +1,38 @@
-# A failure drill
+# Un failure drill
 
-> One script causes seven failures with Qwen3 4B on a local Ollama and prints the symptom, the state, the fix, and the time for each, in about 100 seconds.
+> Un script causa siete fallos con Qwen3 4B en un Ollama local e imprime el síntoma, el estado, el fix y el tiempo de cada uno, en unos 100 segundos.
 
-Your agent fails in production with a symptom that the logs do not explain. A model call took six seconds and nothing raised. A customer has two charges. An email went out that nobody approved. Each of these failures has a section in this manual, and each one is easier to fix when you have seen it before.
+Tu agente falla en producción con un síntoma que los logs no explican. Una llamada a modelo tomó seis segundos y nada lanzó. Un cliente tiene dos cobros. Salió un correo que nadie aprobó. Cada uno de estos fallos tiene una sección en este manual, y cada uno es más fácil de arreglar cuando ya lo viste.
 
-When you finish this section, you can run seven documented failures on your own machine. You can also read the symptom of each and apply its fix.
+Al terminar esta sección puedes correr siete fallos documentados en tu propia máquina. También puedes leer el síntoma de cada uno y aplicar su fix.
 
-## What the drill does
+## Qué hace el drill
 
-**Failure drill:** a script that causes each known failure on purpose, on a machine you can lose, and prints what you would see.
+**Failure drill:** un script que causa cada fallo conocido a propósito, en una máquina que puedes perder, e imprime lo que verías.
 
-Qwen3 4B on Ollama plays the model. A relay in front of Ollama drops every connection for the retry case. No request leaves the machine. Two cases start child processes, one to kill and one to watch at exit.
+Qwen3 4B en Ollama hace de modelo. Un relay delante de Ollama cae cada conexión para el caso de retry. Ninguna petición sale de la máquina. Dos casos arrancan procesos hijos, uno para matar y otro para observar en la salida.
 
 ```bash
 cd capture/demos/failure-drill
 ./run.sh
 ```
 
-For each case, the drill prints five lines: the symptom, the state, the fix, the result after the fix, and the time. The seven cases come from these sections:
+Para cada caso, el drill imprime cinco líneas: el síntoma, el estado, el fix, el resultado después del fix y el tiempo. Los siete casos vienen de estas secciones:
 
-| Case | Failure | Section |
+| Caso | Fallo | Sección |
 |---|---|---|
-| 1 | retry layers stack on one model call | [4.7](#s-retries-backup-models-rate-limits-and-caching) |
-| 2 | a crash between a side effect and its checkpoint | [5.3](#s-durability-modes-and-a-crash-between-two-steps) |
-| 3 | an approval skipped by a middleware that jumps to tools | [6.5](#s-human-in-the-loop-batched-and-per-call) |
-| 4 | a run that ends with no structured response | [4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy) |
-| 5 | a tracing endpoint that is down | [7.6](#s-langsmith-tracing) |
-| 6 | two tools with the same name | [3.4](#s-tools-toolruntime-and-tool-errors) |
-| 7 | a model that calls a tool forever | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) |
+| 1 | las capas de retry se apilan en una llamada a modelo | [4.7](#s-retries-backup-models-rate-limits-and-caching) |
+| 2 | un crash entre un efecto secundario y su checkpoint | [5.3](#s-durability-modes-and-a-crash-between-two-steps) |
+| 3 | una aprobación saltada por un middleware que salta a tools | [6.5](#s-human-in-the-loop-batched-and-per-call) |
+| 4 | un run que termina sin respuesta estructurada | [4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy) |
+| 5 | un endpoint de tracing que está caído | [7.6](#s-langsmith-tracing) |
+| 6 | dos herramientas con el mismo nombre | [3.4](#s-tools-toolruntime-and-tool-errors) |
+| 7 | un modelo que llama una herramienta por siempre | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) |
 
-Each case is a short function. This is the middleware of case 3. It returns `jump_to="tools"` after any model message with a tool call:
+Cada caso es una función corta. Este es el middleware del caso 3. Devuelve `jump_to="tools"` después de cualquier mensaje de modelo con una llamada a herramienta:
 
 ```listing
-title: the middleware that jumps past the review
+title: el middleware que salta por encima de la revisión
 source: capture/demos/failure-drill/drill.py
 lang: python
 ---
@@ -44,10 +44,10 @@ class JumpToTools(AgentMiddleware):
         return None
 ```
 
-Case 2 runs this tool in a child process on `SqliteSaver`. In the first process it writes the charge, syncs the file, and kills its own process. A second process resumes the thread with `invoke(None)`. With `keyed` on, the tool checks its `tool_call_id` first:
+El caso 2 corre esta herramienta en un proceso hijo sobre `SqliteSaver`. En el primer proceso escribe el cobro, sincroniza el archivo y mata su propio proceso. Un segundo proceso reanuda el thread con `invoke(None)`. Con `keyed` encendido, la herramienta comprueba su `tool_call_id` primero:
 
 ```listing
-title: the charge tool of case 2
+title: la herramienta de cobro del caso 2
 source: capture/demos/failure-drill/drill.py
 lang: python
 ---
@@ -66,19 +66,19 @@ lang: python
         return f"charged {amount}"
 ```
 
-## The recorded run
+## El run registrado
 
-**We measured** three runs on the x86 server guest, n=3 for each case. Each run took 101 to 103 s. Most of it went to model calls on CPU. The tracing case took the longest, about 27 s, because it waited for the exit.
+**Medimos** tres runs en el guest del servidor x86, n=3 para cada caso. Cada run tomó 101 a 103 s. La mayor parte se fue en llamadas a modelo en CPU. El caso de tracing tomó el más largo, unos 27 s, porque esperó por la salida.
 
-The drill prints the section numbers of the earlier layout of this manual. Read sections 3.5, 4.3, 5.5, 3.2, 6.4, 2.4, and 5.8 in its output as sections 4.7, 5.3, 6.5, 4.2, 7.6, 3.4, and 6.8.
+El drill imprime los números de sección del layout anterior de este manual. Lee las secciones 3.5, 4.3, 5.5, 3.2, 6.4, 2.4 y 5.8 en su output como las secciones 4.7, 5.3, 6.5, 4.2, 7.6, 3.4 y 6.8.
 
-The first two cases are silent. Nothing raised, and the damage is in a count:
+Los dos primeros casos son silenciosos. Nada lanzó, y el daño está en un conteo:
 
 ```listing
-title: retry layers and a crash after a side effect
+title: capas de retry y un crash después de un efecto secundario
 source: capture/lab/failure-drill-x86/drill-run1.log
 lang: text
-note: The first of three runs.
+note: El primero de tres runs.
 ---
 == 1 retry layers stack on one model call (section 3.5)
   symptom   one model call sent 9 requests to a relay in front of Ollama that drops every connection, in 6.8 s
@@ -95,17 +95,17 @@ note: The first of three runs.
   time      14.32 s
 ```
 
-In case 1, `ChatOpenAI` made 3 attempts inside each of the 3 attempts of `ModelRetryMiddleware`. The run then ended with the error as the text of an `AIMessage`, so a caller that reads only the last message sees an answer. In case 2, the exit code `-9` is the SIGKILL. The model asked for two charges in one reply, and the key cannot stop that second call. Check the order before the charge.
+En el caso 1, `ChatOpenAI` hizo 3 intentos dentro de cada uno de los 3 intentos de `ModelRetryMiddleware`. El run luego terminó con el error como texto de un `AIMessage`, así que un llamador que solo lee el último mensaje ve una respuesta. En el caso 2, el código de salida `-9` es el SIGKILL. El modelo pidió dos cobros en una respuesta, y la key no puede detener esa segunda llamada. Comprueba la orden antes del cobro.
 
-Without the key, the three runs left 4, 4, and 3 charges. With the key, each run left 2: one for each call id. The saved AI message keeps its call ids, so the key matched each call on the resume.
+Sin la key, los tres runs dejaron 4, 4 y 3 cobros. Con la key, cada run dejó 2: uno por cada call id. El mensaje AI guardado conserva sus call ids, así que la key hizo match con cada llamada en la reanudación.
 
-The next two cases change what a run does without an error:
+Los siguientes dos casos cambian lo que hace un run sin un error:
 
 ```listing
-title: a skipped approval and a missing structured response
+title: una aprobación saltada y una respuesta estructurada que falta
 source: capture/lab/failure-drill-x86/drill-run1.log
 lang: text
-note: The first of three runs. The last messages of the three None runs are cut at the mark.
+note: El primero de tres runs. Los últimos mensajes de los tres runs con None están cortados en la marca.
 ---
 == 3 an approval skipped by a middleware that jumps to tools (section 5.5)
   symptom   send_email ran 1 time before any decision, with 0 interrupts, to ['all-staff@example.org']
@@ -122,15 +122,15 @@ note: The first of three runs. The last messages of the three None runs are cut 
   time      15.56 s
 ```
 
-In case 4, the two arithmetic prompts gave a structured response. The other three ended with plain text and no exception, in 3 of 3 runs. For the empty order, the model wrote `Answer(total=0)` as text in place of a call of the `Answer` tool.
+En el caso 4, los dos prompts aritméticos dieron una respuesta estructurada. Los otros tres terminaron con texto plano y sin excepción, en 3 de 3 runs. Para el orden vacío, el modelo escribió `Answer(total=0)` como texto en lugar de una llamada a la herramienta `Answer`.
 
-The last three cases are a slow exit, a lost tool, and an endless loop:
+Los últimos tres casos son una salida lenta, una herramienta perdida y un bucle sin fin:
 
 ```listing
-title: a tracing endpoint that is down, a duplicate tool name, and the recursion limit
+title: un endpoint de tracing caído, un nombre de herramienta duplicado y el límite de recursión
 source: capture/lab/failure-drill-x86/drill-run1.log
 lang: text
-note: The first of three runs. The rest of the GraphRecursionError message is cut at the mark.
+note: El primero de tres runs. El resto del mensaje GraphRecursionError está cortado en la marca.
 ---
 == 5 a tracing endpoint that is down (section 6.4)
   symptom   the agent run took 4436.9 ms, and the process exited 16.9 s after it (22.0 s in all)
@@ -155,43 +155,43 @@ note: The first of three runs. The rest of the GraphRecursionError message is cu
   time      23.61 s
 ```
 
-Case 6 is a failure that the earlier sections do not show. The tool node of `create_agent` keeps its tools in a dict keyed by name, so the second `lookup` replaced the first {{code libs/prebuilt/langgraph/prebuilt/tool_node.py}}. The model saw one tool, the agent raised nothing, and every call went to the refunds function. So the answer said it found nothing about order 7 in the refunds table. Two instances of one middleware raise an `AssertionError`, as [section 4.5](#s-middleware-hooks-and-their-order) shows. Two tools with one name raise nothing.
+El caso 6 es un fallo que las secciones anteriores no muestran. El nodo de herramienta de `create_agent` conserva sus herramientas en un dict claveado por nombre, así que el segundo `lookup` reemplazó al primero {{code libs/prebuilt/langgraph/prebuilt/tool_node.py}}. El modelo vio una herramienta, el agente no lanzó nada, y cada llamada fue a la función de refunds. Así que la respuesta dijo que no encontró nada sobre el orden 7 en la tabla de refunds. Dos instancias de un middleware lanzan un `AssertionError`, como muestra [la sección 4.5](#s-middleware-hooks-and-their-order). Dos herramientas con un nombre no lanzan nada.
 
-Case 7 shows a fix that needs a second change. `ModelCallLimitMiddleware` adds its own node to each loop of the agent, so three model calls needed more than 10 steps. With `recursion_limit` 10 the run still raised. With 25 it ended by itself after the third call. [Figure](#fig-8-7) sets each symptom beside its result after the fix.
+El caso 7 muestra un fix que necesita un segundo cambio. `ModelCallLimitMiddleware` agrega su propio nodo a cada bucle del agente, así que tres llamadas a modelo necesitaron más de 10 steps. Con `recursion_limit` 10 el run aún lanzó. Con 25 terminó solo después de la tercera llamada. [La figura](#fig-8-7) pone cada síntoma al lado de su resultado después del fix.
 
 ```figure
 id: fig-8-7
 kind: comparison
-title: seven failures of the drill, before and after each fix
-claim: Six of the seven failures raised nothing, and each fix in the right column comes from the section that documents the failure.
-caption: Read each row from the symptom on the left to the result after the fix on the right. Rose cells are the failure, teal cells the result with the fix. From capture/lab/summary/failure-drill-x86.json.
+title: siete fallos del drill, antes y después de cada fix
+claim: Seis de los siete fallos no lanzaron nada, y cada fix en la columna derecha viene de la sección que documenta el fallo.
+caption: Lee cada fila desde el síntoma a la izquierda hasta el resultado después del fix a la derecha. Las celdas rosa son el fallo, las celdas teal el resultado con el fix. De capture/lab/summary/failure-drill-x86.json.
 ```
 
-## What the drill adds to the earlier sections
+## Lo que el drill agrega a las secciones anteriores
 
-Three cases repeat a measured result of an earlier part on a smaller scale. Compare the counts, not the seconds, because the runs differ in size and machine.
+Tres casos repiten un resultado medido de una parte anterior a una escala más pequeña. Compara los conteos, no los segundos, porque los runs difieren en tamaño y máquina.
 
-| Case | Earlier result | The drill |
+| Caso | Resultado anterior | El drill |
 |---|---|---|
-| retry layers | 9 model requests for a dropped connection on every call, 3 runs, section 3.2 | 9 requests, 3 runs |
-| crash after a side effect | the effect ran twice in 80 of 150 graph trials, section 5.3 | 3 or 4 charges without the key, 2 with it, 3 trials |
-| tracing endpoint down | the exit waited 9.9 s after 50 runs, section 7.6 | the exit waited 16.9 to 17.3 s after 1 run |
+| capas de retry | 9 peticiones de modelo por una conexión caída en cada llamada, 3 runs, sección 3.2 | 9 peticiones, 3 runs |
+| crash después de un efecto secundario | el efecto corrió dos veces en 80 de 150 trials de grafo, sección 5.3 | 3 o 4 cobros sin la key, 2 con ella, 3 trials |
+| endpoint de tracing caído | la salida esperó 9.9 s después de 50 runs, sección 7.6 | la salida esperó 16.9 a 17.3 s después de 1 run |
 
-The tracing numbers come from processes of different sizes, 350 traced runs against 7, so do not compare their seconds. Both show the same symptom: a process with tracing on waits at exit for an endpoint that does not answer. The probe in case 5 is our own fix. Section 7.6 gives two others: call `wait_for_all_tracers()` at a point you choose, and put a timeout on the job.
+Los números de tracing vienen de procesos de tamaños distintos, 350 runs tracados contra 7, así que no compares sus segundos. Ambos muestran el mismo síntoma: un proceso con tracing encendido espera en la salida por un endpoint que no responde. El probe en el caso 5 es nuestro propio fix. La sección 7.6 da otros dos: llama `wait_for_all_tracers()` en un punto que elijas, y pon un timeout en el job.
 
-## Limits of the drill
+## Límites del drill
 
-- The saved AI message keeps its call ids, so the key matches on resume. A real model can still ask for the same charge twice in one reply.
-- The retry case uses `ChatOpenAI` through a relay that drops connections. Other provider packages have their own client retries. `ChatOllama` makes 1 attempt.
-- The drill covers the failures that need only Ollama. The MCP, Postgres, and Agent Server failures of Parts 7 and 8 need their services. [Part 9](#p-9) runs the Postgres failures in a service: a crash after a refund, a SIGTERM, and a hung tool.
-- Three runs show that the cases repeat, not how often they fail on other models.
+- El mensaje AI guardado conserva sus call ids, así que la key hace match en la reanudación. Un modelo real aún puede pedir el mismo cobro dos veces en una respuesta.
+- El caso de retry usa `ChatOpenAI` a través de un relay que cae conexiones. Otros paquetes de proveedor tienen sus propios reintentos de cliente. `ChatOllama` hace 1 intento.
+- El drill cubre los fallos que solo necesitan Ollama. Los fallos de MCP, Postgres y Agent Server de las partes 7 y 8 necesitan sus servicios. [La parte 9](#p-9) corre los fallos de Postgres en un servicio: un crash después de un reembolso, un SIGTERM y una herramienta colgada.
+- Tres runs muestran que los casos se repiten, no qué tan seguido fallan en otros modelos.
 
 ```takeaways
-- Run the drill after each upgrade of the stack, and compare its log with the recorded one.
-- Count requests, charges, and tool runs, because six of the seven failures raise nothing.
-- Check tool names for duplicates before create_agent.
-- Raise recursion_limit when you add a call limit, because the middleware adds steps.
-- Probe the tracing endpoint at start, and turn tracing off when it does not answer.
+- Corre el drill después de cada upgrade del stack, y compara su log con el registrado.
+- Cuenta peticiones, cobros y runs de herramienta, porque seis de los siete fallos no lanzan nada.
+- Comprueba los nombres de herramienta por duplicados antes de create_agent.
+- Sube recursion_limit cuando agregues un límite de llamadas, porque el middleware agrega steps.
+- Probea el endpoint de tracing al inicio, y apaga el tracing cuando no responda.
 ```
 
 Sources: capture/demos/failure-drill/drill.py, capture/demos/failure-drill/real.py, capture/demos/failure-drill/run.sh, capture/demos/failure-drill/README.md; capture/lab/failure-drill-x86/drill-run1.log, capture/lab/failure-drill-x86/drill-run1.jsonl, capture/lab/failure-drill-x86/drill-run2.jsonl, capture/lab/failure-drill-x86/drill-run3.jsonl, capture/lab/summary/failure-drill-x86.json, capture/lab/summary/retries-x86.json, capture/lab/summary/crash-resume-mac.json, capture/lab/summary/tracing-mac-real.json; libs/prebuilt/langgraph/prebuilt/tool_node.py at langgraph 1.2.22; libs/langchain_v1/langchain/agents/factory.py at langchain==1.5.0.

@@ -1,0 +1,78 @@
+{
+  "lesson": "07-building-an-mcp-server",
+  "title": "Building an MCP Server: Stateless Python and TypeScript",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Dónde lee un servidor MCP moderno las capacidades del cliente?",
+      "options": [
+        "De Mcp-Session-Id",
+        "De la primera llamada a initialize",
+        "De cada solicitud actual",
+        "Del entorno del proceso"
+      ],
+      "correct": 2,
+      "explanation": "MCP 2026-07-28 incluye las capacidades del cliente en params._meta de cada solicitud."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué método debe implementar un servidor moderno?",
+      "options": [
+        "initialize",
+        "server/discover",
+        "resources/subscribe",
+        "shutdown"
+      ],
+      "correct": 1,
+      "explanation": "server/discover es obligatorio en los servidores modernos, aunque los clientes pueden llamar primero a otro método."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué campos del resultado exitoso son obligatorios en tools/list?",
+      "options": [
+        "protocolVersion y tools",
+        "resultType, ttlMs, cacheScope, tools",
+        "initialized y tools",
+        "sessionId y tools"
+      ],
+      "correct": 1,
+      "explanation": "Los resultados de listado modernos son tipados y se pueden almacenar en cache."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué debería un servidor ordenar las herramientas de manera determinista?",
+      "options": [
+        "Para estabilizar los caches y el contexto del modelo",
+        "Para crear una sesión",
+        "Para negociar el protocolo",
+        "Para reemplazar la autorización"
+      ],
+      "correct": 0,
+      "explanation": "Un orden estable hace que los registros equivalentes produzcan respuestas equivalentes."
+    },
+    {
+      "stage": "post",
+      "question": "Una llamada de herramienta válida se ejecuta pero la operación de dominio falla. ¿Qué forma encaja?",
+      "options": [
+        "notifications/initialized",
+        "HTTP DELETE",
+        "Un resultado de herramienta completo con isError true",
+        "Una nueva solicitud del servidor"
+      ],
+      "correct": 2,
+      "explanation": "Los errores a nivel de herramienta siguen siendo visibles para el modelo a través de content y isError."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué debería finalizar el ciclo de vida del transporte de un servidor stdio?",
+      "options": [
+        "EOF en stdin",
+        "Una solicitud GET",
+        "Un RPC de apagado obligatorio",
+        "Expiración de Mcp-Session-Id"
+      ],
+      "correct": 0,
+      "explanation": "EOF es la señal de apagado portátil de stdio. No cierra una sesión del protocolo moderno."
+    }
+  ]
+}

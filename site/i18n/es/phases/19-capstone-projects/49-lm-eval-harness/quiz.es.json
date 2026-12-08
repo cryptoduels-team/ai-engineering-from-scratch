@@ -1,0 +1,78 @@
+{
+  "lesson": "49-lm-eval-harness",
+  "title": "Language Model Evaluation Harness",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué cuatro campos definen un ejemplo de tarea en el formato JSONL del harness?",
+      "options": [
+        "id, prompt, targets, metric y un dict extras opcional para los datos auxiliares que la métrica necesita",
+        "name, score, payload, vendor",
+        "pesos y sesgo",
+        "entrada y salida"
+      ],
+      "correct": 0,
+      "explanation": "La línea JSONL es el contrato. El campo extras permite que la métrica code_exec pase io_pairs sin contaminar el prompt."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué la firma de la función de métrica es (prediction, targets, extras) -> float?",
+      "options": [
+        "Devuelve un entero",
+        "Necesita el objeto del modelo",
+        "Es la firma mínima que maneja la coincidencia de cadena con un solo objetivo, rouge-l con múltiples referencias y code_exec con datos auxiliares, y mantiene las puntuaciones en un rango comparable de [0.0, 1.0]",
+        "Elección aleatoria"
+      ],
+      "correct": 2,
+      "explanation": "Los flotantes en [0,1] hacen que las puntuaciones por tarea y las generales sean promedios interpretables. El espacio extras es la forma en que code_exec obtiene sus io_pairs."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo resiste la métrica code_exec las predicciones maliciosas?",
+      "options": [
+        "Usa contenedores sandbox",
+        "Ejecuta la predicción con un dict __builtins__ reducido para que el espacio de nombres exponga solo unos pocos nombres seguros; las instrucciones import fallan porque el importador no está en el ámbito",
+        "No lo hace",
+        "Rechaza todo lo que contenga def"
+      ],
+      "correct": 1,
+      "explanation": "El espacio de nombres seguro de la lección reduce los builtins a un puñado de nombres. La prueba verifica que import os devuelve una puntuación de 0.0 en lugar de ejecutarse."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué te aporta la abstracción del adaptador de modelo?",
+      "options": [
+        "Es el único código específico del modelo en el harness; cambia el adaptador para apuntar a un nuevo proveedor y las tareas, las métricas, el runner y el formato del leaderboard siguen igual",
+        "Lo requiere torch",
+        "Nada",
+        "Hace que el modelo sea más rápido"
+      ],
+      "correct": 0,
+      "explanation": "ToyAdapter en la lección es un emparejador de patrones determinista. Un HttpAdapter para un proveedor real tiene la misma interfaz generate(prompts) -> list[str]."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el JSON del leaderboard incluye una cadena de esquema como leaderboard.v1?",
+      "options": [
+        "Así, los futuros cambios de formato incrementan la versión y los dashboards aguas abajo pueden ramificar en función de ella en lugar de romperse silenciosamente",
+        "Comprime el archivo",
+        "Por SEO",
+        "Es aleatorio"
+      ],
+      "correct": 0,
+      "explanation": "El mismo truco que la carga útil del checkpoint de la lección 47. El campo schema es el gancho de migración."
+    },
+    {
+      "stage": "post",
+      "question": "Al leer un leaderboard, ¿cómo se calcula overall_score y a qué debes prestar atención al comparar dos ejecuciones?",
+      "options": [
+        "Muestra aleatoria",
+        "Suma de los aciertos",
+        "Promedio de las puntuaciones por tarea (cada una en [0,1]); al comparar, también compara las predicciones por ejemplo en las tareas cuyas puntuaciones cambiaron, porque la puntuación por sola oculta qué ejemplos empeoraron",
+        "Mejor puntuación por tarea"
+      ],
+      "correct": 2,
+      "explanation": "El promedio de los promedios por tarea pondera todas las tareas por igual. Usa --include-per-example para conservar la evidencia a nivel de predicción junto a la puntuación y así las regresiones queden visibles."
+    }
+  ]
+}

@@ -1,42 +1,42 @@
-Quantization stores weights as small integers and one float scale for each group of values. Symmetric int8 quantization maps the value with the largest magnitude to 127 and maps 0 to 0. A per-tensor scale uses one number for the whole matrix. A per-row scale uses one number for each row, so a row with an outlier does not reduce the precision of the other rows.
+La cuantización guarda los pesos como enteros pequeños y una escala float por cada grupo de valores. La cuantización int8 simétrica mapea el valor de mayor magnitud a 127 y mapea 0 a 0. Una escala por tensor usa un número para toda la matriz. Una escala por fila usa un número para cada fila, así que una fila con un outlier no reduce la precisión de las demás filas.
 
-## Task
+## Tarea
 
-Write four functions.
+Escribe cuatro funciones.
 
-1. `quantize_symmetric(tensor)` returns `(quantized, scale)` with one scale for the whole tensor.
-2. `dequantize_symmetric(quantized, scale)` returns the float tensor.
-3. `quantize_per_channel(tensor)` returns `(quantized, scales)` with one scale for each row of a 2D tensor.
-4. `dequantize_per_channel(quantized, scales)` returns the float tensor.
+1. `quantize_symmetric(tensor)` devuelve `(quantized, scale)` con una escala para todo el tensor.
+2. `dequantize_symmetric(quantized, scale)` devuelve el tensor float.
+3. `quantize_per_channel(tensor)` devuelve `(quantized, scales)` con una escala por cada fila de un tensor 2D.
+4. `dequantize_per_channel(quantized, scales)` devuelve el tensor float.
 
-For a group of values $x$ (the whole tensor, or one row):
+Para un grupo de valores $x$ (el tensor entero, o una fila):
 
 $$\text{scale} = \max |x| / 127, \quad q = \text{clip}(\text{round}(x / \text{scale}), -127, 127)$$
 
-Use `np.round`. It rounds a value that is exactly halfway to the nearest even integer, so 2.5 becomes 2. The dequantized value is $q \cdot \text{scale}$.
+Usa `np.round`. Redondea un valor exactamente intermedio al entero par más cercano, así que 2.5 pasa a ser 2. El valor desquantizado es $q \cdot \text{scale}$.
 
-When $\max |x| = 0$, the scale of that group is `1.0`. All its quantized values are then 0.
+Cuando $\max |x| = 0$, la escala de ese grupo es `1.0`. Todos sus valores cuantizados son entonces 0.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `tensor` | float array | any shape for `quantize_symmetric`, `(R, C)` for `quantize_per_channel` | the values to quantize |
-| `quantized` | int8 array | same as `tensor` | the integer values |
-| `scale` | float | | the per-tensor scale |
-| `scales` | float array | `(R,)` | the scale of each row |
+| `tensor` | array float | cualquier forma para `quantize_symmetric`, `(R, C)` para `quantize_per_channel` | los valores a cuantizar |
+| `quantized` | array int8 | igual que `tensor` | los valores enteros |
+| `scale` | float | | la escala por tensor |
+| `scales` | array float | `(R,)` | la escala de cada fila |
 
-- `quantize_symmetric` returns a tuple `(quantized, scale)`. `quantized` is an `np.int8` array with the shape of `tensor`. `scale` is a Python `float`.
-- `quantize_per_channel` returns a tuple `(quantized, scales)`. `quantized` is an `np.int8` array of shape `(R, C)`. `scales` is a float array of shape `(R,)`, also when `R` is 1.
-- Both dequantize functions return a `float64` array with the shape of `quantized`.
+- `quantize_symmetric` devuelve una tupla `(quantized, scale)`. `quantized` es un array `np.int8` con la forma de `tensor`. `scale` es un `float` de Python.
+- `quantize_per_channel` devuelve una tupla `(quantized, scales)`. `quantized` es un array `np.int8` de forma `(R, C)`. `scales` es un array float de forma `(R,)`, también cuando `R` es 1.
+- Ambas funciones de desquantización devuelven un array `float64` con la forma de `quantized`.
 
-## Constraints
+## Restricciones
 
-- `1 <= R, C <= 256`. All values are finite.
-- Do not change the input arrays.
-- Use numpy only.
+- `1 <= R, C <= 256`. Todos los valores son finitos.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 tensor = np.array([[0.5, -1.0, 0.25], [2.0, 0.1, -0.04]])
@@ -49,9 +49,6 @@ q
  [127   6  -3]]
 scale
 0.015748031496062992
-dequantize_symmetric(q, scale)
-[[ 0.50393701 -1.00787402  0.2519685 ]
- [ 2.          0.09448819 -0.04724409]]
 ```
 
 ```python

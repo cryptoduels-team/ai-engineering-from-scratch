@@ -1,15 +1,15 @@
-## Why divide by the square root of d_k
+## Por qué se divide por la raíz cuadrada de d_k
 
-Each score is a sum of $d_k$ products. When the entries of $q$ and $k$ have variance 1, the score has variance $d_k$. Large scores push the softmax toward a one-hot vector, and the gradient of a one-hot softmax is almost 0. Division by $\sqrt{d_k}$ sets the variance of the scores back to 1.
+Cada puntuación es una suma de $d_k$ productos. Cuando las entradas de $q$ y $k$ tienen varianza 1, la puntuación tiene varianza $d_k$. Las puntuaciones grandes empujan el softmax hacia un vector one-hot, y el gradiente de un softmax one-hot es casi 0. La división por $\sqrt{d_k}$ devuelve la varianza de las puntuaciones a 1.
 
-## Why the mask goes before the softmax
+## Por qué la máscara va antes del softmax
 
-The softmax divides by the sum over the row. When you set a weight to 0 after the softmax, the row sum is less than 1. When you put minus infinity in the score, the softmax gives that key a weight of exactly 0, and the other weights still sum to 1.
+El softmax divide por la suma sobre la fila. Cuando pones un peso a 0 después del softmax, la suma de la fila es menor que 1. Cuando pones menos infinito en la puntuación, el softmax le da a esa clave un peso de exactamente 0, y los demás pesos siguen sumando 1.
 
-## The numerical trap
+## La trampa numérica
 
-Masked rows and large scores need the same fix: subtract the row maximum before `np.exp`. A row with no allowed key has a maximum of minus infinity, and the result is NaN. Real models avoid such rows. Some implementations use a large negative number such as `-1e9` in place of minus infinity for this reason.
+Las filas enmascaradas y las puntuaciones grandes necesitan la misma corrección: resta el máximo de la fila antes de `np.exp`. Una fila sin ninguna clave permitida tiene un máximo de menos infinito, y el resultado es NaN. Los modelos reales evitan esas filas. Algunas implementaciones usan en su lugar un número negativo grande como `-1e9` en vez de menos infinito por esta razón.
 
-## Where this goes next
+## Hacia dónde va esto
 
-Multi-head attention runs this function once for each head. The KV cache runs it for one new query at a time. In the lessons on BERT and GPT, the only difference between the two models is the mask.
+La atención multi-cabeza ejecuta esta función una vez por cada cabeza. El cache KV la ejecuta para una query nueva a la vez. En las lecciones de BERT y GPT, la única diferencia entre los dos modelos es la máscara.

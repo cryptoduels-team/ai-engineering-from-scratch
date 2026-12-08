@@ -1,17 +1,17 @@
-# sbxenv.yaml and `sbx env plan`
+# sbxenv.yaml y `sbx env plan`
 
-> An environment file declares the agent, kits, workspace, secrets, ports, MCP servers, and host commands, and `sbx env plan` prints every change before `create` or `run` applies it.
+> Un archivo de entorno declara el agente, kits, workspace, secretos, puertos, servidores MCP y comandos del host, y `sbx env plan` imprime cada cambio antes de que `create` o `run` lo aplique.
 
-A new contributor clones your repository and needs the sandbox you use. That means the shell workload, the `hello-mixin`, one published port, a greeting variable, and a host command that prepares the workspace. You could send a list of flags. An environment file sends the same thing as one checked-in file, and the contributor sees a plan before anything runs.
+Un contribuyente nuevo clona tu repositorio y necesita la sandbox que tú usas. Eso significa el workload shell, el `hello-mixin`, un puerto publicado, una variable de saludo y un comando del host que prepara el workspace. Podrías enviar una lista de flags. Un archivo de entorno envía lo mismo como un solo archivo bajo control de versiones, y el contribuyente ve un plan antes de que nada corra.
 
-When you finish this section, you can write an `sbxenv.yaml`, read its plan symbol by symbol, and say which edits wait for the next create.
+Al terminar esta sección puedes escribir un `sbxenv.yaml`, leer su plan símbolo por símbolo y decir qué ediciones esperan al siguiente create.
 
-## The file
+## El archivo
 
-**Environment file:** a `sbxenv.yaml` that declares one sandbox and the host resources around it, read by the five `sbx env` commands {{help-sbx sbx env}}. The capture kit wrote this one:
+**Archivo de entorno:** un `sbxenv.yaml` que declara una sandbox y los recursos del host a su alrededor, leído por los cinco comandos `sbx env` {{help-sbx sbx env}}. El kit de captura escribió este:
 
 ```listing
-title: the environment file the capture kit wrote
+title: el archivo de entorno que escribió el kit de captura
 source: capture/fixtures/env/sbxenv.yaml
 lang: yaml
 ---
@@ -35,30 +35,30 @@ ports:
     host: 18083
 ```
 
-| Key | What it declares |
+| Clave | Qué declara |
 |---|---|
-| `schemaVersion`, `name`, `agent` | the file version `"1"`, the sandbox name, the built-in agent or kit |
-| `args` | inputs with `default` or `required: true`, read as `${{ env.args.NAME }}` |
-| `kits` | mixins, as a reference or as `source` plus `args` |
-| `workspace`, `additionalWorkspaces` | the host directories to mount, with an object form for clone mode |
-| `env` | variables for the sandbox |
-| `secrets`, `bindings`, `registries` | credentials with `value`, `ref`, or `command`, and the domains they reach |
-| `mcp.servers` | MCP servers registered with the gateway |
-| `ports` | published ports, `sandbox`, `host`, `protocol`, `hostIP` |
-| `lifecycle` | host commands under `initialize`, `postCreate`, `preRemove` |
-| `sandboxOptions` | `template`, `memory`, `cpus`, `skills`, `writableEnvFiles`, and more |
+| `schemaVersion`, `name`, `agent` | la versión del archivo `"1"`, el nombre de la sandbox, el agente integrado o el kit |
+| `args` | entradas con `default` o `required: true`, leídas como `${{ env.args.NAME }}` |
+| `kits` | mixins, como una referencia o como `source` más `args` |
+| `workspace`, `additionalWorkspaces` | los directorios del host a montar, con una forma de objeto para el modo clone |
+| `env` | variables para la sandbox |
+| `secrets`, `bindings`, `registries` | credenciales con `value`, `ref` o `command`, y los dominios que alcanzan |
+| `mcp.servers` | servidores MCP registrados con el gateway |
+| `ports` | puertos publicados, `sandbox`, `host`, `protocol`, `hostIP` |
+| `lifecycle` | comandos del host bajo `initialize`, `postCreate`, `preRemove` |
+| `sandboxOptions` | `template`, `memory`, `cpus`, `skills`, `writableEnvFiles` y más |
 
-The keys come from the file reference {{docs-sbx Top-level fields}} and from the command's own help. Three placeholders expand, `${{ env.args.NAME }}`, `${{ env.projectDir }}`, and `${{ env.fileDir }}`, and a `$` anywhere else is literal text {{help-sbx sbx env create}}. A relative kit path or workspace resolves against the directory of the file that declares it, so `workspace: .` mounts the file's own directory {{help-sbx sbx env}}. A file with no `workspace` mounts nothing {{rel-sbx v0.42.0}}.
+Las claves vienen de la referencia del archivo {{docs-sbx Top-level fields}} y del help del propio comando. Tres placeholders se expanden, `${{ env.args.NAME }}`, `${{ env.projectDir }}` y `${{ env.fileDir }}`, y un `$` en cualquier otro lugar es texto literal {{help-sbx sbx env create}}. Un path de kit o workspace relativo se resuelve contra el directorio del archivo que lo declara, así que `workspace: .` monta el directorio propio del archivo {{help-sbx sbx env}}. Un archivo sin `workspace` no monta nada {{rel-sbx v0.42.0}}.
 
-## The plan
+## El plan
 
-`sbx env plan` reads the file and prints what applying it would set up. It applies, approves, and records nothing {{help-sbx sbx env plan}}.
+`sbx env plan` lee el archivo e imprime lo que aplicarlo configuraría. No aplica, no aprueba y no registra nada {{help-sbx sbx env plan}}.
 
 ```listing
-title: the first plan for m101-env
+title: el primer plan de m101-env
 source: capture/out/14-env-plan.txt
 lang: text
-note: The LOAD ENVIRONMENT block is cut.
+note: El bloque LOAD ENVIRONMENT se corta.
 ---
 ── ENVIRONMENT PLAN
    m101-env
@@ -94,31 +94,31 @@ note: The LOAD ENVIRONMENT block is cut.
    ✓ not approved yet; applying asks once
 ```
 
-The plan has the shape of your file, and the margin carries the verdict. Five symbols exist {{help-sbx sbx env}}. `+` adds, `~` changes, and `-` destroys. `>` marks a command that runs again, and `!` marks a resource the environment applied and no longer declares.
+El plan tiene la forma de tu archivo, y el margen lleva el veredicto. Existen cinco símbolos {{help-sbx sbx env}}. `+` agrega, `~` cambia y `-` destruye. `>` marca un comando que corre otra vez, y `!` marca un recurso que el entorno aplicó y ya no declara.
 
-A row that is unchanged and already approved is left out. A literal secret value appears as its SHA-256 digest {{docs-sbx Review an environment plan}}. The `tcp4` protocol was not in the file: published ports default to it since v0.42.0 {{rel-sbx v0.42.0}}. [Figure](#fig-4-4) follows the file through the plan to the state record.
+Una fila que no cambió y ya está aprobada se omite. Un valor literal de secreto aparece como su digest SHA-256 {{docs-sbx Review an environment plan}}. El protocolo `tcp4` no estaba en el archivo: los puertos publicados toman ese valor por defecto desde v0.42.0 {{rel-sbx v0.42.0}}. [La figura](#fig-4-4) sigue el archivo a través del plan hasta el registro de estado.
 
 ```figure
 id: fig-4-4
 kind: flow
-title: an environment file becomes a plan, an approval, and a state record
-claim: sbx env plan turns the file into margin-marked rows, approval on create records them, and a later plan prints only the rows that moved.
-caption: Read top down. The plan rows are the env plan capture, and the right branch is the second plan capture, with the greeting argument changed. The left branch after approval follows the help text of sbx env, because the kit never applied the plan.
+title: un archivo de entorno se convierte en un plan, una aprobación y un registro de estado
+claim: sbx env plan convierte el archivo en filas marcadas en el margen, la aprobación en el create las registra, y un plan posterior imprime solo las filas que se movieron.
+caption: Lee de arriba hacia abajo. Las filas del plan son la captura de env plan, y la rama derecha es la segunda captura de plan, con el argumento greeting cambiado. La rama izquierda después de la aprobación sigue el help text de sbx env, porque el kit nunca aplicó el plan.
 ```
 
-## Host commands and approval
+## Comandos del host y aprobación
 
-The `lifecycle` block runs on the host, outside the sandbox, with your own privileges. `initialize` runs on every `create` and every `run`, `postCreate` once the sandbox exists, and `preRemove` after you confirm `sbx env rm` {{help-sbx sbx env}}. Commands run through your shell from the project directory, with `workdir` and `timeout` per command. An environment with any of them asks on every invocation, even one that does not run them {{help-sbx sbx env}}. The reason is that approving a command also trusts the script it calls. `--skip-host-commands` runs none of them, `--auto-approve` answers yes once, and `sbx settings set env.rememberHostCommands true` asks again only when a command changes.
+El bloque `lifecycle` corre en el host, fuera de la sandbox, con tus propios privilegios. `initialize` corre en cada `create` y cada `run`, `postCreate` una vez que la sandbox existe, y `preRemove` después de que confirmas `sbx env rm` {{help-sbx sbx env}}. Los comandos corren a través de tu shell desde el directorio del proyecto, con `workdir` y `timeout` por comando. Un entorno con alguno de ellos pregunta en cada invocación, incluso uno que no los corre {{help-sbx sbx env}}. La razón es que aprobar un comando también confía en el script que llama. `--skip-host-commands` no corre ninguno, `--auto-approve` responde sí una sola vez, y `sbx settings set env.rememberHostCommands true` pregunta de nuevo solo cuando un comando cambia.
 
-## The state record and the second plan
+## El registro de estado y el segundo plan
 
-`sbx` records what you approved for each environment in its state directory, not next to the file {{help-sbx sbx env}}. A later invocation asks only about what changed {{help-sbx sbx env}}. The exact path was not captured, because the kit ran `plan` and never `create`. The second capture changed one input instead:
+`sbx` registra lo que aprobaste para cada entorno en su directorio de estado, no junto al archivo {{help-sbx sbx env}}. Una invocación posterior pregunta solo por lo que cambió {{help-sbx sbx env}}. La ruta exacta no se capturó, porque el kit corrió `plan` y nunca `create`. La segunda captura cambió en cambio una entrada:
 
 ```listing
-title: the same file with one argument changed
+title: el mismo archivo con un argumento cambiado
 source: capture/out/14-env-plan-arg.txt
 lang: text
-note: Only the changed row and the totals are shown.
+note: Solo se muestra la fila cambiada y los totales.
 ---
 $ sbx env plan --env-arg greeting=servus ./fixtures/env
 …
@@ -127,21 +127,21 @@ $ sbx env plan --env-arg greeting=servus ./fixtures/env
    Plan: + 5 to add, ~ 0 to change, - 0 to destroy.
 ```
 
-Every row is still `+`, because nothing was applied. After a `create`, the same edit prints `~ GREETING: hello -> servus` and nothing else, in the form the help text shows for a changed kit argument {{help-sbx sbx env}}. Changes to workspaces, kits, ports, secrets, bindings, and `sandboxOptions` wait for the next create. New `env` values reach the next session {{docs-sbx Update an environment}}.
+Cada fila sigue siendo `+`, porque nada fue aplicado. Después de un `create`, la misma edición imprime `~ GREETING: hello -> servus` y nada más, en la forma que el help text muestra para un argumento de kit cambiado {{help-sbx sbx env}}. Los cambios a workspaces, kits, puertos, secretos, bindings y `sandboxOptions` esperan al siguiente create. Los valores `env` nuevos llegan a la siguiente sesión {{docs-sbx Update an environment}}.
 
-Several `PATH` arguments deep-merge in order, and a later file wins over an earlier one {{help-sbx sbx env create}}, and lists such as `ports` concatenate rather than override. With no `PATH`, a `.sbxenv.yaml` in your home directory merges underneath as a base layer {{help-sbx sbx env create}}. A hidden `.sbxenv.yaml` in the project is no longer read.
+Varios argumentos `PATH` se fusionan en profundidad en orden, y un archivo posterior gana sobre uno anterior {{help-sbx sbx env create}}, y las listas como `ports` se concatenan en lugar de sobrescribir. Sin `PATH`, un `.sbxenv.yaml` en tu directorio home se fusiona debajo como capa base {{help-sbx sbx env create}}. Un `.sbxenv.yaml` oculto en el proyecto ya no se lee.
 
-## rm, the read-only file, and --cloud
+## rm, el archivo de solo lectura y --cloud
 
-`sbx env rm` removes the sandbox and the secrets provisioned at its scope. Bindings stay, because they belong to the user. To remove the bindings that this environment declares too, pass `--prune-bindings` {{help-sbx sbx env rm}}. The file itself is bound read-only inside the sandbox, because an agent that can edit it decides what the next plan asks about. `sandboxOptions.writableEnvFiles: true` lifts that {{help-sbx sbx env}}.
+`sbx env rm` elimina la sandbox y los secretos aprovisionados en su scope. Los bindings se quedan, porque pertenecen al usuario. Para eliminar también los bindings que declara este entorno, pasa `--prune-bindings` {{help-sbx sbx env rm}}. El archivo mismo se liga solo lectura dentro de la sandbox, porque un agente que puede editarlo decide de qué pregunta el siguiente plan. `sandboxOptions.writableEnvFiles: true` levanta eso {{help-sbx sbx env}}.
 
-With `--cloud`, `workspace`, `additionalWorkspaces`, and `clone` are refused, because they name host directories that a cloud sandbox cannot mount {{help-sbx sbx env}}. Also, host port bindings, MCP definitions, and dynamic secret sources are rejected before any host command runs. [The cloud section](#s-sbx-cloud-run-move-and-ttl) shows what remains.
+Con `--cloud`, `workspace`, `additionalWorkspaces` y `clone` se rechazan, porque nombran directorios del host que una sandbox en la nube no puede montar {{help-sbx sbx env}}. Además, los bindings de puertos del host, las definiciones MCP y las fuentes dinámicas de secretos se rechazan antes de que corra algún comando del host. [La sección de nube](#s-sbx-cloud-run-move-and-ttl) muestra lo que queda.
 
 ```takeaways
-- Expect `sbxenv.yaml` to be read-only inside the sandbox, and set `writableEnvFiles` only when an agent must edit it.
-- Run `sbx env plan` before `create` or `run`, and read every `+`, `~`, `-`, `>`, and `!`.
-- Expect a prompt on every invocation while the file declares host commands.
-- Recreate the environment after a change to kits, ports, secrets, or `sandboxOptions`.
+- Espera que `sbxenv.yaml` sea de solo lectura dentro de la sandbox, y define `writableEnvFiles` solo cuando un agente deba editarlo.
+- Ejecuta `sbx env plan` antes de `create` o `run`, y lee cada `+`, `~`, `-`, `>` y `!`.
+- Espera un prompt en cada invocación mientras el archivo declare comandos del host.
+- Vuelve a crear el entorno después de un cambio en kits, puertos, secretos o `sandboxOptions`.
 ```
 
 Sources: help-sbx sbx env, sbx env create, sbx env plan, sbx env rm (research/sources/help-sbx.md); docs-sbx Sandbox environment files (research/sources/docs-sandboxes.md); rel-sbx v0.42.0 (research/sources/sbx-releases.md); capture/fixtures/env/sbxenv.yaml; capture/out/14-env-plan.txt, 14-env-plan-arg.txt

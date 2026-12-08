@@ -1,0 +1,78 @@
+{
+  "lesson": "58-vision-encoder-patches",
+  "title": "Vision Encoder Patches",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué un Vision Transformer usa parches en lugar de alimentar un píxel por token?",
+      "options": [
+        "Los parches los exige PyTorch",
+        "Las secuencias píxel-por-token hacen que el cómputo de atención crezca de forma cuadrática y se vuelvan intratables en resoluciones típicas",
+        "Los parches mejoran la calidad de la imagen",
+        "Evita usar un tokenizer"
+      ],
+      "correct": 1,
+      "explanation": "Una imagen de 224x224 equivale a 150528 tokens de píxel. La atención es cuadrática en la longitud, así que el patching de 16x16 reduce la secuencia a 196 tokens y hace que el modelo sea manejable."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la relación entre una Conv2d con kernel = stride = patch_size y flatten-then-linear?",
+      "options": [
+        "Conv2d agrega no linealidad",
+        "Producen salidas diferentes",
+        "Conv2d es una forma más rápida de escribir la misma proyección lineal sobre cada parche",
+        "flatten-then-linear es imposible"
+      ],
+      "correct": 2,
+      "explanation": "Cada posición de salida de Conv2d hace el producto punto de los píxeles del parche con un filtro, lo cual es idéntico a flatten-then-linear."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el embedding de posición sinusoidal 2D es determinista en lugar de aprendido?",
+      "options": [
+        "Las señales sin/cos fijas se interpolan limpiamente en grillas que el modelo nunca vio, lo cual es útil cuando cambia la resolución",
+        "Es obligatorio usar una inicialización aleatoria",
+        "Ahorra espacio en disco",
+        "Las posiciones aprendidas son ilegales"
+      ],
+      "correct": 0,
+      "explanation": "Las posiciones sinusoidales fijas son deterministas entre resoluciones y permiten que el mismo encoder se ejecute sobre entradas con las que no fue entrenado."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la longitud de la secuencia de salida de una imagen de 224x224 con patch_size=16 y un token CLS?",
+      "options": [
+        "224",
+        "256",
+        "196",
+        "197"
+      ],
+      "correct": 3,
+      "explanation": "224/16 = 14, así que 14x14 = 196 parches, más un token CLS para un total de 197 tokens."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la reconstrucción (unfold y luego unflatten) es una verificación útil en la etapa inicial de parches?",
+      "options": [
+        "Acelera la inferencia",
+        "Pasar los píxeles de ida y vuelta por el patch-flatten sin proyección debe devolver exactamente la entrada; si falla, la matemática del unfold está mal",
+        "Mejora la precisión",
+        "ONNX lo requiere"
+      ],
+      "correct": 1,
+      "explanation": "El paso de parches es invertible sin proyección. Si la ida y vuelta se desvía, la lógica del unfold tiene un error y el resto del codificador no es confiable."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué cambia en esta lección cuando reemplazas un embedding de posición aprendido por el sinusoidal 2D?",
+      "options": [
+        "No cambia nada",
+        "Las posiciones sinusoidales son aleatorias en cada paso",
+        "Las posiciones aprendidas pueden ajustarse un poco mejor a una resolución fija; las posiciones sinusoidales se transfieren a nuevas resoluciones sin reentrenamiento",
+        "Las posiciones sinusoidales cuestan más parámetros"
+      ],
+      "correct": 2,
+      "explanation": "Las posiciones aprendidas son flexibles en una sola resolución. Las posiciones sinusoidales no cuestan ningún parámetro y resisten los cambios de resolución."
+    }
+  ]
+}

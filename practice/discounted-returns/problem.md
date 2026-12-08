@@ -1,31 +1,31 @@
-REINFORCE scales the gradient of each action by the return that follows it. This return is the reward to go: the discounted sum of the rewards from that step to the end of the episode. A rollout buffer often holds several episodes in one array, with a done flag at the last step of each episode.
+REINFORCE escala el gradiente de cada acción por el retorno que la sigue. Este retorno es la recompensa por venir: la suma descontada de las recompensas de ese paso hasta el final del episodio. Un buffer de rollouts suele guardar varios episodios en un array, con un flag done en el último paso de cada episodio.
 
-## Task
+## Tarea
 
-Write three functions.
+Escribe tres funciones.
 
-1. `returns_to_go(rewards, gamma)` returns the reward to go of one episode. For an episode of length $T$, $G_{T-1} = r_{T-1}$ and $G_t = r_t + \gamma G_{t+1}$ for $t < T - 1$.
-2. `batch_returns(rewards, dones, gamma)` returns the reward to go for a batch of episodes that are joined in one array. When `dones[t]` is `True`, step $t$ is the last step of its episode, so $G_t = r_t$. Otherwise $G_t = r_t + \gamma G_{t+1}$. The last step of the batch has no next step. Use $G_{t+1} = 0$ there, also when its done flag is `False`.
-3. `normalize(returns)` returns $(G - \mu) / (\sigma + 10^{-8})$. Here $\mu$ is the mean and $\sigma$ is the population standard deviation (`ddof = 0`). When the array has fewer than 2 values, return a copy of the values unchanged.
+1. `returns_to_go(rewards, gamma)` devuelve la recompensa por venir de un episodio. Para un episodio de longitud $T$, $G_{T-1} = r_{T-1}$ y $G_t = r_t + \gamma G_{t+1}$ para $t < T - 1$.
+2. `batch_returns(rewards, dones, gamma)` devuelve la recompensa por venir para un lote de episodios unidos en un array. Cuando `dones[t]` es `True`, el paso $t$ es el último de su episodio, así que $G_t = r_t$. Si no, $G_t = r_t + \gamma G_{t+1}$. El último paso del lote no tiene paso siguiente. Usa $G_{t+1} = 0$ ahí, también cuando su flag done es `False`.
+3. `normalize(returns)` devuelve $(G - \mu) / (\sigma + 10^{-8})$. Aquí $\mu$ es la media y $\sigma$ la desviación estándar poblacional (`ddof = 0`). Cuando el array tiene menos de 2 valores, devuelve una copia de los valores sin cambios.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `rewards` | float array | `(T,)` | the reward at each step |
-| `dones` | bool array | `(T,)` | `True` at the last step of each episode |
-| `gamma` | float | scalar | the discount factor, from 0 to 1 |
-| `returns` | float array | `(T,)` | returns to normalize |
+| `rewards` | array float | `(T,)` | la recompensa en cada paso |
+| `dones` | array bool | `(T,)` | `True` en el último paso de cada episodio |
+| `gamma` | float | escalar | el factor de descuento, de 0 a 1 |
+| `returns` | array float | `(T,)` | retornos a normalizar |
 
-Each function returns a float array of shape `(T,)`.
+Cada función devuelve un array float de forma `(T,)`.
 
-## Constraints
+## Restricciones
 
-- `1 <= T <= 1000` and `0 <= gamma <= 1`.
-- Do not change the input arrays.
-- Use numpy only.
+- `1 <= T <= 1000` y `0 <= gamma <= 1`.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 returns_to_go(np.array([1.0, 0.0, 2.0]), 0.9)

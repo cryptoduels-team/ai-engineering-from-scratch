@@ -16,46 +16,46 @@ related: [evidence-reverse-engineering/sweep-trap-addq-at-0x13]
 updated: 2026-11-03
 ---
 
-A stripped arm64 executable holds five functions, and `nm` lists one name. Compare four ways to recover the function starts, score each against the unstripped twin at `-O0` and `-O2`, and say how you name the functions afterwards and where that naming collides.
+Un ejecutable arm64 stripped contiene cinco funciones, y `nm` lista un solo nombre. Compara cuatro formas de recuperar los function starts, puntúa cada una contra el gemelo unstripped en `-O0` y `-O2`, y di cómo nombras las funciones después y dónde choca ese nombrado.
 
-## Short answer
+## Respuesta corta
 
-The link editor's own table wins: `LC_FUNCTION_STARTS` is nine bytes of uleb128 deltas that list all five starts at both levels, and `strip` does not touch it. A prologue scan for the pre-indexed frame store finds 0 of 5, because the compiler emits `sub sp, sp, #N` first; a mask for that `sub` finds 5 of 5 at `-O0` and 1 of 5 at `-O2`, where four leaf functions have no frame at all. Call targets plus the entry point find 5 of 5, since a `bl` into the middle of a function is something a compiler does not emit for C. Names come from signatures built from your own objects, a 32-byte pattern with relocation bytes wildcarded and a CRC16 of the tail; at `-O2` two functions share their first 36 bytes because one inlined the other, and the tail byte at 44 and the lengths 60 against 72 split the collision.
+Gana la tabla del propio link editor: `LC_FUNCTION_STARTS` son nueve bytes de deltas uleb128 que listan los cinco starts en ambos niveles, y `strip` no lo toca. Un scan de prólogo para el frame store pre-indexado encuentra 0 de 5, porque el compilador emite `sub sp, sp, #N` primero; un mask para ese `sub` encuentra 5 de 5 en `-O0` y 1 de 5 en `-O2`, donde cuatro funciones hoja no tienen frame alguno. Los call targets más el entry point encuentran 5 de 5, ya que un `bl` a mitad de una función es algo que un compilador no emite para C. Los nombres vienen de firmas construidas desde tus propios objetos, un patrón de 32 bytes con los bytes de relocation como wildcard y un CRC16 de la cola; en `-O2` dos funciones comparten sus primeros 36 bytes porque una inlined a la otra, y el byte de cola en 44 y las longitudes 60 contra 72 dividen la colisión.
 
-## Full answer
+## Respuesta completa
 
-### The four finders
+### Los cuatro finders
 
-| Method | What it reads | `-O0` | `-O2` | Why |
+| Método | Qué lee | `-O0` | `-O2` | Por qué |
 |---|---|---|---|---|
-| `LC_FUNCTION_STARTS` | uleb128 deltas in `__LINKEDIT` | 5 of 5 | 5 of 5 | written for the unwinder and crash reporter; survives `strip` |
-| frame-store prologue | `stp x29, x30, [sp, #-0x10]!` | 0 of 5 | 0 of 5 | the compiler stores the pair at a positive offset after `sub sp` |
-| `sub sp` mask | `(word & 0xff0003ff) == 0xd10003ff` | 5 of 5 | 1 of 5 | leaf functions at `-O2` allocate no frame; one starts with `cbz` |
-| call targets | every `bl` inside `__text`, plus the `LC_MAIN` entry | 5 of 5 | 5 of 5 | nothing calls `main`, so the entry is added by hand |
+| `LC_FUNCTION_STARTS` | deltas uleb128 en `__LINKEDIT` | 5 de 5 | 5 de 5 | escrito para el unwinder y el crash reporter; sobrevive a `strip` |
+| prólogo del frame-store | `stp x29, x30, [sp, #-0x10]!` | 0 de 5 | 0 de 5 | el compilador guarda el par en un offset positivo después de `sub sp` |
+| mask de `sub sp` | `(word & 0xff0003ff) == 0xd10003ff` | 5 de 5 | 1 de 5 | las funciones hoja en `-O2` no asignan frame; una empieza con `cbz` |
+| call targets | todo `bl` dentro de `__text`, más el entry de `LC_MAIN` | 5 de 5 | 5 de 5 | nada llama a `main`, así que el entry se agrega a mano |
 
-No false positives appeared here because the program is small. One-byte patterns such as the x86-64 `push rbp` byte hit inside other instructions, which is why real pattern files pair a start pattern with a byte that must end the previous function. Prefer the tables the link editor wrote, then call targets to fill gaps, and scan for bytes last.
+Aquí no aparecieron falsos positivos porque el programa es pequeño. Patrones de un byte como el byte `push rbp` de x86-64 caen dentro de otras instrucciones, y por eso los archivos de patrones reales emparejan un patrón de inicio con un byte que debe terminar la función anterior. Prefiere las tablas que escribió el link editor, luego call targets para llenar huecos, y scan de bytes al final.
 
-### What strip leaves per format
+### Qué deja strip por formato
 
-The names the loader binds survive everywhere: imports and exports in the dynamic symbol table, the import and export directories of a PE image, the chained imports table and the exports trie of a Mach-O. Function starts survive as unwind data (`.eh_frame` unless built without unwind tables), as `.pdata` entries for non-leaf functions in a PE image, and as `LC_FUNCTION_STARTS`. The static symbol table and the debug sections go. A fully stripped library whose symbol table holds zero records still links, because the link editor reads the exports trie.
+Los nombres que liga el loader sobreviven en todas partes: imports y exports en la dynamic symbol table, los directorios de import y export de una imagen PE, la tabla de imports encadenados y el trie de exports de un Mach-O. Los function starts sobreviven como datos de unwind (`.eh_frame` salvo que se construya sin unwind tables), como entradas `.pdata` para funciones no hoja en una imagen PE, y como `LC_FUNCTION_STARTS`. La static symbol table y las secciones de debug se van. Una librería totalmente stripped cuya symbol table guarda cero registros aun linkea, porque el link editor lee el trie de exports.
 
-### Signatures and the collision
+### Las firmas y la colisión
 
-A signature is the first 32 bytes of a function with every relocated byte marked variant, a CRC16 over the bytes after the pattern up to the first variant byte, and the names the function references. Built from the unstripped objects and applied at every recovered start, the signatures name all five functions at both levels. At `-O2` the two colliding functions produce identical pattern and CRC lines; the report records both candidates and the byte that decided them. A collision that nothing separates stays an unknown. The premise is checked too: every non-variant byte of each object function equals the byte at the same offset in the linked file, so the link editor changed only the relocated words.
+Una firma son los primeros 32 bytes de una función con cada byte relocatable marcado como variante, un CRC16 sobre los bytes después del patrón hasta el primer byte variante, y los nombres que la función referencia. Construidas desde los objetos unstripped y aplicadas en cada start recuperado, las firmas nombran las cinco funciones en ambos niveles. En `-O2` las dos funciones en colisión producen líneas de patrón y CRC idénticas; el reporte registra ambos candidatos y el byte que los decidió. Una colisión que nada separa sigue siendo un unknown. La premisa también se comprueba: todo byte no variante de cada función del objeto es igual al byte en el mismo offset del archivo linkeado, así que el link editor solo cambió las palabras relocatables.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why does the frame-store scan find nothing even at `-O0`? Expected: the compiler emits `sub sp` first and stores the frame record at a positive offset, so the pre-indexed form never occurs.
-- **Level 3:** Why can `strip` not remove the function starts table? Expected: the unwinder and the crash reporter read it, the link editor writes it into `__LINKEDIT`, and only the symbol table is the debugger's.
-- **Level 3:** Two signatures match at the same start. What do you record? Expected: both candidates, the tail byte and the lengths that split them, and an unknown when nothing does.
-- **Level 4:** Which table plays this role in a PE image, and whom does it omit? Expected: `.pdata` with its `RUNTIME_FUNCTION` entries, which omit leaf functions that allocate no stack and call nothing.
+- **Nivel 2:** ¿Por qué el scan del frame store no encuentra nada ni siquiera en `-O0`? Esperado: el compilador emite `sub sp` primero y guarda el frame record en un offset positivo, así que la forma pre-indexada nunca ocurre.
+- **Nivel 3:** ¿Por qué `strip` no puede quitar la tabla de function starts? Esperado: el unwinder y el crash reporter la leen, el link editor la escribe en `__LINKEDIT`, y solo la symbol table es la del debugger.
+- **Nivel 3:** Dos firmas coinciden en el mismo start. ¿Qué registras? Esperado: ambos candidatos, el byte de cola y las longitudes que los dividen, y un unknown cuando nada lo hace.
+- **Nivel 4:** ¿Qué tabla cumple este papel en una imagen PE, y a quién omite? Esperado: `.pdata` con sus entradas `RUNTIME_FUNCTION`, que omiten las funciones hoja que no asignan stack y no llaman a nada.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "`nm` shows one function, so there is one." It shows the symbol table; the link editor's starts table lists five.
-- "Scan for the standard prologue." At `-O2` four of five functions have no frame; the scan reports what the compiler chose to emit.
-- "A matching CRC proves the name." Two functions shared pattern and CRC; the tail byte and the lengths decided, and the record says so.
+- "`nm` muestra una función, así que hay una." Muestra la symbol table; la tabla de starts del link editor lista cinco.
+- "Escanea el prólogo estándar." En `-O2` cuatro de cinco funciones no tienen frame; el scan reporta lo que el compilador decidió emitir.
+- "Un CRC que coincide prueba el nombre." Dos funciones compartieron patrón y CRC; el byte de cola y las longitudes decidieron, y el registro lo dice.
 
-## Taught in
+## Enseñado en
 
-The [linking lesson](../../../phases/13-tools-and-protocols/40-linking-loading-and-stripped-binaries/) scores the four finders against the unstripped twin and builds the signatures that collide at `-O2`.
+La [lección de linking](../../../phases/13-tools-and-protocols/40-linking-loading-and-stripped-binaries/) puntúa los cuatro finders contra el gemelo unstripped y construye las firmas que colisionan en `-O2`.

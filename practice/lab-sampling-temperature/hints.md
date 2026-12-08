@@ -1,15 +1,15 @@
 ## Hint 1
 
-Divide the logits by the temperature first. Then subtract the maximum of the scaled logits before `np.exp`. A small temperature makes the scaled logits large.
+Divide los logits por la temperatura primero. Luego resta el máximo de los logits escalados antes de `np.exp`. Una temperatura pequeña hace grandes los logits escalados.
 
 ## Hint 2
 
-In `entropy_bits`, keep only the entries above 0 with `probs[probs > 0]`. Then `np.log2` never sees a 0.
+En `entropy_bits`, conserva solo las entradas mayores que 0 con `probs[probs > 0]`. Luego `np.log2` nunca ve un 0.
 
 ## Hint 3
 
-The entropy rises with the temperature. So when the entropy at `mid` is too low, the answer is above `mid`, and `lo` moves up.
+La entropía sube con la temperatura. Así que cuando la entropía en `mid` es demasiado baja, la respuesta está por encima de `mid`, y `lo` sube.
 
 ## Hint 4
 
-For `kept_count`, use `np.sort(probs)[::-1]` and `np.cumsum`. The first index where the cumulative sum reaches `p` gives the count, plus 1.
+Para `kept_count`, usa `np.sort(probs)[::-1]` y `np.cumsum`. El primer índice donde la suma acumulada alcanza `p` da el conteo, más 1.

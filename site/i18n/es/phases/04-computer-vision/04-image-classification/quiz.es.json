@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Tu modelo produce logits crudos de forma (N, C). Escribes `loss = cross_entropy(softmax(logits), y)`. ¿Qué sale mal?",
+      "options": [
+        "cross_entropy vuelve a aplicar softmax internamente, así que terminas calculando softmax(softmax(logits)), lo que produce probabilidades casi uniformes y gradientes inútiles",
+        "Nada: esa es la API correcta",
+        "cross_entropy lanza un ValueError sobre la forma",
+        "La exactitud cae exactamente en 1/C"
+      ],
+      "correct": 0,
+      "explanation": "El cross_entropy de PyTorch espera logits crudos: fusiona log_softmax y NLL internamente por estabilidad numérica. Si aplicas softmax primero, obtienes softmax(softmax(x)), lo que comprime los logits hacia una distribución uniforme y hace que los gradientes sean casi cero. La pérdida de entrenamiento parece razonable durante unos pasos y luego se estanca. Pasa siempre logits crudos."
+    },
+    {
+      "stage": "pre",
+      "question": "Evalúas un clasificador de 10 clases y obtienes una exactitud del 92%. La clase 0 tiene 9000 ejemplos; las clases 1-9 comparten 1000 ejemplos (unos 111 cada una, 10000 en total). ¿Qué oculta ese número destacado?",
+      "options": [
+        "El modelo podría predecir la clase 0 para todas las entradas y aun así lograr un 90% (9000/10000); el 2% restante podría venir de cualquier otra clase. La precisión y el recall por clase te dicen qué está pasando realmente",
+        "Nada: la exactitud es exactitud",
+        "El modelo definitivamente está sobreajustando",
+        "La pérdida de validación está mal"
+      ],
+      "correct": 0,
+      "explanation": "Con una partición 9000/1000 (desequilibrio 90/10 con 10000 ejemplos en total), predecir siempre la clase mayoritaria da 9000/10000 = 90% de exactitud. Un 92% puede ocultar nueve clases minoritarias con una exactitud de aproximadamente 20% cada una. La precisión, el recall, el F1 y la matriz de confusión por clase son los diagnósticos que sacan esto a la luz, y por eso la exactitud agregada por sí sola nunca justifica llevar un clasificador a producción."
+    },
+    {
+      "stage": "post",
+      "question": "Mixup reemplaza las etiquetas one-hot por objetivos suaves interpolados como lambda * y_i + (1-lambda) * y_j. ¿Por qué esto ayuda a la generalización?",
+      "options": [
+        "Duplica el tamaño de batch efectivo",
+        "Garantiza una pérdida de entrenamiento igual a cero",
+        "Te permite entrenar con una tasa de aprendizaje más alta",
+        "El modelo se ve obligado a producir predicciones suaves entre clases en lugar de memorizar objetivos one-hot rígidos, lo que mejora tanto la calibración como la exactitud en prueba"
+      ],
+      "correct": 3,
+      "explanation": "Entrenar contra objetivos one-hot rígidos empuja los logits a volverse arbitrariamente afilados en cada punto de entrenamiento, lo que daña la calibración e invita al sobreajuste. La combinación convexa de entradas y etiquetas de Mixup obliga al clasificador a comportarse de forma suave entre puntos de entrenamiento, lo que es una hipótesis previa razonable para clases de imágenes naturales y mejora de forma consistente la exactitud en prueba sin datos adicionales."
+    },
+    {
+      "stage": "post",
+      "question": "Cambias `RandomCrop(32, padding=4, padding_mode='zeros')` por `padding_mode='reflect'` en CIFAR-10. ¿Por qué es mejor reflect aquí?",
+      "options": [
+        "El relleno con ceros crea bordes negros marcados de los que el modelo aprende a depender; el relleno reflect refleja los píxeles del borde, de modo que los recortes aumentados parecen fotografías naturales",
+        "El relleno reflect lo exige la batch normalization",
+        "El relleno reflect cambia el tamaño de salida",
+        "El relleno reflect es más rápido"
+      ],
+      "correct": 0,
+      "explanation": "Los recortes con relleno de ceros tienen bordes negros visibles que filtran información sobre la posición del recorte hacia las características. La red puede aprender a mirar la esquina y deshacer implícitamente la augmentación. El relleno reflect refleja contenido real, así que cada recorte sigue pareciendo una imagen natural y la red no puede hacer trampa con la augmentación."
+    },
+    {
+      "stage": "post",
+      "question": "Entrenas un clasificador y la matriz de confusión muestra que la mayoría de los errores son clase 3 predicha como clase 5 y clase 5 predicha como clase 3. ¿Cuál es el siguiente paso con mayor impacto?",
+      "options": [
+        "Aumentar el tamaño del batch",
+        "Cambiar de SGD a Adam",
+        "Revisar una muestra de imágenes de las clases 3 y 5 que confunden al modelo; puede que ambas clases sean genuinamente ambiguas, estén mal etiquetadas o sean visualmente similares de una forma que requiera una augmentación específica o un conjunto de entrenamiento reetiquetado",
+        "Añadir más datos de entrenamiento de forma equitativa entre todas las clases"
+      ],
+      "correct": 2,
+      "explanation": "Una matriz de confusión concentrada en un solo par fuera de la diagonal indica que el modo de fallo es específico. La acción correcta es inspeccionar esas imágenes: a menudo encontrarás datos mal etiquetados, clases casi duplicadas o alguna invariancia sencilla que el modelo no ha aprendido. Los cambios generalizados (más datos, un optimizador nuevo) rara vez ayudan cuando el fallo está tan localizado."
+    }
+  ]
+}

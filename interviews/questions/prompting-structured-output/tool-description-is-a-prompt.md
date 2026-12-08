@@ -16,42 +16,42 @@ related: [prompting-structured-output/structured-output-vs-function-call, prompt
 updated: 2026-11-03
 ---
 
-An agent has eight tools and keeps calling the wrong one. The tool descriptions are one or two words each, such as "gets weather". What does the description do, and how do you rewrite one?
+Un agente tiene ocho tools y sigue llamando la equivocada. Las descripciones de las tools son de una o dos palabras cada una, como "gets weather". ¿Qué hace la descripción, y cómo reescribirías una?
 
-## Short answer
+## Respuesta corta
 
-The model reads the description to decide when and how to call the tool, so the description is a prompt for tool selection. Rewrite it as a full sentence that says what the tool does and what it returns, for example that it gets the current weather for a city and returns the temperature in Celsius and the conditions, and describe each parameter with an example value and an enum where the set is closed. Then validate the arguments against the schema before anything executes.
+El modelo lee la descripción para decidir cuándo y cómo llamar la tool, así que la descripción es un prompt para la selección de tool. Reescríbela como una oración completa que diga qué hace la tool y qué devuelve, por ejemplo que obtiene el clima actual de una ciudad y devuelve la temperatura en Celsius y las condiciones, y describe cada parámetro con un valor de ejemplo y un enum donde el conjunto es cerrado. Luego valida los argumentos contra el schema antes de que nada se ejecute.
 
-## Full answer
+## Respuesta completa
 
-### What the model sees
+### Qué ve el modelo
 
-A tool definition is a JSON Schema contract: a name, a description, and the parameters with their types, their own descriptions, and the required list. The model never sees your code. It picks a tool and fills the arguments from this text alone, so a vague description produces worse selection than a precise one, and a parameter with an example such as a city name is filled more reliably than a bare string.
+Una definición de tool es un contrato JSON Schema: un nombre, una descripción, y los parámetros con sus tipos, sus propias descripciones, y la lista de requeridos. El modelo nunca ve tu código. Escoge una tool y llena los argumentos desde este texto solo, así que una descripción vaga produce una selección peor que una precisa, y un parámetro con un ejemplo como un nombre de ciudad se llena más confiablemente que un string pelado.
 
-### Beyond the description
+### Más allá de la descripción
 
-- **Tool choice.** Auto lets the model decide. Required forces at least one call, which stops the model from guessing when you know a lookup is needed. A named tool forces that one, for routing when upstream logic already knows.
-- **Parallel calls.** Two cities in one question can come back as two calls in one turn; execute both and return both results.
-- **Structured errors.** Return failures as results with a message, a code and suggestions, such as the city not found and the nearest names. Models self-correct from structured errors and not from empty or generic ones.
-- **A call budget.** Set a maximum of 10 to 20 calls per conversation so a loop cannot run away.
+- **Elección de tool.** Auto deja que el modelo decida. Required fuerza al menos una llamada, lo que detiene al modelo de adivinar cuando sabes que se necesita un lookup. Una tool con nombre fuerza esa, para ruteo cuando la lógica upstream ya sabe.
+- **Llamadas paralelas.** Dos ciudades en una pregunta pueden volver como dos llamadas en un turno; ejecuta ambas y devuelve ambos resultados.
+- **Errores estructurados.** Devuelve las fallas como resultados con un mensaje, un código y sugerencias, como la ciudad no encontrada y los nombres más cercanos. Los modelos se autocorrigen con errores estructurados y no con errores vacíos o genéricos.
+- **Un presupuesto de llamadas.** Fija un máximo de 10 a 20 llamadas por conversación para que un loop no se desmande.
 
-### Measure it
+### Mídelo
 
-Write a set of queries with the expected tool for each; the lesson's exercise uses 30. Run the selection and report the share that picked the right tool, and list the pairs that get confused.
+Escribe un set de queries con la tool esperada para cada una; el ejercicio de la lección usa 30. Corre la selección y reporta la porción que escogió la tool correcta, y lista los pares que se confunden.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Where else does a description help besides the tool itself? Expected: on each parameter, with an example value and an enum where the set is closed, so the arguments come out right.
-- **Level 2:** The model still guesses instead of calling a tool when it should. Which setting changes that? Expected: tool choice set to required, or to a named tool when upstream logic already knows which one.
-- **Level 3:** How do you prove the rewrite worked? Expected: a set of test queries with expected tool names, 30 in the lesson, the share that select the right tool, and the confused pairs listed.
-- **Level 3:** A tool fails. What should it return so the model recovers? Expected: a structured error with a message, a code and suggestions, not an exception or an empty response.
+- **Nivel 2:** ¿Dónde más ayuda una descripción besides la tool misma? Esperado: en cada parámetro, con un valor de ejemplo y un enum donde el conjunto es cerrado, para que los argumentos salgan bien.
+- **Nivel 2:** El modelo aún adivina en vez de llamar una tool cuando debería. ¿Qué setting cambia eso? Esperado: tool choice en required, o en una tool con nombre cuando la lógica upstream ya sabe cuál.
+- **Nivel 3:** ¿Cómo pruebas que la reescritura funcionó? Esperado: un set de queries de test con nombres de tool esperados, 30 en la lección, la porción que selecciona la tool correcta, y los pares confundidos listados.
+- **Nivel 3:** Una tool falla. ¿Qué debería devolver para que el modelo se recupere? Esperado: un error estructurado con un mensaje, un código y sugerencias, no una excepción ni una respuesta vacía.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The model infers the purpose from the function name." It reads the description; a vague one produces worse selection than a full sentence.
-- "Describe every tool in a paragraph to be safe." Definitions travel with every request; one precise sentence plus parameter descriptions is the target.
-- "Let the model call any function by name." The lesson's rule is an allowlist of the tools you define, never a generic execute-by-name tool.
+- "El modelo infiere el propósito desde el nombre de la función." Lee la descripción; una vaga produce una selección peor que una oración completa.
+- "Describe cada tool en un párrafo para estar seguro." Las definiciones viajan con cada request; una oración precisa más descripciones de parámetros es el objetivo.
+- "Deja que el modelo llame cualquier función por nombre." La regla de la lección es un allowlist de las tools que tú defines, nunca una tool genérica de execute-by-name.
 
-## Taught in
+## Enseñado en
 
-The lesson [function calling](../../../phases/11-llm-engineering/09-function-calling/) gives the tool definition contract, the tool choice modes, structured errors and the selection accuracy exercise.
+La lección de [function calling](../../../phases/11-llm-engineering/09-function-calling/) da el contrato de definición de tool, los modos de tool choice, los errores estructurados y el ejercicio de precisión de selección.

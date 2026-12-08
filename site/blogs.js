@@ -53,7 +53,7 @@
       buttons.forEach(function (button) {
         button.setAttribute('aria-pressed', button.getAttribute('data-writing-filter') === kind ? 'true' : 'false');
       });
-      count.textContent = visible + ' of ' + cards.length + ' articles and guides';
+      count.textContent = visible + ' de ' + cards.length + ' artículos y guías';
       empty.hidden = visible !== 0;
     }
 

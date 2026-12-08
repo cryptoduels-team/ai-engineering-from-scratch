@@ -1,15 +1,15 @@
 ## Hint 1
 
-Write the step first and test it by hand. Start each row with $m = -\infty$, $l = 0$ and an accumulator of zeros.
+Escribe el paso primero y pruébalo a mano. Inicia cada fila con $m = -\infty$, $l = 0$ y un acumulador de ceros.
 
 ## Hint 2
 
-The old sum and the old accumulator were computed relative to the old max. When the max grows, multiply both by $e^{m - m'}$ to move them to the new max. Forget this factor on one of them and the output is wrong.
+La suma vieja y el acumulador viejo se calcularon relativo al máximo viejo. Cuando el máximo crece, multiplica ambos por $e^{m - m'}$ para moverlos al nuevo máximo. Olvida este factor en uno de los dos y la salida sale mal.
 
 ## Hint 3
 
-`np.exp(-np.inf)` is exactly 0, but `-np.inf - (-np.inf)` is NaN. Use `np.where(np.isneginf(m_new), 0.0, m_new)` as the max inside the exponentials.
+`np.exp(-np.inf)` es exactamente 0, pero `-np.inf - (-np.inf)` es NaN. Usa `np.where(np.isneginf(m_new), 0.0, m_new)` como el máximo dentro de las exponenciales.
 
 ## Hint 4
 
-Loop with `range(0, Tk, block_size)` and slice `K[start:stop]` with `stop = min(start + block_size, Tk)`. For the causal mask, compare `np.arange(start, stop)` with the query indices `np.arange(Tq)`.
+Recorre con `range(0, Tk, block_size)` y corta `K[start:stop]` con `stop = min(start + block_size, Tk)`. Para la máscara causal, compara `np.arange(start, stop)` con los índices de query `np.arange(Tq)`.

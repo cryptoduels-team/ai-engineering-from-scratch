@@ -1,0 +1,78 @@
+{
+  "lesson": "35-evidence-confidence-and-unknowns",
+  "title": "Evidence, Confidence, and Unknowns in Binary Analysis",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "rea asigna a cada registro de Evidence un valor de confianza. ¿Qué conjunto de valores permite el esquema?",
+      "options": [
+        "Un número de 0.0 a 1.0",
+        "observed, derived o inferred",
+        "pass, fail o unknown",
+        "low, medium, high o critical"
+      ],
+      "correct": 1,
+      "explanation": "Confidence es un enum de tres valores en src/domain/evidence.ts. Severity y los estados de completion son campos distintos con sus propios valores."
+    },
+    {
+      "stage": "check",
+      "question": "Dos personas ejecutan la misma consulta de rea sobre el mismo archivo objeto en carpetas distintas en máquinas distintas. ¿Qué ocurre con evidence_id?",
+      "options": [
+        "Difiere porque la ruta local es distinta",
+        "Es el mismo porque el hash excluye name y local_path",
+        "Es el mismo solo cuando los nombres de las carpetas coinciden",
+        "Difiere porque el reloj de la máquina es distinto"
+      ],
+      "correct": 1,
+      "explanation": "La proyección semántica conserva el digest del sujeto, el formato y la arquitectura, y descarta name y local_path. La misma observación de los mismos bytes obtiene el mismo id en cualquier lugar."
+    },
+    {
+      "stage": "check",
+      "question": "Una afirmación dice que grade(55) == 0. El libro de registro contiene el registro de pseudocódigo de Ghidra y el modelo derivado de la tabla. ¿Cuál es el estado de la afirmación?",
+      "options": [
+        "pass, porque el registro de pseudocódigo es una observación",
+        "pass, porque dos registros concuerdan con la afirmación",
+        "fail, porque el pseudocódigo muestra una expresión diferente",
+        "unsupported, porque ninguna ejecución observada declara el resultado"
+      ],
+      "correct": 3,
+      "explanation": "El pseudocódigo es una observación de lo que Ghidra imprimió, no de lo que devuelve la función. Solo una ejecución observada de la función puede promover una afirmación de comportamiento."
+    },
+    {
+      "stage": "check",
+      "question": "Una instantánea se guardó bajo el digest de perfil a04af771. Una versión posterior de rea cambia jump_table_evidence a un contrato v2. ¿Qué hace la cache con la instantánea?",
+      "options": [
+        "Inicia Ghidra y sobrescribe las entradas antiguas",
+        "Repite las entradas y marca cada una como obsoleta",
+        "Rechaza la importación con profile_mismatch",
+        "Repite solo las entradas que no tienen tabla de saltos"
+      ],
+      "correct": 2,
+      "explanation": "El digest del perfil cubre cada cadena de versión de contrato. Una versión modificada produce un nuevo digest, y la instantánea ya no coincide con el binding activo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué cierra un desconocido residual con la disposición verificada?",
+      "options": [
+        "Al menos un identificador de evidencia con la confianza y la autoridad requeridas",
+        "Eliminar el desconocido del registro",
+        "Una oración de justificación escrita por el analista",
+        "Una nueva revisión con estado resolved y una lista de evidencia vacía"
+      ],
+      "correct": 0,
+      "explanation": "Una resolución verificada menciona identificadores de evidencia, y el registro comprueba que cada uno está observado y tiene la autoridad que el desconocido requería."
+    },
+    {
+      "stage": "post",
+      "question": "Las ejecuciones de la compilación del host mostraron grade(95) == 4 y grade(100) == 4. La afirmación cubre todas las puntuaciones del 90 al 100. ¿Cuál es el estado correcto?",
+      "options": [
+        "unknown, porque 2 de 11 entradas tienen ejecuciones observadas",
+        "pass, porque cada ejecución observada coincidió con la afirmación",
+        "unsupported, porque el objeto x86-64 en sí nunca se ejecutó",
+        "fail, porque nueve entradas nunca se ejecutaron"
+      ],
+      "correct": 0,
+      "explanation": "La cobertura parcial es unknown, no pass y no fail. El registro del desconocido permanece abierto hasta que las otras nueve entradas tengan ejecuciones observadas."
+    }
+  ]
+}

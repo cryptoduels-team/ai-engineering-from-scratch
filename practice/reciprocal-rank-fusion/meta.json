@@ -1,15 +1,25 @@
 {
   "id": "reciprocal-rank-fusion",
-  "title": "Reciprocal rank fusion",
+  "title": "Fusión de rango recíproco",
   "kind": "implement",
-  "summary": "Merge several ranked lists of document ids into one ranking with reciprocal rank fusion, optional list weights and a fixed tie rule.",
+  "summary": "Fusiona varias listas ordenadas de ids de documentos en un solo ranking con fusión de rango recíproco, pesos opcionales por lista y una regla de desempate fija.",
   "difficulty": "easy",
-  "tags": ["rank-fusion", "hybrid-retrieval", "ranking", "retrieval"],
+  "tags": [
+    "rank-fusion",
+    "hybrid-retrieval",
+    "ranking",
+    "retrieval"
+  ],
   "lesson": "phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense",
   "cheatsheet": "rag",
   "minutes": 12,
-  "entry": ["rrf_scores", "fuse"],
-  "collections": ["rag-building-blocks"],
+  "entry": [
+    "rrf_scores",
+    "fuse"
+  ],
+  "collections": [
+    "rag-building-blocks"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "first_appearance_ties": "Sorts by score only, so equal scores keep the order of first appearance and not the lower doc id first.",

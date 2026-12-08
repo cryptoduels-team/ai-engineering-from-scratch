@@ -2,16 +2,18 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
 const dir = path.join(root, 'scripts', 'gpu-machine');
 const page = path.join(__dirname, 'inside-an-llm-serving-gpu.html');
-const load = () => import(path.join(dir, 'model.mjs'));
+const load = (file = 'model.mjs') => import(pathToFileURL(path.join(dir, file)).href);
+const esm = load;
 const types = (run) => run.events.map((event) => event.type).join(' ');
 
 test('the default L4 run serves one request with the measured BF16 numbers', async () => {
-  const M = await load();
+  const M = await esm('model.mjs');
   const run = M.simulate();
   assert.equal(types(run), 'arrive tokenize admit send prefill first decode decode decode decode-rest detok exit');
   assert.equal(run.pool, 24094);
@@ -123,7 +125,7 @@ test('the data module is the output of the extraction from the summaries and log
 });
 
 test('the hardware specs carry their published values and a source each', async () => {
-  const { SPECS, SOURCES } = await import(path.join(dir, 'hardware.mjs'));
+  const { SPECS, SOURCES } = await esm('hardware.mjs');
   assert.equal(SPECS.l4.sms.value, 58);
   assert.equal(SPECS.l4.bandwidthGBs.value, 300);
   assert.equal(SPECS.l4.l2MB.value, 48);
@@ -143,8 +145,8 @@ test('the published page is the output of the build script', () => {
 
 test('the page carries every control, readout, step and social tag', () => {
   const html = fs.readFileSync(page, 'utf8');
-  for (const hook of ['data-gm-run', 'data-gm-step', 'data-gm-break', 'data-gm-repair', 'data-gm-explode', 'data-gm-reset', 'id="gm-gpu"', 'id="gm-dtype"', 'id="gm-frac"', 'id="gm-graphs"', 'id="gm-users"', 'id="gm-radix"', 'id="gm-clock"', 'data-gm-mode="manual"', 'data-gm-restart', 'data-gm-stepbtn="6"', 'data-gm-hint', 'data-gm-badge', 'data-cut', 'data-sound', 'data-gauge-needle', 'aria-live="polite"', 'id="gm-wobble"', 'id="gm-labels"', 'data-pills', 'The big idea', 'window.seek', 'get("labels") === "0"']) assert.ok(html.includes(hook), hook);
-  assert.match(html, /This is a simulation\./);
+  for (const hook of ['data-gm-run', 'data-gm-step', 'data-gm-break', 'data-gm-repair', 'data-gm-explode', 'data-gm-reset', 'id="gm-gpu"', 'id="gm-dtype"', 'id="gm-frac"', 'id="gm-graphs"', 'id="gm-users"', 'id="gm-radix"', 'id="gm-clock"', 'data-gm-mode="manual"', 'data-gm-restart', 'data-gm-stepbtn="6"', 'data-gm-hint', 'data-gm-badge', 'data-cut', 'data-sound', 'data-gauge-needle', 'aria-live="polite"', 'id="gm-wobble"', 'id="gm-labels"', 'data-pills', 'La idea grande', 'window.seek', 'get("labels") === "0"']) assert.ok(html.includes(hook), hook);
+  assert.match(html, /Esta es una simulación\./);
   assert.equal((html.match(/ data-gm-share>/g) || []).length, 1);
   assert.equal((html.match(/ data-gm-copy>/g) || []).length, 1);
   assert.match(html, /<meta property="og:image" content="https:\/\/aiengineeringfromscratch\.com\/og\/page\/inside-an-llm-serving-gpu\.png">/);
@@ -154,7 +156,7 @@ test('the page carries every control, readout, step and social tag', () => {
 });
 
 test('the page copy avoids the banned words and outside product names', async () => {
-  const { INFO, SCENARIOS } = await import(path.join(dir, 'content.mjs'));
+  const { INFO, SCENARIOS } = await esm('content.mjs');
   const html = fs.readFileSync(page, 'utf8');
   const copy = [html.slice(html.indexOf('<main'), html.indexOf('<script>', html.indexOf('<main'))).replace(/<[^>]+>/g, ' '), JSON.stringify(INFO), JSON.stringify(SCENARIOS)].join(' ');
   assert.doesNotMatch(copy, /\b(wire|wires|robust|seamless|crucial|landscape|leverage|delve|journey|unlock)\b/i);
@@ -162,7 +164,7 @@ test('the page copy avoids the banned words and outside product names', async ()
 });
 
 test('every lesson and manual section the inspector links to exists', async () => {
-  const { INFO } = await import(path.join(dir, 'content.mjs'));
+  const { INFO } = await esm('content.mjs');
   const sections = fs.readdirSync(path.join(root, 'manuals', 'sglang-101', 'sections')).map((file) => `s-${file.replace(/\.md$/, '').replace(/^\d+-\d+-/, '')}`);
   for (const [part, info] of Object.entries(INFO)) {
     const href = info.lesson.href;

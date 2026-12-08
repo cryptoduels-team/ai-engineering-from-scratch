@@ -9,23 +9,23 @@ const px = tokens => LEFT + tokens * SCALE;
 
 module.exports = figure('fig-2-3', {
   height: 250,
-  title: 'Why five requests fit in 4,096 tokens and six do not',
-  desc: 'Two bars show a KV pool of 4,096 tokens. In the first, five requests each reserve 256 prompt tokens and 512 output tokens, 3,840 tokens in all, with 256 tokens free. In the second, a sixth request would need 768 more tokens and runs 512 tokens past the end of the pool, so the scheduler keeps it waiting.',
+  title: 'Por qué cinco peticiones caben en 4,096 tokens y seis no',
+  desc: 'Dos barras muestran un KV pool de 4,096 tokens. En la primera, cinco peticiones reservan cada una 256 tokens de prompt y 512 de salida, 3,840 tokens en total, con 256 tokens libres. En la segunda, una sexta petición necesitaría 768 tokens más y se sale 512 tokens del final del pool, así que el scheduler la deja en espera.',
 }, f => {
   const end = px(POOL);
   f.rule(end, 30, end, 176, { hue: 'ink', dash: 'dashed' });
-  f.text(end + 4, 26, 'pool end', { size: 11, hue: 'ink-soft' });
+  f.text(end + 4, 26, 'fin', { size: 11, hue: 'ink-soft' });
 
-  f.kicker(LEFT, 26, 'admitted: five requests');
+  f.kicker(LEFT, 26, 'admitidas: cinco peticiones');
   for (let i = 0; i < 5; i += 1) {
     const x = px(i * 768);
     f.rect(x, 36, 256 * SCALE, 28, { hue: 'green' });
     f.rect(x + 256 * SCALE, 36, 512 * SCALE, 28, { hue: 'amber' });
   }
   f.rect(px(3840), 36, 256 * SCALE, 28, { hue: 'grey' });
-  f.text(LEFT, 84, 'each request reserves 256 prompt + 512 output = 768 tokens', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(LEFT, 84, 'cada petición reserva 256 prompt + 512 salida = 768 tokens', { size: 11, serif: true, hue: 'ink-soft' });
 
-  f.kicker(LEFT, 120, 'a sixth request would need 4,608');
+  f.kicker(LEFT, 120, 'una sexta petición pediría 4,608');
   for (let i = 0; i < 5; i += 1) {
     const x = px(i * 768);
     f.rect(x, 130, 256 * SCALE, 28, { hue: 'green' });
@@ -42,7 +42,7 @@ module.exports = figure('fig-2-3', {
   f.text(px(3840) - 3, 200, '3,840', { size: 11, hue: 'ink-soft', anchor: 'end' });
   f.text(end + 3, 200, '4,096', { size: 11, hue: 'ink-soft' });
 
-  const legend = [['green', 'prompt KV', 70], ['amber', 'reserved output', 190], ['grey', 'free', 350], ['rose', 'does not fit', 430]];
+  const legend = [['green', 'KV de prompt', 70], ['amber', 'salida reservada', 190], ['grey', 'libre', 350], ['rose', 'no cabe', 430]];
   for (const [hue, label, x] of legend) {
     f.rect(x, 222, 14, 12, { hue, dash: hue === 'rose' ? 'dashed' : undefined });
     f.text(x + 20, 232, label, { size: 11, serif: true, hue: 'ink-soft' });

@@ -1,8 +1,8 @@
-title: the limitation at the end of the result
+title: la limitación al final del resultado
 source: manuals/reverse-engineering-101/capture/out/14-compare-bundles.json
 lines: 169-171
 lang: json
-note: One sentence that applies to the whole comparison.
+note: Una frase que aplica a toda la comparación.
 ---
   "limitations": [
     "EvidenceBundle has no inventory completeness marker; one-sided membership remains unknown."

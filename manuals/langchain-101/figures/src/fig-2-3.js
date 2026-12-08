@@ -40,8 +40,8 @@ const fmt = v => v.toFixed(1);
 
 module.exports = figure('fig-2-3', {
   height: 400,
-  title: 'How long each finished task waits for its put_writes, in one sync run',
-  desc: `Four panels, one per superstep of one create_agent run with Qwen3 4B, durability sync, on SqliteSaver on the x86 server guest. Each panel spans ${SPAN} ms after the first task of the step returned. The upper lane is the loop: a dot for each task that returned and an amber line where the next superstep starts. The lower lane is the background saver: filled blocks are put calls that store a checkpoint, and outlined blocks are put_writes calls that store the writes of one task. A rose band runs from each task's return to the end of its put_writes. Those spans were ${fmt(lo)} to ${fmt(hi)} ms, in one run on a loaded guest. In step ${late.step}, the checkpoint put ended before the put_writes of the task ${late.tasks[0].id}. Between the panels the model ran for seconds.`,
+  title: 'Cuánto espera cada task terminada por su put_writes, en una run sync',
+  desc: `Cuatro paneles, uno por superstep de una run de create_agent con Qwen3 4B, durabilidad sync, sobre SqliteSaver en el guest servidor x86. Cada panel abarca ${SPAN} ms después de que la primera task del step regresó. El carril superior es el loop: un punto por cada task que regresó y una línea ámbar donde empieza el siguiente superstep. El carril inferior es el saver en background: los bloques rellenos son llamadas put que guardan un checkpoint, y los bloques contorneados son llamadas put_writes que guardan las writes de una task. Una banda rosa va de la regreso de cada task al final de su put_writes. Esos intervalos fueron ${fmt(lo)} a ${fmt(hi)} ms, en una run en un guest cargado. En el step ${late.step}, el put del checkpoint terminó antes que el put_writes de la task ${late.tasks[0].id}. Entre los panels el modelo corrió por segundos.`,
 }, f => {
   f.text(20, LOOP_Y + 4, 'loop', { size: 12, weight: 700, hue: 'indigo' });
   f.text(20, SAVER_Y + 4, 'saver', { size: 12, weight: 700, hue: 'teal' });
@@ -85,8 +85,8 @@ module.exports = figure('fig-2-3', {
 
   f.beat(0);
   const notes = [
-    [1, 'ink', `step ${late.step}: the checkpoint put ends, sync stops waiting, and step ${late.step + 1} starts`],
-    [2, 'rose', `the put_writes of ${late.tasks[0].id} ends ${fmt(late.tasks[0].durable - late.put.t_ms)} ms later`],
+    [1, 'ink', `step ${late.step}: termina el put del checkpoint, sync deja de esperar y empieza el step ${late.step + 1}`],
+    [2, 'rose', `el put_writes de ${late.tasks[0].id} termina ${fmt(late.tasks[0].durable - late.put.t_ms)} ms después`],
   ];
   notes.forEach(([n, hue, text], k) => {
     const y = 300 + k * 22;
@@ -95,14 +95,14 @@ module.exports = figure('fig-2-3', {
   });
   const ky = 360;
   f.dot(26, ky - 4, { hue: 'indigo', r: 3.5 });
-  f.text(36, ky, 'task returned', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(36, ky, 'task regresó', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(150, ky - 11, 12, 12, { hue: 'teal' });
   f.text(168, ky, 'put', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(214, ky - 11, 12, 12, { fill: color('paper'), stroke: color('teal-ink') });
   f.text(232, ky, 'put_writes', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(320, ky - 6, 16, 3, { fill: color('rose-ink'), stroke: 'none' });
-  f.text(342, ky, `not durable, ${fmt(lo)} to ${fmt(hi)} ms`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(342, ky, `no duradero, ${fmt(lo)} a ${fmt(hi)} ms`, { size: 11, serif: true, hue: 'ink-soft' });
   f.rule(26, ky + 10, 26, ky + 24, { hue: 'amber', width: 1.6 });
-  f.text(36, ky + 22, 'next superstep starts', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(232, ky + 22, 'between panels: the next task and its seconds', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(36, ky + 22, 'empieza el siguiente superstep', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(232, ky + 22, 'entre panels: la siguiente task y sus segundos', { size: 11, serif: true, hue: 'ink-soft' });
 });

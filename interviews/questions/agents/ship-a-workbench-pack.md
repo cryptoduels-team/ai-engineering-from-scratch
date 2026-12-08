@@ -16,13 +16,13 @@ related: [agents/seven-surfaces-one-symptom-each, agents/rules-the-workbench-can
 updated: 2026-11-03
 ---
 
-Take-home. Your team has the workbench surfaces as loose scripts, a shared document and some memory. Package them into one directory that a new repository can install with one command, and defend what you leave out. Bring the layout, the installer, the versioning rule and the uninstall rule. We grade the second install as much as the first.
+Take-home. Tu equipo tiene las superficies del workbench como scripts sueltos, un documento compartido y algo de memoria. Empaquétalas en un directorio que un repositorio nuevo pueda instalar con un comando, y defiende lo que dejas fuera. Trae el layout, el installer, la regla de versionado y la regla de uninstall. Calificamos la segunda instalación tanto como la primera.
 
-## Short answer
+## Respuesta corta
 
-Ship a versioned directory with four parts: the docs that carry the rules and the rubric, the schemas that are the contract, the scripts that are the runtime, and a short installer. The installer refuses to install over an existing pack without a force flag, copies the pack, connects CI if a workflows directory exists, and prints the next steps. Running it twice gives the same result. Project tasks, vendor SDK calls and onboarding prose stay out, because the pack is the recipe and each install is a serving.
+Despacha un directorio versionado con cuatro partes: los docs que llevan las reglas y la rúbrica, los schemas que son el contrato, los scripts que son el runtime, y un installer corto. El installer se niega a instalar sobre un pack existente sin un flag force, copia el pack, conecta CI si existe un directorio de workflows, e imprime los siguientes pasos. Correrlo dos veces da el mismo resultado. Las tareas del proyecto, las llamadas al SDK del vendor y la prosa de onboarding se quedan fuera, porque el pack es la receta y cada instalación es un servicio.
 
-## Full answer
+## Respuesta completa
 
 ### Layout
 
@@ -37,49 +37,49 @@ agent-workbench-pack/
   VERSION
 ```
 
-### In and out
+### Adentro y afuera
 
-In: the schemas, because they are the contract; the four scripts, because they are the runtime; the four docs, because they are the rules and the rubric.
+Adentro: los schemas, porque son el contrato; los cuatro scripts, porque son el runtime; los cuatro docs, porque son las reglas y la rúbrica.
 
-Out: project-specific tasks, which belong on the target repository's board; vendor SDK calls, because the pack is framework-agnostic; onboarding prose, because the pack lives next to the team's onboarding and not inside it.
+Afuera: tareas específicas del proyecto, que pertenecen al tablero del repositorio destino; llamadas al SDK del vendor, porque el pack es agnóstico del framework; prosa de onboarding, porque el pack vive al lado del onboarding del equipo y no dentro de él.
 
-### The installer
+### El installer
 
-1. Refuse to install over an existing pack unless `--force` is passed.
-2. Copy the pack into the target repository.
-3. Connect CI if `.github/workflows/` exists.
-4. Print the next steps: fill the board, set the acceptance commands, run the init script.
+1. Negarse a instalar sobre un pack existente a menos que se pase `--force`.
+2. Copiar el pack al repositorio destino.
+3. Conectar CI si existe `.github/workflows/`.
+4. Imprimir los siguientes pasos: llenar el tablero, ajustar los comandos de aceptación, correr el script de init.
 
-The installer also writes the pack version into the target repository, and emits symlinks so that every coding agent product reads the same root file. Forking the pack for one product is a failure mode.
+El installer también escribe la versión del pack en el repositorio destino, y emite symlinks para que cada producto de coding agent lea el mismo archivo raíz. Hacer fork del pack para un producto es un modo de falla.
 
-### Versioning
+### Versionado
 
-`VERSION` is the contract. A schema change or a script change that needs a migration bumps the major. A docs-only change bumps the patch. The target's state file records which pack version it was initialized against, and a lint refuses to ship when the target's recorded version disagrees with the pack's. This is how package managers survive a decade of churn, and nothing about agents changes the rule.
+`VERSION` es el contrato. Un cambio de schema o un cambio de script que necesite una migración sube el major. Un cambio solo de docs sube el patch. El state file del destino registra contra qué versión del pack fue inicializado, y un lint se niega a despachar cuando la versión registrada del destino no coincide con la del pack. Así es como los package managers sobreviven una década de cambios, y nada sobre los agents cambia la regla.
 
 ### Uninstall
 
-The uninstaller removes the schemas, the scripts, the docs and the root file, and refuses to run when the state files have uncommitted changes. It never deletes the state file, the board or the outputs directory. State belongs to the user. The pack does not own it.
+El uninstaller remueve los schemas, los scripts, los docs y el archivo raíz, y se niega a correr cuando los state files tienen cambios sin commitear. Nunca borra el state file, el tablero ni el directorio de outputs. El state le pertenece al usuario. El pack no lo es dueño.
 
-### What we grade
+### Lo que calificamos
 
-- The second run of the installer changes nothing.
-- The lint fails when the pack drifts from `VERSION`.
-- The uninstaller refuses on non-trivial state and leaves the user's files in place.
-- The written defense of each cut, one paragraph each.
+- La segunda corrida del installer no cambia nada.
+- El lint falla cuando el pack se desvía de `VERSION`.
+- El uninstaller se niega con state no trivial y deja los archivos del usuario en su lugar.
+- La defensa escrita de cada corte, un párrafo cada uno.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Which one optional fifth document would you promote into the pack, and why? Expected: a reasoned choice with the cut defended, for example a migration runbook, with the argument that it is needed on every major bump and not on one project.
-- **Level 3:** What counts as non-trivial state for the uninstaller? Expected: any uncommitted change in the state file, the board or the outputs, because those are the user's work and not the pack's.
-- **Level 4:** How do you migrate a hand-rolled workbench to the pack with the least downtime? Expected: install beside it, map each existing file to a schema, run the gate on both for one task, then switch the router pointer and archive the old files.
-- **Level 4:** What breaks if two repositories pin different major versions of the pack? Expected: nothing, as long as each records its version and the lint checks each against its own pack, while a shared CI job must run the matching version per repository.
+- **Nivel 3:** ¿Qué quinto documento opcional subirías al pack, y por qué? Expected: una elección razonada con el corte defendido, por ejemplo un runbook de migración, con el argumento de que se necesita en cada bump mayor y no en un proyecto.
+- **Nivel 3:** ¿Qué cuenta como state no trivial para el uninstaller? Expected: cualquier cambio sin commitear en el state file, el tablero o los outputs, porque eso es el trabajo del usuario y no del pack.
+- **Nivel 4:** ¿Cómo migras un workbench hecho a mano al pack con el mínimo downtime? Expected: instala al lado de él, mapea cada archivo existente a un schema, corre el gate sobre ambos durante una tarea, luego cambia el puntero del router y archiva los archivos viejos.
+- **Nivel 4:** ¿Qué se rompe si dos repositorios fijan versiones major distintas del pack? Expected: nada, siempre que cada uno registre su versión y el lint revise cada uno contra su propio pack, mientras que un job de CI compartido debe correr la versión correspondiente por repositorio.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Put the team's current backlog into the pack so that new repos start with real tasks." Tasks belong to the target repository, and a pack that carries them is wrong for every repository but one.
-- "Call the vendor SDK from the scripts to save time." The pack must survive a framework change, and an SDK call ties every install to one runtime.
-- "Make the installer overwrite by default so that updates are easy." An overwrite without a flag destroys local changes, and the force flag is what makes an update a decision.
+- "Pon el backlog actual del equipo en el pack para que los repos nuevos arranquen con tareas reales." Las tareas pertenecen al repositorio destino, y un pack que las lleva está mal para todos los repositorios excepto uno.
+- "Llama al SDK del vendor desde los scripts para ahorrar tiempo." El pack debe sobrevivir un cambio de framework, y una llamada al SDK ata cada instalación a un runtime.
+- "Haz que el installer sobreescriba por default para que las actualizaciones sean fáciles." Una sobreescritura sin un flag destruye cambios locales, y el flag force es lo que hace de una actualización una decisión.
 
-## Taught in
+## Enseñado en
 
-The [workbench capstone](../../../phases/14-agent-engineering/42-agent-workbench-capstone/) assembles the pack, the installer and the version rule.
+El [capstone del workbench](../../../phases/14-agent-engineering/42-agent-workbench-capstone/) ensambla el pack, el installer y la regla de versión.

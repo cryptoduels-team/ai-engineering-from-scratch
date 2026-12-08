@@ -1,0 +1,78 @@
+{
+  "lesson": "70-task-spec-format",
+  "title": "Task Spec Format",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué se congela el esquema del registro de tarea antes de escribir el código de puntuación?",
+      "options": [
+        "Bloquea el contrato para que las métricas, los runners y los post-procesadores coincidan en los nombres de los campos",
+        "Permite nombres de métricas nuevos arbitrarios sin más cambios",
+        "Hace que el parser de JSON se ejecute más rápido",
+        "Elimina la necesidad de un validador"
+      ],
+      "correct": 0,
+      "explanation": "El esquema es el contrato del que lee cada consumidor posterior. Bloquearlo te permite cambiar los componentes de forma independiente sin romper el resto."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el vocabulario cerrado que acepta el campo metric_name?",
+      "options": [
+        "Cualquier cadena que elija el autor de la tarea",
+        "Solo exact_match y f1",
+        "Lo que sea que el runner esté configurado para reconocer",
+        "exact_match, f1, bleu_4, rouge_l, accuracy, code_exec"
+      ],
+      "correct": 3,
+      "explanation": "La lección fija el vocabulario de métricas en seis nombres. Agregar uno requiere una nueva lección y una nueva entrada en el validador."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace el validador cuando detecta un campo desconocido de primer nivel en un registro?",
+      "options": [
+        "Registra una advertencia pero acepta el registro",
+        "Lo elimina y continúa",
+        "Lo renombra a metadata.unknown",
+        "Devuelve un error de validación y rechaza el registro"
+      ],
+      "correct": 3,
+      "explanation": "Los campos desconocidos son un riesgo para la compatibilidad hacia adelante. El validador los rechaza para que el esquema siga siendo la única fuente de verdad."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué los ejemplos few-shot se adjuntan al registro de tarea en lugar de que los calcule el runner?",
+      "options": [
+        "Few-shot solo se usa durante el ajuste fino",
+        "La intención del autor es parte de la evaluación; vincular los ejemplos a la tarea elimina la variación por modelo en la construcción del prompt",
+        "Ahorra espacio en disco",
+        "El runner no tiene E/S de archivos"
+      ],
+      "correct": 1,
+      "explanation": "La composición few-shot es parte de la definición de la evaluación, no de la interfaz del modelo. Ponerla en la tarea significa que todos los modelos ven el mismo prompt."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué par categoría-métrica es ilegal según el validador?",
+      "options": [
+        "code_exec + code_exec",
+        "summary + rouge_l",
+        "arithmetic + exact_match",
+        "mcq + bleu_4"
+      ],
+      "correct": 3,
+      "explanation": "Aplicar BLEU a una sola letra no tiene sentido. El validador exige que las tareas mcq usen solo exact_match o accuracy."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué devuelve la regla post_process extract_letter cuando la generación es `Answer: C is correct`?",
+      "options": [
+        "Answer",
+        "Una cadena vacía",
+        "La cadena completa sin cambios",
+        "C"
+      ],
+      "correct": 3,
+      "explanation": "extract_letter devuelve el primer carácter que coincide con [A-E] en la generación. La cadena tiene C al inicio del cuerpo."
+    }
+  ]
+}

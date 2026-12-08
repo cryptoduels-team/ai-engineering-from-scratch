@@ -26,55 +26,55 @@ source:
   - manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md
 ---
 
-## Situation
+## Situación
 
-A team serves `Qwen/Qwen3-8B` from one L4 and wants more capacity. The node has a second L4, so the plan is to use both. The first attempt is `--tp-size 2`. The server dies two seconds after NCCL comes up, with a `RuntimeError` that says the memory capacity is unbalanced and that some GPUs may be occupied by other processes. A quick look at the node shows two small pods from another team on the second card.
+Un equipo sirve `Qwen/Qwen3-8B` desde una L4 y quiere más capacidad. El nodo tiene una segunda L4, así que el plan es usar ambas. El primer intento es `--tp-size 2`. El servidor muere dos segundos después de que NCCL se levanta, con un `RuntimeError` que dice que la capacidad de memoria está desbalanceada y que algunas GPUs pueden estar ocupadas por otros procesos. Una mirada rápida al nodo muestra dos pods pequeños de otro equipo en la segunda tarjeta.
 
-The second attempt is `--dp-size 2`, two copies of the model behind one controller. It starts, and the team runs its load sweep. At 64 users the pair delivers less output each second than the single card did, and each first token takes many seconds. An engineer from the other team suggests that the node itself is half broken and asks for a hardware ticket. You are asked to read the logs first.
+El segundo intento es `--dp-size 2`, dos copias del modelo detrás de un controller. Arranca, y el equipo corre su sweep de carga. Con 64 usuarios la pareja entrega menos output cada segundo de lo que hacía la tarjeta sola, y cada primer token toma muchos segundos. Un engineer del otro equipo sugiere que el nodo mismo está medio roto y pide un ticket de hardware. Te piden que leas los logs primero.
 
-## Evidence
+## Evidencia
 
-- [what the second GPU held minutes before the start](evidence/the-other-tenant.txt)
-- [the tensor parallel start, two seconds after NCCL came up](evidence/tp2-refused.txt)
-- [the data parallel start: the weights and the pool of each rank](evidence/dp2-two-pools.txt)
-- [four decode lines of the two ranks under a load of 64 requests](evidence/dp2-under-load.txt)
-- [what the tensor parallel check does, and why it is right](evidence/the-check-and-the-rule.txt)
-- [how the default load balancing method filled the small copy](evidence/what-round-robin-did.txt)
-- [the same pair with requests routed by token count](evidence/routed-by-tokens.txt)
+- [lo que sostenía la segunda GPU minutos antes del arranque](evidence/the-other-tenant.txt)
+- [el arranque de tensor parallel, dos segundos después de que NCCL se levantó](evidence/tp2-refused.txt)
+- [el arranque de data parallel: los pesos y el pool de cada rank](evidence/dp2-two-pools.txt)
+- [cuatro líneas de decode de los dos ranks bajo una carga de 64 requests](evidence/dp2-under-load.txt)
+- [lo que hace el chequeo de tensor parallel, y por qué está correcto](evidence/the-check-and-the-rule.txt)
+- [cómo el método default de load balancing llenó la copia pequeña](evidence/what-round-robin-did.txt)
+- [la misma pareja con requests ruteados por conteo de tokens](evidence/routed-by-tokens.txt)
 
-## Questions
+## Preguntas
 
-1. What does the tensor parallel check compare, and why did the data parallel start pass where it failed?
-2. The two copies loaded the same weights. Why is one pool an eighth of the other?
-3. Under load, which rank held the queue and which one sat near idle? Which default sent the work there?
-4. Would two copies with equal pools have doubled the capacity? What would you read before you claim it?
-5. Name two fixes that keep both cards and one that does not, and say which of them the manual measured.
+1. ¿Qué compara el chequeo de tensor parallel, y por qué pasó el arranque de data parallel donde falló?
+2. Las dos copias cargaron los mismos pesos. ¿Por qué un pool es un octavo del otro?
+3. Bajo carga, ¿qué rank sostuvo la cola y cuál se quedó cerca de idle? ¿Qué default mandó el trabajo ahí?
+4. ¿Habrían dos copias con pools iguales doblado la capacidad? ¿Qué leerías antes de reclamarlo?
+5. Nombra dos fixes que mantienen ambas tarjetas y uno que no, y di cuál de ellos midió el manual.
 
-## Walkthrough
+## Recorrido
 
-1. **Read the check in the tensor parallel error.** Before it loads weights, each rank measures its free memory, and the group keeps the smallest value. If that value is below 90 percent of the local free memory, the server stops. The error prints the three numbers: the free memory before loading, 18.28 GB, the local memory of the card, and 90 percent of that local memory, 19.53 GB, as the line. The second card had 3,506 MiB in use by two pods of 1,746 MiB each, and that put it under the line. No flag turns the check off at this version. The check is right to stop, because every rank of a tensor parallel group holds the same share of the weights and the same pool, so the smallest card would set the pool for both.
-2. **Read why data parallel started.** Each copy sizes its own pool, so there is no balance check. Both ranks loaded 15.28 GB of weights. Rank 0 then had 6.59 GB free and rank 1 had 3.17 GB, because the pods held the rest. The pools came out at 24,094 tokens against 2,925. Four requests of 640 tokens fill the small one.
-3. **Read the four decode lines.** Rank 1 ran 4 requests at a token usage of 0.82 to 0.87, wrote about 25 tokens per second, and had 59 requests in its queue. Rank 0 ran 1 to 3 requests at a usage of 0.02 to 0.07, wrote under 10 tokens per second, and had no queue. The controller's default method, `auto`, resolves to `round_robin` outside disaggregation, and round robin does not look at pools or queues. The benchmark keeps 64 requests open, so 63 of them sat on the small copy, 4 running and 59 waiting, and the client could not send the large copy more work until the small copy gave a slot back.
-4. **Put a number on the loss.** At 64 users the pair gave 41.7 tokens per second against 250.9 on one L4, and the median P99 time to the first token over three seeds was 391 seconds for the pair and 33.4 for one L4. The pair also ran at 765 and 675 MHz at the two highest loads, under the clock floor, while the single card ran at 1,320 and 1,080 MHz, so part of the loss is the clock. Up to 4 users the pair was already 16 to 41 percent slower, for a reason the manual did not isolate.
-5. **Read the one fix that was measured.** With `--load-balance-method total_tokens`, each request goes to the copy that holds the fewest tokens. The same uneven pair then gave 114.7 tokens per second at 64 users, against 41.7 with round robin and 250.9 on one card, and the median first token fell from 4,763 to 3,977 ms. The clock was 1,020 MHz in that run against 675 before, so part of that gain can be the card. The manual did not measure a pair with equal pools, and it did not measure two servers behind a gateway with weights. Its expectation is that data parallelism adds capacity only when every copy has about the same pool.
+1. **Lee el chequeo en el error de tensor parallel.** Antes de cargar pesos, cada rank mide su memoria libre, y el grupo mantiene el valor más pequeño. Si ese valor está bajo 90 percent de la memoria libre local, el servidor se para. El error imprime los tres números: la memoria libre antes de cargar, 18.28 GB, la memoria local de la tarjeta, y 90 percent de esa memoria local, 19.53 GB, como la línea. La segunda tarjeta tenía 3,506 MiB en uso por dos pods de 1,746 MiB cada uno, y eso la puso bajo la línea. Ninguna flag apaga el chequeo en esta versión. El chequeo está correcto para parar, porque cada rank de un grupo de tensor parallel sostiene la misma porción de los pesos y el mismo pool, así que la tarjeta más pequeña setearía el pool para ambos.
+2. **Lee por qué data parallel arrancó.** Cada copia dimensiona su propio pool, así que no hay chequeo de balance. Ambos ranks cargaron 15.28 GB de pesos. El rank 0 tuvo entonces 6.59 GB libres y el rank 1 tuvo 3.17 GB, porque los pods sostenían el resto. Los pools salieron en 24,094 tokens contra 2,925. Cuatro requests de 640 tokens llenan el pequeño.
+3. **Lee las cuatro líneas de decode.** El rank 1 corrió 4 requests con un token usage de 0.82 a 0.87, escribió unos 25 tokens por segundo, y tenía 59 requests en su cola. El rank 0 corrió 1 a 3 requests con un usage de 0.02 a 0.07, escribió bajo 10 tokens por segundo, y no tenía cola. El método default del controller, `auto`, resuelve a `round_robin` fuera de disaggregation, y round robin no mira pools ni colas. El benchmark mantiene 64 requests abiertos, así que 63 de ellos se sentaron en la copia pequeña, 4 corriendo y 59 esperando, y el client no podía enviarle más trabajo a la copia grande hasta que la copia pequeña devolviera un slot.
+4. **Pon un número a la pérdida.** Con 64 usuarios la pareja dio 41.7 tokens por segundo contra 250.9 en una L4, y el P99 mediano al primer token sobre tres semillas fue 391 segundos para la pareja y 33.4 para una L4. La pareja también corrió a 765 y 675 MHz en las dos cargas más altas, bajo el piso de clock, mientras la tarjeta sola corrió a 1,320 y 1,080 MHz, así que parte de la pérdida es el clock. Hasta 4 usuarios la pareja ya era 16 a 41 percent más lenta, por una razón que el manual no aisló.
+5. **Lee el único fix que fue medido.** Con `--load-balance-method total_tokens`, cada request va a la copia que sostiene los menos tokens. La misma pareja desbalanceada entonces dio 114.7 tokens por segundo con 64 usuarios, contra 41.7 con round robin y 250.9 en una tarjeta, y el primer token mediano cayó de 4,763 a 3,977 ms. El clock fue 1,020 MHz en esa corrida contra 675 antes, así que parte de ese gain puede ser la tarjeta. El manual no midió una pareja con pools iguales, y no midió dos servidores detrás de un gateway con pesos. Su expectativa es que el data parallelism agrega capacidad solo cuando cada copia tiene aproximadamente el mismo pool.
 
-## Resolution
+## Resolución
 
-The node is not broken. The second card carries another tenant, and both layouts answered that fact in their own way: the balance check stopped the first layout before it loaded, and the second layout gave one copy a pool of 2,925 tokens and then fed it every second request. The team went back to one L4 for production traffic, because it beat the pair at every load, and asked for the pods to move. With two whole cards, they will start `--dp-size 2` again and accept it only after the two `#tokens` lines of the `DP0` and `DP1` ranks read about the same.
+El nodo no está roto. La segunda tarjeta carga otro tenant, y ambos layouts respondieron ese hecho a su manera: el chequeo de balance paró el primer layout antes de cargar, y el segundo layout le dio a una copia un pool de 2,925 tokens y luego le alimentó cada segundo request. El equipo volvió a una L4 para tráfico de producción, porque ganó a la pareja en cada carga, y pidió que los pods se movieran. Con dos tarjetas enteras, arrancarán `--dp-size 2` de nuevo y lo aceptarán solo después de que las dos líneas `#tokens` de los ranks `DP0` y `DP1` lean aproximadamente lo mismo.
 
-The pair of decode lines is the evidence for this reading: the rank with the small pool held 59 waiting requests while the rank with the large pool used 2 to 7 percent of its pool. Routing by token count raised the pair from 41.7 to 114.7 tokens per second at 64 users and still lost to the single card, so the pool, and not the router, is the limit to fix.
+La pareja de líneas de decode es la evidencia para esta lectura: el rank con el pool pequeño sostuvo 59 requests esperando mientras el rank con el pool grande usó 2 a 7 percent de su pool. Ruteando por conteo de tokens subió a la pareja de 41.7 a 114.7 tokens por segundo con 64 usuarios y aún perdió contra la tarjeta sola, así que el pool, y no el router, es el límite a arreglar.
 
-## Wrong turns
+## Desvíos
 
-- "Tensor parallel is refused, so use data parallel, which starts." Starting is not serving. Read the `#tokens` line of every rank before the load test, because each copy sizes its own pool and nobody checks them against each other.
-- "Lower the memory fraction so the tensor parallel check passes." The check compares free memory before the weights load, not the fraction. The smaller card would still set the pool for both ranks.
-- "Round robin is fair, so the loss must be the hardware." Round robin does not read pools or queues. At 64 open requests, 63 sat on the copy with the small pool.
-- "Fix the routing and the two copies will double throughput." Routed by tokens, the pair gave 114.7 tokens per second against 250.9 for one card. The small pool is still there, and part of the gain was a higher clock.
+- "Tensor parallel es rechazado, así que usa data parallel, que arranca." Arrancar no es servir. Lee la línea `#tokens` de cada rank antes del load test, porque cada copia dimensiona su propio pool y nadie los chequea entre sí.
+- "Baja la fracción de memoria para que pase el chequeo de tensor parallel." El chequeo compara memoria libre antes de cargar los pesos, no la fracción. La tarjeta más pequeña aún setearía el pool para ambos ranks.
+- "Round robin es justo, así que la pérdida debe ser el hardware." Round robin no lee pools ni colas. Con 64 requests abiertos, 63 se sentaron en la copia con el pool pequeño.
+- "Arregla el routing y las dos copias doblarán el throughput." Ruteado por tokens, la pareja dio 114.7 tokens por segundo contra 250.9 para una tarjeta. El pool pequeño aún está ahí, y parte del gain fue un clock más alto.
 
-## Generalize
+## Generaliza
 
-A parallel layout is a promise that every member carries an equal share. Tensor parallelism checks that promise before it loads and stops when a card is short. Data parallelism makes no check and gives each copy what its card has left, so a shared card becomes a small copy that a blind router fills first. Before you add a GPU, read what else lives on it, and after the start, read the pool line of every rank. Capacity that you did not verify per rank is a sum that does not add.
+Un layout de paralelismo es una promesa de que cada miembro carga una porción igual. El tensor parallelism chequea esa promesa antes de cargar y se para cuando una tarjeta está corta. El data parallelism no hace chequeo y le da a cada copia lo que su tarjeta tiene de sobra, así que una tarjeta compartida se convierte en una copia pequeña que un router ciego llena primero. Antes de agregar una GPU, lee qué más vive en ella, y después del arranque, lee la línea del pool de cada rank. La capacidad que no verificaste por rank es una suma que no suma.
 
-## Taught in
+## Enseñado en
 
-The parallelism page of SGLang 101 records both starts and the routing fix in [what happened on two L4s](../../../manuals/sglang-101/sections/6-1-tp-size-dp-size-and-attn-dp-size.md#what-happened-on-two-l4s) and [data parallelism on the same pair lost](../../../manuals/sglang-101/sections/6-1-tp-size-dp-size-and-attn-dp-size.md#data-parallelism-on-the-same-pair-lost), and the memory page explains why a pool is sized from the free memory of its own card in [how SGLang decides the split](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#how-sglang-decides-the-split).
+La página de paralelismo de SGLang 101 registra ambos arranques y el fix de routing en [lo que pasó en dos L4s](../../../manuals/sglang-101/sections/6-1-tp-size-dp-size-and-attn-dp-size.md#what-happened-on-two-l4s) y [data parallelism en la misma pareja](../../../manuals/sglang-101/sections/6-1-tp-size-dp-size-and-attn-dp-size.md#data-parallelism-on-the-same-pair-lost), y la página de memoria explica por qué un pool se dimensiona desde la memoria libre de su propia tarjeta en [cómo SGLang decide el split](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#how-sglang-decides-the-split).

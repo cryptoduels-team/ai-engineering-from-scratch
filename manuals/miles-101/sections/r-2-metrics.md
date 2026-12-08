@@ -1,50 +1,50 @@
-# Metrics
+# Métricas
 
-> The metrics this manual reads, with their range on our setup.
+> Las métricas que lee este manual, con su rango en nuestra configuración.
 
-The ranges come from our lab runs: Qwen3-0.6B on GSM8K on one GB10, 32 prompts with 8 answers each, a limit of 1,024 tokens. They hold for that setup. Build your own ranges from two or three seeds of yours.
+Los rangos vienen de nuestros runs de laboratorio: Qwen3-0.6B en GSM8K en un GB10. Usamos 32 prompts con 8 respuestas cada uno y un límite de 1,024 tokens. Se sostienen para esa configuración. Construye tus propios rangos desde dos o tres semillas tuyas.
 
 ## Rollout
 
-| Metric | Meaning | Our range |
+| Métrica | Significado | Nuestro rango |
 |---|---|---|
-| `rollout/raw_reward` | the mean reward of the step | 0.53 to 0.87 per step over 48 steps |
-| `rollout/response_lengths` | the mean answer length in tokens | 396 to 787 |
-| `rollout/truncated` | the share of answers that hit the length limit | 0.02 to 0.43 |
+| `rollout/raw_reward` | el reward medio del paso | 0.53 a 0.87 por paso sobre 48 pasos |
+| `rollout/response_lengths` | la longitud media de respuesta en tokens | 396 a 787 |
+| `rollout/truncated` | la porción de respuestas que golpean el límite de longitud | 0.02 a 0.43 |
 
-## Training
+## Entrenamiento
 
-| Metric | Meaning | Our range |
+| Métrica | Significado | Nuestro rango |
 |---|---|---|
-| `train/train_rollout_logprob_abs_diff` | the mean absolute gap between the trainer and engine log probabilities, per token | 0.0136 to 0.0164 with plain sampling |
-| `train/train_rollout_kl` | the KL between the engine and trainer distributions at the sampled tokens | 0.00063 to 0.00076 |
-| `train/grad_norm` | the gradient norm | 0.35 to 4.95 |
-| `train/pg_clipfrac` | the share of tokens where the update hit the clip limit | 0 at every step |
-| `train/ppo_kl` | the KL between the old and the new trainer probabilities | 0 at step 0 in a healthy run |
-| `train/entropy_loss` | the entropy term of the loss | 0 in our runs |
+| `train/train_rollout_logprob_abs_diff` | la brecha absoluta media entre las log probabilidades del entrenador y del motor, por token | 0.0136 a 0.0164 con sampling normal |
+| `train/train_rollout_kl` | la KL entre las distribuciones del motor y del entrenador en los tokens muestreados | 0.00063 a 0.00076 |
+| `train/grad_norm` | la norma del gradiente | 0.35 a 4.95 |
+| `train/pg_clipfrac` | la porción de tokens donde la actualización golpeó el límite de clip | 0 en cada paso |
+| `train/ppo_kl` | la KL entre las probabilidades viejas y nuevas del entrenador | 0 en el paso 0 en un run sano |
+| `train/entropy_loss` | el término de entropía de la loss | 0 en nuestros runs |
 
-## Time
+## Tiempo
 
-| Metric | Meaning | Our value |
+| Métrica | Significado | Nuestro valor |
 |---|---|---|
-| `perf/step_time` | the full step | 152.6 s median of 48 steps, in a run made before the heat guard |
-| `perf/rollout_time` | the rollout phase | 47.5 s median of 48 steps, in a run made before the heat guard |
-| `perf/log_probs_time` | the trainer scoring of the samples | 23.4 s median of 48 steps, in a run made before the heat guard |
-| `perf/train_time` | the training phase, with the scoring | 100.3 s median of 48 steps, in a run made before the heat guard |
-| `perf/update_weights_time` | the copy of new weights into the engine | 0.63 to 0.65 s for Qwen3-0.6B |
-| `perf/sleep_time` | the trainer moving its state to host memory after training | 0.76 s median over 48 steps for Qwen3-0.6B, and 1.9 to 3.7 s in the first two steps of the same 48-step run |
-| `perf/wake_up_time` | the trainer moving its state back before the log probabilities | 0.87 s median over 48 steps for Qwen3-0.6B |
-| `perf/train_wait_time` | the time the trainer waits for samples | logged in every step |
+| `perf/step_time` | el paso completo | 152.6 s de mediana sobre 48 pasos, en un run hecho antes del guard de calor |
+| `perf/rollout_time` | la fase de rollout | 47.5 s de mediana sobre 48 pasos, en un run hecho antes del guard de calor |
+| `perf/log_probs_time` | la puntuación de las muestras por el entrenador | 23.4 s de mediana sobre 48 pasos, en un run hecho antes del guard de calor |
+| `perf/train_time` | la fase de entrenamiento, con la puntuación | 100.3 s de mediana sobre 48 pasos, en un run hecho antes del guard de calor |
+| `perf/update_weights_time` | la copia de pesos nuevos dentro del motor | 0.63 a 0.65 s para Qwen3-0.6B |
+| `perf/sleep_time` | el entrenador moviendo su estado a memoria del host tras entrenar | 0.76 s de mediana sobre 48 pasos para Qwen3-0.6B, y 1.9 a 3.7 s en los primeros dos pasos del mismo run de 48 pasos |
+| `perf/wake_up_time` | el entrenador moviendo su estado de vuelta antes de las log probabilidades | 0.87 s de mediana sobre 48 pasos para Qwen3-0.6B |
+| `perf/train_wait_time` | el tiempo que el entrenador espera muestras | registrado en cada paso |
 
-Time values hold only for steps that no heat-guard pause touched. [The lab notes](#s-ref-lab-notes) give the rule.
+Los valores de tiempo se sostienen solo para pasos que ninguna pausa del guard de calor tocó. [Las notas de laboratorio](#s-ref-lab-notes) dan la regla.
 
-## Evaluation and async
+## Evaluación y async
 
-| Metric | Meaning |
+| Métrica | Significado |
 |---|---|
-| `eval/lag_steps` | how many steps late an eval on a dedicated fleet finished |
-| the weight version statistics in the rollout metrics | how old the samples of an async run are |
+| `eval/lag_steps` | cuántos pasos de retraso terminó una eval en una flota dedicada |
+| las estadísticas de versión de pesos en las métricas de rollout | qué tan antiguas son las muestras de un run async |
 
-We did not run evaluation or async training, so this table has no ranges.
+No ejecutamos evaluación ni entrenamiento async, así que esta tabla no tiene rangos.
 
 Sources: capture/gpu/summary/miles-gb10-lab.json (runs.plain-48, runs.plain-48-s2, runs.plain-48-s3, runs.e4-0.6b); capture/gpu/out-gb10/thermostat.log; Miles loss, metric, and evaluation code at main 08752a12.

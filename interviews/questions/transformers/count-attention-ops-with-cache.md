@@ -16,19 +16,19 @@ related: [transformers/causal-mask-minus-infinity, inference-serving/kv-pool-use
 updated: 2026-11-03
 ---
 
-A decoder generates 100 tokens one at a time from an empty prompt. Count the token states each loop computes for the prefix: a naive loop, and a loop that caches the key and value vectors of earlier tokens. Then count the query-key comparisons that remain with the store, and name what the store deliberately leaves out.
+Un decoder genera 100 tokens uno a la vez desde un prompt vacío. Cuenta los estados de token que cada loop computa para el prefijo: un loop ingenuo, y un loop que cachea los vectores de key y value de los tokens anteriores. Luego cuenta las comparaciones query-key que quedan con el almacén, y nombra lo que el almacén deja fuera a propósito.
 
-## Short answer
+## Respuesta corta
 
-The naive loop runs every prefix token through the layer again at every step, so it computes 1 plus 2 plus 3 and so on up to 100 token states, which is 5050 and grows with the square of the length. With the stored keys and values, each step computes the state of the new token only, 100 in total. The new query still meets every stored key, so the cached loop still makes 5050 query-key comparisons: the store removes the recomputed key and value vectors, not the comparisons. The store holds no queries, because a past token never asks a question again; only the newest token does.
+El loop ingenuo pasa cada token del prefijo por la capa de nuevo en cada paso, así que computa 1 más 2 más 3 y así hasta 100 estados de token, que son 5050 y crece con el cuadrado de la longitud. Con las keys y values almacenadas, cada paso computa el estado del token nuevo solo, 100 en total. La query nueva aún se encuentra con cada key almacenada, así que el loop cacheado aún hace 5050 comparaciones query-key: el almacén remueve los vectores de key y value recomputados, no las comparaciones. El almacén no guarda queries, porque un token pasado nunca vuelve a preguntar; solo el token más nuevo lo hace.
 
-## Full answer
+## Respuesta completa
 
-### Why the prefix can be reused
+### Por qué se puede reusar el prefijo
 
-Every hidden state of a prefix token is deterministic once it is computed, and the causal mask means it never depends on a later token. So the key and the value of token t are the same at step t plus one as they were at step t. Recomputing them is pure waste.
+Cada estado hidden de un token del prefijo es determinista una vez computado, y la máscara causal significa que nunca depende de un token posterior. Así que la key y el value del token t son los mismos en el paso t más uno que en el paso t. Recomputarlos es desperdicio puro.
 
-### The two loops
+### Los dos loops
 
 ```text
 naive:   step t recomputes t token states       -> 1 + 2 + ... + N = N (N + 1) / 2
@@ -36,11 +36,11 @@ cached:  step t computes one new token state    -> N
 cached:  its one query meets t stored keys      -> N (N + 1) / 2 comparisons
 ```
 
-For N equal to 100 the naive count is 5050 token states and the cached count is 100. The lesson's code runs a ten-token example and counts query-key comparisons instead: it prints the same count for both loops and confirms that the outputs match. At 100 tokens those comparisons total 5050 in both loops, so the attention step itself still grows with the length at each step. For a response of a few thousand tokens the naive count of token states is in the millions, most of them redundant.
+Para N igual a 100 el conteo ingenuo son 5050 estados de token y el conteo cacheado son 100. El código de la lección corre un ejemplo de diez tokens y cuenta comparaciones query-key en su lugar: imprime el mismo conteo para ambos loops y confirma que las salidas hacen match. A 100 tokens esas comparaciones totalizan 5050 en ambos loops, así que el paso de atención mismo aún crece con la longitud en cada paso. Para una respuesta de unos pocos miles de tokens el conteo ingenuo de estados de token está en los millones, la mayoría redundantes.
 
-### What is stored
+### Qué se almacena
 
-Per layer and per head, two growing lists: the keys and the values of every token so far.
+Por capa y por head, dos listas crecientes: las keys y los values de cada token hasta ahora.
 
 ```python
 class KVCache:
@@ -49,29 +49,29 @@ class KVCache:
         self.V[layer][head].append(v)
 ```
 
-The memory grows linearly with the generated length; that is the price for not recomputing the prefix.
+La memoria crece linealmente con la longitud generada; ese es el precio por no recomputar el prefijo.
 
-### Why queries are not stored
+### Por qué no se almacenan queries
 
-The query of a token is used once, at the step where that token is the newest one. After that, the token is only ever looked up, never looking. Storing queries would cost memory and buy nothing.
+La query de un token se usa una vez, en el paso donde ese token es el más nuevo. Después, el token solo se busca de arriba, nunca busca. Almacenar queries costaría memoria y no compraría nada.
 
-### What does not go away
+### Lo que no se va
 
-Generation is still serial: step t needs the token from step t minus one. The lesson calls this the autoregressive tax. Training avoids it by processing the whole sequence in one masked pass; inference cannot.
+La generación sigue siendo serial: el paso t necesita el token del paso t menos uno. La lección llama a esto el impuesto autoregresivo. El entrenamiento lo evita procesando toda la secuencia en una pasada enmascarada; la inferencia no puede.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** What grows in memory as generation proceeds? Expected: the stored keys and values, per layer and per head, one entry per generated token.
-- **Level 2:** Why is a prefix token's key still valid after new tokens arrive? Expected: the causal mask means its hidden state only ever depended on earlier tokens, so later tokens cannot change it.
-- **Level 2:** You edit one word in the middle of the prompt. What happens to the store? Expected: everything from that position on is invalid and must be recomputed; the part before it stays valid.
-- **Level 3:** When does attention become bound by memory traffic instead of arithmetic? Expected: when the N by N score matrix is large enough that moving it through memory dominates; the lesson puts that at about 2K tokens and beyond.
+- **Nivel 1:** ¿Qué crece en memoria a medida que procede la generación? Esperado: las keys y values almacenadas, por capa y por head, una entrada por token generado.
+- **Nivel 2:** ¿Por qué la key de un token del prefijo sigue siendo válida después de que llegan tokens nuevos? Esperado: la máscara causal significa que su estado hidden solo dependió de tokens anteriores, así que los tokens posteriores no pueden cambiarlo.
+- **Nivel 2:** Editas una palabra en medio del prompt. ¿Qué le pasa al almacén? Esperado: todo desde esa posición en adelante es inválido y debe recomputarse; la parte antes de él sigue válida.
+- **Nivel 3:** ¿Cuándo la atención queda limitada por el tráfico de memoria en vez de la aritmética? Esperado: cuando la matriz de scores N por N es lo bastante grande como para que moverla por la memoria domine; la lección lo sitúa en unos 2K tokens y más allá.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The store keeps the attention weights." It keeps keys and values; the weights are recomputed from the new query every step.
-- "The store saves memory." It costs memory and saves compute; the trade is memory for the recomputed key and value vectors.
-- "Queries must be stored too." A past token's query is never used again.
+- "El almacén guarda las attention weights." Guarda keys y values; las weights se recomputan desde la query nueva en cada paso.
+- "El almacén ahorra memoria." Cuesta memoria y ahorra cómputo; el trade es memoria por los vectores de key y value recomputados.
+- "Las queries también deben almacenarse." La query de un token pasado nunca se vuelve a usar.
 
-## Taught in
+## Enseñado en
 
-The [KV cache lesson](../../../phases/07-transformers-deep-dive/12-kv-cache-flash-attention/) counts both loops and the [causal language modeling lesson](../../../phases/07-transformers-deep-dive/07-gpt-causal-language-modeling/) explains why generation is serial.
+La [lección del KV cache](../../../phases/07-transformers-deep-dive/12-kv-cache-flash-attention/) cuenta ambos loops y la [lección de modelado causal de lenguaje](../../../phases/07-transformers-deep-dive/07-gpt-causal-language-modeling/) explica por qué la generación es serial.

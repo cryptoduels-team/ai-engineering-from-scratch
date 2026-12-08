@@ -11,12 +11,12 @@ const mean = v => v.reduce((a, b) => a + b, 0) / v.length;
 
 module.exports = figure('fig-3-2b', {
   height: 340,
-  title: 'The reward before the filter read higher',
-  desc: `Mean reward per step over every answer the engine finished, for 12 steps with seed 1. Without the filter: ${mean(base.map(r => r.reward)).toFixed(3)} on average. With the filter, counted before it dropped any group: ${mean(dapo.map(r => r.reward_all_samples)).toFixed(3)}.`,
+  title: 'La recompensa antes del filtro se leía más alta',
+  desc: `Recompensa media por paso sobre cada respuesta que el motor terminó, para 12 pasos con seed 1. Sin el filtro: ${mean(base.map(r => r.reward)).toFixed(3)} de media. Con el filtro, contado antes de que descartara algún grupo: ${mean(dapo.map(r => r.reward_all_samples)).toFixed(3)}.`,
 }, f => {
-  const c = chart(f, { x: 60, y: 56, w: 560, h: 200, xDomain: [0, 11], yDomain: [0.5, 0.8], xTicks: [0, 3, 6, 9, 11], yTicks: [0.5, 0.6, 0.7, 0.8], xLabel: 'step', yLabel: 'mean reward of all finished answers' });
-  c.series(base.map(r => [r.step, r.reward]), { hue: 'grey', name: 'no filter' });
-  c.series(dapo.map(r => [r.step, r.reward_all_samples]), { hue: 'violet', name: 'filter' });
-  legend(f, [{ name: 'no filter', hue: 'grey' }, { name: 'DAPO filter, before the filter', hue: 'violet' }], 60, 22);
-  f.text(60, 326, `Mean over 12 steps: ${mean(base.map(r => r.reward)).toFixed(3)} without the filter, ${mean(dapo.map(r => r.reward_all_samples)).toFixed(3)} with it. One seed.`, { size: 12, serif: true });
+  const c = chart(f, { x: 60, y: 56, w: 560, h: 200, xDomain: [0, 11], yDomain: [0.5, 0.8], xTicks: [0, 3, 6, 9, 11], yTicks: [0.5, 0.6, 0.7, 0.8], xLabel: 'paso', yLabel: 'recompensa media de las respuestas terminadas' });
+  c.series(base.map(r => [r.step, r.reward]), { hue: 'grey', name: 'sin filtro' });
+  c.series(dapo.map(r => [r.step, r.reward_all_samples]), { hue: 'violet', name: 'filtro' });
+  legend(f, [{ name: 'sin filtro', hue: 'grey' }, { name: 'filtro DAPO, antes del filtro', hue: 'violet' }], 60, 22);
+  f.text(60, 326, `Media de 12 pasos: ${mean(base.map(r => r.reward)).toFixed(3)} sin filtro, ${mean(dapo.map(r => r.reward_all_samples)).toFixed(3)} con él. Una seed.`, { size: 12, serif: true });
 });

@@ -1,0 +1,102 @@
+{
+  "lesson": "17-chatbots-rule-to-neural",
+  "title": "Chatbots — Rule-Based to Neural to LLM Agents",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué hace una máquina de estados de llenado de slots en un chatbot basado en reglas?",
+      "options": [
+        "Elige la respuesta más fluida",
+        "Genera los embeddings del mensaje del usuario",
+        "Rastrea qué parámetros obligatorios (fecha, destino, monto) siguen faltando y los pide en secuencia",
+        "Detecta el sarcasmo"
+      ],
+      "correct": 2,
+      "explanation": "El llenado de slots recopila de forma iterativa los parámetros estructurados que necesita un manejador de tareas."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué el chat basado en recuperación es resistente a las alucinaciones?",
+      "options": [
+        "Usa BM25",
+        "Usa embeddings",
+        "Rechaza todas las consultas",
+        "Devuelve una respuesta predefinida de un conjunto curado en lugar de generar texto nuevo"
+      ],
+      "correct": 3,
+      "explanation": "La recuperación muestra respuestas ya escritas; si no hay generación, no hay contenido fabricado."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué define a un bucle de agente LLM frente a una llamada única al LLM?",
+      "options": [
+        "Un controlador que alterna llamadas al LLM con invocaciones de herramientas hasta que el modelo devuelve una respuesta final o se agota el presupuesto de pasos",
+        "El uso de softmax",
+        "El uso de decodificación voraz",
+        "Una ventana de contexto más grande"
+      ],
+      "correct": 0,
+      "explanation": "Los agentes agregan un bucle de planificar-actuar-observar con llamadas a herramientas y una condición de terminación."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el enrutamiento híbrido (reglas + recuperación + agente LLM) es el valor predeterminado en producción para 2026?",
+      "options": [
+        "Evita los embeddings",
+        "Ninguna arquitectura maneja bien todas las solicitudes por sí sola; las reglas cubren las acciones destructivas, la recuperación cubre las preguntas frecuentes y los agentes manejan las consultas abiertas y ambiguas",
+        "Es más barato de mantener",
+        "Elimina la necesidad de evaluación"
+      ],
+      "correct": 1,
+      "explanation": "Los sistemas híbridos usan reglas deterministas para las acciones de riesgo y reservan los agentes LLM para las consultas abiertas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es la inyección de prompt?",
+      "options": [
+        "Un tipo de ataque al tokenizador",
+        "Texto proporcionado por el usuario (directa) o por un documento (indirecta) que intenta sobrescribir el prompt del sistema o secuestrar el comportamiento del agente",
+        "Solo una variante de la inyección SQL",
+        "Inyectar tokens en los embeddings"
+      ],
+      "correct": 1,
+      "explanation": "La inyección de prompt reescribe el comportamiento del agente mediante texto no confiado en la entrada del usuario o en las salidas de las herramientas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué riesgo del OWASP Top 10 (LLM Apps 2025) está clasificado como LLM01?",
+      "options": [
+        "Inyección SQL",
+        "Control de acceso defectuoso",
+        "Deserialización no segura",
+        "Inyección de prompt (directa e indirecta)"
+      ],
+      "correct": 3,
+      "explanation": "La inyección de prompt es LLM01 en el OWASP Top 10 de LLM Apps (2025)."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué patrón de mitigación reduce la inyección de prompt indirecta al separar la planificación de la ejecución?",
+      "options": [
+        "Plan-Verify-Execute: el agente planifica primero, verifica cada acción contra el plan y luego ejecuta, lo que evita que las salidas de las herramientas inyecten nuevas acciones no planificadas",
+        "Un contexto más corto",
+        "Una temperatura más baja",
+        "Un modelo más grande"
+      ],
+      "correct": 0,
+      "explanation": "PVE verifica cada paso contra el plan acordado, por lo que las instrucciones inyectadas desde las salidas de las herramientas se rechazan."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué las acciones destructivas (pagos, eliminaciones) deben pasar por un flujo estructurado incluso en un sistema de agente LLM?",
+      "options": [
+        "No se pueden llamar a las herramientas",
+        "El beam search no es seguro",
+        "La fabricación confiada, la inyección de prompt y la expansión del alcance significan que el LLM no puede ser la única autoridad para efectos secundarios irreversibles",
+        "Los LLM son lentos"
+      ],
+      "correct": 2,
+      "explanation": "La alucinación y la inyección hacen que las acciones irreversibles mediante agentes puramente LLM no sean seguras; se requieren flujos de confirmación deterministas."
+    }
+  ]
+}

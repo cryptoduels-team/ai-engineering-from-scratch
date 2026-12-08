@@ -1,18 +1,35 @@
 {
   "id": "grouped-query-attention",
-  "title": "Grouped-query attention",
+  "title": "Atención grouped-query",
   "kind": "research",
-  "summary": "GQA forward with H query heads and G shared key and value groups, plus mean pooling of a multi-head checkpoint into groups.",
+  "summary": "Paso hacia adelante GQA con H cabezas de consulta y G grupos compartidos de key y value, más el mean pooling de un checkpoint multi-cabeza en grupos.",
   "difficulty": "medium",
-  "tags": ["attention", "gqa", "transformers", "kv-cache"],
+  "tags": [
+    "attention",
+    "gqa",
+    "transformers",
+    "kv-cache"
+  ],
   "lesson": "phases/07-transformers-deep-dive/03-multi-head-attention",
   "cheatsheet": "attention-variants",
   "minutes": 30,
-  "entry": ["repeat_kv", "grouped_query_attention", "mean_pool_kv_heads"],
-  "collections": ["papers-to-code", "transformers-from-scratch"],
+  "entry": [
+    "repeat_kv",
+    "grouped_query_attention",
+    "mean_pool_kv_heads"
+  ],
+  "collections": [
+    "papers-to-code",
+    "transformers-from-scratch"
+  ],
   "time_limit_s": 10,
   "method": "grouped-query-attention",
-  "paper": {"title": "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints", "authors": "Ainslie et al.", "year": 2023, "url": "https://arxiv.org/abs/2305.13245"},
+  "paper": {
+    "title": "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints",
+    "authors": "Ainslie et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2305.13245"
+  },
   "mutants": {
     "no_divisibility_check": "Does not raise ValueError when n_heads is not a multiple of n_kv_heads.",
     "pool_sum_not_mean": "Sums the heads of each group in place of the mean.",

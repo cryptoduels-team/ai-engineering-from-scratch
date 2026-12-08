@@ -1,8 +1,8 @@
 'use strict';
 
 const CONTROL = new Set(['task', 'load_skill', 'submit_answer']);
-const LABEL = { single: 'agent', skills: 'agent', orders_db: 'orders db', synthesize: 'synth' };
-const PATTERN_NAME = { single: 'single agent', subagents: 'subagents (Deep Agents)', handoffs: 'agent transfers', skills: 'skills', router: 'router' };
+const LABEL = { single: 'agente', skills: 'agente', orders_db: 'orders db', synthesize: 'synth' };
+const PATTERN_NAME = { single: 'agente único', subagents: 'subagentes (Deep Agents)', handoffs: 'transferencias de agent', skills: 'skills', router: 'router' };
 const LANE_H = 24;
 const HEAD_H = 24;
 const GAP = 10;
@@ -84,14 +84,14 @@ function axis(f, { x, y, w, tmax, step }) {
 
 function legend(f, { x, y, turns }) {
   f.rect(x, y - 9, 16, 10, { hue: 'plum' });
-  f.text(x + 22, y, 'model call, numbered in order', { size: 11, hue: 'ink-soft' });
+  f.text(x + 22, y, 'model call, numeradas en orden', { size: 11, hue: 'ink-soft' });
   f.mark(`M${x + 236} ${y}l4 -7l4 7z`, { hue: 'green' });
-  f.text(x + 250, y, 'domain tool', { size: 11, hue: 'ink-soft' });
-  f.mark(`M${x + 342} ${y}l4 -7l4 7z`, { hue: 'amber' });
-  f.text(x + 356, y, 'task, transfer, skill, submit', { size: 11, hue: 'ink-soft' });
+  f.text(x + 250, y, 'tool de dominio', { size: 11, hue: 'ink-soft' });
+  f.mark(`M${x + 356} ${y}l4 -7l4 7z`, { hue: 'amber' });
+  f.text(x + 370, y, 'task, transfer, skill, submit', { size: 11, hue: 'ink-soft' });
   if (turns) {
     f.rule(x, y + 12, x + 16, y + 12, { hue: 'amber', dash: 'dashed' });
-    f.text(x + 22, y + 16, 'start of the next user turn', { size: 11, hue: 'ink-soft' });
+    f.text(x + 22, y + 16, 'inicio del siguiente turn de usuario', { size: 11, hue: 'ink-soft' });
   }
 }
 

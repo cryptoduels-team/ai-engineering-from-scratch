@@ -26,54 +26,54 @@ source:
   - manuals/a2a-101/sections/3-1-message.md
 ---
 
-## Situation
+## Situación
 
-A planner watches a long test suite through a stream from the `test-runner` agent. A load balancer sits between them and closes connections that stay open for long. The planner's stream handler came from a REST client, and it has one rule for a connection that drops before the final frame: send the request again. Yesterday the suite of `payments-api` ran twice for every drop. The CI bill doubled, and a flaky test that passed in the first run failed in the second and blocked a release.
+Un planner observa un suite de test largo a través de un stream del agent `test-runner`. Un load balancer está entre ellos y cierra conexiones que permanecen abiertas mucho tiempo. El handler de stream del planner vino de un client REST, y tiene una regla para una conexión que se cae antes del frame final: envía el request de nuevo. Ayer el suite de `payments-api` corrió dos veces por cada drop. La factura de CI se duplicó, y un test flaky que pasó en la primera corrida falló en la segunda y bloqueó un release.
 
-A teammate patched the handler to call `SubscribeToTask` after a drop and to retry that call on any error. The next time the task had already finished when the handler reconnected, the call returned an error, and the handler logged "this server does not support subscriptions" and turned streaming off for the agent. You have the capture of the same sequence: a stream that the client closes after four frames, the call that picks it up, and a third call after the end.
+Un compañero parcheó el handler para llamar `SubscribeToTask` después de un drop y reintentar esa llamada en cualquier error. La próxima vez la tarea ya había terminado cuando el handler se reconectó, la llamada devolvió un error, y el handler loggeó "this server does not support subscriptions" y apagó el streaming para el agent. Tienes el capture de la misma secuencia: un stream que el client cierra después de cuatro frames, la llamada que lo retoma, y una tercera llamada después del final.
 
-## Evidence
+## Evidencia
 
-- [the first stream, four frames, then the client closes the connection](evidence/first-stream.txt)
-- [the request that picks the stream back up](evidence/subscribe-request.txt)
-- [the second stream, six frames to the end](evidence/resumed-stream.txt)
-- [the artifact inside the first frame of the second stream](evidence/snapshot-artifacts.txt)
-- [a third SubscribeToTask after the task completed, status and code](evidence/subscribe-after-completion.txt)
-- [the detail inside that error](evidence/subscribe-after-completion-reason.txt)
-- [what a repeated messageId does on every implementation](evidence/message-id-rule.txt)
+- [el primer stream, cuatro frames, luego el client cierra la conexión](evidence/first-stream.txt)
+- [el request que retoma el stream](evidence/subscribe-request.txt)
+- [el segundo stream, seis frames hasta el final](evidence/resumed-stream.txt)
+- [el artifact dentro del primer frame del segundo stream](evidence/snapshot-artifacts.txt)
+- [un tercer SubscribeToTask después de que la tarea completó, status y code](evidence/subscribe-after-completion.txt)
+- [el detalle dentro de ese error](evidence/subscribe-after-completion-reason.txt)
+- [lo que hace un messageId repetido en cada implementación](evidence/message-id-rule.txt)
 
-## Questions
+## Preguntas
 
-1. After the first stream closes at frame four, what has happened to the task, and what happens to the events the agent emits next?
-2. What differs between the two requests, and why does one of them create work while the other does not?
-3. What does the first frame of the second stream hold, and how does a client merge it with what it already has?
-4. The third call returns an error. What does it mean, and what is the next call?
-5. Does a repeated messageId protect the planner here? Why or why not?
+1. Después de que el primer stream se cierra en el frame cuatro, ¿qué le ha pasado a la tarea, y qué pasa con los eventos que el agent emite después?
+2. ¿Qué diferencia a los dos requests, y por qué uno de ellos crea trabajo mientras el otro no?
+3. ¿Qué contiene el primer frame del segundo stream, y cómo lo fusiona un client con lo que ya tiene?
+4. La tercera llamada devuelve un error. ¿Qué significa, y cuál es la siguiente llamada?
+5. ¿Un messageId repetido protege al planner aquí? ¿Por sí o por no?
 
-## Walkthrough
+## Recorrido
 
-1. **Read the first stream.** Four frames arrive: a `task` in `TASK_STATE_SUBMITTED`, a `statusUpdate` to `TASK_STATE_WORKING`, an `artifactUpdate` that opens `test-log.txt` with the first test file, and an `artifactUpdate` that appends the second file. Then the kit's note says that the client closed the connection. No frame carried a terminal state, so the task is alive. The lifecycle of a task does not depend on any one stream. The agent goes on and appends two more files to its stored artifact, and those events have no open connection to travel on.
-2. **Read the second request.** The method is `SubscribeToTask`, and the params hold only the task id. There is no message and no `messageId`. This call opens a view on work that exists and creates nothing. The planner's old handler sent a new `SendStreamingMessage` instead, and a message without a `taskId` starts a new task every time.
-3. **Read the second stream.** Frame 1 is a complete `task` object, still in `TASK_STATE_WORKING`. Its `test-log` artifact already holds four parts, `test_suite_01` to `test_suite_04`, which includes the two files the first stream never carried. Frames 2 to 5 append `test_suite_05` to `test_suite_08`, and the last one sets `lastChunk`. Frame 6 is a `statusUpdate` to `TASK_STATE_COMPLETED` with `96 passed`. Nothing is replayed, and the protocol has no cursor. The client replaces its partial log with the snapshot's artifact and then appends the frames that follow.
-4. **Read the third call.** The reply has `Content-Type: application/json`, not an event stream. It is an `error` with code -32004 and the reason `UNSUPPORTED_OPERATION`, and the metadata names the state `TASK_STATE_COMPLETED`. This is the terminal-task case of that code, not a missing feature. The client stops reconnecting and reads the final task with `GetTask`.
-5. **Check the id rule.** A retry of a send whose reply never came may reuse the same `messageId`. No implementation rejects a repeated id, and without a `taskId` each copy creates another task. So the id protects the planner only against a send that may not have arrived. Here the task exists, the client holds its id, and the right call is a subscribe, not a send.
+1. **Lee el primer stream.** Llegan cuatro frames: un `task` en `TASK_STATE_SUBMITTED`, un `statusUpdate` a `TASK_STATE_WORKING`, un `artifactUpdate` que abre `test-log.txt` con el primer archivo de test, y un `artifactUpdate` que añade el segundo archivo. Luego la nota del kit dice que el client cerró la conexión. Ningún frame llevaba un estado terminal, así que la tarea está viva. El lifecycle de una tarea no depende de ningún stream en particular. El agent sigue y añade dos archivos más a su artifact almacenado, y esos eventos no tienen ninguna conexión abierta por la que viajar.
+2. **Lee el segundo request.** El método es `SubscribeToTask`, y los params contienen solo el task id. No hay mensaje ni `messageId`. Esta llamada abre una vista sobre trabajo que existe y no crea nada. El handler viejo del planner enviaba un `SendStreamingMessage` nuevo en vez de eso, y un mensaje sin `taskId` inicia una tarea nueva cada vez.
+3. **Lee el segundo stream.** El frame 1 es un objeto `task` completo, aún en `TASK_STATE_WORKING`. Su artifact `test-log` ya contiene cuatro partes, `test_suite_01` a `test_suite_04`, lo que incluye los dos archivos que el primer stream nunca llevó. Los frames 2 a 5 añaden `test_suite_05` a `test_suite_08`, y el último setea `lastChunk`. El frame 6 es un `statusUpdate` a `TASK_STATE_COMPLETED` con `96 passed`. Nada se replaya, y el protocolo no tiene cursor. El client reemplaza su log parcial con el artifact del snapshot y luego añade los frames que siguen.
+4. **Lee la tercera llamada.** La respuesta tiene `Content-Type: application/json`, no un event stream. Es un `error` con code -32004 y la razón `UNSUPPORTED_OPERATION`, y los metadata nombran el estado `TASK_STATE_COMPLETED`. Este es el caso de tarea terminal de ese code, no una feature faltante. El client deja de reconectar y lee la tarea final con `GetTask`.
+5. **Revisa la regla del id.** Un retry de un send cuya respuesta nunca llegó puede reusar el mismo `messageId`. Ninguna implementación rechaza un id repetido, y sin un `taskId` cada copia crea otra tarea. Así que el id protege al planner solo contra un send que puede que no haya llegado. Aquí la tarea existe, el client tiene su id, y la llamada correcta es un subscribe, no un send.
 
-## Resolution
+## Resolución
 
-The reconnect rule caused the double run. A `SendStreamingMessage` is a command plus a view, and resending the command repeats the work. The fix has four parts. A closed connection ends the reading and nothing else. If the last frame was not a terminal state, the handler calls `SubscribeToTask` with the task id. It rebuilds its copy from the `task` snapshot in the first frame and appends what follows. On -32004 it stops reconnecting and calls `GetTask`. The capture is the proof: one task id runs through both streams, the resumed stream delivers the four missing files and the final `96 passed`, and the agent ran the suite once.
+La regla de reconexión causó la corrida doble. Un `SendStreamingMessage` es un comando más una vista, y reenviar el comando repite el trabajo. El fix tiene cuatro partes. Una conexión cerrada termina la lectura y nada más. Si el último frame no era un estado terminal, el handler llama `SubscribeToTask` con el task id. Reconstruye su copia desde el snapshot `task` en el primer frame y añade lo que sigue. En -32004 deja de reconectar y llama `GetTask`. El capture es la prueba: un task id corre a través de ambos streams, el stream reanudado entrega los cuatro archivos faltantes y el `96 passed` final, y el agent corrió el suite una vez.
 
-## Wrong turns
+## Desvíos
 
-- "On a drop, send the request again." The request carries a message, and a message without a task id starts a new task. The suite runs again.
-- "Resend with the same messageId, and the server will drop the duplicate." Duplicate detection is optional, no implementation rejects a repeated id, and each copy without a task id makes a new task.
-- "The connection closed, so the task is finished." Only a terminal state in a frame ends a task. The kit also closes at an input request, and servers differ on when they close. Call `GetTask` after any close.
-- "-32004 means this server has no SubscribeToTask." The metadata names the completed state. The result is one `GetTask` away.
-- "Append the new frames to the old partial log." Two files were written while no connection was open. The snapshot holds them, so replace the copy first and append after.
+- "En un drop, envía el request de nuevo." El request lleva un mensaje, y un mensaje sin task id inicia una tarea nueva. El suite corre de nuevo.
+- "Reenvía con el mismo messageId, y el servidor tirará el duplicado." La detección de duplicados es opcional, ninguna implementación rechaza un id repetido, y cada copia sin task id hace una tarea nueva.
+- "La conexión se cerró, así que la tarea terminó." Solo un estado terminal en un frame termina una tarea. El kit también cierra en un request de input, y los servidores difieren en cuándo cierran. Llama `GetTask` después de cualquier cierre.
+- "-32004 significa que este servidor no tiene SubscribeToTask." Los metadata nombran el estado completed. El resultado está a un `GetTask` de distancia.
+- "Añade los frames nuevos al log parcial viejo." Dos archivos fueron escritos mientras ninguna conexión estaba abierta. El snapshot los contiene, así que reemplaza la copia primero y añade después.
 
-## Generalize
+## Generaliza
 
-Keep the work and the view of the work apart. A command that creates work must go out once, and a reconnect must open a view by the id of the work, never repeat the command. Resume from a snapshot that the server owns, and let a terminal state in the data, not the end of a connection, tell you that the work is done.
+Mantén el trabajo y la vista del trabajo separados. Un comando que crea trabajo debe salir una vez, y una reconexión debe abrir una vista por el id del trabajo, nunca repetir el comando. Reanuda desde un snapshot que el servidor posee, y deja que un estado terminal en los datos, no el final de una conexión, te diga que el trabajo está hecho.
 
-## Taught in
+## Enseñado en
 
-The [streaming page of A2A 101](../../../manuals/a2a-101/sections/4-5-streaming-and-subscribe-to-task.md) follows this drop and the subscribe that recovers it, the [message page](../../../manuals/a2a-101/sections/3-1-message.md) explains what each implementation does with a repeated `messageId`, and the [failure modes lesson](../../../phases/14-agent-engineering/26-failure-modes-agentic/) lists the repeated step among the ways an agent loop goes wrong.
+La [página de streaming de A2A 101](../../../manuals/a2a-101/sections/4-5-streaming-and-subscribe-to-task.md) sigue este drop y el subscribe que lo recupera, la [página de message](../../../manuals/a2a-101/sections/3-1-message.md) explica qué hace cada implementación con un `messageId` repetido, y la [lección de failure modes](../../../phases/14-agent-engineering/26-failure-modes-agentic/) lista el paso repetido entre las formas en que un loop de agent se va de control.

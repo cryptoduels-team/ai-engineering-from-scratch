@@ -16,50 +16,50 @@ related: [math-classical-ml/elementwise-or-matmul]
 updated: 2026-11-03
 ---
 
-A colleague builds a dense layer that takes 784 inputs and gives 128 outputs. The first forward pass stops with a shape error. Which dimensions does the weight matrix need, and how do you read an error like this one?
+Un compañero construye una capa densa que toma 784 inputs y da 128 salidas. El primer forward pass se detiene con un error de shape. ¿Qué dimensiones necesita la matriz de pesos, y cómo se lee un error como este?
 
-## Short answer
+## Respuesta corta
 
-The matrix is 128 by 784: one row for each output and one column for each input. A matrix product needs the inner sizes to agree, so a 128 by 784 matrix times a 784 by 1 input gives a 128 by 1 output. An error means the inner sizes differ, and the fix starts with the shapes of every operand written on paper.
+La matriz es de 128 por 784: una fila por cada salida y una columna por cada input. Un producto de matrices necesita que los tamaños internos coincidan, así que una matriz de 128 por 784 por un input de 784 por 1 da una salida de 128 por 1. Un error significa que los tamaños internos difieren, y la solución empieza con los shapes de cada operando escritos en papel.
 
-## Full answer
+## Respuesta completa
 
-### The rule
+### La regla
 
-A product of an m by n matrix and an n by p matrix gives an m by p matrix. The inner sizes, both n, must agree. For the layer in the question:
+Un producto de una matriz m por n y una matriz n por p da una matriz m por p. Los tamaños internos, ambos n, deben coincidir. Para la capa en la pregunta:
 
 ```text
 (128 x 784) @ (784 x 1) = (128 x 1)
   weights       input       output
 ```
 
-The rows of the weight matrix count the outputs. The columns count the inputs. Each output is the dot product of one weight row with the whole input vector.
+Las filas de la matriz de pesos cuentan las salidas. Las columnas cuentan los inputs. Cada salida es el producto punto de una fila de pesos con el vector de input completo.
 
-### The bias
+### El bias
 
-The bias holds one value for each output. Store it as a 128 by 1 column, as the lesson does, so that it adds to the 128 by 1 result element by element. A flat array of 128 values against a 128 by 1 column broadcasts to 128 by 128 with no error. When the layer runs on a batch, the bias has fewer dimensions than the output, and broadcasting repeats it across the batch. Broadcasting only stretches a dimension of size 1, so it never fixes a 784 against a 128.
+El bias guarda un valor por cada salida. Guárdalo como una columna de 128 por 1, como hace la lección, para que se sume al resultado de 128 por 1 elemento por elemento. Un array plano de 128 valores contra una columna de 128 por 1 se hace broadcast a 128 por 128 sin error. Cuando la capa corre sobre un batch, el bias tiene menos dimensiones que la salida, y el broadcasting lo repite a lo largo del batch. El broadcasting solo estira una dimensión de tamaño 1, así que nunca arregla un 784 contra un 128.
 
-### How to read the error
+### Cómo leer el error
 
-1. Write the shape of every operand next to the operation.
-2. Find the operation whose inner sizes do not match. That is the broken line.
-3. Decide which side is wrong. A transposed weight matrix, an input stored as a row instead of a column, and a missing batch dimension each give a different pair of numbers in the message.
+1. Escribe el shape de cada operando junto a la operación.
+2. Encuentra la operación cuyos tamaños internos no coincidan. Esa es la línea rota.
+3. Decide qué lado está mal. Una matriz de pesos transpuesta, un input guardado como fila en vez de columna, y una dimensión de batch faltante dan cada uno un par de números distinto en el mensaje.
 
-The lesson makes the same check for a two layer network: the first matrix is 4 by 3 and the second is 2 by 4, so a 3 by 1 input gives a 4 by 1 hidden vector and a 2 by 1 output.
+La lección hace la misma comprobación para una red de dos capas: la primera matriz es de 4 por 3 y la segunda de 2 por 4, así que un input de 3 por 1 da un vector hidden de 4 por 1 y una salida de 2 por 1.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** What shape does the bias have? Expected: one value for each output, so 128 values, stored as a 128 by 1 column so that it adds to each output column.
-- **Level 2:** A batch of inputs arrives as rows instead of columns. What changes? Expected: the order of the product changes, so the batch matrix times the transposed weight gives one output row for each input.
-- **Level 2:** Why does a transpose appear in the backward pass? Expected: the gradient for the input needs the weight matrix with its rows and columns swapped, so that the shapes agree in the reverse direction.
-- **Level 3:** How does broadcasting hide a shape bug? Expected: a dimension of size 1 is stretched to fit, so a wrong shape can run without an error and give wrong values. An assertion on the shape catches it.
+- **Nivel 1:** ¿Qué shape tiene el bias? Esperado: un valor por cada salida, así que 128 valores, guardado como columna de 128 por 1 para que se sume a cada columna de salida.
+- **Nivel 2:** Llega un batch de inputs como filas en vez de columnas. ¿Qué cambia? Esperado: cambia el orden del producto, así que la matriz del batch por la matriz de pesos transpuesta da una fila de salida por cada input.
+- **Nivel 2:** ¿Por qué aparece una transpuesta en el backward pass? Esperado: el gradiente para el input necesita la matriz de pesos con sus filas y columnas intercambiadas, para que los shapes coincidan en la dirección inversa.
+- **Nivel 3:** ¿Cómo esconde el broadcasting un bug de shape? Esperado: una dimensión de tamaño 1 se estira para calzar, así que un shape equivocado puede correr sin error y dar valores equivocados. Una aserción sobre el shape lo atrapa.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The weight matrix is 784 by 128 because inputs come first." With a column input the matrix needs 128 rows and 784 columns. The order of the product decides which form is right, not the order in which you name the sizes.
-- "Shapes do not matter, the framework fixes them." Broadcasting repeats only a dimension of size 1. A 784 against a 128 inner size is an error, or a silent wrong result after a reshape.
-- "Transpose things until the code runs." A transpose that makes the code run can multiply the wrong pairs of numbers. Write the shapes down first and then change the one that is wrong.
+- "La matriz de pesos es de 784 por 128 porque los inputs van primero." Con un input columna la matriz necesita 128 filas y 784 columnas. El orden del producto decide qué forma es correcta, no el orden en que nombres los tamaños.
+- "Los shapes no importan, el framework los arregla." El broadcasting solo repite una dimensión de tamaño 1. Un tamaño interno de 784 contra 128 es un error, o un resultado equivocado silencioso tras un reshape.
+- "Transpone cosas hasta que el código corra." Una transposición que hace que el código corra puede multiplicar los pares de números equivocados. Escribe los shapes primero y luego cambia el que está mal.
 
-## Taught in
+## Enseñado en
 
-The [vectors and matrices lesson](../../../phases/01-math-foundations/02-vectors-matrices-operations/) gives the shape rule and builds a dense layer from a Matrix class.
+La [lección de vectores y matrices](../../../phases/01-math-foundations/02-vectors-matrices-operations/) da la regla de shapes y construye una capa densa desde una clase Matrix.

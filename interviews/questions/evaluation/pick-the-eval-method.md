@@ -16,49 +16,49 @@ related: [evaluation/judge-calibration-before-trust]
 updated: 2026-11-03
 ---
 
-You can score a summarization feature in three ways: n-gram overlap against a reference, a strong model that grades with a rubric, or human experts. The team has one afternoon and a small budget. How do you decide which to use, and for what?
+Puedes puntuar una feature de resumen de tres maneras: overlap de n-gramas contra una referencia, un modelo fuerte que califica con una rúbrica, o expertos humanos. El equipo tiene una tarde y un presupuesto pequeño. ¿Cómo decides cuál usar, y para qué?
 
-## Short answer
+## Respuesta corta
 
-Use all three, each for a different job. Overlap metrics are free and instant but agree with people only 40 to 60 percent of the time, so they serve as a baseline and a smoke test. A judge model costs a few dollars per thousand cases and agrees 82 to 88 percent with people on a well anchored rubric, so it is the default scorer. People are the ground truth, so spend them on calibrating the judge and on edge cases, not on every commit.
+Usa las tres, cada una para un trabajo distinto. Las métricas de overlap son gratis e instantáneas pero coinciden con las personas solo el 40 a 60 por ciento del tiempo, así que sirven como línea base y test de humo. Un modelo judge cuesta unos cuantos dólares por mil casos y coincide 82 a 88 por ciento con las personas sobre una rúbrica bien anclada, así que es el scorer por defecto. Las personas son la ground truth, así que gastalas en calibrar el judge y en los edge cases, no en cada commit.
 
-## Full answer
+## Respuesta completa
 
-### The trade
+### El trade
 
-| Method | Speed | Cost per thousand | Agreement with people | Use |
+| Método | Velocidad | Costo por mil | Acuerdo con personas | Uso |
 |---|---|---|---|---|
-| BLEU or ROUGE | under a second | nothing | 40 to 60 percent | baselines, smoke tests |
-| Embedding similarity | about 30 seconds | nothing | 55 to 70 percent | screening |
-| Judge model, small tier | about 3 minutes | about 8 dollars | 82 to 86 percent | default CI judge |
-| Judge model, large tier | about 5 minutes | about 25 dollars | 85 to 88 percent | high stakes, safety |
-| Human expert | about 2 hours | about 500 dollars | ground truth | calibration, policy |
+| BLEU o ROUGE | bajo un segundo | nada | 40 a 60 por ciento | líneas base, tests de humo |
+| Similitud de embedding | unos 30 segundos | nada | 55 a 70 por ciento | cribado |
+| Modelo judge, tier pequeño | unos 3 minutos | unos 8 dólares | 82 a 86 por ciento | judge por defecto en CI |
+| Modelo judge, tier grande | unos 5 minutos | unos 25 dólares | 85 a 88 por ciento | alto riesgo, seguridad |
+| Experto humano | unas 2 horas | unos 500 dólares | ground truth | calibración, política |
 
-### Why each one stays
+### Por qué cada uno se queda
 
-Overlap metrics miss meaning. Two answers with no shared words can both be right, and a high ROUGE answer can be wrong in context. They stay because they cost nothing, run in seconds and do not drift when a judge model changes.
+Las métricas de overlap se pierden el significado. Dos respuestas sin palabras compartidas pueden ser ambas correctas, y una respuesta de ROUGE alto puede estar equivocada en contexto. Se quedan porque no cuestan nada, corren en segundos y no derivan cuando cambia un modelo judge.
 
-The judge captures relevance, correctness, helpfulness and safety. It stays the workhorse because it scales. It needs a rubric with anchored levels and a calibration run against human labels before its number means anything.
+El judge captura relevancia, corrección, utilidad y seguridad. Se queda como la bestia de carga porque escala. Necesita una rúbrica con niveles anclados y un run de calibración contra etiquetas humanas antes de que su número signifique algo.
 
-Human review is slow and expensive. It stays because it is the only ground truth. Reserve it for calibrating the automated scores and for the cases the judge cannot settle.
+La revisión humana es lenta y cara. Se queda porque es la única ground truth. Resérvala para calibrar los scores automatizados y para los casos que el judge no puede zanjar.
 
-### For the afternoon
+### Para la tarde
 
-Run the overlap metric on everything to catch gross breakage. Run the judge on the golden set with the four criteria. Have two people label a small slice and compare it with the judge before anyone reads the mean.
+Corre la métrica de overlap sobre todo para atrapar romperías graves. Corre el judge sobre el golden set con los cuatro criterios. Ten a dos personas etiquetando una pequeña porción y compárala con el judge antes de que alguien lea la media.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** What does ROUGE measure? Expected: recall of reference n-grams, built for summarization.
-- **Level 2:** Why keep the overlap metric once you have a judge? Expected: it is free and fast, it catches gross regressions in seconds, and it does not move when the judge model changes.
-- **Level 2:** When is a judge not enough? Expected: high stakes or policy decisions, and any time the judge has not been calibrated against human labels on this task.
-- **Level 3:** The lesson says the judge must be at least as capable as the model it grades. Why? Expected: a weak judge gives noisy, inconsistent scores and cannot see the errors a stronger model makes.
+- **Nivel 1:** ¿Qué mide ROUGE? Expected: el recall de n-gramas de la referencia, construido para resumen.
+- **Nivel 2:** ¿Por qué mantener la métrica de overlap una vez que tienes un judge? Expected: es gratis y rápida, atrapa regresiones graves en segundos, y no se mueve cuando cambia el modelo judge.
+- **Nivel 2:** ¿Cuándo un judge no basta? Expected: decisiones de alto riesgo o de política, y cualquier momento en que el judge no haya sido calibrado contra etiquetas humanas en esta tarea.
+- **Nivel 3:** La lección dice que el judge debe ser al menos tan capaz como el modelo que califica. ¿Por qué? Expected: un judge débil da scores ruidosos e inconsistentes y no puede ver los errores que comete un modelo más fuerte.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "People are the gold standard, so grade everything by hand." Human review takes hours and costs about 500 dollars per thousand cases, so it cannot run on every change.
-- "Overlap metrics are useless for generation." They catch gross regressions and cost nothing; they only miss meaning.
-- "Pick one metric and optimize it." Optimizing only correctness yields terse answers that nobody can use; score several criteria.
+- "Las personas son el estándar de oro, así que califica todo a mano." La revisión humana toma horas y cuesta unos 500 dólares por mil casos, así que no puede correr en cada cambio.
+- "Las métricas de overlap son inútiles para generación." Atrapan regresiones graves y no cuestan nada; solo se pierden el significado.
+- "Elige una métrica y optimízala." Optimizar solo la corrección produce respuestas lacónicas que nadie puede usar; puntúa varios criterios.
 
-## Taught in
+## Enseñado en
 
-The [evaluation and testing lesson](../../../phases/11-llm-engineering/10-evaluation/) compares the three methods by speed, cost and agreement with people.
+La [lección de evaluación y testing](../../../phases/11-llm-engineering/10-evaluation/) compara los tres métodos por velocidad, costo y acuerdo con las personas.

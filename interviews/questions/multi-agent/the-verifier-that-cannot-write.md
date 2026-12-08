@@ -16,55 +16,55 @@ related: [multi-agent/a-number-that-never-existed]
 updated: 2026-11-03
 ---
 
-You are adding a checking agent to a team that shares a memory. A colleague wants the checker to fix wrong entries directly, because that is the simplest design. Specify the checker: what it reads, what it may write, where its results go, and what it can and cannot protect against. Defend the restrictions.
+Estás agregando un agent de revisión a un equipo que comparte una memoria. Un compañero quiere que el checker arregle directamente las entradas equivocadas, porque ese es el diseño más simple. Especifica el checker: qué lee, qué puede escribir, a dónde van sus resultados, y de qué puede y no puede proteger. Defiende las restricciones.
 
-## Short answer
+## Respuesta corta
 
-The checker reads the shared memory like every other agent, re-fetches the sources that entries cite, and compares. It has no write handle to the shared memory, only to a separate verification channel that a human or a decision agent reads. It cannot stop a bad entry from being written, and it can be fooled by an entry that cites no source, but its verdicts can never become a shared fact. A checker that writes into the memory is poisoned by the same memory it checks, and then its verdicts carry the poison further.
+El checker lee la memoria compartida como cualquier otro agent, re-obtiene las fuentes que citan las entradas, y compara. No tiene handle de escritura a la memoria compartida, solo a un canal de verificación separado que lee un humano o un agent de decisión. No puede evitar que se escriba una entrada mala, y puede ser engañado por una entrada que no cita fuente alguna, pero sus veredictos nunca se convierten en un hecho compartido. Un checker que escribe en la memoria es envenenado por la misma memoria que revisa, y entonces sus veredictos llevan el veneno más lejos.
 
-## Full answer
+## Respuesta completa
 
-### The specification
+### La especificación
 
-| Aspect | Rule |
+| Aspecto | Regla |
 |---|---|
-| Reads | The whole pool, or the topics it is subscribed to on a blackboard |
-| Writes | Nothing in the shared memory, only entries on its own verification channel |
-| Method | For each entry with a cited source, fetch the source independently and compare the content |
-| Output | A finding per mismatch with the entry id and the reason, routed to a human or a separate decision agent |
-| Effect | The verifier writes nothing to the pool. The caller can attach the finding to the entry as a flag, as the lesson's demo does, but the entry's content does not change, and a correction is a new entry that supersedes it |
+| Lectura | El pool entero, o los topics a los que está suscrito en un blackboard |
+| Escritura | Nada en la memoria compartida, solo entradas en su propio canal de verificación |
+| Método | Por cada entrada con fuente citada, obtiene la fuente de forma independiente y compara el contenido |
+| Salida | Un hallazgo por discrepancia con el id de la entrada y la razón, enrutado a un humano o a un agent de decisión separado |
+| Efecto | El verifier no escribe nada al pool. Quien llama puede adjuntar el hallazgo a la entrada como una marca, como hace la demo de la lección, pero el contenido de la entrada no cambia, y una corrección es una entrada nueva que la supersede |
 
-In the lesson's code the verifier returns a list of findings and never touches the pool. The caller decides what to do with them.
+En el código de la lección el verifier regresa una lista de hallazgos y nunca toca el pool. Quien llama decide qué hacer con ellos.
 
-### Why no write handle
+### Por qué ningún handle de escritura
 
-Shared memory is the only stateful part of the system, and it is where poisoning happens. A verifier that writes becomes one more writer that can be wrong. Worse, it reads the pool it writes to, so a poisoned pool shapes the verifier's view, and the verifier's conclusions re-enter the pool as new facts with the authority of a check behind them. Separation breaks that cycle. The verifier can be fooled by a bad entry, but its mistakes stay on its channel.
+La memoria compartida es la única parte con estado del sistema, y es donde ocurre el envenenamiento. Un verifier que escribe se vuelve un writer más que puede equivocarse. Peor, lee el pool al que escribe, así que un pool envenenado moldea la vista del verifier, y las conclusiones del verifier re-entren al pool como hechos nuevos con la autoridad de una revisión detrás. La separación rompe ese ciclo. El verifier puede ser engañado por una entrada mala, pero sus errores se quedan en su canal.
 
-### Why not fix entries in place
+### Por qué no arreglar entradas en el lugar
 
-An in-place fix destroys the audit trail. The lesson's rule is append-only: a correction is a new entry that references the one it supersedes. With the verifier's finding attached, the record shows that a value was written, that a check disagreed, and what the check found. A reader three steps later can see the dispute. An overwritten entry shows nothing.
+Un arreglo in situ destruye la pista de auditoría. La regla de la lección es append-only: una corrección es una entrada nueva que referencia la que supersede. Con el hallazgo del verifier adjunto, el registro muestra que un valor fue escrito, que una revisión discrepó, y qué encontró la revisión. Un lector tres pasos después puede ver la disputa. Una entrada sobreescrita no muestra nada.
 
-### What it protects against, and what it does not
+### De qué protege, y de qué no
 
-It catches an entry that cites a source and does not match it, which is the poisoning case. It does not catch an entry with no citation, an entry whose source is itself wrong, or a wrong conclusion drawn correctly from flagged inputs. For those you need provenance so that uncited claims are weighed lower, a diversity of sources, and a decision agent that reads the findings.
+Atrapa una entrada que cita una fuente y no coincide con ella, que es el caso de envenenamiento. No atrapa una entrada sin cita, una entrada cuya fuente está equivocada en sí misma, ni una conclusión equivocada dibujada correctamente a partir de inputs marcados. Para eso necesitas procedencia para que los claims sin cita se ponderen más bajo, diversidad de fuentes, y un agent de decisión que lea los hallazgos.
 
-### How it fits the rest
+### Cómo encaja con el resto
 
-Provenance on every write gives the verifier something to check. The append-only log gives its findings a place to attach. The verification channel gives its output a reader that is not the pool. The three mitigations are one design.
+La procedencia en cada escritura le da al verifier algo que revisar. El log append-only le da a sus hallazgos un lugar donde adjuntarse. El canal de verificación le da a su salida un lector que no es el pool. Las tres mitigaciones son un solo diseño.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** The verifier flags an entry that the analyst already used. What happens to the analyst's entry? Expected: it stays in the log, a new entry can supersede it with the finding as the reason, and the final report carries the retraction.
-- **Level 3:** How many verifiers do you deploy? Expected: at least one, and more if the pool is partitioned by topic, with each verifier subscribed to the topics it can check.
-- **Level 4:** How do you keep the verifier's source access independent? Expected: it fetches from the original location with its own tools, not from a cache that a writer filled, otherwise it checks the entry against a copy of itself.
-- **Level 4:** What metric tells you the verifier is doing useful work? Expected: the share of writes that are supersessions and the share of flagged entries, read together, with a rising flag rate as an early sign of a writer that hallucinates.
+- **Nivel 3:** El verifier marca una entrada que el analyst ya usó. ¿Qué le pasa a la entrada del analyst? Esperado: se queda en el log, una entrada nueva puede supersederla con el hallazgo como razón, y el reporte final lleva la retractación.
+- **Nivel 3:** ¿Cuántos verifiers despliegas? Esperado: al menos uno, y más si el pool está particionado por topic, con cada verifier suscrito a los topics que puede revisar.
+- **Nivel 4:** ¿Cómo mantienes independiente el acceso a fuentes del verifier? Esperado: obtiene desde la ubicación original con sus propias tools, no desde una cache que llenó un writer, si no revisa la entrada contra una copia de sí misma.
+- **Nivel 4:** ¿Qué métrica te dice que el verifier está haciendo trabajo útil? Esperado: la proporción de escrituras que son supersesiones y la proporción de entradas marcadas, leídas juntas, con una tasa de marcas al alza como señal temprana de un writer que alucina.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Let the checker fix the entry, since it has the source." The fix overwrites the audit trail and gives the checker a write path that a poisoned pool can turn against it.
-- "A second reviewer agent that reads the pool is enough." A reviewer that only reads the pool compares entries with each other and inherits the same poisoned facts; the verifier must re-fetch the source.
-- "Route the verifier's findings into the pool so every agent sees them." The findings then become shared facts, and a wrong finding poisons the pool in a new way; the finding on the verification channel, keyed by entry id, is the visible signal, not a new entry in the pool.
+- "Deja que el checker arregle la entrada, ya que tiene la fuente." El arreglo sobreescribe la pista de auditoría y le da al checker un path de escritura que un pool envenenado puede volver contra él.
+- "Basta un segundo agent reviewer que lea el pool." Un reviewer que solo lee el pool compara entradas entre sí y hereda los mismos hechos envenenados; el verifier debe re-obtener la fuente.
+- "Enruta los hallazgos del verifier al pool para que todos los agents los vean." Los hallazgos entonces se vuelven hechos compartidos, y un hallazgo equivocado envenena el pool de una nueva manera; el hallazgo en el canal de verificación, con llave por id de entrada, es la señal visible, no una entrada nueva en el pool.
 
-## Taught in
+## Enseñado en
 
-The [shared memory lesson](../../../phases/16-multi-agent-and-swarms/13-shared-memory-blackboard/) specifies the read-only verifier and its separate channel.
+La [lección de memoria compartida](../../../phases/16-multi-agent-and-swarms/13-shared-memory-blackboard/) especifica el verifier de solo-lectura y su canal separado.

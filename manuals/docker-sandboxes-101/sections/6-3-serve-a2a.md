@@ -1,19 +1,19 @@
 # serve a2a
 
-> `serve a2a` publishes an A2A 1.0 agent card on port 8082 and answers `SendMessage` with a completed task, and its card breaks three REQUIRED rules of A2A 1.0.1.
+> `serve a2a` publica una agent card A2A 1.0 en el puerto 8082 y responde `SendMessage` con una tarea completada, y su card rompe tres reglas REQUIRED de A2A 1.0.1.
 
-A planner on another team speaks A2A and wants to give your agent work. It will fetch a card, send one message, and read a task, as the A2A 101 manual teaches in [SendMessage](manuals/a2a-101/sections/4-1-send-message.md).
+Un planner de otro equipo habla A2A y quiere darle trabajo a tu agente. Traerá una card, enviará un mensaje y leerá una tarea, como enseña el manual de A2A 101 en [SendMessage](manuals/a2a-101/sections/4-1-send-message.md).
 
-When you finish this section, you can serve an agent over A2A, call it with 1.0 names, and predict where a strict client objects.
+Al terminar esta sección puedes servir un agente por A2A, llamarlo con nombres 1.0 y predecir dónde objetará un cliente estricto.
 
-## The card at the well-known path
+## La card en el path well-known
 
-**serve a2a:** starts an A2A server that serves the agent over the Agent-to-Agent protocol {{help-agent docker-agent serve a2a}}. It listens on `127.0.0.1:8082`, and `-a` defaults to the first agent of the team {{help-agent docker-agent serve a2a}}, where the legacy plugin named `root` ([conflict C64](#s-ref-sources-and-the-conflicts-register)). `--auth-token` covers the card and every invocation, and a listener off loopback needs it or `--insecure-no-auth` {{docs-agent A2A Protocol}}. Sessions default to the `restricted` safety policy {{docs-agent A2A Protocol}}.
+**serve a2a:** inicia un servidor A2A que sirve al agente por el protocolo Agent-to-Agent {{help-agent docker-agent serve a2a}}. Escucha en `127.0.0.1:8082`, y `-a` toma su defecto del primer agente del equipo {{help-agent docker-agent serve a2a}}, donde el plugin heredado nombraba `root` ([el conflicto C64](#s-ref-sources-and-the-conflicts-register)). `--auth-token` cubre la card y cada invocación, y un listener fuera de loopback lo necesita o `--insecure-no-auth` {{docs-agent A2A Protocol}}. Las sesiones toman por defecto la política de seguridad `restricted` {{docs-agent A2A Protocol}}.
 
-The Docker Agent docs name neither the card path nor the protocol version ([conflict C71](#s-ref-sources-and-the-conflicts-register)). The capture found the card at `/.well-known/agent-card.json`. `/.well-known/agent.json` answered 404, and so did a POST to `/` ([the capture](manuals/docker-sandboxes-101/capture/README.md)).
+Las docs de Docker Agent no nombran ni el path de la card ni la versión del protocolo ([el conflicto C71](#s-ref-sources-and-the-conflicts-register)). La captura encontró la card en `/.well-known/agent-card.json`. `/.well-known/agent.json` respondió 404, y lo mismo un POST a `/` ([la captura](manuals/docker-sandboxes-101/capture/README.md)).
 
 ```listing
-title: the agent card that serve a2a published for pong.yaml
+title: la agent card que serve a2a publicó para pong.yaml
 source: capture/out/23-agent-card.json
 lang: json
 ---
@@ -47,17 +47,17 @@ lang: json
 }
 ```
 
-The card names the file, `pong`, where `serve chat` used the agent name `root`. Its one skill has the id `pong_` and the description of the agent. The response also carried `Access-Control-Allow-Origin: *`, although the run set no `--cors-origin` and the help says "empty disables CORS" {{help-agent docker-agent serve a2a}}.
+La card nombra el archivo, `pong`, donde `serve chat` usó el nombre del agente `root`. Su única skill tiene el id `pong_` y la descripción del agente. La respuesta también llevaba `Access-Control-Allow-Origin: *`, aunque el run no fijó `--cors-origin` y el help dice "empty disables CORS" {{help-agent docker-agent serve a2a}}.
 
-## SendMessage and GetTask
+## SendMessage y GetTask
 
-The card points to one JSON-RPC interface, `http://127.0.0.1:8082/invoke`, at protocol version `1.0`. The capture sent `SendMessage` there with `A2A-Version: 1.0` and no `configuration`:
+La card apunta a una interfaz JSON-RPC, `http://127.0.0.1:8082/invoke`, en la versión de protocolo `1.0`. La captura envió `SendMessage` ahí con `A2A-Version: 1.0` y sin `configuration`:
 
 ```listing
-title: SendMessage with the 1.0 names, then GetTask
+title: SendMessage con los nombres 1.0, y luego GetTask
 source: capture/out/23-a2a.http
 lang: http
-note: Headers, ids, the history, the metadata, and the GetTask reply are cut.
+note: Headers, ids, la historia, la metadata y la respuesta de GetTask se cortan.
 ---
 POST /invoke HTTP/1.1
 …
@@ -101,47 +101,47 @@ A2A-Version: 1.0
   }
 ```
 
-The send returned a `task` already in `TASK_STATE_COMPLETED`, and `GetTask` returned the same task with its `history` ([the capture](manuals/docker-sandboxes-101/capture/out/23-a2a.http)). The answer `pong` sits in the second artifact, and `history` keeps only the user message. The server made one live call to `ai/qwen3:4b`, because `serve a2a` has no `--fake`. The card sets `streaming: true`, so `SendStreamingMessage` is on offer, but the capture did not call it. [Figure](#fig-6-3) draws the exchange.
+El envío devolvió un `task` ya en `TASK_STATE_COMPLETED`, y `GetTask` devolvió la misma tarea con su `history` ([la captura](manuals/docker-sandboxes-101/capture/out/23-a2a.http)). La respuesta `pong` se sienta en el segundo artifact, y `history` conserva solo el mensaje de usuario. El servidor hizo una llamada en vivo a `ai/qwen3:4b`, porque `serve a2a` no tiene `--fake`. La card fija `streaming: true`, así que `SendStreamingMessage` está disponible, pero la captura no la llamó. [La figura](#fig-6-3) dibuja el intercambio.
 
-Sessions persist in the session database since v1.59.0, and a client resumes one through `/invoke` with its A2A context {{rel-agent v1.59.0}}. A context id that collides with another session is rejected, and that session stays unchanged {{docs-agent A2A Protocol}}. Sessions that older binaries stored are labelled `run` and cannot be resumed over A2A {{docs-agent A2A Protocol}}.
+Las sesiones persisten en la base de datos de sesiones desde v1.59.0, y un cliente reanuda una por `/invoke` con su contexto A2A {{rel-agent v1.59.0}}. Un id de contexto que colisiona con otra sesión se rechaza, y esa sesión se queda intacta {{docs-agent A2A Protocol}}. Las sesiones que guardaron binarios antiguos están etiquetadas `run` y no se pueden reanudar por A2A {{docs-agent A2A Protocol}}.
 
 ```figure
 id: fig-6-3
 kind: sequence
-title: one A2A card, one SendMessage, one GetTask
-claim: The client reads the card, sends one blocking SendMessage that makes one model call, and gets back a completed task that GetTask returns again.
-caption: Read top to bottom. Solid ink arrows are requests and dashed ink arrows are replies. The plum arrow is the live model call, and the amber box is the task state the reply carries. From capture/out/23-a2a.http.
+title: una card A2A, un SendMessage, un GetTask
+claim: El cliente lee la card, envía un SendMessage bloqueante que hace una llamada al modelo, y recibe de vuelta una tarea completada que GetTask devuelve otra vez.
+caption: Lee de arriba hacia abajo. Las flechas ink sólidas son peticiones y las flechas ink discontinuas son respuestas. La flecha plum es la llamada en vivo al modelo, y la caja amber es el estado de la tarea que lleva la respuesta. De capture/out/23-a2a.http.
 ```
 
-## Where it differs from A2A 1.0.1
+## Dónde difiere de A2A 1.0.1
 
-The A2A 101 manual of this repository states the 1.0.1 rules: [AgentCard fields](manuals/a2a-101/sections/2-1-agentcard-fields.md) for the card and [SendMessage](manuals/a2a-101/sections/4-1-send-message.md) for the call. The table holds each captured value against those rules.
+El manual de A2A 101 de este repositorio afirma las reglas 1.0.1: [AgentCard fields](manuals/a2a-101/sections/2-1-agentcard-fields.md) para la card y [SendMessage](manuals/a2a-101/sections/4-1-send-message.md) para la llamada. La tabla pone cada valor capturado contra esas reglas.
 
-| What `serve a2a` returned | A2A 1.0.1, as A2A 101 states it | Result |
+| Lo que devolvió `serve a2a` | A2A 1.0.1, como lo afirma A2A 101 | Resultado |
 |---|---|---|
-| the card at `/.well-known/agent-card.json` | the well-known path of spec §8.2 | match |
-| one interface: `/invoke`, `JSONRPC`, `protocolVersion: "1.0"` | `url`, `protocolBinding`, and `protocolVersion` are REQUIRED, and the version is `Major.Minor` | match |
-| `SendMessage`, `GetTask`, `ROLE_USER`, `TASK_STATE_COMPLETED` | PascalCase method names and the 1.0 enum names | match |
-| a send with no `configuration` returned a terminal task | a send blocks until a terminal or interrupted state | match |
-| `skills[0].name` is an empty string | each skill needs an `id`, a `name`, a `description`, and one tag | differs: no skill name |
-| `defaultInputModes` and `defaultOutputModes` are empty lists | a REQUIRED list holds at least one element | differs: two empty lists |
-| `version` is `v1.149.0` | `version` is the agent's own release | differs: the docker-agent release |
-| task `metadata` keyed by `https://google.github.io/adk-docs/a2a/a2a-extension/` | an extension is declared in `capabilities.extensions`, and its data is keyed by its URI | differs: the card declares no extension |
-| an artifact whose one part is an empty `data` object, marked `adk_partial` | an artifact needs a unique `artifactId` and at least one part | allowed, but empty |
+| la card en `/.well-known/agent-card.json` | el path well-known de la spec §8.2 | coincide |
+| una interfaz: `/invoke`, `JSONRPC`, `protocolVersion: "1.0"` | `url`, `protocolBinding` y `protocolVersion` son REQUIRED, y la versión es `Major.Minor` | coincide |
+| `SendMessage`, `GetTask`, `ROLE_USER`, `TASK_STATE_COMPLETED` | nombres de método PascalCase y los nombres de enum 1.0 | coincide |
+| un envío sin `configuration` devolvió una tarea terminal | un envío bloquea hasta un estado terminal o interrumpido | coincide |
+| `skills[0].name` es una cadena vacía | cada skill necesita un `id`, un `name`, un `description` y un tag | difiere: sin nombre de skill |
+| `defaultInputModes` y `defaultOutputModes` son listas vacías | una lista REQUIRED guarda al menos un elemento | difiere: dos listas vacías |
+| `version` es `v1.149.0` | `version` es el release propio del agente | difiere: el release de docker-agent |
+| la `metadata` de la tarea con clave `https://google.github.io/adk-docs/a2a/a2a-extension/` | una extensión se declara en `capabilities.extensions`, y sus datos llevan su URI como clave | difiere: la card no declara ninguna extensión |
+| un artifact cuya única parte es un objeto `data` vacío, marcado `adk_partial` | un artifact necesita un `artifactId` único y al menos una parte | permitido, pero vacío |
 
-The `adk_*` keys come from the A2A library the server is built on, which v1.129.0 moved to `adka2a/v2` {{rel-agent v1.129.0}}. The docs list four limitations. One of them says that A2A artifacts are not supported yet {{docs-agent A2A Protocol}} ([conflict C70](#s-ref-sources-and-the-conflicts-register)). The capture contradicts that one, because the answer arrives as an artifact. The other three cover tool events, memory, and sub-agents, and the pong agent has none of them, so the capture cannot test them.
+Las claves `adk_*` vienen de la biblioteca A2A sobre la que está construido el servidor, que v1.129.0 movió a `adka2a/v2` {{rel-agent v1.129.0}}. Las docs listan cuatro limitaciones. Una de ellas dice que los artifacts A2A aún no se soportan {{docs-agent A2A Protocol}} ([el conflicto C70](#s-ref-sources-and-the-conflicts-register)). La captura contradice esa, porque la respuesta llega como un artifact. Las otras tres cubren eventos de herramientas, memoria y subagentes, y el agente pong no tiene ninguno de ellos, así que la captura no puede probarlos.
 
-## The a2a toolset is the client side
+## El toolset a2a es el lado cliente
 
-An agent file calls a remote A2A agent with a `type: a2a` toolset. It takes a `url`, an optional `name`, and `headers`, such as a bearer token for `--auth-token` {{docs-agent A2A Tool}}.
+Un agent file llama a un agente A2A remoto con un toolset `type: a2a`. Toma un `url`, un `name` opcional y `headers`, como un bearer token para `--auth-token` {{docs-agent A2A Tool}}.
 
-The schema adds `allow_private_ips`, which allows calls to non-public IP addresses. It is valid for the `fetch`, `api`, `openapi`, and `a2a` types and for remote MCP toolsets {{schema allow_private_ips}}. Without it, the client refuses loopback on the direct path, so a call to `127.0.0.1:8082` needs `allow_private_ips: true`. The capture did not run that toolset. For the protocol itself, read [the A2A lesson](phases/13-tools-and-protocols/19-a2a-protocol).
+El esquema agrega `allow_private_ips`, que permite llamadas a direcciones IP no públicas. Es válido para los tipos `fetch`, `api`, `openapi` y `a2a`, y para toolsets MCP remotos {{schema allow_private_ips}}. Sin él, el cliente rechaza loopback en la ruta directa, así que una llamada a `127.0.0.1:8082` necesita `allow_private_ips: true`. La captura no corrió ese toolset. Para el protocolo en sí, lee [la lección de A2A](phases/13-tools-and-protocols/19-a2a-protocol).
 
 ```takeaways
-- Fetch the card from `/.well-known/agent-card.json`, then post to its `supportedInterfaces` URL.
-- Read the answer from the task's artifacts, never from `history`.
-- Accept an empty skill name and empty mode lists in a client that calls `serve a2a`.
-- Set `allow_private_ips: true` on an `a2a` toolset that calls a loopback server.
+- Trae la card de `/.well-known/agent-card.json`, y luego haz post a su URL de `supportedInterfaces`.
+- Lee la respuesta de los artifacts de la tarea, nunca de `history`.
+- Acepta un nombre de skill vacío y listas de modos vacías en un cliente que llama a `serve a2a`.
+- Define `allow_private_ips: true` en un toolset `a2a` que llame a un servidor en loopback.
 ```
 
 Sources: help-agent docker-agent serve a2a (research/sources/help-docker-agent.md); docs-agent A2A Protocol, A2A Tool (research/sources/docs-docker-agent.md); schema allow_private_ips (research/sources/agent-schema.json); rel-agent v1.59.0, v1.129.0 (research/sources/docker-agent-CHANGELOG.md); research/conflicts-register.md rows C64, C70, C71; research/plan.md, Part 6; manuals/a2a-101/sections/2-1-agentcard-fields.md, 4-1-send-message.md, 2-2-discovery-and-supported-interfaces.md, 3-3-artifact-and-chunks.md, 5-1-json-rpc.md, 6-2-extensions.md; capture/README.md; capture/fixtures/agents/pong.yaml; capture/out/23-agent-card.json, 23-a2a.http

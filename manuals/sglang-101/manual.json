@@ -1,9 +1,9 @@
 {
   "id": "sglang-101",
   "title": "SGLang 101",
-  "subtitle": "Serving language models with SGLang, from one request to a fleet, with the judgment the flag list leaves out",
-  "summary": "How SGLang turns GPU memory and time into tokens, why each feature exists, and which defaults to trust. Local listings come from recorded runs of SGLang 0.5.22.",
-  "audience": "You are an engineer who has called a model API and wants to serve an open model yourself. You know what a token and a GPU are. You have not read a serving engine's scheduler or cache, and you want to know which settings matter before you pay for them.",
+  "subtitle": "Sirve modelos de lenguaje con SGLang, de una petición a un fleet, con el criterio que la lista de flags no da",
+  "summary": "Cómo SGLang convierte la memoria y el tiempo de la GPU en tokens, por qué existe cada feature y en qué defaults confiar. Los listados locales provienen de ejecuciones registradas de SGLang 0.5.22.",
+  "audience": "Eres un ingeniero que ha llamado a una API de modelo y quiere servir un modelo abierto con SGLang. Conoces HTTP, JSON y suficiente Python para ejecutar un servidor.",
   "edition": "2026.10",
   "status": "ready",
   "pin": {
@@ -15,11 +15,11 @@
     "verified": "2026-10-16"
   },
   "outcomes": [
-    "Install SGLang, serve a model, and get the first answer from both of its APIs in about ten minutes.",
-    "Size the KV pool for your GPU, and fix a server that runs out of memory.",
-    "Tune the server for your traffic: shared prompts, long documents, many users, or FP8.",
-    "Benchmark your own server, and watch it in production with its metrics.",
-    "Choose how to scale to many GPUs, and judge a published benchmark before you trust it."
+    "Instala SGLang, sirve un modelo y obtén la primera respuesta de las dos interfaces de servidor",
+    "Traza la ruta de una petición desde el socket hasta el token emitido, con los nombres reales de los componentes",
+    "Lee la cache KV como lo hace el runtime: páginas, evictions y reuse entre peticiones",
+    "Elije el scheduling y los parámetros de batch correctos para tu patrón de tráfico",
+    "Mide un servidor con latencia y throughput reales, y escala de un servidor a un fleet con un router"
   ],
   "palette": [
     {
@@ -123,13 +123,13 @@
   "front": "front.md",
   "plate": {
     "figure": "plate-sglang-request",
-    "title": "One radix tree on one L4",
-    "caption": "On our L4, the system prompt is one shared node of the radix tree, and each repeat request attaches below it. The repeats had 2,998 of 2,999 tokens cached, and the first token came after 82.5 ms instead of 2,143.9 ms. From capture/gpu/out-l4/cache-experiment.txt and capture/gpu/out-l4/server-default.log."
+    "title": "Un radix tree en un L4",
+    "caption": "En nuestro L4, el system prompt es un único nodo compartido del radix tree, y cada petición repetida se engancha debajo. Las repeticiones tenían 2.998 de 2.999 tokens en caché, y el primer token llegó tras 82,5 ms en vez de 2.143,9 ms. De capture/gpu/out-l4/cache-experiment.txt y capture/gpu/out-l4/server-default.log."
   },
   "parts": [
     {
       "number": 1,
-      "title": "Start",
+      "title": "Empieza",
       "thesis": "Install SGLang, serve a model, check that the server is healthy, and learn the two phases and four numbers behind every request.",
       "summary": "Install with uv or Docker, the first answer from both APIs, the health checks and startup lines, then prefill against decode and the four numbers.",
       "accent": "blue",
@@ -150,7 +150,7 @@
     },
     {
       "number": 2,
-      "title": "The Request Path",
+      "title": "La ruta de la petición",
       "thesis": "A request crosses three processes, and the scheduler between them decides who runs, who waits, and who gets thrown out.",
       "summary": "sglang serve, the scheduler loop and its policies, admission and retraction, the overlap scheduler, and the response path.",
       "accent": "amber",
@@ -179,7 +179,7 @@
     },
     {
       "number": 3,
-      "title": "The KV Cache",
+      "title": "La cache KV",
       "thesis": "Memory, not compute, decides how many users one GPU can serve, and the radix tree decides how much of that memory you pay for twice.",
       "summary": "Bytes per token, startup sizing, RadixCache, prefix-friendly prompts, eviction and HiCache, and hybrid models.",
       "accent": "green",
@@ -212,7 +212,7 @@
     },
     {
       "number": 4,
-      "title": "Each Forward Pass",
+      "title": "Cada forward pass",
       "thesis": "Most decode time is launch overhead and memory traffic, so SGLang picks graphs, kernels, and draft tokens for your GPU before you ask.",
       "summary": "ForwardMode and CUDA graphs, attention backends, quantization, speculative decoding, structured outputs, and deterministic inference.",
       "accent": "violet",
@@ -245,7 +245,7 @@
     },
     {
       "number": 5,
-      "title": "Measuring a Server",
+      "title": "Medir un servidor",
       "thesis": "A throughput number without a latency target describes nothing, so measure the knee before you tune anything.",
       "summary": "sglang.benchmark.serving, the /metrics endpoint, and how to read benchmarks that other people publish.",
       "accent": "olive",
@@ -266,7 +266,7 @@
     },
     {
       "number": 6,
-      "title": "One Server Becomes a Fleet",
+      "title": "Un servidor se convierte en un fleet",
       "thesis": "Split a model across GPUs only after one GPU is saturated, and split prefill from decode only after you measured that prefill hurts.",
       "summary": "Tensor, data, attention-data, and expert parallelism, MoE serving, prefill-decode disaggregation, and the model gateway.",
       "accent": "indigo",
@@ -291,7 +291,7 @@
     },
     {
       "number": 7,
-      "title": "Production and Training",
+      "title": "Producción y entrenamiento",
       "thesis": "Operate SGLang with its defaults written down, and expect reinforcement learning to treat the server as part of the training loop.",
       "summary": "Deploying and tuning in order, and SGLang as the rollout engine of Miles.",
       "accent": "plum",

@@ -1,49 +1,49 @@
-# Install SGLang and serve your first model
+# Instala SGLang y sirve tu primer modelo
 
-> In about ten minutes, we install SGLang, start a server on one GPU, and get the same answers from it that our recorded run got.
+> En unos diez minutos instalamos SGLang, iniciamos un servidor en una GPU, y obtenimos de él las mismas respuestas que obtuvimos en nuestro run registrado.
 
-We start from a Linux machine with one NVIDIA GPU and its driver. We end with a server on port 30000 that answers `curl` and the OpenAI Python client.
+Empezamos desde una máquina Linux con una GPU NVIDIA y su driver. Terminamos con un servidor en el puerto 30000 que responde a `curl` y al cliente Python de OpenAI.
 
-When you finish this section, you can install SGLang with uv or Docker and start a server. You can also compare its first answers with ours and fix the common start errors.
+Al terminar esta sección puedes instalar SGLang con uv o Docker e iniciar un servidor. También puedes comparar sus primeras respuestas con las nuestras y corregir los errores comunes de arranque.
 
-## What you need
+## Qué necesitas
 
-- Linux with one NVIDIA GPU and a driver for CUDA 13. SGLang 0.5.22 publishes CUDA 13 wheels and images only {{docs}}.
-- 24 GB of GPU memory for the model in this section, `Qwen/Qwen3-8B`. With less memory, use `Qwen/Qwen3-0.6B`. The steps stay the same, and the numbers in the output change.
-- About 16 GB of free disk for the weights of `Qwen/Qwen3-8B`.
-- Docker with the NVIDIA Container Toolkit, or Python 3.11 or newer with `uv`.
+- Linux con una GPU NVIDIA y un driver para CUDA 13. SGLang 0.5.22 publica wheels e imágenes de CUDA 13 únicamente {{docs}}.
+- 24 GB de memoria GPU para el modelo de esta sección, `Qwen/Qwen3-8B`. Con menos memoria, usa `Qwen/Qwen3-0.6B`. Los pasos se mantienen igual, y cambian los números de la salida.
+- Unos 16 GB de disco libre para los pesos de `Qwen/Qwen3-8B`.
+- Docker con el NVIDIA Container Toolkit, o Python 3.11 o más nuevo con `uv`.
 
-We recorded every output in this section on an NVIDIA L4 with 24 GB. The listings name the capture file, so you can compare your run with ours line by line.
+Registramos cada salida de esta sección en una NVIDIA L4 con 24 GB. Los listados nombran el archivo de captura, así que puedes comparar tu run con el nuestro línea por línea.
 
-## Check the GPU
+## Comprueba la GPU
 
-First, check that the driver can see the GPU:
+Primero, comprueba que el driver ve la GPU:
 
 ```bash
 nvidia-smi
 ```
 
-The table names your GPU and the driver version. If the command is not found, install the NVIDIA driver before you go on. SGLang cannot start without it.
+La tabla nombra tu GPU y la versión del driver. Si el comando no aparece, instala el driver de NVIDIA antes de seguir. SGLang no puede arrancar sin él.
 
-## Install SGLang
+## Instala SGLang
 
-Choose one path. Use Docker on a machine that has only the GPU driver. Use uv on a machine that already has the full CUDA toolkit, including `nvcc`.
+Elige un camino. Usa Docker en una máquina que solo tiene el driver de GPU. Usa uv en una máquina que ya tiene el toolkit completo de CUDA, incluido `nvcc`.
 
-On an L4 host with only a driver, `pip install sglang==0.5.22` finished with no error. Then the first four starts of the server failed, each on a different missing part of the toolkit. [Section 7.1](#s-operating-sglang) lists the four errors and the repairs.
+En un host L4 con solo un driver, `pip install sglang==0.5.22` terminó sin error. Luego los primeros cuatro inicios del servidor fallaron, cada uno por una pieza distinta faltante del toolkit. [La sección 7.1](#s-operating-sglang) lista los cuatro errores y sus reparaciones.
 
-### With Docker
+### Con Docker
 
-Pull the image for the version this manual tests:
+Descarga la imagen de la versión que este manual prueba:
 
 ```bash
 docker pull lmsysorg/sglang:v0.5.22
 ```
 
-We pin the tag. The `latest` tag moves to each new release, and the releases change defaults.
+Fijamos el tag. El tag `latest` se mueve a cada nueva versión, y las versiones cambian los valores por defecto.
 
-### With uv
+### Con uv
 
-Create an environment and install SGLang with the version pinned:
+Crea un entorno e instala SGLang con la versión fijada:
 
 ```bash
 uv venv --python 3.12
@@ -51,16 +51,16 @@ source .venv/bin/activate
 uv pip install --prerelease=allow "sglang==0.5.22"
 ```
 
-Keep `--prerelease=allow`. Some dependencies of SGLang publish only prereleases, and without the flag an older uv installs SGLang 0.5.9 with no warning {{docs}}.
+Mantén `--prerelease=allow`. Algunas dependencias de SGLang publican solo prereleases, y sin el flag una versión más vieja de uv instala SGLang 0.5.9 sin ningún aviso {{docs}}.
 
-Now check the version:
+Ahora comprueba la versión:
 
 ```bash
 sglang version
 ```
 
 ```listing
-title: the installed version
+title: la versión instalada
 source: capture/gpu/out-gb10/sglang-version.txt
 lang: text
 ---
@@ -69,18 +69,18 @@ sglang version: 0.5.22
 git revision: N/A
 ```
 
-If you see another version, the install picked another release. Run the install command again with the version pinned.
+Si ves otra versión, la instalación eligió otro lanzamiento. Ejecuta de nuevo el comando de instalación con la versión fijada.
 
-## Start the server
+## Inicia el servidor
 
-Start the server in the environment where you installed SGLang. This is the command of our recorded L4 run:
+Inicia el servidor en el entorno donde instalaste SGLang. Este es el comando de nuestro run registrado en el L4:
 
 ```bash
 sglang serve --model-path Qwen/Qwen3-8B --host 127.0.0.1 --port 30000 \
   --enable-cache-report --enable-metrics --mem-fraction-static 0.85
 ```
 
-With Docker, run the same server inside the container. Mount your Hugging Face cache, so the weights download once:
+Con Docker, corre el mismo servidor dentro del contenedor. Monta tu caché de Hugging Face, para que los pesos se descarguen una sola vez:
 
 ```bash
 docker run --rm --gpus all --ipc=host --shm-size 32g -p 127.0.0.1:30000:30000 \
@@ -90,21 +90,21 @@ docker run --rm --gpus all --ipc=host --shm-size 32g -p 127.0.0.1:30000:30000 \
   --enable-cache-report --enable-metrics --mem-fraction-static 0.85
 ```
 
-We ran the uv path. The Docker command follows the SGLang install page {{docs}}. It uses `--host 0.0.0.0` because the port must be open outside the container. The `127.0.0.1:` prefix on `-p` keeps that port on your own machine. The server has no API key, so do not publish it on a network interface.
+Nosotros corremos el camino de uv. El comando de Docker sigue la página de instalación de SGLang {{docs}}. Usa `--host 0.0.0.0` porque el puerto debe estar abierto fuera del contenedor. El prefijo `127.0.0.1:` en `-p` mantiene ese puerto en tu propia máquina. El servidor no tiene API key, así que no lo publiques en una interfaz de red.
 
-Three flags in the command are our choice:
+Tres flags del comando son nuestra elección:
 
-- `--enable-cache-report` puts `cached_tokens` in every response. Without it, a client cannot see the cache hits of its own request.
-- `--enable-metrics` turns on the `/metrics` endpoint, which [section 1.2](#s-check-that-the-server-is-healthy) reads.
-- `--mem-fraction-static 0.85` sets how much GPU memory SGLang takes. [Section 3.2](#s-mem-fraction-static-and-startup-sizing) shows how to choose the value.
+- `--enable-cache-report` pone `cached_tokens` en cada respuesta. Sin él, un cliente no puede ver los aciertos de caché de su propia petición.
+- `--enable-metrics` activa el endpoint `/metrics`, que [la sección 1.2](#s-check-that-the-server-is-healthy) lee.
+- `--mem-fraction-static 0.85` fija cuánta memoria GPU toma SGLang. [La sección 3.2](#s-mem-fraction-static-and-startup-sizing) muestra cómo elegir el valor.
 
-The first start downloads the weights. Then the server sizes its memory and prepares its kernels. Wait for the last line of this listing:
+El primer inicio descarga los pesos. Luego el servidor dimensiona su memoria y prepara sus kernels. Espera la última línea de este listado:
 
 ```listing
-title: the startup lines of our L4 server
+title: las líneas de arranque de nuestro servidor L4
 source: capture/gpu/out-l4/server-default.log
 lang: text
-note: Five lines from the startup log. The import, download, and warning lines between them are cut.
+note: Cinco líneas del log de arranque. Las líneas de import, descarga y avisos que hay entre ellas están recortadas.
 ---
 [2026-10-17 14:42:45] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 22939, K size: 1.58 GB, V size: 1.58 GB
 …
@@ -116,20 +116,20 @@ note: Five lines from the startup log. The import, download, and warning lines b
 [2026-10-17 14:43:38] The server is fired up and ready to roll!
 ```
 
-Our weights were already on disk, so loading them took 3.73 s. The start still took about a minute. Most of that minute, 48.33 s, went to the capture of CUDA graphs for prefill. A later start on the same machine can reuse the compiled kernels from `~/.cache/sglang`.
+Nuestros pesos ya estaban en disco, así que cargarlos tomó 3.73 s. El inicio tomó aun así cerca de un minuto. La mayor parte de ese minuto, 48.33 s, se fue a la captura de CUDA graphs para prefill. Un inicio posterior en la misma máquina puede reutilizar los kernels compilados de `~/.cache/sglang`.
 
-### If the server does not start
+### Si el servidor no arranca
 
-Read the last error line in the log, then find it here:
+Lee la última línea de error del log, y luego búscala aquí:
 
-- **The log names `Python.h`, `nvcc`, or `-lcudart`.** The host has no full CUDA toolkit. Use the Docker path, or apply the four repairs in [section 7.1](#s-operating-sglang).
-- **The log says the GPU is out of memory.** The model and its cache do not fit. Lower `--mem-fraction-static`, or use a smaller model. [Section 3.2](#s-mem-fraction-static-and-startup-sizing) shows the crash and the fix.
-- **The download fails.** Check the network and the model name. With `HF_HUB_OFFLINE=1`, the model must already be in the cache.
-- **Another program uses port 30000.** Start the server with `--port 30001`, and use that port in every request below.
+- **El log nombra `Python.h`, `nvcc`, o `-lcudart`.** El host no tiene el toolkit completo de CUDA. Usa el camino de Docker, o aplica las cuatro reparaciones de [la sección 7.1](#s-operating-sglang).
+- **El log dice que la GPU se quedó sin memoria.** El modelo y su caché no caben. Baja `--mem-fraction-static`, o usa un modelo más pequeño. [La sección 3.2](#s-mem-fraction-static-and-startup-sizing) muestra la falla y la solución.
+- **La descarga falla.** Revisa la red y el nombre del modelo. Con `HF_HUB_OFFLINE=1`, el modelo ya debe estar en la caché.
+- **Otro programa usa el puerto 30000.** Inicia el servidor con `--port 30001`, y usa ese puerto en cada petición de abajo.
 
-## Send a request with curl
+## Envía una petición con curl
 
-Open a second terminal. Send a request to the native API of SGLang:
+Abre un segundo terminal. Envía una petición a la API nativa de SGLang:
 
 ```bash
 curl -s http://127.0.0.1:30000/generate \
@@ -137,13 +137,13 @@ curl -s http://127.0.0.1:30000/generate \
   -d '{"text": "The capital of France is", "sampling_params": {"max_new_tokens": 12, "temperature": 0}}'
 ```
 
-Our L4 server answered like this:
+Nuestro servidor L4 respondió así:
 
 ```listing
-title: the answer from the native API
+title: la respuesta de la API nativa
 source: capture/gpu/out-l4/generate.txt
 lang: json
-note: Cut from the /generate response. The token ids, the request id, and the timing fields other than e2e_latency are cut.
+note: Recortado de la respuesta de /generate. Están recortados los ids de token, el id de la petición, y los campos de timing distintos de e2e_latency.
 ---
   "text": " Paris. The capital of Italy is Rome. The capital of",
 …
@@ -161,13 +161,13 @@ note: Cut from the /generate response. The token ids, the request id, and the ti
     "e2e_latency": 0.7252887019421905,
 ```
 
-At temperature 0, your text with `Qwen/Qwen3-8B` can match ours word for word. The answer stopped after 12 tokens because we asked for 12, and `finish_reason` says `length`.
+A temperatura 0, tu texto con `Qwen/Qwen3-8B` puede coincidir con el nuestro palabra por palabra. La respuesta se detuvo tras 12 tokens porque pedimos 12, y `finish_reason` dice `length`.
 
-Two of the five prompt tokens were already in the cache. At startup, the server sent itself the prompt "The capital city of France is". Our prompt shares its first two tokens with that warm-up prompt, so the prefix cache skipped them.
+Dos de los cinco tokens de prompt ya estaban en la caché. Al arrancar, el servidor se envió a sí mismo el prompt "The capital city of France is". Nuestro prompt comparte sus dos primeros tokens con ese prompt de calentamiento, así que la caché de prefijos los saltó.
 
-## Send the same question through the OpenAI API
+## Envía la misma pregunta por la API de OpenAI
 
-Most clients use the OpenAI chat API, and SGLang serves it on the same port. First, send a chat request with curl:
+La mayoría de los clientes usan la API de chat de OpenAI, y SGLang la sirve en el mismo puerto. Primero, envía una petición de chat con curl:
 
 ```bash
 curl -s http://127.0.0.1:30000/v1/chat/completions \
@@ -176,10 +176,10 @@ curl -s http://127.0.0.1:30000/v1/chat/completions \
 ```
 
 ```listing
-title: the answer from the OpenAI chat API
+title: la respuesta de la API de chat de OpenAI
 source: capture/gpu/out-l4/generate.txt
 lang: json
-note: Cut from the /v1/chat/completions response. The id, the timestamp, and the metadata block are cut.
+note: Recortado de la respuesta de /v1/chat/completions. Están recortados el id, el timestamp, y el bloque de metadata.
 ---
   "model": "default",
 …
@@ -199,9 +199,9 @@ note: Cut from the /v1/chat/completions response. The id, the timestamp, and the
     "reasoning_tokens": 0
 ```
 
-The question has seven words and became 21 prompt tokens. The chat template adds role markers around the message, so count them when you plan the context length. `"enable_thinking": false` turns off the thinking mode of Qwen3, so the answer is one word, and `reasoning_tokens` is 0.
+La pregunta tiene siete palabras y se convirtió en 21 tokens de prompt. El chat template agrega marcadores de rol alrededor del mensaje, así que cuéntalos cuando planees la longitud de contexto. `"enable_thinking": false` apaga el modo de pensamiento de Qwen3, así que la respuesta es una palabra, y `reasoning_tokens` es 0.
 
-Now send the same request from Python with the OpenAI client:
+Ahora envía la misma petición desde Python con el cliente de OpenAI:
 
 ```python
 from openai import OpenAI
@@ -217,15 +217,15 @@ response = client.chat.completions.create(
 print(response.choices[0].message.content)
 ```
 
-The script prints the `content` field of the response. Our capture sent the same JSON body with the Python standard library and got `Earth`. Without `--api-key` on the server, SGLang does not check the key, so any value works.
+El script imprime el campo `content` de la respuesta. Nuestra captura envió el mismo cuerpo JSON con la biblioteca estándar de Python y obtuvo `Earth`. Sin `--api-key` en el servidor, SGLang no verifica la API key, así que cualquier valor funciona.
 
-## Stop the server
+## Detén el servidor
 
-Press **Ctrl+C** in the server terminal to stop the server {{docs}}. In production, send the stop signal to the main process only. [Section 7.1](#s-operating-sglang) explains why.
+Pulsa **Ctrl+C** en el terminal del servidor para detenerlo {{docs}}. En producción, envía la señal de parada solo al proceso principal. [La sección 7.1](#s-operating-sglang) explica por qué.
 
-## On an Apple silicon Mac
+## En un Mac con Apple silicon
 
-SGLang also runs on Apple silicon through its MLX backend. You need macOS 14 or newer and about 8 GB of free disk. Install SGLang from the tag with the MLX extra:
+SGLang también corre en Apple silicon a través de su backend MLX. Necesitas macOS 14 o más nuevo y unos 8 GB de disco libre. Instala SGLang desde el tag con el extra de MLX:
 
 ```bash
 git clone --branch v0.5.22 --depth 1 https://github.com/sgl-project/sglang.git
@@ -235,21 +235,21 @@ cp python/pyproject_other.toml python/pyproject.toml
 uv pip install -e "python[srt_mps]"
 ```
 
-On our Mac, the install took 3 minutes and 15 seconds. Start a server with a small 4-bit model:
+En nuestro Mac, la instalación tomó 3 minutos y 15 segundos. Inicia un servidor con un modelo 4-bit pequeño:
 
 ```bash
 SGLANG_USE_MLX=1 sglang serve --model-path mlx-community/Qwen3-0.6B-4bit \
   --disable-cuda-graph --enable-cache-report --mem-fraction-static 0.4
 ```
 
-Then send the same `/generate` request as above. Our Mac answered " Paris, and the capital of Germany is Berlin. The capital". The smaller model gives other text, and the token counts stay the same. Set `--mem-fraction-static` on a Mac that you also use for other work. [Section 3.2](#s-mem-fraction-static-and-startup-sizing) shows the crash we got without it.
+Luego envía la misma petición `/generate` de arriba. Nuestro Mac respondió " Paris, and the capital of Germany is Berlin. The capital". El modelo más pequeño da otro texto, y los conteos de tokens se mantienen igual. Fija `--mem-fraction-static` en un Mac que también uses para otras tareas. [La sección 3.2](#s-mem-fraction-static-and-startup-sizing) muestra la falla que obtuvimos sin él.
 
 ```takeaways
-- Pin the SGLang version in the install command and in the image tag.
-- Use the Docker image on a host that has only the GPU driver.
-- Start the server with --enable-cache-report and --enable-metrics.
-- Wait for the ready line before you send the first request.
-- Compare your first answers with the recorded ones before you change any setting.
+- Fija la versión de SGLang en el comando de instalación y en el tag de la imagen.
+- Usa la imagen de Docker en un host que solo tiene el driver de GPU.
+- Inicia el servidor con --enable-cache-report y --enable-metrics.
+- Espera la línea de listo antes de enviar la primera petición.
+- Compara tus primeras respuestas con las registradas antes de cambiar ningún ajuste.
 ```
 
 Sources: capture/gpu/out-gb10/sglang-version.txt, capture/gpu/out-l4/server-default.command.txt, capture/gpu/out-l4/server-default.log, capture/gpu/out-l4/generate.txt, capture/gpu/out-l4/environment.json, capture/one_request.py, capture/gpu/incidents/l4-toolchain-failures.txt, capture/out/generate.txt; docs/docs/get-started/install.mdx and docs/docs/get-started/quickstart.mdx at v0.5.22; docs/docs/hardware-platforms/apple_metal.mdx and python/pyproject_other.toml at v0.5.22.

@@ -1,15 +1,15 @@
 ## Hint 1
 
-Compare `rng.random(x.shape)` with `p`. The result is a bool array with the shape of `x`. An entry is kept when the random number is at least `p`.
+Compara `rng.random(x.shape)` con `p`. El resultado es un arreglo bool con la forma de `x`. Una entrada se conserva cuando el número aleatorio es al menos `p`.
 
 ## Hint 2
 
-Multiply `x` by the mask. numpy treats `True` as 1 and `False` as 0. Then divide by `1 - p`, not by `p`.
+Multiplica `x` por la máscara. numpy trata `True` como 1 y `False` como 0. Luego divide por `1 - p`, no por `p`.
 
 ## Hint 3
 
-The backward pass applies the same operation to the gradient: the same mask and the same scale. Do not draw a new mask.
+El paso backward aplica la misma operación al gradiente: la misma máscara y la misma escala. No generes una máscara nueva.
 
 ## Hint 4
 
-In inference mode return early, before any call to `rng`. Use `x.copy()` so that the caller gets a new array.
+En modo inferencia retorna temprano, antes de cualquier llamada a `rng`. Usa `x.copy()` para que quien llama reciba un arreglo nuevo.

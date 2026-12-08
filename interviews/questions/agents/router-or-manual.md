@@ -16,54 +16,54 @@ related: [agents/seven-surfaces-one-symptom-each]
 updated: 2026-11-03
 ---
 
-A repo has a 3000-line instructions file for its coding agent. The agent follows about half of it. One engineer wants to cut it to a page. Another says that every line came from an incident and nothing can go. How do you settle it?
+Un repo tiene un archivo de instrucciones de 3000 líneas para su coding agent. El agent sigue la mitad más o menos. Un ingeniero quiere cortarlo a una página. Otro dice que cada línea vino de un incidente y que nada puede irse. ¿Cómo lo resuelves?
 
-## Short answer
+## Respuesta corta
 
-Both are right about something, and the answer is a layered file set, not a shorter file. Keep a root router under about 50 lines that holds only pointers and the few hard rules. Move the rules into a rules file with one screen per category, and move the depth into topic documents that the agent loads only when a task touches them. Every rule stays, and the agent reaches any rule in at most two hops.
+Ambos tienen razón en algo, y la respuesta es un set de archivos en capas, no un archivo más corto. Mantén un router raíz de menos de 50 líneas que contenga solo punteros y las pocas reglas duras. Mueve las reglas a un archivo de reglas con una pantalla por categoría, y mueve la profundidad a documentos de tema que el agent carga solo cuando una tarea los toca. Cada regla se queda, y el agent llega a cualquier regla en a lo sumo dos saltos.
 
-## Full answer
+## Respuesta completa
 
-### Why the long file fails
+### Por qué falla el archivo largo
 
-The model loads the file, reads the first screen, runs out of attention budget, and acts on a fraction of what it was told. A long manual fails for the same reason a forty-page onboarding document fails. The reader skims it once and never returns to the part that mattered. Long manuals get ignored. Short routers get followed.
+El modelo carga el archivo, lee la primera pantalla, se queda sin presupuesto de atención, y actúa sobre una fracción de lo que se le dijo. Un manual largo falla por la misma razón que falla un documento de onboarding de cuarenta páginas. El lector lo escanea una vez y nunca vuelve a la parte que importaba. Los manuales largos se ignoran. Los routers cortos se siguen.
 
-### The three tiers
+### Los tres niveles
 
-| Tier | Lives in | Read when | Size |
+| Nivel | Vive en | Se lee cuando | Tamaño |
 |---|---|---|---|
-| Router | the root instructions file | Every session | Under about 50 lines |
-| Rules | `docs/agent-rules.md` | Every session, at startup | One screen per category |
-| Topic docs | `docs/<topic>.md` | Only when the task touches that topic | As deep as needed |
+| Router | el archivo de instrucciones raíz | Cada sesión | Bajo unas 50 líneas |
+| Reglas | `docs/agent-rules.md` | Cada sesión, al arrancar | Una pantalla por categoría |
+| Docs de tema | `docs/<topic>.md` | Solo cuando la tarea toca ese tema | Tan profundos como se necesite |
 
-The router points at the state file, the task board, the rules and the verification command. It links every topic document by path, not by description.
+El router apunta al state file, al tablero de tareas, a las reglas y al comando de verificación. Linkea cada documento de tema por path, no por descripción.
 
-### Two tests that keep it honest
+### Dos pruebas que lo mantienen honesto
 
-- **Reachability.** The agent reaches any rule in at most two hops from the router. A pointer that no longer resolves is worse than a missing rule, so a broken link in the router is itself a startup violation.
-- **Freshness.** The router is short enough that a reviewer reads it again on every pull request. That is the only thing that stops it from growing back into the manual.
+- **Alcanzabilidad.** El agent llega a cualquier regla en a lo sumo dos saltos desde el router. Un puntero que ya no resuelve es peor que una regla faltante, así que un link roto en el router es en sí una violación de arranque.
+- **Frescura.** El router es lo bastante corto para que un revisor lo vuelva a leer en cada pull request. Eso es lo único que evita que crezca de nuevo hasta convertirse en manual.
 
-### What to refuse while you trim
+### Qué rechazar mientras recortas
 
-The lesson lists anti-patterns that look like coverage. Conflicting instructions silently drop the agent from asking to guessing; one measurement put the resolve rate at 48.8 percent with clear instructions and 28 percent with conflicting ones. A style rule with no lint command lets the agent invent compliance, so pair every style rule with its command. Lead with commands and end with style. Write for the agent, not for a human reader, because terseness saves context.
+La lección lista anti-patterns que parecen cobertura. Instrucciones conflicting hacen que el agent pase silenciosamente de preguntar a adivinar; una medición puso la tasa de resolve en 48.8 por ciento con instrucciones claras y 28 por ciento con conflicting. Una regla de estilo sin comando de lint deja que el agent invente el cumplimiento, así que empareja cada regla de estilo con su comando. Empieza con comandos y termina con estilo. Escribe para el agent, no para un lector humano, porque la terseness ahorra contexto.
 
-### Nested files
+### Archivos anidados
 
-Large repos keep one router per subcomponent. Tools walk from the working file to the root and concatenate every router they find, so a subdirectory file extends the root file. One large repository in the lesson carries 88 of them. Measurements in the lesson place the best files at a quality jump equal to a model upgrade, and the worst files below no file at all.
+Los repos grandes mantienen un router por subcomponente. Las tools caminan desde el archivo de trabajo hasta la raíz y concatenan cada router que encuentran, así que un archivo de subdirectorio extiende el archivo raíz. Un repositorio grande en la lección lleva 88 de ellos. Las mediciones de la lección sitúan los mejores archivos en un salto de calidad igual a un upgrade de modelo, y los peores archivos por debajo de no tener archivo ninguno.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** The team keeps a rule in the router because it is important. What is the test for whether it belongs there? Expected: the router holds pointers and the few hard rules that apply to every session, and anything that applies to one kind of task goes in a topic document.
-- **Level 2:** How do you keep one source of truth when the team uses several coding agents? Expected: one root file and symlinks with the names each tool expects, so that every tool reads the same text.
-- **Level 3:** What does a lint for the workbench check? Expected: the router is under the line budget, every path it references exists, and no two rules conflict.
-- **Level 3:** Why does the lesson rank a dead link below a rule that was never written? Expected: the agent trusts the router, follows the pointer, finds nothing, and proceeds as if the rule did not exist, while a missing rule at least leaves no false promise.
+- **Nivel 2:** El equipo mantiene una regla en el router porque es importante. ¿Cuál es la prueba de si pertenece ahí? Expected: el router contiene punteros y las pocas reglas duras que aplican a cada sesión, y cualquier cosa que aplique a un tipo de tarea va en un documento de tema.
+- **Nivel 2:** ¿Cómo mantienes una única fuente de verdad cuando el equipo usa varios coding agents? Expected: un archivo raíz y symlinks con los nombres que cada tool espera, para que cada tool lea el mismo texto.
+- **Nivel 3:** ¿Qué comprueba un lint del workbench? Expected: que el router esté bajo el presupuesto de líneas, que cada path que referencia exista, y que no dos reglas se conflicts.
+- **Nivel 3:** ¿Por qué la lección ubica un link muerto por debajo de una regla que nunca se escribió? Expected: el agent confía en el router, sigue el puntero, no encuentra nada, y procede como si la regla no existiera, mientras que una regla faltante al menos no deja una falsa promesa.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Cut the file to one page and delete the rest." The rules came from incidents, and deleting them repeats the incidents, so move them to tiers instead.
-- "Keep the long file, and tell the agent to read all of it." The model has an attention budget, and an instruction to read everything does not change how much it acts on.
-- "Put the file in the system prompt so that it is always in context." Being in context is not the problem; acting on it is, and a short router with pointers gets followed where a long block does not.
+- "Corta el archivo a una página y borra el resto." Las reglas vinieron de incidentes, y borrarlas repite los incidentes, así que muévelas a niveles en vez de borrarlas.
+- "Mantén el archivo largo, y dile al agent que lo lea todo." El modelo tiene un presupuesto de atención, y una instrucción de leer todo no cambia cuánto actúa sobre él.
+- "Pon el archivo en el prompt de sistema para que siempre esté en contexto." Estar en contexto no es el problema; actuar sobre ello sí, y un router corto con punteros se sigue donde un bloque largo no.
 
-## Taught in
+## Enseñado en
 
-The [minimal workbench lesson](../../../phases/14-agent-engineering/32-minimal-agent-workbench/) makes the router one of three files, and the [executable constraints lesson](../../../phases/14-agent-engineering/33-instructions-as-executable-constraints/) gives the tiers and the two tests.
+La [lección del workbench mínimo](../../../phases/14-agent-engineering/32-minimal-agent-workbench/) hace del router uno de tres archivos, y la [lección de constraints ejecutables](../../../phases/14-agent-engineering/33-instructions-as-executable-constraints/) da los niveles y las dos pruebas.

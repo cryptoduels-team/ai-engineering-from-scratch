@@ -1,15 +1,15 @@
-## Why sines and cosines
+## Por qué senos y cosenos
 
-Pair $i$ is a point on the unit circle at the angle $p \, \omega_i$, with $\omega_i = \text{base}^{-2i/d}$. A shift of $k$ positions turns each point by $k \, \omega_i$. This turn is the same for every $p$. So a linear map can move from the code of position $p$ to the code of position $p + k$. The model can learn relative offsets from absolute codes.
+El par $i$ es un punto en el círculo unitario en el ángulo $p \, \omega_i$, con $\omega_i = \text{base}^{-2i/d}$. Un desplazamiento de $k$ posiciones gira cada punto en $k \, \omega_i$. Este giro es el mismo para todo $p$. Así, una aplicación lineal puede mover del código de la posición $p$ al código de la posición $p + k$. El modelo puede aprender desplazamientos relativos a partir de códigos absolutos.
 
-## Why many frequencies
+## Por qué muchas frecuencias
 
-The first pair turns once in about 6 positions. The last pairs turn very slowly. The fast pairs separate neighbours. The slow pairs separate positions that are far apart. Together the columns give each position a different code.
+El primer par gira una vez en unas 6 posiciones. Los últimos pares giran muy despacio. Los pares rápidos separan a los vecinos. Los pares lentos separan posiciones que están lejos. Entre todas, las columnas le dan a cada posición un código diferente.
 
-## The limit
+## El límite
 
-The table is fixed and the model sees only the positions of its training data. At a longer length the model sees codes that it did not learn. RoPE puts the same sines and cosines into a rotation of the queries and keys, and the score then depends only on the gap. Most current models use RoPE for this reason.
+La tabla es fija y el modelo solo ve las posiciones de sus datos de entrenamiento. Con una longitud más larga, el modelo ve códigos que no aprendió. RoPE pone los mismos senos y cosenos en una rotación de las queries y los keys, y la puntuación entonces depende solo de la diferencia. Los modelos actuales usan RoPE por esta razón.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The RoPE problem uses the same frequencies $\text{base}^{-2i/d}$. The full transformer lesson adds this table to the embeddings before the first block.
+El problema de RoPE usa las mismas frecuencias $\text{base}^{-2i/d}$. La lección completa del transformer suma esta tabla a los embeddings antes del primer bloque.

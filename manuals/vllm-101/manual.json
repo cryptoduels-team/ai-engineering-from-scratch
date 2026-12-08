@@ -1,9 +1,9 @@
 {
   "id": "vllm-101",
   "title": "vLLM 101",
-  "subtitle": "Serve, size, tune, and debug open models with vLLM, with measured answers for each decision",
-  "summary": "How to install vLLM, fit a model on your GPU, tune it for your traffic, and fix it from a symptom. Measured on an NVIDIA L4 and a DGX Spark with vLLM 0.31.0.",
-  "audience": "You have called a model through an API and now you want to serve an open model yourself. You know what a token and a GPU are. You want to know which settings matter before you pay for them.",
+  "subtitle": "Sirve, dimensiona, ajusta y depura modelos abiertos con vLLM, con respuestas medidas para cada decisión",
+  "summary": "Cómo instalar vLLM, ajustar un modelo a tu GPU, afinarlo para tu tráfico y arreglarlo desde un síntoma. Medido en un NVIDIA L4 y un DGX Spark con vLLM 0.31.0.",
+  "audience": "Has llamado a un modelo por API y ahora quieres servir un modelo abierto con vLLM. Quieres saber qué agregar a la GPU, qué marcar y qué esperar.",
   "edition": "2026.10",
   "status": "ready",
   "pin": {
@@ -15,11 +15,11 @@
     "verified": "2026-10-22"
   },
   "outcomes": [
-    "Install vLLM, serve a model, and read the startup lines that size the server.",
-    "Predict how many users fit on your GPU, and fix an out-of-memory failure at startup.",
-    "Pick the one or two flags that matter for your traffic, and leave the rest at the default.",
-    "Decide from a measurement when speculative decoding, FP8, or a compile level pays.",
-    "Debug a slow or broken server from the symptom you see."
+    "Instala vLLM, sirve un modelo y lee las líneas de arranque que dimensionan la GPU",
+    "Dimensiona el servidor: pesos, cache KV y espacio que de verdad caben en tu GPU",
+    "Ajusta para tu tráfico: concurrentes, límites de context y scheduling según tu patrón",
+    "Activa las optimizaciones de velocidad que correspondan y mide lo que cada una realmente aporta",
+    "Escala de un servidor a un fleet y opera con salud y debug cuando algo se rompe"
   ],
   "palette": [
     {
@@ -93,13 +93,13 @@
   "front": "front.md",
   "plate": {
     "figure": "plate-vllm-request",
-    "title": "One block pool on one L4",
-    "caption": "The Scheduler fills one step under a 2,048-token budget. The block table maps each request to blocks that are not all next to each other. On our L4 the pool held 1,506 blocks of 16 tokens. From capture/gpu/summary/l4.json and capture/gpu/out-l4/server-h2h-prefix-vllm.log."
+    "title": "Un pool de bloques en un L4",
+    "caption": "El Scheduler llena un paso bajo un presupuesto de 2.048 tokens. La tabla de bloques asigna a cada petición bloques que no están todos juntos. En nuestro L4 el pool contenía 1.506 bloques de 16 tokens. De capture/gpu/summary/l4.json y capture/gpu/out-l4/server-h2h-prefix-vllm.log."
   },
   "parts": [
     {
       "number": 1,
-      "title": "Start",
+      "title": "Empieza",
       "thesis": "You can serve a model with vLLM and prove it works before you change a single setting.",
       "summary": "Install vLLM, serve a first model, check its health, name the numbers that judge a server, and set the common server options.",
       "accent": "blue",
@@ -124,7 +124,7 @@
     },
     {
       "number": 2,
-      "title": "Size It",
+      "title": "Dimensiona",
       "thesis": "The KV cache decides how many users fit, so count it before you pick a GPU or a flag.",
       "summary": "Memory per token, out-of-memory fixes, unified memory on a DGX Spark, FP8 for the KV cache and the weights, and long contexts.",
       "accent": "green",
@@ -157,7 +157,7 @@
     },
     {
       "number": 3,
-      "title": "Tune for Your Traffic",
+      "title": "Ajusta para tu tráfico",
       "thesis": "Each kind of traffic needs a different one or two flags, and most defaults are already right.",
       "summary": "Recipes for chat, RAG and agents, long documents, long sessions, JSON, batch jobs, multi-LoRA, reproducible outputs, RL rollouts, and reasoning models.",
       "accent": "amber",
@@ -206,7 +206,7 @@
     },
     {
       "number": 4,
-      "title": "Speed Features",
+      "title": "Optimizaciones de velocidad",
       "thesis": "A speed feature pays only for some traffic, so decide from a measurement on your own load.",
       "summary": "Speculative decoding, CUDA graphs and compile levels, async scheduling, and the attention backend.",
       "accent": "violet",
@@ -235,7 +235,7 @@
     },
     {
       "number": 5,
-      "title": "Measure",
+      "title": "Medir",
       "thesis": "A benchmark tells you something only when it matches your traffic and records its conditions.",
       "summary": "Benchmark your own server, watch it in production, and decide between vLLM and SGLang for one workload.",
       "accent": "olive",
@@ -256,7 +256,7 @@
     },
     {
       "number": 6,
-      "title": "Scale Out",
+      "title": "Escala",
       "thesis": "Add GPUs only after one GPU is tuned, and pick the layout from the shape of the work.",
       "summary": "Tensor, pipeline, and data parallelism, expert parallelism, prefill and decode on separate servers, Kubernetes, and other accelerators.",
       "accent": "indigo",
@@ -285,7 +285,7 @@
     },
     {
       "number": 7,
-      "title": "Operate and Debug",
+      "title": "Operar y depurar",
       "thesis": "Start from the symptom you see, read one log line or metric, and change one setting.",
       "summary": "Troubleshooting by symptom, and running vLLM in production.",
       "accent": "rose",
@@ -302,7 +302,7 @@
     },
     {
       "number": 8,
-      "title": "How vLLM Works",
+      "title": "Cómo funciona vLLM",
       "thesis": "The internals explain the defaults, and you can read this part when a default surprises you.",
       "summary": "Processes, the scheduler, the KV block pool, attention backends, the model runner, compile and graphs, speculation, KV connectors, and history.",
       "accent": "plum",

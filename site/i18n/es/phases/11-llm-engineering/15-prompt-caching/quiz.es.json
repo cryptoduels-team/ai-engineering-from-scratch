@@ -1,0 +1,66 @@
+{
+  "lesson": "15-prompt-caching",
+  "title": "Prompt Caching and Context Caching",
+  "questions": [
+    {
+      "stage": "post",
+      "question": "¿Qué descuento aplica Anthropic a las lecturas de caché frente a la tarifa base de entrada?",
+      "options": [
+        "25% de descuento",
+        "90% de descuento",
+        "75% de descuento",
+        "50% de descuento"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué las marcas de tiempo dinámicas deben ir por debajo del punto de corte de la caché, y no por encima?",
+      "options": [
+        "Anthropic rechaza explícitamente las marcas de tiempo en bloques cacheados",
+        "Las marcas de tiempo confunden al tokenizer",
+        "Consumen más tokens que el texto estático",
+        "Las cachés solo se activan cuando el prefijo es idéntico a nivel de bytes; una marca de tiempo que cambia rompe la coincidencia para todo lo que viene después"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo se configura el prompt caching de OpenAI?",
+      "options": [
+        "Una marca de nivel de sistema que activas por proyecto",
+        "Coincidencia automática de prefijos sin configuración",
+        "Una API de CachedContent que creas y referencias",
+        "Marcadores cache_control explícitos"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "En Anthropic, ¿cuánto cuesta el recargo de escritura del TTL extendido de 1 hora frente al valor predeterminado de 5 minutos?",
+      "options": [
+        "4 veces el recargo de escritura",
+        "2 veces el recargo de escritura (50% por encima de la línea base)",
+        "Sin recargo de escritura",
+        "Igual"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuántas reutilizaciones se necesitan para compensar el recargo del 25% de escritura de Anthropic?",
+      "options": [
+        "5",
+        "10",
+        "1",
+        "2"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

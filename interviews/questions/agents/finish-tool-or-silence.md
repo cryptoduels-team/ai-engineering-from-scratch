@@ -16,49 +16,49 @@ related: [agents/budget-exhausted-looks-like-an-answer]
 updated: 2026-11-03
 ---
 
-Two engineers disagree about how the loop should end. One wants an explicit `finish` tool that the model must call. The other wants the loop to end as soon as an assistant turn has no tool call in it. Which do you pick, and what does each choice get wrong?
+Dos ingenieros no coinciden sobre cómo debería terminar el loop. Uno quiere una herramienta `finish` explícita que el modelo deba llamar. El otro quiere que el loop termine en cuanto un turno del assistant no tenga ninguna llamada a herramienta. ¿Cuál eliges, y qué tiene de malo cada elección?
 
-## Short answer
+## Respuesta corta
 
-Both are stop conditions, and a production loop needs both plus a budget. The no-tool-call stop is simple and matches how models behave, but it ends the run on any turn where the model answers in prose, including a turn where it only meant to think aloud. An explicit finish gives a clear signal with a payload, but a model that never calls it runs until the budget. Pick the no-tool-call stop as the default, keep finish as a tool that carries the final answer, and make the budget the last guard.
+Ambas son condiciones de parada, y un loop de producción necesita ambas más un presupuesto. La parada de no-tool-call es simple y coincide con el comportamiento de los modelos, pero termina la corrida en cualquier turno donde el modelo responda en prosa, incluido un turno donde solo pretendía pensar en voz alta. Un finish explícito da una señal clara con un payload, pero un modelo que nunca lo llama corre hasta el presupuesto. Elige la parada de no-tool-call como default, mantén finish como una herramienta que lleva la respuesta final, y haz del presupuesto el último guardián.
 
-## Full answer
+## Respuesta completa
 
-### What each one gets right
+### Lo que cada una tiene de bueno
 
-| Stop | Strength | Weakness |
+| Parada | Fortaleza | Debilidad |
 |---|---|---|
-| Explicit `finish` tool | The end is a structured call with the answer as its payload, so the caller never guesses which text is the answer | A model that forgets to call it, or that is told not to, never stops on its own |
-| No tool call in the turn | Needs no extra tool, and matches a model that answers when it is done | A turn of prose in the middle of a task ends the run early with an incomplete answer |
+| Herramienta `finish` explícita | El final es una llamada estructurada con la respuesta como payload, así que el caller nunca adivina qué texto es la respuesta | Un modelo que olvida llamarla, o al que se le dice que no lo haga, nunca para por sí solo |
+| No tool call en el turno | No necesita herramienta extra, y coincide con un modelo que responde cuando ya terminó | Un turno de prosa en medio de una tarea termina la corrida temprano con una respuesta incompleta |
 
-### Early termination is the real risk
+### La terminación temprana es el riesgo real
 
-The lesson asks which choice is safer against early-termination bugs. The no-tool-call stop ends the run on the first prose turn. A model that writes a plan before it acts, or that comments on an observation without a next call, stops the loop too soon. An explicit finish cannot end early by accident, because ending needs a deliberate call.
+La lección pregunta cuál elección es más segura contra bugs de terminación temprana. La parada de no-tool-call termina la corrida en el primer turno de prosa. Un modelo que escribe un plan antes de actuar, o que comenta una observación sin una llamada siguiente, detiene el loop demasiado pronto. Un finish explícito no puede terminar temprano por accidente, porque terminar necesita una llamada deliberada.
 
-### Why you need the budget anyway
+### Por qué necesitas el presupuesto de todas formas
 
-Neither stop helps when the model loops. A finish tool is never called by a model that keeps retrying. A no-tool-call stop never fires when every turn has a call. The turn budget is the stop that does not depend on what the model emits. In the harness contract the budget yields to the caller, and the caller decides whether to resume.
+Ninguna parada ayuda cuando el modelo entra en loop. Una herramienta finish nunca es llamada por un modelo que sigue reintentando. Una parada de no-tool-call nunca se dispara cuando cada turno tiene una llamada. El presupuesto de turnos es la parada que no depende de lo que emita el modelo. En el contrato del harness el presupuesto hace yield al caller, y el caller decide si reanudar.
 
-### A practical shape
+### Una forma práctica
 
-1. Register `finish` as a tool whose argument is the final answer.
-2. Treat a turn with no tool call as a stop with reason `no_tool_call`, and return the prose as a draft answer, not a final one.
-3. Cap turns per task class, and yield at the cap.
-4. Record which stop fired in the result, so that the caller and the eval can tell them apart.
+1. Registra `finish` como una herramienta cuyo argumento es la respuesta final.
+2. Trata un turno sin llamada a herramienta como una parada con reason `no_tool_call`, y devuelve la prosa como respuesta borrador, no como final.
+3. Pon un cap de turnos por clase de tarea, y haz yield en el cap.
+4. Registra cuál parada se disparó en el resultado, para que el caller y el eval puedan distinguirlas.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** A model returns prose and a tool call in the same turn. Which stop applies? Expected: none, because the turn has a tool call, so the loop dispatches it and continues.
-- **Level 3:** Why does the result need the name of the stop that fired? Expected: an eval that counts a no-tool-call stop as success rewards early termination, so the reason must be visible to the scorer.
-- **Level 3:** Reasoning now travels on a separate channel. Does that change the no-tool-call stop? Expected: yes, a turn with reasoning content and no visible text or tool call must not count as an answer, so the check must read the visible output.
-- **Level 4:** How would you measure early termination across a task set? Expected: compare the stop reason with a gate that checks acceptance commands, and count the runs that stopped with no tool call while the acceptance commands never ran.
+- **Nivel 2:** Un modelo devuelve prosa y una llamada a herramienta en el mismo turno. ¿Cuál parada aplica? Expected: ninguna, porque el turno tiene una llamada a herramienta, así que el loop la despacha y continúa.
+- **Nivel 3:** ¿Por qué el resultado necesita el nombre de la parada que se disparó? Expected: un eval que cuente una parada de no-tool-call como éxito premia la terminación temprana, así que el reason debe ser visible para el scorer.
+- **Nivel 3:** El reasoning ahora viaja en un canal separado. ¿Eso cambia la parada de no-tool-call? Expected: sí, un turno con contenido de reasoning y sin texto visible ni llamada a herramienta no debe contar como respuesta, así que la comprobación debe leer el output visible.
+- **Nivel 4:** ¿Cómo medirías la terminación temprana en un conjunto de tareas? Expected: compara el reason de parada con un gate que revise los comandos de aceptación, y cuenta las corridas que pararon sin llamada a herramienta mientras los comandos de aceptación nunca corrieron.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Use only the finish tool, because it is explicit." A model that never calls it runs to the budget on every task that it cannot finish.
-- "Use only the no-tool-call stop, because the model knows when it is done." A model that pauses to think in prose ends the run with half the work done.
-- "The budget is enough on its own." The budget is the guard for a loop that never converges, and a run that waits for it wastes every turn after the real end.
+- "Usa solo la herramienta finish, porque es explícita." Un modelo que nunca la llama corre hasta el presupuesto en cada tarea que no puede terminar.
+- "Usa solo la parada de no-tool-call, porque el modelo sabe cuándo terminó." Un modelo que pausa para pensar en prosa termina la corrida con la mitad del trabajo hecho.
+- "El presupuesto basta por sí solo." El presupuesto es el guardián para un loop que nunca converge, y una corrida que espera por él desperdicia cada turno después del final real.
 
-## Taught in
+## Enseñado en
 
-The [agent loop lesson](../../../phases/14-agent-engineering/01-the-agent-loop/) lists both stops and asks which is safer, and the [harness loop contract](../../../phases/19-capstone-projects/20-agent-harness-loop-contract/) turns the budget into a yield.
+La [lección del agent loop](../../../phases/14-agent-engineering/01-the-agent-loop/) lista ambas paradas y pregunta cuál es más segura, y el [contrato del loop del harness](../../../phases/19-capstone-projects/20-agent-harness-loop-contract/) convierte el presupuesto en un yield.

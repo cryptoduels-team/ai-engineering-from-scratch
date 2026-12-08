@@ -1,22 +1,24 @@
-# rea doctor and the Ghidra provider
+# rea doctor y el proveedor de Ghidra
 
-> rea doctor runs nine checks for the Ghidra scope, and the provider is available only when the install directory, version, analyzeHeadless, native decompiler, and JDK 21 all pass.
+> rea doctor corre nueve comprobaciones del scope de Ghidra, y el proveedor está disponible solo si pasan instalación, versión, analyzeHeadless, el descompilador nativo y el JDK 21.
 
-You installed rea with `npm` and Ghidra with Homebrew, and your first `rea function` ended with `provider_unavailable`. The message tells you to run `rea doctor`. The report has nine checks for the Ghidra scope, each with a name, an `ok` flag, and the path or version it found. The first check that fails names the fix.
+Instalaste rea con `npm` y Ghidra con Homebrew, y tu primer `rea function` terminó con `provider_unavailable`. El mensaje te dice que corras `rea doctor`. El reporte tiene nueve comprobaciones del scope de Ghidra. Cada una trae un nombre, un flag `ok` y el path o versión que encontró. La primera comprobación que falla nombra el arreglo.
 
-When you finish this section, you can read a doctor report, name the check that failed, and repair the install from its remediation text.
+Al terminar esta sección puedes leer un reporte de doctor, nombrar la comprobación fallida y reparar la instalación desde su remediation.
 
-## What the Ghidra provider needs
+## Lo que necesita el proveedor de Ghidra
 
-**Ghidra provider:** the rea adapter that drives an existing Ghidra install through `analyzeHeadless`. It needs two absolute paths from the environment, `GHIDRA_INSTALL_DIR` and `JAVA_HOME`, and it rejects relative ones. The policy fixes the versions: `SUPPORTED_GHIDRA_VERSION = "12.1.4"` and `SUPPORTED_GHIDRA_JAVA_MAJOR = 21`. In practice, the provider accepts Ghidra 12.1.x with a 64-bit full JDK inside the range that the install declares in `application.java.min` and `application.java.max` {{install Ghidra}}. The install must also hold the native decompiler for the host, under `Ghidra/Features/Decompiler/os/<platform>/`. REA does not build or install native tools, and it does not change the Gatekeeper quarantine settings {{install Ghidra}}.
+**Ghidra provider:** el adaptador de rea que maneja una instalación existente de Ghidra vía `analyzeHeadless`. Necesita dos paths absolutos del entorno, `GHIDRA_INSTALL_DIR` y `JAVA_HOME`, y rechaza los relativos. La política fija las versiones: `SUPPORTED_GHIDRA_VERSION = "12.1.4"` y `SUPPORTED_GHIDRA_JAVA_MAJOR = 21`. En la práctica, el proveedor acepta Ghidra 12.1.x con un JDK completo de 64 bits. Debe estar dentro del rango que la instalación declara en `application.java.min` y `application.java.max` {{install Ghidra}}.
 
-On the capture Mac, Homebrew put both tools in place:
+La instalación también debe guardar el descompilador nativo para el host, bajo `Ghidra/Features/Decompiler/os/<platform>/`. REA no compila ni instala herramientas nativas, y no cambia la configuración de cuarentena de Gatekeeper {{install Ghidra}}.
+
+En el Mac de la captura, Homebrew puso ambas herramientas en su lugar:
 
 ```listing
-title: the Ghidra and JDK paths on the capture Mac
+title: los paths de Ghidra y JDK en el Mac de la captura
 source: capture/out/00-versions.txt
 lang: text
-note: Cut to the Ghidra and Java blocks. The rea, node, clang, llvm-objdump, macOS, and WABT blocks are cut.
+note: Cortado a los bloques de Ghidra y Java. Los bloques de rea, node, clang, llvm-objdump, macOS y WABT están cortados.
 ---
 …
 GHIDRA_INSTALL_DIR=/opt/homebrew/Cellar/ghidra/12.1.4/libexec
@@ -33,7 +35,7 @@ OpenJDK 64-Bit Server VM Homebrew (build 21.0.12.1, mixed mode, sharing)
 …
 ```
 
-The install docs give the same steps for any host: extract Ghidra, install the JDK outside REA, and export the two absolute paths {{install Ghidra}}. On a Mac with Homebrew, that is:
+Los docs de instalación dan los mismos pasos para cualquier host: extraer Ghidra, instalar JDK fuera de REA y exportar dos paths absolutos {{install Ghidra}}. En un Mac con Homebrew, esto es:
 
 ```bash
 export GHIDRA_INSTALL_DIR=/opt/homebrew/Cellar/ghidra/12.1.4/libexec
@@ -41,15 +43,15 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@21
 rea doctor --provider ghidra --format json
 ```
 
-`--provider ghidra` narrows the report to one scope. Without it, the report also covers the Hopper, IDA, JADX, and Kuna providers, the installed skill, and the agent registrations on the machine.
+`--provider ghidra` angosta el reporte a un solo scope. Sin él, el reporte también cubre los proveedores Hopper, IDA, JADX y Kuna, el skill instalado y los registros de agent.
 
-## The nine checks
+## Las nueve comprobaciones
 
 ```listing
-title: the doctor report for the Ghidra scope
+title: el reporte de doctor para el scope de Ghidra
 source: capture/out/01-doctor-ghidra.json
 lang: json
-note: Cut to the head, the first check, and the two checks that read the install. The other six checks are cut.
+note: Cortado a la cabeza, la primera comprobación y las dos comprobaciones que leen la instalación. Las otras seis comprobaciones están cortadas.
 ---
 {
   "healthy": true,
@@ -91,50 +93,52 @@ note: Cut to the head, the first check, and the two checks that read the install
 }
 ```
 
-`inspectGhidraInstallation` runs the eight Ghidra checks without importing anything. Their order is `configuration`, `platform`, `architecture`, `installation`, `version`, `headless`, `native_decompiler`, and `java`, and the doctor prefixes each name with `ghidra-`. A `node` check comes first. The table names what each one reads and the code it returns when it fails.
+`inspectGhidraInstallation` corre las ocho comprobaciones de Ghidra sin importar nada. Su orden es `configuration`, `platform`, `architecture`, `installation`, `version`, `headless`, `native_decompiler` y `java`, y el doctor antepone `ghidra-` a cada nombre. Una comprobación `node` viene primero. La tabla nombra lo que cada una lee y el código que devuelve cuando falla.
 
-| Check | What it reads | On the capture Mac | Failure code |
+| Comprobación | Qué lee | En el Mac de la captura | Código de fallo |
 |---|---|---|---|
-| `node` | the Node version | `22.22.0` | `missing_dependency` |
-| `ghidra` | `GHIDRA_INSTALL_DIR`, set and absolute | `/opt/homebrew/Cellar/ghidra/12.1.4/libexec` | `not_configured` |
-| `ghidra-platform` | the host OS | `darwin` | `unsupported_host` |
-| `ghidra-architecture` | the host CPU | `arm64` | `unsupported_host` |
-| `ghidra-installation` | `Ghidra/application.properties` under the install | the properties file | `executable_missing` |
-| `ghidra-version` | `application.version` against 12.1.x | `12.1.4` | `unsupported_version` or `version_unresolved` |
-| `ghidra-headless` | `support/analyzeHeadless`, or `.bat` on Windows | `support/analyzeHeadless` | `executable_missing` |
-| `ghidra-native_decompiler` | `Ghidra/Features/Decompiler/os/mac_arm_64/decompile` and its executable header | `mach-o arm64`, which matches `darwin/arm64` | `executable_missing` |
-| `ghidra-java` | the JDK, its major version against `application.java.min`, 64-bit, `javac` present | `21.0.12.1`, 64-bit, JDK | one code for each failed property |
+| `node` | la versión de Node | `22.22.0` | `missing_dependency` |
+| `ghidra` | `GHIDRA_INSTALL_DIR`, fijado y absoluto | `/opt/homebrew/Cellar/ghidra/12.1.4/libexec` | `not_configured` |
+| `ghidra-platform` | el OS del host | `darwin` | `unsupported_host` |
+| `ghidra-architecture` | la CPU del host | `arm64` | `unsupported_host` |
+| `ghidra-installation` | `Ghidra/application.properties` bajo la instalación | el archivo de properties | `executable_missing` |
+| `ghidra-version` | `application.version` contra 12.1.x | `12.1.4` | `unsupported_version` o `version_unresolved` |
+| `ghidra-headless` | `support/analyzeHeadless`, o `.bat` en Windows | `support/analyzeHeadless` | `executable_missing` |
+| `ghidra-native_decompiler` | `Ghidra/Features/Decompiler/os/mac_arm_64/decompile` y su cabecera ejecutable | `mach-o arm64`, que coincide con `darwin/arm64` | `executable_missing` |
+| `ghidra-java` | el JDK, su versión mayor contra `application.java.min`, 64 bits, `javac` presente | `21.0.12.1`, 64 bits, JDK | un código por cada property que falle |
 
 
-The native decompiler check reads the executable header of the `decompile` binary and compares it with the host. A build for another platform is therefore reported as incompatible, even when its directory name looks right {{install Ghidra}}. The doctor checks the platform, the architecture, and the Ghidra 12.1.x version. It also checks `support/analyzeHeadless` or `support/analyzeHeadless.bat`, the Java major range of the install, a 64-bit JDK, and `javac` or `javac.exe` {{install Ghidra}}. [Figure](#fig-2-2) draws the nine in order.
+La comprobación del descompilador nativo lee la cabecera ejecutable del binario `decompile` y la compara con el host. Un build para otra plataforma se reporta por tanto como incompatible, incluso cuando el nombre de su directorio parece correcto {{install Ghidra}}. El doctor comprueba la plataforma, la arquitectura y la versión Ghidra 12.1.x. También comprueba `support/analyzeHeadless` o `support/analyzeHeadless.bat`, el rango mayor de Java de la instalación, un JDK de 64 bits, y `javac` o `javac.exe` {{install Ghidra}}. [La figura](#fig-2-2) dibuja las nueve en orden.
 
 ```figure
 id: fig-2-2
 kind: flow
-title: the nine checks of rea doctor for the Ghidra scope
-claim: rea doctor runs nine checks for the Ghidra scope in a fixed order, and on the capture Mac every one passed with the path or version it found.
-caption: Read left to right, then down, and the two boxes at the bottom are the report's two verdicts. From capture/out/01-doctor-ghidra.json and 00-commands.txt, with the order from src/ghidra/GhidraInstallation.ts at the tag.
+title: las nueve comprobaciones de rea doctor para el scope de Ghidra
+claim: rea doctor corre nueve comprobaciones del scope de Ghidra en orden fijo, y en el Mac de la captura todas pasaron con lo que encontraron.
+caption: Lee de izquierda a derecha, luego hacia abajo, y las dos cajas de abajo son los dos veredictos del reporte. De capture/out/01-doctor-ghidra.json y 00-commands.txt, con el orden de src/ghidra/GhidraInstallation.ts en el tag.
 ```
 
-## healthy and environment_healthy
+## healthy y environment_healthy
 
-The report has two verdicts. `healthy` is the verdict for the selected scope, here `explicit` with `providers: ["ghidra"]`, and `scope_checks` lists only the checks in that scope. `environment_healthy` is the verdict for the audit-wide set. It is true only when every check outside the providers passes, every configured provider passes, and at least one provider is available.
+El reporte tiene dos veredictos. `healthy` es el veredicto para el scope seleccionado, aquí `explicit` con `providers: ["ghidra"]`, y `scope_checks` lista solo las comprobaciones de ese scope. `environment_healthy` es el veredicto para el set completo de la auditoría. Es true solo cuando pasa cada comprobación fuera de los proveedores, pasa cada proveedor configurado, y al menos un proveedor está disponible.
 
-On the capture Mac `healthy` is true and `environment_healthy` is false. Hopper, IDA, and Kuna are not configured there, so the formula ignores them, and Ghidra is configured and passes. The false verdict therefore comes from a check outside the Ghidra scope. That check is in the set the capture's `--filter-output` left out, which names this user's skill install and agent registrations ([the capture](manuals/reverse-engineering-101/capture/README.md)). The exit status follows the scope. `rea doctor` returned 0 ([the capture](manuals/reverse-engineering-101/capture/out/00-commands.txt)), because a missing optional provider only produces a note for tasks that do not use it {{cli Output and exit status}}.
+En el Mac de la captura `healthy` es true y `environment_healthy` es false. Hopper, IDA y Kuna no están configurados allí, así que la fórmula los ignora, y Ghidra está configurado y pasa. El veredicto false viene por tanto de una comprobación fuera del scope de Ghidra. Esa comprobación está en el set que el `--filter-output` de la captura dejó fuera. Nombra el skill y los registros de agent de este usuario ([la captura](manuals/reverse-engineering-101/capture/README.md)).
 
-## When a check fails
+El exit status sigue al scope. `rea doctor` regresó 0 ([la captura](manuals/reverse-engineering-101/capture/out/00-commands.txt)), porque un proveedor opcional que falta solo produce una nota para las tareas que no lo usan {{cli Output and exit status}}.
 
-The capture kit did not record a failing doctor, because Ghidra was installed. The source says what you would see. With `GHIDRA_INSTALL_DIR` unset, the `configuration` check fails with the detail `GHIDRA_INSTALL_DIR is not set` and the remediation `Set GHIDRA_INSTALL_DIR to an extracted Ghidra 12.1.x release directory.`. With a relative path, the detail is `GHIDRA_INSTALL_DIR must be absolute`.
+## Cuando falla una comprobación
 
-A `rea function --provider ghidra` on such a machine fails selection with the code `provider_unavailable`, the category `unavailable`, and `retryable: true`. The message is `The selected analysis provider is unavailable. Review the reported local diagnostics or run rea doctor, then retry.`. Its `details.rejections[].diagnostics.checks[]` holds the same eight checks as the doctor. [Section 2.3](#s-rea-capabilities) shows those diagnostics inside `rea capabilities`, and [the errors reference](#s-ref-errors) lists the codes.
+El kit de captura no registró un doctor que falle, porque Ghidra estaba instalado. El fuente dice lo que verías. Con `GHIDRA_INSTALL_DIR` sin fijar, la comprobación `configuration` falla con el detail `GHIDRA_INSTALL_DIR is not set` y la remediation `Set GHIDRA_INSTALL_DIR to an extracted Ghidra 12.1.x release directory.`. Con un path relativo, el detail es `GHIDRA_INSTALL_DIR must be absolute`.
 
-One check has no fix in rea. Every Ghidra record on macOS carries the limitation that "macOS sessions require a matching executable Ghidra native decompiler; REA checks for it but does not build native components or change Gatekeeper quarantine state." ([the capture](manuals/reverse-engineering-101/capture/out/06-function-percent-change.json)). If the Homebrew build of `decompile` is missing or quarantined, you repair Ghidra, not rea.
+Un `rea function --provider ghidra` en una máquina así falla la selección con el código `provider_unavailable`, la categoría `unavailable` y `retryable: true`. El mensaje es `The selected analysis provider is unavailable. Review the reported local diagnostics or run rea doctor, then retry.`. Su `details.rejections[].diagnostics.checks[]` guarda las mismas ocho comprobaciones que el doctor. [La sección 2.3](#s-rea-capabilities) muestra esos diagnósticos dentro de `rea capabilities`, y [la referencia de errores](#s-ref-errors) lista los códigos.
+
+Una comprobación no tiene arreglo en rea. Cada registro de Ghidra en macOS lleva la limitation de que "macOS sessions require a matching executable Ghidra native decompiler; REA checks for it but does not build native components or change Gatekeeper quarantine state." ([la captura](manuals/reverse-engineering-101/capture/out/06-function-percent-change.json)). Si el build de Homebrew de `decompile` falta o está en cuarentena, reparas Ghidra, no rea.
 
 ```takeaways
-- Export `GHIDRA_INSTALL_DIR` and `JAVA_HOME` as absolute paths before the first rea command.
-- Run `rea doctor --provider ghidra --format json` and read `scope_checks` for the first `ok: false`.
-- Fix the install from the check's remediation, then run the doctor again.
-- Read `environment_healthy` as a report on the whole machine, and `healthy` as the verdict for your scope.
+- Exporta `GHIDRA_INSTALL_DIR` y `JAVA_HOME` como paths absolutos antes del primer comando de rea.
+- Corre `rea doctor --provider ghidra --format json` y lee `scope_checks` para el primer `ok: false`.
+- Arregla la instalación desde la remediation de la comprobación, y luego corre el doctor otra vez.
+- Lee `environment_healthy` como un reporte de toda la máquina, y `healthy` como el veredicto de tu scope.
 ```
 
 Sources: install Ghidra (rea docs/installation.md); cli Output and exit status (rea docs/cli.md); rea at 27dc42d: src/config/environment.ts, src/ghidra/GhidraInstallationPolicy.ts, src/ghidra/GhidraReleasePolicy.ts, src/ghidra/GhidraInstallation.ts, src/ghidra/GhidraDoctor.ts, src/application/Doctor.ts, src/application/DoctorDiagnostics.ts, src/application/DoctorProviderIds.ts, src/domain/providerSelectionError.ts, src/domain/analysisErrorProjection.ts; capture/README.md; capture/out/00-commands.txt, 00-versions.txt, 01-doctor-ghidra.json, 06-function-percent-change.json

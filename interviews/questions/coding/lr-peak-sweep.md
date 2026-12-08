@@ -16,19 +16,19 @@ related: [coding/adamw-decoupled-decay]
 updated: 2026-11-03
 ---
 
-Before a long training run you are asked to pick the peak learning rate for a warmup and cosine schedule. Write the sweep that trains a small seeded model at each candidate rate, decides which runs diverged, picks the best stable rate and reports the smallest rate that diverged. State what "diverged" means in code.
+Antes de un training run largo te piden elegir la learning rate pico para un schedule de warmup y cosine. Escribe el sweep que entrena un modelo pequeño con semilla en cada rate candidata, decide cuáles corridas divergieron, elige la mejor rate estable y reporta la rate más pequeña que divergió. Enuncia qué significa "divergió" en código.
 
-## Short answer
+## Respuesta corta
 
-Run the same seeded training loop once per candidate rate and record the final loss and the loss history. A run diverged when its final loss is not finite or when the loss grew over the run, not only when it became NaN. The best rate is the lowest final loss among the stable runs, with the smaller rate on a tie, and the smallest diverging rate is reported as the ceiling, because it bounds how high the peak can go.
+Corre el mismo training loop con semilla una vez por rate candidata y registra la loss final y el historial de loss. Una corrida divergió cuando su loss final no es finita o cuando la loss creció a lo largo de la corrida, no solo cuando se volvió NaN. La mejor rate es la loss final más baja entre las corridas estables, con la rate menor en caso de empate, y la rate divergente más pequeña se reporta como el techo, porque acota qué tan alto puede llegar el pico.
 
-## Full answer
+## Respuesta completa
 
-### Why the peak first
+### Por qué el pico primero
 
-The schedule lesson's advice is to sweep the peak before anything else, because the peak is the most sensitive knob and its optimum scales weakly with model size. A sweep on a small model is a strong prior for the large run. The warmup fraction and the floor matter less and come after.
+El consejo de la lección del schedule es barrer el pico antes que nada, porque el pico es la perilla más sensible y su óptimo escala débilmente con el tamaño del modelo. Un sweep en un modelo pequeño es un buen prior para el run largo. La fracción de warmup y el piso importan menos y vienen después.
 
-### The sweep
+### El sweep
 
 ```python
 def is_diverged(losses):
@@ -54,28 +54,28 @@ def smallest_diverging_lr(results):
     return min(div) if div else None
 ```
 
-Every run uses the same seed so that the only difference between runs is the rate. The results are keyed by rate, and the divergence filter runs before any argmin, because a NaN final loss compares as neither larger nor smaller and would otherwise be selected. When every run diverged, `best_lr` returns `None` and the grid must move lower.
+Cada corrida usa la misma semilla para que la única diferencia entre corridas sea la rate. Los resultados están indexados por rate, y el filtro de divergencia corre antes de cualquier argmin, porque una loss final NaN compara como ni mayor ni menor y de otro modo sería seleccionada. Cuando todas las corridas divergieron, `best_lr` devuelve `None` y la grilla debe bajar.
 
-### What diverged means
+### Qué significa divergió
 
-A loss that ends finite but above where it started is a divergence too. A run can climb for the whole sweep and still return a number. Testing only for non-finite values marks that run stable and the sweep then recommends a rate that will blow up the long run after warmup ends.
+Una loss que termina finita pero por encima de donde empezó también es una divergencia. Una corrida puede subir durante todo el sweep y aun así devolver un número. Testear solo por valores no finitos marca esa corrida como estable y el sweep entonces recomienda una rate que explotará el run largo después de que termine el warmup.
 
-### Reading the result
+### Leyendo el resultado
 
-The schedule reaches the peak at the end of warmup and decays toward the floor. A peak just below the smallest diverging rate is aggressive; a peak with a margin below it survives the noisy gradient norms of the first steps. Log the gradient norm next to the rate on the chosen run: a well-tuned warmup shows the norm rising with the rate and settling, and a too-high peak shows a norm that stays high after warmup.
+El schedule alcanza el pico al final del warmup y decae hacia el piso. Un pico justo por debajo de la rate divergente más pequeña es agresivo; un pico con margen por debajo de ella sobrevive las normas de gradiente ruidosas de los primeros pasos. Registra la norma del gradiente junto a la rate en la corrida elegida: un warmup bien ajustado muestra la norma subiendo con la rate y estabilizándose, y un pico demasiado alto muestra una norma que permanece alta después del warmup.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Two rates give the same final loss. Which one do you pick? Expected: the smaller one; it has more margin to the divergence ceiling.
-- **Level 3:** Why does the practice compare the first diverging rate with two over the top curvature of the loss? Expected: for a quadratic loss, gradient descent is stable only below that bound, so the measured ceiling should land near it and a mismatch points at a bug in the sweep.
-- **Level 4:** Warmup is set as an absolute count of steps. Why does the sweep on a short run then mislead the long one? Expected: the same count is a much smaller fraction of a long run, so the long run sits at the peak almost at once; set warmup as a fraction of total steps.
+- **Nivel 3:** Dos rates dan la misma loss final. ¿Cuál eliges? Expected: la menor; tiene más margen hasta el techo de divergencia.
+- **Nivel 3:** ¿Por qué la práctica compara la rate divergente más pequeña con dos veces la curvatura sobre el pico de la loss? Expected: para una loss cuadrática, gradient descent es estable solo por debajo de ese límite, así que el techo medido debería caer cerca de él y una discrepancia apunta a un bug en el sweep.
+- **Nivel 4:** El warmup se fija como un conteo absoluto de pasos. ¿Por qué entonces el sweep en un run corto engaña al largo? Expected: el mismo conteo es una fracción mucho menor de un run largo, así que el run largo se sienta en el pico casi de inmediato; fija el warmup como fracción del total de pasos.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Pick the rate with the lowest loss across all runs." A NaN or a climbing run must be filtered first, otherwise the argmin can return a diverged rate.
-- "A run diverged only if the loss is NaN or infinite." A finite loss that grew over the run is a divergence the long run will also show.
-- "Sweep the warmup length first since it protects the start." The peak is the most sensitive knob; the warmup fraction is tuned after it.
+- "Elige la rate con la loss más baja entre todas las corridas." Un NaN o una corrida al alza deben filtrarse primero, de lo contrario el argmin puede devolver una rate divergente.
+- "Una corrida divergió solo si la loss es NaN o infinita." Una loss finita que creció a lo largo de la corrida es una divergencia que el run largo también mostrará.
+- "Barre primero la longitud del warmup ya que protege el inicio." El pico es la perilla más sensible; la fracción de warmup se ajusta después de él.
 
-## Taught in
+## Enseñado en
 
-The [cosine schedule lesson](../../../phases/19-capstone-projects/44-cosine-lr-warmup/) says to sweep the peak first and to record the gradient norm beside the rate, and the [learning rate sweep lab](../../../practice/lab-learning-rate-sweep/) implements the sweep with its divergence rule.
+La [lección del schedule cosine](../../../phases/19-capstone-projects/44-cosine-lr-warmup/) dice que barren el pico primero y registren la norma del gradiente junto a la rate, y el [lab de sweep de learning rate](../../../practice/lab-learning-rate-sweep/) implementa el sweep con su regla de divergencia.

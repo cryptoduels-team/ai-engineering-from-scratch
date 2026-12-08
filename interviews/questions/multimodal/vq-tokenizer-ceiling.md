@@ -16,53 +16,53 @@ related: [multimodal/emu3-generation-cost, multimodal/early-or-late-fusion]
 updated: 2026-11-03
 ---
 
-In the unified-generation family, the quality of a generated image is said to be capped by the tokenizer, not by the transformer. Explain why, show what moved the cap between two generations of models, and say which design avoids the cap entirely and at what cost.
+En la familia de generación unificada, se dice que la calidad de una imagen generada está limitada por el tokenizer, no por el transformer. Explica por qué, muestra qué movió el techo entre dos generaciones de modelos, y di qué diseño evita el techo por completo y a qué costo.
 
-## Short answer
+## Respuesta corta
 
-A discrete image tokenizer is lossy: the decoder can only render what the codes carry, so the best image the model can ever produce is the tokenizer's own reconstruction of a real image. The first shared-vocabulary model used 1024 codes per 512 by 512 image from a codebook of 8192 and reconstructed at about 26 to 28 dB; the next generation used four times the codes, 4096, and a codebook four times larger, 32768, and reached 30.5 dB, close to the 32 dB of continuous latent diffusion. The design that avoids the cap keeps image patches continuous and trains a diffusion loss on them next to the text loss in one transformer; it drops the quantizer and gains fidelity, and pays with two losses on different scales to balance and a sampling loop at generation time.
+Un tokenizer de imagen discreto es con pérdida: el decoder solo puede renderizar lo que llevan los códigos, así que la mejor imagen que el modelo puede producir jamás es la propia reconstrucción del tokenizer de una imagen real. El primer modelo de vocabulario compartido usó 1024 códigos por imagen de 512 por 512 desde un codebook de 8192 y reconstruía a cerca de 26 a 28 dB; la siguiente generación usó cuatro veces los códigos, 4096, y un codebook cuatro veces más grande, 32768, y alcanzó 30.5 dB, cerca de los 32 dB de la difusión latente continua. El diseño que evita el techo mantiene los parches de imagen continuos y entrena una pérdida de difusión sobre ellos junto a la pérdida de texto en un solo transformer; suelta el cuantizador y gana fidelidad, y paga con dos pérdidas en escalas distintas que balancear y un loop de muestreo en tiempo de generación.
 
-## Full answer
+## Respuesta completa
 
-### Why the cap exists
+### Por qué existe el techo
 
-The transformer predicts codes. The decoder turns codes into pixels with no other input. Whatever detail the quantizer threw away at encoding time cannot come back: a perfect transformer that predicts the exact codes of a real image renders the tokenizer's reconstruction of that image, nothing better. The reconstruction quality is therefore an upper bound on fidelity to a real image, which is what the dB figures below measure. Distribution metrics measure a different property and do not share this bound.
+El transformer predice códigos. El decoder convierte códigos en píxeles sin otra entrada. El detalle que el cuantizador desechó al codificar no puede volver: un transformer perfecto que prediga los códigos exactos de una imagen real renderiza la reconstrucción del tokenizer de esa imagen, nada mejor. La calidad de reconstrucción es por tanto una cota superior de la fidelidad a una imagen real, que es lo que mide las cifras de dB abajo. Las métricas de distribución miden una propiedad distinta y no comparten esta cota.
 
-### What moved the cap
+### Qué movió el techo
 
-| Model generation | Codes per 512 by 512 image | Codebook | Reconstruction |
+| Generación de modelo | Códigos por imagen de 512 por 512 | Codebook | Reconstrucción |
 |---|---|---|---|
-| the first shared-vocabulary model | 1024 | 8192 | about 26 to 28 dB |
-| the next-token generation model | 4096 | 32768 | 30.5 dB |
-| continuous latent diffusion, for reference | continuous | none | about 32 dB |
+| el primer modelo de vocabulario compartido | 1024 | 8192 | cerca de 26 a 28 dB |
+| el modelo de generación next-token | 4096 | 32768 | 30.5 dB |
+| difusión latente continua, de referencia | continuo | ninguno | cerca de 32 dB |
 
-Four times the codes carry four times the spatial detail, and a codebook four times larger carries finer values per code. The newer model's main contribution is a better tokenizer, and with it next-token prediction matched a diffusion model on an image generation benchmark.
+Cuatro veces los códigos llevan cuatro veces el detalle espacial, y un codebook cuatro veces más grande lleva valores más finos por código. La contribución principal del modelo nuevo es un mejor tokenizer, y con él la predicción next-token igualó a un modelo de difusión en un benchmark de generación de imagen.
 
-### The cost of more codes
+### El costo de más códigos
 
-Each code is one decode pass in plain next-token generation, so four times the codes is four times the generation time. Masked parallel decoding keeps discrete codes and predicts all masked positions at once in about 16 passes, which pays back the cost of the larger grid.
+Cada código es un pase de decode en la generación next-token simple, así que cuatro veces los códigos son cuatro veces el tiempo de generación. El masked parallel decoding mantiene códigos discretos y predice todas las posiciones enmascaradas a la vez en unos 16 pases, lo que paga el costo de la grilla más grande.
 
-### The design without a cap
+### El diseño sin techo
 
-Keep the image continuous. Project patches with a linear layer, as a vision transformer does at its input, and train one transformer with two losses: cross-entropy on text tokens and a flow-matching loss on noisy image patches. There is no quantizer to bound the detail. The paper reports a better image score than a same-size discrete model by 3 to 5 points. The price: two losses of different magnitude whose weights need tuning, a block-triangular attention mask, and a denoising loop of a few dozen steps per image at generation time.
+Mantén la imagen continua. Proyecta parches con una capa lineal, como hace un vision transformer en su entrada, y entrena un transformer con dos pérdidas: cross-entropy sobre tokens de texto y una pérdida de flow-matching sobre parches de imagen ruidosos. No hay cuantizador que acote el detalle. El paper reporta un mejor score de imagen que un modelo discreto del mismo tamaño por 3 a 5 puntos. El precio: dos pérdidas de magnitud distinta cuyos pesos necesitan ajuste, una máscara de atención block-triangular, y un loop de denoising de unas pocas decenas de pasos por imagen en tiempo de generación.
 
-### Which to pick
+### Cuál elegir
 
-Discrete codes when one next-token stack must handle understanding and the generation of images and video with one loss, and you accept the tokenizer's ceiling. Continuous patches when image fidelity is the priority and the two-loss plumbing is acceptable.
+Códigos discretos cuando un stack next-token debe manejar comprensión y la generación de imagen y video con una sola pérdida, y aceptas el techo del tokenizer. Parches continuos cuando la fidelidad de imagen es la prioridad y la plomería de doble pérdida es aceptable.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why is the reconstruction score of the tokenizer the right number to read before you train the transformer? Expected: it is the ceiling; no amount of transformer scale lifts a generated image above what the decoder can render from the codes.
-- **Level 3:** What else besides the codebook and the code count lifts a tokenizer? Expected: the quantizer design; the newer models use an inverse-bottleneck quantizer family that uses the larger codebook well, where a naive larger codebook leaves codes unused.
-- **Level 4:** How does the attention mask differ in the continuous design? Expected: causal over text tokens, bidirectional among the patches of one image, text attends to images that closed before it, and image patches attend to the preceding text; a block-triangular mask.
-- **Level 4:** Which side of this trade-off does the masked discrete design sit on? Expected: discrete, with the tokenizer ceiling, but with parallel decoding in a few passes; it trades the fidelity of continuous diffusion for simpler training and fast sampling.
+- **Nivel 3:** ¿Por qué el score de reconstrucción del tokenizer es el número correcto de leer antes de entrenar el transformer? Esperado: es el techo; ninguna cantidad de escala del transformer eleva una imagen generada por encima de lo que el decoder puede renderizar desde los códigos.
+- **Nivel 3:** ¿Qué besides el codebook y el conteo de códigos eleva un tokenizer? Esperado: el diseño del cuantizador; los modelos más nuevos usan una familia de cuantizadores inverse-bottleneck que usa bien el codebook más grande, mientras que un codebook más grande ingenuo deja códigos sin usar.
+- **Nivel 4:** ¿Cómo difiere la máscara de atención en el diseño continuo? Esperado: causal sobre tokens de texto, bidireccional entre los parches de una imagen, texto atiende a imágenes que se cerraron antes que él, y los parches de imagen atienden al texto anterior; una máscara block-triangular.
+- **Nivel 4:** ¿De qué lado de este trade-off se sitúa el diseño discreto enmascarado? Esperado: discreto, con el techo del tokenizer, pero con decoding paralelo en unos pocos pases; troca la fidelidad de la difusión continua por entrenamiento más simple y muestreo rápido.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Scale the transformer and the images get sharper." The transformer predicts codes; sharpness beyond the tokenizer's reconstruction does not exist in the codes to predict.
-- "A bigger codebook is enough." The code count sets the spatial detail and the codebook sets the value detail; the newer tokenizer raised both, and the quantizer design decides whether a large codebook is used.
-- "Continuous patches are strictly better, so discrete codes are obsolete." Continuous patches cost two losses to balance and a denoising loop per image; the discrete family keeps one loss and one decoder for every modality, which is why both survive.
+- "Escala el transformer y las imágenes se ven más nítidas." El transformer predice códigos; la nitidez más allá de la reconstrucción del tokenizer no existe en los códigos para predecir.
+- "Un codebook más grande basta." El conteo de códigos fija el detalle espacial y el codebook fija el detalle de valor; el tokenizer más nuevo elevó ambos, y el diseño del cuantizador decide si un codebook grande se usa.
+- "Los parches continuos son estrictamente mejores, así que los códigos discretos están obsoletos." Los parches continuos cuestan dos pérdidas a balancear y un loop de denoising por imagen; la familia discreta mantiene una sola pérdida y un solo decoder para cada modalidad, y por eso ambas sobreviven.
 
-## Taught in
+## Enseñado en
 
-The [Chameleon lesson](../../../phases/12-multimodal-ai/11-chameleon-early-fusion-tokens/) names the tokenizer as the reconstruction ceiling, the [Emu3 lesson](../../../phases/12-multimodal-ai/12-emu3-next-token-for-generation/) shows how a better tokenizer moved it, and the [Transfusion lesson](../../../phases/12-multimodal-ai/13-transfusion-autoregressive-diffusion/) gives the continuous design and its costs.
+La [lección de Chameleon](../../../phases/12-multimodal-ai/11-chameleon-early-fusion-tokens/) nombra el tokenizer como el techo de reconstrucción, la [lección de Emu3](../../../phases/12-multimodal-ai/12-emu3-next-token-for-generation/) muestra cómo un mejor tokenizer lo movió, y la [lección de Transfusion](../../../phases/12-multimodal-ai/13-transfusion-autoregressive-diffusion/) da el diseño continuo y sus costos.

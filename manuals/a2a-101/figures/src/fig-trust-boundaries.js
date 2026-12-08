@@ -4,50 +4,50 @@ const { figure } = require('../../../_shared/figkit.js');
 
 const rows = [
   {
-    where: ['blue', 'agent card', '/.well-known/agent-card.json'],
-    threat: ['spoofed card', 'messages go to its endpoint'],
-    check: ['violet', 'verify signatures', 'kid deployer-key-1, HTTPS'],
+    where: ['blue', 'tarjeta de agente', '/.well-known/agent-card.json'],
+    threat: ['tarjeta suplantada', 'mensajes van a su endpoint'],
+    check: ['violet', 'verificar firmas', 'kid deployer-key-1, HTTPS'],
   },
   {
-    where: ['green', 'parts in replies', 'review.json, test-log.txt'],
-    threat: ['injected orders', 'text that reads as orders'],
-    check: ['violet', 'validate data parts', 'decide on typed fields'],
+    where: ['green', 'parts en respuestas', 'review.json, test-log.txt'],
+    threat: ['órdenes inyectadas', 'texto leído como órdenes'],
+    check: ['violet', 'validar data parts', 'decidir con campos tipados'],
   },
   {
-    where: ['green', 'file and URL parts', 'refunds.diff, screenshot.png'],
-    threat: ['bad files, SSRF', 'the agent fetches any URL'],
-    check: ['blue', 'check type and size', 'validate URLs first'],
+    where: ['green', 'parts de archivo y URL', 'refunds.diff, screenshot.png'],
+    threat: ['archivos malos, SSRF', 'trae cualquier URL dado'],
+    check: ['blue', 'revisar tipo y tamaño', 'validar URLs primero'],
   },
   {
-    where: ['indigo', 'webhook URL', 'localhost:41250/a2a-events'],
-    threat: ['SSRF', 'posts to internal hosts'],
-    check: ['blue', 'reject private hosts', 'or keep an allowlist'],
+    where: ['indigo', 'URL de webhook', 'localhost:41250/a2a-events'],
+    threat: ['SSRF', 'posts a hosts internos'],
+    check: ['blue', 'vetar hosts privados', 'o mantener una allowlist'],
   },
   {
-    where: ['indigo', 'POST /a2a-events', 'a notification arrives'],
-    threat: ['forged notification', 'acts on a fake event'],
-    check: ['violet', 'check Authorization', 'and that taskId is yours'],
+    where: ['indigo', 'POST /a2a-events', 'llega una notificación'],
+    threat: ['notificación falsa', 'actúa sobre un evento falso'],
+    check: ['violet', 'revisar Authorization', 'y que el taskId sea tuyo'],
   },
   {
-    where: ['teal', 'stored records', 'history, configs, logs'],
-    threat: ['secrets kept in clear', 'hook_secret_91d2 echoed'],
-    check: ['blue', 'redact, scope reads', 'set a retention policy'],
+    where: ['teal', 'registros almacenados', 'historial, configs, logs'],
+    threat: ['secretos en claro', 'hook_secret_91d2 devuelto'],
+    check: ['blue', 'redactar, acotar', 'fijar política de retención'],
   },
 ];
 
 module.exports = figure('fig-trust-boundaries', {
   height: 444,
-  title: 'Trust boundaries in the kit',
-  desc: 'Six rows, one per place where data crosses between parties in the kit, shown in the order the planner meets them. Agent card: a spoofed card sends messages elsewhere, so the planner verifies signatures over HTTPS. Parts in replies such as review.json: text written as orders, so the planner validates data parts and decides on typed fields. File and URL parts: bad files, or an agent that fetches any URL it is given, so the agent checks type, size, and URLs. Webhook URL: SSRF, so the agent rejects private hosts. Incoming notifications: forgery, so the planner checks Authorization and the task id. Stored records: secrets kept in clear, so agents redact, scope reads, and set retention.',
+  title: 'Fronteras de confianza en el kit',
+  desc: 'Seis filas, una por lugar donde la data cruza entre partes en el kit, en el orden en que las encuentra el planner. Tarjeta de agente: una tarjeta suplantada manda mensajes a otro endpoint, así que el planner verifica firmas sobre HTTPS. Parts en respuestas como review.json: texto escrito como órdenes, así que el planner valida data parts y decide con campos tipados. Parts de archivo y URL: archivos malos, o un agente que obtiene cualquier URL que le den, así que el agente revisa tipo, tamaño y URLs. URL de webhook: SSRF, así que el agente rechaza hosts privados. Notificaciones entrantes: falsificación, así que el planner revisa Authorization y el id de tarea. Registros almacenados: secretos en claro, así que los agentes redactan, acotan lecturas y fijan retención.',
 }, f => {
   const cols = [{ x: 20, w: 200 }, { x: 232, w: 188 }, { x: 432, w: 188 }];
-  f.kicker(cols[0].x, 18, 'Where data crosses');
-  f.kicker(cols[1].x, 18, 'Threat');
-  f.kicker(cols[2].x, 18, 'Check');
+  f.kicker(cols[0].x, 18, 'Dónde cruza la data');
+  f.kicker(cols[1].x, 18, 'Amenaza');
+  f.kicker(cols[2].x, 18, 'Chequeo');
   f.rect(232, 422, 14, 12, { hue: 'violet' });
-  f.text(252, 432, 'the planner checks', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(252, 432, 'el planner chequea', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(432, 422, 14, 12, { hue: 'blue' });
-  f.text(452, 432, 'the remote agent checks', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(452, 432, 'el agente remoto chequea', { size: 11, serif: true, hue: 'ink-soft' });
   rows.forEach((row, index) => {
     const y = 28 + index * 66;
     const [whereHue, whereTitle, whereSub] = row.where;

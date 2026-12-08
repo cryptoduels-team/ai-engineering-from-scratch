@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un mensaje JSON-RPC crudo tiene un campo method pero no tiene ningún campo id. ¿Cuál de las cuatro formas de mensaje de MCP es?",
+      "options": [
+        "Una request, porque todo mensaje con un campo method es una request",
+        "Una respuesta result, porque la ausencia de id significa que el intercambio ya está completo",
+        "Una respuesta error, porque los errores son la única forma que puede omitir un id",
+        "Una notification, ya que solo requests y results están obligados a llevar un id"
+      ],
+      "correct": 3,
+      "explanation": "Un mensaje con method y sin ningún campo id es una notification; JSON-RPC usa la presencia de id para separar una request, que espera una respuesta, de una notification, que no."
+    },
+    {
+      "stage": "check",
+      "question": "Un cliente 2026-07-28 recibe un objeto result de un servidor que implementa una versión de protocolo anterior y nunca envía resultType. ¿Cómo debe interpretar el cliente el campo ausente?",
+      "options": [
+        "Como complete, el valor por defecto de compatibilidad hacia atrás para servidores anteriores a resultType",
+        "Como un error, ya que resultType es obligatorio y su ausencia hace el resultado malformado",
+        "Como el valor que el cliente usó en su petición más reciente",
+        "Como input_required, ya que la información ausente suele bloquear la completación"
+      ],
+      "correct": 0,
+      "explanation": "Para compatibilidad hacia atrás con servidores que implementan versiones de protocolo anteriores, un cliente debe tratar un resultType ausente como complete en lugar de rechazar la respuesta."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué prefijo de clave _meta está reservado para MCP porque su segunda etiqueta separada por puntos es modelcontextprotocol o mcp?",
+      "options": [
+        "com.example.mcp/, ya que mcp aparece como su tercera etiqueta",
+        "dev.mcp/, ya que su segunda etiqueta es mcp",
+        "mcp.example/, ya que su primera etiqueta es literalmente mcp",
+        "org.tools.mcp/, ya que mcp aparece al final del prefijo"
+      ],
+      "correct": 1,
+      "explanation": "Un prefijo está reservado para MCP solo cuando su segunda etiqueta separada por puntos es modelcontextprotocol o mcp; dev.mcp cumple porque mcp ocupa esa segunda posición, mientras los demás prefijos colocan mcp en otro sitio."
+    },
+    {
+      "stage": "check",
+      "question": "El params._meta de una petición incluye io.modelcontextprotocol/protocolVersion pero omite por completo io.modelcontextprotocol/clientCapabilities. ¿Qué debe hacer un servidor conforme?",
+      "options": [
+        "Procesar la petición como si el cliente no hubiera declarado capacidades opcionales",
+        "Rechazarla con error JSON-RPC -32601, ya que el método en sí ya no es reconocido",
+        "Rechazarla con error JSON-RPC -32602, y 400 Bad Request en HTTP",
+        "Mantener la petición abierta hasta que el cliente envíe el campo que falta en un seguimiento"
+      ],
+      "correct": 2,
+      "explanation": "Una petición que le falta un campo _meta obligatorio como clientCapabilities está malformada, y un servidor conforme debe rechazarla con -32602, devolviendo 400 Bad Request en un transporte HTTP."
+    },
+    {
+      "stage": "post",
+      "question": "Un operador de gateway quiere enrutar peticiones de forma diferente según qué cliente las envió, leyendo io.modelcontextprotocol/clientInfo para decidir. ¿Por qué es eso inseguro?",
+      "options": [
+        "Solo los servidores pueden leer clientInfo; los gateways están restringidos a leer _meta.progressToken",
+        "El campo nunca llega al gateway porque se elimina antes de que la petición salga del cliente",
+        "El campo solo se rellena en la primera petición de una conexión completamente nueva",
+        "clientInfo es autoinformado por el remitente y el protocolo nunca lo verifica"
+      ],
+      "correct": 3,
+      "explanation": "clientInfo y serverInfo son autoinformados por quien los envía y están pensados solo para mostrar, registrar y depurar, por lo que una decisión de enrutamiento o autorización nunca debe depender de ellos."
+    },
+    {
+      "stage": "post",
+      "question": "Un cliente tiene tres peticiones independientes listas para enviar a un servidor Streamable HTTP. ¿Qué le exige 2026-07-28 que haga?",
+      "options": [
+        "Enviar tres peticiones POST separadas, una request o notification por body",
+        "Unirlas con saltos de línea en un solo body POST, un mensaje por línea",
+        "Abrir un único stream SSE e impulsar las tres peticiones por él",
+        "Combinarlas en un único arreglo batch JSON-RPC y enviarlo una vez con POST"
+      ],
+      "correct": 0,
+      "explanation": "El batching JSON-RPC se eliminó de MCP en la revisión 2025-06-18, por lo que cada body de POST de Streamable HTTP debe llevar exactamente una request o notification."
+    }
+  ]
+}

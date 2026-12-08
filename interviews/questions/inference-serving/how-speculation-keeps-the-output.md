@@ -16,57 +16,57 @@ related: []
 updated: 2026-11-03
 ---
 
-Speculative decoding promises several tokens per step with no change to what the model writes. Explain how the engine keeps that promise, where the speedup comes from, and why the gain shrinks as more users share the server.
+El speculative decoding promete varios tokens por paso sin cambio en lo que escribe el modelo. Explica cómo el engine mantiene esa promesa, de dónde viene la aceleración, y por qué la ganancia se encoge a medida que más usuarios comparten el servidor.
 
-## Short answer
+## Respuesta corta
 
-A cheap proposer guesses the next few tokens, and the target model runs once over all the guesses and computes its own distribution at every position. A rejection sampler keeps each guess that the target supports, samples a correct token from the target at the first rejection, and stops, so one pass gives at least one token and at most the number of guesses plus one, with the same output distribution as plain decoding. The gain comes from idle GPU time: a small decode batch waits for memory, and as the batch grows that idle time goes away, so the checks of rejected guesses start to cost real compute.
+Un proponente barato predice los siguientes pocos tokens, y el modelo target corre una vez sobre todas las predicciones y computa su propia distribución en cada posición. Un muestreador de rechazo conserva cada predicción que el target apoya, muestrea un token correcto del target en el primer rechazo, y se detiene, así que un pass da al menos un token y a lo más el número de predicciones más uno, con la misma distribución de output que el decoding plano. La ganancia viene del tiempo GPU ocioso: un batch de decode pequeño espera memoria, y a medida que el batch crece ese tiempo ocioso se va, de modo que las comprobaciones de predicciones rechazadas empiezan a costar cómputo real.
 
-## Full answer
+## Respuesta completa
 
-### Guess, then check
+### Predice, luego comprueba
 
-A decode step on a small batch reads all the weights to produce one token per request, and most of the GPU sits idle while it waits for memory. Speculation uses that idle time. With greedy sampling a guess stays only if it equals the top token of the target at that position. With random sampling the rejection rule keeps the output distribution equal to the target's distribution. In SGLang the accept thresholds default to 1.0, so a greedy request produces the same tokens it would produce without speculation.
+Un paso de decode en un batch pequeño lee todos los pesos para producir un token por request, y la mayor parte de la GPU está ociosa mientras espera memoria. La especulación usa ese tiempo ocioso. Con muestreo greedy una predicción se conserva solo si iguala al top token del target en esa posición. Con muestreo aleatorio la regla de rechazo mantiene la distribución de output igual a la distribución del target. En SGLang los umbrales de aceptación usan por defecto 1.0, así que un request greedy produce los mismos tokens que produciría sin especulación.
 
-The acceptance length is the number of tokens committed per verify pass: the accepted drafts plus one bonus token from the target. One real Qwen3-8B request on our L4 got about 1.8 tokens per pass.
+La longitud de aceptación es el número de tokens comprometidos por verify pass: los drafts aceptados más un token bonus del target. Un request real de Qwen3-8B en nuestra L4 obtuvo unos 1.8 tokens por pass.
 
-### The proposers
+### Los proponentes
 
-| Method | Where the guesses come from |
+| Método | De dónde vienen las predicciones |
 |---|---|
-| `ngram` | earlier text in the same request that matches the last few tokens |
-| `suffix` | a suffix tree over earlier prompts and answers |
-| `eagle`, `eagle3` | a small draft head that reads the hidden states of the target |
-| `*_mtp` | extra prediction heads that come with some models |
-| `draft_model` | a separate small model |
+| `ngram` | texto anterior en el mismo request que coincide con los últimos tokens |
+| `suffix` | un árbol de sufijos sobre prompts y respuestas anteriores |
+| `eagle`, `eagle3` | una cabeza de draft pequeña que lee los hidden states del target |
+| `*_mtp` | cabezas de predicción extra que vienen con algunos modelos |
+| `draft_model` | un modelo pequeño separado |
 
-N-gram costs almost nothing and needs no extra weights. It pays when the answer copies the prompt: an edit of a document, a summary that quotes the source, a code change that keeps most lines, extraction from a long input. On our L4 with random prompts it cut the time per token from 241.7 to 76.6 ms at one user, and at four users the P99 ITL rose from 290 to 1,691 ms. It also turns off async scheduling, with only a warning in the log. An EAGLE3 head needs training for your target; the public head for Qwen3-8B has one layer and a draft vocabulary of 32,000 tokens.
+El n-gram cuesta casi nada y no necesita pesos extra. Rinde cuando la respuesta copia el prompt: una edición de un documento, un summary que cita la fuente, un cambio de código que mantiene la mayoría de las líneas, extracción de un input largo. En nuestra L4 con prompts aleatorios recortó el tiempo por token de 241.7 a 76.6 ms con un usuario, y a cuatro usuarios el P99 ITL subió de 290 a 1,691 ms. También apaga el async scheduling, con solo una advertencia en el log. Una cabeza EAGLE3 necesita entrenamiento para tu target; la cabeza pública para Qwen3-8B tiene una capa y un vocabulario de draft de 32,000 tokens.
 
-### Why the gain falls with load
+### Por qué la ganancia baja con la carga
 
-The idle time exists only while the step reads more memory than it computes. As the batch grows, the step does more compute for each byte, and the idle time goes away. The checks of rejected guesses then cost real compute. One report shows both ends on the same GPU and model: at batch 1 output went from 42.0 to 92.5 tokens per second, and at concurrency 20 it fell from 217.8 to 164.4. The maintainer's answer was that speculation is meant for small batches. The dynamic mode follows from this rule: it sets the number of guesses from the batch size and stops guessing for large batches.
+El tiempo ocioso existe solo mientras el paso lee más memoria de la que computa. A medida que el batch crece, el paso hace más cómputo por cada byte, y el tiempo ocioso se va. Las comprobaciones de predicciones rechazadas entonces cuestan cómputo real. Un reporte muestra ambos extremos en la misma GPU y modelo: con batch 1 el output pasó de 42.0 a 92.5 tokens por segundo, y con concurrencia 20 cayó de 217.8 a 164.4. La respuesta del mantenedor fue que la especulación es para batches pequeños. El modo dinámico sale de esta regla: fija el número de predicciones desde el tamaño del batch y deja de predecir para batches grandes.
 
-### The lesson's arithmetic
+### La aritmética de la lección
 
-Expected tokens per target forward are 1 + K x alpha, with K the draft length and alpha the acceptance rate. For K of 5 and alpha of 0.7, with about 10 percent verify overhead, that is 4.5 divided by 1.1, about 4.1 times. Real gains cluster around 2 to 3 times, because alpha is rarely that high on production traffic and the overhead grows with the batch. The lesson puts the break-even alpha at high concurrency near 0.45 to 0.55.
+Los tokens esperados por forward del target son 1 + K x alpha, con K la longitud del draft y alpha la tasa de aceptación. Para K de 5 y alpha de 0.7, con cerca de 10 por ciento de overhead de verificación, eso es 4.5 dividido entre 1.1, unas 4.1 veces. Las ganancias reales se agrupan alrededor de 2 a 3 veces, porque alpha rara vez está tan alta en tráfico de producción y el overhead crece con el batch. La lección pone el alpha de break-even a alta concurrencia cerca de 0.45 a 0.55.
 
-### What to watch
+### Qué vigilar
 
-The engine exports the proposed and the accepted tokens. Divide accepted by proposed for the acceptance rate, and read the mean tokens per step. A high acceptance rate with no gain in the time per token means the batch is already compute bound.
+El engine exporta los tokens propuestos y los aceptados. Divide aceptados entre propuestos para la tasa de aceptación, y lee el promedio de tokens por paso. Una tasa de aceptación alta sin ganancia en el tiempo por token significa que el batch ya está limitado por cómputo.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Which proposer needs no extra model, and when does it pay? Expected: n-gram, which matches the last tokens of the output against earlier text in the request; it pays for edits, quotes, code changes and extraction, and fails on open chat.
-- **Level 3:** Acceptance is high but the time per token did not fall. What does that tell you? Expected: the batch is already compute bound; the idle memory time that speculation uses is gone, so the checks cost as much as they save.
-- **Level 3:** With greedy sampling, how does the check decide at each position? Expected: a guess stays only if it equals the top token of the target there; the first mismatch is replaced by the target's token and the rest are dropped.
-- **Level 4:** Why can one verify pass never commit more tokens than the draft length plus one? Expected: the target computes a distribution at every draft position and one past the last guess, so when all guesses pass the sampler still draws one bonus token from that last distribution; at a rejection it samples a correct token there and stops.
+- **Nivel 2:** ¿Qué proponente no necesita un modelo extra, y cuándo rinde? Esperado: el n-gram, que casa los últimos tokens del output contra texto anterior en el request; rinde para ediciones, citas, cambios de código y extracción, y falla en chat abierto.
+- **Nivel 3:** La aceptación es alta pero el tiempo por token no bajó. ¿Qué te dice eso? Esperado: el batch ya está limitado por cómputo; el tiempo de memoria ocioso que usa la especulación se fue, así que las comprobaciones cuestan tanto como ahorran.
+- **Nivel 3:** Con muestreo greedy, ¿cómo decide la comprobación en cada posición? Esperado: una predicción se conserva solo si iguala al top token del target ahí; la primera discrepancia se reemplaza con el token del target y el resto se descartan.
+- **Nivel 4:** ¿Por qué un verify pass nunca puede comprometer más tokens que la longitud del draft más uno? Esperado: el target computa una distribución en cada posición del draft y una pasado la última predicción, así que cuando todas las predicciones pasan el muestreador aun dibuja un token bonus de esa última distribución; en un rechazo muestrea ahí un token correcto y se detiene.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Speculation changes the output a little, so you trade some quality for speed." With greedy sampling a guess stays only if it equals the target's top token, and with random sampling the rejection rule keeps the output distribution equal to the target's, so the quality does not change, although one sampled run can differ from a run without speculation.
-- "The draft is where the speed comes from, so a faster draft always helps." The gain comes from idle GPU time in a small batch; a fast draft with low acceptance adds checks that cost compute, and at concurrency 20 one report lost a quarter of its throughput.
-- "Turn it on for the stress test too." At batch 1 one report more than doubled its speed and at concurrency 20 it was slower; the maintainer's answer was that speculation is for small batches.
+- "La especulación cambia un poco el output, así que intercambias algo de calidad por velocidad." Con muestreo greedy una predicción se conserva solo si iguala al top token del target, y con muestreo aleatorio la regla de rechazo mantiene la distribución de output igual a la del target, así que la calidad no cambia, aunque una corrida muestreada puede diferir de una corrida sin especulación.
+- "El draft es de donde viene la velocidad, así que un draft más rápido siempre ayuda." La ganancia viene del tiempo GPU ocioso en un batch pequeño; un draft rápido con baja aceptación agrega comprobaciones que cuestan cómputo, y con concurrencia 20 un reporte perdió una cuarta parte de su throughput.
+- "Enciéndelo también para el stress test." Con batch 1 un reporte más que duplicó su velocidad y con concurrencia 20 era más lento; la respuesta del mantenedor fue que la especulación es para batches pequeños.
 
-## Taught in
+## Enseñado en
 
-[How speculative decoding checks drafts](../../../manuals/vllm-101/sections/8-7-how-speculative-decoding-checks-drafts.md) and [the SGLang speculative decoding section](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md) explain the rule, [the n-gram section](../../../manuals/vllm-101/sections/4-2-use-n-gram-speculation-for-copy-heavy-work.md) measures the free proposer, and [the EAGLE-3 lesson](../../../phases/17-infrastructure-and-production/05-eagle3-speculative-decoding/docs/en.md) gives the acceptance arithmetic.
+[How speculative decoding checks drafts](../../../manuals/vllm-101/sections/8-7-how-speculative-decoding-checks-drafts.md) y [la sección de speculative decoding de SGLang](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md) explican la regla, [la sección de n-gram](../../../manuals/vllm-101/sections/4-2-use-n-gram-speculation-for-copy-heavy-work.md) mide el proponente gratis, y [la lección de EAGLE-3](../../../phases/17-infrastructure-and-production/05-eagle3-speculative-decoding/docs/en.md) da la aritmética de aceptación.

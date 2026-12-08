@@ -10,7 +10,7 @@ function boot(indexURL) {
   if (runtime) return runtime;
   var started = Date.now();
   runtime = import(indexURL + 'pyodide.mjs').catch(function (error) {
-    throw new Error('The Python runtime did not download. Check the network connection and try again. ' + (error && error.message || ''));
+    throw new Error('El runtime de Python no se descargó. Comprueba la conexión de red e inténtalo de nuevo. ' + (error && error.message || ''));
   }).then(function (module) {
     post({ type: 'status', phase: 'runtime' });
     return module.loadPyodide({ indexURL: indexURL });
@@ -30,7 +30,7 @@ function boot(indexURL) {
 
 function fetchText(href) {
   return fetch(href, { credentials: 'same-origin' }).then(function (response) {
-    if (!response.ok) throw new Error('Could not load ' + href + ' (' + response.status + ')');
+    if (!response.ok) throw new Error('No se pudo cargar ' + href + ' (' + response.status + ')');
     return response.text();
   });
 }

@@ -1,177 +1,177 @@
-# Limits at v1.0.0
+# Límites en v1.0.0
 
-> At v1.0.0 Substrate runs, suspends, and resumes actors on request, and it leaves the suspend decision, pool size, failover, and key rotation to you.
+> En v1.0.0 Substrate ejecuta, suspende, y restaura actores a petición, y deja la decisión de suspend, el tamaño del pool, el failover, y la rotación de claves a ti.
 
-You plan a rollout and write down what the platform will do for you. It will stop idle sessions. It will add capacity under load. It will survive the loss of one pod. For Agent Substrate v1.0.0, each of those three lines is wrong, and the release does not say so in one place.
+Planeas un rollout y anotas lo que la plataforma hará por ti. Detendrá sesiones inactivas. Agregará capacidad bajo carga. Sobrevivirá la pérdida de un pod. Para Agent Substrate v1.0.0, cada una de esas tres líneas es incorrecta, y el release no lo dice en un solo lugar.
 
-When you finish this section, you can list what Substrate does not do at v1.0.0. You can also say which of our claims rest on a run, and which runs come in the next edition.
+Al terminar esta sección puedes listar qué no hace Substrate en v1.0.0. También puedes decir cuáles de nuestras afirmaciones se apoyan en un run, y qué runs vienen en la próxima edición.
 
-## What Substrate leaves to you
+## Lo que Substrate deja a ti
 
-[Figure 8.5](#fig-8-5) sets each job that a platform team expects against the party that does it at v1.0.0.
+[La Figura 8.5](#fig-8-5) pone cada trabajo que espera un equipo de plataforma contra la parte que lo hace en v1.0.0.
 
 ```figure
 id: fig-8-5
 kind: comparison
-title: who does each job at v1.0.0
-claim: Substrate performs the lifecycle operations that you request, and your harness or your platform team must decide when to request them.
-caption: Read each row left to right. The left column is what Substrate does, and the right column is what you or your harness must add. From the code at v1.0.0 and the runs in capture/lab/B-lifecycle/10-trace.tsv and capture/lab/J-container-death/10-trace.tsv.
+title: quién hace cada trabajo en v1.0.0
+claim: Substrate ejecuta las operaciones de lifecycle que pides, y tu harness o tu equipo de plataforma debe decidir cuándo pedirlas.
+caption: Lee cada fila de izquierda a derecha. La columna izquierda es lo que hace Substrate, y la columna derecha es lo que tú o tu harness deben agregar. Del código en v1.0.0 y los runs en capture/lab/B-lifecycle/10-trace.tsv y capture/lab/J-container-death/10-trace.tsv.
 ```
 
 ### No idle suspend
 
-Nothing in Substrate suspends an actor because it has no requests. **The code** has no idle timer in `ate-api-server`, in `atelet`, or in either worker. The worker API has a method for a worker to ask for a suspend, `RequestActorSuspend`. `atelet` forwards that call, and a client library for it exists in the repository. No worker at v1.0.0 uses the library, so nothing sends the call.
+Nada en Substrate suspende a un actor porque no tiene peticiones. **El código** no tiene timer de inactividad en `ate-api-server`, en `atelet`, ni en ningún worker. La API de worker tiene un método para que un worker pida un suspend, `RequestActorSuspend`. `atelet` reenvía esa llamada, y existe una biblioteca cliente para ella en el repositorio. Ningún worker en v1.0.0 usa la biblioteca, así que nada envía la llamada.
 
-**We measured** this on an x86 server guest (24 vCPU, 47 GB, nested KVM). One actor received no request for 900 s, and it read RUNNING in 60 of 60 samples. A running actor reserves its full CPU and memory limit on a worker for all that time.
+**Medimos** esto en un guest de servidor x86 (24 vCPU, 47 GB, KVM anidado). Un actor no recibió ninguna petición por 900 s, y leyó RUNNING en 60 de 60 muestras. Un actor en ejecución reserva su límite completo de CPU y memoria en un worker por todo ese tiempo.
 
-The harness must call `SuspendActor`. kagent does it after every turn, in 98 of 98 turns in our run, as [section 7.1](#s-kagent-on-substrate) shows. If you write your own harness, the suspend call is the first thing to build.
+El harness debe llamar a `SuspendActor`. kagent lo hace después de cada turno, en 98 de 98 turnos en nuestro run, como muestra [la sección 7.1](#s-kagent-on-substrate). Si escribes tu propio harness, la llamada de suspend es lo primero que se construye.
 
-### No autoscaler, and no overcommit
+### No autoscaler, y no overcommit
 
-A WorkerPool has a fixed `replicas` number. Nothing in the install changes it. The WorkerPool kind has a scale subresource, so an outside autoscaler can change the number. A run with one is planned for the next edition. CPU and memory use are poor signals for it. An actor reserves its limit while it runs, whether or not it works.
+Un WorkerPool tiene un número `replicas` fijo. Nada en la instalación lo cambia. El kind WorkerPool tiene una subrecurso de escala, así que un autoscaler externo puede cambiar el número. Un run con uno está planeado para la próxima edición. El uso de CPU y de memoria son malos señales para él. Un actor reserva su límite mientras corre, trabaje o no.
 
-Substrate also books each running actor at its full declared limit. A proposal to book less than the limit exists in the public issues, and the maintainers moved it to after the release.
+Substrate también reserva cada actor en ejecución en su límite declarado completo. Una propuesta de reservar menos que el límite existe en los issues públicos, y los mantenedores la movieron para después del release.
 
-**We measured** the effect in the kagent run, on a second x86 server guest (16 vCPU, 31 GB). One run started 24 turns at the same time. The single worker reported 16,000 millicores, and each actor reserved 1,000. The worker stopped at 16 running actors, and the other eight turns waited.
+**Medimos** el efecto en el run con kagent, en un segundo guest de servidor x86 (16 vCPU, 31 GB). Un run inició 24 turnos al mismo tiempo. El único worker reportó 16,000 millicores, y cada actor reservó 1,000. El worker se detuvo en 16 actores en ejecución, y los otros ocho turnos esperaron.
 
-When a pool is full, a request waits up to 5 s and then gets a 503. [Section 4.5](#s-sizing-a-pool) gives the arithmetic for a pool.
+Cuando un pool está lleno, una petición espera hasta 5 s y luego recibe un 503. [La sección 4.5](#s-sizing-a-pool) da la aritmética para un pool.
 
 ### No GPU
 
-An ActorTemplate at v1.0.0 can declare two resources: `cpuMillicores` and `memoryBytes`. The API has no field for a GPU or for any other device, so we ran no GPU test.
+Un ActorTemplate en v1.0.0 puede declarar dos recursos: `cpuMillicores` y `memoryBytes`. La API no tiene campo para una GPU ni para ningún otro dispositivo, así que no ejecutamos ninguna prueba de GPU.
 
-### Single-replica components
+### Componentes de una réplica
 
-**The code** sets these replica counts in the install manifests.
+**El código** fija estos conteos de réplica en los manifests de instalación.
 
-| Component | Replicas | What stops when the one pod is away |
+| Componente | Réplicas | Qué se detiene cuando el pod único está fuera |
 |---|---|---|
-| `ate-api-server` | 2 | nothing, while one replica remains |
-| `ate-idp-server` | 2 | nothing, while one replica remains |
-| `atenet-router` | 1 | every request to every actor |
-| `atenet-egress` | 1 | every new outbound connection from an actor |
-| `ate-controller` | 1 | changes to worker pools |
-| `podcertificate-controller` | 1 | new and renewed certificates |
-| bundled Postgres | 1 | every request, as [section 8.2](#s-when-a-dependency-is-down) measures |
+| `ate-api-server` | 2 | nada, mientras quede una réplica |
+| `ate-idp-server` | 2 | nada, mientras quede una réplica |
+| `atenet-router` | 1 | cada petición a cada actor |
+| `atenet-egress` | 1 | cada nueva conexión saliente desde un actor |
+| `ate-controller` | 1 | cambios en los worker pools |
+| `podcertificate-controller` | 1 | certificados nuevos y renovados |
+| Postgres incluido | 1 | cada petición, como mide [la sección 8.2](#s-when-a-dependency-is-down) |
 
-The right column is our reading of the request path, except for the Postgres row, which we ran. The router keeps its parked requests in memory, and a graceful shutdown does not drop them. After the stop signal the router keeps the parked requests until each one gets its full budget and a normal answer {{docs}}. The flag `--drain-timeout` sets that limit, and its default is longer than the parking budget {{code}}. Only a crash, a forced kill, or a drain past `--drain-timeout` drops a parked request.
+La columna derecha es nuestra lectura de la ruta de petición, excepto por la fila de Postgres, que ejecutamos. El router guarda sus peticiones en parking en memoria, y un shutdown graceful no las suelta. Después de la señal de paro el router conserva las peticiones en parking hasta que cada una consiga su presupuesto completo y una respuesta normal {{docs}}. El flag `--drain-timeout` fija ese límite, y su valor por defecto es más largo que el presupuesto de parking {{code}}. Solo un crash, un kill forzado, o un drain más allá de `--drain-timeout` suelta una petición en parking.
 
-We restarted the router once, as the fix in [section 8.2](#s-when-a-dependency-is-down). What a restart does to parked requests, and a restart of the egress gateway, are runs for the next edition.
+Reiniciamos el router una vez, como el arreglo en [la sección 8.2](#s-when-a-dependency-is-down). Lo que un reinicio le hace a las peticiones en parking, y un reinicio del egress gateway, son runs para la próxima edición.
 
-### Crash detection has a gap
+### La detección de crash tiene una brecha
 
-Substrate marks an actor crashed when its sandbox dies or when the kernel kills it for memory. It does not notice a process that exits inside a sandbox that still runs. [Section 8.3](#s-symptom-cause-fix) shows that actor. A design for this detection is open in the public issues.
+Substrate marca crashed a un actor cuando su sandbox muere o cuando el kernel lo mata por memoria. No nota un proceso que sale dentro de una sandbox que aún corre. [La sección 8.3](#s-symptom-cause-fix) muestra ese actor. Un diseño para esta detección está abierto en los issues públicos.
 
-**We measured** two such actors on the x86 server guest (24 vCPU, 47 GB, nested KVM). Both read RUNNING for 20 minutes 36 s after the exit, in 81 and 80 samples. All 20 requests to one of them returned 503. Each kept 1,000 millicores of its worker for all that time. The first suspend call failed and marked the actor crashed. A longer watch and a worker restart are on the list for the next edition.
+**Medimos** dos actores así en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado). Ambos leyeron RUNNING por 20 minutos 36 s después de la salida, en 81 y 80 muestras. Las 20 peticiones a uno de ellos devolvieron 503. Cada uno conservó 1,000 millicores de su worker por todo ese tiempo. La primera llamada de suspend falló y marcó al actor crashed. Una vigilancia más larga y un reinicio de worker están en la lista para la próxima edición.
 
-It also does not mark a running actor whose node stops. On a cluster with two worker nodes, that actor read RUNNING for the 10 minutes of our probe. Each of 150 requests got a 503.
+Tampoco marca a un actor en ejecución cuyo nodo se detiene. En un cluster con dos nodos worker, ese actor leyó RUNNING por los 10 minutos de nuestra sonda. Cada una de 150 peticiones recibió un 503.
 
-### An actor does not leave a dead node by itself
+### Un actor no sale de un nodo muerto por sí solo
 
-A suspended actor is bound to the node of its last suspend, and Substrate v1.0.0 did not release it when that node stopped.
+Un actor suspendido está ligado al nodo de su último suspend, y Substrate v1.0.0 no lo liberó cuando ese nodo se detuvo.
 
-**We measured** this on the second x86 server guest (16 vCPU, 23 GB), with two worker nodes and one actor for each of four cases. An actor had a complete snapshot in the object store. It stayed in RESUMING on the stopped node for 5 min 33 s from its first request. It was crashed 5 min 44 s after the stop command. The other node had two free workers. A `revert` during the outage failed or had no lasting effect in 4 of 4 attempts on three actors.
+**Medimos** esto en el segundo guest de servidor x86 (16 vCPU, 23 GB), con dos nodos worker y un actor para cada uno de cuatro casos. Un actor tenía un snapshot completo en el object store. Se quedó en RESUMING en el nodo detenido por 5 min 33 s desde su primera petición. Quedó crashed 5 min 44 s después del comando de paro. El otro nodo tenía dos workers libres. Un `revert` durante la caída falló o no tuvo efecto duradero en 4 de 4 intentos sobre tres actores.
 
-The workers of a stopped node were listed as active for 43 to 51 s after the stop command. A new resume can go to a dead node in that time. Kubernetes moved the worker pods to the other node after 5 minutes and did not move them back. [Section 4.3](#s-placement) has the timeline.
+Los workers de un nodo detenido se listaron como activos por 43 a 51 s después del comando de paro. Un resume nuevo puede ir a un nodo muerto en ese tiempo. Kubernetes movió los pods worker al otro nodo después de 5 minutos y no los movió de vuelta. [La sección 4.3](#s-placement) tiene la línea de tiempo.
 
-**We measured** 13 more node-stop cases on a second x86 server guest (16 vCPU, 23 GB), once each, with the default timers. In none of them did an actor leave the stopped node by itself. One `revert` freed an actor in one situation only: suspended with `--mode sync`, no request since the stop, and the workers already marked unavailable. That revert took 7.1 s. In every other situation a `revert` left the actor in REVERTING until the node was back. A new actor from a tag that existed before the stop served its first request after 1.2 s, in 3 of 3 rescues.
+**Medimos** 13 casos más de paro de nodo en un segundo guest de servidor x86 (16 vCPU, 23 GB), una vez cada uno, con los timers por defecto. En ninguno de ellos salió un actor del nodo detenido por sí solo. Un `revert` liberó a un actor en una situación solamente: suspendido con `--mode sync`, ninguna petición desde el paro, y los workers ya marcados como no disponibles. Ese revert tomó 7.1 s. En cada otra situación un `revert` dejó al actor en REVERTING hasta que el nodo regresó. Un actor nuevo desde un tag que existía antes del paro sirvió su primera petición después de 1.2 s, en 3 de 3 rescates.
 
-So recovery from a node loss is yours to build. Substrate does not move actors, and it does not move pool pods back to a node that returns. [Section 8.2](#s-when-a-dependency-is-down) has the runbook.
+Así que la recuperación de una pérdida de nodo te toca construirla. Substrate no mueve actores, y no mueve los pods del pool de vuelta a un nodo que regresa. [La sección 8.2](#s-when-a-dependency-is-down) tiene el runbook.
 
-### Access is coarse at the router
+### El acceso es grueso en el router
 
-The ingress allowlist holds client identities, and each listed client can reach every actor in every atespace. Access policies for each atespace govern the API calls, as [section 5.2](#s-access-policies) explains. They do not govern requests through the router at v1.0.0.
+La allowlist de ingress sostiene identidades de cliente, y cada cliente listado puede llegar a cada actor en cada atespace. Las políticas de acceso por atespace gobiernan las llamadas de API, como explica [la sección 5.2](#s-access-policies). No gobiernan peticiones a través del router en v1.0.0.
 
-### Manual key rotation
+### Rotación de claves manual
 
-The key that signs actor JWTs lives in a pool that an operator edits. The CLI has `kubectl ate admin add-jwt-key`, `activate-jwt-key`, and `remove-jwt-key`, and the documentation gives the waits between them. No component rotates the key on a schedule. [Section 5.3](#s-actor-jwts) covers the tokens. Our install had one key, and our decoded token named it. A rotation is a run for the next edition.
+La clave que firma los JWT de actor vive en un pool que un operador edita. El CLI tiene `kubectl ate admin add-jwt-key`, `activate-jwt-key`, y `remove-jwt-key`, y la documentación da las esperas entre ellos. Ningún componente rota la clave en un horario. [La sección 5.3](#s-actor-jwts) cubre los tokens. Nuestra instalación tenía una clave, y nuestro token decodificado la nombraba. Una rotación es un run para la próxima edición.
 
-### A suspend does not wait for requests
+### Un suspend no espera peticiones
 
-`SuspendActor` stops the sandbox at once. A request that is open at that moment gets a 503, and the suspend call still reports success. We saw this in both suspend modes, as [section 3.3](#s-suspendactor-and-resumeactor) shows. The caller of the suspend must know that the actor is idle.
+`SuspendActor` detiene la sandbox al instante. Una petición que está abierta en ese momento recibe un 503, y la llamada de suspend aún reporta éxito. Vimos esto en ambos modos de suspend, como muestra [la sección 3.3](#s-suspendactor-and-resumeactor). El llamador del suspend debe saber que el actor está inactivo.
 
-### Preview features are off
+### Las características preview están apagadas
 
-Three features exist behind a server flag and a client flag. All three are off by default.
+Tres características existen detrás de un flag del servidor y un flag del cliente. Las tres están apagadas por defecto.
 
-| Preview name | What it adds |
+| Nombre preview | Qué agrega |
 |---|---|
-| `ExternalVolumes` | CSI volumes that an actor mounts and that no snapshot includes |
-| `GoldenEgressPolicy` | an egress policy for the actor that builds the golden snapshot |
-| `PerTemplateSnapshotLocation` | a snapshot location in each template, in place of one for the cluster |
+| `ExternalVolumes` | CSI volumes que un actor monta y que ningún snapshot incluye |
+| `GoldenEgressPolicy` | una política de egress para el actor que construye el golden snapshot |
+| `PerTemplateSnapshotLocation` | una ubicación de snapshots en cada template, en lugar de una para el cluster |
 
-To use one, start every component with `--preview` and its name, and pass `--preview` to `kubectl ate`. A request without the client flag behaves as if the feature were off. We tried all four combinations with a template that has a `goldenEgressPolicy` field.
+Para usar una, inicia cada componente con `--preview` y su nombre, y pasa `--preview` a `kubectl ate`. Una petición sin el flag del cliente se comporta como si la característica estuviera apagada. Probamos las cuatro combinaciones con un template que tiene un campo `goldenEgressPolicy`.
 
-| Server `--preview` | `kubectl ate --preview` | Result of `create actor-template` |
+| `--preview` del servidor | `kubectl ate --preview` | Resultado de `create actor-template` |
 |---|---|---|
-| empty | no | `InvalidArgument desc = actor_template.golden_egress_policy: Forbidden` |
-| empty | yes | the same error |
-| `GoldenEgressPolicy` | no | the same error |
-| `GoldenEgressPolicy` | yes | accepted, and the golden tag was ready within 30 s |
+| vacío | no | `InvalidArgument desc = actor_template.golden_egress_policy: Forbidden` |
+| vacío | sí | el mismo error |
+| `GoldenEgressPolicy` | no | el mismo error |
+| `GoldenEgressPolicy` | sí | aceptado, y el golden tag estuvo listo dentro de 30 s |
 
 ```listing
-title: the error when one of the two switches is missing
+title: el error cuando falta uno de los dos interruptores
 source: capture/lab/V-validation/10-preview-feature/10-preview.tsv
 lang: text
-note: One line of the trace, with the server flag on and the client flag missing.
+note: Una línea de la traza, con el flag del servidor encendido y el flag del cliente faltante.
 ---
 2026-11-12T13:06:36.842Z	on	no-flag	Error: failed to create actor template: rpc error: code = InvalidArgument desc = actor_template.golden_egress_policy: Forbidden 
 ```
 
-We ran each combination once on the x86 server guest. The error does not name the preview feature or the flag, so you must know that the field is a preview field. Once the template existed, `kubectl ate get` read it without the client flag.
+Ejecutamos cada combinación una vez en el guest de servidor x86. El error no nombra la característica preview ni el flag, así que debes saber que el campo es un campo preview. Una vez que el template existió, `kubectl ate get` lo leyó sin el flag del cliente.
 
-Our test had two limits. We set the flag on `ate-api-server` only, with an edit of its Deployment, and the documented way sets it on every component through `ate-setup`. A test that the egress rule of the golden actor works is planned for the next edition. Every other experiment ran with `--preview=` empty, so this manual describes none of the three features in use.
+Nuestra prueba tenía dos límites. Fijamos el flag solo en `ate-api-server`, con una edición de su Deployment, y la forma documentada lo fija en cada componente a través de `ate-setup`. Una prueba de que la regla de egress del actor golden funciona está planeada para la próxima edición. Cada otro experimento corrió con `--preview=` vacío, así que este manual no describe ninguna de las tres características en uso.
 
-### Smaller limits that will reach you
+### Límites más pequeños que te alcanzarán
 
-- An open response or pass-through connection outlives its egress rule. Removing a rule stops requests, also on a reused connection, within 9 s. Only a suspend cuts the rest, as [section 6.6](#s-the-dataplane-choice) shows.
-- A changed Secret takes up to 5 minutes to reach requests on agentgateway. We measured 100.6 to 280.5 s there, and 1.0 to 1.6 s on Envoy. [Section 6.5](#s-credential-injection) has the run.
-- The egress gateway trusts public roots only. A host with a certificate from a private CA returned 503 until we replaced the root file in the proxy container. The installer removes that patch. [Section 6.4](#s-tls-interception) has it.
-- On agentgateway, the stats port 15020 of the router answers `/metrics` with no credentials, and the egress gateway logs at `debug` after every installer run. [Section 6.1](#s-the-router-and-ingress) and [section 6.6](#s-the-dataplane-choice) have both.
-- `kubectl ate delete tag` accepts the golden tag of a template. The template then lists a tag that is gone, and `create actor` fails with `Tag not found`. [Section 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives) has that mistake.
-- An actor sees 2 CPUs at every CPU limit, and the limit is a hard cap. [Section 4.1](#s-workerpool) has the measurement.
-- Names are identities. The documentation tells you never to reuse the name of a deleted atespace. A request that was allowed for the old one can apply to the new one.
-- Postgres is the only store. The maintainers declined a storage plugin before the release.
-- A durable directory has no size limit in the API, so one actor can fill the node disk. This comes from an open issue, and a run on it is planned for the next edition.
-- The gVisor class accepts a limit for each container and enforces only the limit of the actor.
+- Una respuesta abierta o una conexión pass-through sobrevive a su regla de egress. Remover una regla detiene peticiones, también en una conexión reusada, dentro de 9 s. Solo un suspend corta el resto, como muestra [la sección 6.6](#s-the-dataplane-choice).
+- Un Secret cambiado tarda hasta 5 minutos en llegar a peticiones en agentgateway. Medimos 100.6 a 280.5 s ahí, y 1.0 a 1.6 s en Envoy. [La sección 6.5](#s-credential-injection) tiene el run.
+- El egress gateway confía solo en raíces públicas. Un host con un certificado de una CA privada devolvió 503 hasta que reemplazamos el archivo de raíces en el contenedor proxy. El instalador remueve ese parche. [La sección 6.4](#s-tls-interception) lo tiene.
+- En agentgateway, el puerto de stats 15020 del router responde `/metrics` sin credenciales, y el egress gateway registra en `debug` después de cada corrida del instalador. [La sección 6.1](#s-the-router-and-ingress) y [la sección 6.6](#s-the-dataplane-choice) tienen ambas.
+- `kubectl ate delete tag` acepta el golden tag de un template. El template entonces lista un tag que ya no está, y `create actor` falla con `Tag not found`. [La sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives) tiene ese error.
+- Un actor ve 2 CPUs en cada límite de CPU, y el límite es un tope duro. [La sección 4.1](#s-workerpool) tiene la medición.
+- Los nombres son identidades. La documentación te dice que nunca reuses el nombre de un atespace borrado. Una petición que fue permitida para el viejo puede aplicarse al nuevo.
+- Postgres es el único store. Los mantenedores rechazaron un plugin de storage antes del release.
+- Un directorio durable no tiene límite de tamaño en la API, así que un actor puede llenar el disco del nodo. Esto viene de un issue abierto, y un run sobre él está planeado para la próxima edición.
+- La clase gVisor acepta un límite para cada contenedor y solo aplica el límite del actor.
 
-**Our position:** none of these limits makes v1.0.0 unusable. Together they mean that Substrate is one layer of a platform. Budget engineering time for four things. They are a harness that suspends, an autoscaler that reads free worker slots, a database with failover, and a probe for dead processes. [Section 7.4](#s-when-to-choose-substrate) weighs that cost against the alternatives.
+**Nuestra posición:** ninguno de estos límites hace que v1.0.0 sea inutilizable. Juntos significan que Substrate es una capa de una plataforma. Presupuesta tiempo de ingeniería para cuatro cosas. Son un harness que suspende, un autoscaler que lee espacios de worker libres, una base de datos con failover, y una sonda para procesos muertos. [La sección 7.4](#s-when-to-choose-substrate) pesa ese costo contra las alternativas.
 
-## Coming in the next edition {#s-next-edition}
+## Lo que viene en la próxima edición {#s-next-edition}
 
-This edition measured Substrate on kind clusters on our own machines. The next edition adds the runs below. Until then, treat each item as not measured.
+Esta edición midió Substrate en clusters kind en nuestras propias máquinas. La próxima edición agrega los runs abajo. Hasta entonces, trata cada elemento como no medido.
 
-Most numbers here came from clusters with one kind node, and one cluster had two worker nodes. Each cluster ran one of the two dataplanes. The object store was in the cluster, except in two experiments: once outside the cluster on the same guest, and once on a second guest.
+La mayoría de los números aquí vinieron de clusters con un nodo kind, y un cluster tenía dos nodos worker. Cada cluster ejecutó uno de los dos dataplanes. El object store estaba en el cluster, excepto en dos experimentos: una vez fuera del cluster en el mismo guest, y una vez en un segundo guest.
 
-| Area | Planned runs |
+| Área | Runs planeados |
 |---|---|
-| Clouds | GKE first, then other managed Kubernetes services |
-| Storage | Google Cloud Storage, Amazon S3, a real link with 100 ms of delay to a bucket, more than one cycle of 1,000 MiB with 100 ms on the path between two guests, a managed Postgres, a Postgres outage with dropped packets, a connection pooler, a restore of either store. Also the cause of one running actor that stayed at 504 after a Postgres outage: we saw it once and have not found the cause yet |
-| Scale | more than 10,750 actor rows in one cluster, more than 450 actors with a snapshot of their own, more than 300 resumes at one time, more than 300 workers on one node, a burst on more than one node, a burst to actors whose snapshot is only in the bucket, what inside the gVisor restores sets about 37 resumes each second, more replicas of `ate-api-server` with a higher connection limit of Postgres, a third run of 200 and of 300 at one time, more than 24 parallel turns, more than two worker nodes, more than 20 actors across nodes, and the site claims of millions of agents and of 10x density |
-| Sandbox | the microVM class on arm64, with agentgateway, with a resume from the object store, above 500 MiB, and across CPU models. Also images with an init system, non-root images, large root filesystems |
-| Agents | a hosted model, a model on a GPU, or a model large enough for real agent work behind kagent, any real model behind a model gateway, a kagent turn that runs away while a bound is set, the `maxCompletionTokens` field of a ModelConfig, a streamed model reply through a model gateway, client authentication at a model gateway, the codex and claude harnesses, MCP servers through the egress gateway |
-| Lifecycle | an upgrade from v0.6.0 that keeps actors, an upgrade between two supported releases, a rollback across a schema change, an upgrade on more than one node or with the microVM class, a third run of an upgrade step, a drain with a PodDisruptionBudget on the pool, a drain of the node that runs `ate-system`, a revert in the first 20 s after a drain, the restore of a deleted golden tag, a resume at the two lower fidelities for an application with a long start on this guest |
-| Network | a suspend as a cut-off for a `tlsPassthrough` connection, the step that takes 0.6 s in an intercepted handshake, the log level of `atenet-router`, a restart of `atenet-egress` as a way to refresh a credential, the content of every metric label on the agentgateway stats port, port 9902 of the Envoy container |
-| Limits | memory limits under load, CPU limits with several busy actors on one worker, an outside autoscaler on a pool, a durable directory that fills the node disk |
-| Identity | the signature check of an actor JWT with the published key, a key rotation, federation with a second issuer or a cloud provider, a second token issuer for clients |
-| Snapshots | why the object store copy of the Python actor was half of its node copy, and equal for random bytes |
-| Failure | a dead process that stays `RUNNING` for more than 20 minutes or across a worker restart, the three outages on more than one node, egress during an outage, parked requests during a router restart, an egress restart, a node that is alive and unreachable, a node that loses power or its network, a node loss on the microVM class or on agentgateway, a node that is full by CPU or by a count of actors, a second run of the Kubernetes API outage with resumes and free workers, a pool with spare workers on a third node, other node timers of Kubernetes. Also two causes we saw and have not found yet: a burst request with no answer in 90 s, and an actor left in `ACTOR_STATE_RESUMING` after a database outage |
-| Agent Executor | a hosted or large model in a task, the example agent with a model that can do its work, a node loss under a task, a large or private clone, an MCP server that the image starts as a command, an MCP registry with listed servers, an MCP server outside the cluster, the release v0.3.1 on the Substrate commit that it names |
-| Apple silicon | actors above 200 MiB, a resume from the object store |
-| Preview | `ExternalVolumes` and `PerTemplateSnapshotLocation` on upstream Substrate, the flag on every component, and the behaviour of a golden egress policy |
+| Clouds | GKE primero, luego otros servicios Kubernetes gestionados |
+| Storage | Google Cloud Storage, Amazon S3, un enlace real con 100 ms de retraso a un bucket, más de un ciclo de 1,000 MiB con 100 ms en la ruta entre dos guests, un Postgres gestionado, una caída de Postgres con paquetes descartados, un connection pooler, un restore de cualquiera de los dos stores. También la causa de un actor en ejecución que se quedó en 504 después de una caída de Postgres: lo vimos una vez y aún no encontramos la causa |
+| Scale | más de 10,750 filas de actor en un cluster, más de 450 actores con un snapshot propio, más de 300 resumes a la vez, más de 300 workers en un nodo, una ráfaga en más de un nodo, una ráfaga a actores cuyo snapshot está solo en el bucket, qué dentro de gVisor restaura fija unos 37 resumes por segundo, más réplicas de `ate-api-server` con un límite de conexiones más alto de Postgres, un tercer run de 200 y de 300 a la vez, más de 24 turnos paralelos, más de dos nodos worker, más de 20 actores a través de nodos, y las afirmaciones del sitio de millones de agentes y de densidad 10x |
+| Sandbox | la clase microVM en arm64, con agentgateway, con un resume desde el object store, por encima de 500 MiB, y a través de modelos de CPU. También imágenes con un init system, imágenes non-root, root filesystems grandes |
+| Agents | un modelo hospedado, un modelo en una GPU, o un modelo lo bastante grande para trabajo agéntico real detrás de kagent, cualquier modelo real detrás de un model gateway, un turno de kagent que se sale de control mientras un bound está fijado, el campo `maxCompletionTokens` de un ModelConfig, una respuesta de modelo en stream a través de un model gateway, autenticación de cliente en un model gateway, los harnesses codex y claude, servidores MCP a través del egress gateway |
+| Lifecycle | un upgrade desde v0.6.0 que conserve actores, un upgrade entre dos releases soportados, un rollback que cruce un cambio de schema, un upgrade en más de un nodo o con la clase microVM, un tercer run de un paso de upgrade, un drain con un PodDisruptionBudget en el pool, un drain del nodo que ejecuta `ate-system`, un revert en los primeros 20 s después de un drain, la restauración de un golden tag borrado, un resume en las dos fidelidades más bajas para una aplicación con un arranque largo en este guest |
+| Network | un suspend como corte para una conexión `tlsPassthrough`, el paso que toma 0.6 s en un handshake interceptado, el nivel de log de `atenet-router`, un reinicio de `atenet-egress` como forma de refrescar una credencial, el contenido de cada label de métrica en el puerto de stats de agentgateway, el puerto 9902 del contenedor Envoy |
+| Limits | límites de memoria bajo carga, límites de CPU con varios actores ocupados en un worker, un autoscaler externo en un pool, un directorio durable que llena el disco del nodo |
+| Identity | la comprobación de firma de un JWT de actor con la clave publicada, una rotación de claves, federación con un segundo issuer o un proveedor de nube, un segundo emisor de tokens para clientes |
+| Snapshots | por qué la copia del object store del actor Python era la mitad de su copia de nodo, y iguales para bytes aleatorios |
+| Failure | un proceso muerto que se queda en `RUNNING` por más de 20 minutos o a través de un reinicio de worker, las tres caídas en más de un nodo, egress durante una caída, peticiones en parking durante un reinicio del router, un reinicio del egress, un nodo que está vivo pero inalcanzable, un nodo que pierde energía o su red, una pérdida de nodo en la clase microVM o en agentgateway, un nodo lleno por CPU o por un conteo de actores, un segundo run de la caída del API server de Kubernetes con resumes y workers libres, un pool con workers de reserva en un tercer nodo, otros timers de nodo de Kubernetes. También dos causas que vimos y aún no encontramos: una petición de ráfaga sin respuesta en 90 s, y un actor dejado en `ACTOR_STATE_RESUMING` después de una caída de base de datos |
+| Agent Executor | un modelo hospedado o grande en una tarea, el agente de ejemplo con un modelo que pueda hacer su trabajo, una pérdida de nodo bajo una tarea, un clon grande o privado, un servidor MCP que la imagen inicia como comando, un registry MCP con servidores listados, un servidor MCP fuera del cluster, el release v0.3.1 en el commit de Substrate que nombra |
+| Apple silicon | actores por encima de 200 MiB, un resume desde el object store |
+| Preview | `ExternalVolumes` y `PerTemplateSnapshotLocation` en Substrate upstream, el flag en cada componente, y el comportamiento de una golden egress policy |
 
-Until then, a section that states a fact from these areas takes it from the code or the documentation at the tag. The text says so.
+Hasta entonces, una sección que enuncia un hecho de estas áreas lo toma del código o de la documentación en el tag. El texto lo dice.
 
 ```takeaways
-- Build the suspend call into your harness first, because Substrate never suspends an idle actor.
-- Scale a WorkerPool on free worker slots, never on CPU use.
-- Run more than one router replica before you depend on the cluster, and test it.
-- Watch for the `upstream connect error` 503 to find a dead process or a dead node.
-- Plan for a stopped node as an outage, because no actor left a dead node by itself.
-- Write your own node-loss runbook from section 8.2, and keep tags for the actors that must move.
-- Leave preview features off unless you accept that this manual tested only how to turn one on.
-- Suspend only idle actors, because a suspend cuts an open request.
-- Read GKE and cloud bucket claims as documentation for now, and our upgrades as two runs from a candidate.
+- Construye la llamada de suspend en tu harness primero, porque Substrate nunca suspende a un actor inactivo.
+- Escala un WorkerPool por espacios de worker libres, nunca por uso de CPU.
+- Ejecuta más de una réplica del router antes de depender del cluster, y pruébala.
+- Vigila el 503 `upstream connect error` para encontrar un proceso muerto o un nodo muerto.
+- Planea un nodo detenido como una caída, porque ningún actor salió de un nodo muerto por sí solo.
+- Escribe tu propio runbook de pérdida de nodo desde la sección 8.2, y conserva tags para los actores que deben moverse.
+- Deja las características preview apagadas a menos que aceptes que este manual solo probó cómo encender una.
+- Suspende solo actores inactivos, porque un suspend corta una petición abierta.
+- Lee las afirmaciones de GKE y de bucket de nube como documentación por ahora, y nuestros upgrades como dos runs desde un candidate.
 ```
 
 Sources: capture/lab/summary/upgrade-x86.json, capture/lab/summary/scale-x86.json, capture/lab/summary/bursts-one-node-x86.json, capture/lab/summary/restore-limit-x86.json, capture/lab/summary/object-store-x86.json, capture/lab/summary/node-drain-x86.json, api/ateapi/v1/ateapi.proto (Resources, RequestActorSuspend, AccessPolicy), internal/preview/preview.go, api/infra/k8s/ate/v1/workerpool_types.go (replicas and the scale subresource), manifests/ate-install/ate-api-server.yaml, ate-idp-server.yaml, atenet-router.yaml, atenet-egress.yaml, ate-controller.yaml, pod-certificate-controller.yaml and postgres/postgres.yaml (replica counts), cmd/kubectl-ate/internal/cmd/admin.go, cmd/ate-setup/commands.md (the ingress allowlist) at v1.0.0; docs/guides/actor-jwt-key-rotation.md, docs/dev/preview-gates.md, docs/reference/api-guide.md and docs/reference/sandbox-classes.md at v1.0.0; issues #3775 and #2972 (dead process detection), #3441 (overcommit), #3589 (ingress authorization), #3203 (storage plugins), #3602 (durable directory size), #3347 (name reuse), #3285 (open connections); capture/lab/L-gaps/multinode/70-stop-after-upload.tsv, capture/lab/L-gaps/multinode/75-stop-after-upload-revert.tsv, capture/lab/L-gaps/multinode/80-stop-before-upload.tsv, capture/lab/L-gaps/multinode/90-stop-while-running.tsv, capture/lab/L-gaps/multinode/96-controller-events.log, capture/lab/L-gaps/multinode/85-node-return.tsv, capture/lab/summary/node-loss-x86.json, capture/lab/P-node-loss/10-a-quiet-revert.tsv, capture/lab/P-node-loss/80-tag-rescue.tsv, capture/lab/P-node-loss/96-golden-tag-deleted.txt, capture/lab/summary/rotation-x86.json, capture/lab/summary/network-x86.json, capture/lab/summary/cpu-limit-x86.json, capture/lab/summary/microvm-x86.json, capture/lab/B-lifecycle/10-trace.tsv, capture/lab/J-container-death/10-trace.tsv, capture/lab/K-kagent/parallel/, capture/lab/K-kagent/logs/actor-state-changes.tsv, capture/lab/C-resume-vs-size/31-atelet-args-patched.txt, capture/lab/I-capacity/17-router-args.txt, capture/lab/summary/failures-x86.json, capture/lab/summary/kagent-turns-x86.json, capture/lab/V-validation/10-preview-feature/10-preview.tsv, capture/lab/V-validation/10-preview-feature/tmpl-gep.yaml, capture/lab/V-validation/11-process-exit-long-watch/10-watch.tsv, capture/lab/V-validation/11-process-exit-long-watch/11-workers-end.txt, capture/lab/V-validation/12-suspend-during-request/10-inflight.tsv, capture/lab/V-validation/09-actor-jwt/16-jwks-key-ids.json, capture/lab/V-validation/03-parallel-resume/24-summary.tsv., capture/lab/summary/remote-store-x86.json, capture/lab/summary/remote-postgres-x86.json

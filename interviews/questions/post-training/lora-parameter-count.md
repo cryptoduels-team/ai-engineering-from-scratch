@@ -16,15 +16,15 @@ related: [post-training/qlora-on-one-gpu]
 updated: 2026-11-03
 ---
 
-An attention projection in your model is a square matrix with 4,096 rows and 4,096 columns. You add a LoRA adapter of rank 16 to it. How many values does the adapter train, and what share of the frozen matrix is that? Then say what changes when you double the rank.
+Una proyección de atención en tu modelo es una matriz cuadrada con 4,096 filas y 4,096 columnas. Le añades un adapter LoRA de rank 16. ¿Cuántos valores entrena el adapter, y qué proporción de la matriz congelada es esa? Luego di qué cambia cuando doblas el rank.
 
-## Short answer
+## Respuesta corta
 
-The adapter is two thin matrices: A with 16 rows and 4,096 columns, and B with 4,096 rows and 16 columns. Each holds 65,536 values, so the adapter trains 131,072 parameters. The frozen matrix holds 16,777,216, so the adapter is 0.78 percent of it. A doubled rank doubles the adapter, because its size is linear in the rank.
+El adapter son dos matrices delgadas: A con 16 filas y 4,096 columnas, y B con 4,096 filas y 16 columnas. Cada una sostiene 65,536 valores, así que el adapter entrena 131,072 parámetros. La matriz congelada sostiene 16,777,216, así que el adapter es el 0.78 por ciento de ella. Un rank doblado duplica el adapter, porque su tamaño es lineal en el rank.
 
-## Full answer
+## Respuesta completa
 
-### The count
+### El conteo
 
 ```text
 y = W x + (alpha / r) B A x
@@ -35,13 +35,13 @@ W            = 4096 x 4096 = 16,777,216
 share        = 0.78 percent
 ```
 
-### Why so few parameters work
+### Por qué tan pocos parámetros funcionan
 
-The update that fine-tuning makes to a weight matrix has a low intrinsic rank. A rank of 16 or 32 captures most of it. The lesson reports LoRA at rank 16 within about one point of full fine-tuning on the benchmarks it lists.
+La actualización que el fine-tuning hace a una matriz de pesos tiene un rank intrínseco bajo. Un rank de 16 o 32 captura la mayor parte. La lección reporta LoRA en rank 16 dentro de cerca de un punto del fine-tuning completo en los benchmarks que lista.
 
-### The rank table
+### La tabla de ranks
 
-| Rank | Parameters for one 4096 by 4096 matrix |
+| Rank | Parámetros para una matriz de 4096 por 4096 |
 |---|---|
 | 4 | 32,768 |
 | 8 | 65,536 |
@@ -51,25 +51,25 @@ The update that fine-tuning makes to a weight matrix has a low intrinsic rank. A
 
 ### Alpha
 
-The scale `alpha / r` sets how much the adapter output counts. With alpha equal to the rank, the scale is one; a common convention sets alpha to twice the rank. Alpha changes the effective step size, not the parameter count.
+La escala `alpha / r` fija cuánto cuenta la salida del adapter. Con alpha igual al rank, la escala es uno; una convención común fija alpha en el doble del rank. Alpha cambia el tamaño de paso efectivo, no el conteo de parámetros.
 
-### Which matrices
+### Qué matrices
 
-The count above is one matrix. Adapters on the query and value projections of every layer are the usual start. Adding the key and output projections and the MLP layers raises quality a little and, on the lesson's 7B table, raises the count from 9.4M to 37.7M.
+El conteo de arriba es una matriz. Los adapters en las proyecciones de query y value de cada capa son el arranque usual. Añadir las proyecciones de key y output y las capas del MLP eleva un poco la calidad y, en la tabla de 7B de la lección, eleva el conteo de 9.4M a 37.7M.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** Why does B start at zero? Expected: the product B A is then zero, so the model starts from its original behavior and learns the change step by step.
-- **Level 2:** How does the count change for a matrix that is not square? Expected: A is r by the input width and B is the output height by r, so the count is r times the sum of the two sides; still linear in the rank.
-- **Level 2:** At what rank does the memory advantage start to fade? Expected: the lesson puts the point of diminishing returns past 64, where quality stops improving and the adapters stop being small.
-- **Level 3:** After training, how do you remove the cost of the second matrix product at inference? Expected: merge, compute W plus alpha over r times B A once, and save a full matrix of the original size.
+- **Nivel 1:** ¿Por qué B empieza en cero? Esperado: el producto B A es entonces cero, así que el modelo arranca desde su comportamiento original y aprende el cambio paso a paso.
+- **Nivel 2:** ¿Cómo cambia el conteo para una matriz que no es cuadrada? Esperado: A es r por el ancho de entrada y B es la altura de salida por r, así que el conteo es r por la suma de los dos lados; sigue siendo lineal en el rank.
+- **Nivel 2:** ¿A qué rank empieza a desvanecerse la ventaja de memoria? Esperado: la lección sitúa el punto de retornos decrecientes más allá de 64, donde la calidad deja de mejorar y los adapters dejan de ser pequeños.
+- **Nivel 3:** Después de entrenar, ¿cómo eliminas el costo del segundo producto de matrices en inferencia? Esperado: fusiona, computa W más alpha sobre r por B A una vez, y guarda una matriz completa del tamaño original.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The adapter trains r squared parameters." It trains r times the sum of the two matrix sides; r squared would be a tiny block, not the two thin matrices.
-- "Doubling the rank doubles the quality." The gain flattens fast; the lesson finds rank 16 within about one point of full fine-tuning and little gain past 64.
-- "Alpha adds parameters." Alpha is a fixed scalar on the adapter output; it changes the effective step size, not the count.
+- "El adapter entrena r al cuadrado de parámetros." Entrena r por la suma de los dos lados de la matriz; r al cuadrado sería un bloque diminuto, no las dos matrices delgadas.
+- "Doblar el rank duplica la calidad." La ganancia se aplana rápido; la lección encuentra rank 16 dentro de cerca de un punto del fine-tuning completo y poca ganancia más allá de 64.
+- "Alpha añade parámetros." Alpha es un escalar fijo sobre la salida del adapter; cambia el tamaño de paso efectivo, no el conteo.
 
-## Taught in
+## Enseñado en
 
-The [LoRA lesson](../../../phases/11-llm-engineering/08-fine-tuning-lora/) counts the adapter parameters and builds the layer in PyTorch.
+La [lección de LoRA](../../../phases/11-llm-engineering/08-fine-tuning-lora/) cuenta los parámetros del adapter y construye la capa en PyTorch.

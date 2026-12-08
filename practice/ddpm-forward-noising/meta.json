@@ -1,18 +1,35 @@
 {
   "id": "ddpm-forward-noising",
-  "title": "DDPM noise schedule, closed form noising and posterior",
+  "title": "Plan de ruido DDPM, noising en forma cerrada y posterior",
   "kind": "research",
-  "summary": "Build the linear beta schedule and alpha bars, sample x_t from x_0 in closed form, and compute the mean and variance of q(x_{t-1} | x_t, x_0).",
+  "summary": "Construye el plan beta lineal y las alpha bar, muestrea x_t desde x_0 en forma cerrada y calcula la media y varianza de q(x_{t-1} | x_t, x_0).",
   "difficulty": "medium",
-  "tags": ["diffusion", "ddpm", "generative-models", "noise-schedule"],
+  "tags": [
+    "diffusion",
+    "ddpm",
+    "generative-models",
+    "noise-schedule"
+  ],
   "lesson": "phases/08-generative-ai/06-diffusion-ddpm-from-scratch",
   "cheatsheet": "diffusion-models",
   "minutes": 30,
-  "entry": ["make_schedule", "q_sample", "posterior_mean_variance"],
-  "collections": ["papers-to-code", "deep-learning-core"],
+  "entry": [
+    "make_schedule",
+    "q_sample",
+    "posterior_mean_variance"
+  ],
+  "collections": [
+    "papers-to-code",
+    "deep-learning-core"
+  ],
   "time_limit_s": 10,
   "method": "diffusion",
-  "paper": {"title": "Denoising Diffusion Probabilistic Models", "authors": "Ho, Jain and Abbeel", "year": 2020, "url": "https://arxiv.org/abs/2006.11239"},
+  "paper": {
+    "title": "Denoising Diffusion Probabilistic Models",
+    "authors": "Ho, Jain and Abbeel",
+    "year": 2020,
+    "url": "https://arxiv.org/abs/2006.11239"
+  },
   "mutants": {
     "batch_t_not_reshaped": "Does not reshape the coefficients for an array of timesteps, so they do not broadcast over the batch.",
     "no_sqrt": "Uses alpha_bar and 1 - alpha_bar as the coefficients of x_t, without the square roots.",

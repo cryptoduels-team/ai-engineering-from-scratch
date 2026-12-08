@@ -339,15 +339,15 @@ test('the command matches the one the lesson page shows', () => {
 });
 
 test('the reason for a local-only lesson is one plain sentence', () => {
-  assert.equal(loader.reasonText({ run: 'local', reason: 'packages', needs: ['torch'] }), 'This lesson needs PyTorch, which is not available in the browser.');
-  assert.equal(loader.reasonText({ run: 'local', reason: 'packages', needs: ['torch', 'torchvision'] }), 'This lesson needs PyTorch and torchvision, which are not available in the browser.');
-  assert.equal(loader.reasonText({ run: 'local', reason: 'packages', needs: ['langchain_core', 'langchain_anthropic', 'langgraph', 'z3'] }), 'This lesson needs LangChain, LangGraph and Z3, which are not available in the browser.');
-  assert.equal(loader.reasonText({ run: 'local', reason: 'something-new' }), 'This lesson has not been tested in the browser yet.');
+  assert.equal(loader.reasonText({ run: 'local', reason: 'packages', needs: ['torch'] }), 'Esta lección necesita PyTorch, que no está disponible en el navegador.');
+  assert.equal(loader.reasonText({ run: 'local', reason: 'packages', needs: ['torch', 'torchvision'] }), 'Esta lección necesita PyTorch y torchvision, que no están disponibles en el navegador.');
+  assert.equal(loader.reasonText({ run: 'local', reason: 'packages', needs: ['langchain_core', 'langchain_anthropic', 'langgraph', 'z3'] }), 'Esta lección necesita LangChain, LangGraph y Z3, que no están disponibles en el navegador.');
+  assert.equal(loader.reasonText({ run: 'local', reason: 'something-new' }), 'Esta lección aún no se ha probado en el navegador.');
   assert.equal(loader.reasonText({ run: 'browser' }), '');
   const reasons = ['packages', 'no-python', 'no-entry', 'error', 'network', 'async', 'threads', 'files', 'process', 'unverified'];
   for (const reason of reasons) {
     const text = loader.reasonText({ run: 'local', reason, needs: ['numpy'] });
-    assert.match(text, /^This lesson [^—–!]+\.$/, reason);
+    assert.match(text, /^Esta lección [^—–!]+\.$/, reason);
     assert.equal(text.split('. ').length, 1, reason);
   }
 });

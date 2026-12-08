@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué mide el producto punto de dos vectores?",
+      "options": [
+        "El número de dimensiones que comparten los vectores",
+        "Qué tan similares o alineados están los dos vectores",
+        "La distancia entre los dos vectores",
+        "El ángulo entre los vectores en grados"
+      ],
+      "correct": 1,
+      "explanation": "El producto punto mide la alineación: positivo significa misma dirección (similares), cero significa perpendiculares (sin relación), negativo significa dirección opuesta (diferentes). Esta es la base de la búsqueda de similitud en IA."
+    },
+    {
+      "stage": "pre",
+      "question": "En IA, ¿a qué se refiere 'embedding'?",
+      "options": [
+        "El proceso de convertir código en instrucciones de máquina",
+        "Una técnica para comprimir los pesos del modelo",
+        "Insertar un modelo dentro de otro",
+        "Una representación vectorial que captura el significado de algo (palabra, imagen, usuario)"
+      ],
+      "correct": 3,
+      "explanation": "Un embedding mapea objetos discretos (palabras, imágenes, usuarios) a vectores continuos en un espacio de alta dimensión donde los elementos similares quedan cerca unos de otros. Es el puente entre los conceptos del mundo real y las operaciones matemáticas."
+    },
+    {
+      "stage": "post",
+      "question": "Dados tres vectores v1=[1,0,0], v2=[0,1,0], v3=[2,1,0]. ¿Son linealmente independientes?",
+      "options": [
+        "Sí, porque hay tres vectores en el espacio 3D",
+        "No, porque v3 = 2*v1 + v2, así que v3 es una combinación lineal de los demás",
+        "Sí, porque ninguno de los vectores es idéntico",
+        "No, porque todos tienen una componente cero"
+      ],
+      "correct": 1,
+      "explanation": "v3 = 2*v1 + v2, lo que hace que el conjunto sea linealmente dependiente. Los tres vectores están en el plano xy y no pueden alcanzar [0,0,1]. A pesar de tener 3 vectores en 3D, solo generan un subespacio de 2D."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué te dice el rango de una matriz en el contexto del aprendizaje automático?",
+      "options": [
+        "El número de columnas linealmente independientes, lo que indica cuántas dimensiones de información útil contiene",
+        "El valor máximo de la matriz",
+        "Qué tan rápido se puede multiplicar la matriz",
+        "El número de entradas no nulas de la matriz"
+      ],
+      "correct": 0,
+      "explanation": "El rango es igual al número de columnas linealmente independientes. En aprendizaje automático, una matriz de características con rango deficiente significa características redundantes, infinitas soluciones de pesos y la necesidad de regularización."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo usa LoRA (Low-Rank Adaptation) el álgebra lineal para realizar ajuste fino de grandes modelos de lenguaje de manera eficiente?",
+      "options": [
+        "Descompone las actualizaciones de pesos en dos matrices pequeñas de bajo rango en lugar de actualizar la matriz de pesos completa",
+        "Elimina filas no utilizadas de las matrices de pesos para reducir el tamaño del modelo",
+        "Congela la capa de embeddings y solo entrena la cabeza de salida",
+        "Convierte todos los pesos de float32 a int8"
+      ],
+      "correct": 0,
+      "explanation": "LoRA descompone una actualización de pesos de 4096x4096 en dos matrices de tamaño 4096x16 y 16x4096 (de rango 16), reduciendo los parámetros entrenables de 16M a 131K al suponer que las actualizaciones viven en un subespacio de baja dimensión."
+    }
+  ]
+}

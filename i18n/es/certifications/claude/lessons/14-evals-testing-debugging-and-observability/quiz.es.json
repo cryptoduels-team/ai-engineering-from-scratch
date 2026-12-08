@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un agente dice que un pedido fue enviado, pero no existe ninguna llamada a herramienta ni cambio en la base de datos. ¿Qué superficie de evaluación capta el fallo decisivo?",
+      "options": [
+        "Un evaluador semántico que compara la afirmación con el resultado solicitado por el usuario",
+        "La revisión de la trayectoria de la acción de envío afirmada",
+        "La verificación del estado final contra el sistema autoritativo de pedidos",
+        "La validación de protocolo que confirma que la respuesta terminó normalmente sin uso de herramientas"
+      ],
+      "correct": 2,
+      "explanation": "El sistema autoritativo demuestra si la acción ocurrió. Una salida fluida no puede sustituir a una comprobación externa de estado."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué propiedad debe probarse de forma determinista en lugar de con un juez LLM?",
+      "options": [
+        "Si dos resúmenes matizados preservan un significado y un énfasis equivalentes",
+        "Si el texto es empático hacia el lector",
+        "Si una explicación comunica la idea central con claridad a un lector novel",
+        "Si el JSON incluye los campos requeridos y enums válidos"
+      ],
+      "correct": 3,
+      "explanation": "La validez de esquema tiene reglas exactas. Un validador determinista es más barato, reproducible y fiable que un evaluador por modelo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo debe validarse un evaluador basado en modelo?",
+      "options": [
+        "Calibrándolo contra ejemplos humanos etiquetados de forma independiente y revisando los desacuerdos",
+        "Seleccionando un modelo evaluador más fuerte y permitiéndole suficientes tokens para razonar en detalle",
+        "Repetiendo cada juicio y aceptando la etiqueta cuando varias muestras coinciden",
+        "Suministrándole el razonamiento completo del generador para que el evaluador pueda reconstruir su intención"
+      ],
+      "correct": 0,
+      "explanation": "Los casos etiquetados por humanos revelan falsos positivos, falsos negativos, ambigüedad de la rúbrica y sesgos del evaluador. La autoconsistencia por sí sola no establece validez."
+    },
+    {
+      "stage": "check",
+      "question": "La respuesta del proveedor es válida, pero el cliente SDK descarta un campo de la respuesta durante la serialización. ¿Qué debe inspeccionar la depuración?",
+      "options": [
+        "El prompt final de la aplicación y la configuración del modelo",
+        "La respuesta real por el cable y cada frontera de serialización",
+        "La declaración de tipos públicos del SDK sin capturar la respuesta cruda del proveedor",
+        "El objeto mapeado final y el consumidor aguas abajo sin inspeccionar las fronteras anteriores"
+      ],
+      "correct": 1,
+      "explanation": "Comparar los datos del cable, los tipos del SDK y el mapeo de la aplicación identifica dónde desapareció el campo antes de cambiar el comportamiento del modelo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué debe una puerta de liberación inspeccionar segmentos y fallos graves además de la puntuación media?",
+      "options": [
+        "Los fallos graves pueden aceptarse cuando su contribución agregada permanece por debajo de la puerta",
+        "Una puntuación media solo es suficiente cuando cada segmento tiene la misma frecuencia de tráfico",
+        "Las medias pueden ocultar una regresión crítica nueva en un dominio o caso de seguridad",
+        "Los segmentos hacen la evaluación por modelo lo bastante determinista para sustituir la revisión de casos graves"
+      ],
+      "correct": 2,
+      "explanation": "Una ganancia global pequeña puede encubrir fuga de datos, acceso entre tenants o un descenso grande para un grupo de escenarios importante."
+    },
+    {
+      "stage": "post",
+      "question": "Una solicitud falla por un ordenamiento no válido de resultados de herramienta. ¿Qué recuperación es la más apropiada?",
+      "options": [
+        "Reintentar el mensaje malformado con un modelo mayor y preservar el mismo historial del cliente",
+        "Pedir a un evaluador por modelo si la secuencia de herramientas pretendida era semánticamente razonable",
+        "Aumentar el timeout de la herramienta porque los resultados tardíos pueden causar un ordenamiento de bloques de contenido no válido",
+        "Corregir el estado del protocolo del cliente y añadir una prueba de contrato"
+      ],
+      "correct": 3,
+      "explanation": "Se trata de un defecto determinista de protocolo. Cambiar el prompt o el modelo no repara el estado malformado de la aplicación."
+    }
+  ]
+}

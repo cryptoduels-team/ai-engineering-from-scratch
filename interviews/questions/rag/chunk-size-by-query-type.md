@@ -16,52 +16,52 @@ related: [rag/overlap-measure-first, rag/take-home-stratified-eval]
 updated: 2026-11-03
 ---
 
-A team is about to index a new document corpus and asks you to review the chunker. They picked semantic splitting, 1000 tokens per chunk and 20 percent overlap, because a blog post recommended it. What do you tell them?
+Un equipo está por indexar un corpus de documentos nuevo y te pide que revises el chunker. Escogieron semantic splitting, 1000 tokens por chunk y 20 por ciento de overlap, porque un post de blog lo recomendó. ¿Qué les dices?
 
-## Short answer
+## Respuesta corta
 
-Start from the query type, not from a post. Factoid questions want 256 to 512 tokens, analytical or multi-hop questions 512 to 1024, and whole-section questions 1024 to 2048. Begin with recursive splitting at 512 tokens and no overlap, then measure recall at 5 on a 50-query set before you move any knob.
+Empieza por el tipo de query, no por un post. Las preguntas factoides quieren 256 a 512 tokens, las preguntas analíticas o multi-hop 512 a 1024, y las preguntas de sección completa 1024 a 2048. Comienza con recursive splitting a 512 tokens y sin overlap, luego mide el recall at 5 en un set de 50 queries antes de mover ningún knob.
 
-## Full answer
+## Respuesta completa
 
-### Why size follows the question
+### Por qué el tamaño sigue a la pregunta
 
-A chunk must be large enough to hold the answer plus its local context, and small enough that the top k returns the answer and not noise. Too small, at 64 to 128 tokens, and a chunk says "it increased 15% last quarter" with no subject. Too large, at 2048 tokens and more, and one chunk is 10% about revenue and 90% about headcount, so its embedding points nowhere.
+Un chunk debe ser lo bastante grande para sostener la respuesta más su contexto local, y lo bastante pequeño para que el top k devuelva la respuesta y no ruido. Demasiado pequeño, a 64 a 128 tokens, un chunk dice "aumentó 15% el trimestre pasado" sin sujeto. Demasiado grande, a 2048 tokens y más, un chunk es 10% sobre ingresos y 90% sobre headcount, así que su embedding no apunta a ninguna parte.
 
-| Query type | Chunk size |
+| Tipo de query | Tamaño de chunk |
 |---|---|
-| Factoid | 256 to 512 tokens |
-| Analytical or multi-hop | 512 to 1024 tokens |
-| Whole-section comprehension | 1024 to 2048 tokens |
+| Factoide | 256 a 512 tokens |
+| Analítica o multi-hop | 512 a 1024 tokens |
+| Comprensión de sección completa | 1024 a 2048 tokens |
 
-### What the measurements say
+### Qué dicen las mediciones
 
-- Recursive splitting at 512 tokens beat semantic splitting 69% to 54% in the chunking study.
-- Overlap gave zero measurable benefit in the sparse retrieval study, and every overlapped token is embedded and stored again, so the index cost grows with the overlap.
-- Response quality drops sharply around 2,500 tokens of context, so bigger chunks hit a cliff.
-- Semantic splitting without a minimum size produces 40-token fragments that hurt retrieval.
+- Recursive splitting a 512 tokens ganó a semantic splitting 69% a 54% en el estudio de chunking.
+- El overlap dio beneficio medible cero en el estudio de recuperación sparse, y cada token overlapped se embeddea y almacena de nuevo, así que el costo del índice crece con el overlap.
+- La calidad de respuesta cae bruscamente alrededor de 2,500 tokens de contexto, así que los chunks más grandes topan con un cliff.
+- Semantic splitting sin un tamaño mínimo produce fragmentos de 40 tokens que dañan la recuperación.
 
-### Pick a default without a benchmark
+### Escoge un default sin un benchmark
 
-Three properties decide the first chunker: the document type, the paragraph length, and whether the format carries structure. Prose with no structure gets recursive splitting. Markdown and API docs get the header splitter. Code gets a syntax-aware splitter. When in doubt, recursive splitting is the strongest single baseline.
+Tres propiedades deciden el chunker primero: el tipo de documento, la longitud del párrafo, y si el formato porta estructura. La prosa sin estructura recibe recursive splitting. Markdown y docs de API reciben el header splitter. El código recibe un splitter syntax-aware. En duda, recursive splitting es el baseline single más fuerte.
 
-### Then measure
+### Luego mide
 
-Build a 50-query eval set, stratified by query type, and read recall at 5 for each candidate. Clamp every chunker with a minimum and a maximum size. Never let a chunk span two documents.
+Construye un set de eval de 50 queries, estratificado por tipo de query, y lee el recall at 5 para cada candidato. Clampé cada chunker con un tamaño mínimo y uno máximo. Nunca dejes que un chunk cruce dos documentos.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does the chunk size depend on the kind of question? Expected: the chunk has to contain the answer with its context, and still be small enough that the top k is about the answer and not about the surrounding noise.
-- **Level 2:** The corpus is markdown API documentation. What do you try first? Expected: the structural header splitter, because the format carries explicit structure; drop or merge header-only chunks.
-- **Level 3:** Which two guards does every chunker need, whatever the strategy? Expected: a minimum and a maximum size, because chunks of 5 tokens or 5000 tokens both break retrieval.
-- **Level 3:** You switch the embedding model later. What do you run again? Expected: the chunking eval, because the winner depends on the corpus and the model, and semantic splitting moves its boundaries when the model changes.
+- **Nivel 2:** ¿Por qué el tamaño del chunk depende del tipo de pregunta? Esperado: el chunk tiene que contener la respuesta con su contexto, y aún ser lo bastante pequeño para que el top k sea sobre la respuesta y no sobre el ruido circundante.
+- **Nivel 2:** El corpus es documentación de API en markdown. ¿Qué pruebas primero? Esperado: el header splitter estructural, porque el formato porta estructura explícita; suelta o une los chunks solo-de-header.
+- **Nivel 3:** ¿Qué dos guardas necesita cada chunker, cualquier que sea la estrategia? Esperado: un tamaño mínimo y uno máximo, porque chunks de 5 tokens o de 5000 tokens ambos rompen la recuperación.
+- **Nivel 3:** Cambias el modelo de embeddings después. ¿Qué corres de nuevo? Esperado: el eval de chunking, porque el ganador depende del corpus y del modelo, y semantic splitting mueve sus fronteras cuando el modelo cambia.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Semantic splitting is best because it follows meaning." It lost to recursive splitting at 512 tokens in the measured study, and it makes tiny fragments unless you set a floor.
-- "Overlap is a safety margin, keep it." The studies found that overlap often adds nothing, and it adds index cost in proportion to its size; justify any overlap with an ablation.
-- "Bigger chunks give the model more context." Quality drops around 2,500 tokens of context, and a chunk that covers many topics dilutes its own embedding.
+- "Semantic splitting es el mejor porque sigue el significado." Perdió contra recursive splitting a 512 tokens en el estudio medido, y hace fragmentos minúsculos a menos que fijes un piso.
+- "El overlap es un margen de seguridad, mantenlo." Los estudios encontraron que el overlap a menudo no añade nada, y añade costo de índice en proporción a su tamaño; justifica cualquier overlap con una ablación.
+- "Los chunks más grandes dan más contexto al modelo." La calidad cae alrededor de 2,500 tokens de contexto, y un chunk que cubre muchos temas diluye su propio embedding.
 
-## Taught in
+## Enseñado en
 
-The lesson [chunking strategies](../../../phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag/) gives the size table and the measurements, the lesson [RAG](../../../phases/11-llm-engineering/06-rag/) explains the too-small and too-large failures, and the lesson [chunking comparison](../../../phases/19-capstone-projects/64-chunking-strategies-advanced/) picks a default from three properties.
+La lección de [chunking strategies](../../../phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag/) da la tabla de tamaños y las mediciones, la lección de [RAG](../../../phases/11-llm-engineering/06-rag/) explica las fallas de demasiado pequeño y demasiado grande, y la lección de [chunking comparison](../../../phases/19-capstone-projects/64-chunking-strategies-advanced/) escoge un default de tres propiedades.

@@ -1,15 +1,15 @@
-## Why the loss has two factors
+## Por qué la pérdida tiene dos factores
 
-$f_i$ counts the tokens that the router really sends to expert $i$. A count has no gradient. $P_i$ is the mean router probability, and it does have a gradient. The product $f_i P_i$ lets the count choose the direction and the probability carry the gradient. An expert with many tokens gets a large $f_i$, so the gradient pushes its probability down.
+$f_i$ cuenta los tokens que el router realmente envía al expert $i$. Un conteo no tiene gradiente. $P_i$ es la probabilidad media del router, y sí tiene gradiente. El producto $f_i P_i$ deja que el conteo elija la dirección y que la probabilidad porte el gradiente. Un expert con muchos tokens recibe un $f_i$ grande, así que el gradiente empuja su probabilidad hacia abajo.
 
-## Why the minimum is 1
+## Por qué el mínimo es 1
 
-When the dispatch is uniform, every $f_i$ is $1 / E$, and the loss is the sum of $P_i$, which is 1. The factor $E$ keeps this value at 1 for any number of experts. The paper scales the loss by a small coefficient, for example 0.01, and adds it to the main loss.
+Cuando el reparto es uniforme, cada $f_i$ vale $1 / E$, y la pérdida es la suma de los $P_i$, que es 1. El factor $E$ mantiene este valor en 1 para cualquier número de experts. El paper escala la pérdida con un coeficiente pequeño, por ejemplo 0.01, y la suma a la pérdida principal.
 
-## Gates and ties
+## Los gates y los empates
 
-The gates use only the chosen logits. This is the same as the full softmax divided by the probability mass of the chosen experts. A fixed tie rule makes the routing deterministic. Without it, two runs can send the same token to different experts.
+Los gates usan solo los logits elegidos. Esto equivale al softmax completo dividido entre la masa de probabilidad de los experts elegidos. Una regla fija de desempate hace que el ruteo sea determinista. Sin ella, dos ejecuciones pueden enviar el mismo token a experts distintos.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The lesson replaces the auxiliary loss with a per-expert bias that changes only the selection, as in DeepSeek-V3. The bias moves the top k choice, but the gates still come from the original logits. The DeepSeek-V3 lesson in phase 10 shows this design at full scale.
+La lección reemplaza la pérdida auxiliar con un sesgo por expert que cambia solo la selección, como en DeepSeek-V3. El sesgo mueve la elección del top k, pero los gates siguen saliendo de los logits originales. La lección de DeepSeek-V3 en la fase 10 muestra este diseño a escala completa.

@@ -1,0 +1,78 @@
+{
+  "lesson": "19-model-welfare-research",
+  "title": "Anthropic's Model Welfare Program",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la pregunta central que motiva el programa de bienestar de modelos de Anthropic de 2025?",
+      "options": [
+        "Si el modelo puede aprobar el test de Turing",
+        "Si el modelo es consciente",
+        "Si RLHF reduce la adulación",
+        "Bajo incertidumbre moral sobre si los modelos son pacientes morales, ¿qué intervenciones de bajo costo vale la pena adoptar como precaución?"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué intervención concreta motivada por el bienestar implementó Anthropic en Claude Opus 4 y 4.1?",
+      "options": [
+        "Lanzamiento de pesos abiertos",
+        "Una herramienta de diario integrada",
+        "Una API de emociones orientada al usuario",
+        "La capacidad de que el modelo termine una conversación en casos extremos (por ejemplo, solicitudes repetidas de CSAM, solicitudes de facilitación de violencia masiva)"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es el 'attractor de dicha espiritual' descrito por Fish?",
+      "options": [
+        "Una convergencia estable en diálogos por pares entre Claude hacia intercambios meditativos eufóricos con términos en sánscrito y silencios prolongados, incluso a partir de configuraciones iniciales adversarias",
+        "Un artefacto de sobreoptimización de RLHF",
+        "Un error del modelo de recompensa",
+        "Una técnica de jailbreak"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué dice la advertencia de Eleos AI Research sobre los autorreportes de bienestar de los modelos?",
+      "options": [
+        "Deben ignorarse por completo",
+        "Solo son válidas en modelos de código abierto",
+        "Son una fuente confiable de verdad",
+        "Son muy sensibles a las expectativas que perciben del usuario; son evidencia, no verdad de referencia, por lo que la medición del bienestar requiere enfoques multimétodo"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál caracteriza mejor la posición pública de Anthropic sobre el estatus moral del modelo?",
+      "options": [
+        "Una afirmación de valor esperado bajo incertidumbre moral: invertir en precauciones de bajo costo sin comprometerse a atribuir estados emocionales",
+        "No se ha declarado ninguna posición públicamente",
+        "Una afirmación categórica de que el modelo no es un paciente moral",
+        "Una afirmación categórica de que el modelo sí es un paciente moral"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué se enfatiza la medición multimetódica (firmas conductuales, experimentos modelo-organismo, sondas de interpretabilidad) en la investigación sobre el bienestar de los modelos?",
+      "options": [
+        "Porque Anthropic lo exige por motivos de cumplimiento normativo",
+        "Porque RLHF hace imposibles los autoinformes",
+        "Porque los modelos siempre mienten",
+        "Porque los autoinformes por sí solos están confundidos por la activación de las expectativas del usuario, así que se necesita evidencia convergente de múltiples métodos"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

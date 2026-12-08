@@ -16,57 +16,57 @@ related: [production-mlops/budget-burn-pauses-chaos, production-mlops/checks-in-
 updated: 2026-11-03
 ---
 
-During a provider slowdown, the provider began to return rate-limit errors. Within minutes your own service ran out of memory and crashed, although your incoming traffic had not changed. Reconstruct what happened, and fix the retry policy.
+Durante un slow-down del proveedor, el proveedor empezó a devolver errores de rate-limit. En minutos tu propio servicio se quedó sin memoria y crash-eó, aunque tu tráfico entrante no había cambiado. Reconstruye qué pasó, y arregla la política de reintentos.
 
-## Short answer
+## Respuesta corta
 
-The gateway retried every rate-limited call, and each waiting retry kept its connection, its buffers and its request state in memory. The retries multiplied the in-flight concurrency several times over the real traffic, and the memory went with it. Fix the policy with exponential backoff and jitter, a small fixed number of attempts, a cap on in-flight requests, and a fallback chain that fails over instead of waiting.
+El gateway reintentó cada llamada rate-limited, y cada reintento en espera mantuvo su conexión, sus buffers y su estado de request en memoria. Los reintentos multiplicaron la concurrencia in-flight varias veces sobre el tráfico real, y la memoria fue con ello. Arregla la política con backoff exponencial y jitter, un número pequeño y fijo de intentos, un tope a las requests in-flight, y una cadena de fallback que hace fail-over en vez de esperar.
 
-## Full answer
+## Respuesta completa
 
-### The chain of events
+### La cadena de eventos
 
-1. The provider returns 429 for a share of the calls.
-2. The gateway retries each one. Each retry holds a connection, a buffer and the request state while it waits.
-3. In-flight requests become the traffic multiplied by the attempts. The chaos lesson names this retry-amplified concurrency.
-4. Memory follows the in-flight count, and the service that was healthy a minute ago runs out.
+1. El proveedor devuelve 429 para una porción de las llamadas.
+2. El gateway reintenta cada una. Cada reintento sostiene una conexión, un buffer y el estado de la request mientras espera.
+3. Las requests in-flight se vuelven el tráfico multiplicado por los intentos. La lección de chaos nombra esta concurrencia amplificada por reintentos.
+4. La memoria sigue el conteo in-flight, y el servicio que estaba saludable hace un minuto se queda sin ella.
 
-### The retry policy in the production application capstone
+### La política de reintentos en el capstone de la aplicación de producción
 
-Exponential backoff with jitter: wait about 1 second, then 2, then 4, with a random spread added to each wait, and give up after 3 retries with a fallback response. The lesson's table separates the cases:
+Backoff exponencial con jitter: espera cerca de 1 segundo, luego 2, luego 4, con una dispersión aleatoria añadida a cada espera, y abandona tras 3 reintentos con una respuesta de fallback. La tabla de la lección separa los casos:
 
-| Failure | Retry | Fallback |
+| Falla | Reintento | Fallback |
 |---|---|---|
-| 429, rate limit | yes, with backoff | queue the request and tell the user it is in progress |
-| 500, server error | yes, 3 attempts | switch to the fallback model |
-| timeout over 30 seconds | yes, 1 attempt | a shorter prompt or a smaller model |
+| 429, rate limit | sí, con backoff | encola la request y dile al usuario que está en progreso |
+| 500, error de servidor | sí, 3 intentos | cambia al modelo de fallback |
+| timeout sobre 30 segundos | sí, 1 intento | un prompt más corto o un modelo más pequeño |
 
-The jitter matters as much as the backoff. Without it, every client retries at the same instant and the provider sees a wave on each cycle.
+El jitter importa tanto como el backoff. Sin él, cada cliente reintenta en el mismo instante y el proveedor ve una onda en cada ciclo.
 
-### Bound the concurrency, not only the attempts
+### Acota la concurrencia, no solo los intentos
 
-Attempts bound the retries of one request. Nothing bounds how many requests wait at once. Add a cap on in-flight requests at the gateway and a retry budget as a share of traffic. When the cap is reached, fail fast into the queue or the fallback instead of holding memory.
+Los intentos acotan los reintentos de una request. Nada acota cuántas requests esperan a la vez. Añade un tope a las requests in-flight en el gateway y un retry budget como porción del tráfico. Cuando se alcanza el tope, falla rápido hacia la cola o el fallback en vez de sostener memoria.
 
-### The fallback chain
+### La cadena de fallback
 
-Primary model, then a secondary model, then a cached response, then a short unavailable message. Each step trades quality for availability, and the user always gets something.
+Modelo primario, luego un modelo secundario, luego una respuesta en cache, luego un mensaje corto de no disponible. Cada paso troca calidad por disponibilidad, y el usuario siempre recibe algo.
 
-### Test it before the next slowdown
+### Testéalo antes del próximo slow-down
 
-The chaos lesson's first model-specific experiment injects a provider rate-limit for a few minutes and watches the fallback. Most teams learn there that the fallback was never fully exercised.
+El primer experimento específico de modelo de la lección de chaos inyecta un rate-limit de proveedor por unos minutos y vigila el fallback. La mayoría de los equipos aprende allí que el fallback nunca fue ejercitado del todo.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why does backoff alone not stop the memory growth? Expected: backoff spreads the retries in time, and each waiting retry still holds its state. The fix needs a bound on in-flight requests.
-- **Level 3:** What does a queue do that a retry does not? Expected: it stores the request without a connection or a worker, and it gives the user a progress message instead of a timeout.
-- **Level 4:** The fallback model is cheaper and weaker. Who decides that it is acceptable, and how do you watch it? Expected: the product owner names the paths that may degrade. Log the fallback rate per path, and alert when it stays high.
+- **Nivel 3:** ¿Por qué el backoff solo no detiene el crecimiento de memoria? Esperado: el backoff dispersa los reintentos en el tiempo, y cada reintento en espera aún sostiene su estado. El arreglo necesita un tope a las requests in-flight.
+- **Nivel 3:** ¿Qué hace una cola que no hace un reintento? Esperado: almacena la request sin una conexión ni un worker, y le da al usuario un mensaje de progreso en vez de un timeout.
+- **Nivel 4:** El modelo de fallback es más barato y más débil. ¿Quién decide que es aceptable, y cómo lo vigilas? Esperado: el product owner nombra los paths que pueden degradar. Loguea la tasa de fallback por path, y alerta cuando se queda alta.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Retry faster so the queue drains before memory runs out." Faster retries raise the request rate against a provider that is already limiting you.
-- "Raise the maximum retries so users never see an error." Each attempt holds memory. More attempts multiply the in-flight state.
-- "The provider caused the outage, there is nothing to fix here." The provider caused the errors. The retry policy turned them into an outage.
+- "Reintenta más rápido para que la cola se drene antes de que la memoria se acabe." Los reintentos más rápidos elevan el rate de requests contra un proveedor que ya te está limitando.
+- "Sube los reintentos máximos para que los usuarios nunca vean un error." Cada intento sostiene memoria. Más intentos multiplican el estado in-flight.
+- "El proveedor causó la caída, no hay nada que arreglar aquí." El proveedor causó los errores. La política de reintentos los convirtió en una caída.
 
-## Taught in
+## Enseñado en
 
-The [production app lesson](../../../phases/11-llm-engineering/13-production-app/) gives the backoff, the retry limits and the fallback chain, and the [chaos engineering lesson](../../../phases/17-infrastructure-and-production/24-chaos-engineering-llm/) names the retry storm as the failure to test.
+La [lección de la app de producción](../../../phases/11-llm-engineering/13-production-app/) da el backoff, los límites de reintentos y la cadena de fallback, y la [lección de chaos engineering](../../../phases/17-infrastructure-and-production/24-chaos-engineering-llm/) nombra la tormenta de reintentos como la falla a testear.

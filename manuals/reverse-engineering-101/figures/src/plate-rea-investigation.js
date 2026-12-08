@@ -3,7 +3,7 @@
 const { figure, color } = require('../../../_shared/figkit.js');
 
 const source = [
-  'you wrote · ledger.c',
+  'lo que escribiste · ledger.c',
   'int percent_change(',
   '  int before, int after) {',
   '  if (before == 0)',
@@ -13,7 +13,7 @@ const source = [
   '}',
 ];
 const listing = [
-  'clang -O1 made · 24 bytes',
+  'clang -O1 hizo · 24 bytes',
   '500  cbz w0, 0x100000514',
   '504  sub w8, w1, w0',
   '508  mov w9, #0x64',
@@ -22,7 +22,7 @@ const listing = [
   '514  ret',
 ];
 const pseudocode = [
-  'Ghidra decompiled',
+  'Ghidra decompiló',
   'ulong _percent_change(',
   '  ulong param_1,int param_2)',
   'iVar2 = (int)param_1;',
@@ -48,8 +48,8 @@ const column = (f, x, w, hue, lines) => {
 
 module.exports = figure('plate-rea-investigation', {
   height: 668,
-  title: 'One function, four views',
-  desc: 'The recorded run of rea function on ledger-arm64-O1 for _percent_change with the Ghidra provider, drawn as machines on one bench. You call rea 6.7.0, which hands the question to the BinarySession bound to ghidra, which calls the GhidraClient over bridge.sock, which launches Ghidra 12.1.4 as a headless JVM that imports and analyzes the artifact ledger-arm64-O1, a mach-o arm64 executable of 33872 bytes drawn as a stack of its file segments: __TEXT 16384 bytes, __DATA_CONST 16384 bytes, and __LINKEDIT 1104 bytes. The 24 bytes of _percent_change sit at 0x100000500 near the top of __TEXT. Three columns show the same function: the C you wrote in ledger.c, the pseudocode Ghidra decompiled with a second zero check the source never had, and the six instructions clang -O1 made from cbz w0 at 0x100000500 to ret at 0x100000514. The Evidence record ev_b492c85e at the bottom names the operation analyze_function, the provider ghidra 12.1.4, confidence observed, ten limitations, and the subject.',
+  title: 'Una función, cuatro vistas',
+  desc: 'La ejecución registrada de rea function sobre ledger-arm64-O1 para _percent_change con el proveedor Ghidra, dibujada como máquinas sobre un banco de trabajo. Tú llamas a rea 6.7.0, que entrega la pregunta a la BinarySession ligada a ghidra, que llama al GhidraClient por bridge.sock, que lanza Ghidra 12.1.4 como una JVM headless que importa y analiza el artifact ledger-arm64-O1, un ejecutable mach-o arm64 de 33872 bytes dibujado como una pila de sus segmentos de archivo: __TEXT 16384 bytes, __DATA_CONST 16384 bytes y __LINKEDIT 1104 bytes. Los 24 bytes de _percent_change están en 0x100000500, cerca del tope de __TEXT. Tres columnas muestran la misma función: el C que escribiste en ledger.c, el pseudocódigo que Ghidra decompiló con una segunda comprobación de cero que la fuente nunca tuvo, y las seis instrucciones que clang -O1 hizo desde cbz w0 en 0x100000500 hasta ret en 0x100000514. El registro Evidence ev_b492c85e abajo nombra la operación analyze_function, el proveedor ghidra 12.1.4, la confianza observed, diez limitations y el subject.',
 }, f => {
   const bench = f.isoView({ ox: 0, oy: OY, angle: 'true' });
   const unit = (cx, size, h, hue, options = {}) => {
@@ -58,15 +58,15 @@ module.exports = figure('plate-rea-investigation', {
   };
   const face = (machine, points, hue, opacity) => f.polygon(points.map(([u, v, k]) => machine.P(u, v, k)), { fill: color(hue), fillOpacity: opacity });
 
-  f.kicker(20, 18, 'four views');
+  f.kicker(20, 18, 'cuatro vistas');
   f.text(620, 18, 'rea function ledger-arm64-O1 _percent_change --provider ghidra', { size: 11, anchor: 'end', hue: 'ink-soft' });
 
   const stations = [
     { cx: 48, row: 0, w: 74, hue: 'grey', title: 'you', sub: 'ledger.c' },
-    { cx: 140, row: 1, w: 84, hue: 'blue', title: 'rea 6.7.0', sub: 'the CLI' },
-    { cx: 236, row: 0, w: 112, hue: 'blue', title: 'BinarySession', sub: 'ghidra bound' },
+    { cx: 140, row: 1, w: 84, hue: 'blue', title: 'rea 6.7.0', sub: 'la CLI' },
+    { cx: 236, row: 0, w: 112, hue: 'blue', title: 'BinarySession', sub: 'ghidra ligado' },
     { cx: 330, px: 250, row: 1, w: 104, hue: 'violet', title: 'GhidraClient', sub: 'bridge.sock' },
-    { cx: 430, px: 362, row: 1, w: 104, hue: 'violet', title: 'Ghidra 12.1.4', sub: 'headless JVM' },
+    { cx: 430, px: 362, row: 1, w: 104, hue: 'violet', title: 'Ghidra 12.1.4', sub: 'JVM headless' },
     { cx: 534, px: 470, row: 0, w: 150, hue: 'green', title: 'ledger-arm64-O1', sub: ['mach-o arm64', '33872 bytes', 'sha256 01b5d08b'] },
   ];
   const pills = stations.map(station => {
@@ -133,7 +133,7 @@ module.exports = figure('plate-rea-investigation', {
   });
 
   const machines = [you, rea, session, client, jvm];
-  const labels = ['function', 'execute', 'call', 'launch', 'import'];
+  const labels = ['function', 'ejecuta', 'llama', 'lanza', 'importa'];
   const styles = ['call', 'call', 'call', 'effect', 'call'];
   for (let i = 0; i < 5; i += 1) {
     f.beat(i + 1);
@@ -146,7 +146,7 @@ module.exports = figure('plate-rea-investigation', {
   f.beat(6);
   f.text(620, 130, '_percent_change', { size: 11, anchor: 'end', hue: 'rose', weight: 700 });
   f.text(620, 144, '24 bytes', { size: 11, anchor: 'end', hue: 'rose' });
-  f.text(620, 158, 'at 0x100000500', { size: 11, anchor: 'end', hue: 'rose' });
+  f.text(620, 158, 'en 0x100000500', { size: 11, anchor: 'end', hue: 'rose' });
   const sliver = text.P(size, size * 0.6, fnTop - 1);
   f.leader([sliver[0], 163], sliver, { hue: 'rose' });
 
@@ -158,13 +158,13 @@ module.exports = figure('plate-rea-investigation', {
   column(f, 435, 185, 'green', listing);
 
   f.beat(7);
-  f.arrow([322, bottom], [322, bottom + 23], { style: 'write', label: 'recorded' });
+  f.arrow([322, bottom], [322, bottom + 23], { style: 'write', label: 'registrado' });
   f.box({
     x: 20, y: bottom + 24, w: 600, h: 92, hue: 'teal', titleSize: 12,
-    title: 'Evidence ev_b492c85e for _percent_change',
+    title: 'Evidence ev_b492c85e de _percent_change',
     sub: [
       'operation analyze_function · provider ghidra 12.1.4',
-      'confidence observed · 10 limitations',
+      'confianza observed · 10 limitations',
       'subject ledger-arm64-O1 · mach-o arm64',
     ],
   });

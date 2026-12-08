@@ -1,0 +1,78 @@
+{
+  "lesson": "09-production-quantization",
+  "title": "Production Quantization — AWQ, GPTQ, GGUF K-quants, FP8, MXFP4/NVFP4",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué formato de cuantización considera la lección el predeterminado para producción en servicios de CPU y edge?",
+      "options": [
+        "GGUF Q4_K_M / Q5_K_M",
+        "NVFP4",
+        "FP8",
+        "AWQ INT4"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué formato elige la lección para servir en GPU de centro de datos cuando se requiere multi-LoRA en vLLM?",
+      "options": [
+        "NVFP4",
+        "GGUF Q4_K_M",
+        "GPTQ con kernels Marlin",
+        "AWQ"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la trampa de «ahora mi modelo pesa 4 GB» con AWQ?",
+      "options": [
+        "AWQ en realidad no reduce los pesos",
+        "AWQ es incompatible con vLLM",
+        "AWQ solo reduce los pesos; el cache KV y las activaciones van por separado y pueden sumar 30-50 GB con tamaños de batch de producción",
+        "AWQ requiere un cache KV INT8"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué calibrar AWQ con texto web genérico perjudica a los modelos de dominio?",
+      "options": [
+        "Aumenta el tamaño del modelo",
+        "Solo funciona en GPU AMD",
+        "El algoritmo toma decisiones equivocadas sobre qué pesos proteger y la precisión en el dominio cae (por ejemplo, varios puntos de Pass@1 en HumanEval)",
+        "Desactiva los kernels Marlin"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Para una carga de trabajo intensiva en razonamiento donde la calidad no es negociable, ¿qué precisión recomienda la lección de forma predeterminada?",
+      "options": [
+        "Pesos NVFP4",
+        "GPTQ INT4",
+        "Pesos FP8",
+        "INT2 GGUF"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué limitación de cuantización de 2026 señala la lección para NVFP4 a principios de 2026?",
+      "options": [
+        "No se puede combinar con cache KV en FP8",
+        "Solo se ejecuta en CPU",
+        "Todavía no hay soporte para LoRA",
+        "No es compatible con H100"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

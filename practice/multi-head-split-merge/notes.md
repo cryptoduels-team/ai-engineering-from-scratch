@@ -1,15 +1,15 @@
-## Why the transpose is necessary
+## Por qué la transposición es necesaria
 
-numpy stores an array in row-major order. A reshape keeps that order and only changes how the numbers are grouped. The reshape of `(B, T, D)` to `(B, T, H, d_head)` is safe, because it only cuts the last axis into blocks. A direct reshape to `(B, H, T, d_head)` groups the numbers of several tokens into one head. The shape is correct, but each head then mixes tokens with features. The transpose moves the head axis without a change to any value.
+numpy almacena un array en orden row-major. Un reshape conserva ese orden y solo cambia cómo se agrupan los números. El reshape de `(B, T, D)` a `(B, T, H, d_head)` es seguro, porque solo corta el último eje en bloques. Un reshape directo a `(B, H, T, d_head)` agrupa los números de varios tokens en una misma cabeza. La forma es correcta, pero cada cabeza mezcla entonces tokens con características. La transposición mueve el eje de cabezas sin cambiar ningún valor.
 
-## Why heads use neighbor columns
+## Por qué las cabezas usan columnas contiguas
 
-Any fixed assignment of columns to heads gives an equal model, because the projection matrices can learn any order. The block layout is the convention of the lesson and of most libraries. It matters when you load trained weights: a strided layout reads the trained weights in the wrong order.
+Cualquier asignación fija de columnas a cabezas da un modelo equivalente, porque las matrices de proyección pueden aprender cualquier orden. El diseño por bloques es la convención de la lección y de la mayoría de las librerías. Importa cuando cargas pesos entrenados: un diseño con stride lee los pesos entrenados en el orden equivocado.
 
-## The cost of more heads
+## El costo de más cabezas
 
-The number of parameters does not change with `H`. Each head has a smaller `d_head`, and the scale $\sqrt{d_{head}}$ changes with it. The weights tensor has shape `(B, H, T, T)`, so memory for the weights grows with the number of heads.
+El número de parámetros no cambia con `H`. Cada cabeza tiene un `d_head` menor, y la escala $\sqrt{d_{head}}$ cambia con él. El tensor de pesos tiene forma `(B, H, T, T)`, así que la memoria para los pesos crece con el número de cabezas.
 
-## Where this goes next
+## Hacia dónde va esto
 
-Grouped-query attention, in the same lesson, splits `K` and `V` into fewer heads than `Q` and repeats them. The KV cache lesson stores the split keys and values, one block per head.
+La atención grouped-query, en la misma lección, divide `K` y `V` en menos cabezas que `Q` y las repite. La lección del KV cache guarda las claves y valores divididos, un bloque por cabeza.

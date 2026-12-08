@@ -26,18 +26,18 @@ const fallback = [
 
 module.exports = figure('fig-4-4', {
   height: 350,
-  title: 'The three basic blocks of _grade',
-  desc: 'A control-flow graph of three blocks from the basic_blocks facet. The entry block from 0x100000518 to 0x10000053c holds nine instructions: the constant 0x66666667, the signed multiply and shifts that divide by ten, the subtract of 6, and the compare with 4 followed by b.hi. One successor is the table block at 0x10000053c, which forms the address 0x1000007d0, loads one 32-bit word and returns. The other is the default block at 0x10000054c, which returns zero. Neither leaf block has a successor.',
+  title: 'Los tres bloques básicos de _grade',
+  desc: 'Un grafo de flujo de control de tres bloques tomado de la faceta basic_blocks. El bloque de entrada de 0x100000518 a 0x10000053c guarda nueve instrucciones: la constante 0x66666667, la multiplicación con signo y los shifts que dividen entre diez, la sustracción de 6 y la comparación con 4 seguida de b.hi. Un sucesor es el bloque de tabla en 0x10000053c, que forma la dirección 0x1000007d0, carga una palabra de 32-bit y regresa. El otro es el bloque por defecto en 0x10000054c, que regresa cero. Ninguno de los dos bloques hoja tiene sucesor.',
 }, f => {
   const block = (x, y, w, lines, kicker) => {
     f.rect(x, y, w, lines.length * 14 + 34, { fill: color('paper'), stroke: color('violet-ink') });
     f.kicker(x + 12, y + 16, kicker);
     lines.forEach((line, index) => f.text(x + 12, y + 32 + index * 14, line, { size: 11 }));
   };
-  block(120, 20, 400, entry, 'block 0x100000518 to 0x10000053c');
-  f.arrow([170, 180], [170, 239], { style: 'call', label: 'b.hi not taken', note: 'index 0 to 4', packet: false });
-  f.arrow([470, 180], [470, 239], { style: 'call', label: 'b.hi taken', note: 'index above 4', packet: false });
-  block(20, 240, 300, table, 'block 0x10000053c · table read');
-  block(340, 240, 280, fallback, 'block 0x10000054c · default');
-  f.text(20, 342, 'successors from basic_blocks: 0x518 → 0x53c and 0x54c · 0x53c → none · 0x54c → none', { size: 11, serif: true, hue: 'ink-soft' });
+  block(120, 20, 400, entry, 'bloque 0x100000518 a 0x10000053c');
+  f.arrow([170, 180], [170, 239], { style: 'call', label: 'b.hi no tomado', note: 'índice 0 a 4', packet: false });
+  f.arrow([470, 180], [470, 239], { style: 'call', label: 'b.hi tomado', note: 'índice mayor que 4', packet: false });
+  block(20, 240, 300, table, 'bloque 0x10000053c · lectura de tabla');
+  block(340, 240, 280, fallback, 'bloque 0x10000054c · default');
+  f.text(20, 342, 'sucesores según basic_blocks: 0x518 → 0x53c y 0x54c · 0x53c → ninguno · 0x54c → ninguno', { size: 11, serif: true, hue: 'ink-soft' });
 });

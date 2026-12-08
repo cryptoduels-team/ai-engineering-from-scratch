@@ -7,28 +7,28 @@ const lanes = [
   { title: 'rea mcp', sub: 'server 6.7.0', hue: 'indigo' },
   { title: 'session', sub: 'BinarySession', hue: 'blue' },
   { title: 'client', sub: 'GhidraClient', hue: 'violet' },
-  { title: 'Ghidra', sub: 'headless JVM', hue: 'violet' },
-  { title: 'bundle-O1', sub: 'the file', hue: 'teal' },
-  { title: 'model', sub: 'not recorded', hue: 'plum' },
+  { title: 'Ghidra', sub: 'JVM headless', hue: 'violet' },
+  { title: 'bundle-O1', sub: 'el archivo', hue: 'teal' },
+  { title: 'model', sub: 'no registrado', hue: 'plum' },
 ];
 const cx = index => 52 + index * 89;
 
 const rows = [
-  [0, 1, 'call', 'tools/call open_binary', 'a call · solid ink', 125],
-  [1, 0, 'reply', 'mach-o, executable, arm64', 'a reply · dashed ink', 125],
-  [0, 1, 'call', 'analyze_function', 'procedure _percent_change · a call', 125],
-  [2, 4, 'effect', 'launch java AnalyzeHeadless', 'an outside effect · dashed olive'],
-  [4, 3, 'state', 'analysis_complete: true', 'a state change · dashed amber'],
-  [1, 0, 'event', 'MCP tool execution completed', 'an event on stderr · dotted indigo', 125],
-  [1, 5, 'write', 'export 178629 bytes, 8 records', 'a durable write · solid teal'],
-  [1, 0, 'fail', 'invalid_request: _nothing', 'a failure · dashed rose', 125],
-  [0, 6, 'model', 'finding cites ev_b492c85e', 'a model call · solid plum'],
+  [0, 1, 'call', 'tools/call open_binary', 'una llamada · tinta sólida', 125],
+  [1, 0, 'reply', 'mach-o, executable, arm64', 'una respuesta · tinta discontinua', 125],
+  [0, 1, 'call', 'analyze_function', '_percent_change · una llamada', 125],
+  [2, 4, 'effect', 'launch java AnalyzeHeadless', 'un efecto externo · oliva discontinua'],
+  [4, 3, 'state', 'analysis_complete: true', 'un cambio de estado · ámbar discontinuo'],
+  [1, 0, 'event', 'MCP tool execution completed', 'un evento en stderr · índigo punteado', 125],
+  [1, 5, 'write', 'export 178629 bytes, 8 records', 'una escritura duradera · verde azulado sólido'],
+  [1, 0, 'fail', 'invalid_request: _nothing', 'un fallo · rosa discontinuo', 125],
+  [0, 6, 'model', 'finding cites ev_b492c85e', 'una llamada al modelo · ciruela sólida'],
 ];
 
 module.exports = figure('fig-0-1', {
   height: 500,
-  title: 'Reading a sequence figure in this manual',
-  desc: 'Seven lifelines: the agent of the capture kit, the rea MCP server 6.7.0, the BinarySession, the GhidraClient, the headless Ghidra JVM, the exported bundle file, and the model of the agent. Nine numbered rows use the eight arrow styles: tools/call open_binary as a solid ink call, the mach-o executable arm64 answer as a dashed ink reply, analyze_function for _percent_change as a call, the launch of java AnalyzeHeadless as a dashed olive outside effect, analysis_complete true as a dashed amber state change, the stderr log line MCP tool execution completed as a dotted indigo event, the export of 178629 bytes and 8 records as a solid teal durable write, invalid_request for _nothing as a dashed rose failure, and the finding that cites ev_b492c85e as a solid plum model call.',
+  title: 'Cómo leer una figura de secuencia en este manual',
+  desc: 'Siete líneas de vida: el agent del capture kit, el servidor rea MCP 6.7.0, la BinarySession, el GhidraClient, la JVM headless de Ghidra, el archivo bundle exportado y el model del agent. Nueve filas numeradas usan los ocho estilos de flecha: tools/call open_binary como una llamada en tinta sólida, la respuesta mach-o executable arm64 como una respuesta en tinta discontinua, analyze_function para _percent_change como una llamada, el launch de java AnalyzeHeadless como un efecto externo en oliva discontinua, analysis_complete true como un cambio de estado en ámbar discontinuo, la línea de log de stderr MCP tool execution completed como un evento en índigo punteado, el export de 178629 bytes y 8 records como una escritura duradera en verde azulado sólido, invalid_request para _nothing como un fallo en rosa discontinuo, y el finding que cita ev_b492c85e como una llamada al modelo en ciruela sólida.',
 }, f => {
   lanes.forEach((lane, index) => {
     f.box({ x: cx(index), y: 8, w: 86, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 11, anchor: 'middle', pad: 3 });

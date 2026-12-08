@@ -16,50 +16,50 @@ related: []
 updated: 2026-11-03
 ---
 
-An agent asks a decompiler for `grade`, reads the default branch of the pseudocode, and reports "grade(55) returns 0, observed". The pseudocode line is `uVar1 = -(param_1 >> 0x1f) ^ (uint)((ulong)((long)param_1 * 0x66666667) >> 0x3f);` and the bytes at that point are `xor eax, eax`. Which of the three confidence words belongs on each claim hidden in that sentence?
+Un agent le pide `grade` a un decompilador, lee el branch default del pseudocódigo, y reporta "grade(55) regresa 0, observado". La línea del pseudocódigo es `uVar1 = -(param_1 >> 0x1f) ^ (uint)((ulong)((long)param_1 * 0x66666667) >> 0x3f);` y los bytes en ese punto son `xor eax, eax`. ¿Cuál de las tres palabras de confianza corresponde a cada claim escondido en esa frase?
 
-## Short answer
+## Respuesta corta
 
-Confidence is one of three words and never a number: `observed` is a fact read from bytes or from a run, `derived` is a fact computed from observed records, and `inferred` is an expectation that no observation states yet. The record is observed about what the decompiler printed, with authority `shipped-artifact`, because the file on disk was the source. That the default value is 0 is derived, from the listing's `xor` and from the expression, which is always 0 and never says 0. That `grade(55)` returns 0 when the function runs stays inferred until an `execute_function` record with authority `controlled-replay` agrees with it.
+La confianza es una de tres palabras y nunca un número: `observed` es un hecho leído de bytes o de una corrida, `derived` es un hecho computado desde registros observados, e `inferred` es una expectativa que ninguna observación declara aún. El registro es observed sobre lo que el decompilador imprimió, con autoridad `shipped-artifact`, porque el archivo en disco fue la fuente. Que el valor default es 0 es derived, desde el `xor` del listing y desde la expresión, la cual siempre es 0 y nunca dice 0. Que `grade(55)` regresa 0 cuando la función corre se queda inferred hasta que un registro `execute_function` con autoridad `controlled-replay` esté de acuerdo con ello.
 
-## Full answer
+## Respuesta completa
 
-### The two enums
+### Los dos enums
 
-| Value | Meaning |
+| Valor | Significado |
 |---|---|
-| `observed` | read from bytes or from a run |
-| `derived` | computed from observed records |
-| `inferred` | an expectation no observation states |
-| `shipped-artifact` | the file on disk was the source |
-| `controlled-replay` | a run you controlled produced the fact |
-| `analyst-inference` | your own judgement |
-| `historical-reference` | an older tree or document |
-| `external-service` | a service outside the file and the host |
+| `observed` | leído de bytes o de una corrida |
+| `derived` | computado desde registros observados |
+| `inferred` | una expectativa que ninguna observación declara |
+| `shipped-artifact` | el archivo en disco fue la fuente |
+| `controlled-replay` | una corrida que tú controlaste produjo el hecho |
+| `analyst-inference` | tu propio juicio |
+| `historical-reference` | un árbol o documento más antiguo |
+| `external-service` | un servicio fuera del archivo y el host |
 
-When a producer says nothing, the record gets `observed` and `shipped-artifact`. Read `observed` with care: in a function dossier it means that the tool recorded what the decompiler returned, with the bytes as authority. It does not mean the pseudocode is the program's source.
+Cuando un productor no dice nada, el registro recibe `observed` y `shipped-artifact`. Lee `observed` con cuidado: en un dossier de función significa que la herramienta registró lo que el decompilador regresó, con los bytes como autoridad. No significa que el pseudocódigo sea la fuente del programa.
 
-### The two confusions that cost the most
+### Las dos confusiones que más cuestan
 
-The first treats pseudocode as an observation of behaviour. It is an observation of what the decompiler printed. The expression above and the instruction both produce 0 for every input, and the agent did not know that; it trusted text because a tool produced it. The second treats an empty list as proof of absence. Missing coverage is unknown, not absence.
+La primera trata el pseudocódigo como una observación del comportamiento. Es una observación de lo que el decompilador imprimió. La expresión de arriba y la instrucción producen ambas 0 para todo input, y el agent no lo sabía; confió en el texto porque una herramienta lo produjo. La segunda trata una lista vacía como prueba de ausencia. La cobertura faltante es desconocida, no ausencia.
 
-### How a claim moves
+### Cómo se mueve un claim
 
-A claim moves from inferred to supported only through observed runs: `pass` when every input has an agreeing run and none disagrees, `fail` when any run disagrees, `unknown` when some inputs have runs and others do not, `unsupported` when no input has a run. A run of a host build of the same source counts, with the limitation that the object itself never ran. That sentence travels with the claim, because a report that drops it has lost information the reader needs.
+Un claim pasa de inferred a soportado solo a través de corridas observadas: `pass` cuando todo input tiene una corrida de acuerdo y ninguna discrepa, `fail` cuando cualquier corrida discrepa, `unknown` cuando algunos inputs tienen corridas y otros no, `unsupported` cuando ningún input tiene corrida. Una corrida de un build del host del mismo código fuente cuenta, con la limitación de que el objeto mismo nunca corrió. Esa frase viaja con el claim, porque un reporte que la omite ha perdido información que el lector necesita.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** Why is confidence a word rather than a probability? Expected: the three words name the kind of support, and a number would hide which kind it was.
-- **Level 2:** A run of the same source compiled for the host agrees with the prediction. Is the claim about the x86-64 object observed? Expected: yes, with the limitation that a host build ran and the object did not; it is the strongest observation without an emulator.
-- **Level 2:** Which authority does a run under your own harness receive? Expected: `controlled-replay`, as opposed to `shipped-artifact` for a read of the file.
-- **Level 3:** The decompiler's signature says the function returns 16 bytes and takes a third parameter. Which word? Expected: the provider's inference; the dossier marks its return-type confidence low, and the record should say so.
+- **Nivel 1:** ¿Por qué la confianza es una palabra y no una probabilidad? Esperado: las tres palabras nombran el tipo de respaldo, y un número escondería cuál era.
+- **Nivel 2:** Una corrida del mismo código fuente compilado para el host coincide con la predicción. ¿El claim sobre el objeto x86-64 es observado? Esperado: sí, con la limitación de que un build del host corrió y el objeto no; es la observación más fuerte sin un emulador.
+- **Nivel 2:** ¿Qué autoridad recibe una corrida bajo tu propio harness? Esperado: `controlled-replay`, en oposición a `shipped-artifact` para una lectura del archivo.
+- **Nivel 3:** La firma del decompilador dice que la función regresa 16 bytes y toma un tercer parámetro. ¿Qué palabra? Esperado: la inferencia del provider; el dossier marca su confianza de tipo de retorno como baja, y el registro debería decirlo.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "It is observed because a tool produced it." The tool's text is observed; the behaviour it describes is derived or inferred.
-- "Give it a confidence of ninety percent." Confidence is a category with three values, not a number.
-- "The expression is a decompiler bug." It is correct and unreadable; two spellings of one bit cancel, and the instruction says it in two bytes.
+- "Es observado porque una herramienta lo produjo." El texto de la herramienta es observado; el comportamiento que describe es derived o inferred.
+- "Dale una confianza de noventa por ciento." La confianza es una categoría con tres valores, no un número.
+- "La expresión es un bug del decompilador." Es correcta e ilegible; dos escrituras de un bit se cancelan, y la instrucción lo dice en dos bytes.
 
-## Taught in
+## Enseñado en
 
-The [evidence lesson](../../../phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns/) builds a ledger with the three words and five authorities, and the [evidence record section](../../../manuals/reverse-engineering-101/sections/5-1-the-evidence-record.md) shows the fields on a recorded dossier.
+La [lección de evidencia](../../../phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns/) construye un ledger con las tres palabras y cinco autoridades, y la [sección del registro de evidencia](../../../manuals/reverse-engineering-101/sections/5-1-the-evidence-record.md) muestra los campos en un dossier grabado.

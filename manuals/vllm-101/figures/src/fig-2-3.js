@@ -4,18 +4,18 @@ const { figure } = require('../../../_shared/figkit.js');
 
 module.exports = figure('fig-2-3', {
   height: 252,
-  title: 'On a DGX Spark, vLLM takes a share of one memory pool',
-  desc: 'The GB10 reports 121.7 GiB in total. With a fraction of 0.75, vLLM takes 91.3 GiB: 56.93 GiB of weights, 31.32 GiB of KV cache, and about 3 GiB for the startup profile and the CUDA graphs. The other 30.4 GiB stays with the operating system, the page cache, and other programs.',
+  title: 'En un DGX Spark, vLLM toma una porción de un pool de memoria',
+  desc: 'El GB10 reporta 121.7 GiB en total. Con una fracción de 0.75, vLLM toma 91.3 GiB: 56.93 GiB de pesos, 31.32 GiB de KV cache y unos 3 GiB para el perfil de arranque y los CUDA graphs. Los otros 30.4 GiB quedan para el sistema operativo, el page cache y otros programas.',
 }, f => {
   const total = 121.7;
   const scale = 600 / total;
   const parts = [
-    { gib: 56.93, hue: 'violet', label: 'weights', value: '56.93 GiB' },
+    { gib: 56.93, hue: 'violet', label: 'pesos', value: '56.93 GiB' },
     { gib: 31.32, hue: 'green', label: 'KV cache', value: '31.32 GiB' },
-    { gib: 3.05, hue: 'amber', label: 'profile and graphs', value: 'about 3 GiB' },
-    { gib: 30.4, hue: 'grey', label: 'operating system, page cache, other programs', value: '30.4 GiB' },
+    { gib: 3.05, hue: 'amber', label: 'perfil y graphs', value: 'unos 3 GiB' },
+    { gib: 30.4, hue: 'grey', label: 'sistema operativo, page cache, otros programas', value: '30.4 GiB' },
   ];
-  f.kicker(20, 18, 'one 121.7 GiB pool, CPU and GPU together');
+  f.kicker(20, 18, 'un pool de 121.7 GiB, CPU y GPU juntos');
   let x = 20;
   const spans = parts.map(p => { const w = p.gib * scale; const span = { x, w }; x += w; return span; });
   parts.forEach((p, i) => f.rect(spans[i].x, 30, spans[i].w - (i < 3 ? 2 : 0), 46, { hue: p.hue, dash: p.hue === 'grey' ? 'dashed' : undefined }));

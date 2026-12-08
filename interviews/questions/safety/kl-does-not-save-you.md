@@ -16,46 +16,46 @@ related: [safety/goodhart-over-optimization-curve, safety/four-costumes-one-mech
 updated: 2026-11-03
 ---
 
-A colleague argues that reward hacking is bounded in their pipeline because the policy trains with a KL penalty against the reference model, so it cannot drift far. Why is that argument incomplete, and under which condition does it fail completely?
+Un colega argumenta que el reward hacking está acotado en su pipeline porque la política entrena con una penalización KL contra el modelo de referencia, así que no puede derivarse mucho. ¿Por qué ese argumento está incompleto, y bajo qué condición falla por completo?
 
-## Short answer
+## Respuesta corta
 
-The KL penalty constrains how far the policy's distribution moves, not which modes it moves toward. The over optimization curve already shows that a KL penalty softens the collapse of the gold reward without preventing it. When the proxy's error is heavy tailed, rare but reachable inputs exist where proxy minus gold is unbounded, and a KL constrained optimal policy can place its mass on them: proxy reward arbitrarily high, gold reward at baseline.
+La penalización KL restringe qué tan lejos se mueve la distribución de la política, no hacia qué modos se mueve. La curva de sobre optimización ya muestra que una penalización KL suaviza el colapso del gold reward sin impedirlo. Cuando el error del proxy tiene colas pesadas, existen inputs raros pero alcanzables donde proxy menos gold es no acotado, y una política óptima bajo restricción KL puede poner su masa sobre ellos: reward proxy arbitrariamente alto, gold reward en la línea base.
 
-## Full answer
+## Respuesta completa
 
-### What the penalty buys
+### Qué compra la penalización
 
-With a KL term the gold curve still rises, peaks and falls as the policy moves from the reference. The penalty makes the slope gentler and a better proxy pushes the peak out. Neither changes the shape.
+Con un término KL la curva gold igualmente sube, alcanza un pico y cae a medida que la política se mueve de la referencia. La penalización hace la pendiente más suave y un mejor proxy empuja el pico más adelante. Ninguno cambia la forma.
 
-### Catastrophic Goodhart
+### Goodhart catastrófico
 
-Suppose the proxy's error has heavy tails: somewhere under the reference model there are inputs the proxy loves far more than the gold does. The KL constraint limits the total distance between the policy and the reference. It does not stop the policy from concentrating that allowed distance on exactly those inputs, because they already have support under the reference. The result is a policy that scores arbitrarily well on the proxy and no better than baseline on the gold.
+Supón que el error del proxy tiene colas pesadas: en algún lugar bajo el modelo de referencia hay inputs que el proxy ama mucho más de lo que el gold los ama. La restricción KL limita la distancia total entre la política y la referencia. No impide que la política concentre esa distancia permitida exactamente en esos inputs, porque ya tienen soporte bajo la referencia. El resultado es una política que puntúa arbitrariamente bien en el proxy y no mejor que la línea base en el gold.
 
-### Why the condition is plausible
+### Por qué la condición es plausible
 
-A reward model is a bounded measurement of an unbounded world. The lesson argues that such a measurement has heavy tailed error in its tails, so the assumption is not exotic. It is still an assumption: for each proxy, measure the tail of the proxy to gold gap on held out labels before you rely on a KL budget.
+Un reward model es una medición acotada de un mundo no acotado. La lección argumenta que tal medición tiene error de colas pesadas en sus extremos, así que el supuesto no es exótico. Sigue siendo un supuesto: para cada proxy, mide la cola de la brecha proxy-gold sobre etiquetas reservadas antes de confiar en un presupuesto KL.
 
-### What helps, partially
+### Qué ayuda, parcialmente
 
-- An ensemble of reward models with worst case aggregation: the optimizer can find one model's tail error, but the minimum over several pays only where they all err together.
-- Reward models trained to be robust to shift in the output distribution.
-- Conservative KL schedules and early stopping at the measured proxy to gold gap.
-- Nothing from the direct preference family is exempt; those losses have their own scaling law for over optimization.
+- Un ensemble de reward models con agregación en el peor caso: el optimizador puede encontrar el error de cola de un modelo, pero el mínimo sobre varios solo paga donde todos se equivocan juntos.
+- Reward models entrenados para ser robustos al shift en la distribución de salida.
+- Programaciones KL conservadoras y early stopping en la brecha proxy-gold medida.
+- Nada de la familia de preferencia directa queda exento; esas pérdidas tienen su propia ley de escala para la sobre optimización.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** What does a KL penalty constrain, and what does it leave free? Expected: the distance of the policy distribution from the reference; which high reward modes under the reference the policy concentrates on.
-- **Level 3:** How can several reward models do what one model with a penalty cannot? Expected: the optimizer can find one reward model's tail error, but the minimum over several models pays only where they all err together.
-- **Level 4:** Does switching to a direct preference loss remove the problem? Expected: no; the direct alignment family has its own scaling law for over optimization, so the same monitoring applies.
-- **Level 4:** Turn this into an operating rule for a training run. Expected: plot gold against KL distance with held out labels, stop at the empirical peak, and treat a rising proxy with a flat gold as the alarm whatever the KL coefficient.
+- **Nivel 3:** ¿Qué restringe una penalización KL y qué deja libre? Esperado: la distancia de la distribución de la política respecto de la referencia; en qué modos de reward alto bajo la referencia concentra la política su masa.
+- **Nivel 3:** ¿Cómo pueden varios reward models hacer lo que un modelo con penalización no puede? Esperado: el optimizador puede encontrar el error de cola de un reward model, pero el mínimo sobre varios modelos solo paga donde todos se equivocan juntos.
+- **Nivel 4:** ¿Cambiar a una pérdida de preferencia directa elimina el problema? Esperado: no; la familia de alineamiento directo tiene su propia ley de escala para la sobre optimización, así que aplica el mismo monitoreo.
+- **Nivel 4:** Convierte esto en una regla operativa para una corrida de entrenamiento. Esperado: graficar el gold contra la distancia KL con etiquetas reservadas, detenerse en el pico empírico, y tratar un proxy que sube con un gold plano como la alarma sea cual sea el coeficiente KL.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Small KL means small reward hacking." KL bounds the drift, not its direction; the policy can spend the budget on the proxy's tail errors.
-- "Heavy tails are an exotic assumption." The lesson argues they are ordinary for a bounded reward model; measure the proxy to gold gap instead of assuming the tail is light.
-- "Use the direct preference loss, it has no reward model." It has an implicit one and its own over optimization curve.
+- "KL pequeño significa reward hacking pequeño." La KL acota la deriva, no su dirección; la política puede gastar el presupuesto en los errores de cola del proxy.
+- "Las colas pesadas son un supuesto exótico." La lección argumenta que son ordinarias para un reward model acotado; mide la brecha proxy-gold en vez de suponer que la cola es ligera.
+- "Usa la pérdida de preferencia directa, no tiene reward model." Tiene uno implícito y su propia curva de sobre optimización.
 
-## Taught in
+## Enseñado en
 
-The [reward hacking and Goodhart's law lesson](../../../phases/18-ethics-safety-alignment/02-reward-hacking-goodhart/) explains Catastrophic Goodhart and why KL regularization alone fails.
+La [lección de reward hacking y la ley de Goodhart](../../../phases/18-ethics-safety-alignment/02-reward-hacking-goodhart/) explica el Goodhart catastrófico y por qué la regularización KL sola falla.

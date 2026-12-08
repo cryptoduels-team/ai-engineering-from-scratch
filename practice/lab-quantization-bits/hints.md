@@ -1,15 +1,15 @@
 ## Hint 1
 
-`np.max(np.abs(tensor), axis=1, keepdims=True)` gives the largest magnitude of each row with shape `(rows, 1)`. It broadcasts against the matrix.
+`np.max(np.abs(tensor), axis=1, keepdims=True)` da la magnitud más grande de cada fila con forma `(rows, 1)`. Se difunde contra la matriz.
 
 ## Hint 2
 
-Use `np.where(abs_max > 0, abs_max / qmax, 1.0)` so that a zero row never divides 0 by 0.
+Usa `np.where(abs_max > 0, abs_max / qmax, 1.0)` para que una fila de ceros nunca divida 0 entre 0.
 
 ## Hint 3
 
-In `dequantize`, reshape a 1D scale array to `(rows, 1)` before you multiply. A plain multiply broadcasts it along the columns.
+En `dequantize`, haz reshape de un arreglo de escala 1D a `(rows, 1)` antes de multiplicar. Una multiplicación simple lo difunde a lo largo de las columnas.
 
 ## Hint 4
 
-The outlier rows are only six of 64. With one scale for each row, the other 58 rows get a step set by their own weights, about ten times smaller than the step that the outlier sets.
+Las filas con valores atípicos son solo seis de 64. Con una escala para cada fila, las otras 58 filas obtienen un paso fijado por sus propios pesos, unas diez veces más pequeño que el paso que fija el valor atípico.

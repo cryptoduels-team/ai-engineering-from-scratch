@@ -1,49 +1,49 @@
-# Metrics
+# Métricas
 
-> These are the Prometheus series this manual reads, what each one measures, and the question each one answers in production.
+> Estas son las series de Prometheus que lee este manual, qué mide cada una, y la pregunta que cada una responde en producción.
 
-`--enable-metrics` turns on `/metrics`. Without the flag, the endpoint does not exist, and the default is off. Our default server exported 81 metric families with the prefix `sglang:` ([the metrics capture](manuals/sglang-101/capture/out/metrics.txt)). [Section 5.2](#s-the-metrics-endpoint) explains which ones to alert on. This table keeps the ones the manual uses.
+`--enable-metrics` activa `/metrics`. Sin el flag, el endpoint no existe, y el valor por defecto es off. Nuestro servidor por defecto exportó 81 familias de métricas con el prefijo `sglang:` ([la captura de métricas](manuals/sglang-101/capture/out/metrics.txt)). [La sección 5.2](#s-the-metrics-endpoint) explica sobre cuáles alertar. Esta tabla conserva las que usa el manual.
 
-## Latency
+## Latencia
 
-| Series | Type | Measures | The question it answers |
+| Serie | Tipo | Mide | La pregunta que responde |
 |---|---|---|---|
-| `sglang:time_to_first_token_seconds` | histogram | the time from arrival to the first output token | are users waiting before they see anything |
-| `sglang:inter_token_latency_seconds` | histogram | the time between two output tokens | does the stream stutter |
-| `sglang:request_time_per_output_token_seconds` | histogram | per request, the decode time divided by the output tokens after the first | is decode slow for each user |
-| `sglang:e2e_request_latency_seconds` | histogram | the time from arrival to the last token | how long does a full answer take |
-| `sglang:queue_time_seconds` | histogram | the time a request waits before its first prefill | is the scheduler holding requests back |
+| `sglang:time_to_first_token_seconds` | histograma | el tiempo desde la llegada hasta el primer token de salida | ¿esperan los usuarios antes de ver algo? |
+| `sglang:inter_token_latency_seconds` | histograma | el tiempo entre dos tokens de salida | ¿hay tirones en el stream? |
+| `sglang:request_time_per_output_token_seconds` | histograma | por petición, el tiempo de decode dividido entre los tokens de salida después del primero | ¿decode es lento para cada usuario? |
+| `sglang:e2e_request_latency_seconds` | histograma | el tiempo desde la llegada hasta el último token | ¿cuánto toma una respuesta completa? |
+| `sglang:queue_time_seconds` | histograma | el tiempo que espera una petición antes de su primer prefill | ¿el scheduler está reteniendo peticiones? |
 
-## Load and memory
+## Carga y memoria
 
-| Series | Type | Measures | The question it answers |
+| Serie | Tipo | Mide | La pregunta que responde |
 |---|---|---|---|
-| `sglang:num_running_reqs` | gauge | requests in the running batch | how much work is on the GPU now |
-| `sglang:num_queue_reqs` | gauge | requests in the waiting queue | is admission the bottleneck |
-| `sglang:token_usage` | gauge | the fraction of pool slots in use | how close the pool is to full |
-| `sglang:num_retracted_reqs` | gauge | requests the scheduler moved back to the queue in the last log interval | did the admission forecast fail just now |
-| `sglang:num_retracted_requests_total` | counter | requests the scheduler moved back to the queue since start | how often does the admission forecast fail |
-| `sglang:max_total_num_tokens` | gauge | the size of the KV pool in tokens | what did startup sizing decide |
-| `sglang:kv_cache_memory_usage_gb` | gauge | memory used by the KV pools | how much memory the cache holds |
-| `sglang:gen_throughput` | gauge | output tokens per second in the last interval | is the server producing tokens |
-| `sglang:scheduler_idle_seconds_total` | counter | time with no runnable or queued work | is the server underused |
+| `sglang:num_running_reqs` | gauge | peticiones en el lote corriendo | cuánto trabajo hay en la GPU ahora |
+| `sglang:num_queue_reqs` | gauge | peticiones en la cola de espera | ¿la admisión es el cuello de botella? |
+| `sglang:token_usage` | gauge | la fracción de slots del pool en uso | qué tan cerca está el pool de llenarse |
+| `sglang:num_retracted_reqs` | gauge | peticiones que el scheduler movió de vuelta a la cola en el último intervalo de log | ¿falló la previsión de admisión hace momento? |
+| `sglang:num_retracted_requests_total` | counter | peticiones que el scheduler movió de vuelta a la cola desde el inicio | ¿cada cuánto falla la previsión de admisión? |
+| `sglang:max_total_num_tokens` | gauge | el tamaño del pool KV en tokens | qué decidió el dimensionamiento de arranque |
+| `sglang:kv_cache_memory_usage_gb` | gauge | memoria usada por los pools KV | cuánta memoria guarda la caché |
+| `sglang:gen_throughput` | gauge | tokens de salida por segundo en el último intervalo | ¿el servidor está produciendo tokens? |
+| `sglang:scheduler_idle_seconds_total` | counter | tiempo sin trabajo ejecutable o en cola | ¿el servidor está subutilizado? |
 
-## Cache and tokens
+## Caché y tokens
 
-| Series | Type | Measures | The question it answers |
+| Serie | Tipo | Mide | La pregunta que responde |
 |---|---|---|---|
-| `sglang:cache_hit_rate` | gauge | the prefix cache hit rate | are prompts reusing the cache |
-| `sglang:cached_tokens_total` | counter | cached prompt tokens, by source: device, host, or storage | which cache tier served the hits |
-| `sglang:prompt_tokens_total` | counter | prefill tokens processed | how much prompt work arrived |
-| `sglang:uncached_prompt_tokens_histogram` | histogram | prompt tokens that needed compute | how much prompt work was new |
-| `sglang:generation_tokens_total` | counter | output tokens produced | how much decode work was done |
-| `sglang:num_requests_total` | counter | finished requests | how many requests were served |
-| `sglang:num_paused_reqs` | gauge | requests paused for a weight update | is an RL trainer pausing the server |
+| `sglang:cache_hit_rate` | gauge | la tasa de aciertos de la caché de prefijos | ¿los prompts están reutilizando la caché? |
+| `sglang:cached_tokens_total` | counter | tokens de prompt en caché, por fuente: device, host, o storage | qué nivel de caché sirvió los aciertos |
+| `sglang:prompt_tokens_total` | counter | tokens de prefill procesados | cuánto trabajo de prompt llegó |
+| `sglang:uncached_prompt_tokens_histogram` | histograma | tokens de prompt que necesitaron cómputo | cuánto trabajo de prompt fue nuevo |
+| `sglang:generation_tokens_total` | counter | tokens de salida producidos | cuánto trabajo de decode se hizo |
+| `sglang:num_requests_total` | counter | peticiones terminadas | cuántas peticiones fueron servidas |
+| `sglang:num_paused_reqs` | gauge | peticiones pausadas por una actualización de pesos | ¿un entrenador de RL está pausando el servidor? |
 
-## What our runs recorded
+## Lo que registraron nuestros runs
 
-After the shared-prefix benchmark, [the default server](manuals/sglang-101/capture/out/metrics.txt) reported `sglang:cache_hit_rate` 0.94. [The server with `--disable-radix-cache`](manuals/sglang-101/capture/out/no-radix-cache-metrics.txt) reported 0.0 for the same benchmark. The gauge covers a recent window.
+Después del benchmark de prefijo compartido, [el servidor por defecto](manuals/sglang-101/capture/out/metrics.txt) reportó `sglang:cache_hit_rate` 0.94. [El servidor con `--disable-radix-cache`](manuals/sglang-101/capture/out/no-radix-cache-metrics.txt) reportó 0.0 para el mismo benchmark. El gauge cubre una ventana reciente.
 
-The counters cover the whole life of each server, and the two servers ran different sets of benchmarks before the scrape. The default server counted 286,134 prompt tokens, 286,102 streamed plus 32. Of those, 182,079 came from the cache, a lifetime ratio of 0.64. Each counter appears once per label set, so sum the rows before you divide.
+Los contadores cubren toda la vida de cada servidor, y los dos servidores corrieron conjuntos distintos de benchmarks antes del scrape. El servidor por defecto contó 286,134 tokens de prompt, 286,102 en streaming más 32. De esos, 182,079 vinieron de la caché, una razón de por vida de 0.64. Cada contador aparece una vez por conjunto de labels, así que suma las filas antes de dividir.
 
 Sources: python/sglang/srt/observability/ at v0.5.22; capture/out/metrics.txt, no-radix-cache-metrics.txt, small-pool-metrics.txt.

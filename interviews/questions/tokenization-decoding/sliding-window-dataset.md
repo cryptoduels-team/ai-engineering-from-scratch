@@ -16,7 +16,7 @@ related: [tokenization-decoding/read-the-decoder-round-trip]
 updated: 2026-11-03
 ---
 
-Read this dataset code from the lesson. `ids` is the whole corpus as one tensor of token ids.
+Lee este código de dataset de la lección. `ids` es todo el corpus como un tensor de ids de tokens.
 
 ```python
 @staticmethod
@@ -33,62 +33,62 @@ def __getitem__(self, index):
     return window[:-1].clone(), window[1:].clone()
 ```
 
-Why does each window need one more id than the context length, how does the count change when you halve the stride, and what does the loader do to make two runs see the same order?
+¿Por qué cada ventana necesita un id más que la longitud de contexto, cómo cambia el conteo cuando reduce el stride a la mitad, y qué hace el loader para que dos corridas vean el mismo orden?
 
-## Short answer
+## Respuesta corta
 
-The target is the input shifted left by one, so an example of T input ids needs T plus 1 ids, and the count is 1 plus the floor of (N minus T minus 1) over the stride, or zero when the stream is too short. Halving the stride from T to T over 2 gives about twice the examples with half of each window shared with its neighbor, and a stride of 1 multiplies the count by about T. The loader seeds a generator with the base seed plus the epoch index, so the shuffle is the same on every restart and each epoch gets a new shuffle.
+El target es el input desplazado a la izquierda por uno, así que un ejemplo de T ids de input necesita T más 1 ids, y el conteo es 1 más el piso de (N menos T menos 1) sobre el stride, o cero cuando el stream es muy corto. Reducir el stride de T a T sobre 2 da unos dos veces los ejemplos con la mitad de cada ventana compartida con su vecina, y un stride de 1 multiplica el conteo por unas T veces. El loader siembra un generador con la seed base más el índice de epoch, de modo que el shuffle es el mismo en cada reinicio y cada epoch recibe un shuffle nuevo.
 
-## Full answer
+## Respuesta completa
 
-### The shape contract
+### El contrato de forma
 
-A causal language model consumes `(B, T)` input ids and `(B, T)` target ids where the target at position t is the input at t plus 1. One slice of T plus 1 ids gives both tensors from the same memory, which makes the shift mistake impossible: `window[:-1]` and `window[1:]`.
+Un modelo de lenguaje causal consume ids de input `(B, T)` e ids de target `(B, T)` donde el target en la posición t es el input en t más 1. Un slice de T más 1 ids da ambos tensors desde la misma memoria, lo cual hace imposible el error de shift: `window[:-1]` y `window[1:]`.
 
-### The count
+### El conteo
 
 ```text
 examples = max(0, 1 + (N - (T + 1)) // S)
 ```
 
-The last window is dropped when it cannot fill T plus 1 ids. Padding it is valid too, but it complicates the loss mask, so the lesson drops.
+La última ventana se descarta cuando no puede llenar T más 1 ids. Rellenarla con padding también es válido, pero complica la máscara de pérdida, así que la lección la suelta.
 
-### Stride against redundancy
+### Stride contra redundancia
 
-| Stride | Overlap | Examples |
+| Stride | Solapamiento | Ejemplos |
 |---|---|---|
-| T | none | about N over T |
-| T over 2 | half of each window | about twice as many |
-| 1 | almost all | about T times as many |
+| T | ninguno | ~N sobre T |
+| T sobre 2 | la mitad de cada ventana | ~dos veces tantos |
+| 1 | casi todos | ~T veces tantos |
 
-More overlap moves the window boundaries around, so the model sees more distinct predict-next-token tasks per epoch, at the price of more compute per epoch. Most pretraining runs use a stride equal to the context length because the corpus is already larger than one epoch can cover.
+Más solapamiento mueve las fronteras de la ventana alrededor, de modo que el modelo ve más tareas distintas de predecir-el-siguiente-token por epoch, al precio de más cómputo por epoch. La mayoría de las corridas de pre-entrenamiento usan un stride igual a la longitud de contexto porque el corpus ya es más grande de lo que un epoch puede cubrir.
 
-### Memory
+### Memoria
 
-The dataset stores one copy of the id stream and computes each window's start on the fly, so the memory cost does not grow with the number of examples the stride creates.
+El dataset guarda una copia del stream de ids y computa el inicio de cada ventana sobre la marcha, así que el costo de memoria no crece con el número de ejemplos que el stride crea.
 
-### Determinism
+### Determinismo
 
 ```python
 generator = torch.Generator()
 generator.manual_seed(base_seed + epoch)
 ```
 
-The same base seed gives the same order in every epoch of every run, and the epoch index gives each epoch a new shuffle. Without this, two runs that differ in one hyperparameter also differ in data order, and the loss curves diverge for reasons unrelated to the change.
+La misma seed base da el mismo orden en cada epoch de cada corrida, y el índice de epoch le da a cada epoch un shuffle nuevo. Sin esto, dos corridas que difieren en un hiperparámetro también difieren en orden de datos, y las curvas de pérdida divergen por razones ajenas al cambio.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why not pad the last window instead of dropping it? Expected: padding needs a loss mask so the pad positions do not count; dropping keeps the loss simple.
-- **Level 3:** Why seed per epoch and not once per run? Expected: a generator seeded once and advanced across epochs is also reproducible, but epoch k's order then depends on replaying every earlier epoch; seeding with the base seed plus the epoch index builds epoch k's order directly, which a resumed run needs.
-- **Level 3:** What does a stride of 1 cost and buy? Expected: about T times the compute per epoch and heavy redundancy, against maximum boundary diversity.
-- **Level 4:** You split the id stream into train and validation after windowing. What goes wrong? Expected: overlapping windows straddle the split, so validation text appears in training; split the stream first, then window each part.
+- **Nivel 2:** ¿Por qué no rellenar la última ventana en vez de soltarla? Esperado: el padding necesita una máscara de pérdida para que las posiciones de pad no cuenten; soltarla mantiene la pérdida simple.
+- **Nivel 3:** ¿Por qué sembrar por epoch y no una vez por corrida? Esperado: un generador sembrado una vez y avanzado a través de los epochs también es reproducible, pero el orden del epoch k depende entonces de reproducir cada epoch anterior; sembrar con la seed base más el índice de epoch construye el orden del epoch k directamente, lo cual una corrida reanudada necesita.
+- **Nivel 3:** ¿Qué cuesta y qué compra un stride de 1? Esperado: ~T veces el cómputo por epoch y redundancia pesada, contra la máxima diversidad de fronteras.
+- **Nivel 4:** Divides el stream de ids en train y validación después de windowing. ¿Qué sale mal? Esperado: las ventanas solapadas cruzan el split, así que texto de validación aparece en entrenamiento; divide el stream primero, luego ventana cada parte.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The number of examples is N divided by T." That ignores the extra id per window and the stride; the formula has both.
-- "A fixed seed makes every epoch see the same order." The epoch index is added to the seed, so each epoch gets a new shuffle and each run is reproducible.
-- "The target is the same window as the input." It is the window shifted left by one; the same ids give both tensors from one slice.
+- "El número de ejemplos es N dividido T." Eso ignora el id extra por ventana y el stride; la fórmula tiene ambos.
+- "Una seed fija hace que cada epoch vea el mismo orden." El índice de epoch se suma a la seed, así que cada epoch recibe un shuffle nuevo y cada corrida es reproducible.
+- "El target es la misma ventana que el input." Es la ventana desplazada a la izquierda por uno; los mismos ids dan ambos tensors desde un slice.
 
-## Taught in
+## Enseñado en
 
-The [sliding-window dataset capstone](../../../phases/19-capstone-projects/31-tokenized-dataset-sliding-window/) gives the count formula, the shift-by-one slice and the seeded loader.
+El [capstone del dataset de ventana deslizante](../../../phases/19-capstone-projects/31-tokenized-dataset-sliding-window/) da la fórmula del conteo, el slice shift-by-one y el loader sembrado.

@@ -16,51 +16,51 @@ related: [agents/tests-passed-but-nothing-ran]
 updated: 2026-11-03
 ---
 
-You wrap every shell command that an agent runs so that the next turn can read what happened. What goes into the record, which field tells you whether the command worked, and what do you do when that field is empty?
+Envolves cada comando de shell que corre un agent para que el turno siguiente pueda leer qué pasó. ¿Qué entra en el registro, qué campo te dice si el comando funcionó, y qué haces cuando ese campo está vacío?
 
-## Short answer
+## Respuesta corta
 
-The record carries the exact command as argv, the tail of stdout and the tail of stderr as separate fields, the exit code, the duration, the start time, and a one-line note of what the agent expected. The exit code is the success signal, because text can say anything and the code cannot. If the runner fails before it captures an exit, the record carries a null exit and an error reason, and the loop must not advance on it.
+El registro lleva el comando exacto como argv, la cola de stdout y la cola de stderr como campos separados, el exit code, la duración, la hora de inicio, y una nota de una línea de lo que el agent esperaba. El exit code es la señal de éxito, porque el texto puede decir cualquier cosa y el código no. Si el runner falla antes de capturar un exit, el registro lleva un exit nulo y una razón de error, y el loop no debe avanzar sobre él.
 
-## Full answer
+## Respuesta completa
 
-### The fields
+### Los campos
 
-| Field | Why it is there |
+| Campo | Por qué está ahí |
 |---|---|
-| `command` | Exact argv, so no shell expansion surprise |
-| `stdout_tail` | The last lines of output, truncated the same way every time |
-| `stderr_tail` | The last lines of errors, kept apart from stdout |
-| `exit_code` | The one unambiguous success signal |
-| `duration_ms` | Shows slow probes and runaway processes |
-| `started_at` | A timestamp for replay |
-| `agent_note` | What the agent expected before it read the result |
+| `command` | El argv exacto, para que no haya sorpresa de expansión de shell |
+| `stdout_tail` | Las últimas líneas de output, truncadas siempre de la misma manera |
+| `stderr_tail` | Las últimas líneas de errores, mantenidas aparte de stdout |
+| `exit_code` | La única señal de éxito sin ambigüedad |
+| `duration_ms` | Muestra sondas lentas y procesos descontrolados |
+| `started_at` | Un timestamp para reproducción |
+| `agent_note` | Lo que el agent esperaba antes de leer el resultado |
 
-### Truncation that does not lose the error
+### Truncación que no pierde el error
 
-A large log destroys the loop. The runner keeps a fixed number of head lines and tail lines and inserts a marker that says how many lines it removed. The same output always gives the same record. Nothing is sampled, because the final error and the final summary live at the tail.
+Un log enorme destruye el loop. El runner mantiene una cantidad fija de líneas de cabeza y de cola, e inserta un marcador que dice cuántas líneas removió. El mismo output siempre da el mismo registro. Nada se muestrea, porque el error final y el resumen final viven en la cola.
 
-### Redact at write
+### Redacta al escribir
 
-A record of stdout can carry a secret. The runner strips bearer tokens, password assignments, API keys and known key formats before it appends the line. Redaction at read time is a mistake, because the file on disk is what an attacker reaches.
+Un registro de stdout puede llevar un secreto. El runner quita bearer tokens, asignaciones de password, API keys y formatos de clave conocidos antes de agregar la línea. Redactar al leer es un error, porque el archivo en disco es lo que alcanza un atacante.
 
-### Feedback is not telemetry
+### Feedback no es telemetría
 
-Telemetry is for operators reviewing runs across time. Feedback is for the next turn of this run. They share fields and live in different files with different retention.
+La telemetría es para operadores que revisan corridas a través del tiempo. El feedback es para el turno siguiente de esta corrida. Comparten campos y viven en archivos distintos con retención distinta.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** Why keep stderr separate from stdout? Expected: the failure summary often lands on one stream and progress on the other, and a merged tail can bury the summary.
-- **Level 2:** A command times out. What does the record say? Expected: a null exit code, an error field with the timeout, and whatever partial output was captured, and the loop refuses to advance.
-- **Level 2:** What is the agent note for? Expected: it records the prediction before the result, so a reviewer can see when the agent expected success and got a failure.
-- **Level 3:** A retry succeeds. How does the audit see the first failure? Expected: each record has a command id, and the retry carries the parent command id, so the chain is visible and the retry does not look like an independent success.
+- **Nivel 1:** ¿Por qué mantener stderr separado de stdout? Expected: el resumen de la falla a menudo aterriza en un stream y el progreso en el otro, y una cola mezclada puede enterrar el resumen.
+- **Nivel 2:** Un comando hace timeout. ¿Qué dice el registro? Expected: un exit code nulo, un campo de error con el timeout, y el output parcial que se haya capturado, y el loop se niega a avanzar.
+- **Nivel 2:** ¿Para qué serve la nota del agent? Expected: registra la predicción antes del resultado, para que un revisor pueda ver cuándo el agent esperaba éxito y obtuvo una falla.
+- **Nivel 3:** Un reintento tiene éxito. ¿Cómo ve la auditoría la primera falla? Expected: cada registro tiene un command id, y el reintento lleva el parent command id, así que la cadena es visible y el reintento no parece un éxito independiente.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Parse the output for the word error to detect failure." Output text varies by tool and language, and the exit code is the signal every command gives.
-- "Keep the whole output, because truncation can hide something." A huge record pushes the loop out of its token budget, and the deterministic tail keeps the lines that matter.
-- "Redact when a human opens the log." The file on disk is already the leak, so redaction has to happen before the append.
+- "Parsea el output buscando la palabra error para detectar la falla." El texto de output varía por herramienta y lenguaje, y el exit code es la señal que da todo comando.
+- "Guarda todo el output, porque la truncación puede esconder algo." Un registro enorme empuja al loop fuera de su presupuesto de tokens, y la cola determinista mantiene las líneas que importan.
+- "Redacta cuando un humano abre el log." El archivo en disco ya es la fuga, así que la redacción tiene que ocurrir antes del append.
 
-## Taught in
+## Enseñado en
 
-The [runtime feedback lesson](../../../phases/14-agent-engineering/37-runtime-feedback-loops/) builds the runner that writes this record.
+La [lección de runtime feedback](../../../phases/14-agent-engineering/37-runtime-feedback-loops/) construye el runner que escribe este registro.

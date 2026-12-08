@@ -8,18 +8,18 @@ function lane(f, y, label) {
 
 function step(f, x, y, n) {
   f.rect(x, y, 100, 22, { hue: 'plum' });
-  f.text(x + 50, y + 15, `step ${n}`, { size: 11, anchor: 'middle' });
+  f.text(x + 50, y + 15, `paso ${n}`, { size: 11, anchor: 'middle' });
 }
 
 module.exports = figure('fig-2-4', {
   height: 262,
-  title: 'The same three decode steps without and with overlap',
-  desc: 'Two timelines with a GPU lane and a CPU lane. Without overlap, each GPU step is followed by a hatched gap while the CPU processes its results, and three steps end at 500. With overlap, the GPU runs steps back to back while the CPU processes the previous step under the next one, and both lanes finish three steps at 420.',
+  title: 'Los mismos tres pasos de decode sin overlap y con overlap',
+  desc: 'Dos líneas de tiempo con un carril de GPU y uno de CPU. Sin overlap, cada paso de GPU va seguido de un hueco rayado mientras la CPU procesa sus resultados, y tres pasos terminan en 500. Con overlap, la GPU corre los pasos seguidos mientras la CPU procesa el paso anterior debajo del siguiente, y ambos carriles terminan tres pasos en 420.',
 }, f => {
-  f.kicker(80, 22, 'without overlap: event_loop_normal');
+  f.kicker(80, 22, 'sin overlap: event_loop_normal');
   lane(f, 32, 'GPU');
   lane(f, 64, 'CPU');
-  f.kicker(80, 140, 'with overlap: event_loop_overlap');
+  f.kicker(80, 140, 'con overlap: event_loop_overlap');
   lane(f, 150, 'GPU');
   lane(f, 182, 'CPU');
   f.arrow([80, 246], [600, 246], { style: 'call' });
@@ -33,8 +33,8 @@ module.exports = figure('fig-2-4', {
     if (i < 2) f.hatchRect(x + 100, 32, 40, 22);
   }
   f.beat(4);
-  f.text(510, 48, 'three steps by 500', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(200, 112, 'the GPU waits for the CPU', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(510, 48, 'tres pasos en 500', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(200, 112, 'la GPU espera a la CPU', { size: 11, serif: true, hue: 'ink-soft' });
 
   for (let i = 0; i < 3; i += 1) {
     f.beat(5 + i);
@@ -42,6 +42,6 @@ module.exports = figure('fig-2-4', {
     f.rect(180 + i * 100, 182, 40, 22, { hue: 'blue' });
   }
   f.beat(8);
-  f.text(430, 166, 'three steps by 420', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(200, 222, 'the CPU processes step N under step N+1', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(430, 166, 'tres pasos en 420', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(200, 222, 'la CPU procesa el paso N debajo del paso N+1', { size: 11, serif: true, hue: 'ink-soft' });
 });

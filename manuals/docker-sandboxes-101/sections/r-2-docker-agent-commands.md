@@ -1,103 +1,103 @@
-# docker-agent commands
+# comandos de docker-agent
 
-> Every command of docker-agent 1.149.0 in the four groups of its root help, every global flag, and every `serve` subcommand with its default listen address.
+> Cada comando de docker-agent 1.149.0 en los cuatro grupos de su help raíz, cada flag global y cada subcomando `serve` con su dirección de escucha por defecto.
 
-The root help of docker-agent 1.149.0 lists 19 commands in four groups: Core, Diagnose, Advanced, and Additional {{help-agent docker-agent}}. With subcommands, the vendored tree holds 47 pages. The binary is the Homebrew build. The Desktop plugin `docker agent` runs the same commands with a space in the name ([conflict C48](#s-ref-sources-and-the-conflicts-register)). The docs page `features/cli` is the only other reference, because `/reference/cli/docker/agent/` does not exist ([conflict C68](#s-ref-sources-and-the-conflicts-register)).
+El help raíz de docker-agent 1.149.0 lista 19 comandos en cuatro grupos: Core, Diagnose, Advanced y Additional {{help-agent docker-agent}}. Con subcomandos, el árbol vendorizado guarda 47 páginas. El binario es el build de Homebrew. El plugin de Desktop `docker agent` ejecuta los mismos comandos con un espacio en el nombre ([el conflicto C48](#s-ref-sources-and-the-conflicts-register)). La página de docs `features/cli` es la única otra referencia, porque `/reference/cli/docker/agent/` no existe ([el conflicto C68](#s-ref-sources-and-the-conflicts-register)).
 
-## Global flags
+## Flags globales
 
-Every command accepts these flags {{help-agent docker-agent}}.
+Cada comando acepta estas flags {{help-agent docker-agent}}.
 
-| Flag | Default | Meaning |
+| Flag | Defecto | Significado |
 |---|---|---|
-| `--cache-dir` | `~/Library/Caches/cagent` on macOS | Override the cache directory |
-| `--config-dir` | `~/.config/cagent` | Override the config directory. The docs add that `DOCKER_AGENT_CONFIG_DIR` and the legacy `CAGENT_CONFIG_DIR` set the same path {{docs-agent features/cli}} |
-| `--data-dir` | `~/.cagent`, or `DOCKER_AGENT_DATA_DIR` | Override the data directory, which holds `session.db`, worktrees, and plans {{docs-agent features/cli}} |
-| `-d, --debug` | off | Enable debug logging |
-| `--log-file` | `~/.cagent/cagent.debug.log` | Path of the debug log, used only with `--debug` |
-| `-o, --otel` | off | Enable OpenTelemetry tracing |
-| `-h, --help` | none | Print the help of the command |
+| `--cache-dir` | `~/Library/Caches/cagent` en macOS | Sobrescribe el directorio de caché |
+| `--config-dir` | `~/.config/cagent` | Sobrescribe el directorio de config. Las docs agregan que `DOCKER_AGENT_CONFIG_DIR` y el heredado `CAGENT_CONFIG_DIR` fijan la misma ruta {{docs-agent features/cli}} |
+| `--data-dir` | `~/.cagent`, o `DOCKER_AGENT_DATA_DIR` | Sobrescribe el directorio de datos, que guarda `session.db`, worktrees y planes {{docs-agent features/cli}} |
+| `-d, --debug` | desactivado | Activa el logging de debug |
+| `--log-file` | `~/.cagent/cagent.debug.log` | Ruta del log de debug, usada solo con `--debug` |
+| `-o, --otel` | desactivado | Activa el tracing de OpenTelemetry |
+| `-h, --help` | ninguna | Imprime el help del comando |
 
-## Core commands
+## Comandos Core
 
-| Command | Purpose | Flags that matter | Needs | Section |
+| Comando | Propósito | Flags que importan | Necesita | Sección |
 |---|---|---|---|---|
-| `getting-started` | Learn docker agent with a hands-on interactive tour {{help-agent docker-agent}} | none. The tree has no page for it ([conflict C75](#s-ref-sources-and-the-conflicts-register)). The docs describe a two minute skippable tour, also reachable as `docker agent tour` {{docs-agent features/cli}} | an interactive terminal | [§5.1](#s-docker-agent-run-new-and-doctor) |
-| `run [<agent-file>\|<registry-ref>] [message]...` | Run an agent from a file, a registry reference, an alias, or the built-in default {{help-agent docker-agent run}} | see the table below | a model with a credential, Docker Model Runner, or `--fake` | [§5.1](#s-docker-agent-run-new-and-doctor) |
-| `setup` | Set up a model through one of four paths: a built-in provider, Docker Model Runner, a custom OpenAI-compatible endpoint, or the Claude Code harness {{help-agent docker-agent setup}} | none | a terminal. The provider path writes `~/.config/cagent/.env` | [§5.1](#s-docker-agent-run-new-and-doctor) |
-| `share push <agent-file> <registry-ref>` | Push an agent file to an OCI registry, in clear, with an optional signature or MAC in the annotations {{help-agent docker-agent share push}} | `--key` (PEM, OpenSSH, or a 16 byte secret, or `DOCKER_AGENT_ENCRYPT_KEY`), `--encrypt` | registry access | [§6.4](#s-share-push-and-share-pull) |
-| `share pull <registry-ref>` | Pull an agent file and, with a key, verify or decrypt it {{help-agent docker-agent share pull}} | `--key`, `--force` | registry access | [§6.4](#s-share-push-and-share-pull) |
+| `getting-started` | Aprende docker agent con un tour interactivo práctico {{help-agent docker-agent}} | ninguna. El árbol no tiene página para él ([el conflicto C75](#s-ref-sources-and-the-conflicts-register)). Las docs describen un tour de dos minutos que se puede saltar, alcanzable también como `docker agent tour` {{docs-agent features/cli}} | un terminal interactivo | [§5.1](#s-docker-agent-run-new-and-doctor) |
+| `run [<agent-file>\|<registry-ref>] [message]...` | Ejecuta un agente desde un archivo, una referencia de registry, un alias o el defecto integrado {{help-agent docker-agent run}} | mira la tabla de abajo | un modelo con una credencial, Docker Model Runner o `--fake` | [§5.1](#s-docker-agent-run-new-and-doctor) |
+| `setup` | Configura un modelo por una de cuatro vías: un provider integrado, Docker Model Runner, un endpoint personalizado compatible con OpenAI o el harness de Claude Code {{help-agent docker-agent setup}} | ninguna | un terminal. La vía del provider escribe `~/.config/cagent/.env` | [§5.1](#s-docker-agent-run-new-and-doctor) |
+| `share push <agent-file> <registry-ref>` | Empuja un agent file a un registry OCI, en claro, con una firma o MAC opcional en las anotaciones {{help-agent docker-agent share push}} | `--key` (PEM, OpenSSH o un secreto de 16 bytes, o `DOCKER_AGENT_ENCRYPT_KEY`), `--encrypt` | acceso al registry | [§6.4](#s-share-push-and-share-pull) |
+| `share pull <registry-ref>` | Trae un agent file y, con una clave, lo verifica o lo descifra {{help-agent docker-agent share pull}} | `--key`, `--force` | acceso al registry | [§6.4](#s-share-push-and-share-pull) |
 
-## The flags of run
+## Las flags de run
 
-The `run` page lists 54 flags {{help-agent docker-agent run}}. This table groups the ones the manual uses, with their defaults.
+La página de `run` lista 54 flags {{help-agent docker-agent run}}. Esta tabla agrupa las que usa el manual, con sus valores por defecto.
 
-| Group | Flags |
+| Grupo | Flags |
 |---|---|
-| Agent and input | `-a, --agent` (the team's first agent), `--agent-picker [refs]`, `--prompt-file` (repeatable), `--attach <image>`, `-` reads the message from stdin |
-| Output | `--exec` (no TUI), `--last` (only the final answer, needs `--exec`), `--json` (NDJSON events), `--hide-tool-calls`, `--hide-tool-results`, `--on-event <type>=<cmd>` |
-| Approval | `--safety strict\|balanced\|restricted\|autonomous`, `--yolo` (same as `--safety autonomous`, [conflict C59](#s-ref-sources-and-the-conflicts-register)) |
-| Model | `--model [agent=]provider/model` (repeatable), `--models-gateway`, `--dry-run` |
-| Session | `--session <id or -1>`, `-s, --session-db` (default `<data-dir>/session.db`), `--session-read-only`, `--working-dir` |
-| Record and replay | `--record [path]` (a cassette plus a TUI e2e test), `--fake <path>`, `--fake-stream [15]` ms between chunks |
-| Sandbox | `--sandbox`, `--sbx` (default `true`, and `--sbx=false` forces the removed `docker sandbox` plugin, [conflict C60](#s-ref-sources-and-the-conflicts-register)), `--template` (default `docker/docker-agent-sbx-templates:latest`), `--sandbox-kit`, `--kit` (repeatable), `--kit-arg`, `--no-kit`, `--cloud` (implies `--sandbox`), `--sandbox-ttl` (default `1h0m0s`) |
-| Hooks | `--hook-pre-tool-use`, `--hook-post-tool-use`, `--hook-session-start`, `--hook-session-end`, `--hook-on-user-input`, `--hook-stop`, all repeatable |
-| Config | `--flavor` (repeatable, applied in order), `--env-from-file`, `--code-mode-tools`, `--mcp-oauth-redirect-uri`, `--remote <addr>` |
-| Worktree | `-w, --worktree [name]` (default `auto`), `--worktree-base <ref>`, `--worktree-pr <number or URL>` (needs the GitHub CLI) |
-| TUI | `--lean`, `--sidebar` (default `true`), `--theme`, `--app-name`, `--disable-commands` |
+| Agente y entrada | `-a, --agent` (el primer agente del equipo), `--agent-picker [refs]`, `--prompt-file` (repetible), `--attach <image>`, `-` lee el mensaje de stdin |
+| Salida | `--exec` (sin TUI), `--last` (solo la respuesta final, necesita `--exec`), `--json` (eventos NDJSON), `--hide-tool-calls`, `--hide-tool-results`, `--on-event <type>=<cmd>` |
+| Aprobación | `--safety strict\|balanced\|restricted\|autonomous`, `--yolo` (igual que `--safety autonomous`, [el conflicto C59](#s-ref-sources-and-the-conflicts-register)) |
+| Modelo | `--model [agent=]provider/model` (repetible), `--models-gateway`, `--dry-run` |
+| Sesión | `--session <id or -1>`, `-s, --session-db` (defecto `<data-dir>/session.db`), `--session-read-only`, `--working-dir` |
+| Grabación y reproducción | `--record [path]` (un cassette más un test e2e de TUI), `--fake <path>`, `--fake-stream [15]` ms entre chunks |
+| Sandbox | `--sandbox`, `--sbx` (defecto `true`, y `--sbx=false` fuerza el plugin `docker sandbox` eliminado, [el conflicto C60](#s-ref-sources-and-the-conflicts-register)), `--template` (defecto `docker/docker-agent-sbx-templates:latest`), `--sandbox-kit`, `--kit` (repetible), `--kit-arg`, `--no-kit`, `--cloud` (implica `--sandbox`), `--sandbox-ttl` (defecto `1h0m0s`) |
+| Hooks | `--hook-pre-tool-use`, `--hook-post-tool-use`, `--hook-session-start`, `--hook-session-end`, `--hook-on-user-input`, `--hook-stop`, todas repetibles |
+| Config | `--flavor` (repetible, aplicadas en orden), `--env-from-file`, `--code-mode-tools`, `--mcp-oauth-redirect-uri`, `--remote <addr>` |
+| Worktree | `-w, --worktree [name]` (defecto `auto`), `--worktree-base <ref>`, `--worktree-pr <number or URL>` (necesita la CLI de GitHub) |
+| TUI | `--lean`, `--sidebar` (defecto `true`), `--theme`, `--app-name`, `--disable-commands` |
 
-## Diagnose commands
+## Comandos Diagnose
 
-| Command | Purpose | Flags that matter | Needs | Section |
+| Comando | Propósito | Flags que importan | Necesita | Sección |
 |---|---|---|---|---|
-| `doctor [agent-file]` | Report which providers have credentials, whether Docker Model Runner answers, and which model `auto` picks, and exit non-zero on an issue {{help-agent docker-agent doctor}} | `--json`, `--env-from-file`, `--models-gateway` | nothing. It runs `docker model status --json` to check the runner | [§5.1](#s-docker-agent-run-new-and-doctor) |
-| `models [list\|ls]` | List the models `--model` accepts, from the gateway `/v1/models` first, then from the providers with credentials {{help-agent docker-agent models}} | `-a, --all`, `-p, --provider`, `--format table\|json`, `--models-gateway` | nothing | [§5.1](#s-docker-agent-run-new-and-doctor) |
-| `toolsets` | List the 27 built-in toolset types {{help-agent docker-agent toolsets}} | `--format table\|json` | nothing | [§5.3](#s-toolsets-and-mcps) and [R.5](#s-ref-toolsets) |
+| `doctor [agent-file]` | Reporta qué providers tienen credenciales, si Docker Model Runner responde y qué modelo elige `auto`, y sale con cero distinto ante un problema {{help-agent docker-agent doctor}} | `--json`, `--env-from-file`, `--models-gateway` | nada. Ejecuta `docker model status --json` para comprobar el runner | [§5.1](#s-docker-agent-run-new-and-doctor) |
+| `models [list\|ls]` | Lista los modelos que acepta `--model`, primero desde el gateway `/v1/models`, y luego desde los providers con credenciales {{help-agent docker-agent models}} | `-a, --all`, `-p, --provider`, `--format table\|json`, `--models-gateway` | nada | [§5.1](#s-docker-agent-run-new-and-doctor) |
+| `toolsets` | Lista los 27 tipos de toolset integrados {{help-agent docker-agent toolsets}} | `--format table\|json` | nada | [§5.3](#s-toolsets-and-mcps) y [R.5](#s-ref-toolsets) |
 
-## Advanced commands
+## Comandos Advanced
 
-| Command | Purpose | Flags that matter | Needs | Section |
+| Comando | Propósito | Flags que importan | Necesita | Sección |
 |---|---|---|---|---|
-| `alias add <alias-name> <agent-path>` | Save a name for an agent file or registry reference with run options {{help-agent docker-agent alias add}} | `--yolo`, `--safety` (wins over `--yolo`), `--model`, `--hide-tool-results`, `--sandbox` | nothing | [§5.1](#s-docker-agent-run-new-and-doctor) |
-| `alias list\|ls`, `alias remove\|rm <alias-name>` | List or remove aliases {{help-agent docker-agent alias list}} | `--json` | nothing | [§5.1](#s-docker-agent-run-new-and-doctor) |
-| `board` | Open a Kanban TUI where each card runs an agent in a tmux session on its own git worktree {{help-agent docker-agent board}} | none | tmux, git, and projects in `~/.config/cagent/config.yaml` | none |
-| `debug auth` | Print the Docker token in use and where it came from {{help-agent docker-agent debug auth}} | `--json` | nothing | [R.6](#s-ref-providers-and-models) |
-| `debug config <agent-file> [flavor...]` | Print the canonical form of an agent file with the flavors applied {{help-agent docker-agent debug config}} | the `debug` group flags | nothing | [§5.2](#s-agents-models-and-providers) |
-| `debug oauth list\|login\|remove` | List stored OAuth tokens, log in to a remote MCP server, or remove a token {{help-agent docker-agent debug oauth}} | `--json` (list) | a browser for `login` | [§5.3](#s-toolsets-and-mcps) |
-| `debug skills <agent-file>` | Show the skills an agent discovers {{help-agent docker-agent debug skills}} | `--json` | nothing | [§4.5](#s-sbx-skills-add-and-skills-true) |
-| `debug title <agent-file> <question>` | Generate a session title from a question {{help-agent docker-agent debug title}} | `--model` | a model | [§5.6](#s-session-db-sessions-diff-and-eval) |
-| `debug tool <agent-file> <tool-name> [parameters-json]` | Call one tool directly, with real side effects and no model turn {{help-agent docker-agent debug tool}} | `-a, --agent`, `--json`, `--no-hook` | whatever the tool needs | [§5.3](#s-toolsets-and-mcps) |
-| `debug toolsets <agent-file>` | List the tools and parameter schemas of an agent {{help-agent docker-agent debug toolsets}} | `--json` | nothing | [§5.3](#s-toolsets-and-mcps) |
-| `eval <agent-file> [<eval-dir>]` | Replay saved sessions in containers and score them {{help-agent docker-agent eval}} | `-c, --concurrency` (default `10`), `--judge-model` (default `openai/gpt-5.6-terra`), `--judge-type llm\|evaluator` (default `llm`), `--agent-image` (default the pinned `docker/docker-agent:<version>`), `--base-image`, `--container-runtime` (default `docker`), `-e, --env`, `--keep-containers`, `--only`, `--output` (default `<eval-dir>/results`), `--repeat` (default `1`), `--baseline`, `--regression-tolerance` ([conflict C65](#s-ref-sources-and-the-conflicts-register)) | a container runtime and a judge model | [§5.6](#s-session-db-sessions-diff-and-eval) |
-| `new [description]` | Write a new agent file from a description {{help-agent docker-agent new}} | `--model` (anthropic, openai, google, dmr, or a custom provider, [conflict C66](#s-ref-sources-and-the-conflicts-register)), `--max-iterations` (default 20 for DMR, unlimited elsewhere) | a model | [§5.1](#s-docker-agent-run-new-and-doctor) |
-| `plans create\|delete\|export\|get\|list\|status\|update` | Edit the shared plans of the `plan` toolset from the host, with an optimistic lock {{help-agent docker-agent plans}} | `--file` (`-` is stdin), `--title`, `--author`, `--status`, `--expected-version` (exit code 3 on conflict), `--force`, `--output`, `--json` | nothing | [sub_agents, transfer_task, and background_agents](#s-sub-agents-transfer-task-and-background-agents) |
-| `sandbox allow <host>...` | Add hosts to the persistent allowlist of every later `--sandbox` run {{help-agent docker-agent sandbox allow}} | none | nothing | [§1.2](#s-docker-agent-run-sandbox-end-to-end) |
-| `sandbox deny\|remove\|rm <host>`, `sandbox list\|ls` | Remove a host, or list the allowlist {{help-agent docker-agent sandbox}} | none | nothing | [§1.2](#s-docker-agent-run-sandbox-end-to-end) |
-| `serve a2a\|acp\|api\|chat\|mcp` | Start an agent as a server {{help-agent docker-agent serve}} | see the table below | a model | [§6.1](#s-serve-api-and-serve-chat) to [§6.3](#s-serve-a2a) |
-| `sessions diff <session-a> <session-b>` | Report the first tool call where two recorded sessions differ {{help-agent docker-agent sessions diff}} | `--json`, `--fail-on-divergence`, `-s, --session-db` | nothing | [§5.6](#s-session-db-sessions-diff-and-eval) |
+| `alias add <alias-name> <agent-path>` | Guarda un nombre para un agent file o una referencia de registry con opciones de run {{help-agent docker-agent alias add}} | `--yolo`, `--safety` (gana sobre `--yolo`), `--model`, `--hide-tool-results`, `--sandbox` | nada | [§5.1](#s-docker-agent-run-new-and-doctor) |
+| `alias list\|ls`, `alias remove\|rm <alias-name>` | Lista o elimina aliases {{help-agent docker-agent alias list}} | `--json` | nada | [§5.1](#s-docker-agent-run-new-and-doctor) |
+| `board` | Abre un TUI Kanban donde cada tarjeta ejecuta un agente en una sesión tmux sobre su propio worktree de git {{help-agent docker-agent board}} | ninguna | tmux, git y proyectos en `~/.config/cagent/config.yaml` | ninguna |
+| `debug auth` | Imprime el token de Docker en uso y de dónde vino {{help-agent docker-agent debug auth}} | `--json` | nada | [R.6](#s-ref-providers-and-models) |
+| `debug config <agent-file> [flavor...]` | Imprime la forma canónica de un agent file con los flavors aplicados {{help-agent docker-agent debug config}} | las flags del grupo `debug` | nada | [§5.2](#s-agents-models-and-providers) |
+| `debug oauth list\|login\|remove` | Lista tokens OAuth guardados, inicia sesión en un servidor MCP remoto o elimina un token {{help-agent docker-agent debug oauth}} | `--json` (list) | un navegador para `login` | [§5.3](#s-toolsets-and-mcps) |
+| `debug skills <agent-file>` | Muestra las skills que descubre un agente {{help-agent docker-agent debug skills}} | `--json` | nada | [§4.5](#s-sbx-skills-add-and-skills-true) |
+| `debug title <agent-file> <question>` | Genera un título de sesión a partir de una pregunta {{help-agent docker-agent debug title}} | `--model` | un modelo | [§5.6](#s-session-db-sessions-diff-and-eval) |
+| `debug tool <agent-file> <tool-name> [parameters-json]` | Llama una herramienta directamente, con efectos secundarios reales y sin turno de modelo {{help-agent docker-agent debug tool}} | `-a, --agent`, `--json`, `--no-hook` | lo que la herramienta necesite | [§5.3](#s-toolsets-and-mcps) |
+| `debug toolsets <agent-file>` | Lista las herramientas y esquemas de parámetros de un agente {{help-agent docker-agent debug toolsets}} | `--json` | nada | [§5.3](#s-toolsets-and-mcps) |
+| `eval <agent-file> [<eval-dir>]` | Reproduce sesiones guardadas en contenedores y las puntúa {{help-agent docker-agent eval}} | `-c, --concurrency` (defecto `10`), `--judge-model` (defecto `openai/gpt-5.6-terra`), `--judge-type llm\|evaluator` (defecto `llm`), `--agent-image` (defecto el `docker/docker-agent:<version>` fijado), `--base-image`, `--container-runtime` (defecto `docker`), `-e, --env`, `--keep-containers`, `--only`, `--output` (defecto `<eval-dir>/results`), `--repeat` (defecto `1`), `--baseline`, `--regression-tolerance` ([el conflicto C65](#s-ref-sources-and-the-conflicts-register)) | un runtime de contenedores y un modelo juez | [§5.6](#s-session-db-sessions-diff-and-eval) |
+| `new [description]` | Escribe un agent file nuevo a partir de una descripción {{help-agent docker-agent new}} | `--model` (anthropic, openai, google, dmr o un provider personalizado, [el conflicto C66](#s-ref-sources-and-the-conflicts-register)), `--max-iterations` (defecto 20 para DMR, ilimitado en otros casos) | un modelo | [§5.1](#s-docker-agent-run-new-and-doctor) |
+| `plans create\|delete\|export\|get\|list\|status\|update` | Edita los planes compartidos del toolset `plan` desde el host, con un lock optimista {{help-agent docker-agent plans}} | `--file` (`-` es stdin), `--title`, `--author`, `--status`, `--expected-version` (código de salida 3 en conflicto), `--force`, `--output`, `--json` | nada | [sub_agents, transfer_task y background_agents](#s-sub-agents-transfer-task-and-background-agents) |
+| `sandbox allow <host>...` | Agrega hosts a la lista de allow persistente de cada run `--sandbox` posterior {{help-agent docker-agent sandbox allow}} | ninguna | nada | [§1.2](#s-docker-agent-run-sandbox-end-to-end) |
+| `sandbox deny\|remove\|rm <host>`, `sandbox list\|ls` | Elimina un host, o lista la lista de allow {{help-agent docker-agent sandbox}} | ninguna | nada | [§1.2](#s-docker-agent-run-sandbox-end-to-end) |
+| `serve a2a\|acp\|api\|chat\|mcp` | Inicia un agente como servidor {{help-agent docker-agent serve}} | mira la tabla de abajo | un modelo | [§6.1](#s-serve-api-and-serve-chat) a [§6.3](#s-serve-a2a) |
+| `sessions diff <session-a> <session-b>` | Reporta la primera llamada a herramienta donde dos sesiones grabadas difieren {{help-agent docker-agent sessions diff}} | `--json`, `--fail-on-divergence`, `-s, --session-db` | nada | [§5.6](#s-session-db-sessions-diff-and-eval) |
 
-The `debug` group shares one flag set: `--code-mode-tools`, `--env-from-file`, `--flavor`, the six `--hook-*` flags, `--mcp-oauth-redirect-uri`, `--models-gateway`, and `--working-dir` {{help-agent docker-agent debug}}. The same flags appear on `eval`, `new`, and every `serve` subcommand.
+El grupo `debug` comparte un set de flags: `--code-mode-tools`, `--env-from-file`, `--flavor`, las seis flags `--hook-*`, `--mcp-oauth-redirect-uri`, `--models-gateway` y `--working-dir` {{help-agent docker-agent debug}}. Las mismas flags aparecen en `eval`, `new` y cada subcomando `serve`.
 
-## The serve subcommands
+## Los subcomandos serve
 
-| Subcommand | Transport | Default listen address | Session database | Auth and safety flags | Section |
+| Subcomando | Transporte | Dirección de escucha por defecto | Base de datos de sesiones | Flags de auth y seguridad | Sección |
 |---|---|---|---|---|---|
-| `serve a2a <agent-file>` | HTTP, the Agent-to-Agent protocol {{help-agent docker-agent serve a2a}} | `127.0.0.1:8082` | `<data-dir>/session.db` | `--auth-token`, `--insecure-no-auth`, `--cors-origin`, `--safety`, `-a` (the team's first agent, [conflict C64](#s-ref-sources-and-the-conflicts-register)) | [§6.3](#s-serve-a2a) |
-| `serve acp <agent-file>` | stdio, the Agent Client Protocol {{help-agent docker-agent serve acp}} | none | `<data-dir>/session.db` | none | [§6.2](#s-serve-mcp-and-serve-acp) |
-| `serve api <agent-file>\|<agents-dir>` | HTTP, sessions and SSE {{help-agent docker-agent serve api}} | `127.0.0.1:8080` | `session.db` in the current directory ([conflict C63](#s-ref-sources-and-the-conflicts-register)) | `--auth-token` (empty disables auth), `--max-request-size` (default `1048576`), `--session-workingdir-root`, `--pull-interval` (0 disables), `--fake`, `--record` | [§6.1](#s-serve-api-and-serve-chat) |
-| `serve chat <agent-file>` | HTTP, `/v1/chat/completions` and `/v1/models` {{help-agent docker-agent serve chat}} | `127.0.0.1:8083` | no flag | `--api-key`, `--api-key-env`, `--insecure-no-auth`, `--cors-origin`, `--safety`, `--conversations-max`, `--conversation-ttl` (default `30m0s`), `--request-timeout` (default `5m0s`), `--max-idle-runtimes` (default `4`), `--max-request-size`, `-a` (all agents if not set) | [§6.1](#s-serve-api-and-serve-chat) |
-| `serve mcp <agent-file>` | stdio by default, streaming HTTP with `--http` {{help-agent docker-agent serve mcp}} | `127.0.0.1:8081` with `--http` | no flag | `--auth-token`, `--insecure-no-auth`, and `--safety` only with `--http`, `--attach [latest]` to expose a running TUI, `--tool-name`, `--mcp-keepalive` (stdio only), `-a` (all agents if not set) | [§6.2](#s-serve-mcp-and-serve-acp) |
+| `serve a2a <agent-file>` | HTTP, el protocolo Agent-to-Agent {{help-agent docker-agent serve a2a}} | `127.0.0.1:8082` | `<data-dir>/session.db` | `--auth-token`, `--insecure-no-auth`, `--cors-origin`, `--safety`, `-a` (el primer agente del equipo, [el conflicto C64](#s-ref-sources-and-the-conflicts-register)) | [§6.3](#s-serve-a2a) |
+| `serve acp <agent-file>` | stdio, el Agent Client Protocol {{help-agent docker-agent serve acp}} | ninguna | `<data-dir>/session.db` | ninguna | [§6.2](#s-serve-mcp-and-serve-acp) |
+| `serve api <agent-file>\|<agents-dir>` | HTTP, sesiones y SSE {{help-agent docker-agent serve api}} | `127.0.0.1:8080` | `session.db` en el directorio actual ([el conflicto C63](#s-ref-sources-and-the-conflicts-register)) | `--auth-token` (vacío desactiva la auth), `--max-request-size` (defecto `1048576`), `--session-workingdir-root`, `--pull-interval` (0 desactiva), `--fake`, `--record` | [§6.1](#s-serve-api-and-serve-chat) |
+| `serve chat <agent-file>` | HTTP, `/v1/chat/completions` y `/v1/models` {{help-agent docker-agent serve chat}} | `127.0.0.1:8083` | sin flag | `--api-key`, `--api-key-env`, `--insecure-no-auth`, `--cors-origin`, `--safety`, `--conversations-max`, `--conversation-ttl` (defecto `30m0s`), `--request-timeout` (defecto `5m0s`), `--max-idle-runtimes` (defecto `4`), `--max-request-size`, `-a` (todos los agentes si no se define) | [§6.1](#s-serve-api-and-serve-chat) |
+| `serve mcp <agent-file>` | stdio por defecto, HTTP en streaming con `--http` {{help-agent docker-agent serve mcp}} | `127.0.0.1:8081` con `--http` | sin flag | `--auth-token`, `--insecure-no-auth` y `--safety` solo con `--http`, `--attach [latest]` para exponer un TUI en marcha, `--tool-name`, `--mcp-keepalive` (solo stdio), `-a` (todos los agentes si no se define) | [§6.2](#s-serve-mcp-and-serve-acp) |
 
-The help text names the four safety modes on `serve a2a`, `serve chat`, and `serve mcp --http`, and states no default for them. The default inside each server is therefore not documented in the help.
+El help text nombra los cuatro modos de seguridad en `serve a2a`, `serve chat` y `serve mcp --http`, y no afirma ningún defecto para ellos. El defecto dentro de cada servidor por lo tanto no está documentado en el help.
 
-## Additional commands
+## Comandos Additional
 
-| Command | Purpose | Flags that matter | Needs | Section |
+| Comando | Propósito | Flags que importan | Necesita | Sección |
 |---|---|---|---|---|
-| `completion` | Generate the autocompletion script for a shell {{help-agent docker-agent}} | its page is not in the vendored tree | nothing | none |
-| `help` | Help about any command {{help-agent docker-agent}} | its page is not in the vendored tree | nothing | none |
-| `version` | Print the version and the commit hash {{help-agent docker-agent version}} | none | nothing | [§1.1](#s-sbx-and-docker-agent) |
+| `completion` | Genera el script de autocompletado para un shell {{help-agent docker-agent}} | su página no está en el árbol vendorizado | nada | ninguna |
+| `help` | Help sobre cualquier comando {{help-agent docker-agent}} | su página no está en el árbol vendorizado | nada | ninguna |
+| `version` | Imprime la versión y el hash del commit {{help-agent docker-agent version}} | ninguna | nada | [§1.1](#s-sbx-and-docker-agent) |
 
-On the capture machine `docker-agent version` printed `v1.149.0` and `Commit: Homebrew` ([our source record](manuals/docker-sandboxes-101/research/sources/probes/docker-agent-version.txt)).
+En la máquina de la captura, `docker-agent version` imprimió `v1.149.0` y `Commit: Homebrew` ([nuestro registro de fuente](manuals/docker-sandboxes-101/research/sources/probes/docker-agent-version.txt)).
 
 Sources: research/sources/help-docker-agent.md (every `docker-agent` help page, docker-agent v1.149.0, Commit: Homebrew); research/sources/docs-docker-agent.md (page features/cli for `getting-started`, `--config-dir`, and `--data-dir`); research/sources/probes/docker-agent-version.txt, docker-agent-toolsets.txt; research/conflicts-register.md rows C48, C59, C60, C63, C64, C65, C66, C68, C75; manual.json (section files and ids)

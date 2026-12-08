@@ -4,11 +4,11 @@ const { figure, color } = require('../../../_shared/figkit.js');
 
 module.exports = figure('fig-5-1', {
   height: 236,
-  title: 'Throughput stops at a cap of 8, latency does not',
-  desc: 'Two bar charts from the benchmark sweep. Left, output token throughput at caps 1, 8 and 32 is 175.15, 255.63 and 252.74 tokens per second. Right, median time to first token at the same caps is 162.98, 785.79 and 3917.54 milliseconds.',
+  title: 'El throughput se detiene en un tope de 8, la latencia no',
+  desc: 'Dos gráficas de barras del sweep de benchmark. Izquierda, throughput de tokens de salida en topes 1, 8 y 32 es 175.15, 255.63 y 252.74 tokens por segundo. Derecha, tiempo mediano al primer token en los mismos topes es 162.98, 785.79 y 3917.54 milisegundos.',
 }, f => {
   f.kicker(20, 18, 'output tok/s');
-  f.kicker(340, 18, 'median TTFT, ms');
+  f.kicker(340, 18, 'TTFT mediano, ms');
   f.rule(320, 8, 320, 228, { dash: 'dashed' });
   const rows = [
     { cap: 'cap 1', tok: 175.15, ttft: 162.98, past: false },
@@ -26,6 +26,6 @@ module.exports = figure('fig-5-1', {
     f.rect(400, y, right, 22, { fill: color(row.past ? 'rose-ink' : 'olive-ink'), stroke: 'none' });
     f.text(406 + right, y + 16, row.ttft.toFixed(0), { size: 11.5 });
   });
-  f.text(20, 214, '+46% from 1 to 8, -1% from 8 to 32', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(340, 214, 'x4.8 from 1 to 8, x5.0 from 8 to 32', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 214, '+46 % de 1 a 8, -1 % de 8 a 32', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(340, 214, 'x4.8 de 1 a 8, x5.0 de 8 a 32', { size: 11, serif: true, hue: 'ink-soft' });
 });

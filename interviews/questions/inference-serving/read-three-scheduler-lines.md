@@ -16,7 +16,7 @@ related: []
 updated: 2026-11-03
 ---
 
-Here are three lines from two serving engines under load. Read each field and tell me what the server was doing, what the users felt, and which number you would act on.
+Aquí hay tres líneas de dos engines de servicio bajo carga. Lee cada campo y dime qué estaba haciendo el servidor, qué sintieron los usuarios, y con cuál número actuarías.
 
 ```text
 [2026-10-16 14:01:00] Prefill batch, #new-seq: 7, #new-token: 955, #cached-token: 15102, token usage: 0.05, #running-req: 1, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 1472.94
@@ -24,57 +24,57 @@ Here are three lines from two serving engines under load. Read each field and te
 INFO 10-17 22:35:43 [loggers.py:320] Engine 000: Avg prompt throughput: 460.3 tokens/s, Avg generation throughput: 323.6 tokens/s, Running: 40 reqs, Waiting: 11 reqs, GPU KV cache usage: 99.5%, Prefix cache hit rate: 8.7%
 ```
 
-## Short answer
+## Respuesta corta
 
-The first line is a prefill batch on SGLang that admitted 7 requests and computed 955 new prompt tokens while 15,102 came from the radix cache, with the pool 5 percent full and nothing waiting: a shared-prefix workload with the cache working. The second is one decode step for 8 running requests at 98.37 tokens per second with an empty queue: a healthy, lightly loaded server. The third is vLLM at a full pool: 40 running, 11 waiting, the cache 99.5 percent used and a hit rate of 8.7 percent, so new requests wait for memory, and the number to act on is the pool.
+La primera línea es un prefill batch en SGLang que admitió 7 requests y computó 955 tokens de prompt nuevos mientras 15,102 venían del radix cache, con el pool 5 por ciento lleno y nada esperando: un workload de prefijo compartido con la caché trabajando. La segunda es un paso de decode para 8 requests en corrida a 98.37 tokens por segundo con la cola vacía: un servidor sano y con carga ligera. La tercera es vLLM con el pool lleno: 40 en corrida, 11 esperando, la caché 99.5 por ciento usada y una tasa de hit de 8.7 por ciento, así que los requests nuevos esperan memoria, y el número con el que se actúa es el pool.
 
-## Full answer
+## Respuesta completa
 
-### The SGLang prefill line, field by field
+### La línea de prefill de SGLang, campo por campo
 
-- `#new-seq` is how many requests this prefill batch admits: 7.
-- `#new-token` is how many prompt tokens it computes: 955. `#cached-token` is how many it reused from the radix tree: 15,102. Seven requests shared one long system prompt that an earlier request had computed, so only their questions were new.
-- `token usage` is the share of the KV pool held by running requests and cached prefixes together: 0.05, so the pool is nearly empty.
-- `#running-req` counts requests that are decoding: 1. `#queue-req` counts requests that wait: 0. `#pending-token` counts tokens of admitted requests that are not yet prefilled: 0.
-- `cuda graph` says whether the step replayed a captured graph. False is expected on a platform without graphs, which is where this line came from.
-- `input throughput` is the prefill speed of this batch: 1,472.94 tokens per second.
+- `#new-seq` es cuántos requests admite este prefill batch: 7.
+- `#new-token` es cuántos tokens de prompt computa: 955. `#cached-token` es cuántos reusó del árbol radix: 15,102. Siete requests compartieron un system prompt largo que un request anterior había computado, así que solo sus preguntas eran nuevas.
+- `token usage` es la proporción del pool KV sostenida por requests en corrida y prefijos cacheados juntos: 0.05, así que el pool está casi vacío.
+- `#running-req` cuenta los requests que están decodeando: 1. `#queue-req` cuenta los requests que esperan: 0. `#pending-token` cuenta los tokens de requests admitidos que aún no tienen prefill: 0.
+- `cuda graph` dice si el paso reprodujo un graph capturado. False es lo esperado en una plataforma sin graphs, que es de donde vino esta línea.
+- `input throughput` es la velocidad de prefill de este batch: 1,472.94 tokens por segundo.
 
-The same benchmark without the radix cache filled three prefill batches of up to 4,096 tokens for eight requests, every one with `#cached-token: 0`. The 4,096 is the chunked prefill size.
+El mismo benchmark sin la radix cache llenó tres prefill batches de hasta 4,096 tokens para ocho requests, cada uno con `#cached-token: 0`. El 4,096 es el tamaño del chunked prefill.
 
-### The decode line
+### La línea de decode
 
-SGLang prints one line per prefill batch and one decode line every 40 decode steps by default. This one shows 8 requests decoding together, 4,075 tokens held, 2 percent of the pool used, 98.37 output tokens per second, and no queue. The lines before it in the same run show how the batch formed: one request admitted while 7 waited, then the other 7 admitted together with 3,553 new tokens at 1,914 tokens per second, then all 8 decoding as one batch. Batching the prefill is where the throughput comes from, and the log shows it happen.
+SGLang imprime una línea por prefill batch y una línea de decode cada 40 pasos de decode por defecto. Esta muestra 8 requests decodeando juntos, 4,075 tokens sostenidos, 2 por ciento del pool usado, 98.37 tokens de output por segundo, y sin cola. Las líneas previas a ella en la misma corrida muestran cómo se formó el batch: un request admitido mientras 7 esperaban, luego los otros 7 admitidos juntos con 3,553 tokens nuevos a 1,914 tokens por segundo, luego los 8 decodeando como un batch. El batching del prefill es de donde viene el throughput, y el log muestra que pasa.
 
-### The vLLM stats line
+### La línea de stats de vLLM
 
-`Running` and `Waiting` are the running and queued requests: 40 and 11. `GPU KV cache usage` is the share of the pool in use: 99.5 percent. `Prefix cache hit rate` is the share of prompt tokens that came from the cache: 8.7 percent. The prompt and generation throughputs say what the engine did in the interval: it prefilled new prompts at 460.3 tokens per second while 40 requests decoded, so each new prefill shared the step with the running streams. In that run, at 64 users on an L4, the median first token was 10,953 ms and the P99 gap between tokens 1,363 ms. The low hit rate is not a fault: the benchmark sent unique prompts, so there was little to share.
+`Running` y `Waiting` son los requests en corrida y en cola: 40 y 11. `GPU KV cache usage` es la proporción del pool en uso: 99.5 por ciento. `Prefix cache hit rate` es la proporción de tokens de prompt que vinieron de la caché: 8.7 por ciento. Los throughputs de prompt y generación dicen qué hizo el engine en el intervalo: prefilleó prompts nuevos a 460.3 tokens por segundo mientras 40 requests decodeaban, así que cada prefill nuevo compartió el paso con los streams en corrida. En esa corrida, a 64 usuarios en una L4, el primer token mediano fue de 10,953 ms y la brecha P99 entre tokens de 1,363 ms. La tasa de hit baja no es una falla: el benchmark envió prompts únicos, así que había poco que compartir.
 
-### What to act on
+### Con qué actuar
 
-- Line 1: nothing. Confirm that the hits persist as the working set grows, because cached prefixes live in the same pool as running requests.
-- Line 2: nothing. The server has room; a sweep would tell you how much.
-- Line 3: the pool. Grow it with an FP8 cache or FP8 weights, or run fewer users per replica. A cap on the running count would only choose who waits.
+- Línea 1: nada. Confirma que los hits persistan a medida que crece el working set, porque los prefijos cacheados viven en el mismo pool que los requests en corrida.
+- Línea 2: nada. El servidor tiene room; un sweep te diría cuánto.
+- Línea 3: el pool. Crécelo con una caché FP8 o pesos FP8, o corre menos usuarios por réplica. Un tope en el conteo en corrida solo escogaría quién espera.
 
-Read the pool line at startup as well. On the same card it said `GPU KV cache size: 24,096 tokens, Maximum concurrency for 8,192 tokens per request: 2.94x`, and the 2.94 assumes that every request fills the maximum length.
+Lee también la línea del pool en el arranque. En la misma tarjeta decía `GPU KV cache size: 24,096 tokens, Maximum concurrency for 8,192 tokens per request: 2.94x`, y el 2.94 asume que cada request llena la longitud máxima.
 
-### What the lines do not show
+### Lo que las líneas no muestran
 
-None of them show the GPU clock, the client that sent the load, or whether the cache was flushed before the run. Those belong in the result next to the lines.
+Ninguna muestra el reloj de la GPU, el cliente que envió la carga, o si la caché fue vaciada antes de la corrida. Eso pertenece al resultado junto a las líneas.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** In the first line, why is the cached count so much larger than the new count? Expected: the 7 requests shared a long system prompt that an earlier request had already computed, so the tree served it and only the questions were new; the no-cache run of the same benchmark showed batches of 4,096 new tokens and zero cached.
-- **Level 3:** The hit rate in the third line reads 8.7 percent. Is the cache broken? Expected: no; the random benchmark sends unique prompts, so there is little to share; the hit rate is a property of the prompts, and the number that matters in that line is the pool at 99.5 percent with 11 waiting.
-- **Level 3:** What does the token usage field include, and when should it worry you? Expected: the share of the pool held by running requests and by cached prefixes together; near 1.0 the pool is full, new requests queue, and cached prefixes get evicted.
-- **Level 4:** Would a cap on running requests help the server in the third line? Expected: no; the pool is full, so a cap only chooses who waits and moves the wait to the first token; grow the pool with an FP8 cache or FP8 weights, or run fewer users per replica.
+- **Nivel 2:** En la primera línea, ¿por qué el conteo cacheado es tan mucho mayor que el conteo nuevo? Esperado: los 7 requests compartieron un system prompt largo que un request anterior ya había computado, así que el árbol lo sirvió y solo las preguntas eran nuevas; la corrida sin caché del mismo benchmark mostró batches de 4,096 tokens nuevos y cero cacheados.
+- **Nivel 3:** La tasa de hit en la tercera línea lee 8.7 por ciento. ¿Está rota la caché? Esperado: no; el benchmark aleatorio envía prompts únicos, así que hay poco que compartir; la tasa de hit es una propiedad de los prompts, y el número que importa en esa línea es el pool al 99.5 por ciento con 11 esperando.
+- **Nivel 3:** ¿Qué incluye el campo token usage, y cuándo debería preocuparte? Esperado: la proporción del pool sostenida por requests en corrida y por prefijos cacheados juntos; cerca de 1.0 el pool está lleno, los requests nuevos encolan, y los prefijos cacheados se evictionan.
+- **Nivel 4:** ¿Ayudaría al servidor de la tercera línea un tope en los requests en corrida? Esperado: no; el pool está lleno, así que un tope solo escoge quién espera y mueve la espera al primer token; crece el pool con una caché FP8 o pesos FP8, o corre menos usuarios por réplica.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "A hit rate of 8.7 percent means the prefix cache is misconfigured." Unique prompts have little to share; the hit rate reflects the prompts, and the same engine read far higher on a shared-prefix run.
-- "Token usage at 0.05 means the server is almost idle." It means the pool is nearly empty; the GPU can still be busy, as the 1,472.94 prompt tokens per second show; read the running and queue counts for load.
-- "cuda graph: False means something is wrong." It says the step did not replay a captured graph, which is expected on a platform without graphs and during a prefill batch; on CUDA, read it on the decode lines.
-- "Waiting: 11 is a small queue, so ignore it." With the pool at 99.5 percent every waiting request waits for a running request to finish, and at 64 users on that card the median first token was 10,953 ms; the pool is the limit.
+- "Una tasa de hit de 8.7 por ciento significa que el prefix cache está mal configurado." Los prompts únicos tienen poco que compartir; la tasa de hit refleja los prompts, y el mismo engine leyó mucho más alto en una corrida de prefijo compartido.
+- "Token usage en 0.05 significa que el servidor está casi ocioso." Significa que el pool está casi vacío; la GPU aun puede estar ocupada, como muestran los 1,472.94 tokens de prompt por segundo; lee los conteos en corrida y en cola para la carga.
+- "cuda graph: False significa que algo está mal." Dice que el paso no reprodujo un graph capturado, lo cual es esperado en una plataforma sin graphs y durante un prefill batch; en CUDA, leelo en las líneas de decode.
+- "Waiting: 11 es una cola pequeña, así que ignórala." Con el pool al 99.5 por ciento cada request en espera espera a que un request en corrida termine, y a 64 usuarios en esa tarjeta el primer token mediano fue de 10,953 ms; el pool es el límite.
 
-## Taught in
+## Enseñado en
 
-[The scheduler loop and --schedule-policy](../../../manuals/sglang-101/sections/2-2-the-scheduler-loop-and-schedule-policy.md) and [RadixCache](../../../manuals/sglang-101/sections/3-3-radixcache.md) explain the SGLang lines, and [Reading other people's SGLang benchmarks](../../../manuals/sglang-101/sections/5-3-reading-other-peoples-benchmarks.md) shows the vLLM stats line at a full pool.
+[The scheduler loop and --schedule-policy](../../../manuals/sglang-101/sections/2-2-the-scheduler-loop-and-schedule-policy.md) y [RadixCache](../../../manuals/sglang-101/sections/3-3-radixcache.md) explican las líneas de SGLang, y [Reading other people's SGLang benchmarks](../../../manuals/sglang-101/sections/5-3-reading-other-peoples-benchmarks.md) muestra la línea de stats de vLLM con el pool lleno.

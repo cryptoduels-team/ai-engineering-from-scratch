@@ -1,19 +1,19 @@
-## Why ranks and not scores
+## Por qué los ranks y no las puntuaciones
 
-BM25 scores have no upper bound and change with the corpus. Cosine similarities are from -1 to 1. A weighted sum of the two raw scores needs a new weight for each corpus. RRF uses only ranks, so it needs no tuning to merge two retrievers.
+Las puntuaciones de BM25 no tienen límite superior y cambian con el corpus. Las similitudes de coseno van de -1 a 1. Una suma ponderada de las dos puntuaciones crudas necesita un peso nuevo para cada corpus. RRF (fusión de rangos) usa solo los ranks, así que no necesita ajuste para combinar dos recuperadores (retrievers).
 
-## What k does
+## Qué hace k
 
-With $k = 60$, rank 1 adds $1/61$ and rank 10 adds $1/70$. The values fall slowly, so a document deep in one list still counts. A small $k$ gives most of the weight to the top ranks. The value 60 comes from the 2009 paper that introduced RRF.
+Con $k = 60$, el rank 1 aporta $1/61$ y el rank 10 aporta $1/70$. Los valores caen lentamente, así que un documento muy abajo en una lista aún cuenta. Un $k$ pequeño da la mayor parte del peso a los ranks altos. El valor 60 viene del paper de 2009 que introdujo RRF.
 
-## A document in only one list
+## Un documento en solo una lista
 
-A document that one retriever misses gets no score from that list. It can still rank high when the other list puts it near the top. This is the main gain of hybrid search: each retriever covers queries that the other misses.
+Un documento que un recuperador no encuentra no recibe puntuación de esa lista. Puede quedar bien posicionado igualmente cuando la otra lista lo pone cerca del top. Esta es la ganancia principal de la búsqueda híbrida: cada recuperador cubre las consultas que el otro pierde.
 
-## Tie rule
+## Regla de desempate
 
-The lesson code sorts by score only. Python's sort is stable, so ties keep the order in which the ids first appear. This problem fixes the lower doc id first, so the output does not depend on the order of the lists.
+El código de la lección ordena solo por puntuación. El orden de Python es estable, así que los empates conservan el orden en que los ids aparecen primero. Este problema fija que el id de documento más bajo va primero, así que la salida no depende del orden de las listas.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The capstone sends the top documents of the fused list to a reranker. The evaluation lesson then measures the recall of the fused list against each retriever alone.
+El capstone envía los documentos top de la lista fusionada a un reranker. La lección de evaluación mide después el recall de la lista fusionada contra cada recuperador por separado.

@@ -1,57 +1,57 @@
-# Keep long sessions cheap
+# Mantén baratas las sesiones largas
 
-> Old turns cost nothing while they stay in the cache, and offload keeps them when the GPU pool is full.
+> Los turnos viejos no cuestan nada mientras siguen en la caché, y el offload los conserva cuando el pool de GPU está lleno.
 
-A long conversation slows down as it grows. When you finish this section, you can keep earlier turns cached without a full prefill.
+Una conversación larga se vuelve más lenta a medida que crece. Al terminar esta sección puedes mantener los turnos anteriores en caché sin un prefill completo.
 
-## Why a long session slows down
+## Por qué una sesión larga se vuelve lenta
 
-Each turn of a chat sends the whole conversation again. Without a cache, the server computes every earlier turn on every request, so the first token takes longer with each turn.
+Cada turno de un chat envía la conversación completa de nuevo. Sin caché, el servidor calcula cada turno anterior en cada petición, así que el primer token tarda más con cada turno.
 
-The prefix cache removes that cost while the earlier turns stay in the cache. Turn 10 starts with the same tokens as turn 9, so the blocks of turn 9 are a hit. Only the new user message and the answer need compute.
+La caché de prefijos elimina ese costo mientras los turnos anteriores siguen en la caché. El turno 10 empieza con los mismos tokens que el turno 9, así que los bloques del turno 9 son un acierto. Solo el mensaje nuevo del usuario y la respuesta necesitan cómputo.
 
-The cache keeps a block only until a running request needs the memory. On a busy server, the blocks of a user who paused for a minute can be gone when that user sends the next turn. The whole conversation is then computed again.
+La caché conserva un bloque solo hasta que una petición activa necesita la memoria. En un servidor ocupado, los bloques de un usuario que se pausó un minuto pueden haber desaparecido cuando ese usuario envíe el siguiente turno. La conversación completa se calcula entonces de nuevo.
 
-## Keep the prompt stable across turns
+## Mantén el prompt estable entre turnos
 
-The hit needs the same tokens in the same order:
+El acierto necesita los mismos tokens en el mismo orden:
 
-- Send earlier turns exactly as before. Do not trim, summarize, or reformat them between turns.
-- Keep the system prompt and the tool list the same for the whole session.
-- If you must shorten a conversation, cut whole turns from the middle, not from the start. A change at the start makes every later block miss.
+- Envía los turnos anteriores exactamente como antes. No los recortes, resumas, ni reformatees entre turnos.
+- Mantén el system prompt y la lista de tools iguales durante toda la sesión.
+- Si tienes que acortar una conversación, corta turnos completos del medio, no del inicio. Un cambio al inicio hace que cada bloque posterior falle.
 
-## Offload blocks to host memory
+## Pasa bloques a memoria del host
 
-When the GPU pool is too small to keep idle sessions, vLLM can copy blocks to CPU memory before it drops them. A later request reloads them from CPU memory, which is faster than a full prefill of a long context.
+Cuando el pool de GPU es demasiado pequeño para conservar sesiones inactivas, vLLM puede copiar bloques a memoria de CPU antes de descartarlos. Una petición posterior los recarga desde la memoria de CPU, lo cual es más rápido que un prefill completo de un contexto largo.
 
-The native offload needs one flag, the CPU memory to use in GiB:
+El offload nativo necesita un flag, la memoria de CPU a usar en GiB:
 
 ```bash
 vllm serve Qwen/Qwen3-8B --kv-offloading-size 32
 ```
 
-`--kv-offloading-backend` picks the implementation. `native` is the default and uses the code in vLLM. `lmcache` uses the LMCache library, and it needs a separate LMCache server process. The offload trades CPU memory and PCIe transfer time for compute.
+`--kv-offloading-backend` elige la implementación. `native` es el valor por defecto y usa el código en vLLM. `lmcache` usa la biblioteca LMCache, y necesita un proceso separado de servidor LMCache. El offload intercambia memoria de CPU y tiempo de transferencia PCIe por cómputo.
 
-Not measured on our hardware. We have not timed a reload from CPU memory against a prefill on the L4 or the GB10.
+Sin medir en nuestro hardware. No hemos cronometrado una recarga desde memoria de CPU contra un prefill en la L4 ni en la GB10.
 
-## Use a shared cache across servers
+## Usa una caché compartida entre servidores
 
-With several servers behind a router, a user's next turn can go to a server that never saw the earlier turns. Two fixes exist. A router that sends a session to the same server keeps the hit on that server. A shared KV store, through a KV connector such as LMCache or Mooncake, lets any server load the blocks. [The KV connector page](#s-how-kv-connectors-move-the-cache) explains the second.
+Con varios servidores detrás de un router, el siguiente turno de un usuario puede ir a un servidor que nunca vio los turnos anteriores. Existen dos arreglos. Un router que manda una sesión al mismo servidor conserva el acierto en ese servidor. Un almacén KV compartido, a través de un KV connector como LMCache o Mooncake, deja a cualquier servidor cargar los bloques. [La página de KV connector](#s-how-kv-connectors-move-the-cache) explica el segundo.
 
-## Check the session cache
+## Comprueba la caché de la sesión
 
-Send turn 1 of a conversation, then turn 2 with turn 1 at its start. Read the prefix cache counters before and after turn 2:
+Envía el turno 1 de una conversación, luego el turno 2 con el turno 1 al inicio. Lee los contadores de la caché de prefijos antes y después del turno 2:
 
 ```bash
 curl -s localhost:8000/metrics | grep -E "^vllm:(external_)?prefix_cache_(queries|hits)_total"
 ```
 
-During turn 2, `vllm:prefix_cache_hits_total` rises by about the length of turn 1, rounded down to full 16-token blocks. We checked this on an L4 with Qwen3-0.6B. Turn 1 had 2,182 prompt tokens. In turn 2 the counter rose by 2,176, which is 136 full blocks. With offload on, the startup log names the connector, `OffloadingConnector` for the native backend. A block that came back from CPU memory counts in the `vllm:external_prefix_cache_hits_total` counter.
+Durante el turno 2, `vllm:prefix_cache_hits_total` sube en aproximadamente la longitud del turno 1, redondeada hacia abajo a bloques completos de 16 tokens. Comprobamos esto en una L4 con Qwen3-0.6B. El turno 1 tenía 2,182 tokens de prompt. En el turno 2 el contador subió en 2,176, que son 136 bloques completos. Con offload encendido, el log de arranque nombra el connector, `OffloadingConnector` para el backend nativo. Un bloque que volvió desde memoria de CPU cuenta en el contador `vllm:external_prefix_cache_hits_total`.
 
 ```takeaways
-- The prefix cache makes earlier turns free while their blocks stay in the pool.
-- Send earlier turns unchanged, and never change the start of the conversation.
-- Offload blocks to CPU memory when idle sessions do not fit the GPU pool.
+- La caché de prefijos hace gratis los turnos anteriores mientras sus bloques siguen en el pool.
+- Envía los turnos anteriores sin cambios, y nunca cambies el inicio de la conversación.
+- Haz offload de bloques a memoria de CPU cuando las sesiones inactivas no caben en el pool de GPU.
 ```
 
 Sources: the vLLM source at v0.31.0 (vllm/config/cache.py, vllm/config/vllm.py, vllm/v1/kv_offload/base.py, vllm/v1/kv_offload/config.py, vllm/v1/kv_offload/factory.py, vllm/v1/metrics/loggers.py, vllm/distributed/kv_transfer/kv_connector/factory.py), vLLM documentation at v0.31.0 (docs/features/kv_offloading_usage.md, docs/design/prefix_caching.md), capture/gpu/out-l4/livecheck-2026-10-22.txt.

@@ -1,14 +1,14 @@
 {
   "id": "miles-101",
   "title": "Miles 101",
-  "subtitle": "Reinforcement learning on language models with Miles, from one GPU to a run you can trust",
-  "summary": "How to run GRPO with Miles on one GPU, choose a model that fits, and check that the run is correct. Every measured line comes from recorded runs on a DGX Spark.",
+  "subtitle": "Aprendizaje por refuerzo sobre modelos de lenguaje con Miles, de una GPU a un run en el que puedes confiar",
+  "summary": "Cómo ejecutar GRPO con Miles en una GPU, elegir un modelo que encaje y comprobar que la ejecución es correcta. Cada línea medida proviene de ejecuciones registradas en un DGX Spark.",
   "plate": {
     "figure": "plate-miles-loop",
-    "title": "One GRPO step on one GB10",
-    "caption": "The SGLang engine and the FSDP trainer take turns on the Blackwell GPU. The one that waits stays parked in the same 128 GB pool. Medians of 48 steps on one GB10, from a run made before we added the heat guard."
+    "title": "Un paso GRPO en un GB10",
+    "caption": "El motor SGLang y el entrenador FSDP se turnan en la GPU Blackwell. El que espera queda estacionado en el mismo pool de 128 GB. Medianas de 48 pasos en un GB10, de un run anterior a la guarda térmica."
   },
-  "audience": "You can serve a model and you know what a reward is. You want to train a model with reinforcement learning, and you want to know which settings matter before you rent a cluster.",
+  "audience": "Sabes servir un modelo y sabes qué es una recompensa (reward). Quieres entrenar un modelo de lenguaje por RL sin convertirlo en un proyecto de investigación.",
   "edition": "2026.10",
   "status": "ready",
   "pin": {
@@ -20,11 +20,11 @@
     "verified": "2026-10-22"
   },
   "outcomes": [
-    "Run GRPO on one GPU with the radixark/miles image and read the first ten steps.",
-    "Stop a run that keeps going after its rollout engine died.",
-    "Pick a model size that fits training and rollout on one GPU.",
-    "Check that a run is correct, and not only that it runs.",
-    "Find the cause of a failed run from its first symptom."
+    "Ejecuta GRPO en una GPU con la imagen radixark/miles y lee las primeras trazas de entrenamiento",
+    "Dimensiona tu run: batch size, número de rollouts y presupuesto de GPU que de verdad vas a necesitar",
+    "Elije una receta para tu tarea y muéstrala con métricas visibles",
+    "Diagnostica runs inestables: reward que colapsa, KL que explota, rollouts que se quedan sin memoria",
+    "Verifica tu run con ejemplos grabados y una semilla fija antes de declarar que funcionó"
   ],
   "palette": [
     {
@@ -98,7 +98,7 @@
   "parts": [
     {
       "number": 1,
-      "title": "Start",
+      "title": "Empieza",
       "thesis": "One GRPO step on your own GPU, a watchdog that stops a dead run, and the ten steps that tell you the run is healthy.",
       "summary": "Install, run, guard, and read a first run.",
       "accent": "blue",
@@ -119,7 +119,7 @@
     },
     {
       "number": 2,
-      "title": "Size it",
+      "title": "Dimensiona",
       "thesis": "Training and rollout share one GPU, so the model you can train is the model whose two copies fit together.",
       "summary": "Model size, offload choices, Ray on unified memory, and the cost of a weight update.",
       "accent": "violet",
@@ -144,7 +144,7 @@
     },
     {
       "number": 3,
-      "title": "Recipes",
+      "title": "Recetas",
       "thesis": "Each recipe gives the flags to set, the flags to leave alone, and the metric that proves the run works.",
       "summary": "Math, DAPO, agents, MoE, and custom rewards.",
       "accent": "green",
@@ -173,7 +173,7 @@
     },
     {
       "number": 4,
-      "title": "Speed and stability",
+      "title": "Velocidad y estabilidad",
       "thesis": "Every speed or stability feature has a cost, and each page says when the cost is worth it.",
       "summary": "Async, partial rollout, FP8 rollout, replay, determinism, and true on-policy.",
       "accent": "plum",
@@ -206,7 +206,7 @@
     },
     {
       "number": 5,
-      "title": "Check your run",
+      "title": "Comprueba tu run",
       "thesis": "A run can finish every step and still train the wrong thing, so check the signals before you trust the reward.",
       "summary": "The signals, the step-0 checks, and seed spread.",
       "accent": "amber",
@@ -227,7 +227,7 @@
     },
     {
       "number": 6,
-      "title": "Scale out",
+      "title": "Escala",
       "thesis": "Miles is built for many GPUs, and this part says which choices you make there and which we could not measure on one GPU.",
       "summary": "Placement, evaluation, failures, and images.",
       "accent": "indigo",
@@ -252,7 +252,7 @@
     },
     {
       "number": 7,
-      "title": "Debug",
+      "title": "Depura",
       "thesis": "Start from the symptom you see, and each entry gives the cause, the check, and the fix.",
       "summary": "Troubleshooting by symptom, and records that make runs comparable.",
       "accent": "rose",
@@ -269,7 +269,7 @@
     },
     {
       "number": 8,
-      "title": "How Miles works",
+      "title": "Cómo funciona Miles",
       "thesis": "This optional part explains why Miles is built the way it is, for readers who want the reasons behind the settings.",
       "summary": "Mismatch, correction methods, memory, plugins, routing, and history.",
       "accent": "teal",

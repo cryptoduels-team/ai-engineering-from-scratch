@@ -1,26 +1,26 @@
-# A2A-Version and A2A-Extensions
+# A2A-Version y A2A-Extensions
 
-> Two service parameters travel as HTTP headers or gRPC metadata on every request, and a missing `A2A-Version` means 0.3, which a 1.0 agent must refuse.
+> Dos parámetros de servicio viajan como headers HTTP o metadata gRPC en cada petición, y un `A2A-Version` que falte significa 0.3, que un agente 1.0 debe rechazar.
 
-The kit sends `test-runner` a `SendMessage` with only `Host` and `Content-Type` headers, as a client that forgot the version would. The agent answers `-32009` and reports the request as `0.3 (no header)`, in exchange 2 of `11-errors.http`. Every other request in the captures carries `A2A-Version: 1.0`.
+El kit envía a `test-runner` un `SendMessage` con solo los headers `Host` y `Content-Type`, como lo haría un cliente que olvidó la versión. El agente responde `-32009` y reporta la petición como `0.3 (no header)`, en el intercambio 2 de `11-errors.http`. Toda las demás peticiones de las capturas llevan `A2A-Version: 1.0`.
 
-When you finish this section, you can set both headers in any binding and predict what each SDK does without a version.
+Al terminar esta sección puedes fijar ambos headers en cualquier binding y predecir qué hace cada SDK sin versión.
 
-## Service parameters
+## Parámetros de servicio
 
-**Service parameter:** an entry in a key-value map that carries context or parameters that apply to every operation. The keys are case-insensitive strings, and the values are case-sensitive strings {{spec §3.2.6}}. The specification defines two, `A2A-Version` and `A2A-Extensions`, and reserves the prefix `a2a-` for its own {{spec §3.2.6}}. Each binding says how they travel: as HTTP request headers in JSON-RPC and HTTP+JSON {{spec §9.2}} {{spec §11.2}}, and as metadata keys in gRPC {{spec §10.2}}. A custom binding must document how it carries service parameters {{spec §12.3}}.
+**Parámetro de servicio:** una entrada en un mapa de clave-valor que lleva contexto o parámetros que se aplican a toda operación. Las claves son cadenas que no distinguen mayúsculas, y los valores son cadenas que sí {{spec §3.2.6}}. La especificación define dos, `A2A-Version` y `A2A-Extensions`, y reserva el prefijo `a2a-` para los suyos {{spec §3.2.6}}. Cada binding dice cómo viajan: como headers HTTP de petición en JSON-RPC y HTTP+JSON {{spec §9.2}} {{spec §11.2}}, y como claves de metadata en gRPC {{spec §10.2}}. Un binding custom debe documentar cómo lleva sus parámetros de servicio {{spec §12.3}}.
 
-The IANA templates for both headers cite section 3.2.5 of the specification {{spec §14.2.1}} {{spec §14.2.2}}. That is the metadata section, where the parameters are §3.2.6 ([conflict D17](#s-ref-sources)). [Issue #2305](https://github.com/a2aproject/A2A/issues/2305) tracks it, still open.
+Las plantillas IANA de ambos headers citan la sección 3.2.5 de la especificación {{spec §14.2.1}} {{spec §14.2.2}}. Esa es la sección de metadata, donde los parámetros son §3.2.6 ([conflicto D17](#s-ref-sources)). [Issue #2305](https://github.com/a2aproject/A2A/issues/2305) la rastrea, sigue abierta.
 
 ## A2A-Version
 
-A version is `Major.Minor`, such as `1.0`, and requests, responses, and Agent Cards should not carry a patch number {{spec §3.6}}. A client must send the `A2A-Version` header with every request {{spec §3.6.1}}, and a 1.0 client sends `1.0`. A server has two duties: process the request with the semantics of that version, and return `VersionNotSupportedError` when the interface does not support it {{spec §3.6.2}}. The empty case has a fixed meaning: an agent must read an empty value as version 0.3 {{spec §3.6.2}}. So a client that forgets the header gets 0.3 semantics from an agent that still serves 0.3, and this error from one that does not:
+Una versión es `Major.Minor`, como `1.0`, y las peticiones, respuestas, y Agent Cards no deberían llevar número de parche {{spec §3.6}}. Un cliente debe enviar el header `A2A-Version` con cada petición {{spec §3.6.1}}, y un cliente 1.0 envía `1.0`. Un servidor tiene dos deberes: procesar la petición con la semántica de esa versión, y devolver `VersionNotSupportedError` cuando la interface no la soporta {{spec §3.6.2}}. El caso vacío tiene un significado fijo: un agente debe leer un valor vacío como versión 0.3 {{spec §3.6.2}}. Así que un cliente que olvida el header recibe semántica 0.3 de un agente que aún sirve 0.3, y este error de uno que no:
 
 ```listing
-title: no A2A-Version header, read as 0.3 and refused
+title: sin header A2A-Version, leído como 0.3 y rechazado
 source: capture/out/11-errors.http
 lang: http
-note: The request body and the error details are cut down. The request carries only Host and Content-Type, and the kit speaks only 1.0.
+note: El cuerpo de la petición y los detalles del error están recortados. La petición lleva solo Host y Content-Type, y el kit habla solo 1.0.
 ---
 POST /a2a/jsonrpc HTTP/1.1
 Host: localhost:41241
@@ -40,33 +40,33 @@ Content-Type: application/json
           "supported": "1.0"
 ```
 
-`VersionNotSupportedError` is `-32009` in JSON-RPC, `400` in HTTP+JSON, and `FAILED_PRECONDITION` in gRPC, with the reason `VERSION_NOT_SUPPORTED` {{spec §5.4}}, as [errors](#s-errors) lists. The version to send comes from the card: each `supportedInterfaces` entry declares its own `protocolVersion`. An agent can expose several interfaces on the same transport with different versions {{spec §3.6.2}}, as [AgentCard fields](#s-agentcard-fields) shows.
+`VersionNotSupportedError` es `-32009` en JSON-RPC, `400` en HTTP+JSON, y `FAILED_PRECONDITION` en gRPC, con el reason `VERSION_NOT_SUPPORTED` {{spec §5.4}}, como lista [errores](#s-errors). La versión a enviar viene de la card: cada entrada de `supportedInterfaces` declara su propio `protocolVersion`. Un agente puede exponer varias interfaces sobre el mismo transporte con versiones distintas {{spec §3.6.2}}, como muestra [Campos de AgentCard](#s-agentcard-fields).
 
-Three samples in the specification send `A2A-Version: 0.3` {{spec §9.2}} {{spec §11.2}} {{spec §14.2.1}}, and the gRPC sample in §10.2 sends the same value as metadata {{spec §10.2}}. Never copy a sample's value into a 1.0 client ([conflict D39](#s-ref-sources)). §3.6.1 also allows a client to send `A2A-Version` as a request parameter instead of a header {{spec §3.6.1}}. Yet both JSON bindings require the header ([conflict D31](#s-ref-sources)). The reference SDK reads only the header {{sdk src/a2a/utils/version_validator.py}}, and the kit reads both, so send the header.
+Tres muestras de la especificación envían `A2A-Version: 0.3` {{spec §9.2}} {{spec §11.2}} {{spec §14.2.1}}, y la muestra gRPC de §10.2 envía el mismo valor como metadata {{spec §10.2}}. Nunca copies el valor de una muestra a un cliente 1.0 ([conflicto D39](#s-ref-sources)). §3.6.1 también permite a un cliente enviar `A2A-Version` como parámetro de petición en vez de header {{spec §3.6.1}}. Aun así, ambos bindings JSON exigen el header ([conflicto D31](#s-ref-sources)). El SDK de referencia solo lee el header {{sdk src/a2a/utils/version_validator.py}}, y el kit lee ambos, así que envía el header.
 
-## What each SDK does without the header
+## Qué hace cada SDK sin el header
 
-| Implementation | Missing or empty header | Accepted values | Where it checks |
+| Implementación | Header que falta o vacío | Valores aceptados | Dónde revisa |
 |---|---|---|---|
-| kit, `a2a_ref.py` | refused as `0.3 (no header)` | exactly `1.0`, from the header or the query parameter | JSON-RPC and HTTP+JSON |
-| a2a-python 1.2.2 | read as `0.3`, then refused | `1`, `1.0`, `1.0.0`, and `1.5`, because only the major must be 1 {{sdk src/a2a/utils/version_validator.py}} | JSON-RPC and HTTP+JSON, never gRPC {{sdk src/a2a/server/request_handlers/grpc_handler.py}} |
-| a2a-js 1.3.0 | read as `0.3`, refused unless the card lists it | only the strings the card declares for that binding, so `1.0.0` is refused {{sdk-js src/server/version.ts at v1.3.0}} | all three bindings |
-| a2a-java 1.4.0.Final | read as `0.3`, then refused | the same major, in `major.minor` form, so `1` is refused {{sdk-java server-common/src/main/java/org/a2aproject/sdk/server/version/A2AVersionValidator.java at v1.4.0.Final}} | all three, with gRPC `UNIMPLEMENTED` instead of `FAILED_PRECONDITION` |
-| a2a-go 2.6.0 | accepted | anything, because no server code reads the header {{sdk-go a2a/svcparams.go at v2.6.0}} | nowhere |
-| a2a-dotnet 1.0.0-preview2 | accepted as 1.0 | `1.0` or `0.3`, with `0.3` processed as 1.0 {{sdk-dotnet src/A2A.AspNetCore/A2AJsonRpcProcessor.cs at v1.0.0-preview2}} | JSON-RPC only |
-| a2a-rs, a2a-server 0.5.1 | read as `0.3`, then refused | major 1 {{sdk-rust a2a-server/src/jsonrpc.rs at a2a-server-lf-v0.5.1}} | JSON-RPC only |
+| kit, `a2a_ref.py` | rechazado como `0.3 (no header)` | exactamente `1.0`, desde el header o el parámetro de query | JSON-RPC y HTTP+JSON |
+| a2a-python 1.2.2 | leído como `0.3`, luego rechazado | `1`, `1.0`, `1.0.0`, y `1.5`, porque solo el major debe ser 1 {{sdk src/a2a/utils/version_validator.py}} | JSON-RPC y HTTP+JSON, nunca gRPC {{sdk src/a2a/server/request_handlers/grpc_handler.py}} |
+| a2a-js 1.3.0 | leído como `0.3`, rechazado salvo que la card lo liste | solo las cadenas que la card declara para ese binding, así que `1.0.0` se rechaza {{sdk-js src/server/version.ts at v1.3.0}} | los tres bindings |
+| a2a-java 1.4.0.Final | leído como `0.3`, luego rechazado | el mismo major, en forma `major.minor`, así que `1` se rechaza {{sdk-java server-common/src/main/java/org/a2aproject/sdk/server/version/A2AVersionValidator.java at v1.4.0.Final}} | los tres, con gRPC `UNIMPLEMENTED` en vez de `FAILED_PRECONDITION` |
+| a2a-go 2.6.0 | aceptado | cualquier cosa, porque ningún código de servidor lee el header {{sdk-go a2a/svcparams.go at v2.6.0}} | en ninguna parte |
+| a2a-dotnet 1.0.0-preview2 | aceptado como 1.0 | `1.0` o `0.3`, con `0.3` procesado como 1.0 {{sdk-dotnet src/A2A.AspNetCore/A2AJsonRpcProcessor.cs at v1.0.0-preview2}} | solo JSON-RPC |
+| a2a-rs, a2a-server 0.5.1 | leído como `0.3`, luego rechazado | major 1 {{sdk-rust a2a-server/src/jsonrpc.rs at a2a-server-lf-v0.5.1}} | solo JSON-RPC |
 
-Every client in the list sends `1.0` on each call, and the Python and JS clients send it on the card fetch too. So send the literal string `1.0`, never a patch number, and never rely on a server to refuse a missing header.
+Cada cliente de la lista envía `1.0` en cada llamada, y los clientes Python y JS también lo envían en la lectura de la card. Así que envía la cadena literal `1.0`, nunca un número de parche, y nunca dependas de que un servidor rechace un header que falte.
 
 ## A2A-Extensions
 
-`A2A-Extensions` is a comma-separated list of the extension URIs that the client wants for the request {{spec §3.2.6}}. It is one header field in both JSON bindings {{spec §9.2}} {{spec §11.2}} and one metadata entry in gRPC {{spec §10.2}}. §4.6.1 also allows JSON-RPC request parameters as the mechanism {{spec §4.6.1}}, while §9.2 requires the header, so send the header ([conflict D30](#s-ref-sources)). The reference SDK's `with_a2a_extensions` helper joins the URIs with commas on the client {{sdk src/a2a/client/service_parameters.py}}, and its server reads them into the call context {{sdk src/a2a/server/routes/common.py}}. What the server does with them, the payload keyed by URI, and `ExtensionSupportRequiredError` are in [extensions](#s-extensions).
+`A2A-Extensions` es una lista separada por comas de las URIs de extensiones que el cliente quiere para la petición {{spec §3.2.6}}. Es un campo de header en ambos bindings JSON {{spec §9.2}} {{spec §11.2}} y una entrada de metadata en gRPC {{spec §10.2}}. §4.6.1 también permite parámetros de petición JSON-RPC como mecanismo {{spec §4.6.1}}, mientras que §9.2 exige el header, así que envía el header ([conflicto D30](#s-ref-sources)). El helper `with_a2a_extensions` del SDK de referencia une las URIs con comas en el cliente {{sdk src/a2a/client/service_parameters.py}}, y su servidor las lee en el contexto de la llamada {{sdk src/a2a/server/routes/common.py}}. Qué hace el servidor con ellas, el payload claveado por URI, y `ExtensionSupportRequiredError` están en [extensiones](#s-extensions).
 
 ```takeaways
-- Send `A2A-Version: 1.0` as a header or metadata on every request, with no patch number.
-- Refuse a request without `A2A-Version` with `VersionNotSupportedError` when you serve only 1.0.
-- Never rely on the query parameter or on a server to reject a missing version.
-- Send `A2A-Extensions` as one comma-separated header field, never as a request parameter.
+- Envía `A2A-Version: 1.0` como header o metadata en cada petición, sin número de parche.
+- Rechaza una petición sin `A2A-Version` con `VersionNotSupportedError` cuando sirvas solo 1.0.
+- Nunca dependas del parámetro de query ni de un servidor para rechazar una versión que falte.
+- Envía `A2A-Extensions` como un campo de header separado por comas, nunca como parámetro de petición.
 ```
 
 Sources: spec §3.2.6, §3.6, §3.6.1, §3.6.2, §4.6.1, §5.4, §9.2, §10.2, §11.2, §12.3, §14.2.1, §14.2.2 (research/sources/specification.md); sdk src/a2a/utils/version_validator.py, src/a2a/server/request_handlers/grpc_handler.py, src/a2a/client/service_parameters.py, src/a2a/server/routes/common.py (a2a-python 1.2.2); sdk-js src/server/version.ts at v1.3.0; sdk-java server-common/src/main/java/org/a2aproject/sdk/server/version/A2AVersionValidator.java at v1.4.0.Final; sdk-go a2a/svcparams.go at v2.6.0; sdk-dotnet src/A2A.AspNetCore/A2AJsonRpcProcessor.cs at v1.0.0-preview2; sdk-rust a2a-server/src/jsonrpc.rs at a2a-server-lf-v0.5.1; capture/out/11-errors.http, 01-agent-cards.http; capture/a2a_ref.py

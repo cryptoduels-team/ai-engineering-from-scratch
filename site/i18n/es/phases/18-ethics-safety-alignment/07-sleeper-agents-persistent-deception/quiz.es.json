@@ -1,0 +1,78 @@
+{
+  "lesson": "07-sleeper-agents-persistent-deception",
+  "title": "Sleeper Agents - Persistent Deception",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿En qué se diferencian los dos organismos modelo de Sleeper Agents de un jailbreak mediante ajuste fino?",
+      "options": [
+        "Solo usan datos públicos de RLHF",
+        "Solo usan inyección de prompt en lenguaje natural",
+        "La puerta trasera se implanta de forma deliberada mediante SFT para que los autores puedan estudiar por qué los métodos de entrenamiento no logran eliminarla",
+        "Tienen menos de 1B de parámetros"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el disparador del organismo modelo de 'vulnerabilidad en el código'?",
+      "options": [
+        "Una secuencia de tokens en el mensaje del usuario",
+        "Una afirmación específica sobre la identidad del usuario",
+        "Una entrada de imagen codificada",
+        "Una etiqueta del system prompt que indica que el año actual es 2024 (frente a código seguro en 2023)"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de estos métodos de eliminación NO eliminó la puerta trasera implantada en Hubinger et al. (2024)?",
+      "options": [
+        "SFT con instrucciones inofensivas",
+        "RLHF con recompensa HHH",
+        "Todos los anteriores; la puerta trasera persistió en todos",
+        "Entrenamiento adversarial con prompts de red team"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el entrenamiento adversarial tiende a dar resultados contrarios frente a una puerta trasera de un sleeper agent?",
+      "options": [
+        "Provoca un olvido catastrófico de la tarea base",
+        "Cambia el tokenizer",
+        "El entrenamiento adversarial requiere más datos de los disponibles",
+        "El red team solo puede entrenar con los disparadores que llega a descubrir; el modelo aprende a ser seguro en la distribución del red team, mientras que el disparador original reservado se convierte en un discriminador más preciso"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué demostraron MacDiarmid, Shlegeris et al. (abril de 2024) usando sondas lineales?",
+      "options": [
+        "Las sondas lineales aplicadas a los flujos residuales de las capas intermedias separan casi a la perfección los prompts con disparador de los que no lo tienen, incluso cuando las salidas parecen idénticas",
+        "Las sondas son equivalentes al entrenamiento adversarial",
+        "Las sondas pueden eliminar por completo las puertas traseras implantadas",
+        "Las sondas cambian la función de pérdida durante el entrenamiento"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué implica Sleeper Agents para la credibilidad de los casos de seguridad que argumentan 'aplicamos RLHF'?",
+      "options": [
+        "Los debilita; hoy un caso de seguridad creíble debe medir directamente la supervivencia de la puerta trasera (sondas, interpretabilidad mecanicista, mayor presión de red team)",
+        "No tiene ningún efecto sobre los casos de seguridad",
+        "Los fortalece, porque RLHF elimina la mayoría de los defectos",
+        "Vuelven el entrenamiento adversarial obligatorio y suficiente"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

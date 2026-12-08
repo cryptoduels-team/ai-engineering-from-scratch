@@ -96,7 +96,7 @@ export function slotsSvg(slots) {
   for (const row of ["front", "back"]) {
     const list = slots.map((slot, i) => [slot, i]).filter(([slot]) => slot.row === row);
     const geo = SLOTS[row];
-    if (!list.length && row === "back") out.push(frontText(x, geo.face, geo.label, slots.length ? "NO STACK SLOTS" : "", 2.6));
+    if (!list.length && row === "back") out.push(frontText(x, geo.face, geo.label, slots.length ? "SIN SLOTS DE PILA" : "", 2.6));
     const width = 30 / Math.max(3, list.length);
     list.forEach(([slot, i], j) => {
       const x0 = x - 15 + j * width + 0.8;
@@ -194,7 +194,7 @@ export function graphSvg(variant) {
       return k.onTop([[fx, fy], [fx, lane], [tx, lane], [tx, ty]], BOARD.z + 0.05, P);
     })
     .join("");
-  const count = `${live.length} BLOCK${live.length === 1 ? "" : "S"} · ${kept.length} EDGE${kept.length === 1 ? "" : "S"}`;
+  const count = `${live.length} BLOQUE${live.length === 1 ? "" : "S"} · ${kept.length} ARISTA${kept.length === 1 ? "" : "S"}`;
   const out = [`<g data-count style="display:none">${topText(x, BOARD.y0 + 1.6, BOARD.z, count, 2.6)}</g>`, `<g data-edges style="display:none">${Ln(edges, { tone: "hi" })}</g>`];
   const cubes = live
     .map((block) => [pos[block.s], block])

@@ -25,58 +25,58 @@ source:
   - manuals/vllm-101/sections/1-2-check-that-the-server-is-healthy.md
 ---
 
-## Situation
+## Situación
 
-A platform team runs SGLang pods on Kubernetes. The liveness probe asks `/health` every few seconds with a short timeout, and a failed probe restarts the pod. During a traffic spike the busiest pods restart in a loop. A probe times out, the pod is killed in the middle of its answers, its users move to the other pods, and the next busiest pod fails its probe. The service recovers only when the spike passes.
+Un equipo de plataforma ejecuta pods de SGLang en Kubernetes. La sonda de liveness pide `/health` cada pocos segundos con un timeout corto, y una sonda fallida reinicia el pod. Durante un pico de tráfico los pods más ocupados se reinician en un loop. Una sonda hace timeout, el pod es matado en medio de sus respuestas, sus usuarios se mueven a los otros pods, y el siguiente pod más ocupado falla su sonda. El servicio se recupera solo cuando el pico pasa.
 
-The scheduler log of a restarted pod shows the probes themselves, as prefill batches of one token between the user requests. The ticket proposes two changes: a longer probe timeout and a higher memory limit for the pod.
+El log del scheduler de un pod reiniciado muestra las sondas mismas, como batches de prefill de un token entre los requests de usuario. El ticket propone dos cambios: un timeout de sonda más largo y un límite de memoria más alto para el pod.
 
-## Evidence
+## Evidencia
 
-- [the health probe around the ready line of our L4 server](evidence/probe-in-the-log.txt)
-- [the three health endpoints and the two settings behind them](evidence/three-endpoints.txt)
-- [what the code claims and what two incidents showed](evidence/the-docstring-and-the-incident.txt)
-- [the routes of a vLLM server with an API key, with and without the key](evidence/the-other-engine.txt)
-- [the first health check of a vLLM server after startup](evidence/vllm-health-semantics.txt)
+- [la sonda de health alrededor de la línea de ready de nuestro servidor L4](evidence/probe-in-the-log.txt)
+- [los tres endpoints de health y las dos configuraciones detrás de ellos](evidence/three-endpoints.txt)
+- [lo que afirma el código y lo que dos incidentes mostraron](evidence/the-docstring-and-the-incident.txt)
+- [las rutas de un servidor vLLM con una API key, con y sin la key](evidence/the-other-engine.txt)
+- [el primer health check de un servidor vLLM después del arranque](evidence/vllm-health-semantics.txt)
 
-## Questions
+## Preguntas
 
-1. Read the log around the ready line. What did the server do when the probe asked for its health, and what does that cost under load?
-2. Name the three endpoints and the question that each one answers.
-3. The code says that the probe costs nothing when the server is busy. Why is that true for the work and false for the timing?
-4. Design the probes: readiness, liveness and a deep check. Give the endpoint, the setting, the timeout and what happens on a failure.
-5. The other engine answers its health route without generating. What does that change for a deep check there?
-6. A restart in the middle of answers also needs a clean stop. Which signal, to which process, and how long do you wait?
+1. Lee el log alrededor de la línea de ready. ¿Qué hizo el servidor cuando la sonda pidió su health, y qué cuesta eso bajo carga?
+2. Nombra los tres endpoints y la pregunta que responde cada uno.
+3. El código dice que la sonda no cuesta nada cuando el servidor está ocupado. ¿Por qué eso es cierto para el trabajo y falso para el timing?
+4. Diseña las sondas: readiness, liveness y un chequeo profundo. Da el endpoint, la configuración, el timeout y qué pasa en un fallo.
+5. El otro motor responde su ruta de health sin generar. ¿Qué cambia eso para un chequeo profundo ahí?
+6. Un reinicio en medio de respuestas también necesita una parada limpia. ¿Qué señal, a qué proceso, y cuánto esperas?
 
-## Walkthrough
+## Recorrido
 
-Read the eight log lines in order. At 14:43:37 the probe asked `/health` and got a 503, because the server was still starting. The server then sent itself one request to `/generate`, froze the garbage collector, and printed the ready line. Two seconds later the scheduler logged a prefill batch of one new token, and right after it the probe got its 200. Nothing else was running. That one-token batch was the probe. By default `/health` does not only answer, it sends a request through the model and waits for the result.
+Lee las ocho líneas de log en orden. A las 14:43:37 la sonda pidió `/health` y recibió un 503, porque el servidor aún estaba arrancando. El servidor luego se envió a sí mismo un request a `/generate`, congeló el garbage collector, e imprimió la línea de ready. Dos segundos después el scheduler loggeó un batch de prefill de un token nuevo, y justo después la sonda recibió su 200. Nada más estaba corriendo. Ese batch de un token era la sonda. Por default `/health` no solo responde, envía un request a través del modelo y espera el resultado.
 
-The second listing names the three endpoints. `/ready` returns 200 when the tokenizer manager is ready, and it sends nothing to the model. `/health` and `/health_generate` share one handler: they return 503 while the server starts or shuts down, and otherwise they send a one-token request with `max_new_tokens` of 1 and wait for any output from the detokenizer. `SGLANG_ENABLE_HEALTH_ENDPOINT_GENERATION` defaults to true, so a plain `/health` generates too. The wait is `SGLANG_HEALTH_CHECK_TIMEOUT`, 20 s by default, after which the handler marks the server unhealthy and returns 503.
+El segundo listado nombra los tres endpoints. `/ready` devuelve 200 cuando el tokenizer manager está listo, y no le envía nada al modelo. `/health` y `/health_generate` comparten un handler: devuelven 503 mientras el servidor arranca o se apaga, y de lo contrario envían un request de un token con `max_new_tokens` de 1 y esperan cualquier output del detokenizer. `SGLANG_ENABLE_HEALTH_ENDPOINT_GENERATION` default a true, así que un `/health` plano también genera. La espera es `SGLANG_HEALTH_CHECK_TIMEOUT`, 20 s por default, después del cual el handler marca el servidor como no saludable y devuelve 503.
 
-The third listing is the subtle part. The docstring is right about the work: any output from the scheduler counts as proof of life, so a busy server does not need to finish the probe's token. It is wrong about the timing. The probe request waits in the same queue as the users, and when the first token of anyone takes longer than the probe timeout, the probe fails. The two incidents show both halves. One report saw the health check fail with no response from the detokenizer for 20 seconds, on a large model under high load. A second found that a timed-out probe left its request in the scheduler, so failed probes accumulated. Under a spike, the probe is a user who gives up after 20 s and tells the orchestrator to kill the server.
+El tercer listado es la parte sutil. El docstring tiene razón sobre el trabajo: cualquier output del scheduler cuenta como prueba de vida, así que un servidor ocupado no necesita terminar el token de la sonda. Se equivoca sobre el timing. El request de la sonda espera en la misma cola que los usuarios, y cuando el primer token de cualquiera tarda más que el timeout de la sonda, la sonda falla. Los dos incidentes muestran ambas mitades. Un reporte vio el health check fallar sin respuesta del detokenizer por 20 segundos, en un modelo grande bajo carga alta. Un segundo encontró que una sonda con timeout dejó su request en el scheduler, así que las sondas fallidas se acumularon. Bajo un pico, la sonda es un usuario que se rinde después de 20 s y le dice al orquestador que mate el servidor.
 
-The last two listings are the other engine. Its `/health`, `/ping` and `/load` routes answer 200 without an API key, and its first health check after startup is followed by the model list, not by a prefill batch. The manual says why: that health route answers 200 when the engine runs and does not generate a token, so a 200 does not prove that a request completes. On that engine the health route is a liveness check by design, and a deep check means one short request.
+Los últimos dos listados son el otro motor. Sus rutas `/health`, `/ping` y `/load` responden 200 sin una API key, y su primer health check después del arranque es seguido por la lista del modelo, no por un batch de prefill. El manual dice por qué: esa ruta de health responde 200 cuando el engine corre y no genera un token, así que un 200 no prueba que un request complete. En ese motor la ruta de health es un chequeo de liveness por diseño, y un chequeo profundo significa un request corto.
 
-## Resolution
+## Resolución
 
-The probes were the incident. The liveness probe generated a token on every call, waited in the user queue, timed out under load and killed the busiest pod, which moved its load to the next pod.
+Las sondas eran el incidente. La sonda de liveness generaba un token en cada llamada, esperaba en la cola de usuarios, hacía timeout bajo carga y mataba el pod más ocupado, lo que movía su carga al siguiente pod.
 
-Set `/ready` as the readiness probe, so a pod joins the service when it can accept requests. For liveness, set `SGLANG_ENABLE_HEALTH_ENDPOINT_GENERATION=false`, after which `/health` returns 200 without a request to the scheduler, and keep that probe on the pod. Move `/health_generate` to a slower deep check that alerts a person and restarts nothing. The probe timeout then stops mattering under load, and the memory limit was never the problem. On the other engine, use `/health` for liveness as it is, and make the deep check one short request.
+Setea `/ready` como la sonda de readiness, para que un pod se una al servicio cuando puede aceptar requests. Para liveness, setea `SGLANG_ENABLE_HEALTH_ENDPOINT_GENERATION=false`, después del cual `/health` devuelve 200 sin un request al scheduler, y mantén esa sonda en el pod. Mueve `/health_generate` a un chequeo profundo más lento que alerta a una persona y no reinicia nada. El timeout de la sonda entonces deja de importar bajo carga, y el límite de memoria nunca fue el problema. En el otro motor, usa `/health` para liveness tal cual, y haz del chequeo profundo un request corto.
 
-Then fix the stop. Only a SIGTERM to the main process drains the running requests: the server returns 503 on `/health` during the drain, logs the remaining requests every 5 s, and exits when none remain. A signal to the whole process group or a forced exit stops work in progress. Set the termination grace period longer than the longest request at the output cap, and cap `max_tokens` first, or a drain can never finish in time.
+Luego arregla la parada. Solo un SIGTERM al proceso principal drena los requests corriendo: el servidor devuelve 503 en `/health` durante el drenado, loggea los requests restantes cada 5 s, y sale cuando no queda ninguno. Una señal a todo el grupo de procesos o una salida forzada detiene el trabajo en progreso. Setea el termination grace period más largo que el request más largo en el cap de output, y capa `max_tokens` primero, o un drenado nunca puede terminar a tiempo.
 
-## Wrong turns
+## Desvíos
 
-- "Raise the probe timeout to a minute." The probe still waits in the user queue, and a timed-out probe left its request in the scheduler in one report. A longer timeout hides the overload for longer and then kills the pod anyway.
-- "Raise the memory limit of the pod." The pods did not run out of memory. They were killed by the orchestrator after a probe waited too long.
-- "Use the generating endpoint for liveness, because it proves that the model works." A deep check that restarts the busiest pod under load is the incident. A deep check should alert a person.
-- "Kill the pod fast so the others take over." A signal to the process group killed the scheduler child first and failed every running request. Only a SIGTERM to the main process drains.
+- "Sube el timeout de la sonda a un minuto." La sonda aún espera en la cola de usuarios, y una sonda con timeout dejó su request en el scheduler en un reporte. Un timeout más largo esconde la sobrecarga por más tiempo y luego mata el pod igual.
+- "Sube el límite de memoria del pod." Los pods no se quedaron sin memoria. Fueron matados por el orquestador después de que una sonda esperó demasiado.
+- "Usa el endpoint que genera para liveness, porque prueba que el modelo funciona." Un chequeo profundo que reinicia el pod más ocupado bajo carga es el incidente. Un chequeo profundo debería alertar a una persona.
+- "Mata el pod rápido para que los otros tomen el relevo." Una señal al grupo de procesos mató primero al hijo del scheduler y falló cada request corriendo. Solo un SIGTERM al proceso principal drena.
 
-## Generalize
+## Generaliza
 
-A probe is a client, and a client that waits in the same queue as the users will fail exactly when the users wait, which is when a restart hurts most. Separate the questions: can the process accept requests, is the process alive, and can the model produce a token. Give each question its own endpoint, its own schedule and its own consequence, and never let the slow question trigger a restart.
+Una sonda es un client, y un client que espera en la misma cola que los usuarios va a fallar justo cuando los usuarios esperan, que es cuando un reinicio duele más. Separa las preguntas: ¿el proceso puede aceptar requests, el proceso está vivo, y el modelo puede producir un token? Dale a cada pregunta su propio endpoint, su propia agenda y su propia consecuencia, y nunca dejes que la pregunta lenta dispare un reinicio.
 
-## Taught in
+## Enseñado en
 
-The SGLang manual shows the probe in the log in [the health page](../../../manuals/sglang-101/sections/1-2-check-that-the-server-is-healthy.md) and gives the probe settings, the incidents and the drain in [the operating page](../../../manuals/sglang-101/sections/7-1-operating-sglang.md), the vLLM manual explains its health route in [its health page](../../../manuals/vllm-101/sections/1-2-check-that-the-server-is-healthy.md) and the production probes in [the production page](../../../manuals/vllm-101/sections/7-2-run-vllm-in-production.md), and [the SRE for AI lesson](../../../phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md) covers runbooks for this class of loop.
+El manual de SGLang muestra la sonda en el log en [la página de health](../../../manuals/sglang-101/sections/1-2-check-that-the-server-is-healthy.md) y da las configuraciones de sonda, los incidentes y el drenado en [la página de operación](../../../manuals/sglang-101/sections/7-1-operating-sglang.md), el manual de vLLM explica su ruta de health en [su página de health](../../../manuals/vllm-101/sections/1-2-check-that-the-server-is-healthy.md) y las sondas de producción en [la página de producción](../../../manuals/vllm-101/sections/7-2-run-vllm-in-production.md), y [la lección de SRE for AI](../../../phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md) cubre runbooks para esta clase de loop.

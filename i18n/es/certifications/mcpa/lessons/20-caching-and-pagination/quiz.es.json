@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué dos campos lleva siempre un resultado complete de resources/read o resources/list?",
+      "options": [
+        "Un valor de cursor y un requestState devuelto de la llamada anterior",
+        "Un valor de encabezado Mcp-Session-Id y un marcador de stream Last-Event-ID",
+        "Una cadena protocolVersion y un objeto clientCapabilities bajo _meta",
+        "Un entero ttlMs y un cacheScope de public o private"
+      ],
+      "correct": 3,
+      "explanation": "Un resultado complete de cualquiera de las seis operaciones cacheables debe llevar un entero ttlMs de cero o más y un cacheScope de public o private, los campos que SEP-2549 añadió para las reglas de caché de 2026-07-28."
+    },
+    {
+      "stage": "check",
+      "question": "Un resultado resources/read de la nota privada de un llamador vuelve con cacheScope fijado a private. ¿Qué controla en realidad ese campo?",
+      "options": [
+        "Limita la reutilización de los bytes cacheados al mismo contexto de autorización que antes",
+        "Indica al cliente que cifre los bytes cacheados antes de escribirlos en disco",
+        "Otorga a cualquier llamador que reutilice la caché acceso de lectura total a esa nota",
+        "Sustituye la necesidad de que el servidor compruebe el acceso del llamador en llamadas futuras"
+      ],
+      "correct": 0,
+      "explanation": "cacheScope solo dice a una caché quién puede almacenar y reemitir los bytes; nunca es un sustituto del control de acceso propio del servidor, por primitiva, en cada petición."
+    },
+    {
+      "stage": "check",
+      "question": "Una respuesta resources/list lleva nextCursor fijado a una cadena vacía. ¿Qué debe hacer a continuación un cliente conforme?",
+      "options": [
+        "Reportar -32602 porque un valor de cursor vacío nunca es válido en el cable",
+        "Devolver el mismo valor de cursor vacío, porque es una posición de lista válida",
+        "Tratar la cadena vacía como el fin de la lista y dejar de paginar",
+        "Reiniciar la paginación desde el principio omitiendo por completo el campo cursor"
+      ],
+      "correct": 1,
+      "explanation": "Una cadena vacía es un cursor opaco legal; solo la ausencia de nextCursor señala el fin de una lista, así que un cliente que trate la cadena vacía como el fin dejará de paginar una página antes de tiempo."
+    },
+    {
+      "stage": "check",
+      "question": "Un cliente reintenta una petición resources/read tras responder a una elicitation input_required. Bajo las reglas de caché de 2026-07-28, ¿qué le pasa al resultado completed que vuelve?",
+      "options": [
+        "Se cachea solo si el servidor también fijó listChanged a true en sus capacidades",
+        "Se cachea con cacheScope public con independencia del alcance real del resource",
+        "Nunca se cachea, porque dependió de inputResponses fuera de la clave de caché",
+        "Se cachea bajo el id de la petición original para que el reintento nunca tenga que repetirse"
+      ],
+      "correct": 2,
+      "explanation": "Los resultados producidos al reintentar una petición MRTR llevan inputResponses que no forman parte de la clave de caché, así que la especificación exige a los clientes saltarse su cacheado aunque el resultado en sí siga informe ttlMs y cacheScope."
+    },
+    {
+      "stage": "post",
+      "question": "La entrada cacheada tools/list de un cliente aún tiene dos minutos por cumplir en su ttlMs cuando llega una notification notifications/tools/list_changed al stream de escucha. ¿Qué debe hacer el cliente?",
+      "options": [
+        "Prolongar la ventana de TTL, porque una notification prueba que el servidor sigue siendo alcanzable",
+        "Esperar a que el TTL expire por sí solo antes de tratar la entrada como obsoleta",
+        "Ignorar la notification, porque la entrada cacheada sigue dentro de su ventana de TTL",
+        "Tratar la entrada como obsoleta de inmediato y volver a pedirla cuando haga falta"
+      ],
+      "correct": 3,
+      "explanation": "El TTL y las notificaciones por empuje son complementarios: una notification list_changed pertinente invalida una respuesta cacheada al instante, por encima de todo el tiempo que le quedara al reloj de TTL."
+    },
+    {
+      "stage": "post",
+      "question": "Además de ayudar a que la propia caché y paginación de un cliente sean predecibles, ¿por qué recomienda la especificación que tools/list devuelva las entradas en un orden determinístico?",
+      "options": [
+        "Un prefijo estable hace que el prompt cache del propio proveedor upstream acierte con más frecuencia",
+        "Un orden estable permite al cliente omitir clientCapabilities en llamadas tools/list repetidas",
+        "Un orden estable es obligatorio antes de que un servidor pueda anunciar la capacidad listChanged",
+        "Un orden estable es la única manera de que un cursor pueda tratarse como opaco"
+      ],
+      "correct": 0,
+      "explanation": "Cuando un catálogo de tools se serializa idéntico cada vez, el prompt caching del propio proveedor de LLM puede reutilizar el prefijo cacheado en vez de reprocesarlo, un beneficio real de latencia y coste distinto del mecanismo ttlMs de MCP."
+    }
+  ]
+}

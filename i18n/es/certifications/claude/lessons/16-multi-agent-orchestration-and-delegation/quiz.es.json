@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuándo es más apropiado un subagente que una herramienta simple?",
+      "options": [
+        "Cuando una tarea de razonamiento larga comparte todo el contexto, los permisos y la evaluación con el padre",
+        "Cuando la tarea necesita su propio bucle de razonamiento acotado, su evidencia, su contexto y su condición de parada",
+        "Cuando una transformación determinista necesita un log independiente y una política de reintento",
+        "Cuando una tarea ambigua aún no tiene contrato de salida ni criterios de finalización"
+      ],
+      "correct": 1,
+      "explanation": "Un subagente justifica un contexto separado para razonamiento acotado, aislamiento, especialización o revisión independiente. Las operaciones deterministas pertenecen al código o a las herramientas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué requisito debe aplicar el código de orquestación en lugar del prompt de coordinación?",
+      "options": [
+        "Qué afirmación ambigua necesita otra pasada de recolección de evidencia antes de sintetizar",
+        "Qué fuente autoritativa apoya más directamente una afirmación semántica disputada",
+        "La revisión entre archivos no puede comenzar hasta que los resultados requeridos por archivo estén completos o sean parciales explícitos",
+        "Si una explicación satisface mejor una rúbrica cualitativa de claridad"
+      ],
+      "correct": 2,
+      "explanation": "Los prerrequisitos de etapa son invariantes estables. El código debe rastrear el manifiesto y bloquear transiciones ilegales, mientras Claude maneja el juicio semántico dentro de los estados permitidos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debe contener un resultado parcial de un subagente?",
+      "options": [
+        "Un artefacto con aspecto completo y notas de incertidumbre pero sin límite de cobertura explícito",
+        "El registro completo del razonamiento y el historial de herramientas sin un contrato de resultado normalizado",
+        "Un indicador de fallo, la última acción intentada y una petición para que el coordinador reintente",
+        "Trabajo válido y completado más lagunas nombradas, evidencia fallida y próximas acciones seguras"
+      ],
+      "correct": 3,
+      "explanation": "El estado parcial es de primera clase. Preserva el trabajo utilizable mientras evita que el coordinador trate la evidencia faltante como finalización o evidencia negativa."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué debe un revisor independiente recibir un contexto nuevo?",
+      "options": [
+        "Para reducir la herencia del encuadre del generador y de sus supuestos sin respaldo",
+        "Para que el revisor juzgue por intuición sin verse limitado por la rúbrica",
+        "Para impedir que el revisor vea alguna evidencia usada por el generador",
+        "Para dar al revisor un presupuesto de tokens independiente mayor del que recibió el generador"
+      ],
+      "correct": 0,
+      "explanation": "El aislamiento de contexto ayuda al revisor a juzgar el artefacto y la evidencia contra la rúbrica en lugar de continuar la narrativa persuasiva del generador."
+    },
+    {
+      "stage": "post",
+      "question": "Tres investigadores de fuentes pueden trabajar de forma independiente. ¿Cuál es la orquestación más fuerte?",
+      "options": [
+        "Ejecutarlos secuencialmente para que los agentes posteriores hereden todo el encuadre y las fuentes previas",
+        "Ejecutar tareas acotadas en paralelo, normalizar resultados, preservar fallos y luego reducir",
+        "Dar a cada investigador las mismas herramientas de escritura para que cualquiera pueda terminar el trabajo faltante",
+        "Dejar que cada investigador redacte el informe completo y luego elegir la versión más exhaustiva"
+      ],
+      "correct": 1,
+      "explanation": "El trabajo independiente puede reducir latencia con expansión en paralelo, pero una reducción fiable exige esquemas compartidos, identidad de fuente, propagación de errores y reglas de conflicto."
+    },
+    {
+      "stage": "post",
+      "question": "Un diseño multiagente cuesta más sin mejorar los resultados. ¿Qué debe hacer el arquitecto primero?",
+      "options": [
+        "Mantener la topología pero evaluar solo las respuestas finales para que los costes de coordinación no dominen",
+        "Añadir un agente coordinador para reducir el trabajo duplicado antes de cambiar los roles actuales",
+        "Comparar contra la línea de base de agente único y eliminar contextos sin valor medido de aislamiento, independencia o paralelismo",
+        "Aumentar el contexto y el presupuesto de razonamiento de cada agente para recuperar la calidad perdida por la coordinación"
+      ],
+      "correct": 2,
+      "explanation": "Cada contexto debe justificar su coste de coordinación con un beneficio medible. Eliminar agentes innecesarios suele mejorar latencia, coste y depurabilidad."
+    }
+  ]
+}

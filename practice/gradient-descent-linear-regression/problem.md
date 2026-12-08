@@ -1,44 +1,44 @@
-Linear regression predicts a number as a weighted sum of the features plus a bias. Gradient descent finds the weights. It computes the gradient of the mean squared error and takes a small step against it, again and again. The same loop trains every model later in the course.
+La regresión lineal predice un número como suma ponderada de los atributos más un sesgo. El descenso de gradiente encuentra los pesos. Calcula el gradiente del error cuadrático medio y da un paso pequeño en contra, una y otra vez. El mismo bucle entrena todos los modelos posteriores del curso.
 
-## Task
+## Tarea
 
-Write four functions.
+Escribe cuatro funciones.
 
-1. `predict(X, w, b)` returns the prediction $\hat{y} = Xw + b$ for each row of `X`.
-2. `compute_cost(X, y, w, b)` returns the mean squared error $J = \frac{1}{n} \sum_i (\hat{y}_i - y_i)^2$.
-3. `compute_gradients(X, y, w, b)` returns the pair `(dw, db)`. Here $dw = \frac{2}{n} X^\top (\hat{y} - y)$ and $db = \frac{2}{n} \sum_i (\hat{y}_i - y_i)$.
-4. `fit(X, y, learning_rate, epochs)` runs batch gradient descent and returns `(w, b, cost_history)`.
+1. `predict(X, w, b)` devuelve la predicción $\hat{y} = Xw + b$ para cada fila de `X`.
+2. `compute_cost(X, y, w, b)` devuelve el error cuadrático medio $J = \frac{1}{n} \sum_i (\hat{y}_i - y_i)^2$.
+3. `compute_gradients(X, y, w, b)` devuelve el par `(dw, db)`. Aquí $dw = \frac{2}{n} X^\top (\hat{y} - y)$ y $db = \frac{2}{n} \sum_i (\hat{y}_i - y_i)$.
+4. `fit(X, y, learning_rate, epochs)` ejecuta descenso de gradiente por lotes y devuelve `(w, b, cost_history)`.
 
-The rules for `fit`:
+Las reglas para `fit`:
 
-- Start with `w` as a vector of zeros and `b = 0.0`.
-- In each epoch, compute `dw` and `db` from the current `w` and `b`. Then update both: $w \leftarrow w - \eta \, dw$ and $b \leftarrow b - \eta \, db$, where $\eta$ is `learning_rate`.
-- After the update, append the cost of the new `w` and `b` to `cost_history`.
+- Empieza con `w` como vector de ceros y `b = 0.0`.
+- En cada época, calcula `dw` y `db` a partir del `w` y `b` actuales. Después actualiza ambos: $w \leftarrow w - \eta \, dw$ y $b \leftarrow b - \eta \, db$, donde $\eta$ es `learning_rate`.
+- Tras la actualización, añade el coste del nuevo `w` y `b` a `cost_history`.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `X` | float array | `(n, d)` | one row of `d` features for each of the `n` samples |
-| `y` | float array | `(n,)` | the target of each sample |
-| `w` | float array | `(d,)` | the weights |
-| `b` | float | scalar | the bias |
-| `learning_rate` | float | scalar | the step size $\eta$, 0 or more |
-| `epochs` | int | scalar | the number of updates, 0 or more |
+| `X` | array float | `(n, d)` | una fila de `d` atributos para cada una de las `n` muestras |
+| `y` | array float | `(n,)` | el objetivo de cada muestra |
+| `w` | array float | `(d,)` | los pesos |
+| `b` | float | escalar | el sesgo |
+| `learning_rate` | float | escalar | el tamaño de paso $\eta$, 0 o más |
+| `epochs` | int | escalar | el número de actualizaciones, 0 o más |
 
-- `predict` returns a float array of shape `(n,)`.
-- `compute_cost` returns a Python `float`.
-- `compute_gradients` returns a tuple: a float array `dw` of shape `(d,)` and a float `db`.
-- `fit` returns a tuple: a float array `w` of shape `(d,)`, a float `b` and a list of `epochs` floats.
+- `predict` devuelve un array float de forma `(n,)`.
+- `compute_cost` devuelve un float de Python.
+- `compute_gradients` devuelve una tupla: un array float `dw` de forma `(d,)` y un float `db`.
+- `fit` devuelve una tupla: un array float `w` de forma `(d,)`, un float `b` y una lista de `epochs` floats.
 
-## Constraints
+## Restricciones
 
-- `1 <= n <= 1000` and `1 <= d <= 50`.
+- `1 <= n <= 1000` y `1 <= d <= 50`.
 - `0 <= epochs <= 5000`.
-- Do not change the input arrays.
-- Use numpy only. Do not use a closed form solution such as `np.linalg.lstsq` in `fit`.
+- No cambies los arrays de entrada.
+- Usa solo numpy. No uses una solución en forma cerrada como `np.linalg.lstsq` en `fit`.
 
-## Examples
+## Ejemplos
 
 ```python
 X = np.array([[1.0], [2.0], [3.0], [4.0]])
@@ -61,4 +61,4 @@ w, b, len(cost_history), cost_history[0]
 (array([2.00005173]), 0.9998479052895004, 500, 1.1287500000000006)
 ```
 
-The data lies on the line $y = 2x + 1$, so `w` moves close to 2 and `b` moves close to 1.
+Los datos caen en la recta $y = 2x + 1$, así que `w` se acerca a 2 y `b` se acerca a 1.

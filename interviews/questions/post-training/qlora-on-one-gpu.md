@@ -16,51 +16,51 @@ related: [post-training/lora-parameter-count]
 updated: 2026-11-03
 ---
 
-You have one GPU with 24 GB of memory and want to fine-tune a 7B model on your own instruction data. Walk me through the memory for a full update, for LoRA and for QLoRA, and say what makes the last one fit.
+Tienes una GPU con 24 GB de memoria y quieres hacer fine-tuning de un modelo de 7B con tus propios datos de instrucciones. Recórreme la memoria para un update completo, para LoRA y para QLoRA, y di qué hace que el último quepa.
 
-## Short answer
+## Respuesta corta
 
-A full update of a 7B model needs about 56 GB: the weights in half precision, the gradients, and two optimizer states per parameter, all in half precision. LoRA keeps the half-precision weights but trains only small adapters, so the gradients and optimizer states shrink and the run takes about 18 GB. QLoRA stores the frozen base in 4-bit, about 3.5 GB of weights, and trains the adapters in half precision, so the run takes about 6 GB and leaves room for activations on a 24 GB card.
+Un update completo de un modelo de 7B necesita unos 56 GB: los pesos en media precisión, los gradientes, y dos estados de optimizer por parámetro, todo en media precisión. LoRA conserva los pesos en media precisión pero entrena solo adapters pequeños, así que los gradientes y estados de optimizer se encogen y el run toma unos 18 GB. QLoRA almacena la base congelada en 4-bit, unos 3.5 GB de pesos, y entrena los adapters en media precisión, así que el run toma unos 6 GB y deja espacio para activaciones en una tarjeta de 24 GB.
 
-## Full answer
+## Respuesta completa
 
-### The memory table
+### La tabla de memoria
 
-| Method | Weights | Training total | Fits on |
+| Método | Pesos | Total de entrenamiento | Cabe en |
 |---|---|---|---|
-| Full update, FP16 | 14 GB | about 56 GB before activations, which depend on the workload | one 80 GB datacenter GPU |
-| LoRA on an FP16 base | 14 GB | about 18 GB | one 40 GB GPU |
-| QLoRA, 4-bit base | 3.5 GB | about 6 GB | one 24 GB consumer GPU |
+| Update completo, FP16 | 14 GB | unos 56 GB antes de activaciones, que dependen de la carga de trabajo | una GPU de datacenter de 80 GB |
+| LoRA sobre base FP16 | 14 GB | unos 18 GB | una GPU de 40 GB |
+| QLoRA, base 4-bit | 3.5 GB | unos 6 GB | una GPU de consumo de 24 GB |
 
-The 56 GB comes from two bytes per weight, two bytes per gradient, and two optimizer states per parameter; activations come on top of that. This estimate keeps the optimizer states in half precision too. Standard Adam keeps its states in FP32, so a typical full update needs more memory than this, not less. The adapters remove the gradients and the states for every frozen weight, which is the large part.
+Los 56 GB vienen de dos bytes por peso, dos bytes por gradiente, y dos estados de optimizer por parámetro; las activaciones se suman encima. Esta estimación mantiene los estados de optimizer en media precisión también. Adam estándar conserva sus estados en FP32, así que un update completo típico necesita más memoria que esto, no menos. Los adapters remueven los gradientes y los estados para cada peso congelado, que es la parte grande.
 
-### What QLoRA adds
+### Qué añade QLoRA
 
-1. NF4. A 4-bit type whose 16 levels sit at the quantiles of a normal distribution, which matches how weights are distributed and loses less than uniform 4-bit integers.
-2. Double quantization. Each block of 64 weights needs a scale in FP32, about 0.4 GB for a 7B model; quantizing the scales to 8 bits brings that down to about 0.1 GB.
-3. Paged optimizers. Optimizer states page to CPU memory when the GPU runs out, which trades some throughput for no out-of-memory crash from optimizer states. Activations stay on the GPU, so a long sequence can still run out of memory.
+1. NF4. Un tipo de 4-bit cuyos 16 niveles se sitúan en los cuantiles de una distribución normal, lo que coincide con cómo se distribuyen los pesos y pierde menos que enteros de 4-bit uniformes.
+2. Doble cuantización. Cada bloque de 64 pesos necesita una escala en FP32, unos 0.4 GB para un modelo de 7B; cuantizar las escalas a 8 bits baja eso a unos 0.1 GB.
+3. Optimizers pageados. Los estados de optimizer se pagean a memoria de CPU cuando la GPU se queda sin ella, lo que troca algo de throughput por ningún crash por falta de memoria de los estados de optimizer. Las activaciones se quedan en la GPU, así que una secuencia larga aún puede quedarse sin memoria.
 
-### What it costs in quality
+### Lo que cuesta en calidad
 
-The lesson's table puts LoRA at rank 16 within about one point of a full update, QLoRA at rank 16 a fraction behind that, and QLoRA at rank 64 level with the full update on the listed benchmarks.
+La tabla de la lección sitúa LoRA en rank 16 dentro de cerca de un punto de un update completo, QLoRA en rank 16 una fracción por detrás de eso, y QLoRA en rank 64 a la par del update completo en los benchmarks listados.
 
-### What it costs in time and money
+### Lo que cuesta en tiempo y dinero
 
-On the lesson's cost table, QLoRA at rank 16 on a 24 GB consumer card took about 6 hours and about 5 dollars for 50,000 examples over three epochs. The full update took about 8 hours on two 80 GB datacenter GPUs and about 32 dollars. Fused kernels cut the QLoRA run to about 2.5 hours.
+En la tabla de costos de la lección, QLoRA en rank 16 sobre una tarjeta de consumo de 24 GB tomó unas 6 horas y unos 5 dólares para 50,000 ejemplos sobre tres épocas. El update completo tomó unas 8 horas en dos GPUs de datacenter de 80 GB y unos 32 dólares. Los kernels fusionados recortaron el run de QLoRA a unas 2.5 horas.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does LoRA cut training memory so much more than it cuts weight memory? Expected: the gradients and the two optimizer states exist only for the adapter parameters, which are a fraction of a percent of the model.
-- **Level 2:** The adapters train in half precision while the base is 4-bit. Where does the forward pass compute? Expected: the base weights are dequantized block by block to the compute dtype for each matrix product, and the adapter path runs in half precision.
-- **Level 3:** When would you still pay for the full update? Expected: when the task needs changes that a low-rank update cannot express, when you have the data and the GPUs, or when the eval shows a gap that a higher rank does not close.
-- **Level 3:** How do you serve several QLoRA fine-tunes from one base? Expected: keep the adapters separate and load them on top of one base copy; merge only when you ship a single specialized model.
+- **Nivel 2:** ¿Por qué LoRA recorta la memoria de entrenamiento mucho más de lo que recorta la memoria de pesos? Esperado: los gradientes y los dos estados de optimizer existen solo para los parámetros del adapter, que son una fracción de un por ciento del modelo.
+- **Nivel 2:** Los adapters entrenan en media precisión mientras la base es de 4-bit. ¿Dónde computa el forward pass? Esperado: los pesos de la base se descuantizan bloque por bloque al dtype de cómputo para cada producto de matrices, y la ruta del adapter corre en media precisión.
+- **Nivel 3:** ¿Cuándo pagarías aun así por el update completo? Esperado: cuando la tarea necesite cambios que un update de bajo rango no puede expresar, cuando tengas los datos y las GPUs, o cuando el eval muestre una brecha que un rank más alto no cierra.
+- **Nivel 3:** ¿Cómo sirves varios fine-tunes QLoRA desde una sola base? Esperado: mantén los adapters separados y cárgalos encima de una copia de la base; haz merge solo cuando envíes un modelo único especializado.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Quantize the whole model to 4-bit and fine-tune it directly." Gradients and optimizer states still need higher precision; the base stays frozen in 4-bit, and only the adapters train.
-- "QLoRA halves the quality." The lesson's table shows a loss of a fraction of a point at rank 16 and parity at rank 64.
-- "Load the base in 8-bit with LoRA; it is the same thing." Eight-bit weights take twice the memory of NF4, and the double quantization and paged optimizers are what make the 6 GB figure.
+- "Cuantiza todo el modelo a 4-bit y hazle fine-tuning directo." Los gradientes y los estados de optimizer aún necesitan mayor precisión; la base se queda congelada en 4-bit, y solo los adapters entrenan.
+- "QLoRA reduce la calidad a la mitad." La tabla de la lección muestra una pérdida de una fracción de punto en rank 16 y paridad en rank 64.
+- "Carga la base en 8-bit con LoRA; es lo mismo." Los pesos de 8-bit toman el doble de memoria que NF4, y la doble cuantización y los optimizers pageados son lo que hace la cifra de 6 GB.
 
-## Taught in
+## Enseñado en
 
-The [LoRA lesson](../../../phases/11-llm-engineering/08-fine-tuning-lora/) gives the memory and cost tables and explains NF4, double quantization and paged optimizers.
+La [lección de LoRA](../../../phases/11-llm-engineering/08-fine-tuning-lora/) da las tablas de memoria y costo y explica NF4, doble cuantización y optimizers pageados.

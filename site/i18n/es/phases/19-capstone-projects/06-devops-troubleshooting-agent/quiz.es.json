@@ -1,0 +1,90 @@
+{
+  "lesson": "06-devops-troubleshooting-agent",
+  "title": "Capstone 06 — DevOps Troubleshooting Agent for Kubernetes",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la postura de permisos predeterminada para la superficie RBAC del agente de resolución de problemas?",
+      "options": [
+        "Cluster-admin para que pueda auto repararse",
+        "Solo lectura de forma predeterminada, con los verbos destructivos protegidos detrás de un servidor aparte y la aprobación humana",
+        "Equivalente al ingeniero de guardia",
+        "Namespace-admin solo en el namespace afectado"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el grafo de conocimiento que recorre el agente durante el análisis de causa raíz?",
+      "options": [
+        "Los nodos son objetos de K8s más fuentes de telemetría; las aristas codifican propiedad, programación y observación",
+        "Nombres de métricas de Prometheus organizados por equipo",
+        "Una lista plana de pods reiniciados recientemente",
+        "Un grafo de commits y revisiones de PR de GitHub"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo se ordenan las hipótesis de causa raíz para el resumen de Slack?",
+      "options": [
+        "Por el nombre de la alerta en orden alfabético",
+        "Solo por la log-probabilidad del modelo",
+        "Por el orden en que se generaron",
+        "Por una puntuación de evidencia que combina recencia, especificidad, longitud de la ruta en el grafo y cantidad de citas"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el registro de auditoría guarda los comandos que el agente consideró además de los que ejecutó?",
+      "options": [
+        "ArgoCD solo acepta comandos considerados",
+        "Los ataques de repetición requieren ambas listas",
+        "La API de Slack necesita ambas para la entrega",
+        "Los revisores pueden detectar los casi-accidentes en los que el agente estuvo a punto de ejecutar un comando destructivo"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué mecanismo evita que el agente revierta por su cuenta un despliegue defectuoso?",
+      "options": [
+        "Las herramientas destructivas viven en un servidor MCP separado, protegidas por un token de aprobación desde una tarjeta de Slack",
+        "PagerDuty pausa el despliegue automáticamente",
+        "Protección de rama en el repositorio de GitOps",
+        "Un segundo LLM-juez vota sobre la reversión"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es el objetivo de tiempo hasta la hipótesis en p50 que mide la rúbrica?",
+      "options": [
+        "Menos de 1 hora",
+        "Menos de 30 segundos",
+        "Menos que el siguiente turno de guardia",
+        "Menos de 5 minutos desde la alerta hasta el resumen en Slack"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿De qué tamaño es el conjunto de incidentes sintéticos que se usa para puntuar la precisión del RCA?",
+      "options": [
+        "5 escenarios",
+        "20 escenarios que cubren OOMKill, parpadeo de DNS, oscilación de HPA, llenado de PVC y más",
+        "1 incidente de demostración guionado",
+        "100 alertas de producción muestreadas aleatoriamente"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

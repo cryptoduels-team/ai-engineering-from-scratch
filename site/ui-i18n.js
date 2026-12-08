@@ -44,10 +44,20 @@
       return;
     }
     pending[lang] = [done];
+    // Native-Spanish fork: the translations branch may not exist for this repo.
+    // Try it, then fall back to the local dictionary shipped at i18n/<lang>/ui.json
+    // (works in `npx serve` previews and offline without any remote fetch).
     root.fetch(TRANSLATIONS_BASE + encodeURIComponent(lang) + '/ui.json')
       .then(function (response) {
         if (!response.ok) throw new Error('missing');
         return response.json();
+      })
+      .catch(function () {
+        return root.fetch('i18n/' + encodeURIComponent(lang) + '/ui.json')
+          .then(function (response) {
+            if (!response.ok) throw new Error('missing');
+            return response.json();
+          });
       })
       .then(function (json) { preload(lang, json); }, function () {})
       .then(function () {

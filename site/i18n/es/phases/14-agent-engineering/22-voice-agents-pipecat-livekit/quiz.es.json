@@ -1,0 +1,90 @@
+{
+  "lesson": "22-voice-agents-pipecat-livekit",
+  "title": "Voice Agents: Pipecat and LiveKit",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son las dos direcciones de flujo que usa un pipeline de Pipecat?",
+      "options": [
+        "Lectura y escritura",
+        "Caliente y frío",
+        "Entrante y saliente",
+        "DOWNSTREAM (de la fuente al sink) y UPSTREAM (feedback, cancelación, barge-in)"
+      ],
+      "correct": 3,
+      "explanation": "Los frames fluyen downstream de la fuente al sink y upstream para control y cancelación."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el pipeline de voz canónico de Pipecat?",
+      "options": [
+        "VAD -> STT -> LLM -> TTS -> transporte",
+        "Audio -> JSON -> SQL -> respuesta",
+        "LLM -> embed -> recuperar -> responder",
+        "TTS -> STT -> LLM -> VAD"
+      ],
+      "correct": 0,
+      "explanation": "VAD detecta la actividad de voz, STT transcribe, LLM responde, TTS habla y el transporte entrega."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles son las dos clases de agentes de voz que incluye LiveKit Agents?",
+      "options": [
+        "BatchAgent y StreamAgent",
+        "TextAgent y SpeechAgent",
+        "MultimodalAgent (audio directo) y VoicePipelineAgent (cascada STT/LLM/TTS)",
+        "LocalAgent y CloudAgent"
+      ],
+      "correct": 2,
+      "explanation": "MultimodalAgent usa audio directo (estilo Realtime); VoicePipelineAgent usa STT->LLM->TTS para tener control a nivel de texto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es el barge-in y cómo se maneja?",
+      "options": [
+        "Un pico de costo del LLM; reducir tokens",
+        "El usuario interrumpe mientras el agente está hablando; los frames de cancelación UPSTREAM detienen el TTS a mitad de la intervención",
+        "Fallo del captcha; reintento",
+        "Una caída del proveedor; cambiar de región"
+      ],
+      "correct": 1,
+      "explanation": "El barge-in es la interrupción del usuario; la cancelación UPSTREAM es la forma en que Pipecat lo maneja de manera limpia."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué latencia de extremo a extremo describe la lección como premium?",
+      "options": [
+        "Unos 450-600 ms",
+        "Unos 1500 ms",
+        "Unos 50 ms",
+        "Unos 5000 ms"
+      ],
+      "correct": 0,
+      "explanation": "Los stacks premium se quedan en unos 450-600 ms; 800-1200 ms es lo habitual; más de 1500 ms se siente roto."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué sale mal si se ignora la confianza del STT?",
+      "options": [
+        "Las llamadas salen más baratas",
+        "La latencia mejora",
+        "El TTS se vuelve más rápido",
+        "Las transcripciones de baja confianza alimentan al LLM como si fueran verdad absoluta y producen respuestas incorrectas; filtra según la confianza o pide confirmación"
+      ],
+      "correct": 3,
+      "explanation": "Tratar el STT de baja confianza como verdad es uno de los principales modos de fallo de los agentes de voz."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la lección recomienda sumar las latencias de los componentes antes de lanzar?",
+      "options": [
+        "La latencia la exige WebRTC",
+        "Cada componente añade 50-200 ms; la suma determina si la experiencia se siente rota",
+        "Los proveedores cobran según la latencia",
+        "Cumple con un requisito de cumplimiento"
+      ],
+      "correct": 1,
+      "explanation": "Suma la cadena (VAD + STT + LLM + TTS + transporte) antes de lanzar; los objetivos son muy ajustados."
+    }
+  ]
+}

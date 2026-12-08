@@ -1,29 +1,29 @@
-# Durability modes, and a crash between two steps
+# Modos de durabilidad, y un crash entre dos pasos
 
-> No durability mode protects a task that just returned, and a model can ask for one charge twice, so key each side effect and check your records first.
+> Ningún modo de durabilidad protege una tarea que apenas retornó, y un modelo puede pedir un cobro dos veces, así que ponle una clave a cada efecto secundario y comprueba tus registros primero.
 
-Your agent charges a card in a tool, and the process dies a moment later. You start it again and resume the thread. You ran `durability="sync"`, because the docs list it as the most durable mode. The ledger still holds two charges for the order.
+Tu agente cobra una tarjeta en una herramienta, y el proceso muere un momento después. Lo arrancas de nuevo y reanudas el thread. Corriste `durability="sync"`, porque la docs lo lista como el modo más durable. El ledger aún contiene dos cobros para la orden.
 
-When you finish this section, you can say what each durability mode saves and what it waits for. You can predict what a resume runs after a crash, and make a side effect run once.
+Al terminar esta sección puedes decir qué guarda cada modo de durabilidad y qué espera. Puedes predecir qué corre una reanudación después de un crash, y hacer que un efecto secundario corra una sola vez.
 
-## Three modes
+## Tres modos
 
-**Durability mode:** the `durability` argument of `invoke` and `stream`, which decides when the checkpoints of a run are written: `sync`, `async`, or `exit`.
+**Modo de durabilidad:** el argumento `durability` de `invoke` y `stream`, que decide cuándo se escriben los checkpoints de un run: `sync`, `async` o `exit`.
 
-The checkpointers page orders the modes from least to most durable {{docs oss/python/langgraph/checkpointers}}. The code gives `sync` one extra wait, and only one. [Section 2.3](#s-the-checkpoint-write-path-and-durability) traces every saver call of a run. The loop saves the output of each finished task with `put_writes` in the background, in every mode. `sync` then waits for the checkpoint `put` at the end of each step, before it plans the next step.
+La página de checkpointers ordena los modes de menos a más durable {{docs oss/python/langgraph/checkpointers}}. El código le da a `sync` una espera extra, y solo una. [La sección 2.3](#s-the-checkpoint-write-path-and-durability) traza cada llamada al saver de un run. El bucle guarda la salida de cada tarea terminada con `put_writes` en background, en cada modo. `sync` luego espera el `put` del checkpoint al final de cada paso, antes de planear el siguiente paso.
 
-| Mode | What the loop saves during a run | What it waits for | What a crash repeated in our runs |
+| Modo | Qué guarda el bucle durante un run | Qué espera | Lo que un crash repitió en nuestros runs |
 |---|---|---|---|
-| `exit` | nothing until the run ends, fails, or stops at an interrupt | nothing | the whole run, from the input |
-| `async` | each checkpoint and the writes of each task, in the background | nothing | a task that had just returned, and a step after the last saved checkpoint |
-| `sync` | the same as `async` | the `put` of each checkpoint, before the next step | a task that had just returned |
+| `exit` | nada hasta que el run termine, falle o se detenga en un interrupt | nada | el run completo, desde la entrada |
+| `async` | cada checkpoint y las escrituras de cada tarea, en background | nada | una tarea que apenas retornó, y un paso después del último checkpoint guardado |
+| `sync` | lo mismo que `async` | el `put` de cada checkpoint, antes del siguiente paso | una tarea que apenas retornó |
 
-The default is `async` in the code {{code libs/langgraph/langgraph/pregel/main.py}}. The checkpointers page does not say which mode is the default, and the Agent Server pages say `async` {{docs langsmith/agent-server}}. This manual records the gap as conflict D119.
+El defecto es `async` en el código {{code libs/langgraph/langgraph/pregel/main.py}}. La página de checkpointers no dice qué modo es el defecto, y las páginas de Agent Server dicen `async` {{docs langsmith/agent-server}}. Este manual registra el faltante como conflicto D119.
 
-The kit runs a graph with two nodes on `InMemorySaver` in each mode, and counts the checkpoints:
+El kit corre un grafo con dos nodos en `InMemorySaver` en cada modo, y cuenta los checkpoints:
 
 ```listing
-title: checkpoints saved in each mode
+title: checkpoints guardados en cada modo
 source: capture/out/31-durability.txt
 lang: text
 ---
@@ -34,14 +34,14 @@ durability=async: result {'n': 2}, 4 checkpoints, steps [2, 1, 0, -1]
 durability=exit: result {'n': 2}, 1 checkpoints, steps [2]
 ```
 
-`exit` saves only the last checkpoint, so a thread run in `exit` mode has no history to go back to.
+`exit` guarda solo el último checkpoint, así que un thread corrido en modo `exit` no tiene historial al que volver.
 
-## sync with no checkpointer
+## sync sin checkpointer
 
-With no checkpointer, every mode warns that it has no effect. `async` and `exit` then run. `sync` raises, in `invoke` and in `stream`:
+Sin checkpointer, cada modo avisa que no tiene efecto. `async` y `exit` entonces corren. `sync` lanza, en `invoke` y en `stream`:
 
 ```listing
-title: durability="sync" with no checkpointer
+title: durability="sync" sin checkpointer
 source: capture/out/31-durability.txt
 lang: text
 ---
@@ -49,96 +49,96 @@ durability=sync invoke: raised AttributeError: 'SyncPregelLoop' object has no at
   warning: `durability` has no effect when no checkpointer is present.
 ```
 
-The loop waits on a checkpoint write that it never started {{code libs/langgraph/langgraph/pregel/main.py}}. This is issue #9267, open at the pin, and this manual records it as conflict D6. Pass `durability="sync"` only to a graph with a checkpointer. The old `checkpoint_during` argument still works, and it warns `LangGraphDeprecatedSinceV10`.
+El bucle espera en una escritura de checkpoint que nunca empezó {{code libs/langgraph/langgraph/pregel/main.py}}. Este es el issue #9267, abierto en el pin, y este manual lo registra como conflicto D6. Pasa `durability="sync"` solo a un grafo con checkpointer. El argumento viejo `checkpoint_during` aún funciona, y avisa `LangGraphDeprecatedSinceV10`.
 
-## A task that just returned
+## Una tarea que apenas retornó
 
-**Side effect:** a change that a node or tool makes outside the graph state, such as a charge or an email. A checkpoint cannot undo it.
+**Efecto secundario:** un cambio que un nodo o herramienta hace fuera del estado del grafo, como un cobro o un email. Un checkpoint no lo puede deshacer.
 
-The runtime part ran the case that `sync` is meant to cover. Three nodes run in parallel on `SqliteSaver`. `a` asks Qwen3 4B to name a fruit, and `b` calls a weather tool. `c` waits until both have returned, then waits a set time and exits the process. A new process resumes the thread with `invoke(None)`.
+La parte de runtime corrió el caso que `sync` supuestamente cubre. Tres nodos corren en paralelo en `SqliteSaver`. `a` le pide a Qwen3 4B que nombre una fruta, y `b` llama a una herramienta del clima. `c` espera hasta que ambos hayan retornado, luego espera un tiempo fijado y mata el proceso. Un proceso nuevo reanuda el thread con `invoke(None)`.
 
-**We measured** this on the x86 server guest, 50 trials in each cell, in two runs. The intervals are Wilson 95 percent intervals:
+**Medimos** esto en el guest del servidor x86, 50 ensayos en cada celda, en dos runs. Los intervalos son intervalos Wilson del 95 por ciento:
 
-| Mode | Wait before the crash | `a` ran again, run 1 and run 2 | Pooled |
+| Modo | Espera antes del crash | `a` corrió de nuevo, run 1 y run 2 | Pooled |
 |---|---|---|---|
-| `sync` | 0 s | 49 of 50, 48 of 50 | 97 of 100, 0.915 to 0.990 |
-| `async` | 0 s | 45 of 50, 50 of 50 | 95 of 100, 0.888 to 0.978 |
-| `sync` and `async` | 0.2 s | 0 of 50 in each run | 0 of 200 |
-| `exit` | 0 s and 0.2 s | no checkpoint, 100 of 100 | |
+| `sync` | 0 s | 49 de 50, 48 de 50 | 97 de 100, 0.915 a 0.990 |
+| `async` | 0 s | 45 de 50, 50 de 50 | 95 de 100, 0.888 a 0.978 |
+| `sync` y `async` | 0.2 s | 0 de 50 en cada run | 0 de 200 |
+| `exit` | 0 s y 0.2 s | sin checkpoint, 100 de 100 | |
 
-The intervals overlap, so `sync` gave no protection over `async` here. `a` returned a few milliseconds before the crash, and its `put_writes` call had not finished. Both modes wait only at the end of the step, and the crash came first. After a wait of 0.2 s, the writes were saved in every trial. Every `exit` trial left no checkpoint, and `invoke(None)` raised `EmptyInputError`.
+Los intervalos se solapan, así que `sync` no dio protección sobre `async` aquí. `a` retornó unos cuantos milisegundos antes del crash, y su llamada `put_writes` no había terminado. Ambos modos esperan solo al final del paso, y el crash vino primero. Después de una espera de 0.2 s, las escrituras se guardaron en cada ensayo. Cada ensayo `exit` no dejó checkpoint, y `invoke(None)` lanzó `EmptyInputError`.
 
-## A crash at five points in an agent
+## Un crash en cinco puntos de un agente
 
-The lab agent is `create_agent` with Qwen3 4B on Ollama and one tool, `charge(order_id, amount_usd)`. The tool inserts one row into a PostgreSQL ledger table, with autocommit. A driver started the agent in a new process and killed it with SIGKILL at one of five points. Another new process then resumed the thread with `invoke(None)`, or ran the input again when there was no checkpoint. [Figure](#fig-5-3b) shows the five points in one step.
+El agente del lab es `create_agent` con Qwen3 4B en Ollama y una herramienta, `charge(order_id, amount_usd)`. La herramienta inserta una fila en una tabla ledger de PostgreSQL, con autocommit. Un driver arrancó el agente en un proceso nuevo y lo mató con SIGKILL en uno de cinco puntos. Otro proceso nuevo luego reanudó el thread con `invoke(None)`, o corrió la entrada de nuevo cuando no había checkpoint. [La figura](#fig-5-3b) muestra los cinco puntos en un paso.
 
 ```figure
 id: fig-5-3b
 kind: sequence
-title: the five kill points in the step of the tool
-claim: The charge is in the ledger from the second kill point on, and the step is durable only after put returns.
-caption: Read the rows from top to bottom. Each rose line is one kill point of the test, at the place in the step where the process died. From capture/lab/T02-crash-resume-x86/t02r_child.py.
+title: los cinco puntos de kill en el paso de la herramienta
+claim: El cobro está en el ledger desde el segundo punto de kill, y el paso es durable solo después de que put retorna.
+caption: Lee las filas de arriba hacia abajo. Cada línea rosa es un punto de kill del test, en el lugar del paso donde murió el proceso. De capture/lab/T02-crash-resume-x86/t02r_child.py.
 ```
 
-1. `before_tool`: the tool started, and the charge has not run.
-2. `inside_tool`: the charge is committed, and the tool has not returned.
-3. `before_put_writes`: the tool returned, and its writes are not saved.
-4. `before_put`: the writes were given to the saver, and the checkpoint of the step is not saved.
-5. `after_tool`: the next model call is about to start.
+1. `before_tool`: la herramienta empezó, y el cobro no ha corrido.
+2. `inside_tool`: el cobro está commiteado, y la herramienta no ha retornado.
+3. `before_put_writes`: la herramienta retornó, y sus escrituras no están guardadas.
+4. `before_put`: las escrituras se dieron al saver, y el checkpoint del paso no está guardado.
+5. `after_tool`: la siguiente llamada al modelo está por empezar.
 
-**We measured** this on the x86 server guest, with `SqliteSaver` and with `PostgresSaver` on PostgreSQL 16.15. Each cell of mode, saver, and kill point had 20 trials with no key. Of 560 killed trials, 331 charged the order twice. The final state was correct in all of them. Counts per mode, both savers together:
+**Medimos** esto en el guest del servidor x86, con `SqliteSaver` y con `PostgresSaver` en PostgreSQL 16.15. Cada celda de modo, saver y punto de kill tuvo 20 ensayos sin clave. De 560 ensayos matados, 331 cobraron la orden dos veces. El estado final fue correcto en todos ellos. Conteos por modo, ambos savers juntos:
 
-| Kill point | `sync` | `async` | `exit` |
+| Punto de kill | `sync` | `async` | `exit` |
 |---|---|---|---|
-| `before_tool` | 0 of 40 | 0 of 40 | 0 of 40 |
-| `inside_tool` | 40 of 40 | 40 of 40 | 40 of 40 |
-| `before_put_writes` | 24 of 40 | 38 of 40 | never reached, 10 trials |
-| `before_put` | 20 of 40 | 11 of 40 | 40 of 40 |
-| `after_tool` | 0 of 40 | 38 of 40 | 40 of 40 |
+| `before_tool` | 0 de 40 | 0 de 40 | 0 de 40 |
+| `inside_tool` | 40 de 40 | 40 de 40 | 40 de 40 |
+| `before_put_writes` | 24 de 40 | 38 de 40 | nunca alcanzado, 10 ensayos |
+| `before_put` | 20 de 40 | 11 de 40 | 40 de 40 |
+| `after_tool` | 0 de 40 | 38 de 40 | 40 de 40 |
 
 ```figure
 id: fig-5-3
 kind: chart
-title: crash trials that charged the order twice
-claim: Without a key, a kill inside the tool repeated the charge in every mode, and after the tool returned only sync at the next step was safe.
-caption: The left panel is the graph on the Mac, with no model, and each dot is one trial. Rose dots wrote twice, teal dots once, and hollow dots were never killed. The right panel is the Qwen3 4B agent on the x86 server guest, with no key. Each bar is 20 trials in the same colours, and the number counts the trials that charged twice. From capture/lab/summary/crash-resume-mac.json and capture/lab/summary/crash-resume-x86.json.
+title: ensayos de crash que cobraron la orden dos veces
+claim: Sin una clave, un kill dentro de la herramienta repitió el cobro en cada modo, y después de que la herramienta retornó solo sync en el siguiente paso fue seguro.
+caption: El panel de izquierda es el grafo en el Mac, sin modelo, y cada punto es un ensayo. Los puntos rosa escribieron dos veces, los teal una vez, y los huecos nunca fueron matados. El panel de derecha es el agente Qwen3 4B en el guest del servidor x86, sin clave. Cada barra son 20 ensayos en los mismos colores, y el número cuenta los ensayos que cobraron dos veces. De capture/lab/summary/crash-resume-mac.json y capture/lab/summary/crash-resume-x86.json.
 ```
 
-Read the table by kill point:
+Lee la tabla por punto de kill:
 
-- `inside_tool` repeated the charge in all 120 trials. The tool had no saved result, so the resume ran it again. No durability mode changes this.
-- `before_put_writes` is the task that just returned. `sync` repeated it in 24 of 40 trials, on SQLite 8 of 20 and on Postgres 16 of 20. `async` repeated it in 38 of 40.
-- `before_put` under `sync` repeated it on both savers, SQLite 12 of 20 and Postgres 8 of 20. The `put_writes` of the tool runs in the background, and it can still be running when `put` starts ([section 2.3](#s-the-checkpoint-write-path-and-durability)).
-- `after_tool` is where `sync` helps: 0 of 40 against 38 of 40 under `async`. The checkpoint of the tool step was saved before the next step began.
-- `exit` writes no pending writes during the run, so the kill at `before_put_writes` never came. Every other kill after the charge left no checkpoint, and the rerun charged again.
+- `inside_tool` repitió el cobro en los 120 ensayos. La herramienta no tenía resultado guardado, así que la reanudación la corrió de nuevo. Ningún modo de durabilidad cambia esto.
+- `before_put_writes` es la tarea que apenas retornó. `sync` lo repitió en 24 de 40 ensayos, en SQLite 8 de 20 y en Postgres 16 de 20. `async` lo repitió en 38 de 40.
+- `before_put` bajo `sync` lo repitió en ambos savers, SQLite 12 de 20 y Postgres 8 de 20. El `put_writes` de la herramienta corre en background, y aún puede estar corriendo cuando empieza `put` ([la sección 2.3](#s-the-checkpoint-write-path-and-durability)).
+- `after_tool` es donde `sync` ayuda: 0 de 40 contra 38 de 40 bajo `async`. El checkpoint del paso de la herramienta se guardó antes de que empezara el siguiente paso.
+- `exit` no escribe pending writes durante el run, así que el kill en `before_put_writes` nunca vino. Cada otro kill después del cobro no dejó checkpoint, y el rerun cobró de nuevo.
 
-Issue #8039 reports that `sync` does not fix the order of `put_writes` and `put`, so recovery differs between hosts {{issue 8039}}. It is open at the pin. The docs promise of `sync` holds at the step boundary, and our `after_tool` cells confirm it. It says nothing about a crash inside a step.
+El issue #8039 reporta que `sync` no arregla el orden de `put_writes` y `put`, así que la recuperación difiere entre hosts {{issue 8039}}. Está abierto en el pin. La promesa que las docs hacen de `sync` se sostiene en el límite del paso, y nuestras celdas `after_tool` lo confirman. No dice nada sobre un crash dentro de un paso.
 
-The Mac ran the same five points on a graph whose node appends one line to a file, with no model. The line was written twice in 80 of 150 trials, with the same shape by kill point. Those rows stay valid. The agent rows of that matrix used a scripted model, and the x86 rows above replace them.
+El Mac corrió los mismos cinco puntos en un grafo cuyo nodo agrega una línea a un archivo, sin modelo. La línea se escribió dos veces en 80 de 150 ensayos, con la misma forma por punto de kill. Esas filas siguen siendo válidas. Las filas de agente de esa matriz usaban un modelo guionizado, y las filas x86 de arriba las reemplazan.
 
-A resume also repeats model calls. A run needs two. Under `sync`, every trial made 2 model calls in all. Under `async`, 77 of 450 trials made 3, because the first model call ran again after a kill at `before_tool`. Under `exit`, 270 of 390 trials made 3 and 90 made 4.
+Una reanudación también repite llamadas al modelo. Un run necesita dos. Bajo `sync`, cada ensayo hizo 2 llamadas al modelo en total. Bajo `async`, 77 de 450 ensayos hicieron 3, porque la primera llamada al modelo corrió de nuevo después de un kill en `before_tool`. Bajo `exit`, 270 de 390 ensayos hicieron 3 y 90 hicieron 4.
 
-## next is empty, and the run is not done
+## next está vacío, y el run no está terminado
 
-After a crash, you read the thread and decide if it needs a resume. A natural check is `get_state(config).next`: an empty tuple means the run ended. At the pin, that check is wrong after a crash.
+Después de un crash, lees el thread y decides si necesita una reanudación. Una comprobación natural es `get_state(config).next`: una tupla vacía significa que el run terminó. En el pin, esa comprobación es incorrecta después de un crash.
 
-**We measured** this on the same agent matrix on the x86 server guest. After the kill, `next` was `()` in 217 of 1,260 killed trials, and none of those runs had finished. In each of them, `invoke(None, config)` ran the rest of the run and gave the correct final state. 177 of them were under `async`. The other 40 were under `sync` at `before_put`. The Mac graph matrix, with no model, showed it in 31 of 140 killed trials.
+**Medimos** esto en la misma matriz de agentes en el guest del servidor x86. Después del kill, `next` fue `()` en 217 de 1,260 ensayos matados, y ninguno de esos runs había terminado. En cada uno de ellos, `invoke(None, config)` corrió el resto del run y dio el estado final correcto. 177 de ellos estaban bajo `async`. Los otros 40 estaban bajo `sync` en `before_put`. La matriz del grafo del Mac, sin modelo, lo mostró en 31 de 140 ensayos matados.
 
-Do not decide on `next` alone. Record in your own store that a run started and that it finished, and resume every thread that started and did not finish. A thread with no checkpoint has nothing to resume, so keep the original input in that store and start the run again.
+No decidas por `next` solo. Registra en tu propio store que un run empezó y que terminó, y reanuda cada thread que empezó y no terminó. Un thread sin checkpoint no tiene nada que reanudar, así que guarda la entrada original en ese store y arranca el run de nuevo.
 
-The history after a kill at `before_tool` also differs by mode. Under `sync` it held 3 checkpoints in 90 of 90 trials, and under `async` 2 in 90 of 90. Under `exit` it held none, so the driver had to start the run again from the input. The checkpointers page warns that a thread with no durable checkpoint looks like a thread that was never run {{docs oss/python/langgraph/checkpointers}}.
+El historial después de un kill en `before_tool` también difiere por modo. Bajo `sync` contuvo 3 checkpoints en 90 de 90 ensayos, y bajo `async` 2 en 90 de 90. Bajo `exit` no contuvo ninguno, así que el driver tuvo que arrancar el run de nuevo desde la entrada. La página de checkpointers avisa que un thread sin checkpoint durable parece un thread que nunca corrió {{docs oss/python/langgraph/checkpointers}}.
 
-## The fix: a key on the effect, and a check of your records
+## La solución: una clave en el efecto, y una comprobación de tus registros
 
-**Idempotency key:** a value that names one side effect, so that the effect can check if it already happened and skip itself.
+**Idempotency key:** un valor que nombra un efecto secundario, para que el efecto pueda comprobar si ya ocurrió y saltarse a sí mismo.
 
-The fault tolerance page says that the key must be durable before the effect runs {{docs oss/python/langgraph/fault-tolerance}}. The lab tool builds one of two keys and writes it in the same statement as the charge. A unique column on the key refuses a second row:
+La página de fault tolerance dice que la clave debe ser durable antes de que corra el efecto {{docs oss/python/langgraph/fault-tolerance}}. La herramienta del lab construye una de dos claves y la escribe en el mismo statement que el cobro. Una columna única en la clave rechaza una segunda fila:
 
 ```listing
-title: the charge tool with an idempotency key
+title: la herramienta de cobro con una idempotency key
 source: capture/lab/T02-crash-resume-x86/t02r_child.py
 lang: python
-note: The insert into the attempts table and the branch with no key are cut.
+note: El insert en la tabla attempts y la rama sin clave están cortados.
 ---
     @tool
     def charge(order_id: str, amount_usd: int, runtime: ToolRuntime) -> str:
@@ -156,34 +156,34 @@ note: The insert into the attempts table and the branch with no key are cut.
                          (A.trial, A.phase, call_id, str(order_id), amount_usd, time.time(), key))
 ```
 
-**We measured** both keys on the same matrix on the x86 server guest:
+**Medimos** ambas claves en la misma matriz en el guest del servidor x86:
 
-| Key | Killed trials that charged twice | Where |
+| Clave | Ensayos matados que cobraron dos veces | Dónde |
 |---|---|---|
-| none | 331 of 560 | every mode, see the table above |
-| thread and `tool_call_id` | 120 of 560 | all 120 in `exit`, 0 of 400 in `sync` and `async` |
-| thread and order id | 0 of 140 | none, 5 trials per cell |
+| ninguna | 331 de 560 | cada modo, mira la tabla de arriba |
+| thread y `tool_call_id` | 120 de 560 | los 120 en `exit`, 0 de 400 en `sync` y `async` |
+| thread e id de orden | 0 de 140 | ninguna, 5 ensayos por celda |
 
-The `tool_call_id` key failed only in `exit`. There was no checkpoint, so the rerun called the model again, and `ChatOllama` gave the new call a new id. A maintainer suggests the `tool_call_id` key on issue #9185 {{issue 9185}}. It works once the AI message that holds the id is in a checkpoint, which `sync` and `async` gave in every trial here. On the Mac graph with no model, a key on the thread and the node name gave 0 repeats in 150 trials.
+La clave `tool_call_id` falló solo en `exit`. No hubo checkpoint, así que el rerun llamó al modelo de nuevo, y `ChatOllama` le dio un id nuevo a la nueva llamada. Un maintainer sugiere la clave `tool_call_id` en el issue #9185 {{issue 9185}}. Funciona una vez que el mensaje AI que contiene el id está en un checkpoint, lo que `sync` y `async` dieron en cada ensayo aquí. En el grafo del Mac sin modelo, una clave en el thread y el nombre del nodo dio 0 repeticiones en 150 ensayos.
 
-For a node in a graph, the task namespace plays the same part. A node reads it as `checkpoint_ns`, in the form `<node>:<task id>`:
+Para un nodo en un grafo, el namespace de la tarea hace la misma parte. Un nodo lo lee como `checkpoint_ns`, en la forma `<node>:<task id>`:
 
 ```listing
-title: reading the task namespace in a node
+title: leyendo el namespace de la tarea en un nodo
 source: capture/lab/internals/03-checkpoint/crash.py
 lang: python
 ---
         rec["ns"] = get_config()["configurable"]["checkpoint_ns"]
 ```
 
-In the crash runs of the runtime part, every node that ran again had the namespace of its first run, in `sync` and in `async`. A key built on it would have skipped all 98 repeats of `a`. Under `exit`, a crash leaves nothing to resume, so the ids are new there too.
+En los runs de crash de la parte de runtime, cada nodo que corrió de nuevo tenía el namespace de su primer run, en `sync` y en `async`. Una clave construida sobre él habría saltado las 98 repeticiones de `a`. Bajo `exit`, un crash no deja nada que reanudar, así que los ids son nuevos allí también.
 
-## A model that asks twice
+## Un modelo que pide dos veces
 
-A key on the call stops the rerun of a call that the checkpoint saved. It cannot stop a second call that the model asked for. The failure drill of [section 8.7](#s-a-failure-drill) asks Qwen3 4B to charge a card once, on `SqliteSaver` with `durability="sync"`, and kills the process inside the tool:
+Una clave en la llamada detiene el rerun de una llamada que el checkpoint guardó. No puede detener una segunda llamada que el modelo pidió. El drill de fallos de [la sección 8.7](#s-a-failure-drill) le pide a Qwen3 4B que cobre una tarjeta una vez, en `SqliteSaver` con `durability="sync"`, y mata el proceso dentro de la herramienta:
 
 ```listing
-title: the crash case of the failure drill, first of three runs
+title: el caso de crash del drill de fallos, primero de tres runs
 source: capture/lab/failure-drill-x86/drill-run1.log
 lang: text
 ---
@@ -193,22 +193,22 @@ lang: text
   after     exit -9, then the resume: 2 charge, next [], last 'Charged'
 ```
 
-**We measured** it three times on the x86 server guest. The model sent two `charge_card` calls for the one charge in its first reply, in 3 of 3 runs. With no key, the runs charged 4, 4, and 3 times. With the `tool_call_id` key, they charged 2, 2, and 2 times. The key stopped every rerun of a saved call, and it let the second call through.
+**Medimos** esto tres veces en el guest del servidor x86. El modelo envió dos llamadas `charge_card` para el único cobro en su primera respuesta, en 3 de 3 runs. Sin clave, los runs cobraron 4, 4 y 3 veces. Con la clave `tool_call_id`, cobraron 2, 2 y 2 veces. La clave detuvo cada rerun de una llamada guardada, y dejó pasar la segunda llamada.
 
-In the agent matrix, the system prompt said to call the tool once. There the model asked for exactly one call in 1,290 of 1,290 trials. A prompt lowers the rate, and the effect still needs a check.
+En la matriz de agentes, el system prompt decía llamar a la herramienta una vez. Allí el modelo pidió exactamente una llamada en 1,290 de 1,290 ensayos. Un prompt baja la tasa, y el efecto aún necesita una comprobación.
 
-So key the effect on what it means. Use the order id, or the id of the business record that the effect changes, and leave the thread id out of the key. The same order in a second thread must give the same key. Check your records for that key before the effect, and return the saved result when it is there. With an outside service, send the key with the request, and let the service refuse a second request with the same key.
+Así que pon la clave del efecto en lo que significa. Usa el id de la orden, o el id del registro de negocio que el efecto cambia, y deja el id del thread fuera de la clave. La misma orden en un segundo thread debe dar la misma clave. Comprueba tus registros por esa clave antes del efecto, y devuelve el resultado guardado cuando esté allí. Con un servicio externo, envía la clave con el request, y deja que el servicio rechace un segundo request con la misma clave.
 
-`AsyncSqliteSaver`, `AsyncPostgresSaver` under a crash, and Agent Server under a crash come in the next edition, as [section 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition) says.
+`AsyncSqliteSaver`, `AsyncPostgresSaver` bajo un crash y Agent Server bajo un crash vienen en la próxima edición, como dice [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
 
 ```takeaways
-- Expect a node or tool that returned just before a crash to run again, in sync and in async.
-- Expect sync to protect the step boundary only, and pass it only with a checkpointer.
-- Key each side effect on the business record, such as the order id, and leave the thread id out.
-- Use checkpoint_ns or tool_call_id only to spot a replayed call, never to stop a repeated request.
-- Check your records before the effect, because a model can ask for one charge twice.
-- Do not read an empty next as a finished run after a crash.
-- Record run start and end in your own store, and resume every run without an end.
+- Espera que un nodo o herramienta que retornó justo antes de un crash corra de nuevo, en sync y en async.
+- Espera que sync proteja solo el límite del paso, y pásalo solo con un checkpointer.
+- Ponle a cada efecto secundario una clave en el registro de negocio, como el id de la orden, y deja el id del thread fuera.
+- Usa checkpoint_ns o tool_call_id solo para detectar una llamada repetida, nunca para detener un request repetido.
+- Comprueba tus registros antes del efecto, porque un modelo puede pedir un cobro dos veces.
+- No leas un next vacío como un run terminado después de un crash.
+- Registra el inicio y el fin del run en tu propio store, y reanuda cada run sin fin.
 ```
 
 Sources: capture/s_persist.py, capture/out/31-durability.txt; capture/lab/internals/03-checkpoint/crash.py, capture/lab/internals/03-checkpoint/crash.txt, capture/lab/internals/03-checkpoint/crash.json, capture/lab/internals/03-checkpoint/taskns.txt, capture/lab/internals/03-checkpoint/taskns.json; capture/lab/summary/crash-resume-x86.json, capture/lab/T02-crash-resume-x86/01-agent-matrix.jsonl, capture/lab/T02-crash-resume-x86/02-agent-matrix-rep5-19.jsonl, capture/lab/T02-crash-resume-x86/09-summary-table.txt, capture/lab/T02-crash-resume-x86/10-summary.txt, capture/lab/T02-crash-resume-x86/t02r_child.py, capture/lab/T02-crash-resume-x86/t02r_drive.py; capture/lab/summary/failure-drill-x86.json, capture/lab/failure-drill-x86/drill-run1.log, capture/lab/failure-drill-x86/drill-run2.log, capture/lab/failure-drill-x86/drill-run3.log, capture/lab/failure-drill-x86/drill_real.py; capture/lab/summary/crash-resume-mac.json, capture/lab/summary/crash-next-mac.json, capture/lab/T02-crash-resume-mac/01-graph-matrix.jsonl, capture/lab/T02-crash-resume-mac/03-graph-idempotent.jsonl, capture/lab/T02-crash-resume-mac/t02_child.py; libs/langgraph/langgraph/pregel/main.py, libs/langgraph/langgraph/pregel/_loop.py, and libs/langgraph/langgraph/types.py at langgraph 1.2.22; docs.langchain.com at docs commit 04d4d4a (oss/python/langgraph/checkpointers, oss/python/langgraph/fault-tolerance, langsmith/agent-server); GitHub issues langchain-ai/langgraph#9267, #8039, #9185.

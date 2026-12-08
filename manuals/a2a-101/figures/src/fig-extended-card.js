@@ -3,24 +3,24 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const lanes = [
-  { x: 84, name: 'platform team', sub: 'outside A2A', hue: 'grey' },
-  { x: 262, name: 'planner', sub: 'client', hue: 'violet' },
-  { x: 548, name: 'deployer', sub: 'port 41243', hue: 'blue' },
+  { x: 84, name: 'platform team', sub: 'fuera de A2A', hue: 'grey' },
+  { x: 262, name: 'planner', sub: 'cliente', hue: 'violet' },
+  { x: 548, name: 'deployer', sub: 'puerto 41243', hue: 'blue' },
 ];
 const rows = [
   [1, 2, 'call', 'GET /.well-known/agent-card.json', null],
-  [2, 1, 'reply', 'public card', 'extendedAgentCard: true, scheme bearer'],
-  [1, 2, 'call', 'GetExtendedAgentCard', 'no Authorization header'],
+  [2, 1, 'reply', 'tarjeta pública', 'extendedAgentCard: true, esquema bearer'],
+  [1, 2, 'call', 'GetExtendedAgentCard', 'sin header Authorization'],
   [2, 1, 'fail', 'HTTP 401 Unauthorized', 'WWW-Authenticate: Bearer realm="deployer"'],
-  [0, 1, 'effect', 'bearer token', 'issued outside A2A'],
+  [0, 1, 'effect', 'bearer token', 'emitido fuera de A2A'],
   [1, 2, 'call', 'GetExtendedAgentCard', 'Authorization: Bearer dpl_test_7c1e4b'],
-  [2, 1, 'reply', 'extended card', 'skills deploy and rollback, unsigned'],
+  [2, 1, 'reply', 'tarjeta extendida', 'skills deploy y rollback, sin firmar'],
 ];
 
 module.exports = figure('fig-extended-card', {
   height: 420,
-  title: 'Earning the extended card',
-  desc: 'Three lifelines: the platform team outside A2A, the planner, and the deployer. Seven steps appear in order. The planner reads the public card, which declares extendedAgentCard true and a bearer scheme. It calls GetExtendedAgentCard without an Authorization header and gets HTTP 401 with WWW-Authenticate: Bearer realm="deployer". The platform team issues a bearer token outside A2A. The planner calls again with the token and receives the extended card, whose skills are deploy and rollback and which carries no signature.',
+  title: 'Ganar la tarjeta extendida',
+  desc: 'Tres líneas de vida: el platform team fuera de A2A, el planner y el deployer. Siete pasos aparecen en orden. El planner lee la tarjeta pública, que declara extendedAgentCard en true y un esquema bearer. Llama a GetExtendedAgentCard sin header Authorization y recibe HTTP 401 con WWW-Authenticate: Bearer realm="deployer". El platform team emite un bearer token fuera de A2A. El planner llama de nuevo con el token y recibe la tarjeta extendida, cuyas skills son deploy y rollback y que no lleva firma.',
 }, f => {
   for (const lane of lanes) {
     f.box({ x: lane.x, y: 10, w: 132, h: 40, hue: lane.hue, title: lane.name, titleSize: 12, sub: lane.sub, anchor: 'middle' });

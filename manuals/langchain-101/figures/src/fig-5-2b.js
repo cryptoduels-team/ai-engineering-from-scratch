@@ -7,8 +7,8 @@ const { chart, legend, load } = require('../../../_shared/chart.js');
 const data = load(path.join(__dirname, '../../capture/lab/summary/concurrency-x86-real.json'));
 const levels = [1, 4, 16, 64];
 const setups = [
-  { config: 'single', hue: 'olive', name: 'one connection', dash: 'dashed' },
-  { config: 'pool20', hue: 'teal', name: 'pool of 20' },
+  { config: 'single', hue: 'olive', name: 'una conexión', dash: 'dashed' },
+  { config: 'pool20', hue: 'teal', name: 'pool de 20' },
 ];
 const reps = (config, n, key) => data.cells[`${config} ${n}`].reps.map(rep => rep[key]);
 const mean = values => values.reduce((a, b) => a + b, 0) / values.length;
@@ -23,14 +23,14 @@ function panel(f, c, key) {
 
 module.exports = figure('fig-5-2b', {
   height: 370,
-  title: 'Runs per second and checkpoint write p99 on one AsyncPostgresSaver, by threads',
-  desc: `Two dot charts against threads at once, 1, 4, 16, and 64, on a log scale, two runs per point, on the x86 server guest with Qwen3 4B on CPU. Left: runs per second. One connection gives ${list('single', 1, 'runs_per_s', 2)} at 1 thread and ${list('single', 64, 'runs_per_s', 2)} at 64. A pool of 20 gives ${list('pool20', 1, 'runs_per_s', 2)} at 1 thread and ${list('pool20', 64, 'runs_per_s', 2)} at 64. Right: the p99 of aput in ms, on a log scale. At 64 threads it is ${list('single', 64, 'aput_p99_ms', 0)} ms with one connection and ${list('pool20', 64, 'aput_p99_ms', 0)} ms with the pool.`,
+  title: 'Runs por segundo y p99 de escritura de checkpoint en un AsyncPostgresSaver, por threads',
+  desc: `Dos gráficos de puntos contra threads simultáneos, 1, 4, 16 y 64, en escala log, dos runs por punto, en el guest servidor x86 con Qwen3 4B en CPU. Izquierda: runs por segundo. Una conexión da ${list('single', 1, 'runs_per_s', 2)} en 1 thread y ${list('single', 64, 'runs_per_s', 2)} en 64. Un pool de 20 da ${list('pool20', 1, 'runs_per_s', 2)} en 1 thread y ${list('pool20', 64, 'runs_per_s', 2)} en 64. Derecha: el p99 de aput en ms, en escala log. En 64 threads son ${list('single', 64, 'aput_p99_ms', 0)} ms con una conexión y ${list('pool20', 64, 'aput_p99_ms', 0)} ms con el pool.`,
 }, f => {
-  const left = chart(f, { x: 60, y: 40, w: 220, h: 230, xScale: 'log2', xDomain: [0.8, 80], yDomain: [0, 0.3], xTicks: levels, yTicks: [0, 0.1, 0.2, 0.3], yLabel: 'runs per second', xLabel: 'threads at once' });
+  const left = chart(f, { x: 60, y: 40, w: 220, h: 230, xScale: 'log2', xDomain: [0.8, 80], yDomain: [0, 0.3], xTicks: levels, yTicks: [0, 0.1, 0.2, 0.3], yLabel: 'runs por segundo', xLabel: 'threads simultáneos' });
   panel(f, left, 'runs_per_s');
-  const right = chart(f, { x: 380, y: 40, w: 220, h: 230, xScale: 'log2', yScale: 'log10', xDomain: [0.8, 80], yDomain: [1, 1000], xTicks: levels, yTicks: [1, 10, 100, 1000], yLabel: 'aput p99, ms', xLabel: 'threads at once' });
+  const right = chart(f, { x: 380, y: 40, w: 220, h: 230, xScale: 'log2', yScale: 'log10', xDomain: [0.8, 80], yDomain: [1, 1000], xTicks: levels, yTicks: [1, 10, 100, 1000], yLabel: 'aput p99, ms', xLabel: 'threads simultáneos' });
   panel(f, right, 'aput_p99_ms');
   legend(f, setups, 60, 318);
-  f.text(60, 344, `Each dot is one run. All ${data.runs_right_total} of ${data.runs_total} runs answered right, with ${data.errors_total} errors.`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(60, 360, 'The p99 is timed in the client, so it holds the wait of the event loop.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(60, 344, `Cada punto es una run. Las ${data.runs_right_total} de ${data.runs_total} runs respondieron bien, con ${data.errors_total} errores.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(60, 360, 'El p99 se mide en el client, así que incluye la espera del event loop.', { size: 11, serif: true, hue: 'ink-soft' });
 });

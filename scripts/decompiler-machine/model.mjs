@@ -69,38 +69,38 @@ export function simulate(input = {}) {
   };
 
   const h = fx.header;
-  note("observed", `magic ${fx.ident.slice(0, 11)}: an ELF file, 64-bit, little-endian`, 1);
+  note("observed", `magic ${fx.ident.slice(0, 11)}: un archivo ELF, 64-bit, little-endian`, 1);
   note("observed", `e_type ${h.type} (${h.typeName}), e_machine ${h.machine} (${h.machineName})`, 1);
-  note("observed", `${h.shnum} section headers at file offset ${h.shoff}`, 1);
-  push("header", "header", `ELF64 little-endian ${h.typeName} for ${h.machineName}, ${h.shnum} section headers`, { magic: fx.ident.slice(0, 11) });
+  note("observed", `${h.shnum} cabeceras de sección en el offset de archivo ${h.shoff}`, 1);
+  push("header", "header", `ELF64 little-endian ${h.typeName} para ${h.machineName}, ${h.shnum} cabeceras de sección`, { magic: fx.ident.slice(0, 11) });
 
   const text = fx.sections.find((section) => section.name === ".text");
   const debug = fx.sections.some((section) => section.name.startsWith(".debug"));
-  note("observed", `.text: ${text.size} bytes at file offset ${hex(text.offset)}`, 2);
-  note("observed", `${plural(fx.relocations, "relocation")} apply to .text`, 2);
+  note("observed", `.text: ${text.size} bytes en el offset de archivo ${hex(text.offset)}`, 2);
+  note("observed", `${plural(fx.relocations, "relocación", "relocaciones")} aplican a .text`, 2);
   let end;
   if (config.symbols) {
     const symbol = fx.functions.find((fn) => fn.name === target.name);
     end = target.gap;
-    note("observed", `symbol ${symbol.name}: FUNC ${symbol.bind} at ${hex(symbol.value)}, ${symbol.size} bytes`, 2);
-    note("derived", `decode range ${hex(target.start)}-${hex(end)}, up to the next function`, 2);
+    note("observed", `símbolo ${symbol.name}: FUNC ${symbol.bind} en ${hex(symbol.value)}, ${symbol.size} bytes`, 2);
+    note("derived", `rango de decodificación ${hex(target.start)}-${hex(end)}, hasta la siguiente función`, 2);
     counters.name = target.name;
-    push("sections", "sections", `${plural(fx.sections.length, "section")}, ${plural(fx.symbolCount, "named symbol")}: ${symbol.name} at ${hex(symbol.value)}, ${symbol.size} bytes`, { opened: ".text", locked: false });
+    push("sections", "sections", `${plural(fx.sections.length, "sección", "secciones")}, ${plural(fx.symbolCount, "símbolo nombrado", "símbolos nombrados")}: ${symbol.name} en ${hex(symbol.value)}, ${symbol.size} bytes`, { opened: ".text", locked: false });
   } else {
     end = text.size;
-    note("unknown", "the function name, size and binding: the symbol table is not read", 2);
-    note("inferred", `a function starts at ${hex(target.start)}, the first byte of .text`, 2);
-    note("unknown", "where the function ends, so the range runs to the end of .text", 2);
+    note("unknown", "el nombre, el tamaño y el binding de la función: la tabla de símbolos no se lee", 2);
+    note("inferred", `una función empieza en ${hex(target.start)}, el primer byte de .text`, 2);
+    note("unknown", "dónde termina la función, así que el rango llega hasta el final de .text", 2);
     counters.name = name;
-    push("sections", "sections", `${plural(fx.sections.length, "section")}, symbol table not read: the function is ${name}, its end is unknown`, { opened: ".text", locked: true });
+    push("sections", "sections", `${plural(fx.sections.length, "sección", "secciones")}, tabla de símbolos no leída: la función es ${name}, su final es desconocido`, { opened: ".text", locked: true });
   }
 
   counters.decoded = run.insns.length;
-  const method = config.sweep === "linear" ? "linear sweep" : "recursive descent";
-  note("derived", `${plural(run.insns.length, "instruction")} decoded by ${method} over ${hex(run.range[0])}-${hex(run.range[1])}`, 3);
+  const method = config.sweep === "linear" ? "barrido lineal" : "descenso recursivo";
+  note("derived", `${plural(run.insns.length, "instrucción", "instrucciones")} decodificadas por ${method} en ${hex(run.range[0])}-${hex(run.range[1])}`, 3);
   if (extra.length) {
     const bytes = extra.reduce((sum, insn) => sum + insn.n, 0);
-    note("inferred", `${plural(bytes, "byte")} that no path reaches were decoded as ${plural(extra.length, "instruction")}`, 3);
+    note("inferred", `${plural(bytes, "byte")} que ningún camino alcanza fueron decodificados como ${plural(extra.length, "instrucción", "instrucciones")}`, 3);
   }
   const trap = fx.trap;
   let conflict = null;
@@ -110,13 +110,13 @@ export function simulate(input = {}) {
     const cover = run.insns.find((insn) => insn.a <= targetAt && targetAt < insn.a + insn.n);
     if (cover && cover.a !== targetAt) {
       conflict = { jump: jump.a, target: targetAt, inside: cover.a, text: cover.text };
-      note("inferred", `bytes ${trap.dataBytes.range} (${trap.dataBytes.hex}) are code: ${extra.filter((insn) => insn.a < targetAt).map((insn) => insn.text.split(" ")[0]).join(", ")}`, 3);
-      note("derived", `the jump at ${hex(jump.a)} lands on ${hex(targetAt)}, inside ${cover.text} at ${hex(cover.a)}`, 3);
+      note("inferred", `los bytes ${trap.dataBytes.range} (${trap.dataBytes.hex}) son código: ${extra.filter((insn) => insn.a < targetAt).map((insn) => insn.text.split(" ")[0]).join(", ")}`, 3);
+      note("derived", `el salto en ${hex(jump.a)} cae en ${hex(targetAt)}, dentro de ${cover.text} en ${hex(cover.a)}`, 3);
     } else {
-      note("unknown", `bytes ${trap.dataBytes.range} (${trap.dataBytes.hex}): no path reaches them, so they are not decoded`, 3);
+      note("unknown", `los bytes ${trap.dataBytes.range} (${trap.dataBytes.hex}): ningún camino los alcanza, así que no se decodifican`, 3);
     }
   }
-  push("decode", "disasm", `${method}: ${plural(run.insns.length, "instruction")}${extra.length ? `, ${extra.length} that no path reaches` : ""}${missed.length ? `, missed ${missed.map((insn) => hex(insn.a)).join(", ")}` : ""}`, {
+  push("decode", "disasm", `${method}: ${plural(run.insns.length, "instrucción", "instrucciones")}${extra.length ? `, ${extra.length} que ningún camino alcanza` : ""}${missed.length ? `, sin decodificar ${missed.map((insn) => hex(insn.a)).join(", ")}` : ""}`, {
     method: config.sweep,
     insns: run.insns,
     order: run.order,
@@ -128,49 +128,48 @@ export function simulate(input = {}) {
 
   counters.live = live.length;
   const liveEdges = run.edges.filter((edge) => live.some((block) => block.s === edge.f));
-  note("derived", `${plural(live.length, "basic block")} and ${plural(liveEdges.length, "edge")} reachable from the entry`, 4);
-  push("cfg", "cfg", `${plural(live.length, "block")}, ${plural(liveEdges.length, "edge")} from ${hex(target.start)}`, { blocks: run.blocks, edges: run.edges });
+  note("derived", `${plural(live.length, "bloque básico", "bloques básicos")} y ${plural(liveEdges.length, "arista", "aristas")} alcanzables desde la entrada`, 4);
+  push("cfg", "cfg", `${plural(live.length, "bloque", "bloques")}, ${plural(liveEdges.length, "arista", "aristas")} desde ${hex(target.start)}`, { blocks: run.blocks, edges: run.edges });
   if (dropped.length) {
     counters.dropped = dropped.length;
-    note("derived", `${plural(dropped.length, "block")} that no path reaches dropped: ${dropped.slice(0, 3).map((block) => hex(block.s)).join(", ")}${dropped.length > 3 ? ", ..." : ""}`, 4);
-    push("prune", "cfg", `dropped ${plural(dropped.length, "unreachable block")}`, { blocks: run.blocks, edges: run.edges });
+    note("derived", `${plural(dropped.length, "bloque", "bloques")} que ningún camino alcanza descartados: ${dropped.slice(0, 3).map((block) => hex(block.s)).join(", ")}${dropped.length > 3 ? ", ..." : ""}`, 4);
+    push("prune", "cfg", `descartados ${plural(dropped.length, "bloque inaccesible", "bloques inaccesibles")}`, { blocks: run.blocks, edges: run.edges });
   }
 
   const lift = fx.lift;
   if (lift.error) {
-    note("unknown", `what ${name} computes: the lifter stops at ${lift.error}`, 5);
-    outcome = { status: "stopped", text: `The lifter stopped: ${lift.error}. The ledger keeps what the bytes showed and marks the rest unknown.` };
-    push("refuse", "lift", `lift refused at ${lift.error}`, { error: lift.error });
+    note("unknown", `qué calcula ${name}: el lifter se detiene en ${lift.error}`, 5);
+    outcome = { status: "stopped", text: `El lifter se detuvo: ${lift.error}. El registro guarda lo que los bytes mostraron y marca el resto como desconocido.` };
+    push("refuse", "lift", `lift rechazado en ${lift.error}`, { error: lift.error });
   } else {
     counters.irCount = lift.irCount;
-    note("derived", `${plural(lift.irCount, "IR statement")} lifted from the reachable blocks`, 5);
-    push("lift", "lift", `${plural(lift.irCount, "IR statement")} in ${plural(live.length, "block")}`, { ir: lift.ir });
+    note("derived", `${plural(lift.irCount, "sentencia IR", "sentencias IR")} levantadas de los bloques alcanzables`, 5);
+    push("lift", "lift", `${plural(lift.irCount, "sentencia IR", "sentencias IR")} en ${plural(live.length, "bloque", "bloques")}`, { ir: lift.ir });
 
     const regs = lift.params.map((param) => param.register).join(", ");
-    note("derived", `${plural(lift.params.length, "parameter")} from the calling convention: ${regs} read before any write`, 6);
-    if (lift.locals.length) note("derived", `${plural(lift.locals.length, "stack slot")} become locals: ${lift.locals.map((local) => local.name).join(", ")}`, 6);
+    note("derived", `${plural(lift.params.length, "parámetro", "parámetros")} de la convención de llamada: ${regs} leídos antes de cualquier escritura`, 6);
+    if (lift.locals.length) note("derived", `${plural(lift.locals.length, "slot de pila", "slots de pila")} se vuelven locales: ${lift.locals.map((local) => local.name).join(", ")}`, 6);
     const typed = [...lift.params, ...lift.locals];
     counters.typed = typed.length + 1;
-    note("inferred", `types from widths: ${typed.map((v) => `${v.name} ${v.type}`).join(", ")}, returns ${lift.returns}`, 6);
-    if (!debug) note("unknown", "the source names of the parameters: the file has no .debug sections", 6);
+    note("inferred", `tipos desde anchos: ${typed.map((v) => `${v.name} ${v.type}`).join(", ")}, devuelve ${lift.returns}`, 6);
+    if (!debug) note("unknown", "los nombres de origen de los parámetros: el archivo no tiene secciones .debug", 6);
     counters.signature = signatureOf(lift, name);
-    push("types", "types", `SSA: ${plural(lift.ssaCount, "statement")}, ${plural(lift.phis, "phi")}; ${counters.signature}`, { ssa: lift.ssa, params: lift.params, locals: lift.locals, returns: lift.returns, phis: lift.phis });
-
+    push("types", "types", `SSA: ${plural(lift.ssaCount, "sentencia", "sentencias")}, ${plural(lift.phis, "phi")}; ${counters.signature}`, { ssa: lift.ssa, params: lift.params, locals: lift.locals, returns: lift.returns, phis: lift.phis });
     const lines = pseudocodeOf(lift, name, target.name);
     const shape = shapeOf(lines);
-    const shapeText = shape === "if-else" ? "an if/else that joins before the return" : shape === "if-return" ? "an if with an early return" : shape === "loop" ? "a loop" : "straight-line code";
-    note("derived", `structure from the graph: ${shapeText}`, 7);
-    push("structure", "structure", `structured as ${shapeText}`, { shape });
+    const shapeText = shape === "if-else" ? "un if/else que se une antes del retorno" : shape === "if-return" ? "un if con retorno temprano" : shape === "loop" ? "un bucle" : "código lineal";
+    note("derived", `estructura desde el grafo: ${shapeText}`, 7);
+    push("structure", "structure", `estructurado como ${shapeText}`, { shape });
 
     counters.lines = lines.length;
-    note("inferred", `the ${lines.length}-line pseudocode computes what the bytes compute; this page does not prove it`, 8);
-    push("emit", "pseudocode", `${plural(lines.length, "line")} of pseudocode for ${name}`, { lines });
+    note("inferred", `el pseudocódigo de ${lines.length} líneas calcula lo que calculan los bytes; esta página no lo prueba`, 8);
+    push("emit", "pseudocode", `${plural(lines.length, "línea", "líneas")} de pseudocódigo para ${name}`, { lines });
     outcome = { status: "decompiled", text: lines.join("\n"), lines };
   }
 
   const tally = Object.fromEntries(CONFIDENCE.map((kind) => [kind, ledger.filter((entry) => entry.confidence === kind).length]));
-  push("ledger", "ledger", `ledger: ${tally.observed} observed, ${tally.derived} derived, ${tally.inferred} inferred, ${tally.unknown} unknown`, { tally });
-  push("exit", "ledger", `exit: ${outcome.status}`, { tally, outcome });
+  push("ledger", "ledger", `registro: ${tally.observed} observados, ${tally.derived} derivados, ${tally.inferred} inferidos, ${tally.unknown} desconocidos`, { tally });
+  push("exit", "ledger", `salida: ${outcome.status}`, { tally, outcome });
   return { config, events, ledger, outcome, totals: { steps: events.length, decoded: counters.decoded, live: counters.live, dropped: counters.dropped, ...tally } };
 }
 

@@ -1,56 +1,56 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" role="img" aria-labelledby="fig-8-7-title fig-8-7-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-8-7-title">Seven failures of the drill, before and after each fix</title>
-  <desc id="fig-8-7-desc">A table of seven rows, one per case of the failure drill with Qwen3 4B on the x86 server guest, with the symptom on the left and the result after the fix on the right. Retry layers: 9 requests against 3. A crash after a charge: 4 charges against 2 with the key, because the model asked for two charges. A middleware that jumps past review: the tool ran before any decision, and per-call mode stopped it. No structured output: None with no exception in 3 of 5 prompts, and a check that raises. A tracing endpoint that is down: exit 16.9 s after the run against 0.3 s. The same tool name twice: one tool bound with no error. Endless tool calls: GraphRecursionError at limit 10, and a model call limit of 3 that ends the run after 3 calls, with the recursion limit raised to 25.</desc>
-  <text x="176" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">THE SYMPTOM</text>
-  <text x="408" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">AFTER THE FIX</text>
-  <text x="20" y="59" font-size="11.5" font-weight="700">retry layers</text>
+  <title id="fig-8-7-title">Siete fallos del drill, antes y después de cada fix</title>
+  <desc id="fig-8-7-desc">Una tabla de siete filas, una por caso del failure drill con Qwen3 4B en el guest servidor x86, con el síntoma a la izquierda y el resultado después del fix a la derecha. Capas de retry: 9 requests contra 3. Un crash tras un cobro: 4 cobros contra 2 con la key, porque el modelo pidió dos cobros. Un middleware que salta la revisión: la tool corrió antes de cualquier decisión, y el modo por call la detuvo. Sin structured output: None sin excepción en 3 de 5 prompts, y un check que lanza. Un endpoint de tracing caído: sale 16.9 s después de la run contra 0.3 s. El mismo nombre de tool dos veces: una tool ligada sin error. Tool calls infinitas: GraphRecursionError en el límite 10, y un límite de 3 model calls que termina la run después de 3 calls, con el recursion limit subido a 25.</desc>
+  <text x="176" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">EL SÍNTOMA</text>
+  <text x="408" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">DESPUÉS DEL FIX</text>
+  <text x="20" y="59" font-size="11.5" font-weight="700">capas de retry</text>
   <rect x="176" y="32" width="220" height="46" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <text x="188" y="50.1" font-size="12" font-weight="700">9 requests, 6.83 s</text>
-  <text x="188" y="67.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">every connection dropped</text>
+  <text x="188" y="67.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">cada conexión cayó</text>
   <rect x="408" y="32" width="212" height="46" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
   <text x="420" y="50.1" font-size="12" font-weight="700">3 requests, 2.32 s</text>
-  <text x="420" y="67.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">max_retries=0 on the model</text>
-  <text x="20" y="117" font-size="11.5" font-weight="700">crash after a charge</text>
+  <text x="420" y="67.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">max_retries=0 en el modelo</text>
+  <text x="20" y="117" font-size="11.5" font-weight="700">crash tras un cobro</text>
   <rect x="176" y="90" width="220" height="46" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
-  <text x="188" y="108.1" font-size="12" font-weight="700">4 charges</text>
-  <text x="188" y="125.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">SIGKILL, then a resume</text>
+  <text x="188" y="108.1" font-size="12" font-weight="700">4 cobros</text>
+  <text x="188" y="125.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">SIGKILL, luego un resume</text>
   <rect x="408" y="90" width="212" height="46" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
-  <text x="420" y="108.1" font-size="12" font-weight="700">2 with the key</text>
-  <text x="420" y="125.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">one per call id of the model</text>
-  <text x="20" y="175" font-size="11.5" font-weight="700">jump past review</text>
+  <text x="420" y="108.1" font-size="12" font-weight="700">2 con la key</text>
+  <text x="420" y="125.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">uno por call id del modelo</text>
+  <text x="20" y="175" font-size="11.5" font-weight="700">salta la revisión</text>
   <rect x="176" y="148" width="220" height="46" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
-  <text x="188" y="166.1" font-size="12" font-weight="700">ran 1 time, no decision</text>
-  <text x="188" y="183.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">batched mode</text>
+  <text x="188" y="166.1" font-size="12" font-weight="700">corrió 1 vez, sin decisión</text>
+  <text x="188" y="183.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">modo batched</text>
   <rect x="408" y="148" width="212" height="46" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
-  <text x="420" y="166.1" font-size="12" font-weight="700">ran 0 times, 1 interrupt</text>
+  <text x="420" y="166.1" font-size="12" font-weight="700">corrió 0, 1 interrupt</text>
   <text x="420" y="183.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">interrupt_mode per_call</text>
-  <text x="20" y="233" font-size="11.5" font-weight="700">no structured output</text>
+  <text x="20" y="233" font-size="11.5" font-weight="700">sin structured output</text>
   <rect x="176" y="206" width="220" height="46" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
-  <text x="188" y="224.1" font-size="12" font-weight="700">None in 3 of 5 prompts</text>
-  <text x="188" y="241.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">ToolStrategy and a tool</text>
+  <text x="188" y="224.1" font-size="12" font-weight="700">None en 3 de 5 prompts</text>
+  <text x="188" y="241.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">ToolStrategy y una tool</text>
   <rect x="408" y="206" width="212" height="46" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
-  <text x="420" y="224.1" font-size="12" font-weight="700">your check raises</text>
-  <text x="420" y="241.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">test for None</text>
-  <text x="20" y="291" font-size="11.5" font-weight="700">tracing endpoint down</text>
+  <text x="420" y="224.1" font-size="12" font-weight="700">tu check lanza</text>
+  <text x="420" y="241.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">test de None</text>
+  <text x="20" y="291" font-size="11.5" font-weight="700">endpoint de tracing</text>
   <rect x="176" y="264" width="220" height="46" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
-  <text x="188" y="282.1" font-size="12" font-weight="700">exit 16.9 s after the run</text>
-  <text x="188" y="299.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">one run, nothing listens</text>
+  <text x="188" y="282.1" font-size="12" font-weight="700">sale 16.9 s tras la run</text>
+  <text x="188" y="299.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una run, nada escucha</text>
   <rect x="408" y="264" width="212" height="46" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
-  <text x="420" y="282.1" font-size="12" font-weight="700">exit 0.3 s after the run</text>
-  <text x="420" y="299.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">probe, then tracing off</text>
-  <text x="20" y="349" font-size="11.5" font-weight="700">same tool name twice</text>
+  <text x="420" y="282.1" font-size="12" font-weight="700">sale 0.3 s tras la run</text>
+  <text x="420" y="299.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">probe, luego tracing apagado</text>
+  <text x="20" y="349" font-size="11.5" font-weight="700">mismo nombre de tool</text>
   <rect x="176" y="322" width="220" height="46" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
-  <text x="188" y="340.1" font-size="12" font-weight="700">1 tool bound, no error</text>
-  <text x="188" y="357.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">the refunds function ran</text>
+  <text x="188" y="340.1" font-size="12" font-weight="700">1 tool ligada, sin error</text>
+  <text x="188" y="357.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">la función refunds corrió</text>
   <rect x="408" y="322" width="212" height="46" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
-  <text x="420" y="340.1" font-size="12" font-weight="700">duplicate found</text>
-  <text x="420" y="357.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">check names first</text>
-  <text x="20" y="407" font-size="11.5" font-weight="700">endless tool calls</text>
+  <text x="420" y="340.1" font-size="12" font-weight="700">duplicado encontrado</text>
+  <text x="420" y="357.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">revisa los nombres primero</text>
+  <text x="20" y="407" font-size="11.5" font-weight="700">tool calls infinitas</text>
   <rect x="176" y="380" width="220" height="46" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
-  <text x="188" y="398.1" font-size="12" font-weight="700">raised at 5 model calls</text>
+  <text x="188" y="398.1" font-size="12" font-weight="700">lanzó en 5 model calls</text>
   <text x="188" y="415.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">recursion_limit 10</text>
   <rect x="408" y="380" width="212" height="46" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
-  <text x="420" y="398.1" font-size="12" font-weight="700">ended at 3 calls</text>
-  <text x="420" y="415.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">call limit 3, recursion 25</text>
-  <text x="20" y="452" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">The first of three runs of drill.py with Qwen3 4B on Ollama, on the x86 server guest.</text>
+  <text x="420" y="398.1" font-size="12" font-weight="700">terminó en 3 calls</text>
+  <text x="420" y="415.3" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">límite de calls 3, recursion 25</text>
+  <text x="20" y="452" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">La primera de tres runs de drill.py con Qwen3 4B en Ollama, en el guest servidor x86.</text>
 </svg>

@@ -1,129 +1,129 @@
-# MoE serving: --moe-a2a-backend, DeepEP, and EPLB
+# Serving MoE: --moe-a2a-backend, DeepEP, y EPLB
 
-> A mixture-of-experts layer sends every token to the GPUs that hold its experts, so MoE serving is mostly communication, and the busiest GPU sets the pace.
+> Una capa mixture-of-experts envía cada token a las GPUs que guardan sus expertos, así que el serving MoE es sobre todo comunicación, y la GPU más ocupada fija el ritmo.
 
-A mixture-of-experts (MoE) model such as DeepSeek-V3 activates a few experts per token out of many. On paper that is cheap compute. In a server it is a traffic problem. Each token must travel to the GPUs that hold its chosen experts, and each result must travel back, in every MoE layer of every step. One overloaded GPU then makes all the others wait.
+Un modelo mixture-of-experts (MoE) como DeepSeek-V3 activa unos pocos expertos por token de entre muchos. En papel eso es cómputo barato. En un servidor es un problema de tráfico. Cada token debe viajar a las GPUs que guardan sus expertos elegidos, y cada resultado debe viajar de vuelta, en cada capa MoE de cada paso. Una GPU sobrecargada entonces hace esperar a todas las demás.
 
-When you finish this section, you can follow one token through an MoE layer in SGLang. You can also choose an all-to-all backend and an expert parallel size, and decide when to turn on load balancing and batch overlap.
+Al terminar esta sección puedes seguir un token a través de una capa MoE en SGLang. También puedes elegir un backend all-to-all y un tamaño de paralelismo de expertos, y decidir cuándo activar el balanceo de carga y el solapamiento de lotes.
 
-## One MoE layer, five stages
+## Una capa MoE, cinco etapas
 
-**Expert parallelism (EP):** the experts of each MoE layer are divided among GPUs, and tokens move to the experts. `--ep-size` sets how many GPUs share the experts. Its default is 1 {{code}}.
+**Paralelismo de expertos (EP):** los expertos de cada capa MoE se dividen entre GPUs, y los tokens se mueven hacia los expertos. `--ep-size` fija cuántas GPUs comparten los expertos. Su valor por defecto es 1 {{code}}.
 
-SGLang cuts the MoE forward pass into stages with one owner each {{docs}}. The router picks experts for each token. The dispatcher moves tokens to the GPUs that hold those experts. A runner computes all local experts with grouped matrix multiplications. The dispatcher then moves results back and combines them.
+SGLang corta el forward pass de MoE en etapas con un dueño cada una {{docs}}. El router elige expertos para cada token. El dispatcher mueve los tokens a las GPUs que guardan esos expertos. Un runner calcula todos los expertos locales con multiplicaciones de matrices agrupadas. El dispatcher luego mueve los resultados de vuelta y los combina.
 
 ```figure
 id: fig-6-2
 kind: flow
-title: one token through an MoE layer
-claim: Dispatch and combine move every token across GPUs twice per MoE layer, and the grouped matrix multiply in between is the only expert compute.
-caption: Read left to right. Indigo arrows are token traffic between GPUs. The labels name the SGLang stage and the flag that picks its implementation. From the MoE layer code and the expert parallelism docs at v0.5.22.
+title: un token a través de una capa MoE
+claim: Dispatch y combine mueven cada token entre GPUs dos veces por capa MoE, y la multiplicación de matrices agrupada del medio es el único cómputo de expertos.
+caption: Lee de izquierda a derecha. Las flechas índigo son tráfico de tokens entre GPUs. Las labels nombran la etapa de SGLang y el flag que elige su implementación. Del código de la capa MoE y la documentación de paralelismo de expertos en v0.5.22.
 ```
 
-Three flags pick the implementations {{code}}:
+Tres flags eligen las implementaciones {{code}}:
 
-| Flag | Default | Picks |
+| Flag | Valor por defecto | Elige |
 |---|---|---|
-| `--moe-a2a-backend` | `none` | how tokens move between GPUs: `deepep`, `mooncake`, `nixl`, `mori`, `pplx`, `flashinfer`, and others |
-| `--moe-runner-backend` | `auto` | which grouped matrix multiply kernel runs the experts |
-| `--deepep-mode` | `auto` | `normal` dispatch for prefill batches and `low_latency` dispatch for decode batches |
+| `--moe-a2a-backend` | `none` | cómo se mueven los tokens entre GPUs: `deepep`, `mooncake`, `nixl`, `mori`, `pplx`, `flashinfer`, y otros |
+| `--moe-runner-backend` | `auto` | qué kernel de multiplicación de matrices agrupada corre los expertos |
+| `--deepep-mode` | `auto` | dispatch `normal` para lotes de prefill y dispatch `low_latency` para lotes de decode |
 
-With `none`, SGLang moves tokens with all-reduce or all-gather collectives. That works for any layout and costs more bandwidth at scale. The all-to-all backends send each token only where it must go.
+Con `none`, SGLang mueve tokens con colectivas all-reduce o all-gather. Eso funciona para cualquier layout y cuesta más ancho de banda a escala. Los backends all-to-all envían cada token solo a donde debe ir.
 
-## The layout rules that SGLang enforces
+## Las reglas de layout que SGLang hace cumplir
 
-The all-to-all backends span the whole TP group. When you choose one of them, SGLang sets `--ep-size` equal to `--tp-size` and logs the change at info level {{code}}. You cannot run DeepEP across four of eight GPUs. A mixed layout with expert parallelism smaller than tensor parallelism works only with `none` {{docs}}.
+Los backends all-to-all abarcan todo el grupo TP. Cuando eliges uno de ellos, SGLang fija `--ep-size` igual a `--tp-size` y registra el cambio en nivel info {{code}}. No puedes correr DeepEP a través de cuatro de ocho GPUs. Un layout mixto con paralelismo de expertos menor que el paralelismo de tensors solo funciona con `none` {{docs}}.
 
-DeepEP has two dispatch modes. **Normal mode** sends large prefill batches with high throughput, and it cannot be captured in a CUDA graph. **Low-latency mode** sends small decode batches and works inside CUDA graphs. The default `auto` uses each mode where it fits. If you force `--deepep-mode normal`, SGLang turns off decode CUDA graphs and prints one warning line {{code}}. [Section 4.1](#s-forwardmode-and-cuda-graphs) shows what decode without graphs costs.
+DeepEP tiene dos modos de dispatch. **Modo normal** envía lotes de prefill grandes con alto rendimiento, y no puede capturarse en un CUDA graph. **Modo de baja latencia** envía lotes de decode pequeños y funciona dentro de CUDA graphs. El valor por defecto `auto` usa cada modo donde encaja. Si fuerzas `--deepep-mode normal`, SGLang desactiva los CUDA graphs de decode e imprime una línea de advertencia {{code}}. [La sección 4.1](#s-forwardmode-and-cuda-graphs) muestra cuánto cuesta decode sin graphs.
 
-## Choose the expert parallel size from your batch
+## Elige el tamaño del paralelismo de expertos desde tu lote
 
-Wider expert parallelism spreads experts thinner and moves more traffic over slower links. Ant Group measured this on H20 GPUs with DeepSeek-R1 decode {{field Ant-Group 2025-09}}:
+Un paralelismo de expertos más ancho dispersa más los expertos y mueve más tráfico por enlaces más lentos. Ant Group midió esto en GPUs H20 con decode de DeepSeek-R1 {{field Ant-Group 2025-09}}:
 
-| Decode batch | EP16 | EP32 |
+| Lote de decode | EP16 | EP32 |
 |---|---|---|
 | 8 | 278 tokens/s | 293 tokens/s |
 | 32 | 675 tokens/s | 585 tokens/s |
 
-EP32 won at the small batch and lost by 13 percent at the batch they run in production. They explained the result with traffic: about half of the MoE traffic stays on NVLink at EP16, against about a quarter at EP32. They also chose EP16 to limit how many requests one failed GPU takes down. Their [post](https://www.lmsys.org/blog/2025-09-26-sglang-ant-group/) appeared on the LMSYS blog, and the measurements are theirs.
+EP32 ganó en el lote pequeño y perdió por 13 por ciento en el lote que corren en producción. Explicaron el resultado con tráfico: alrededor de la mitad del tráfico MoE se queda en NVLink en EP16, contra alrededor de un cuarto en EP32. También eligieron EP16 para limitar cuántas peticiones lleva consigo una GPU caída. Su [post](https://www.lmsys.org/blog/2025-09-26-sglang-ant-group/) apareció en el blog de LMSYS, y las mediciones son suyas.
 
-## Expert load balancing
+## Balanceo de carga de expertos
 
-Real traffic does not spread evenly over experts. Some experts get most of the tokens, and the GPUs that hold them become the slowest rank in every step.
+El tráfico real no se reparte parejo entre expertos. Algunos expertos reciben la mayoría de los tokens, y las GPUs que los guardan se vuelven el rank más lento en cada paso.
 
-**EPLB:** the expert parallelism load balancer. It records which experts each forward pass uses. Every `--eplb-rebalance-num-iterations` passes, 1000 by default, it computes a new placement and moves expert weights {{code}}. `--ep-num-redundant-experts` adds extra copies of popular experts, and its default is 0. A threshold flag skips the rebalance when GPU utilization is already high. Its default of 1.0 means that it never skips.
+**EPLB:** el balanceador de carga del paralelismo de expertos. Registra qué expertos usa cada forward pass. Cada `--eplb-rebalance-num-iterations` pasadas, 1000 por defecto, calcula una colocación nueva y mueve pesos de expertos {{code}}. `--ep-num-redundant-experts` agrega copias extra de expertos populares, y su valor por defecto es 0. Un flag de umbral omite el rebalanceo cuando la utilización de GPU ya es alta. Su valor por defecto de 1.0 significa que nunca omite.
 
-EPLB is off by default (`--enable-eplb` is false). Turn it on when your measurements show imbalance, not before. Run with `--expert-balancedness-report-mode prometheus` and watch `sglang:eplb_balancedness` {{code}}. The SGLang team reported EPLB speedups of 1.49 times for prefill and 2.54 times for decode {{team 2025-05}}. Those numbers came from a simulated imbalance, so expect less on traffic that is already balanced.
+EPLB viene desactivado por defecto (`--enable-eplb` es false). Actívalo cuando tus mediciones muestren desbalance, no antes. Corre con `--expert-balancedness-report-mode prometheus` y observa `sglang:eplb_balancedness` {{code}}. El equipo de SGLang reportó aceleraciones de EPLB de 1.49 veces para prefill y 2.54 veces para decode {{team 2025-05}}. Esos números vinieron de un desbalance simulado, así que espera menos en tráfico que ya esté balanceado.
 
-## Overlapping communication with compute
+## Solapar comunicación con cómputo
 
-**Two-batch overlap (TBO):** the scheduler cuts a batch into two micro-batches. One micro-batch runs attention while the other one waits on dispatch or combine. Turn it on with `--enable-two-batch-overlap`. It is off by default {{code}}.
+**Solapamiento de dos lotes (TBO):** el scheduler corta un lote en dos micro-lotes. Un micro-lote corre atención mientras el otro espera al dispatch o al combine. Actívalo con `--enable-two-batch-overlap`. Viene desactivado por defecto {{code}}.
 
-For prefill, SGLang splits by token count. If no split puts at least 48 percent of the tokens on each side, it cuts one sequence across both halves. That is `--tbo-token-distribution-threshold`, 0.48 by default.
+Para prefill, SGLang divide por conteo de tokens. Si ninguna división pone al menos el 48 por ciento de los tokens en cada lado, corta una secuencia entre ambas mitades. Eso es `--tbo-token-distribution-threshold`, 0.48 por defecto.
 
-The SGLang docs say that TBO can give up to twice the throughput {{docs}}. The blog post that the docs link to measured 27 to 35 percent on 96 H100 GPUs {{team 2025-05}}. Plan for the measured number.
+La documentación de SGLang dice que TBO puede dar hasta el doble de rendimiento {{docs}}. El post al que enlaza la documentación midió 27 a 35 por ciento en 96 GPUs H100 {{team 2025-05}}. Planea con el número medido.
 
-Ant Group turned TBO down on H20 {{field Ant-Group 2025-09}}. It helped only at batch sizes of 64 or 128, and at those sizes their time per output token missed its target. They used single-batch overlap instead, `--enable-single-batch-overlap`, which overlaps shared experts with the combine step. They measured 8 to 10 percent at batches of 20 to 56.
+Ant Group apagó TBO en H20 {{field Ant-Group 2025-09}}. Solo ayudó en tamaños de lote de 64 o 128, y a esos tamaños su tiempo por token de salida no llegaba a su meta. Usaron en su lugar solapamiento de un solo lote, `--enable-single-batch-overlap`, que solapa los expertos compartidos con el paso de combine. Midieron 8 a 10 por ciento en lotes de 20 a 56.
 
-## One GPU, one MoE model: the batch reads more experts
+## Una GPU, un modelo MoE: el lote lee más expertos
 
-On one GPU there is no dispatch across GPUs, so MoE looks cheap. We served Qwen3-30B-A3B on one NVIDIA GB10 and swept concurrency from 1 to 64. Its config has 48 layers, 128 experts in each MoE layer, and 8 active experts per token.
+En una sola GPU no hay dispatch entre GPUs, así que MoE parece barato. Servimos Qwen3-30B-A3B en un NVIDIA GB10 y barrí la concurrencia de 1 a 64. Su config tiene 48 capas, 128 expertos en cada capa MoE, y 8 expertos activos por token.
 
-| Concurrency | BF16 median TPOT | FP8 median TPOT |
+| Concurrencia | TPOT mediano BF16 | TPOT mediano FP8 |
 |---|---|---|
 | 1 | 32.52 ms | 18.41 ms |
 | 8 | 102.21 ms | 54.96 ms |
 | 64 | 254.06 ms | 131.78 ms |
 
-**We measured** this with three seeds per point. From 1 to 64 concurrent requests, the time per output token grows 7.8 times with BF16 and 7.2 times with FP8. In a dense model, one decode step reads each weight once for the whole batch. In an MoE model, the set of weights that a step reads grows with the batch. We did not run a dense control on the GB10.
+**Medimos** esto con tres seeds por punto. De 1 a 64 peticiones concurrentes, el tiempo por token de salida crece 7.8 veces con BF16 y 7.2 veces con FP8. En un modelo denso, un paso de decode lee cada peso una vez para todo el lote. En un modelo MoE, el conjunto de pesos que lee un paso crece con el lote. No corrimos un control denso en la GB10.
 
 ```figure
 id: fig-6-2c
 kind: chart
-title: time per output token against concurrency for an MoE model on a GB10
-claim: The time per output token grew 7.8 times while the batch grew 64 times, and each extra request can read other experts.
-caption: Read each line from left to right. Plum is BF16, green is FP8, and the band is the lowest and highest of three seeds. Qwen3-30B-A3B, 512 tokens in, 128 out. From capture/gpu/summary/gb10.json.
+title: tiempo por token de salida contra concurrencia para un modelo MoE en un GB10
+claim: El tiempo por token de salida creció 7.8 veces mientras el lote creció 64 veces, y cada petición extra puede leer otros expertos.
+caption: Lee cada línea de izquierda a derecha. Ciruela es BF16, verde es FP8, y la banda es la más baja y la más alta de tres seeds. Qwen3-30B-A3B, 512 tokens de entrada, 128 de salida. De capture/gpu/summary/gb10.json.
 ```
 
-One likely cause is the union of experts. At concurrency 1, each layer reads the weights of 8 experts in a decode step. At 64, 64 tokens each choose 8 of 128 experts. If routing were uniform, one step would read about 126 of the 128 experts in each layer.
+Una causa probable es la unión de expertos. En concurrencia 1, cada capa lee los pesos de 8 expertos en un paso de decode. En 64, 64 tokens eligen cada uno 8 de 128 expertos. Si el enrutamiento fuera uniforme, un paso leería unos 126 de los 128 expertos en cada capa.
 
-That is arithmetic, not a measurement, and real routing is less even. The time per token kept rising from 32 to 64 users, where the union grows only about 13 percent. So attention, KV reads, and prefill steps in the sweep grow with the batch too. The name says the model activates about 3B parameters per token. A batch of 64 reads close to all 30B.
+Eso es aritmética, no una medición, y el enrutamiento real es menos parejo. El tiempo por token siguió subiendo de 32 a 64 usuarios, donde la unión crece solo alrededor de 13 por ciento. Así que la atención, las lecturas de KV, y los pasos de prefill del barrido también crecen con el lote. El nombre dice que el modelo activa unos 3B parámetros por token. Un lote de 64 lee casi los 30B completos.
 
-Our prompts limit this result too. The `random` dataset sends ShareGPT text, cut or repeated to 512 tokens, and every answer ran to 128 tokens.
+Nuestros prompts también limitan este resultado. El dataset `random` envía texto ShareGPT, cortado o repetido a 512 tokens, y cada respuesta corrió hasta 128 tokens.
 
-A 2026 benchmark study by NVIDIA researchers, SPEED-Bench, tested an MoE model with random token ids. In some layers, 20 to 30 percent of the experts stayed idle. Our prompts are real text, and they are still different from your traffic. We did not measure which experts they chose. Run the same sweep with a sample of your own prompts before you plan capacity from it.
+Un estudio de benchmark de 2026 por investigadores de NVIDIA, SPEED-Bench, probó un modelo MoE con ids de token aleatorios. En algunas capas, 20 a 30 por ciento de los expertos se quedaron inactivos. Nuestros prompts son texto real, y aun así son distintos de tu tráfico. No medimos qué expertos eligieron. Corre el mismo barrido con una muestra de tus propios prompts antes de dimensionar capacidad a partir de él.
 
-**Our position:** on one box, plan an MoE model by the bytes a full batch reads, not by its active parameters. Quantize first. The FP8 checkpoint with an FP8 KV cache cut the time per token to between 0.52 and 0.57 of BF16 at every concurrency we measured. It quantized all weights and the KV cache, so we cannot assign the gain to the experts alone.
+**Nuestra posición:** en una sola caja, dimensiona un modelo MoE por los bytes que lee un lote completo, no por sus parámetros activos. Cuantiza primero. El checkpoint FP8 con una caché KV en FP8 redujo el tiempo por token a entre 0.52 y 0.57 de BF16 en cada concurrencia que medimos. Cuantizó todos los pesos y la caché KV, así que no podemos asignar la ganancia solo a los expertos.
 
-## Our position
+## Nuestra posición
 
-Leave `--deepep-mode` at `auto` in a server that does both prefill and decode. Choose `--ep-size` from the batch size that meets your latency target, not from the largest published run. Turn on EPLB only after `sglang:eplb_balancedness` shows imbalance. Treat TBO as a throughput feature for large decode batches, and measure it against your time per output token before you keep it.
+Deja `--deepep-mode` en `auto` en un servidor que hace prefill y decode. Elige `--ep-size` a partir del tamaño de lote que cumple tu meta de latencia, no a partir del run publicado más grande. Activa EPLB solo después de que `sglang:eplb_balancedness` muestre desbalance. Trata TBO como una feature de rendimiento para lotes de decode grandes, y mídelo contra tu tiempo por token de salida antes de conservarlo.
 
-## Two field reports at full scale
+## Dos reportes de campo a plena escala
 
-One result in this part passed an external audit. Crusoe submitted DeepSeek-R1 on 512 AMD MI355X GPUs to MLPerf Inference v6.1 with SGLang 0.5.15.post1 {{field Crusoe 2026-09}}. Each node ran TP8 with EP8 and eight attention groups. The offline score was about 2.90 million tokens per second. In the server scenario, p99 time per output token was 79.98 ms against a limit of 80 ms. Their [write-up](https://www.crusoe.ai/resources/blog/serving-5-75-million-tokens-per-second-crusoes-mlperf-inference-v6-1-results-on-amd-mi355x) lists the flags.
+Un resultado de esta parte pasó una auditoría externa. Crusoe presentó DeepSeek-R1 en 512 GPUs AMD MI355X a MLPerf Inference v6.1 con SGLang 0.5.15.post1 {{field Crusoe 2026-09}}. Cada nodo corrió TP8 con EP8 y ocho grupos de atención. La puntuación offline fue de 2,9 millones de tokens por segundo aproximadamente. En el escenario server, el p99 del tiempo por token de salida fue 79.98 ms contra un límite de 80 ms. Su [write-up](https://www.crusoe.ai/resources/blog/serving-5-75-million-tokens-per-second-crusoes-mlperf-inference-v6-1-results-on-amd-mi355x) lista los flags.
 
-The SGLang team's 96-GPU run reported 52.3k input and 22.3k output tokens per second per node {{team 2025-05}}. It used 12 nodes of eight H100 GPUs, with prefill and decode on separate nodes. [Section 6.3](#s-prefill-decode-disaggregation) explains that split.
+El run de 96 GPUs del equipo de SGLang reportó 52.3k tokens de entrada y 22.3k tokens de salida por segundo por nodo {{team 2025-05}}. Usó 12 nodos de ocho GPUs H100, con prefill y decode en nodos separados. [La sección 6.3](#s-prefill-decode-disaggregation) explica esa división.
 
-## A real incident: one GPU runs out of memory
+## Un incidente real: una GPU se quedó sin memoria
 
-A team ran DeepSeek V3 with four prefill and six decode servers and large expert parallelism ([issue #9787](https://github.com/sgl-project/sglang/issues/9787)). Under load, one prefill rank's GPU utilization dropped to zero, and then every prefill process crashed. The thread traced it to DeepEP dispatch. Imbalanced routing sent too many tokens to one GPU, and that GPU ran out of memory. The suggested fixes were a smaller chunked prefill per attention group, a tuned initial expert placement, and EPLB. The lesson is general: in MoE serving, the busiest GPU sets both your speed and your memory limit.
+Un equipo corrió DeepSeek V3 con cuatro servidores de prefill y seis de decode y un paralelismo de expertos grande ([issue #9787](https://github.com/sgl-project/sglang/issues/9787)). Bajo carga, la utilización de GPU de un rank de prefill cayó a cero, y luego todos los procesos de prefill fallaron. El hilo lo rastreó hasta el dispatch de DeepEP. Un enrutamiento desbalanceado envió demasiados tokens a una GPU, y esa GPU se quedó sin memoria. Las correcciones sugeridas fueron un chunked prefill más pequeño por grupo de atención, una colocación inicial de expertos ajustada, y EPLB. La lección es general: en serving MoE, la GPU más ocupada fija tanto tu velocidad como tu límite de memoria.
 
 ```figure
 id: fig-6-2b
 kind: comparison
-title: EP16 and EP32 at two batch sizes
-claim: Wider expert parallelism won at batch 8 and lost 13 percent at batch 32, because less of its traffic stayed on NVLink.
-caption: Read each column top to bottom. Numbers are decode tokens per second for DeepSeek-R1 on H20, from Ant Group on the LMSYS blog, 2025-09-26. This is their measurement.
+title: EP16 y EP32 en dos tamaños de lote
+claim: El paralelismo de expertos más ancho ganó en el lote 8 y perdió 13 por ciento en el lote 32, porque menos de su tráfico se quedó en NVLink.
+caption: Lee cada columna de arriba abajo. Los números son tokens de decode por segundo para DeepSeek-R1 en H20, de Ant Group en el blog de LMSYS, 2025-09-26. Esta es su medición.
 ```
 
 ```takeaways
-- Keep --deepep-mode auto unless you debug one dispatch mode.
-- Pick --ep-size from the batch that meets your latency target.
-- Enable EPLB only after sglang:eplb_balancedness shows imbalance.
-- Measure two-batch overlap against time per output token before you keep it.
-- Lower chunked prefill per attention group when one MoE rank runs out of memory.
-- Size a one-box MoE server by the expert bytes a full batch reads.
+- Mantén --deepep-mode auto a menos que depures un modo de dispatch.
+- Elige --ep-size a partir del lote que cumple tu meta de latencia.
+- Activa EPLB solo después de que sglang:eplb_balancedness muestre desbalance.
+- Mide el solapamiento de dos lotes contra el tiempo por token de salida antes de conservarlo.
+- Baja el chunked prefill por grupo de atención cuando un rank MoE se queda sin memoria.
+- Dimensiona un servidor MoE de una sola caja por los bytes de expertos que lee un lote completo.
 ```
 
 Sources: python/sglang/srt/arg_groups/fields/exec_.py, python/sglang/srt/arg_groups/overrides.py (_a2a_ep_size), python/sglang/srt/arg_groups/moe_hook.py, python/sglang/srt/eplb/eplb_manager.py, python/sglang/srt/batch_overlap/two_batch_overlap.py, python/sglang/srt/observability/metrics_collector.py, and docs/docs/advanced_features/expert_parallelism.mdx, all at v0.5.22. LMSYS, "Deploying DeepSeek with PD Disaggregation and Large-Scale Expert Parallelism on 96 H100 GPUs", 2025-05-05. Ant Group on the LMSYS blog, 2025-09-26. Crusoe, MLPerf Inference v6.1 results, 2026-09-16. Issue #9787. capture/gpu/summary/gb10.json, capture/gpu/sweep.py, and the config.json of Qwen/Qwen3-30B-A3B-Instruct-2507. python/sglang/benchmark/datasets/random.py (sample_random_requests) at v0.5.22. Abramovich and others, SPEED-Bench: A Unified and Diverse Benchmark for Speculative Decoding, arXiv 2604.09557 (2026-02, revised 2026-05).

@@ -1,8 +1,8 @@
-title: the engine settings of five Miles runs
+title: los settings de motor de cinco runs de Miles
 source: manuals/miles-101/capture/gpu/out-gb10/engine-settings.txt
 lines: 4-9
 lang: text
-note: Compare the first row with the last. Only the two sampler flags differ.
+note: Compara la primera fila con la última. Solo difieren los dos flags del sampler.
 ---
 run                    attention_backend  enable_deterministic_inference  sampling_backend  --rollout-top-p  --rollout-top-k
 e6a-base               flashinfer         False                           flashinfer        not set          not set

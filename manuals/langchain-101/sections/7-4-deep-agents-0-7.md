@@ -1,32 +1,32 @@
-# Deep Agents: when the harness helps
+# Deep Agents: cuándo ayuda la harness
 
-> A deep agent matched the plain loop on Claude at 1.16 to 1.24 times the dollars, and lost on small local models, mostly to its in-state default filesystem.
+> Un deep agent empató con el bucle plano en Claude a 1.16 a 1.24 veces los dólares, y perdió en modelos locales pequeños, sobre todo por su filesystem por defecto en el estado.
 
-You read that a deep agent plans, keeps files, and starts subagents, and you build one with `deepagents` 0.7.38. On Claude it passes every task your plain loop passes. On Qwen3 4B it fails 18 of 20 file tasks, and in some of them it tells you that it changed the file. The file on disk never changed.
+Lees que un deep agent planea, guarda archivos y arranca subagentes, y construyes uno con `deepagents` 0.7.38. En Claude pasa cada tarea que pasa tu bucle plano. En Qwen3 4B falla 18 de 20 tareas de archivos, y en algunas te dice que cambió el archivo. El archivo en disco nunca cambió.
 
-When you finish this section, you can say what `create_deep_agent` adds to `create_agent` at 0.7.38, and when that helps. You can also choose a backend for its file tools, and budget its tokens with and without a prompt cache.
+Al terminar esta sección puedes decir qué agrega `create_deep_agent` a `create_agent` en 0.7.38, y cuándo ayuda. También puedes elegir un backend para sus herramientas de archivos, y presupuestar sus tokens con y sin prompt cache.
 
-## The position
+## La posición
 
-- **Use Deep Agents with a frontier model and a prompt cache.** On Claude it passed 99 of 99 and 30 of 30 tasks, the same as a plain loop, for 1.16 and 1.24 times the dollars.
-- **Keep the default deep agent away from small local models.** Qwen3 4B passed 55 of 99 as a deep agent and 70 of 99 with a plain loop. Qwen3 8B passed 58 and 74.
-- **Pass a `FilesystemBackend` when the work is on real files.** The default backend keeps files in the agent state. With a `FilesystemBackend` on the task folder, Qwen3 4B went from 2 to 16 of 20 file tasks.
-- **Hiding the built-in file tools helps a small model on files and loses it elsewhere.** A profile took Qwen3 4B from 2 to 14 of 20 file tasks, and its total stayed at 55 of 99.
-- **Test the eval tool before you rely on it.** Claude Haiku 5.5 passed 39 of 39 with it and never called it until the prompt asked, and three local models never called it.
-- **Budget 3.6 to 4.3 times the prompt tokens.** On a cached provider that costs little. On a local model it costs time: 22.6 s per task against 9.1 s on Qwen3 4B.
+- **Usa Deep Agents con un modelo frontier y un prompt cache.** En Claude pasó 99 de 99 y 30 de 30 tareas, lo mismo que un bucle plano, por 1.16 y 1.24 veces los dólares.
+- **Mantén el deep agent por defecto lejos de los modelos locales pequeños.** Qwen3 4B pasó 55 de 99 como deep agent y 70 de 99 con un bucle plano. Qwen3 8B pasó 58 y 74.
+- **Pasa un `FilesystemBackend` cuando el trabajo está en archivos reales.** El backend por defecto guarda los archivos en el estado del agente. Con un `FilesystemBackend` en la carpeta de la tarea, Qwen3 4B pasó de 2 a 16 de 20 tareas de archivos.
+- **Ocultar las herramientas de archivos integradas ayuda a un modelo pequeño en archivos y lo lastima en otras partes.** Un perfil llevó a Qwen3 4B de 2 a 14 de 20 tareas de archivos, y su total se quedó en 55 de 99.
+- **Prueba la herramienta eval antes de confiar en ella.** Claude Haiku 5.5 pasó 39 de 39 con ella y nunca la llamó hasta que el prompt lo pidió, y tres modelos locales nunca la llamaron.
+- **Presupuesta 3.6 a 4.3 veces los prompt tokens.** En un proveedor cacheado eso cuesta poco. En un modelo local cuesta tiempo: 22.6 s por tarea contra 9.1 s en Qwen3 4B.
 
-## What create_deep_agent builds
+## Lo que construye create_deep_agent
 
-**Deep agent:** an agent built by `create_deep_agent` from the package `deepagents`. It is a `create_agent` graph with a fixed stack of middleware around your own.
+**Deep agent:** un agente construido por `create_deep_agent` desde el paquete `deepagents`. Es un grafo de `create_agent` con un stack fijo de middleware alrededor del tuyo.
 
-`create_deep_agent` takes the same core arguments as `create_agent`: a model, tools, a system prompt, middleware, a checkpointer, and a store. It adds `subagents`, `skills`, `memory`, `permissions`, `backend`, and `interrupt_on` {{code libs/deepagents/deepagents/graph.py}}. It returns the compiled graph of `create_agent`.
+`create_deep_agent` toma los mismos argumentos core que `create_agent`: un modelo, herramientas, un system prompt, middleware, un checkpointer y un store. Agrega `subagents`, `skills`, `memory`, `permissions`, `backend` e `interrupt_on` {{code libs/deepagents/deepagents/graph.py}}. Devuelve el grafo compilado de `create_agent`.
 
-The core group comes first, in this order: `FilesystemMiddleware`, `SubAgentMiddleware` with a general-purpose subagent, `_ParentNotifierMiddleware`, summarization, and `PatchToolCallsMiddleware`. Your own middleware comes right after that group.
+El grupo core viene primero, en este orden: `FilesystemMiddleware`, `SubAgentMiddleware` con un subagente general-purpose, `_ParentNotifierMiddleware`, summarization y `PatchToolCallsMiddleware`. Tu middleware propio viene justo después de ese grupo.
 
-Then comes a tail: the middleware of the model profile, skills, prompt caching, memory, and human review. `UnsupportedContentMiddleware` and `ModelRefusalMiddleware` come last {{code libs/deepagents/deepagents/graph.py:921-994}}. The prompt caching middleware for Anthropic is added in every case, and does nothing for other providers {{code libs/deepagents/deepagents/graph.py:968}}. A middleware of yours with the name of a built-in one replaces it in place {{code libs/deepagents/deepagents/graph.py:223-262}}. Two of them add graph nodes, as the kit run on Qwen3 4B shows:
+Luego viene una cola: el middleware del perfil de modelo, skills, prompt caching, memory y human review. `UnsupportedContentMiddleware` y `ModelRefusalMiddleware` vienen al final {{code libs/deepagents/deepagents/graph.py:921-994}}. El middleware de prompt caching para Anthropic se agrega en todos los casos, y no hace nada para otros proveedores {{code libs/deepagents/deepagents/graph.py:968}}. Un middleware tuyo con el nombre de uno integrado lo reemplaza en su lugar {{code libs/deepagents/deepagents/graph.py:223-262}}. Dos de ellos agregan nodos del grafo, como muestra el run del kit en Qwen3 4B:
 
 ```listing
-title: the nodes of a deep agent
+title: los nodos de un deep agent
 source: capture/out/41-deep-agent.txt
 lang: json
 ---
@@ -40,27 +40,27 @@ lang: json
 ]
 ```
 
-The model and tools nodes are the loop of [section 1.3](#s-one-create-agent-run). The rest of the stack runs inside those two nodes, as hooks around the model call and the tool calls.
+Los nodos model y tools son el bucle de [la sección 1.3](#s-one-create-agent-run). El resto del stack corre dentro de esos dos nodos, como hooks alrededor de la llamada al modelo y las llamadas a herramientas.
 
-[Figure](#fig-7-4e) draws the compiled graph from its Mermaid text. `model` also has a conditional edge back to itself. `create_agent` adds that edge when any middleware has a `wrap_model_call` hook, and the deep agent stack has several {{code libs/langchain_v1/langchain/agents/factory.py:1772-1776}}. `get_graph(xray=True)` gives the same six nodes, because the subagent runs inside the `task` tool and is not a node of this graph.
+[La figura](#fig-7-4e) dibuja el grafo compilado desde su texto Mermaid. `model` también tiene una arista condicional de vuelta a sí mismo. `create_agent` agrega esa arista cuando cualquier middleware tiene un hook `wrap_model_call`, y el stack de deep agent tiene varios {{code libs/langchain_v1/langchain/agents/factory.py:1772-1776}}. `get_graph(xray=True)` da los mismos seis nodos, porque el subagente corre dentro de la herramienta `task` y no es un nodo de este grafo.
 
 ```figure
 id: fig-7-4e
 kind: structure
-title: the graph of a deep agent
-claim: A deep agent adds two hook nodes around the usual loop, and its tools node lists add, execute, and eight built-in tools.
-caption: Read from __start__ at the top. Blue boxes are hook nodes. The small loop on model is its conditional edge back to itself. From capture/out/53-draw-deep-agent.txt.
+title: el grafo de un deep agent
+claim: Un deep agent agrega dos nodos de hook alrededor del bucle habitual, y su nodo de herramientas lista add, execute, y ocho herramientas integradas.
+caption: Lee desde __start__ arriba. Las cajas azules son nodos de hook. El bucle pequeño en model es su arista condicional de vuelta a sí mismo. De capture/out/53-draw-deep-agent.txt.
 ```
 
-## The tools of a deep agent at 0.7.38
+## Las herramientas de un deep agent en 0.7.38
 
-The kit called `create_deep_agent` with Qwen3 4B on Ollama, the `add` tool, and the system prompt `You keep notes.`. The model got nine tools on each call of the main agent:
+El kit llamó `create_deep_agent` con Qwen3 4B en Ollama, la herramienta `add`, y el system prompt `You keep notes.`. El modelo recibió nueve herramientas en cada llamada del agente principal:
 
 ```listing
-title: the tools bound on the first model call
+title: las herramientas ligadas en la primera llamada a modelo
 source: capture/out/41-deep-agent.txt
 lang: json
-note: The first of six calls. The fifth call is the subagent, which has the same tools without task.
+note: La primera de seis llamadas. La quinta llamada es el subagente, que tiene las mismas herramientas sin task.
 ---
     "call": 1,
     "tools": [
@@ -78,22 +78,22 @@ note: The first of six calls. The fifth call is the subagent, which has the same
     "message count": 2
 ```
 
-[Figure](#fig-7-4b) shows where each tool and each piece of state comes from.
+[La figura](#fig-7-4b) muestra de dónde viene cada herramienta y cada parte del estado.
 
 ```figure
 id: fig-7-4b
 kind: structure
-title: the tools and state that create_deep_agent adds
-claim: At 0.7.38 a deep agent gets seven file tools and a task tool, a files channel in state, and two middleware nodes, with no todo list.
-caption: Read from the call at the top down to the tools, the state, and the subagent. Green boxes are tools, the teal box is state, and the arrow is a task call. From capture/out/41-deep-agent.txt.
+title: las herramientas y el estado que agrega create_deep_agent
+claim: En 0.7.38 un deep agent recibe siete herramientas de archivos y una herramienta task, un canal files en el estado, y dos nodos de middleware, sin todo list.
+caption: Lee desde la llamada arriba hacia abajo hasta las herramientas, el estado y el subagente. Las cajas verdes son herramientas, la caja teal es el estado, y la flecha es una llamada task. De capture/out/41-deep-agent.txt.
 ```
 
-**Virtual filesystem:** the `files` channel in the state of a deep agent. With the default backend, `StateBackend`, the file tools read and write this channel and never touch the disk {{code libs/deepagents/deepagents/graph.py:684}}.
+**Virtual filesystem:** el canal `files` en el estado de un deep agent. Con el backend por defecto, `StateBackend`, las herramientas de archivos leen y escriben este canal y nunca tocan el disco {{code libs/deepagents/deepagents/graph.py:684}}.
 
-The model called `add`, wrote `/notes.md` with `write_file`, listed it with `ls`, and asked the general-purpose subagent through `task`. It wrote only the sum, `5`, into the file. The file ended in the state of the thread, with its content and two times:
+El modelo llamó `add`, escribió `/notes.md` con `write_file`, lo listó con `ls`, y le pidió al subagente general-purpose a través de `task`. Escribió solo la suma, `5`, en el archivo. El archivo terminó en el estado del thread, con su contenido y dos fechas:
 
 ```listing
-title: files in the final state
+title: archivos en el estado final
 source: capture/out/41-deep-agent.txt
 lang: json
 ---
@@ -107,15 +107,15 @@ lang: json
 }
 ```
 
-A checkpointer saves this channel with the rest of the state, so the files of a thread survive a restart when the thread does. [Section 6.7](#s-subgraphs-and-multi-agent-patterns) follows the `task` call and the subagent.
+Un checkpointer guarda este canal con el resto del estado, así que los archivos de un thread sobreviven un reinicio cuando el thread lo sobrevive. [La sección 6.7](#s-subgraphs-and-multi-agent-patterns) sigue la llamada `task` y el subagente.
 
-Two sources disagree with this tool list. The docstring of `create_deep_agent` names `execute` among the default tools and does not name `delete` {{code libs/deepagents/deepagents/graph.py}}. `execute` appears only with a backend that can run commands, and the default backend cannot. The register records this as conflict D8. The overview page of the docs says that Deep Agents adds planning {{docs oss/python/deepagents/overview}}, which is conflict D109. The code at the pin wins: no todo list, and a `delete` tool.
+Dos fuentes discrepan con esta lista de herramientas. El docstring de `create_deep_agent` nombra `execute` entre las herramientas por defecto y no nombra `delete` {{code libs/deepagents/deepagents/graph.py}}. `execute` aparece solo con un backend que puede correr comandos, y el backend por defecto no puede. El registro lo guarda como el conflicto D8. La página de overview de las docs dice que Deep Agents agrega planificación {{docs oss/python/deepagents/overview}}, lo cual es el conflicto D109. El código en el pin gana: no hay todo list, y hay una herramienta `delete`.
 
-## Small model, frontier model
+## Modelo pequeño, modelo frontier
 
-**We measured** the deep agent against a plain loop on the 99-task suite of [section 1.2](#s-do-you-need-langchain), on the Mac. Qwen3 4B and Qwen3 8B ran on Ollama at temperature 0, and the Claude models ran through the API. The deep agent got the tools of each task, our system prompt, and the default backend. [Figure](#fig-1-2) shows every task.
+**Medimos** el deep agent contra un bucle plano en la suite de 99 tareas de [la sección 1.2](#s-do-you-need-langchain), en el Mac. Qwen3 4B y Qwen3 8B corrieron en Ollama con temperature 0, y los modelos de Claude corrieron por la API. El deep agent recibió las herramientas de cada tarea, nuestro system prompt y el backend por defecto. [La figura](#fig-1-2) muestra cada tarea.
 
-| Model | Tasks | Plain loop | Deep agent | Same outcome |
+| Modelo | Tareas | Bucle plano | Deep agent | Mismo resultado |
 |---|---|---|---|---|
 | Claude Haiku 5.5 | 99 | 99 | 99 | 99 |
 | Claude Sonnet 5.5 | 30 | 30 | 30 | 30 |
@@ -124,71 +124,71 @@ Two sources disagree with this tool list. The docstring of `create_deep_agent` n
 | Qwen3 8B | 99 | 74 | 58 | 73 |
 | Qwen3 4B | 99 | 70 | 55 | 42 |
 
-On Claude the harness changed nothing that this suite can see. Both harnesses pass every task, so a small effect would not show. On the local models the deep agent lost 2 to 16 tasks.
+En Claude la harness no cambió nada que esta suite pueda ver. Ambas harnesses pasan cada tarea, así que un efecto pequeño no aparecería. En los modelos locales el deep agent perdió 2 a 16 tareas.
 
-The loss sits in two families. In the file tasks the default backend is the cause, as the next part shows.
+La pérdida vive en dos familias. En las tareas de archivos la causa es el backend por defecto, como muestra la próxima parte.
 
-In the retrieval tasks, the deep agent on Qwen3 4B answered 6 of 20 questions with no tool call. It said that it had no access to the data. On the other 59 tasks the deep agent passed more often than the plain loop. It passed 46 against 39 on Qwen3 4B, and 47 against 44 on Qwen3 8B. The harness does not make a small model worse at everything.
+En las tareas de retrieval, el deep agent en Qwen3 4B respondió 6 de 20 preguntas sin llamada a herramienta. Dijo que no tenía acceso a los datos. En las otras 59 tareas el deep agent pasó más seguido que el bucle plano. Pasó 46 contra 39 en Qwen3 4B, y 47 contra 44 en Qwen3 8B. La harness no hace que un modelo pequeño sea peor en todo.
 
-## The default backend keeps files in state
+## El backend por defecto guarda archivos en el estado
 
-A file task gives the agent five tools that act on a task folder, and the checker reads that folder. A deep agent also has its own seven file tools. With the default backend, those seven work on the `files` channel, which starts empty. So a model that picks `ls` sees no files:
+Una tarea de archivos le da al agente cinco herramientas que actúan sobre una carpeta de tarea, y el checker lee esa carpeta. Un deep agent también tiene sus siete herramientas de archivos propias. Con el backend por defecto, esas siete trabajan sobre el canal `files`, que arranca vacío. Así que un modelo que elige `ls` no ve archivos:
 
 ```listing
-title: a deep agent that looked in its own empty filesystem
+title: un deep agent que miró en su propio filesystem vacío
 source: capture/lab/bench/runs/main.jsonl
 lang: json
-note: One row of Qwen3 4B, cut to the tool calls, the reply, and the folder after the run. The task asks it to change the port in config.ini.
+note: Una fila de Qwen3 4B, cortada a las llamadas a herramienta, la respuesta y la carpeta después del run. La tarea le pide cambiar el puerto en config.ini.
 ---
 {"run_id": "cd6b9ad2", "tag": "main", "ts": "2026-11-14T19:31:56", "task_id": "files03", "family": "files", "harness": "deep_agent", "model": "qwen3:4b-instruct-2507-q4_K_M", …"tool_seq": ["glob", "ls"], "final_text": "I see that there are no files in the current directory at all. This means there is no config.ini file to modify. …"final_state": {"config.ini": "[server]\nhost=0.0.0.0\nport=8080\nworkers=4\n"}}
 ```
 
-A model that writes with the built-in tools changes the state and reports success. Qwen3 14B removed a line with `edit_file` and `write_file`, said so, and left the file on disk as it was:
+Un modelo que escribe con las herramientas integradas cambia el estado y reporta success. Qwen3 14B quitó una línea con `edit_file` y `write_file`, dijo que sí, y dejó el archivo en disco como estaba:
 
 ```listing
-title: a deep agent that edited the state and not the disk
+title: un deep agent que editó el estado y no el disco
 source: capture/lab/bench/runs/main.jsonl
 lang: json
-note: One row of Qwen3 14B, cut to the tool calls, the reply, and the folder after the run.
+note: Una fila de Qwen3 14B, cortada a las llamadas a herramienta, la respuesta y la carpeta después del run.
 ---
 {"run_id": "3fc1e4ca", "tag": "main", "ts": "2026-11-15T02:13:58", "task_id": "files16", …"tool_seq": ["edit_file", "ls", "write_file"], "final_text": "The line `DEBUG=true` has been removed from `settings.env`, and the file has been updated.", …"final_state": {"settings.env": "HOST=localhost\nDEBUG=true\nPORT=5000\n"}}
 ```
 
-**FilesystemBackend:** a backend that maps the file tools of a deep agent to a folder on disk. With `virtual_mode=True`, the default, paths are read under `root_dir`, and a path that leaves it is refused {{code libs/deepagents/deepagents/backends/filesystem.py:130-168}}. It limits paths and does not isolate processes.
+**FilesystemBackend:** un backend que mapea las herramientas de archivos de un deep agent a una carpeta en disco. Con `virtual_mode=True`, el defecto, las paths se leen bajo `root_dir`, y una path que lo sale es rechazada {{code libs/deepagents/deepagents/backends/filesystem.py:130-168}}. Limita paths y no aísla procesos.
 
-**We measured** the 20 file tasks a second time with `FilesystemBackend(root_dir=<task folder>, virtual_mode=True)`, on the Mac, for the same three models. [Figure](#fig-7-4c) shows each run and which file tools it used.
+**Medimos** las 20 tareas de archivos una segunda vez con `FilesystemBackend(root_dir=<task folder>, virtual_mode=True)`, en el Mac, para los mismos tres modelos. [La figura](#fig-7-4c) muestra cada run y qué herramientas de archivos usó.
 
 ```figure
 id: fig-7-4c
 kind: chart
-title: the 20 file tasks, plain loop, deep agent, and deep agent on the disk
-claim: On Qwen3 4B the default deep agent used its own file tools in 18 of 20 runs and failed 17, and FilesystemBackend restored the plain score.
-caption: Each square is one task, blue or violet for a pass and rose for a fail. A green dot marks a run that wrote with a Deep Agents file tool, and a grey dot a run that only read with one. The column on the right counts the runs that used one. From capture/lab/bench/summary-mac.json.
+title: las 20 tareas de archivos, bucle plano, deep agent y deep agent en el disco
+claim: En Qwen3 4B el deep agent por defecto usó sus propias herramientas de archivos en 18 de 20 runs y falló 17, y FilesystemBackend restauró el puntaje plano.
+caption: Cada cuadrado es una tarea, azul o violeta para un pase y rosa para un fallo. Un punto verde marca un run que escribió con una herramienta de archivos de Deep Agents, y un punto gris un run que solo leyó con una. La columna de la derecha cuenta los runs que usaron una. De capture/lab/bench/summary-mac.json.
 ```
 
-| Model | Plain loop | Deep agent, default | Deep agent, `FilesystemBackend` |
+| Modelo | Bucle plano | Deep agent, por defecto | Deep agent, `FilesystemBackend` |
 |---|---|---|---|
-| Claude Haiku 5.5 | 20 of 20 | 20 of 20 | 19 of 20 |
-| Qwen3 8B | 17 of 20 | 5 of 20 | 9 of 20 |
-| Qwen3 4B | 16 of 20 | 2 of 20 | 16 of 20 |
+| Claude Haiku 5.5 | 20 de 20 | 20 de 20 | 19 de 20 |
+| Qwen3 8B | 17 de 20 | 5 de 20 | 9 de 20 |
+| Qwen3 4B | 16 de 20 | 2 de 20 | 16 de 20 |
 
-Claude Haiku 5.5 used a built-in file tool in 6 of 20 default runs, only `glob`, and then used the task tools. Qwen3 4B used one in 18 of 20 and failed 17 of those. With the backend on disk it used one in 18 again, and 15 of those wrote a file with it. Twelve of those 15 passed. Qwen3 8B gained less, from 5 to 9, and its other 11 runs left a wrong folder.
+Claude Haiku 5.5 usó una herramienta de archivos integrada en 6 de 20 runs por defecto, solo `glob`, y luego usó las herramientas de tarea. Qwen3 4B usó una en 18 de 20 y falló 17 de esas. Con el backend en el disco usó una en 18 de nuevo, y 15 de esas escribieron un archivo con ella. Doce de esas 15 pasaron. Qwen3 8B ganó menos, de 5 a 9, y sus otros 11 runs dejaron una carpeta incorrecta.
 
-So the default backend hurts a model that prefers the built-in tools. Give a deep agent file tools that all act on the real folder, and pass `FilesystemBackend` on that folder. We did not test a deep agent with only the built-in tools on that backend.
+Así que el backend por defecto lastima a un modelo que prefiere las herramientas integradas. Dale a un deep agent herramientas de archivos que todas actúen sobre la carpeta real, y pasa `FilesystemBackend` sobre esa carpeta. No probamos un deep agent con solo las herramientas integradas en ese backend.
 
-## A harness profile that hides the file tools
+## Un perfil de harness que oculta las herramientas de archivos
 
-**Harness profile:** a setting of `deepagents` that changes how `create_deep_agent` treats one provider. A profile can list `excluded_tools` and add text to the system prompt with `system_prompt_suffix`. You register it with `register_harness_profile`.
+**Harness profile:** un ajuste de `deepagents` que cambia cómo `create_deep_agent` trata a un proveedor. Un perfil puede listar `excluded_tools` y agregar texto al system prompt con `system_prompt_suffix`. Lo registras con `register_harness_profile`.
 
-The kit ran two profiles for the provider `ollama`. Profile A excluded the eight file tools of the earlier listing: `ls`, `read_file`, `write_file`, `edit_file`, `glob`, `grep`, `delete`, and `execute`. Profile B did the same and added one sentence to the prompt. 
+El kit corrió dos perfiles para el proveedor `ollama`. El perfil A excluyó las ocho herramientas de archivos del listado anterior: `ls`, `read_file`, `write_file`, `edit_file`, `glob`, `grep`, `delete` y `execute`. El perfil B hizo lo mismo y agregó una frase al prompt. 
 
-The sentence says three things. The task tools are the only way to reach the data. The built-in workspace is empty. The agent must not delegate. 
+La frase dice tres cosas. Las herramientas de tarea son el único camino para llegar a los datos. El workspace integrado está vacío. El agente no debe delegar. 
 
-Both profiles left `task` in place. On a chain task, the first model call listed 7 tools: `task`, the five task tools, and `submit_answer`.
+Ambos perfiles dejaron `task` en su lugar. En una tarea chain, la primera llamada a modelo listó 7 herramientas: `task`, las cinco herramientas de tarea y `submit_answer`.
 
-**We measured** profile B on the 99 tasks, and profile A on the 30-task subset, for Qwen3 4B and Qwen3 8B. The Mac was an Apple M1 Max with 64 GiB. Ollama 0.31.1 ran at temperature 0 and seed 42, with one run per task. Before the runs, three tasks gave the same tool calls and prompt tokens as the first bench on the same server.
+**Medimos** el perfil B en las 99 tareas, y el perfil A en el subconjunto de 30 tareas, para Qwen3 4B y Qwen3 8B. El Mac fue un Apple M1 Max con 64 GiB. Ollama 0.31.1 corrió con temperature 0 y seed 42, con un run por tarea. Antes de los runs, tres tareas dieron las mismas llamadas a herramienta y prompt tokens que el primer bench en el mismo servidor.
 
-| Tasks passed | 4B plain | 4B deep | 4B deep, B | 8B plain | 8B deep | 8B deep, B |
+| Tareas pasadas | 4B plano | 4B deep | 4B deep, B | 8B plano | 8B deep | 8B deep, B |
 |---|---|---|---|---|---|---|
 | chain, 20 | 9 | 17 | 6 | 15 | 17 | 12 |
 | sql, 19 | 15 | 11 | 10 | 10 | 11 | 8 |
@@ -197,147 +197,147 @@ Both profiles left `task` in place. On a chain task, the first model call listed
 | multiturn, 20 | 15 | 18 | 14 | 19 | 19 | 18 |
 | all, 99 | 70 | 55 | 55 | 74 | 58 | 63 |
 
-Profile B did what it was made for. Files rose from 2 to 14 of 20 on Qwen3 4B and from 5 to 15 on Qwen3 8B. The total did not follow on 4B. Chain tasks fell from 17 to 6, and 30 runs wrote a tool call as text, against 12 for the default deep agent. On Qwen3 8B the total rose from 58 to 63, which is still 11 below the plain loop.
+El perfil B hizo lo que se hizo. Files subió de 2 a 14 de 20 en Qwen3 4B y de 5 a 15 en Qwen3 8B. El total no siguió en 4B. Las tareas chain cayeron de 17 a 6, y 30 runs escribieron una llamada a herramienta como texto, contra 12 para el deep agent por defecto. En Qwen3 8B el total subió de 58 a 63, lo que sigue 11 por debajo del bucle plano.
 
-The prompt shrank too. Qwen3 4B read 608,010 prompt tokens in all, against 1,591,270 for the default deep agent and 365,915 for the plain loop. Qwen3 8B read 467,536, 1,311,726, and 353,608.
+El prompt también se encogió. Qwen3 4B leyó 608,010 prompt tokens en total, contra 1,591,270 para el deep agent por defecto y 365,915 para el bucle plano. Qwen3 8B leyó 467,536, 1,311,726 y 353,608.
 
-On the 30-task subset, profile A passed 19 of 30 on Qwen3 4B and 16 on Qwen3 8B, and profile B passed 18 and 17. The plain loop passed 23 and 18 on the same tasks. A cell of 30 tasks is wide, so treat a gap of 1 or 2 tasks as noise. The profile runs shared the Mac with other jobs, so we give no times for them.
+En el subconjunto de 30 tareas, el perfil A pasó 19 de 30 en Qwen3 4B y 16 en Qwen3 8B, y el perfil B pasó 18 y 17. El bucle plano pasó 23 y 18 en las mismas tareas. Una celda de 30 tareas es ancha, así que trata una brecha de 1 o 2 tareas como ruido. Los runs del perfil compartieron el Mac con otros jobs, así que no damos tiempos para ellos.
 
-## The eval tool and programmatic tool calling
+## La herramienta eval y programmatic tool calling
 
-**Programmatic tool calling:** the model writes one small program that calls several tools, in place of one tool call for each step. In `langchain-quickjs` 0.3.12, `CodeInterpreterMiddleware(ptc=tools)` adds an `eval` tool. The tool runs JavaScript in a QuickJS sandbox and puts the listed tools in a `tools` object.
+**Programmatic tool calling:** el modelo escribe un programa pequeño que llama varias herramientas, en lugar de una llamada a herramienta por step. En `langchain-quickjs` 0.3.12, `CodeInterpreterMiddleware(ptc=tools)` agrega una herramienta `eval`. La herramienta corre JavaScript en un sandbox QuickJS y pone las herramientas listadas en un objeto `tools`.
 
-**We measured** four arms on the 39 chain and sql tasks, where one task needs several lookups and some arithmetic. The arms were a plain loop, the default deep agent, the deep agent with `CodeInterpreterMiddleware(ptc=<the task tools>)`, and the same with one more sentence in the prompt. That sentence asks the model to write one `eval` program for any task with more than one lookup or with arithmetic. Claude Haiku 5.5 ran all four arms through the API from the Mac.
+**Medimos** cuatro brazos en las 39 tareas chain y sql, donde una tarea necesita varios lookups y algo de aritmética. Los brazos fueron un bucle plano, el deep agent por defecto, el deep agent con `CodeInterpreterMiddleware(ptc=<the task tools>)`, y el mismo con una frase más en el prompt. Esa frase le pide al modelo escribir un programa `eval` para cualquier tarea con más de un lookup o con aritmética. Claude Haiku 5.5 corrió los cuatro brazos por la API desde el Mac.
 
-Qwen3 8B, Qwen3 14B, and gpt-oss 20B ran the first three on Ollama, one run per task. The plain rows of Qwen3 14B and gpt-oss 20B cover only the 12 chain and sql tasks of the 30-task subset. The nudged run of Qwen3 8B failed at its start, because the server answered 404 for the model, so it has no rows. [Figure](#fig-7-4f) shows every arm.
+Qwen3 8B, Qwen3 14B y gpt-oss 20B corrieron los tres primeros en Ollama, un run por tarea. Las filas planas de Qwen3 14B y gpt-oss 20B cubren solo las 12 tareas chain y sql del subconjunto de 30 tareas. El run con la frase de Qwen3 8B falló al inicio, porque el servidor respondió 404 por el modelo, así que no tiene filas. [La figura](#fig-7-4f) muestra cada brazo.
 
 ```figure
 id: fig-7-4f
 kind: chart
-title: pass counts with and without the eval tool, four models on 39 tasks
-claim: The eval tool did not raise the pass count on any of four models, and it raised the prompt tokens by a factor of 1.8 to 2.6.
-caption: Each bar is the share of tasks passed, and the text gives the count. Calls and prompt tokens are totals over the cell, and seconds are the median task on a Mac that ran other work. From capture/lab/bench2/summary-bench2.json.
+title: conteos de pases con y sin la herramienta eval, cuatro modelos en 39 tareas
+claim: La herramienta eval no subió el conteo de pases en ninguno de cuatro modelos, y subió los prompt tokens por un factor de 1.8 a 2.6.
+caption: Cada barra es la proporción de tareas pasadas, y el texto da el conteo. Las llamadas y los prompt tokens son totales sobre la celda, y los segundos son la mediana de tarea en un Mac que hacía otro trabajo. De capture/lab/bench2/summary-bench2.json.
 ```
 
-Claude Haiku 5.5 passed 39 of 39 in all four arms. With the plain prompt it called `eval` in 0 of 39 runs. The extra tool only added schema tokens: 1.71 million prompt tokens against 0.93 million for the default deep agent. 
+Claude Haiku 5.5 pasó 39 de 39 en los cuatro brazos. Con el prompt plano llamó `eval` en 0 de 39 runs. La herramienta extra solo agregó schema tokens: 1.71 millones de prompt tokens contra 0.93 millones para el deep agent por defecto. 
 
-With the sentence in the prompt it called `eval` in 12 of 39 runs, 42 times in all. Those 12 runs were chain tasks, and all 12 passed. Three `eval` calls failed with a `SyntaxError`. [Figure](#fig-7-4g) compares the two arms.
+Con la frase en el prompt llamó `eval` en 12 de 39 runs, 42 veces en total. Esos 12 runs fueron tareas chain, y los 12 pasaron. Tres llamadas `eval` fallaron con un `SyntaxError`. [La figura](#fig-7-4g) compara los dos brazos.
 
 ```figure
 id: fig-7-4g
 kind: chart
-title: Claude Haiku 5.5 with the eval tool, with and without a prompt that asks for it
-claim: With a prompt that asks for eval, Haiku used it in 12 of 39 runs, and the cell cost $0.038 against $0.028 for the same pass count.
-caption: Each square is one task. A dark square is a run that called eval. The paired bars give the totals of the two arms, scaled to the larger one. From capture/lab/bench2/summary-bench2.json.
+title: Claude Haiku 5.5 con la herramienta eval, con y sin un prompt que la pide
+claim: Con un prompt que pide eval, Haiku la usó en 12 de 39 runs, y la celda costó $0.038 contra $0.028 por el mismo conteo de pases.
+caption: Cada cuadrado es una tarea. Un cuadrado oscuro es un run que llamó eval. Las barras pareadas dan los totales de los dos brazos, escalados a la más grande. De capture/lab/bench2/summary-bench2.json.
 ```
 
-The program did not save calls. On those 12 chain tasks the nudged runs made 67 model calls, and the runs with the plain prompt made 53. Over all 39 tasks the totals were 187 and 173 calls. The plain loop cost $0.021 and the default deep agent $0.022 on the same 39 tasks.
+El programa no ahorró llamadas. En esas 12 tareas chain los runs con la frase hicieron 67 llamadas a modelo, y los runs con el prompt plano hicieron 53. Sobre las 39 tareas los totales fueron 187 y 173 llamadas. El bucle plano costó $0.021 y el deep agent por defecto $0.022 en las mismas 39 tareas.
 
-No local model called `eval` in any of its 117 runs. Qwen3 8B and gpt-oss 20B used the built-in `glob`, `ls`, or `grep` in some runs instead. Passes were 23 of 39 on Qwen3 8B, 29 on Qwen3 14B, and 35 on gpt-oss 20B. That is 5, 2, and 2 fewer than the default deep agent. The cells hold 39 tasks, so those gaps are within the noise.
+Ningún modelo local llamó `eval` en ninguno de sus 117 runs. Qwen3 8B y gpt-oss 20B usaron el `glob`, `ls` o `grep` integrado en algunos runs en su lugar. Los pases fueron 23 de 39 en Qwen3 8B, 29 en Qwen3 14B y 35 en gpt-oss 20B. Eso es 5, 2 y 2 menos que el deep agent por defecto. Las celdas sostienen 39 tareas, así que esas brechas están dentro del ruido.
 
-The prompt tokens were 2.6, 2.2, and 2.3 times those of the default deep agent. The median task took 142.5 s on Qwen3 8B, against 14.5 s for the default deep agent. That time comes from a shared Mac with a high load, so treat it as an upper bound.
+Los prompt tokens fueron 2.6, 2.2 y 2.3 veces los del deep agent por defecto. La tarea mediana tomó 142.5 s en Qwen3 8B, contra 14.5 s para el deep agent por defecto. Ese tiempo viene de un Mac compartido con carga alta, así que trátalo como una cota superior.
 
-## Tokens, and what a cache does to them
+## Tokens, y lo que un cache hace con ellos
 
-A deep agent sends the schemas of its own tools on every model call. Our earlier run measured that cost on single calls.
+Un deep agent envía los schemas de sus propias herramientas en cada llamada a modelo. Nuestro run anterior midió ese costo en llamadas individuales.
 
-**We measured** the prompt tokens of three harnesses on the Mac, Apple M1 Max, 10 cores, 64 GiB. The model was Qwen3 8B on Ollama at temperature 0 and seed 42. Each task ran three times per harness, 27 runs in all. The three harnesses were a plain loop on the `ollama` client, `create_agent`, and `create_deep_agent`. [Figure](#fig-7-4) shows each model call.
+**Medimos** los prompt tokens de tres harnesses en el Mac, Apple M1 Max, 10 cores, 64 GiB. El modelo fue Qwen3 8B en Ollama con temperature 0 y seed 42. Cada tarea corrió tres veces por harness, 27 runs en total. Las tres harnesses fueron un bucle plano en el cliente `ollama`, `create_agent`, y `create_deep_agent`. [La figura](#fig-7-4) muestra cada llamada a modelo.
 
 ```figure
 id: fig-7-4
 kind: chart
-title: prompt tokens of each model call, three harnesses
-claim: create_agent sent the same prompt tokens as a plain loop on every call, and Deep Agents added 2,075 to 2,251 tokens to each call.
-caption: Each dot is one model call on the Mac with Qwen3 8B, and the three runs of each cell overlap. The number over a cell is the prompt total of one run. From capture/lab/summary/tokens-mac.json.
+title: prompt tokens de cada llamada a modelo, tres harnesses
+claim: create_agent envió los mismos prompt tokens que un bucle plano en cada llamada, y Deep Agents agregó 2,075 a 2,251 tokens a cada llamada.
+caption: Cada punto es una llamada a modelo en el Mac con Qwen3 8B, y los tres runs de cada celda se solapan. El número sobre una celda es el total de prompt de un run. De capture/lab/summary/tokens-mac.json.
 ```
 
-| Task | Model calls | Plain loop | `create_agent` | `create_deep_agent` | Deep over plain |
+| Tarea | Llamadas a modelo | Bucle plano | `create_agent` | `create_deep_agent` | Deep sobre plano |
 |---|---|---|---|---|---|
-| a one-word answer | 1 | 28 | 28 | 2,279 | 81.4 times |
-| two arithmetic tool calls | 2 | 480 | 480 | 4,818 | 10.0 times |
-| write a file, then read it | 3 | 773 | 773 | 7,013 | 9.1 times |
+| una respuesta de una palabra | 1 | 28 | 28 | 2,279 | 81.4 veces |
+| dos llamadas a herramienta aritméticas | 2 | 480 | 480 | 4,818 | 10.0 veces |
+| escribe un archivo, y luego léelo | 3 | 773 | 773 | 7,013 | 9.1 veces |
 
-On the task suite, the ratio over all tasks was 3.6 to 4.3 times on seven models, as [figure](#fig-1-2b) shows. The deep agent made the same median number of model calls. On Claude Haiku 5.5 it sent about 3,570 more prompt tokens per call, and on Qwen3 8B about 2,160.
+En la suite de tareas, la razón sobre todas las tareas fue 3.6 a 4.3 veces en siete modelos, como muestra [la figura](#fig-1-2b). El deep agent hizo el mismo número mediano de llamadas a modelo. En Claude Haiku 5.5 envió unos 3,570 prompt tokens más por llamada, y en Qwen3 8B unos 2,160.
 
-On a local model, every one of those tokens is read again on every call. The median task of Qwen3 4B took 22.6 s as a deep agent and 9.1 s with the plain loop. On Qwen3 8B it took 11.6 s and 10.1 s.
+En un modelo local, cada uno de esos tokens se lee de nuevo en cada llamada. La tarea mediana de Qwen3 4B tomó 22.6 s como deep agent y 9.1 s con el bucle plano. En Qwen3 8B tomó 11.6 s y 10.1 s.
 
-On Claude, the cache reads them at a tenth of the price. **We measured** the cache reads that the API reported for every call. Over all calls of each cell, 96% of the prompt tokens of the deep agent came from the cache on Haiku, and 94% on Sonnet. For the plain loop, which marks only its system prompt, it was 67% on both. [Figure](#fig-7-4d) shows the dollars of each task.
+En Claude, el cache los lee a una décima del precio. **Medimos** las lecturas de cache que la API reportó por cada llamada. Sobre todas las llamadas de cada celda, 96% de los prompt tokens del deep agent vinieron del cache en Haiku, y 94% en Sonnet. Para el bucle plano, que marca solo su system prompt, fue 67% en ambos. [La figura](#fig-7-4d) muestra los dólares de cada tarea.
 
 ```figure
 id: fig-7-4d
 kind: chart
-title: dollars per task, plain loop and deep agent, with and without the cache
-claim: At list price a deep agent cost three times the plain loop on Claude, and with prompt caching 1.16 times on Haiku and 1.24 on Sonnet.
-caption: Each dot is one task on a log scale, and the black tick is the median. List price is the tokens at the base price, and billed uses the cache reads that the API reported. The totals are on the right. From capture/lab/bench/summary-mac.json.
+title: dólares por tarea, bucle plano y deep agent, con y sin el cache
+claim: A precio de lista un deep agent costó tres veces el bucle plano en Claude, y con prompt caching 1.16 veces en Haiku y 1.24 en Sonnet.
+caption: Cada punto es una tarea en escala log, y la marca negra es la mediana. El precio de lista son los tokens al precio base, y lo facturado usa las lecturas de cache que la API reportó. Los totales están a la derecha. De capture/lab/bench/summary-mac.json.
 ```
 
-The deep agent on Claude Haiku 5.5 cost $0.052 for 99 tasks, against $0.045 for the plain loop. On Claude Sonnet 5.5 it cost $0.327 for 30 tasks, against $0.263. At list price with no cache, the same tasks would cost 3.10 and 3.14 times the plain loop.
+El deep agent en Claude Haiku 5.5 costó $0.052 por 99 tareas, contra $0.045 para el bucle plano. En Claude Sonnet 5.5 costó $0.327 por 30 tareas, contra $0.263. A precio de lista sin cache, las mismas tareas costarían 3.10 y 3.14 veces el bucle plano.
 
-## What changed in 0.7
+## Lo que cambió en 0.7
 
-The changelog lists the changes of `deepagents` 0.7.0 {{docs oss/python/releases/changelog}}:
+El changelog lista los cambios de `deepagents` 0.7.0 {{docs oss/python/releases/changelog}}:
 
-- **Todos are opt-in.** `create_deep_agent` no longer adds `TodoListMiddleware`. To get `write_todos`, the `todos` channel, and the planning prompt back, pass `middleware=[TodoListMiddleware()]`, imported from `langchain.agents.middleware`.
-- **The base prompt is empty.** The authored base prompt is gone, and `BASE_AGENT_PROMPT` is deprecated until its removal in 0.9.0 {{code libs/deepagents/deepagents/graph.py}}. A harness profile for a known model can still add a short block.
-- **The `delete` tool.** It removes a file or a directory. `write_file` now overwrites an existing file instead of failing.
-- **New output text.** An empty `ls` or `glob` returns `No files found` instead of `[]`, and `read_file` has no line-number gutter. Code that parses tool output must change.
-- **Backend factories removed.** Pass a backend instance, and give `StoreBackend` an explicit `namespace`.
+- **La todo list es opt-in.** `create_deep_agent` ya no agrega `TodoListMiddleware`. Para recuperar `write_todos`, el canal `todos` y el prompt de planificación, pasa `middleware=[TodoListMiddleware()]`, importado de `langchain.agents.middleware`.
+- **El prompt base está vacío.** El prompt base escrito a mano se fue, y `BASE_AGENT_PROMPT` está deprecado hasta su remoción en 0.9.0 {{code libs/deepagents/deepagents/graph.py}}. Un perfil de harness para un modelo conocido aún puede agregar un bloque corto.
+- **La herramienta `delete`.** Quita un archivo o un directorio. `write_file` ahora sobrescribe un archivo existente en lugar de fallar.
+- **Texto de salida nuevo.** Un `ls` o `glob` vacío devuelve `No files found` en lugar de `[]`, y `read_file` no tiene canal de números de línea. El código que parsea la salida de herramientas debe cambiar.
+- **Fábricas de backend removidas.** Pasa una instancia de backend, y dale a `StoreBackend` un `namespace` explícito.
 
-`model=None` is still accepted and still means Claude Sonnet 4.6 through `langchain-anthropic`, but it is deprecated since 0.5.3 {{code libs/deepagents/deepagents/graph.py}}. Always pass a model.
+`model=None` aún se acepta y aún significa Claude Sonnet 4.6 a través de `langchain-anthropic`, pero está deprecado desde 0.5.3 {{code libs/deepagents/deepagents/graph.py}}. Pasa siempre un modelo.
 
-A model without a harness profile, such as a model on Ollama, gets an empty base prompt. When you pass no system prompt, `deepagents` 0.7.38 still sends a `SystemMessage` with empty content. Our runs on Qwen3 8B show it as two messages and zero system characters on the first call:
+Un modelo sin perfil de harness, como un modelo en Ollama, recibe un prompt base vacío. Cuando no pasas system prompt, `deepagents` 0.7.38 aún envía un `SystemMessage` con contenido vacío. Nuestros runs en Qwen3 8B lo muestran como dos mensajes y cero caracteres de sistema en la primera llamada:
 
 ```listing
-title: the first call of a deep agent on Qwen3 8B
+title: la primera llamada de un deep agent en Qwen3 8B
 source: capture/lab/T09-tokens-mac/05-analysis.txt
 lang: text
-note: The summary line of the trivial task and its one call.
+note: La línea de resumen de la tarea trivial y su única llamada.
 ---
 ('trivial', 'deep_agent') n 3 ok 3 calls [1, 1, 1] in_total [2279] out_total [2] secs median 46.07
     call: in 2279 out 2 msgs 2 sys_chars 0 tools 8 schema_chars 10527 -> []
 ```
 
-The empty message costs no tokens. On Qwen3, the request with it and the request without it both counted 17 prompt tokens.
+El mensaje vacío no cuesta tokens. En Qwen3, la petición con él y la petición sin él contaron ambas 17 prompt tokens.
 
-## The 0.6 to 0.7 prompt cut
+## El recorte de prompt de 0.6 a 0.7
 
-The changelog says that the input tokens of a default agent turn drop 65%, from 5,395 to 1,895 {{docs oss/python/releases/changelog}}. It also says that the tool descriptions alone drop 43%, from 4,005 to 2,302. Neither number names the tokenizer.
+El changelog dice que los input tokens de un turno de agente por defecto bajan 65%, de 5,395 a 1,895 {{docs oss/python/releases/changelog}}. También dice que las descripciones de herramientas solas bajan 43%, de 4,005 a 2,302. Ningún número nombra el tokenizer.
 
-**We measured** the first request of a default `create_deep_agent()` for the message `hi` on the Mac. It used the default Claude profile, at `deepagents` 0.6.12 and at 0.7.38. No model was called. We counted the request with two tiktoken tokenizers. We also sent it to Qwen3 8B on Ollama three times, to count it there. The Claude tokenizer is not available offline, so our counts cannot match the changelog exactly.
+**Medimos** la primera petición de un `create_deep_agent()` por defecto para el mensaje `hi` en el Mac. Usó el perfil de Claude por defecto, en `deepagents` 0.6.12 y en 0.7.38. No se llamó ningún modelo. Contamos la petición con dos tokenizers de tiktoken. También la enviamos a Qwen3 8B en Ollama tres veces, para contarla allí. El tokenizer de Claude no está disponible sin conexión, así que nuestros conteos no pueden coincidir exactamente con el changelog.
 
-| Count | 0.6.12 | 0.7.38 | Drop |
+| Conteo | 0.6.12 | 0.7.38 | Caída |
 |---|---|---|---|
-| system prompt and tool schemas, `o200k_base` | 5,899 | 2,500 | 57.6% |
-| system prompt and tool schemas, `cl100k_base` | 5,903 | 2,488 | 57.9% |
-| the whole request, Qwen3 | 5,814 | 2,543 | 56.3% |
-| tool descriptions only, `o200k_base` | 3,099 | 1,126 | 63.7% |
-| tool and parameter descriptions, `o200k_base` | 3,417 | 1,711 | 49.9% |
+| system prompt y schemas de herramientas, `o200k_base` | 5,899 | 2,500 | 57.6% |
+| system prompt y schemas de herramientas, `cl100k_base` | 5,903 | 2,488 | 57.9% |
+| la petición entera, Qwen3 | 5,814 | 2,543 | 56.3% |
+| solo descripciones de herramientas, `o200k_base` | 3,099 | 1,126 | 63.7% |
+| descripciones de herramientas y parámetros, `o200k_base` | 3,417 | 1,711 | 49.9% |
 
-The direction of the claim holds, and the size does not: we measured a drop of 56 to 58%, not 65%. The 43% for descriptions matches neither of our two description counts. Most of the cut comes from three places. The system prompt fell from 1,813 to 275 tokens. `write_todos` left the default set with its 824 tokens of description. The description of `task` fell from 1,448 to 280 tokens.
+La dirección del reclamo se sostiene, y el tamaño no: medimos una caída de 56 a 58%, no 65%. El 43% para descripciones no coincide con ninguno de nuestros dos conteos de descripciones. La mayor parte del recorte viene de tres lugares. El system prompt cayó de 1,813 a 275 tokens. `write_todos` salió del conjunto por defecto con sus 824 tokens de descripción. La descripción de `task` cayó de 1,448 a 280 tokens.
 
-## When the harness helps
+## Cuándo ayuda la harness
 
-| Your situation | Deep Agents? | The number behind it |
+| Tu situación | ¿Deep Agents? | El número detrás |
 |---|---|---|
-| Claude with prompt caching, tasks that use files, subagents, or a todo list | yes | the same outcome on 129 of 129 tasks, 1.16 to 1.24 times the dollars |
-| Claude, short questions with your own tools | no gain, small cost | the same outcome, about 3,570 more prompt tokens per call |
-| A local model of 8B or less | no | 55 and 58 of 99 against 70 and 74, and 2.5 times the time on Qwen3 4B |
-| A local model of 14B to 20B | only after a test on your tasks | 2 and 4 fewer of 30 than the plain loop |
-| Work on real files | yes, with `FilesystemBackend` on the folder | 2 to 16 of 20 on Qwen3 4B |
-| A local model of 8B or less, and you want a deep agent anyway | hide the file tools with a profile, and test | 14 of 20 file tasks on Qwen3 4B, 63 of 99 on Qwen3 8B against 74 for the plain loop |
-| You want the model to call tools from code | test it on your tasks first | 39 of 39 on Haiku with and without eval, and no eval call from three local models |
-| A provider with no prompt cache | budget the tokens | 3.10 to 3.14 times the dollars at list price |
+| Claude con prompt caching, tareas que usan archivos, subagentes o una todo list | sí | el mismo resultado en 129 de 129 tareas, 1.16 a 1.24 veces los dólares |
+| Claude, preguntas cortas con tus propias herramientas | sin ganancia, costo pequeño | el mismo resultado, unos 3,570 prompt tokens más por llamada |
+| Un modelo local de 8B o menos | no | 55 y 58 de 99 contra 70 y 74, y 2.5 veces el tiempo en Qwen3 4B |
+| Un modelo local de 14B a 20B | solo después de una prueba en tus tareas | 2 y 4 menos de 30 que el bucle plano |
+| Trabajo en archivos reales | sí, con `FilesystemBackend` en la carpeta | 2 a 16 de 20 en Qwen3 4B |
+| Un modelo local de 8B o menos, y quieres un deep agent de todos modos | oculta las herramientas de archivos con un perfil, y prueba | 14 de 20 tareas de archivos en Qwen3 4B, 63 de 99 en Qwen3 8B contra 74 para el bucle plano |
+| Quieres que el modelo llame herramientas desde código | pruébalo en tus tareas primero | 39 de 39 en Haiku con y sin eval, y ninguna llamada eval de tres modelos locales |
+| Un proveedor sin prompt cache | presupuesta los tokens | 3.10 a 3.14 veces los dólares a precio de lista |
 
 ```takeaways
-- Pass a model to create_deep_agent, because model=None means Claude and is deprecated.
-- Use a deep agent on a frontier model with prompt caching, where it matched the plain loop.
-- Use a plain loop or create_agent on local models of 8B or less.
-- Pass FilesystemBackend with root_dir set to the folder whenever the work is on real files.
-- Add TodoListMiddleware yourself when your agent needs a todo list.
-- Pass a profile that excludes the file tools only after you test your own task mix.
-- Add CodeInterpreterMiddleware only when a test shows that your model calls eval and passes more.
-- Budget 3.6 to 4.3 times the prompt tokens, and time per task on a local model.
-- Update parsers of ls, glob, and read_file output when you move to 0.7.
+- Pasa un modelo a create_deep_agent, porque model=None significa Claude y está deprecado.
+- Usa un deep agent en un modelo frontier con prompt caching, donde empató con el bucle plano.
+- Usa un bucle plano o create_agent en modelos locales de 8B o menos.
+- Pasa FilesystemBackend con root_dir fijado a la carpeta siempre que el trabajo esté en archivos reales.
+- Agrega TodoListMiddleware tú mismo cuando tu agente necesite una todo list.
+- Pasa un perfil que excluya las herramientas de archivos solo después de probar tu propia mezcla de tareas.
+- Agrega CodeInterpreterMiddleware solo cuando una prueba muestre que tu modelo llama eval y pasa más.
+- Presupuesta 3.6 a 4.3 veces los prompt tokens, y el tiempo por tarea en un modelo local.
+- Actualiza los parsers de la salida de ls, glob y read_file cuando pases a 0.7.
 ```
 
 Sources: capture/s_integrations.py, capture/out/41-deep-agent.txt, capture/out/53-draw-deep-agent.txt, capture/s_draw.py; libs/langchain_v1/langchain/agents/factory.py at langchain==1.5.0; capture/lab/bench/summary-mac.json, capture/lab/bench/summarize.py, capture/lab/bench/runs/main.jsonl, capture/lab/bench/runs/cost-ledger.jsonl, capture/lab/bench2/summary-bench2.json, capture/lab/bench2/kit2/run2.py, capture/lab/bench2/kit2/summarize2.py, capture/lab/bench2/runs/profiles.jsonl, capture/lab/bench2/runs/ptc.jsonl, capture/lab/bench2/runs/verify.jsonl, capture/lab/bench2/runs/cost-ledger.jsonl, capture/lab/bench2/logs/q-ptc.log, capture/lab/bench/kit/harnesses.py, capture/lab/bench/kit/env.py, capture/lab/bench/kit/checks.py, capture/lab/bench/data/tasks.jsonl, capture/lab/bench/data/anthropic-prices.json; capture/lab/summary/tokens-mac.json, capture/lab/T09-tokens-mac/04-agent-runs.jsonl, capture/lab/T09-tokens-mac/04-agent-runs.log, capture/lab/T09-tokens-mac/05-analysis.txt, capture/lab/T09-tokens-mac/01-baseprompt-0.7.38.jsonl, capture/lab/T09-tokens-mac/02-baseprompt-0.6.12.jsonl, capture/lab/T09-tokens-mac/03-qwen3-token-counts.jsonl, capture/lab/T09-tokens-mac/00-venv-da06-freeze.txt; libs/deepagents/deepagents/graph.py, libs/deepagents/deepagents/backends/filesystem.py, libs/deepagents/deepagents/middleware/_prompt_caching.py, and libs/deepagents/deepagents/middleware/filesystem.py at deepagents==0.7.38; docs.langchain.com at docs commit 04d4d4a (oss/python/releases/changelog, oss/python/deepagents/overview).

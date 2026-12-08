@@ -1,6 +1,6 @@
 export const REQUEST = {
   id: "req-01",
-  text: "Compare our April and May cloud invoices. How much did spending increase?",
+  text: "Compara nuestras facturas de la nube de abril y mayo. ¿Cuánto aumentó el gasto?",
 };
 
 export const MEMORY = {
@@ -47,9 +47,11 @@ export function configOf(input = {}) {
 const money = (value) => "$" + Math.round(value).toLocaleString("en-US");
 const percent = (value) => value.toFixed(1) + "%";
 
+const MONTHS = { march: "marzo", april: "abril", may: "mayo" };
+
 export function retrieve(query, corpus = CORPUS) {
   const words = new Set(query.toLowerCase().match(/[a-z]+/g));
-  return corpus.filter((doc) => doc.month && words.has(doc.month) && words.has("invoices"));
+  return corpus.filter((doc) => doc.month && words.has(MONTHS[doc.month]) && words.has("facturas"));
 }
 
 export function calculate(args) {
@@ -59,12 +61,12 @@ export function calculate(args) {
 
 export function validate(call) {
   const errors = [];
-  if (call.tool !== "calculator.percent_change") errors.push("unknown tool " + call.tool);
+  if (call.tool !== "calculator.percent_change") errors.push("herramienta desconocida " + call.tool);
   for (const key of ["from", "to"]) {
     const value = call.args ? call.args[key] : undefined;
-    if (typeof value !== "number" || !Number.isFinite(value)) errors.push(key + " must be a number, got " + JSON.stringify(value));
+    if (typeof value !== "number" || !Number.isFinite(value)) errors.push(key + " debe ser un número, se recibió " + JSON.stringify(value));
   }
-  if (!errors.length && call.args.from <= 0) errors.push("from must be greater than 0");
+  if (!errors.length && call.args.from <= 0) errors.push("from debe ser mayor que 0");
   return { ok: errors.length === 0, errors };
 }
 
@@ -87,7 +89,7 @@ export function decide(context, turn, config) {
       return {
         kind: "answer",
         mode: "decline",
-        text: "I can't find the April and May invoices, so I can't compute the increase. Connect the billing documents and ask again.",
+        text: "No encuentro las facturas de abril y mayo, así que no puedo calcular el aumento. Conecta los documentos de facturación y pregunta de nuevo.",
         claims: [],
         cites: [],
       };
@@ -95,7 +97,7 @@ export function decide(context, turn, config) {
     return {
       kind: "answer",
       mode: "guess",
-      text: "Cloud bills often rise month to month. Spending probably went up about 15%.",
+      text: "Las facturas de la nube suelen subir mes a mes. El gasto probablemente subió alrededor de un 15%.",
       claims: [{ type: "pct", value: 15 }],
       cites: [],
     };
@@ -105,7 +107,7 @@ export function decide(context, turn, config) {
     return {
       kind: "answer",
       mode: "tool",
-      text: `Spending rose ${money(result.diff)}, from ${money(april.total)} in April to ${money(may.total)} in May: an increase of ${percent(result.pct)}.`,
+      text: `El gasto subió ${money(result.diff)}, de ${money(april.total)} en abril a ${money(may.total)} en mayo: un aumento del ${percent(result.pct)}.`,
       claims: [{ type: "money", value: result.diff }, { type: "pct", value: result.pct }],
       cites,
     };
@@ -122,7 +124,7 @@ export function decide(context, turn, config) {
   return {
     kind: "answer",
     mode: fixed ? "revised" : "mental",
-    text: `Spending rose ${money(diff)}, from ${money(april.total)} in April to ${money(may.total)} in May: an increase of ${percent(pct)}.`,
+    text: `El gasto subió ${money(diff)}, de ${money(april.total)} en abril a ${money(may.total)} en mayo: un aumento del ${percent(pct)}.`,
     claims: [{ type: "money", value: diff }, { type: "pct", value: pct }],
     cites,
   };
@@ -131,25 +133,25 @@ export function decide(context, turn, config) {
 export function check(answer, context) {
   const { docs, april, may } = evidenceOf(context);
   const known = new Set(docs.map((doc) => doc.id));
-  if (!answer.claims.length) return { ok: true, code: "no-claims", note: "No numbers claimed. Nothing unsupported." };
-  if (!april || !may) return { ok: false, code: "unsupported", note: "The answer states numbers, but no invoice is in the context to support them." };
+  if (!answer.claims.length) return { ok: true, code: "no-claims", note: "No se afirmaron números. Nada sin respaldo." };
+  if (!april || !may) return { ok: false, code: "unsupported", note: "La respuesta afirma números, pero ninguna factura está en el contexto para respaldarlos." };
   const missing = answer.cites.filter((id) => !known.has(id));
-  if (missing.length || answer.cites.length < 2) return { ok: false, code: "uncited", note: "The answer must cite both invoices it uses." };
+  if (missing.length || answer.cites.length < 2) return { ok: false, code: "uncited", note: "La respuesta debe citar las dos facturas que usa." };
   const want = calculate({ from: april.total, to: may.total });
   for (const claim of answer.claims) {
     if (claim.type === "money" && claim.value !== want.diff) {
-      return { ok: false, code: "wrong-diff", note: `Recomputed ${money(may.total)} − ${money(april.total)} = ${money(want.diff)}, not ${money(claim.value)}.`, delta: claim.value - want.diff };
+      return { ok: false, code: "wrong-diff", note: `Recalculado ${money(may.total)} − ${money(april.total)} = ${money(want.diff)}, no ${money(claim.value)}.`, delta: claim.value - want.diff };
     }
     if (claim.type === "pct" && Math.abs(claim.value - want.pct) > 0.05) {
       return {
         ok: false,
         code: "wrong-base",
-        note: `Percent change divides by the April total: ${money(want.diff)} / ${money(april.total)} = ${percent(want.pct)}, not ${percent(claim.value)}.`,
+        note: `El cambio porcentual divide entre el total de abril: ${money(want.diff)} / ${money(april.total)} = ${percent(want.pct)}, no ${percent(claim.value)}.`,
         delta: claim.value - want.pct,
       };
     }
   }
-  return { ok: true, code: "match", note: `Recomputed ${money(want.diff)} and ${percent(want.pct)} from the cited invoices. Both match.` };
+  return { ok: true, code: "match", note: `Recalculado ${money(want.diff)} y ${percent(want.pct)} a partir de las facturas citadas. Ambos coinciden.` };
 }
 
 function card(kind, fields) {
@@ -197,10 +199,10 @@ export function simulate(input = {}) {
   };
 
   add(card("request", { id: REQUEST.id, text: REQUEST.text }));
-  push("intake", "intake", COST.intake, { trace: `request ${REQUEST.id} accepted`, card: REQUEST.id });
+  push("intake", "intake", COST.intake, { trace: `petición ${REQUEST.id} aceptada`, card: REQUEST.id });
 
   add(card("memory", { id: MEMORY.id, text: MEMORY.text }));
-  push("memory", "memory", COST.memory, { trace: `memory ${MEMORY.id} loaded`, card: MEMORY.id });
+  push("memory", "memory", COST.memory, { trace: `memoria ${MEMORY.id} cargada`, card: MEMORY.id });
 
   if (config.retrieval) {
     const found = retrieve(REQUEST.text);
@@ -208,15 +210,15 @@ export function simulate(input = {}) {
       add(card("doc", { id: doc.id, month: doc.month, total: doc.total, title: doc.title }));
       evidence.push(doc.id);
     }
-    push("retrieve", "retrieval", COST.retrieve, { trace: `retrieved ${found.map((doc) => doc.id).join(", ")}`, docs: found.map((doc) => doc.id) });
+    push("retrieve", "retrieval", COST.retrieve, { trace: `recuperadas ${found.map((doc) => doc.id).join(", ")}`, docs: found.map((doc) => doc.id) });
   } else {
-    push("retrieve-off", "retrieval", 0, { trace: "retrieval disabled, no documents loaded", docs: [] });
+    push("retrieve-off", "retrieval", 0, { trace: "recuperación desactivada, ningún documento cargado", docs: [] });
   }
 
   while (true) {
     if (turn >= LIMITS.turns) {
-      outcome = { status: "failed", reason: "step-limit", text: "Stopped: the agent reached its limit of " + LIMITS.turns + " model turns." };
-      push("limit", "controller", 0, { trace: "turn limit reached, run stopped" });
+      outcome = { status: "failed", reason: "step-limit", text: "Detenido: el agente alcanzó su límite de " + LIMITS.turns + " turnos de modelo." };
+      push("limit", "controller", 0, { trace: "límite de turnos alcanzado, corrida detenida" });
       break;
     }
     turn += 1;
@@ -224,23 +226,23 @@ export function simulate(input = {}) {
     if (turn > 1) laps += 1;
     push("model", "model", COST.model, {
       proposal,
-      trace: proposal.kind === "tool" ? `turn ${turn}: proposes ${proposal.call.tool}(${JSON.stringify(proposal.call.args.from)}, ${JSON.stringify(proposal.call.args.to)})` : `turn ${turn}: drafts an answer`,
+      trace: proposal.kind === "tool" ? `turno ${turn}: propone ${proposal.call.tool}(${JSON.stringify(proposal.call.args.from)}, ${JSON.stringify(proposal.call.args.to)})` : `turno ${turn}: redacta una respuesta`,
     });
 
     if (proposal.kind === "tool") {
       calls += 1;
       const schema = validate(proposal.call);
-      push("schema", "schema", COST.schema, { proposal, ok: schema.ok, errors: schema.errors, trace: schema.ok ? "schema check passed" : "schema check failed: " + schema.errors[0] });
+      push("schema", "schema", COST.schema, { proposal, ok: schema.ok, errors: schema.errors, trace: schema.ok ? "comprobación de esquema superada" : "comprobación de esquema fallida: " + schema.errors[0] });
       if (!schema.ok) {
         add(card("tool-error", { id: `err-${events.length}`, code: "schema", text: schema.errors.join("; ") }));
-        push("observe", "tools", COST.observe, { observation: "schema", trace: "error returned to the model" });
+        push("observe", "tools", COST.observe, { observation: "schema", trace: "error devuelto al modelo" });
         continue;
       }
       const allowed = config.tools;
-      push("permit", "permit", COST.permit, { proposal, ok: allowed, trace: allowed ? "permission granted: calculator" : "permission denied: calculator is not allowed" });
+      push("permit", "permit", COST.permit, { proposal, ok: allowed, trace: allowed ? "permiso concedido: calculator" : "permiso denegado: calculator no está permitido" });
       if (!allowed) {
-        add(card("tool-error", { id: `err-${events.length}`, code: "denied", text: "calculator.percent_change is not allowed in this run" }));
-        push("observe", "tools", COST.observe, { observation: "denied", trace: "denial returned to the model" });
+        add(card("tool-error", { id: `err-${events.length}`, code: "denied", text: "calculator.percent_change no está permitido en esta corrida" }));
+        push("observe", "tools", COST.observe, { observation: "denied", trace: "denegación devuelta al modelo" });
         continue;
       }
       let result = null;
@@ -248,44 +250,44 @@ export function simulate(input = {}) {
         attempts += 1;
         const fails = config.fault === "timeout-always" || (config.fault === "timeout-once" && attempt === 1);
         if (fails) {
-          push("timeout", "calculator", COST.timeout, { attempt, trace: `attempt ${attempt}: no reply in ${LIMITS.timeout} ms` });
-          if (attempt < LIMITS.attempts) push("backoff", "calculator", LIMITS.backoff[attempt - 1], { attempt, trace: `wait ${LIMITS.backoff[attempt - 1]} ms, then retry` });
+          push("timeout", "calculator", COST.timeout, { attempt, trace: `intento ${attempt}: sin respuesta en ${LIMITS.timeout} ms` });
+          if (attempt < LIMITS.attempts) push("backoff", "calculator", LIMITS.backoff[attempt - 1], { attempt, trace: `espera ${LIMITS.backoff[attempt - 1]} ms y reintenta` });
           continue;
         }
         result = calculate(proposal.call.args);
-        push("execute", "calculator", COST.execute, { attempt, result, trace: `attempt ${attempt}: ${money(result.diff)}, ${percent(result.pct)}` });
+        push("execute", "calculator", COST.execute, { attempt, result, trace: `intento ${attempt}: ${money(result.diff)}, ${percent(result.pct)}` });
         break;
       }
       if (result) {
         add(card("result", { id: `res-${events.length}`, diff: result.diff, pct: result.pct }));
         evidence.push("calculator");
-        push("observe", "tools", COST.observe, { observation: "result", trace: "result returned to the model" });
+        push("observe", "tools", COST.observe, { observation: "result", trace: "resultado devuelto al modelo" });
       } else {
-        add(card("tool-error", { id: `err-${events.length}`, code: "failed", text: `calculator gave no reply after ${LIMITS.attempts} attempts` }));
-        push("observe", "tools", COST.observe, { observation: "failed", trace: `tool failed after ${LIMITS.attempts} attempts` });
+        add(card("tool-error", { id: `err-${events.length}`, code: "failed", text: `calculator no dio respuesta tras ${LIMITS.attempts} intentos` }));
+        push("observe", "tools", COST.observe, { observation: "failed", trace: `la herramienta falló tras ${LIMITS.attempts} intentos` });
       }
       continue;
     }
 
     if (config.verification) {
       verdict = check(proposal, context);
-      push("verify", "verifier", COST.verify, { proposal, verdict, trace: verdict.ok ? "verified: " + verdict.code : "rejected: " + verdict.code });
+      push("verify", "verifier", COST.verify, { proposal, verdict, trace: verdict.ok ? "verificado: " + verdict.code : "rechazado: " + verdict.code });
       if (!verdict.ok) {
         add(card("feedback", { id: `fb-${events.length}`, code: verdict.code, text: verdict.note }));
-        push("observe", "verifier", COST.observe, { observation: "feedback", trace: "feedback returned to the model" });
+        push("observe", "verifier", COST.observe, { observation: "feedback", trace: "retroalimentación devuelta al modelo" });
         continue;
       }
       const status = proposal.mode === "decline" ? "declined" : "verified";
       outcome = { status, proposal, text: proposal.text };
     } else {
-      push("bypass", "verifier", COST.bypass, { proposal, trace: "verification disabled, answer not checked" });
+      push("bypass", "verifier", COST.bypass, { proposal, trace: "verificación desactivada, respuesta sin comprobar" });
       outcome = { status: "unchecked", proposal, text: proposal.text };
     }
     break;
   }
 
   const correct = outcome.proposal ? isCorrect(outcome.proposal) : false;
-  push("exit", "exit", COST.exit, { outcome: { ...outcome, correct }, trace: "exit: " + outcome.status });
+  push("exit", "exit", COST.exit, { outcome: { ...outcome, correct }, trace: "salida: " + outcome.status });
   return { config, events, outcome: { ...outcome, correct }, totals: { steps: events.length, turns: turn, calls, attempts, laps, clock } };
 }
 

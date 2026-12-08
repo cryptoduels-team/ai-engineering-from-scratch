@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "biasvar-pre-1",
+      "stage": "pre",
+      "question": "Se usa un modelo lineal para ajustar una relación claramente curva (cuadrática). ¿Qué componente del error domina?",
+      "options": [
+        "Sesgo: el modelo es demasiado rígido para capturar el patrón no lineal real",
+        "Varianza: el modelo cambia demasiado con diferentes datos de entrenamiento",
+        "Ruido irreducible: los datos son demasiado ruidosos",
+        "Ninguna: el modelo debería ajustarse perfectamente"
+      ],
+      "correct": 0,
+      "explanation": "Un modelo lineal no puede capturar una curva cuadrática sin importar cuántos datos vea. Este error sistemático due to supuestos incorrectos del modelo es el sesgo. El modelo subajusta."
+    },
+    {
+      "id": "biasvar-pre-2",
+      "stage": "pre",
+      "question": "La descomposición en sesgo y varianza del error esperado tiene tres términos. ¿Cuál no puede ser reducido por ningún modelo?",
+      "options": [
+        "Los tres pueden reducirse a cero",
+        "Varianza",
+        "Ruido irreducible (sigma al cuadrado)",
+        "Sesgo al cuadrado"
+      ],
+      "correct": 2,
+      "explanation": "El ruido irreducible proviene de la aleatoriedad de los propios datos (errores de medición, variables que faltan). Ningún modelo puede predecir el ruido. Error esperado = sesgo^2 + varianza + ruido irreducible."
+    },
+    {
+      "id": "biasvar-post-1",
+      "stage": "post",
+      "question": "Agregar regularización L2 a un modelo aumenta el sesgo y disminuye la varianza. ¿Por qué es útil esto?",
+      "options": [
+        "La reducción de la varianza puede superar el aumento del sesgo, disminuyendo el error total",
+        "Hace que el modelo se entrene más rápido",
+        "La regularización L2 elimina el ruido irreducible",
+        "Siempre mejora tanto la precisión de entrenamiento como la de prueba"
+      ],
+      "correct": 0,
+      "explanation": "La regularización intercambia un pequeño aumento del sesgo por una disminución mayor de la varianza. Cuando un modelo está sobreajustando (varianza alta), este compromiso reduce el error total aunque el sesgo suba ligeramente."
+    },
+    {
+      "id": "biasvar-post-2",
+      "stage": "post",
+      "question": "Un modelo tiene un error de entrenamiento del 2% y un error de prueba del 25%. ¿Cuál es el diagnóstico más probable?",
+      "options": [
+        "Ruido irreducible alto: los datos son demasiado ruidosos",
+        "Sesgo alto (subajuste): el modelo es demasiado simple",
+        "Varianza alta (sobreajuste): el modelo memorizó los datos de entrenamiento y no logra generalizar",
+        "El modelo está perfectamente calibrado"
+      ],
+      "correct": 2,
+      "explanation": "Error de entrenamiento bajo + error de prueba alto + brecha grande = varianza alta (sobreajuste). El modelo se ajusta al ruido específico del entrenamiento. Remedios: regularizar, reducir la complejidad, obtener más datos."
+    },
+    {
+      "id": "biasvar-post-3",
+      "stage": "post",
+      "question": "You train the same model architecture on 50 different random training subsets and observe that predictions vary wildly between them. What does this indicate?",
+      "options": [
+        "High irreducible noise: the target variable is random",
+        "High bias: the model consistently misses the true pattern",
+        "The learning rate is too high",
+        "High variance: the model is sensitive to which specific training data it sees"
+      ],
+      "correct": 3,
+      "explanation": "Variance measures how much predictions change when trained on different data subsets. Wildly different predictions across subsets is the definition of high variance."
+    }
+  ]
+}

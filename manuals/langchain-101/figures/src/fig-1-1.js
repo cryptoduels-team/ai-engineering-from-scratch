@@ -31,14 +31,14 @@ const chip = (f, x, y, w, title, hue, options = {}) => f.box({ x, y, w, h: 24, h
 
 module.exports = figure('fig-1-1', {
   height: 512,
-  title: 'The four projects and their packages at the pin',
-  desc: `Six bands stacked from top to bottom, each one project with its package and version from the pin: Deep Agents in deepagents ${v('deepagents')} drawn dashed because it is optional, LangChain in langchain ${v('langchain')}, LangGraph in langgraph ${v('langgraph')}, the provider packages such as langchain-openai ${v('langchain-openai')}, LangChain core in langchain-core ${v('langchain-core')}, and Python ${python} with pydantic ${v('pydantic')}. Inside the LangGraph band is the graph that create_agent returned, a ${graphType} with the nodes ${nodes.join(', ')}. Four numbered arrows: create_deep_agent calls create_agent, create_agent returns that graph, the model node calls a chat model class from a provider package, and that class subclasses BaseChatModel in core. At the side, LangSmith ${v('langsmith')} is olive. A dashed olive arrow from core says that a traced agent turn sent ${posts} POST /runs and ${patches} PATCH requests, and that tracing stays off until you turn it on.`,
+  title: 'Los cuatro proyectos y sus paquetes en el pin',
+  desc: `Seis bandas apiladas de arriba abajo, cada una es un proyecto con su paquete y versión del pin: Deep Agents en deepagents ${v('deepagents')} dibujada punteada porque es opcional, LangChain en langchain ${v('langchain')}, LangGraph en langgraph ${v('langgraph')}, los paquetes de providers como langchain-openai ${v('langchain-openai')}, LangChain core en langchain-core ${v('langchain-core')}, y Python ${python} con pydantic ${v('pydantic')}. Dentro de la banda de LangGraph está el grafo que devolvió create_agent, un ${graphType} con los nodos ${nodes.join(', ')}. Cuatro flechas numeradas: create_deep_agent llama a create_agent, create_agent devuelve ese grafo, el nodo model llama a una clase de chat model de un paquete de provider, y esa clase extiende BaseChatModel en core. A un lado, LangSmith ${v('langsmith')} en oliva. Una flecha oliva punteada desde core dice que un turn de agent trazeado envió ${posts} peticiones POST /runs y ${patches} PATCH, y que el tracing queda apagado hasta que lo actives.`,
 }, f => {
-  f.kicker(L, 16, 'each layer imports the ones below it');
+  f.kicker(L, 16, 'cada capa importa las de abajo');
 
   band(f, 26, 58, 'blue', 'Deep Agents', `deepagents ${v('deepagents')}`, { dash: 'dashed' });
   chip(f, L + 12, 52, 150, 'create_deep_agent', 'blue', { dash: 'dashed' });
-  f.text(R - 10, 70, 'optional', { size: 11, serif: true, anchor: 'end', hue: 'blue' });
+  f.text(R - 10, 70, 'opcional', { size: 11, serif: true, anchor: 'end', hue: 'blue' });
 
   band(f, 94, 58, 'blue', 'LangChain', `langchain ${v('langchain')}`);
   chip(f, L + 12, 120, 180, 'create_agent(model, tools)', 'blue');
@@ -46,8 +46,8 @@ module.exports = figure('fig-1-1', {
   chip(f, 306, 120, 108, 'init_chat_model', 'blue', { weight: 400 });
 
   band(f, 162, 108, 'indigo', 'LangGraph', `langgraph ${v('langgraph')}, checkpoint ${v('langgraph-checkpoint')}`);
-  f.text(L + 12, 198, `a ${graphType}`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(250, 198, 'dashed amber: a conditional edge', { size: 11, serif: true, hue: 'amber' });
+  f.text(L + 12, 198, `un ${graphType}`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(250, 198, 'ámbar punteado: una conditional edge', { size: 11, serif: true, hue: 'amber' });
   const Y = 230;
   const at = { __start__: 60, model: 170, tools: 290, __end__: 390 };
   const width = { __start__: 80, model: 64, tools: 64, __end__: 72 };
@@ -64,7 +64,7 @@ module.exports = figure('fig-1-1', {
     if (e.from === 'model' && e.to === '__end__') f.path(`M${at.model + 20} ${Y + 12} V${Y + 28} H${at.__end__} V${Y + 13}`, style);
   }
 
-  band(f, 280, 58, 'plum', 'provider packages', `langchain-openai ${v('langchain-openai')}`);
+  band(f, 280, 58, 'plum', 'paquetes de providers', `langchain-openai ${v('langchain-openai')}`);
   chip(f, L + 12, 306, 96, 'ChatAnthropic', 'plum', { weight: 400 });
   chip(f, 132, 306, 76, 'ChatOpenAI', 'plum');
   chip(f, 212, 306, 76, 'ChatOllama', 'plum', { weight: 400 });
@@ -77,7 +77,7 @@ module.exports = figure('fig-1-1', {
   chip(f, 282, 374, 70, 'callbacks', 'blue', { weight: 400 });
 
   band(f, 416, 48, 'grey', `Python ${python}`, `pydantic ${v('pydantic')}, langchain-protocol ${v('langchain-protocol')}`);
-  f.text(L + 12, 454, 'The kit runs this Python. The packages need 3.11 or later.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(L + 12, 454, 'El kit corre este Python. Los paquetes piden 3.11 o posterior.', { size: 11, serif: true, hue: 'ink-soft' });
 
   f.beat(1);
   f.arrow([107, 77], [107, 119], { style: 'call' });
@@ -92,22 +92,22 @@ module.exports = figure('fig-1-1', {
   f.beat(4);
   f.arrow([160, 331], [160, 373], { style: 'call' });
   f.step(178, 362, 4);
-  f.text(192, 366, 'subclasses', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(192, 366, 'extiende a', { size: 11, serif: true, hue: 'ink-soft' });
 
   f.beat(5);
   f.rect(474, 162, 146, 176, { hue: 'olive' });
   f.text(547, 184, 'LangSmith', { size: 12.5, weight: 700, anchor: 'middle', hue: 'olive' });
   f.text(547, 200, `langsmith ${v('langsmith')}`, { size: 11, anchor: 'middle', hue: 'ink-soft' });
-  ['the client: traceable,', 'tracing_context,', 'evaluate', '', 'the platform: traces,', 'datasets, Agent Server'].forEach((line, i) => {
+  ['el cliente: traceable,', 'tracing_context,', 'evaluate', '', 'la plataforma: traces,', 'datasets, Agent Server'].forEach((line, i) => {
     if (line) f.text(484, 226 + i * 16, line, { size: 11, serif: true, hue: 'ink-soft' });
   });
   f.path('M352 386 H547 V339', { style: 'effect' });
   f.text(452, 380, `POST /runs ${posts}, PATCH ${patches}`, { size: 11, hue: 'olive', knock: true });
-  f.text(474, 404, 'for one traced turn.', { size: 11, serif: true, hue: 'olive' });
-  f.text(474, 420, 'Tracing is off until', { size: 11, serif: true, hue: 'olive' });
-  f.text(474, 436, 'you turn it on.', { size: 11, serif: true, hue: 'olive' });
+  f.text(474, 404, 'por un turn trazeado.', { size: 11, serif: true, hue: 'olive' });
+  f.text(474, 420, 'El tracing queda apagado', { size: 11, serif: true, hue: 'olive' });
+  f.text(474, 436, 'hasta que lo actives.', { size: 11, serif: true, hue: 'olive' });
 
   f.beat(0);
-  f.text(L, 484, 'Numbers: 1 calls, 2 returns the graph, 3 calls the model class,', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(L, 500, '4 that class subclasses the core class.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(L, 484, 'Números: 1 llama, 2 devuelve el grafo, 3 llama a la clase de model,', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(L, 500, '4 y esa clase extiende la clase de core.', { size: 11, serif: true, hue: 'ink-soft' });
 });

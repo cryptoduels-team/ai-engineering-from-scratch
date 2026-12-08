@@ -1,8 +1,8 @@
-title: output tokens per second from three clients
+title: tokens de salida por segundo de tres clientes
 source: manuals/vllm-101/capture/gpu/out-l4/bench-client-bias.txt
 lines: 18-24
 lang: text
-note: Compare the columns at 16 and 64 users, then look at the first SGLang round at one user.
+note: Compara las columnas con 16 y 64 usuarios, luego mira la primera ronda de SGLang con un usuario.
 ---
 Output throughput in tok/s, two rounds per cell:
 

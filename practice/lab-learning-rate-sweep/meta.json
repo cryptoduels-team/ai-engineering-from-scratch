@@ -1,15 +1,29 @@
 {
   "id": "lab-learning-rate-sweep",
-  "title": "Sweep the learning rate",
+  "title": "Barrido de la tasa de aprendizaje",
   "kind": "lab",
-  "summary": "Sweep gradient descent learning rates on a seeded regression, find the best rate and the first rate that diverges, and compare with 2 over the top eigenvalue.",
+  "summary": "Barre tasas de aprendizaje de descenso de gradiente en una regresión sembrada, encuentra la mejor tasa y la primera que diverge, y compárala con 2 sobre el mayor autovalor.",
   "difficulty": "easy",
-  "tags": ["learning-rate", "gradient-descent", "optimization"],
+  "tags": [
+    "learning-rate",
+    "gradient-descent",
+    "optimization"
+  ],
   "lesson": "phases/03-deep-learning-core/09-learning-rate-schedules",
   "cheatsheet": "optimizers-schedules",
   "minutes": 20,
-  "entry": ["run_sweep", "is_diverged", "best_lr", "smallest_diverging_lr", "stability_bound", "answers"],
-  "collections": ["experiment-labs", "optimizers"],
+  "entry": [
+    "run_sweep",
+    "is_diverged",
+    "best_lr",
+    "smallest_diverging_lr",
+    "stability_bound",
+    "answers"
+  ],
+  "collections": [
+    "experiment-labs",
+    "optimizers"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "finite_only": "Marks a run as diverged only when its final loss is not finite, so a finite loss that grows counts as stable.",

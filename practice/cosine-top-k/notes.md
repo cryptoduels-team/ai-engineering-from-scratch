@@ -1,15 +1,15 @@
-## Why normalize first
+## Por qué normalizar primero
 
-After normalization every nonzero row has length 1. The dot product of two unit vectors is the cosine of the angle between them. One matrix product then scores every query against every document. Many vector indexes store normalized embeddings for this reason and search with the dot product.
+Después de la normalización, cada fila no nula tiene longitud 1. El producto punto de dos vectores unitarios es el coseno del ángulo entre ellos. Un solo producto matricial luego puntúa cada query contra cada documento. Muchos índices vectoriales guardan embeddings normalizados por esta razón y buscan con el producto punto.
 
-## The zero vector
+## El vector de ceros
 
-A zero vector has no direction, so the cosine is not defined. The lesson function `cosine_similarity` returns 0 for this case. A zero embedding can come from an empty chunk or from a text with no known words. If you divide by its norm, you get NaN, and NaN breaks the sort.
+Un vector de ceros no tiene dirección, así que el coseno no está definido. La función de la lección `cosine_similarity` devuelve 0 para este caso. Un embedding de ceros puede venir de un chunk vacío o de un texto sin palabras conocidas. Si divides por su norma, obtienes NaN, y NaN rompe el ordenamiento.
 
-## The tie rule
+## La regla de desempate
 
-Exact ties occur more often than you expect. Duplicate chunks give the same score, and so do zero vectors. A stable sort on the negated scores keeps index order inside a tie. The lesson gets the same order from the Python sort with `reverse=True`, which is also stable.
+Los empates exactos ocurren más de lo que esperas. Chunks duplicados dan el mismo score, y lo mismo hacen los vectores de ceros. Un sort estable sobre los scores negados mantiene el orden de índice dentro de un empate. La lección obtiene el mismo orden con el sort de Python con `reverse=True`, que también es estable.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The RAG lessons use this search as the first stage. A reranker or a fusion step with BM25 then reorders the top candidates.
+Las lecciones de RAG usan esta búsqueda como primera etapa. Luego un reranker o un paso de fusión con BM25 reordena los mejores candidatos.

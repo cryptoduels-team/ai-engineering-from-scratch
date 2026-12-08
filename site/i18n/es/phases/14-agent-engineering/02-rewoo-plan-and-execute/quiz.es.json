@@ -1,0 +1,90 @@
+{
+  "lesson": "02-rewoo-plan-and-execute",
+  "title": "ReWOO and Plan-and-Execute: Decoupled Planning",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el prompt de ReAct crece de forma cuadrática con la profundidad?",
+      "options": [
+        "Cada paso arrastra el contexto completo anterior, incluyendo cada pensamiento y observación previa",
+        "El modelo se re-tokeniza a sí mismo en cada paso",
+        "Los esquemas de las herramientas se duplican en cada llamada",
+        "El proveedor cobra por byte en lugar de por token"
+      ],
+      "correct": 0,
+      "explanation": "ReAct vuelve a incluir los pensamientos y observaciones anteriores en cada paso, lo que hace que la longitud total del prompt crezca con el cuadrado de la profundidad."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la división en tres roles que define a ReWOO?",
+      "options": [
+        "Planner, Workers, Solver",
+        "Reader, Writer, Reviewer",
+        "Generator, Critic, Optimizer",
+        "Actor, Evaluator, Reflector"
+      ],
+      "correct": 0,
+      "explanation": "ReWOO separa un Planner que emite un DAG, unos Workers que obtienen evidencia y un Solver que compone la respuesta final."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué cifras principales reporta el paper para ReWOO frente a ReAct en HotpotQA?",
+      "options": [
+        "10x menos tokens y -2 de precisión",
+        "~5x menos tokens y +4 de precisión absoluta",
+        "Los mismos tokens y +1 de precisión",
+        "~2x más tokens y +10 de precisión"
+      ],
+      "correct": 1,
+      "explanation": "ReWOO reporta una reducción de tokens de unas 5x y +4 de precisión absoluta en HotpotQA en comparación con ReAct."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué significa un marcador de posición como #E1 dentro de un nodo del plan de ReWOO?",
+      "options": [
+        "Una referencia que se sustituye en el momento del envío con la salida de un nodo Worker anterior",
+        "Un identificador de versión del planner",
+        "Un código de error devuelto por el worker 1",
+        "Un contador de reintentos para obtener evidencia"
+      ],
+      "correct": 0,
+      "explanation": "Los nodos del plan usan referencias de evidencia como #E1, #E2 que el ejecutor sustituye con la salida de los workers anteriores."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué ReWOO localiza mejor los fallos que ReAct?",
+      "options": [
+        "El Planner vuelve a emitir un DAG nuevo después de cada error",
+        "Los Workers hacen fracasar la ejecución ante cualquier error",
+        "ReWOO reintenta cada llamada fallida hasta diez veces",
+        "Un error en un worker se convierte en una cadena que el Solver ve junto con el plan original, así que la degradación es por nodo y no por paso"
+      ],
+      "correct": 3,
+      "explanation": "El fallo por nodo con el plan original en el contexto permite que el Solver degrade con elegancia en lugar de razonar a mitad de camino a partir de un error."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué tipo de tarea encaja mejor con Plan-and-Act que con ReWOO simple?",
+      "options": [
+        "Una pregunta puramente aritmética",
+        "Una trayectoria de navegación web o móvil de 40 pasos",
+        "Una consulta de dato factual de dos pasos",
+        "Una clasificación de un solo turno"
+      ],
+      "correct": 1,
+      "explanation": "Plan-and-Act está diseñado para agentes web y móviles de horizonte largo (más de 30 pasos), donde una única trayectoria ReAct pierde coherencia."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué implica para los agentes en producción el resultado de destilación del planner de ReWOO?",
+      "options": [
+        "Se deben usar modelos de frontera en cada paso",
+        "Un planner pequeño (alrededor de 7B) puede igualar a un teacher grande porque el planner nunca ve las observaciones",
+        "La calidad de planificación cae por debajo de los 7B de parámetros",
+        "La destilación requiere datos de RL basados en gradientes"
+      ],
+      "correct": 1,
+      "explanation": "Como el planner no ve las observaciones, las trazas de plan de un teacher grande se transfieren limpiamente a un planner pequeño con ajuste fino."
+    }
+  ]
+}

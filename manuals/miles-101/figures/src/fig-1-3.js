@@ -14,15 +14,15 @@ const mean = (rows, a, b) => rows.slice(a, b).reduce((sum, r) => sum + r.reward,
 
 module.exports = figure('fig-1-3', {
   height: 340,
-  title: 'Reward over 48 steps, three seeds',
-  desc: 'Mean reward per step for three seeds of the same GRPO run on Qwen3-0.6B and GSM8K. Each step jumps around, and the trend goes up for all three seeds.',
+  title: 'Recompensa en 48 pasos, tres seeds',
+  desc: 'Recompensa media por paso para tres seeds del mismo run GRPO sobre Qwen3-0.6B y GSM8K. Cada paso salta, y la tendencia sube en las tres seeds.',
 }, f => {
-  const c = chart(f, { x: 60, y: 56, w: 560, h: 210, xDomain: [0, 47], yDomain: [0.5, 0.9], xTicks: [0, 12, 24, 36, 47], yTicks: [0.5, 0.6, 0.7, 0.8, 0.9], xLabel: 'step', yLabel: 'mean reward of the step' });
+  const c = chart(f, { x: 60, y: 56, w: 560, h: 210, xDomain: [0, 47], yDomain: [0.5, 0.9], xTicks: [0, 12, 24, 36, 47], yTicks: [0.5, 0.6, 0.7, 0.8, 0.9], xLabel: 'paso', yLabel: 'recompensa media del paso' });
   for (const s of seeds) {
     const rows = runs[s.key].per_step;
     c.series(rows.map(r => [r.step, r.reward]), { hue: s.hue, dash: s.dash, name: s.name, dots: false, width: 1.6 });
   }
   legend(f, seeds, 60, 22);
   const gains = seeds.map(s => { const rows = runs[s.key].per_step; return (mean(rows, rows.length - 8, rows.length) - mean(rows, 0, 8)).toFixed(3); });
-  f.text(60, 326, `Gain, last 8 steps against the first 8: +${gains.join(', +')}.`, { size: 12, serif: true });
+  f.text(60, 326, `Ganancia, últimos 8 pasos contra los primeros 8: +${gains.join(', +')}.`, { size: 12, serif: true });
 });

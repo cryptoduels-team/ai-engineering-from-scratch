@@ -1,8 +1,8 @@
 {
   "id": "train-softmax-blobs",
-  "title": "Train softmax regression on four blobs",
+  "title": "Entrena regresión softmax sobre cuatro blobs",
   "kind": "train",
-  "summary": "Train multinomial logistic regression with gradient descent to reach a held-out accuracy and log loss target on four Gaussian blobs.",
+  "summary": "Entrena regresión logística multinomial con descenso de gradiente para alcanzar objetivos de precisión reservada y log-loss sobre cuatro blobs gaussianos.",
   "difficulty": "easy",
   "tags": [
     "softmax",

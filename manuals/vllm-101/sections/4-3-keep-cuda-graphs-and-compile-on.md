@@ -1,80 +1,80 @@
-# Keep CUDA graphs and compile on
+# Mantén CUDA graphs y compile encendidos
 
-> The default compile level is the right one for most servers, and eager mode costs a few percent of decode speed.
+> El nivel de compile por defecto es el correcto para la mayoría de los servidores, y el modo eager cuesta unos pocos puntos de velocidad de decode.
 
-Startup takes minutes and you want it faster. When you finish this section, you can decide what each compile level and eager mode cost.
+El arranque toma minutos y lo quieres más rápido. Al terminar esta sección puedes decidir cuánto cuestan cada nivel de compile y el modo eager.
 
-**Our result:** on our L4, eager mode cost about 2 percent of the time per token in a cooled run. In a throttled run, `-O0` cost about 2 percent for one user, and `-O3` matched the default.
+**Nuestro resultado:** en nuestra L4, el modo eager costó cerca de 2 por ciento del tiempo por token en un run enfriado. En un run con throttle, `-O0` costó cerca de 2 por ciento con un usuario, y `-O3` igualó el default.
 
-## Know the switches
+## Conoce los interruptores
 
-vLLM sets compile and CUDA graphs with one level, from `-O0` to `-O3`. The default is `-O2`. [The compile page](#s-how-compile-and-cuda-graphs-are-captured) explains what each part does.
+vLLM fija compile y CUDA graphs con un solo nivel, de `-O0` a `-O3`. El valor por defecto es `-O2`. [La página de compile](#s-how-compile-and-cuda-graphs-are-captured) explica qué hace cada parte.
 
-| Setting | Compile | CUDA graphs | Use it for |
+| Opción | Compile | CUDA graphs | Úsala para |
 |---|---|---|---|
-| `-O2`, the default | on | full and piecewise | production |
-| `-O3` | the same as `-O2` in 0.31.0 | | nothing extra yet |
-| `-O1` | on, with fewer fusions | piecewise only | a faster start that keeps compile and graphs on, not measured by us |
-| `-O0` | off | off | a fast start when you test a change |
-| `--enforce-eager` | off | off | debugging a kernel, because it also skips the kernel warmup |
+| `-O2`, el default | encendido | full y piecewise | producción |
+| `-O3` | lo mismo que `-O2` en 0.31.0 | | nada extra por ahora |
+| `-O1` | encendido, con menos fusiones | solo piecewise | un arranque más rápido que mantiene compile y graphs encendidos, no medido por nosotros |
+| `-O0` | apagado | apagado | un arranque rápido cuando pruebas un cambio |
+| `--enforce-eager` | apagado | apagado | depurar un kernel, porque también se salta el warmup del kernel |
 
-## Read what the start costs
+## Lee lo que cuesta el arranque
 
-The startup log gives the time of each part. On our DGX Spark, with `Qwen3-30B-A3B`, the two graph captures and the compile took about 96 seconds of a start of about eight minutes:
+El log de arranque da el tiempo de cada parte. En nuestro DGX Spark, con `Qwen3-30B-A3B`, las dos capturas de graphs y el compile tomaron unos 96 segundos de un arranque de unos ocho minutos:
 
 ```listing
-title: graph capture and compile time at startup
+title: tiempo de captura de graphs y de compile en el arranque
 source: capture/gpu/out-gb10/server-load-vllm.log
 lang: text
-note: The first two lines are the two capture passes. The last line gives the whole engine start and the compile share.
+note: Las dos primeras líneas son los dos pases de captura. La última línea da el arranque completo del engine y la parte de compile.
 ---
 (EngineCore pid=143) INFO 10-21 10:59:45 [model_runner.py:1087] Graph capturing finished in 39 secs, took 1.17 GiB
 (EngineCore pid=143) INFO 10-21 11:00:51 [model_runner.py:1087] Graph capturing finished in 38 secs, took 0.31 GiB
 (EngineCore pid=143) INFO 10-21 11:00:53 [core.py:373] init engine (profile, create kv cache, warmup model) took 127.54 s (compilation: 18.67 s)
 ```
 
-On that start, loading the weights took about 330 seconds, much more than the compile. A later start can read the compile cache, so the compile share gets smaller.
+En ese arranque, cargar los pesos tomó unos 330 segundos, mucho más que el compile. Un arranque posterior puede leer la caché de compile, así que la parte de compile se hace más chica.
 
-## See what our runs show
+## Ve lo que muestran nuestros runs
 
-**We measured** eager mode against the default on the L4 with `Qwen/Qwen3-8B` on 2026-10-21, in [the full-clock session](#l4-sessions). Both runs used the same pool, seven concurrencies, and three seeds, with the GPU cooled before each run.
+**Medimos** el modo eager contra el default en la L4 con `Qwen/Qwen3-8B` el 2026-10-21, en [la sesión a clock completo](#l4-sessions). Ambos runs usaron el mismo pool, siete concurrencias, y tres semillas, con la GPU enfriada antes de cada run.
 
 ```figure
 id: fig-4-3
 kind: chart
-title: eager mode against the default
-claim: On our L4, eager mode was 1.2 to 2.3 percent slower per token at every concurrency.
-caption: Bands span the lowest and highest of three runs. The two lines sit close because an 8B decode step waits on memory, not on kernel launches. From capture/gpu/summary/l4.json.
+title: el modo eager contra el default
+claim: En nuestra L4, el modo eager fue 1.2 a 2.3 por ciento más lento por token en cada concurrencia.
+caption: Las bandas abarcan el run más bajo y el más alto de tres runs. Las dos líneas quedan cercanas porque un paso de decode de 8B espera memoria, no lanzamientos de kernel. De capture/gpu/summary/l4.json.
 ```
 
-| Users, L4 full-clock session | Median TPOT, default / eager | Median SM clock, default / eager |
+| Usuarios, sesión L4 a clock completo | TPOT mediano, default / eager | Clock SM mediano, default / eager |
 |---|---|---|
 | 1 | 60.36 / 61.07 ms | 1,275 / 1,290 MHz |
 | 8 | 65.75 / 66.98 ms | 1,485 / 1,515 MHz |
 | 32 | 101.79 / 103.11 ms | 1,275 / 1,313 MHz |
 | 64 | 129.15 / 131.42 ms | 1,005 / 1,020 MHz |
 
-The seed ranges did not overlap from 1 to 32 users, so the gap is real, and it is small. On our DGX Spark, eager mode cost 2 to 6 percent of the time per token.
+Los rangos de las semillas no overlapaban de 1 a 32 usuarios, así que la brecha es real, y es chica. En nuestro DGX Spark, el modo eager costó 2 a 6 por ciento del tiempo por token.
 
-We then ran the compile levels on 2026-10-22, in [the throttled session](#l4-sessions), at 1 and 32 users. The default had three seeds and the other two levels had two. The GPU was throttled for all three: the median clock was 210 MHz at one user and 450 to 548 MHz at 32 users.
+Luego corrimos los niveles de compile el 2026-10-22, en [la sesión con throttle](#l4-sessions), a 1 y 32 usuarios. El default tenía tres semillas y los otros dos niveles tenían dos. La GPU hizo throttle en los tres: el clock mediano fue de 210 MHz con un usuario y de 450 a 548 MHz a 32 usuarios.
 
-| Users, L4 throttled session | Median TPOT, default / `-O0` / `-O3` |
+| Usuarios, sesión L4 con throttle | TPOT mediano, default / `-O0` / `-O3` |
 |---|---|
 | 1 | 104.14 / 106.48 / 104.15 ms |
 | 32 | 142.67 / 142.04 / 143.85 ms |
 
-At one user, `-O0` was 2.2 percent slower, and the seed ranges did not overlap. At 32 users, the three levels overlapped. `-O3` matched the default, as the code says it should at this version. Because of the low clock, read these as a comparison inside one session, not as speeds you will see.
+Con un usuario, `-O0` fue 2.2 por ciento más lento, y los rangos de las semillas no overlapaban. A 32 usuarios, los tres niveles overlapaban. `-O3` igualó el default, como dice el código que debe pasar en esta versión. Por el clock bajo, lee esto como una comparación dentro de una sesión, no como velocidades que verás.
 
 ## Decide
 
-Keep the default for production. The graphs and the compile cost about one and a half minutes on our DGX Spark start, and the cache makes later starts faster.
+Mantén el default para producción. Los graphs y el compile cuestan alrededor de un minuto y medio en el arranque de nuestro DGX Spark, y la caché hace más rápidos los arranques posteriores.
 
-When you test a change and restart often, use `-O0`. It skips the compile and the graph capture, and it cost us about 2 percent of decode speed. Use `--enforce-eager` only to debug a kernel, because it also skips the warmup, so the first requests after a start are slow.
+Cuando pruebes un cambio y reinicies seguido, usa `-O0`. Se salta el compile y la captura de graphs, y nos costó alrededor de 2 por ciento de velocidad de decode. Usa `--enforce-eager` solo para depurar un kernel, porque también se salta el warmup, así que las primeras peticiones después de un arranque son lentas.
 
 ```takeaways
-- Leave the default compile level on for production.
-- Use -O0, not eager mode, when you only want a faster start.
-- Expect -O3 to equal the default in vLLM 0.31.0.
+- Deja el nivel de compile por defecto encendido para producción.
+- Usa -O0, no el modo eager, cuando solo quieres un arranque más rápido.
+- Espera que -O3 iguale al default en vLLM 0.31.0.
 ```
 
 Sources: capture/gpu/summary/l4.json (load.vllm-b, load.vllm-eager, load.vllm-fast-b, load.vllm-O0, load.vllm-O3), capture/gpu/summary/gb10.json (load.vllm, load.vllm-eager), capture/gpu/out-gb10/server-load-vllm.log, vLLM documentation at v0.31.0 (docs/design/optimization_levels.md), the vLLM source at v0.31.0 (vllm/config/model.py).

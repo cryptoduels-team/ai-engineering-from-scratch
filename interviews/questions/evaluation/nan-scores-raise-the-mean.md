@@ -16,46 +16,46 @@ related: [evaluation/mean-hides-the-tail]
 updated: 2026-11-03
 ---
 
-Your judge returns a JSON object with a score for each case. The pipeline parses it, and mean faithfulness rose from one week to the next with no change to the product. The logs show that the judge's output failed to parse on a growing share of cases. Explain the rise and fix the pipeline.
+Tu judge retorna un objeto JSON con un score para cada caso. El pipeline lo parsea, y la fidelidad media subió de una semana a la siguiente sin ningún cambio en el producto. Los logs muestran que la salida del judge falló el parseo en una porción creciente de casos. Explica la subida y arregla el pipeline.
 
-## Short answer
+## Respuesta corta
 
-A parse failure becomes a missing score, and the aggregate silently drops missing scores. The cases that fail to parse are often the worst outputs, so dropping them lifts the mean. Catch the failure explicitly, record it as its own outcome, count it against the score or report it next to the mean, and alert when the failure share grows.
+Una falla de parseo se vuelve un score faltante, y el agregado descarta los scores faltantes en silencio. Los casos que fallan el parseo suelen ser las peores salidas, así que descartarlos levanta la media. Atrapa la falla explícitamente, regístrala como su propio outcome, cuéntala contra el score o repórtala junto a la media, y alerta cuando la porción de fallas crece.
 
-## Full answer
+## Respuesta completa
 
-### The mechanism
+### El mecanismo
 
-Bad JSON from the judge becomes a not a number value. A mean over a column with such values excludes them. The lesson names this as the second silent failure of a judge and asks for the parse to fail loudly with its own status.
+El JSON malo del judge se vuelve un valor "not a number". Una media sobre una columna con tales valores los excluye. La lección nombra esto como la segunda falla silenciosa de un judge y pide que el parseo falle en voz alta con su propio estado.
 
-### Why the exclusion is biased
+### Por qué la exclusión está sesgada
 
-The judge breaks its format most often on long, odd or refused outputs. Those are also the low scoring outputs. So the exclusion removes the bottom of the distribution, and the mean rises for a reason that has nothing to do with quality.
+El judge rompe su formato con más frecuencia en salidas largas, extrañas o rechazadas. Esas también son las salidas de score bajo. Así que la exclusión remueve el fondo de la distribución, y la media sube por una razón que no tiene nada que ver con la calidad.
 
-### The fix
+### La corrección
 
-1. Wrap the parse in an explicit check and give every case a status: scored, parse failed, judge error.
-2. Report the parsed share with every run. A rising failure share fails the run.
-3. Publish the mean two ways: with failures counted as zero and with failures excluded. If the two differ a lot, the failures are not random.
-4. Allow one retry with a repair prompt, record that a retry happened, and cap retries.
-5. Store the raw judge text so a reviewer can read what broke.
+1. Envuelve el parseo en una comprobación explícita y dale a cada caso un estado: scored, parse failed, judge error.
+2. Reporta la porción parseada con cada run. Una porción de fallas en aumento reprueba el run.
+3. Publica la media de dos maneras: con las fallas contadas como cero y con las fallas excluidas. Si las dos difieren mucho, las fallas no son aleatorias.
+4. Permite un reintento con un prompt de reparación, registra que ocurrió un reintento, y topa los reintentos.
+5. Almacena el texto crudo del judge para que un revisor pueda leer qué se rompió.
 
-### Verify the diagnosis
+### Verifica el diagnóstico
 
-Recompute last week's mean with failures counted as zero. If the rise disappears, you have the cause.
+Recomputa la media de la semana pasada contando las fallas como cero. Si la subida desaparece, tienes la causa.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why are the failed cases not a random sample? Expected: the judge breaks its format most on long, odd or refused outputs, which are also the low scoring ones.
-- **Level 3:** Do you score a failed parse as a zero or leave it out? Expected: both, with the parsed share; a gate should treat a rising failure share as a failed run.
-- **Level 4:** How do you design the judge output so this cannot happen silently again? Expected: a strict schema, a validator that rejects anything else, a status field per case, and a run level parse failure metric with an alert.
+- **Nivel 3:** ¿Por qué los casos fallidos no son una muestra aleatoria? Expected: el judge rompe su formato más en salidas largas, extrañas o rechazadas, que también son las de score bajo.
+- **Nivel 3:** ¿Puntúas un parseo fallido como cero o lo dejas fuera? Expected: ambos, con la porción parseada; una puerta debería tratar una porción de fallas en aumento como un run fallido.
+- **Nivel 4:** ¿Cómo diseñas la salida del judge para que esto no pueda pasar en silencio de nuevo? Expected: un schema estricto, un validador que rechace cualquier otra cosa, un campo de estado por caso, y una métrica de fallas de parseo a nivel de run con una alerta.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The mean rose, so quality rose." Nothing in the product changed; the denominator did.
-- "Retry until it parses." Retries without a record hide the failure and can change the score; record every retry and cap them.
-- "Exclude failures, they are judge bugs." The exclusion is biased toward bad outputs; the product number is wrong whatever the cause.
+- "La media subió, así que la calidad subió." Nada en el producto cambió; el denominador sí.
+- "Reintenta hasta que parseé." Los reintentos sin registro esconden la falla y pueden cambiar el score; registra cada reintento y tópalos.
+- "Excluye las fallas, son bugs del judge." La exclusión está sesgada hacia las malas salidas; el número del producto está mal cualquiera que sea la causa.
 
-## Taught in
+## Enseñado en
 
-The [LLM evaluation frameworks lesson](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) lists JSON parsing failures as a silent judge failure and requires an explicit failure mode.
+La [lección de frameworks de evaluación de LLMs](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) lista las fallas de parseo JSON como una falla silenciosa del judge y requiere un modo de falla explícito.

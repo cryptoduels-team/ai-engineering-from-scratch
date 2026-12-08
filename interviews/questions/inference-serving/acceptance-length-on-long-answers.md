@@ -16,73 +16,73 @@ related: []
 updated: 2026-11-03
 ---
 
-A vLLM server runs Qwen/Qwen3-8B with an EAGLE3 draft of depth 3. Over a run of answers near 2,000 tokens at 8 users, the counters show that the draft at position one was accepted with probability 0.77, position two with 0.54, and position three with 0.38. Estimate the mean number of tokens that one verify pass commits, and say what you would check before you rely on that gain for long answers.
+Un servidor vLLM corre Qwen/Qwen3-8B con un draft EAGLE3 de profundidad 3. A lo largo de una corrida de respuestas de cerca de 2,000 tokens a 8 usuarios, los contadores muestran que el draft en la posición uno fue aceptado con probabilidad 0.77, la posición dos con 0.54, y la posición tres con 0.38. Estima el número medio de tokens que compromete un verify pass, y di qué comprobarías antes de depender de esa ganancia en respuestas largas.
 
-## Short answer
+## Respuesta corta
 
-Each verify pass commits the accepted drafts plus one bonus token from the target, so the mean acceptance length is one plus the sum of the per-position acceptance rates. With 0.77, 0.54 and 0.38 that is about 2.69 tokens per pass, which is the value vLLM reported on GSM8K in that run. Before I trust it on long answers I would read the acceptance of the longest answers alone, with real output lengths and without ignore-eos, because another study saw the acceptance fall from about 3.7 to about 1.5 on answers that ran toward 20,000 tokens.
+Cada verify pass compromete los drafts aceptados más un token bonus del target, así que la longitud de aceptación media es uno más la suma de las tasas de aceptación por posición. Con 0.77, 0.54 y 0.38 eso es unos 2.69 tokens por pass, el valor que vLLM reportó en GSM8K en esa corrida. Antes de confiar en eso en respuestas largas leería la aceptación de las respuestas más largas solas, con largos de output reales y sin ignore-eos, porque otro estudio vio la aceptación caer de unos 3.7 a unos 1.5 en respuestas que corrían hacia 20,000 tokens.
 
-## Full answer
+## Respuesta completa
 
-### The arithmetic
+### La aritmética
 
-The per-position rates already include the order of the chain: position two can only be accepted when position one was, and 0.54 is the share of all passes in which position two was accepted. The expected number of accepted drafts is the sum of the rates, and the target always adds one token of its own, so:
+Las tasas por posición ya incluyen el orden de la cadena: la posición dos solo puede aceptarse si la posición uno lo fue, y 0.54 es la proporción de todos los passes en los que la posición dos fue aceptada. El número esperado de drafts aceptados es la suma de las tasas, y el target siempre agrega un token propio, así que:
 
 ```text
 mean acceptance length = 1 + 0.77 + 0.54 + 0.38 = 2.69
 ```
 
-On ShareGPT the same run gave 0.67, 0.42 and 0.26, which is 2.35. Both match the mean acceptance length that vLLM reported from its counters.
+En ShareGPT la misma corrida dio 0.67, 0.42 y 0.26, que es 2.35. Ambos coinciden con la longitud de aceptación media que vLLM reportó desde sus contadores.
 
-### What the manual measured on long answers
+### Lo que el manual midió en respuestas largas
 
-Qwen/Qwen3-8B in BF16 at 8 users, answers up to 2,048 tokens, no ignore-eos, median answer 1,800 to 2,000 tokens:
+Qwen/Qwen3-8B en BF16 a 8 usuarios, respuestas hasta 2,048 tokens, sin ignore-eos, respuesta mediana de 1,800 a 2,000 tokens:
 
-| Engine | Dataset | Mean acceptance length | Accepted per draft position 1 / 2 / 3 |
+| Engine | Dataset | Longitud de aceptación media | Aceptados por posición de draft 1 / 2 / 3 |
 |---|---|---|---|
 | SGLang EAGLE3 | GSM8K | 2.68 | |
 | SGLang EAGLE3 | ShareGPT | 2.32 | |
 | vLLM EAGLE3 | GSM8K | 2.69 | 0.77 / 0.54 / 0.38 |
 | vLLM EAGLE3 | ShareGPT | 2.35 | 0.67 / 0.42 / 0.26 |
 
-On short 128-token answers in the same session, SGLang gave 2.69 to 2.78 on GSM8K and 2.33 to 2.43 on ShareGPT. Its long answers stayed within 0.01 of those ranges.
+En respuestas cortas de 128 tokens en la misma sesión, SGLang dio 2.69 a 2.78 en GSM8K y 2.33 a 2.43 en ShareGPT. Sus respuestas largas se quedaron dentro de 0.01 de esos rangos.
 
-### By position inside the answer
+### Por posición dentro de la respuesta
 
-A second test ran 8 prompts with thinking on, greedy, at one user, up to 4,096 tokens, and read the acceptance in segments:
+Una segunda prueba corrió 8 prompts con thinking encendido, greedy, a un usuario, hasta 4,096 tokens, y leyó la aceptación en segmentos:
 
-| Segment of the output | SGLang | vLLM |
+| Segmento del output | SGLang | vLLM |
 |---|---|---|
-| 0 to 256 | 2.05 to 2.64 (8) | 2.14 to 2.51 (8) |
-| 256 to 512 | 1.95 to 2.64 (8) | 2.09 to 2.55 (8) |
-| 512 to 1,024 | 2.11 to 2.77 (8) | 2.12 to 2.79 (8) |
-| 1,024 to 2,048 | 2.09 to 2.47 (5) | 1.72 to 2.66 (5) |
-| 2,048 to 4,096 | 2.33 and 2.48 (2) | 2.35 and 2.60 (2) |
+| 0 a 256 | 2.05 a 2.64 (8) | 2.14 a 2.51 (8) |
+| 256 a 512 | 1.95 a 2.64 (8) | 2.09 a 2.55 (8) |
+| 512 a 1,024 | 2.11 a 2.77 (8) | 2.12 a 2.79 (8) |
+| 1,024 a 2,048 | 2.09 a 2.47 (5) | 1.72 a 2.66 (5) |
+| 2,048 a 4,096 | 2.33 y 2.48 (2) | 2.35 y 2.60 (2) |
 
-Up to 4,096 tokens the acceptance did not fall steadily. Only 2 of the 8 prompts ran past 2,048 tokens, so the last segment rests on two answers, and the limit of 4,096 came from the memory on that GPU. So the test did not reach the range of the study that saw the fall.
+Hasta 4,096 tokens la aceptación no cayó de forma constante. Solo 2 de los 8 prompts corrieron pasado 2,048 tokens, así que el último segmento descansa en dos respuestas, y el límite de 4,096 vino de la memoria en esa GPU. Así que la prueba no alcanzó el rango del estudio que vio la caída.
 
-### When acceptance does fall
+### Cuando la aceptación sí cae
 
-One incident shows a different cause. A draft config with 2,048 positions and no rope scaling accepted 3.2 tokens at 1k input tokens, 1.6 at 3k and 1.2 at 10k. At 10k the server produced 63.9 tokens per second against 102.7 without speculation. The draft could not read past its position limit. Adding the rope scaling and 131,072 positions to the draft config fixed it. The override variable that skips the context check removes the check and does not teach the draft to read long prompts.
+Un incidente muestra una causa diferente. Una config de draft con 2,048 posiciones y sin rope scaling aceptó 3.2 tokens con 1k tokens de input, 1.6 con 3k y 1.2 con 10k. A 10k el servidor produjo 63.9 tokens por segundo contra 102.7 sin especulación. El draft no podía leer pasado su límite de posición. Agregar el rope scaling y 131,072 posiciones a la config del draft lo arregló. La variable de override que salta la comprobación de contexto quita la comprobación y no le enseña al draft a leer prompts largos.
 
-### What to read
+### Qué leer
 
-- vLLM: `spec_decode_num_draft_tokens` and `spec_decode_num_accepted_tokens` from `/metrics`, and the `SpecDecoding metrics` line in the log.
-- SGLang: `accept len` and `accept rate` on each decode log line, `sglang:spec_accept_length` from `/metrics`, and `spec_accept_length` in the `meta_info` of each `/generate` response, which gives you the value per answer.
-- Compare the P99 ITL and the P99 TTFT with and without the draft, and compare `max_position_embeddings` of the draft with your longest prompts.
+- vLLM: `spec_decode_num_draft_tokens` y `spec_decode_num_accepted_tokens` desde `/metrics`, y la línea `SpecDecoding metrics` en el log.
+- SGLang: `accept len` y `accept rate` en cada línea del log de decode, `sglang:spec_accept_length` desde `/metrics`, y `spec_accept_length` en el `meta_info` de cada respuesta `/generate`, lo cual te da el valor por respuesta.
+- Compara el P99 ITL y el P99 TTFT con y sin el draft, y compara `max_position_embeddings` del draft con tus prompts más largos.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why is the bonus token always there? Expected: the target computes a distribution one position past the last accepted draft, so even when every draft is rejected the pass still writes one token of its own, as plain decoding would.
-- **Level 3:** The ShareGPT rates were 0.67, 0.42 and 0.26. What length do you get, and why is it below GSM8K? Expected: 2.35; open chat is harder for the draft to predict than math steps and code, so fewer drafts match the target.
-- **Level 4:** Acceptance was 3.2 at 1k input tokens and 1.2 at 10k on a draft with 2,048 positions. Cause and fix? Expected: the draft could not read past its position limit, so its guesses degrade with the prompt length; the rope scaling and the longer position count in the draft config fixed it, and the override variable only removes the check.
+- **Nivel 3:** ¿Por qué el token bonus siempre está ahí? Esperado: el target computa una distribución una posición pasado el último draft aceptado, así que aun cuando cada draft es rechazado el pass escribe un token propio, como lo haría el decoding plano.
+- **Nivel 3:** Las tasas de ShareGPT eran 0.67, 0.42 y 0.26. ¿Qué longitud obtienes, y por qué está por debajo de GSM8K? Esperado: 2.35; el chat abierto es más difícil de predecir para el draft que los pasos de matemática y el código, así que menos drafts calzan con el target.
+- **Nivel 4:** La aceptación era 3.2 con 1k tokens de input y 1.2 con 10k en un draft con 2,048 posiciones. ¿Causa y arreglo? Esperado: el draft no podía leer pasado su límite de posición, así que sus predicciones degradan con la longitud del prompt; el rope scaling y el conteo de posiciones más largo en la config del draft lo arreglaron, y la variable de override solo quita la comprobación.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The mean acceptance length is the mean of the three rates." It is the expected count of accepted drafts, the sum of the rates, plus the bonus token; 0.77 plus 0.54 plus 0.38 plus one is 2.69, not a value below one.
-- "An acceptance length of 2.69 means 2.69 times the speed." Each pass also pays the draft steps and the check; on the L4 the dense model gave each token 1.6 to 2.3 times faster and no more output from 32 users, because the draft took pool space.
-- "A long answer keeps the acceptance of a short one." In the manual's own test to 4,096 tokens it did, but another study saw it fall from about 3.7 to about 1.5 toward 20,000 tokens, and a draft with too few positions fell from 3.2 to 1.2 with the prompt length; read your own long answers.
+- "La longitud de aceptación media es la media de las tres tasas." Es el conteo esperado de drafts aceptados, la suma de las tasas, más el token bonus; 0.77 más 0.54 más 0.38 más uno es 2.69, no un valor por debajo de uno.
+- "Una longitud de aceptación de 2.69 significa 2.69 veces la velocidad." Cada pass también paga los pasos del draft y la comprobación; en la L4 el modelo dense dio cada token 1.6 a 2.3 veces más rápido y nada más de output desde 32 usuarios, porque el draft tomaba espacio de pool.
+- "Una respuesta larga mantiene la aceptación de una corta." En la prueba del propio manual hasta 4,096 tokens sí, pero otro estudio vio caer de unos 3.7 a unos 1.5 hacia 20,000 tokens, y un draft con posiciones de menos cayó de 3.2 a 1.2 con la longitud del prompt; lee tus propias respuestas largas.
 
-## Taught in
+## Enseñado en
 
-[Speed up decode with EAGLE3](../../../manuals/vllm-101/sections/4-1-speed-up-decode-with-eagle3.md) and [the SGLang speculative decoding section](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md) hold the acceptance tables by position and by answer length.
+[Speed up decode with EAGLE3](../../../manuals/vllm-101/sections/4-1-speed-up-decode-with-eagle3.md) y [la sección de speculative decoding de SGLang](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md) guardan las tablas de aceptación por posición y por longitud de respuesta.

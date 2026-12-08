@@ -1,0 +1,78 @@
+{
+  "lesson": "74-leaderboard-aggregation",
+  "title": "Leaderboard Aggregation",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el agregador requiere que cada puntaje de entrada esté en [0, 1]?",
+      "options": [
+        "Sin una escala común, una sola métrica con rango de 0-100 domina el promedio por modelo",
+        "Numpy lo requiere",
+        "Es el rango de bins para ECE",
+        "El renderizado de Markdown espera dos decimales"
+      ],
+      "correct": 0,
+      "explanation": "Si el pass-rate está en [0,1] y BLEU en [0,100], el segundo domina el promedio. La normalización corresponde a la capa de métricas y aquí se verifica."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué información oculta el puntaje medio que el win-rate revela?",
+      "options": [
+        "El intervalo de bootstrap",
+        "Si el modelo está bien calibrado",
+        "Las victorias por tarea resisten los valores atípicos y los cambios de escala; el promedio es sensible a ambos",
+        "La cantidad de tareas completadas"
+      ],
+      "correct": 2,
+      "explanation": "El win-rate cuenta las victorias tarea por tarea. Un modelo puede tener un promedio alto gracias a una tarea fácil y aun así perder la mayoría de las comparaciones por pares."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo estima bootstrap_mean_ci el intervalo de confianza?",
+      "options": [
+        "Suponiendo una distribución normal sobre el promedio",
+        "Re muestreando los puntajes de las tareas con reemplazo, calculando el promedio de cada muestra y luego tomando los percentiles alpha/2 y 1 - alpha/2",
+        "Calculando la desviación estándar de forma analítica",
+        "Llamando a scipy.stats.bootstrap"
+      ],
+      "correct": 1,
+      "explanation": "Bootstrap de percentiles no paramétrico sobre los puntajes por tarea; sin supuestos distribucionales, sin scipy."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo el intervalo de confianza de la diferencia por pares reporta `significant`?",
+      "options": [
+        "Cuando ambos modelos tienen más de treinta tareas",
+        "Cuando el intervalo de confianza no contiene cero",
+        "Cuando los win-rates son distintos",
+        "Cuando la diferencia de promedios es mayor que 0.1"
+      ],
+      "correct": 1,
+      "explanation": "Un intervalo de confianza que excluye estrictamente el cero significa que es poco probable que la diferencia sea cero al nivel elegido; esa es la definición operativa que usa la lección."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el bootstrap por pares es apareado en lugar de independiente?",
+      "options": [
+        "El bootstrap apareado respeta que la misma tarea alimenta a ambos modelos; las diferencias se calculan tarea por tarea antes del remuestreo",
+        "El bootstrap apareado es el único que numpy admite",
+        "El bootstrap apareado se ejecuta más rápido",
+        "El bootstrap independiente es ilegal en Python"
+      ],
+      "correct": 0,
+      "explanation": "El bootstrap apareado reduce el ruido: muestreamos sobre tareas, no sobre modelos, así que la comparación se hace sobre el mismo conjunto de tareas en cada iteración."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el agregador devuelve los promedios por categoría junto con el número principal?",
+      "options": [
+        "El promedio general puede enmascarar debilidades por categoría (bueno en general, malo en código); el desglose por categoría lo deja ver",
+        "Los promedios por categoría se calculan más rápido que el promedio general",
+        "Lo exige el JSON Schema",
+        "El renderizado de Markdown lo requiere"
+      ],
+      "correct": 0,
+      "explanation": "Un modelo puede ganar en el agregado por ser aceptable en todas partes o por dominar una categoría. El desglose por categoría permite ver cuál de los dos casos es."
+    }
+  ]
+}

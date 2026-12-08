@@ -1,15 +1,27 @@
 {
   "id": "gini-best-split",
-  "title": "Gini impurity and the best split",
+  "title": "Impureza de Gini y la mejor división",
   "kind": "implement",
-  "summary": "Gini impurity and the best decision tree split over all features, with midpoint thresholds, weighted child impurity and a fixed tie rule.",
+  "summary": "Impureza de Gini y la mejor división de árbol de decisión sobre todos los atributos, con umbrales de punto medio, impureza ponderada de hijos y regla de desempate fija.",
   "difficulty": "hard",
-  "tags": ["decision-trees", "gini-impurity", "classification", "search"],
+  "tags": [
+    "decision-trees",
+    "gini-impurity",
+    "classification",
+    "search"
+  ],
   "lesson": "phases/02-ml-fundamentals/04-decision-trees",
   "cheatsheet": "classical-ml",
   "minutes": 35,
-  "entry": ["gini_impurity", "split_impurity", "best_threshold", "best_split"],
-  "collections": ["classical-ml"],
+  "entry": [
+    "gini_impurity",
+    "split_impurity",
+    "best_threshold",
+    "best_split"
+  ],
+  "collections": [
+    "classical-ml"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "feature_axis_rows": "Loops over X.shape[0], the number of rows, and not over the features.",

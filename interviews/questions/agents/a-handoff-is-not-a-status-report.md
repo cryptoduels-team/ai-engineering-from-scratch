@@ -16,53 +16,53 @@ related: [agents/seven-surfaces-one-symptom-each]
 updated: 2026-11-03
 ---
 
-At the end of each session your agent writes a paragraph that says what it did. The next session still spends its first half hour finding out where things stand. What is missing from the end-of-session artifact, and how do you produce it so that it is never skipped?
+Al final de cada sesión, tu agent escribe un párrafo que dice qué hizo. La sesión siguiente aún gasta su primera media hora descubriendo dónde están las cosas. ¿Qué le falta al artefacto de fin de sesión, y cómo lo produces para que nunca se omita?
 
-## Short answer
+## Respuesta corta
 
-The paragraph is a status report, and a handoff needs seven fields: a summary, the changed files, the commands run, the failed attempts, the open risks, the next action and a pointer to the verification and review reports. The next action is the most important field, because it makes the first step of the next session deterministic. Generate the packet from the workbench artifacts instead of asking the agent to write it, and run a cleanup check first so that the packet describes a tree the next session can trust.
+El párrafo es un reporte de estado, y un handoff necesita siete campos: un resumen, los archivos modificados, los comandos ejecutados, los intentos fallidos, los riesgos abiertos, la siguiente acción y un puntero a los reportes de verificación y revisión. La siguiente acción es el campo más importante, porque hace determinista el primer paso de la sesión siguiente. Genera el paquete desde los artefactos del workbench en vez de pedirle al agent que lo escriba, y ejecuta primero una comprobación de limpieza para que el paquete describa un árbol en el que la sesión siguiente pueda confiar.
 
-## Full answer
+## Respuesta completa
 
-### The seven fields
+### Los siete campos
 
-| Field | Question it answers |
+| Campo | Pregunta a la que responde |
 |---|---|
-| `summary` | What was done, in one paragraph |
-| `changed_files` | The diff at a glance |
-| `commands_run` | What was executed, from the feedback records |
-| `failed_attempts` | What was tried and why it did not work |
-| `open_risks` | What can hurt the next session, with a severity |
-| `next_action` | The first concrete step the next session takes |
-| `verdict_pointer` | The path to the verification and review reports |
+| `summary` | Qué se hizo, en un párrafo |
+| `changed_files` | El diff de un vistazo |
+| `commands_run` | Qué se ejecutó, según los feedback records |
+| `failed_attempts` | Qué se intentó y por qué no funcionó |
+| `open_risks` | Qué puede dañar la sesión siguiente, con su severidad |
+| `next_action` | El primer paso concreto que toma la sesión siguiente |
+| `verdict_pointer` | La ruta a los reportes de verificación y revisión |
 
-A packet with every field except `next_action` is a status report. It is useful, but the next session still has to decide what to do first.
+Un paquete con todos los campos excepto `next_action` es un reporte de estado. Es útil, pero la sesión siguiente aún tiene que decidir qué hacer primero.
 
-### Generated, not written
+### Generado, no escrito
 
-A hand-written handoff is the thing that gets skipped on a hard day. The generator reads the state file, the verification report, the review report and the feedback log, and emits the packet in two forms. `handoff.md` is for the human. `handoff.json` is for the next agent. If they disagree, the JSON wins. The agent's job is to leave the workbench in a state the generator can summarize.
+Un handoff escrito a mano es lo que se omite en un día difícil. El generador lee el state file, el reporte de verificación, el reporte de revisión y el log de feedback, y emite el paquete en dos formas. `handoff.md` es para el humano. `handoff.json` es para el agent siguiente. Si discrepan, gana el JSON. El trabajo del agent es dejar el workbench en un estado que el generador pueda resumir.
 
-### Trim the log
+### Recorta el log
 
-The feedback log can hold hundreds of records. The packet carries only the last K plus every record with a non-zero exit. The next session loads the full log if it needs it.
+El log de feedback puede contener cientos de registros. El paquete lleva solo los últimos K más cada registro con un exit distinto de cero. La sesión siguiente carga el log completo si lo necesita.
 
-### Leave a clean state
+### Deja un estado limpio
 
-A perfect packet is useless if the next session opens on a half-applied diff, a stray temp file, a wrong branch and tests that error before they run. Cleanup is its own phase, and it is a check, not a habit. The working tree is committed or stashed with a note. No temp artifacts remain. Tests are green, or red with the failure named in the open risks. The feature board matches reality. The branch is the expected one. The cleanup phase emits a list of blocking issues, and an empty list is the precondition the generator asserts before it writes.
+Un paquete perfecto no sirve de nada si la sesión siguiente abre sobre un diff aplicado a medias, un archivo temporal suelto, una rama equivocada y tests que dan error antes de correr. La limpieza es su propia fase, y es una comprobación, no un hábito. El working tree se hace commit o se stash con una nota. No quedan artefactos temporales. Los tests están verdes, o rojos con la falla nombrada en los riesgos abiertos. El tablero de features coincide con la realidad. La rama es la esperada. La fase de limpieza emite una lista de problemas bloqueantes, y una lista vacía es la precondition que el generador asserta antes de escribir.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** Why does the JSON win when the two forms disagree? Expected: the next agent loads the JSON, so the machine-readable form is the one that drives the next session.
-- **Level 2:** Which failed attempts belong in the packet? Expected: every record with a non-zero exit, with the retry chain visible, so that the next session does not repeat a known dead end.
-- **Level 2:** What is the difference between a handoff and the state file? Expected: the state file is read on every turn and holds where the agent is, while the handoff is generated once at session end and tells the next session where to start.
-- **Level 3:** Two sessions on two branches each wrote a handoff. How does the next session pick one? Expected: each packet carries a branch, a last known good commit and a status of active, superseded or archived, and only the active packet for this branch drives the session.
+- **Nivel 1:** ¿Por qué gana el JSON cuando las dos formas discrepan? Expected: el agent siguiente carga el JSON, así que la forma legible por máquina es la que conduce la sesión siguiente.
+- **Nivel 2:** ¿Qué intentos fallidos pertenecen al paquete? Expected: cada registro con un exit distinto de cero, con la cadena de reintentos visible, para que la sesión siguiente no repita un callejón sin salida conocido.
+- **Nivel 2:** ¿Cuál es la diferencia entre un handoff y el state file? Expected: el state file se lee en cada turno y guarda dónde está el agent, mientras que el handoff se genera una vez al final de la sesión y le dice a la sesión siguiente dónde empezar.
+- **Nivel 3:** Dos sesiones en dos ramas distintas escribieron un handoff cada una. ¿Cómo elige la sesión siguiente uno de ellos? Expected: cada paquete lleva una rama, un último commit bueno conocido y un status de active, superseded o archived, y solo el paquete active de esta rama conduce la sesión.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Ask the agent to write a detailed summary at the end." A written summary is skipped when the session ends badly, and it is the bad sessions that need the handoff most.
-- "The chat history is the handoff." The history is trimmed or gone, and the next session cannot replay an hour of chat in its first minute.
-- "A green verification report is enough to resume." The report proves the task state, not the tree state, and a dirty tree costs the next session its first ten minutes.
+- "Pídele al agent que escriba un resumen detallado al final." Un resumen escrito se omite cuando la sesión termina mal, y son las sesiones malas las que más necesitan el handoff.
+- "El historial del chat es el handoff." El historial se recorta o desaparece, y la sesión siguiente no puede reproducir una hora de chat en su primer minuto.
+- "Un reporte de verificación verde basta para reanudar." El reporte prueba el estado de la tarea, no el estado del árbol, y un árbol sucio le cuesta a la sesión siguiente sus primeros diez minutos.
 
-## Taught in
+## Enseñado en
 
-The [multi-session handoff lesson](../../../phases/14-agent-engineering/40-multi-session-handoff/) builds the packet out of the workbench files and adds the cleanup check.
+La [lección de handoff multi-sesión](../../../phases/14-agent-engineering/40-multi-session-handoff/) construye el paquete a partir de los archivos del workbench y agrega la comprobación de limpieza.

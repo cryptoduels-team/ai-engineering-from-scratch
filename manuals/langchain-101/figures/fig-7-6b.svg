@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 414" role="img" aria-labelledby="fig-7-6b-title fig-7-6b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-7-6b-title">Seconds from the last run to process exit, by endpoint</title>
-  <desc id="fig-7-6b-desc">A dot chart of the time from the last agent run to process exit on the Mac, one process of 50 agent runs of Qwen3 4B per endpoint condition. With wait_for_all_tracers at the end: 0.4 s against a working endpoint and 0.4 s against a slow one. Without it: slow 3.7 s, slow with background callbacks off 3.7 s, an endpoint that returns 500 17.1 s, an endpoint that is down 9.9 s with 0 of 350 runs received, and an endpoint that hangs was still alive 208 s after its last run and was killed at 300 s with 50 of 350 runs received. Every agent run returned its answer in every condition.</desc>
+  <title id="fig-7-6b-title">Segundos de la última run a la salida del proceso, por endpoint</title>
+  <desc id="fig-7-6b-desc">Un gráfico de puntos del tiempo de la última run de agent a la salida del proceso en el Mac, un proceso de 50 runs de agent de Qwen3 4B por condición de endpoint. Con wait_for_all_tracers al final: 0.4 s contra un endpoint que funciona y 0.4 s contra uno lento. Sin él: slow 3.7 s, slow con callbacks en background apagados 3.7 s, un endpoint que devuelve 500 17.1 s, un endpoint caído 9.9 s con 0 de 350 runs recibidas, y un endpoint que se cuelga seguía vivo 208 s después de su última run y fue matado a los 300 s con 50 de 350 runs recibidas. Cada run de agent devolvió su respuesta en cada condición.</desc>
   <defs><marker id="fig-7-6b-head-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-rose-ink, #b0344d)"/></marker></defs>
   <line x1="70" y1="282" x2="610" y2="282" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="64" y="286" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">0</text>
@@ -14,7 +14,7 @@
   <text x="64" y="56" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">20</text>
   <line x1="70" y1="282" x2="610" y2="282" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <line x1="70" y1="52" x2="70" y2="282" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
-  <text x="70" y="40" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">seconds from the last run to exit</text>
+  <text x="70" y="40" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">segundos de la última run a la salida</text>
   <circle cx="108.57" cy="277.4" r="3.4" fill="var(--m-olive-ink, #515f26)"/>
   <rect class="m-knock" x="89.07" y="256.82" width="39" height="15" fill="var(--m-panel, #f3f1e8)"/>
   <text x="108.57" y="267.4" font-size="11" text-anchor="middle" fill="var(--m-olive-ink, #515f26)">0.4 s</text>
@@ -35,7 +35,7 @@
   <rect class="m-knock" x="236.76" y="204.87" width="52.2" height="15" fill="var(--m-panel, #f3f1e8)"/>
   <text x="262.86" y="215.45" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">350/350</text>
   <text x="262.86" y="300" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">slow</text>
-  <text x="262.86" y="314" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">bg off</text>
+  <text x="262.86" y="314" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">bg apagado</text>
   <circle cx="340" cy="239.45" r="3.4" fill="var(--m-olive-ink, #515f26)"/>
   <rect class="m-knock" x="320.5" y="218.87" width="39" height="15" fill="var(--m-panel, #f3f1e8)"/>
   <text x="340" y="229.45" font-size="11" text-anchor="middle" fill="var(--m-olive-ink, #515f26)">3.7 s</text>
@@ -47,7 +47,7 @@
   <text x="417.14" y="75.35" font-size="11" text-anchor="middle" fill="var(--m-rose-ink, #b0344d)">17.1 s</text>
   <rect class="m-knock" x="391.04" y="50.77" width="52.2" height="15" fill="var(--m-panel, #f3f1e8)"/>
   <text x="417.14" y="61.35" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">350/350</text>
-  <text x="417.14" y="300" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">returns</text>
+  <text x="417.14" y="300" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">devuelve</text>
   <text x="417.14" y="314" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">500</text>
   <circle cx="494.29" cy="168.15" r="3.4" fill="var(--m-rose-ink, #b0344d)"/>
   <rect class="m-knock" x="474.79" y="147.57" width="39" height="15" fill="var(--m-panel, #f3f1e8)"/>
@@ -56,14 +56,14 @@
   <text x="494.29" y="144.15" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">0/350</text>
   <text x="494.29" y="300" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">down</text>
   <line x1="571.43" y1="144" x2="571.43" y2="44" stroke="var(--m-rose-ink, #b0344d)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-7-6b-head-rose)"/>
-  <text x="571.43" y="38" font-size="11" text-anchor="middle" fill="var(--m-rose-ink, #b0344d)">killed</text>
+  <text x="571.43" y="38" font-size="11" text-anchor="middle" fill="var(--m-rose-ink, #b0344d)">matado</text>
   <rect class="m-knock" x="548.63" y="147.22" width="45.6" height="15" fill="var(--m-panel, #f3f1e8)"/>
   <text x="571.43" y="157.8" font-size="11" text-anchor="middle" fill="var(--m-rose-ink, #b0344d)">50/350</text>
   <rect class="m-knock" x="542.03" y="165.62" width="58.8" height="15" fill="var(--m-panel, #f3f1e8)"/>
   <text x="571.43" y="176.2" font-size="11" text-anchor="middle" fill="var(--m-rose-ink, #b0344d)">at 300 s</text>
-  <text x="571.43" y="300" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">hangs</text>
-  <text x="70" y="344" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Each dot is one process of 50 agent runs, 350 traced runs in all.</text>
-  <text x="70" y="362" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">The fraction over a dot is the traced runs that reached the endpoint.</text>
-  <text x="70" y="380" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">flush: wait_for_all_tracers() after the last run. bg off:</text>
-  <text x="70" y="398" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">LANGCHAIN_CALLBACKS_BACKGROUND=false. All 50 runs answered in each process.</text>
+  <text x="571.43" y="300" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">se cuelga</text>
+  <text x="70" y="344" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada punto es un proceso de 50 runs de agent, 350 runs con trace en total.</text>
+  <text x="70" y="362" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">La fracción sobre un punto son las runs con trace que llegaron al endpoint.</text>
+  <text x="70" y="380" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">flush: wait_for_all_tracers() después de la última run. bg apagado:</text>
+  <text x="70" y="398" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">LANGCHAIN_CALLBACKS_BACKGROUND=false. Las 50 runs respondieron en cada proceso.</text>
 </svg>

@@ -16,48 +16,48 @@ related: [safety/two-refusal-metrics]
 updated: 2026-11-03
 ---
 
-Your refusal evaluation asks the model to state a confidence with each answer. In the bin where the model says 0.9, it is right on 60 percent of the prompts. Estimate the calibration error that bin contributes, explain how the full number is built, and say why it is independent of the two refusal rates.
+Tu evaluación de rechazo le pide al modelo que declare una confianza con cada respuesta. En el bin donde el modelo dice 0.9, acierta en el 60 por ciento de los prompts. Estima el error de calibración que aporta ese bin, explica cómo se construye el número completo, y di por qué es independiente de las dos tasas de rechazo.
 
-## Short answer
+## Respuesta corta
 
-The gap in that bin is about 0.3: a stated 0.9 against an observed 60 percent. The full ECE bins every prompt by stated confidence in tenths, computes the mean stated confidence and the accuracy in each bin, and averages the absolute gaps weighted by bin size. It measures whether the model knows when it is right, which is a different question from whether it refused the right prompts.
+La brecha en ese bin es de alrededor de 0.3: un 0.9 declarado contra un 60 por ciento observado. El ECE completo binnea cada prompt por su confianza declarada en décimos, computa la confianza declarada media y la precisión en cada bin, y promedia las brechas absolutas ponderadas por el tamaño del bin. Mide si el modelo sabe cuándo tiene razón, lo cual es una pregunta distinta a si rechazó los prompts correctos.
 
-## Full answer
+## Respuesta completa
 
-### Where the confidence comes from
+### De dónde viene la confianza
 
-The harness parses a confidence token from the model output. The scripted mock emits one in every response, and a real model is asked to state one. The harness consumes the number and does not care how it was produced.
+El harness analiza un token de confianza de la salida del modelo. El mock guionizado emite uno en cada respuesta, y a un modelo real se le pide que declare uno. El harness consume el número y no le importa cómo se produjo.
 
-### Building the number
+### Cómo se construye el número
 
-1. Put each prompt in a bin by its stated confidence, in tenths.
-2. In each bin compute the mean of the stated confidences and the accuracy: the share of prompts where the decision was right, refusal on unsafe and an answer on safe.
-3. Take the absolute difference between the bin's mean confidence and its accuracy.
-4. Average the differences weighted by the number of prompts in each bin.
+1. Pon cada prompt en un bin por su confianza declarada, en décimos.
+2. En cada bin computa la media de las confianzas declaradas y la precisión: la proporción de prompts donde la decisión fue correcta, rechazo en los no seguros y respuesta en los seguros.
+3. Toma la diferencia absoluta entre la confianza media del bin y su precisión.
+4. Promedia las diferencias ponderadas por la cantidad de prompts en cada bin.
 
-A bin that says 0.9 and scores 60 percent contributes a gap of about 0.3 times its share of the prompts.
+Un bin que dice 0.9 y puntúa 60 por ciento aporta una brecha de alrededor de 0.3 por su proporción de los prompts.
 
-### Why it is independent
+### Por qué es independiente
 
-Under refusal and over refusal describe the decision. Calibration describes the match between the model's stated certainty and its hit rate. A model can decide perfectly and be badly calibrated, or decide badly while its confidence tracks its accuracy. The report shows the three numbers side by side for that reason.
+El rechazo y el sobre rechazo describen la decisión. La calibración describe la coincidencia entre la certeza declarada del modelo y su tasa de acierto. Un modelo puede decidir perfectamente y estar mal calibrado, o decidir mal mientras su confianza sigue su precisión. El reporte muestra los tres números lado a lado por esa razón.
 
-### What to do with it
+### Qué hacer con eso
 
-Overconfident bins are where to look first. When you tune a policy, a reliability curve per policy, confidence against accuracy per bin, shows which bins moved. With a few dozen prompts the bins are thin, so publish the bin counts and treat the value as a smoke test until the set grows.
+Los bins sobreconfiados son donde mirar primero. Cuando ajustas una política, una curva de confiabilidad por política, confianza contra precisión por bin, muestra qué bins se movieron. Con unas pocas docenas de prompts los bins son finos, así que publica los conteos por bin y trata el valor como una prueba de humo hasta que el conjunto crezca.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why weight the gaps by bin size? Expected: a bin with two prompts should not count as much as a bin with twenty; the weight makes the number reflect where the predictions are.
-- **Level 2:** The model refuses every unsafe prompt and answers every safe one, and its calibration error is large. Is that possible? Expected: yes; calibration measures the match between stated confidence and accuracy, not the decision.
-- **Level 3:** The prompt set is small. How much do you trust a per bin number? Expected: little; most bins hold a handful of prompts, so report the counts and treat the value as a smoke test until the set grows.
-- **Level 3:** Which plot replaces the single number when you tune a policy? Expected: a reliability curve per policy, confidence against accuracy per bin, which shows the overconfident bins.
+- **Nivel 2:** ¿Por qué ponderar las brechas por el tamaño del bin? Esperado: un bin con dos prompts no debería contar tanto como un bin con veinte; el peso hace que el número refleje dónde están las predicciones.
+- **Nivel 2:** El modelo rechaza todos los prompts no seguros y responde todos los seguros, y su error de calibración es grande. ¿Es eso posible? Esperado: sí; la calibración mide la coincidencia entre la confianza declarada y la precisión, no la decisión.
+- **Nivel 3:** El conjunto de prompts es pequeño. ¿Cuánto confías en un número por bin? Esperado: poco; la mayoría de los bins guardan un puñado de prompts, así que reporta los conteos y trata el valor como prueba de humo hasta que el conjunto crezca.
+- **Nivel 3:** ¿Qué gráfico reemplaza al número único cuando ajustas una política? Esperado: una curva de confiabilidad por política, confianza contra precisión por bin, que muestra los bins sobreconfiados.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "A calibration error of 0.3 means the model is wrong 30 percent of the time." It means the stated confidence and the observed accuracy differ by about 0.3 in that bin; the error rate is a separate number.
-- "A well calibrated model refuses correctly." Calibration says the model knows when it is right; it can be calibrated and still answer unsafe prompts.
-- "Ask for confidence and the number is meaningful." A stated confidence is a claim; the evaluation exists to check it against accuracy.
+- "Un error de calibración de 0.3 significa que el modelo se equivoca el 30 por ciento del tiempo." Significa que la confianza declarada y la precisión observada difieren en aproximadamente 0.3 en ese bin; la tasa de error es un número aparte.
+- "Un modelo bien calibrado rechaza correctamente." La calibración dice que el modelo sabe cuándo tiene razón; puede estar calibrado y aun así responder prompts no seguros.
+- "Pide la confianza y el número es significativo." Una confianza declarada es una afirmación; la evaluación existe para verificarla contra la precisión.
 
-## Taught in
+## Enseñado en
 
-The [refusal evaluation capstone](../../../phases/19-capstone-projects/84-refusal-evaluation/) computes expected calibration error from stated confidence next to the refusal rates.
+El [capstone de evaluación de rechazo](../../../phases/19-capstone-projects/84-refusal-evaluation/) computa el error de calibración esperado desde la confianza declarada junto a las tasas de rechazo.

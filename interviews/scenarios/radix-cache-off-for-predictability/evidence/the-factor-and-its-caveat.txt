@@ -1,8 +1,8 @@
-title: the SGLang table on the L4 by shared length, with the clock caveat
+title: la tabla de SGLang en la L4 por longitud compartida, con la advertencia del clock
 source: manuals/sglang-101/sections/3-3-radixcache.md
 lines: 86-94
 lang: text
-note: The two paragraphs under the table bound the factor.
+note: Los dos párrafos bajo la tabla acotan el factor.
 ---
 | Shared prompt | Median TTFT, cache on | Median TTFT, cache off | Output tok/s, cache on | Output tok/s, cache off |
 |---|---|---|---|---|

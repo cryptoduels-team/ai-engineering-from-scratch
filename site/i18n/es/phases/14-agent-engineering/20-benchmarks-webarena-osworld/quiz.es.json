@@ -1,0 +1,90 @@
+{
+  "lesson": "20-benchmarks-webarena-osworld",
+  "title": "Benchmarks: WebArena and OSWorld",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué WebArena aloja por su cuenta sus cuatro aplicaciones objetivo?",
+      "options": [
+        "Para evitar TLS",
+        "Para fijar versiones reproducibles y que la evaluación se base en la ejecución y no sea inestable",
+        "Para ahorrar dinero",
+        "Para ejecutarlas en GPUs"
+      ],
+      "correct": 1,
+      "explanation": "Las aplicaciones autoalojadas con versiones fijadas hacen que la evaluación basada en la ejecución sea confiable y comparable a lo largo del tiempo."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué OSWorld usa capturas de pantalla reales del sistema operativo en lugar de APIs de accesibilidad?",
+      "options": [
+        "Las capturas de pantalla cuestan menos",
+        "Las APIs de accesibilidad filtran PII",
+        "Las APIs de accesibilidad son demasiado rápidas",
+        "Las capturas de pantalla obligan al agente a hacer un grounding real de la GUI en 1920x1080, lo que coincide con las restricciones de producción"
+      ],
+      "correct": 3,
+      "explanation": "La evaluación basada en capturas de pantalla obliga a un grounding de píxel a elemento, que es la restricción real de producción."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles son los dos modos de falla principales que revela OSWorld?",
+      "options": [
+        "Latencia y ancho de banda",
+        "Alucinación y rechazo",
+        "Deriva de embeddings y fuga de tokens",
+        "Grounding de la GUI y conocimiento operativo"
+      ],
+      "correct": 3,
+      "explanation": "El grounding (de píxel a elemento) y el conocimiento operativo (menús, atajos) son los bloqueos más destacados."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué agrega OSWorld-Human además del benchmark base?",
+      "options": [
+        "Trayectorias doradas de acciones curadas manualmente que revelan una brecha de ineficiencia de 1.4 a 2.7x en los pasos del agente",
+        "Una resolución de pantalla mayor",
+        "Más tareas",
+        "Un nuevo sistema operativo"
+      ],
+      "correct": 0,
+      "explanation": "Las trayectorias doradas hacen medible la eficiencia de la trayectoria, no solo la tasa de éxito."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué cifra reportada al momento del lanzamiento cita la lección para WebArena?",
+      "options": [
+        "El mejor agente en 50% con humanos en 50%",
+        "El mejor agente en 0% en todos los casos",
+        "El mejor agente en 99% con humanos en 100%",
+        "El mejor agente con GPT-4: 14.41% de éxito frente a 78.24% de los humanos"
+      ],
+      "correct": 3,
+      "explanation": "La diferencia entre 14.41% y 78.24% es la cifra de lanzamiento de WebArena."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué advierte la lección que ocurre con la evaluación basada solo en capturas de pantalla cuando el agente usa APIs del DOM o de accesibilidad?",
+      "options": [
+        "No cambia nada",
+        "Las pruebas pasan sin esfuerzo",
+        "Superas el límite de solicitudes",
+        "Te pierdes el desafío de grounding que OSWorld está diseñado para medir"
+      ],
+      "correct": 3,
+      "explanation": "Evaluar a un agente basado en APIs de accesibilidad con benchmarks de solo capturas de pantalla omite la prueba de grounding."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué ignorar la longitud de la trayectoria es un fallo de benchmarking?",
+      "options": [
+        "La longitud es la única métrica que importa",
+        "Oculta el costo y la ineficiencia que la tasa de éxito por sí sola no detecta (la brecha de 1.4-2.7x que revela OSWorld-Human)",
+        "Las trayectorias no son medibles",
+        "La longitud de la trayectoria siempre coincide con la de referencia"
+      ],
+      "correct": 1,
+      "explanation": "Dos agentes con 60% de éxito pueden diferir de 2 a 3x en número de pasos; el costo y la eficiencia solo se hacen visibles si mides la longitud de la trayectoria."
+    }
+  ]
+}

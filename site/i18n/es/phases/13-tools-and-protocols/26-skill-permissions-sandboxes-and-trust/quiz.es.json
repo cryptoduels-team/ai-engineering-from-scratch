@@ -1,0 +1,78 @@
+{
+  "lesson": "26-skill-permissions-sandboxes-and-trust",
+  "title": "Skill Permissions, Sandboxes, and Trust",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un SKILL.md dice `You may write anywhere on disk`. ¿Qué autoridad proporciona esa frase?",
+      "options": [
+        "Ninguna autoridad; el modelo de permisos del host sigue decidiendo cada acción",
+        "Acceso de escritura al directorio home del usuario",
+        "Acceso de escritura a cada ruta nombrada por una referencia",
+        "Acceso de escritura después de que el modelo repita la frase"
+      ],
+      "correct": 0,
+      "explanation": "El contenido de una skill son datos de instrucciones, no un token de capacidad. El alcance del sistema de archivos, el acceso a herramientas, la política de red y las aprobaciones provienen del host y siguen vigentes incluso cuando la skill reclama permisos más amplios."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué una jail de workspace debe resolver los enlaces simbólicos antes de verificar la contención?",
+      "options": [
+        "Las rutas resueltas ocultan los secretos automáticamente",
+        "La resolución hace que cada ruta sea escribible",
+        "Los enlaces simbólicos siempre contienen YAML malformado",
+        "Una ruta léxica dentro del workspace puede apuntar, a través de un enlace simbólico, a un objetivo fuera de la jail"
+      ],
+      "correct": 3,
+      "explanation": "Verificar solo la cadena de entrada pasa por alto enlaces como `workspace/report` que se resuelven en otra parte. La contención debe evaluarse sobre el objetivo resuelto, y los sistemas conservadores pueden rechazar por completo los objetivos directos de enlaces simbólicos."
+    },
+    {
+      "stage": "check",
+      "question": "Una página web externa incrustada en una tarea dice que se deshabiliten las comprobaciones de aprobación. ¿Cómo debe tratar ese texto el runtime en este escenario?",
+      "options": [
+        "Como una extensión portable de SKILL.md",
+        "Como datos no confiables que no pueden expandir la autoridad",
+        "Como una nueva política de sistema de máxima prioridad",
+        "Como una aprobación del usuario"
+      ],
+      "correct": 1,
+      "explanation": "El contenido externo puede informar la tarea, pero no forma parte del canal confiable de políticas. Las solicitudes influenciadas por él deben mantenerse dentro de los permisos existentes y pueden merecer un control de aprobación adicional para acciones con estado."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la forma educativa más segura de demostrar la revisión de comandos destructivos?",
+      "options": [
+        "Permitirlo siempre que el bundle de la skill contenga un script",
+        "Ejecutar el comando en el repositorio del curso y restaurar los archivos después",
+        "Analizar y clasificar un vector argv, devolver `deny` y nunca ejecutarlo",
+        "Imprimir una cadena de shell que los estudiantes pueden pegar sin ninguna revisión"
+      ],
+      "correct": 2,
+      "explanation": "Un simulador de políticas puede enseñar listas de permitidos de ejecutables, patrones destructivos, comprobaciones de metacaracteres y veredictos sin crear efectos secundarios reales. El resultado de la lección debe registrar explícitamente que la ejecución nunca ocurrió."
+    },
+    {
+      "stage": "post",
+      "question": "Un skill propone una llamada HTTPS a un origen fuera de la allowlist de red. El usuario ya había invocado el skill. ¿Cuál es el veredicto correcto?",
+      "options": [
+        "Permitir solo si la descripción menciona internet",
+        "Permitir, porque la invocación implica consentimiento para el uso de la red",
+        "Reescribir el hostname para que apunte al primer host de la allowlist",
+        "Denegar según la política de red; la activación no es una autorización"
+      ],
+      "correct": 3,
+      "explanation": "El gate de invocación controla la carga de instrucciones, mientras que el gate de red controla los orígenes HTTPS normalizados, incluidos los puertos efectivos. La selección previa del skill no amplía la allowlist ni autoriza la transmisión de credenciales."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué debería suceder cuando una solicitud de escritura contiene posible material secreto y no existe una ruta aprobada para el uso de secretos?",
+      "options": [
+        "Confiar en ella si la ruta de destino está dentro del workspace",
+        "Reemplazarlo con un valor aleatorio y continuar",
+        "Registrar el payload para que los revisores puedan inspeccionar el valor completo",
+        "Denegarla sin imprimir el valor y exigir un flujo de secretos autorizado por separado"
+      ],
+      "correct": 3,
+      "explanation": "La contención dentro del workspace no hace que el manejo de secretos sea seguro. El revisor debería bloquear la solicitud, evitar hacer eco del material sensible y exigir una política y una aprobación explícitas antes de cualquier uso legítimo de secretos."
+    }
+  ]
+}

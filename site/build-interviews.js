@@ -21,9 +21,13 @@ const FONT_LINK = 'https://fonts.googleapis.com/css2?family=VT323&family=Source+
 const THEME_SCRIPT = "(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('theme')||'';}catch(_){}r.setAttribute('data-theme',s||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));function i(){var e=document.getElementById('themeIcon');if(e)e.textContent=r.getAttribute('data-theme')==='light'?'N':'D';}document.addEventListener('DOMContentLoaded',function(){i();var b=document.getElementById('themeToggle');if(b)b.addEventListener('click',function(){var n=r.getAttribute('data-theme')==='light'?'dark':'light';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n);}catch(_){}i();});});})();";
 const HEAD_ASSETS = '<link rel="stylesheet" href="/style.css">\n<link rel="stylesheet" href="/code.css">\n<link rel="stylesheet" href="/interviews.css">';
 const BODY_ASSETS = '<script src="/header.js" defer></script>\n<script src="/code-copy.js" defer></script>\n<script src="/interviews.js" defer></script>';
-const FOOTER_LINKS = [['/interviews', 'Interviews'], ['/practice', 'Practice'], ['/cheatsheets', 'Cheat Sheets'], ['/manuals', 'Manuals'], ['/catalog', 'Catalog'], ['/roadmap', 'Roadmap'], ['/glossary', 'Glossary'], ['/about', 'About']];
+const FOOTER_LINKS = [['/interviews', 'Entrevistas'], ['/practice', 'Práctica'], ['/cheatsheets', 'Hojas de referencia'], ['/manuals', 'Manuales'], ['/catalog', 'Catálogo'], ['/roadmap', 'Hoja de ruta'], ['/glossary', 'Glosario'], ['/about', 'Acerca de']];
 const ROUND_LABELS = { screen: 'Screen', coding: 'Coding', 'take-home': 'Take-home', 'system-design': 'System design', 'design-review': 'Design review', debugging: 'Debugging', 'ml-depth': 'ML depth', 'ml-breadth': 'ML breadth', behavioral: 'Behavioral', customer: 'Customer' };
 const { KIND_LABELS, LEVELS, SCENARIO_CARD } = bankLib;
+// Fork nativo ES: etiquetas de display en español; las de scripts/interviews/validate.js
+// alimentan los README EN del banco y no se tocan.
+const KIND_LABELS_ES = { concept: 'Concepto', tradeoff: 'Trade-off', design: 'Diseño', 'debug': 'Debug', 'code-reading': 'Lectura de código', estimate: 'Estimación', 'take-home': 'Ejercicio para casa', 'incident': 'Incidente' };
+const LEVELS_ES = { 1: 'Filtro', 2: 'Trabajo diario', 3: 'Senior', 4: 'Staff' };
 const LEVEL_KEYS = [1, 2, 3, 4];
 
 function escapeHtml(value) {
@@ -111,12 +115,12 @@ function levelChip(level) {
 }
 
 function kindChip(kind) {
-  return `<span class="iv-kind">${escapeHtml(KIND_LABELS[kind])}</span>`;
+  return `<span class="iv-kind">${escapeHtml(KIND_LABELS_ES[kind] || KIND_LABELS[kind])}</span>`;
 }
 
 function footer() {
   const links = FOOTER_LINKS.map(([href, label]) => `<a href="${href}">${escapeHtml(label)}</a>`).join('');
-  return `<footer class="iv-site-foot"><nav class="footer-links" aria-label="Site">${links}</nav><p>Every answer links to the lesson or the manual section that teaches it. Every number comes from a file in the repository.</p></footer>`;
+  return `<footer class="iv-site-foot"><nav class="footer-links" aria-label="Site">${links}</nav><p>Cada respuesta enlaza con la lección o sección de manual que la enseña. Cada número viene de un archivo del repositorio.</p></footer>`;
 }
 
 function shell({ title, description, href, main, jsonLd, type = 'article' }, assets) {
@@ -124,7 +128,7 @@ function shell({ title, description, href, main, jsonLd, type = 'article' }, ass
   const image = `${ORIGIN}/og/${CARD}.png`;
   const ld = jsonLd ? `\n<script type="application/ld+json">${jsonForHtml(jsonLd)}</script>` : '';
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -180,7 +184,7 @@ function itemHref(item) {
 }
 
 function itemSearch(item, card) {
-  return [item.data.title, item.data.tags.join(' '), card.title, KIND_LABELS[item.data.kind]].join(' ').toLowerCase();
+  return [item.data.title, item.data.tags.join(' '), card.title, KIND_LABELS[item.data.kind], KIND_LABELS_ES[item.data.kind] || ''].join(' ').toLowerCase();
 }
 
 function itemRow(item, built, showCard) {
@@ -197,7 +201,7 @@ function cardTile(card, built) {
   const count = items.length;
   const name = count ? `<a href="${BASE}/${card.id}">${escapeHtml(card.title)}</a>` : escapeHtml(card.title);
   const state = count ? `${count} ${count === 1 ? 'item' : 'items'}` : 'Coming soon';
-  return `<li class="iv-card${count ? '' : ' iv-card-empty'}" data-card="${card.id}" data-group="${card.group}" data-roles="${escapeHtml(roles)}" data-search="${escapeHtml(search)}"><div class="iv-card-top"><span class="iv-kicker">${escapeHtml(group.title)}</span><span class="iv-card-count">${state}</span></div><h3 class="iv-card-name">${name}</h3><p class="iv-card-sum">${escapeHtml(card.summary)}</p>${levelMix(items)}<div class="iv-card-foot"><span class="iv-plan"><span class="iv-plan-bar" aria-hidden="true"><span style="width:${Math.min(100, Math.round((count / card.planned) * 100))}%"></span></span>${count} of ${card.planned} planned</span></div></li>`;
+  return `<li class="iv-card${count ? '' : ' iv-card-empty'}" data-card="${card.id}" data-group="${card.group}" data-roles="${escapeHtml(roles)}" data-search="${escapeHtml(search)}"><div class="iv-card-top"><span class="iv-kicker">${escapeHtml(group.title)}</span><span class="iv-card-count">${state}</span></div><h3 class="iv-card-name">${name}</h3><p class="iv-card-sum">${escapeHtml(card.summary)}</p>${levelMix(items)}<div class="iv-card-foot"><span class="iv-plan"><span class="iv-plan-bar" aria-hidden="true"><span style="width:${Math.min(100, Math.round((count / card.planned) * 100))}%"></span></span>${count} de ${card.planned} planeadas</span></div></li>`;
 }
 
 function roleChips(built) {
@@ -213,35 +217,35 @@ function levelChips() {
 function indexMain(built) {
   const total = built.items.length;
   const stats = [[String(built.questions.length), built.questions.length === 1 ? 'question' : 'questions'], [String(built.scenarios.length), built.scenarios.length === 1 ? 'scenario' : 'scenarios'], [String(built.cards.length), 'cards'], [String(built.roles.length), 'role views']];
-  const head = `<header class="iv-hero"><div class="iv-hero-copy"><p class="iv-kicker">AI Engineering from Scratch</p><h1>Interviews</h1><p class="iv-lede">Questions and measured incidents for AI engineering interviews. Try each question first, then open the answer. Every answer links to the lesson that teaches it, and every number comes from a run that you can read in the repository.</p></div><dl class="iv-stats">${stats.map(([value, label]) => `<div><dt>${escapeHtml(label)}</dt><dd>${value}</dd></div>`).join('')}</dl></header>`;
-  const controls = `<form class="iv-controls" role="search" data-filters onsubmit="return false"><label class="iv-search"><span class="iv-visually-hidden">Search the bank</span><input type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search: prefix cache, goodput, kv pool"></label>${levelChips()}${roleChips(built)}<p class="iv-count" aria-live="polite" data-count>${total} items in ${built.cards.length} cards</p></form>`;
+  const head = `<header class="iv-hero"><div class="iv-hero-copy"><p class="iv-kicker">AI Engineering from Scratch</p><h1>Entrevistas</h1><p class="iv-lede">Preguntas e incidentes medidos para entrevistas de ingeniería de IA. Resuelve cada pregunta primero y después abre la respuesta. Cada respuesta enlaza con la lección que la enseña, y cada número viene de una corrida que puedes leer en el repositorio.</p></div><dl class="iv-stats">${stats.map(([value, label]) => `<div><dt>${escapeHtml(label)}</dt><dd>${value}</dd></div>`).join('')}</dl></header>`;
+  const controls = `<form class="iv-controls" role="search" data-filters onsubmit="return false"><label class="iv-search"><span class="iv-visually-hidden">Busca en el banco</span><input type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Busca: prefix cache, goodput, kv pool"></label>${levelChips()}${roleChips(built)}<p class="iv-count" aria-live="polite" data-count>${total} entradas en ${built.cards.length} cartas</p></form>`;
   const groups = built.groups.map(group => {
     const cards = built.cards.filter(card => card.group === group.id);
     return `<section class="iv-group" data-group-section="${group.id}" data-group="${group.id}" aria-labelledby="g-${group.id}"><div class="iv-group-head"><h2 id="g-${group.id}">${escapeHtml(group.title)}</h2><p>${escapeHtml(group.summary)}</p></div><ul class="iv-grid">${cards.map(card => cardTile(card, built)).join('')}</ul></section>`;
   }).join('');
-  const list = `<section class="iv-all" aria-labelledby="all-items"><div class="iv-group-head"><h2 id="all-items">All items</h2><p>Each item has a prompt, a short answer, a full answer, follow-ups and the wrong answers that interviewers hear most.</p></div><ol class="iv-list" data-list>${built.items.map(item => itemRow(item, built, true)).join('')}</ol><p class="iv-empty" data-empty hidden>No item matches these filters.</p></section>`;
-  const how = `<section class="iv-how" aria-labelledby="how"><h2 id="how">How to use the bank</h2><ol><li>Read the prompt and answer it aloud or on paper before you open anything.</li><li>Open the short answer, then the full answer. Compare the reasoning, not only the result.</li><li>Answer the follow-ups one at a time. They rise in level.</li><li>Read the wrong answers. Each one is a mistake that sounds right.</li><li>In a scenario, read the evidence one listing at a time and commit to a cause before you open the resolution.</li></ol><p>To practise with a coding agent, clone the repository: the files are in <a href="${REPO}/tree/main/interviews">interviews/</a>.</p></section>`;
+  const list = `<section class="iv-all" aria-labelledby="all-items"><div class="iv-group-head"><h2 id="all-items">Todas las entradas</h2><p>Cada entrada tiene una pregunta, una respuesta corta, una completa, seguimientos y las respuestas equivocadas que más se escuchan en entrevistas.</p></div><ol class="iv-list" data-list>${built.items.map(item => itemRow(item, built, true)).join('')}</ol><p class="iv-empty" data-empty hidden>Ninguna entrada coincide con estos filtros.</p></section>`;
+  const how = `<section class="iv-how" aria-labelledby="how"><h2 id="how">Cómo usar el banco</h2><ol><li>Lee la pregunta y respóndela en voz alta o por escrito antes de abrir cualquier respuesta.</li><li>Abre la respuesta corta y después la completa. Compara el razonamiento, no solo el resultado.</li><li>Responde las preguntas de seguimiento de una en una. Suben de nivel.</li><li>Lee las respuestas equivocadas. Cada una es un error que suena convincente.</li><li>En un escenario, lee la evidencia de un listado a la vez y comprométete con una causa antes de abrir la resolución.</li></ol><p>Para practicar con un agente de programación, clona el repositorio: los archivos están en <a href="${REPO}/tree/main/interviews">interviews/</a>.</p></section>`;
   return `<main id="main" class="iv-page iv-index" data-interviews-index>${head}${controls}<div data-groups>${groups}</div>${list}${how}</main>`;
 }
 
 function sourceLinks(card, root) {
   const lessons = card.lessons.map(lesson => `<li><a href="${siteUrl(lesson)}">${escapeHtml(bankLib.lessonTitle(root, lesson).replace(/\s+[\u2013\u2014-]\s+.*$/, '') || lesson)}</a></li>`).join('');
   const manuals = card.manuals.map(id => `<li><a href="/manual-${id}">${escapeHtml(JSON.parse(fs.readFileSync(path.join(root, 'manuals', id, 'manual.json'), 'utf8')).title)}</a></li>`).join('');
-  return `<section class="iv-sources" aria-labelledby="sources"><h2 id="sources">Taught in</h2><p>The answers on this card come from these lessons${manuals ? ' and manuals' : ''}.</p>${manuals ? `<ul class="iv-source-manuals">${manuals}</ul>` : ''}<ul class="iv-source-list">${lessons}</ul></section>`;
+  return `<section class="iv-sources" aria-labelledby="sources"><h2 id="sources">Dónde se enseña</h2><p>Las respuestas de esta tarjeta salen de estas lecciones${manuals ? ' y manuales' : ''}.</p>${manuals ? `<ul class="iv-source-manuals">${manuals}</ul>` : ''}<ul class="iv-source-list">${lessons}</ul></section>`;
 }
 
 function cardMain(card, built) {
   const group = built.groupMap.get(card.group);
   const items = built.byCard.get(card.id);
   const roles = built.roles.filter(role => role.cards.includes(card.id)).map(role => `<span class="iv-role">${escapeHtml(role.title)}</span>`).join('');
-  const head = `<header class="iv-card-head" data-group="${card.group}">${crumbs([[BASE, 'Interviews'], [`${BASE}/${card.id}`, card.title]])}<p class="iv-kicker">${escapeHtml(group.title)}</p><h1>${escapeHtml(card.title)}</h1><p class="iv-lede">${escapeHtml(card.summary)}</p><div class="iv-card-facts"><span>${items.length} of ${card.planned} planned</span>${levelMix(items)}</div><p class="iv-roles"><span class="iv-roles-label">Roles</span>${roles}</p></header>`;
+  const head = `<header class="iv-card-head" data-group="${card.group}">${crumbs([[BASE, 'Entrevistas'], [`${BASE}/${card.id}`, card.title]])}<p class="iv-kicker">${escapeHtml(group.title)}</p><h1>${escapeHtml(card.title)}</h1><p class="iv-lede">${escapeHtml(card.summary)}</p><div class="iv-card-facts"><span>${items.length} de ${card.planned} planeadas</span>${levelMix(items)}</div><p class="iv-roles"><span class="iv-roles-label">Roles</span>${roles}</p></header>`;
   const controls = `<form class="iv-controls iv-controls-slim" data-filters onsubmit="return false">${levelChips()}<p class="iv-count" aria-live="polite" data-count>${items.length} items</p></form>`;
   const list = `<ol class="iv-list" data-list>${items.map(item => itemRow(item, built, false)).join('')}</ol><p class="iv-empty" data-empty hidden>No item matches this level.</p>`;
   return `<main id="main" class="iv-page iv-card-page" data-interviews-card="${card.id}">${head}${controls}${list}${sourceLinks(card, built.root)}</main>`;
 }
 
 function followUpHtml(item, root) {
-  return `<ol class="iv-follow">${item.followUps.map(entry => `<li data-level="${entry.level}"><p class="iv-follow-q">${levelChip(entry.level)}<span>${inline(entry.question, item.file, root)}</span></p><details class="iv-answer iv-answer-small"><summary>Show expected answer</summary><div class="iv-answer-body"><p>${inline(entry.expected, item.file, root)}</p></div></details></li>`).join('')}</ol>`;
+  return `<ol class="iv-follow">${item.followUps.map(entry => `<li data-level="${entry.level}"><p class="iv-follow-q">${levelChip(entry.level)}<span>${inline(entry.question, item.file, root)}</span></p><details class="iv-answer iv-answer-small"><summary>Mostrar la respuesta esperada</summary><div class="iv-answer-body"><p>${inline(entry.expected, item.file, root)}</p></div></details></li>`).join('')}</ol>`;
 }
 
 function wrongHtml(entries, item, root) {
@@ -260,9 +264,9 @@ function relatedHtml(item, built) {
     const target = built.items.find(entry => entry.card === cardId && entry.id === id);
     if (target) links.push(`<li><a href="${itemHref(target)}">${escapeHtml(target.data.title)}</a></li>`);
   }
-  for (const id of item.data.practice) links.push(`<li><a href="/practice/${id}">Practice task: ${escapeHtml(id.replace(/-/g, ' '))}</a></li>`);
-  for (const id of item.data.cheatsheet) links.push(`<li><a href="/cheatsheets/${id}">Cheat sheet: ${escapeHtml(id.replace(/-/g, ' '))}</a></li>`);
-  return links.length ? `<section class="iv-related" aria-labelledby="related"><h2 id="related">Related</h2><ul>${links.join('')}</ul></section>` : '';
+  for (const id of item.data.practice) links.push(`<li><a href="/practice/${id}">Tarea de práctica: ${escapeHtml(id.replace(/-/g, ' '))}</a></li>`);
+  for (const id of item.data.cheatsheet) links.push(`<li><a href="/cheatsheets/${id}">Hoja de referencia: ${escapeHtml(id.replace(/-/g, ' '))}</a></li>`);
+  return links.length ? `<section class="iv-related" aria-labelledby="related"><h2 id="related">Relacionados</h2><ul>${links.join('')}</ul></section>` : '';
 }
 
 function pager(item, built) {
@@ -271,7 +275,7 @@ function pager(item, built) {
   const previous = list[index - 1];
   const next = list[index + 1];
   const card = built.cardMap.get(item.card);
-  return `<nav class="iv-pager" aria-label="More on this card">${previous ? `<a href="${itemHref(previous)}" rel="prev"><span>Previous</span>${escapeHtml(previous.data.title)}</a>` : '<span></span>'}<a class="iv-pager-up" href="${BASE}/${card.id}"><span>Card</span>${escapeHtml(card.title)}</a>${next ? `<a href="${itemHref(next)}" rel="next"><span>Next</span>${escapeHtml(next.data.title)}</a>` : '<span></span>'}</nav>`;
+  return `<nav class="iv-pager" aria-label="Más de esta carta">${previous ? `<a href="${itemHref(previous)}" rel="prev"><span>Anterior</span>${escapeHtml(previous.data.title)}</a>` : '<span></span>'}<a class="iv-pager-up" href="${BASE}/${card.id}"><span>Carta</span>${escapeHtml(card.title)}</a>${next ? `<a href="${itemHref(next)}" rel="next"><span>Siguiente</span>${escapeHtml(next.data.title)}</a>` : '<span></span>'}</nav>`;
 }
 
 function rolesLine(item, built) {
@@ -283,12 +287,12 @@ function questionMain(item, built) {
   const root = built.root;
   const card = built.cardMap.get(item.card);
   const s = item.sections;
-  const head = `<header class="iv-q-head" data-group="${card.group}">${crumbs([[BASE, 'Interviews'], [`${BASE}/${card.id}`, card.title], [itemHref(item), item.data.title]])}<h1>${escapeHtml(item.data.title)}</h1>${metaRow(item)}${rolesLine(item, built)}</header>`;
-  const prompt = `<section class="iv-prompt" aria-labelledby="prompt"><h2 id="prompt" class="iv-label">The question</h2><div class="iv-prompt-body">${renderMarkdown(item.parsed.preamble, item.file, root)}</div><p class="iv-try">Answer it first, aloud or on paper. Then open the answer.</p></section>`;
-  const answer = `<section class="iv-answers" aria-labelledby="answer"><h2 id="answer" class="iv-label">The answer</h2><details class="iv-answer" data-answer="short"><summary>Show short answer</summary><div class="iv-answer-body">${renderMarkdown(s['Short answer'], item.file, root)}</div></details><details class="iv-answer" data-answer="full"><summary>Show full answer</summary><div class="iv-answer-body iv-prose">${renderMarkdown(s['Full answer'], item.file, root)}</div></details></section>`;
-  const follow = `<section class="iv-section" aria-labelledby="follow-ups"><h2 id="follow-ups" class="iv-label">Follow-ups</h2>${followUpHtml(item, root)}</section>`;
-  const wrong = `<section class="iv-section" aria-labelledby="wrong"><h2 id="wrong" class="iv-label">Wrong answers</h2><details class="iv-answer"><summary>Show the wrong answers that interviewers hear</summary><div class="iv-answer-body">${wrongHtml(item.wrong, item, root)}</div></details></section>`;
-  const taught = `<section class="iv-taught" aria-labelledby="taught"><h2 id="taught" class="iv-label">Taught in</h2><div>${renderMarkdown(s['Taught in'], item.file, root)}</div></section>`;
+  const head = `<header class="iv-q-head" data-group="${card.group}">${crumbs([[BASE, 'Entrevistas'], [`${BASE}/${card.id}`, card.title], [itemHref(item), item.data.title]])}<h1>${escapeHtml(item.data.title)}</h1>${metaRow(item)}${rolesLine(item, built)}</header>`;
+  const prompt = `<section class="iv-prompt" aria-labelledby="prompt"><h2 id="prompt" class="iv-label">La pregunta</h2><div class="iv-prompt-body">${renderMarkdown(item.parsed.preamble, item.file, root)}</div><p class="iv-try">Respóndela primero, en voz alta o por escrito. Después abre la respuesta.</p></section>`;
+  const answer = `<section class="iv-answers" aria-labelledby="answer"><h2 id="answer" class="iv-label">La respuesta</h2><details class="iv-answer" data-answer="short"><summary>Mostrar la respuesta corta</summary><div class="iv-answer-body">${renderMarkdown(s['Short answer'], item.file, root)}</div></details><details class="iv-answer" data-answer="full"><summary>Mostrar la respuesta completa</summary><div class="iv-answer-body iv-prose">${renderMarkdown(s['Full answer'], item.file, root)}</div></details></section>`;
+  const follow = `<section class="iv-section" aria-labelledby="follow-ups"><h2 id="follow-ups" class="iv-label">Preguntas de seguimiento</h2>${followUpHtml(item, root)}</section>`;
+  const wrong = `<section class="iv-section" aria-labelledby="wrong"><h2 id="wrong" class="iv-label">Respuestas equivocadas</h2><details class="iv-answer"><summary>Mostrar las respuestas equivocadas que se escuchan en entrevistas</summary><div class="iv-answer-body">${wrongHtml(item.wrong, item, root)}</div></details></section>`;
+  const taught = `<section class="iv-taught" aria-labelledby="taught"><h2 id="taught" class="iv-label">Se enseña en</h2><div>${renderMarkdown(s['Taught in'], item.file, root)}</div></section>`;
   return `<main id="main" class="iv-page iv-question" data-interviews-item="${item.card}/${item.id}"><article class="iv-article">${head}${prompt}${answer}${follow}${wrong}${taught}${relatedHtml(item, built)}</article>${pager(item, built)}</main>`;
 }
 
@@ -310,13 +314,13 @@ function scenarioMain(item, built) {
   const s = item.sections;
   const sys = item.data.system;
   const spec = `<dl class="iv-spec"><div><dt>Engine</dt><dd>${escapeHtml(sys.version)}</dd></div><div><dt>Model</dt><dd>${escapeHtml(sys.model)}</dd></div><div><dt>Hardware</dt><dd>${escapeHtml(sys.hardware)}</dd></div></dl>`;
-  const head = `<header class="iv-q-head" data-group="${card.group}">${crumbs([[BASE, 'Interviews'], [`${BASE}/${card.id}`, card.title], [itemHref(item), item.data.title]])}<p class="iv-kicker">Scenario</p><h1>${escapeHtml(item.data.title)}</h1>${metaRow(item)}${rolesLine(item, built)}${spec}</header>`;
-  const situation = `<section class="iv-prompt" aria-labelledby="situation"><h2 id="situation" class="iv-label">Situation</h2><div class="iv-prompt-body">${renderMarkdown(s.Situation, item.file, root)}</div></section>`;
-  const questions = `<section class="iv-section" aria-labelledby="questions"><h2 id="questions" class="iv-label">Questions</h2><ol class="iv-questions">${item.questions.map(question => `<li>${inline(question, item.file, root)}</li>`).join('')}</ol><p class="iv-try">Commit to a cause after each listing. Write it down before you read the next one.</p></section>`;
-  const evidence = `<section class="iv-section iv-evidence" aria-labelledby="evidence" data-evidence><h2 id="evidence" class="iv-label">Evidence</h2>${evidenceHtml(item, built)}</section>`;
+  const head = `<header class="iv-q-head" data-group="${card.group}">${crumbs([[BASE, 'Entrevistas'], [`${BASE}/${card.id}`, card.title], [itemHref(item), item.data.title]])}<p class="iv-kicker">Escenario</p><h1>${escapeHtml(item.data.title)}</h1>${metaRow(item)}${rolesLine(item, built)}${spec}</header>`;
+  const situation = `<section class="iv-prompt" aria-labelledby="situation"><h2 id="situation" class="iv-label">Situación</h2><div class="iv-prompt-body">${renderMarkdown(s.Situation, item.file, root)}</div></section>`;
+  const questions = `<section class="iv-section" aria-labelledby="questions"><h2 id="questions" class="iv-label">Preguntas</h2><ol class="iv-questions">${item.questions.map(question => `<li>${inline(question, item.file, root)}</li>`).join('')}</ol><p class="iv-try">Comprométete con una causa después de cada listado. Escríbela antes de leer el siguiente.</p></section>`;
+  const evidence = `<section class="iv-section iv-evidence" aria-labelledby="evidence" data-evidence><h2 id="evidence" class="iv-label">Evidencia</h2>${evidenceHtml(item, built)}</section>`;
   const fold = (id, label, body) => `<details class="iv-answer" data-answer="${id}"><summary>${label}</summary><div class="iv-answer-body iv-prose">${body}</div></details>`;
-  const answers = `<section class="iv-answers" aria-labelledby="answer"><h2 id="answer" class="iv-label">The answer</h2>${fold('walkthrough', 'Show the walkthrough', renderMarkdown(s.Walkthrough, item.file, root))}${fold('resolution', 'Show the resolution', renderMarkdown(s.Resolution, item.file, root))}${fold('wrong', 'Show the wrong turns', wrongHtml(item.wrong, item, root))}${fold('generalize', 'Show the general rule', renderMarkdown(s.Generalize, item.file, root))}</section>`;
-  const taught = `<section class="iv-taught" aria-labelledby="taught"><h2 id="taught" class="iv-label">Taught in</h2><div>${renderMarkdown(s['Taught in'], item.file, root)}</div></section>`;
+  const answers = `<section class="iv-answers" aria-labelledby="answer"><h2 id="answer" class="iv-label">La respuesta</h2>${fold('walkthrough', 'Mostrar el recorrido', renderMarkdown(s.Walkthrough, item.file, root))}${fold('resolution', 'Mostrar la resolución', renderMarkdown(s.Resolution, item.file, root))}${fold('wrong', 'Mostrar los desvíos equivocados', wrongHtml(item.wrong, item, root))}${fold('generalize', 'Mostrar la regla general', renderMarkdown(s.Generalize, item.file, root))}</section>`;
+  const taught = `<section class="iv-taught" aria-labelledby="taught"><h2 id="taught" class="iv-label">Se enseña en</h2><div>${renderMarkdown(s['Taught in'], item.file, root)}</div></section>`;
   return `<main id="main" class="iv-page iv-question iv-scenario" data-interviews-item="${item.card}/${item.id}"><article class="iv-article">${head}${situation}${questions}${evidence}${answers}${taught}${relatedHtml(item, built)}</article>${pager(item, built)}</main>`;
 }
 
@@ -344,7 +348,7 @@ function questionJsonLd(item, built) {
 function itemMarkdown(item, built) {
   const card = built.cardMap.get(item.card);
   const s = item.sections;
-  const facts = [`Level ${item.data.level} (${LEVELS[item.data.level]})`, KIND_LABELS[item.data.kind], `about ${item.data.minutes} minutes`, `card: ${card.title}`];
+  const facts = [`Nivel ${item.data.level} (${LEVELS_ES[item.data.level]})`, KIND_LABELS_ES[item.data.kind] || KIND_LABELS[item.data.kind], `unos ${item.data.minutes} minutos`, `tarjeta: ${card.title}`];
   const abs = text => rewriteLinks(text, item.file, built.root).replace(/\]\((\/[^)]*)\)/g, `](${ORIGIN}$1)`);
   const lines = [`# ${item.data.title}`, '', `Canonical page: ${ORIGIN}${itemHref(item)}`, '', facts.join(' · '), ''];
   if (item.kind === 'scenario') {
@@ -371,8 +375,8 @@ function itemMarkdown(item, built) {
 
 function cardMarkdown(card, built) {
   const items = built.byCard.get(card.id);
-  const lines = [`# ${card.title}`, '', `Canonical page: ${ORIGIN}${BASE}/${card.id}`, '', card.summary, '', `${items.length} of ${card.planned} planned items.`, ''];
-  for (const item of items) lines.push(`- [${item.data.title}](${ORIGIN}${itemHref(item)}) (level ${item.data.level}, ${KIND_LABELS[item.data.kind].toLowerCase()}, ${item.data.minutes} minutes)`);
+  const lines = [`# ${card.title}`, '', `Página canónica: ${ORIGIN}${BASE}/${card.id}`, '', card.summary, '', `${items.length} de ${card.planned} entradas planeadas.`, ''];
+  for (const item of items) lines.push(`- [${item.data.title}](${ORIGIN}${itemHref(item)}) (nivel ${item.data.level}, ${(KIND_LABELS_ES[item.data.kind] || KIND_LABELS[item.data.kind]).toLowerCase()}, ${item.data.minutes} minutos)`);
   lines.push('', `[All interview cards](${ORIGIN}${BASE})`, '');
   return lines.join('\n');
 }
@@ -383,7 +387,7 @@ function indexMarkdown(built) {
     lines.push('', `## ${group.title}`, '', group.summary, '');
     for (const card of built.cards.filter(entry => entry.group === group.id)) {
       const count = built.byCard.get(card.id).length;
-      lines.push(count ? `- [${card.title}](${ORIGIN}${BASE}/${card.id}): ${count} of ${card.planned} planned. ${card.summary}` : `- ${card.title}: coming soon, ${card.planned} planned. ${card.summary}`);
+      lines.push(count ? `- [${card.title}](${ORIGIN}${BASE}/${card.id}): ${count} de ${card.planned} planeadas. ${card.summary}` : `- ${card.title}: próximamente, ${card.planned} planeadas. ${card.summary}`);
     }
   }
   lines.push('', '## Roles', '');
@@ -416,16 +420,29 @@ function loadBuilt(root) {
 
 function buildInterviews({ root = REPO_ROOT, siteDir = __dirname } = {}) {
   const built = loadBuilt(root);
+  // ES layer: this fork ships the bank in Spanish. Titles and summaries come from
+  // i18n/es/site/interview-*.json ({english: spanish}); missing keys fall back to EN.
+  const esTitlesPath = path.join(__dirname, '..', 'i18n', 'es', 'site', 'interview-titles.json');
+  const esBankPath = path.join(__dirname, '..', 'i18n', 'es', 'site', 'interview-bank.json');
+  const loadMap = filePath => (fs.existsSync(filePath) ? JSON.parse(fs.readFileSync(filePath, 'utf8')) : {});
+  const ES = Object.assign(loadMap(esBankPath), loadMap(esTitlesPath));
+  const T = text => (ES[text] !== undefined ? ES[text] : text);
+  for (const item of built.items) item.data.title = T(item.data.title);
+  for (const card of built.cards) { card.title = T(card.title); card.summary = T(card.summary); }
+  for (const group of built.groups) { group.title = T(group.title); group.summary = T(group.summary); }
+  for (const role of built.roles) role.title = T(role.title);
+  built.cardMap = new Map(built.cards.map(card => [card.id, card]));
+  built.groupMap = new Map(built.groups.map(group => [group.id, group]));
   const assets = { head: versionHtml(HEAD_ASSETS, siteDir), body: versionHtml(BODY_ASSETS, siteDir) };
   const pages = [{
     file: 'index.html',
     href: BASE,
-    html: shell({ title: 'Interview questions and scenarios - AI Engineering from Scratch', description: `${built.questions.length} interview questions and ${built.scenarios.length} measured incident scenarios for AI engineering roles, in ${built.cards.length} cards. Each answer links to the lesson that teaches it.`, href: BASE, type: 'website', main: indexMain(built), jsonLd: { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Interview questions and scenarios', itemListElement: built.items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, url: ORIGIN + itemHref(item), name: item.data.title })) } }, assets),
+    html: shell({ title: 'Preguntas de entrevista y escenarios - AI Engineering from Scratch', description: `${built.questions.length} preguntas de entrevista y ${built.scenarios.length} escenarios de incidentes medidos para roles de ingeniería de IA, en ${built.cards.length} cartas. Cada respuesta enlaza con la lección que la enseña.`, href: BASE, type: 'website', main: indexMain(built), jsonLd: { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Interview questions and scenarios', itemListElement: built.items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, url: ORIGIN + itemHref(item), name: item.data.title })) } }, assets),
   }];
   for (const card of built.cards) {
     const items = built.byCard.get(card.id);
     if (!items.length) continue;
-    pages.push({ file: `${card.id}.html`, href: `${BASE}/${card.id}`, html: shell({ title: `${card.title} interview questions - AI Engineering from Scratch`, description: `${card.summary} ${items.length} items with answers, follow-ups and the lessons that teach them.`, href: `${BASE}/${card.id}`, type: 'website', main: cardMain(card, built), jsonLd: { '@context': 'https://schema.org', '@type': 'ItemList', name: `${card.title} interview questions`, itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, url: ORIGIN + itemHref(item), name: item.data.title })) } }, assets) });
+    pages.push({ file: `${card.id}.html`, href: `${BASE}/${card.id}`, html: shell({ title: `Preguntas de entrevista: ${card.title} - AI Engineering from Scratch`, description: `${card.summary} ${items.length} entradas con respuestas, seguimientos y las lecciones que las enseñan.`, href: `${BASE}/${card.id}`, type: 'website', main: cardMain(card, built), jsonLd: { '@context': 'https://schema.org', '@type': 'ItemList', name: `${card.title} interview questions`, itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, url: ORIGIN + itemHref(item), name: item.data.title })) } }, assets) });
   }
   for (const item of built.items) {
     const card = built.cardMap.get(item.card);

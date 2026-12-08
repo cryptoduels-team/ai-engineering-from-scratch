@@ -1,13 +1,13 @@
-## What the sweep shows
+## Qué muestra el barrido
 
-At temperature 1.0 the distribution has 2.53 bits of entropy, about as much as a uniform choice among 5.8 tokens. At 0.7 the top token "the" has a probability of 0.497. The entropy crosses 2 bits at $T = 0.694$, so the first grid temperature above the target is 0.7.
+En la temperatura 1.0 la distribución tiene 2.53 bits de entropía, aproximadamente tanto como una elección uniforme entre 5.8 tokens. En 0.7 el token principal "the" tiene una probabilidad de 0.497. La entropía cruza los 2 bits en $T = 0.694$, así que la primera temperatura de la cuadrícula por encima del objetivo es 0.7.
 
-Top p with $p = 0.9$ keeps 4 tokens at $T = 0.7$, 6 at $T = 1.0$ and 8 at $T = 1.5$. Top p does not fix the number of tokens. It adapts to the shape that the temperature gives. A higher temperature flattens the distribution, so top p must keep more tokens to reach the same mass.
+Top p con $p = 0.9$ conserva 4 tokens en $T = 0.7$, 6 en $T = 1.0$ y 8 en $T = 1.5$. Top p no fija el número de tokens. Se adapta a la forma que da la temperatura. Una temperatura más alta aplana la distribución, así que top p debe conservar más tokens para alcanzar la misma masa.
 
-## Why the entropy rises with the temperature
+## Por qué la entropía sube con la temperatura
 
-As $T \to 0$ the softmax puts all the mass on the largest logit and the entropy goes to 0. As $T \to \infty$ every logit divided by $T$ goes to 0 and the distribution becomes uniform, with entropy $\log_2 V$. Between the two ends the entropy rises with $T$, so a bisection on $T$ finds any target in between.
+Cuando $T \to 0$ el softmax pone toda la masa en el logit más grande y la entropía va a 0. Cuando $T \to \infty$ cada logit dividido entre $T$ va a 0 y la distribución se vuelve uniforme, con entropía $\log_2 V$. Entre los dos extremos la entropía sube con $T$, así que una bisección sobre $T$ encuentra cualquier objetivo intermedio.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The top k and top p sampling problem builds the full sampler that draws a token. Min p, which the GPT lesson also covers, keeps the tokens with $p_i \ge p_{min} \cdot \max_j p_j$, so its cut also moves with the temperature.
+El problema de muestreo top k y top p construye el muestreador completo que extrae un token. Min p, que la lección de GPT también cubre, conserva los tokens con $p_i \ge p_{min} \cdot \max_j p_j$, así que su corte también se mueve con la temperatura.

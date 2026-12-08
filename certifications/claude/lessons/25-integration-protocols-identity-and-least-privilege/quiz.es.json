@@ -1,0 +1,78 @@
+{
+  "lesson": "25-integration-protocols-identity-and-least-privilege",
+  "title": "Protocolos de integración, identidad y mínimo privilegio",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "El personal de soporte solo lee tickets y redacta respuestas, pero su agente también tiene herramientas de reembolso y eliminación de cuentas. ¿Qué reduce mejor el riesgo?",
+      "options": [
+        "Enrutar las llamadas de herramientas sensibles a un modelo mayor que pueda razonar de forma más fiable sobre la autorización",
+        "Mantener las capacidades visibles pero exigir que cada descripción de herramienta repita los límites de política del rol",
+        "Eliminar las herramientas y los scopes innecesarios de ese rol",
+        "Mantener todas las herramientas pero registrar las llamadas sensibles en el log"
+      ],
+      "correct": 2,
+      "explanation": "El menor privilegio elimina capacidades que el rol no necesita. El logging y las advertencias pueden apoyar controles, pero dejan intactos la autoridad innecesaria y la superficie de ataque."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el descubrimiento de capacidades y la autorización de ejecución son controles separados?",
+      "options": [
+        "El descubrimiento se evalúa al comenzar una sesión, por lo que la autorización solo se necesita para herramientas alcanzadas fuera del catálogo anunciado",
+        "El descubrimiento limita el contexto, por lo que la autorización de ejecución es redundante",
+        "El descubrimiento filtra capacidades en el host, mientras que el protocolo de integración autoriza automáticamente cada operación anunciada",
+        "Ocultar herramientas reduce la exposición, mientras que la autorización de ejecución previene llamadas no autorizadas directas u obsoletas"
+      ],
+      "correct": 3,
+      "explanation": "Un catálogo estrecho mejora la selección y reduce la exposición, pero un llamador aún puede alcanzar un endpoint o los permisos pueden cambiar. El servicio debe autorizar cada ejecución."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo MCP encaja mejor que una API directa?",
+      "options": [
+        "Cuando varios hosts necesitan descubrimiento dinámico estandarizado de capacidades cruzando fronteras de servidor",
+        "Cuando un servicio estable necesita la latencia más baja",
+        "Cuando una integración necesita que la capa de protocolo infiera la identidad del usuario y conceda permisos sin un servicio de política separado",
+        "Cuando cualquier aplicación de Claude necesita llamadas de herramientas y quiere un protocolo que reemplace la autorización específica del servicio"
+      ],
+      "correct": 0,
+      "explanation": "MCP justifica su frontera extra mediante descubrimiento estandarizado de capacidades e integración entre hosts. Una llamada de servicio conocida y de bajo sobrecosto puede seguir siendo más clara como API directa."
+    },
+    {
+      "stage": "check",
+      "question": "¿A qué debe vincularse una aprobación fiable?",
+      "options": [
+        "La confianza del modelo, la clasificación de riesgo y el motivo declarado para seleccionar la capacidad propuesta",
+        "La acción exacta, los parámetros, el solicitante, la autoridad del aprobador y la caducidad",
+        "El nombre de la herramienta y el tenant aprobante",
+        "El prompt actual y el identificador de la conversación para que todas las llamadas de herramientas dentro de ese turno del modelo hereden la aprobación"
+      ],
+      "correct": 1,
+      "explanation": "La aprobación es válida para un efecto específico propuesto bajo una identidad y una ventana de tiempo específicos. Los parámetros cambiados requieren una nueva decisión."
+    },
+    {
+      "stage": "post",
+      "question": "Una herramienta devuelve un error de autorización. ¿Cómo debe clasificarlo un harness de agente?",
+      "options": [
+        "Enrutar la solicitud a un modelo más fuerte para que revise los parámetros de la herramienta hasta que la autorización tenga éxito",
+        "Reintentar con las mismas credenciales después de un backoff exponencial porque los servicios de autorización pueden ser temporalmente inconsistentes",
+        "No reintentable a menos que cambie el estado de acceso o aprobación, con una acción de escalado segura",
+        "Registrar el fallo como una advertencia de la herramienta, omitir el efecto restringido y continuar como si el workflow hubiera tenido éxito"
+      ],
+      "correct": 2,
+      "explanation": "Repetir la misma solicitud no autorizada no puede tener éxito. Un error estructurado debe explicar el siguiente paso seguro sin filtrar detalles confidenciales."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué una clave de API de servicio a nivel de aplicación no es suficiente para autorización por usuario?",
+      "options": [
+        "Evita que los registros de auditoría aguas abajo registren la identidad de la aplicación o la operación de servicio solicitada",
+        "Solo autentica el transporte del cliente y por lo tanto no puede invocar directamente los endpoints de servicios aguas abajo",
+        "Caduca en alcance de aplicación, por lo que una solicitud de usuario puede sobrevivir a la credencial antes de que se compruebe la autorización",
+        "Identifica una autoridad de aplicación amplia pero puede no portar al principal humano, el tenant o los scopes actuales"
+      ],
+      "correct": 3,
+      "explanation": "El servicio aguas abajo necesita claims confiables sobre el principal real y la acción solicitada. Las credenciales de aplicación amplias pueden colapsar las fronteras de usuario en instrucciones de prompt imposibles de aplicar."
+    }
+  ]
+}

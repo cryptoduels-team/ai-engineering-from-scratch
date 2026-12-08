@@ -16,15 +16,15 @@ related: [deep-learning/adamw-not-adam-plus-l2, deep-learning/warmup-before-the-
 updated: 2026-11-03
 ---
 
-Adam keeps a running average of the gradient and a running average of its square, and divides each by one minus beta to the power t before the update. A teammate deletes those two divisions to simplify the code. What changes in the first steps of training, and when does the change stop mattering?
+Adam sostiene un promedio corrido del gradiente y un promedio corrido de su cuadrado, y divide cada uno por uno menos beta elevado a la t antes del update. Un compañero borra esas dos divisiones para simplificar el código. ¿Qué cambia en los primeros pasos del entrenamiento, y cuándo deja de importar el cambio?
 
-## Short answer
+## Respuesta corta
 
-Both averages start at zero, so at step one the first moment is only (1 - beta1) times the gradient, a tenth of it with beta1 at 0.9, and the second moment is a thousandth of the squared gradient with beta2 at 0.999. The divisions rescale both to unbiased estimates. Without them the square root of the second moment is shrunk more than the first moment, so the ratio and the step come out too large while the averages warm up. The first moment's factor is close to 1 after about 50 steps, but the second moment's factor, 1 - 0.999 to the t, stays well below 1 for thousands of steps, so without the division the step stays too large for that long.
+Ambos promedios empiezan en cero, así que en el paso uno el primer momento es solo (1 - beta1) veces el gradiente, una décima parte con beta1 en 0.9, y el segundo momento es la millésima parte del gradiente al cuadrado con beta2 en 0.999. Las divisiones reescalan ambos a estimaciones insesgadas. Sin ellas la raíz cuadrada del segundo momento se encoge más que el primer momento, así que la razón y el paso salen demasiado grandes mientras los promedios se calientan. El factor del primer momento está cerca de 1 después de unos 50 pasos, pero el factor del segundo momento, 1 - 0.999 elevado a la t, se queda muy por debajo de 1 durante miles de pasos, así que sin la división el paso permanece demasiado grande por ese tiempo.
 
-## Full answer
+## Respuesta completa
 
-### The two averages
+### Los dos promedios
 
 ```text
 m = beta1 * m + (1 - beta1) * g        first moment, the mean gradient
@@ -34,33 +34,33 @@ v_hat = v / (1 - beta2^t)
 w = w - lr * m_hat / (sqrt(v_hat) + eps)
 ```
 
-The first moment is momentum: with beta1 at 0.9 it averages about the last ten gradients, from 1 over (1 - 0.9). The second moment sets a per-parameter step size: a weight with large gradients is divided by a large number and moves less, a weight with small gradients moves more.
+El primer momento es momentum: con beta1 en 0.9 promedia los últimos diez gradientes, de 1 entre (1 - 0.9). El segundo momento fija un tamaño de paso por parámetro: un peso con gradientes grandes se divide entre un número grande y se mueve menos, un peso con gradientes pequeños se mueve más.
 
-### Why the averages start wrong
+### Por qué los promedios empiezan mal
 
-At step one, m is 0.1 times the gradient. The average has not warmed up, and the lesson calls that ten times too small. The same holds for v with a factor of 0.001. Dividing m by (1 - 0.9) at step one gives back the gradient. At step 100 the factor (1 - 0.9 to the 100) is about 1.0, so the correction is gone. The lesson's rule for the first moment: it matters for the first 10 steps or so and is irrelevant after 50. The second moment is slower. With beta2 at 0.999 its factor approaches 1 only after thousands of steps, so its correction lasts much longer.
+En el paso uno, m es 0.1 veces el gradiente. El promedio no se ha calentado, y la lección lo llama diez veces demasiado pequeño. Lo mismo vale para v con un factor de 0.001. Dividir m por (1 - 0.9) en el paso uno devuelve el gradiente. En el paso 100 el factor (1 - 0.9 elevado a 100) es cerca de 1.0, así que la corrección desaparece. La regla de la lección para el primer momento: importa durante los primeros 10 pasos o así e es irrelevante después de 50. El segundo momento es más lento. Con beta2 en 0.999 su factor se acerca a 1 solo después de miles de pasos, así que su corrección dura mucho más.
 
-### What the deletion does
+### Qué hace la eliminación
 
-The two moments are shrunk by different factors, and the update takes their ratio after a square root. The first moment is shrunk by 0.1. The second moment is shrunk by 0.001, and its square root by less than 0.1, so the denominator is too small and the step is too large. The early updates take oversized steps on statistics built from one or two gradients. The symptom is a loss that jumps in the first steps and a run that sometimes diverges before it settles.
+Los dos momentos se encogen por factores distintos, y el update toma su razón después de una raíz cuadrada. El primer momento se encoge por 0.1. El segundo momento se encoge por 0.001, y su raíz cuadrada por menos de 0.1, así que el denominador es demasiado pequeño y el paso demasiado grande. Los updates tempranos dan pasos desmedidos sobre estadísticas construidas con uno o dos gradientes. El síntoma es una loss que salta en los primeros pasos y un run que a veces diverge antes de estabilizarse.
 
-### What else guards the first steps
+### Qué más protege los primeros pasos
 
-Warmup, a small learning rate that ramps up over the first steps, protects the same period for a different reason: the correction fixes the scale of the averages, not their noise. The lesson's advice on tuning: change the learning rate first, then beta2, almost never beta1 or epsilon.
+El warmup, una learning rate pequeña que sube en rampa durante los primeros pasos, protege el mismo periodo por una razón distinta: la corrección arregla la escala de los promedios, no su ruido. El consejo de la lección sobre ajuste: cambia primero la learning rate, luego beta2, casi nunca beta1 ni epsilon.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** What does the first moment estimate and what does the second? Expected: the running mean of the gradient, which is momentum, and the running mean of the squared gradient, which sets a per-parameter step size.
-- **Level 2:** With beta1 at 0.9, how many past gradients does the first moment roughly average? Expected: about ten, from 1 over (1 - 0.9).
-- **Level 3:** Why does Adam still want a warmup if bias correction exists? Expected: the correction fixes the scale of the averages, not their noise; a few steps of statistics are a poor estimate, so a small early learning rate limits the damage.
-- **Level 3:** Which Adam hyperparameter do you change first when training is unstable? Expected: the learning rate, then beta2; almost never beta1 or epsilon.
+- **Nivel 2:** ¿Qué estima el primer momento y qué el segundo? Expected: la media corrida del gradiente, que es momentum, y la media corrida del gradiente al cuadrado, que fija un tamaño de paso por parámetro.
+- **Nivel 2:** Con beta1 en 0.9, ¿cuántos gradientes pasados promedia aproximadamente el primer momento? Expected: unos diez, de 1 entre (1 - 0.9).
+- **Nivel 3:** ¿Por qué Adam aún quiere un warmup si existe la corrección de sesgo? Expected: la corrección arregla la escala de los promedios, no su ruido; unos cuantos pasos de estadística son una mala estimación, así que una learning rate pequeña al inicio limita el daño.
+- **Nivel 3:** ¿Qué hiperparámetro de Adam cambias primero cuando el entrenamiento es inestable? Expected: la learning rate, luego beta2; casi nunca beta1 ni epsilon.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The division is a numerical safety term like epsilon." Epsilon guards a zero denominator; the division by one minus beta to the t corrects the zero initialization of the averages.
-- "Without it the first steps are too small, so training is only slower." The second moment's square root is shrunk more than the first moment, so the ratio and the step come out too large.
-- "Both corrections stop mattering after about 50 steps." That holds for the first moment only. With beta2 at 0.999 the second moment's factor stays well below 1 for thousands of steps.
+- "La división es un término de seguridad numérica como epsilon." Epsilon protege un denominador cero; la división por uno menos beta elevado a la t corrige la inicialización en cero de los promedios.
+- "Sin ella los primeros pasos son demasiado pequeños, así que el entrenamiento solo es más lento." La raíz del segundo momento se encoge más que el primer momento, así que la razón y el paso salen demasiado grandes.
+- "Ambas correcciones dejan de importar después de unos 50 pasos." Eso vale solo para el primer momento. Con beta2 en 0.999 el factor del segundo momento se queda muy por debajo de 1 durante miles de pasos.
 
-## Taught in
+## Enseñado en
 
-The [optimizers lesson](../../../phases/03-deep-learning-core/06-optimizers/) builds Adam from scratch and works the step one example.
+La [lección de optimizers](../../../phases/03-deep-learning-core/06-optimizers/) construye Adam desde cero y trabaja el ejemplo del paso uno.

@@ -1,0 +1,78 @@
+{
+  "lesson": "14-model-context-protocol",
+  "title": "Model Context Protocol",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "En MCP 2026-07-28, ¿dónde envía un cliente su versión de protocolo y sus capacidades?",
+      "options": [
+        "Solo en la cookie HTTP",
+        "Solo en una solicitud initialize",
+        "En params._meta en cada solicitud",
+        "En un registro de sesión del lado del servidor"
+      ],
+      "correct": 2,
+      "explanation": "El MCP moderno no tiene estado. Cada solicitud lleva la versión de protocolo y las capacidades del cliente en params._meta."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debe implementar todo servidor MCP moderno para el descubrimiento previo de versión y capacidades?",
+      "options": [
+        "server/discover",
+        "sessions/create",
+        "logging/setLevel",
+        "initialize"
+      ],
+      "correct": 0,
+      "explanation": "server/discover anuncia las versiones admitidas, las capacidades del servidor y la identidad del servidor."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la forma actual de Streamable HTTP en MCP 2026-07-28?",
+      "options": [
+        "Una solicitud DELETE después de cada llamada a una herramienta",
+        "Una sesión WebSocket identificada por Mcp-Session-Id",
+        "Un POST por cada mensaje JSON-RPC; los POST de solicitud reciben JSON o SSE con alcance de la solicitud",
+        "Un flujo GET más un endpoint POST aparte"
+      ],
+      "correct": 2,
+      "explanation": "El transporte actual tiene un solo endpoint POST. Los POST de solicitud reciben JSON o SSE con alcance de la solicitud; un POST de notificación aceptado recibe HTTP 202 sin cuerpo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo debería un servidor distinguir entre metadatos de versión de protocolo ausentes y una versión bien formada pero no admitida?",
+      "options": [
+        "Devolver -32022 en ambos casos",
+        "Devolver HTTP 301 para una versión ausente y emitir Mcp-Session-Id para una versión no admitida",
+        "Devolver -32602 para metadatos ausentes o que no sean cadenas, y -32022 con supported/requested para una cadena no admitida",
+        "Aceptar una versión ausente y devolver -32601 para una versión no admitida"
+      ],
+      "correct": 2,
+      "explanation": "Un campo obligatorio ausente o de un tipo incorrecto son parámetros JSON-RPC mal formados. UnsupportedProtocolVersionError se aplica solo cuando la cadena de versión proporcionada no está implementada."
+    },
+    {
+      "stage": "post",
+      "question": "Una herramienta de varios pasos necesita continuidad entre llamadas. ¿Cuál es el diseño moderno de MCP?",
+      "options": [
+        "Guarda el estado mutable en clientInfo",
+        "Restaura Mcp-Session-Id solo para esta herramienta",
+        "Genera un identificador opaco y exige que se pase como argumento en una llamada posterior de la herramienta",
+        "Almacena el estado detrás de la conexión TCP"
+      ],
+      "correct": 2,
+      "explanation": "El estado entre llamadas es estado explícito de la aplicación. Un identificador emitido por el servidor viaja como un argumento ordinario y autorizado."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo solicita un servidor moderno la entrada del usuario, del modelo o de la raíz durante una operación de herramienta?",
+      "options": [
+        "Escribe la pregunta en stderr",
+        "Abre una segunda conexión SSE",
+        "Devuelve input_required y el cliente reintenta con inputResponses",
+        "Envía una solicitud JSON-RPC independiente de servidor a cliente"
+      ],
+      "correct": 2,
+      "explanation": "El patrón Multi Round-Trip Requests incrusta inputRequests en un resultado input_required y vuelve a intentar la operación original."
+    }
+  ]
+}

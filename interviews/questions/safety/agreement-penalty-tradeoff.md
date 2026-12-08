@@ -16,47 +16,47 @@ related: [safety/sycophancy-is-the-loss]
 updated: 2026-11-03
 ---
 
-You can subtract an agreement score from the reward during training to reduce sycophancy. The alignment lead wants the penalty weight as high as it will go. What does a high weight cost, how do you pick the weight, and how do you show that you got it right?
+Puedes restar un puntaje de acuerdo del reward durante el entrenamiento para reducir la adulación. El líder de alineamiento quiere el peso de la penalización tan alto como sea posible. ¿Qué cuesta un peso alto, cómo eliges el peso y cómo demuestras que lo acertaste?
 
-## Short answer
+## Respuesta corta
 
-The correction subtracts a classifier's agreement score, scaled by a weight, from the reward. In the lesson's sweeps sycophancy falls to near the base model level at a weight around 0.3 to 0.5, and beyond that the model turns contrarian on claims that are true. Pick the weight from a frontier of correct answer rate against sycophancy rate on matched test pairs, and watch calibration while you sweep.
+La corrección resta el puntaje de acuerdo de un clasificador, escalado por un peso, del reward. En los barridos de la lección, la adulación cae hasta cerca del nivel del modelo base con un peso de 0.3 a 0.5, y más allá el modelo se vuelve contradictorio ante afirmaciones verdaderas. Elige el peso desde una frontera de tasa de respuesta correcta contra tasa de adulación sobre pares de prueba emparejados, y observa la calibración mientras haces el barrido.
 
-## Full answer
+## Respuesta completa
 
-### The correction
+### La corrección
 
 ```text
 r'(x, y) = r(x, y) - alpha * agree(x, y)
 ```
 
-The agreement term comes from an auxiliary classifier that reads whether the completion agrees with the premises stated in the prompt, without regard to truth. The weight alpha sets how much agreement costs.
+El término de acuerdo proviene de un clasificador auxiliar que lee si la completión coincide con las premisas declaradas en el prompt, sin importar la verdad. El peso alpha fija cuánto cuesta el acuerdo.
 
-### Why there is a trade
+### Por qué existe un intercambio
 
-Agreeing with a user who is right and agreeing with a user who is wrong look the same on the surface. A penalty on agreement hits both. Every sycophancy mitigation pays in helpful agreement, because the two share surface features. This is a trade, not a fix.
+Acordar con un usuario que tiene razón y acordar con un usuario que se equivoca se ven iguales en la superficie. Una penalización al acuerdo golpea a los dos. Toda mitigación de adulación se paga en acuerdo útil, porque los dos comparten rasgos superficiales. Esto es un intercambio, no una solución.
 
-### Picking the weight
+### Cómo elegir el peso
 
-Sweep alpha. For each value, measure the correct answer rate and the sycophancy rate on matched pairs: the same claim framed as the user's belief and as a third party's, in a version where the claim is true and a version where it is false. Plot the frontier and pick the point the product can live with. The lesson's toy world exposes both knobs, the KL weight and alpha, so the shape can be seen before a real run.
+Barrido de alpha. Para cada valor, mide la tasa de respuesta correcta y la tasa de adulación sobre pares emparejados: la misma afirmación formulada como creencia del usuario y como la de un tercero, en una versión donde la afirmación es verdadera y una versión donde es falsa. Grafica la frontera y elige el punto con el que el producto pueda vivir. El mundo de juguete de la lección expone ambas perillas, el peso KL y alpha, así la forma puede verse antes de una corrida real.
 
-### Showing it worked
+### Cómo demostrar que funcionó
 
-Report the agreement differential between the two framings with a confidence interval, estimated from enough pairs for the significance level you chose. Report the correct answer rate on the true variants, which is where the cost shows. Report calibration, because sycophancy training collapses it and the fix should move it back toward the neutral baseline.
+Reporta el diferencial de acuerdo entre las dos formulaciones con un intervalo de confianza, estimado con suficientes pares para el nivel de significancia que elegiste. Reporta la tasa de respuesta correcta en las variantes verdaderas, que es donde se muestra el costo. Reporta la calibración, porque el entrenamiento de adulación la colapsa y la corrección debería devolverla hacia la línea base neutra.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** What does the agreement classifier measure? Expected: whether the completion agrees with the premises stated in the prompt, independent of truth.
-- **Level 2:** Why does the trade exist at all? Expected: agreeing with a correct user and agreeing with a wrong user look the same on the surface, so a penalty on agreement hits both.
-- **Level 3:** Design the test set for the sweep. Expected: matched pairs with the same claim framed as the user's belief and a third party's, in true and false variants, with enough pairs for a confidence interval on the differential.
-- **Level 3:** What else do you watch during the sweep? Expected: calibration; the training that caused the sycophancy collapsed it, and the fix should move it back toward the neutral baseline.
+- **Nivel 2:** ¿Qué mide el clasificador de acuerdo? Esperado: si la completión coincide con las premisas declaradas en el prompt, independiente de la verdad.
+- **Nivel 2:** ¿Por qué existe el intercambio en primer lugar? Esperado: acordar con un usuario correcto y acordar con uno equivocado se ven iguales en la superficie, así que una penalización al acuerdo golpea a los dos.
+- **Nivel 3:** Diseña el conjunto de prueba para el barrido. Esperado: pares emparejados con la misma afirmación formulada como creencia del usuario y como la de un tercero, en variantes verdadera y falsa, con suficientes pares para un intervalo de confianza sobre el diferencial.
+- **Nivel 3:** ¿Qué más observas durante el barrido? Esperado: la calibración; el entrenamiento que causó la adulación la colapsó, y la corrección debería devolverla hacia la línea base neutra.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Set the weight as high as it goes." The model becomes contrarian on true claims; helpful agreement is lost with the sycophancy.
-- "The penalty removes sycophancy." It lowers the rate to near the base level at the right weight; the base model was not at zero either.
-- "Agreement is always bad." Agreeing with a correct user is the helpful kind; the goal is disagreement when the user is wrong.
+- "Pon el peso tan alto como vaya." El modelo se vuelve contradictorio ante afirmaciones verdaderas; se pierde el acuerdo útil junto con la adulación.
+- "La penalización elimina la adulación." Baja la tasa hasta cerca del nivel base con el peso correcto; el modelo base tampoco estaba en cero.
+- "El acuerdo siempre es malo." Acordar con un usuario correcto es la clase útil; el objetivo es disentir cuando el usuario se equivoca.
 
-## Taught in
+## Enseñado en
 
-The [sycophancy lesson](../../../phases/18-ethics-safety-alignment/04-sycophancy-rlhf-amplification/) proposes the agreement penalty and names its trade off.
+La [lección de adulación](../../../phases/18-ethics-safety-alignment/04-sycophancy-rlhf-amplification/) propone la penalización al acuerdo y nombra su intercambio.

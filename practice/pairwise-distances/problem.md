@@ -1,38 +1,38 @@
-Nearest neighbor search, k-means and kernel methods need the distance from every point in one set to every point in another set. A double loop over the pairs is slow in Python. One matrix product computes all the cross terms at the same time. Cosine similarity gives the same kind of matrix for the angle between vectors.
+La búsqueda de vecinos más cercanos, k-means y los métodos de kernel necesitan la distancia de cada punto de un conjunto a cada punto de otro. Un doble bucle sobre los pares es lento en Python. Un solo producto de matrices calcula todos los términos cruzados al mismo tiempo. La similitud coseno da el mismo tipo de matriz para el ángulo entre vectores.
 
-## Task
+## Tarea
 
-Write three functions.
+Escribe tres funciones.
 
-1. `pairwise_sq_distances(A, B)` returns the matrix of squared Euclidean distances. Entry $(i, j)$ is $\|a_i - b_j\|^2$.
-2. `pairwise_distances(A, B)` returns the matrix of Euclidean distances $\|a_i - b_j\|$.
-3. `cosine_similarity_matrix(A, B)` returns the matrix of cosine similarities. Entry $(i, j)$ is $a_i \cdot b_j / (\|a_i\| \|b_j\|)$.
+1. `pairwise_sq_distances(A, B)` devuelve la matriz de distancias euclídeas al cuadrado. La entrada $(i, j)$ es $\|a_i - b_j\|^2$.
+2. `pairwise_distances(A, B)` devuelve la matriz de distancias euclídeas $\|a_i - b_j\|$.
+3. `cosine_similarity_matrix(A, B)` devuelve la matriz de similitudes coseno. La entrada $(i, j)$ es $a_i \cdot b_j / (\|a_i\| \|b_j\|)$.
 
-Use the expansion $\|a - b\|^2 = \|a\|^2 + \|b\|^2 - 2 a \cdot b$. Compute all the dot products with one matrix product. Do not loop over the pairs.
+Usa la expansión $\|a - b\|^2 = \|a\|^2 + \|b\|^2 - 2 a \cdot b$. Calcula todos los productos punto con un producto de matrices. No bucles sobre los pares.
 
-Rounding can make the expansion a small negative number when two points are equal or very near. Clip each squared distance at 0. Then take the square root.
+El redondeo puede convertir la expansión en un número negativo pequeño cuando dos puntos son iguales o muy cercanos. Recorta cada distancia al cuadrado a 0. Después saca la raíz cuadrada.
 
-The zero rule: when $a_i$ or $b_j$ is the zero vector, entry $(i, j)$ of the cosine matrix is `0.0`.
+La regla del cero: cuando $a_i$ o $b_j$ es el vector cero, la entrada $(i, j)$ de la matriz de coseno es `0.0`.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `A` | float array | `(N, D)` | `N` points, one in each row |
-| `B` | float array | `(M, D)` | `M` points with the same dimension `D` |
+| `A` | array float | `(N, D)` | `N` puntos, uno en cada fila |
+| `B` | array float | `(M, D)` | `M` puntos con la misma dimensión `D` |
 
-- `pairwise_sq_distances` returns a float array of shape `(N, M)`. Every value is 0 or more.
-- `pairwise_distances` returns a float array of shape `(N, M)`.
-- `cosine_similarity_matrix` returns a float array of shape `(N, M)`. Every value is from -1 to 1.
+- `pairwise_sq_distances` devuelve un array float de forma `(N, M)`. Cada valor es 0 o más.
+- `pairwise_distances` devuelve un array float de forma `(N, M)`.
+- `cosine_similarity_matrix` devuelve un array float de forma `(N, M)`. Cada valor está entre -1 y 1.
 
-## Constraints
+## Restricciones
 
-- `1 <= N, M <= 500` and `1 <= D <= 512`.
-- Rows can be zero vectors. Values can be as large as `1e5`.
-- Do not change the input arrays.
-- Use numpy only.
+- `1 <= N, M <= 500` y `1 <= D <= 512`.
+- Las filas pueden ser vectores cero. Los valores pueden llegar a `1e5`.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 A = np.array([[0.0, 0.0], [3.0, 4.0]])
@@ -63,4 +63,4 @@ cosine_similarity_matrix(A, B)
  [0.6 0.8 1. ]]
 ```
 
-The first row of `A` is the zero vector, so its row of similarities is all 0.
+La primera fila de `A` es el vector cero, así que su fila de similitudes es toda 0.

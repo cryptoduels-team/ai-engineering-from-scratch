@@ -16,19 +16,19 @@ related: []
 updated: 2026-11-03
 ---
 
-A teammate proposes `--max-num-batched-tokens 16384` so that long prompts get their first token sooner. The server runs a model with mixture-of-experts layers on one card. Requests arrive at about half a request per second, with prompts between 1,024 and 4,096 tokens. What do you expect to change, and what would you measure before you accept the change?
+Un compañero propone `--max-num-batched-tokens 16384` para que los prompts largos obtengan su primer token antes. El servidor corre un modelo con capas de mixture-of-experts en una tarjeta. Los requests llegan a medio request por segundo, con prompts entre 1,024 y 4,096 tokens. ¿Qué esperas que cambie, y qué medirías antes de aceptar el cambio?
 
-## Short answer
+## Respuesta corta
 
-A larger budget lets a long prompt finish its prefill in fewer steps, but each of those steps takes longer, and every running stream waits for it. At low load I expect a faster first token and a worse P99 ITL, and I would measure both with several seeds at the real request rate. On our GB10 at 0.5 requests per second, 16,384 raised the P99 ITL from 574 to 798 ms, while the first-token gain did not clear the seed spread.
+Un presupuesto más grande deja que un prompt largo termine su prefill en menos pasos, pero cada uno de esos pasos toma más tiempo, y cada stream en corrida lo espera. Con carga baja espero un primer token más rápido y un P99 ITL peor, y mediría ambos con varias seeds a la tasa real de requests. En nuestra GB10 a 0.5 requests por segundo, 16,384 subió el P99 ITL de 574 a 798 ms, mientras que la ganancia del primer token no superó la dispersión de seeds.
 
-## Full answer
+## Respuesta completa
 
-### What the manual measured
+### Lo que midió el manual
 
-Budgets of 2,048 and 16,384 tokens on the GB10 with Qwen3-30B-A3B, requests at a fixed rate, three seeds per point, each request asking for 64 to 256 tokens:
+Presupuestos de 2,048 y 16,384 tokens en la GB10 con Qwen3-30B-A3B, requests a una tasa fija, tres seeds por punto, cada request pidiendo 64 a 256 tokens:
 
-| Requests per second | Budget | Median TTFT | Median TPOT | P99 ITL |
+| Requests por segundo | Presupuesto | TTFT mediano | TPOT mediano | P99 ITL |
 |---|---|---|---|---|
 | 0.5 | 2,048 | 1,145 ms | 149.3 ms | 574 ms |
 | 0.5 | 16,384 | 906 ms | 139.4 ms | 798 ms |
@@ -37,37 +37,37 @@ Budgets of 2,048 and 16,384 tokens on the GB10 with Qwen3-30B-A3B, requests at a
 | 2 | 2,048 | 560 ms | 205.5 ms | 587 ms |
 | 2 | 16,384 | 595 ms | 205.1 ms | 586 ms |
 
-At 0.5 requests per second the larger budget raised the P99 ITL by 39 percent, and the seed ranges did not overlap. The first token came sooner, but the seed ranges of the first token overlapped. So the cost is clear and the gain is not confirmed. At 1 and 2 requests per second the two budgets gave the same numbers within the seed ranges. All runs held a median clock of 2,398 to 2,411 MHz, so the clock does not explain any row.
+A 0.5 requests por segundo el presupuesto más grande subió el P99 ITL 39 por ciento, y los rangos de seeds no se solaparon. El primer token llegó antes, pero los rangos de seeds del primer token se solaparon. Así que el costo es claro y la ganancia no está confirmada. A 1 y 2 requests por segundo los dos presupuestos dieron los mismos números dentro de los rangos de seeds. Todas las corridas sostuvieron un reloj mediano de 2,398 a 2,411 MHz, de modo que el reloj no explica ninguna fila.
 
-### Why the effect fades with the rate
+### Por qué el efecto se apaga con la tasa
 
-At a higher rate more requests share each step. One long prompt then fills a smaller share of the budget, and how it is chunked matters less. The result is narrow: two budgets, three low rates, one model, one machine. The P-PAS paper found that no single fixed budget was best at every load: a large budget won at low prefill pressure, a small one when several prefills competed with running streams.
+A una tasa más alta más requests comparten cada paso. Un prompt largo entonces llena una porción más pequeña del presupuesto, y cómo se parte en chunks importa menos. El resultado es estrecho: dos presupuestos, tres tasas bajas, un modelo, una máquina. El paper P-PAS encontró que ningún presupuesto fijo único fue el mejor en toda carga: un presupuesto grande ganó con baja presión de prefill, y uno pequeño cuando varios prefijos competían con streams en corrida.
 
-### An open result
+### Un resultado abierto
 
-The median first token at 0.5 requests per second was slower than at 1 request per second for both budgets. All three seeds at 0.5 were above 900 ms with the 2,048 budget, and all three at 1 were below 600 ms. One slow seed does not explain it. The manual did not find the cause and says so.
+El primer token mediano a 0.5 requests por segundo fue más lento que a 1 request por segundo para ambos presupuestos. Las tres seeds a 0.5 estuvieron por encima de 900 ms con el presupuesto de 2,048, y las tres a 1 estuvieron bajo 600 ms. Una seed lenta no lo explica. El manual no encontró la causa y lo dice.
 
-### How to decide
+### Cómo decidir
 
-1. Read the budget that your server uses. The run with no flag matched 2,048 on this machine.
-2. If the P99 ITL is too high and long prompts arrive, lower the budget.
-3. If the first token of long prompts is too slow and the P99 ITL has room, raise it.
-4. Measure at your real request rate, and again when your load changes.
+1. Lee el presupuesto que usa tu servidor. La corrida sin ningún flag matcheó 2,048 en esta máquina.
+2. Si el P99 ITL está demasiado alto y llegan prompts largos, baja el presupuesto.
+3. Si el primer token de los prompts largos es demasiado lento y el P99 ITL tiene room, súbelo.
+4. Mide a tu tasa real de requests, y otra vez cuando cambie tu carga.
 
-`--long-prefill-token-threshold` caps the tokens that one long prompt gets in a step when other requests wait. It is off by default and the manual did not test it.
+`--long-prefill-token-threshold` topa los tokens que un prompt largo recibe en un paso cuando otros requests esperan. Está apagado por defecto y el manual no lo probó.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** At the two higher rates the budgets tied. Why does the difference vanish as the rate rises? Expected: more requests share each step, so one long prompt fills a smaller share of the budget and its chunking matters less.
-- **Level 3:** Both budgets gave a later first token at the lowest rate than at the next rate up. How do you report that? Expected: all three seeds agreed, so it is not one slow seed; the cause was not found, so it stays an open result and no rule is built on it.
-- **Level 4:** Is there one budget that wins at every load? Expected: no; a large budget wins when prefill pressure is low and a small one when several prefills compete with streams, so the value must move with the load.
+- **Nivel 3:** A las dos tasas más altas los presupuestos empataron. ¿Por qué desaparece la diferencia a medida que sube la tasa? Esperado: más requests comparten cada paso, de modo que un prompt largo llena una porción más pequeña del presupuesto y su chunking importa menos.
+- **Nivel 3:** Ambos presupuestos dieron un primer token más tardío en la tasa más baja que en la siguiente tasa. ¿Cómo reportas eso? Esperado: las tres seeds coincidieron, así que no es una seed lenta; la causa no se encontró, de modo que queda como un resultado abierto y ninguna regla se construye sobre él.
+- **Nivel 4:** ¿Existe un presupuesto que gane en toda carga? Esperado: no; un presupuesto grande gana cuando la presión de prefill es baja y uno pequeño cuando varios prefijos compiten con streams, de modo que el valor debe moverse con la carga.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "A larger budget is free because the GPU has spare compute at low load." Each step with a bigger chunk takes longer and every running stream waits for it; the P99 ITL rose 39 percent at 0.5 requests per second.
-- "Set the budget once from the GPU size and leave it." The best value moved with the request rate in these runs, so measure at your real rate and again when the load changes.
-- "The drop from 1,145 to 906 ms proves the first-token gain." The seed ranges of the first token overlapped, so the cost is confirmed and the gain is not.
+- "Un presupuesto más grande es gratis porque la GPU tiene cómputo de sobra con carga baja." Cada paso con un chunk más grande toma más tiempo y cada stream en corrida lo espera; el P99 ITL subió 39 por ciento a 0.5 requests por segundo.
+- "Fija el presupuesto una vez desde el tamaño de la GPU y déjalo." El mejor valor se movió con la tasa de requests en estas corridas, así que mide a tu tasa real y otra vez cuando cambie la carga.
+- "La caída de 1,145 a 906 ms prueba la ganancia del primer token." Los rangos de seeds del primer token se solaparon, de modo que el costo está confirmado y la ganancia no.
 
-## Taught in
+## Enseñado en
 
-[Keep long prompts from stalling short ones](../../../manuals/vllm-101/sections/3-3-keep-long-prompts-from-stalling-short-ones.md) has the six measured rows and the tuning order.
+[Keep long prompts from stalling short ones](../../../manuals/vllm-101/sections/3-3-keep-long-prompts-from-stalling-short-ones.md) tiene las seis filas medidas y el orden de tuning.

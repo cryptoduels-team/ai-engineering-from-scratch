@@ -16,48 +16,48 @@ related: [behavioral/riskiest-assumption-first]
 updated: 2026-11-03
 ---
 
-A product manager asks you to build an incident assistant for the on-call team. You have one week. Before you plan any work, what do you ask, and what do you write down first?
+Un product manager te pide construir un asistente de incidentes para el equipo on-call. Tienes una semana. Antes de planear cualquier trabajo, ¿qué preguntas y qué escribes primero?
 
-## Short answer
+## Respuesta corta
 
-The request names an artifact, not a result. I write an outcome frame first: who has the problem, when it happens, what they do today, which observable state must improve, which limits are fixed, and which nearby work is out of scope. Then I check the frame for a product form, a model or an architecture that no evidence supports yet.
+La solicitud nombra un artefacto, no un resultado. Escribo primero un outcome frame: quién tiene el problema, cuándo pasa, qué hacen hoy, qué estado observable debe mejorar, qué límites son fijos, y qué trabajo cercano queda fuera de scope. Luego reviso el frame buscando una forma de producto, un modelo o una arquitectura que ninguna evidencia respalde todavía.
 
-## Full answer
+## Respuesta completa
 
-### The six parts of the frame
+### Las seis partes del frame
 
-| Part | Question I answer |
+| Parte | Pregunta que respondo |
 |---|---|
-| User | Who feels the problem directly? |
-| Situation | When and where does it happen? |
-| Current behavior | What happens today, including the workarounds? |
-| Desired outcome | Which observable state must get better? |
-| Constraints | Which safety, policy, cost or compatibility limits are fixed? |
-| Non-goals | Which tempting adjacent work is excluded? |
+| Usuario | ¿Quién siente el problema directamente? |
+| Situación | ¿Cuándo y dónde pasa? |
+| Comportamiento actual | ¿Qué pasa hoy, incluyendo los workarounds? |
+| Resultado deseado | ¿Qué estado observable debe mejorar? |
+| Constraints | ¿Qué límites de seguridad, política, costo o compatibilidad son fijos? |
+| Non-goals | ¿Qué trabajo adyacente tentador queda excluido? |
 
-For the on-call team, the desired outcome could read: when an alert arrives, the engineer finds the failing service and one safe next step inside the incident time budget, and the diagnosis stays read-only and auditable. A runbook, a data repair or a smaller interface change can all satisfy that sentence. The team stays attached to the result, not to the first tool someone imagined.
+Para el equipo on-call, el resultado deseado podría decir: cuando llega una alerta, el engineer encuentra el servicio que falla y un siguiente paso seguro dentro del presupuesto de tiempo del incidente, y el diagnóstico permanece de solo lectura y auditable. Un runbook, una reparación de datos o un cambio más pequeño de interfaz pueden satisfacer esa frase. El equipo queda ligado al resultado, no a la primera herramienta que alguien imaginó.
 
-### Leakage
+### La fuga
 
-A frame leaks a solution when it contains an interface, a model choice, a framework or a storage system that evidence has not earned. "Users get a weekly summary from a model" leaks the summary and the cadence. "Users understand account changes before approval" states the result. A constraint can name a technology when compatibility really fixes it. I record why it is fixed.
+Un frame fuga una solución cuando contiene una interfaz, una elección de modelo, un framework o un sistema de almacenamiento que la evidencia no se ha ganado. "Los usuarios reciben un resumen semanal de un modelo" fuga el resumen y la cadencia. "Los usuarios entienden los cambios de cuenta antes de la aprobación" enuncia el resultado. Una restricción puede nombrar una tecnología cuando la compatibilidad realmente la fija. Registro por qué es fija.
 
-### Constraints and non-goals do real work
+### Las constraints y los non-goals hacen trabajo real
 
-Constraints are part of the goal. No production writes during diagnosis, a response inside the incident time budget, and no new runtime dependency all remove whole classes of solutions. Non-goals keep the first slice from growing into a platform: no automatic remediation, no new alert routing, no replacement of the incident commander.
+Las constraints son parte del objetivo. Nada de escrituras a producción durante el diagnóstico, una respuesta dentro del presupuesto de tiempo del incidente y ninguna nueva dependencia de runtime eliminan clases enteras de soluciones. Los non-goals evitan que el primer slice crezca en una plataforma: sin remediación automática, sin nuevo enrutamiento de alertas, sin reemplazo del incidente commander.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** How do you tell an outcome from an output? Expected: an outcome names an observable change for a user; an output names an artifact such as a page, a tool or a model.
-- **Level 2:** The manager insists on a chat interface. Where does that go in the frame? Expected: into the constraints only when policy or compatibility fixes it, with the reason written down; otherwise it waits for evidence.
-- **Level 2:** Name two non-goals that keep the first slice small. Expected: no automatic fix of the incident and no new alert routing, for example; each one must be concrete enough to reject work.
-- **Level 3:** What is the first observation that would show the desired outcome is wrong? Expected: a measured time to find the failing service that is already short, which means the frame targets a problem that does not exist.
+- **Nivel 1:** ¿Cómo distingues un outcome de un output? Expected: un outcome nombra un cambio observable para un usuario; un output nombra un artefacto como una página, una herramienta o un modelo.
+- **Nivel 2:** El manager insiste en una interfaz de chat. ¿Dónde va eso en el frame? Expected: en las constraints solo cuando la política o la compatibilidad lo fija, con la razón escrita; de lo contrario espera evidencia.
+- **Nivel 2:** Nombra dos non-goals que mantengan pequeño el primer slice. Expected: sin reparación automática del incidente y sin nuevo enrutamiento de alertas, por ejemplo; cada uno debe ser lo bastante concreto para rechazar trabajo.
+- **Nivel 3:** ¿Cuál es la primera observación que mostraría que el resultado deseado está equivocado? Expected: un tiempo medido para encontrar el servicio que falla que ya es corto, lo que significa que el frame apunta a un problema que no existe.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Start with the interface and refine the goal later." The interface is one output. It ties the team to the first artifact before anyone knows what must improve.
-- "Constraints are implementation details for later." A build that reaches the outcome and breaks a constraint has not reached the outcome.
-- "Non-goals are optional." Without them, a useful slice grows into a platform before the first result is measured.
+- "Empieza por la interfaz y refina el objetivo después." La interfaz es un output. Lliga al equipo al primer artefacto antes de que nadie sepa qué debe mejorar.
+- "Las constraints son detalles de implementación para después." Un build que alcanza el resultado y rompe una constraint no alcanzó el resultado.
+- "Los non-goals son opcionales." Sin ellos, un slice útil crece en una plataforma antes de medir el primer resultado.
 
-## Taught in
+## Enseñado en
 
-The [outcome frame lesson](../../../phases/14-agent-engineering/47-outcomes-before-output/) gives the six-part frame and the leakage check.
+La [lección del outcome frame](../../../phases/14-agent-engineering/47-outcomes-before-output/) da el frame de seis partes y la comprobación de fuga.

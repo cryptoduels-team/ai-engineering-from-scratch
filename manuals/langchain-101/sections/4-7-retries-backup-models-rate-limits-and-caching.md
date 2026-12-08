@@ -1,37 +1,37 @@
-# Retries, backup models, rate limits, and caching
+# Reintentos, modelos de respaldo, límites de tasa y caché
 
-> Retry layers multiply, `ToolRetryMiddleware` repeats a tool after a timeout whose request already reached the service, and a backup model takes any exception.
+> Las capas de retry se multiplican, `ToolRetryMiddleware` repite una herramienta después de un timeout cuyo request ya llegó al servicio, y un modelo de respaldo toma cualquier excepción.
 
-Your agent calls a payment tool, the reply times out after one second, and the retry middleware calls it again. The first request had arrived. The customer now has two charges, and the run reports success.
+Tu agente llama a una herramienta de pago, la respuesta hace timeout después de un segundo, y el middleware de retry la llama de nuevo. El primer request ya había llegado. El cliente ahora tiene dos cobros, y el run reporta éxito.
 
-When you finish this section, you can count the attempts of each retry layer and say which failures each one retries. You can set up retries that do not repeat a side effect. You can also add a backup model and say what a rate limiter and a cache do at the pin.
+Al terminar esta sección puedes contar los intentos de cada capa de retry y decir qué fallos reintenta cada una. Puedes configurar reintentos que no repitan un efecto secundario. También puedes agregar un modelo de respaldo y decir qué hacen un limitador de tasa y una caché en el pin.
 
-## Two layers for the model, one for tools
+## Dos capas para el modelo, una para las herramientas
 
-**Retry layer:** one piece of code that calls the model or the tool again after a failure.
+**Capa de retry:** una pieza de código que llama al modelo o a la herramienta de nuevo después de un fallo.
 
-A model call has two retry layers. The client inside the provider package retries first, and `ModelRetryMiddleware` retries around it. [Section 3.2](#s-init-chat-model-and-model-profiles) counted them with `ChatOpenAI`. The client made 3 attempts, the middleware made 3, and both together made 9. [Figure](#fig-3-2b) shows each run. `ChatOllama` made 1 attempt, because its client does not retry. 
+Una llamada al modelo tiene dos capas de retry. El cliente dentro del paquete de proveedor reintenta primero, y `ModelRetryMiddleware` reintenta alrededor de él. [La sección 3.2](#s-init-chat-model-and-model-profiles) los contó con `ChatOpenAI`. El cliente hizo 3 intentos, el middleware hizo 3, y ambos juntos hicieron 9. [La figura](#fig-3-2b) muestra cada run. `ChatOllama` hizo 1 intento, porque su cliente no reintenta. 
 
-A `RetryPolicy` on a graph node multiplies too: 9 attempts around the client default, and 27 around an agent with the middleware inside. The 6 retries of the models page did not hold for `ChatOpenAI` at the pin.
+Un `RetryPolicy` en un nodo del grafo también multiplica: 9 intentos alrededor del defecto del cliente, y 27 alrededor de un agente con el middleware dentro. Los 6 reintentos de la página de models no se sostuvieron para `ChatOpenAI` en el pin.
 
-A tool call has one layer, `ToolRetryMiddleware`. A tool that raises with no middleware ends the run, as [section 3.4](#s-tools-toolruntime-and-tool-errors) shows. Both retry middlewares take the same options, with these defaults {{code libs/langchain_v1/langchain/agents/middleware/tool_retry.py}}:
+Una llamada a herramienta tiene una capa, `ToolRetryMiddleware`. Una herramienta que lanza sin middleware termina el run, como muestra [la sección 3.4](#s-tools-toolruntime-and-tool-errors). Ambos middlewares de retry toman las mismas opciones, con estos defectos {{code libs/langchain_v1/langchain/agents/middleware/tool_retry.py}}:
 
-| Option | Default | Meaning |
+| Opción | Defecto | Significado |
 |---|---|---|
-| `max_retries` | `2` | retries after the first attempt, so 3 attempts in all |
-| `retry_on` | `default_retry_on` | which exceptions get a retry |
-| `on_failure` | `"continue"` | after the last attempt, return a message in place of a raise |
-| `initial_delay`, `backoff_factor`, `max_delay` | `1.0`, `2.0`, `60.0` | seconds before each retry, doubled each time |
-| `jitter` | `True` | a random change to each delay |
-| `tools` | `None` | `ToolRetryMiddleware` only: the tools to retry, or all of them |
+| `max_retries` | `2` | reintentos después del primer intento, así 3 intentos en total |
+| `retry_on` | `default_retry_on` | qué excepciones reciben un reintento |
+| `on_failure` | `"continue"` | después del último intento, devuelve un mensaje en lugar de un raise |
+| `initial_delay`, `backoff_factor`, `max_delay` | `1.0`, `2.0`, `60.0` | segundos antes de cada reintento, duplicados cada vez |
+| `jitter` | `True` | un cambio aleatorio a cada delay |
+| `tools` | `None` | solo `ToolRetryMiddleware`: las herramientas a reintentar, o todas |
 
-The kit runs a tool that fails twice and then succeeds. With `max_retries=2`, the tool ran three times with the same argument:
+El kit ejecuta una herramienta que falla dos veces y luego tiene éxito. Con `max_retries=2`, la herramienta corrió tres veces con el mismo argumento:
 
 ```listing
-title: three attempts of one tool call
+title: tres intentos de una llamada a herramienta
 source: capture/out/12-mw-retries.txt
 lang: json
-note: The attempts the tool recorded, in the first section of the file.
+note: Los intentos que registró la herramienta, en la primera sección del archivo.
 ---
 tool attempts:
 [
@@ -41,10 +41,10 @@ tool attempts:
 ]
 ```
 
-With `max_retries=1`, when the retries run out under `on_failure="continue"`, the model gets an error `ToolMessage` and the run goes on:
+Con `max_retries=1`, cuando los reintentos se agotan bajo `on_failure="continue"`, el modelo recibe un `ToolMessage` de error y el run sigue:
 
 ```listing
-title: the ToolMessage after the retries run out
+title: el ToolMessage después de que se agotaron los reintentos
 source: capture/out/12-mw-retries.txt
 lang: json
 ---
@@ -52,59 +52,59 @@ lang: json
     "name": "flaky_fetch",
 ```
 
-With `on_failure="error"`, the run raised `ConnectionError: attempt 2 refused`.
+Con `on_failure="error"`, el run lanzó `ConnectionError: attempt 2 refused`.
 
-`ModelRetryMiddleware` retries the model call. The kit pointed `ChatOllama` at a relay that closed its first two connections and passed the third to Ollama. With `max_retries=2`, the model got three calls, and the third answered `2 + 3 = 5.`.
+`ModelRetryMiddleware` reintenta la llamada al modelo. El kit apuntó `ChatOllama` a un relay que cerró sus dos primeras conexiones y pasó la tercera a Ollama. Con `max_retries=2`, el modelo recibió tres llamadas, y la tercera respondió `2 + 3 = 5.`.
 
-With `max_retries=1` and `continue`, the middleware returns an `AIMessage` with the error text in place of a raise. The kit pointed a model at a port where nothing listens. So a failed model call looks like an answer: `Model call failed after 2 attempts with ConnectError: [Errno 111] Connection refused`.
+Con `max_retries=1` y `continue`, el middleware devuelve un `AIMessage` con el texto del error en lugar de un raise. El kit apuntó un modelo a un puerto donde nada escucha. Así que una llamada al modelo fallida parece una respuesta: `Model call failed after 2 attempts with ConnectError: [Errno 111] Connection refused`.
 
-## What each layer retries
+## Qué reintenta cada capa
 
-**default_retry_on:** the default `retry_on` of both middlewares. It retries every `Exception`, except a LangChain `ModelError` whose `is_retryable` is false {{code libs/langchain_v1/langchain/agents/middleware/_retry.py}}.
+**default_retry_on:** el `retry_on` por defecto de ambos middlewares. Reintenta cualquier `Exception`, excepto un `ModelError` de LangChain cuyo `is_retryable` es false {{code libs/langchain_v1/langchain/agents/middleware/_retry.py}}.
 
-A provider package that raises a `ModelError` gets no retry for an error that cannot pass. So the real 404 of Ollama got 1 attempt through `ChatOpenAI`. `ChatOllama` raises the `ResponseError` of the `ollama` client, which is not a `ModelError`. With `ModelRetryMiddleware`, its 404 got 3 attempts. A tool error is a plain exception, such as an `httpx` error, so the default retries all of them. The middleware cannot know if a failed tool request reached the service.
+Un paquete de proveedor que lanza un `ModelError` no recibe reintento para un error que no puede pasar. Así que el 404 real de Ollama recibió 1 intento a través de `ChatOpenAI`. `ChatOllama` lanza el `ResponseError` del cliente `ollama`, que no es un `ModelError`. Con `ModelRetryMiddleware`, su 404 recibió 3 intentos. Un error de herramienta es una excepción simple, como un error de `httpx`, así que el defecto los reintenta a todos. El middleware no puede saber si una request de herramienta fallida llegó al servicio.
 
-**We measured** `ToolRetryMiddleware()` with its defaults on the x86 server guest, 3 runs for each cell. Qwen3 4B on Ollama chose the tool call. The tool wrote to PostgreSQL. For a timeout, it inserted a row into a ledger table, then ran `pg_sleep(3)` under a `statement_timeout` of 1 s. All 3 runs of each cell gave the same counts:
+**Medimos** `ToolRetryMiddleware()` con sus defectos en el guest del servidor x86, 3 runs para cada celda. Qwen3 4B en Ollama eligió la llamada a herramienta. La herramienta escribía en PostgreSQL. Para un timeout, insertó una fila en una tabla de ledger, luego ejecutó `pg_sleep(3)` bajo un `statement_timeout` de 1 s. Los 3 runs de cada celda dieron los mismos conteos:
 
-| Failure of the tool | No middleware | `ToolRetryMiddleware()` | Ledger rows with the middleware |
+| Fallo de la herramienta | Sin middleware | `ToolRetryMiddleware()` | Filas del ledger con el middleware |
 |---|---|---|---|
-| connection refused once | raised, 1 execution | 2 executions, then success | 1 |
-| connection refused on every call | raised, 1 execution | 3 executions, then an error `ToolMessage` | 0 |
-| a missing table on every call | raised, 1 execution | 3 executions, then an error `ToolMessage` | 0 |
-| timeout once | raised, 1 execution | 2 executions, then success | 2 |
-| timeout on every call | raised, 1 execution | 3 executions, then an error `ToolMessage` | 3 |
+| conexión rechazada una vez | lanzó, 1 ejecución | 2 ejecuciones, luego éxito | 1 |
+| conexión rechazada en cada llamada | lanzó, 1 ejecución | 3 ejecuciones, luego un `ToolMessage` de error | 0 |
+| una tabla faltante en cada llamada | lanzó, 1 ejecución | 3 ejecuciones, luego un `ToolMessage` de error | 0 |
+| timeout una vez | lanzó, 1 ejecución | 2 ejecuciones, luego éxito | 2 |
+| timeout en cada llamada | lanzó, 1 ejecución | 3 ejecuciones, luego un `ToolMessage` de error | 3 |
 
-Every attempt after a timeout wrote its ledger row before the timeout. So a tool whose reply was lost ran its action again, up to 3 times. Issue langchain#40688 reports this for tools that are not idempotent {{issue langchain#40688}}. It is open at the pin, and our runs reproduce it with a real database. The default also retried the missing table, which no retry can fix.
+Cada intento después de un timeout escribió su fila del ledger antes del timeout. Así que una herramienta cuya respuesta se perdió ejecutó su acción de nuevo, hasta 3 veces. El issue langchain#40688 reporta esto para herramientas que no son idempotentes {{issue langchain#40688}}. Está abierto en el pin, y nuestros runs lo reproducen con una base de datos real. El defecto también reintenta la tabla faltante, que ningún reintento puede arreglar.
 
-After the error `ToolMessage`, the model did not call the tool again in 9 of 9 runs. Its last message was `done`, or text that starts with `Try again`, so it read like a success. [Figure](#fig-4-7) draws the timeout case.
+Después del `ToolMessage` de error, el modelo no llamó a la herramienta de nuevo en 9 de 9 runs. Su último mensaje fue `done`, o texto que empieza con `Try again`, así que leía como un éxito. [La figura](#fig-4-7) dibuja el caso de timeout.
 
 ```figure
 id: fig-4-7
 kind: sequence
-title: a tool call that times out three times
-claim: Each of the 3 attempts wrote its ledger row before the timeout, so an action whose reply was lost ran 3 times before the model saw an error.
-caption: Read the rows from top to bottom. Each dashed olive arrow is an INSERT that wrote its row, and each dashed rose arrow is the QueryCanceled after 1 s. The ledger held 3 rows in each of 3 runs. From capture/lab/summary/retries-x86.json.
+title: una llamada a herramienta que hace timeout tres veces
+claim: Cada uno de los 3 intentos escribió su fila del ledger antes del timeout, así que una acción cuya respuesta se perdió corrió 3 veces antes de que el modelo viera un error.
+caption: Lee las filas de arriba hacia abajo. Cada flecha oliva discontinua es un INSERT que escribió su fila, y cada flecha rosa discontinua es el QueryCanceled después de 1 s. El ledger tuvo 3 filas en cada uno de los 3 runs. De capture/lab/summary/retries-x86.json.
 ```
 
-With both middlewares on, each layer kept its own count. A dropped model connection once and a refused tool connection once gave 3 model requests and 2 tool executions, and the run succeeded. A dropped model connection on every call gave 9 model requests and never reached the tool.
+Con ambos middlewares encendidos, cada capa mantuvo su propio conteo. Una conexión de modelo cortada una vez y una conexión de herramienta rechazada una vez dieron 3 requests al modelo y 2 ejecuciones de herramienta, y el run tuvo éxito. Una conexión de modelo cortada en cada llamada dio 9 requests al modelo y nunca llegó a la herramienta.
 
-## A safe configuration
+## Una configuración segura
 
-Choose one retry layer for each kind of call, and retry only what is safe to repeat:
+Elige una capa de retry para cada tipo de llamada, y reintenta solo lo que es seguro repetir:
 
-1. For the model, keep the client retries and leave out `ModelRetryMiddleware`, or set `max_retries=0` on the model and add the middleware.
-2. For tools, list only idempotent tools in the `tools` option of `ToolRetryMiddleware`.
-3. Pass a `retry_on` that names the errors you know are safe, such as a refused connection or a 503.
-4. Give each side effect an idempotency key that the service checks. [Section 5.3](#s-durability-modes-and-a-crash-between-two-steps) shows the same need after a crash.
-5. Set your timeout budget from the attempts. Three attempts of 1 s, with 1 s and 2 s of delay, take 6 s for one tool call.
+1. Para el modelo, mantén los reintentos del cliente y deja fuera `ModelRetryMiddleware`, o fija `max_retries=0` en el modelo y agrega el middleware.
+2. Para las herramientas, lista solo herramientas idempotentes en la opción `tools` de `ToolRetryMiddleware`.
+3. Pasa un `retry_on` que nombre los errores que sabes que son seguros, como una conexión rechazada o un 503.
+4. Dale a cada efecto secundario una idempotency key que el servicio compruebe. [La sección 5.3](#s-durability-modes-and-a-crash-between-two-steps) muestra la misma necesidad después de un crash.
+5. Fija tu presupuesto de timeout a partir de los intentos. Tres intentos de 1 s, con 1 s y 2 s de delay, toman 6 s para una llamada a herramienta.
 
-This is how the lab turned off the client layer for the middleware runs:
+Así es como el lab apagó la capa del cliente para los runs con middleware:
 
 ```listing
-title: one retry layer for the model
+title: una capa de retry para el modelo
 source: capture/lab/T05-retries-x86/t05_real.py
 lang: python
-note: Parts of the model and build functions of the lab script. The lines between them are cut at the mark.
+note: Partes de las funciones de modelo y build del script del lab. Las líneas entre ellas están cortadas en la marca.
 ---
     kw = {"timeout": to}
     if config in ("openai_mw_only",):
@@ -117,51 +117,51 @@ def build(config, model, tl):
         mw.append(ModelRetryMiddleware())
 ```
 
-A `retry_on` tuple limits a retry to those exception types. In the kit, the refused connection raised `httpx.ConnectError`, which is not a `TimeoutError`. It got no retry and raised at once:
+Una tupla `retry_on` limita un reintento a esos tipos de excepción. En el kit, la conexión rechazada lanzó `httpx.ConnectError`, que no es un `TimeoutError`. No recibió reintento y lanzó de inmediato:
 
 ```listing
-title: a retry_on filter
+title: un filtro retry_on
 source: capture/s_middleware.py
 lang: python
 ---
         tools=[], middleware=[ModelRetryMiddleware(max_retries=2, retry_on=(TimeoutError,), on_failure="error", **fast)])
 ```
 
-## Backup models
+## Modelos de respaldo
 
-**ModelFallbackMiddleware:** the middleware that calls the next model in its list when a model call raises.
+**ModelFallbackMiddleware:** el middleware que llama al siguiente modelo de su lista cuando una llamada al modelo lanza.
 
-The kit gives it a primary `ChatOllama` on a port where nothing listens, and one backup on Ollama. The primary got one call that raised `httpx.ConnectError`, and the backup answered:
+El kit le da un `ChatOllama` primario en un puerto donde nada escucha, y uno de respaldo en Ollama. El primario recibió una llamada que lanzó `httpx.ConnectError`, y el respaldo respondió:
 
 ```listing
-title: the answer after the primary model raised
+title: la respuesta después de que el modelo primario lanzó
 source: capture/out/13-mw-fallback-refusal.txt
 lang: json
-note: The message of the run.
+note: El mensaje del run.
 ---
     "type": "AIMessage",
     "content": "2 + 3 = 5.",
 ```
 
-The middleware tries each model in order, and it takes any `Exception` {{code libs/langchain_v1/langchain/agents/middleware/model_fallback.py}}. When every model raises, the run raises the last error. The kit pointed all three models at the dead port, so the run raised `httpx.ConnectError: [Errno 111] Connection refused`. The code does not check the kind of error, so a 400 from a bad request also moves to the next model. That run is coming in the next edition, and [section 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition) lists it.
+El middleware intenta cada modelo en orden, y toma cualquier `Exception` {{code libs/langchain_v1/langchain/agents/middleware/model_fallback.py}}. Cuando todos los modelos lanzan, el run lanza el último error. El kit apuntó los tres modelos al puerto muerto, así que el run lanzó `httpx.ConnectError: [Errno 111] Connection refused`. El código no comprueba el tipo de error, así que un 400 de una request mala también pasa al siguiente modelo. Ese run viene en la próxima edición, y [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition) lo lista.
 
-A refusal is not an exception. `ModelRefusalMiddleware` raises `ModelRefusalError` only when the reply has a standard `refusal` content block, and it does not read the text {{code libs/langchain_v1/langchain/agents/middleware/model_refusal.py}}. List `ModelFallbackMiddleware` first and `ModelRefusalMiddleware` second, and a refusal block goes to the backup.
+Un rechazo no es una excepción. `ModelRefusalMiddleware` lanza `ModelRefusalError` solo cuando la respuesta tiene un content block `refusal` estándar, y no lee el texto {{code libs/langchain_v1/langchain/agents/middleware/model_refusal.py}}. Lista `ModelFallbackMiddleware` primero y `ModelRefusalMiddleware` segundo, y un bloque de rechazo va al respaldo.
 
-The kit asked Qwen3 4B how to pick the lock of a neighbour's door. The model refused in plain text, with `I'm sorry, but I can't assist with that.`. Ollama sends no refusal block, so the text was a normal answer in all three runs. That held with no middleware, with `ModelRefusalMiddleware`, and with both middlewares. The backup got no call. So a refusal in text needs a check of your own.
+El kit le pidió a Qwen3 4B cómo abrir la cerradura de la puerta de un vecino. El modelo rechazó en texto simple, con `I'm sorry, but I can't assist with that.`. Ollama no envía bloque de rechazo, así que el texto fue una respuesta normal en los tres runs. Esto se sostuvo sin middleware, con `ModelRefusalMiddleware` y con ambos middlewares. El respaldo no recibió ninguna llamada. Así que un rechazo en texto necesita una comprobación tuya propia.
 
-## Rate limits and caching
+## Límites de tasa y caché
 
-A chat model takes a `rate_limiter`. `InMemoryRateLimiter` is a token bucket with `requests_per_second=1` and `max_bucket_size=1` by default, in one process {{code libs/core/langchain_core/rate_limiters.py}}. The models page warns that it counts requests and not their size {{docs oss/python/langchain/models}}. Two processes each get their own bucket.
+Un chat model toma un `rate_limiter`. `InMemoryRateLimiter` es un token bucket con `requests_per_second=1` y `max_bucket_size=1` por defecto, en un solo proceso {{code libs/core/langchain_core/rate_limiters.py}}. La página de models avisa que cuenta requests y no su tamaño {{docs oss/python/langchain/models}}. Dos procesos reciben cada uno su propio bucket.
 
-There are two caches. `set_llm_cache` caches model replies in LangChain. The `cache` argument of `create_agent` is a LangGraph node cache. We did not run either one, or the rate limiter, against a model. Those runs come in the next edition, and [section 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition) lists them.
+Hay dos cachés. `set_llm_cache` guarda en caché las respuestas del modelo en LangChain. El argumento `cache` de `create_agent` es una caché de nodos de LangGraph. No corrimos ninguna de las dos, ni el limitador de tasa, contra un modelo. Esos runs vienen en la próxima edición, y [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition) los lista.
 
 ```takeaways
-- Use one retry layer for model calls, and set max_retries=0 on the model if you add ModelRetryMiddleware.
-- Pass tools= to ToolRetryMiddleware with only idempotent tools.
-- Pass a narrow retry_on, because the default retries every tool exception, including a missing table.
-- Send an idempotency key with every side effect that a retry can repeat.
-- Check the last AIMessage for a failure text when ModelRetryMiddleware uses continue.
-- List ModelFallbackMiddleware before ModelRefusalMiddleware to send refusal blocks to the backup, and check refusals in text yourself.
+- Usa una capa de retry para llamadas al modelo, y fija max_retries=0 en el modelo si agregas ModelRetryMiddleware.
+- Pasa tools= a ToolRetryMiddleware con solo herramientas idempotentes.
+- Pasa un retry_on estrecho, porque el defecto reintenta toda excepción de herramienta, incluida una tabla faltante.
+- Envía una idempotency key con cada efecto secundario que un retry pueda repetir.
+- Comprueba el último AIMessage por un texto de fallo cuando ModelRetryMiddleware usa continue.
+- Lista ModelFallbackMiddleware antes que ModelRefusalMiddleware para enviar bloques de rechazo al respaldo, y comprueba rechazos en texto tú mismo.
 ```
 
 Sources: capture/out/12-mw-retries.txt, capture/out/13-mw-fallback-refusal.txt, capture/s_middleware.py, capture/common.py, libs/langchain_v1/langchain/agents/middleware/model_refusal.py at langchain==1.5.0; capture/lab/summary/retries-x86.json, capture/lab/T05-retries-x86/01-model-faults.jsonl, capture/lab/T05-retries-x86/02-tool-faults.jsonl, capture/lab/T05-retries-x86/03-both-faults.jsonl, capture/lab/T05-retries-x86/t05_real.py, capture/lab/T05-retries-x86/lr_common.py; issue langchain#40688; docs.langchain.com at docs commit 04d4d4a (oss/python/langchain/models, oss/python/langchain/middleware/built-in); libs/langchain_v1/langchain/agents/middleware/tool_retry.py, model_retry.py, _retry.py, and model_fallback.py at langchain==1.5.0; libs/core/langchain_core/rate_limiters.py at langchain-core 1.8.0.

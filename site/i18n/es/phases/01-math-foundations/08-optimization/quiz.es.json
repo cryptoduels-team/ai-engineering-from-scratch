@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué significa 'optimización' en el contexto del entrenamiento de una red neuronal?",
+      "options": [
+        "Encontrar los pesos del modelo que minimizan la función de pérdida",
+        "Hacer que el código se ejecute más rápido",
+        "Reducir el número de parámetros del modelo",
+        "Elegir el mejor hardware para el entrenamiento"
+      ],
+      "correct": 0,
+      "explanation": "Entrenar una red neuronal ES optimización. La función de pérdida mide cuán equivocado está el modelo, y la optimización encuentra los valores de los pesos que la hacen lo más pequeña posible."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué sucede si la tasa de aprendizaje es demasiado grande durante el descenso por gradiente?",
+      "options": [
+        "El entrenamiento converge más rápido al mínimo global",
+        "El optimizador se pasa del mínimo y la pérdida diverge (rebota o aumenta)",
+        "El modelo reduce automáticamente la tasa de aprendizaje",
+        "Los gradientes se vuelven cero"
+      ],
+      "correct": 1,
+      "explanation": "Una tasa de aprendizaje demasiado grande hace que cada paso se pase del valle, potencialmente rebotando entre las paredes o divergiendo por completo. La pérdida aumenta en lugar de disminuir."
+    },
+    {
+      "stage": "post",
+      "question": "¿En qué se diferencia Adam del descenso por gradiente tradicional?",
+      "options": [
+        "Adam calcula segundas derivadas exactas mientras que GD usa primeras derivadas",
+        "Adam usa una tasa de aprendizaje fija mientras que GD usa tasas adaptativas",
+        "Adam procesa el conjunto de datos completo en cada paso mientras que GD usa mini-lotes",
+        "Adam mantiene promedios móviles de los gradientes y de los gradientes al cuadrado para dar a cada peso su propia tasa de aprendizaje adaptativa"
+      ],
+      "correct": 3,
+      "explanation": "Adam mantiene estimaciones del primer momento (dirección del gradiente) y del segundo momento (magnitud del gradiente) por peso. Dividir por sqrt(segundo momento) da pasos pequeños para los pesos con gradientes grandes y pasos grandes para los pesos con gradientes pequeños."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el ruido en el SGD con mini-lotes se considera beneficioso en lugar de solo una molestia?",
+      "options": [
+        "El ruido hace que la función de pérdida sea convexa",
+        "El ruido ayuda al optimizador a escapar de mínimos locales poco profundos y puntos de silla en los que un optimizador sin ruido se quedaría atascado",
+        "El ruido no es beneficioso; siempre ralentiza la convergencia",
+        "El ruido reduce el uso de memoria durante el entrenamiento"
+      ],
+      "correct": 1,
+      "explanation": "El ruido estocástico de los mini-lotes aleatorios proporciona perturbaciones aleatorias que pueden sacar al optimizador de los mínimos locales poco profundos y de los puntos de silla, lo que conduce a una mejor generalización."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué hace una programación de tasa de aprendizaje con recocido coseno?",
+      "options": [
+        "Aumenta la tasa de aprendizaje durante todo el entrenamiento siguiendo una curva de coseno",
+        "Comienza con una tasa de aprendizaje alta y la disminuye suavemente siguiendo una curva de coseno, con warmup opcional",
+        "Alterna la tasa de aprendizaje entre dos valores fijos",
+        "Fija la tasa de aprendizaje en el coseno del número de época actual"
+      ],
+      "correct": 1,
+      "explanation": "El recocido coseno reduce suavemente la tasa de aprendizaje desde lr_max hasta lr_min siguiendo una curva de medio coseno. Esto proporciona pasos grandes al principio para un progreso rápido y pasos pequeños al final para una convergencia precisa."
+    }
+  ]
+}

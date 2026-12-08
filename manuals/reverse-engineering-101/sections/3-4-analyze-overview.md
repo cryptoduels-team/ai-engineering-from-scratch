@@ -1,20 +1,20 @@
-# analyze and the binary_overview record
+# analyze y el registro binary_overview
 
-> rea analyze is the CLI name of binary_overview, a derived record that counts what Ghidra found: segments, procedures, and defined strings, for one build at a time.
+> rea analyze es el nombre CLI de binary_overview, un registro derivado que cuenta lo que encontró Ghidra: segmentos, procedimientos y strings definidos, para un build a la vez.
 
-You have two builds of the same four functions: the arm64 executable `ledger-arm64-O1` and the x86-64 object `ledger-x86_64-O1.o`. Before you read any function, you want one screen per build that says how big it is and what Ghidra made of it. `rea analyze` is that screen.
+Tienes dos builds de las mismas cuatro funciones: el ejecutable arm64 `ledger-arm64-O1` y el objeto x86-64 `ledger-x86_64-O1.o`. Antes de leer cualquier función, quieres una pantalla por build que diga qué tan grande es y qué hizo Ghidra de ella. `rea analyze` es esa pantalla.
 
-When you finish this section, you can run `rea analyze` on both builds and read the twelve and the ten segments. You can also explain why one build has 13 procedures and the other has 4.
+Al terminar esta sección puedes correr `rea analyze` en los dos builds y leer los doce y los diez segmentos. También puedes explicar por qué un build tiene 13 procedimientos y el otro 4.
 
-## One CLI verb, one composed operation
+## Un CLI verb, una operación compuesta
 
-`analyze` and `inspect` are aliases of the MCP operation `binary_overview`. With Ghidra, the operation asks the bridge one question, `read_binary_inventory_summary`, and gets the segments and both counts in one reply. A provider without that question gets the older path: `list_segments`, `list_procedures`, and `list_strings` at the same time. Either way, the result is the segments with their lengths and the two counts. The output schema has six fields: `document`, `image_base`, `segments`, `segment_count`, `procedure_count`, and `string_count`. Each segment can also carry `image_base` and `address_space`.
+`analyze` e `inspect` son alias de la operación MCP `binary_overview`. Con Ghidra, la operación le hace una pregunta al bridge, `read_binary_inventory_summary`, y obtiene los segmentos y ambos conteos en una respuesta. Un proveedor sin esa pregunta toma el camino viejo: `list_segments`, `list_procedures` y `list_strings` al mismo tiempo. En cualquier caso, el resultado son los segmentos con sus longitudes y los dos conteos. El schema de salida tiene seis campos: `document`, `image_base`, `segments`, `segment_count`, `procedure_count` y `string_count`. Cada segmento también puede llevar `image_base` y `address_space`.
 
 ```listing
-title: the two overview commands
+title: los dos comandos de overview
 source: capture/out/00-commands.txt
 lang: text
-note: Four lines from the command index. Each call imported its target into a fresh headless project and took 7 to 9 s. The times change on every run and are cut.
+note: Cuatro líneas del índice de comandos. Cada llamada importó su objetivo a un proyecto headless nuevo y tomó 7 a 9 s. Los tiempos cambian en cada corrida y están cortados.
 ---
 $ rea analyze fixtures/ledger-arm64-O1 --provider ghidra --format json
 [exit 0] (…) -> 05-analyze-arm64-O1.json
@@ -22,13 +22,13 @@ $ rea analyze fixtures/ledger-x86_64-O1.o --provider ghidra --format json
 [exit 0] (…) -> 05-analyze-x86_64-O1.json
 ```
 
-**Composed operation:** a rea operation whose result is built from other operations. Its Evidence record names the provider `rea-workflow`, carries the Ghidra profile as `upstream_analysis_profile`, and has `confidence: "derived"`. Its first limitation is "Derived by an REA composed workflow.". The Ghidra limitations follow it, and each one starts with the engine, its version, and the operation that made it, for example `Ghidra (ghidra 12.1.4) read_binary_inventory_summary:`. The profile parameter `source_limitations: "provider-operation-caveats-v1"` names that rule. A primitive operation such as `list_procedures` is `observed`.
+**Composed operation:** una operación de rea cuyo resultado se construye a partir de otras operaciones. Su registro Evidence nombra al proveedor `rea-workflow`, lleva el profile de Ghidra como `upstream_analysis_profile`, y tiene `confidence: "derived"`. Su primera limitation es "Derived by an REA composed workflow.". Las limitations de Ghidra siguen a esa y empiezan con el motor, su versión y la operación, como `Ghidra (ghidra 12.1.4) read_binary_inventory_summary:`. El parámetro del profile `source_limitations: "provider-operation-caveats-v1"` nombra esa regla. Una operación primitiva como `list_procedures` es `observed`.
 
 ```listing
-title: the provider block of a composed record
+title: el bloque del proveedor de un registro compuesto
 source: capture/out/05-analyze-arm64-O1.json
 lang: json
-note: Cut to the provider, the start of the analysis profile, and the two workflow parameters. The remaining profile parameters are the same in every Ghidra record of this manual.
+note: Cortado al proveedor, al inicio del analysis profile y a los dos parámetros del workflow. Los parámetros restantes del profile son los mismos en todo registro de Ghidra de este manual.
 ---
 "provider": {
   "id": "rea-workflow",
@@ -61,13 +61,13 @@ note: Cut to the provider, the start of the analysis profile, and the two workfl
 },
 ```
 
-## The arm64 executable
+## El ejecutable arm64
 
 ```listing
-title: binary_overview of ledger-arm64-O1
+title: binary_overview de ledger-arm64-O1
 source: capture/out/05-analyze-arm64-O1.json
 lang: json
-note: Cut to the result. Nine of the twelve segment entries and eight of the nine limitations are cut.
+note: Cortado al resultado. Nueve de las doce entradas de segmento y ocho de las nueve limitations están cortadas.
 ---
 "normalized_result": {
   "document": "target-01b5d08b08fb.bin",
@@ -112,21 +112,21 @@ note: Cut to the result. Nine of the twelve segment entries and eight of the nin
 ],
 ```
 
-The `document` is not the file you named. It is `target-01b5d08b08fb.bin`, the private copy that rea makes under its runtime root. The name is `target-` plus the first twelve hex digits of the SHA-256. [Section 4.1](#s-open-binary-and-the-headless-bridge) shows that copy being made.
+El `document` no es el archivo que nombraste. Es `target-01b5d08b08fb.bin`, la copia privada que rea hace bajo su runtime root. El nombre es `target-` más los primeros doce dígitos hex del SHA-256. [La sección 4.1](#s-open-binary-and-the-headless-bridge) muestra cómo se hace esa copia.
 
-The twelve segments are Ghidra memory blocks. They are different from the four `LC_SEGMENT_64` commands of [section 3.2](#s-inspect-binary-layout-and-the-load-image). Ghidra splits `__TEXT` into the 1280-byte header range and its five sections. It splits `__DATA_CONST` into `__got`, `__const`, and the 16296 bytes after them. It splits `__LINKEDIT` into the 1104 used bytes and the padding to the next page.
+Los doce segmentos son bloques de memoria de Ghidra. Son distintos de los cuatro comandos `LC_SEGMENT_64` de [la sección 3.2](#s-inspect-binary-layout-and-the-load-image). Ghidra parte `__TEXT` en el rango de cabecera de 1280 bytes y sus cinco secciones. Parte `__DATA_CONST` en `__got`, `__const` y los 16296 bytes después de ellos. Parte `__LINKEDIT` en los 1104 bytes usados y el padding hasta la siguiente página.
 
-The ends are exclusive: `__text` runs from `0x100000500` to `0x100000740`, and the next block starts at `0x100000740`. The last block, `EXTERNAL`, is not in the file at all. Ghidra creates it for imported functions, and [section 4.2](#s-list-procedures-and-function-bodies) shows four of them living there.
+Los fines son exclusivos: `__text` corre de `0x100000500` a `0x100000740`, y el siguiente bloque empieza en `0x100000740`. El último bloque, `EXTERNAL`, no está en el archivo en absoluto. Ghidra lo crea para las funciones importadas, y [la sección 4.2](#s-list-procedures-and-function-bodies) muestra cuatro de ellas viviendo ahí.
 
-The 13 procedures are the four functions of `ledger.c`, the `entry` function that `LC_MAIN` points to, four thunks, and four external functions. The thunks are in `__stubs` and the externals are in `EXTERNAL`. The 39 strings are everything Ghidra defined as string data, and [section 4.5](#s-list-strings) places each one.
+Los 13 procedimientos son las cuatro funciones de `ledger.c`, la función `entry` a la que apunta `LC_MAIN`, cuatro thunks y cuatro funciones externas. Los thunks están en `__stubs` y los externos están en `EXTERNAL`. Los 39 strings son todo lo que Ghidra definió como datos string, y [la sección 4.5](#s-list-strings) ubica cada uno.
 
-## The x86-64 relocatable object
+## El objeto reubicable x86-64
 
 ```listing
-title: binary_overview of ledger-x86_64-O1.o
+title: binary_overview de ledger-x86_64-O1.o
 source: capture/out/05-analyze-x86_64-O1.json
 lang: json
-note: Cut to the result. The .comment, .rela.rodata, .rela.text, .strtab, .symtab, and _elfHeader entries are cut.
+note: Cortado al resultado. Las entradas .comment, .rela.rodata, .rela.text, .strtab, .symtab y _elfHeader están cortadas.
 ---
 "normalized_result": {
   "document": "target-9a4a8082ba5e.o",
@@ -172,43 +172,43 @@ note: Cut to the result. The .comment, .rela.rodata, .rela.text, .strtab, .symta
 },
 ```
 
-The object has three loaded blocks and seven others. `.text` holds 159 bytes of code for the four functions. `.rodata` holds 80 bytes, with the value table of `grade` at `0x1000b4` and the offset table of `grade_label`. `.rodata.str1.1` holds ten bytes: the five labels `F`, `D`, `C`, `B`, `A`, each with its terminator.
+El objeto tiene tres bloques cargados y siete más. `.text` guarda 159 bytes de código para las cuatro funciones. `.rodata` guarda 80 bytes, con la tabla de valores de `grade` en `0x1000b4` y la tabla de offsets de `grade_label`. `.rodata.str1.1` guarda diez bytes: las cinco etiquetas `F`, `D`, `C`, `B`, `A`, cada una con su terminador.
 
-The other seven blocks live in their own address spaces. The record names each space in `address_space` and writes the addresses as `.comment:0x0` or `_elfSectionHeaders:0x0`. That spelling is the rule from the Ghidra limitation that every record carries: "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>."
+Los otros siete bloques viven en sus propios espacios de direcciones. El registro nombra cada espacio en `address_space` y escribe las direcciones como `.comment:0x0` o `_elfSectionHeaders:0x0`. Esa escritura es la regla de la limitation de Ghidra que lleva todo registro: "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>."
 
-Four procedures, not 13. An object file has no `main`, no stubs, and no imports, so there is nothing external to list. The 704 bytes of `_elfSectionHeaders` are eleven section headers of 64 bytes, the table that [lesson 32](phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch) parses first.
+Cuatro procedimientos, no 13. Un archivo objeto no tiene `main`, ni stubs, ni imports, así que no hay nada externo que listar. Los 704 bytes de `_elfSectionHeaders` son once cabeceras de sección de 64 bytes, la tabla que [la lección 32](phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch) parsea primero.
 
 | | `ledger-arm64-O1` | `ledger-x86_64-O1.o` |
 |---|---|---|
 | `document` | `target-01b5d08b08fb.bin` | `target-9a4a8082ba5e.o` |
 | `target_format`, `architecture` | `mach-o`, `arm64` | `elf`, `x86_64` |
 | `segment_count` | 12 | 10 |
-| code block | `__text`, 576 bytes | `.text`, 159 bytes |
+| bloque de código | `__text`, 576 bytes | `.text`, 159 bytes |
 | `procedure_count` | 13 | 4 |
 | `string_count` | 39 | 20 |
-| profile `digest` | `3fc72c9b` and 56 more digits | `769518a8` and 56 more digits |
+| `digest` del profile | `3fc72c9b` y 56 dígitos más | `769518a8` y 56 dígitos más |
 
 ```figure
 id: fig-3-5
 kind: comparison
-title: the two overviews side by side
-claim: The same four functions give 13 procedures in a linked executable and 4 in a relocatable object, because stubs, externals, and an entry point exist only after linking.
-caption: Read each column top to bottom. The green box names the Ghidra document, the list is every block with its length, and the violet box is the record's confidence. From capture/out/05-analyze-arm64-O1.json and 05-analyze-x86_64-O1.json.
+title: los dos overviews lado a lado
+claim: Cuatro funciones dan 13 procedimientos en un ejecutable linkeado y 4 en un objeto reubicable, porque stubs, externos y entry point solo existen después de linkear.
+caption: Lee cada columna de arriba abajo. La caja green nombra el documento de Ghidra, la lista es cada bloque con su longitud, y la caja violet es la confianza del registro. De capture/out/05-analyze-arm64-O1.json y 05-analyze-x86_64-O1.json.
 ```
 
-## What the overview does not say
+## Lo que el overview no dice
 
-The record has no function sizes and no entry point. It reports the image base: `0x100000000` for the executable and `0x100000` for the object. For the object, that base is the placement that Ghidra chose.
+El registro no tiene tamaños de función ni punto de entrada. Reporta la imagen base: `0x100000000` para el ejecutable y `0x100000` para el objeto. Para el objeto, esa base es la colocación que escogió Ghidra.
 
-The counts also have a limit, and the record states it: "Counts use the complete defined-string inventory and the same local/external function inventory as list_strings and list_procedures. They do not establish discovery of undefined strings or unidentified functions." A count of 13 procedures is what Ghidra identified. Code that Ghidra did not find as a function is not in the count.
+Los conteos también tienen un límite, y el registro lo dice: "Counts use the complete defined-string inventory and the same local/external function inventory as list_strings and list_procedures. They do not establish discovery of undefined strings or unidentified functions." Un conteo de 13 procedimientos es lo que Ghidra identificó. El código que Ghidra no encontró como función no está en el conteo.
 
-For sizes, use the `body` of each function in [section 4.2](#s-list-procedures-and-function-bodies). For the entry point, use `LC_MAIN` in [section 3.2](#s-inspect-binary-layout-and-the-load-image). The two profile digests differ, `3fc72c9b` against `769518a8`, because `target_format` and `architecture` are inside the profile parameters. [Section 5.3](#s-snapshots-and-the-answer-cache) shows that a cached answer replays only when the whole digest matches.
+Para los tamaños, usa el `body` de cada función en [la sección 4.2](#s-list-procedures-and-function-bodies). Para el punto de entrada, usa `LC_MAIN` en [la sección 3.2](#s-inspect-binary-layout-and-the-load-image). Los dos digests del profile difieren, `3fc72c9b` contra `769518a8`, porque `target_format` y `architecture` están dentro de los parámetros del profile. [La sección 5.3](#s-snapshots-and-the-answer-cache) muestra que una respuesta cacheada se reproduce solo cuando el digest entero coincide.
 
 ```takeaways
-- Run `rea analyze` once per build and keep the `document` name with the record.
-- Count Ghidra memory blocks separately from load commands and ELF sections.
-- Expect thunks, externals, and `entry` only in a linked executable.
-- Read `confidence: "derived"` as a sign that three primitive records stand behind this one.
+- Corre `rea analyze` una vez por build y guarda el nombre del `document` con el registro.
+- Cuenta los bloques de memoria de Ghidra aparte de los load commands y las secciones ELF.
+- Espera thunks, externos y `entry` solo en un ejecutable linkeado.
+- Lee `confidence: "derived"` como una señal de que tres registros primitivos están detrás de este.
 ```
 
 Sources: capture/out/00-commands.txt, capture/out/05-analyze-arm64-O1.json, capture/out/05-analyze-x86_64-O1.json; rea 6.7.0 at 27dc42d: src/cliCommandNames.ts, src/application/InvestigationProviders.ts, src/application/EnhancedTools.ts, src/application/WorkflowEvidence.ts, src/contracts/toolOutputSchemaGroups.ts, src/contracts/toolOutputSchemaPrimitives.ts, src/ghidra/GhidraTargetSnapshot.ts, src/ghidra/GhidraInventoryValues.ts, bridge/ghidra/ReaGhidraBridge.java

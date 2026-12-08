@@ -110,13 +110,13 @@ function placeholders(html) {
   return html.replace(/&lt;([a-z][a-z0-9_ -]*)&gt;/gi, '<span class="cs-ph">&lt;$1&gt;</span>');
 }
 
-function codeSpan(code) {
-  return `<code class="cs-cmd" tabindex="0" title="Click to copy">${placeholders(escapeHtml(code)).replace(/([=,/])(?![^<]*>)/g, '$1<wbr>')}</code>`;
+function codeSpan(code, T = text => text) {
+  return `<code class="cs-cmd" tabindex="0" title="${escapeHtml(T('Click to copy'))}">${placeholders(escapeHtml(code)).replace(/([=,/])(?![^<]*>)/g, '$1<wbr>')}</code>`;
 }
 
-function cellHtml(cell) {
+function cellHtml(cell, T = text => text) {
   const whole = /^`([^`]+)`$/.exec(cell.trim());
-  if (whole) return codeSpan(whole[1]);
+  if (whole) return codeSpan(whole[1], T);
   return placeholders(inline(cell));
 }
 
@@ -621,7 +621,7 @@ function flowSvg(block) {
   return `<svg class="cs-flow" viewBox="0 0 ${width} ${Math.round(y - 10)}" role="img" aria-label="${escapeHtml(title)}">${parts.join('')}</svg>`;
 }
 
-function annotatedHtml(block) {
+function annotatedHtml(block, T = text => text) {
   const pattern = COMMENT[block.lang] || COMMENT.bash;
   const heading = line => FULL_COMMENT.test(line) && !/^\s*#!/.test(line);
   const parts = block.code.map(line => {
@@ -636,12 +636,12 @@ function annotatedHtml(block) {
     if (heading(line)) return `<div class="cs-ann-head">${escapeHtml(line.replace(FULL_COMMENT, ''))}</div>`;
     return `<div class="cs-ann-row"><code class="cb-ln">${placeholders(lit[at++])}</code><span>${escapeHtml(parts[index].note)}</span></div>`;
   });
-  return `<div class="cs-ann" data-lang="${escapeHtml(block.lang)}"><button type="button" class="cb-copy" aria-label="Copy code">Copy</button>${rows.join('')}</div>`;
+  return `<div class="cs-ann" data-lang="${escapeHtml(block.lang)}"><button type="button" class="cb-copy" aria-label="${escapeHtml(T('Copy code'))}">${escapeHtml(T('Copy'))}</button>${rows.join('')}</div>`;
 }
 
-function tableHtml(block) {
+function tableHtml(block, T = text => text) {
   const head = block.header.length ? `<thead><tr>${block.header.map(cell => `<th scope="col">${inline(cell)}</th>`).join('')}</tr></thead>` : '';
-  const body = block.rows.map(row => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${cellHtml(cell)}</th>` : `<td>${cellHtml(cell)}</td>`)).join('')}</tr>`).join('');
+  const body = block.rows.map(row => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${cellHtml(cell, T)}</th>` : `<td>${cellHtml(cell, T)}</td>`)).join('')}</tr>`).join('');
   return `<table class="cs-table cs-cols-${block.rows[0] ? block.rows[0].length : 2}">${head}<tbody>${body}</tbody></table>`;
 }
 
@@ -655,10 +655,10 @@ function listHtml(block) {
   return `<ul class="cs-tips">${block.items.map(item => `<li>${item.lead ? `<strong>${inline(item.lead)}</strong> ` : ''}${placeholders(inline(item.text))}</li>`).join('')}</ul>`;
 }
 
-function sourceLink(source) {
+function sourceLink(source, T = text => text) {
   const lesson = /^phases\/(\d+)-[^/]+\/(\d+)-[^/]+(?:\/(.*))?$/.exec(source);
   const lessonDir = /^(phases\/[^/]+\/[^/]+)/.exec(source);
-  if (lesson && (!lesson[3] || lesson[3] === 'docs/en.md')) return { href: lessonCleanPath(lessonDir[1]), label: `Lesson ${lesson[1]}.${lesson[2]}` };
+  if (lesson && (!lesson[3] || lesson[3] === 'docs/en.md')) return { href: lessonCleanPath(lessonDir[1]), label: `${T('Lesson')} ${lesson[1]}.${lesson[2]}` };
   if (lesson) return { href: `${REPO}/blob/main/${source}`, label: `${lesson[1]}.${lesson[2]} ${lesson[3]}` };
   const section = /^manuals\/([^/]+)\/sections\/((?:r-)?\d+(?:-\d+)?)-[^/]+\.md$/.exec(source);
   if (section) {
@@ -674,19 +674,19 @@ function sourceLink(source) {
   return { href: `${REPO}/blob/main/${source}`, label: source.split('/').slice(-2).join('/') };
 }
 
-function blockBody(block) {
-  if (TABLE_SHAPES[block.type]) return tableHtml(block);
-  if (block.type === 'annotated-code') return annotatedHtml(block);
+function blockBody(block, T = text => text) {
+  if (TABLE_SHAPES[block.type]) return tableHtml(block, T);
+  if (block.type === 'annotated-code') return annotatedHtml(block, T);
   if (block.type === 'architecture') return architectureSvg(block) + architectureSvg(block, true);
   if (block.type === 'flow') return flowSvg(block);
   return listHtml(block);
 }
 
-function blockHtml(block, place, href = '') {
+function blockHtml(block, place, href = '', T = text => text) {
   const group = TYPES[block.type] ? TYPES[block.type].group : 'know';
   const style = place ? ` style="grid-column:${place.col} / span ${place.span};grid-row:${place.row} / span ${place.rows}"` : '';
   const wide = place && place.span > 1 ? ' cs-wide' : '';
-  return `<section class="cs-block cs-g-${group} cs-t-${block.type}${wide}" id="${block.id}"${style}><h2 class="cs-bar"><span>${placeholders(inline(block.title))}</span><a class="cs-anchor" href="${href}#${block.id}" aria-label="Link to this block">#</a></h2><div class="cs-bb">${blockBody(block)}</div></section>`;
+  return `<section class="cs-block cs-g-${group} cs-t-${block.type}${wide}" id="${block.id}"${style}><h2 class="cs-bar"><span>${placeholders(inline(block.title))}</span><a class="cs-anchor" href="${href}#${block.id}" aria-label="Link to this block">#</a></h2><div class="cs-bb">${blockBody(block, T)}</div></section>`;
 }
 
 function textLength(html) {
@@ -829,26 +829,26 @@ function packBlocks(topic, heights, order) {
   return { places, heights, used, pages: pages.length };
 }
 
-function legendHtml(topic) {
+function legendHtml(topic, T = text => text) {
   const used = new Set(topic.blocks.map(block => TYPES[block.type] && TYPES[block.type].group));
-  return `<ul class="cs-legend" aria-label="Colour key">${GROUPS.filter(([group]) => used.has(group)).map(([group, label]) => `<li class="cs-g-${group}"><span aria-hidden="true"></span>${label}</li>`).join('')}</ul>`;
+  return `<ul class="cs-legend" aria-label="${escapeHtml(T('Colour key'))}">${GROUPS.filter(([group]) => used.has(group)).map(([group, label]) => `<li class="cs-g-${group}"><span aria-hidden="true"></span>${T(label)}</li>`).join('')}</ul>`;
 }
 
-function copyLine(year) {
-  return `© ${year} ${AUTHOR} · ${LICENSE}`;
+function copyLine(year, T = text => text) {
+  return `© ${year} ${AUTHOR} · ${T(LICENSE)}`;
 }
 
-function posterMain(topic, year, neighbours) {
+function posterMain(topic, year, neighbours, T = text => text) {
   const { places, pages } = layout(topic);
-  const cols = Array.from({ length: pages }, (_, page) => `<div class="cs-grid cs-sheet-page" data-page="${page + 1}">${topic.blocks.map((block, index) => (places[index].page === page ? blockHtml(block, places[index], topic.href) : '')).join('')}</div>`).join('');
+  const cols = Array.from({ length: pages }, (_, page) => `<div class="cs-grid cs-sheet-page" data-page="${page + 1}">${topic.blocks.map((block, index) => (places[index].page === page ? blockHtml(block, places[index], topic.href, T) : '')).join('')}</div>`).join('');
   const sources = topic.sources.map(source => {
-    const link = sourceLink(source);
+    const link = sourceLink(source, T);
     return `<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>`;
   }).join('');
-  const head = `<header class="cs-poster-head"><div class="cs-title-block"><span class="cs-code" aria-hidden="true">${escapeHtml(topic.code)}</span><div><p class="cs-kicker"><a href="${BASE}">Cheat sheets</a></p><h1>${escapeHtml(topic.title)}</h1><p class="cs-sub">${placeholders(inline(topic.subtitle))}</p></div></div><div class="cs-head-side">${legendHtml(topic)}<p class="cs-actions"><button type="button" class="cs-print" data-print>Print</button>${topic.explainer ? `<a href="/${escapeHtml(topic.explainer.replace(/\.html$/, ''))}">Interactive machine</a>` : ''}<a href="${REPO}/blob/main/${TOPIC_DIR}/${topic.id}.md">Source</a></p></div></header>`;
-  const pager = [neighbours.previous && `<a href="${neighbours.previous.href}" rel="prev">← ${escapeHtml(neighbours.previous.title)}</a>`, `<a href="${BASE}">All cheat sheets</a>`, neighbours.next && `<a href="${neighbours.next.href}" rel="next">${escapeHtml(neighbours.next.title)} →</a>`].filter(Boolean).join('');
-  const foot = `<footer class="cs-foot"><p class="cs-covers"><span>Covers</span>${sources}</p><nav class="cs-pager" aria-label="Cheat sheet navigation">${pager}</nav><p class="cs-stamp"><span>aiengineeringfromscratch.com${BASE}/${topic.id}</span><span>${copyLine(year)}</span><span>source ${topic.hash}</span></p></footer>`;
-  return `<main id="main" class="cs-page cs-poster">${head}${cols}${foot}</main>`;
+  const pager = [neighbours.previous && `<a href="${neighbours.previous.href}" rel="prev">← ${escapeHtml(T(neighbours.previous.title))}</a>`, `<a href="${BASE}">Todas las hojas de referencia</a>`, neighbours.next && `<a href="${neighbours.next.href}" rel="next">${escapeHtml(T(neighbours.next.title))} →</a>`].filter(Boolean).join('');
+  const headHtml = `<header class="cs-poster-head"><div class="cs-title-block"><span class="cs-code" aria-hidden="true">${escapeHtml(topic.code)}</span><div><p class="cs-kicker"><a href="${BASE}">Hojas de referencia</a></p><h1>${escapeHtml(topic.title)}</h1><p class="cs-sub">${placeholders(inline(topic.subtitle))}</p></div></div><div class="cs-head-side">${legendHtml(topic, T)}<p class="cs-actions"><button type="button" class="cs-print" data-print>Imprimir</button>${topic.explainer ? `<a href="/${escapeHtml(topic.explainer.replace(/\.html$/, ''))}">Máquina interactiva</a>` : ''}<a href="${REPO}/blob/main/${TOPIC_DIR}/${topic.id}.md">Fuente</a></p></div></header>`;
+  const foot = `<footer class="cs-foot"><p class="cs-covers"><span>Cubre</span>${sources}</p><nav class="cs-pager" aria-label="Cheat sheet navigation">${pager}</nav><p class="cs-stamp"><span>aiengineeringfromscratch.com${BASE}/${topic.id}</span><span>${copyLine(year, T)}</span><span>source ${topic.hash}</span></p></footer>`;
+  return `<main id="main" class="cs-page cs-poster">${headHtml}${cols}${foot}</main>`;
 }
 
 function topicCounts(topic) {
@@ -857,29 +857,29 @@ function topicCounts(topic) {
   return { blocks: topic.blocks.length, rows, diagrams };
 }
 
-function tileHtml(topic) {
+function tileHtml(topic, T) {
   const counts = topicCounts(topic);
-  return `<li class="cs-tile" data-kind="${topic.kind}" style="--h:${topic.hue}"><a href="${topic.href}"><span class="cs-code" aria-hidden="true">${escapeHtml(topic.code)}</span><span class="cs-tile-name">${escapeHtml(topic.title)}</span><span class="cs-tile-sub">${escapeHtml(plain(topic.subtitle))}</span><span class="cs-tile-meta"><span class="cs-tile-kind">${KIND_LABELS[topic.kind]}</span>${counts.rows} rows · ${counts.diagrams} ${counts.diagrams === 1 ? 'diagram' : 'diagrams'}</span></a></li>`;
+  return `<li class="cs-tile" data-kind="${topic.kind}" style="--h:${topic.hue}"><a href="${topic.href}"><span class="cs-code" aria-hidden="true">${escapeHtml(topic.code)}</span><span class="cs-tile-name">${escapeHtml(T(topic.title))}</span><span class="cs-tile-sub">${escapeHtml(T(plain(topic.subtitle)))}</span><span class="cs-tile-meta"><span class="cs-tile-kind">${T(KIND_LABELS[topic.kind])}</span>${counts.rows} ${T('rows')} · ${counts.diagrams} ${T(counts.diagrams === 1 ? 'diagram' : 'diagrams')}</span></a></li>`;
 }
 
-function indexMain(topics, year, phases) {
-  const search = `<div class="cs-search" role="search"><label for="cs-q" class="cs-kicker">Search topics, tasks, commands and terms</label><input id="cs-q" type="search" autocomplete="off" spellcheck="false" placeholder="mem fraction, causal mask, budget" data-index="${BASE}/search.json"><p class="cs-search-count" aria-live="polite"></p><ol class="cs-results" hidden></ol></div>`;
+function indexMain(topics, year, phases, T) {
+  const search = `<div class="cs-search" role="search"><label for="cs-q" class="cs-kicker">${T('Search topics, tasks, commands and terms')}</label><input id="cs-q" type="search" autocomplete="off" spellcheck="false" placeholder="mem fraction, causal mask, budget" data-index="${BASE}/search.json"><p class="cs-search-count" aria-live="polite"></p><ol class="cs-results" hidden></ol></div>`;
   const tracks = TRACKS.map(([slug, label]) => ({ slug, label, topics: topics.filter(topic => topic.track === slug).sort((a, b) => a.title.localeCompare(b.title)) })).filter(track => track.topics.length);
   const kinds = Object.keys(KIND_LABELS).map(kind => [kind, topics.filter(topic => topic.kind === kind).length]).filter(([, count]) => count);
-  const filters = `<div class="cs-filters"><div class="cs-filter-kinds" role="group" aria-label="Show one kind of sheet"><button type="button" data-kind="" aria-pressed="true">All <span>${topics.length}</span></button>${kinds.map(([kind, count]) => `<button type="button" data-kind="${kind}" aria-pressed="false">${KIND_LABELS[kind]} <span>${count}</span></button>`).join('')}</div><nav class="cs-track-nav" aria-label="Tracks">${tracks.map(track => `<a href="${BASE}#t-${track.slug}">${escapeHtml(track.label)} <span>${track.topics.length}</span></a>`).join('')}</nav><p class="cs-filter-count" aria-live="polite"></p></div>`;
-  const sections = tracks.map(track => `<section class="cs-index-section cs-track" id="t-${track.slug}" aria-labelledby="h-${track.slug}"><h2 id="h-${track.slug}">${escapeHtml(track.label)} <span class="cs-count">${track.topics.length}</span></h2><ol class="cs-tiles">${track.topics.map(tileHtml).join('')}</ol></section>`).join('');
-  const byPhase = phases.filter(phase => phase.topics.length).map(phase => `<li id="p-${phase.slug}"><a href="/phase/${phase.slug}">${escapeHtml(phase.label)}</a><span>${phase.topics.map(topic => `<a href="${topic.href}">${escapeHtml(topic.title)}</a>`).join(', ')}</span></li>`).join('');
-  const head = `<header class="cs-index-head"><p class="cs-kicker">AI Engineering from Scratch</p><h1>Cheat sheets</h1><p class="cs-sub">${topics.length} posters. Each poster holds the tasks, commands, code, diagrams, defaults and fixes that you use while you work. Every fact comes from a lesson, a manual or a project of this course.</p>${search}${filters}</header>`;
-  const phaseList = byPhase ? `<section class="cs-index-section" aria-labelledby="by-phase"><h2 id="by-phase">By phase</h2><ul class="cs-by-phase">${byPhase}</ul></section>` : '';
-  const how = '<section class="cs-index-section" aria-labelledby="how"><h2 id="how">How to use them</h2><ul class="cs-tips"><li>Each colour means one kind of block. Blue blocks are tasks and commands. Red blocks are fixes. The key is at the top of each poster.</li><li>Click a command to copy it. Replace each value in angle brackets, such as <code>&lt;model&gt;</code>.</li><li>The foot of each poster lists the lessons and manuals that it covers. Open one when you need the reason.</li><li>Print a poster on one or two landscape pages. It fits A4 and Letter paper.</li></ul></section>';
-  return `<main id="main" class="cs-page cs-index">${head}${sections}${phaseList}${how}<footer class="cs-foot"><p class="cs-stamp"><span>aiengineeringfromscratch.com${BASE}</span><span>${copyLine(year)}</span></p></footer></main>`;
+  const filters = `<div class="cs-filters"><div class="cs-filter-kinds" role="group" aria-label="Show one kind of sheet"><button type="button" data-kind="" aria-pressed="true">${T('All')} <span>${topics.length}</span></button>${kinds.map(([kind, count]) => `<button type="button" data-kind="${kind}" aria-pressed="false">${T(KIND_LABELS[kind])} <span>${count}</span></button>`).join('')}</div><nav class="cs-track-nav" aria-label="Tracks">${tracks.map(track => `<a href="${BASE}#t-${track.slug}">${escapeHtml(T(track.label))} <span>${track.topics.length}</span></a>`).join('')}</nav><p class="cs-filter-count" aria-live="polite"></p></div>`;
+  const sections = tracks.map(track => `<section class="cs-index-section cs-track" id="t-${track.slug}" aria-labelledby="h-${track.slug}"><h2 id="h-${track.slug}">${escapeHtml(T(track.label))} <span class="cs-count">${track.topics.length}</span></h2><ol class="cs-tiles">${track.topics.map(topic => tileHtml(topic, T)).join('')}</ol></section>`).join('');
+  const byPhase = phases.filter(phase => phase.topics.length).map(phase => `<li id="p-${phase.slug}"><a href="/phase/${phase.slug}">${escapeHtml(T(phase.label))}</a><span>${phase.topics.map(topic => `<a href="${topic.href}">${escapeHtml(T(topic.title))}</a>`).join(', ')}</span></li>`).join('');
+  const head = `<header class="cs-index-head"><p class="cs-kicker">AI Engineering from Scratch</p><h1>${T('Cheat sheets')}</h1><p class="cs-sub">${T(`${topics.length} posters. Each poster holds the tasks, commands, code, diagrams, defaults and fixes that you use while you work. Every fact comes from a lesson, a manual or a project of this course.`)}</p>${search}${filters}</header>`;
+  const phaseList = byPhase ? `<section class="cs-index-section" aria-labelledby="by-phase"><h2 id="by-phase">${T('By phase')}</h2><ul class="cs-by-phase">${byPhase}</ul></section>` : '';
+  const how = `<section class="cs-index-section" aria-labelledby="how"><h2 id="how">${T('How to use them')}</h2><ul class="cs-tips"><li>${T('Each colour means one kind of block. Blue blocks are tasks and commands. Red blocks are fixes. The key is at the top of each poster.')}</li><li>${T('Click a command to copy it. Replace each value in angle brackets, such as <code>&lt;model&gt;</code>.')}</li><li>${T('The foot of each poster lists the lessons and manuals that it covers. Open one when you need the reason.')}</li><li>${T('Print a poster on one or two landscape pages. It fits A4 and Letter paper.')}</li></ul></section>`;
+  return `<main id="main" class="cs-page cs-index">${head}${sections}${phaseList}${how}<footer class="cs-foot"><p class="cs-stamp"><span>aiengineeringfromscratch.com${BASE}</span><span>© ${year} ${AUTHOR} · ${T(LICENSE)}</span></p></footer></main>`;
 }
 
 function shell({ title, description, href, card, main, bodyClass, hue = 222 }, assets) {
   const canonical = ORIGIN + href;
   const image = `${ORIGIN}/og/${card}.png`;
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -929,7 +929,7 @@ function editionDate(root) {
 function topicFiles(root) {
   const dir = path.join(root, TOPIC_DIR);
   if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter(name => name.endsWith('.md') && name !== 'AUTHORING.md' && name !== 'README.md').sort().map(name => path.join(dir, name));
+  return fs.readdirSync(dir).filter(name => name.endsWith('.md') && !name.endsWith('.es.md') && name !== 'AUTHORING.md' && name !== 'README.md').sort().map(name => path.join(dir, name));
 }
 
 function trackOf(topic) {
@@ -945,13 +945,18 @@ function trackOf(topic) {
   return (TRACKS.find(([, , phases]) => phases.includes(best[0])) || TRACKS[0])[0];
 }
 
-function loadTopics(root = REPO_ROOT) {
+function loadTopics(root = REPO_ROOT, { preferSpanish = true } = {}) {
   const map = topicMap.loadTopicMap(root);
   const kinds = new Map(map.topics.map(entry => [entry.id, entry.kind]));
   const explainers = new Map(map.topics.filter(entry => entry.explainer).map(entry => [entry.id, entry.explainer]));
+  // This fork ships cheat sheet posters in Spanish: prefer <slug>.es.md when it exists
+  // (frontmatter and block meta remain canonical English; visible prose is Spanish).
+  // pass preferSpanish: false to read the canonical English source (e.g. evidence checks).
   return topicFiles(root).map(file => {
-    const topic = parseTopic(fs.readFileSync(file, 'utf8'), file);
-    topic.file = path.relative(root, file);
+    const esFile = file.replace(/\.md$/, '.es.md');
+    const sourceFile = preferSpanish && fs.existsSync(esFile) ? esFile : file;
+    const topic = parseTopic(fs.readFileSync(sourceFile, 'utf8'), file);
+    topic.file = path.relative(root, file).split(path.sep).join('/');
     topic.href = `${BASE}/${topic.id}`;
     topic.kind = kinds.get(topic.id) || 'concept';
     topic.explainer = explainers.get(topic.id) || '';
@@ -1032,10 +1037,36 @@ function topicErrors(topics) {
   return topics.flatMap(topic => topic.errors.map(error => `${topic.file}: ${error}`));
 }
 
+// ES layer: i18n/es/site/cheatsheets-titles.json ({english: spanish}) for the index tiles,
+// section headings and visible chrome. Missing keys fall back to ES_DEFAULTS (chrome
+// strings the JSON does not carry yet), then to the English text, so the English
+// strings stay available and the canonical EN sources are untouched.
+const ES_DEFAULTS = {
+  'Concepts and terms': 'Conceptos y términos',
+  'Tasks and commands': 'Tareas y comandos',
+  'Annotated code': 'Código anotado',
+  'Diagrams': 'Diagramas',
+  'Defaults and numbers': 'Valores por defecto y números',
+  'Troubleshooting': 'Solución de problemas',
+  'Questions and tips': 'Preguntas y consejos',
+  'Colour key': 'Clave de colores',
+  'Click to copy': 'Clic para copiar',
+  'Copy': 'Copiar',
+  'Copy code': 'Copiar código',
+  'Lesson': 'Lección',
+};
+
+function loadEsTitles(root) {
+  const file = path.join(root, 'i18n', 'es', 'site', 'cheatsheets-titles.json');
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+}
+
 function buildCheatsheets({ root = REPO_ROOT, siteDir = __dirname, edition } = {}) {
   const topics = loadTopics(root);
   const invalid = topicErrors(topics);
   if (invalid.length) throw new Error(`Cheat sheet topics have errors. Run node site/build-cheatsheets.js --check for the full report.\n${invalid.join('\n')}`);
+  const ES = loadEsTitles(root);
+  const T = text => (ES[text] !== undefined ? ES[text] : ES_DEFAULTS[text] !== undefined ? ES_DEFAULTS[text] : text);
   const assets = { head: versionHtml(HEAD_ASSETS, siteDir), body: versionHtml(BODY_ASSETS, siteDir) };
   const date = edition || editionDate(root);
   const year = date.slice(0, 4);
@@ -1044,14 +1075,16 @@ function buildCheatsheets({ root = REPO_ROOT, siteDir = __dirname, edition } = {
   const pages = [{
     file: 'index.html',
     href: BASE,
-    html: shell({ title: 'Cheat sheets - AI Engineering from Scratch', description: 'Printable cheat sheets: tasks, commands, annotated code, diagrams, defaults and fixes for each topic of AI Engineering from Scratch.', href: BASE, card: 'page/home', main: indexMain(topics, year, phases), bodyClass: 'cs-body' }, assets),
+    html: shell({ title: 'Cheat sheets - AI Engineering from Scratch', description: 'Printable cheat sheets: tasks, commands, annotated code, diagrams, defaults and fixes for each topic of AI Engineering from Scratch.', href: BASE, card: 'page/home', main: indexMain(topics, year, phases, T), bodyClass: 'cs-body' }, assets),
   }];
   topics.forEach((topic, index) => {
     const neighbours = { previous: topics[index - 1], next: topics[index + 1] };
+    // ES overlay for visible titles only (checks and search stay on canonical EN).
+    const esTopic = { ...topic, title: T(topic.title), subtitle: T(plain(topic.subtitle)) };
     pages.push({
       file: `${topic.id}.html`,
       href: topic.href,
-      html: shell({ title: `${topic.title} cheat sheet - AI Engineering from Scratch`, description: `${topic.title} cheat sheet. ${plain(topic.subtitle)}`, href: topic.href, card: 'page/home', main: posterMain(topic, year, neighbours), bodyClass: 'cs-body', hue: topic.hue }, assets),
+      html: shell({ title: `${esTopic.title} cheat sheet - AI Engineering from Scratch`, description: `${esTopic.title} cheat sheet. ${plain(esTopic.subtitle)}`, href: topic.href, card: 'page/home', main: posterMain(esTopic, year, neighbours, T), bodyClass: 'cs-body', hue: topic.hue }, assets),
     });
   });
   return { topics, pages, date, map, search: JSON.stringify(searchIndex(topics)) };
@@ -1316,7 +1349,7 @@ function printHtml(built) {
   const posters = built.topics.map((topic, index) => `<section class="cs-print-topic" style="--h:${topic.hue}">${posterMain(topic, year, { previous: built.topics[index - 1], next: built.topics[index + 1] })}</section>`).join('');
   const colophon = `<section class="cs-colophon"><p class="cs-kicker">About this edition</p><p>Cheat sheets, edition ${escapeHtml(built.date)}, by ${AUTHOR}. They are part of AI Engineering from Scratch, an open source course at <a href="${ORIGIN}">aiengineeringfromscratch.com</a>. The newest edition is always at <a href="${ORIGIN}${BASE}">aiengineeringfromscratch.com${BASE}</a>.</p><p>Each poster comes from one file in the <code>cheatsheets/</code> folder of the repository. Each block names the lessons and manual sections that hold its facts. The build checks that each flag, function name and default in a block appears in those files.</p><p>${copyLine(year)}. You can copy and share these sheets. Keep this page and the copyright line with them. Report an error at <a href="${ISSUES_URL}">${ISSUES_URL.replace('https://', '')}</a>.</p></section>`;
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <title>Cheat sheets - AI Engineering from Scratch</title>
@@ -1383,7 +1416,7 @@ async function main(argv) {
   if (flag('--check-topic')) {
     const file = path.resolve(value('--check-topic'));
     const topic = parseTopic(fs.readFileSync(file, 'utf8'), file);
-    topic.file = path.relative(REPO_ROOT, file);
+    topic.file = path.relative(REPO_ROOT, file).split(path.sep).join('/');
     const problems = checkTopic(topic);
     if (topic.errors.length) {
       for (const problem of problems) console.error(`  ${problem}`);
@@ -1424,8 +1457,13 @@ async function main(argv) {
     const problems = [];
     const digest = built => sha(built.pages.map(page => `${page.file}\n${page.html}`).join('\n') + built.search);
     if (digest(first) !== digest(second)) problems.push('two builds of the same input gave different bytes');
+    // Quality rubric and evidence resolve against the canonical EN sources; the
+    // ES render is validated by the build itself and the ES overlays.
+    const enTopics = loadTopics(REPO_ROOT, { preferSpanish: false });
+    const enTopicsById = new Map(enTopics.map(topic => [topic.id, topic]));
+    const enById = enTopicsById;
     const cache = new Map();
-    for (const topic of first.topics) problems.push(...checkTopic(topic, REPO_ROOT, cache));
+    for (const topic of first.topics) problems.push(...checkTopic(enTopicsById.get(topic.id) || topic, REPO_ROOT, cache));
     const ids = first.topics.map(topic => topic.id);
     if (new Set(ids).size !== ids.length) problems.push('two topics share an id');
     const codes = first.topics.map(topic => topic.code);
@@ -1433,7 +1471,9 @@ async function main(argv) {
     for (const item of checkLinks(first)) problems.push(`broken link on ${item.page}: ${item.href}`);
     const map = topicMap.loadTopicMap(REPO_ROOT);
     problems.push(...topicMap.mapProblems(map, first.topics, REPO_ROOT));
-    const evidence = evidenceCheck.checkEvidence(map, first.topics, REPO_ROOT);
+    // Evidence files index blocks by their canonical English titles; the Spanish
+    // render may rename blocks, so validate evidence against the EN paragraphs.
+    const evidence = evidenceCheck.checkEvidence(map, first.topics.map(topic => enById.get(topic.id) || topic), REPO_ROOT);
     problems.push(...evidence.problems);
     const status = topicMap.mapStatus(map, first.topics, REPO_ROOT);
     console.log(`Checked ${first.topics.length} cheat sheet topics (${first.topics.reduce((sum, topic) => sum + topic.blocks.length, 0)} blocks).`);

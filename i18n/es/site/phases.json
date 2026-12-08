@@ -1,0 +1,122 @@
+{
+ "0": {
+  "name_en": "Setup & Tooling",
+  "desc_en": "Get your environment ready for everything that follows.",
+  "name_es": "Preparación y Herramientas",
+  "desc_es": "Prepara tu entorno para todo lo que viene después."
+ },
+ "1": {
+  "name_en": "Math Foundations",
+  "desc_en": "The intuition behind every AI algorithm, through code.",
+  "name_es": "Fundamentos Matemáticos",
+  "desc_es": "La intuición detrás de cada algoritmo de IA, a través de código."
+ },
+ "2": {
+  "name_en": "ML Fundamentals",
+  "desc_en": "Classical ML — still the backbone of most production AI.",
+  "name_es": "Fundamentos de Machine Learning",
+  "desc_es": "El ML clásico: aún la columna vertebral de la mayoría de la IA en producción."
+ },
+ "3": {
+  "name_en": "Deep Learning Core",
+  "desc_en": "Neural networks from first principles. No frameworks until you build one.",
+  "name_es": "Aprendizaje Profundo Esencial",
+  "desc_es": "Deep learning desde perceptrón hasta arquitecturas modernas, sin magia."
+ },
+ "4": {
+  "name_en": "Computer Vision",
+  "desc_en": "From pixels to understanding — image, video, 3D, VLMs, and world models.",
+  "name_es": "Visión por Computadora",
+  "desc_es": "Cómo las máquinas ven, entienden y generan imágenes."
+ },
+ "5": {
+  "name_en": "NLP: Foundations to Advanced",
+  "desc_en": "Language is the interface to intelligence.",
+  "name_es": "NLP: Fundamentos y Avanzado",
+  "desc_es": "Del texto crudo a transformers, embeddings y búsqueda semántica."
+ },
+ "6": {
+  "name_en": "Speech & Audio",
+  "desc_en": "Hear, understand, speak.",
+  "name_es": "Audio y Habla",
+  "desc_es": "Voz a texto, texto a voz y todo el pipeline de audio en producción."
+ },
+ "7": {
+  "name_en": "Transformers Deep Dive",
+  "desc_en": "The architecture that changed everything.",
+  "name_es": "Transformers en Profundidad",
+  "desc_es": "La arquitectura que cambió todo, línea por línea."
+ },
+ "8": {
+  "name_en": "Generative AI",
+  "desc_en": "Create images, video, audio, 3D, and more.",
+  "name_es": "IA Generativa",
+  "desc_es": "Modelos generativos: GANs, VAEs, difusión y sus aplicaciones."
+ },
+ "9": {
+  "name_en": "Reinforcement Learning",
+  "desc_en": "The foundation of RLHF and game-playing AI.",
+  "name_es": "Aprendizaje por Refuerzo",
+  "desc_es": "Agentes que aprenden interactuando, del bandit al RLHF."
+ },
+ "10": {
+  "name_en": "LLMs from Scratch",
+  "desc_en": "Build, train, and understand large language models.",
+  "name_es": "LLMs desde Cero",
+  "desc_es": "Construye un LLM completo: datos, entrenamiento y evaluación."
+ },
+ "11": {
+  "name_en": "LLM Engineering",
+  "desc_en": "Put LLMs to work in production.",
+  "name_es": "Ingeniería de LLMs",
+  "desc_es": "Del prompt al agente: patrones de ingeniería para LLMs en producción."
+ },
+ "12": {
+  "name_en": "Multimodal AI",
+  "desc_en": "See, hear, read, and reason across modalities — from ViT patches to computer-use agents.",
+  "name_es": "IA Multimodal",
+  "desc_es": "Modelos que combinan texto, imagen, audio y video."
+ },
+ "13": {
+  "name_en": "Tools & Protocols",
+  "desc_en": "The interfaces between AI and the real world.",
+  "name_es": "Herramientas y Protocolos",
+  "desc_es": "MCP, skills, comandos y protocolos de agentes."
+ },
+ "14": {
+  "name_en": "Agent Engineering",
+  "desc_en": "Build agents from first principles, use coding agents reliably, and shape the work before implementation.",
+  "name_es": "Ingeniería de Agentes",
+  "desc_es": "Diseña y construye agentes confiables de punta a punta."
+ },
+ "15": {
+  "name_en": "Autonomous Systems",
+  "desc_en": "Long-horizon agents, self-improvement, and the 2026 safety stack.",
+  "name_es": "Sistemas Autónomos",
+  "desc_es": "Agents autónomos: planificar, ejecutar y verificar en bucle."
+ },
+ "16": {
+  "name_en": "Multi-Agent & Swarms",
+  "desc_en": "Coordination, emergence, and collective intelligence.",
+  "name_es": "Multi-Agente y Enjambres",
+  "desc_es": "Orquestación de equipos de agentes que colaboran."
+ },
+ "17": {
+  "name_en": "Infrastructure & Production",
+  "desc_en": "Ship AI to the real world.",
+  "name_es": "Infraestructura y Producción",
+  "desc_es": "Sirve, escala y escala LLMs con costes razonables."
+ },
+ "18": {
+  "name_en": "Ethics, Safety & Alignment",
+  "desc_en": "Build AI that helps humanity. Not optional.",
+  "name_es": "Ética, Seguridad y Alineamiento",
+  "desc_es": "Evalúa, corta y gobierna los riesgos de los sistemas de IA."
+ },
+ "19": {
+  "name_en": "Capstone Projects",
+  "desc_en": "17 end-to-end products + 9 deep-build tracks. 20-40 hours per project; 4-12 lessons per track.",
+  "name_es": "Proyectos Finales",
+  "desc_es": "Constrúyelo todo: proyectos capstone con código real."
+ }
+}

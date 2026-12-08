@@ -16,51 +16,51 @@ related: [math-classical-ml/scaler-fit-before-split, math-classical-ml/threshold
 updated: 2026-11-03
 ---
 
-Two variants of a classifier differ by one hyperparameter. On one held-out split, variant B beats variant A by a small margin, and the team wants to ship B. Design the evaluation that decides whether B is better, and say what you would report.
+Dos variantes de un clasificador difieren en un solo hiperparámetro. En un split held-out, la variante B le gana a la variante A por un margen pequeño, y el equipo quiere enviar B. Diseña la evaluación que decide si B es mejor, y di qué reportarías.
 
-## Short answer
+## Respuesta corta
 
-One split gives one noisy number, so the gap could be chance. Run k-fold cross-validation with the same folds for both variants, keep the per-fold differences, and test whether their mean is far from zero with a paired t-statistic. Report the mean and spread of each variant's fold scores, the mean difference and the statistic, and keep the test set out of the comparison.
+Un split da un número ruidoso, así que la distancia podría ser azar. Corre validación cruzada k-fold con los mismos folds para ambas variantes, conserva las diferencias por fold, y prueba si su media está lejos de cero con una t pareada. Reporta la media y la dispersión de los scores por fold de cada variante, la diferencia media y la estadística, y deja el set de test fuera de la comparación.
 
-## Full answer
+## Respuesta completa
 
-### Why one split is not enough
+### Por qué un split no basta
 
-A single split depends on which rows landed in each part. A different seed gives a different gap, and nothing in one number says how large that swing is. Folds show the spread.
+Un solo split depende de qué filas cayeron en cada parte. Una seed diferente da una distancia diferente, y nada en un número dice qué tan grande es ese vaivén. Los folds muestran la dispersión.
 
-### The design
+### El diseño
 
-1. Hold the test set out before anything else. It is for the final report, once.
-2. Build K folds on the training data. The lesson uses K equal to 5 and names 5 or 10 as the standard choices. Stratify when the classes are imbalanced, so every fold keeps the class ratio.
-3. Train and score both variants on the same folds, so the two scores in each fold are a pair. Pairing removes the fold-to-fold variation from the difference.
-4. Compute the per-fold differences, their mean and their standard deviation, and the paired t-statistic: mean difference divided by the standard deviation over the square root of K. The lesson's threshold for 5 folds is a t-statistic whose magnitude exceeds 2.78, for significance at p below 0.05 with 4 degrees of freedom.
-5. If the hyperparameter was chosen on these folds, wrap the whole thing in nested cross-validation: an inner loop picks the value, an outer loop measures it.
-6. Repeat with a few fold seeds and check the conclusion holds.
+1. Deja el set de test fuera antes que nada. Es para el reporte final, una sola vez.
+2. Construye K folds sobre los datos de entrenamiento. La lección usa K igual a 5 y nombra 5 u 10 como las elecciones estándar. Estratifica cuando las clases están desbalanceadas, para que cada fold conserve la proporción de clases.
+3. Entrena y puntúa ambas variantes sobre los mismos folds, de modo que los dos scores de cada fold son un par. Emparejar remueve la variación fold a fold de la diferencia.
+4. Computa las diferencias por fold, su media y su desviación estándar, y la t pareada: la diferencia media dividida entre la desviación estándar sobre la raíz cuadrada de K. El umbral de la lección para 5 folds es una t estadística cuya magnitud excede 2.78, para significancia con p bajo 0.05 y 4 grados de libertad.
+5. Si el hiperparámetro fue elegido sobre estos folds, envuelve todo en validación cruzada anidada: un loop interno elige el valor, un loop externo lo mide.
+6. Repite con algunas seeds de folds y comprueba que la conclusión se sostiene.
 
-### What to report
+### Qué reportar
 
-- Each variant's mean fold score with its spread.
-- The mean difference, the statistic and the fold count.
-- The effect size in product terms, so the team can weigh it against the cost of the change.
-- One test set number for the variant you ship, measured once at the end.
+- La media de scores por fold de cada variante con su dispersión.
+- La diferencia media, la estadística y el conteo de folds.
+- El tamaño del efecto en términos de producto, para que el equipo lo sopesara contra el costo del cambio.
+- Un solo número del set de test para la variante que envías, medido una vez al final.
 
-### Caveats to say out loud
+### Salvedades que hay que decir en voz alta
 
-The folds share training rows, so the t-test is an approximation, not a clean independent sample. A significant difference can still be too small to matter. And a comparison made on the test set turns it into a validation set, which is the mistake the design is built to prevent.
+Los folds comparten filas de entrenamiento, así que la t-test es una aproximación, no una muestra independiente limpia. Una diferencia significativa aun puede ser demasiado pequeña para importar. Y una comparación hecha sobre el set de test lo convierte en un set de validación, que es el error que el diseño está hecho para prevenir.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why must both variants use the same folds? Expected: pairing removes the fold-to-fold variation from the difference, so the test asks only about the variants.
-- **Level 4:** What does an absolute t above 2.78 mean with five folds? Expected: with 4 degrees of freedom the mean difference is unlikely to be zero at the 5 percent level, so the gap is probably real.
-- **Level 4:** How do you avoid tuning on the folds you report? Expected: nested cross-validation; the inner loop picks the hyperparameter and the outer loop measures it, so the reported folds never saw the choice.
-- **Level 4:** The difference is significant and tiny. Do you ship B? Expected: weigh the effect size against the cost of the change; significance says the sign is reliable, not that it matters.
+- **Nivel 3:** ¿Por qué ambas variantes deben usar los mismos folds? Esperado: emparejar remueve la variación fold a fold de la diferencia, así que la test pregunta solo por las variantes.
+- **Nivel 4:** ¿Qué significa una t absoluta por encima de 2.78 con cinco folds? Esperado: con 4 grados de libertad es improbable que la diferencia media sea cero al nivel de 5 por ciento, así que la distancia probablemente es real.
+- **Nivel 4:** ¿Cómo evitas sintonizar sobre los folds que reportas? Esperado: validación cruzada anidada; el loop interno elige el hiperparámetro y el loop externo lo mide, así que los folds reportados nunca vieron la elección.
+- **Nivel 4:** La diferencia es significativa y minúscula. ¿Envías B? Esperado: sopesa el tamaño del efecto contra el costo del cambio; la significancia dice que el signo es confiable, no que importe.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "One held-out split is enough if it is large." A single split still depends on which rows landed where; folds show the spread.
-- "Compare the two mean scores and pick the higher one." Without the per-fold pairing and the spread, a gap smaller than the fold noise looks like a win.
-- "Use the test set to break the tie." The test set is single use; a choice made on it turns it into a validation set.
+- "Un split held-out basta si es grande." Un solo split aún depende de qué filas cayeron dónde; los folds muestran la dispersión.
+- "Compara los dos scores medios y escoge el más alto." Sin el emparejamiento por fold y la dispersión, una distancia menor que el ruido de los folds parece una victoria.
+- "Usa el set de test para desempatar." El set de test es de un solo uso; una elección hecha sobre él lo convierte en un set de validación.
 
-## Taught in
+## Enseñado en
 
-The [model evaluation lesson](../../../phases/02-ml-fundamentals/09-model-evaluation/) builds k-fold and stratified k-fold from scratch and ends with a paired comparison of two models.
+La [lección de evaluación de modelos](../../../phases/02-ml-fundamentals/09-model-evaluation/) construye k-fold y k-fold estratificado desde cero y termina con una comparación pareada de dos modelos.

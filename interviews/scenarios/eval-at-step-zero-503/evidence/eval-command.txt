@@ -1,7 +1,7 @@
-title: the flags that run eval on the training engines
+title: los flags que ejecutan eval sobre los motores de entrenamiento
 source: manuals/miles-101/sections/6-2-run-a-separate-eval-fleet.md
 lines: 26-26
 lang: text
-note: The interval counts steps and the data is the test split that the launcher downloads.
+note: El intervalo cuenta steps y los datos son el test split que descarga el launcher.
 ---
 -e MILES_EXTRA_ARGS="--eval-interval 10 --eval-prompt-data gsm8k_test /root/lab/datasets/gsm8k/test.parquet"

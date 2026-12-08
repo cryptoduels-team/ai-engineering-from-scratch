@@ -1,21 +1,21 @@
-# Error handlers, node timeouts, and the recursion limit
+# Error handlers, timeouts de nodo y el límite de recursión
 
-> A failed node attempt goes to its `RetryPolicy` and then to its `error_handler`, a timeout counts as one failure, and the recursion limit stops an endless run.
+> Un intento de nodo fallido va a su `RetryPolicy` y luego a su `error_handler`, un timeout cuenta como un fallo, y el límite de recursión detiene un run sin fin.
 
-A node calls a service that fails, and you want the graph to try again and then go on to a report. Another node waits on a service that never answers. A third loop never meets its stop condition. LangGraph has one setting for each of these, and they act in a fixed order.
+Un nodo llama a un servicio que falla, y quieres que el grafo lo intente de nuevo y luego continúe hacia un reporte. Otro nodo espera un servicio que nunca responde. Un tercer bucle nunca encuentra su condición de parada. LangGraph tiene un ajuste para cada uno de estos, y actúan en un orden fijo.
 
-When you finish this section, you can give a node a retry policy, an error handler, and a timeout. You can also predict its attempts and set a fitting recursion limit.
+Al terminar esta sección puedes darle a un nodo una retry policy, un error handler y un timeout. También puedes predecir sus intentos y fijar un límite de recursión adecuado.
 
-## RetryPolicy, then the error handler
+## RetryPolicy, y luego el error handler
 
-**RetryPolicy:** the settings for running a failed node again: `max_attempts`, the wait between attempts, and `retry_on`, which decides which exceptions to retry.
+**RetryPolicy:** los ajustes para correr de nuevo un nodo fallido: `max_attempts`, la espera entre intentos y `retry_on`, que decide qué excepciones reintentar.
 
-**Error handler:** a function that runs after the last failed attempt of a node. It gets the state and a `NodeError`, and it returns an update or a `Command`.
+**Error handler:** una función que corre después del último intento fallido de un nodo. Recibe el estado y un `NodeError`, y devuelve una actualización o un `Command`.
 
-The kit node `flaky` raises `ValueError` on every attempt. It has a policy of 3 attempts that retries `ValueError`, and a handler that goes to `report`:
+El nodo `flaky` del kit lanza `ValueError` en cada intento. Tiene una policy de 3 intentos que reintenta `ValueError`, y un handler que va a `report`:
 
 ```listing
-title: a node with a retry policy and an error handler
+title: un nodo con una retry policy y un error handler
 source: capture/s_graph.py
 lang: python
 ---
@@ -26,10 +26,10 @@ lang: python
     g.add_node("flaky", flaky, retry_policy=RetryPolicy(max_attempts=3, initial_interval=0.0, jitter=False, retry_on=ValueError), error_handler=handler)
 ```
 
-`compile` adds a node named `__error_handler__flaky` for the handler. The run made three attempts, then the handler ran, and the graph finished:
+`compile` agrega un nodo nombrado `__error_handler__flaky` para el handler. El run hizo tres intentos, luego corrió el handler, y el grafo terminó:
 
 ```listing
-title: three attempts, then the handler
+title: tres intentos, y luego el handler
 source: capture/out/37-error-handler-timeout.txt
 lang: json
 ---
@@ -46,16 +46,16 @@ tries:
 ]
 ```
 
-`max_attempts` counts the first attempt. The fault tolerance page states the order: the retry policy decides first, and the handler runs only when no attempt is left {{docs oss/python/langgraph/fault-tolerance}}. `set_node_defaults(error_handler=...)` on the `StateGraph` gives every node the same handler. In the kit, a node that raised `KeyError` went to it, and the run ended with `default handler: KeyError in boom`.
+`max_attempts` cuenta el primer intento. La página de fault tolerance declara el orden: la retry policy decide primero, y el handler corre solo cuando ya no queda ningún intento {{docs oss/python/langgraph/fault-tolerance}}. `set_node_defaults(error_handler=...)` en el `StateGraph` le da a cada nodo el mismo handler. En el kit, un nodo que lanzó `KeyError` fue a él, y el run terminó con `default handler: KeyError in boom`.
 
-## The default retry_on does not retry ValueError
+## El retry_on por defecto no reintenta ValueError
 
-A `RetryPolicy()` with no arguments makes 3 attempts, waits 0.5 s before the second, doubles each wait up to 128 s, and adds jitter {{code libs/langgraph/langgraph/types.py}}. Its `retry_on` is `default_retry_on`. That function retries `ConnectionError` and HTTP status errors from 500 to 599 from `httpx` and `requests`. A `requests.HTTPError` with no response is retried too. It does not retry `ValueError`, `TypeError`, `ArithmeticError`, `ImportError`, `LookupError`, `NameError`, `SyntaxError`, `RuntimeError`, `ReferenceError`, `StopIteration`, `StopAsyncIteration`, or another `OSError`. It retries every other exception {{code libs/langgraph/langgraph/_internal/_retry.py}}.
+Un `RetryPolicy()` sin argumentos hace 3 intentos, espera 0.5 s antes del segundo, duplica cada espera hasta 128 s, y agrega jitter {{code libs/langgraph/langgraph/types.py}}. Su `retry_on` es `default_retry_on`. Esa función reintenta `ConnectionError` y errores de status HTTP de 500 a 599 de `httpx` y `requests`. Un `requests.HTTPError` sin response también se reintenta. No reintenta `ValueError`, `TypeError`, `ArithmeticError`, `ImportError`, `LookupError`, `NameError`, `SyntaxError`, `RuntimeError`, `ReferenceError`, `StopIteration`, `StopAsyncIteration`, ni otro `OSError`. Reintenta cualquier otra excepción {{code libs/langgraph/langgraph/_internal/_retry.py}}.
 
-The kit gave `flaky` a policy of 2 attempts with the default `retry_on`. The node ran once, and the run raised:
+El kit le dio a `flaky` una policy de 2 intentos con el `retry_on` por defecto. El nodo corrió una vez, y el run lanzó:
 
 ```listing
-title: a ValueError with the default retry_on
+title: un ValueError con el retry_on por defecto
 source: capture/out/37-error-handler-timeout.txt
 lang: text
 ---
@@ -67,44 +67,44 @@ tries:
 ]
 ```
 
-So a policy that you add for a flaky service does nothing for a parse error, and that is often what you want. `KeyError` is a `LookupError`, so it is not retried either. Name the exception types in `retry_on` when you want them retried.
+Así que una policy que agregas para un servicio inestable no hace nada para un error de parseo, y eso a menudo es lo que quieres. `KeyError` es un `LookupError`, así que tampoco se reintenta. Nombra los tipos de excepción en `retry_on` cuando quieras que se reintenten.
 
-A retry runs the whole node again. The fault tolerance page says that the writes of a failed attempt are dropped, and that a side effect inside the node is not {{docs oss/python/langgraph/fault-tolerance}}. Send an idempotency key with each side effect. Section 1.1 shows what such a key did in the crash lab.
+Un reintento corre el nodo entero de nuevo. La página de fault tolerance dice que las escrituras de un intento fallido se descartan, y que un efecto secundario dentro del nodo no {{docs oss/python/langgraph/fault-tolerance}}. Envía una idempotency key con cada efecto secundario. La sección 1.1 muestra qué hizo una clave así en el lab de crash.
 
-## Node timeouts
+## Timeouts de nodo
 
-**Node timeout:** the `timeout` of `add_node`, in seconds, for each attempt of an async node. When an attempt runs longer, it fails with `NodeTimeoutError`.
+**Timeout de nodo:** el `timeout` de `add_node`, en segundos, para cada intento de un nodo async. Cuando un intento corre más tiempo, falla con `NodeTimeoutError`.
 
-The kit node `slow` sleeps 2 s, with a timeout of 0.05 s. `ainvoke` raised:
+El nodo `slow` del kit duerme 2 s, con un timeout de 0.05 s. `ainvoke` lanzó:
 
 ```listing
-title: an async node past its timeout
+title: un nodo async que pasó su timeout
 source: capture/out/37-error-handler-timeout.txt
 lang: text
 ---
 raised langgraph.errors.NodeTimeoutError: Node 'slow' exceeded its run timeout of 0.050s (elapsed: <seconds>).
 ```
 
-A timeout is one failed attempt, so the retry policy and then the error handler see it. With a handler, the same node gave the state `NodeTimeoutError: Node 'slow' exceeded its run timeout of 0.050s (elapsed: <seconds>).` in `status`, and the run went on. [Figure](#fig-6-8) draws the path of a failure.
+Un timeout es un intento fallido, así que la retry policy y luego el error handler lo ven. Con un handler, el mismo nodo dio el estado `NodeTimeoutError: Node 'slow' exceeded its run timeout of 0.050s (elapsed: <seconds>).` en `status`, y el run continuó. [La figura](#fig-6-8) dibuja el camino de un fallo.
 
 ```figure
 id: fig-6-8
 kind: decision
-title: the path of a failed node attempt
-claim: Every failed attempt, a timeout too, goes to retry_on first, and the error handler runs only after the last attempt, or the run raises.
-caption: Read from the failed attempt at the top. Each grey box is one check, with the outcome of the kit beside its arrow. The rose box is the error that leaves invoke. From capture/out/37-error-handler-timeout.txt.
+title: el camino de un intento de nodo fallido
+claim: Cada intento fallido, un timeout también, va primero a retry_on, y el error handler corre solo después del último intento, o el run lanza.
+caption: Lee desde el intento fallido arriba. Cada caja gris es una comprobación, con el resultado del kit al lado de su flecha. La caja rosa es el error que sale de invoke. De capture/out/37-error-handler-timeout.txt.
 ```
 
-A timeout applies only to async nodes. The code refuses a timeout on a sync node, because a sync Python function cannot be stopped from outside {{code libs/langgraph/langgraph/_internal/_timeout.py}}. The kit does not record that refusal yet. A capture of it comes in the next edition, with the other open items of [section 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
+Un timeout aplica solo a nodos async. El código rechaza un timeout en un nodo sync, porque una función Python sync no se puede detener desde afuera {{code libs/langgraph/langgraph/_internal/_timeout.py}}. El kit aún no registra ese rechazo. Una captura de él viene en la próxima edición, con los otros ítems abiertos de [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
 
-## The recursion limit
+## El límite de recursión
 
-**Recursion limit:** the number of steps after which a run raises `GraphRecursionError`. Each step of the Pregel loop counts once, whatever number of nodes run in it.
+**Límite de recursión:** el número de steps después del cual un run lanza `GraphRecursionError`. Cada step del bucle Pregel cuenta una vez, sea cual sea el número de nodos que corran en él.
 
-A loop with `recursion_limit=5` in the config raised after five steps:
+Un bucle con `recursion_limit=5` en el config lanzó después de cinco steps:
 
 ```listing
-title: a loop past its recursion limit
+title: un bucle que pasó su límite de recursión
 source: capture/out/38-recursion-limit.txt
 lang: text
 ---
@@ -112,43 +112,43 @@ raised langgraph.errors.GraphRecursionError: Recursion limit of 5 reached withou
 For troubleshooting, visit: https://docs.langchain.com/oss/python/langgraph/errors/GRAPH_RECURSION_LIMIT
 ```
 
-Three numbers are the default limit in different places, and they are easy to mix up:
+Tres números son el límite por defecto en lugares distintos, y se confunden fácil:
 
-| Where | Default | What sets it |
+| Dónde | Defecto | Qué lo fija |
 |---|---|---|
-| a compiled `StateGraph` | 10007 | `DEFAULT_RECURSION_LIMIT` in `langgraph`, or the variable `LANGGRAPH_DEFAULT_RECURSION_LIMIT` |
-| a `create_agent` graph | 9999 | the config that `create_agent` binds to its graph |
-| a `langchain-core` runnable config | 25 | `DEFAULT_RECURSION_LIMIT` in `langchain_core` |
+| un `StateGraph` compilado | 10007 | `DEFAULT_RECURSION_LIMIT` en `langgraph`, o la variable `LANGGRAPH_DEFAULT_RECURSION_LIMIT` |
+| un grafo de `create_agent` | 9999 | el config que `create_agent` liga a su grafo |
+| un config de runnable de `langchain-core` | 25 | `DEFAULT_RECURSION_LIMIT` en `langchain_core` |
 
-The graph API page gives 10,007 since `langgraph` 1.1.4, and 10,000 between 1.0.6 and 1.1.3 {{docs oss/python/langgraph/graph-api}}. Older advice names 25 as the graph default. At the pin, 25 is the default of a `langchain_core` runnable config, and a graph does not use it {{code libs/core/langchain_core/runnables/config.py}}. Pass `recursion_limit` at the top level of the config, not under `configurable` {{docs oss/python/langgraph/graph-api}}. This manual records the different numbers as conflict D105, and [section 8.1](#s-agent-server-langgraph-dev-up-and-deploy) shows the limit of Agent Server.
+La página de la graph API da 10,007 desde `langgraph` 1.1.4, y 10,000 entre 1.0.6 y 1.1.3 {{docs oss/python/langgraph/graph-api}}. Un consejo más viejo nombra 25 como el defecto del grafo. En el pin, 25 es el defecto de un config de runnable de `langchain_core`, y un grafo no lo usa {{code libs/core/langchain_core/runnables/config.py}}. Pasa `recursion_limit` al nivel superior del config, no bajo `configurable` {{docs oss/python/langgraph/graph-api}}. Este manual registra los números distintos como el conflicto D105, y [la sección 8.1](#s-agent-server-langgraph-dev-up-and-deploy) muestra el límite de Agent Server.
 
-**We measured** each default of a plain loop on the Mac, one run of each case, with no model. A plain loop stopped at 10007 steps. With the variable set to 25, or with `recursion_limit=25`, it stopped at 25.
+**Medimos** cada defecto de un bucle plano en el Mac, un run de cada caso, sin modelo. Un bucle plano se detuvo en 10007 steps. Con la variable fijada en 25, o con `recursion_limit=25`, se detuvo en 25.
 
-The agent ran with Qwen3 4B on the x86 server guest, told to call a tool until the tool answered finished, which it never did. With `recursion_limit=25`, the agent made 13 model calls (Qwen3 4B, x86 server guest, 3 of 3). It made 51 at `recursion_limit` 101. With no limit, the lab script stopped it at 1200 s, after 121 model calls. [Figure](#fig-6-8b) shows each run.
+El agente corrió con Qwen3 4B en el guest del servidor x86, con la instrucción de llamar una herramienta hasta que la herramienta respondiera finished, lo cual nunca hizo. Con `recursion_limit=25`, el agente hizo 13 llamadas a modelo (Qwen3 4B, guest del servidor x86, 3 de 3). Hizo 51 con `recursion_limit` 101. Sin límite, el script del lab lo detuvo en 1200 s, después de 121 llamadas a modelo. [La figura](#fig-6-8b) muestra cada run.
 
 ```figure
 id: fig-6-8b
 kind: chart
-title: steps before GraphRecursionError
-claim: A plain graph stops at 10007 steps, and each agent step is one model call or one tool call, so 25 steps allow 13 model calls.
-caption: Read one dot for each case, on a log scale. The graph runs are from the Mac and the agent runs from Qwen3 4B on the x86 server guest. The label names the case and its model calls. From capture/lab/summary/recursion-mac.json and capture/lab/summary/recursion-x86.json.
+title: steps antes de GraphRecursionError
+claim: Un grafo plano se detiene en 10007 steps, y cada step de un agente es una llamada a modelo o una llamada a herramienta, así que 25 steps permiten 13 llamadas a modelo.
+caption: Lee un punto por cada caso, en escala log. Los runs del grafo son del Mac y los runs del agente de Qwen3 4B en el guest del servidor x86. La etiqueta nombra el caso y sus llamadas a modelo. De capture/lab/summary/recursion-mac.json y capture/lab/summary/recursion-x86.json.
 ```
 
-So each turn of an agent is two steps, one in `model` and one in `tools`. Parallel tool calls from one model turn run as tasks of the same `tools` step {{code libs/langchain_v1/langchain/agents/factory.py}}. An agent that needs `n` sequential rounds of tool calls and one answer needs at least `2n + 1` steps.
+Así que cada turno de un agente son dos steps, uno en `model` y uno en `tools`. Las llamadas a herramienta paralelas de un turno de modelo corren como tareas del mismo step `tools` {{code libs/langchain_v1/langchain/agents/factory.py}}. Un agente que necesita `n` rondas secuenciales de llamadas a herramienta y una respuesta necesita al menos `2n + 1` steps.
 
 ## RemainingSteps
 
-**RemainingSteps:** a managed value that you declare as a key of the state. LangGraph fills it with the number of steps left before the limit, and a node or an edge can read it.
+**RemainingSteps:** un valor manejado que declaras como clave del estado. LangGraph lo llena con el número de steps que quedan antes del límite, y un nodo o una arista puede leerlo.
 
-The kit loop routes to `END` when `remaining_steps` is 2 or less. With `recursion_limit=5`, the run stopped by itself with `n` at 3 and raised nothing. Use it to end a long run with a partial answer instead of an exception.
+El bucle del kit enruta a `END` cuando `remaining_steps` es 2 o menos. Con `recursion_limit=5`, el run se detuvo solo con `n` en 3 y no lanzó nada. Úsalo para terminar un run largo con una respuesta parcial en lugar de una excepción.
 
 ```takeaways
-- Name the exception types in retry_on, because the default skips ValueError and RuntimeError.
-- Add an error_handler that routes to a node that reports the failure.
-- Give a slow async node a timeout, and let the retry policy treat it as one failure.
-- Set recursion_limit at the top level of the config for every run.
-- Allow at least 2n plus 1 steps for n sequential rounds of tool calls.
-- Read RemainingSteps in a loop to stop before the limit raises.
+- Nombra los tipos de excepción en retry_on, porque el defecto salta ValueError y RuntimeError.
+- Agrega un error_handler que enrute a un nodo que reporte el fallo.
+- Dale un timeout a un nodo async lento, y deja que la retry policy lo trate como un fallo.
+- Fija recursion_limit al nivel superior del config en cada run.
+- Permite al menos 2n más 1 steps para n rondas secuenciales de llamadas a herramienta.
+- Lee RemainingSteps en un bucle para detenerte antes de que el límite lance.
 ```
 
 Sources: capture/s_graph.py, capture/out/37-error-handler-timeout.txt, capture/out/38-recursion-limit.txt; capture/lab/summary/recursion-mac.json, capture/lab/T17-claims-mac/01-recursion-limit.jsonl, capture/lab/summary/recursion-x86.json, capture/lab/T17-claims-x86/01-claims.jsonl, capture/lab/T17-claims-x86/02-nolimit.jsonl; libs/langgraph/langgraph/types.py, libs/langgraph/langgraph/_internal/_retry.py, libs/langgraph/langgraph/_internal/_timeout.py, libs/langgraph/langgraph/_internal/_config.py, and libs/langgraph/langgraph/graph/state.py at langgraph 1.2.22; libs/core/langchain_core/runnables/config.py and libs/langchain_v1/langchain/agents/factory.py at langchain==1.5.0; docs.langchain.com at docs commit 04d4d4a (oss/python/langgraph/fault-tolerance, oss/python/langgraph/graph-api).

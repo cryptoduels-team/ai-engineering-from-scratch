@@ -1,15 +1,15 @@
 ## Hint 1
 
-Keep a dict from doc id to score. A `collections.defaultdict(float)` starts each new id at 0.
+Mantén un dict del id del documento a su puntuación (score). Un `collections.defaultdict(float)` inicia cada id nuevo en 0.
 
 ## Hint 2
 
-Ranks start at 1. `enumerate(ranking, start=1)` gives the rank of each id.
+Los ranks empiezan en 1. `enumerate(ranking, start=1)` da el rank de cada id.
 
 ## Hint 3
 
-Pair each list with its weight with `zip`. Check the length of `weights` first, because `zip` stops at the shorter input without an error.
+Empareja cada lista con su peso con `zip`. Comprueba primero la longitud de `weights`, porque `zip` se detiene en la entrada más corta sin dar error.
 
 ## Hint 4
 
-Sort the `(doc_id, score)` pairs with the key `(-score, doc_id)`. The minus sign gives high scores first, and the doc id breaks ties.
+Ordena los pares `(doc_id, score)` con la clave `(-score, doc_id)`. El signo menos pone primero las puntuaciones altas, y el id del documento desempata.

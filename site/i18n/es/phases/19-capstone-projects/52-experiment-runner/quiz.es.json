@@ -1,0 +1,78 @@
+{
+  "lesson": "52-experiment-runner",
+  "title": "Experiment Runner",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el runner lanza un subprocess en lugar de importar el script del experimento en el mismo proceso?",
+      "options": [
+        "Porque el subprocess es más rápido que el import",
+        "Porque un proceso separado le da al runner un handle para matarlo ante un timeout o límites de memoria, y aísla los crashes del orquestador",
+        "Porque Python no permite imports anidados",
+        "Porque el formato de métricas lo requiere"
+      ],
+      "correct": 1,
+      "explanation": "Un proceso separado es el aislamiento más simple que ofrece el lenguaje. El proceso padre conserva un handle para matarlo y un espacio de direcciones independiente, así un experimento que falla no arrastra consigo al orquestador."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué se describe el límite de memoria como suave?",
+      "options": [
+        "Porque solo se aplica al heap, no al stack",
+        "Porque el poller tiene un intervalo distinto de cero, así que un proceso puede tener un pico por encima del límite entre polls y el runner solo actúa en la siguiente observación",
+        "Porque el sistema operativo siempre lo sobrescribe",
+        "Porque numpy ignora el límite"
+      ],
+      "correct": 1,
+      "explanation": "El límite se aplica mediante polling, no con un límite dentro del kernel. El intervalo del poller es la resolución del límite, y los picos cortos pueden superarlo brevemente antes de la siguiente observación."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué etiqueta terminal devuelve el runner cuando stdout tiene las métricas pero el código de salida es distinto de cero?",
+      "options": [
+        "timeout",
+        "crash",
+        "ok",
+        "oom"
+      ],
+      "correct": 1,
+      "explanation": "El estado terminal es ok solo cuando el código de salida es cero y las métricas se parsearon correctamente. Un código de salida distinto de cero es crash, incluso si se capturaron algunas métricas antes de la falla."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo identifica el runner el blob final de métricas dentro de stdout?",
+      "options": [
+        "Escanea stderr en busca de json",
+        "Espera exactamente una línea de salida",
+        "Lee la última línea json cuyas claves cubran las metric_keys requeridas; las líneas anteriores que las cubran se convierten en métricas intermedias",
+        "Lee la primera línea json"
+      ],
+      "correct": 2,
+      "explanation": "Las métricas finales son la última línea que se parsea como json e incluye todas las claves requeridas. Las líneas anteriores que las cubren se conservan como métricas intermedias para las curvas de aprendizaje."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el helper de ablación explora un parámetro a la vez en lugar de un factorial completo?",
+      "options": [
+        "Porque un parámetro a la vez produce un eje limpio que el evaluador puede graficar, mientras que el factorial completo se dispara de forma exponencial y confunde la interpretación",
+        "Porque la semilla solo varía a lo largo de un parámetro",
+        "Porque el runner no puede lanzar más de un subproceso",
+        "Porque numpy no admite el producto cartesiano"
+      ],
+      "correct": 0,
+      "explanation": "Los barridos de un solo parámetro mantienen el resultado interpretable. Los costos del factorial completo crecen exponencialmente con la cantidad de parámetros y la tabla resultante es difícil de leer."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué garantía le da al evaluador reenviar spec.seed a config['__seed']?",
+      "options": [
+        "Menor consumo de memoria",
+        "Menor tiempo real de ejecución",
+        "Una prueba de significancia gratuita",
+        "El determinismo, de modo que una nueva ejecución con la misma semilla produce métricas idénticas y el evaluador puede distinguir cambios reales del ruido aleatorio"
+      ],
+      "correct": 3,
+      "explanation": "La semilla fija la inicialización aleatoria del experimento. Dos ejecuciones con la misma semilla producen métricas idénticas, y eso es lo que le permite al evaluador distinguir una regresión real de una extracción aleatoria distinta."
+    }
+  ]
+}

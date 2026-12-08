@@ -1,12 +1,12 @@
-# Serve many fine-tunes with multi-LoRA
+# Sirve muchos ajustes finos con multi-LoRA
 
-> One base model can serve many LoRA adapters, and the adapter count and rank set the cost.
+> Un modelo base puede servir muchos adaptadores LoRA, y el conteo de adaptadores y el rank fijan el costo.
 
-You have many fine-tunes of one base model. When you finish this section, you can serve LoRA adapters per request from one base model.
+Tienes muchos ajustes finos de un mismo modelo base. Al terminar esta sección puedes servir adaptadores LoRA por petición desde un solo modelo base.
 
-## Start the server with LoRA on
+## Arranca el servidor con LoRA encendido
 
-A LoRA adapter is a small set of extra weights on top of a base model. The server keeps one copy of the base model and applies the adapter that each request names. Requests for different adapters can run in the same batch.
+Un adaptador LoRA es un conjunto pequeño de pesos extra sobre un modelo base. El servidor conserva una copia del modelo base y aplica el adaptador que nombra cada petición. Las peticiones de distintos adaptadores pueden correr en el mismo lote.
 
 ```bash
 vllm serve Qwen/Qwen3-8B \
@@ -15,47 +15,47 @@ vllm serve Qwen/Qwen3-8B \
   --max-loras 4 --max-lora-rank 64
 ```
 
-Each path is a folder in the PEFT format that most training libraries write. It holds `adapter_config.json` and the weights in `adapter_model.safetensors`. vLLM also reads `adapter_model.bin`. A path can also be a Hugging Face repository name.
+Cada ruta es una carpeta en el formato PEFT que escriben la mayoría de las bibliotecas de entrenamiento. Contiene `adapter_config.json` y los pesos en `adapter_model.safetensors`. vLLM también lee `adapter_model.bin`. Una ruta también puede ser un nombre de repositorio de Hugging Face.
 
-A request picks an adapter by its name in the `model` field:
+Una petición elige un adaptador por su nombre en el campo `model`:
 
 ```bash
 curl http://localhost:8000/v1/chat/completions -H "Content-Type: application/json" \
   -d '{"model": "support", "messages": [{"role": "user", "content": "Reset my password"}]}'
 ```
 
-`/v1/models` lists the base model and each adapter.
+`/v1/models` lista el modelo base y cada adaptador.
 
-We ran this setup on the shared second GPU of our L4 node on 2026-10-23. We used `Qwen/Qwen3-0.6B` and two public adapters of rank 8 and rank 64. `/v1/models` listed the base model, `support`, and `legal`, and a chat request to each adapter returned HTTP 200.
+Corrimos esta configuración en la segunda GPU compartida de nuestro nodo L4 el 2026-10-23. Usamos `Qwen/Qwen3-0.6B` y dos adaptadores públicos de rank 8 y rank 64. `/v1/models` listó el modelo base, `support`, y `legal`, y una petición de chat a cada adaptador regresó HTTP 200.
 
-## Size the three limits
+## Dimensiona los tres límites
 
-| Flag | Default | What it limits |
+| Flag | Valor por defecto | Qué topa |
 |---|---|---|
-| `--max-loras` | 1 | adapters that can run in one batch on the GPU |
-| `--max-lora-rank` | 16 | the largest adapter rank the server accepts |
-| `--max-cpu-loras` | not set | adapters kept in CPU memory, ready to load |
+| `--max-loras` | 1 | adaptadores que pueden correr en un lote en la GPU |
+| `--max-lora-rank` | 16 | el rank de adaptador más grande que el servidor acepta |
+| `--max-cpu-loras` | sin fijar | adaptadores guardados en memoria de CPU, listos para cargar |
 
-The default of one adapter for each batch is low for a server with many adapters. Requests for a second adapter wait until the first adapter's batch is done. Raise `--max-loras` to the number of adapters that are busy at the same time.
+El valor por defecto de un adaptador por lote es bajo para un servidor con muchos adaptadores. Las peticiones de un segundo adaptador esperan hasta que el lote del primer adaptador termina. Sube `--max-loras` al número de adaptadores que están ocupados al mismo tiempo.
 
-Set `--max-lora-rank` to the largest rank of your adapters, not higher. The vLLM documentation advises against a large default such as 256, because the server reserves memory for the largest rank.
+Fija `--max-lora-rank` al rank más grande de tus adaptadores, no más alto. La documentación de vLLM aconseja contra un valor por defecto grande como 256, porque el servidor reserva memoria para el rank más grande.
 
-## Load adapters while the server runs
+## Carga adaptadores mientras el servidor corre
 
-To add an adapter without a restart, start the server with `VLLM_ALLOW_RUNTIME_LORA_UPDATING=True`. Then post to `/v1/load_lora_adapter` with the name and the path, and to `/v1/unload_lora_adapter` to remove it. Turn this on only when you trust every caller of the server, because the route loads files from a path that the caller gives.
+Para agregar un adaptador sin reiniciar, arranca el servidor con `VLLM_ALLOW_RUNTIME_LORA_UPDATING=True`. Luego haz una llamada POST a `/v1/load_lora_adapter` con el nombre y la ruta, y a `/v1/unload_lora_adapter` para quitarlo. Enciende esto solo cuando confíes en cada llamador del servidor, porque la ruta carga archivos desde una ruta que da el llamador.
 
-## Know what LoRA changes elsewhere
+## Sepa qué cambia LoRA en otras partes
 
-- **Prefix cache.** The adapter is part of each block key. Two adapters never share cached blocks, even for the same prompt.
-- **CUDA graphs.** vLLM captures separate graphs for batches with an adapter. More adapters and more graph sizes add startup time and memory.
-- **Names.** Since 0.31, an adapter cannot have the name of a served model.
+- **Caché de prefijos.** El adaptador es parte de cada clave de bloque. Dos adaptadores nunca comparten bloques en caché, ni siquiera para el mismo prompt.
+- **CUDA graphs.** vLLM captura graphs separados para lotes con un adaptador. Más adaptadores y más tamaños de graph agregan tiempo de arranque y memoria.
+- **Nombres.** Desde 0.31, un adaptador no puede tener el nombre de un modelo servido.
 
-Not measured on our hardware. We have not measured the cost of the adapter count or the rank on the L4 or the GB10.
+Sin medir en nuestro hardware. No hemos medido el costo del conteo de adaptadores ni del rank en la L4 ni en la GB10.
 
 ```takeaways
-- One base model serves many adapters, and a request picks one by name.
-- Raise --max-loras to the number of busy adapters, and set the rank limit to your largest rank.
-- Two adapters never share prefix-cache blocks.
+- Un modelo base sirve muchos adaptadores, y una petición elige uno por nombre.
+- Sube --max-loras al número de adaptadores ocupados, y fija el límite de rank a tu rank más grande.
+- Dos adaptadores nunca comparten bloques de caché de prefijos.
 ```
 
 Sources: the vLLM source at v0.31.0 (vllm/config/lora.py, vllm/lora/lora_model.py, vllm/lora/peft_helper.py, vllm/lora/utils.py, vllm/v1/core/kv_cache_utils.py), vLLM documentation at v0.31.0 (docs/features/lora.md), the release notes for v0.31.0, capture/gpu/out-l4/livecheck-2026-10-23.txt.

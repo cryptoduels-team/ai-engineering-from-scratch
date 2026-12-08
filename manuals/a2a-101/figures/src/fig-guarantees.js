@@ -3,21 +3,21 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const rows = [
-  [['blue', 'a card at a known path', '/.well-known/agent-card.json'], ['which agents to trust', 'registries, allowlists, signing keys']],
-  [['blue', 'declared security schemes', 'credentials travel in HTTP headers'], ['issuing the credentials', 'tokens, OAuth, an operator channel']],
-  [['amber', 'task ids and states', 'a finished task never changes'], ['what an approval allows', 'authorization policy and audit']],
-  [['indigo', 'ordered events per stream', 'at least one attempt per webhook'], ['exactly-once effects', 'dedupe and idempotent handlers']],
-  [['teal', 'GetTask while it is kept', 'no retention period is set'], ['your own task records', 'retention, history, purge']],
-  [['green', 'four kinds of part', 'each with a media type'], ['what to believe', 'validation, injection checks']],
+  [['blue', 'una tarjeta en una ruta conocida', '/.well-known/agent-card.json'], ['a qué agentes confiar', 'registries, allowlists, claves de firma']],
+  [['blue', 'esquemas de seguridad declarados', 'las credenciales viajan en headers HTTP'], ['emitir las credenciales', 'tokens, OAuth, un canal de operator']],
+  [['amber', 'ids y estados de tarea', 'una tarea terminada nunca cambia'], ['qué permite una aprobación', 'política de autorización y auditoría']],
+  [['indigo', 'eventos ordenados por stream', 'al menos un intento por webhook'], ['efectos exactly-once', 'dedupe y handlers idempotentes']],
+  [['teal', 'GetTask mientras se conserva', 'no se fija periodo de retención'], ['tus propios registros de tareas', 'retención, historial, purge']],
+  [['green', 'cuatro clases de part', 'cada una con su media type'], ['en qué creer', 'validación, chequeos de inyección']],
 ];
 
 module.exports = figure('fig-guarantees', {
   height: 430,
-  title: 'What A2A guarantees and what the host builds',
-  desc: 'Two columns of six rows. Left, what the A2A specification guarantees: a card at a known path, declared security schemes with credentials in HTTP headers, task ids and states where a finished task never changes, ordered events per stream with at least one attempt per webhook, tasks readable with GetTask while the server keeps them, and four kinds of part with media types. Right, in grey, what the host builds: which agents to trust, issuing credentials, what an approval allows, exactly-once effects, its own task records and retention, and what content to believe.',
+  title: 'Lo que garantiza A2A y lo que construye el host',
+  desc: 'Dos columnas de seis filas. A la izquierda, lo que garantiza la especificación A2A: una tarjeta en una ruta conocida, esquemas de seguridad declarados con credenciales en headers HTTP, ids y estados de tarea donde una tarea terminada nunca cambia, eventos ordenados por stream con al menos un intento por webhook, tareas legibles con GetTask mientras el servidor las conserva, y cuatro clases de part con media types. A la derecha, en gris, lo que construye el host: a qué agentes confiar, emitir credenciales, qué permite una aprobación, efectos exactly-once, sus propios registros de tareas y su retención, y en qué contenido creer.',
 }, f => {
-  f.kicker(20, 18, 'A · the protocol guarantees');
-  f.kicker(336, 18, 'B · the host builds');
+  f.kicker(20, 18, 'A · lo que garantiza el protocolo');
+  f.kicker(336, 18, 'B · lo que construye el host');
   f.rule(320, 8, 320, 422, { dash: 'dashed' });
   rows.forEach(([[hue, title, sub], [hostTitle, hostSub]], index) => {
     const y = 30 + index * 66;

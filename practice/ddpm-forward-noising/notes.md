@@ -1,15 +1,15 @@
-## Why a closed form exists
+## Por qué existe una forma cerrada
 
-Each forward step scales the data by $\sqrt{\alpha_t}$ and adds Gaussian noise with variance $\beta_t$. A sum of independent Gaussians is Gaussian. After $t$ steps the scale is $\sqrt{\bar{\alpha}_t}$ and the noise variance is $1 - \bar{\alpha}_t$. The squares of the two coefficients sum to 1, so data with unit variance keeps unit variance. Training uses this to sample any $t$ in one step.
+Cada paso hacia adelante escala los datos por $\sqrt{\alpha_t}$ y agrega ruido gaussiano con varianza $\beta_t$. Una suma de gaussianas independientes es gaussiana. Después de $t$ pasos, la escala es $\sqrt{\bar{\alpha}_t}$ y la varianza del ruido es $1 - \bar{\alpha}_t$. Los cuadrados de los dos coeficientes suman 1, así que los datos con varianza unitaria conservan la varianza unitaria. El entrenamiento usa esto para muestrear cualquier $t$ en un solo paso.
 
-## Why the posterior matters
+## Por qué importa la posterior
 
-The reverse step $q(x_{t-1} \mid x_t)$ is unknown, but $q(x_{t-1} \mid x_t, x_0)$ is a Gaussian with the mean and the variance of this problem. The model does not know $x_0$. It predicts the noise $\epsilon$, and the paper substitutes $x_0 = (x_t - \sqrt{1 - \bar{\alpha}_t}\,\epsilon) / \sqrt{\bar{\alpha}_t}$. The posterior mean then becomes $(x_t - \beta_t \epsilon / \sqrt{1 - \bar{\alpha}_t}) / \sqrt{\alpha_t}$. That is the update in the sampler of the lesson.
+El paso inverso $q(x_{t-1} \mid x_t)$ es desconocido, pero $q(x_{t-1} \mid x_t, x_0)$ es una gaussiana con la media y la varianza de este problema. El modelo no conoce $x_0$. Predice el ruido $\epsilon$, y el paper sustituye $x_0 = (x_t - \sqrt{1 - \bar{\alpha}_t}\,\epsilon) / \sqrt{\bar{\alpha}_t}$. La media posterior entonces se convierte en $(x_t - \beta_t \epsilon / \sqrt{1 - \bar{\alpha}_t}) / \sqrt{\alpha_t}$. Ese es el update del sampler de la lección.
 
-## The indexing trap
+## La trampa del indexado
 
-With timesteps that start at 0, the step before $t = 0$ is the clean data, with $\bar{\alpha} = 1$. A negative index in numpy reads the last entry, so the code still runs but gives the wrong posterior. The paper counts from 1. Choose one convention and keep it in the schedule, the sampler and the loss.
+Con timesteps que empiezan en 0, el paso anterior a $t = 0$ son los datos limpios, con $\bar{\alpha} = 1$. Un índice negativo en numpy lee la última entrada, así que el código corre igual pero da la posterior equivocada. El paper cuenta desde 1. Elige una convención y mantenla en el schedule, el sampler y la pérdida.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The lesson trains a small network to predict $\epsilon$ with a mean squared error and runs the reverse chain. DDIM, latent diffusion and classifier-free guidance all reuse this schedule. The flow matching lesson replaces it with a straight line between data and noise.
+La lección entrena una red pequeña para predecir $\epsilon$ con un error cuadrático medio y ejecuta la cadena inversa. DDIM, latent diffusion y classifier-free guidance reusan todos este schedule. La lección de flow matching lo reemplaza con una línea recta entre los datos y el ruido.

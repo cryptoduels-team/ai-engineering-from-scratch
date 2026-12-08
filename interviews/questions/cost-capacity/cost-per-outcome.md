@@ -16,56 +16,56 @@ related: [cost-capacity/batch-lane-triage]
 updated: 2026-11-03
 ---
 
-Finance asks for the cost per million tokens as the key metric for the model service. You push back. What metric do you propose instead, and what must every call record so that you can compute it?
+Finanzas pide el costo por millón de tokens como la métrica clave del servicio de modelos. Tú rebates. ¿Qué métrica propones en vez de esa, y qué debe registrar cada llamada para poder calcularla?
 
-## Short answer
+## Respuesta corta
 
-Propose a cost per product outcome: per resolved ticket, per generated article, per successful agent task or per session minute. A price per million tokens is the vendor's unit, and it says nothing about whether the spend produced anything. To compute the outcome metric, stamp every call at creation with the user id, the task id with its route, and the tenant id, split the tokens into prompt, tool, memory and response, and join the cost to the outcome event.
+Propón un costo por outcome de producto: por ticket resuelto, por artículo generado, por tarea de agent exitosa o por minuto de sesión. Un precio por millón de tokens es la unidad del proveedor, y no dice nada sobre si el gasto produjo algo. Para calcular la métrica de outcome, estampa cada llamada en su creación con el id de usuario, el id de tarea con su ruta, y el id de tenant, separa los tokens en prompt, tool, memory y response, y une el costo al evento de outcome.
 
-## Full answer
+## Respuesta completa
 
-### Why the token price misleads
+### Por qué el precio por token engaña
 
-A cheaper model that needs twice the tokens per task costs more per task. A prompt change that cuts tokens and lowers the resolution rate raises the cost per resolved ticket while the token dashboard goes green. The lesson's rule is to tie cost to a product outcome, because an optimization without that anchor has no direction.
+Un modelo más barato que necesita el doble de tokens por tarea cuesta más por tarea. Un cambio de prompt que recorta tokens y baja la tasa de resolución sube el costo por ticket resuelto mientras el dashboard de tokens se pone verde. La regla de la lección es ligar el costo a un outcome de producto, porque una optimización sin ese ancla no tiene dirección.
 
-### Three attribution dimensions
+### Tres dimensiones de atribución
 
-| Dimension | Key | What it answers |
+| Dimensión | Llave | A qué responde |
 |---|---|---|
-| per user | `user_id` | who costs what, for seat pricing and abuse |
-| per task | `task_id` and `route` | which product surface costs what |
-| per tenant | `tenant_id` | which customer is profitable |
+| por usuario | `user_id` | quién cuesta qué, para precio por asiento y abuso |
+| por tarea | `task_id` y `route` | qué superficie de producto cuesta qué |
+| por tenant | `tenant_id` | qué cliente es rentable |
 
-Instrument all three at the call site on day one. A provider line item carries none of them, and retroactive tagging always misses cases.
+Instrumenta las tres en el sitio de la llamada desde el día uno. Una línea del proveedor no lleva ninguna de ellas, y el tagging retroactivo siempre se pierde casos.
 
-### Four token layers
+### Cuatro capas de tokens
 
-| Layer | Typical share |
+| Capa | Porción típica |
 |---|---|
-| prompt, the system text and the user input | 40 to 60 percent |
-| tool, the results fed back into the context | 20 to 40 percent on agent workloads |
-| memory, the prior turns and retrieved documents | 10 to 30 percent |
-| response, the model output | 10 to 30 percent |
+| prompt, el texto de sistema y la entrada del usuario | 40 a 60 por ciento |
+| tool, los resultados realimentados al contexto | 20 a 40 por ciento en workloads de agent |
+| memory, los turnos previos y los documentos recuperados | 10 a 30 por ciento |
+| response, la salida del modelo | 10 a 30 por ciento |
 
-One bucket hides which layer drives the spend, so you cannot pick the lever.
+Un solo bucket esconde qué capa maneja el gasto, así que no puedes elegir la palanca.
 
-### The record on every call
+### El registro en cada llamada
 
-The trace carries the trace id, the three dimension keys, the four layer counts, the cost, and two flags, one for a cached input and one for a batch call. The most accurate attribution pattern joins these traces to the billing export by trace id, which the lesson calls the telemetry joiner.
+El trace lleva el trace id, las tres llaves de dimensión, los cuatro conteos de capa, el costo, y dos flags, uno para una entrada cacheada y uno para una llamada batch. El patrón de atribución más preciso une estos traces con la exportación de facturación por trace id, lo que la lección llama el telemetry joiner.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** Why does the token price alone mislead? Expected: it says nothing about tokens per outcome. A cheaper model that needs twice the tokens per task costs more per task.
-- **Level 2:** Why split the tokens into four layers? Expected: one bucket hides whether prompt bloat, tool results, memory or output drives the spend, so you cannot choose the right fix.
-- **Level 2:** Why stamp the call at creation instead of tagging the bill later? Expected: the provider line item has no user, task or tenant on it, and retroactive attribution always misses cases.
-- **Level 3:** Which attribution pattern is the most accurate, and what does it need? Expected: the telemetry joiner, which joins trace ids to billing. It needs the trace id on every call and a billing export with the same key.
+- **Nivel 1:** ¿Por qué el precio por token solo engaña? Expected: no dice nada sobre tokens por outcome. Un modelo más barato que necesita el doble de tokens por tarea cuesta más por tarea.
+- **Nivel 2:** ¿Por qué separar los tokens en cuatro capas? Expected: un solo bucket esconde si el crecimiento del prompt, los resultados de tool, la memory o la salida maneja el gasto, así que no puedes elegir la corrección correcta.
+- **Nivel 2:** ¿Por qué estampar la llamada en su creación en vez de etiquetar la factura después? Expected: la línea del proveedor no trae usuario, tarea ni tenant, y la atribución retroactiva siempre se pierde casos.
+- **Nivel 3:** ¿Qué patrón de atribución es el más preciso, y qué necesita? Expected: el telemetry joiner, que une trace ids con la facturación. Necesita el trace id en cada llamada y una exportación de facturación con la misma llave.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Tokens are what we pay for, so tokens are the metric." They are the vendor's unit. The business pays for outcomes, and a cheaper token can mean a more expensive task.
-- "Tag the cloud bill by team like any other resource." A model call is a transaction, not an asset. The line item has no team on it unless the call stamped one.
-- "Per-tenant cost is enough." Per-task shows which feature to fix and per-user shows abuse. The lesson instruments all three.
+- "Los tokens son lo que pagamos, así que los tokens son la métrica." Son la unidad del proveedor. El negocio paga por outcomes, y un token más barato puede significar una tarea más cara.
+- "Etiqueta la factura de cloud por equipo como cualquier otro recurso." Una llamada a modelo es una transacción, no un activo. La línea no trae equipo a menos que la llamada haya estampado uno.
+- "El costo por tenant basta." El por tarea muestra qué feature arreglar y el por usuario muestra abuso. La lección instrumenta las tres.
 
-## Taught in
+## Enseñado en
 
-The [FinOps for LLMs lesson](../../../phases/17-infrastructure-and-production/27-finops-llms/) replaces the token price with a cost per outcome and defines the attribution dimensions and layers.
+La [lección de FinOps para LLMs](../../../phases/17-infrastructure-and-production/27-finops-llms/) reemplaza el precio por token con un costo por outcome y define las dimensiones y capas de atribución.

@@ -16,47 +16,47 @@ related: [deep-learning/adam-bias-correction-first-steps, deep-learning/cosine-w
 updated: 2026-11-03
 ---
 
-A transformer recipe starts the learning rate at zero and ramps it linearly up to the peak during the first steps, then decays it with a cosine. A teammate wants to start at the peak to save those steps. Explain what the ramp protects, how long it should be, and how to write it down so the recipe scales to a longer run.
+Una receta de transformer arranca la learning rate en cero y la sube en rampa lineal hasta el pico durante los primeros pasos, luego la decae con un cosine. Un compañero quiere arrancar en el pico para ahorrar esos pasos. Explica qué protege la rampa, cuánto debe durar, y cómo escriturarlo para que la receta escale a un run más largo.
 
-## Short answer
+## Respuesta corta
 
-The first updates are the fragile ones: the weights sit near their initialization, Adam's running estimates of the gradient mean and variance are built from a handful of samples, and the gradient norm is large and noisy. A full size step on that footing diverges or drops the model into a plateau it never leaves. Warmup keeps the effective step small until the statistics settle, over about 1 to 5 percent of the total steps, and the schedule should express that length as a fraction of the run rather than as a fixed step count.
+Los primeros updates son los frágiles: los pesos se sientan cerca de su inicialización, las estimaciones corridas de Adam de la media y la varianza del gradiente están construidas con un puñado de muestras, y la norma del gradiente es grande y ruidosa. Un paso a tamaño completo sobre esa base diverge o deja al modelo en una meseta de la que nunca sale. El warmup mantiene el paso efectivo pequeño hasta que las estadísticas se estabilicen, sobre el 1 a 5 por ciento de los pasos totales, y el schedule debería expresar esa longitud como una fracción del run en vez de como un conteo de pasos fijo.
 
-## Full answer
+## Respuesta completa
 
-### What is wrong at step zero
+### Qué está mal en el paso cero
 
-Adam's two moment estimates start at zero. Bias correction fixes their scale, but the first steps still use statistics from one or two gradients, which the schedules lesson calls garbage statistics. At the same time the weights are at their random initialization and the gradient norm is at its largest and noisiest. A peak step on that mix is a large, poorly directed move. The capstone lesson gives the two outcomes: the run diverges outright, or it settles into a loss plateau it never escapes.
+Las dos estimaciones de momento de Adam arrancan en cero. La corrección de sesgo arregla su escala, pero los primeros pasos aún usan estadísticas de uno o dos gradientes, a las que la lección de schedules llama estadísticas basura. Al mismo tiempo los pesos están en su inicialización aleatoria y la norma del gradiente está en su punto más grande y ruidoso. Un paso pico sobre esa mezcla es un movimiento grande y mal dirigido. La lección del capstone da los dos desenlaces: el run diverge de inmediato, o se asienta en una meseta de loss de la que nunca escapa.
 
-### What warmup does
+### Qué hace el warmup
 
 ```text
 lr(t) = lr_max * t / warmup_steps     for t below warmup_steps
 ```
 
-The rate climbs from zero to the peak over the warmup steps. By the time the full rate arrives, the moment estimates have seen hundreds of gradients and the weights have moved off their starting point. The schedules lesson's examples of published runs use a warmup of 2000 steps to a peak of 3e-4 followed by a cosine decay to 3e-5, and a warmup over 375 million tokens to a peak of 6e-4.
+La rate sube desde cero hasta el pico a lo largo de los pasos de warmup. Para cuando la rate completa llega, las estimaciones de momento ya vieron cientos de gradientes y los pesos se movieron de su punto de partida. Los ejemplos de runs publicados de la lección de schedules usan un warmup de 2000 pasos hacia un pico de 3e-4 seguido de un decaimiento cosine hasta 3e-5, y un warmup sobre 375 millones de tokens hacia un pico de 6e-4.
 
-### How long
+### Cuánto dura
 
-The schedules lesson gives 1 to 5 percent of the total steps and, when in doubt, 3 to 5 percent. The capstone lesson gives 1 to 3 percent and makes the stronger point: write the warmup as a fraction. A run of 200 million steps with 2,000 warmup steps is at the peak almost at once, and a run of 20,000 steps with the same count warms up for 10 percent. The same number describes two different schedules.
+La lección de schedules da 1 a 5 por ciento de los pasos totales y, en caso de duda, 3 a 5 por ciento. La lección del capstone da 1 a 3 por ciento y hace el punto más fuerte: escribe el warmup como una fracción. Un run de 200 millones de pasos con 2,000 pasos de warmup está en el pico casi de inmediato, y un run de 20,000 pasos con el mismo conteo se calienta durante el 10 por ciento. El mismo número describe dos schedules distintos.
 
-### How to see that it worked
+### Cómo ver que funcionó
 
-Log the gradient norm next to the learning rate at each step. In a well tuned warmup the norm rises roughly in step with the rate and settles after the peak. A norm that stays high after the ramp ends says the peak is too aggressive. A divergent run shows the norm spike before the loss does.
+Registra la norma del gradiente junto a la learning rate en cada paso. En un warmup bien ajustado la norma sube más o menos al mismo paso que la rate y se estabiliza después del pico. Una norma que se queda alta después de que termina la rampa dice que el pico es demasiado agresivo. Un run divergente muestra el spike de la norma antes que la loss.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why is Adam sensitive at step zero in particular? Expected: its moment estimates start at zero and the first steps use statistics from one or two gradients; bias correction fixes their scale but not their noise.
-- **Level 3:** What does the gradient norm look like during a healthy warmup? Expected: it rises roughly in step with the learning rate and settles after the peak; a norm that stays high after the ramp says the peak is too aggressive.
-- **Level 4:** Why does a fixed warmup step count break when the run gets longer? Expected: 2000 steps is 10 percent of a 20,000 step run and a vanishing share of a 200 million step run, so the same count gives two different schedules; a fraction keeps the shape.
-- **Level 4:** You change the batch size. What do you revisit? Expected: the warmup length and the peak; the schedules lesson lists the warmup period as the setting that must change when the batch size changes.
+- **Nivel 3:** ¿Por qué Adam es sensible en particular en el paso cero? Expected: sus estimaciones de momento arrancan en cero y los primeros pasos usan estadísticas de uno o dos gradientes; la corrección de sesgo arregla su escala pero no su ruido.
+- **Nivel 3:** ¿Cómo se ve la norma del gradiente durante un warmup sano? Expected: sube más o menos al mismo paso que la learning rate y se estabiliza después del pico; una norma que se queda alta después de la rampa dice que el pico es demasiado agresivo.
+- **Nivel 4:** ¿Por qué un conteo fijo de pasos de warmup se rompe cuando el run se alarga? Expected: 2000 pasos son el 10 por ciento de un run de 20,000 pasos y una porción diminuta de un run de 200 millones, así que el mismo conteo da dos schedules distintos; una fracción conserva la forma.
+- **Nivel 4:** Cambias el tamaño de batch. ¿Qué revisas? Expected: la longitud del warmup y el pico; la lección de schedules lista el período de warmup como el ajuste que debe cambiar cuando cambia el tamaño de batch.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Warmup wastes steps at a low rate." The lessons spend 1 to 5 percent of training on it, and a run that diverges in its first steps wastes all of them.
-- "Bias correction already handles Adam's cold start, so warmup is redundant." The correction rescales the averages; it cannot turn two samples into a good estimate.
-- "Set the warmup to 2000 steps, the big runs use that." That count was a fraction of one specific run; on a short run it is most of the training, and on a longer one it is nothing.
+- "El warmup desperdicia pasos a una rate baja." Las lecciones le dedican 1 a 5 por ciento del entrenamiento, y un run que diverge en sus primeros pasos desperdicia todos ellos.
+- "La corrección de sesgo ya maneja el arranque en frío de Adam, así que el warmup es redundante." La corrección reescala los promedios; no puede convertir dos muestras en una buena estimación.
+- "Fija el warmup en 2000 pasos, los runs grandes usan eso." Ese conteo era una fracción de un run específico; en un run corto es la mayor parte del entrenamiento, y en uno más largo no es nada.
 
-## Taught in
+## Enseñado en
 
-The [learning rate schedules lesson](../../../phases/03-deep-learning-core/09-learning-rate-schedules/) explains warmup and gives the published configurations, and the [cosine warmup capstone](../../../phases/19-capstone-projects/44-cosine-lr-warmup/) argues for a fractional warmup and logs the gradient norm beside the rate.
+La [lección de schedules de learning rate](../../../phases/03-deep-learning-core/09-learning-rate-schedules/) explica el warmup y da las configuraciones publicadas, y el [capstone de warmup cosine](../../../phases/19-capstone-projects/44-cosine-lr-warmup/) argumenta por un warmup fraccional y registra la norma del gradiente junto a la rate.

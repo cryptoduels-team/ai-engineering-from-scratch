@@ -16,46 +16,46 @@ related: [post-training/sft-loss-mask]
 updated: 2026-11-03
 ---
 
-Your team has a budget to collect SFT data for a new assistant. One plan buys one million scraped question-answer pairs from the web. The other plan pays skilled writers for a much smaller set. Which plan do you pick, and how do you argue it?
+Tu equipo tiene un presupuesto para recolectar datos de SFT para un nuevo asistente. Un plan compra un millón de pares pregunta-respuesta scrapeados de la web. El otro plan paga a escritores hábiles por un set mucho más pequeño. ¿Qué plan eliges, y cómo lo argumentas?
 
-## Short answer
+## Respuesta corta
 
-Pick the smaller set from skilled writers. SFT teaches a behavior pattern, not new facts, so a few thousand to a few tens of thousands of clean examples are enough. The lesson's reference points are about 27,000 curated examples for the first SFT stage of a major open chat model, and 52,000 generated pairs that cost about 600 dollars and produced a usable assistant. Noise in scraped pairs is learned as behavior at the same weight as the good examples.
+Elige el set más pequeño de escritores hábiles. SFT enseña un patrón de comportamiento, no hechos nuevos, así que unos pocos miles a pocas decenas de miles de ejemplos limpios bastan. Los puntos de referencia de la lección son unas 27,000 ejemplos curados para la primera etapa SFT de un chat model abierto mayor, y 52,000 pares generados que costaron unos 600 dólares y produjeron un asistente usable. El ruido en los pares scrapeados se aprende como comportamiento con el mismo peso que los buenos ejemplos.
 
-## Full answer
+## Respuesta completa
 
-### Why a small set is enough
+### Por qué un set pequeño basta
 
-The base model already knows language and facts from pretraining. SFT concentrates a latent ability: when the assistant marker appears, answer. That pattern needs far fewer examples than learning facts. The lesson gives 20,000 to 100,000 crafted pairs as the range that turned a base model into an assistant, and points to a study where 1,000 carefully chosen examples matched much larger sets.
+El modelo base ya conoce el lenguaje y los hechos del preentrenamiento. SFT concentra una habilidad latente: cuando aparece el marcador de asistente, responde. Ese patrón necesita muchos menos ejemplos que aprender hechos. La lección da de 20,000 a 100,000 pares elaborados como el rango que convirtió un modelo base en un asistente, y señala un estudio donde 1,000 ejemplos cuidadosamente elegidos igualaron sets mucho más grandes.
 
-### Why noise hurts more than it helps
+### Por qué el ruido daña más de lo que ayuda
 
-Every example is a target. Vague, wrong or rude answers in a scraped set teach vague, wrong or rude behavior, and the model has no way to know which examples to trust. SFT has no notion of a better answer. That comparison is what preference tuning adds later.
+Cada ejemplo es un objetivo. Respuestas vagas, incorrectas o groseras en un set scrapeado enseñan comportamiento vago, incorrecto o grosero, y el modelo no tiene forma de saber qué ejemplos confiar. SFT no tiene noción de una mejor respuesta. Esa comparación es lo que la preferencia tuning añade después.
 
-### What quality means in practice
+### Qué significa calidad en la práctica
 
-- Diverse tasks and formats, not many copies of one shape.
-- Answers that a careful person would write, in the length and tone you want in production.
-- One consistent chat template, with the same role markers in every example.
-- A filter that drops tiny answers and low vocabulary diversity before training.
+- Tareas y formatos diversos, no muchas copias de una sola forma.
+- Respuestas que escribiría una persona cuidadosa, en la longitud y el tono que quieres en producción.
+- Un chat template consistente, con los mismos marcadores de rol en cada ejemplo.
+- Un filtro que suelta respuestas diminutas y baja diversidad de vocabulario antes del entrenamiento.
 
-### When volume does help
+### Cuándo sí ayuda el volumen
 
-Once the format is learned, more clean examples broaden task coverage. The 70,000 shared conversations that trained an early open chatbot show that volume works when the source is already assistant-shaped. Mix 2 to 5 percent of raw pretraining text into the batches, so that the model keeps its general ability.
+Una vez que el formato está aprendido, más ejemplos limpios amplían la cobertura de tareas. Las 70,000 conversaciones compartidas que entrenaron un chatbot abierto temprano muestran que el volumen funciona cuando la fuente ya tiene forma de asistente. Mezcla 2 a 5 por ciento de texto crudo de preentrenamiento en los batches, para que el modelo conserve su habilidad general.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** What does SFT not teach the model? Expected: new facts; those come from pretraining, and SFT teaches the response pattern.
-- **Level 2:** How do you detect that a dataset teaches bad behavior before you train? Expected: sample and read it, score answer length and vocabulary diversity, check the ratio of instruction to answer, and drop the tail.
-- **Level 2:** After SFT the model answers well but lost some coding ability. What in the data plan addresses that? Expected: mix a few percent of raw pretraining text into the SFT batches and keep the run short.
-- **Level 3:** The writers produce long, detailed answers for everything. What is the risk? Expected: the model learns that length is the pattern, and later preference tuning can amplify it into verbosity; match the answer length to the product.
+- **Nivel 1:** ¿Qué no le enseña SFT al modelo? Esperado: hechos nuevos; esos vienen del preentrenamiento, y SFT enseña el patrón de respuesta.
+- **Nivel 2:** ¿Cómo detectas que un dataset enseña mal comportamiento antes de entrenar? Esperado: samplea y léelo, puntúa longitud de respuesta y diversidad de vocabulario, revisa la ratio de instrucción a respuesta, y suelta la cola.
+- **Nivel 2:** Después de SFT el modelo responde bien pero perdió algo de habilidad de código. ¿Qué en el plan de datos aborda eso? Esperado: mezcla unos pocos por ciento de texto crudo de preentrenamiento en los batches de SFT y mantén el run corto.
+- **Nivel 3:** Los escritores producen respuestas largas y detalladas para todo. ¿Cuál es el riesgo? Esperado: el modelo aprende que la longitud es el patrón, y el preference tuning posterior puede amplificarla en verbosidad; ajusta la longitud de respuesta al producto.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "More data always wins in machine learning." SFT learns a format on a model that already knows the content; a million noisy targets teach noise as behavior.
-- "Generated data is worthless, only human writing counts." The 52,000 generated pairs in the lesson produced a usable assistant for about 600 dollars; the issue is quality control, not the source.
-- "Train longer on the small set to make up for its size." More than three epochs on a small set leads to memorization, and the model repeats training examples word for word.
+- "Más datos siempre ganan en machine learning." SFT aprende un formato sobre un modelo que ya conoce el contenido; un millón de objetivos ruidosos enseña ruido como comportamiento.
+- "Los datos generados no valen nada, solo cuenta la escritura humana." Los 52,000 pares generados de la lección produjeron un asistente usable por unos 600 dólares; la cuestión es el control de calidad, no la fuente.
+- "Entrena más tiempo en el set pequeño para compensar su tamaño." Más de tres épocas en un set pequeño lleva a memorización, y el modelo repite ejemplos de entrenamiento palabra por palabra.
 
-## Taught in
+## Enseñado en
 
-The [SFT lesson](../../../phases/10-llms-from-scratch/06-instruction-tuning-sft/) compares the sizes of real instruction datasets and explains why quality matters more than quantity.
+La [lección de SFT](../../../phases/10-llms-from-scratch/06-instruction-tuning-sft/) compara los tamaños de datasets de instrucciones reales y explica por qué la calidad importa más que la cantidad.

@@ -1,53 +1,53 @@
-# Get reproducible outputs
+# Obtén salidas reproducibles
 
-> A seed alone does not give the same output in a busy batch, and batch invariance costs speed.
+> Una semilla sola no da la misma salida en un lote ocupado, y la invariancia de lote cuesta velocidad.
 
-You run evals and the scores change between runs. When you finish this section, you can get the same output for the same request.
+Corres evals y los puntajes cambian entre runs. Al terminar esta sección puedes obtener la misma salida para la misma petición.
 
-## Know why outputs change
+## Conoce por qué cambian las salidas
 
-The vLLM documentation says that vLLM does not promise the same output by default, for the sake of speed. Three things change the result of one request:
+La documentación de vLLM dice que vLLM no promete la misma salida por defecto, en favor de la velocidad. Cuatro cosas cambian el resultado de una petición:
 
-- **The batch.** The kernels split their sums by the batch size. The same request adds its numbers in a different order in a batch of 3 than in a batch of 30. Floating-point sums depend on the order. A small difference in one logit can change a sampled token, and every later token then differs.
-- **The schedule.** In the default multiprocess server, the timing of requests decides which batch each one joins.
-- **The prefix cache.** A request that reuses cached blocks computes its prompt in a different way than a request with no cache hit. In our runs on 0.31.0, a warm cache changed the greedy output of 11 of 32 prompts. The 2026 paper "Same Request, Different Answer" found the same effect on vLLM 0.11.
-- **The dtype.** BF16 and FP16 round each number differently, so the same model in the two dtypes writes different text.
+- **El lote.** Los kernels parten sus sumas por el tamaño del lote. La misma petición suma sus números en un orden distinto en un lote de 3 que en un lote de 30. Las sumas de punto flotante dependen del orden. Una pequeña diferencia en un logit puede cambiar un token muestreado, y todos los tokens posteriores difieren.
+- **El schedule.** En el servidor multiprocess por defecto, el timing de las peticiones decide a cuál lote se une cada una.
+- **La caché de prefijos.** Una petición que reusa bloques en caché calcula su prompt de otra manera que una petición sin acierto de caché. En nuestros runs en 0.31.0, una caché caliente cambió la salida greedy de 11 de 32 prompts. El paper de 2026 "Same Request, Different Answer" encontró el mismo efecto en vLLM 0.11.
+- **El dtype.** BF16 y FP16 redondean cada número de forma distinta, así que el mismo modelo en los dos dtypes escribe texto diferente.
 
-The seed defaults to 0 in the current engine, and you cannot unset it. Speculative decoding needs every worker to sample the same tokens. So a seed is always there, and it is not enough by itself.
+La semilla viene en 0 por defecto en el engine actual, y no puedes quitarla. El speculative decoding necesita que cada worker muestree los mismos tokens. Así que una semilla siempre está, y por sola no basta.
 
-## Pick the fix for your case
+## Elige el arreglo para tu caso
 
-| Case | Fix | Cost |
+| Caso | Arreglo | Costo |
 |---|---|---|
-| Offline evals with the `LLM` class | set `VLLM_ENABLE_V1_MULTIPROCESSING=0`, use the same seed, and send the same prompts in the same order | the engine runs in your process, so the schedule repeats |
-| A server with live traffic | turn on the batch-invariant mode, as the next section shows | slower kernels for every request |
-| Greedy evals that must match exactly | combine greedy sampling with one of the two fixes above | as above |
+| Evals offline con la clase `LLM` | fija `VLLM_ENABLE_V1_MULTIPROCESSING=0`, usa la misma semilla, y envía los mismos prompts en el mismo orden | el engine corre en tu proceso, así que el schedule se repite |
+| Un servidor con tráfico vivo | enciende el modo batch-invariant, como muestra la siguiente sección | kernels más lentos para cada petición |
+| Evals greedy que deben coincidir exactamente | combina el muestreo greedy con uno de los dos arreglos de arriba | como arriba |
 
-Every fix also needs the same hardware, the same vLLM version, and the same settings. A new release or a new GPU changes the kernels, and the outputs change with them.
+Cada arreglo también necesita el mismo hardware, la misma versión de vLLM, y las mismas opciones. Una versión nueva o una GPU nueva cambia los kernels, y las salidas cambian con ellos.
 
-## Turn on the batch-invariant mode
+## Enciende el modo batch-invariant
 
-Set one environment variable when you start the server:
+Fija una variable de entorno cuando arrankes el servidor:
 
 ```bash
 VLLM_BATCH_INVARIANT=1 vllm serve Qwen/Qwen3-8B 2>&1 | tee server.log
 ```
 
-The mode needs an NVIDIA GPU with compute capability 8.0 or higher, which includes the L4 and the GB10. The vLLM documentation lists Qwen3-8B among the models it tested in this mode. The mode turns off some speed features that change the order of the sums, such as custom all-reduce with tensor parallelism.
+El modo necesita una GPU NVIDIA con compute capability 8.0 o superior, lo que incluye la L4 y la GB10. La documentación de vLLM lista Qwen3-8B entre los modelos que probó en este modo. El modo apaga algunas funciones de velocidad que cambian el orden de las sumas, como el custom all-reduce con paralelismo de tensores.
 
-We ran one probe with the small Qwen3-0.6B on an L4. With the mode on, a greedy prompt gave the same text alone and inside a batch of 32 requests. With the mode off, the two texts differed. One prompt on one small model proves little for yours, so run the test at the end of this page on your own model.
+Corrimos una prueba con el pequeño Qwen3-0.6B en una L4. Con el modo encendido, un prompt greedy dio el mismo texto solo y dentro de un lote de 32 peticiones. Con el modo apagado, los dos textos diferían. Un prompt en un modelo pequeño prueba poco para el tuyo, así que corre la prueba del final de esta página en tu propio modelo.
 
-## See what changed the output in our runs
+## Ve qué cambió la salida en nuestros runs
 
-We sent ShareGPT questions after one shared system prompt of about 170 tokens, greedy, with 128 output tokens and thinking off. We compared each output with the output of a second run, token by token. This was on the second GPU of our L4 node on 2026-10-22 and 2026-10-23, with `Qwen/Qwen3-0.6B`. That GPU is shared with its owner and had no clock lock.
+Enviamos preguntas de ShareGPT después de un system prompt compartido de unos 170 tokens, greedy, con 128 tokens de salida y el thinking apagado. Comparamos cada salida con la salida de un segundo run, token por token. Fue en la segunda GPU de nuestro nodo L4 el 2026-10-22 y 2026-10-23, con `Qwen/Qwen3-0.6B`. Esa GPU se comparte con su dueño y no tenía clock lock.
 
-A clock changes the speed of a run. It does not change the greedy tokens. Each count is still one session on one GPU.
+Un clock cambia la velocidad de un run. No cambia los tokens greedy. Cada conteo sigue siendo una sesión en una GPU.
 
 ```listing
-title: outputs that differ at one user, out of 32
+title: salidas que difieren con un usuario, de 32
 source: capture/gpu/out-l4/greedy-output-cache-batch-dtype.txt
 lang: text
-note: The table for concurrency 1. The number in brackets is the median position of the first token that differs. The SGLang column comes from the same probe on SGLang 0.5.22.
+note: La tabla para concurrencia 1. El número entre paréntesis es la posición mediana del primer token que difiere. La columna de SGLang viene de la misma prueba en SGLang 0.5.22.
 ---
 comparison                     SGLang 0.6B   vLLM 0.6B
 flushed repeat against fresh   0 of 32       0 of 32
@@ -56,36 +56,36 @@ fresh against warm cache       21 of 32 (45) 11 of 32 (57)
 cache on against cache off     25 of 32 (26) 21 of 32 (48)
 ```
 
-- **One user, the same cache state.** A repeat after a cache reset, or a repeat with the cache off, gave the same text for all 32 prompts.
-- **One user, a warm cache.** The same prompts against a warm cache changed 11 of 32 outputs. The cache on against the cache off changed 21 of 32.
-- **Many users.** At 64 users sent at once, two runs with the cache off differed in 50 of 64 outputs. The batch alone changed most outputs, so the cache effect could not be separated at that load.
-- **The dtype.** We sent 64 questions at one user with the cache off. BF16 against FP16 changed 48 of 64 outputs for Qwen3-0.6B and 56 of 64 for Qwen3-1.7B. The first different token came at a median position of 51 and 56. A repeat in the same dtype changed none.
+- **Un usuario, el mismo estado de caché.** Una repetición después de un reinicio de caché, o una repetición con la caché apagada, dio el mismo texto para los 32 prompts.
+- **Un usuario, una caché caliente.** Los mismos prompts contra una caché caliente cambiaron 11 de 32 salidas. La caché encendida contra la apagada cambió 21 de 32.
+- **Muchos usuarios.** Con 64 usuarios enviados a la vez, dos runs con la caché apagada diferían en 50 de 64 salidas. El lote solo cambió la mayoría de las salidas, así que el efecto de la caché no pudo separarse con esa carga.
+- **El dtype.** Enviamos 64 preguntas con un usuario con la caché apagada. BF16 contra FP16 cambió 48 de 64 salidas para Qwen3-0.6B y 56 de 64 para Qwen3-1.7B. El primer token diferente llegó en una posición mediana de 51 y 56. Una repetición en el mismo dtype no cambió ninguna.
 
-So at one user, a cache reset is enough to repeat a greedy output exactly. Under load, a reset was not enough in our runs. For a live server, the batch-invariant mode is the fix this page covers, and we did not test it at that load. Our counts come from small models and one GPU, so test your own model.
+Así que con un usuario, un reinicio de caché basta para repetir exactamente una salida greedy. Bajo carga, un reinicio no bastó en nuestros runs. Para un servidor vivo, el modo batch-invariant es el arreglo que cubre esta página, y no lo probamos con esa carga. Nuestros conteos vienen de modelos pequeños y una GPU, así que prueba tu propio modelo.
 
-## Know what the batch-invariant mode does not cover
+## Conoce lo que el modo batch-invariant no cubre
 
-At 0.31.0 the mode is in beta. Work by other teams shows three limits. We did not measure them ourselves:
+En 0.31.0 el modo está en beta. Trabajo de otros equipos muestra tres límites. Nosotros no los medimos:
 
-- **The speed cost.** In the post "Defeating Nondeterminism in LLM Inference" of September 2025, Thinking Machines Lab ran 1,000 Qwen3-8B requests on vLLM. They took 26 s by default and 55 s with batch-invariant kernels, and 42 s with a better attention kernel. The 2026 CoRun paper reports that batch-invariant kernels more than double the latency and cut throughput by up to 74 percent.
-- **Other changes in execution.** The 2026 paper "Vosti: Specifying, Implementing, and Verifying Deterministic LLM Inference" tested changes such as prompt chunking and KV cache reuse. The batch-invariant mode of vLLM gave different logits under some of them.
-- **Some model paths.** At 0.31.0, a model that picks its own attention backend skips the check for the mode, so its output can still depend on the batch. Release 0.32.0 checks the backend of every attention layer. A fix for MoE models with data, tensor, and expert parallelism under torch.compile is not in 0.32.0.
+- **El costo de velocidad.** En el post "Defeating Nondeterminism in LLM Inference" de septiembre de 2025, Thinking Machines Lab corrió 1,000 peticiones de Qwen3-8B en vLLM. Tomaron 26 s por defecto y 55 s con kernels batch-invariant, y 42 s con un mejor kernel de atención. El paper CoRun de 2026 reporta que los kernels batch-invariant más que duplican la latencia y recortan el rendimiento hasta un 74 por ciento.
+- **Otros cambios en la ejecución.** El paper de 2026 "Vosti: Specifying, Implementing, and Verifying Deterministic LLM Inference" probó cambios como el chunking de prompts y la reutilización de la caché KV. El modo batch-invariant de vLLM dio logits diferentes bajo algunos de ellos.
+- **Algunos caminos del modelo.** En 0.31.0, un modelo que escoge su propio attention backend se salta la comprobación del modo, así que su salida aún puede depender del lote. La versión 0.32.0 comprueba el backend de cada capa de atención. Un arreglo para modelos MoE con paralelismo de datos, tensores, y expertos bajo torch.compile no está en 0.32.0.
 
-So test the exact setup that you serve: the model, the parallel layout, the prefix cache setting, and the token budget.
+Así que prueba el setup exacto que sirves: el modelo, el layout de paralelismo, la opción de la caché de prefijos, y el presupuesto de tokens.
 
-## Check the result
+## Comprueba el resultado
 
-Run the same eval twice and compare the outputs token by token, not only the score. Between the two runs, reset the prefix cache or restart the server, as [the benchmark page](#s-benchmark-your-server-in-15-minutes) shows. If the outputs differ, send one failing prompt alone twice. If the two answers match when alone, the batch causes the difference.
+Corre el mismo eval dos veces y compara las salidas token por token, no solo el puntaje. Entre los dos runs, reinicia la caché de prefijos o reinicia el servidor, como muestra [la página de benchmark](#s-benchmark-your-server-in-15-minutes). Si las salidas difieren, envía dos veces solo el prompt que falla. Si las dos respuestas coinciden cuando va solo, el lote causa la diferencia.
 
-## Know the speed cost on our L4
+## Conoce el costo de velocidad en nuestra L4
 
-We measured the cost on our L4 on 2026-10-23, with the clock locked at 900 MHz. The runs went in the order default, batch-invariant, default again, with two seeds each and a cache reset before each run.
+Medimos el costo en nuestra L4 el 2026-10-23, con el clock fijado en 900 MHz. Los runs fueron en el orden default, batch-invariant, default de nuevo, con dos semillas cada uno y un reinicio de caché antes de cada run.
 
 ```listing
-title: the batch-invariant mode against the default, Qwen3-0.6B on vLLM 0.31.0
+title: el modo batch-invariant contra el default, Qwen3-0.6B en vLLM 0.31.0
 source: capture/gpu/out-l4/batch-invariant-cost.txt
 lang: text
-note: The Qwen3-0.6B rows, where every run had a median clock of 900 MHz. The setup lines before them and the Qwen3-8B rows after them are cut.
+note: Las filas de Qwen3-0.6B, donde cada run tuvo un clock mediano de 900 MHz. Las líneas de setup antes de ellas y las filas de Qwen3-8B después están cortadas.
 ---
 …
 users   median TPOT default / batch-invariant   output tok/s default / batch-invariant
@@ -95,14 +95,14 @@ users   median TPOT default / batch-invariant   output tok/s default / batch-inv
 …
 ```
 
-On `Qwen/Qwen3-8B` at 8 users, the time per token was 1.4 times longer and the output tok/s 27 percent lower. At 32 users they were 1.3 times longer and 23 percent lower. The 1-user runs of the 8B model ran below the lock, so we leave them out. The relative cost fell as more users shared each step, and it was larger on the small model. Measure it on your model before you turn the mode on for a live server.
+En `Qwen/Qwen3-8B` a 8 usuarios, el tiempo por token fue 1.4 veces más largo y la salida tok/s 27 por ciento más baja. A 32 usuarios fueron 1.3 veces más largos y 23 por ciento más bajos. Los runs de 1 usuario del modelo 8B corrieron por debajo del lock, así que los dejamos fuera. El costo relativo cayó a medida que más usuarios compartían cada paso, y fue mayor en el modelo pequeño. Mídelo en tu modelo antes de encender el modo para un servidor vivo.
 
 ```takeaways
-- A seed is not enough, because the batch changes the order of the sums.
-- Offline, run the engine in one process with the same seed and order.
-- Online, the batch-invariant mode is the main fix, but it costs speed and misses some paths.
-- Reset the prefix cache between two runs that you compare.
-- Keep the dtype the same between two runs that you compare.
+- Una semilla no basta, porque el lote cambia el orden de las sumas.
+- Offline, corre el engine en un proceso con la misma semilla y el mismo orden.
+- Online, el modo batch-invariant es el arreglo principal, pero cuesta velocidad y se salta algunos caminos.
+- Reinicia la caché de prefijos entre los dos runs que compares.
+- Mantén el mismo dtype entre los dos runs que compares.
 ```
 
 Sources: vLLM documentation at v0.31.0 (docs/usage/reproducibility.md, docs/features/batch_invariance.md), the vLLM source at v0.31.0 (vllm/envs.py), Same Request, Different Answer: Quantization Amplifies Cache-Induced Divergence in LLM Serving (arXiv 2609.04748, 2026), Defeating Nondeterminism in LLM Inference by Horace He and Thinking Machines Lab (2025-09-10), CoRun: Padding is Simple and Efficient for Deterministic LLM Inference (arXiv 2608.14376, 2026), Vosti: Specifying, Implementing, and Verifying Deterministic LLM Inference (arXiv 2609.38981, 2026), the release notes for v0.32.0 (attention backend check for the batch-invariant mode), vLLM pull request 61118 (inductor batch-invariant mode, merged on 2026-10-17 and not in v0.32.0), capture/gpu/out-l4/livecheck-2026-10-22.txt, capture/gpu/out-l4/greedy-output-cache-batch-dtype.txt, capture/gpu/out-l4/batch-invariant-cost.txt.

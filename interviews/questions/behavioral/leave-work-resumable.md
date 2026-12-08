@@ -16,44 +16,44 @@ related: [behavioral/plan-you-would-reject]
 updated: 2026-11-03
 ---
 
-Your session ends without warning in the middle of a multi-step change, and a colleague picks it up the next morning. What must they be able to find, and where?
+Tu sesión termina sin aviso en medio de un cambio de varios pasos, y un colega lo retoma la mañana siguiente. ¿Qué debe poder encontrar, y dónde?
 
-## Short answer
+## Respuesta corta
 
-They need to see which items are done, which proof ran for each one, which files changed, which dependencies are now unblocked, and what the next safe item is. That state lives next to the work, in the repository, as small items with explicit proof, not as checked boxes inside a chat.
+Necesitan ver qué ítems están hechos, qué prueba corrió para cada uno, qué archivos cambiaron, qué dependencias están desbloqueadas ahora y cuál es el siguiente ítem seguro. Ese estado vive junto al trabajo, en el repositorio, como ítems pequeños con prueba explícita, no como casillas marcadas dentro de un chat.
 
-## Full answer
+## Respuesta completa
 
-### Design for interruption
+### Diseña para la interrupción
 
-Sessions end unexpectedly. A resumable plan has work items small enough that another person, or another agent, can determine the state of each one from the artifacts alone. The five things they must be able to read:
+Las sesiones terminan de forma inesperada. Un plan reanudable tiene ítems de trabajo lo bastante pequeños para que otra persona, u otro agent, pueda determinar el estado de cada uno solo con los artefactos. Las cinco cosas que deben poder leer:
 
-- which item is complete;
-- which proof ran and what it returned;
-- which artifacts changed;
-- which dependencies are now unblocked;
-- what the next safe item is.
+- qué ítem está completo;
+- qué prueba corrió y qué devolvió;
+- qué artefactos cambiaron;
+- qué dependencias están desbloqueadas ahora;
+- cuál es el siguiente ítem seguro.
 
-### Why chat is the wrong place
+### Por qué el chat es el lugar equivocado
 
-A checked box in a conversation says that someone believed an item was done. It does not say which command proved it or which files it touched. The next person either trusts the box or redoes the work. A plan stored next to the code, with one identifier per item and the proof command written down, lets them verify instead of trust.
+Una casilla marcada en una conversación dice que alguien creyó que un ítem estaba hecho. No dice qué comando lo probó ni qué archivos tocó. La siguiente persona o confía en la casilla o rehace el trabajo. Un plan almacenado junto al código, con un identificador por ítem y el comando de prueba escrito, les permite verificar en vez de confiar.
 
-### The habit
+### El hábito
 
-I stop at item boundaries when I can. When I cannot, the plan still shows the last proof that passed, so the resume point is the first item whose proof has not run.
+Me detengo en los límites de ítem cuando puedo. Cuando no puedo, el plan aún muestra la última prueba que pasó, así que el punto de reanudación es el primer ítem cuya prueba no ha corrido.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** Where do you keep the plan? Expected: in the repository next to the work, as the source of truth, with any rendering such as a Markdown view generated from it.
-- **Level 2:** An item is marked done but has no proof recorded. What does the colleague do? Expected: treat it as not done and run its proof; a box without proof is a belief.
-- **Level 2:** Why does item size matter for resumption? Expected: a small item either finished or did not; a large half-done item forces the next person to reconstruct where it stopped.
+- **Nivel 1:** ¿Dónde guardas el plan? Expected: en el repositorio junto al trabajo, como fuente de verdad, con cualquier renderizado como una vista Markdown generada a partir de él.
+- **Nivel 2:** Un ítem está marcado como hecho pero no tiene prueba registrada. ¿Qué hace el colega? Expected: lo trata como no hecho y corre su prueba; una casilla sin prueba es una creencia.
+- **Nivel 2:** ¿Por qué importa el tamaño del ítem para la reanudación? Expected: un ítem pequeño o terminó o no; un ítem grande a medio hacer obliga a la siguiente persona a reconstruir dónde se detuvo.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Write a summary message at the end of the session." The session can end before the summary; the state must exist as the work proceeds.
-- "The git log is enough." Commits show what changed, not which proof ran or which item is next.
-- "Only the person who started can finish it." That is the failure the plan should prevent.
+- "Escribe un mensaje de resumen al final de la sesión." La sesión puede terminar antes del resumen; el estado debe existir a medida que avanza el trabajo.
+- "El git log basta." Los commits muestran qué cambió, no qué prueba corrió o cuál es el siguiente ítem.
+- "Solo la persona que empezó puede terminarlo." Esa es la falla que el plan debería prevenir.
 
-## Taught in
+## Enseñado en
 
-The [evidence-backed plan lesson](../../../phases/14-agent-engineering/44-plan-from-evidence/) covers designing a plan for interruption and storing it next to the work.
+La [lección de plan respaldado por evidencia](../../../phases/14-agent-engineering/44-plan-from-evidence/) cubre diseñar un plan para la interrupción y almacenarlo junto al trabajo.

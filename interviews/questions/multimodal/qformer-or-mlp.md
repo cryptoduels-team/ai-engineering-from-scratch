@@ -16,55 +16,55 @@ related: [multimodal/image-tokens-per-image]
 updated: 2026-11-03
 ---
 
-You are choosing the bridge between a frozen vision encoder and a language model that stays frozen, for a new product. One architect wants a query-based transformer that compresses each image to a fixed set of tokens. Another wants a plain MLP that passes every patch through. How do you decide?
+Estás eligiendo el bridge entre un vision encoder congelado y un language model que se queda congelado, para un producto nuevo. Un arquitecto quiere un transformer basado en queries que comprima cada imagen a un conjunto fijo de tokens. Otro quiere un MLP simple que pase cada parche. ¿Cómo decides?
 
-## Short answer
+## Respuesta corta
 
-Decide on the token budget, not on quality in the abstract. At a fixed number of visual tokens, the ablation studies find the connector architecture a wash, within about a point between an MLP on mean-pooled patches, a query bridge and a resampler; a full-patch MLP spends more tokens, so it sits at a different budget. The query bridge caps an image at 32 tokens whatever its resolution and costs 188M parameters plus a two-stage pretraining of its own; the MLP emits every patch, 576 for a 336-pixel image, with about 22M parameters and one language-modeling loss. Pick the compressing bridge when context binds, as with long video or many images; pick the MLP when quality per token and simplicity matter and the context is long enough.
+Decide por el presupuesto de tokens, no por la calidad en abstracto. A un número fijo de tokens visuales, los estudios de ablación encuentran la arquitectura del connector un empate, dentro de cerca de un punto entre un MLP sobre parches con mean-pooling, un query bridge y un resampler; un MLP de parches completos gasta más tokens, así que se sitúa en otro presupuesto. El query bridge limita una imagen a 32 tokens sea cual sea su resolución y cuesta 188M de parámetros más un preentrenamiento de dos etapas propio; el MLP emite cada parche, 576 para una imagen de 336 píxeles, con unos 22M de parámetros y una sola pérdida de language-modeling. Elige el bridge que comprime cuando el context aprieta, como con video largo o muchas imágenes; elige el MLP cuando importen la calidad por token y la simplicidad, y el context sea lo bastante largo.
 
-## Full answer
+## Respuesta completa
 
-### The two bridges
+### Los dos bridges
 
 | | Query bridge | MLP |
 |---|---|---|
-| Visual tokens per image | 32, fixed | 576 at 336 pixels, about 2880 with tiling |
-| Trainable parameters, language model frozen | 188M | about 22M |
-| Pretraining | a representation stage with contrastive, matching and generation losses, then a generative stage | the language-modeling loss throughout |
-| Swap the language model | retrain the bridge | retrain a small head |
-| Many images and video | awkward, but cheap in tokens | natural concatenation, expensive in tokens |
+| Tokens visuales por imagen | 32, fijos | 576 a 336 píxeles, unos 2880 con tiling |
+| Parámetros entrenables, language model congelado | 188M | unos 22M |
+| Preentrenamiento | una etapa de representación con pérdidas contrastiva, de matching y de generación, luego una etapa generativa | la pérdida de language-modeling de principio a fin |
+| Cambiar el language model | reentrena el bridge | reentrena una cabeza pequeña |
+| Muchas imágenes y video | incómodo, pero barato en tokens | concatenación natural, caro en tokens |
 
-### What the ablations say
+### Qué dicen las ablaciones
 
-Several controlled studies reached one result. At a fixed visual-token count, the connector explains about 5 percent of the variance in benchmark scores, the per-image token count about 60 percent, and the encoder about 20. An MLP on pooled patches lands within 1 point of a 32-query bridge at the same budget. So the question is how many tokens you can afford, and which encoder you use.
+Varios estudios controlados llegaron a un resultado. A un conteo de tokens visuales fijo, el connector explica cerca del 5 por ciento de la varianza en los scores de benchmark, el conteo de tokens por imagen cerca del 60 por ciento, y el encoder cerca del 20. Un MLP sobre parches agrupados cae dentro de 1 punto de un bridge de 32 queries al mismo presupuesto. Así que la cuestión es cuántos tokens puedes pagar, y qué encoder usas.
 
-### Why the field split
+### Por qué el campo se dividió
 
-The compressing bridge wins where the token budget binds: long video, many images in one prompt, small contexts. The MLP won the single-image case once contexts grew to 32k and beyond, because every patch stays visible to the language model and the recipe has no stage-one losses to tune. Token budgets from the ablations: 64 per image is too few for reading text, 576 to 1024 is the sweet spot for most tasks, and 2048 and above pays only for documents and charts.
+El bridge que comprime gana donde aprieta el presupuesto de tokens: video largo, muchas imágenes en un prompt, contexts pequeños. El MLP ganó el caso de imagen única una vez que los contexts crecieron a 32k y más, porque cada parche permanece visible para el language model y la receta no tiene pérdidas de etapa uno que afinar. Presupuestos de tokens de las ablaciones: 64 por imagen son demasiado pocos para leer texto, 576 a 1024 es el punto óptimo para la mayoría de tareas, y 2048 y más solo rinden para documentos y gráficas.
 
-### Hidden costs of the query bridge
+### Costos ocultos del query bridge
 
-Its queries learn an intermediate representation that the language model must then decode, so information is lost in the bottleneck. Change the language model or the encoder, and you retrain it. An instruction-aware variant feeds the instruction into the queries so that they can specialize per question, which recovers some of the loss.
+Sus queries aprenden una representación intermedia que el language model debe decodificar después, así que la información se pierde en el cuello de botella. Cambia el language model o el encoder, y lo reentrenas. Una variante instruction-aware alimenta la instrucción en los queries para que puedan especializarse por pregunta, lo que recupera parte de la pérdida.
 
-### A decision rule
+### Una regla de decisión
 
-1. Count the tokens per image at your resolution and multiply by the images per prompt.
-2. If it fits the context with room for text, use the MLP and spend the effort on the encoder and the data.
-3. If it does not, use a compressing bridge, and accept the retraining cost when parts change.
+1. Cuenta los tokens por imagen a tu resolución y multiplica por las imágenes por prompt.
+2. Si cabe en el context con espacio para texto, usa el MLP y gasta el esfuerzo en el encoder y los datos.
+3. Si no cabe, usa un bridge que comprima, y acepta el costo de reentrenamiento cuando cambien las partes.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does the query bridge need a pretraining stage of its own? Expected: its queries start random and must learn to pull text-relevant content from the patches before the language model can use them; the MLP starts from patches that already carry the image.
-- **Level 2:** What do the three stage-one losses do? Expected: contrastive alignment of pooled queries with text, a matching classifier with hard negatives, and image-grounded text generation that forces the queries to encode what text needs.
-- **Level 3:** A team picked the MLP and now serves ten-minute videos. What do they hit first? Expected: the context; tokens per frame times frames exceeds any window, so they need heavy frame sampling or a compressing bridge after all.
-- **Level 3:** If the connector barely matters, where does the quality come from? Expected: the encoder, the token count, the data mix and the resolution schedule; the recipes lesson's decomposition puts the connector last.
+- **Nivel 2:** ¿Por qué el query bridge necesita una etapa de preentrenamiento propia? Esperado: sus queries arrancan aleatorios y deben aprender a extraer contenido relevante para el texto de los parches antes de que el language model pueda usarlos; el MLP arranca de parches que ya llevan la imagen.
+- **Nivel 2:** ¿Qué hacen las tres pérdidas de etapa uno? Esperado: alineación contrastiva de queries agrupadas con texto, un clasificador de matching con negativos difíciles, y generación de texto anclada a imagen que fuerza a los queries a codificar lo que el texto necesita.
+- **Nivel 3:** Un equipo eligió el MLP y ahora sirve videos de diez minutos. ¿En qué chocan primero? Esperado: en el context; tokens por frame por frames excede cualquier ventana, así que necesitan muestreo intenso de frames o un bridge que comprima después de todo.
+- **Nivel 3:** Si el connector apenas importa, ¿de dónde viene la calidad? Esperado: del encoder, el conteo de tokens, el mix de datos y el schedule de resolución; la descomposición de la lección de recetas sitúa el connector al final.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The query bridge is more advanced, so it gives better answers." At the same token count the two are within about a point; its advantage is compression, not quality.
-- "The MLP is always better because it keeps every patch." Keeping every patch costs tokens; with many images or video the context runs out before quality matters.
-- "Pick the bridge first and the encoder later." The encoder and the token count explain most of the variance; the bridge is the last knob to turn.
+- "El query bridge es más avanzado, así que da mejores respuestas." Al mismo conteo de tokens los dos están dentro de cerca de un punto; su ventaja es la compresión, no la calidad.
+- "El MLP es siempre mejor porque conserva cada parche." Conservar cada parche cuesta tokens; con muchas imágenes o video el context se agota antes de que la calidad importe.
+- "Elige el bridge primero y el encoder después." El encoder y el conteo de tokens explican la mayor parte de la varianza; el bridge es la última perilla que se gira.
 
-## Taught in
+## Enseñado en
 
-The [BLIP-2 lesson](../../../phases/12-multimodal-ai/03-blip2-qformer-bridge/) explains the query bridge and its two-stage training, the [LLaVA lesson](../../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/) tabulates the two bridges, and the [recipes lesson](../../../phases/12-multimodal-ai/07-open-weight-vlm-recipes/) gives the ablation results.
+La [lección de BLIP-2](../../../phases/12-multimodal-ai/03-blip2-qformer-bridge/) explica el query bridge y su entrenamiento de dos etapas, la [lección de LLaVA](../../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/) tabula los dos bridges, y la [lección de recetas](../../../phases/12-multimodal-ai/07-open-weight-vlm-recipes/) da los resultados de ablación.

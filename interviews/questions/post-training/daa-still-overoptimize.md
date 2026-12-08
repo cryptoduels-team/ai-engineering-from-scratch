@@ -16,51 +16,51 @@ related: [post-training/dpo-chosen-logprob-falls, post-training/reward-up-humans
 updated: 2026-11-03
 ---
 
-A staff engineer argues that moving every alignment run from PPO to direct preference methods ends the reward-hacking problem, because there is no reward model left to hack. Make the counter-argument with the mechanism, and say what survives in your pipeline either way.
+Un staff engineer argumenta que mover cada run de alignment de PPO a métodos directos de preferencia termina el problema del reward hacking, porque ya no queda reward model que hackear. Haz el contraargumento con el mecanismo, y di qué sobrevive en tu pipeline de cualquier modo.
 
-## Short answer
+## Respuesta corta
 
-Direct methods remove the explicit reward model, not the proxy. The quantity they optimize is the log ratio of policy to reference, an implicit reward that the preference data pins down only where the data has coverage. Under optimization the policy queries that ratio out of distribution, and the published curves of gold reward against KL show the same peak and then collapse as reward-model pipelines, with the KL regularization failing to stabilize it. What survives: a blind held-out eval, early stopping, broader preference data, and ensembles of signals.
+Los métodos directos remueven el reward model explícito, no el proxy. La cantidad que optimizan es el log ratio de la política sobre la referencia, una reward implícita que los datos de preferencia fijan solo donde los datos tienen cobertura. Bajo optimización la política consulta esa razón fuera de distribución, y las curvas publicadas de reward gold contra KL muestran el mismo pico y luego colapso que los pipelines con reward model, con la regularización KL fallando en estabilizarlo. Lo que sobrevive: un eval ciego reservado, early stopping, datos de preferencia más amplios, y ensembles de señales.
 
-## Full answer
+## Respuesta completa
 
-### The mechanism
+### El mecanismo
 
-DPO rewrites the reward as beta times the log ratio of policy to reference. That function is fit from pairs, and it is constrained only on the pairs. Everywhere else its value is whatever the parameterization implies. As the policy moves to raise the margin, it samples from regions no pair covered, where the implicit reward is arbitrary. The study of scaling laws for over-optimization in direct alignment trained policies across KL budgets and found the same shape as reward-model over-optimization: the gold reward rises, peaks, and falls as the KL grows.
+DPO reescribe la reward como beta por el log ratio de la política sobre la referencia. Esa función se ajusta desde pares, y está condicionada solo sobre los pares. En todas partes demás su valor es lo que implique la parameterización. A medida que la política se mueve para subir el margen, samplea regiones que ningún par cubrió, donde la reward implícita es arbitraria. El estudio de leyes de escala para sobreoptimización en alignment directo entrenó políticas a través de presupuestos KL y encontró la misma forma que la sobreoptimización con reward model: la reward gold sube, alcanza un pico, y cae a medida que crece el KL.
 
-### Where Goodhart bites now
+### Dónde muerde Goodhart ahora
 
-In the PPO stack the proxy is a trained reward model. In the direct stack the proxy is the ratio against the reference. The failures look different: the degraded chosen response, where the chosen answer loses probability while the margin grows; length exploitation, where a longer winner pads the gap; arbitrary rewards on pairs that are rare under the reference. They are one disease in a different organ.
+En el stack de PPO el proxy es un reward model entrenado. En el stack directo el proxy es la razón contra la referencia. Las fallas se ven distinto: la respuesta chosen degradada, donde la respuesta elegida pierde probabilidad mientras el margen crece; la explotación de longitud, donde un ganador más largo rellena la brecha; rewards arbitrarias sobre pares que son raros bajo la referencia. Son una misma enfermedad en un órgano distinto.
 
-### Why the KL does not save it
+### Por qué el KL no lo salva
 
-In PPO the KL term is explicit and tunable, and an adaptive controller holds it near a target. In DPO the anchor is structural: the sigmoid saturates as the ratio grows. The study's result is that this structural regularization does not stop the collapse. Beta changes the speed, not the shape.
+En PPO el término KL es explícito y ajustable, y un controlador adaptativo lo mantiene cerca de un objetivo. En DPO el ancla es estructural: la sigmoid saturará a medida que crece la razón. El resultado del estudio es que esta regularización estructural no detiene el colapso. Beta cambia la velocidad, no la forma.
 
-### What survives in any pipeline
+### Qué sobrevive en cualquier pipeline
 
-- A blind, held-out human or trusted-judge eval on a fixed prompt set, read at every checkpoint. It is the one signal the policy cannot game.
-- Early stopping on that eval, not on the training margin.
-- Data: coverage of the regions the policy drifts into, collected from the current policy's samples.
-- Ensembles: several reward signals or several losses on one battery, because one exploit rarely fits all of them.
-- Logs of the absolute chosen log-probability and of the KL to the reference, so that the drift is visible before the eval falls.
+- Un eval ciego, reservado, de humanos o de juez confiable, sobre un set fijo de prompts, leído en cada checkpoint. Es la única señal que la política no puede manipular.
+- Early stopping sobre ese eval, no sobre el margen de entrenamiento.
+- Datos: cobertura de las regiones en las que deriva la política, recolectados de los samples de la política actual.
+- Ensembles: varias señales de reward o varias pérdidas sobre una batería, porque una explotación rara vez les cabe a todas.
+- Logs de la log-probabilidad absoluta del chosen y del KL hacia la referencia, para que la deriva sea visible antes de que el eval caiga.
 
-### The honest version of the claim
+### La versión honesta del argumento
 
-Direct methods do remove a model to train and host, PPO's instability, and the class of exploits that live in reward model weights. They are the default for most frontier post-training runs for those reasons. They do not remove the need to guard against over-optimization, so the guard moves into the pipeline design.
+Los métodos directos sí remueven un modelo por entrenar y hospedar, la inestabilidad de PPO, y la clase de explotaciones que viven en los pesos del reward model. Son el default para la mayoría de los runs de post-entrenamiento frontier por esas razones. No remueven la necesidad de protegerse de la sobreoptimización, así que la guarda se traslada al diseño del pipeline.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** What does DPO remove from the PPO stack, concretely? Expected: a reward model to train and host, the PPO loop with its clip and value head, and an explicit KL coefficient; it keeps the frozen reference.
-- **Level 4:** Which variant bounds the gap, and what does that buy against this failure? Expected: the identity-mapping loss, whose margin target is one over two beta; it stops a weak preference from producing an unbounded implicit reward, which removes one path to collapse but not the out-of-distribution query.
-- **Level 4:** How do you detect over-optimization without a gold reward? Expected: a held-out eval with generation, the absolute chosen log-probability, the KL to the reference, and a comparison across checkpoints; a margin that grows while the eval falls is the signature.
-- **Level 4:** Does iterating, with fresh pairs from the current policy each round, help? Expected: yes, it moves the data coverage to where the policy lives, which is what the reference-ratio proxy lacks; it also reintroduces an online loop that needs its own stop rule.
+- **Nivel 3:** ¿Qué remueve DPO del stack de PPO, concretamente? Esperado: un reward model por entrenar y hospedar, el loop de PPO con su clip y su cabeza de value, y un coeficiente KL explícito; conserva la referencia congelada.
+- **Nivel 4:** ¿Qué variante acota la brecha, y qué compra contra esta falla? Esperado: la pérdida de identity-mapping, cuyo objetivo de margen es uno sobre dos beta; detiene que una preferencia débil produzca una reward implícita ilimitada, lo que remueve un camino al colapso pero no la consulta fuera de distribución.
+- **Nivel 4:** ¿Cómo detectas sobreoptimización sin una reward gold? Esperado: un eval reservado con generación, la log-probabilidad absoluta del chosen, el KL hacia la referencia, y una comparación entre checkpoints; un margen que crece mientras el eval cae es la firma.
+- **Nivel 4:** ¿Ayuda iterar, con pares frescos de la política actual cada ronda? Esperado: sí, mueve la cobertura de datos hacia donde vive la política, que es lo que le falta al proxy de razón contra la referencia; también reintroduce un loop online que necesita su propia regla de parada.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "No reward model means nothing to hack." The implicit reward is a function the data pins down only on the pairs; the policy can push it anywhere else.
-- "The structural KL in DPO is enough regularization." The published curves show the same peak and collapse across KL budgets; beta changes the speed, not the shape.
-- "Use a smaller beta so the policy learns faster and you can stop earlier." A smaller beta lets the policy move further from the reference per unit of margin, which is the direction of the failure.
+- "Sin reward model no hay nada que hackear." La reward implícita es una función que los datos fijan solo sobre los pares; la política puede empujarla a cualquier otro lugar.
+- "El KL estructural en DPO es regularización suficiente." Las curvas publicadas muestran el mismo pico y colapso a través de presupuestos KL; beta cambia la velocidad, no la forma.
+- "Usa un beta más pequeño para que la política aprenda más rápido y puedas parar antes." Un beta más pequeño deja que la política se mueva más lejos de la referencia por unidad de margen, que es la dirección de la falla.
 
-## Taught in
+## Enseñado en
 
-The [DPO family lesson](../../../phases/18-ethics-safety-alignment/03-direct-preference-optimization-family/) states the universal over-optimization result and the fixes that transfer, and the [reward modeling lesson](../../../phases/09-reinforcement-learning/09-reward-modeling-rlhf/) lists the over-optimization guards that every pipeline keeps.
+La [lección de la familia DPO](../../../phases/18-ethics-safety-alignment/03-direct-preference-optimization-family/) enuncia el resultado universal de sobreoptimización y los arreglos que transfieren, y la [lección de reward modeling](../../../phases/09-reinforcement-learning/09-reward-modeling-rlhf/) lista las guardas de sobreoptimización que todo pipeline conserva.

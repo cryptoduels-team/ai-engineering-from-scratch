@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la diferencia entre una función de masa de probabilidad (PMF) y una función de densidad de probabilidad (PDF)?",
+      "options": [
+        "Las PMF siempre suman 0.5, las PDF integran a 1",
+        "Las PMF dan probabilidades exactas para resultados discretos, mientras que las PDF dan densidades para variables continuas que deben integrarse sobre un intervalo para obtener una probabilidad",
+        "No hay diferencia; son el mismo concepto con nombres diferentes",
+        "Las PMF se usan para variables continuas, las PDF para variables discretas"
+      ],
+      "correct": 1,
+      "explanation": "Para variables discretas, la PMF da P(X=k) directamente. Para variables continuas, la PDF f(x) es una densidad -- P(a<=X<=b) requiere integrar f(x) de a a b. La densidad en un solo punto no es una probabilidad."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué establece el Teorema del Límite Central?",
+      "options": [
+        "La media de muchas muestras aleatorias independientes converge a una distribución normal independientemente de la distribución de origen",
+        "Todos los datos siguen una distribución normal",
+        "La probabilidad de eventos raros disminuye a medida que aumenta el tamaño de la muestra",
+        "Los conjuntos de datos grandes siempre tienen baja varianza"
+      ],
+      "correct": 0,
+      "explanation": "El TCL dice que el promedio de muchas variables aleatorias independientes se aproxima a una gaussiana, sin importar cómo sea la distribución original. Esto explica por qué la distribución normal aparece por todas partes."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué softmax resta el logit máximo antes de exponenciar (el 'truco de softmax')?",
+      "options": [
+        "Hacer que todas las probabilidades sean iguales",
+        "Para evitar el desbordamiento numérico al exponenciar números grandes, produciendo resultados matemáticamente idénticos",
+        "Para acelerar el cálculo reduciendo la cantidad de exponenciaciones",
+        "Para normalizar los logits de modo que tengan media cero"
+      ],
+      "correct": 1,
+      "explanation": "exp(100) se desborda a infinito. Restar max(logits) desplaza todos los valores de modo que el mayor sea 0. exp(0)=1 es seguro. La resta se cancela en la normalización, dando probabilidades idénticas."
+    },
+    {
+      "stage": "post",
+      "question": "La pérdida de entropía cruzada para clasificación se simplifica a -log(q(true_class)). ¿Qué significa esto intuitivamente?",
+      "options": [
+        "Multiplicar las probabilidades predichas por las etiquetas verdaderas",
+        "Penalizar al modelo según qué tan baja es su probabilidad predicha para la clase correcta -- una predicción más baja significa una pérdida más alta",
+        "Promediar las probabilidades logarítmicas de todas las clases",
+        "Calcular la entropía de la distribución verdadera"
+      ],
+      "correct": 1,
+      "explanation": "Si el modelo predice 0.9 para la clase correcta, pérdida = -log(0.9) = 0.105 (baja). Si predice 0.01, pérdida = -log(0.01) = 4.6 (alta). La pérdida castiga la baja confianza en la respuesta correcta."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué los modelos de lenguaje trabajan con probabilidades logarítmicas en lugar de probabilidades crudas?",
+      "options": [
+        "Multiplicar muchas probabilidades pequeñas provoca un underflow numérico hacia cero; las probabilidades logarítmicas convierten los productos en sumas, evitando este problema",
+        "Las probabilidades logarítmicas son más fáciles de interpretar visualmente",
+        "Las probabilidades crudas no pueden representar valores menores que 0.01",
+        "Las probabilidades logarítmicas son requeridas por la arquitectura transformer"
+      ],
+      "correct": 0,
+      "explanation": "P(sentence) = P(word1) * P(word2) * ... hace underflow rápidamente hasta 0.0 con float64. Log P(sentence) = log P(word1) + log P(word2) + ... se mantiene en un rango finito. Los productos se convierten en sumas."
+    }
+  ]
+}

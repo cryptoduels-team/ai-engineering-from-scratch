@@ -14,15 +14,15 @@ const release = [
 const source = [
   ['kind cluster', pick('source_build', '10-kind-cluster'), 'grey'],
   ['deploy ate-system', pick('source_build', '20-deploy-ate-system'), 'rose'],
-  ['the same step again', pick('source_build', '22-deploy-ate-system-retry'), 'blue'],
+  ['el mismo paso otra vez', pick('source_build', '22-deploy-ate-system-retry'), 'blue'],
   ['deploy demo counter', pick('source_build', '30-deploy-counter'), 'violet'],
 ];
 const total = rows => rows.reduce((sum, [, row]) => sum + row.seconds, 0);
 
 module.exports = figure('fig-2-1', {
   height: 358,
-  title: 'Install steps from the release images and from source',
-  desc: `Two groups of horizontal bars with the seconds of each install step. From the release images on an x86 guest with 16 vCPU: ${release.map(([name, row]) => `${name} ${row.seconds} s`).join(', ')}, ${total(release)} s in all. Built from source on an x86 guest with 24 vCPU: ${source.map(([name, row]) => `${name} ${row.seconds} s${row.exit ? ' and failed' : ''}`).join(', ')}, ${total(source)} s in all. The failed step is rose and stopped on the missing Docker buildx plugin.`,
+  title: 'Pasos de instalación desde las imágenes de release y desde el source',
+  desc: `Dos grupos de barras horizontales con los segundos de cada paso de instalación. Desde las imágenes de release en un guest x86 con 16 vCPU: ${release.map(([name, row]) => `${name} ${row.seconds} s`).join(', ')}, ${total(release)} s en total. Compilado desde el source en un guest x86 con 24 vCPU: ${source.map(([name, row]) => `${name} ${row.seconds} s${row.exit ? ' y falló' : ''}`).join(', ')}, ${total(source)} s en total. El paso fallido es rosa y se detuvo por el plugin de Docker buildx faltante.`,
 }, f => {
   const x0 = 190;
   const scale = 1.25;
@@ -31,7 +31,7 @@ module.exports = figure('fig-2-1', {
       const y = top + index * 28;
       f.text(180, y + 13, name, { size: 11.5, anchor: 'end' });
       f.rect(x0, y, row.seconds * scale, 18, { fill: color(`${hue}-ink`), stroke: 'none' });
-      f.text(x0 + row.seconds * scale + 8, y + 13, row.exit ? `${row.seconds} s, exit 1: no buildx` : `${row.seconds} s`, { size: 11.5, hue: hue === 'grey' ? 'ink-soft' : hue });
+      f.text(x0 + row.seconds * scale + 8, y + 13, row.exit ? `${row.seconds} s, exit 1: sin buildx` : `${row.seconds} s`, { size: 11.5, hue: hue === 'grey' ? 'ink-soft' : hue });
     });
     const base = top + rows.length * 28 - 2;
     f.rule(x0, top - 6, x0, base, { hue: 'ink' });
@@ -41,13 +41,13 @@ module.exports = figure('fig-2-1', {
       f.text(x0 + tick * scale, base + 16, tick === 300 ? '300 s' : String(tick), { size: 11, anchor: 'middle', hue: 'ink-soft' });
     }
   };
-  f.kicker(20, 18, 'from the release images · x86 guest, 16 vCPU');
-  f.text(620, 18, `${total(release)} s in all`, { size: 11.5, anchor: 'end', weight: 700 });
+  f.kicker(20, 18, 'desde las imágenes de release · guest x86, 16 vCPU');
+  f.text(620, 18, `${total(release)} s en total`, { size: 11.5, anchor: 'end', weight: 700 });
   draw(release, 34);
   f.rule(20, 146, 620, 146, { dash: 'dashed' });
-  f.kicker(20, 170, 'built from source · x86 guest, 24 vCPU');
-  f.text(620, 170, `${total(source)} s in all`, { size: 11.5, anchor: 'end', weight: 700 });
+  f.kicker(20, 170, 'compilado desde el source · guest x86, 24 vCPU');
+  f.text(620, 170, `${total(source)} s en total`, { size: 11.5, anchor: 'end', weight: 700 });
   draw(source, 186);
-  f.text(20, 334, 'The source build made the Envoy image with docker buildx and compiled a Rust module.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 350, 'In both installs the demo step built the worker and counter images with ko.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 334, 'La compilación desde source hizo la imagen de Envoy con docker buildx y compiló un módulo de Rust.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 350, 'En ambas instalaciones el paso demo compiló las imágenes de worker y counter con ko.', { size: 11, serif: true, hue: 'ink-soft' });
 });

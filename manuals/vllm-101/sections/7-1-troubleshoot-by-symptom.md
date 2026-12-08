@@ -1,62 +1,62 @@
-# Troubleshoot by symptom
+# Diagnostica por síntoma
 
-> Most failures have a known cause that one log line or one metric shows.
+> La mayoría de los fallos tienen una causa conocida que muestra una línea de log o una métrica.
 
-Something is wrong and you know what you see, not why. When you finish this section, you can match the symptom to a cause, run one check, and apply one fix.
+Algo está mal, y sabes qué ves, pero no por qué. Al terminar esta sección puedes emparejar el síntoma con una causa, correr una comprobación, y aplicar un arreglo.
 
-Find your symptom in the list. Each entry gives the likely cause, the check that confirms it, and the fix. Issue numbers refer to the vLLM repository, with their state at version 0.31.0. The entries marked "from the vLLM documentation" come from the vLLM troubleshooting guide at 0.31.0, and we did not reproduce them.
+Busca tu síntoma en la lista. Cada entrada da la causa probable, la comprobación que la confirma, y el arreglo. Los números de issue son del repositorio de vLLM, con su estado en la versión 0.31.0. Las entradas marcadas "from the vLLM documentation" vienen de la guía de troubleshooting de vLLM en 0.31.0, y no las reproducimos.
 
 ```figure
 id: fig-7-1
 kind: decision
-title: symptom to page
-claim: Start from the symptom, check one number or log line, and then go to the page that fixes it.
-caption: Each row is one entry below, in the same order. Read the symptom, the first check, and where the fix is. From our runs, the vLLM issues, and the vLLM documentation.
+title: del síntoma a la página
+claim: Empieza por el síntoma, comprueba un número o una línea de log, y ve a la página que lo arregla.
+caption: Cada fila es una entrada de abajo, en el mismo orden. Lee el síntoma, la primera comprobación, y dónde está el arreglo. De nuestros runs, los issues de vLLM, y la documentación de vLLM.
 ```
 
-## The server does not start
+## El servidor no arranca
 
-### The start hangs while it downloads the model
+### El arranque se queda colgado mientras descarga el modelo
 
-- **Cause:** the download is slow, or the model needs a Hugging Face token. From the vLLM documentation.
-- **Check:** the log stops before the `Model loading took` line, and the Hugging Face cache folder grows slowly or not at all.
-- **Fix:** download the model first with the `hf download` command, and set `HF_TOKEN` for a model with restricted access. Then set `HF_HUB_OFFLINE=1`, so vLLM uses the local copy only.
+- **Causa:** la descarga es lenta, o el modelo necesita un token de Hugging Face. De la documentación de vLLM.
+- **Comprobación:** el log se detiene antes de la línea `Model loading took`, y la carpeta de caché de Hugging Face crece lento o nada.
+- **Arreglo:** descarga el modelo primero con el comando `hf download`, y fija `HF_TOKEN` para un modelo con acceso restringido. Luego fija `HF_HUB_OFFLINE=1`, para que vLLM use solo la copia local.
 
-### The start stops with a message that the model is not supported
+### El arranque se detiene con un mensaje de que el modelo no es soportado
 
-- **Cause:** the model architecture is not in vLLM 0.31.0, or a missing package stops vLLM from importing the model code. From the vLLM documentation.
-- **Check:** the error names the architectures that failed, such as `Model architectures [...] are not supported for now` or `failed to be inspected`.
-- **Fix:** check the supported models list for your version. If the model is in the list, read the log above the error for an import failure.
+- **Causa:** la arquitectura del modelo no está en vLLM 0.31.0, o un paquete faltante impide que vLLM importe el código del modelo. De la documentación de vLLM.
+- **Comprobación:** el error nombra las arquitecturas que fallaron, como `Model architectures [...] are not supported for now` o `failed to be inspected`.
+- **Arreglo:** revisa la lista de modelos soportados para tu versión. Si el modelo está en la lista, lee el log arriba del error para buscar un fallo de importación.
 
-### The start stops with a message about the driver or the PTX toolchain
+### El arranque se detiene con un mensaje sobre el driver o la toolchain de PTX
 
-- **Cause:** the CUDA build of vLLM is newer than your NVIDIA driver supports. From the vLLM documentation.
-- **Check:** the error says `The NVIDIA driver on your system is too old`, or that the PTX was compiled with an unsupported toolchain.
-- **Fix:** update the driver. In the official image, on some datacenter GPUs, `-e VLLM_ENABLE_CUDA_COMPATIBILITY=1` turns on the CUDA compatibility libraries.
+- **Causa:** la compilación de CUDA de vLLM es más nueva de lo que tu driver NVIDIA soporta. De la documentación de vLLM.
+- **Comprobación:** el error dice `The NVIDIA driver on your system is too old`, o que el PTX se compiló con una toolchain no soportada.
+- **Arreglo:** actualiza el driver. En la imagen oficial, en algunas GPUs de datacenter, `-e VLLM_ENABLE_CUDA_COMPATIBILITY=1` enciende las librerías de compatibilidad de CUDA.
 
-### The start stops with a message about the KV cache and the maximum length
+### El arranque se detiene con un mensaje sobre la caché KV y la longitud máxima
 
-- **Cause:** one request at `--max-model-len` needs more KV cache than is left after the weights.
-- **Check:** the error gives the largest length that fits.
-- **Fix:** set `--max-model-len` to your longest request. [The startup page](#s-fix-out-of-memory-at-startup) has the details.
+- **Causa:** una petición en `--max-model-len` necesita más caché KV de la que queda después de los pesos.
+- **Comprobación:** el error da la longitud más grande que cabe.
+- **Arreglo:** fija `--max-model-len` a tu petición más larga. [La página de arranque](#s-fix-out-of-memory-at-startup) tiene los detalles.
 
-### The start stops with a message about free memory and the memory fraction
+### El arranque se detiene con un mensaje sobre la memoria libre y la fracción de memoria
 
-- **Cause:** another process holds GPU memory, so the share you asked for is not free.
-- **Check:** run `nvidia-smi` and look at the processes on the GPU.
-- **Fix:** lower `--gpu-memory-utilization` below the free share, or stop the other process.
+- **Causa:** otro proceso tiene memoria de GPU, así que la parte que pediste no está libre.
+- **Comprobación:** corre `nvidia-smi` y mira los procesos en la GPU.
+- **Arreglo:** baja `--gpu-memory-utilization` por debajo de la parte libre, o detén el otro proceso.
 
-### The server crashes at start after you set an FP8 KV cache
+### El servidor se cae al arrancar después de fijar una caché KV FP8
 
-- **Cause:** the FP8 cache moved vLLM to the FlashInfer backend, and FlashInfer could not compile its kernels. Issue 60262 tracks this, and it is open.
-- **Check:** find the line that names the attention backend, and the FlashInfer error after it.
-- **Fix:** add `--attention-backend TRITON_ATTN`. [The FP8 KV cache page](#s-fit-more-users-with-an-fp8-kv-cache) shows our case.
+- **Causa:** la caché FP8 movió a vLLM al backend FlashInfer, y FlashInfer no pudo compilar sus kernels. El issue 60262 lo rastrea, y está abierto.
+- **Comprobación:** encuentra la línea que nombra el attention backend, y el error de FlashInfer después de ella.
+- **Arreglo:** agrega `--attention-backend TRITON_ATTN`. [La página de caché KV FP8](#s-fit-more-users-with-an-fp8-kv-cache) muestra nuestro caso.
 
 ### The first start stops with a message that nvcc is missing
 
-- **Cause:** FlashInfer compiles its kernels at the first start, and the host has a driver but no CUDA toolkit. We saw this on a new uv install of 0.31.0 on our L4 node.
-- **Check:** the error comes from `flashinfer/jit/cpp_ext.py` and says `Could not find nvcc and default cuda_home='/usr/local/cuda' doesn't exist`.
-- **Fix:** install a CUDA toolkit, set `CUDA_HOME` to it, and start again. Or use the official image, which has the toolkit.
+- **Causa:** FlashInfer compila sus kernels en el primer arranque, y el host tiene un driver pero no la toolchain de CUDA. Vimos esto en una instalación nueva de 0.31.0 con uv en nuestro nodo L4.
+- **Comprobación:** el error viene de `flashinfer/jit/cpp_ext.py` y dice `Could not find nvcc and default cuda_home='/usr/local/cuda' doesn't exist`.
+- **Arreglo:** instala una toolchain de CUDA, fíjala en `CUDA_HOME`, y arranca de nuevo. O usa la imagen oficial, que trae la toolchain.
 
 ### The sampler fails to compile after you set CUDA_HOME
 
@@ -64,37 +64,37 @@ caption: Each row is one entry below, in the same order. Read the symptom, the f
 - **Check:** the error says `CUDA compiler and CUDA toolkit headers are incompatible`.
 - **Fix:** install the toolkit version that matches your PyTorch build. Or start with `VLLM_USE_FLASHINFER_SAMPLER=0`, as [the FP8 KV cache page](#s-fit-more-users-with-an-fp8-kv-cache) does.
 
-### A DGX Spark runs out of memory although the fraction leaves room
+### Un DGX Spark se queda sin memoria aunque la fracción deja espacio
 
-- **Cause:** on unified memory, `--gpu-memory-utilization` does not always limit what vLLM takes. Issue 46307 reports about 112 GiB in use at a fraction of 0.70, and it was closed as stale with no fix. Issue 44740 reports a KV cache that was too large with MTP speculation on the GB10, and it is open.
-- **Check:** compare the `Available KV cache memory` line with the share you expect, and watch `free -g` during the start.
-- **Fix:** set the cache size in bytes with `--kv-cache-memory-bytes`. [The DGX Spark page](#s-size-memory-on-a-dgx-spark) has the details.
+- **Causa:** en memoria unificada, `--gpu-memory-utilization` no siempre limita lo que toma vLLM. El issue 46307 reporta unos 112 GiB en uso con una fracción de 0.70, y se cerró como obsoleto sin arreglo. El issue 44740 reporta una caché KV demasiado grande con especulación MTP en el GB10, y está abierto.
+- **Comprobación:** compara la línea `Available KV cache memory` con la parte que esperas, y vigila `free -g` durante el arranque.
+- **Arreglo:** fija el tamaño de la caché en bytes con `--kv-cache-memory-bytes`. [La página del DGX Spark](#s-size-memory-on-a-dgx-spark) tiene los detalles.
 
-### The first start on a DGX Spark takes many minutes
+### El primer arranque en un DGX Spark toma muchos minutos
 
-- **Cause:** the weight load copies each tensor from the file map, and that copy is slow on the GB10. Issue 58726 tracks this, and it is open.
-- **Check:** read the `Model loading took` line. Our 57 GiB load took 330 seconds.
-- **Fix:** keep the weights on a local drive and keep the server running. [The DGX Spark page](#s-size-memory-on-a-dgx-spark) has the details.
+- **Causa:** la carga de pesos copia cada tensor desde el file map, y esa copia es lenta en el GB10. El issue 58726 lo rastrea, y está abierto.
+- **Comprobación:** lee la línea `Model loading took`. Nuestra carga de 57 GiB tomó 330 segundos.
+- **Arreglo:** mantén los pesos en un disco local y mantén el servidor corriendo. [La página del DGX Spark](#s-size-memory-on-a-dgx-spark) tiene los detalles.
 
-### The start fails in the compile step
+### El arranque falla en el paso de compile
 
-- **Cause:** a broken compile cache, or a Triton library that does not match your PyTorch. From the vLLM documentation.
-- **Check:** the error comes from `torch.compile` or from the `torch/_inductor` folder.
-- **Fix:** start once with `VLLM_DISABLE_COMPILE_CACHE=1`. If that works, delete `~/.cache/vllm/torch_compile_cache`. Use `-O0` to start without the compile while you debug.
+- **Causa:** una caché de compile rota, o una librería Triton que no coincide con tu PyTorch. De la documentación de vLLM.
+- **Comprobación:** el error viene de `torch.compile` o de la carpeta `torch/_inductor`.
+- **Arreglo:** arranca una vez con `VLLM_DISABLE_COMPILE_CACHE=1`. Si funciona, borra `~/.cache/vllm/torch_compile_cache`. Usa `-O0` para arrancar sin el compile mientras depuras.
 
-### A server on several GPUs hangs at start
+### Un servidor en varias GPUs se queda colgado al arrancar
 
-- **Cause:** the GPUs cannot reach each other through NCCL, because of the network, the drivers, or a missing shared memory mount. From the vLLM documentation.
-- **Check:** start again with `NCCL_DEBUG=TRACE` and read where the log stops. Run the NCCL test that [the parallelism page](#s-choose-tensor-pipeline-or-data-parallelism) describes.
-- **Fix:** give a container `--ipc=host` or a large `/dev/shm`. On PCIe machines, the vLLM guide suggests `NCCL_CUMEM_HOST_ENABLE=0` or a driver update for a peer access error.
+- **Causa:** las GPUs no pueden alcanzar entre sí a través de NCCL, por la red, los drivers, o un montaje de memoria compartida faltante. De la documentación de vLLM.
+- **Comprobación:** arranca de nuevo con `NCCL_DEBUG=TRACE` y lee dónde se detiene el log. Corre la prueba de NCCL que [la página de paralelismo](#s-choose-tensor-pipeline-or-data-parallelism) describe.
+- **Arreglo:** dale a un contenedor `--ipc=host` o un `/dev/shm` grande. En máquinas PCIe, la guía de vLLM sugiere `NCCL_CUMEM_HOST_ENABLE=0` o una actualización de driver para un error de peer access.
 
-### The maximum length is shorter after an upgrade
+### La longitud máxima es más corta después de una actualización
 
-- **Cause:** release 0.30.0 changed how vLLM reads context scaling such as YaRN, and some models now get a shorter derived length.
-- **Check:** compare the derived length in the startup log with the old one.
-- **Fix:** set `--max-model-len` yourself, after you confirm that the model supports the length.
+- **Causa:** la versión 0.30.0 cambió cómo lee vLLM el context scaling como YaRN, y algunos modelos ahora reciben una longitud derivada más corta.
+- **Comprobación:** compara la longitud derivada en el log de arranque con la anterior.
+- **Arreglo:** fija `--max-model-len` tú mismo, después de confirmar que el modelo soporta la longitud.
 
-## Requests fail while the server runs
+## Las peticiones fallan mientras el servidor corre
 
 ### A request returns HTTP 400 about the maximum context length
 
@@ -102,88 +102,88 @@ caption: Each row is one entry below, in the same order. Read the symptom, the f
 - **Check:** the error says `This model's maximum context length is` and gives the counts. When `max_tokens` alone is above the limit, the error says that `max_tokens` cannot be greater than `max_model_len`, as it did on our L4.
 - **Fix:** send a shorter prompt or a smaller `max_tokens`, or start the server with a larger maximum length if the pool allows it.
 
-### Every request fails after an error in the engine
+### Cada petición falla después de un error en el engine
 
-- **Cause:** the engine core process stopped, for example after a GPU error. The API server stays up, but it cannot serve. From the vLLM source.
-- **Check:** the log shows `EngineCore encountered an issue`, and the real error is in the lines above it.
-- **Fix:** fix the cause in the earlier lines, then restart the server. Let your orchestrator restart it, because the server does not recover alone.
+- **Causa:** el proceso del engine core se detuvo, por ejemplo después de un error de GPU. El API server se queda arriba, pero no puede atender. Del código fuente de vLLM.
+- **Comprobación:** el log muestra `EngineCore encountered an issue`, y el error real está en las líneas de arriba.
+- **Arreglo:** arregla la causa en las líneas anteriores, luego reinicia el servidor. Deja que tu orquestador lo reinicie, porque el servidor no se recupera solo.
 
-## The server is slow
+## El servidor está lento
 
-### The first token takes seconds, but the stream is fast after it
+### El primer token toma segundos, pero el stream es rápido después
 
-- **Cause:** requests wait in the queue because the pool or the batch is full.
-- **Check:** `vllm:num_requests_waiting` is above 0 and `vllm:kv_cache_usage_perc` is near 1.
-- **Fix:** serve fewer users on the GPU, or make room in the pool with an FP8 KV cache or a shorter maximum length.
+- **Causa:** las peticiones esperan en la cola porque el pool o el lote está lleno.
+- **Comprobación:** `vllm:num_requests_waiting` está arriba de 0 y `vllm:kv_cache_usage_perc` está cerca de 1.
+- **Arreglo:** atiende a menos usuarios en la GPU, o abre espacio en el pool con una caché KV FP8 o una longitud máxima más corta.
 
-### The stream has long gaps when many users are active
+### El stream tiene brechas largas cuando muchos usuarios están activos
 
-- **Cause:** new prompts share decode steps with running requests, and long prompts take a large part of each step.
-- **Check:** compare the P99 ITL with the median ITL. A large gap means stalls, not a slow GPU.
-- **Fix:** lower the token budget, as [the token budget page](#s-keep-long-prompts-from-stalling-short-ones) shows. On our machines the gaps also depended on the prompt lengths and on the engine, as [the engine page](#s-decide-between-vllm-and-sglang) shows.
+- **Causa:** los prompts nuevos comparten pasos de decode con las peticiones activas, y los prompts largos toman una gran parte de cada paso.
+- **Comprobación:** compara el P99 ITL con el ITL mediano. Una brecha grande significa paradas, no una GPU lenta.
+- **Arreglo:** baja el presupuesto de tokens, como muestra [la página del token budget](#s-keep-long-prompts-from-stalling-short-ones). En nuestras máquinas las brechas también dependían de las longitudes de los prompts y del engine, como muestra [la página de engines](#s-decide-between-vllm-and-sglang).
 
-### The preemption counter rises
+### El contador de preemption sube
 
-- **Cause:** a running request needed a new block and none was free. vLLM stops the request and computes it again later.
-- **Check:** `vllm:num_preemptions_total` rises, and the periodic log line shows a preemption count.
-- **Fix:** raise `--gpu-memory-utilization`, or lower `--max-num-seqs` or `--max-num-batched-tokens`.
+- **Causa:** una petición activa necesitó un bloque nuevo y no había ninguno libre. vLLM detiene la petición y la calcula de nuevo después.
+- **Comprobación:** `vllm:num_preemptions_total` sube, y la línea periódica del log muestra un conteo de preemption.
+- **Arreglo:** sube `--gpu-memory-utilization`, o baja `--max-num-seqs` o `--max-num-batched-tokens`.
 
-### N-gram speculation gives less than you expected
+### La especulación n-gram da menos de lo que esperabas
 
-- **Cause:** at 0.31.0, the n-gram method makes vLLM use the older model runner, and it turns off async scheduling.
-- **Check:** the startup log has a warning that async scheduling is off.
-- **Fix:** compare it with no speculation on your traffic, with the same model runner on both sides.
+- **Causa:** en 0.31.0, el método n-gram hace que vLLM use el model runner anterior, y apaga async scheduling.
+- **Comprobación:** el log de arranque tiene un warning de que async scheduling está apagado.
+- **Arreglo:** compáralo con sin especulación en tu tráfico, con el mismo model runner en los dos lados.
 
-### The first requests after a start in eager mode are slow
+### Las primeras peticiones después de un arranque en modo eager son lentas
 
-- **Cause:** since 0.31.0, `--enforce-eager` also turns off the warmup that compiles kernels at startup, so the first requests compile them.
-- **Check:** the first few requests are slower than the rest.
-- **Fix:** send a few warmup requests before you serve traffic, or use `-O0` instead.
+- **Causa:** desde 0.31.0, `--enforce-eager` también apaga el warmup que compila kernels en el arranque, así que las primeras peticiones los compilan.
+- **Comprobación:** las primeras peticiones son más lentas que el resto.
+- **Arreglo:** envía unas pocas peticiones de warmup antes de atender tráfico, o usa `-O0` en su lugar.
 
-### NVFP4 decode is slower on a DGX Spark than on older releases
+### El decode NVFP4 es más lento en un DGX Spark que en versiones anteriores
 
-- **Cause:** issue 59770 reports a slower decode for one NVFP4 model on the GB10 since 0.29.0. It is open.
-- **Check:** compare the time per token on your version and on 0.28.
-- **Fix:** pin the faster release for that model until the issue closes.
+- **Causa:** el issue 59770 reporta un decode más lento para un modelo NVFP4 en el GB10 desde 0.29.0. Está abierto.
+- **Comprobación:** compara el tiempo por token en tu versión y en 0.28.
+- **Arreglo:** fija la versión más rápida para ese modelo hasta que el issue se cierre.
 
-## The output is wrong
+## La salida es incorrecta
 
-### The answer starts with a long thinking block
+### La respuesta empieza con un bloque de thinking largo
 
-- **Cause:** a reasoning model, such as Qwen3, runs without a reasoning parser.
-- **Check:** the `content` field starts with `<think>`.
-- **Fix:** start the server with the parser for the model, such as `--reasoning-parser qwen3`. [The reasoning models page](#s-serve-reasoning-models) has the details.
+- **Causa:** un modelo de razonamiento, como Qwen3, corre sin un reasoning parser.
+- **Comprobación:** el campo `content` empieza con `<think>`.
+- **Arreglo:** arranca el servidor con el parser para el modelo, como `--reasoning-parser qwen3`. [La página de modelos de razonamiento](#s-serve-reasoning-models) tiene los detalles.
 
-### The model repeats one token after a prefix-cache hit
+### El modelo repite un token después de un acierto de la caché de prefijos
 
-- **Cause:** issue 60174 reports corrupt output on 0.30 and 0.31 when DFlash2 or DSpark speculation runs with the prefix cache. From the third request, each answer that starts from cached blocks is one token, over and over. It was closed on 2026-10-22, after 0.31.0, so check that your version has the fix.
-- **Check:** the problem starts only after a cache hit, and it goes away with `--no-enable-prefix-caching`.
-- **Fix:** turn off the prefix cache or the speculation method for that model.
+- **Causa:** el issue 60174 reporta salida corrupta en 0.30 y 0.31 cuando la especulación DFlash2 o DSpark corre con la caché de prefijos. Desde la tercera petición, cada respuesta que empieza desde bloques en caché es un token, una y otra vez. Se cerró el 2026-10-22, después de 0.31.0, así que comprueba que tu versión tenga el arreglo.
+- **Comprobación:** el problema empieza solo después de un acierto de caché, y se va con `--no-enable-prefix-caching`.
+- **Arreglo:** apaga la caché de prefijos o el método de especulación para ese modelo.
 
-### JSON output is invalid with speculative decoding on
+### La salida JSON es inválida con speculative decoding encendido
 
-- **Cause:** a JSON schema and a speculation method can disagree on the next tokens. Issue 60830 showed this for MTP on one model, and it is closed.
-- **Check:** run the same requests without `--speculative-config`.
-- **Fix:** upgrade, or turn off speculation for JSON traffic.
+- **Causa:** un schema JSON y un método de especulación pueden discrepar sobre los siguientes tokens. El issue 60830 mostró esto para MTP en un modelo, y está cerrado.
+- **Comprobación:** corre las mismas peticiones sin `--speculative-config`.
+- **Arreglo:** actualiza, o apaga la especulación para tráfico JSON.
 
-### The output changes from run to run
+### La salida cambia de run a run
 
-- **Cause:** vLLM does not promise the same output by default. The batch that a request joins changes the order of the sums. A prefix-cache hit can also change a greedy output. In our runs with Qwen3-0.6B at one user, a warm cache changed 11 of 32 greedy outputs. That GPU was a shared L4 with no clock lock. A change of dtype, such as BF16 to FP16, also changes most outputs.
-- **Check:** send the same request alone twice. If the answers match, the batch causes the change. If they differ, the second request can hit the prefix cache. Repeat the test with `--no-enable-prefix-caching`. If the answers now match, the cache causes the change.
-- **Fix:** offline, set `VLLM_ENABLE_V1_MULTIPROCESSING=0`. Online, the batch-invariant mode helps, but at 0.31.0 it does not cover every path. Reset the prefix cache between runs that you compare. [The reproducibility page](#s-get-reproducible-outputs) covers it.
+- **Causa:** vLLM no promete la misma salida por defecto. El lote al que se une una petición cambia el orden de las sumas. Un acierto de la caché de prefijos también puede cambiar una salida greedy. En nuestros runs con Qwen3-0.6B con un usuario, una caché caliente cambió 11 de 32 salidas greedy. Esa GPU era una L4 compartida sin clock lock. Un cambio de dtype, como BF16 a FP16, también cambia la mayoría de las salidas.
+- **Comprobación:** envía la misma petición sola dos veces. Si las respuestas coinciden, el lote causa el cambio. Si difieren, la segunda petición puede acertar en la caché de prefijos. Repite la prueba con `--no-enable-prefix-caching`. Si ahora las respuestas coinciden, la caché causa el cambio.
+- **Arreglo:** offline, fija `VLLM_ENABLE_V1_MULTIPROCESSING=0`. Online, el modo batch-invariant ayuda, pero en 0.31.0 no cubre todos los caminos. Reinicia la caché de prefijos entre los runs que compares. [La página de reproducibilidad](#s-get-reproducible-outputs) lo cubre.
 
-## The benchmark is wrong
+## El benchmark es incorrecto
 
-### The second benchmark run is faster than the first
+### El segundo run del benchmark es más rápido que el primero
 
-- **Cause:** with a fixed seed, the random dataset sends the same prompts again, and the prefix cache serves them. In our test with Qwen3-0.6B at 16 users, a repeat with no reset read a median TTFT about 6 times lower. That GPU was a shared L4 with no clock lock.
-- **Check:** `vllm:prefix_cache_hits_total` rises during the second run.
-- **Fix:** reset the prefix cache before each run, use a new seed, and record the cached tokens. [The benchmark page](#s-benchmark-your-server-in-15-minutes) gives the protocol. The `POST /reset_prefix_cache` route exists only with `VLLM_SERVER_DEV_MODE=1`, so use it only on a server that is not exposed.
+- **Causa:** con una semilla fija, el dataset random envía los mismos prompts de nuevo, y la caché de prefijos los atiende. En nuestra prueba con Qwen3-0.6B a 16 usuarios, una repetición sin reinicio leyó un TTFT mediano unas 6 veces más bajo. Esa GPU era una L4 compartida sin clock lock.
+- **Comprobación:** `vllm:prefix_cache_hits_total` sube durante el segundo run.
+- **Arreglo:** reinicia la caché de prefijos antes de cada run, usa una semilla nueva, y registra los tokens en caché. [La página de benchmark](#s-benchmark-your-server-in-15-minutes) da el protocolo. La ruta `POST /reset_prefix_cache` existe solo con `VLLM_SERVER_DEV_MODE=1`, así que úsala solo en un servidor que no esté expuesto.
 
 ```takeaways
-- Read the last log lines and the waiting and cache metrics before you change a flag.
-- Check the open issue for your model, GPU, and version before you blame your setup.
-- Test one change at a time, with the same benchmark and clock.
+- Lee las últimas líneas del log y las métricas de espera y de caché antes de cambiar un flag.
+- Comprueba el issue abierto para tu modelo, GPU, y versión antes de culpar a tu setup.
+- Prueba un cambio a la vez, con el mismo benchmark y clock.
 ```
 
 Sources: vLLM issues 44740, 46307, 58726, 59770, 60174, 60262, and 60830; the release notes for v0.30.0, v0.31.0, and v0.32.0; vLLM documentation at v0.31.0 (docs/usage/troubleshooting.md, docs/design/torch_compile.md, docs/configuration/optimization.md, docs/usage/reproducibility.md, docs/benchmarking/cli.md, docs/features/reasoning_outputs.md); the vLLM source at v0.31.0 (vllm/config/vllm.py, vllm/config/model.py, vllm/renderers/params.py, vllm/v1/engine/exceptions.py, vllm/envs.py); capture/gpu/out-gb10/server-load-vllm.log; Same Request, Different Answer: Quantization Amplifies Cache-Induced Divergence in LLM Serving (arXiv 2609.04748, 2026), capture/gpu/out-l4/livecheck-2026-10-22.txt, capture/gpu/out-l4/prefix-cache-flush.txt, capture/gpu/out-l4/greedy-output-cache-batch-dtype.txt, capture/gpu/out-l4/livecheck-2026-10-23.txt.

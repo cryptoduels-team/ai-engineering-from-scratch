@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="fig-4-2b-title fig-4-2b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-4-2b-title">The outcome of each structured output run</title>
-  <desc id="fig-4-2b-desc">A dot matrix of 400 runs on the Mac with four Qwen3 models on Ollama. Rows are the flat, nested, union, and enum schemas under ToolStrategy and ProviderStrategy, and columns are the 0.6B, 1.7B, 4B, and 8B models. Blue dots are valid on the first call, amber dots are valid after a retry, and rose dots raised. ProviderStrategy raised on every union run at build time and on 3 enum runs on the 4B model, and was valid otherwise. ToolStrategy raised on 19 of 20 nested runs on 0.6B and 10 of 10 on 8B. The summary holds 600 runs, and the rest use AutoStrategy.</desc>
+  <title id="fig-4-2b-title">El resultado de cada run de structured output</title>
+  <desc id="fig-4-2b-desc">Una matriz de puntos de 400 runs en el Mac con cuatro modelos Qwen3 en Ollama. Las filas son los schemas flat, nested, union y enum bajo ToolStrategy y ProviderStrategy, y las columnas son los modelos 0.6B, 1.7B, 4B y 8B. Los puntos azules son válidos en la primera call, los puntos ámbar son válidos después de un retry, y los puntos rosas lanzaron. ProviderStrategy lanzó en cada run de union en tiempo de build y en 3 runs de enum en el modelo 4B, y fue válido en lo demás. ToolStrategy lanzó en 19 de 20 runs nested en 0.6B y 10 de 10 en 8B. El resumen guarda 600 runs, y el resto usa AutoStrategy.</desc>
   <text x="218" y="26" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">0.6B, n=20</text>
   <text x="330" y="26" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">1.7B, n=10</text>
   <text x="442" y="26" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">4B, n=10</text>
@@ -424,10 +424,10 @@
   <circle cx="586" cy="321" r="3.4" fill="var(--m-blue-ink, #2f5d9a)"/>
   <circle cx="596" cy="321" r="3.4" fill="var(--m-blue-ink, #2f5d9a)"/>
   <circle cx="24" cy="362" r="3.8" fill="var(--m-blue-ink, #2f5d9a)"/>
-  <text x="34" y="366" font-size="11.5" fill="var(--m-blue-ink, #2f5d9a)">valid on the first call</text>
-  <circle cx="220.7" cy="362" r="3.8" fill="var(--m-amber-ink, #85590c)"/>
-  <text x="230.7" y="366" font-size="11.5" fill="var(--m-amber-ink, #85590c)">valid after a retry</text>
-  <circle cx="389.8" cy="362" r="3.8" fill="var(--m-rose-ink, #b0344d)"/>
-  <text x="399.8" y="366" font-size="11.5" fill="var(--m-rose-ink, #b0344d)">raised</text>
-  <text x="20" y="388" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Each dot is one run on the Mac. Every ProviderStrategy union run raised in create_agent.</text>
+  <text x="34" y="366" font-size="11.5" fill="var(--m-blue-ink, #2f5d9a)">válido en la primera call</text>
+  <circle cx="234.5" cy="362" r="3.8" fill="var(--m-amber-ink, #85590c)"/>
+  <text x="244.5" y="366" font-size="11.5" fill="var(--m-amber-ink, #85590c)">válido tras un retry</text>
+  <circle cx="410.5" cy="362" r="3.8" fill="var(--m-rose-ink, #b0344d)"/>
+  <text x="420.5" y="366" font-size="11.5" fill="var(--m-rose-ink, #b0344d)">lanzaron</text>
+  <text x="20" y="388" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada punto es una run en el Mac. Cada run de union con ProviderStrategy lanzó en create_agent.</text>
 </svg>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" role="img" aria-labelledby="fig-3-2-title fig-3-2-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-3-2-title">The filter costs one or two extra batches of prompts</title>
-  <desc id="fig-3-2-desc">Rollout seconds per step with the heat-guard pause time taken out, for 12 steps with seed 1. Without the filter the median was 58.0 s. With the filter and 48 prompts per batch, steps that dropped 16 groups or fewer needed one batch and took a median of 88.7 s. Steps that dropped more needed a second batch and took 164.4 s.</desc>
+  <title id="fig-3-2-title">El filtro cuesta una o dos tandas extra de prompts</title>
+  <desc id="fig-3-2-desc">Segundos de rollout por paso con el tiempo de pausa del heat guard descontado, para 12 pasos con seed 1. Sin el filtro la mediana era 58.0 s. Con el filtro y 48 prompts por tanda, los pasos que descartaron 16 grupos o menos necesitaron una tanda y tomaron una mediana de 88.7 s. Los pasos que descartaron más necesitaron una segunda tanda y tomaron 164.4 s.</desc>
   <line x1="60" y1="256" x2="620" y2="256" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="54" y="260" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">0</text>
   <line x1="60" y1="156" x2="620" y2="156" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
@@ -19,8 +19,8 @@
   <text x="518.18" y="273" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">9</text>
   <line x1="620" y1="256" x2="620" y2="260" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="620" y="273" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">11</text>
-  <text x="340" y="290" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">step</text>
-  <text x="60" y="44" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">rollout seconds, pause time taken out</text>
+  <text x="340" y="290" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">paso</text>
+  <text x="60" y="44" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">segundos de rollout, pausa descontada</text>
   <path d="M60.0 187.4 L110.9 199.3 L161.8 192.3 L212.7 189.6 L263.6 200.2 L314.5 197.8 L365.5 195.9 L416.4 194.4 L467.3 198.2 L518.2 201.1 L569.1 199.7 L620.0 202.8" fill="none" stroke="var(--m-grey-ink, #5e5e59)" stroke-width="1.8" stroke-linejoin="round"/>
   <circle cx="60" cy="187.4" r="2.8" fill="var(--m-grey-ink, #5e5e59)"/>
   <circle cx="110.91" cy="199.3" r="2.8" fill="var(--m-grey-ink, #5e5e59)"/>
@@ -47,11 +47,11 @@
   <circle cx="518.18" cy="91.29" r="2.8" fill="var(--m-violet-ink, #5b4fa3)"/>
   <circle cx="569.09" cy="97.69" r="2.8" fill="var(--m-violet-ink, #5b4fa3)"/>
   <circle cx="620" cy="96.94" r="2.8" fill="var(--m-violet-ink, #5b4fa3)"/>
-  <text x="110.91" y="180.51" font-size="11" text-anchor="middle" fill="var(--m-violet-ink, #5b4fa3)">one batch</text>
-  <text x="441.82" y="188.08" font-size="11" text-anchor="middle" fill="var(--m-violet-ink, #5b4fa3)">one batch</text>
+  <text x="110.91" y="180.51" font-size="11" text-anchor="middle" fill="var(--m-violet-ink, #5b4fa3)">una tanda</text>
+  <text x="441.82" y="188.08" font-size="11" text-anchor="middle" fill="var(--m-violet-ink, #5b4fa3)">una tanda</text>
   <path d="M60 18 H78" fill="none" stroke="var(--m-grey-ink, #5e5e59)" stroke-width="2" stroke-linejoin="round"/>
-  <text x="84" y="22" font-size="11" fill="var(--m-grey-ink, #5e5e59)">no filter</text>
-  <path d="M161.4 18 H179.4" fill="none" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="2" stroke-linejoin="round"/>
-  <text x="185.4" y="22" font-size="11" fill="var(--m-violet-ink, #5b4fa3)">DAPO filter, batches of 48 prompts</text>
-  <text x="60" y="326" font-size="12" class="m-serif">Median 58 s without the filter, 89 s with one batch, 164 s with two.</text>
+  <text x="84" y="22" font-size="11" fill="var(--m-grey-ink, #5e5e59)">sin filtro</text>
+  <path d="M168 18 H186" fill="none" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="2" stroke-linejoin="round"/>
+  <text x="192" y="22" font-size="11" fill="var(--m-violet-ink, #5b4fa3)">filtro DAPO, tandas de 48 prompts</text>
+  <text x="60" y="326" font-size="12" class="m-serif">Mediana de 58 s sin filtro, 89 s con una tanda, 164 s con dos.</text>
 </svg>

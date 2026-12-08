@@ -1,65 +1,65 @@
-# Why true on-policy mode is a contract
+# Por qué el modo true on-policy es un contrato
 
-> Bit-exact agreement needs the same kernels on both sides, so true on-policy mode works only for the models and GPUs it lists.
+> La concordancia bit-exact necesita los mismos kernels en ambos lados, así que el modo true on-policy funciona solo para los modelos y GPU que lista.
 
-GRPO assumes that the probability the engine gave a token is the probability the trainer computes for it. In every healthy Qwen3-0.6B run on our GB10, the two sides disagreed by 0.013 to 0.016 per token on average. This page explains where that gap comes from, and why closing it takes a contract and not a flag.
+GRPO asume que la probabilidad que el motor dio a un token es la probabilidad que el entrenador computa para él. En cada run sano de Qwen3-0.6B en nuestro GB10, los dos lados discreparon en promedio por 0.013 a 0.016 por token. Esta página explica de dónde viene esa brecha, y por qué cerrarla requiere un contrato y no una flag.
 
-When you finish this section, you can explain why true on-policy mode covers only some models and GPUs.
+Al terminar esta sección puedes explicar por qué el modo true on-policy cubre solo algunos modelos y GPU.
 
-## Two programs compute the same model
+## Dos programas computan el mismo modelo
 
-The engine and the trainer hold the same weights after each update. They still run different programs. The engine is built for speed: it batches many requests, picks kernels by batch size, and fuses operations. The trainer is built for gradients: it runs a different attention kernel and a different order of operations.
+El motor y el entrenador tienen los mismos pesos después de cada actualización. Aún corren programas distintos. El motor está construido para velocidad: agrupa muchas peticiones, elige kernels por tamaño de batch y fusiona operaciones. El entrenador está construido para gradientes: corre un kernel de atención distinto y un orden distinto de operaciones.
 
-Floating-point addition gives slightly different results in a different order. The same long sum, added in two orders, can differ in its last bits. Across 28 layers and a vocabulary of 151,936 tokens, those bits add up. We think that this is the gap we measured.
+La suma de punto flotante da resultados ligeramente distintos en distinto orden. La misma suma larga, sumada en dos órdenes, puede diferir en sus últimos bits. A través de 28 capas y un vocabulario de 151,936 tokens, esos bits se acumulan. Creemos que esta es la brecha que medimos.
 
-So the gap is not a bug in either side. It is the cost of two programs that each do their own job well.
+Así que la brecha no es un bug en ningún lado. Es el costo de dos programas que cada uno hace bien su trabajo.
 
-## Deterministic inference fixes the wrong half
+## La inferencia determinista arregla la mitad equivocada
 
-Deterministic inference makes the engine give the same result for a request, whatever the batch around it. That makes the engine repeat itself. It does not make the engine compute like the trainer.
+La inferencia determinista hace que el motor dé el mismo resultado para una petición, cualquiera sea el batch alrededor. Eso hace que el motor se repita. No hace que el motor compute como el entrenador.
 
-Our runs show this directly. With deterministic inference on, two runs gave the same gap at step 0, to six decimal places, and the gap stayed at 0.015. [Section 4.5](#s-use-deterministic-inference) has the numbers.
+Nuestros runs muestran esto directamente. Con inferencia determinista activada, dos runs dieron la misma brecha en el paso 0, a seis decimales, y la brecha se quedó en 0.015. [La sección 4.5](#s-use-deterministic-inference) tiene los números.
 
 ```figure
 id: fig-8-3
 kind: comparison
-title: Two fixes for two different halves
-claim: Deterministic inference fixes the engine half, and only the true on-policy contract makes both halves the same.
-caption: The trainer is on the left and the engine on the right.
+title: Dos arreglos para dos mitades distintas
+claim: La inferencia determinista arregla la mitad del motor, y solo el contrato true on-policy hace que ambas mitades sean la misma.
+caption: El entrenador está a la izquierda y el motor a la derecha.
 ```
 
-## What the contract pins
+## Qué fija el contrato
 
-To get a gap of exactly 0, both sides must run the same arithmetic in the same order. The contract in Miles pins that down for one family of models:
+Para obtener una brecha de exactamente 0, ambos lados deben correr la misma aritmética en el mismo orden. El contrato en Miles lo fija para una familia de modelos:
 
-- The same attention kernel on both sides, FlashAttention 3.
-- Operations that give the same result at any batch size.
-- Log probabilities computed the way the engine computes its prefill.
-- A profile per model, because each model has its own layers to match.
+- El mismo kernel de atención en ambos lados, FlashAttention 3.
+- Operaciones que dan el mismo resultado a cualquier tamaño de batch.
+- Log probabilidades computadas de la forma en que el motor computa su prefill.
+- Un perfil por modelo, porque cada modelo tiene sus propias capas que hacer concordar.
 
-Each item removes one source of different ordering. Together they make the two programs agree bit for bit.
+Cada ítem elimina una fuente de ordenamiento distinto. Juntos hacen que los dos programas concuerden bit por bit.
 
-## Why it stops at Hopper and at Qwen3
+## Por qué se detiene en Hopper y en Qwen3
 
-Every pinned item is a piece of code that someone checked on specific hardware. FlashAttention 3 is built for Hopper GPUs. The batch-invariant operations and the model profile were checked for dense Qwen3 models. A new GPU or a new model needs its own kernels, checked the same way.
+Cada ítem fijado es un pedazo de código que alguien revisó en hardware específico. FlashAttention 3 está construido para GPU Hopper. Las operaciones batch-invariant y el perfil de modelo fueron revisados para modelos Qwen3 densos. Una GPU nueva o un modelo nuevo necesita sus propios kernels, revisados de la misma forma.
 
-That is why we call it a contract and not a setting. A setting asks the code to try. A contract lists the cases where the code has been proven, and refuses the rest.
+Por eso lo llamamos un contrato y no una configuración. Una configuración le pide al código que intente. Un contrato lista los casos donde el código ha sido probado, y rechaza el resto.
 
-## Our gap is the floor of our setup
+## Nuestra brecha es el piso de nuestra configuración
 
-Our gap of about 0.015 is the floor of one setup. That setup is BF16 on both sides, SGLang kernels in the engine, and FSDP kernels in the trainer. It is not a law of RL. Other setups move it. The changes below come from published work, and we checked only the first one, on a small scale:
+Nuestra brecha de unos 0.015 es el piso de una configuración. Esa configuración es BF16 en ambos lados, kernels de SGLang en el motor y kernels de FSDP en el entrenador. No es una ley de RL. Otras configuraciones la mueven. Los cambios de abajo vienen de trabajo publicado, y solo revisamos el primero, en pequeña escala:
 
-- **Precision.** A 2025 study ran the trainer and the engine in FP16 and reported that the gap almost went away. FP16 keeps more bits of each number than BF16, so each rounding is smaller.
-- **Tensor parallel size.** A 2025 paper showed that an engine split over several GPUs adds in a different order than a trainer on one GPU. That gap stays even with batch-invariant kernels, so the tensor parallel size of the engine is a source of its own.
-- **Bitwise kernels.** The same paper then made a vLLM engine and an FSDP trainer agree bit for bit, with kernels that add in one fixed tree order. In their test on Qwen3-8B, inference took 22 to 63 percent longer.
+- **Precisión.** Un estudio de 2025 corrió el entrenador y el motor en FP16 y reportó que la brecha casi desapareció. FP16 conserva más bits de cada número que BF16, así que cada redondeo es más pequeño.
+- **Tamaño de tensor parallel.** Un paper de 2025 mostró que un motor dividido entre varias GPU suma en un orden distinto que un entrenador en una GPU. Esa brecha se queda incluso con kernels batch-invariant, así que el tamaño de tensor parallel del motor es una fuente propia.
+- **Kernels bitwise.** El mismo paper hizo que un motor vLLM y un entrenador FSDP concuerdaran bit por bit con kernels de orden de árbol fijo. En su prueba con Qwen3-8B, la inferencia tomó 22 a 63 por ciento más tiempo.
 
-We checked the precision claim outside Miles, on the second GPU of our L4 node on 2026-10-23. SGLang 0.5.22 served `Qwen/Qwen3-0.6B` in BF16 or FP16. It sampled up to 64 tokens for each of 32 prompts at top-p 1, so no sampling mask applied. The comparison covered 1,961 sampled tokens from 32 prompts, because 3 answers ended at the end token before 64 tokens. A Transformers forward pass over the same tokens played the trainer.
+Revisamos la afirmación de precisión fuera de Miles, en la segunda GPU de nuestro nodo L4 el 2026-10-23. SGLang 0.5.22 sirvió `Qwen/Qwen3-0.6B` en BF16 o FP16. Muestreó hasta 64 tokens para cada uno de 32 prompts con top-p 1, así que ninguna máscara de sampling aplicó. La comparación cubrió 1,961 tokens muestreados de 32 prompts, porque 3 respuestas terminaron en el end token antes de 64 tokens. Una pasada hacia adelante de Transformers sobre los mismos tokens hizo de entrenador.
 
 ```listing
-title: median absolute logprob gap per token, engine against trainer
+title: brecha absoluta mediana de logprob por token, motor contra entrenador
 source: capture/gpu/out-l4/logprob-gap-by-dtype.txt
 lang: text
-note: The full table. The engine dtype comes first, then the trainer dtype.
+note: La tabla completa. El dtype del motor va primero, luego el dtype del entrenador.
 ---
 engine   trainer   median    p90      mean     max
 BF16     BF16      0.0073    0.087    0.027    0.355
@@ -70,28 +70,28 @@ FP16     FP16      0.00094   0.010    0.0032   0.033
 FP16     FP32      0.0010    0.0068   0.0024   0.023
 ```
 
-- FP16 on both sides cut the median gap about 7.8 times against BF16 on both sides. The worst token fell from 0.355 to 0.033.
-- FP16 on one side only did not help. The gap stayed at 0.0079 and 0.0085.
-- A BF16 engine stayed at about 0.0076 even against an FP32 trainer, so its own rounding sets that floor.
+- FP16 en ambos lados redujo la brecha mediana unas 7.8 veces contra BF16 en ambos lados. El peor token cayó de 0.355 a 0.033.
+- FP16 en un solo lado no ayudó. La brecha se quedó en 0.0079 y 0.0085.
+- Un motor BF16 se quedó en unos 0.0076 incluso contra un entrenador FP32, así que su propio redondeo fija ese piso.
 
-This supports the study, with limits. It is one 0.6B model, it measures a logprob gap and not a training run, and it did not use the Miles image build. The GPU was shared and had no clock lock, which does not change these values.
+Esto respalda el estudio, con límites. Es un solo modelo 0.6B. Mide una brecha de logprob, no un run de entrenamiento, y no usó la imagen de Miles. La GPU era compartida y no tenía clock lock, lo que no cambia estos valores.
 
-Other teams publish their healthy gaps too. Use them as a reference for the size of a working gap, not as a target for your run:
+Otros equipos también publican sus brechas sanas. Úsalos como referencia del tamaño de una brecha que funciona, no como meta para tu run:
 
-| Setup, as reported | Gap per token |
+| Configuración, como se reporta | Brecha por token |
 |---|---|
-| Qwen3-4B on A100, the vLLM team's RL framework | about 0.011 |
-| Qwen3-30B-A3B MoE on GB200, the same framework | about 0.018 |
-| GLM-4.5-Air on GB200, the same framework | 0.02 to 0.03 |
-| DeepSeek-V4.1 in BF16 on GB300, with Miles | 0.019 to 0.023 |
-| GLM-5.3-Flash on GB300, with Miles and routing replay | 0.0068 to 0.0106, see [section 3.4](#s-train-a-moe-model) |
+| Qwen3-4B en A100, el framework de RL del equipo de vLLM | unos 0.011 |
+| Qwen3-30B-A3B MoE en GB200, el mismo framework | unos 0.018 |
+| GLM-4.5-Air en GB200, el mismo framework | 0.02 a 0.03 |
+| DeepSeek-V4.1 en BF16 en GB300, con Miles | 0.019 a 0.023 |
+| GLM-5.3-Flash en GB300, con Miles y routing replay | 0.0068 a 0.0106, ver [la sección 3.4](#s-train-a-moe-model) |
 
-Our view: on a GPU outside the contract, first decide if the gap matters for your run. If it does, precision, tensor parallel size, and bitwise kernels are the levers, and each one costs speed or work. If it does not, measure the gap at step 0 and keep it inside the range of your healthy runs. Then remove the part that the sampler adds.
+Nuestra opinión: en una GPU fuera del contrato, decide primero si la brecha importa para tu run. Si importa, la precisión, el tamaño de tensor parallel y los kernels bitwise son las palancas, y cada una cuesta velocidad o trabajo. Si no importa, mide la brecha en el paso 0 y mantenla dentro del rango de tus runs sanos. Luego elimina la parte que agrega el sampler.
 
 ```takeaways
-- The gap comes from two programs that add in a different order, not from a bug.
-- Deterministic inference makes the engine repeat itself, and true on-policy mode makes the two sides agree.
-- Our gap of about 0.015 is the floor of our BF16 setup and kernels, not a law.
+- La brecha viene de dos programas que suman en distinto orden, no de un bug.
+- La inferencia determinista hace que el motor se repita, y el modo true on-policy hace que los dos lados concuerden.
+- Nuestra brecha de unos 0.015 es el piso de nuestra configuración BF16 y sus kernels, no una ley.
 ```
 
 Sources: Miles true on-policy contract, model profiles, and documentation at main 08752a12; capture/gpu/summary/miles-gb10-lab.json (runs.e6a-base, runs.e6b-det-triton, runs.e6c-det-flashinfer, runs.e6d-det-triton-repeat); Qwen3-0.6B model configuration; capture/gpu/out-l4/logprob-gap-by-dtype.txt; Defeating the Training-Inference Mismatch via FP16, arXiv 2510.26788; Deterministic Inference across Tensor Parallel Sizes, arXiv 2511.17826; vime announcement, vLLM blog, 2026-06-09; SGLang pull request 42408; Miles GLM-5.3-Flash model documentation.

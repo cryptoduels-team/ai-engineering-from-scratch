@@ -49,17 +49,17 @@ const label = t => {
 
 module.exports = figure('fig-2-1', {
   height: 430,
-  title: 'Six supersteps of one create_agent run, with channel versions',
-  desc: `A grid of the ${steps.length} planned supersteps of one create_agent run with two tool calls, from the input step ${steps[0].step} to step ${last.step}, which finds no task. The top row names the tasks planned in each step: __start__, model, two PUSH tasks of tools, model again, and none. Four rows below give the version of __start__, messages, branch:to:model, and __pregel_tasks after each step. A filled cell is a channel written in that step, a dashed cell is a channel cleared by its reader with a new version, and a plain grey number is a version carried over. Every channel that changes in one step gets the same number. Amber arrows run from the channel version that triggers a task to that task in the next step. The bottom row is the version of branch:to:model that model had seen. At step ${last.step} the channel is at version ${lastBranch} and model saw ${seenModel[5]}, but the channel is empty, so no task runs.`,
+  title: 'Seis supersteps de una run de create_agent, con versiones de canal',
+  desc: `Una cuadrícula de los ${steps.length} supersteps planificados de una run de create_agent con dos tool calls, desde el step de entrada ${steps[0].step} hasta el step ${last.step}, que no encuentra ninguna task. La fila superior nombra las tasks planificadas en cada step: __start__, model, dos tasks PUSH de tools, model otra vez, y ninguna. Cuatro filas de abajo dan la versión de __start__, messages, branch:to:model y __pregel_tasks después de cada step. Una celda rellena es un canal escrito en ese step, una celda punteada es un canal limpiado por su lector con una versión nueva, y un número gris es una versión arrastrada. Cada canal que cambia en un step recibe el mismo número. Las flechas ámbar van de la versión del canal que dispara una task a esa task en el step siguiente. La fila inferior es la versión de branch:to:model que model había visto. En el step ${last.step} el canal está en la versión ${lastBranch} y model vio ${seenModel[5]}, pero el canal está vacío, así que no corre ninguna task.`,
 }, f => {
   f.kicker(20, 22, 'superstep');
   steps.forEach((s, i) => {
     f.text(colX(i) + 35, 22, String(s.step), { size: 12, weight: 700, anchor: 'middle', hue: 'amber' });
   });
-  f.text(20, TASK_Y + 16, 'tasks planned', { size: 11.5, hue: 'amber' });
-  f.text(20, TASK_Y + 32, 'PULL or PUSH', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, TASK_Y + 16, 'tasks planificadas', { size: 11.5, hue: 'amber' });
+  f.text(20, TASK_Y + 32, 'PULL o PUSH', { size: 11, serif: true, hue: 'ink-soft' });
   CHANNELS.forEach((ch, r) => f.text(20, rowY(r) + 19, ch, { size: 11.5, hue: 'indigo' }));
-  f.text(20, rowY(4) + 15, 'model had seen', { size: 11.5, hue: 'ink-soft' });
+  f.text(20, rowY(4) + 15, 'model había visto', { size: 11.5, hue: 'ink-soft' });
   f.text(20, rowY(4) + 29, 'branch:to:model', { size: 11, serif: true, hue: 'ink-soft' });
   f.rule(16, ROW_Y - 10, 620, ROW_Y - 10, { hue: 'ink-mute', opacity: 0.4 });
   f.rule(16, rowY(4) - 4, 620, rowY(4) - 4, { hue: 'ink-mute', opacity: 0.4 });
@@ -69,9 +69,9 @@ module.exports = figure('fig-2-1', {
     f.beat(i + 1);
     const x = colX(i);
     if (i === 0) {
-      f.box({ x: x + 2, y: TASK_Y + 4, w: 66, h: 22, hue: 'violet', title: 'input', titleSize: 11, weight: 400, pad: 3 });
+      f.box({ x: x + 2, y: TASK_Y + 4, w: 66, h: 22, hue: 'violet', title: 'entrada', titleSize: 11, weight: 400, pad: 3 });
     } else if (!s.tasks.length) {
-      f.text(x + 35, TASK_Y + 19, 'none', { size: 11, anchor: 'middle', hue: 'ink-mute' });
+      f.text(x + 35, TASK_Y + 19, 'ninguna', { size: 11, anchor: 'middle', hue: 'ink-mute' });
     } else {
       s.tasks.forEach((t, k) => {
         const y = TASK_Y + 4 + k * 24;
@@ -119,9 +119,9 @@ module.exports = figure('fig-2-1', {
   f.beat(0);
   const NY = 300;
   const notes = [
-    [colX(2) + 35, 1, `step ${steps[2].step}: messages, __pregel_tasks and branch:to:model all get v${steps[2].after.messages}`],
-    [colX(4) + 35, 2, `step ${steps[4].step}: branch:to:model v${steps[3].after['branch:to:model']} is newer than seen v${seenModel[3]}, so model runs`],
-    [colX(5) + 35, 3, `step ${last.step}: v${lastBranch} is newer than seen v${seenModel[5]}, but the channel is empty: no task`],
+    [colX(2) + 35, 1, `step ${steps[2].step}: messages, __pregel_tasks y branch:to:model reciben todos v${steps[2].after.messages}`],
+    [colX(4) + 35, 2, `step ${steps[4].step}: branch:to:model v${steps[3].after['branch:to:model']} es más nueva que la vista v${seenModel[3]}, así que model corre`],
+    [colX(5) + 35, 3, `step ${last.step}: v${lastBranch} es más nueva que la vista v${seenModel[5]}, pero el canal está vacío: ninguna task`],
   ];
   notes.forEach(([cx, n, text], k) => {
     const y = NY + k * 22;
@@ -131,14 +131,14 @@ module.exports = figure('fig-2-1', {
   });
   const ky = 384;
   f.rect(20, ky - 11, 22, 14, { hue: 'indigo' });
-  f.text(48, ky, 'written, new version', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(48, ky, 'escrito, versión nueva', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(200, ky - 11, 22, 14, { fill: color('paper'), stroke: color('indigo-ink'), dash: 'dashed' });
-  f.text(228, ky, 'read and cleared, new version', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(228, ky, 'leído y limpiado, versión nueva', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(20, ky + 9, 22, 14, { hue: 'amber', dash: 'dashed' });
-  f.text(48, ky + 20, 'PUSH task from a Send', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(48, ky + 20, 'task PUSH de un Send', { size: 11, serif: true, hue: 'ink-soft' });
   f.path(`M200 ${ky + 16} H222`, { style: 'state', packet: false });
-  f.text(228, ky + 20, 'version that triggers the next task', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, ky + 40, 'grey number: version carried over', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(228, ky + 20, 'versión que dispara la siguiente task', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, ky + 40, 'número gris: versión arrastrada', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(330, ky + 29, 22, 14, { fill: 'none', stroke: color('rose-ink'), dash: 'dashed' });
-  f.text(358, ky + 40, 'empty channel, triggers nothing', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(358, ky + 40, 'canal vacío, no dispara nada', { size: 11, serif: true, hue: 'ink-soft' });
 });

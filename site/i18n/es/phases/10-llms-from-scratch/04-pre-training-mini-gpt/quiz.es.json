@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Qué objetivo de entrenamiento usa GPT durante el preentrenamiento?",
+      "options": [
+        "Clasificación de oraciones",
+        "Predicción del siguiente token: dados los tokens anteriores, predecir el siguiente",
+        "Alineación imagen-texto",
+        "Modelado de lenguaje enmascarado (predecir tokens enmascarados)"
+      ],
+      "correct": 1,
+      "explanation": "GPT es un modelo de lenguaje causal (autorregresivo) entrenado con predicción del siguiente token. Dados los tokens [t1, t2, ..., tn], aprende a predecir tn+1. La pérdida es la entropía cruzada entre los siguientes tokens predichos y los reales.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuántas capas transformer, cabezales de atención y dimensiones de embeddings tiene GPT-2 Small (124M)?",
+      "options": [
+        "24 capas, 16 cabezales, 1024 dimensiones",
+        "6 capas, 6 cabezales, 512 dimensiones",
+        "48 capas, 25 cabezales, 1600 dimensiones",
+        "12 capas, 12 cabezales, 768 dimensiones"
+      ],
+      "correct": 3,
+      "explanation": "GPT-2 Small tiene 12 capas transformer, 12 cabezales de atención por capa y embeddings de 768 dimensiones. Esta arquitectura tiene 124 millones de parámetros y se puede entrenar en una sola GPU en unas pocas horas.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuál es la función de la máscara de atención causal en GPT?",
+      "options": [
+        "Evita que cada token atienda a tokens futuros, lo que garantiza que el modelo solo pueda usar el contexto pasado para hacer predicciones",
+        "Reduce el uso de memoria durante el entrenamiento",
+        "Enmascara las puntuaciones de atención de baja confianza",
+        "Evita la atención a los tokens de relleno"
+      ],
+      "correct": 0,
+      "explanation": "La máscara causal es una matriz triangular que fija las posiciones futuras en -infinito antes del softmax. El token en la posición 5 puede atender a las posiciones 1-5, pero no a las 6 en adelante. Esto garantiza que el modelo genere tokens de izquierda a derecha.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué controla la 'temperatura' durante la generación de texto?",
+      "options": [
+        "El azar en la selección de tokens: una temperatura más baja vuelve las salidas más deterministas, y una más alta las hace más diversas",
+        "La velocidad de generación",
+        "La cantidad de tokens generados",
+        "El umbral de confianza del modelo"
+      ],
+      "correct": 0,
+      "explanation": "La temperatura divide los logits antes del softmax. Temperatura=0.1 hace que la distribución sea muy aguda (casi determinista). Temperatura=1.0 corresponde a la distribución de entrenamiento. Temperatura>1.0 la aplana, aumentando el azar.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Por qué el preentrenamiento requiere mucha más capacidad de cómputo que el ajuste fino?",
+      "options": [
+        "El preentrenamiento procesa billones de tokens desde cero para aprender patrones generales del lenguaje, mientras que el ajuste fino adapta un modelo que ya es capaz usando miles de ejemplos",
+        "El preentrenamiento usa una arquitectura diferente",
+        "El preentrenamiento usa tamaños de lote más grandes",
+        "El ajuste fino no usa gradientes"
+      ],
+      "correct": 0,
+      "explanation": "El preentrenamiento construye todo el conocimiento del lenguaje desde pesos aleatorios a lo largo de billones de tokens. El ajuste fino parte de esos pesos ya aprendidos y los ajusta con un conjunto de datos mucho más pequeño (desde miles hasta millones de ejemplos).",
+      "stage": "post"
+    }
+  ]
+}

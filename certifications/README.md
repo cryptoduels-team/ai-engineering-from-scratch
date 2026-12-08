@@ -1,29 +1,29 @@
-# Certification Curricula
+# Planes de certificación
 
-> A credential should be evidence that you can do the work, not evidence that you memorized a question bank.
+> Una credencial debe ser evidencia de que puedes hacer el trabajo, no evidencia
+> de que memorizaste un banco de preguntas.
 
-This section turns public certification blueprints into free, build-first study
-paths. Each path combines the existing AI Engineering from Scratch curriculum
-with certification-specific lessons, labs, diagnostics, and original mock
-exams.
+Esta sección convierte blueprints públicos de certificación en rutas de estudio
+gratuitas y centradas en construir. Cada ruta combina el currículo existente de
+AI Engineering from Scratch con lecciones, labs, diagnósticos y exámenes mock
+originales específicos de la certificación.
 
-## Programs
+## Programas
 
-| Program | Credentials | Start with an AI tutor | Website |
+| Programa | Credenciales | Empieza con un tutor de IA | Sitio web |
 |---|---|---|---|
-| [Claude Certifications](claude/README.md) | All four Claude credentials published in the July 2026 exam guides | [Claude onboarding](claude/GETTING_STARTED.md) | [Claude tracks](https://aiengineeringfromscratch.com/certifications.html) |
-| [MCPA Certification](mcpa/README.md) | Model Context Protocol Associate, aligned to the MCP 2026-07-28 specification | [MCPA onboarding](mcpa/GETTING_STARTED.md) | [MCPA track](https://aiengineeringfromscratch.com/certification?id=mcpa-f) |
+| [Certificaciones de Claude](claude/README.md) | Las cuatro credenciales de Claude publicadas en las guías de examen de julio de 2026 | [Onboarding de Claude](claude/GETTING_STARTED.md) | [Rutas de Claude](https://aiengineeringfromscratch.com/certifications.html) |
+| [Certificación MCPA](mcpa/README.md) | Model Context Protocol Associate, alineada a la especificación MCP 2026-07-28 | [Onboarding de MCPA](mcpa/GETTING_STARTED.md) | [Ruta MCPA](https://aiengineeringfromscratch.com/certification?id=mcpa-f) |
 
-Each onboarding guide works with Claude Code, Codex, ChatGPT, Cursor, or
-another agent: the tutor skill picks a route, teaches one lesson at a time,
-runs the labs, and saves your progress in the repository.
+Cada guía de onboarding funciona con Claude Code, Codex, ChatGPT, Cursor u
+otro agente: la skill del tutor elige una ruta, enseña una lección a la vez,
+ejecuta los labs y guarda tu progreso en el repositorio.
 
-## Rules
+## Reglas
 
-- Public exam guides define coverage and weighting.
-- Official product documentation defines current technical behavior.
-- Every lesson and practice question is original.
-- No exam dumps, confidential questions, pass guarantees, or answer-pattern tricks.
-- Practice results are raw curriculum scores, not official scaled scores.
-- Hands-on artifacts matter more than passive reading.
-
+- Las guías públicas del examen definen la cobertura y la ponderación.
+- La documentación oficial del producto define el comportamiento técnico actual.
+- Cada lección y pregunta de práctica es original.
+- Sin dumps de exámenes, preguntas confidenciales, garantías de aprobación ni trucos de patrones de respuesta.
+- Los resultados de práctica son puntuaciones brutas del currículo, no puntuaciones oficiales escaladas.
+- Los artefactos prácticos importan más que la lectura pasiva.

@@ -1,15 +1,15 @@
 ## Hint 1
 
-Read `m`, `v` and `t` from the old state. Compute new values with whole array expressions. Return them in a new dict.
+Lee `m`, `v` y `t` del estado anterior. Calcula los nuevos valores con expresiones de array completo. Devuélvelos en un dict nuevo.
 
 ## Hint 2
 
-Add 1 to `t` before you compute the bias correction. At the first step $1 - \beta_1^1 = 0.1$, so $\hat m$ is exactly the gradient.
+Suma 1 a `t` antes de calcular la corrección de sesgo. En el primer paso $1 - \beta_1^1 = 0.1$, así que $\hat m$ queda exactamente igual al gradiente.
 
 ## Hint 3
 
-Put `epsilon` after the square root: `np.sqrt(v_hat) + epsilon`. Inside the square root it is much larger than a small $\hat v$ and the step becomes too small.
+Pon `epsilon` después de la raíz cuadrada: `np.sqrt(v_hat) + epsilon`. Dentro de la raíz cuadrada es mucho mayor que un $\hat v$ pequeño y el paso se vuelve demasiado pequeño.
 
 ## Hint 4
 
-For AdamW, do not add `weight_decay * params` to the gradient. Multiply the old parameters by `1 - weight_decay * lr`, then subtract the Adam update.
+Para AdamW, no sumes `weight_decay * params` al gradiente. Multiplica los parámetros anteriores por `1 - weight_decay * lr` y luego resta el update de Adam.

@@ -1,22 +1,22 @@
-# analyze-javascript-application and the application graph
+# analyze-javascript-application y el grafo de la aplicación
 
-> rea parses the six files of ledger-desk without running them and returns one derived record whose graph has 42 nodes and 59 edges, each with its own authority.
+> rea parsea los seis archivos de ledger-desk sin ejecutarlos y devuelve un registro derivado cuyo grafo tiene 42 nodos y 59 aristas, cada una con su propia autoridad.
 
-You have a small Electron-style application, six files in `capture/fixtures/js-app/`. You want the map before you read code: which renderer talks to which main-process handler, and what leaves the machine. The analysis answers that without Ghidra and without running a line of the application. When you finish this section, you can run the analysis, read the record and its graph, and page through a large result with `inspect-analysis-view`.
+Tienes una aplicación pequeña estilo Electron, seis archivos en `capture/fixtures/js-app/`. Quieres el mapa antes de leer código: qué renderer habla con qué handler del proceso principal, y qué sale de la máquina. El análisis responde eso sin Ghidra y sin ejecutar una línea de la aplicación. Al terminar esta sección puedes correr el análisis, leer el registro y su grafo, y paginar un resultado grande con `inspect-analysis-view`.
 
-## The command and the record
+## El comando y el registro
 
-The CLI command is `rea analyze-javascript-application PATH`. The plain `rea analyze PATH` reaches the same code. It picks this workflow for a directory or an `.asar` file when you give neither `--provider` nor `--snapshot` {{cli Run a command}}.
+El comando CLI es `rea analyze-javascript-application PATH`. El `rea analyze PATH` simple llega al mismo código. Elige este workflow para un directorio o un archivo `.asar` cuando no das ni `--provider` ni `--snapshot` {{cli Run a command}}.
 
-The inputs are `input_path`, `format` as `auto`, `asar`, or `directory`, and `integrity_policy`. The optional `source_paths` input names exact inventoried files. rea then analyzes only those files, and the relationships of the other files stay unknown.
+Las entradas son `input_path`, `format` como `auto`, `asar` o `directory`, e `integrity_policy`. La entrada opcional `source_paths` nombra archivos inventariados exactos. rea analiza entonces solo esos archivos, y las relaciones de los otros archivos quedan desconocidas.
 
-Four resource limits are optional. `max_heap_mb` is 1024 MiB by default, and `analysis_timeout_ms` is 300,000 ms by default. `max_semantic_nodes` is 100,000 by default, and `max_semantic_nodes_per_file` is 20,000. Over MCP, you can also set `detail` to `complete` or `summary`. The parser is `@babel/parser`. It runs with `errorRecovery` on, and it does not attach comments.
+Cuatro límites de recursos son opcionales. `max_heap_mb` es 1024 MiB por defecto, y `analysis_timeout_ms` es 300,000 ms por defecto. `max_semantic_nodes` es 100,000 por defecto, y `max_semantic_nodes_per_file` es 20,000. Sobre MCP, también puedes fijar `detail` a `complete` o `summary`. El parser es `@babel/parser`. Corre con `errorRecovery` encendido, y no adjunta comentarios.
 
 ```listing
-title: the head of the analyze_javascript_application record
+title: la cabeza del registro analyze_javascript_application
 source: capture/out/15-js-app.json
 lang: json
-note: The kit kept the record without graph and semantic_graph, with --filter-output. The result fields follow.
+note: El kit conservó el registro sin graph ni semantic_graph, con --filter-output. Los campos del resultado siguen.
 ---
 {
   "evidence_id": "ev_14bd1d1e…",
@@ -43,13 +43,13 @@ note: The kit kept the record without graph and semantic_graph, with --filter-ou
   },
 ```
 
-This is an Evidence record like the ones in Part 5, with three differences from a Ghidra dossier. The provider is rea itself, `rea-javascript-application` version `1`. The confidence is `derived`, because rea computed relationships from syntax, and the authority is `shipped-artifact`, because the six files on disk are the source. The subject is the directory, with the SHA-256 `bb9f726c…` of its inventory as the digest. The `normalized_result` has eleven fields: `input_path`, `format`, `root_artifact_sha256`, `inventory_manifest_id`, `inventory_graph_sha256`, `integrity_contradictions`, `graph`, `summary`, `statistics`, `limitations`, and `semantic_graph`. A twelfth field, `source_selection`, is present only when the request names `source_paths`.
+Este es un registro Evidence como los de la Parte 5, con tres diferencias de un dossier de Ghidra. El proveedor es rea misma, `rea-javascript-application` versión `1`. La confidence es `derived`, porque rea computó relaciones desde la sintaxis, y la authority es `shipped-artifact`, porque los seis archivos en disco son la fuente. El subject es el directorio, con el SHA-256 `bb9f726c…` de su inventario como digest. El `normalized_result` tiene once campos: `input_path`, `format`, `root_artifact_sha256`, `inventory_manifest_id`, `inventory_graph_sha256`, `integrity_contradictions`, `graph`, `summary`, `statistics`, `limitations` y `semantic_graph`. Un duodécimo campo, `source_selection`, está presente solo cuando la petición nombra `source_paths`.
 
 ```listing
-title: the summary and the statistics of ledger-desk
+title: el summary y las statistics de ledger-desk
 source: capture/out/15-js-app.json
 lang: json
-note: The utility-process and native-addon counts, all zero, are cut.
+note: Los conteos de utility-process y native-addon, todos cero, están cortados.
 ---
 "summary": {
   "browser_windows": 1,
@@ -84,15 +84,15 @@ note: The utility-process and native-addon counts, all zero, are cut.
 },
 ```
 
-Check the numbers against the source in `capture/fixtures/js-app/`. `main.js` creates one `BrowserWindow` with three explicit `webPreferences`, `preload`, `contextIsolation`, and `nodeIntegration`. `preload.js` exposes one `contextBridge` API, `ledger`, with three members. The six IPC operations are the two `invoke` and one `send` in `preload.js`, and the two `handle` and one `on` in `main.js`. They use three literal channels, and each channel is paired.
+Comprueba los números contra la fuente en `capture/fixtures/js-app/`. `main.js` crea un `BrowserWindow` con tres `webPreferences` explícitas, `preload`, `contextIsolation` y `nodeIntegration`. `preload.js` expone una API `contextBridge`, `ledger`, con tres miembros. Las seis operaciones IPC son los dos `invoke` y un `send` en `preload.js`, y los dos `handle` y un `on` en `main.js`. Usan tres canales literales, y cada canal está pareado.
 
-Four of the six files are JavaScript, 424 AST nodes were visited, and no file failed to parse. `skipped_javascript_files` is 0, so no JavaScript file was left out for size or for a resource limit. When that count is above 0, the graph is incomplete, and the count tells you by how many files. `modules` counts bundler modules, and this application has no bundle. While the command ran, rea wrote nineteen progress events to stderr, from inventory to the final hash of the record. The events also show the split between the files. rea reads `index.html` and `package.json` for metadata only, and it parses the four JavaScript files.
+Cuatro de los seis archivos son JavaScript, se visitaron 424 nodos AST, y ningún archivo falló al parsearse. `skipped_javascript_files` es 0, así que ningún archivo JavaScript quedó fuera por tamaño o por un límite de recursos. Cuando ese conteo está arriba de 0, el grafo está incompleto, y el conteo te dice en cuántos archivos. `modules` cuenta módulos del bundler, y esta aplicación no tiene bundle. Mientras el comando corrió, rea escribió diecinueve eventos de progreso a stderr, del inventario al hash final del registro. Los eventos también muestran la separación entre los archivos. rea lee `index.html` y `package.json` solo para metadata, y parsea los cuatro archivos JavaScript.
 
 ```listing
-title: five of the nineteen progress events
+title: cinco de los diecinueve eventos de progreso
 source: capture/out/00-commands.txt
 lang: text
-note: Events 1, 3, 4, 5, and 19 of the first analyze-javascript-application call. The other fourteen are cut.
+note: Los eventos 1, 3, 4, 5 y 19 de la primera llamada analyze-javascript-application. Los otros catorce están cortados.
 ---
 [stderr] {"rea_progress":{"phase":"analyze_javascript_application","completed":0,"total":1,"message":"Inventorying and parsing application artifacts","sequence":1}}
 …
@@ -103,44 +103,44 @@ note: Events 1, 3, 4, 5, and 19 of the first analyze-javascript-application call
 [stderr] {"rea_progress":{"phase":"analyze_javascript_application","completed":1,"total":1,"message":"Application graph and Electron boundaries reconstructed","terminal":true,"sequence":19}}
 ```
 
-## The graph
+## El grafo
 
-**Application graph:** the provider-neutral model of an application as nodes and directed edges, with an evidence block on every edge. The documentation fixes two rules. The graph is built from syntax alone. It reads no files and makes no CDP calls, it does not run JavaScript, and it has no node kinds for one application {{jsgraph JavaScript Application Graph}}.
+**Application graph:** el modelo neutral del proveedor de una aplicación como nodos y aristas dirigidas, con un bloque de evidencia en cada arista. La documentación fija dos reglas. El grafo se construye solo desde la sintaxis. No lee archivos y no hace llamadas CDP, no ejecuta JavaScript, y no tiene clases de nodo para una aplicación {{jsgraph JavaScript Application Graph}}.
 
-The edges use a fixed set of directed relations: `contains`, `loads`, `imports`, `maps_to`, `exposes`, `sends`, `invokes`, `handles`, `calls`, `persists_to`, `observed_as`, and `changed_from` {{jsgraph Entities and relationships}}.
+Las aristas usan un set fijo de relaciones dirigidas: `contains`, `loads`, `imports`, `maps_to`, `exposes`, `sends`, `invokes`, `handles`, `calls`, `persists_to`, `observed_as` y `changed_from` {{jsgraph Entities and relationships}}.
 
-The graph for ledger-desk in `15-js-app-graph.json` has 42 nodes and 59 edges. Its own coverage is `complete`, and it omits nothing. Each of the four source modules records the SHA-256 of its own file as `source_sha256`. That digest is the one `00-fixtures.txt` lists for the file, so you can match a module to its bytes without the directory digest.
+El grafo de ledger-desk en `15-js-app-graph.json` tiene 42 nodos y 59 aristas. Su propio coverage es `complete`, y no omite nada. Cada uno de los cuatro módulos fuente registra el SHA-256 de su propio archivo como `source_sha256`. Ese digest es el que `00-fixtures.txt` lista para el archivo, así que puedes emparejar un módulo con sus bytes sin el digest del directorio.
 
-| Node kind | Count | In ledger-desk |
+| Clase de nodo | Conteo | En ledger-desk |
 |---|---|---|
-| `javascript-module` | 11 | the four files as modules, plus `electron`, `node:path`, and `./ledger` as they are required |
-| `javascript-expression` | 9 | three steps (exposure, closure, terminal call) for each of the three bridge members `ledger.percentChange`, `ledger.gradeLabel`, and `ledger.log` |
-| `javascript-asset` | 4 | `main.js`, `preload.js`, `renderer.js`, `ledger.js` by content digest |
-| `artifact` | 3 | the root directory, `package.json`, `index.html` |
+| `javascript-module` | 11 | los cuatro archivos como módulos, más `electron`, `node:path` y `./ledger` como se requieren |
+| `javascript-expression` | 9 | tres pasos (exposición, cierre, llamada terminal) para cada uno de los tres miembros del bridge `ledger.percentChange`, `ledger.gradeLabel` y `ledger.log` |
+| `javascript-asset` | 4 | `main.js`, `preload.js`, `renderer.js`, `ledger.js` por digest de contenido |
+| `artifact` | 3 | el directorio raíz, `package.json`, `index.html` |
 | `ipc-channel` | 3 | `ledger:percent-change`, `ledger:grade-label`, `ledger:log` |
-| `ipc-handler` | 3 | the two `ipcMain.handle` and the one `ipcMain.on` in `main.js` |
-| `electron-renderer` | 2 | `index.html`, seen from `loadFile` and from the HTML reference |
-| `package`, `electron-main`, `browser-window`, `electron-preload`, `context-bridge-api`, `endpoint`, `storage` | 1 each | `ledger-desk`, `main.js`, `BrowserWindow@8:17-16:4`, `preload.js`, `ledger`, `/api/ledger/latest`, `ledger:latest` |
+| `ipc-handler` | 3 | los dos `ipcMain.handle` y el único `ipcMain.on` en `main.js` |
+| `electron-renderer` | 2 | `index.html`, visto desde `loadFile` y desde la referencia HTML |
+| `package`, `electron-main`, `browser-window`, `electron-preload`, `context-bridge-api`, `endpoint`, `storage` | 1 cada uno | `ledger-desk`, `main.js`, `BrowserWindow@8:17-16:4`, `preload.js`, `ledger`, `/api/ledger/latest`, `ledger:latest` |
 
-| Relation | Count | Evidence on the edges |
+| Relación | Conteo | Evidencia en las aristas |
 |---|---|---|
-| `contains` | 19 | 7 observed from artifact bytes, 8 observed from the AST, 4 inferred |
-| `imports` | 11 | inferred |
-| `maps_to` | 8 | inferred |
-| `loads` | 5 | inferred |
-| `calls` | 4 | inferred: one `fetch` to the endpoint, and one step edge in each of the three bridge call paths |
-| `invokes` | 4 | inferred |
-| `handles` | 3 | inferred |
-| `sends`, `exposes` | 2 each | inferred |
-| `persists_to` | 1 | inferred, `localStorage.setItem` |
+| `contains` | 19 | 7 observadas desde bytes del artifact, 8 observadas desde el AST, 4 inferidas |
+| `imports` | 11 | inferidas |
+| `maps_to` | 8 | inferidas |
+| `loads` | 5 | inferidas |
+| `calls` | 4 | inferidas: un `fetch` al endpoint, y una arista de paso en cada una de las tres rutas de llamada del bridge |
+| `invokes` | 4 | inferidas |
+| `handles` | 3 | inferidas |
+| `sends`, `exposes` | 2 cada una | inferidas |
+| `persists_to` | 1 | inferida, `localStorage.setItem` |
 
-Every edge says how it was obtained. An AST fact has authority `ast-static-analysis`, state `observed`, confidence `exact`, and a source range. A relationship has authority `static-relationship-inference`, state `inferred`, and confidence `high` by default. It always carries the limitation `Static syntax does not prove that this relationship executes at runtime.` The documentation states the rule for the Electron edges: `loads`, `exposes`, `invokes`, `handles`, and `imports` stay static inferences {{jsgraph Entities and relationships}}.
+Cada arista dice cómo se obtuvo. Un hecho del AST tiene authority `ast-static-analysis`, state `observed`, confidence `exact`, y un rango fuente. Una relación tiene authority `static-relationship-inference`, state `inferred`, y confidence `high` por defecto. La documentación dice la regla para las aristas de Electron: `loads`, `exposes`, `invokes`, `handles` e `imports` quedan como inferencias estáticas {{jsgraph Entities and relationships}}. Siempre lleva la limitation `Static syntax does not prove that this relationship executes at runtime.`
 
 ```listing
-title: one invokes edge, from preload.js to the handler in main.js
+title: una arista invokes, de preload.js al handler en main.js
 source: capture/out/15-js-app-graph.json
 lang: json
-note: The artifact reference, the extractor, the coverage, and the limitations of the edge are cut.
+note: La referencia del artifact, el extractor, el coverage y las limitations de la arista están cortados.
 ---
 {
   "source_node_id": "jag_node_c239425e…",
@@ -175,29 +175,29 @@ note: The artifact reference, the extractor, the coverage, and the limitations o
     …
 ```
 
-Line 7 of `preload.js`, columns 25 to 72, is `ipcRenderer.invoke("ledger:grade-label", score)`. The edge pairs this call with the `ipcMain.handle` in `main.js`, because the channel is one exact literal that appears once on each side. It is `inferred`, not `observed`, because nothing ran. The same pairing would be `ambiguous` if two handlers used the channel, and dynamic channel names get no pairing edge at all. [Figure](#fig-6-1) draws the graph with the file names and channel names from the capture.
+La línea 7 de `preload.js`, columnas 25 a 72, es `ipcRenderer.invoke("ledger:grade-label", score)`. La arista pareea esta llamada con el `ipcMain.handle` en `main.js`, porque el canal es un literal exacto que aparece una vez en cada lado. Es `inferred`, no `observed`, porque nada corrió. El mismo pareo sería `ambiguous` si dos handlers usaran el canal, y los nombres de canal dinámicos no reciben ninguna arista de pareo. [La figura](#fig-6-1) dibuja el grafo con los nombres de archivo y de canal de la captura.
 
 ```figure
 id: fig-6-1
 kind: tree
-title: the application graph of ledger-desk
-claim: The graph links the package entry point to three IPC handlers and one network endpoint, and each edge names whether it was observed or inferred.
-caption: Read from the top left. Olive boxes are the application's own code, the grey box is the network endpoint outside it, and the teal box is browser storage. Relation names sit on the arrows. The nine `javascript-expression` step nodes of the three bridge call paths are not drawn. From capture/out/15-js-app-graph.json.
+title: el grafo de la aplicación de ledger-desk
+claim: El grafo linkea el punto de entrada del package a tres handlers IPC y un endpoint de red, y cada arista nombra si fue observada o inferida.
+caption: Lee desde arriba a la izquierda. Las olive son el código propio de la aplicación, la grey el endpoint de red, y la teal el storage del browser. Los nombres de relación se sientan sobre las flechas. Los nueve nodos `javascript-expression` de paso de las tres rutas de llamada del bridge no están dibujados. De capture/out/15-js-app-graph.json.
 ```
 
-## Views over a large record
+## Vistas sobre un registro grande
 
-Six files give a record of about 200 KB. The documentation warns that for a real application the complete Evidence can reach hundreds of megabytes {{cli Run a command}}.
+Seis archivos dan un registro de cerca de 200 KB. La documentación advierte que para una aplicación real el Evidence completo puede alcanzar cientos de megabytes {{cli Run a command}}.
 
-`inspect-analysis-view` reads a view out of a record that already exists, without running the analysis again. Its input is a `source` and a `view`. The source is the complete record inline, or a reference to a record the MCP session retains. The view is a summary, a page of a collection, or one module. The capture asked for the summary and for the first 32 items of the `modules` collection.
+`inspect-analysis-view` lee una vista de un registro que ya existe, sin correr el análisis otra vez. Su entrada es un `source` y un `view`. El source es el registro completo inline, o una referencia a un registro que retiene la sesión MCP. La view es un summary, una página de una colección, o un módulo. La captura pidió el summary y los primeros 32 ítems de la colección `modules`.
 
-Each view is an Evidence record of its own, from provider `rea-analysis-view`. The parent id is in `parameters.parent_evidence_id` and in `evidence_links`, so the chain from view to analysis is explicit.
+Cada vista es un registro Evidence propio, del proveedor `rea-analysis-view`. El id del padre está en `parameters.parent_evidence_id` y en `evidence_links`, así que la cadena de la vista al análisis es explícita.
 
 ```listing
-title: the coverage block of the summary view
+title: el bloque de coverage del summary view
 source: capture/out/15-js-app-view-summary.json
 lang: json
-note: The twelve semantic families, all partial, are cut.
+note: Las doce familias semánticas, todas partial, están cortadas.
 ---
 "coverage": {
   "application": {
@@ -213,13 +213,13 @@ note: The twelve semantic families, all partial, are cut.
 "limitation_count": 7
 ```
 
-The application graph is complete. The semantic graph, the second graph in the record, is not. Its coverage status is `unknown`, each of its twelve families is `partial`, and 118 semantic unknowns remain. The view lists that fact among its `unknowns` as `semantic_graph.coverage.status is unknown`. This is the rule from [residual unknowns](#s-residual-unknowns-and-coverage) in a second shape. A graph that says it is partial is more useful than a graph that says nothing.
+El grafo de la aplicación está completo. El grafo semántico, el segundo grafo del registro, no lo está. Su coverage status es `unknown`, cada una de sus doce familias es `partial`, y quedan 118 unknowns semánticos. La vista lista ese hecho entre sus `unknowns` como `semantic_graph.coverage.status is unknown`. Esta es la regla de [los unknowns residuales](#s-residual-unknowns-and-coverage) en una segunda forma. Un grafo que dice que es partial es más útil que un grafo que no dice nada.
 
 ```listing
-title: the modules page, items and coverage
+title: la página de modules, ítems y coverage
 source: capture/out/15-js-app-view-modules.json
 lang: json
-note: Thirteen of the fifteen items are cut.
+note: Trece de los quince ítems están cortados.
 ---
 "items": [
   {
@@ -242,13 +242,13 @@ note: Thirteen of the fifteen items are cut.
 },
 ```
 
-A page says how much of the collection it covers: 15 of 15 items here, with no next offset. For a record with thousands of modules you would read `next_offset` and ask again. One last detail ties this section to [the Evidence record](#s-the-evidence-record). Both view records carry the application path inside `normalized_result` and `locations`. The masked `$CAPTURE` in the capture therefore changes their ids, and your own run will show different ids for the same views.
+Una página dice cuánto de la colección cubre: 15 de 15 ítems aquí, sin next offset. Para un registro con miles de módulos leerías `next_offset` y preguntarías otra vez. Un último detalle ata esta sección al [registro Evidence](#s-the-evidence-record). Ambos registros de vista llevan el path de la aplicación dentro de `normalized_result` y `locations`. El `$CAPTURE` enmascarado de la captura por tanto cambia sus ids, y tu propia corrida mostrará ids diferentes para las mismas vistas.
 
 ```takeaways
-- Run `rea analyze-javascript-application PATH --format json` and save the complete record to a file.
-- Read `summary.ipc` and the `invokes` and `handles` edges before you open a source file.
-- Treat every `inferred` edge as a hypothesis until a run or a test confirms it.
-- Page a large record with `inspect-analysis-view` instead of reading it whole.
+- Corre `rea analyze-javascript-application PATH --format json` y guarda el registro completo en un archivo.
+- Lee `summary.ipc` y las aristas `invokes` y `handles` antes de abrir un archivo fuente.
+- Trata cada arista `inferred` como una hipótesis hasta que una corrida o una prueba la confirme.
+- Pagina un registro grande con `inspect-analysis-view` en lugar de leerlo entero.
 ```
 
 Sources: src/cli/electronCommands.ts, src/domain/javascript/javascriptApplicationAnalysis.ts, src/domain/javascript/javascriptAnalysisResourceControls.ts, src/domain/javascript/javascriptSourceParser.ts, src/contracts/javascript/electronToolContracts.ts, src/contracts/analysisViewToolContracts.ts, src/application/javascript/JavaScriptArtifactGraphEvidence.ts, src/domain/javascript/javascriptSourceSelection.ts at rea-agents-6.7.0 (27dc42d); rea docs/cli.md, docs/javascript-application-graph.md, docs/javascript-artifact-reconstruction.md (Select sources before analysis, What is reconstructed), docs/mcp-contracts.md; capture/README.md; capture/fixtures/js-app/main.js, preload.js, renderer.js, ledger.js, index.html, package.json; capture/out/00-commands.txt, 15-js-app.json, 15-js-app-graph.json, 15-js-app-view-summary.json, 15-js-app-view-modules.json

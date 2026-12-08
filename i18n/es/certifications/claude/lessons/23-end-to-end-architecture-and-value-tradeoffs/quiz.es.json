@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un proceso tiene pasos estables y conocidos y requisitos estrictos de auditoría. ¿Qué patrón es el valor predeterminado más sólido?",
+      "options": [
+        "Un solo prompt con herramientas",
+        "Un par de agentes planificador-ejecutor",
+        "Un workflow determinista",
+        "Un agente acotado"
+      ],
+      "correct": 2,
+      "explanation": "Los pasos conocidos y las necesidades de auditoría favorecen transiciones poseídas por el código, permisos limitados y recuperación explícita. Un agente solo está justificado cuando la selección adaptativa de rutas es un requisito real."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo está más justificado un diseño multiagente?",
+      "options": [
+        "Cuando agentes redundantes votan de forma independiente cada resultado",
+        "Cuando un framework de agentes admite handoffs y ejecución paralela sin código de aplicación adicional",
+        "Cuando una tarea tiene etapas distintas que pueden recibir cada una un prompt especializado y un conjunto de herramientas dedicado",
+        "Cuando el aislamiento de contexto, la revisión independiente o el trabajo paralelo mejoran mediblemente el resultado"
+      ],
+      "correct": 3,
+      "explanation": "Varios agentes añaden coordinación, coste y riesgo de handoff. Esa complejidad se justifica cuando el aislamiento, la independencia, el paralelismo o la especialización atienden un requisito medido."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué control debe aplicarse fuera del modelo?",
+      "options": [
+        "Si un reembolso solicitado supera el límite autorizado del llamador",
+        "Si una cláusula crea un riesgo empresarial material con la evidencia disponible",
+        "Si un resumen conserva el matiz crítico para la decisión del material de origen",
+        "Si un borrador es lo suficientemente persuasivo"
+      ],
+      "correct": 0,
+      "explanation": "Un límite de autorización es un predicado estable sobre identidad y datos de transación confiables. El código debe aplicarlo. Los juicios semánticos pueden usar Claude con evaluación y revisión."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el modelo más barato por token puede ser más caro por tarea exitosa?",
+      "options": [
+        "El precio unitario bajo siempre reduce el coste de la tarea",
+        "Tasas más altas de reintentos y revisión humana pueden superar el menor precio de la llamada",
+        "Su precio de tokens cambia la frontera de autorización para llamadas de herramientas costosas o de alto impacto",
+        "Su nivel de capacidad inferior exige que toda operación de herramienta la confirme un revisor humano"
+      ],
+      "correct": 1,
+      "explanation": "La economía de la arquitectura incluye reintentos, llamadas de herramientas, labor de revisión y correcciones. Un precio unitario menor no garantiza un coste esperado menor para un resultado aceptado."
+    },
+    {
+      "stage": "post",
+      "question": "Un pipeline de contratos devuelve redlines pulidos con conclusiones sin sustento. ¿Qué cambio aborda mejor el fallo estructural?",
+      "options": [
+        "Recuperar las cláusulas con mayor puntuación, generar el redline completo en un solo paso y conservar la versión con la puntuación de confianza más alta",
+        "Ejecutar un prompt de verificador secundario sobre cada redline completado y aceptarlo cuando el verificador no reporte afirmaciones sin sustento",
+        "Separar recuperación, análisis de cláusulas, revisión de evidencia, generación del redline y aprobación, con contratos explícitos",
+        "Añadir el contrato completo y la biblioteca de políticas a un prompt más largo y luego exigir citaciones en el redline devuelto"
+      ],
+      "correct": 2,
+      "explanation": "El fallo proviene de responsabilidades colapsadas y falta de procedencia. La descomposición con contratos localiza los errores e impide que la generación salte la revisión de evidencia."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué debe incluir un registro de retroalimentación para que pueda guiar un cambio de arquitectura?",
+      "options": [
+        "La respuesta final, su evidencia citada y la confianza del modelo reportada para cada conclusión",
+        "Una calificación a nivel de tarea, la identidad del revisor y la marca de tiempo asociadas a la respuesta final",
+        "El uso de tokens, la latencia, el número de reintentos y el coste total de la trayectoria del modelo completada",
+        "La clase de entrada, las versiones, la evidencia, la trayectoria, la validación, las ediciones humanas y el resultado aguas abajo"
+      ],
+      "correct": 3,
+      "explanation": "Un bucle de retroalimentación útil conecta el resultado con el estado del sistema y la trayectoria que lo produjeron. Esa evidencia distingue fallos de prompt, recuperación, herramientas, enrutamiento y alcance."
+    }
+  ]
+}

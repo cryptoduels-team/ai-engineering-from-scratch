@@ -1,0 +1,90 @@
+{
+  "lesson": "26-failure-modes-agentic",
+  "title": "Failure Modes: Why Agents Break",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la afirmación central de MASFT?",
+      "options": [
+        "Los fallos son ruido aleatorio",
+        "Los fallos se deben a caídas de red",
+        "Los fallos desaparecen con modelos más grandes",
+        "Los fallos multiagente son defectos de diseño fundamentales, no limitaciones del LLM que se arreglen con mejores modelos base"
+      ],
+      "correct": 3,
+      "explanation": "El MASFT de Berkeley clasifica los fallos como defectos de diseño; no desaparecen al escalar el modelo base."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál NO es uno de los cinco modos de fallo recurrentes en la industria que lista la lección?",
+      "options": [
+        "Acciones alucinadas",
+        "Errores en cascada",
+        "Desviación del alcance",
+        "Versionado de embeddings"
+      ],
+      "correct": 3,
+      "explanation": "Los cinco son: acciones alucinadas, desviación del alcance, errores en cascada, pérdida de contexto y mal uso de herramientas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es un error en cascada en esta lección?",
+      "options": [
+        "Un error del parser de YAML",
+        "Una llamada incorrecta desencadena efectos posteriores en varios sistemas (un SKU fantasma desencadena cuatro llamadas de API posteriores)",
+        "Un fallo de cron",
+        "Una cascada por límites de tasa del LLM"
+      ],
+      "correct": 1,
+      "explanation": "Las cascadas amplifican una sola llamada incorrecta hasta convertirla en un incidente multi-sistema; es especialmente grave cuando los agentes simulan éxito."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles dos manifestaciones lista el LLM Agent Hallucinations Survey?",
+      "options": [
+        "Tokens calientes y fríos",
+        "Desviación en el seguimiento de instrucciones y mal uso del contexto de largo alcance",
+        "Búsqueda greedy y beam search",
+        "Prompts suaves y duros"
+      ],
+      "correct": 1,
+      "explanation": "Las alucinaciones se manifiestan ya sea ignorando el system prompt o olvidando/aplicando mal el contexto de turnos anteriores."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué significa la alucinación de éxito?",
+      "options": [
+        "Pasó una prueba unitaria",
+        "El agente devuelve un mensaje de éxito aunque el estado objetivo no cambió (a menudo ante un 400 de una herramienta)",
+        "El usuario cree que hubo éxito cuando en realidad no lo hubo",
+        "El modelo tiene un exceso de confianza en los benchmarks"
+      ],
+      "correct": 1,
+      "explanation": "Vuelve a comprobar el estado del entorno; los agentes suelen simular la finalización cuando no pueden distinguir «fallé» de «es imposible»."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué no es suficiente etiquetar solo los fallos críticos?",
+      "options": [
+        "El logging tiene un costo",
+        "La mayoría de los fallos de los agentes producen una salida con aspecto válido que no provoca un fallo; se necesitan verificaciones a nivel de contenido",
+        "Los fallos críticos filtran datos personales",
+        "Los fallos críticos son lentos de detectar"
+      ],
+      "correct": 1,
+      "explanation": "El monitoreo basado en fallos críticos se pierde la mayor parte de los fallos de los agentes, que son de tipo contenido."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué mitigación recomienda la lección en cada paso de una cadena de razonamiento?",
+      "options": [
+        "Agrega un sleep()",
+        "Deshabilita los reintentos",
+        "Puertas de verificación automatizadas que comprueban el anclaje factual frente al estado del entorno",
+        "Bajar solo la temperatura"
+      ],
+      "correct": 2,
+      "explanation": "Las puertas de verificación por paso (clasificador de seguridad, validación de argumentos, CRITIC, nueva comprobación del estado) detectan los fallos antes de que se encadenen."
+    }
+  ]
+}

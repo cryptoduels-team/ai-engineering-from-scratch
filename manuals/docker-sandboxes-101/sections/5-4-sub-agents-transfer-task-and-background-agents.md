@@ -1,18 +1,18 @@
-# sub_agents, transfer_task, and background_agents
+# sub_agents, transfer_task y background_agents
 
-> `transfer_task` runs a sub-agent in a clean sub-session and returns its answer, `handoff` moves the whole session to another agent, and background agents need approval to start.
+> `transfer_task` ejecuta un sub-agente en una sub-sesión limpia y devuelve su respuesta, `handoff` mueve toda la sesión a otro agente, y los agentes en segundo fondo necesitan aprobación para arrancar.
 
-You want a coordinator that asks a writer for one sentence and then lets a reviewer answer the user. One agent file can say both things: a delegation that comes back, and a move that does not.
+Quieres un coordinador que le pida una frase a un escritor y luego deje que un revisor responda al usuario. Un solo agent file puede decir ambas cosas: una delegación que regresa, y un traslado que no.
 
-When you finish this section, you can choose between `sub_agents`, `handoffs`, and `background_agents`, and read each one in an event stream.
+Al terminar esta sección puedes elegir entre `sub_agents`, `handoffs` y `background_agents`, y leer cada uno en un stream de eventos.
 
-## The team file
+## El archivo de equipo
 
 ```listing
-title: a coordinator, a writer, and a reviewer
+title: un coordinador, un escritor y un revisor
 source: capture/fixtures/agents/team.yaml
 lang: yaml
-note: The writer and reviewer instructions and the models block are cut.
+note: Las instrucciones del escritor y del revisor, y el bloque models, se cortan.
 ---
 version: "16"
 
@@ -42,17 +42,17 @@ agents:
 …
 ```
 
-All three agents use the model `local`, which is `dmr/ai/qwen3:4b`. Neither `transfer_task` nor `handoff` appears under `toolsets`, because the two lists inject them ([conflict C56](#s-ref-sources-and-the-conflicts-register)).
+Los tres agentes usan el modelo `local`, que es `dmr/ai/qwen3:4b`. Ni `transfer_task` ni `handoff` aparecen en `toolsets`, porque las dos listas los inyectan ([conflicto C56](#s-ref-sources-and-the-conflicts-register)).
 
-## transfer_task: a child in a sub-session
+## transfer_task: un hijo en una sub-sesión
 
-**Delegation:** a call of `transfer_task` with `agent`, `task`, and `expected_output`, which `sub_agents` adds to the parent. The call waits until the sub-agent returns its result, and that result becomes the response of the tool {{docs-agent Transfer Task Tool}}.
+**Delegación:** una llamada de `transfer_task` con `agent`, `task` y `expected_output`, que `sub_agents` agrega al padre. La llamada espera hasta que el sub-agente devuelve su resultado, y ese resultado se convierte en la respuesta de la herramienta {{docs-agent Transfer Task Tool}}.
 
 ```listing
-title: one delegation and one session move, as events
+title: una delegación y un traslado de sesión, como eventos
 source: capture/out/19-transcript.txt
 lang: text
-note: The sub_session_completed line is cut after the task, and the long tool response of the session move is cut after its first sentence.
+note: La línea sub_session_completed se corta después de la tarea, y la larga respuesta de herramienta del traslado de sesión se corta después de su primera frase.
 ---
 user: Ask the writer for one sentence about microVMs.
 root -> tool_call transfer_task {"agent": "writer", "task": "Generate one sentence about microVMs", "expected_output": "A single sentence describing microVMs"}
@@ -71,25 +71,25 @@ reviewer: APPROVED: MicroVMs are lightweight virtual machines that provide stron
 stream_stopped (stop, normal)
 ```
 
-The writer never saw the user's message. Its sub-session starts with a system message that holds `<task>` and `<expected_output>`. An implicit user message follows, "Please proceed." The sub-session ran under the writer's own `max_iterations: 3`, with `"tools_approved": false`. Then `agent_switching` returned control to `root`, and the sentence came back as the tool response.
+El escritor nunca vio el mensaje del usuario. Su sub-sesión arranca con un mensaje de sistema que lleva `<task>` y `<expected_output>`. Luego sigue un mensaje de usuario implícito, "Please proceed." La sub-sesión corrió bajo el `max_iterations: 3` propio del escritor, con `"tools_approved": false`. Después `agent_switching` devolvió el control a `root`, y la frase regresó como la respuesta de la herramienta.
 
-`transfer_task` is the one tool that is always approved without a prompt {{docs-agent Multi-Agent Systems}}, and the capture agrees: the call raised no confirmation under `--exec`. A delegation to an agent already in the chain fails, and the depth is capped at 10 nested delegations {{docs-agent Transfer Task Tool}}. A `sub_agents` entry can also be a registry reference. Its tag is resolved again on every run unless you pin it to a digest {{schema AgentConfig}}.
+`transfer_task` es la única herramienta que se aprueba siempre sin prompt {{docs-agent Multi-Agent Systems}}, y la captura coincide: la llamada no lanzó ninguna confirmación bajo `--exec`. Una delegación a un agente que ya está en la cadena falla, y la profundidad tiene tope de 10 delegaciones anidadas {{docs-agent Transfer Task Tool}}. Una entrada de `sub_agents` también puede ser una referencia a un registry. Su tag se resuelve de nuevo en cada run salvo que la fijes a un digest {{schema AgentConfig}}.
 
-## The session move
+## El traslado de sesión
 
-**Session move:** a call of `handoff` with one argument, `agent`, which `handoffs` adds. The named agent becomes the active agent and sees the whole conversation history {{docs-agent Multi-Agent Systems}}. In the capture, `root` called it in its next model turn, after the sentence came back. The tool response told `reviewer` which tools and agents it can use, and `reviewer` answered the user.
+**Traslado de sesión:** una llamada de `handoff` con un solo argumento, `agent`, que agrega `handoffs`. El agente nombrado pasa a ser el agente activo y ve todo el historial de la conversación {{docs-agent Multi-Agent Systems}}. En la captura, `root` lo llamó en su siguiente turno de modelo, después de que la frase regresó. La respuesta de la herramienta le dijo a `reviewer` qué herramientas y agentes puede usar, y `reviewer` respondió al usuario.
 
-The second message shows the move. It went straight to `reviewer`, and the transcript has no `root` line after the move. `force_handoff` makes the same move on every final response without a tool call {{schema AgentConfig}}.
+El segundo mensaje muestra el traslado. Fue directo a `reviewer`, y el transcript no tiene ninguna línea de `root` después del traslado. `force_handoff` hace el mismo traslado en cada respuesta final sin llamada a herramienta {{schema AgentConfig}}.
 
 ## background_agents
 
-**Background agent:** a sub-agent task that `run_background_agent` starts, which returns a task id at once. `list_background_agents`, `view_background_agent`, and `stop_background_agent` follow it, and the target must be in the caller's `sub_agents` {{docs-agent Background Agents Tool}}.
+**Agente en segundo fondo:** una tarea de sub-agente que inicia `run_background_agent`, que devuelve un id de tarea de inmediato. La siguen `list_background_agents`, `view_background_agent` y `stop_background_agent`, y el objetivo debe estar en `sub_agents` de quien llama {{docs-agent Background Agents Tool}}.
 
 ```listing
-title: a background agent that never started
+title: un agente en segundo fondo que nunca arrancó
 source: capture/out/19-background.txt
 lang: text
-note: Lines 4 to 13, five more confirmations and rejections with the same arguments, are cut.
+note: Las líneas 4 a 13, cinco confirmaciones y rechazos más con los mismos argumentos, se cortan.
 ---
 user: Run the writer as a background agent on the topic microVMs, wait for it, and repeat its sentence.
 tool_call_confirmation: {"agent_name": "root", "tool_call": {"id": "<call-id>", "type": "function", "function": {"name": "run_background_agent", "arguments": "{\"agent\": \"writer\", \"task\": \"Write one sentence on the topic microVMs\", \"expected_output\": \"A single sentence about microVMs\"}"}}, "metadata": {"safety_label": "unknown"}}
@@ -98,23 +98,23 @@ root <- tool_call_response Run Background Agent: The user rejected the tool call
 stderr: Error: Agent terminated: detected 5 consecutive identical calls to run_background_agent. This indicates a degenerate loop where the model is not making progress.
 ```
 
-Under `--exec` with no `--safety`, the call itself asked for approval, and with no terminal it was rejected. The model sent the same call again until the runtime stopped the run with exit 1. The limit is `max_consecutive_tool_calls`, and 0 means the default of 5 {{schema AgentConfig}}. Inside a running task, a tool call that would normally ask the user for approval is denied automatically {{docs-agent Background Agents Tool}}. A headless coordinator therefore needs an `allow` rule for `run_background_agent` and for the tools its sub-agents call. The capture did not test that.
+Bajo `--exec` sin `--safety`, la llamada misma pidió aprobación, y sin terminal fue rechazada. El modelo envió la misma llamada otra vez hasta que el runtime detuvo el run con exit 1. El límite es `max_consecutive_tool_calls`, y 0 significa el default de 5 {{schema AgentConfig}}. Dentro de una tarea en marcha, una llamada a herramienta que normalmente pediría aprobación al usuario se deniega automáticamente {{docs-agent Background Agents Tool}}. Por eso un coordinador headless necesita una regla `allow` para `run_background_agent` y para las herramientas que llamen sus sub-agentes. La captura no probó eso.
 
-The kit asks for one tool call per message. A turn with two parallel calls cannot be replayed from a cassette, as [session.db, sessions diff, and eval](#s-session-db-sessions-diff-and-eval) explains.
+El kit pide una llamada a herramienta por mensaje. Un turno con dos llamadas en paralelo no se puede reproducir desde un cassette, como explica [session.db, sessions diff y eval](#s-session-db-sessions-diff-and-eval).
 
 ```figure
 id: fig-5-4
 kind: sequence
-title: a delegation that returns, then a move that stays
-claim: `transfer_task` sends `writer` only the task and returns its sentence to `root`, while the session move makes `reviewer` answer every later message.
-caption: Read top down, one step per beat. Solid ink is a call, dashed ink a reply, and dashed amber the `handoff` call that changes which agent owns the session. The amber box is the writer's sub-session. From capture/out/19-transcript.txt and 19-transfer-task.json.
+title: una delegación que regresa y después un traslado que se queda
+claim: `transfer_task` le manda a `writer` solo la tarea y devuelve su frase a `root`, mientras el traslado de sesión hace que `reviewer` responda todo mensaje posterior.
+caption: Lee de arriba a abajo, un paso por beat. La tinta sólida es una llamada, la tinta discontinua una respuesta, y el ámbar discontinuo la llamada `handoff` que cambia qué agente posee la sesión. La caja ámbar es la sub-sesión del escritor. De capture/out/19-transcript.txt y 19-transfer-task.json.
 ```
 
 ```takeaways
-- Use `sub_agents` when the parent needs a result back, and write the task so the child needs no history.
-- Use `handoffs` when the next agent should own the rest of the conversation.
-- Give a headless coordinator an `allow` rule for `run_background_agent` before you rely on it.
-- Pin external sub-agent references to a digest so each run does not resolve a tag.
+- Usa `sub_agents` cuando el padre necesita el resultado de vuelta, y escribe la tarea para que el hijo no necesite historial.
+- Usa `handoffs` cuando el siguiente agente deb poseer el resto de la conversación.
+- Dale a un coordinador headless una regla `allow` para `run_background_agent` antes de depender de él.
+- Fija las referencias externas de sub-agentes a un digest para que cada run no resuelva una tag.
 ```
 
 Sources: docs-agent Multi-Agent Systems, Transfer Task Tool, Background Agents Tool (research/sources/docs-docker-agent.md, pages concepts/multi-agent, tools/transfer-task, tools/background-agents); schema AgentConfig (research/sources/agent-schema.json); conflict C56 (research/conflicts-register.md); capture/README.md; capture/fixtures/agents/team.yaml; capture/out/19-team.txt, 19-transcript.txt, 19-transfer-task.json, 19-handoff.json, 19-background.txt, 19-background.ndjson

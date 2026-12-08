@@ -464,7 +464,7 @@ function writeMarkdown(file, { name, description, version }) {
 test('shared site asset families use the expected cache keys on every page', () => {
   const release = '20260822a';
   const styleRelease = '20261015a';
-  const navigationRelease = '20261118a';
+  const navigationRelease = '20261207d';
   const narrationRelease = '20260829a';
   const homepageRelease = '20261114a';
   const pages = [
@@ -565,8 +565,8 @@ test('build-time SEO manifests cover every readable lesson and expose canonical 
   ];
   assert.ok(visionTransformerEntries.every(entry => entry.title === 'Vision Transformers (ViT)'));
   assert.equal(new Set(visionTransformerEntries.map(entry => entry.seoTitle)).size, 2);
-  assert.match(visionTransformerEntries[0].seoTitle, /Computer Vision/);
-  assert.match(visionTransformerEntries[1].seoTitle, /Transformers Deep Dive/);
+  assert.match(visionTransformerEntries[0].seoTitle, /Visión por computador/);
+  assert.match(visionTransformerEntries[1].seoTitle, /Transformers en profundidad/);
 
   const expectedLearningPathIds = new Map();
   for (const learningPath of learningPaths) {
@@ -593,7 +593,12 @@ test('build-time SEO manifests cover every readable lesson and expose canonical 
     if ('timeRequired' in entry) assert.match(entry.timeRequired, /^PT(?=\d)(?:\d{1,3}H)?(?:\d{1,4}M)?$/);
     if ('teaches' in entry) assert.ok(entry.teaches.length >= 1 && entry.teaches.length <= 8 && entry.teaches.every(item => item && item.length <= 200));
     expectedKeys.push('context', 'previous', 'next');
-    const facts = lessonFacts(fs.readFileSync(path.join(__dirname, '..', lessonPath, 'docs', 'en.md'), 'utf8'));
+    // Native-Spanish fork: facts must come from the same canonical ES doc the build uses.
+    const esFactsPath = path.join(__dirname, '..', 'i18n', 'es', lessonPath, 'docs', 'es.md');
+    const certEsFactsPath = path.join(__dirname, '..', lessonPath, 'docs', 'es.md');
+    const enFactsPath = path.join(__dirname, '..', lessonPath, 'docs', 'en.md');
+    const factsPath = fs.existsSync(esFactsPath) ? esFactsPath : (fs.existsSync(certEsFactsPath) ? certEsFactsPath : enFactsPath);
+    const facts = lessonFacts(fs.readFileSync(factsPath, 'utf8'));
     for (const optional of ['learningResourceType', 'timeRequired', 'teaches']) assert.deepEqual(entry[optional], facts[optional], `${lessonPath} ${optional}`);
     if (entry.context.kind === 'certification') expectedKeys.push('navigationByTrack');
     expectedKeys.push('learningPathIds');
@@ -1385,15 +1390,15 @@ test('public curriculum counts match the canonical lesson and artifact inventory
   const lessonPage = fs.readFileSync(path.join(__dirname, 'lesson.html'), 'utf8');
 
   assert.equal(lessonDirectories, lessons, 'README lesson inventory must match numbered lesson directories');
-  assert.match(readme, new RegExp(`> ${lessons} lessons\\. ${phaseCount} phases\\.`));
-  assert.match(readme, new RegExp(`The repo ships ${skills} skills and ${prompts} prompts`));
-  assert.match(agents, new RegExp(`${lessons} lessons\\. ${phaseCount} phases\\.`));
+  assert.match(readme, new RegExp(`> ${lessons} lecciones\\. ${phaseCount} fases\\.`));
+  assert.match(readme, new RegExp(`(?:The repo ships|El repositorio incluye) ${skills} (?:skills haciendo skills|skills) y ${prompts} prompts`));
+  assert.match(agents, new RegExp(`${lessons} lecciones\\. ${phaseCount} fases\\.`));
   assert.match(
     banner,
     new RegExp(`${phaseCount} PHASES\\s+·\\s+${lessons} LESSONS\\s+·\\s+${skills} SKILLS\\s+·\\s+${prompts} PROMPTS`)
   );
-  assert.match(homepage, new RegExp(`${lessons} lessons\\. ${phaseCount} phases\\.`));
-  assert.match(lessonPage, new RegExp(`${lessons} lessons across ${phaseCount} phases`));
+  assert.match(homepage, new RegExp(`${lessons} lecciones\\. ${phaseCount} fases\\.`));
+  assert.match(lessonPage, new RegExp(`${lessons} lecciones en ${phaseCount} fases`));
   const socialSources = fs.readdirSync(__dirname).filter(filename => filename.endsWith('.html')).map(filename => path.join(__dirname, filename))
     .concat(['lesson.js', 'certification.js'].map(filename => path.join(root, 'api', filename)), path.join(__dirname, 'build-manuals.js'), path.join(__dirname, 'build-hubs.js'));
   for (const filename of socialSources) {
@@ -1423,18 +1428,19 @@ test('repository exposes the four core AI engineering learning paths', () => {
   const learningPaths = parseLearningPaths(root, phases);
   const homepage = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   const domains = [
-    ['building-and-deploying-ai-applications', 'Building and Deploying AI Applications', 12],
-    ['software-engineering-fundamentals', 'Software Engineering Fundamentals', 13],
-    ['using-coding-agents', 'Agent-Assisted Engineering', 16],
-    ['shaping-the-build', 'Product Judgment and Delivery', 8],
+    // [manifest title (EN, source of truth), ES label in the homepage, lesson count]
+    ['building-and-deploying-ai-applications', 'Building and Deploying AI Applications', 'Construcción y despliegue de aplicaciones de IA', 12],
+    ['software-engineering-fundamentals', 'Software Engineering Fundamentals', 'Fundamentos de ingeniería de software', 13],
+    ['using-coding-agents', 'Agent-Assisted Engineering', 'Ingeniería asistida por agentes', 16],
+    ['shaping-the-build', 'Product Judgment and Delivery', 'Criterio de producto y entrega', 8],
   ];
 
-  for (const [id, title, lessonCount] of domains) {
+  for (const [id, manifestTitle, homepageTitle, lessonCount] of domains) {
     const learningPath = learningPaths.find(entry => entry.id === id);
     assert.ok(learningPath, `${id} manifest is missing`);
-    assert.equal(learningPath.title, title);
+    assert.equal(learningPath.title, manifestTitle);
     assert.equal(learningPath.lessons.length, lessonCount);
-    assert.match(homepage, new RegExp(`>${title}<`, 'i'));
+    assert.match(homepage, new RegExp(`>${homepageTitle}<`, 'i'));
   }
 
   const shaping = learningPaths.find(entry => entry.id === 'shaping-the-build');
@@ -1455,16 +1461,16 @@ test('repository exposes the four core AI engineering learning paths', () => {
   assert.match(homepage, /assets\/figures\/006-ai-engineering-learning-paths-mobile\.svg/);
   assert.equal((homepage.match(/class="learning-paths-node /g) || []).length, domains.length);
   const homepageTargets = new Map([
-    ['building-and-deploying-ai-applications', ['Building and Deploying AI Applications', 'building-and-deploying']],
-    ['software-engineering-fundamentals', ['Software Engineering Fundamentals', 'software-fundamentals']],
-    ['using-coding-agents', ['Agent-Assisted Engineering', 'coding-agents']],
-    ['shaping-the-build', ['Product Judgment and Delivery', 'shaping-the-build']],
+    ['building-and-deploying-ai-applications', ['Construcción y despliegue de aplicaciones de IA', 'building-and-deploying']],
+    ['software-engineering-fundamentals', ['Fundamentos de ingeniería de software', 'software-fundamentals']],
+    ['using-coding-agents', ['Ingeniería asistida por agentes', 'coding-agents']],
+    ['shaping-the-build', ['Criterio de producto y entrega', 'shaping-the-build']],
   ]);
   for (const [id] of domains) {
     const [title, anchor] = homepageTargets.get(id);
     assert.match(
       homepage,
-      new RegExp(`class="learning-paths-node [^"]+"[^>]+href="learning-paths\\.html#${anchor}"[^>]+aria-label="Explore the competencies for ${title}"`)
+      new RegExp(`class="learning-paths-node [^"]+"[^>]+href="learning-paths\\.html#${anchor}"[^>]+aria-label="Explora las competencias de ${title}"`)
     );
   }
   assert.match(readme, /<!-- STATS:START[\s\S]*?<p align="center"><sub><b>[^<]+<\/b> readers[\s\S]*?<!-- STATS:END -->/);
@@ -1482,11 +1488,11 @@ test('homepage preserves live GitHub CTAs and the motion-aware learner marquee',
 
   assert.ok(mastheadCta, 'prominent masthead CTA row is missing');
   assert.match(mastheadCta[0], /<span id="mastheadStartLabel">Start the Course<\/span>/);
-  assert.match(mastheadCta[0], /href="learning-paths\.html"[\s\S]*?<span>Explore Learning Paths<\/span>/);
+  assert.match(mastheadCta[0], /href="learning-paths\.html"[\s\S]*?<span>Explorar rutas de aprendizaje<\/span>/);
   assert.doesNotMatch(mastheadCta[0], /Start (?:MCP Engineering|Agent Skills)/i);
   assert.match(
     mastheadCta[0],
-    /<a class="masthead-btn masthead-btn--quiet" href="https:\/\/github\.com\/rohitg00\/ai-engineering-from-scratch"[^>]*aria-label="Star ai-engineering-from-scratch on GitHub"[^>]*>[\s\S]*?<span>Star on GitHub<\/span>[\s\S]*?<span class="masthead-btn-count" data-gh-stars="rohitg00\/ai-engineering-from-scratch" data-loading="true">/
+    /<a class="masthead-btn masthead-btn--quiet" href="https:\/\/github\.com\/rohitg00\/ai-engineering-from-scratch"[^>]*aria-label="Star ai-engineering-from-scratch on GitHub"[^>]*>[\s\S]*?<span>Estrella en GitHub<\/span>[\s\S]*?<span class="masthead-btn-count" data-gh-stars="rohitg00\/ai-engineering-from-scratch" data-loading="true">/
   );
   assert.match(
     mastheadCta[0],
@@ -1576,7 +1582,7 @@ test('shared header keeps its menu at desktop widths without hiding GitHub stars
   assert.match(headerSource, /var NARROW_HEADER_QUERY = '\(max-width: 820px\)'/);
   assert.match(headerSource, /priorityNav\.className = 'header-priority-nav'/);
   assert.match(headerSource, /PRIORITY_LABELS\.indexOf\(label\) < 0/);
-  assert.match(headerSource, /ensureNavigationLink\(nav, 'learning-paths\.html', 'Learning Paths', ''\)/);
+  assert.match(headerSource, /ensureNavigationLink\(nav, 'learning-paths\.html', 'Rutas de aprendizaje', ''\)/);
   assert.match(headerSource, /if \(isNarrow\) restorePriorityLinks\(\);[\s\S]*?else movePriorityLinksOut\(\)/);
 
   assert.match(
@@ -1746,7 +1752,7 @@ test('lesson reader keeps learning-path context and renders a copyable full-dept
   assert.match(lessonHtml, /'mcp-engineering': 'model-context-protocol'/);
   assert.match(lessonHtml, /requestedLearningPathId = LEARNING_PATH_ID_ALIASES\[incomingLearningPathId\]/);
   assert.match(lessonHtml, /searchParams\.set\('learningPath', pathId\)/);
-  assert.match(lessonHtml, /Lesson ' \+ \(focusedIndex \+ 1\) \+ ' of ' \+ focusedLessons\.length/);
+  assert.match(lessonHtml, /Lección ' \+ \(focusedIndex \+ 1\) \+ ' de ' \+ focusedLessons\.length/);
   assert.match(lessonHtml, /prerequisitePaths: pathEntry/);
   assert.match(lessonHtml, /prerequisiteChecks: pathEntry/);
   assert.match(lessonHtml, /data-prerequisite-paths/);

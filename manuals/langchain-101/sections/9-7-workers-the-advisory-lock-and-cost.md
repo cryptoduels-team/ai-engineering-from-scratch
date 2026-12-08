@@ -1,17 +1,17 @@
-# Workers, the advisory lock, and the cost of a conversation
+# Workers, el advisory lock y el costo de una conversación
 
-> With a real model the ceiling is the model server, so add workers for availability, take the thread lock in Postgres, and price a conversation from measured token counts.
+> Con un modelo real el techo es el servidor de modelo, así que agrega workers para disponibilidad, toma el lock del thread en Postgres y precia una conversación desde conteos de tokens medidos.
 
-Traffic doubles, and you start a second uvicorn worker. Two requests for the same thread now reach two processes. An in-process lock no longer stops them, and both runs write to one checkpoint chain. The second question is what the extra worker buys you, and what each conversation costs.
+El tráfico se duplica, y arrancas un segundo worker de uvicorn. Dos peticiones del mismo thread ahora llegan a dos procesos. Un lock in-process ya no los detiene, y ambos runs escriben a una sola cadena de checkpoints. La segunda pregunta es qué te compra el worker extra, y cuánto cuesta cada conversación.
 
-When you finish this section, you can run several workers with one Postgres lock per thread. You can find the resource that limits throughput, and estimate the price of 1,000 conversations from token counts that you measured.
+Al terminar esta sección puedes correr varios workers con un lock de Postgres por thread. Puedes encontrar el recurso que limita el throughput, y estimar el precio de 1,000 conversaciones desde conteos de tokens que mediste.
 
-## One run per thread, across processes
+## Un run por thread, entre procesos
 
-**Advisory lock:** a Postgres lock on a number that your code chooses, held by a session and released when the session ends. The service hashes the thread id into that number with `hashtextextended`.
+**Advisory lock:** un lock de Postgres sobre un número que elige tu código, sostenido por una session y liberado cuando la session termina. El servicio hashea el thread id a ese número con `hashtextextended`.
 
 ```listing
-title: the thread lock: a Postgres advisory lock on one dedicated connection
+title: el lock del thread: un advisory lock de Postgres en una conexión dedicada
 source: capture/lab/prodapp-mac/code/app/locks.py
 lang: python
 ---
@@ -27,26 +27,26 @@ KEY = "select {fn}(hashtextextended(%s, 0))"
         return False
 ```
 
-Three choices in that class matter.
+Tres elecciones en esa clase importan.
 
-- Each worker holds its locks on one connection of its own, outside the pool. With locks on pool connections, 20 runs would hold all 20 connections. Their checkpoint writes would then wait for a 21st connection.
-- An advisory lock is reentrant inside one session, so a second request in the same worker would get the lock again. The `held` set refuses it first.
-- When a worker dies, Postgres ends its session and frees its locks. No lease or timer is needed.
+- Cada worker sostiene sus locks en una conexión propia suya, fuera del pool. Con locks en conexiones del pool, 20 runs sostendrían las 20 conexiones. Sus escrituras de checkpoint esperarían entonces por una 21a conexión.
+- Un advisory lock es reentrante dentro de una session, así que una segunda petición en el mismo worker recibiría el lock de nuevo. El set `held` lo rechaza primero.
+- Cuando un worker muere, Postgres termina su session y libera sus locks. No se necesita ningún lease ni timer.
 
-**We measured** the race test on the Mac in each of the six Qwen runs of the suite, three per model. It starts two uvicorn processes, A and B, on one database. The result was the same in 6 of 6 runs.
+**Medimos** la prueba de race en el Mac en cada uno de los seis runs de Qwen de la suite, tres por modelo. Arranca dos procesos uvicorn, A y B, sobre una base de datos. El resultado fue el mismo en 6 de 6 runs.
 
-- One run to A and one to B on the same thread, at once: one 200, one 409, and one human message.
-- Two runs sent to A on the same thread: one 200 and one 409.
-- A run sent to B while A held the thread: 409.
-- A killed with SIGKILL while it held the thread, then a run sent to B: 200. The lock was free as soon as the process died.
+- Un run a A y otro a B en el mismo thread, a la vez: un 200, un 409 y un mensaje humano.
+- Dos runs enviados a A en el mismo thread: un 200 y un 409.
+- Un run enviado a B mientras A tenía el thread: 409.
+- A matado con SIGKILL mientras tenía el thread, y luego un run enviado a B: 200. El lock quedó libre en cuanto murió el proceso.
 
-## Where the ceiling is
+## Dónde está el techo
 
-**We measured** the service under load on the Mac with Qwen3 4B, one run of each cell. Each user had one thread and sent four requests in order. They were an order question, a FAQ question, a refund with the amount and the reason, and the approval. All users started at once. The load generator ran on the same Mac with a read timeout of 120 s, and each worker had a pool of 20 connections. Requests went to the workers in turn.
+**Medimos** el servicio bajo carga en el Mac con Qwen3 4B, un run de cada celda. Cada usuario tenía un thread y envió cuatro peticiones en orden. Eran una pregunta de orden, una pregunta de FAQ, un reembolso con el monto y la razón, y la aprobación. Todos los usuarios arrancaron a la vez. El generador de carga corrió en el mismo Mac con un read timeout de 120 s, y cada worker tenía un pool de 20 conexiones. Las peticiones fueron a los workers por turno.
 
-As a baseline, one user alone ran 5 sessions of 4 requests. A run took a median of 3.0 s, and the user finished 0.269 runs each second. Leaked test servers held 66 Postgres connections during this baseline, so treat it as a rough reference.
+Como baseline, un usuario solo corrió 5 sessions de 4 peticiones. Un run tomó una mediana de 3.0 s, y el usuario terminó 0.269 runs por segundo. Servidores de prueba que filtraron sostuvieron 66 conexiones de Postgres durante este baseline, así que trátalo como una referencia aproximada.
 
-| Workers | Users at once | Requests | Client timeouts | 409 on approve | Runs each second | Median s per run | 95th percentile s | Postgres connections, max |
+| Workers | Usuarios a la vez | Peticiones | Timeouts de cliente | 409 en approve | Runs por segundo | Mediana s por run | Percentil 95 s | Conexiones de Postgres, máx |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 10 | 40 | 0 | 2 | 0.259 | 36.0 | 51.1 | 11 |
 | 2 | 10 | 40 | 0 | 2 | 0.242 | 38.3 | 48.6 | 15 |
@@ -55,45 +55,45 @@ As a baseline, one user alone ran 5 sessions of 4 requests. A run took a median 
 | 2 | 50 | 163 | 46 | 4 | 0.216 | 152.5 | 188.7 | 35 |
 | 4 | 50 | 159 | 49 | 1 | 0.220 | 145.6 | 181.4 | 48 |
 
-[Figure 9.7](#fig-9-7) puts the three measurements side by side.
+[La figura 9.7](#fig-9-7) pone las tres mediciones lado a lado.
 
 ```figure
 id: fig-9-7
 kind: chart
-title: workers against the model server, Qwen3 4B on the Mac
-claim: More uvicorn workers did not raise throughput, because every run waited for the one Ollama server.
-caption: The left panel is runs finished each second, by workers. The middle panel is seconds per run, with a dot at the median and a bar to the 95th percentile. The right panel is Ollama alone, with 1 to 8 requests at once. From capture/lab/prodapp-mac/summary/load-mac.json.
+title: workers contra el servidor de modelo, Qwen3 4B en el Mac
+claim: Más workers de uvicorn no subieron el throughput, porque cada run esperaba al único servidor Ollama.
+caption: El panel izquierdo son runs terminados por segundo, por workers. El panel central son segundos por run, con un punto en la mediana y una barra al percentil 95. El panel derecho es Ollama solo, con 1 a 8 peticiones a la vez. De capture/lab/prodapp-mac/summary/load-mac.json.
 ```
 
-Throughput did not move. Ten users finished 0.242 to 0.259 runs each second, and fifty users 0.208 to 0.220, with 1, 2, or 4 workers. One user alone finished 0.269. Every extra user only waited longer. A median run took 3.0 s alone, 36 to 38 s with ten users, and 146 to 165 s with fifty.
+El throughput no se movió. Diez usuarios terminaron 0.242 a 0.259 runs por segundo, y cincuenta 0.208 a 0.220, con 1, 2 o 4 workers. Un usuario solo terminó 0.269. Cada usuario extra solo esperó más tiempo. Un run mediano tomó 3.0 s solo, 36 a 38 s con diez usuarios y 146 a 165 s con cincuenta.
 
-The wait was in front of the model. In a probe of Ollama alone, eight requests sent at once came back one after another, about one second apart. One request alone produced 45 to 50 output tokens each second. With 4 or 8 requests at once, all of them together produced 17 to 20. Each of those requests reported 0.45 to 1.34 s of `load_duration`, against 0.13 s alone. We did not find the cause of that drop.
+La espera estaba delante del modelo. En un probe de Ollama solo, ocho peticiones enviadas a la vez volvieron una tras otra, aproximadamente un segundo de diferencia. Una petición sola produjo 45 a 50 output tokens por segundo. Con 4 u 8 peticiones a la vez, todas juntas produjeron 17 a 20. Cada una de esas peticiones reportó 0.45 a 1.34 s de `load_duration`, contra 0.13 s sola. No encontramos la causa de esa caída.
 
-Postgres was far from its limit. The busiest cell had 48 connections, with 4 workers, and each run wrote about 20 KB of checkpoint rows.
+Postgres estaba lejos de su límite. La celda más ocupada tenía 48 conexiones, con 4 workers, y cada run escribió unos 20 KB de filas de checkpoint.
 
-Fifty users broke the clients first. In each 50-user cell, 46 to 49 of the 50 sessions ended with `ReadTimeout`. The stream sent no byte for 120 s while the run waited for the model.
+Cincuenta usuarios rompieron a los clientes primero. En cada celda de 50 usuarios, 46 a 49 de las 50 sessions terminaron con `ReadTimeout`. El stream no envió ningún byte por 120 s mientras el run esperaba al modelo.
 
-The runs did not stop with them. In the 1-worker cell the server ended 107 runs as `done`, 29 as `interrupted`, and 19 as `cancelled` at shutdown. The clients saw 102 `done` and 5 `interrupted`. With an SSE comment line every 15 s, the same 1-worker cell lost no session. It had 0 read timeouts in 200 requests, at 0.231 runs each second. [Section 9.1](#s-the-run-endpoint-and-its-stream) has that run and its code.
+Los runs no se detuvieron con ellos. En la celda de 1 worker el servidor terminó 107 runs como `done`, 29 como `interrupted` y 19 como `cancelled` en el shutdown. Los clientes vieron 102 `done` y 5 `interrupted`. Con una línea de comentario SSE cada 15 s, la misma celda de 1 worker no perdió ninguna session. Tuvo 0 read timeouts en 200 peticiones, a 0.231 runs por segundo. [La sección 9.1](#s-the-run-endpoint-and-its-stream) tiene ese run y su código.
 
-**Our position:** on one model server, extra uvicorn workers buy you availability and nothing else. Measure the model server alone before you size the service, and add model capacity for throughput. The 409 column is the model again: in each cell 1 to 4 users got no refund proposal, so their approve had nothing to resume.
+**Nuestra posición:** en un servidor de modelo, los workers uvicorn extra te compran disponibilidad y nada más. Mide el servidor de modelo solo antes de dimensionar el servicio, y agrega capacidad de modelo para throughput. La columna 409 es el modelo de nuevo: en cada celda 1 a 4 usuarios no recibieron propuesta de reembolso, así que su approve no tenía nada que reanudar.
 
-## The cost of a conversation
+## El costo de una conversación
 
-A price per conversation needs three numbers: the model calls in a conversation, the input tokens, and the output tokens. Each must come from the provider usage of every call, as [section 9.4](#s-opentelemetry-spans-with-langsmith-off) showed. The spans missed a fifth of the input tokens there.
+Un precio por conversación necesita tres números: las llamadas a modelo en una conversación, los input tokens y los output tokens. Cada uno debe venir del usage del proveedor de cada llamada, como mostró [la sección 9.4](#s-opentelemetry-spans-with-langsmith-off). Los spans se perdieron un quinto de los input tokens ahí.
 
-**We measured** the 20 evals on the Mac, with token counts from a callback on every model call. Claude Haiku 5.5 ran once. The Qwen rows are the first run of each model. The Qwen3 4B row counts only calls inside spans, because its usage log was not on yet. Case 9 calls no model, so each row has 19 conversations.
+**Medimos** los 20 evals en el Mac, con conteos de tokens desde un callback en cada llamada a modelo. Claude Haiku 5.5 corrió una vez. Las filas de Qwen son el primer run de cada modelo. La fila de Qwen3 4B cuenta solo llamadas dentro de spans, porque su log de usage aún no estaba encendido. El caso 9 no llama modelo, así que cada fila tiene 19 conversaciones.
 
-| Model | Model calls per conversation, median and max | Input tokens, median and mean | Output tokens, median and mean | Model seconds per conversation, median |
+| Modelo | Llamadas a modelo por conversación, mediana y máx | Input tokens, mediana y media | Output tokens, mediana y media | Segundos de modelo por conversación, mediana |
 |---|---|---|---|---|
 | Claude Haiku 5.5 | 2, 14 | 1,989, 4,004 | 214, 394 | 4.01 |
 | Qwen3 14B | 2, 12 | 992, 1,799 | 60, 113 | 12.97 |
-| Qwen3 4B, spans only | 2, 8 | 1,166, 1,344 | 50, 66 | 1.26 |
+| Qwen3 4B, solo spans | 2, 8 | 1,166, 1,344 | 50, 66 | 1.26 |
 
-The counts differ by tokenizer as well as by behaviour. The first model call of one FAQ question had 912 input tokens on Claude Haiku 5.5. It had 557 on Qwen3 4B and 454 on Qwen3 14B. The two Qwen models share a tokenizer, so the gap between them is their chat templates.
+Los conteos difieren por tokenizer tanto como por comportamiento. La primera llamada a modelo de una pregunta de FAQ tenía 912 input tokens en Claude Haiku 5.5. Tenía 557 en Qwen3 4B y 454 en Qwen3 14B. Los dos modelos Qwen comparten tokenizer, así que el gap entre ellos son sus chat templates.
 
-The whole Haiku suite used 64 calls, 76,076 input tokens, and 7,493 output tokens. At the list price that was $0.011353. That is the money that left. The price of 1,000 such conversations follows from the per-conversation counts and the list prices of 2026-11-14, standard tier, no caching.
+La suite de Haiku entera usó 64 llamadas, 76,076 input tokens y 7,493 output tokens. Al precio de lista eso fue $0.011353. Ese es el dinero que salió. El precio de 1,000 conversaciones así se sigue de los conteos por conversación y de los precios de lista del 2026-11-14, tier estándar, sin caching.
 
-| Model | $ per MTok, input and output | $ per 1,000 conversations | The costliest conversation |
+| Modelo | $ por MTok, input y output | $ por 1,000 conversaciones | La conversación más costosa |
 |---|---|---|---|
 | Claude Haiku 5.5 | 0.10, 0.50 | 0.61 | $0.0028 |
 | Claude Haiku 4.5 | 1.00, 5.00 | 6.06 | $0.0276 |
@@ -101,17 +101,17 @@ The whole Haiku suite used 64 calls, 76,076 input tokens, and 7,493 output token
 | Claude Sonnet 4.6 | 3.00, 15.00 | 18.17 | $0.0829 |
 | Claude Opus 5.5 | 4.00, 20.00 | 24.22 | $0.1105 |
 
-Only the first row is measured. The others put Haiku 5.5 counts at other prices. Another model makes other calls, and the pricing page says that Sonnet 4.6 and earlier use an older tokenizer that gives about 30% fewer tokens. Read those rows as estimates. The mean includes the runaway and the six-turn thread, which are the two costliest conversations. Your traffic sets the mix.
+Solo la primera fila está medida. Las otras ponen los conteos de Haiku 5.5 a otros precios. Otro modelo hace otras llamadas, y la página de pricing dice que Sonnet 4.6 y anteriores usan un tokenizer más viejo que da unos 30% menos tokens. Lee esas filas como estimaciones. La media incluye el desbocado y el thread de seis turnos, que son las dos conversaciones más costosas. Tu tráfico fija el mix.
 
-For the local models the price is the machine. Qwen3 14B spent a median of 12.97 s of model time per conversation, and Qwen3 4B 1.26 s. The load test above shows how many of those the Mac serves at once.
+Para los modelos locales el precio es la máquina. Qwen3 14B gastó una mediana de 12.97 s de tiempo de modelo por conversación, y Qwen3 4B 1.26 s. La prueba de carga de arriba muestra cuántos de esos sirve el Mac a la vez.
 
 ```takeaways
-- Take the thread lock with pg_try_advisory_lock on one dedicated connection per worker.
-- Add workers for availability, and measure the model server before you add more.
-- Size the Postgres pool and max_connections for one lock connection plus the pool, per worker.
-- Send a heartbeat on the stream, so queued clients do not hit their read timeout.
-- Count tokens from the provider usage of every call, including summarizer calls.
-- Price conversations from measured counts, and treat a price per run on another tokenizer as an estimate.
+- Toma el lock del thread con pg_try_advisory_lock en una conexión dedicada por worker.
+- Agrega workers para disponibilidad, y mide el servidor de modelo antes de agregar más.
+- Dimensiona el pool de Postgres y max_connections por una conexión de lock más el pool, por worker.
+- Envía un heartbeat en el stream, para que los clientes en cola no golpeen su read timeout.
+- Cuenta tokens desde el usage del proveedor de cada llamada, incluidas las llamadas del summarizer.
+- Precia conversaciones desde conteos medidos, y trata un precio por run en otro tokenizer como una estimación.
 ```
 
 Sources: capture/lab/prodapp-mac/code/app/locks.py, capture/lab/prodapp-mac/code/app/server.py, capture/lab/prodapp-mac/code/load/loadtest.py, capture/lab/prodapp-mac/code/scripts/ollama_parallel.py, capture/lab/prodapp-mac/code/scripts/cost_real.py, capture/lab/prodapp-mac/code/cost/prices.json, capture/lab/prodapp-mac/code/tests/test_workers.py, capture/lab/prodapp-mac/summary/load-mac.json, capture/lab/prodapp-mac/summary/cost-mac.json, capture/lab/prodapp-mac/summary/evals-mac.json, capture/lab/prodapp-mac/runs/load/load-summary.json, capture/lab/prodapp-mac/runs/load/ollama-parallel.json, capture/lab/prodapp-mac/summary/fix-mac.json, capture/lab/prodapp-mac/runs/fix/load/load-summary.json; the Anthropic pricing page, fetched 2026-11-14.

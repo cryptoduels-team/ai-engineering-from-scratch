@@ -16,15 +16,15 @@ related: [tokenization-decoding/why-subword-tokens]
 updated: 2026-11-03
 ---
 
-A team wants to grow the vocabulary of a new model from 32K to 128K tokens. The embeddings have 4,096 dimensions. Put numbers on what the change costs and on what it buys.
+Un equipo quiere hacer crecer el vocabulario de un modelo nuevo de 32K a 128K tokens. Los embeddings tienen 4,096 dimensiones. Pon números a lo que cuesta el cambio y a lo que compra.
 
-## Short answer
+## Respuesta corta
 
-The embedding matrix goes from 32,000 by 4,096, about 131 million parameters, to 128,000 by 4,096, about 524 million, so about 400M more parameters from the tokenizer alone, and an untied output head costs the same again. In return the text compresses: an English paragraph of about 100 tokens at 32K takes about 70 tokens at 128K. Generating that same paragraph then needs about 30 percent fewer forward passes, and non-English scripts gain the most. The lesson's rule of thumb is 32k under 1B parameters, 50 to 100k from 1 to 10B, and 200k and above for multilingual or frontier models.
+La matriz de embedding pasa de 32,000 por 4,096, unos 131 millones de parámetros, a 128,000 por 4,096, unos 524 millones, así que unos 400M de parámetros más solo por el tokenizer, y una cabeza de salida no atada cuesta lo mismo de nuevo. A cambio el texto se comprime: un párrafo en inglés de unos 100 tokens a 32K toma unos 70 tokens a 128K. Generar ese mismo párrafo entonces necesita unas 30 por ciento menos pasadas forward, y las escrituras no inglesas ganan más. La regla práctica de la lección es 32k bajo 1B de parámetros, 50 a 100k de 1 a 10B, y 200k y arriba para modelos multilingües o frontier.
 
-## Full answer
+## Respuesta completa
 
-### The cost side
+### El lado del costo
 
 ```text
 32,000  x 4,096 = about 131M parameters
@@ -32,41 +32,41 @@ The embedding matrix goes from 32,000 by 4,096, about 131 million parameters, to
 difference      = about 400M
 ```
 
-Each row is an embedding the model has to learn, and rare rows receive few gradient updates. A small model with a huge vocabulary spends a large share of its parameters in a lookup table.
+Cada fila es un embedding que el modelo tiene que aprender, y las filas raras reciben pocos updates de gradiente. Un modelo pequeño con un vocabulario enorme gasta una gran parte de sus parámetros en una tabla de búsqueda.
 
-### The benefit side
+### El lado del beneficio
 
-| Vocabulary | Tokens per English word |
+| Vocabulario | Tokens por palabra inglesa |
 |---|---|
-| 30,522 | about 1.4 |
-| 50,257 | about 1.3 |
-| 100,256 | about 1.2 |
-| 128,256 | about 1.1 |
-| 200,019 | about 1.0 |
+| 30,522 | ~1.4 |
+| 50,257 | ~1.3 |
+| 100,256 | ~1.2 |
+| 128,256 | ~1.1 |
+| 200,019 | ~1.0 |
 
-Fewer tokens per word means shorter sequences, so each answer needs fewer forward passes and each context window holds more text. For a model that serves millions of requests, output of that kind needs about 30 percent fewer forward passes.
+Menos tokens por palabra significa secuencias más cortas, así que cada respuesta necesita menos pasadas forward y cada ventana de contexto contiene más texto. Para un modelo que sirve millones de solicitudes, un output de ese tipo necesita unas 30 por ciento menos pasadas forward.
 
-### Who gains the most
+### Quién gana más
 
-English already compresses well at 32K. Scripts that an English-heavy vocabulary splits into bytes gain far more, which is why one model family quadrupled its vocabulary from 32K to 128K.
+El inglés ya comprime bien a 32K. Las escrituras que un vocabulario cargado de inglés parte en bytes ganan mucho más, que es por lo que una familia de modelo cuadruplicó su vocabulario de 32K a 128K.
 
-### The decision
+### La decisión
 
-Vocabulary size scales with the model and the language mix. Under 1B parameters, the embedding would dominate the model, so stay near 32k. Between 1 and 10B, 50 to 100k. Multilingual at any scale pushes toward 200k and beyond. Validate the choice with tokens per word on a held-out set, the unknown rate, the compression ratio and a byte-exact round trip.
+El tamaño del vocabulario escala con el modelo y la mezcla de lenguajes. Bajo 1B de parámetros, el embedding dominaría el modelo, así quédate cerca de 32k. Entre 1 y 10B, 50 a 100k. Multilingüe a cualquier escala empuja hacia 200k y más allá. Valida la elección con tokens por palabra en un conjunto sellado, la tasa de desconocidos, la razón de compresión y un round trip byte-exacto.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why do fewer tokens per word make inference faster? Expected: generation is one forward pass per token, so fewer tokens for the same text means fewer passes.
-- **Level 3:** What does a 128K vocabulary do to the output side of the model? Expected: the head has one row per token, so it grows with the embedding, and an untied head doubles the extra parameters.
-- **Level 3:** Why did the model family in the lesson move from 32K to 128K? Expected: fairer compression across languages; the English-heavy vocabulary gave other scripts a context window that was effectively half the size.
-- **Level 4:** How do you validate a vocabulary size before training? Expected: tokens per word per language on held-out text, the unknown rate, the compression ratio against a reference encoder, and a byte-exact round trip.
+- **Nivel 2:** ¿Por qué menos tokens por palabra hacen la inferencia más rápida? Esperado: la generación es una pasada forward por token, así que menos tokens para el mismo texto significa menos pasadas.
+- **Nivel 3:** ¿Qué le hace un vocabulario de 128K al lado de salida del modelo? Esperado: la cabeza tiene una fila por token, así que crece con el embedding, y una cabeza no atada duplica los parámetros extra.
+- **Nivel 3:** ¿Por qué la familia de modelos de la lección se movió de 32K a 128K? Esperado: una compresión más justa entre lenguajes; el vocabulario cargado de inglés le daba a otras escrituras una ventana de contexto que efectivamente era de la mitad de tamaño.
+- **Nivel 4:** ¿Cómo validas un tamaño de vocabulario antes del entrenamiento? Esperado: tokens por palabra por lenguaje sobre texto sellado, la tasa de desconocidos, la razón de compresión contra un encoder de referencia, y un round trip byte-exacto.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "A bigger vocabulary is always better." Under 1B parameters the extra rows dominate the model and rare rows are undertrained.
-- "The embedding is a rounding error next to the model." At 128K by 4,096 it is about 524M parameters.
-- "Vocabulary size does not affect the cost of a request." Tokens per word set the sequence length, and the sequence length sets the forward passes and the context budget.
+- "Un vocabulario más grande siempre es mejor." Bajo 1B de parámetros las filas extra dominan el modelo y las filas raras están sub-entrenadas.
+- "El embedding es un error de redondeo al lado del modelo." A 128K por 4,096 son unos 524M de parámetros.
+- "El tamaño del vocabulario no afecta el costo de una solicitud." Los tokens por palabra fijan la longitud de la secuencia, y la longitud de la secuencia fija las pasadas forward y el presupuesto de contexto.
 
-## Taught in
+## Enseñado en
 
-The [tokenizers lesson](../../../phases/10-llms-from-scratch/01-tokenizers/) does the embedding arithmetic and gives the fertility table, and the [subword lesson](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) gives the size heuristic and the validation plan.
+La [lección de tokenizers](../../../phases/10-llms-from-scratch/01-tokenizers/) hace la aritmética del embedding y da la tabla de fertility, y la [lección de subword](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) da la heurística de tamaño y el plan de validación.

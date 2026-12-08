@@ -21,7 +21,7 @@ const fresh = runsAfterResume.length - runsAfterFirst.length;
 const inputs = runsAfterFirst.map(call => /\((\d+)\)/.exec(call)[1]);
 
 const lanes = [
-  { title: 'your code', sub: 'invoke', hue: 'violet' },
+  { title: 'tu código', sub: 'invoke', hue: 'violet' },
   { title: 'workflow', sub: '@entrypoint', hue: 'indigo' },
   { title: 'double', sub: '@task', hue: 'indigo' },
   { title: 'ask_human', sub: '@task', hue: 'indigo' },
@@ -39,8 +39,8 @@ const rows = [
   null,
   [0, 1, 'call', `Command(resume='${final.answer}')`],
   [1, 2, 'call', `double(${inputs.join('), (')})`, 'none'],
-  [4, 2, 'reply', `saved ${results.join(', ')}`],
-  [2, 1, 'reply', `${results.join(', ')}, no body runs`],
+  [4, 2, 'reply', `guardados ${results.join(', ')}`],
+  [2, 1, 'reply', `${results.join(', ')}, ningún cuerpo corre`],
   [1, 3, 'call', `ask_human(${pause.total})`],
   [3, 1, 'reply', `'${final.answer}'`],
   [1, 0, 'reply', `total ${final.total}, answer ${final.answer}`],
@@ -48,15 +48,15 @@ const rows = [
 
 module.exports = figure('fig-6-3', {
   height: 650,
-  title: 'Two runs of one entrypoint',
-  desc: `Five lifelines: your code, the workflow entrypoint, the double task, the ask_human task, and the checkpointer. A sixth column is the log of task bodies that ran, read from the capture. Run 1: invoke with ${inputs.join(', ')} runs the bodies ${runsAfterFirst.join(', ')}, saves the results ${results.join(', ')}, calls ask_human with ${pause.total}, and stops with the interrupt "${pause.question}". Run 2: Command resume ${final.answer} runs workflow again from its top. The double calls return the saved results and the log gets ${fresh} new entries. ask_human gets ${final.answer}, and workflow returns total ${final.total} and answer ${final.answer}.`,
+  title: 'Dos runs de un entrypoint',
+  desc: `Cinco líneas de vida: tu código, el entrypoint del workflow, la tarea double, la tarea ask_human, y el checkpointer. Una sexta columna es el log de los cuerpos de task que corrieron, leído del capture. Run 1: invoke con ${inputs.join(', ')} corre los cuerpos ${runsAfterFirst.join(', ')}, guarda los results ${results.join(', ')}, llama ask_human con ${pause.total}, y se detiene con el interrupt "${pause.question}". Run 2: Command resume ${final.answer} corre el workflow de nuevo desde su inicio. Las llamadas a double devuelven los results guardados y el log recibe ${fresh} entradas nuevas. ask_human recibe ${final.answer}, y workflow devuelve total ${final.total} y answer ${final.answer}.`,
 }, f => {
   lanes.forEach((lane, index) => {
     f.box({ x: cx(index), y: 8, w: 84, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 11, anchor: 'middle', pad: 2 });
     f.lifeline(cx(index), 48, 640);
   });
-  f.kicker(LOG, 22, 'task bodies run');
-  f.text(LOG, 38, 'the log, in order', { size: 11, serif: true, hue: 'ink-soft' });
+  f.kicker(LOG, 22, 'cuerpos de task');
+  f.text(LOG, 38, 'el log, en orden', { size: 11, serif: true, hue: 'ink-soft' });
   f.rule(LOG - 12, 8, LOG - 12, 640, { hue: 'ink-mute', opacity: 0.4 });
   f.text(20, 70, 'RUN 1', { size: 11, spacing: 1.2, hue: 'ink-mute', knock: true });
   let n = 0;
@@ -64,7 +64,7 @@ module.exports = figure('fig-6-3', {
     const y = 92 + index * 42;
     if (!row) {
       f.rule(20, y - 4, LOG - 20, y - 4, { hue: 'ink-mute', dash: 'dashed' });
-      f.text(20, y + 12, 'RUN 2, THE RESUME', { size: 11, spacing: 1.2, hue: 'ink-mute', knock: true });
+      f.text(20, y + 12, 'RUN 2, EL RESUME', { size: 11, spacing: 1.2, hue: 'ink-mute', knock: true });
       return;
     }
     const [from, to, style, label, log] = row;
@@ -80,10 +80,10 @@ module.exports = figure('fig-6-3', {
     });
     if (log === 'none') {
       f.rect(LOG, y - 10, 182, 20, { fill: color('paper'), stroke: color('teal-ink'), dash: 'dashed' });
-      f.text(LOG + 8, y + 4, `${fresh} new entries`, { size: 11, hue: 'teal', weight: 700 });
+      f.text(LOG + 8, y + 4, `${fresh} entradas nuevas`, { size: 11, hue: 'teal', weight: 700 });
     }
   });
   f.beat(0);
-  f.text(LOG, 610, `${runsAfterResume.length} entries after both runs:`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(LOG, 626, 'each double body ran once', { size: 11, serif: true, hue: 'teal', weight: 700 });
+  f.text(LOG, 610, `${runsAfterResume.length} entradas tras las dos runs:`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(LOG, 626, 'cada double corrió una vez', { size: 11, serif: true, hue: 'teal', weight: 700 });
 });

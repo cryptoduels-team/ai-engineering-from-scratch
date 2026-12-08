@@ -1,0 +1,78 @@
+{
+  "lesson": "24-chaos-engineering-llm",
+  "title": "Chaos Engineering for LLM Production",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son los cinco requisitos previos que exige la lección antes de ejecutar caos en producción?",
+      "options": [
+        "Canal de Slack, paquete de stickers, mascota, hashtag, publicación en el blog",
+        "Solo base de datos vectorial",
+        "SLI/SLO, observabilidad, rollback automatizado, runbooks estructurados, guardias on-call",
+        "Tres modelos de frontera"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles son los cuatro planos que tiene la arquitectura de caos, además del bucle de retroalimentación?",
+      "options": [
+        "Frontend, backend, móvil, web",
+        "Ingesta, transformación, almacenamiento, servicio",
+        "Entrenar, evaluar, desplegar, archivar",
+        "Control, objetivo, seguridad, observabilidad — con retroalimentación hacia los ajustes de los SLO"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace la salvaguarda de alerta por tasa de consumo durante los experimentos de caos?",
+      "options": [
+        "Pausa el experimento cuando el consumo diario del presupuesto de errores supera aproximadamente 2x lo esperado",
+        "Promueve automáticamente el experimento a producción",
+        "Desactiva la observabilidad",
+        "Acelera el experimento"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de estos es un experimento de caos específico para LLM que aparece en la lección?",
+      "options": [
+        "Reducción aleatoria de la velocidad del ventilador",
+        "Reiniciar todo el centro de datos",
+        "Tormenta de desalojos de KV que fuerza la saturación del presupuesto de bloques de vLLM",
+        "Descartar todo el DNS"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué frecuencia recomienda la lección para los ejercicios de caos?",
+      "options": [
+        "Solo una vez al año",
+        "Caídas diarias en toda la producción",
+        "Nunca",
+        "Canary pequeño semanal, game day mensual con postmortem, auditoría trimestral de resiliencia entre equipos"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué modo de falla específico de los LLM descubre el experimento con prompt malformado?",
+      "options": [
+        "Bloqueos del tokenizador que dejan colgado a un worker con entradas como unicode profundamente anidado o codepoints UTF-8 enormes",
+        "Undervolt de la GPU",
+        "Pérdida de paquetes de red",
+        "Contención de E/S de disco"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

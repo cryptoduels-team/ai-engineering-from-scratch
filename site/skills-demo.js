@@ -46,11 +46,11 @@
 
     function report(sum, shown, request) {
       var used = base + sum;
-      loadedTotal.textContent = shown ? shown + (shown === 1 ? ' file · ' : ' files · ') + number(sum) + ' tokens' : 'nothing yet';
-      meterLabel.textContent = number(used) + ' of ' + number(data.full) + ' tokens';
+      loadedTotal.textContent = shown ? shown + (shown === 1 ? ' archivo · ' : ' archivos · ') + number(sum) + ' tokens' : 'nada aún';
+      meterLabel.textContent = number(used) + ' de ' + number(data.full) + ' tokens';
       meter.style.transform = 'scaleX(' + Math.max(0.004, used / data.full) + ')';
       var share = (used / data.full * 100).toFixed(1);
-      verdict.textContent = 'Loaded ' + number(used) + ' tokens of ' + number(data.full) + ' (' + share + '%) for "' + request.say + '". Loading every skill in full costs ' + number(data.full) + '.';
+      verdict.textContent = 'Se cargaron ' + number(used) + ' tokens de ' + number(data.full) + ' (' + share + '%) para "' + request.say + '". Cargar todas las skills completas cuesta ' + number(data.full) + '.';
     }
 
     function row(file, isRef, animate) {

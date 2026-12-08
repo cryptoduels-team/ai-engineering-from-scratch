@@ -16,51 +16,51 @@ related: [post-training/grpo-groups-teach-nothing]
 updated: 2026-11-03
 ---
 
-You left a one-GPU RL training run alone for an hour. When you come back, the GPU is idle, the process is still alive, and the log file has grown to more than a hundred megabytes. Nothing reports a failure. What happened, how do you confirm it, and what do you put in place so that it cannot happen again?
+Dejaste solo un run de entrenamiento RL de una GPU durante una hora. Cuando vuelves, la GPU está ociosa, el proceso sigue vivo, y el archivo de log ha crecido a más de cien megabytes. Nada reporta una falla. ¿Qué pasó, cómo lo confirmas, y qué pones en su lugar para que no pueda volver a pasar?
 
-## Short answer
+## Respuesta corta
 
-The rollout engine died and the trainer never noticed. The engine failed during startup, and the rollout client kept sending requests to it, got a 503 from the router on each one, and retried. The failed run in the manual wrote 200,533 such error lines in 63 minutes and never reported a failure. Confirm it by counting the error lines per minute and by reading the engine lines above the first error, then run every unattended job with a watchdog that stops the container when the errors do not stop.
+El rollout engine murió y el trainer nunca se enteró. El engine falló durante el arranque, y el cliente de rollout le siguió enviando requests, recibió un 503 del router en cada una, y reintentó. El run fallido en el manual escribió 200,533 líneas de error así en 63 minutos y nunca reportó una falla. Confírmalo contando las líneas de error por minuto y leyendo las líneas del engine por encima del primer error, y luego corre todo job desatendido con un watchdog que pare el contenedor cuando los errores no cesen.
 
-## Full answer
+## Respuesta completa
 
-### What a dead engine looks like
+### Cómo se ve un engine muerto
 
-The run that the manual lost asked for an attention backend that its GPU could not run. The engine raised an assertion during startup and exited. The trainer process stayed up and sent generate requests to the router for an hour, and the router returned `503 Service Unavailable` for each one. The first and the last error were 63 minutes apart.
+El run que el manual perdió pedía un backend de atención que su GPU no podía correr. El engine lanzó una aserción durante el arranque y salió. El proceso del trainer se quedó arriba y envió requests de generate al router durante una hora, y el router devolvió `503 Service Unavailable` por cada una. El primer y el último error quedaron 63 minutos separados.
 
-### Confirm the cause, in this order
+### Confirma la causa, en este orden
 
-1. Count `503 Service Unavailable` over the whole log. The manual's healthy runs held none at all, with one exception below.
-2. Count the errors per minute. The dead engine wrote at least 2,669 in every full minute. A healthy but busy engine wrote bursts of up to about a minute and then nothing: the run with 16 answers per prompt logged 22,357 errors in bursts of up to 2,209 in one minute, the client retried, and the run finished every step.
-3. Read the engine lines above the first error. The cause lives there, not in the trainer lines.
+1. Cuenta `503 Service Unavailable` sobre todo el log. Los runs saludables del manual no sostuvieron ninguno, con una excepción abajo.
+2. Cuenta los errores por minuto. El engine muerto escribió al menos 2,669 en cada minuto completo. Un engine saludable pero ocupado escribió ráfagas de hasta un minuto y luego nada: el run con 16 respuestas por prompt registró 22,357 errores en ráfagas de hasta 2,209 en un minuto, el cliente reintentó, y el run terminó cada paso.
+3. Lee las líneas del engine por encima del primer error. La causa vive allí, no en las líneas del trainer.
 
-### Why a count alone is not enough
+### Por qué un conteo solo no basta
 
-A count cannot separate a burst from a death, but time can. The watchdog in the manual reads the last 60 seconds of the container log every 30 seconds and counts the errors. It stops the run only when the count passes 100 in ten checks in a row. Replayed on the real error times of the busy run, a rule with six checks would have stopped that healthy run in 17 of 30 cases, because two bursts came 45 seconds apart. With ten checks it stopped no healthy case and still stops a dead engine in about five minutes.
+Un conteo no puede separar una ráfaga de una muerte, pero el tiempo sí. El watchdog del manual lee los últimos 60 segundos del log del contenedor cada 30 segundos y cuenta los errores. Para el run solo cuando el conteo pasa 100 en diez verificaciones seguidas. Replayed sobre los tiempos de error reales del run ocupado, una regla con seis verificaciones habría detenido ese run saludable en 17 de 30 casos, porque dos ráfagas quedaron 45 segundos separadas. Con diez verificaciones no detuvo ningún caso saludable y aún detiene un engine muerto en unos cinco minutos.
 
-### What the watchdog cannot see
+### Lo que el watchdog no puede ver
 
-A run that hangs after a reward module import error writes almost no error lines. The manual's test stayed up for two hours with 44 of them, and the watchdog did not fire. For that symptom, look for `ModuleNotFoundError` with no `rollout 0` line after it.
+Un run que se cuelga tras un error de import del módulo de reward escribe casi ninguna línea de error. El test del manual se quedó arriba dos horas con 44 de ellas, y el watchdog no disparó. Para ese síntoma, busca `ModuleNotFoundError` sin una línea `rollout 0` después de ella.
 
-### Practice
+### Práctica
 
-- Start the watchdog in a second terminal for every run you leave alone, and test it first on a container that prints the error on purpose; the manual's test stopped a fake dead engine in 183 seconds.
-- Give each run its own container name and its own log file.
-- Read the exit code: 1 means the watchdog stopped the run, 2 means it lost contact with the container runtime and the run had no guard.
+- Arranca el watchdog en un segundo terminal para cada run que dejes solo, y testéalo primero en un contenedor que imprima el error a propósito; el test del manual detuvo un engine muerto falso en 183 segundos.
+- Dale a cada run su propio nombre de contenedor y su propio archivo de log.
+- Lee el exit code: 1 significa que el watchdog detuvo el run, 2 significa que perdió contacto con el runtime de contenedores y el run no tenía guarda.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does the trainer not fail when the engine is gone? Expected: the rollout client treats the 503 as a transient error and retries each request; nothing in the loop limits the retries or the idle time.
-- **Level 2:** Where do you look for the reason the engine died? Expected: the engine lines above the first 503 in the same log; in the manual's case an attention backend assertion for a GPU outside its supported range.
-- **Level 3:** Why did the manual raise the watchdog from six checks to ten? Expected: a replay on a healthy run showed bursts 45 seconds apart that six checks mistook for a death; ten checks never fired on a healthy run and still caught a dead engine in about five minutes.
-- **Level 3:** What does the watchdog miss, and what do you add for it? Expected: a run that hangs with few errors, such as a reward import failure; add a check that the first step line appears within a time limit.
+- **Nivel 2:** ¿Por qué el trainer no falla cuando el engine se fue? Esperado: el cliente de rollout trata el 503 como un error transitorio y reintenta cada request; nada en el loop limita los reintentos ni el tiempo ocioso.
+- **Nivel 2:** ¿Dónde buscas la razón por la que murió el engine? Esperado: en las líneas del engine por encima del primer 503 en el mismo log; en el caso del manual una aserción de backend de atención para una GPU fuera de su rango soportado.
+- **Nivel 3:** ¿Por qué el manual subió el watchdog de seis verificaciones a diez? Esperado: un replay sobre un run saludable mostró ráfagas 45 segundos separadas que seis verificaciones confundieron con una muerte; diez verificaciones nunca dispararon en un run saludable y aún atraparon un engine muerto en unos cinco minutos.
+- **Nivel 3:** ¿Qué se pierde el watchdog, y qué le añades? Esperado: un run que se cuelga con pocos errores, como un fallo de import de reward; añade una verificación de que la primera línea de paso aparezca dentro de un límite de tiempo.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Kill the run as soon as a 503 appears." A busy engine with hundreds of open requests writes bursts of these errors and recovers; the manual's busy run finished all its steps.
-- "Raise the client retry limit so the run survives." Retries are why the dead run lived for an hour; the engine will not come back by itself, and the GPU sits idle.
-- "The trainer crashed; look at the trainer lines." The trainer was alive and logging errors; the cause is in the engine startup lines above the first error.
+- "Mata el run en cuanto aparezca un 503." Un engine ocupado con cientos de requests abiertas escribe ráfagas de estos errores y se recupera; el run ocupado del manual terminó todos sus pasos.
+- "Sube el límite de reintentos del cliente para que el run sobreviva." Los reintentos son por lo que el run muerto vivió una hora; el engine no volverá solo, y la GPU se queda ociosa.
+- "El trainer crash-eó; mira las líneas del trainer." El trainer estaba vivo y registrando errores; la causa está en las líneas de arranque del engine por encima del primer error.
 
-## Taught in
+## Enseñado en
 
-[Section 1.2 of Miles 101](../../../manuals/miles-101/sections/1-2-add-a-watchdog.md) replays the watchdog rule on real error times, and [section 7.1](../../../manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md) lists the symptom next to the hang after a reward import error.
+La [sección 1.2 de Miles 101](../../../manuals/miles-101/sections/1-2-add-a-watchdog.md) replaya la regla del watchdog sobre tiempos de error reales, y la [sección 7.1](../../../manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md) lista el síntoma junto al cuelgue tras un error de import de reward.

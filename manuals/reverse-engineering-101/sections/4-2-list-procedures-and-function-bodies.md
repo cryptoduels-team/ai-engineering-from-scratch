@@ -1,18 +1,18 @@
-# list_procedures and function bodies
+# list_procedures y cuerpos de función
 
-> list_procedures returns every function Ghidra defined, internal and external, with thunks kept distinct, and the dossier body tells you how many bytes each one owns.
+> list_procedures devuelve cada función que definió Ghidra, internas y externas, con los thunks mantenidos aparte, y el cuerpo del dossier te dice cuántos bytes posee cada una.
 
-You wrote four functions and a `main`. Ghidra lists 13 procedures, four of them at addresses like `EXTERNAL:0x1`, and the one you called `main` is named `entry`. Each of those facts has a reason in the file, and the list is the place to learn them.
+Escribiste cuatro funciones y un `main`. Ghidra lista 13 procedimientos, cuatro de ellos en direcciones como `EXTERNAL:0x1`, y el que llamaste `main` se nombra `entry`. Cada uno de esos hechos tiene una razón en el archivo, y la lista es el lugar para aprenderlos.
 
-When you finish this section, you can account for all 13 procedures and tell a thunk from its external target. You can also read a function body as inclusive address ranges.
+Al terminar esta sección puedes explicar los 13 procedimientos completos y distinguir un thunk de su objetivo externo. También puedes leer un cuerpo de función como rangos de direcciones inclusivos.
 
-## The inventory
+## El inventario
 
 ```listing
-title: five of the thirteen procedures
+title: cinco de los trece procedimientos
 source: capture/out/10-mcp-05-list-procedures.json
 lang: json
-note: Cut from normalized_result: one external function, two internal functions, and one thunk. The other nine entries have the same shape.
+note: Cortado de normalized_result: una función externa, dos funciones internas y un thunk. Las otras nueve entradas tienen la misma forma.
 ---
 "normalized_result": [
   {
@@ -57,39 +57,39 @@ note: Cut from normalized_result: one external function, two internal functions,
 ],
 ```
 
-The bridge builds the list once per program from two Ghidra iterators, the internal functions and the external functions. It drops duplicates by entry address. For each function it records `external`, `thunk`, and the resolved `thunk_target` when there is one. The value is the qualified symbol name, which is why the external entries carry their library path. The record's limitation states the rule: "External functions and local thunks are distinct; procedure metadata identifies both and preserves a thunk target when Ghidra resolves one.".
+El bridge construye la lista una vez por programa desde dos iteradores de Ghidra, las funciones internas y las funciones externas. Descarta duplicados por dirección de entrada. Para cada función registra `external`, `thunk` y el `thunk_target` resuelto cuando existe. El valor es el nombre de símbolo calificado, y por eso las entradas externas llevan su path de biblioteca. La limitation del registro dice la regla: "External functions and local thunks are distinct; procedure metadata identifies both and preserves a thunk target when Ghidra resolves one.".
 
-| Address | Name | Kind | Where it comes from |
+| Dirección | Nombre | Clase | De dónde viene |
 |---|---|---|---|
-| `EXTERNAL:0x1` to `EXTERNAL:0x4` | `___stack_chk_fail`, `_atoi`, `_fwrite`, `_printf` | external | four of the six `libSystem` imports in section 3.2 |
-| `0x100000500` | `_percent_change` | internal, 24 bytes | `ledger.c` |
-| `0x100000518` | `_grade` | internal, 60 bytes | `ledger.c` |
-| `0x100000554` | `_total` | internal, 52 bytes | `ledger.c` |
-| `0x100000588` | `_grade_label` | internal, 72 bytes | `ledger.c` |
-| `0x1000005d0` | `entry` | internal, 368 bytes | `main` in `ledger-main.c`, named by `LC_MAIN` |
-| `0x100000740` to `0x100000764` | the same four names | thunk, 12 bytes each | the `__stubs` section, 48 bytes |
+| `EXTERNAL:0x1` a `EXTERNAL:0x4` | `___stack_chk_fail`, `_atoi`, `_fwrite`, `_printf` | externo | cuatro de los seis imports de `libSystem` en la sección 3.2 |
+| `0x100000500` | `_percent_change` | interna, 24 bytes | `ledger.c` |
+| `0x100000518` | `_grade` | interna, 60 bytes | `ledger.c` |
+| `0x100000554` | `_total` | interna, 52 bytes | `ledger.c` |
+| `0x100000588` | `_grade_label` | interna, 72 bytes | `ledger.c` |
+| `0x1000005d0` | `entry` | interna, 368 bytes | `main` en `ledger-main.c`, nombrado por `LC_MAIN` |
+| `0x100000740` a `0x100000764` | los mismos cuatro nombres | thunk, 12 bytes cada uno | la sección `__stubs`, 48 bytes |
 
-**Thunk:** a small function whose only job is to transfer control to another function. The four thunks sit in `__stubs`, the 48-byte section at `0x100000740` from [section 3.2](#s-inspect-binary-layout-and-the-load-image). Each one is a 12-byte stub that reaches the real `libSystem` function. Ghidra represents that function as an entry in its `EXTERNAL` block, the last segment in [section 3.4](#s-analyze-overview). The two imports that are not functions, `___stack_chk_guard` and `___stderrp`, do not appear here, because they are data.
+**Thunk:** una función pequeña cuyo único trabajo es transferir el control a otra función. Los cuatro thunks se sientan en `__stubs`, la sección de 48 bytes en `0x100000740` de [la sección 3.2](#s-inspect-binary-layout-and-the-load-image). Cada uno es un stub de 12 bytes que alcanza la función real de `libSystem`. Ghidra representa esa función como una entrada en su bloque `EXTERNAL`, el último segmento en [la sección 3.4](#s-analyze-overview). Los dos imports que no son funciones, `___stack_chk_guard` y `___stderrp`, no aparecen aquí, porque son datos.
 
-`entry` is `_main`. `inspect-macho` exports `_main` at `0x1000005d0`, and `LC_MAIN` points there with `entryoff` 1488. Ghidra names the entry point `entry` and keeps `_main` as a second symbol at the same address. The docs say that a secondary symbol at a function entry, such as an imported `_main` label, is accepted as a selector {{native §Exact CLI selectors}}, so `rea function fixtures/ledger-arm64-O1 _main` works.
+`entry` es `_main`. `inspect-macho` exporta `_main` en `0x1000005d0`, y `LC_MAIN` apunta ahí con `entryoff` 1488. Ghidra nombra el punto de entrada `entry` y conserva `_main` como un segundo símbolo en la misma dirección. Los docs dicen que un símbolo secundario en una entrada de función, como una etiqueta `_main` importada, se acepta como selector {{native §Exact CLI selectors}}. Así que `rea function fixtures/ledger-arm64-O1 _main` funciona.
 
 ```figure
 id: fig-4-3
 kind: structure
-title: the thirteen procedures of ledger-arm64-O1
-claim: Five internal functions fill the 576 bytes of __text without a gap, four thunks fill __stubs, and four externals live in a block Ghidra made.
-caption: Read top to bottom by address. Grey rows are outside the file, green rows are code in __text, violet rows are the thunks Ghidra resolved. From capture/out/10-mcp-05-list-procedures.json and the five dossiers.
+title: los trece procedimientos de ledger-arm64-O1
+claim: Cinco funciones internas llenan los 576 bytes de __text sin un gap, cuatro thunks llenan __stubs, y cuatro externos viven en un bloque que hizo Ghidra.
+caption: Lee de arriba abajo por dirección. Las filas grey están fuera del archivo, las green son código en __text, y las violet son los thunks que resolvió Ghidra. De capture/out/10-mcp-05-list-procedures.json y los cinco dossiers.
 ```
 
-## Function bodies
+## Cuerpos de función
 
-The inventory has no sizes. The size of a function is in the `procedure.body` of its `analyze_function` dossier, and [section 4.6](#s-analyze-function-and-pseudocode) reads the rest of that record.
+El inventario no tiene tamaños. El tamaño de una función está en `procedure.body` de su dossier `analyze_function`, y [la sección 4.6](#s-analyze-function-and-pseudocode) lee el resto de ese registro.
 
 ```listing
-title: the procedure block of the _grade dossier
+title: el bloque procedure del dossier de _grade
 source: capture/out/06-function-grade.json
 lang: json
-note: Cut from normalized_result. The pseudocode and every later facet are cut.
+note: Cortado de normalized_result. El pseudocódigo y cada faceta posterior están cortados.
 ---
 "procedure": {
   "address": "0x100000518",
@@ -119,28 +119,28 @@ note: Cut from normalized_result. The pseudocode and every later facet are cut.
 },
 ```
 
-**Function body:** the set of addresses Ghidra assigns to one function, reported as ranges with inclusive ends. `_grade` owns `0x100000518` to `0x100000553`, 60 bytes, and `_total` starts at `0x100000554`. The profile names this contract `function_body_evidence: "complete-inclusive-ranges-v1"`. Three other fields in the record use exclusive ends: the segments of `binary_overview`, the `basic_blocks` of a dossier, and the memory blocks of `list_segments`. Read the field name before you add one.
+**Function body:** el conjunto de direcciones que Ghidra asigna a una función, reportado como rangos con fines inclusivos. `_grade` posee `0x100000518` a `0x100000553`, 60 bytes, y `_total` empieza en `0x100000554`. El profile nombra este contrato `function_body_evidence: "complete-inclusive-ranges-v1"`. Tres otros campos del registro usan fines exclusivos: los segmentos de `binary_overview`, los `basic_blocks` de un dossier y los bloques de memoria de `list_segments`. Lee el nombre del campo antes de sumar uno.
 
-The five internal bodies add up: 24 + 60 + 52 + 72 + 368 is 576, the size of `__text`. No byte of the code section belongs to two functions, and no byte belongs to none. `span_bytes` equals `total_bytes` and `non_contiguous` is false for all five. When they differ, the function has a gap, and the bytes in the gap are not owned by that function. The research notes a 16-bit case where a body of 503 bytes spans 517.
+Los cinco cuerpos internos suman: 24 + 60 + 52 + 72 + 368 es 576, el tamaño de `__text`. Ningún byte de la sección de código pertenece a dos funciones, y ningún byte se queda sin dueño. `span_bytes` iguala `total_bytes` y `non_contiguous` es false para los cinco. Cuando difieren, la función tiene un gap, y los bytes en el gap no son de esa función. La investigación anota un caso de 16 bits donde un cuerpo de 503 bytes abarca 517.
 
-## Selecting a procedure
+## Seleccionar un procedimiento
 
-Every function operation takes a `procedure` string. The rule for reading it:
+Toda operación de función toma una cadena `procedure`. La regla para leerla:
 
 ```rule
-label: names before addresses
+label: nombres antes que direcciones
 source: native §Exact CLI selectors
 ---
 When a selector matches an exact symbol name in the database, the name wins over a bare hexadecimal address.
 ```
 
-A string with a `0x` prefix or an address-space prefix is an address. Any other string is tried as a symbol name first. A name that matches more than one function fails with `ambiguous` and the list of entry addresses. A name that matches nothing fails with `not_found`, which [section 4.6](#s-analyze-function-and-pseudocode) shows as the MCP error `invalid_request`.
+Una cadena con prefijo `0x` o con prefijo de espacio de direcciones es una dirección. Toda otra cadena se prueba primero como nombre de símbolo. Un nombre que coincide con más de una función falla con `ambiguous` y la lista de direcciones de entrada. Un nombre que no coincide con nada falla con `not_found`, que [la sección 4.6](#s-analyze-function-and-pseudocode) muestra como el error MCP `invalid_request`.
 
 ```takeaways
-- Count procedures as internal, thunk, and external before you compare two builds.
-- Read the `__stubs` size and divide by the thunk count to find the stub size.
-- Add the `total_bytes` of the internal bodies and compare with the code section size.
-- Treat `end` in `body.ranges` as inclusive and every other `end` as exclusive.
+- Cuenta los procedimientos como internos, thunk y externo antes de comparar dos builds.
+- Lee el tamaño de `__stubs` y divide entre el conteo de thunks para hallar el tamaño del stub.
+- Suma los `total_bytes` de los cuerpos internos y compara con el tamaño de la sección de código.
+- Trata `end` en `body.ranges` como inclusivo y todo otro `end` como exclusivo.
 ```
 
 Sources: capture/out/10-mcp-05-list-procedures.json, capture/out/06-function-grade.json, capture/out/10-mcp-09-analyze-function-percent-change-O1.json, capture/out/10-mcp-11-analyze-function-total-O1.json, capture/out/10-mcp-12-analyze-function-grade-label-O1.json, capture/out/04-inspect-macho.json; rea 6.7.0 at 27dc42d: bridge/ghidra/ReaGhidraBridge.java, src/ghidra/GhidraProviderCapabilities.ts; rea docs/native-investigation.md

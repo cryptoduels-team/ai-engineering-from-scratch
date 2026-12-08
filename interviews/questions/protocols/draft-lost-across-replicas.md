@@ -16,60 +16,60 @@ related: [protocols/post-only-streamable-http, protocols/stateless-request-metad
 updated: 2026-11-03
 ---
 
-A document MCP server runs as two replicas behind a load balancer. Its `draft_create` tool keeps the new draft in a dictionary inside the process and returns `{"ok": true}`. The next call, `draft_append`, fails about half the time with "no draft", and the failures stop when the operator turns on sticky routing. Explain the failure, say why the operator's fix is wrong, and redesign the two tools.
+Un servidor MCP de documentos corre como dos réplicas detrás de un balanceador. Su tool `draft_create` mantiene el draft nuevo en un diccionario dentro del proceso y devuelve `{"ok": true}`. La llamada siguiente, `draft_append`, falla cerca de la mitad de las veces con "no draft", y las fallas cesan cuando el operador activa sticky routing. Explica la falla, di por qué el arreglo del operador está mal, y rediseña las dos tools.
 
-## Short answer
+## Respuesta corta
 
-The first call created the draft in the memory of one replica and returned no name for it, because the design assumed the connection identifies the draft. The second call is a fresh POST that can land on the other replica, which has valid protocol metadata and no way to load the draft. Sticky routing hides the bug until a restart, a rollout or a failover moves the next request. Return a server-minted opaque handle from `draft_create`, keep the draft in a shared durable store, and make `draft_append` take the handle as an ordinary argument.
+La primera llamada creó el draft en la memoria de una réplica y no devolvió nombre para él, porque el diseño supuso que la conexión identifica el draft. La segunda llamada es un POST nuevo que puede aterrizar en la otra réplica, la que tiene metadata de protocolo válida y ninguna manera de cargar el draft. El sticky routing esconde el bug hasta que un restart, un rollout o un failover mueve la próxima request. Devuelve un handle opaco minteado por el servidor desde `draft_create`, mantén el draft en un store compartido durable, y haz que `draft_append` tome el handle como un argumento ordinary.
 
-## Full answer
+## Respuesta completa
 
-### The mechanical failure
+### La falla mecánica
 
-1. Request A reaches replica one and creates a draft in that process.
-2. The response returns no draft handle.
-3. Request B is a new POST and reaches replica two.
-4. Replica two cannot name or load the draft, so the call fails or reads the wrong local object.
-5. Sticky routing appears to fix the symptom until the next request moves.
+1. La request A llega a la réplica uno y crea un draft en ese proceso.
+2. La respuesta no devuelve ningún handle de draft.
+3. La request B es un POST nuevo y llega a la réplica dos.
+4. La réplica dos no puede nombrar ni cargar el draft, así que la llamada falla o lee el objeto local equivocado.
+5. El sticky routing parece arreglar el síntoma hasta que la próxima request se mueve.
 
-Half the appends fail because half the requests land on the other replica. Nothing in the current revision ties two requests together: there is no `Mcp-Session-Id`, and every request is independently interpretable.
+La mitad de los appends falla porque la mitad de las requests aterriza en la otra réplica. Nada en la revisión actual ata dos requests juntas: no hay `Mcp-Session-Id`, y cada request es interpretable de forma independiente.
 
-### The correct boundary
+### La frontera correcta
 
-Protocol context stays in each request. Durable application state lives in a shared store under a handle the server mints and returns to the client. The next call supplies the handle, any replica loads the same record, and authorization binds the record to the authenticated principal and tenant. Replica memory may cache the record. It cannot be the only copy that correctness needs.
+El contexto de protocolo se queda en cada request. El estado durable de aplicación vive en un store compartido bajo un handle que el servidor mintea y devuelve al cliente. La llamada siguiente suministra el handle, cualquier réplica carga el mismo registro, y la autorización liga el registro al principal autenticado y al tenant. La memoria de la réplica puede cache el registro. No puede ser la única copia que la corrección necesita.
 
-### The redesigned pair
+### El par rediseñado
 
-- `draft_create` returns `{"draftId": "<unguessable>"}` from a shared store, bound to the principal, with an expiry.
-- `draft_append` takes `draftId` as an argument, authorizes the principal for that draft on every call, and applies concurrency control and idempotency for the append.
+- `draft_create` devuelve `{"draftId": "<unguessable>"}` desde un store compartido, ligado al principal, con una expiración.
+- `draft_append` toma `draftId` como argumento, autoriza al principal para ese draft en cada llamada, y aplica control de concurrencia e idempotencia para el append.
 
-### Choose the mechanism by lifetime
+### Escoge el mecanismo por lifetime
 
-| Lifetime | Mechanism |
+| Lifetime | Mecanismo |
 |---|---|
-| one call | request-local variables |
-| a short MRTR continuation | integrity-protected `requestState` echoed by the client |
-| a draft or durable task | an explicit handle plus shared persistence, expiry, concurrency control and idempotency |
+| una llamada | variables request-local |
+| una continuación MRTR corta | `requestState` protegida por integridad y echoada por el cliente |
+| un draft o task durable | un handle explícito más persistencia compartida, expiración, control de concurrencia e idempotencia |
 
-None of these is an MCP protocol session.
+Ninguna de estas es una sesión de protocolo MCP.
 
-### Prove it
+### Prueba que funcione
 
-Place two stateless replicas behind one balancer and send at least `100` concurrent requests. Route consecutive calls to alternating replicas and show that correctness does not depend on affinity. Replace hidden process memory with an explicit handle wherever the workflow needs persistence.
+Coloca dos réplicas stateless detrás de un solo balancer y envía al menos `100` requests concurrentes. Routea llamadas consecutivas a réplicas alternadas y muestra que la corrección no depende de la afinidad. Reemplaza la memoria oculta del proceso con un handle explícito donde el workflow necesite persistencia.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Where may replica memory still be used? Expected: as a cache of the stored record, never as the only copy required for correctness.
-- **Level 3:** How do you test that the fix holds? Expected: alternate replicas for consecutive calls and run many concurrent requests; every append must find its draft without affinity.
-- **Level 4:** What does the handle need beyond being random? Expected: binding to the authenticated principal and tenant, expiry, authorization on each use, and concurrency plus idempotency rules for appends.
-- **Level 4:** Why not carry the draft in `requestState` instead of a store? Expected: `requestState` suits a short input-required continuation; a durable draft needs shared persistence, and a client-echoed value is not storage.
+- **Nivel 3:** ¿Dónde puede usarse aún la memoria de la réplica? Esperado: como cache del registro almacenado, nunca como la única copia que la corrección requiere.
+- **Nivel 3:** ¿Cómo testeas que el arreglo sostiene? Esperado: alterna réplicas para llamadas consecutivas y corre muchas requests concurrentes; cada append debe encontrar su draft sin afinidad.
+- **Nivel 4:** ¿Qué necesita el handle besides ser aleatorio? Esperado: ligación al principal y tenant autenticados, expiración, autorización en cada uso, y reglas de concurrencia más idempotencia para los appends.
+- **Nivel 4:** ¿Por qué no llevar el draft en `requestState` en vez de un store? Esperado: `requestState` calza con una continuación input-required corta; un draft durable necesita persistencia compartida, y un valor echoado por el cliente no es storage.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Sticky routing fixed it, so ship it." Affinity breaks on restart, rollout, reschedule or failover. Correctness must not depend on which replica answers.
-- "Replicate the dictionary between the two processes." That hides protocol context in a store as a substitute for the removed session. The fix is an explicit handle and shared storage the client can name.
-- "Use `Mcp-Session-Id` to find the draft." The current revision ignores that header and never mints it.
+- "El sticky routing lo arregló, así que envíalo." La afinidad se rompe en un restart, rollout, reschedule o failover. La corrección no debe depender de qué réplica responde.
+- "Replica el diccionario entre los dos procesos." Eso esconde contexto de protocolo en un store como sustituto de la sesión removida. El arreglo es un handle explícito y storage compartido que el cliente puede nombrar.
+- "Usa `Mcp-Session-Id` para encontrar el draft." La revisión actual ignora ese header y nunca lo mintea.
 
-## Taught in
+## Enseñado en
 
-The [transports lesson](../../../phases/13-tools-and-protocols/09-mcp-transports/) traces the hidden-replica failure step by step, and the [capstone](../../../phases/19-capstone-projects/13-mcp-server-with-registry/) requires two replicas without affinity.
+La [lección de transportes](../../../phases/13-tools-and-protocols/09-mcp-transports/) traza la falla de réplica oculta paso a paso, y el [capstone](../../../phases/19-capstone-projects/13-mcp-server-with-registry/) exige dos réplicas sin afinidad.

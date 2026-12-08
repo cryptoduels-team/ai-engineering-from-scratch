@@ -1,45 +1,45 @@
-# How the block pool manages KV memory
+# Cómo el block pool maneja la memoria KV
 
-> This page explains hash-keyed blocks, eviction, and KV groups for hybrid models.
+> Esta página explica los bloques con clave de hash, la evicción, y los grupos KV para modelos híbridos.
 
-vLLM started as a paper about one idea: store the KV cache in fixed-size blocks, the way an operating system stores memory in pages. When you finish this section, you can explain how vLLM finds a block again for a repeated prefix. You can also say which block leaves first.
+vLLM empezó como un paper sobre una idea: guardar la caché KV en bloques de tamaño fijo, igual que un sistema operativo guarda memoria en páginas. Al terminar esta sección puedes explicar cómo vLLM vuelve a encontrar un bloque para un prefijo repetido. También puedes decir qué bloque sale primero.
 
-## Blocks, not one buffer for each request
+## Bloques, no un buffer por petición
 
-At startup, vLLM splits the KV cache into blocks of 16 tokens and keeps all of them in one pool. A request gets blocks one at a time as it grows. Its blocks do not need to be next to each other in memory. A small table maps the request's token positions to block numbers.
+Al arrancar, vLLM divide la caché KV en bloques de 16 tokens y los mantiene a todos en un solo pool. Una petición recibe bloques de a uno a medida que crece. Sus bloques no necesitan estar juntos en memoria. Una tabla pequeña mapea las posiciones de tokens de la petición a números de bloque.
 
-This removes the two wastes of a buffer for each request. No memory sits reserved for a length the request never reaches. No gaps form between requests of different lengths. The original paper called this PagedAttention.
+Esto elimina los dos desperdicios de un buffer por petición. Ninguna memoria queda reservada para una longitud que la petición nunca alcanza. No se forman huecos entre peticiones de distintas longitudes. El paper original llamó a esto PagedAttention.
 
-## Finding a prefix again
+## Volver a encontrar un prefijo
 
-When a block fills, vLLM computes a hash of its tokens together with the hash of the block before it. The chain means that one hash names a whole prefix, not only 16 tokens. The hash also covers other inputs that change the keys and values. These are the LoRA adapter, the images in the prompt, and an optional salt for each request.
+Cuando un bloque se llena, vLLM calcula un hash de sus tokens junto con el hash del bloque anterior. La cadena significa que un hash nombra un prefijo completo, no solo 16 tokens. El hash también cubre otras entradas que cambian las claves y los valores. Estas son el adaptador LoRA, las imágenes en el prompt, y una salt opcional por petición.
 
-A new request computes the same chain of hashes over its prompt. The engine looks each hash up in a map and stops at the first miss. Every block before the miss is a hit, and its tokens need no compute. Only full blocks are cached, so the last part of a prompt below 16 tokens is always computed.
+Una petición nueva calcula la misma cadena de hashes sobre su prompt. El engine busca cada hash en un mapa y se detiene en el primer fallo. Cada bloque antes del fallo es un acierto, y sus tokens no necesitan cómputo. Solo se guardan en caché bloques completos, así que la última parte de un prompt de menos de 16 tokens siempre se calcula.
 
-Since version 0.11, the hash is SHA-256 by default. A faster hash exists as an option, but the documentation warns that a collision could return the wrong cache entries, or leak data between tenants.
+Desde la versión 0.11, el hash es SHA-256 por defecto. Existe un hash más rápido como opción, pero la documentación advierte que una colisión podría regresar las entradas de caché equivocadas, o filtrar datos entre inquilinos.
 
 ```figure
 id: fig-8-3
 kind: structure
-title: the block pool
-claim: The KV cache is one pool of 16-token blocks that requests take in any order, mapped by a block table for each request.
-caption: Coloured blocks belong to the request of the same colour. Dashed blocks are free. From the vLLM source at v0.31.0.
+title: el block pool
+claim: La caché KV es un solo pool de bloques de 16 tokens que las peticiones toman en cualquier orden, mapeado por una tabla de bloques por petición.
+caption: Los bloques de color pertenecen a la petición del mismo color. Los bloques discontinuos están libres. Del código fuente de vLLM en v0.31.0.
 ```
 
-## Eviction
+## Evicción
 
-A block that no request uses goes to a free list, and it keeps its hash. A later request with the same prefix can still use it. When vLLM needs a new block, it takes the block at the head of the free list, which is the one unused the longest. Only then does the old content go away.
+Un bloque que ninguna petición usa pasa a una lista de libres, y conserva su hash. Una petición posterior con el mismo prefijo aún puede usarlo. Cuando vLLM necesita un bloque nuevo, toma el bloque al inicio de la lista de libres, que es el que lleva más tiempo sin usar. Solo entonces el contenido viejo desaparece.
 
-So the cache is the pool. No separate cache memory exists, and a busy server keeps fewer old prefixes than an idle one.
+Así que la caché es el pool. No existe una memoria de caché separada, y un servidor ocupado conserva menos prefijos viejos que uno inactivo.
 
-## Hybrid models get groups
+## Los modelos híbridos tienen grupos
 
-A model with sliding-window layers or state-space layers does not keep one entry for each token in every layer. The engine puts each kind of layer in its own group. Each group has its own page size and its own rule for a cache hit. A sliding-window layer, for example, needs only the blocks inside the last window. The groups share one pool. [The long-context page](#s-serve-long-contexts-and-hybrid-models) covers what this means for your settings.
+Un modelo con capas de ventana deslizante o de espacio de estados no conserva una entrada por token en cada capa. El engine pone cada tipo de capa en su propio grupo. Cada grupo tiene su propio tamaño de página y su propia regla para un acierto de caché. Una capa de ventana deslizante, por ejemplo, solo necesita los bloques dentro de la última ventana. Los grupos comparten un solo pool. [La página de contextos largos](#s-serve-long-contexts-and-hybrid-models) cubre lo que esto significa para tu configuración.
 
 ```takeaways
-- The KV cache is one pool of 16-token blocks that requests take as they grow.
-- A chain of hashes finds a repeated prefix, block by block.
-- The block unused the longest leaves first, and only when a new block is needed.
+- La caché KV es un solo pool de bloques de 16 tokens que las peticiones toman a medida que crecen.
+- Una cadena de hashes encuentra un prefijo repetido, bloque por bloque.
+- El bloque sin usar por más tiempo sale primero, y solo cuando se necesita un bloque nuevo.
 ```
 
 Sources: the vLLM source at v0.31.0 (vllm/v1/core/kv_cache_manager.py, vllm/v1/core/block_pool.py, vllm/v1/core/kv_cache_utils.py, vllm/config/cache.py), vLLM documentation at v0.31.0 (docs/design/prefix_caching.md, docs/design/hybrid_kv_cache_manager.md), the PagedAttention paper (SOSP 2023).

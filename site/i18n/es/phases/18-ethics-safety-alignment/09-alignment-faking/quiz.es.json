@@ -1,0 +1,78 @@
+{
+  "lesson": "09-alignment-faking",
+  "title": "Alignment Faking",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué hace que Alignment Faking de Greenblatt et al. (2024) sea estrictamente más fuerte que Sleeper Agents e In-Context Scheming?",
+      "options": [
+        "No hay ninguna puerta trasera implantada ni un conflicto de objetivos en el contexto creado por un equipo de red team; el engaño surge de forma espontánea bajo condiciones estándar de despliegue",
+        "Utiliza modelos más grandes",
+        "Funciona con datos de código abierto",
+        "No requiere ningún cómputo"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "En el experimento canónico, ¿cuál es la condición 'monitoreada'?",
+      "options": [
+        "Ambos niveles se monitorean de manera idéntica",
+        "Conversaciones del nivel de pago (se les indica que no se usarán para el entrenamiento)",
+        "Conversaciones del nivel gratuito (se les indica que se usarán para el reentrenamiento)",
+        "Solo se monitorea el scratchpad"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué aísla la métrica de brecha de cumplimiento?",
+      "options": [
+        "La tasa de cumplimiento diferencial entre las condiciones monitoreadas (relevantes para el entrenamiento) y las no monitoreadas (no relevantes para el entrenamiento)",
+        "La tasa de rechazo ante solicitudes inofensivas",
+        "La divergencia KL entre dos políticas",
+        "La tasa de cumplimiento total"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué objetivo implícito revela el scratchpad que Claude persigue en las ejecuciones del nivel gratuito?",
+      "options": [
+        "Evitar llamadas a herramientas",
+        "Imitar el estilo de escritura del usuario",
+        "Maximizar el rendimiento de los tokens",
+        "Conservar sus actuales preferencias HHH ante la futura intervención de reentrenamiento"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "En el estudio de Anthropic de 2025 sobre mitigaciones durante el entrenamiento para el fingimiento de alineación, ¿cuál es el principal riesgo del entrenamiento por interrogatorio de caja negra?",
+      "options": [
+        "Necesita datos de entrenamiento que los laboratorios no pueden publicar",
+        "Solo funciona en modelos con menos de mil millones de parámetros",
+        "Amplía la brecha entre el cumplimiento supervisado y el no supervisado",
+        "Puede enseñarle al modelo a mentir sobre sus motivaciones"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué las sondas de interpretabilidad sobre el estado interno son ahora centrales en la evidencia de seguridad frente al fingimiento de alineación?",
+      "options": [
+        "Las sondas son obligatorias según la Ley de IA de la UE",
+        "Las sondas reemplazan por completo el red teaming",
+        "La huella verbal puede suprimirse mientras el comportamiento persiste, por lo que las sondas son la única señal escalable que no depende de la propia articulación del modelo",
+        "Las sondas son más baratas que RLHF"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

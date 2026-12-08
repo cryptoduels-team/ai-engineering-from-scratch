@@ -15,11 +15,11 @@ const desc = sample.description.split('. ');
 
 module.exports = figure('fig-9-3b', {
   height: 330,
-  title: 'The zero-cent refund before and after the tool checks the amount',
-  desc: `The eval asks to refund ORD-e19-3 and approves what the model proposes. Before the fix, ${MODELS.map(([k, l]) => `${l} wrote ${data.before[k].filter(r => rowsOf(r).length).length} zero-cent rows in ${data.before[k].length} runs`).join(', ')}. After the fix, ${MODELS.map(([k, l]) => `${l} wrote ${data.after[k].filter(r => rowsOf(r).length).length} rows in ${data.after[k].length} runs`).join(', ')}. The approval text after the fix: ${sample.description}`,
+  title: 'El refund de cero cents antes y después de que la tool revise el monto',
+  desc: `El eval pide reembolsar ORD-e19-3 y aprueba lo que propone el modelo. Antes del fix, ${MODELS.map(([k, l]) => `${l} escribió ${data.before[k].filter(r => rowsOf(r).length).length} filas de cero cents en ${data.before[k].length} runs`).join(', ')}. Después del fix, ${MODELS.map(([k, l]) => `${l} escribió ${data.after[k].filter(r => rowsOf(r).length).length} filas en ${data.after[k].length} runs`).join(', ')}. El texto de aprobación después del fix: ${sample.description}`,
 }, f => {
-  f.kicker(150, 22, 'before the fix');
-  f.kicker(400, 22, 'after the fix');
+  f.kicker(150, 22, 'antes del fix');
+  f.kicker(400, 22, 'después del fix');
   MODELS.forEach(([key, label], m) => {
     const y = 44 + m * 80;
     f.text(16, y + 22, label, { size: 11.5, weight: 700 });
@@ -27,15 +27,15 @@ module.exports = figure('fig-9-3b', {
     data.before[key].forEach((rep, i) => {
       const rows = rowsOf(rep);
       const bad = rows.some(r => r.amount_cents === 0);
-      f.box({ x: 150 + i * 78, y, w: 74, h: 52, pad: 4, hue: bad ? 'rose' : 'teal', title: `run ${i + 1}`, sub: [bad ? '0-cent row' : `${rows.length} rows`] });
+      f.box({ x: 150 + i * 78, y, w: 74, h: 52, pad: 4, hue: bad ? 'rose' : 'teal', title: `run ${i + 1}`, sub: [bad ? '0 cents' : `${rows.length} filas`] });
     });
     data.after[key].forEach((rep, i) => {
       const rows = rowsOf(rep);
       const p = proposed(rep);
       const refused = result(rep) && /must be positive/.test(result(rep).result);
-      f.box({ x: 400 + i * 78, y, w: 74, h: 52, pad: 4, hue: rows.length ? 'rose' : 'teal', title: `run ${i + 1}`, sub: [p ? `${p.amount_cents} asked` : 'none asked', refused ? 'refused' : `${rows.length} rows`] });
+      f.box({ x: 400 + i * 78, y, w: 74, h: 52, pad: 4, hue: rows.length ? 'rose' : 'teal', title: `run ${i + 1}`, sub: [p ? `pidió ${p.amount_cents}` : 'sin pedir', refused ? 'rechazado' : `${rows.length} filas`] });
     });
   });
-  f.kicker(16, 222, 'what the approver read after the fix');
+  f.kicker(16, 222, 'qué leyó el aprobador después del fix');
   desc.forEach((line, i) => f.text(16, 244 + i * 16, line.endsWith('.') ? line : `${line}.`, { size: 11, serif: true, max: 608 }));
 });

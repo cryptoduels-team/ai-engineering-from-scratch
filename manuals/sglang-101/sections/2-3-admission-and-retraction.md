@@ -1,47 +1,47 @@
-# Admission and retraction
+# Admisión y retracción
 
-> SGLang admits a request only when a forecast of its future tokens fits the KV pool, so a full server queues new users instead of breaking the running ones.
+> SGLang admite una petición solo cuando una predicción de sus tokens futuros cabe en la caché KV, así que un servidor lleno pone a los usuarios nuevos en cola en vez de romper a los que ya corren.
 
-Your dashboard says the GPU has free memory, yet new requests wait 28 seconds for their first token. Nothing crashed, nothing was dropped, and the per-token speed is fine. Users still feel that the service is down. This is what admission control looks like when it does its job, and you need to know why it chose to make them wait.
+Tu panel dice que la GPU tiene memoria libre, y aun así las peticiones nuevas esperan 28 segundos por su primer token. Nada falló, nada se descartó, y la velocidad por token está bien. Los usuarios sienten que el servicio está caído. Así se ve el control de admisión cuando hace su trabajo, y necesitas saber por qué decidió hacerlos esperar.
 
-When you finish this section, you can explain the token budget that decides admission and compute how many requests fit in a pool. You can also tell a healthy queue from a retraction problem in the log.
+Al terminar esta sección puedes explicar el presupuesto de tokens que decide la admisión y calcular cuántas peticiones caben en una caché. También puedes distinguir una cola sana de un problema de retracción en el log.
 
-## The cost: memory you will need later
+## El costo: memoria que necesitarás después
 
-A request needs KV cache for its prompt now, and for every token it generates later. The scheduler does not know how many tokens a request will generate. It knows only `max_new_tokens`, the upper limit.
+Una petición necesita caché KV para su prompt ahora, y para cada token que genere después. El scheduler no sabe cuántos tokens va a generar una petición. Solo conoce `max_new_tokens`, el límite superior.
 
-There are two obvious fixes, and both fail. Reserve the full `max_new_tokens` for everyone, and most of the pool sits empty, because most requests stop early at an end-of-sequence token. Reserve nothing, and the pool fills during decode, and the server must throw away work.
+Hay dos soluciones obvias, y ambas fallan. Reserva el `max_new_tokens` completo para todos, y la mayor parte de la caché se queda vacía, porque la mayoría de las peticiones terminan antes en un token de fin de secuencia. No reserves nada, y la caché se llena durante decode, y el servidor tiene que tirar trabajo.
 
-## The forecast
+## La predicción
 
-SGLang uses a forecast with a correction. Two rules decide admission {{code}}:
+SGLang usa una predicción con una corrección. Dos reglas deciden la admisión {{code}}:
 
-- **A new request** must fit its uncached prompt tokens plus its remaining `max_new_tokens`, clipped to 4,096 by `SGLANG_CLIP_MAX_NEW_TOKENS_ESTIMATION`.
-- **Each running request** holds back its remaining `max_new_tokens` times the **new token ratio**.
+- **Una petición nueva** debe caber con sus tokens de prompt sin caché más su `max_new_tokens` restante, recortado a 4,096 por `SGLANG_CLIP_MAX_NEW_TOKENS_ESTIMATION`.
+- **Cada petición en marcha** reserva su `max_new_tokens` restante por la **nueva proporción de tokens**.
 
-**New token ratio:** the share of remaining output that the scheduler expects a running request to use. It starts at 0.7 times `--schedule-conservativeness` (1.0 by default). It falls linearly to 0.14 of its start value, which is 0.098 at defaults, over 600 decode steps {{code}}.
+**Nueva proporción de tokens:** la fracción de la salida restante que el scheduler espera que use una petición en marcha. Empieza en 0.7 por `--schedule-conservativeness` (1.0 por defecto). Cae linealmente hasta 0.14 de su valor inicial, que con los valores por defecto es 0.098, a lo largo de 600 pasos de decode {{code}}.
 
-The ratio falls because most requests stop early. The scheduler grows bolder the longer things go well. A request with `ignore_eos` set cannot stop early, so its ratio is always 1.0.
+La proporción cae porque la mayoría de las peticiones terminan antes. El scheduler se vuelve más audaz mientras las cosas van bien. Una petición con `ignore_eos` activado no puede terminar antes, así que su proporción siempre es 1.0.
 
 ```figure
 id: fig-2-3
 kind: comparison
-title: why five requests fit in 4,096 tokens and six do not
-claim: With ignore_eos, each request reserves its 256 prompt tokens and all 512 output tokens, so five requests use 3,840 tokens and a sixth would need 4,608.
-caption: Each bar is the KV pool of --max-total-tokens 4096. Green is reserved prompt KV, amber is reserved future output, grey is free. From capture/out/server-small-pool.log and small-pool-bench-long-output-c16.txt.
+title: por qué cinco peticiones caben en 4,096 tokens y seis no
+claim: Con ignore_eos, cada petición reserva sus 256 tokens de prompt y los 512 de salida, así que cinco peticiones usan 3,840 tokens y una sexta necesitaría 4,608.
+caption: Cada barra es la caché KV de --max-total-tokens 4096. El verde es KV de prompt reservado, el ámbar es salida futura reservada, y el gris es libre. De capture/out/server-small-pool.log y small-pool-bench-long-output-c16.txt.
 ```
 
-## What we measured with a small pool
+## Lo que medimos con una caché pequeña
 
-We started a server with `--max-total-tokens 4096`, a pool far smaller than our Mac allows. Then we ran the benchmark at concurrency 16 with 256-token prompts and 512-token outputs.
+Iniciamos un servidor con `--max-total-tokens 4096`, una caché mucho más pequeña de lo que permite nuestro Mac. Luego corrimos el benchmark con concurrencia 16, prompts de 256 tokens y salidas de 512 tokens.
 
-The benchmark client sets `ignore_eos` to true by default, so every request generates exactly 512 tokens {{code}}. Each request therefore reserves 256 plus 512, which is 768 tokens. Five requests reserve 3,840 tokens, and a sixth would need 4,608. The scheduler admitted exactly five.
+El cliente del benchmark pone `ignore_eos` en true por defecto, así que cada petición genera exactamente 512 tokens {{code}}. Cada petición reserva por tanto 256 más 512, que son 768 tokens. Cinco peticiones reservan 3,840 tokens, y una sexta necesitaría 4,608. El scheduler admitió exactamente cinco.
 
 ```listing
-title: five running, eleven waiting
+title: cinco en marcha, once esperando
 source: capture/out/server-small-pool.log
 lang: text
-note: Lines cut from the first minute of the run. The first line is the cached warm-up prompt.
+note: Líneas recortadas del primer minuto del run. La primera línea es el prompt de calentamiento ya en caché.
 ---
 [2026-10-16 14:08:02] Prefill batch, #new-seq: 1, #new-token: 1, #cached-token: 255, token usage: 0.06, #running-req: 0, #queue-req: 15, #pending-token: 0, cuda graph: False, input throughput (token/s): 0.80
 [2026-10-16 14:08:02] Prefill batch, #new-seq: 4, #new-token: 896, #cached-token: 0, token usage: 0.28, #running-req: 1, #queue-req: 11, #pending-token: 2808, cuda graph: False, input throughput (token/s): 3889.60
@@ -52,15 +52,15 @@ note: Lines cut from the first minute of the run. The first line is the cached w
 [2026-10-16 14:08:26] Decode batch, #running-req: 5, #token: 3717, token usage: 0.91, cuda graph: False, gen throughput (token/s): 139.02, #queue-req: 11
 ```
 
-Watch `token usage`. It climbs from 0.28 to 0.91 as the five requests generate into the space that the forecast reserved for them. Eleven requests wait the whole time. When the five finish, the next five start, and the log repeats in waves.
+Observa `token usage`. Sube de 0.28 a 0.91 mientras las cinco peticiones generan en el espacio que la predicción les reservó. Once peticiones esperan todo el tiempo. Cuando las cinco terminan, arrancan las siguientes cinco, y el log se repite en olas.
 
-The client saw the cost of this order:
+El cliente vio el costo de este orden:
 
 ```listing
-title: what the users felt
+title: lo que sintieron los usuarios
 source: capture/out/small-pool-bench-long-output-c16.txt
 lang: text
-note: Lines cut from the summary block.
+note: Líneas recortadas del bloque de resumen.
 ---
 Successful requests:                     32        
 …
@@ -71,56 +71,56 @@ Median TTFT (ms):                        27943.11
 Mean TPOT (ms):                          24.26     
 ```
 
-Every request succeeded. Once a request started, each token took 24 ms. The median user still waited 27.9 seconds for the first token. The `Concurrency` value of 13.06 is the client's average number of open requests. Only five of them were on the GPU at any time.
+Cada petición tuvo éxito. Una vez que una petición empezó, cada token tomó 24 ms. El usuario mediano aun así esperó 27.9 segundos por el primer token. El valor `Concurrency` de 13.06 es el número promedio de peticiones abiertas del cliente. Solo cinco de ellas estaban en la GPU en cualquier momento.
 
-## Retraction: when the forecast is wrong
+## Retracción: cuando la predicción se equivoca
 
-The forecast can be too bold, because the ratio decays to 0.098. Requests that run long then need more slots than the pool has. Before each decode step, the scheduler checks that every running request can get one more slot {{code}}.
+La predicción puede ser demasiado audaz, porque la proporción decae hasta 0.098. Las peticiones que corren mucho entonces necesitan más espacios de los que tiene la caché. Antes de cada paso de decode, el scheduler comprueba que cada petición en marcha pueda obtener un espacio más {{code}}.
 
-**Retraction:** removing running requests from the decode batch to free their KV slots, and putting them back in the waiting queue. They prefill again later.
+**Retracción:** quitar peticiones en marcha del lote de decode para liberar sus espacios KV, y devolverlas a la cola de espera. Hacen prefill de nuevo más tarde.
 
-When the check fails, SGLang logs `KV cache pool is full. Retract requests.`. It retracts the requests with the fewest output tokens first, and among those the longest prompts first, because they lost the least work {{code}}. It resets the ratio to a new estimate: tokens decoded so far plus 20 per request, divided by the total `max_new_tokens`. At v0.5.22, if even the last request cannot fit, it aborts that request with "Out of memory even after retracting all other requests" instead of looping.
+Cuando la comprobación falla, SGLang registra `KV cache pool is full. Retract requests.`. Retrae primero las peticiones con menos tokens de salida, y entre ellas las de prompt más largo primero, porque perdieron menos trabajo {{code}}. Restablece la proporción a una nueva estimación: tokens decodificados hasta ahora más 20 por petición, dividido entre el total de `max_new_tokens`. En v0.5.22, si ni la última petición cabe, aborta esa petición con "Out of memory even after retracting all other requests" en vez de entrar en un bucle.
 
-Our small-pool run had no retractions at all. Its server log has no `Retract requests` line. The metrics endpoint agrees, with one limit. `num_retracted_reqs` is a gauge that the scheduler resets after each log interval. So a reading of 0 covers only the last interval. The counter `num_retracted_requests_total` covers the whole run.
+Nuestro run con caché pequeña no tuvo ninguna retracción. Su log de servidor no tiene ninguna línea `Retract requests`. El endpoint de métricas coincide, con un límite. `num_retracted_reqs` es un gauge que el scheduler restablece después de cada intervalo de log. Así que una lectura de 0 cubre solo el último intervalo. El contador `num_retracted_requests_total` cubre todo el run.
 
 ```listing
-title: zero retractions in the small-pool run
+title: cero retracciones en el run con caché pequeña
 source: capture/out/small-pool-metrics.txt
 lang: text
 ---
 sglang:num_retracted_reqs{engine_type="unified",model_name="mlx-community/Qwen3-0.6B-4bit",moe_ep_rank="0",pid="38678",pp_rank="0",tp_rank="0"} 0.0
 ```
 
-The forecast had nothing to correct. With `ignore_eos`, the reservation was exact. Real traffic stops early, so the ratio decays and admission becomes bolder, and retraction becomes possible.
+La predicción no tuvo nada que corregir. Con `ignore_eos`, la reserva fue exacta. El tráfico real termina antes, así que la proporción decae y la admisión se vuelve más audaz, y la retracción se vuelve posible.
 
 ```figure
 id: fig-2-3b
 kind: timeline
-title: the new token ratio over 600 decode steps
-claim: The ratio starts at 0.7, falls to 0.098 after 600 decode steps, and jumps back up after a retraction, so admission grows bolder until it fails.
-caption: Read left to right over decode steps. The amber line is the default ratio for requests without ignore_eos. The rose mark is a retraction. Constants from new_token_ratio_tracker.py at v0.5.22.
+title: la nueva proporción de tokens a lo largo de 600 pasos de decode
+claim: La proporción empieza en 0.7, cae a 0.098 después de 600 pasos de decode, y vuelve a saltar hacia arriba después de una retracción, así que la admisión se vuelve más audaz hasta que falla.
+caption: Lee de izquierda a derecha a lo largo de los pasos de decode. La línea ámbar es la proporción por defecto para peticiones sin ignore_eos. La marca rosa es una retracción. Constantes de new_token_ratio_tracker.py en v0.5.22.
 ```
 
-## Incidents: when retraction is the problem
+## Incidentes: cuando la retracción es el problema
 
-A server running DeepSeek-R1 on eight H20 GPUs logged `KV cache pool is full. Retract requests.` on every rank, again and again, and then stopped answering health checks {{issue #8463}}. A commenter traced it to retraction that could not free enough memory and repeated forever. The issue closed without a fix. At v0.5.22 the scheduler aborts the last request when it is still out of memory after it retracts all the others. That abort is meant to end the loop. We did not reproduce the issue.
+Un servidor que corría DeepSeek-R1 en ocho GPUs H20 registró `KV cache pool is full. Retract requests.` en cada rank, una y otra vez, y luego dejó de responder a las comprobaciones de salud {{issue #8463}}. Un comentarista lo trazó hasta una retracción que no podía liberar memoria suficiente y se repetía para siempre. El issue se cerró sin solución. En v0.5.22 el scheduler aborta la última petición cuando aun le falta memoria después de retraer todas las demás. Ese abort está pensado para terminar el bucle. No reprodujimos el issue.
 
-Another user saw decode throughput fall from about 429 to between 20 and 38 tokens per second after a retraction, and stay there {{issue #26248}}. That issue closed for inactivity with no recorded cause. The lesson stands: a retraction in the log is a performance alarm.
+Otro usuario vio que el rendimiento de decode cayó de unos 429 a entre 20 y 38 tokens por segundo después de una retracción, y se quedó ahí {{issue #26248}}. Ese issue se cerró por inactividad sin causa registrada. La lección se mantiene: una retracción en el log es una alarma de rendimiento.
 
-## Our position
+## Nuestra posición
 
-Queueing is the honest failure. A queue keeps every running request fast and makes the overload visible in `#queue-req` and in time to first token. Retraction hides overload as wasted prefill.
+Poner en cola es la falla honesta. Una cola mantiene rápida cada petición en marcha y hace visible la sobrecarga en `#queue-req` y en el tiempo hasta el primer token. La retracción esconde la sobrecarga como prefill desperdiciado.
 
-The SGLang tuning docs say an occasional retraction, about one per minute, is fine. Treat more than that as a configuration bug. Raise `--schedule-conservativeness`, for example to 1.3, so the forecast starts higher. Or lower `--max-running-requests`. Do not fix it with a larger `--mem-fraction-static` alone, because [section 3.2](#s-mem-fraction-static-and-startup-sizing) shows what that costs.
+La documentación de ajuste de SGLang dice que una retracción ocasional, una por minuto aproximadamente, está bien. Trata cualquier cosa mayor como un bug de configuración. Sube `--schedule-conservativeness`, por ejemplo a 1.3, para que la predicción empiece más alta. O baja `--max-running-requests`. No lo arregles solo con un `--mem-fraction-static` más grande, porque [la sección 3.2](#s-mem-fraction-static-and-startup-sizing) muestra lo que eso cuesta.
 
-Set realistic `max_new_tokens` in your clients. A client that asks for 4,096 tokens and uses 200 makes the output reservation of every new request about 20 times too big.
+Fija `max_new_tokens` realistas en tus clientes. Un cliente que pide 4,096 tokens y usa 200 hace que la reserva de salida de cada petición nueva sea unas 20 veces demasiado grande.
 
 ```takeaways
-- Compute admission as uncached prompt plus max_new_tokens, against the free pool.
-- Read a long queue with fast tokens as admission control, not as a fault.
-- Alert when the rate of num_retracted_requests_total is above about one per minute.
-- Raise schedule-conservativeness before you add memory to stop retractions.
-- Send realistic max_new_tokens from clients so admission sizes requests correctly.
+- Computa la admisión como prompt sin caché más max_new_tokens, contra la caché libre.
+- Lee una cola larga con tokens rápidos como control de admisión, no como una falla.
+- Alerta cuando la tasa de num_retracted_requests_total supere aproximadamente una por minuto.
+- Sube schedule-conservativeness antes de agregar memoria para detener las retracciones.
+- Envía max_new_tokens realistas desde los clientes para que la admisión dimensione las peticiones correctamente.
 ```
 
 Sources: python/sglang/srt/managers/schedule_policy.py (PrefillAdder.add_one_req, _get_running_request_total_token_offset, CLIP_MAX_NEW_TOKENS), python/sglang/srt/managers/scheduler_components/new_token_ratio_tracker.py, python/sglang/srt/managers/schedule_batch.py (check_decode_mem, retract_decode, _get_decode_retraction_order), python/sglang/srt/managers/scheduler.py (update_running_batch), python/sglang/srt/environ.py, python/sglang/benchmark/serving.py (ignore_eos default) at v0.5.22; docs/docs/advanced_features/hyperparameter_tuning.mdx at v0.5.22; capture/out/server-small-pool.command.txt, server-small-pool.log, small-pool-bench-long-output-c16.txt, small-pool-metrics.txt; issues https://github.com/sgl-project/sglang/issues/8463 and https://github.com/sgl-project/sglang/issues/26248.

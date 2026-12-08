@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué debería identificar un arquitecto antes de seleccionar una topología multiagente?",
+      "options": [
+        "La ventana de contexto más grande disponible entre los modelos candidatos y los documentos que podrían llenarla",
+        "El número máximo de agentes que el runtime puede agendar dentro del sobre de latencia y coste esperado",
+        "La decisión, la evidencia, la consecuencia, la autoridad, las dependencias y el comportamiento ante el fallo del trabajo",
+        "El framework preferido y sus primitivas de orquestación predeterminadas"
+      ],
+      "correct": 2,
+      "explanation": "La topología sigue al trabajo y a sus fronteras. La preferencia por funcionalidades no puede sustituir los requisitos, los prerrequisitos o el análisis de riesgo."
+    },
+    {
+      "stage": "check",
+      "question": "Un investigador de soporte y un analista de casos son independientes, pero la redacción depende de ambos. ¿Qué estructura encaja?",
+      "options": [
+        "Ejecutar las tres tareas en paralelo y dejar que el borrador se revise a sí mismo cada vez que termina un análisis",
+        "Dar a cada rol la misma herramienta con capacidad de escritura para que resuelvan entradas faltantes sin demoras de orquestación",
+        "Permitir al rol de redacción que emita un reembolso inmediatamente cuando cualquiera de los análisis indique daño al cliente",
+        "Expandir los dos análisis independientes, validar ambos resultados y luego redactar a partir de sus salidas aceptadas"
+      ],
+      "correct": 3,
+      "explanation": "Las dos primeras tareas pueden ejecutarse en paralelo, mientras que los prerrequisitos deterministas deberían bloquear la redacción hasta que ambos resultados estén completos o sean parciales explícitamente."
+    },
+    {
+      "stage": "check",
+      "question": "Un JSON válido contiene un valor no respaldado por su fuente citada. ¿Qué puerta de arquitectura falló?",
+      "options": [
+        "La validación de procedencia después de que la respuesta pase la validación estructural de schema",
+        "El presupuesto de contexto, porque el detalle de fuente ausente indica una ventana de evidencia insuficiente",
+        "La autorización de herramientas, porque la recuperación devolvió evidencia insuficiente",
+        "La validación de schema, porque la estructura debería probar que la evidencia citada implica cada valor"
+      ],
+      "correct": 0,
+      "explanation": "La validez estructural pasó, pero la fuente no respalda el valor. La capa de procedencia debe rechazarlo o escalarlo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué debería CI comenzar desde un checkout limpio en lugar de una sesión de desarrollador reanudada?",
+      "options": [
+        "CI debería evitar las herramientas por completo porque cualquier resultado de herramienta hace que la build dependa de estado fuera del repositorio versionado",
+        "El estado del repositorio y la configuración declarados son reproducibles y evitan supuestos conversacionales o locales ocultos",
+        "Un checkout limpio hace que el comportamiento del modelo sea determinista y elimina la necesidad de casos de evaluación adversarios",
+        "Una sesión reanudada no puede acceder a archivos del repositorio después de su primer turno, por lo que las comprobaciones posteriores se ejecutarían sin contexto de implementación"
+      ],
+      "correct": 1,
+      "explanation": "Un entorno limpio y declarado apoya hallazgos reproducibles e impide que el estado interactivo controle la puerta de forma silenciosa."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la forma más sólida de adaptar una arquitectura a una nueva lente de escenario?",
+      "options": [
+        "Copiar la topología de componentes y la colocación de controles sin cambios y luego renombrar solo las entidades específicas del escenario",
+        "Eliminar las pruebas de fallo que codifican el escenario original, porque retenerlas impediría que la arquitectura se transfiera limpiamente",
+        "Documentar los deltas de fuente, autoridad, herramientas, configuración, validación y contexto mientras se conservan las invariantes aplicables",
+        "Aumentar el número de agentes especialistas para que cada diferencia de escenario recién descubierta reciba un rol de razonamiento independiente"
+      ],
+      "correct": 2,
+      "explanation": "La transferencia entre escenarios requiere puntos de variación explícitos. Algunos controles cambian, mientras que la procedencia, los errores, la autoridad acotada y la verificación generalmente permanecen."
+    },
+    {
+      "stage": "post",
+      "question": "Un diseño contiene muchas funcionalidades de Claude pero ningún control para un conflicto de política nombrado. ¿Cómo debería juzgarse?",
+      "options": [
+        "Listo en cuanto la validación de schema pase para cada salida, con independencia de conflictos de política sin resolver",
+        "Listo si el modelo elegido tiene suficiente contexto para incluir toda la política y cada fuente potencialmente en conflicto",
+        "Sofisticado porque combinar más funcionalidades de producto aumenta el número de fronteras disponibles para absorber fallos de política",
+        "Incompleto porque la densidad de funcionalidades no cierra ni controla la ruta de fallo del conflicto de política nombrado"
+      ],
+      "correct": 3,
+      "explanation": "La calidad de arquitectura se mide por si las fronteras resisten ante los fallos del escenario, no por el número de productos o componentes usados."
+    }
+  ]
+}

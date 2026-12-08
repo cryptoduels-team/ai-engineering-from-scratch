@@ -16,58 +16,58 @@ related: [multi-agent/two-agents-hand-off-forever, multi-agent/four-primitives-f
 updated: 2026-11-03
 ---
 
-Four agents, a coder, a reviewer, a tester and a researcher, share one conversation. You must decide how the next speaker is chosen on each turn. The options on the table are a fixed rotation, a model that reads the recent messages and picks, and letting the current agent name its successor. Compare them and say what you would ship with each.
+Cuatro agents, un coder, un reviewer, un tester y un researcher, comparten una conversación. Debes decidir cómo se escoge al siguiente speaker en cada turno. Las opciones sobre la mesa son una rotación fija, un modelo que lee los mensajes recientes y escoge, y dejar que el agent actual nombre a su sucesor. Compáralos y di con cuál te enviarías cada uno.
 
-## Short answer
+## Respuesta corta
 
-A fixed rotation is deterministic and cheap, and it gives the coder the turn when the topic is a legal question. A model selector is context-aware, and it costs one extra model call per turn, picks differently on identical input, and tends to favor one agent. A handoff by the current agent keeps the routing in the prompts with no external manager, and it is the pattern that loops when two prompts disagree. Most production chats use a selector with fallback rules, a round cap, a termination signal and a log of every selection.
+Una rotación fija es determinista y barata, y le da el turno al coder cuando el tema es una pregunta legal. Un selector por modelo es consciente del contexto, y cuesta una llamada a modelo extra por turno, escoge distinto con input idéntico, y tiende a favorecer a un agent. Un handoff por el agent actual mantiene el routing en los prompts sin manager externo, y es el patrón que loopea cuando dos prompts discrepan. La mayoría de los chats en producción usa un selector con reglas de fallback, un tope de rondas, una señal de terminación y un log de cada selección.
 
-## Full answer
+## Respuesta completa
 
-### The three selectors
+### Los tres selectores
 
-| Selector | Strength | Weakness |
+| Selector | Fortaleza | Debilidad |
 |---|---|---|
-| Round-robin | Deterministic, no extra calls, scales linearly in agents | Ignores context, so the wrong agent gets the turn |
-| Model-selected | Reads the pool and picks the best next speaker | One extra call per turn, inconsistent across runs, and it can favor a hot speaker |
-| Current agent hands off | No manager, routing lives in each prompt | Two prompts can form a cycle, and an injected message can force a handoff |
+| Round-robin | Determinista, sin llamadas extra, escala linealmente en agents | Ignora el contexto, así que el agent equivocado recibe el turno |
+| Seleccionado por modelo | Lee el pool y escoge al mejor siguiente speaker | Una llamada extra por turno, inconsistente entre corridas, y puede favorecer a un speaker caliente |
+| El agent actual hace handoff | Sin manager, el routing vive en cada prompt | Dos prompts pueden formar un ciclo, y un mensaje inyectado puede forzar un handoff |
 
-### Who decides, and where
+### Quién decide, y dónde
 
-The difference between the second and the third is where the decision lives. In a group chat the selector sits outside the agents and reads the shared pool. In the handoff pattern the active agent decides by calling a tool that returns the next agent. A manager outside can see an alternation between two agents and break it. An agent inside the loop cannot.
+La diferencia entre el segundo y el tercero es dónde vive la decisión. En un group chat el selector está fuera de los agents y lee el pool compartido. En el patrón de handoff el agent activo decide llamando una tool que devuelve al siguiente agent. Un manager afuera puede ver una alternancia entre dos agents y romperla. Un agent dentro del loop no puede.
 
-### What goes wrong in a group chat
+### Qué se tuerce en un group chat
 
-- **Nondeterminism.** The same pool gives different next speakers on different runs, which hurts audit and replay.
-- **Deference cascades.** Agents follow whoever spoke most confidently, so the prompts must say when to disagree.
-- **Context growth.** Every agent reads every message, and after about 10 turns the pool is large, so give each agent a scoped view.
-- **One agent dominates.** The selector keeps picking the agent whose specialty matches the recent messages, so track turns per agent and alert on imbalance.
+- **Indeterminismo.** El mismo pool da distintos siguientes speakers en distintas corridas, lo cual daña la auditoría y el replay.
+- **Cascadas de deferencia.** Los agents siguen a quien habló con más confianza, así que los prompts deben decir cuándo discrepar.
+- **Crecimiento de contexto.** Cada agent lee cada mensaje, y tras unos 10 turnos el pool es grande, así que dale a cada agent una vista con scope.
+- **Un agent domina.** El selector sigue escogiendo al agent cuya especialidad calza con los mensajes recientes, así que rastrea turnos por agent y alerta sobre desbalance.
 
-### What to ship
+### Qué enviar
 
-1. A round cap, 10 to 20 for a typical task.
-2. A termination signal: a sentinel token from an agent, or a verifier that checks the goal each turn.
-3. A speaker-balance metric, with an alert when one agent takes too many turns.
-4. A custom selector that combines the model's pick with rules such as "the tester speaks after the coder".
-5. A log of the selector's input and its choice, because without it a wrong selection cannot be debugged.
+1. Un tope de rondas, 10 a 20 para una tarea típica.
+2. Una señal de terminación: un token centinela de un agent, o un verifier que comprueba el objetivo cada turno.
+3. Una métrica de balance de speakers, con una alerta cuando un agent toma demasiados turnos.
+4. Un selector custom que combine la elección del modelo con reglas como "el tester habla después del coder".
+5. Un log del input del selector y su elección, porque sin eso una selección equivocada no se puede debuggear.
 
-### When each one fits
+### Cuándo encaja cada uno
 
-A fixed rotation fits a staged pipeline where the order is known. A model selector fits an exploratory conversation where the flow is not a graph. Handoffs fit triage, where a front agent routes a user to one specialist and the conversation is short.
+Una rotación fija le calza a una pipeline por etapas donde el orden se conoce. Un selector por modelo le calza a una conversación exploratoria donde el flow no es un grafo. Los handoffs le calzan al triage, donde un agent de frente enruta a un usuario a un especialista y la conversación es corta.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why does the model selector need a log of its input as well as its output? Expected: the choice depends on what the selector saw, and without the input a reviewer cannot tell whether the pick was wrong or the pool was.
-- **Level 2:** What does a verifier-based termination add over a sentinel token? Expected: the chat stops when a check passes, not when an agent claims it is done, which removes early termination by a confident agent.
-- **Level 3:** Which of the three makes prompt injection worse, and why? Expected: the handoff pattern, because the deciding tool call is made by the agent that just read the injected text, while an external selector can apply rules the agents do not control.
-- **Level 3:** How does a custom selector fix the hot-speaker problem without losing context awareness? Expected: let the model propose, then apply a rule that caps consecutive turns per agent and forces the verifier or a quiet agent in.
+- **Nivel 2:** ¿Por qué el selector por modelo necesita un log de su input además de su output? Esperado: la elección depende de lo que vio el selector, y sin el input un revisor no puede decir si la elección fue equivocada o lo estaba el pool.
+- **Nivel 2:** ¿Qué agrega una terminación por verifier sobre un token centinela? Esperado: el chat se detiene cuando pasa una revisión, no cuando un agent reclama que terminó, lo cual quita la terminación temprana por un agent confiado.
+- **Nivel 3:** ¿Cuál de los tres empeora la inyección de prompt, y por qué? Esperado: el patrón de handoff, porque la llamada a tool que decide la hace el agent que acaba de leer el texto inyectado, mientras que un selector externo puede aplicar reglas que los agents no controlan.
+- **Nivel 3:** ¿Cómo arregla un selector custom el problema del speaker caliente sin perder conciencia de contexto? Esperado: deja que el modelo proponga, luego aplica una regla que tope turnos consecutivos por agent y mete a la fuerza al verifier o a un agent en silencio.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Use the model selector, because it understands the conversation." It also adds a call per turn, picks inconsistently, and favors one agent unless rules and a balance metric constrain it.
-- "Round-robin is fair, so it is safe." Fair turns are not useful turns, and a coder speaking on a legal question wastes a round and adds noise to the pool.
-- "Let the agents decide among themselves." That is the handoff pattern, and it is the one that forms cycles and that an injected message can steer.
+- "Usa el selector por modelo, porque entiende la conversación." También agrega una llamada por turno, escoge de forma inconsistente, y favorece a un agent salvo que reglas y una métrica de balance lo constraint.
+- "Round-robin es justo, así que es seguro." Turnos justos no son turnos útiles, y un coder hablando de una pregunta legal desperdicia una ronda y agrega ruido al pool.
+- "Deja que los agents decidan entre ellos." Ese es el patrón de handoff, y es el que forma ciclos y el que un mensaje inyectado puede direccionar.
 
-## Taught in
+## Enseñado en
 
-The [group chat lesson](../../../phases/16-multi-agent-and-swarms/10-group-chat-speaker-selection/) builds the three selectors and the termination rules, and the [handoffs and routines lesson](../../../phases/16-multi-agent-and-swarms/11-handoffs-and-routines/) contrasts the manager's decision with the agent's.
+La [lección de group chat](../../../phases/16-multi-agent-and-swarms/10-group-chat-speaker-selection/) construye los tres selectores y las reglas de terminación, y la [lección de handoffs y routines](../../../phases/16-multi-agent-and-swarms/11-handoffs-and-routines/) contrapone la decisión del manager con la del agent.

@@ -1,0 +1,90 @@
+{
+  "lesson": "29-production-runtimes",
+  "title": "Production Runtimes: Queue, Event, Cron",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son las seis formas de runtime que lista la lección?",
+      "options": [
+        "Map, filter, reduce, fold, scan, group",
+        "Request-response, streaming, ejecución durable, basada en colas, orientada a eventos, programada",
+        "REST, gRPC, GraphQL, WebSocket, SSE, MQTT",
+        "Read, write, exec, fork, exit, wait"
+      ],
+      "correct": 1,
+      "explanation": "Estas son las seis formas de runtime; elige una forma antes de elegir un framework."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuándo es una mala opción request-response?",
+      "options": [
+        "En servicios internos",
+        "Cuando la tarea tarda más de unos 30 segundos y los usuarios cuelgan mientras los workers se acumulan",
+        "En APIs REST",
+        "En una clasificación de 1 segundo"
+      ],
+      "correct": 1,
+      "explanation": "HTTP sincrónico solo es viable para tareas cortas; las tareas largas necesitan formas de cola, durable o de eventos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la propiedad central de la ejecución durable?",
+      "options": [
+        "Menor costo de tokens",
+        "Inferencia más rápida",
+        "Soporte nativo de voz",
+        "El estado se guarda en un checkpoint después de cada paso, para que el runtime pueda reanudar desde el último paso exitoso en caso de fallo"
+      ],
+      "correct": 3,
+      "explanation": "El checkpoint-and-resume es el diferenciador; LangGraph es la referencia de la lección."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué observación de Anthropic justifica los runtimes basados en colas para agentes de largo horizonte?",
+      "options": [
+        "Las tareas deben ejecutarse de forma sincrónica",
+        "Las tareas siempre se completan en 5 segundos",
+        "Anuncio de computer use: decenas o cientos de pasos por tarea es normal",
+        "Cron lo resuelve todo"
+      ],
+      "correct": 2,
+      "explanation": "Anthropic señaló que decenas o cientos de pasos por tarea es normal; esa carga de trabajo necesita colas o runtimes durables."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué quiere decir la lección con que 'la observabilidad es un muro portante'?",
+      "options": [
+        "Los proveedores la exigen para la facturación",
+        "Los logs son bonitos",
+        "El disco se llena",
+        "Sin spans de OTel GenAI y un backend de Langfuse/Phoenix/Opik no puedes depurar un agente de varios pasos que falló en el paso 40"
+      ],
+      "correct": 3,
+      "explanation": "La observabilidad no es opcional en los agentes de varios pasos; es la diferencia entre depurar y volver a ejecutar todo desde cero."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué los workers de cola deben tener una dead-letter queue (DLQ)?",
+      "options": [
+        "La DLQ hace que los trabajos sean más rápidos",
+        "Sin DLQ, los trabajos fallidos desaparecen en silencio",
+        "La DLQ está cifrada",
+        "La DLQ la exige AWS"
+      ],
+      "correct": 1,
+      "explanation": "Los trabajos fallidos sin DLQ desaparecen; la DLQ es el estacionamiento de los trabajos fallidos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Con qué recomienda la lección combinar a los agentes tipo cron?",
+      "options": [
+        "Ejecución durable para que una corrida nocturna que falle se reanude en el siguiente ciclo",
+        "WebRTC",
+        "Autoscaladores de GPU",
+        "Streaming SSE"
+      ],
+      "correct": 0,
+      "explanation": "Cron + ejecución durable se recupera limpiamente de ejecuciones programadas que fallaron."
+    }
+  ]
+}

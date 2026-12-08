@@ -16,15 +16,15 @@ related: [protocols/cancel-signal-per-transport, protocols/draft-lost-across-rep
 updated: 2026-11-03
 ---
 
-Over Streamable HTTP, a client calls `charge_account`. A reverse proxy buffers the response stream, the client reaches its timeout and disconnects, and the server commits the charge a moment later. The client sends the call again with a fresh JSON-RPC id, and the customer is charged twice. The team proposes to deduplicate on the JSON-RPC id. Design the fix.
+Sobre Streamable HTTP, un cliente llama `charge_account`. Un reverse proxy buffer-ea el stream de respuesta, el cliente alcanza su timeout y se desconecta, y el servidor comete el cobro un momento después. El cliente envía la llamada de nuevo con un id JSON-RPC fresco, y el cliente es cobrado dos veces. El equipo propone deduplicar por el id JSON-RPC. Diseña el arreglo.
 
-## Short answer
+## Respuesta corta
 
-A JSON-RPC id correlates one message and never identifies a business operation, so two ids are two charges to the server. Add an application idempotency key to the arguments, and make the server store the key, a fingerprint of the arguments and the committed result in one atomic durable transaction. The same key with the same arguments returns the stored result, and the same key with different arguments is rejected.
+Un id JSON-RPC correlaciona un mensaje y nunca identifica una operación de negocio, así que dos ids son dos cobros para el servidor. Añade una idempotency key de aplicación a los argumentos, y haz que el servidor almacene la key, un fingerprint de los argumentos y el resultado comiteado en una transacción durable atómica sola. La misma key con los mismos argumentos devuelve el resultado almacenado, y la misma key con argumentos distintos es rechazada.
 
-## Full answer
+## Respuesta completa
 
-### The key, not the id
+### La key, no el id
 
 ```json
 {
@@ -33,11 +33,11 @@ A JSON-RPC id correlates one message and never identifies a business operation, 
 }
 ```
 
-The lesson shows the two-id case: a charge with id `41` loses its response, the retry carries id `42`, and the server sees two different messages. Without an application key it cannot know they are one checkout.
+La lección muestra el caso de los dos ids: un cobro con id `41` pierde su respuesta, el retry lleva el id `42`, y el servidor ve dos mensajes distintos. Sin una key de aplicación no puede saber que son un solo checkout.
 
-### The ledger boundary must be atomic and durable
+### La frontera del ledger debe ser atómica y durable
 
-This sequence is unsafe:
+Esta secuencia no es segura:
 
 ```text
 check key
@@ -45,41 +45,41 @@ run mutation
 store result
 ```
 
-Two workers can both observe a missing key and both run the mutation. A crash after the effect and before the store creates the same ambiguity on retry. The lesson uses a file-backed SQLite ledger with `BEGIN IMMEDIATE`, so the key check, the business effect, the execution counter and the stored result commit as one unit, and two connections racing on one key produce one execution. Return defensive copies of stored results so that a caller's mutation cannot corrupt a later replay.
+Dos workers pueden observar ambos una key faltante y correr ambos la mutación. Un crash después del efecto y antes del store crea la misma ambigüedad en el retry. La lección usa un ledger SQLite file-backed con `BEGIN IMMEDIATE`, para que el chequeo de key, el efecto de negocio, el counter de ejecución y el resultado almacenado comiteen como una unidad, y dos conexiones compitiendo sobre una key produzcan una ejecución. Devuelve copias defensivas de los resultados almacenados para que una mutación del caller no corrompa un replay posterior.
 
-A local table does not make a real payment atomic. Production needs a shared durable transaction, a transactional outbox, or an upstream provider that enforces the same key. A process lock protects neither replicas nor restarts.
+Una tabla local no hace atómico un pago real. Producción necesita una transacción durable compartida, un transactional outbox, o un proveedor upstream que enforcement la misma key. Un lock de proceso no protege ni réplicas ni restarts.
 
-### Classify every mutation before you retry
+### Clasifica cada mutación antes de reintentar
 
-| Class | Example | Rule |
+| Clase | Ejemplo | Regla |
 |---|---|---|
-| safe | a deterministic read | retry with a new id once the failure boundary is understood |
-| conditional | a mutation with a durable key | retry with the same key and identical arguments |
-| unsafe | a mutation with no deduplication | do not retry automatically; reconcile first |
+| segura | una lectura determinista | reintenta con un id nuevo una vez entendida la frontera de falla |
+| condicional | una mutación con una key durable | reintenta con la misma key y argumentos idénticos |
+| insegura | una mutación sin deduplicación | no reintentes automáticamente; reconcilia primero |
 
-`idempotentHint` and `readOnlyHint` are untrusted hints. The application contract and the server implementation decide.
+`idempotentHint` y `readOnlyHint` son hints no confiables. El contrato de aplicación y la implementación del servidor deciden.
 
-### Fix the timeout too
+### Arregla el timeout también
 
-Use two clocks: an idle timeout that progress may reset, and a maximum timeout from request start that nothing resets. In the lesson's example, progress at `400`, `800` and `1200` ms keeps a `500` ms idle clock alive, and the `2000` ms maximum still cancels the request. For the buffering proxy, send `Content-Type: text/event-stream`, `Cache-Control: no-cache` and `X-Accel-Buffering: no`, and emit SSE comment keepalives on quiet streams. A keepalive is not progress and must not reset the idle clock.
+Usa dos relojes: un idle timeout que el progreso puede resetear, y un timeout máximo desde el inicio de la request que nada resetea. En el ejemplo de la lección, el progreso en `400`, `800` y `1200` ms mantiene vivo un reloj idle de `500` ms, y el máximo de `2000` ms aún cancela la request. Para el proxy con buffering, envía `Content-Type: text/event-stream`, `Cache-Control: no-cache` y `X-Accel-Buffering: no`, y emite keepalives de comentario SSE en streams tranquilos. Un keepalive no es progreso y no debe resetear el reloj idle.
 
-### The race the fix must respect
+### La carrera que el arreglo debe respetar
 
-Cancellation and completion race. If cancellation wins, the server suppresses the response. If completion wins, the client ignores the late cancellation and the server ignores the late notification. On HTTP the cancellation signal is closing the request's response stream, so the disconnect in the scenario was a cancellation the server observed too late to stop the commit. The key makes that harmless.
+Cancelación y finalización compiten. Si gana la cancelación, el servidor suprime la respuesta. Si gana la finalización, el cliente ignora la cancelación tardía y el servidor ignora la notificación tardía. En HTTP la señal de cancelación es cerrar el stream de respuesta de la request, así que la desconexión en el escenario fue una cancelación que el servidor observó demasiado tarde para parar el commit. La key lo hace inofensivo.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** The same key arrives with a different `cents` value. What happens? Expected: the server compares the argument fingerprint and rejects the call, because one key must not alias two business intents.
-- **Level 3:** Two workers see the key missing at the same instant. What prevents two charges? Expected: the key claim, the effect and the result commit in one atomic durable transaction; a check-then-write sequence cannot.
-- **Level 4:** The charge is executed by an external payment provider. Does the local ledger make it atomic? Expected: no; either the provider accepts the same idempotency key, or a transactional outbox bridges the local commit to the remote effect.
-- **Level 4:** The client reconnects a dropped `subscriptions/listen` stream. Does it resend the lost charge? Expected: no; it opens a new listen request, refetches authoritative state, deduplicates by stable identifiers, and never replays an unsafe mutation because a response was lost.
+- **Nivel 3:** La misma key llega con un valor `cents` distinto. ¿Qué pasa? Esperado: el servidor compara el fingerprint de los argumentos y rechaza la llamada, porque una key no debe aliar dos intenciones de negocio.
+- **Nivel 3:** Dos workers ven la key faltante al mismo instante. ¿Qué evita dos cobros? Esperado: el claim de la key, el efecto y el resultado comitean en una transacción durable atómica; una secuencia de check-then-write no puede.
+- **Nivel 4:** El cobro lo ejecuta un proveedor de pago externo. ¿Hace el ledger local eso atómico? Esperado: no; o el proveedor acepta la misma idempotency key, o un transactional outbox puentea el commit local al efecto remoto.
+- **Nivel 4:** El cliente reconecta un stream `subscriptions/listen` caído. ¿Reenvía el cobro perdido? Esperado: no; abre una nueva request de listen, refetch-ea el estado autoritativo, deduplica por identificadores estables, y nunca replayea una mutación insegura porque se perdió una respuesta.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Deduplicate on the JSON-RPC id." Ids correlate messages, and a retry carries a new id by design.
-- "Set `idempotentHint` and let clients retry freely." Annotations are untrusted hints. The application contract and the ledger decide retry safety.
-- "Check the key, run the charge, then store the result." Two workers can both miss the key, and a crash between the effect and the store leaves the retry ambiguous.
+- "Deduplica por el id JSON-RPC." Los ids correlacionan mensajes, y un retry lleva un id nuevo por diseño.
+- "Fija `idempotentHint` y deja que los clientes reintrenten libremente." Las anotaciones son hints no confiables. El contrato de aplicación y el ledger deciden la seguridad del retry.
+- "Chequea la key, corre el cobro, luego almacena el resultado." Dos workers pueden perder ambos la key, y un crash entre el efecto y el store deja el retry ambiguo.
 
-## Taught in
+## Enseñado en
 
-The [reliability lesson](../../../phases/13-tools-and-protocols/29-mcp-reliability-cancellation-and-flow-control/) builds the atomic ledger, the two clocks and the retry matrix.
+La [lección de reliability](../../../phases/13-tools-and-protocols/29-mcp-reliability-cancellation-and-flow-control/) construye el ledger atómico, los dos relojes y la matriz de retry.

@@ -33,12 +33,12 @@ const PITCH = 4.2;
 
 module.exports = figure('fig-2-3b', {
   height: 340,
-  title: 'What the resume ran after a crash in the middle of a superstep',
-  desc: `Dot rows for a crash test on SqliteSaver with Qwen3 4B on the x86 server guest. Nodes a, b, and c run in parallel: a asks the model for a fruit, b calls a weather tool, and c exits the process after a and b returned and a wait of 0 or 0.2 seconds. A new process resumes the thread. Each dot is one trial, 50 per cell, two runs. With no wait, sync reran the model node a in ${reran(c1['sync/0.0'])} and ${reran(c2['sync/0.0'])} trials, ${pooled('sync')} of ${total('sync')}, and async in ${reran(c1['async/0.0'])} and ${reran(c2['async/0.0'])}, ${pooled('async')} of ${total('async')}. The tool node b never ran again. With a 0.2 second wait every trial reran only c. In exit mode no checkpoint existed in all 100 trials of run 1. Run 2 did not include exit.`,
+  title: 'Qué ejecutó el resume después de un crash a mitad de un superstep',
+  desc: `Filas de puntos para un test de crash sobre SqliteSaver con Qwen3 4B en el guest servidor x86. Los nodos a, b y c corren en paralelo: a le pide al modelo una fruta, b llama una herramienta de clima, y c sale del proceso después de que a y b regresaron y una espera de 0 o 0.2 segundos. Un proceso nuevo reanuda el thread. Cada punto es un intento, 50 por celda, dos runs. Sin espera, sync volvió a ejecutar a, el nodo model, en ${reran(c1['sync/0.0'])} y ${reran(c2['sync/0.0'])} intentos, ${pooled('sync')} de ${total('sync')}, y async en ${reran(c1['async/0.0'])} y ${reran(c2['async/0.0'])}, ${pooled('async')} de ${total('async')}. El nodo de herramienta b nunca volvió a correr. Con una espera de 0.2 segundos cada intento volvió a ejecutar solo c. En modo exit no existía checkpoint en los 100 intentos de la run 1. La run 2 no incluyó exit.`,
 }, f => {
   f.kicker(G1, 24, 'run 1');
   f.kicker(G2, 24, 'run 2');
-  f.text(20, 24, 'mode, wait', { size: 11, hue: 'ink-mute' });
+  f.text(20, 24, 'modo, espera', { size: 11, hue: 'ink-mute' });
   CELLS.forEach((key, r) => {
     const [mode, wait] = key.split('/');
     const y = 52 + r * 32;
@@ -47,7 +47,7 @@ module.exports = figure('fig-2-3b', {
     f.text(70, y + 4, `${wait} s`, { size: 11, hue: 'ink-soft' });
     [[c1[key], G1], [c2[key], G2]].forEach(([cats, gx]) => {
       if (!cats) {
-        f.text(gx, y + 4, 'not run', { size: 11, serif: true, hue: 'ink-mute' });
+        f.text(gx, y + 4, 'sin correr', { size: 11, serif: true, hue: 'ink-mute' });
         return;
       }
       let k = 0;
@@ -60,18 +60,18 @@ module.exports = figure('fig-2-3b', {
       }
       const n = reran(cats);
       const none = cats.filter(c => c === 'nothing to resume').length;
-      f.text(gx + cats.length * PITCH + 6, y + 4, none ? 'none' : `${n}/${cats.length}`, { size: 11, hue: n ? 'rose' : 'ink-soft' });
+      f.text(gx + cats.length * PITCH + 6, y + 4, none ? 'ninguno' : `${n}/${cats.length}`, { size: 11, hue: n ? 'rose' : 'ink-soft' });
     });
     if (r === 1 || r === 3) f.rule(16, y + 16, 624, y + 16, { hue: 'ink-mute', opacity: 0.35 });
   });
   f.beat(0);
   const ky = 260;
-  const key = [['a and c', 'reran a and c'], ['only c', 'reran only c'], ['nothing to resume', 'nothing to resume']];
+  const key = [['a and c', 'ejecutó a y c de nuevo'], ['only c', 'ejecutó solo c de nuevo'], ['nothing to resume', 'nada que reanudar']];
   key.forEach(([kind, name], i) => {
     const x = 26 + i * 180;
     f.emit(`<circle cx="${x}" cy="${ky - 4}" r="4" fill="${KIND[kind].fill}" stroke="${KIND[kind].stroke}" stroke-width="1.2"/>`);
     f.text(x + 10, ky, name, { size: 11, serif: true, hue: 'ink-soft' });
   });
-  f.text(20, 292, `zero wait, pooled: sync reran a in ${pooled('sync')} of ${total('sync')}, async in ${pooled('async')} of ${total('async')}`, { size: 11.5, weight: 700, hue: 'rose' });
-  f.text(20, 314, 'the tool node b never ran again, and a 0.2 s wait left only c to rerun', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 292, `espera cero, combinado: sync ejecutó a de nuevo en ${pooled('sync')} de ${total('sync')}, async en ${pooled('async')} de ${total('async')}`, { size: 11.5, weight: 700, hue: 'rose' });
+  f.text(20, 314, 'el nodo de herramienta b nunca volvió a correr, y una espera de 0.2 s dejó solo c por volver a correr', { size: 11, serif: true, hue: 'ink-soft' });
 });

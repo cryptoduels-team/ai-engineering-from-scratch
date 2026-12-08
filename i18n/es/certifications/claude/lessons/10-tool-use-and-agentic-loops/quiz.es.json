@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué representa un bloque tool_use de Claude?",
+      "options": [
+        "Una operación segura siempre que los argumentos cumplan el esquema JSON declarado",
+        "Una operación autorizada por el cliente ya despachada al servicio nombrado",
+        "Una transacción comprometida cuyos argumentos pasaron el esquema de entrada del servidor",
+        "Una propuesta del modelo para que el cliente la valide y ejecute"
+      ],
+      "correct": 3,
+      "explanation": "Claude propone una herramienta y argumentos. El código de cliente determinista sigue validando, autorizando, ejecutando y registrando la operación."
+    },
+    {
+      "stage": "check",
+      "question": "Un SDK soportado está disponible, las herramientas custom se ejecutan en el sandbox existente de la aplicación y no se necesita una sesión durable remota ni un control de cable custom. ¿Qué bucle es el mejor valor por defecto?",
+      "options": [
+        "Tool Runner del SDK con autorización de la aplicación, presupuestos y validación del estado final",
+        "Un bucle REST escrito a mano porque la secuencia de mensajes gestionada por el SDK elimina el control de política",
+        "Un flujo de trabajo determinista aunque la siguiente herramienta dependa de las observaciones",
+        "Claude Managed Agents porque cualquier tarea abierta requiere una sesión gestionada remota"
+      ],
+      "correct": 0,
+      "explanation": "Tool Runner elimina la infraestructura repetitiva del bucle de cliente mientras la aplicación conserva ejecución, aprobación, sandbox, presupuestos y verificación. La infraestructura gestionada o escrita a mano necesita un requisito concreto."
+    },
+    {
+      "stage": "check",
+      "question": "Una herramienta se queda en timeout tras haber enviado el servidor posiblemente un pago. ¿Qué debe ocurrir antes del reintento?",
+      "options": [
+        "Extender el timeout y reenviar solo si la traza carece de un evento de éxito",
+        "Reconciliar la operación por clave de idempotencia y estado de servidor confirmado",
+        "Reintentar una vez con argumentos idénticos porque la entrada determinista previene la duplicación",
+        "Pedir a Claude que compare el error con la conversación e infiera el resultado"
+      ],
+      "correct": 1,
+      "explanation": "El resultado es ambiguo en la frontera de la transacción. Solo la idempotencia y la reconciliación autoritativa pueden establecer si el reintento es seguro."
+    },
+    {
+      "stage": "check",
+      "question": "Un procedimiento de revisión de reembolsos debe cargarse solo para los casos relevantes, mientras que la acción de reembolso aprobada debe ejecutarse dentro de un servicio de aplicación privado. ¿Qué composición encaja?",
+      "options": [
+        "Una herramienta de computer (esquema de Anthropic) que pulsa el botón de reembolso sin política de la aplicación",
+        "Una herramienta integrada ejecutada en el servidor que contiene las credenciales privadas del reembolso",
+        "Una Skill para el procedimiento más una herramienta de cliente custom para la operación autorizada",
+        "Solo un servidor MCP, porque las instrucciones reutilizables y la autoridad ejecutable son la misma capa"
+      ],
+      "correct": 2,
+      "explanation": "Una Skill empaqueta el procedimiento reutilizable. La herramienta de cliente custom conserva el límite de ejecución privada, identidad, aprobación e idempotencia."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué comprobación de éxito es la más fuerte para un agente de despliegue?",
+      "options": [
+        "Que el bucle del agente termina con normalidad tras informar de que las comprobaciones post-despliegue pasaron",
+        "Que la respuesta final nombra la versión desplegada y cita el resultado exitoso de la herramienta",
+        "Que la traza muestra que cada herramienta de despliegue planificada devolvió sin error",
+        "Que la versión configurada está sana según una comprobación independiente del estado final"
+      ],
+      "correct": 3,
+      "explanation": "La finalización del protocolo y una prosa confiada no demuestran que el entorno cambió correctamente. Verifica el estado final observable externamente."
+    },
+    {
+      "stage": "post",
+      "question": "Una tarea siempre extrae campos, los valida y escribe un registro aprobado. ¿Cuál es la arquitectura por defecto mejor?",
+      "options": [
+        "Un flujo de trabajo determinista con un paso de modelo explícito",
+        "Una llamada de modelo que extrae y valida antes de invocar la herramienta de escritura",
+        "Un coordinador con subagentes separados para extracción, validación y escritura",
+        "Un agente acotado que elige entre herramientas de extracción, validación y escritura"
+      ],
+      "correct": 0,
+      "explanation": "El camino es conocido, así que un flujo de trabajo da un control y una prueba más claros. La selección agéntica es útil cuando las observaciones determinan un camino desconocido."
+    }
+  ]
+}

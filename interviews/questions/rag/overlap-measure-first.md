@@ -16,44 +16,44 @@ related: [rag/chunk-size-by-query-type]
 updated: 2026-11-03
 ---
 
-Your chunker keeps a 100-token overlap between neighbor chunks. After the last corpus refresh the index size and the embedding bill both went up, and a teammate says the overlap must stay because it protects sentences that a boundary would cut in half. How do you settle it?
+Tu chunker mantiene un overlap de 100 tokens entre chunks vecinos. Después del último refresh del corpus el tamaño del índice y la factura de embeddings subieron, y un compañero dice que el overlap debe quedarse porque protege las oraciones que una frontera cortaría a la mitad. ¿Cómo lo dirimes?
 
-## Short answer
+## Respuesta corta
 
-Settle it with an ablation, not an opinion. Run the same recall at 5 eval with the overlap at zero and at the current value on a stratified query set, and keep the overlap only if the number moves. The recent studies found that overlap often adds no measurable benefit, while it adds index cost in proportion to its size.
+Dirímelo con una ablación, no con una opinión. Corre el mismo eval de recall at 5 con el overlap en cero y en el valor actual sobre un set de queries estratificado, y mantén el overlap solo si el número se mueve. Los estudios recientes encontraron que el overlap a menudo no añade beneficio medible, mientras añade costo de índice en proporción a su tamaño.
 
-## Full answer
+## Respuesta completa
 
-### Where overlap came from
+### De dónde viene el overlap
 
-The fixed-window baseline cuts every N tokens with no regard for sentences. The RAG lesson shows the classic layout: 512-token chunks with a 50-token overlap, so chunk 1 holds tokens 0 to 511 and chunk 2 holds tokens 462 to 973. The repeated tail makes sure a sentence cut at an unlucky point appears whole somewhere.
+El baseline de ventana fija corta cada N tokens sin regardar las oraciones. La lección de RAG muestra el layout clásico: chunks de 512 tokens con un overlap de 50 tokens, así que el chunk 1 sostiene los tokens 0 a 511 y el chunk 2 sostiene los tokens 462 a 973. La cola repetida se asegura de que una oración cortada en un punto desafortunado aparezca entera en alguna parte.
 
-### Why it matters less now
+### Por qué importa menos ahora
 
-A recursive splitter tries the paragraph break first, then the line break, then the sentence end, then the space. Its boundaries fall at natural breaks, so the problem that overlap solved mostly disappears. The chunking lesson lists overlap under cargo cult: the 2026 studies found zero measurable benefit in the measured case, and every overlapped token is embedded and stored twice.
+Un splitter recursivo intenta el salto de párrafo primero, luego el salto de línea, luego el fin de oración, luego el espacio. Sus fronteras caen en cortes naturales, así que el problema que el overlap resolvía casi desaparece. La lección de chunking lista el overlap bajo cargo cult: los estudios de 2026 encontraron beneficio medible cero en el caso medido, y cada token overlapped se embeddea y almacena dos veces.
 
-### The test
+### El test
 
-1. Keep the chunker, the embedder and the query set fixed.
-2. Run recursive splitting at 512 tokens with overlap zero and with the current overlap.
-3. Compare recall at 5 per query slice, and compare chunk counts.
-4. Keep the overlap only where a slice shows a real gain, and record the ablation next to the setting.
+1. Mantén el chunker, el embedder y el set de queries fijos.
+2. Corre recursive splitting a 512 tokens con overlap cero y con el overlap actual.
+3. Compara el recall at 5 por slice de query, y compara los conteos de chunks.
+4. Mantén el overlap solo donde un slice muestre una ganancia real, y registra la ablación junto al setting.
 
-The chunker skill in the lesson sets overlap to zero by default and refuses an overlap above 20 percent without an ablation that shows it helps.
+El chunker skill en la lección fija el overlap en cero por default y rechaza un overlap arriba de 20 por ciento sin una ablación que muestre que ayuda.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why did the fixed-window splitter need overlap? Expected: it cuts at a fixed count whatever the text, so a boundary can split a sentence; the repeated tail puts that sentence whole into the next chunk.
-- **Level 2:** What does a recursive splitter do instead? Expected: it splits on the paragraph, the line and the sentence separators in turn, so boundaries land on natural breaks.
-- **Level 3:** What rule does the chunker skill apply to overlap? Expected: default zero, and refuse any overlap above 20 percent without an ablation.
-- **Level 3:** The ablation shows a gain on one document type only. What do you ship? Expected: overlap for that type alone, with the ablation recorded, and a re-run when the corpus or the embedder changes.
+- **Nivel 2:** ¿Por qué el splitter de ventana fija necesitaba overlap? Esperado: corta a un conteo fijo pase lo que pase el texto, así que una frontera puede partir una oración; la cola repetida pone esa oración entera en el siguiente chunk.
+- **Nivel 2:** ¿Qué hace un splitter recursivo en su lugar? Esperado: parte en el párrafo, la línea y los separadores de oración por turnos, así que las fronteras aterrizan en cortes naturales.
+- **Nivel 3:** ¿Qué regla aplica el chunker skill al overlap? Esperado: default cero, y rechazar cualquier overlap arriba de 20 por ciento sin una ablación.
+- **Nivel 3:** La ablación muestra una ganancia solo en un tipo de documento. ¿Qué envías? Esperado: overlap para ese tipo solo, con la ablación registrada, y un re-run cuando cambie el corpus o el embedder.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Overlap is free, embeddings are cheap." Every overlapped token is embedded and stored twice, so the index cost grows in proportion to the overlap.
-- "A blog post says 20 percent overlap." The studies found no measurable benefit in the measured case; the answer depends on your corpus, so measure it there.
-- "Remove it everywhere, no test needed." The ablation is cheap and the result is corpus dependent; a slice with real boundary losses would show up in it.
+- "El overlap es gratis, los embeddings son baratos." Cada token overlapped se embeddea y almacena dos veces, así que el costo del índice crece en proporción al overlap.
+- "Un post de blog dice 20 por ciento de overlap." Los estudios encontraron ningún beneficio medible en el caso medido; la respuesta depende de tu corpus, así que mídelo allí.
+- "Remuévelo en todas partes, no se necesita test." La ablación es barata y el resultado depende del corpus; un slice con pérdidas de frontera reales aparecería en ella.
 
-## Taught in
+## Enseñado en
 
-The lesson [chunking strategies](../../../phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag/) reports the overlap studies and sets the skill rule, and the lesson [RAG](../../../phases/11-llm-engineering/06-rag/) shows the fixed-window layout that overlap was built for.
+La lección de [chunking strategies](../../../phases/05-nlp-foundations-to-advanced/23-chunking-strategies-rag/) reporta los estudios de overlap y fija la regla del skill, y la lección de [RAG](../../../phases/11-llm-engineering/06-rag/) muestra el layout de ventana fija para el que se construyó el overlap.

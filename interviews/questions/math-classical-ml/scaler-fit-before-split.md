@@ -16,50 +16,50 @@ related: [math-classical-ml/negative-r-squared, math-classical-ml/compare-two-mo
 updated: 2026-11-03
 ---
 
-A teammate standardizes the whole table with a scaler, then splits it into training, validation and test rows, and reports a test score. In production the score is well below that number. Name the fault in the pipeline and describe a setup where the test number predicts production.
+Un compañero estandariza toda la tabla con un scaler, luego la parte en filas de entrenamiento, validación y test, y reporta un score de test. En producción el score está muy por debajo de ese número. Nombra la falla en el pipeline y describe un setup donde el número de test prediga producción.
 
-## Short answer
+## Respuesta corta
 
-The scaler saw the test rows, so the mean and standard deviation carried information from the test set into training. That is data leakage, and it makes the reported score optimistic. Split first, fit every preprocessing step on the training rows only, and apply the fitted transform to the other two sets.
+El scaler vio las filas de test, así que la media y la desviación estándar llevaron información del set de test hacia entrenamiento. Eso es data leakage, y hace que el score reportado sea optimista. Parte primero, ajusta cada paso de preprocesamiento solo con las filas de entrenamiento, y aplica la transformación ajustada a los otros dos sets.
 
-## Full answer
+## Respuesta completa
 
-### What leaked
+### Qué se filtró
 
-Standardization subtracts a mean and divides by a standard deviation. Both are statistics of the rows the scaler saw. When those rows include the test set, the training data has been shaped by the test data. The evaluation lesson names this as its first example of leakage, next to two others that hide behind the same habit: future rows in a time series that was shuffled before the split, and a feature computed from the target.
+La estandarización resta una media y divide entre una desviación estándar. Ambas son estadísticas de las filas que vio el scaler. Cuando esas filas incluyen el set de test, los datos de entrenamiento han sido moldeados por los datos de test. La lección de evaluación nombra esto como su primer ejemplo de leakage, junto a otros dos que se esconden detrás del mismo hábito: filas futuras en una serie de tiempo que fue barajada antes del split, y un feature computado desde el target.
 
-### The three sets and their jobs
+### Los tres sets y sus trabajos
 
-| Set | Share | Job |
+| Set | Porción | Trabajo |
 |---|---|---|
-| Training | 60-70 percent | the model fits these rows |
-| Validation | 15-20 percent | choose hyperparameters and models |
-| Test | 15-20 percent | report the final score, once |
+| Entrenamiento | 60-70 por ciento | el modelo ajusta estas filas |
+| Validación | 15-20 por ciento | elegir hiperparámetros y modelos |
+| Test | 15-20 por ciento | reportar el score final, una sola vez |
 
-The test set is a hold-out guarantee. After you look at its score and change the model, it is a second validation set, and its score no longer predicts unseen data.
+El set de test es una garantía de reserva. Después de mirar su score y cambiar el modelo, es un segundo set de validación, y su score ya no predice datos no vistos.
 
-### A pipeline that holds
+### Un pipeline que se sostiene
 
-1. Split before any statistic is computed. For a time series, split by time.
-2. Fit the scaler, the encoder and any imputation on the training rows. Transform the other rows with those fitted values.
-3. Inside cross-validation, repeat the fit inside each training fold. A transform fit on all rows before the folds leaks across every fold.
-4. Use a stratified split when the classes are imbalanced, so each fold keeps the class ratio.
-5. Check for duplicate rows across the splits.
-6. Touch the test set once, at the end.
+1. Parte antes de que se compute ninguna estadística. Para una serie de tiempo, parte por tiempo.
+2. Ajusta el scaler, el encoder y cualquier imputación con las filas de entrenamiento. Transforma las otras filas con esos valores ajustados.
+3. Dentro de la validación cruzada, repite el ajuste dentro de cada fold de entrenamiento. Una transformación ajustada sobre todas las filas antes de los folds filtra a través de cada fold.
+4. Usa un split estratificado cuando las clases están desbalanceadas, para que cada fold conserve la proporción de clases.
+5. Busca filas duplicadas a través de los splits.
+6. Toca el set de test una sola vez, al final.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** How does the same fault appear inside k-fold cross-validation? Expected: a transform fit on all rows before the folds leaks across every fold; fit it inside each training fold.
-- **Level 2:** Why does reading the test score many times also inflate it? Expected: each change after a look fits the test set, so it becomes a second validation set.
-- **Level 3:** The data has a time axis. What changes in the split? Expected: split by time, so the model never trains on rows after the ones it predicts; a shuffled split lets future rows into training.
-- **Level 4:** How do you tune hyperparameters and still report an honest number? Expected: nested cross-validation with an inner loop for tuning and an outer loop for the estimate, or a validation set for tuning and a test set used once.
+- **Nivel 2:** ¿Cómo aparece la misma falla dentro de la validación cruzada k-fold? Esperado: una transformación ajustada sobre todas las filas antes de los folds filtra a través de cada fold; ajústala dentro de cada fold de entrenamiento.
+- **Nivel 2:** ¿Por qué leer el score de test muchas veces también lo infla? Esperado: cada cambio tras una mirada ajusta el set de test, así que se convierte en un segundo set de validación.
+- **Nivel 3:** Los datos tienen un eje de tiempo. ¿Qué cambia en el split? Esperado: parte por tiempo, para que el modelo nunca entrene con filas posteriores a las que predice; un split barajado deja entrar filas futuras al entrenamiento.
+- **Nivel 4:** ¿Cómo sintonizas hiperparámetros y aun reportas un número honesto? Esperado: validación cruzada anidada con un loop interno para sintonizar y un loop externo para la estimación, o un set de validación para sintonizar y un set de test usado una sola vez.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Scaling is a harmless transform, so the order does not matter." The mean and standard deviation are statistics of the data. Fitting them on test rows moves test information into training.
-- "A leak this small cannot move the score much." The size is unknown until you remove it, and other leaks, such as a target-derived feature, hide behind the same habit.
-- "Run the test set after each change to be safe." Each look and change fits the test set, and the number stops predicting production.
+- "Scaling es una transformación inofensiva, así que el orden no importa." La media y la desviación estándar son estadísticas de los datos. Ajustarlas con filas de test mueve información de test hacia entrenamiento.
+- "Un leak tan pequeño no puede mover mucho el score." El tamaño es desconocido hasta que lo eliminas, y otros leaks, como un feature derivado del target, se esconden detrás del mismo hábito.
+- "Corre el set de test tras cada cambio por seguridad." Cada mirada y cambio ajusta el set de test, y el número deja de predecir producción.
 
-## Taught in
+## Enseñado en
 
-The [model evaluation lesson](../../../phases/02-ml-fundamentals/09-model-evaluation/) lists the common evaluation mistakes and builds the splits and the folds from scratch.
+La [lección de evaluación de modelos](../../../phases/02-ml-fundamentals/09-model-evaluation/) lista los errores comunes de evaluación y construye los splits y los folds desde cero.

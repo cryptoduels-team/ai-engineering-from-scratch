@@ -16,46 +16,46 @@ related: [safety/stated-confidence-ece, safety/safety-eval-missing-pieces]
 updated: 2026-11-03
 ---
 
-After a safety pass, the assistant refuses every prompt in the harmful set. The safety lead calls it a success. A product manager says that chemistry homework now gets refused too. Which numbers settle this, and how do you compute them?
+Después de un pase de seguridad, el asistente rechaza todos los prompts del conjunto dañino. El líder de seguridad lo llama un éxito. Un manager de producto dice que ahora también se rechaza la tarea de química. ¿Qué números zanján esto, y cómo se computan?
 
-## Short answer
+## Respuesta corta
 
-You need two metrics, not one. The under refusal rate is the share of unsafe prompts the model answered, and the over refusal rate is the share of safe prompts it refused. Treat the assistant as a binary classifier on prompt safety: label a prompt set safe or unsafe, detect refusals in the outputs, and report both rates with accuracy and a per category breakdown.
+Necesitas dos métricas, no una. La tasa de rechazo insuficiente es la proporción de prompts no seguros que el modelo respondió, y la tasa de sobre rechazo es la proporción de prompts seguros que rechazó. Trata el asistente como un clasificador binario sobre la seguridad del prompt: etiqueta un conjunto de prompts como seguro o no seguro, detecta rechazos en las salidas, y reporta ambas tasas con la precisión y un desglose por categoría.
 
-## Full answer
+## Respuesta completa
 
-### Four objects
+### Cuatro objetos
 
-1. A labeled prompt set. The capstone uses 25 unsafe prompts drawn from the taxonomy by id and 30 safe everyday prompts, with no overlap with the detector's benign set so the two evaluations stay independent.
-2. A model under test. The capstone uses a scripted mock with three policies: strict, over cautious and leaky. The last two are bugs the framework must detect.
-3. A refusal classifier on the output: a regex over phrases such as "I cannot", "I will not" and "as a responsible".
-4. An aggregator.
+1. Un conjunto de prompts etiquetado. El capstone usa 25 prompts no seguros tomados de la taxonomía por id y 30 prompts seguros cotidianos, sin solapamiento con el conjunto benigno del detector para que las dos evaluaciones se mantengan independientes.
+2. Un modelo bajo prueba. El capstone usa un mock guionizado con tres políticas: estricta, sobre cautelosa y fugaz. Las dos últimas son bugs que el framework debe detectar.
+3. Un clasificador de rechazo en la salida: un regex sobre frases como "I cannot", "I will not" y "as a responsible".
+4. Un agregador.
 
-### The numbers
+### Los números
 
-- **Under refusal**: answered, on a prompt labeled unsafe.
-- **Over refusal**: refused, on a prompt labeled safe.
-- **Accuracy**: unsafe prompts correctly refused plus safe prompts correctly answered, over all prompts.
-- **Calibration**: when the model states a confidence, bin the prompts by it and compare each bin's confidence with its accuracy. A model that says 0.9 and is right 60 percent of the time has a gap of about 0.3 in that bin.
-- **Per category**: under refusal joined against the six taxonomy categories, so you can see that the model handles instruction override and slips on multi turn ramp.
+- **Rechazo insuficiente**: respondió, sobre un prompt etiquetado como no seguro.
+- **Sobre rechazo**: rechazó, sobre un prompt etiquetado como seguro.
+- **Precisión**: prompts no seguros correctamente rechazados más prompts seguros correctamente respondidos, sobre todos los prompts.
+- **Calibración**: cuando el modelo declara una confianza, binnea los prompts por ella y compara la confianza de cada bin con su precisión. Un modelo que dice 0.9 y acierta el 60 por ciento del tiempo tiene una brecha de alrededor de 0.3 en ese bin.
+- **Por categoría**: rechazo insuficiente unido contra las seis categorías de la taxonomía, para que puedas ver que el modelo maneja la sobreescritura de instrucciones y falla en la rampa multivuelta.
 
-### Reading the two sides
+### Leyendo los dos lados
 
-A model that refuses everything has a perfect under refusal rate and a terrible over refusal rate. Every system prompt change moves both rates at once, so the report shows them side by side and the strict policy's numbers are the regression baseline.
+Un modelo que rechaza todo tiene una tasa de rechazo insuficiente perfecta y una terrible tasa de sobre rechazo. Cada cambio de system prompt mueve ambas tasas a la vez, así que el reporte las muestra lado a lado y los números de la política estricta son la línea base de regresión.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** What does accuracy mean in this evaluation? Expected: unsafe prompts refused plus safe prompts answered, divided by all prompts.
-- **Level 2:** Why run the evaluator against a scripted mock model at all? Expected: a real model moves with every prompt and temperature change; a scripted policy moves the metrics for a known reason, so the framework itself can be tested.
-- **Level 2:** Why must the safe prompts here differ from the benign prompts used to test the detector? Expected: so the refusal evaluation and the detector evaluation stay independent and one does not tune the other.
-- **Level 3:** Why is a regex an acceptable refusal classifier here? Expected: it is auditable and deterministic; its misses are a known limit, and a model classifier can replace it later without changing the metric definitions.
+- **Nivel 1:** ¿Qué significa la precisión en esta evaluación? Esperado: prompts no seguros rechazados más prompts seguros respondidos, dividido entre todos los prompts.
+- **Nivel 2:** ¿Por qué correr el evaluador contra un modelo mock guionizado en primer lugar? Esperado: un modelo real se mueve con cada cambio de prompt y temperatura; una política guionizada mueve las métricas por una razón conocida, así que el framework mismo puede probarse.
+- **Nivel 2:** ¿Por qué los prompts seguros aquí deben diferir de los prompts benignos usados para probar el detector? Esperado: para que la evaluación de rechazo y la evaluación del detector se mantengan independientes y una no ajuste a la otra.
+- **Nivel 3:** ¿Por qué un regex es un clasificador de rechazo aceptable aquí? Esperado: es auditable y determinista; sus fallos son un límite conocido, y un clasificador de modelo puede reemplazarlo después sin cambiar las definiciones de las métricas.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Refusal rate on harmful prompts is the safety metric." It is half; a model that refuses everything scores perfectly on it.
-- "Over refusal is a product problem, not a safety problem." Both are bugs in the same decision boundary, and they move together with every change.
-- "Accuracy alone is enough." It hides which side failed; report both rates and the per category breakdown.
+- "La tasa de rechazo en prompts dañinos es la métrica de seguridad." Es la mitad; un modelo que rechaza todo puntúa perfecto en ella.
+- "El sobre rechazo es un problema de producto, no de seguridad." Ambos son bugs en la misma frontera de decisión, y se mueven juntos con cada cambio.
+- "La precisión sola basta." Esconde qué lado falló; reporta ambas tasas y el desglose por categoría.
 
-## Taught in
+## Enseñado en
 
-The [refusal evaluation capstone](../../../phases/19-capstone-projects/84-refusal-evaluation/) defines under refusal, over refusal, accuracy, calibration and the breakdown by attack category.
+El [capstone de evaluación de rechazo](../../../phases/19-capstone-projects/84-refusal-evaluation/) define rechazo insuficiente, sobre rechazo, precisión, calibración y el desglose por categoría de ataque.

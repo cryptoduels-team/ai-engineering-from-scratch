@@ -16,15 +16,15 @@ related: [protocols/roots-are-not-a-sandbox, protocols/header-body-mismatch-orde
 updated: 2026-11-03
 ---
 
-A tool that deletes notes, `notes_delete`, finds three notes that match the title the user gave. Design the confirmation flow under the current MCP revision: how the server asks the user to pick one and confirm, how the answer comes back, and what stops a client from answering a different question or replaying one confirmation with changed arguments.
+Una tool que borra notas, `notes_delete`, encuentra tres notas que matchean el título que dio el usuario. Diseña el flow de confirmación bajo la revisión actual de MCP: cómo el servidor le pide al usuario escoger una y confirmar, cómo vuelve la respuesta, y qué impide que un cliente responda otra pregunta o replaye una confirmación con argumentos cambiados.
 
-## Short answer
+## Respuesta corta
 
-The server answers with a result typed `input_required` that embeds an `elicitation/create` form request listing the three candidate ids and a `confirm` boolean, plus an integrity-protected `requestState`. The client shows the form and retries the original `tools/call` with a new request id, echoing `requestState` and the `inputResponses`. The server signs the state over the principal, the method, a digest of the arguments, the candidate set, the phase and an expiry, verifies the echo, checks that the chosen id was in the signed set, re-authorizes the workspace and re-checks containment, and consumes a one-time nonce in a shared replay store before it deletes.
+El servidor responde con un resultado tipado `input_required` que embebe una request de formulario `elicitation/create` listando los tres candidate ids y un boolean `confirm`, más un `requestState` protegido por integridad. El cliente muestra el formulario y reintenta el `tools/call` original con un request id nuevo, echoeando `requestState` y los `inputResponses`. El servidor firma el estado sobre el principal, el método, un digest de los argumentos, el conjunto de candidatos, la fase y una expiración, verifica el echo, revisa que el id escogido estaba en el conjunto firmado, re-autoriza el workspace y re-chequea la contención, y consume un nonce de un solo uso en un replay store compartido antes de borrar.
 
-## Full answer
+## Respuesta completa
 
-### The first response
+### La primera respuesta
 
 ```json
 {
@@ -50,47 +50,47 @@ The server answers with a result typed `input_required` that embeds an `elicitat
 }
 ```
 
-A current server sends no reverse JSON-RPC request. The embedded request is complete, with `method` and `params`, and its key must match the entry in `inputResponses` on the retry.
+Un servidor actual no envía ninguna request JSON-RPC inversa. La request embebed está completa, con `method` y `params`, y su key debe matchear la entrada en `inputResponses` en el retry.
 
-### Capabilities are checked on this request
+### Las capabilities se chequean en esta request
 
-The server may embed a form only when the current request's `clientCapabilities` support it. `{"elicitation": {}}` and `{"elicitation": {"form": {}}}` both support form mode. A URL-only declaration does not, and the server returns `-32021` with `data.requiredCapabilities` equal to `{"elicitation":{"form":{}}}`. An earlier request's declaration never counts.
+El servidor puede embeber un formulario solo cuando las `clientCapabilities` de la request actual lo soportan. `{"elicitation": {}}` y `{"elicitation": {"form": {}}}` ambos soportan el modo form. Una declaración solo-URL no, y el servidor devuelve `-32021` con `data.requiredCapabilities` igual a `{"elicitation":{"form":{}}}`. La declaración de una request anterior nunca cuenta.
 
-### Form mode has limits
+### El modo form tiene límites
 
-The root is an object with flat primitive fields or supported enums. Use it to choose among candidates, confirm a destructive operation or collect non-sensitive preferences. Never collect passwords, API keys or payment credentials in it, because they would pass through the client and could reach logs or model context. URL mode exists for that external flow.
+El root es un objeto con campos primitivos planos o enums soportados. Úsalo para escogir entre candidatos, confirmar una operación destructiva o recopilar preferencias no sensibles. Nunca recopiles passwords, API keys ni credenciales de pago en él, porque pasarían por el cliente y podrían llegar a logs o contexto de modelo. El modo URL existe para ese flow externo.
 
-### Three outcomes, three behaviors
+### Tres resultados, tres comportamientos
 
-| Action | Meaning | Server behavior |
+| Acción | Significado | Comportamiento del servidor |
 |---|---|---|
-| `accept` | the user submitted the form | validate the content and continue |
-| `decline` | the user refused | return a complete, non-error refusal; consume the nonce without deleting |
-| `cancel` | the user dismissed or could not finish | stop safely; the state stays retryable until expiry |
+| `accept` | el usuario envió el formulario | valida el contenido y continúa |
+| `decline` | el usuario se negó | devuelve una negativa completa, no un error; consume el nonce sin borrar |
+| `cancel` | el usuario lo descartó o no pudo terminar | para de forma segura; el estado se queda retryable hasta la expiración |
 
-Never read missing content as consent, and never turn a decline into a repeated prompt.
+Nunca leas contenido faltante como consentimiento, y nunca conviertas un decline en un prompt repetido.
 
-### What the signed state binds
+### Qué liga el estado firmado
 
-The state holds the authenticated principal, the originating method, a digest of `workspaceUri` and `title`, the allowed note ids shown in the form, the operation phase and a short expiry. On the retry the server verifies the signature, validates the response against the schema, checks that `note_id` is in the signed candidate set, re-authorizes the workspace, re-checks containment, and only then mutates. A changed title cannot reuse the original state.
+El estado sostiene el principal autenticado, el método originante, un digest de `workspaceUri` y `title`, los note ids permitidos mostrados en el formulario, la fase de la operación y una expiración corta. En el retry el servidor verifica la firma, valida la respuesta contra el schema, revisa que `note_id` está en el conjunto candidato firmado, re-autoriza el workspace, re-chequea la contención, y solo entonces muta. Un título cambiado no puede reusar el estado original.
 
-### Why HMAC alone is not enough
+### Por qué solo HMAC no basta
 
-A valid state can be replayed within its expiry. Store and consume a nonce exactly once in a replay store shared by every handler instance, and hold the atomic claim while the deletion runs. A database couples the claim and the mutation in one transaction. Validate before you claim: a malformed response or a cancel claims nothing.
+Un estado válido puede replayearse dentro de su expiración. Almacena y consume un nonce exactamente una vez en un replay store compartido por cada instancia de handler, y sostiene el claim atómico mientras la borración corre. Una database acopla el claim y la mutación en una transacción. Valida antes de hacer claim: una respuesta mal formada o un cancel no reclaman nada.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** The client declares `{"elicitation": {"url": {}}}` only. What does the server do? Expected: return `-32021` with the required form capability in `data`; it must not embed a mode the current request did not declare.
-- **Level 3:** The user dismisses the dialog. Which action, and what happens to the state? Expected: `cancel`; nothing is mutated and the state stays retryable until it expires, unlike `decline`, which is terminal.
-- **Level 4:** Two server instances share the note store. How do you stop both from executing one confirmation? Expected: a shared replay store with an atomic nonce claim coupled to the mutation; the lesson's test runs two server objects against one state.
-- **Level 4:** A note moves outside the workspace after the form was shown. What catches it? Expected: the live record check and the containment re-check before mutation, not the signed state alone.
+- **Nivel 3:** El cliente declara solo `{"elicitation": {"url": {}}}`. ¿Qué hace el servidor? Esperado: devuelve `-32021` con la capability de form requerida en `data`; no debe embeber un modo que la request actual no declaró.
+- **Nivel 3:** El usuario descarta el diálogo. ¿Qué acción, y qué pasa con el estado? Esperado: `cancel`; nada muta y el estado se queda retryable hasta que expire, a diferencia de `decline`, que es terminal.
+- **Nivel 4:** Dos instancias de servidor comparten el store de notas. ¿Cómo evitas que ambas ejecuten una confirmación? Esperado: un replay store compartido con un claim atómico de nonce acoplado a la mutación; el test de la lección corre dos objetos de servidor contra un estado.
+- **Nivel 4:** Una nota se mueve fuera del workspace después de que se mostró el formulario. ¿Qué lo atrapa? Esperado: la revisión del registro en vivo y el re-chequeo de contención antes de la mutación, no el estado firmado solo.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Keep the candidate list in server memory keyed by the connection." There is no session, and the retry can reach any instance. The candidates travel inside the signed state.
-- "The host validated the form, so the server can trust the content." The client controls everything it sends. The server validates the schema and the candidate set again.
-- "Ask for the user's password in the form as the confirmation." Form mode must not carry secrets. An external credential flow uses URL mode and binds the browser user to the same principal.
+- "Mantén la lista de candidatos en la memoria del servidor con key en la conexión." No hay sesión, y el retry puede llegar a cualquier instancia. Los candidatos viajan dentro del estado firmado.
+- "El host validó el formulario, así que el servidor puede confiar en el contenido." El cliente controla todo lo que envía. El servidor valida el schema y el conjunto candidato de nuevo.
+- "Pide la password del usuario en el formulario como la confirmación." El modo form no debe llevar secretos. Un flow de credencial externo usa el modo URL y liga al usuario del browser al mismo principal.
 
-## Taught in
+## Enseñado en
 
-The [roots and elicitation lesson](../../../phases/13-tools-and-protocols/12-mcp-roots-and-elicitation/) builds this flow with a replay store, and the [security lesson](../../../phases/13-tools-and-protocols/15-mcp-security-tool-poisoning/) treats `requestState` as hostile input.
+La [lección de roots y elicitation](../../../phases/13-tools-and-protocols/12-mcp-roots-and-elicitation/) construye este flow con un replay store, y la [lección de seguridad](../../../phases/13-tools-and-protocols/15-mcp-security-tool-poisoning/) trata `requestState` como input hostil.

@@ -1,15 +1,24 @@
 {
   "id": "inverted-dropout",
-  "title": "Inverted dropout",
+  "title": "Dropout invertido",
   "kind": "implement",
-  "summary": "Inverted dropout with a given random generator: training forward with an exact mask, backward with the same mask, identity at inference.",
+  "summary": "Dropout invertido con un generador aleatorio dado: pasada hacia adelante de entrenamiento con máscara exacta, hacia atrás con la misma máscara, identidad en inferencia.",
   "difficulty": "easy",
-  "tags": ["dropout", "regularization", "gradients"],
+  "tags": [
+    "dropout",
+    "regularization",
+    "gradients"
+  ],
   "lesson": "phases/03-deep-learning-core/07-regularization",
   "cheatsheet": "deep-learning-training",
   "minutes": 15,
-  "entry": ["dropout_forward", "dropout_backward"],
-  "collections": ["deep-learning-core"],
+  "entry": [
+    "dropout_forward",
+    "dropout_backward"
+  ],
+  "collections": [
+    "deep-learning-core"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "backward_no_scale": "Multiplies the gradient by the mask but forgets to divide by 1 - p.",

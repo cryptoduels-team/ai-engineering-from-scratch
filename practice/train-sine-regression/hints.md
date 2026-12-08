@@ -1,15 +1,15 @@
 ## Hint 1
 
-Reshape `x` and `y` to column vectors of shape `(N, 1)` with `reshape`. That makes a new view and keeps the caller's arrays as they are. Then `X @ W1` has shape `(N, 16)`.
+Reformatea `x` y `y` a vectores columna de forma `(N, 1)` con `reshape`. Eso crea una vista nueva y deja los arreglos de quien llama como están. Luego `X @ W1` tiene forma `(N, 16)`.
 
 ## Hint 2
 
-Draw `W1` from `rng.normal` with the scale 1, so that the 16 tanh units bend at different values of $x$. Draw `W2` with the scale `sqrt(1 / 16)`. Start the biases at zero. Zero weights give no gradient to the first layer.
+Saca `W1` de `rng.normal` con la escala 1, para que las 16 unidades tanh se doblen en valores distintos de $x$. Saca `W2` con la escala `sqrt(1 / 16)`. Empieza los sesgos en cero. Los pesos en cero no dan gradiente a la primera capa.
 
 ## Hint 3
 
-The gradient of the mean squared error at the output is `2 * (out - t) / N`. Send it back with `@ W2.T` and multiply by `1 - h ** 2`, the derivative of tanh.
+El gradiente del error cuadrático medio en la salida es `2 * (out - t) / N`. Envíalo de vuelta con `@ W2.T` y multiplica por `1 - h ** 2`, la derivada de tanh.
 
 ## Hint 4
 
-Use Adam on the four arrays: keep `m` and `v` for each, correct them with `1 - beta ** (step + 1)`, and step with `lr * m_hat / (sqrt(v_hat) + eps)`. The learning rate 0.01 reaches the target in about 1000 steps.
+Usa Adam sobre los cuatro arreglos: conserva `m` y `v` para cada uno, corrígelos con `1 - beta ** (step + 1)`, y haz el paso con `lr * m_hat / (sqrt(v_hat) + eps)`. La tasa de aprendizaje 0.01 alcanza el objetivo en unos 1000 pasos.

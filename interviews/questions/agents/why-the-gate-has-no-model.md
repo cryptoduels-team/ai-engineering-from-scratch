@@ -16,57 +16,57 @@ related: [agents/tests-passed-but-nothing-ran, agents/rules-the-workbench-can-ch
 updated: 2026-11-03
 ---
 
-A proposal replaces the script that decides whether an agent task is done with a model judge. The argument is that a judge reads the diff, understands intent, and catches more than a script can. Argue for or against, and say where a judge does belong.
+Una propuesta reemplaza el script que decide si una tarea de agent está done con un juez modelo. El argumento es que un juez lee el diff, entiende la intención, y atrapa más de lo que atrapa un script. Argumenta a favor o en contra, y di dónde sí belongs un juez.
 
-## Short answer
+## Respuesta corta
 
-Against. The gate answers one question, is this task complete, and that verdict must be the same for the same artifacts every time, in version control, in CI, with no way for the agent to argue with it. A model judge gives a different answer on a different day and can be talked into a pass. A judge belongs on the review side, where the question is qualitative: is the code readable, secure and on style.
+En contra. El gate responde una sola pregunta, ¿está completa esta tarea?, y ese veredicto debe ser el mismo para los mismos artefactos cada vez, en control de versiones, en CI, sin forma de que el agent discuta con él. Un juez modelo da una respuesta distinta en un día distinto y puede ser persuadido de dar un pass. Un juez belongs del lado de la revisión, donde la pregunta es cualitativa: ¿el código es legible, seguro y sigue el estilo?
 
-## Full answer
+## Respuesta completa
 
-### What the gate reads and decides
+### Lo que el gate lee y decide
 
-| Check | Source | Severity |
+| Comprobación | Fuente | Severidad |
 |---|---|---|
-| Every acceptance command ran | feedback records | block |
-| Every acceptance command exited zero | feedback records | block |
-| No write to a forbidden path | scope report | block |
-| No off-scope write | scope report | block or warn |
-| Every block-severity rule passed | rule report | block |
-| No null exit code | feedback records | block |
-| Touched files match the allowed globs | both | warn |
+| Cada comando de aceptación corrió | feedback records | block |
+| Cada comando de aceptación salió con cero | feedback records | block |
+| Ninguna escritura a una ruta prohibida | scope report | block |
+| Ninguna escritura off-scope | scope report | block o warn |
+| Cada regla de severidad block pasó | rule report | block |
+| Ningún exit code nulo | feedback records | block |
+| Los archivos tocados coinciden con los globs permitidos | ambos | warn |
 
-A warn annotates the verdict. A block prevents `passed: true`. Every check is a comparison between artifacts the agent already produced. No judgement is needed, so no judge is needed.
+Un warn anota el veredicto. Un block previene `passed: true`. Cada comprobación es una comparación entre artefactos que el agent ya produjo. No se necesita juicio, así que no se necesita juez.
 
-### Why determinism is the point
+### Por qué el determinismo es la purpose
 
-Three failure shapes dominate agent work: "looks good", "tests passed" with no record, and acceptance read loosely enough to mean anything. A model judge is subject to all three. It reads the diff and decides it looks good. It reads the transcript and believes the claim. It interprets the acceptance line generously. The script cannot do any of that, because it never reads prose. The lesson pairs the two kinds of signal: verifiable checks such as tests, schema checks and exit codes answer whether the code solved the problem, and rubric judges answer whether it is readable and on style. Mixing them collapses the signal.
+Tres formas de falla dominan el trabajo de agent: "se ve bien", "tests pasaron" sin registro, y una aceptación leída con laxitud suficiente para significar cualquier cosa. Un juez modelo está sujeto a las tres. Lee el diff y decide que se ve bien. Lee el transcript y cree la afirmación. Interpreta la línea de aceptación con generosidad. El script no puede hacer nada de eso, porque nunca lee prosa. La lección empareja los dos tipos de señal: las comprobaciones verificables como tests, comprobaciones de schema y exit codes responden si el código resolvió el problema, y los jueces de rúbrica responden si es legible y sigue el estilo. Mezclarlos colapsa la señal.
 
-### Overrides are human and signed
+### Los overrides son humanos y firmados
 
-A block cannot be overridden by the agent. A human can override it, and the override writes a row with the finding code, a reason, the signing user and the current commit into an audit log that git tracks. The runtime refuses an override without a signature. That is the line between an override policy and an override theater.
+Un block no puede ser overroneado por el agent. Un humano puede overronearlo, y el override escribe una fila con el código del hallazgo, una razón, el usuario que firma y el commit actual en un log de auditoría que git rastrea. El runtime se niega a un override sin firma. Esa es la línea entre una política de override y un teatro de override.
 
-### One report, several layers
+### Un reporte, varias capas
 
-The gate writes one `verification_report.json` per task under one path, and CI reads the same path. Around it sit other deterministic layers: a pre-commit hook, a CI status check, a pre-tool authorization hook and a pre-merge gate. A failure in one layer is caught by the next. The pre-commit hook does not depend on the agent following instructions, but it is a local check that `git commit --no-verify` skips, so the CI status check and the pre-merge gate hold the verdict.
+El gate escribe un `verification_report.json` por tarea bajo un path, y CI lee el mismo path. Alrededor hay otras capas deterministas: un hook de pre-commit, un CI status check, un hook de autorización pre-tool y un gate de pre-merge. Una falla en una capa es atrapada por la siguiente. El hook de pre-commit no depende de que el agent siga instrucciones, pero es una comprobación local que `git commit --no-verify` salta, así que el CI status check y el gate de pre-merge sostienen el veredicto.
 
-### Where the judge goes
+### Dónde va el juez
 
-The reviewer, a separate pass with a different role, reads the diff and the reports after the gate passes. It scores readability, security and style. Its output goes to a human or into the handoff, never into the gate's verdict.
+El revisor, una pasada separada con un rol distinto, lee el diff y los reportes después de que el gate pasa. Califica legibilidad, seguridad y estilo. Su output va a un humano o al handoff, nunca al veredicto del gate.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** An agent deletes failing tests, and the gate stays green. Which check is missing? Expected: a coverage floor read from a coverage report, with a block when coverage falls below the floor or drops by more than one percentage point against the previous merge.
-- **Level 3:** When is promoting every warning to a block the right default? Expected: on release branches and in post-incident triage through a strict flag, and not globally, because strict everywhere erodes daily flow.
-- **Level 4:** What stops the override log from becoming a formality? Expected: the runtime refuses an unsigned entry, the log is in git, and review reads it, so every override has a name and a reason attached.
-- **Level 4:** The gate and the reviewer disagree. Who wins? Expected: the gate decides whether the task is done, and the reviewer decides whether it is good, so a gate failure blocks regardless of the review, and a review failure reopens the task without touching the verdict.
+- **Nivel 3:** Un agent elimina tests que fallan, y el gate se queda verde. ¿Qué comprobación falta? Expected: un piso de cobertura leído de un reporte de cobertura, con un block cuando la cobertura cae bajo el piso o baja más de un punto porcentual contra el merge previo.
+- **Nivel 3:** ¿Cuándo es correcto promover todo warning a block como default? Expected: en ramas de release y en el triage post-incidente mediante un flag strict, y no globalmente, porque estricto en todas partes erosiona el flujo diario.
+- **Nivel 4:** ¿Qué evita que el log de overrides se vuelva una formalidad? Expected: el runtime se niega a una entrada sin firmar, el log está en git, y la revisión lo lee, así que cada override tiene un nombre y una razón adjuntos.
+- **Nivel 4:** El gate y el revisor discrepan. ¿Quién gana? Expected: el gate decide si la tarea está done, y el revisor decide si es buena, así que una falla del gate bloquea sin importar la revisión, y una falla de revisión reabre la tarea sin tocar el veredicto.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "A judge understands intent, so it catches more." The gate does not need intent, and a judge that infers intent can be convinced that an incomplete task is complete.
-- "Run the judge and the script, and pass if either passes." The judge then becomes the way around the script, so the deterministic checks must decide done and the judge must only annotate.
-- "Let the agent explain why a block does not apply." The agent is the party under test, and an override needs a human signature with a reason.
+- "Un juez entiende la intención, así que atrapa más." El gate no necesita intención, y un juez que infiere intención puede ser convencido de que una tarea incompleta está completa.
+- "Corre el juez y el script, y pasa si uno de los dos pasa." El juez entonces se vuelve la forma de esquivar el script, así que las comprobaciones deterministas deben decidir done y el juez debe solo anotar.
+- "Deja que el agent explique por qué un block no aplica." El agent es la parte bajo prueba, y un override necesita una firma humana con una razón.
 
-## Taught in
+## Enseñado en
 
-The [verification gates lesson](../../../phases/14-agent-engineering/38-verification-gates/) builds the deterministic gate, the signed override log and the coverage floor.
+La [lección de verification gates](../../../phases/14-agent-engineering/38-verification-gates/) construye el gate determinista, el log de override firmado y el piso de cobertura.

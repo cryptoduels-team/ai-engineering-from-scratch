@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Bajo el modelo stateless de 2026-07-28, ¿por qué un servidor no puede correlacionar una llamada a una tool con una anterior solo a partir de la conexión por la que llegó?",
+      "options": [
+        "Un servidor está obligado a descartar el nombre de la tool que un cliente le pidió ejecutar más recientemente",
+        "JSON-RPC prohíbe a un cliente enviar nunca una segunda petición por una conexión ya abierta",
+        "Cada petición abre siempre una conexión de red completamente nueva, así que dos peticiones nunca comparten camino de transporte",
+        "Una conexión no porta significado supuesto entre peticiones, así que la correlación debe viajar explícitamente en los metadatos de cada propia petición"
+      ],
+      "correct": 3,
+      "explanation": "Porque el protocolo es stateless, un servidor no debe inferir nada de una conexión compartida, así que cualquier identificador de correlación, como un trace id, debe llevarse explícitamente en el propio _meta de la petición."
+    },
+    {
+      "stage": "check",
+      "question": "El _meta de una petición lleva traceparent: \"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\". ¿Qué representan los tercer y cuarto segmentos separados por guion?",
+      "options": [
+        "El parent id que nombra a este único span, seguido de flags como si el trace está muestreado",
+        "Un identificador de sesión que el servidor puede usar para recordar hechos aprendidos de peticiones anteriores de ese cliente",
+        "Una clave de caché que el servidor hashea junto con el nombre del método para buscar un resultado almacenado",
+        "Una firma que el cliente genera para que el servidor verifique que la petición no ha sido manipulada"
+      ],
+      "correct": 0,
+      "explanation": "El formato traceparent de W3C es version-traceid-parentid-flags, así que el tercer segmento es el parent id de 16 caracteres de este span y el cuarto es el byte de flags, como el bit de muestreo."
+    },
+    {
+      "stage": "check",
+      "question": "ops-desk debe llamar a credential-vault para terminar de atender reset_api_key. ¿Qué debe contener el traceparent de esa llamada saliente?",
+      "options": [
+        "Exactamente el mismo valor traceparent que ops-desk recibió, reenviado a credential-vault sin ningún cambio",
+        "El mismo trace id que ops-desk recibió, emparejado con un parent id recién generado para este nuevo salto",
+        "Ningún traceparent, porque credential-vault es otro servidor y no puede compartir el trace activo de ops-desk",
+        "Un trace id completamente nuevo, para que el log propio de credential-vault no se mezcle nunca con los registros de otro servidor"
+      ],
+      "correct": 1,
+      "explanation": "Un salto bien llevado mantiene el trace id constante para que la operación completa siga correlacionada, pero acuña su propio parent id nuevo en vez de reutilizar el que recibió."
+    },
+    {
+      "stage": "check",
+      "question": "Una entrada de auditoría debe registrar quién hizo realmente una llamada a una tool. ¿Qué valor corresponde en ese campo?",
+      "options": [
+        "El campo name dentro del bloque clientInfo autoinformado de la petición, porque ya está en _meta",
+        "El propio nombre serverInfo del servidor, porque es el servidor quien escribe la entrada de auditoría",
+        "El principal al que resuelve realmente una credencial validada, como un bearer token, para esa petición",
+        "Cualquier etiqueta en texto libre que la descripción de la tool sugiera para quien la invocó"
+      ],
+      "correct": 2,
+      "explanation": "clientInfo y serverInfo son autoinformados y nunca son señal de seguridad, así que el quién de la entrada de auditoría tiene que ser el principal autenticado al que resuelve de verdad una credencial validada."
+    },
+    {
+      "stage": "post",
+      "question": "En el log de ops-desk, un atacante edita los argumentos de la entrada 0 y además recalcula el hash almacenado de la propia entrada 0 para que coincida con el nuevo contenido. ¿Qué pasa cuando corre verify() a continuación?",
+      "options": [
+        "La verificación deja de correr por completo, porque parchear el hash de una entrada desactiva todas las comprobaciones posteriores",
+        "La verificación falla de inmediato en la entrada 0, sin importar qué entrada terminó el atacante de editar",
+        "La verificación pasa limpia, porque una cadena de hashes solo puede detectar daño en su última entrada",
+        "La verificación sigue fallando, en la entrada 1, porque su prev_hash almacenado ya no coincide con el nuevo hash de la entrada 0"
+      ],
+      "correct": 3,
+      "explanation": "Parchear el hash de la propia entrada 0 oculta el cambio en la entrada 0, pero la entrada 1 sigue almacenando el hash original como su prev_hash y ese vínculo ya no coincide, así que la rotura aparece una entrada después."
+    },
+    {
+      "stage": "post",
+      "question": "ops-desk y credential-vault mantienen cada uno su propio log encadenado por hashes independiente. ¿Cómo confirma un revisor que dos entradas, una en cada log, provienen de la misma operación de extremo a extremo del usuario?",
+      "options": [
+        "Ambas entradas llevan el trace id idéntico, aunque sus ids de petición y sus cadenas de hashes difieran",
+        "Ambas entradas llevan el id de petición idéntico, porque cada salto de una operación reutiliza ese mismo id",
+        "El log de credential-vault copia en silencio cada entrada que ops-desk ya escribió en su propia cadena de hashes",
+        "El revisor iguala las marcas de tiempo de las dos entradas, porque ambos servidores comparten un reloj de sistema sincronizado"
+      ],
+      "correct": 0,
+      "explanation": "Cada salto acuña su propio id de petición y mantiene su propia cadena, así que la correlación entre servidores solo funciona a través del único valor que permanece constante para toda la operación: el trace id."
+    }
+  ]
+}

@@ -1,15 +1,15 @@
-## Why the gradient has a factor of 2
+## Por qué el gradiente tiene un factor de 2
 
-The cost is a mean of squares. The derivative of $(\hat{y}_i - y_i)^2$ with respect to $\hat{y}_i$ is $2(\hat{y}_i - y_i)$. The chain rule then multiplies by $x_{ij}$ for weight $j$ and by 1 for the bias. Some texts define the cost with a factor of $\frac{1}{2}$ so that the 2 cancels. Both choices are correct, but the gradient must match the cost that you compute.
+El costo es un promedio de cuadrados. La derivada de $(\hat{y}_i - y_i)^2$ con respecto a $\hat{y}_i$ es $2(\hat{y}_i - y_i)$. La regla de la cadena luego multiplica por $x_{ij}$ para el peso $j$ y por 1 para el sesgo. Algunos textos definen el costo con un factor de $\frac{1}{2}$ para que el 2 se cancele. Ambas opciones son correctas, pero el gradiente debe coincidir con el costo que tú calculas.
 
-## Why the update is simultaneous
+## Por qué la actualización es simultánea
 
-Gradient descent takes one step from one point. Both gradients describe the slope at that point. If you update `w` and then compute `db` at the new `w`, you take a step from a mix of two points. The loop still often converges, but it is a different algorithm and its path is not the gradient path.
+El descenso de gradiente da un paso desde un punto. Ambos gradientes describen la pendiente en ese punto. Si actualizas `w` y luego calculas `db` con el nuevo `w`, das un paso desde una mezcla de dos puntos. El bucle aun así suele converger, pero es un algoritmo distinto y su camino no es el camino del gradiente.
 
-## The learning rate
+## La tasa de aprendizaje
 
-For this cost, the step is stable when $\eta$ is less than $1 / \lambda_{\max}$, where $\lambda_{\max}$ is the largest eigenvalue of $\frac{1}{n} X^\top X$ with a column of ones added. A larger step makes the cost grow at each epoch. Standardize the features first, as the lesson does, so that one learning rate works for all weights.
+Para este costo, el paso es estable cuando $\eta$ es menor que $1 / \lambda_{\max}$, donde $\lambda_{\max}$ es el autovalor más grande de $\frac{1}{n} X^\top X$ con una columna de unos añadida. Un paso más grande hace que el costo crezca en cada época. Estandariza las características primero, como hace la lección, para que una sola tasa de aprendizaje funcione para todos los pesos.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The same predict, cost, gradient and update loop trains logistic regression in the next lesson. Only the prediction and the cost change. The optimizer lessons replace the plain update with momentum and Adam.
+El mismo bucle de predecir, costo, gradiente y actualización entrena la regresión logística en la siguiente lección. Solo cambian la predicción y el costo. Las lecciones del optimizador reemplazan la actualización simple con momentum y Adam.

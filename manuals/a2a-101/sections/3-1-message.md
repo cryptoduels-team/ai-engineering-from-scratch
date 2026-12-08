@@ -1,40 +1,40 @@
 # Message
 
-> A `Message` is one turn in a conversation, and its `role` and three ids say which way it travels and which task it continues.
+> Un `Message` es un turno en una conversación, y su `role` y sus tres ids dicen hacia dónde viaja y qué tarea continúa.
 
-The planner sends `code-reviewer` a diff to review. The reviewer asks which base branch to compare against, the planner answers `main`, and the reviewer finishes the task with two findings.
+El planner envía a `code-reviewer` un diff para revisar. El revisor pregunta contra qué rama base comparar, el planner responde `main`, y el revisor termina la tarea con dos hallazgos.
 
-When you finish this section, you can build a valid message and set its ids to continue a task.
+Al terminar esta sección puedes construir un mensaje válido y fijar sus ids para continuar una tarea.
 
-## messageId, role, and parts
+## messageId, role y parts
 
-**Message:** one unit of communication between the client and the server {{proto Message}}. It has eight fields, and only `messageId`, `role`, and `parts` are REQUIRED {{proto Message}}. The `parts` list must contain at least one element {{spec §5.7}}, and [Part](#s-part) explains what a part holds.
+**Message:** una unidad de comunicación entre el cliente y el servidor {{proto Message}}. Tiene ocho campos, y solo `messageId`, `role` y `parts` son REQUIRED {{proto Message}}. La lista `parts` debe contener al menos un elemento {{spec §5.7}}, y [Part](#s-part) explica qué guarda un part.
 
-[Figure](#fig-message-fields) sets three messages of that review side by side and names who sets each field.
+[La figura](#fig-message-fields) pone en fila tres mensajes de esa revisión y nombra quién fija cada campo.
 
 ```figure
 id: fig-message-fields
 kind: structure
-title: who sets each field of a message
-claim: A message carries an id its sender mints, while its `contextId` and `taskId` come from the server and the client echoes them to continue.
-caption: Columns are three messages from the input-required capture, in the order they were sent. The right column names who sets each field. Ids shortened to 8 characters.
+title: quién fija cada campo de un mensaje
+claim: Un mensaje lleva un id que genera quien lo envía, mientras que su `contextId` y su `taskId` vienen del servidor y el cliente los refleja para continuar.
+caption: Las columnas son tres mensajes de la captura input-required, en el orden en que se enviaron. La columna derecha nombra quién fija cada campo. Ids acortados a 8 caracteres.
 ```
 
-The sender of the message creates `messageId` {{proto Message}}. The kit refuses a message without one, as [Errors](#s-errors) shows. Spec samples in §11.2 and §6.3 leave `messageId` out {{spec §11.2}} {{spec §6.3}}, so never copy a sample as it stands ([conflict D23](#s-ref-sources)).
+Quien envía el mensaje crea el `messageId` {{proto Message}}. El kit rechaza un mensaje sin él, como muestra [Errores](#s-errors). Las muestras de la spec en §11.2 y §6.3 dejan fuera `messageId` {{spec §11.2}} {{spec §6.3}}, así que nunca copies una muestra tal cual ([conflicto D23](#s-ref-sources)).
 
-**Role:** the direction a message travels. The value `ROLE_USER` marks a message from the client to the server {{proto Role}}, and `ROLE_AGENT` marks one from the server to the client {{proto Role}}. The planner is an agent, yet its messages to `code-reviewer` carry `ROLE_USER`, because it is the client there.
+**Role:** la dirección en la que viaja un mensaje. El valor `ROLE_USER` marca un mensaje del cliente al servidor {{proto Role}}, y `ROLE_AGENT` marca uno del servidor al cliente {{proto Role}}. El planner es un agente, y aun así sus mensajes a `code-reviewer` llevan `ROLE_USER`, porque allí es el cliente.
 
-The glossary in §2.2 still writes the roles as "user" and "agent" {{spec §2.2}} {{spec §5.5}} ([conflict D35](#s-ref-sources)). The spec names no error for a client that sends `ROLE_AGENT`, and the kit answers `-32602`, as [the kit README](manuals/a2a-101/capture/README.md) lists.
+El glosario de §2.2 todavía escribe los roles como "user" y "agent" {{spec §2.2}} {{spec §5.5}} ([conflicto D35](#s-ref-sources)). La spec no nombra ningún error para un cliente que envía `ROLE_AGENT`, y el kit responde `-32602`, como lista [el README del kit](manuals/a2a-101/capture/README.md).
 
-## contextId and taskId
+## contextId y taskId
 
-A client message with neither id starts something new. The server's messages then carry the `contextId` it minted, plus the `taskId` of any task it creates {{proto Message}}. The direct reply in `02-message-reply.http` carries a `contextId` and no `taskId`, because the reviewer answered without creating a task:
+Un mensaje del cliente sin ninguno de los dos ids empieza algo nuevo. Los mensajes del servidor llevan entonces el `contextId` que generó, más el `taskId` de cualquier tarea que cree {{proto Message}}. La respuesta directa en `02-message-reply.http` lleva un `contextId` y ningún `taskId`, porque el revisor respondió sin crear una tarea:
 
 ```listing
-title: a server message with a context and no task
+title: un mensaje del servidor con contexto y sin tarea
 source: capture/out/02-message-reply.http
 lang: json
-note: The result of the only exchange in the file, complete.
+note: El resultado del único intercambio del archivo, completo.
 ---
   "result": {
     "message": {
@@ -50,13 +50,13 @@ note: The result of the only exchange in the file, complete.
   }
 ```
 
-To continue a task, the client copies both ids from the task into its next message, as the planner's answer does:
+Para continuar una tarea, el cliente copia ambos ids de la tarea en su siguiente mensaje, como hace la respuesta del planner:
 
 ```listing
-title: the planner's answer, with both ids copied from the task
+title: la respuesta del planner, con ambos ids copiados de la tarea
 source: capture/out/06-input-required.http
 lang: json
-note: The message of exchange 2, complete.
+note: El mensaje del intercambio 2, completo.
 ---
     "message": {
       "messageId": "096d3737-42f9-4039-8320-a4737c2b3abe",
@@ -71,43 +71,43 @@ note: The message of exchange 2, complete.
     }
 ```
 
-Three rules govern those two ids:
+Tres reglas gobiernan esos dos ids:
 
-- **A client `taskId` must name a live task.** A `taskId` that a client puts in a message must refer to a task that exists {{spec §3.4.2}}. An unknown id gets `TaskNotFoundError`, and [CancelTask and terminal states](#s-cancel-task-and-terminal-states) covers a finished task.
-- **The two ids must agree.** An agent must reject a message whose `contextId` and `taskId` do not match {{spec §3.4.3}}. The spec names no error for this, and both the kit and the reference SDK answer `-32602` {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}.
-- **The context follows the task.** When a message has only a `taskId`, the agent must take the `contextId` from that task {{spec §3.4.3}}. The kit does, and the table below says what each SDK does.
+- **Un `taskId` de cliente debe nombrar una tarea viva.** Un `taskId` que un cliente pone en un mensaje debe referirse a una tarea que existe {{spec §3.4.2}}. Un id desconocido recibe `TaskNotFoundError`, y [CancelTask y estados terminales](#s-cancel-task-and-terminal-states) cubre una tarea terminada.
+- **Los dos ids deben coincidir.** Un agente debe rechazar un mensaje cuyo `contextId` y `taskId` no coincidan {{spec §3.4.3}}. La spec no nombra ningún error para esto, y tanto el kit como el SDK de referencia responden `-32602` {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}.
+- **El contexto sigue a la tarea.** Cuando un mensaje tiene solo un `taskId`, el agente debe tomar el `contextId` de esa tarea {{spec §3.4.3}}. El kit lo hace, y la tabla de abajo dice qué hace cada SDK.
 
-A message with a `contextId` and no `taskId` starts a new task in that conversation, as [contextId](#s-context-id) shows.
+Un mensaje con un `contextId` y sin `taskId` inicia una tarea nueva en esa conversación, como muestra [contextId](#s-context-id).
 
-## What the SDKs do with the ids
+## Qué hacen los SDK con los ids
 
 Send Message operations are allowed to be idempotent, and an agent can use the `messageId` to find duplicate messages {{spec §3.3.1}}. So a retry of a send that timed out can reuse the same `messageId`. No SDK rejects a repeated id, and without a `taskId` each one creates another task for it.
 
-| SDK | Message with only `taskId` | Same `messageId` sent twice to one task |
+| SDK | Mensaje con solo `taskId` | Mismo `messageId` enviado dos veces a una tarea |
 |---|---|---|
-| Python 1.2.2 | Does not read the task, and stamps a fresh `contextId` on the message {{sdk src/a2a/server/agent_execution/context.py}} | Accepted. The history skips a second copy, and the agent runs again {{sdk src/a2a/server/agent_execution/active_task.py}} |
-| Go v2.6.0 | The agent context gets the task's `contextId`, and the stored message stays as sent {{sdk-go a2asrv/agentexec.go at v2.6.0}} | Accepted. The history skips a second copy, and the agent runs again {{sdk-go a2asrv/agentexec.go at v2.6.0}} |
-| Java v1.4.0.Final | The agent context and its events get the task's `contextId`, and the stored message stays as sent {{sdk-java server-common/src/main/java/org/a2aproject/sdk/server/requesthandlers/DefaultRequestHandler.java at v1.4.0.Final}} | Accepted. The message is appended to history again, and the agent runs again {{sdk-java server-common/src/main/java/org/a2aproject/sdk/server/tasks/TaskManager.java at v1.4.0.Final}} |
-| JS v1.3.0 | The agent context and its copy of the message get the task's `contextId`, and the stored message stays as sent {{sdk-js src/server/request_handler/default_request_handler.ts at v1.3.0}} | Accepted. The message is appended to history again, and the agent runs again {{sdk-js src/server/request_handler/default_request_handler.ts at v1.3.0}} |
-| .NET v1.0.0-preview2 | The agent context gets the task's `contextId`, and the stored message stays as sent {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} | Accepted. The message is appended to history again, and the handler runs again {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} |
-| Rust a2a-server-lf-v0.5.1 | The executor context gets the task's `contextId`, and the stored message stays as sent {{sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1}} | Accepted. The message is appended to history again, and the executor runs again {{sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1}} |
+| Python 1.2.2 | No lee la tarea y estampa un `contextId` nuevo en el mensaje {{sdk src/a2a/server/agent_execution/context.py}} | Aceptado. El historial omite una segunda copia, y el agente corre de nuevo {{sdk src/a2a/server/agent_execution/active_task.py}} |
+| Go v2.6.0 | El contexto del agente recibe el `contextId` de la tarea, y el mensaje almacenado queda como se envió {{sdk-go a2asrv/agentexec.go at v2.6.0}} | Aceptado. El historial omite una segunda copia, y el agente corre de nuevo {{sdk-go a2asrv/agentexec.go at v2.6.0}} |
+| Java v1.4.0.Final | El contexto del agente y sus eventos reciben el `contextId` de la tarea, y el mensaje almacenado queda como se envió {{sdk-java server-common/src/main/java/org/a2aproject/sdk/server/requesthandlers/DefaultRequestHandler.java at v1.4.0.Final}} | Aceptado. El mensaje se añade de nuevo al historial, y el agente corre de nuevo {{sdk-java server-common/src/main/java/org/a2aproject/sdk/server/tasks/TaskManager.java at v1.4.0.Final}} |
+| JS v1.3.0 | El contexto del agente y su copia del mensaje reciben el `contextId` de la tarea, y el mensaje almacenado queda como se envió {{sdk-js src/server/request_handler/default_request_handler.ts at v1.3.0}} | Aceptado. El mensaje se añade de nuevo al historial, y el agente corre de nuevo {{sdk-js src/server/request_handler/default_request_handler.ts at v1.3.0}} |
+| .NET v1.0.0-preview2 | El contexto del agente recibe el `contextId` de la tarea, y el mensaje almacenado queda como se envió {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} | Aceptado. El mensaje se añade de nuevo al historial, y el handler corre de nuevo {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} |
+| Rust a2a-server-lf-v0.5.1 | El contexto del executor recibe el `contextId` de la tarea, y el mensaje almacenado queda como se envió {{sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1}} | Aceptado. El mensaje se añade de nuevo al historial, y el executor corre de nuevo {{sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1}} |
 
 Five SDKs infer the context for the agent and store the message as sent, and the reference SDK generates a new one. Send both ids, and the difference never reaches you.
 
-## Optional fields and the status message
+## Campos opcionales y el mensaje de status
 
-No message in the kit's captures sets these three:
+Ningún mensaje de las capturas del kit fija estos tres:
 
-- **`referenceTaskIds`** lists the ids of tasks that the message points to for more context {{proto Message}}.
-- **`extensions`** lists the URIs of the extensions that are present in the message or that added to it {{proto Message}}, and [extensions](#s-extensions) covers them.
-- **`metadata`** is a free-form JSON object {{proto Message}}.
+- **`referenceTaskIds`** lista los ids de las tareas a las que el mensaje apunta para más contexto {{proto Message}}.
+- **`extensions`** lista las URIs de las extensiones que están presentes en el mensaje o que le añadieron algo {{proto Message}}, y [extensiones](#s-extensions) las cubre.
+- **`metadata`** es un objeto JSON de forma libre {{proto Message}}.
 
-**Status message:** the one `message` a `TaskStatus` can hold, the agent's words inside a task {{proto TaskStatus}}. The reviewer's question was a status message, and the findings themselves arrive in the `review.json` artifact, as [what A2A standardizes](#s-what-a2a-standardizes) explains.
+**Mensaje de status:** el único `message` que puede guardar un `TaskStatus`, las palabras del agente dentro de una tarea {{proto TaskStatus}}. La pregunta del revisor era un mensaje de status, y los hallazgos en sí llegan en el artifact `review.json`, como explica [lo que estandariza A2A](#s-what-a2a-standardizes).
 
 ```takeaways
-- Mint a fresh `messageId` for every message you send, and reuse it only to retry the same message.
-- Send `ROLE_USER` from the client and `ROLE_AGENT` from the server, whatever the party is.
-- Copy both `taskId` and `contextId` from the task into each follow-up, because the reference SDK does not infer the context.
+- Genera un `messageId` nuevo para cada mensaje que envíes, y reutilízalo solo para reintentar el mismo mensaje.
+- Envía `ROLE_USER` desde el cliente y `ROLE_AGENT` desde el servidor, sea quien sea la parte.
+- Copia tanto el `taskId` como el `contextId` de la tarea en cada seguimiento, porque el SDK de referencia no infiere el contexto.
 ```
 
 Sources: proto Message, Role, TaskStatus (research/sources/a2a.proto); spec §2.2, §3.3.1, §3.4.2, §3.4.3, §5.5, §5.7, §6.3, §11.2 (research/sources/specification.md); sdk src/a2a/server/agent_execution/active_task.py, src/a2a/server/agent_execution/context.py, src/a2a/server/request_handlers/default_request_handler_v2.py; sdk-go a2asrv/agentexec.go at v2.6.0; sdk-java server-common/src/main/java/org/a2aproject/sdk/server/requesthandlers/DefaultRequestHandler.java, server-common/src/main/java/org/a2aproject/sdk/server/tasks/TaskManager.java at v1.4.0.Final; sdk-js src/server/request_handler/default_request_handler.ts at v1.3.0; sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2; sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1; capture/README.md; capture/out/02-message-reply.http, 06-input-required.http

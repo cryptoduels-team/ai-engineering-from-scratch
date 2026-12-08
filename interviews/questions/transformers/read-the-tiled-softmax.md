@@ -16,7 +16,7 @@ related: [transformers/flash-attention-is-exact]
 updated: 2026-11-03
 ---
 
-Read this function from the lesson. It computes the attention output for one query against keys and values in blocks of four.
+Lee esta función de la lección. Computa la salida de la atención para una query contra keys y values en bloques de cuatro.
 
 ```python
 def tiled_softmax_dot(q, K, V, tile=4):
@@ -37,52 +37,52 @@ def tiled_softmax_dot(q, K, V, tile=4):
     return [o / s for o in out]
 ```
 
-Explain the role of `exp_old`, argue that the result equals the one-shot `softmax(qK^T) V`, and point at the input that makes this code produce a NaN.
+Explica el rol de `exp_old`, argumenta que el resultado es igual al `softmax(qK^T) V` de una pasada, y señala el input que hace que este código produzca un NaN.
 
-## Short answer
+## Respuesta corta
 
-The loop keeps a running maximum `m` and a running sum `s` over the blocks seen so far. When a block raises the maximum, `exp_old` is the exponential of the old maximum minus the new one, and it rescales the sum and the partial output so that every earlier term is expressed against the new maximum; a block that does not raise the maximum gives `exp_old` of one. At the end each weight is the exponential of its score minus the global maximum, divided by the global sum, which is exactly the stable softmax. The fragile input is a first block whose scores are all minus infinity, as a fully masked block would be: `new_m` stays minus infinity, and `exp_new` evaluates minus infinity minus minus infinity, which is NaN.
+El loop mantiene un máximo corriente `m` y una suma corriente `s` sobre los bloques vistos hasta ahora. Cuando un bloque sube el máximo, `exp_old` es la exponencial del máximo viejo menos el nuevo, y reescala la suma y la salida parcial de modo que cada término anterior queda expresado contra el nuevo máximo; un bloque que no sube el máximo da `exp_old` igual a uno. Al final cada weight es la exponencial de su score menos el máximo global, dividida por la suma global, que es exactamente el softmax estable. El input frágil es un primer bloque cuyos scores son todos menos infinito, como sería un bloque completamente enmascarado: `new_m` se queda en menos infinito, y `exp_new` evalúa menos infinito menos menos infinito, que es NaN.
 
-## Full answer
+## Respuesta completa
 
-### The invariant
+### El invariante
 
-After each block, `out` holds the sum over all keys seen so far of `exp(score - m) * v`, and `s` holds the sum of `exp(score - m)`, both relative to the current `m`. The identity that makes the rescale correct is
+Después de cada bloque, `out` porta la suma sobre todas las keys vistas hasta ahora de `exp(score - m) * v`, y `s` porta la suma de `exp(score - m)`, ambas relativas al `m` corriente. La identidad que hace correcto el rescale es
 
 ```text
 exp(score - m_new) = exp(score - m_old) * exp(m_old - m_new)
 ```
 
-so multiplying the old accumulators by `exp(m_old - m_new)` moves them to the new reference point without touching any individual score again. The first block has no old reference, which is why `exp_old` is zero when `m` is still minus infinity: the empty accumulators contribute nothing.
+así que multiplicar los acumuladores viejos por `exp(m_old - m_new)` los mueve al nuevo punto de referencia sin volver a tocar ningún score individual. El primer bloque no tiene referencia vieja, que es por lo que `exp_old` es cero cuando `m` aún es menos infinito: los acumuladores vacíos no contribuyen nada.
 
-### Why the final division is exact
+### Por qué la división final es exacta
 
-Division by `s` happens once, at the end, with the global maximum in every exponential. That is the definition of a numerically stable softmax over the whole row, computed without ever holding the whole row. The working set is one block of keys and values and one output vector. The real kernel does this per block of queries, with blocks of keys and values streamed through on-chip memory, and writes each output tile once.
+La división por `s` pasa una vez, al final, con el máximo global en cada exponencial. Esa es la definición de un softmax numéricamente estable sobre toda la fila, computada sin sostener nunca la fila completa. El working set es un bloque de keys y values y un vector de salida. El kernel real hace esto por bloque de queries, con bloques de keys y values streameados por la memoria on-chip, y escribe cada tile de salida una vez.
 
-### The NaN
+### El NaN
 
-A causal kernel skips blocks that lie entirely above the diagonal; a kernel that applies the mask by setting scores to minus infinity must guard the case where every score in the block is minus infinity. Here `max(-inf, -inf, ...)` is minus infinity, and `exp(-inf - (-inf))` is NaN, which then poisons `s` and `out`. The guard: skip a block whose maximum is minus infinity, or test `new_m` before computing `exp_new`.
+Un kernel causal salta los bloques que yacen enteramente arriba de la diagonal; un kernel que aplica la máscara poniendo los scores en menos infinito debe proteger el caso donde todos los scores del bloque son menos infinito. Aquí `max(-inf, -inf, ...)` es menos infinito, y `exp(-inf - (-inf))` es NaN, que envenena luego `s` y `out`. La protección: salta un bloque cuyo máximo es menos infinito, o testa `new_m` antes de computar `exp_new`.
 
-### What a reviewer tests
+### Qué testa un revisor
 
-1. Equality with the one-shot softmax on random inputs, within floating-point tolerance.
-2. A second block whose scores are all lower than the first block's maximum, so that the rescale path with `exp_old` equal to one is exercised.
-3. A block whose scores are all higher, so that `exp_old` is less than one and the earlier terms shrink.
-4. A fully masked first block, which must not produce NaN.
+1. Igualdad con el softmax de una pasada sobre inputs aleatorios, dentro de la tolerancia de punto flotante.
+2. Un segundo bloque cuyos scores son todos más bajos que el máximo del primer bloque, para que se ejercite la ruta de rescale con `exp_old` igual a uno.
+3. Un bloque cuyos scores son todos más altos, para que `exp_old` sea menor que uno y los términos anteriores se encojan.
+4. Un primer bloque completamente enmascarado, que no debe producir NaN.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** What does a smaller tile cost and buy? Expected: more rescale steps and more loop overhead against a smaller working set on chip; the real kernel picks the tile to fit on-chip memory.
-- **Level 3:** Why is `exp_old` set to zero and not one on the first block? Expected: there is no earlier term to carry; the accumulators are empty, and `exp(-inf - new_m)` would be zero anyway for a finite `new_m`.
-- **Level 4:** How does the causal mask change the loop in a production kernel? Expected: blocks fully above the diagonal are skipped rather than masked, and partially masked blocks apply minus infinity per entry before the maximum is taken.
-- **Level 4:** Where does the backward pass get the softmax values it needs? Expected: it recomputes them from the stored row maximum and row sum instead of storing the N by N matrix.
+- **Nivel 3:** ¿Qué cuesta y qué compra un tile más pequeño? Esperado: más pasos de rescale y más overhead de loop contra un working set más pequeño on-chip; el kernel real escoge el tile para caber en la memoria on-chip.
+- **Nivel 3:** ¿Por qué `exp_old` se pone a cero y no a uno en el primer bloque? Esperado: no hay término anterior que cargar; los acumuladores están vacíos, y `exp(-inf - new_m)` sería cero de todos modos para un `new_m` finito.
+- **Nivel 4:** ¿Cómo cambia la máscara causal el loop en un kernel de producción? Esperado: los bloques completamente arriba de la diagonal se saltan en vez de enmascararse, y los bloques parcialmente enmascarados aplican menos infinito por entrada antes de tomar el máximo.
+- **Nivel 4:** ¿De dónde obtiene el backward pass los valores del softmax que necesita? Esperado: los recomputa desde el máximo de fila y la suma de fila almacenados en vez de almacenar la matriz N por N.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "`exp_old` is a decay factor like a learning rate." It is an exact change of reference point; the output is identical to the one-shot formula.
-- "You could store the scores and normalize at the end." That stores the full row, which is the memory cost the kernel exists to avoid.
-- "Each block should be normalized by its own sum." A per-block normalization breaks the global softmax; only the final division is correct.
+- "`exp_old` es un factor de decaimiento como una learning rate." Es un cambio exacto de punto de referencia; la salida es idéntica a la fórmula de una pasada.
+- "Podrías almacenar los scores y normalizar al final." Eso almacena la fila completa, que es el costo de memoria que el kernel existe para evitar.
+- "Cada bloque debería normalizarse por su propia suma." Una normalización por bloque rompe el softmax global; solo la división final es correcta.
 
-## Taught in
+## Enseñado en
 
-The [KV cache and Flash Attention lesson](../../../phases/07-transformers-deep-dive/12-kv-cache-flash-attention/) gives this function as the tiled softmax build step.
+La [lección de KV cache y Flash Attention](../../../phases/07-transformers-deep-dive/12-kv-cache-flash-attention/) da esta función como el paso de construcción del softmax tileado.

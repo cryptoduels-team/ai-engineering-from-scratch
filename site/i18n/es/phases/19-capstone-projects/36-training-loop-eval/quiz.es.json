@@ -1,0 +1,78 @@
+{
+  "lesson": "36-training-loop-eval",
+  "title": "Training Loop and Evaluation",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el tensor objetivo debe ser el tensor de entrada desplazado una posición?",
+      "options": [
+        "La entropía cruzada requiere tensores idénticos",
+        "Acelera el optimizador",
+        "AdamW lo requiere",
+        "La predicción del siguiente token es el objetivo del entrenamiento: en cada posición el modelo predice el token que viene después; si se olvida el desplazamiento, se entrena al modelo para que prediga a sí mismo, lo cual no aprende nada útil"
+      ],
+      "correct": 3,
+      "explanation": "La entrada son los tokens 0..T-1; el objetivo son los tokens 1..T; la pérdida se calcula sobre las formas aplanadas (batch*seq, vocab) y (batch*seq,)."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué hace evaluate_model que no hace el paso de entrenamiento?",
+      "options": [
+        "Ejecuta un número fijo de lotes de validación bajo no_grad y con dropout desactivado, y devuelve una pérdida media reproducible",
+        "Cambia los pesos del modelo",
+        "Calcula los gradientes dos veces",
+        "Ejecuta el optimizador"
+      ],
+      "correct": 0,
+      "explanation": "La evaluación con datos reservados no necesita gradientes ni dropout, y requiere un segmento fijo de datos de validación para ser reproducible entre ejecuciones."
+    },
+    {
+      "stage": "check",
+      "question": "¿A qué parámetros de AdamW se les aplica weight decay?",
+      "options": [
+        "Los tensores con forma de matriz (pesos lineales, tablas de embeddings) reciben weight decay; los tensores de escala, desplazamiento y sesgo reciben decay cero",
+        "Solo las escalas de LayerNorm",
+        "Todos los parámetros por igual",
+        "Solo la cabeza del LM"
+      ],
+      "correct": 0,
+      "explanation": "Aplicar decay a una escala de LayerNorm la lleva a cero y rompe la normalización; esta separación es un patrón estándar en producción."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué forma traza el esquema de warmup más coseno desde el paso 0 hasta el paso final?",
+      "options": [
+        "Función escalón",
+        "Constante",
+        "Rampa lineal de cero a max durante warmup_steps, y luego decaimiento cosenoidal de max a min_lr durante los pasos restantes",
+        "Crecimiento exponencial"
+      ],
+      "correct": 2,
+      "explanation": "El warmup llena el estado del optimizador; el decaimiento cosenoidal reduce el tamaño del paso para que la fase final ajuste fino de los pesos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué recortar la norma del gradiente antes de optimizer.step()?",
+      "options": [
+        "Elimina la necesidad de warmup",
+        "Un lote defectuoso puede generar un gradiente enorme que borra horas de entrenamiento; recortar a max_norm=1.0 mantiene al optimizador en un rango seguro sin distorsionar las actualizaciones normales",
+        "Acelera la multiplicación de matrices",
+        "Reduce el uso de memoria"
+      ],
+      "correct": 1,
+      "explanation": "El recorte de gradientes es el seguro más barato contra la divergencia; uno es el valor por defecto que funciona en la mayoría de las configuraciones."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué registrar los registros por paso como JSONL en lugar de estado serializado con pickle?",
+      "options": [
+        "El optimizador lo requiere",
+        "JSONL entrena más rápido",
+        "Los registros JSONL resisten refactorizaciones, se pueden buscar con grep, se pueden graficar en treinta líneas y sobreviven a los fallos; el estado serializado con pickle te ata a la estructura de módulos que lo generó",
+        "JSONL usa menos memoria de GPU"
+      ],
+      "correct": 2,
+      "explanation": "Cualquier fallo deja un artefacto legible; al reanudar se lee el último paso; construir herramientas encima es trivial."
+    }
+  ]
+}

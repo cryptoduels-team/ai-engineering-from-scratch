@@ -3,19 +3,19 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const steps = [
-  ['measure with sglang.benchmark.serving', 'TTFT, TPOT, and output tok/s at three concurrency levels · 5.1', 'olive'],
-  ['--mem-fraction-static', 'size the KV pool for the machine you share · 3.2', 'green'],
-  ['prompt order', 'shared text first, per-request text last, read cached_tokens · 3.4', 'green'],
-  ['--max-running-requests', 'cap concurrency at the knee you measured · 5.1', 'amber'],
-  ['--cuda-graph-backend-decode, --attention-backend', 'one change per run, after steps 1 to 4 · 4.1, 4.2', 'violet'],
-  ['--tp-size, --dp-size, --attn-dp-size', 'only when one replica is saturated · 6.1', 'indigo'],
-  ['--disaggregation-mode', 'only when prefill measurably delays decode · 6.3', 'indigo'],
+  ['mide con sglang.benchmark.serving', 'TTFT, TPOT y salida tok/s en tres niveles de concurrencia · 5.1', 'olive'],
+  ['--mem-fraction-static', 'dimensiona el KV pool para la máquina que compartes · 3.2', 'green'],
+  ['orden del prompt', 'texto compartido primero, texto por petición al final, lee cached_tokens · 3.4', 'green'],
+  ['--max-running-requests', 'topéa la concurrencia en la rodilla que mediste · 5.1', 'amber'],
+  ['--cuda-graph-backend-decode, --attention-backend', 'un cambio por run, tras los pasos 1 a 4 · 4.1, 4.2', 'violet'],
+  ['--tp-size, --dp-size, --attn-dp-size', 'solo si una réplica está saturada · 6.1', 'indigo'],
+  ['--disaggregation-mode', 'solo si prefill retrasa decode de forma medible · 6.3', 'indigo'],
 ];
 
 module.exports = figure('fig-7-1b', {
   height: 452,
-  title: 'The order to change SGLang settings',
-  desc: 'Seven settings in the order this manual changes them: measure with sglang.benchmark.serving, size the KV pool, order the prompt, cap concurrency at the knee, then CUDA graphs and attention backends, then parallelism, and disaggregation last. Each row names the section that measures it.',
+  title: 'El orden para cambiar ajustes de SGLang',
+  desc: 'Siete ajustes en el orden en que este manual los cambia: medir con sglang.benchmark.serving, dimensionar el KV pool, ordenar el prompt, topear la concurrencia en la rodilla, luego CUDA graphs y backends de attention, luego paralelismo, y disagregación al final. Cada fila nombra la sección que lo mide.',
 }, f => {
   steps.forEach(([title, sub, hue], index) => {
     const y = 14 + index * 62;

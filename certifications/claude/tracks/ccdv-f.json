@@ -4,20 +4,20 @@
   "examCode": "CCDV-F",
   "credential": "Claude Certified Developer - Foundations",
   "shortName": "Developer Foundations",
-  "level": "Foundational technical",
+  "level": "Técnico: fundamentos",
   "accent": "blue",
   "badge": {
     "imageUrl": "https://images.credly.com/images/f101c6ac-8a2d-4220-b381-70e3e6c364e3/blob",
     "width": 601,
     "height": 601
   },
-  "summary": "Build, integrate, secure, test, and ship Claude applications, agents, workflows, tools, and MCP servers.",
-  "audience": "Software engineers, AI engineers, and technical builders with Python or TypeScript experience and working knowledge of REST APIs and command-line tools.",
+  "summary": "Construye, integra, protege, prueba y publica aplicaciones, agentes, flujos de trabajo, herramientas y servidores MCP con Claude.",
+  "audience": "Ingenieros de software, ingenieros de IA y constructores técnicos con experiencia en Python o TypeScript y conocimiento práctico de API REST y herramientas de línea de comandos.",
   "recommendedExperience": [
-    "One to five years of software-engineering experience",
-    "At least six months with Claude or comparable LLM systems",
-    "Fluency with REST APIs, JSON, asynchronous code, and CLI tools",
-    "Working knowledge of agents, context management, and MCP"
+    "De uno a cinco años de experiencia en ingeniería de software",
+    "Al menos seis meses con Claude o sistemas LLM comparables",
+    "Fluidez con API REST, JSON, código asíncrono y herramientas CLI",
+    "Conocimiento práctico de agentes, gestión de contexto y MCP"
   ],
   "exam": {
     "items": 53,
@@ -26,21 +26,21 @@
     "passingScaledScore": 720,
     "scoreScale": "100-1000",
     "validityMonths": 12,
-    "format": "Multiple-choice and multiple-response",
-    "delivery": "Proctored online or at a test center",
+    "format": "Opción múltiple y de respuestas múltiples",
+    "delivery": "Supervisado en línea o en un centro de examen",
     "guideVersion": "1.0",
     "effective": "July 2026",
     "officialGuideUrl": "https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542875%2FClaude+Certified+Developer+%E2%80%93+Foundations+Exam+Guide.pdf"
   },
   "domains": [
-    {"id": "agents-workflows", "name": "Agents and Workflows", "weight": 14.7, "objectives": ["Choose workflows or agents from task constraints", "Design manager and subagent hierarchies", "Build with the Claude Agent SDK, custom loops, managed agents, and hooks", "Apply tool-loop, memory, context, and framework patterns"]},
-    {"id": "applications-integration", "name": "Applications and Integration", "weight": 33.1, "objectives": ["Translate business needs into functional and infrastructure requirements", "Apply system lifecycle practices", "Use messages, tools, streaming, vision, thinking, caching, batch, and third-party providers", "Apply REST, JSON, async, version-control, review, and refactoring practices", "Design instruction, schema, session, content-boundary, and plugin behavior", "Manage CLAUDE.md, settings, model, prompt, and plugin versions"]},
-    {"id": "claude-code", "name": "Claude Code", "weight": 3.1, "objectives": ["Operate Rules, Skills, Commands, Agents, memory, sessions, headless mode, streaming mode, auto-mode, CLAUDE.md, initialization, and settings"]},
-    {"id": "eval-testing-debugging", "name": "Eval, Testing, and Debugging", "weight": 2.6, "objectives": ["Classify errors, select recovery, analyze traces, and isolate integration failures from model failures"]},
-    {"id": "model-selection-optimization", "name": "Model Selection and Optimization", "weight": 16.8, "objectives": ["Explain tokens, sampling, context, non-determinism, thinking, effort, and prompting modes", "Integrate SDK and transport fundamentals", "Balance model quality, latency, cost, capability, and version changes", "Budget tokens and use prompt caching"]},
-    {"id": "prompt-context-engineering", "name": "Prompt and Context Engineering", "weight": 11.0, "objectives": ["Prevent context drift and bloat with pruning, compaction, and isolation", "Place clear instructions, examples, and constraints", "Sanitize input and iterate prompts", "Validate and defensively consume structured output"]},
-    {"id": "security-safety", "name": "Security and Safety", "weight": 8.1, "objectives": ["Mitigate prompt injection, jailbreaks, data leakage, and unsafe input", "Layer guardrails with least privilege", "Use hooks for deterministic safety controls", "Protect identity, secrets, keys, and access approvals"]},
-    {"id": "tools-mcps", "name": "Tools and MCPs", "weight": 10.6, "objectives": ["Design descriptions, schemas, errors, approvals, and tool sets", "Author and deploy MCP tools, resources, and prompts across transports", "Choose among built-in tools, custom tools, Skills, and MCP"]}
+    {"id": "agents-workflows", "name": "Agentes y flujos de trabajo", "weight": 14.7, "objectives": ["Elige flujos de trabajo o agentes según las restricciones de la tarea", "Diseña jerarquías de manager y subagentes", "Construye con el Claude Agent SDK, ciclos personalizados, agentes gestionados y hooks", "Aplica patrones de ciclo de herramientas, memoria, contexto y frameworks"]},
+    {"id": "applications-integration", "name": "Aplicaciones e integración", "weight": 33.1, "objectives": ["Traduce necesidades de negocio a requisitos funcionales e de infraestructura", "Aplica prácticas del ciclo de vida del sistema", "Usa mensajes, herramientas, streaming, visión, thinking, caché, lotes y proveedores de terceros", "Aplica prácticas de REST, JSON, async, control de versiones, revisión y refactorización", "Diseña instrucciones, esquemas, sesiones, límites de contenido y comportamiento de plugins", "Gestiona versiones de CLAUDE.md, settings, modelo, prompt y plugins"]},
+    {"id": "claude-code", "name": "Claude Code", "weight": 3.1, "objectives": ["Opera Rules, Skills, Commands, Agents, memoria, sesiones, modo headless, modo streaming, auto-mode, CLAUDE.md, inicialización y settings"]},
+    {"id": "eval-testing-debugging", "name": "Evals, testing y debugging", "weight": 2.6, "objectives": ["Clasifica errores, selecciona recuperación, analiza traces y aísla fallos de integración de fallos de modelo"]},
+    {"id": "model-selection-optimization", "name": "Selección y optimización de modelos", "weight": 16.8, "objectives": ["Explica tokens, muestreo, contexto, no determinismo, thinking, effort y modos de prompting", "Integra fundamentos de SDK y transporte", "Equilibra calidad de modelo, latencia, costo, capacidad y cambios de versión", "Presupuesta tokens y usa caché de prompts"]},
+    {"id": "prompt-context-engineering", "name": "Ingeniería de prompts y contexto", "weight": 11.0, "objectives": ["Previene la deriva y la hinchazón de contexto con poda, compactación y aislamiento", "Coloca instrucciones, ejemplos y restricciones claras", "Sanea la entrada e itera prompts", "Valida y consume salida estructurada de forma defensiva"]},
+    {"id": "security-safety", "name": "Seguridad y protección", "weight": 8.1, "objectives": ["Mitiga prompt injection, jailbreaks, fuga de datos y entrada no segura", "Añade guardrails con privilegio mínimo", "Usa hooks para controles de seguridad deterministas", "Protege identidad, secretos, claves y aprobaciones de acceso"]},
+    {"id": "tools-mcps", "name": "Herramientas y MCPs", "weight": 10.6, "objectives": ["Diseña descripciones, esquemas, errores, aprobaciones y conjuntos de herramientas", "Crea y despliega herramientas, recursos y prompts MCP a través de transportes", "Elige entre herramientas integradas, herramientas personalizadas, Skills y MCP"]}
   ],
   "lessons": [
     {"path": "certifications/claude/lessons/00-certification-strategy", "domains": ["applications-integration"], "role": "orientation", "required": true},
@@ -60,19 +60,19 @@
     {"path": "certifications/claude/lessons/30-developer-application-capstone", "domains": ["agents-workflows", "applications-integration", "claude-code", "eval-testing-debugging", "model-selection-optimization", "prompt-context-engineering", "security-safety", "tools-mcps"], "role": "capstone", "required": true}
   ],
   "deepDives": [
-    {"path": "phases/14-agent-engineering/01-the-agent-loop", "label": "The Agent Loop", "reason": "Build the loop before using an SDK"},
-    {"path": "phases/14-agent-engineering/17-claude-agent-sdk", "label": "Claude Agent SDK", "reason": "Go deeper on the production SDK surface"},
-    {"path": "phases/13-tools-and-protocols/05-tool-schema-design", "label": "Tool Schema Design", "reason": "Design clear, testable tool contracts"},
-    {"path": "phases/13-tools-and-protocols/07-building-an-mcp-server", "label": "Building an MCP Server", "reason": "Implement the server boundary end to end"},
-    {"path": "phases/14-agent-engineering/27-prompt-injection-defense", "label": "Prompt Injection Defense", "reason": "Threat-model untrusted instructions"},
-    {"path": "phases/14-agent-engineering/30-eval-driven-agent-development", "label": "Eval-Driven Agent Development", "reason": "Use trajectories and final state as release evidence"}
+    {"path": "phases/14-agent-engineering/01-the-agent-loop", "label": "El ciclo del agente", "reason": "Construye el ciclo antes de usar un SDK"},
+    {"path": "phases/14-agent-engineering/17-claude-agent-sdk", "label": "Claude Agent SDK", "reason": "Profundiza en la superficie del SDK de producción"},
+    {"path": "phases/13-tools-and-protocols/05-tool-schema-design", "label": "Diseño de esquemas de herramientas", "reason": "Diseña contratos de herramientas claros y testeables"},
+    {"path": "phases/13-tools-and-protocols/07-building-an-mcp-server", "label": "Construir un servidor MCP", "reason": "Implementa el límite del servidor de extremo a extremo"},
+    {"path": "phases/14-agent-engineering/27-prompt-injection-defense", "label": "Defensa contra prompt injection", "reason": "Haz threat modeling de instrucciones no confiables"},
+    {"path": "phases/14-agent-engineering/30-eval-driven-agent-development", "label": "Desarrollo de agentes guiado por evals", "reason": "Usa trayectorias y estado final como evidencia de lanzamiento"}
   ],
   "assessments": [
-    {"id": "claude-ccdv-f-diagnostic", "path": "certifications/claude/assessments/ccdv-f/diagnostic.json", "kind": "diagnostic", "title": "Developer Foundations Diagnostic", "timeLimitMinutes": 30},
-    {"id": "claude-ccdv-f-mock-01", "path": "certifications/claude/assessments/ccdv-f/mock-01.json", "kind": "mock", "title": "Developer Foundations Full Mock", "timeLimitMinutes": 120}
+    {"id": "claude-ccdv-f-diagnostic", "path": "certifications/claude/assessments/ccdv-f/diagnostic.json", "kind": "diagnostic", "title": "Diagnóstico de Developer Foundations", "timeLimitMinutes": 30},
+    {"id": "claude-ccdv-f-mock-01", "path": "certifications/claude/assessments/ccdv-f/mock-01.json", "kind": "mock", "title": "Mock completo de Developer Foundations", "timeLimitMinutes": 120}
   ],
   "studyPlans": [
-    {"id": "ccdv-f-21-day", "label": "21-day intensive plan", "durationDays": 21, "hoursPerWeek": 12, "milestones": ["Days 1-4: models, prompts, context, and API mechanics", "Days 5-9: outputs, tools, MCP, and agent loops", "Days 10-14: SDK, security, evaluation, and Claude Code", "Days 15-18: build and defend the capstone", "Days 19-21: full mock and domain remediation"]},
-    {"id": "ccdv-f-42-day", "label": "42-day build plan", "durationDays": 42, "hoursPerWeek": 7, "milestones": ["Week 1: model and API foundations", "Week 2: prompt, context, and output contracts", "Week 3: tools and MCP", "Week 4: agents and security", "Week 5: evaluation, debugging, and Claude Code", "Week 6: capstone and mock"]}
+    {"id": "ccdv-f-21-day", "label": "Plan intensivo de 21 días", "durationDays": 21, "hoursPerWeek": 12, "milestones": ["Días 1-4: modelos, prompts, contexto y mecánica de la API", "Días 5-9: salidas, herramientas, MCP y ciclos de agentes", "Días 10-14: SDK, seguridad, evaluación y Claude Code", "Días 15-18: construye y defiende el capstone", "Días 19-21: mock completo y remediación de dominios"]},
+    {"id": "ccdv-f-42-day", "label": "Plan de construcción de 42 días", "durationDays": 42, "hoursPerWeek": 7, "milestones": ["Semana 1: fundamentos de modelo y API", "Semana 2: prompt, contexto y contratos de salida", "Semana 3: herramientas y MCP", "Semana 4: agentes y seguridad", "Semana 5: evaluación, debugging y Claude Code", "Semana 6: capstone y mock"]}
   ]
 }

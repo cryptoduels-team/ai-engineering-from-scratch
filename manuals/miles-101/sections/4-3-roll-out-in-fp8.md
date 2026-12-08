@@ -1,66 +1,66 @@
-# Roll out in FP8 and train in BF16
+# Haz rollout en FP8 y entrena en BF16
 
-> FP8 rollout makes generation cheaper and makes the trainer and the engine disagree more, so it needs a correction.
+> El rollout en FP8 hace la generación más barata y hace que el entrenador y el motor discrepen más, así que necesita una corrección.
 
-Rollout is often the longest phase of a step. Running the engine in FP8 halves the bytes of each weight that the engine reads. The trainer keeps its weights in BF16, so the two sides now compute with different numbers on purpose.
+El rollout a menudo es la fase más larga de un paso. Correr el motor en FP8 reduce a la mitad los bytes de cada peso que el motor lee. El entrenador mantiene sus pesos en BF16, así que los dos lados ahora computan con números distintos a propósito.
 
-When you finish this section, you can choose a low-precision mode, and know which correction to pair with it.
+Al terminar esta sección puedes elegir un modo de baja precisión, y saber qué corrección emparejar con él.
 
-We have not run FP8 rollout on our GB10. This page comes from the Miles low-precision documentation and arguments.
+No hemos ejecutado rollout en FP8 en nuestro GB10. Esta página viene de la documentación de baja precisión y las flags de Miles.
 
-## Pick a mode
+## Elige un modo
 
-The Miles documentation lists four ways to mix precisions:
+La documentación de Miles lista cuatro formas de mezclar precisiones:
 
-| Mode | Rollout | Training | Use it when |
+| Modo | Rollout | Entrenamiento | Úsalo cuando |
 |---|---|---|---|
-| 1 | FP8 | BF16 | you want cheaper rollout with the least change to training |
-| 2 | FP8, block-wise | FP8, block-wise | rollout and training both need the speed |
-| 3 | MXFP8 | MXFP8 | you train on datacenter Blackwell GPUs |
-| 4 | NVFP4 | NVFP4 | you train the routed experts of a MoE model on datacenter Blackwell GPUs |
+| 1 | FP8 | BF16 | quieres un rollout más barato con el menor cambio al entrenamiento |
+| 2 | FP8, block-wise | FP8, block-wise | el rollout y el entrenamiento necesitan la velocidad |
+| 3 | MXFP8 | MXFP8 | entrenas en GPU Blackwell de datacenter |
+| 4 | NVFP4 | NVFP4 | entrenas los expertos ruteados de un modelo MoE en GPU Blackwell de datacenter |
 
-Start with mode 1. It changes only the checkpoint that the engine loads.
+Empieza con el modo 1. Solo cambia el checkpoint que carga el motor.
 
-Mode 1 is the easiest start, but it is not safe in every case. We have not tested these limits. They come from published reports:
+El modo 1 es el inicio más fácil, pero no es seguro en todos los casos. No hemos probado estos límites. Vienen de reportes publicados:
 
-- A 2026 study found that FP8 rollout with BF16 training matched BF16 on rollouts below about 4K tokens. At 8K tokens it drifted away, and at 16K tokens it collapsed. It also failed sooner on tasks that were hard for the base model.
-- A post by the Miles team and its partners found that this mismatch grows with MoE model size, from 30B to 1T parameters. Their answer is FP8 on both sides, as in mode 2.
-- Another RL library warns about small models. There, the cost to quantize the weights at each weight update can be larger than the time that FP8 saves.
+- Un estudio de 2026 encontró que el rollout FP8 con entrenamiento BF16 igualó a BF16 en rollouts de menos de unos 4K tokens. A 8K tokens se alejó, y a 16K tokens colapsó. También falló antes en tareas difíciles para el modelo base.
+- Un post del equipo de Miles y sus socios encontró que el desajuste crece con el tamaño MoE, de 30B a 1T parámetros. Su respuesta es FP8 en ambos lados, como en el modo 2.
+- Otra biblioteca de RL advierte sobre modelos pequeños. Ahí el costo de cuantizar los pesos en cada actualización de pesos puede ser mayor que el tiempo que FP8 ahorra.
 
-[The sources](#s-ref-sources) list the study, the post, and the library documentation.
+[Las fuentes](#s-ref-sources) listan el estudio, el post y la documentación de la biblioteca.
 
-## Set up mode 1
+## Configura el modo 1
 
-Give the engine an FP8 checkpoint and give the trainer the BF16 weights:
+Dale al motor un checkpoint FP8 y dale al entrenador los pesos BF16:
 
-- `--hf-checkpoint` points at the FP8 checkpoint. The engine loads it.
-- The trainer loads the BF16 weights. On the Megatron trainer, `--ref-load` points at them.
+- `--hf-checkpoint` apunta al checkpoint FP8. El motor lo carga.
+- El entrenador carga los pesos BF16. En el entrenador Megatron, `--ref-load` apunta a ellos.
 
-Mode 1 needs the Megatron trainer. The FSDP trainer loads its own weights from `--hf-checkpoint` too, so with FSDP both sides would load the FP8 checkpoint. Our GB10 runs use FSDP, which is one reason we have not run mode 1.
+El modo 1 necesita el entrenador Megatron. El entrenador FSDP también carga sus propios pesos desde `--hf-checkpoint`, así que con FSDP ambos lados cargarían el checkpoint FP8. Nuestros runs en el GB10 usan FSDP, que es una razón por la que no hemos ejecutado el modo 1.
 
-**Block-wise FP8:** a format that stores one scale for each block of 128 by 128 weights. The documentation lists it for Hopper GPUs, for Blackwell B200 and newer, and for AMD MI350X and MI355X.
+**FP8 block-wise:** un formato que almacena una escala por cada bloque de 128 por 128 pesos. La documentación lo lista para GPU Hopper, para Blackwell B200 y posteriores, y para AMD MI350X y MI355X.
 
-Check the first weight update with `--check-weight-update-equal --check-weight-update-allow-quant-error`. The second flag lets the check allow the rounding that FP8 adds.
+Revisa la primera actualización de pesos con `--check-weight-update-equal --check-weight-update-allow-quant-error`. La segunda flag deja que la revisión admita el redondeo que agrega FP8.
 
-## Pair it with a correction
+## Empárelo con una corrección
 
-FP8 rounding adds to the gap between the trainer and the engine. The gap now has a cause that no kernel setting removes. The documentation pairs mode 1 with routing replay on MoE models, and with a capped importance-sampling correction as an option:
+El redondeo FP8 se suma a la brecha entre el entrenador y el motor. La brecha ahora tiene una causa que ninguna configuración de kernel elimina. La documentación empareja el modo 1 con routing replay en modelos MoE. Como opción, ofrece una corrección de importance sampling con tope:
 
-- **Importance sampling with a cap:** `--use-tis --tis-clip 2.0` weights each token by the ratio of the trainer probability to the engine probability, and caps that ratio.
-- **Routing replay:** on a MoE model, add `--use-rollout-routing-replay`, so that FP8 rounding does not also change the expert choices. [Section 3.4](#s-train-a-moe-model) explains it.
+- **Importance sampling con tope:** `--use-tis --tis-clip 2.0` pondera cada token por la probabilidad del entrenador sobre la del motor. Esa razón lleva tope.
+- **Routing replay:** en un modelo MoE, agrega `--use-rollout-routing-replay`, para que el redondeo FP8 tampoco cambie las elecciones de experto. [La sección 3.4](#s-train-a-moe-model) lo explica.
 
-[Section 8.2](#s-the-correction-methods) compares the corrections.
+[La sección 8.2](#s-the-correction-methods) compara las correcciones.
 
-## What to measure
+## Qué medir
 
-Measure the gap at step 0 and over the first steps, with and without FP8 rollout. Measure the rollout time too, because we have no numbers for how much FP8 saves on a small model.
+Mede la brecha en el paso 0 y sobre los primeros pasos, con y sin rollout FP8. Mede también el tiempo de rollout, porque no tenemos números de cuánto ahorra FP8 en un modelo pequeño.
 
-The documentation lists B200, B300, GB200, and GB300 for modes 3 and 4. Our GB10 is not on that list, and it is not on the block-wise FP8 list either, so we cannot test these modes as documented.
+La documentación lista B200, B300, GB200 y GB300 para los modos 3 y 4. Nuestro GB10 no está en ninguna de las dos listas, así que no podemos probar estos modos como están documentados.
 
 ```takeaways
-- Start with FP8 rollout and BF16 training, and expect trouble on long rollouts, hard tasks, and large MoE models.
-- Check the first weight update with the quantization tolerance on.
-- Add routing replay on a MoE model, and a capped importance-sampling correction when the gap grows.
+- Empieza con rollout FP8 y entrenamiento BF16, y espera problemas en rollouts largos, tareas difíciles y modelos MoE grandes.
+- Revisa la primera actualización de pesos con la tolerancia de cuantización activada.
+- Agrega routing replay en un modelo MoE, y una corrección de importance sampling con tope cuando la brecha crezca.
 ```
 
 Sources: Miles FSDP actor at main 08752a12 (the trainer weights load from the hf_checkpoint argument), Miles low-precision documentation, weight update check arguments, and importance sampling arguments at main 08752a12; Jet-RL, arXiv 2601.14243; Unified FP8, LMSYS blog, 2025-11-25; SkyRL quantized rollouts documentation.

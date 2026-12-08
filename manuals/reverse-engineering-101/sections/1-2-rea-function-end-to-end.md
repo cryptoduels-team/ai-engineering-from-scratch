@@ -1,51 +1,51 @@
-# rea function, end to end
+# rea function, de extremo a extremo
 
-> One `rea function` call opens the file, binds Ghidra, imports a private copy, asks one question over a socket, and prints one Evidence record in about eight seconds.
+> Una llamada `rea function` abre el archivo, bindea Ghidra, importa una copia privada, hace una pregunta sobre un socket e imprime un registro Evidence en unos ocho segundos.
 
-You typed `rea function fixtures/ledger-arm64-O1 _percent_change --provider ghidra --format json`. About eight seconds later, 1881 lines of JSON arrived on stdout, and the exit status was 0. Somewhere in there is the answer to your question about `before == 0`, next to a decompiler artifact that the source never had.
+Escribiste `rea function fixtures/ledger-arm64-O1 _percent_change --provider ghidra --format json`. Unos ocho segundos después llegaron 1881 líneas de JSON a stdout, y el exit status fue 0. En algún lugar de ahí está la respuesta a tu pregunta sobre `before == 0`, junto a un artefacto del descompilador que la fuente nunca tuvo.
 
-When you finish this section, you can read every top-level field of that record and say which part of the system wrote it. You can also point at the one place where Ghidra's pseudocode and your C disagree.
+Al terminar esta sección puedes leer cada campo de primer nivel de ese registro y decir qué parte del sistema lo escribió. También puedes señalar el único lugar donde el pseudocódigo de Ghidra y tu C discrepan.
 
-## The command
+## El comando
 
 ```listing
-title: the recorded command
+title: el comando registrado
 source: capture/out/00-commands.txt
 lang: text
-note: The time is cut, because it changes with every recording and stays between 7 and 9 s, as [the kit notes](manuals/reverse-engineering-101/capture/README.md) record.
+note: El tiempo está cortado, porque cambia con cada grabación y se queda entre 7 y 9 s, como registran [las notas del kit](manuals/reverse-engineering-101/capture/README.md).
 ---
 $ rea function fixtures/ledger-arm64-O1 _percent_change --provider ghidra --format json
 [exit 0] (… s) -> 06-function-percent-change.json
 ```
 
-`function` takes a path and a procedure, and it runs the MCP operation `analyze_function` with `{ procedure }` as its parameters. `--provider ghidra` names the engine, and `--format json` and `--filter-output` are read at the executable boundary before the command runs. Without `--format`, the terminal output is TOON, and exit `0` means that the operation finished. The result can still hold partial evidence, warnings, or open questions {{cli Output and exit status}}. [Figure](#fig-1-2) follows the call through the system.
+`function` toma un path y un procedimiento, y corre la operación MCP `analyze_function` con `{ procedure }` como sus parámetros. `--provider ghidra` nombra el motor, y `--format json` y `--filter-output` se leen en el límite del ejecutable antes de que el comando corra. Sin `--format`, la salida de terminal es TOON, y el exit `0` significa que la operación terminó. El resultado aún puede guardar evidencia parcial, advertencias o preguntas abiertas {{cli Output and exit status}}. [La figura](#fig-1-2) sigue la llamada a través del sistema.
 
 ```figure
 id: fig-1-2
 kind: sequence
-title: one rea function run, step by step
-claim: One command opens the file, binds Ghidra, launches a headless JVM on a private copy, asks one question on a socket, and returns one Evidence record.
-caption: Read top to bottom, one numbered row per step. Rows 1 and 12 come from the command record, and the names and the digest from the function capture. The file copy name comes from the overview capture. The deadlines come from the source at the tag.
+title: una corrida de rea function, paso a paso
+claim: Un comando abre el archivo, bindea Ghidra, lanza una JVM headless sobre una copia privada, hace una pregunta en un socket y devuelve un registro Evidence.
+caption: Lee de arriba abajo, una fila numerada por paso. Las filas 1 y 12 vienen del registro del comando, y los nombres y el digest de la captura de la función. El nombre de la copia del archivo viene de la captura del overview. Los deadlines vienen del fuente en el tag.
 ```
 
-## From the command to the bridge
+## Del comando al bridge
 
-1. The session parses the Mach-O header, reads the architecture, and hashes the file. The record's `subject` carries the result: `mach-o`, `arm64`, and the SHA-256 that `00-fixtures.txt` lists for `ledger-arm64-O1`.
-2. The registry selects `ghidra`, because the command asked for it, and records `selection_source: "request"`.
-3. The provider builds the analysis profile, a list of versioned contract names such as `function_body_evidence: "complete-inclusive-ranges-v1"`, and hashes it. The digest `3fc72c9b…` in the record is this hash.
-4. The client makes a private runtime root and allocates `bridge.sock`. It copies the file as `target-<sha256[0:12]>.bin` while hashing it again. Then it launches `java` with `ghidra.Ghidra ghidra.app.util.headless.AnalyzeHeadless`, `-import`, `-readOnly`, and `-deleteProject`. The copy is `target-01b5d08b08fb.bin`, and the overview record shows that name as its `document` ([the capture](manuals/reverse-engineering-101/capture/out/05-analyze-arm64-O1.json)). The startup deadline is 330,000 ms.
-5. The client sends `ping`. It accepts the session only when `run_id`, the token, the profile digest, the target SHA-256, and `analysis_complete` all match.
-6. The client writes one JSON line that asks for `analyze_function`. Ghidra runs the analysis and writes one JSON line back.
-7. rea adds the operation's limitation sentences to the answer and stores the result as one Evidence record.
-8. The client sends `shutdown` with a 10 s deadline, and Ghidra deletes the project.
+1. La sesión parsea la cabecera Mach-O, lee la arquitectura y hashea el archivo. El `subject` del registro trae el resultado: `mach-o`, `arm64` y el SHA-256 que `00-fixtures.txt` lista para `ledger-arm64-O1`.
+2. El registry selecciona `ghidra`, porque el comando lo pidió, y registra `selection_source: "request"`.
+3. El proveedor construye el analysis profile, una lista de nombres de contrato versionados como `function_body_evidence: "complete-inclusive-ranges-v1"`, y lo hashea. El digest `3fc72c9b…` del registro es este hash.
+4. El cliente crea una raíz de runtime privada y asigna `bridge.sock`. Copia el archivo como `target-<sha256[0:12]>.bin` mientras lo hashea de nuevo. Luego lanza `java` con `ghidra.Ghidra ghidra.app.util.headless.AnalyzeHeadless`, `-import`, `-readOnly` y `-deleteProject`. La copia es `target-01b5d08b08fb.bin`, y el registro del overview muestra ese nombre como su `document` ([la captura](manuals/reverse-engineering-101/capture/out/05-analyze-arm64-O1.json)). El deadline de arranque es 330,000 ms.
+5. El cliente envía `ping`. Acepta la sesión solo cuando `run_id`, el token, el digest del profile, el SHA-256 del objetivo y `analysis_complete` coinciden todos.
+6. El cliente escribe una línea JSON que pide `analyze_function`. Ghidra corre el análisis y escribe una línea JSON de vuelta.
+7. rea agrega las oraciones de limitation de la operación a la respuesta y guarda el resultado como un registro Evidence.
+8. El cliente envía `shutdown` con un deadline de 10 s, y Ghidra borra el proyecto.
 
-## The record, field by field
+## El registro, campo por campo
 
 ```listing
-title: the head of the record
+title: la cabeza del registro
 source: capture/out/06-function-percent-change.json
 lang: json
-note: Cut after the provider. The analysis profile and the results follow in the next listings.
+note: Cortado después del provider. El analysis profile y los resultados siguen en los siguientes listados.
 ---
 {
   "evidence_id": "ev_b492c85e…",
@@ -66,13 +66,13 @@ note: Cut after the provider. The analysis profile and the results follow in the
 …
 ```
 
-`evidence_id` hashes the semantic content and leaves out `subject.name` and `subject.local_path`, so the same bytes under another path give the same id. `provider` names the engine and its version. The next field binds the answer to the engine's settings:
+`evidence_id` hashea el contenido semántico y deja fuera `subject.name` y `subject.local_path`, así que los mismos bytes bajo otro path dan el mismo id. `provider` nombra el motor y su versión. El siguiente campo bindea la respuesta a las configuraciones del motor:
 
 ```listing
-title: the analysis profile
+title: el analysis profile
 source: capture/out/06-function-percent-change.json
 lang: json
-note: Cut to five of the 25 parameters and the digest.
+note: Cortado a cinco de los 25 parámetros y al digest.
 ---
   "analysis_profile": {
     "provider": {
@@ -99,29 +99,29 @@ note: Cut to five of the 25 parameters and the digest.
   },
 ```
 
-**Analysis profile:** the provider's committed settings, hashed over RFC 8785 canonical JSON. Change one contract version and the digest changes, which is how rea refuses an old snapshot ([section 5.3](#s-snapshots-and-the-answer-cache)). `predicate_type` is the default tag `rea.analysis`, and `operation` is the MCP name. `parameters` is the caller's input, and it is part of the identity.
+**Analysis profile:** las configuraciones fijadas del proveedor, hasheadas sobre JSON canónico RFC 8785. Cambia una versión de contrato y el digest cambia, que es como rea rechaza un snapshot viejo ([la sección 5.3](#s-snapshots-and-the-answer-cache)). `predicate_type` es el tag por defecto `rea.analysis`, y `operation` es el nombre MCP. `parameters` es la entrada del llamante, y es parte de la identidad.
 
-`raw_result` holds the provider-native dossier under `value` with its own empty `limitations`, and `normalized_result` holds the same dossier as the canonical result. `confidence` is `observed` and `authority` is `shipped-artifact`, the defaults for a static read of the file on disk. `environment` is `null`, because nothing ran.
+`raw_result` guarda el dossier nativo del proveedor bajo `value` con sus propias `limitations` vacías, y `normalized_result` guarda el mismo dossier como resultado canónico. `confidence` es `observed` y `authority` es `shipped-artifact`, los valores por defecto para una lectura estática del archivo en disco. `environment` es `null`, porque nada corrió.
 
-`limitations` has ten strings: four that every Ghidra operation carries, five for `analyze_function`, and one for macOS about the native decompiler ([the captures](manuals/reverse-engineering-101/capture/out)). `locations` and `evidence_links` are empty. `relationship_coverage` has the status `complete`, and its one diagnostic says that only resolved Ghidra call references are returned. [Figure](#fig-1-3) lays the 16 fields out.
+`limitations` tiene diez cadenas. Cuatro lleva toda operación de Ghidra, cinco son para `analyze_function` y una es para macOS sobre el descompilador nativo ([las capturas](manuals/reverse-engineering-101/capture/out)). `locations` y `evidence_links` están vacíos. `relationship_coverage` tiene el status `complete`, y su único diagnóstico dice que solo se devuelven referencias de llamadas resueltas de Ghidra. [La figura](#fig-1-3) dispone los 16 campos.
 
 ```figure
 id: fig-1-3
 kind: structure
-title: the 16 fields of one Evidence record
-claim: Every field of the record is either identity, provenance, the answer, or a limit on the answer, and the id covers all of them except the display names.
-caption: Read the field, its value in this record, and the note. From capture/out/06-function-percent-change.json, with the field list from src/domain/evidence.ts at the tag.
+title: los 16 campos de un registro Evidence
+claim: Cada campo del registro es identidad, procedencia, la respuesta, o un límite sobre la respuesta, y el id cubre todos excepto los nombres de display.
+caption: Lee el campo, su valor en este registro y la nota. De capture/out/06-function-percent-change.json, con la lista de campos de src/domain/evidence.ts en el tag.
 ```
 
-## Inside normalized_result
+## Dentro de normalized_result
 
-**Procedure:** the function identity. `_percent_change` is at `0x100000500`, its body is one range from `0x100000500` to `0x100000517` inclusive, 24 bytes, and `contains_entry` is true. The FunctionManager signature reads `undefined _percent_change()`, because Ghidra's symbol carries no types. The decompiler's view under `native_api` reads `ulong _percent_change(ulong param_1,int param_2)` with `confidence: "low"` on each parameter. Your source says `int percent_change(int before, int after)`. Both are observations, as the limitation says: "Types and calling conventions are Ghidra decompiler observations, not source declarations."
+**Procedure:** la identidad de la función. `_percent_change` está en `0x100000500`, su cuerpo es un rango de `0x100000500` a `0x100000517` inclusivo, 24 bytes, y `contains_entry` es true. La firma de FunctionManager lee `undefined _percent_change()`, porque el símbolo de Ghidra no trae tipos. La vista del descompilador bajo `native_api` lee `ulong _percent_change(ulong param_1,int param_2)` con `confidence: "low"` en cada parámetro. Tu fuente dice `int percent_change(int before, int after)`. Ambas son observaciones, como dice la limitation: "Types and calling conventions are Ghidra decompiler observations, not source declarations."
 
 ```listing
-title: the six instructions
+title: las seis instrucciones
 source: capture/out/06-function-percent-change.json
 lang: json
-note: Nothing is cut from the assembly array.
+note: Nada está cortado del array assembly.
 ---
     "assembly": [
       "0x100000500: cbz w0, 0x100000514",
@@ -133,13 +133,13 @@ note: Nothing is cut from the assembly array.
     ],
 ```
 
-Six instructions of four bytes each make the 24 bytes. `cbz w0` is your `if (before == 0) return 0;`, with `before` in `w0`, and `mov w9, #0x64` is the 100. The pseudocode tells a longer story:
+Seis instrucciones de cuatro bytes cada una hacen los 24 bytes. `cbz w0` es tu `if (before == 0) return 0;`, con `before` en `w0`, y `mov w9, #0x64` es el 100. El pseudocódigo cuenta una historia más larga:
 
 ```listing
-title: the pseudocode, with its newlines expanded
+title: el pseudocódigo, con sus newlines expandidos
 source: capture/out/06-function-percent-change.json
 lang: text
-note: The pseudocode field is one JSON string. This listing shows it line by line, and every line is a substring of that string.
+note: El campo de pseudocódigo es una cadena JSON. Este listado lo muestra línea por línea, y cada línea es un substring de esa cadena.
 ---
 ulong _percent_change(ulong param_1,int param_2)
 {
@@ -157,21 +157,21 @@ ulong _percent_change(ulong param_1,int param_2)
 }
 ```
 
-The outer `if` is your guard. The inner `if` is not in your source. `native_value_flow` shows where it comes from. The operations `0x100000510#7`, `#8`, `#9`, and `#10` are a `COPY` of the constant 0, an `INT_NOTEQUAL`, a `CBRANCH`, and an `INT_SDIV`. All four carry the address of the `sdiv` instruction. Ghidra's model of `sdiv` gives 0 when the divisor is 0, and the decompiler printed that model as a second check.
+El `if` externo es tu guard. El `if` interno no está en tu fuente. `native_value_flow` muestra de dónde viene. Las operaciones `0x100000510#7`, `#8`, `#9` y `#10` son un `COPY` de la constante 0, un `INT_NOTEQUAL`, un `CBRANCH` y un `INT_SDIV`. Las cuatro llevan la dirección de la instrucción `sdiv`. El modelo de Ghidra de `sdiv` da 0 cuando el divisor es 0, y el descompilador imprimió ese modelo como una segunda comprobación.
 
-Both checks are correct, and one is redundant, and only the source tells you which. [Section 4.6](#s-analyze-function-and-pseudocode) and [the lifting lesson](phases/13-tools-and-protocols/34-lifting-to-pseudocode) go deeper.
+Ambas comprobaciones son correctas, una es redundante, y solo la fuente te dice cuál. [La sección 4.6](#s-analyze-function-and-pseudocode) y [la lección de lifting](phases/13-tools-and-protocols/34-lifting-to-pseudocode) van más a fondo.
 
-**References:** the dossier lists two incoming references. One is an `UNCONDITIONAL_CALL` from `0x1000006a0` inside the function Ghidra names `entry` at `0x1000005d0`, 368 bytes long. The other is a `DATA` reference from `0x100008118` with no owning procedure, inside the `__LINKEDIT` segment that the overview lists from `0x100008000` ([the capture](manuals/reverse-engineering-101/capture/out/05-analyze-arm64-O1.json)). The one outgoing reference is the `CONDITIONAL_JUMP` of `cbz`. `callers` names `entry`, and `callees` is empty, because the function calls nothing. `unresolved_calls` is empty, and `facet_availability` marks all eight facets of the dossier as available.
+**References:** el dossier lista dos referencias entrantes. Una es un `UNCONDITIONAL_CALL` desde `0x1000006a0` dentro de la función que Ghidra nombra `entry` en `0x1000005d0`, de 368 bytes. La otra es una referencia `DATA` desde `0x100008118` sin procedimiento dueño, dentro del segmento `__LINKEDIT` que el overview lista desde `0x100008000` ([la captura](manuals/reverse-engineering-101/capture/out/05-analyze-arm64-O1.json)). La única referencia saliente es el `CONDITIONAL_JUMP` de `cbz`. `callers` nombra `entry`, y `callees` está vacío, porque la función no llama a nada. `unresolved_calls` está vacío, y `facet_availability` marca las ocho facetas del dossier como disponibles.
 
-**Basic blocks:** three, at `0x100000500`, `0x100000504`, and `0x100000514`, with exclusive `end` values. The body range uses inclusive ends, as its contract name `complete-inclusive-ranges-v1` says. Keep the two conventions apart when you compare addresses.
+**Basic blocks:** tres, en `0x100000500`, `0x100000504` y `0x100000514`, con valores `end` exclusivos. El rango del cuerpo usa fines inclusivos, como dice su nombre de contrato `complete-inclusive-ranges-v1`. Mantén separadas las dos convenciones cuando compares direcciones.
 
-`native_value_flow` holds 13 p-code operations and 13 def-use edges with `truncated: false`. Every operation carries `is_dead: true`, and the limitation explains that the flag mirrors the Java AST and that `block_membership` reports the real membership. Read the limitations before the numbers, every time.
+`native_value_flow` guarda 13 operaciones p-code y 13 aristas def-use con `truncated: false`. Cada operación lleva `is_dead: true`, y la limitation explica que el flag refleja el AST de Java y que `block_membership` reporta la pertenencia real. Lee las limitations antes que los números, siempre.
 
 ```takeaways
-- Run `rea function PATH NAME --provider ghidra --format json` and save the whole record.
-- Check `subject.digest.sha256` against your own `shasum -a 256` before you trust anything else.
-- Read `confidence`, `authority`, and `limitations` before `normalized_result`.
-- Compare the pseudocode with the assembly, and expect decompiler checks that the source never had.
+- Corre `rea function PATH NAME --provider ghidra --format json` y guarda el registro entero.
+- Comprueba `subject.digest.sha256` contra tu propio `shasum -a 256` antes de confiar en otra cosa.
+- Lee `confidence`, `authority` y `limitations` antes que `normalized_result`.
+- Compara el pseudocódigo con el assembly, y espera comprobaciones del descompilador que la fuente nunca tuvo.
 ```
 
 Sources: cli Output and exit status (rea docs/cli.md); rea at 27dc42d: src/cli/coreBinaryCommands.ts, src/cliCommandNames.ts, src/cliOutput.ts, src/domain/binaryTarget.ts, src/application/BinaryTargetResolver.ts, src/application/binary/AnalysisProviderRegistry.ts, src/ghidra/GhidraAnalysisProfile.ts, src/ghidra/GhidraClient.ts, src/ghidra/GhidraTargetSnapshot.ts, src/ghidra/GhidraJavaLaunch.ts, src/ghidra/GhidraLauncher.ts, src/config/providerStartupTimeout.ts, src/ghidra/GhidraClientStartup.ts, src/ghidra/GhidraSessionValues.ts, src/ghidra/GhidraClientWire.ts, bridge/ghidra/ReaGhidraBridge.java, src/ghidra/GhidraProviderClient.ts, src/server/registerEvidenceTools.ts, src/domain/evidence.ts, src/domain/analysisProfile.ts, src/domain/relationshipCoverage.ts; capture/README.md; capture/fixtures/ledger.c; capture/out/00-commands.txt, 00-fixtures.txt, 02-capabilities.json, 05-analyze-arm64-O1.json, 06-function-percent-change.json

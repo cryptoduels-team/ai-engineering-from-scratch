@@ -25,48 +25,48 @@ source:
   - manuals/docker-sandboxes-101/sections/7-4-kit-tck-diagnose-and-the-claims-this-manual-checked.md
 ---
 
-## Situation
+## Situación
 
-A developer opens a shell sandbox on a repository, starts a long dependency install, and closes the terminal to go to a meeting. An hour later `sbx ls` shows the sandbox with the status `stopped`. The install did not finish, and no error was printed anywhere the developer looked. They conclude that the daemon crashed or that someone removed the sandbox, and they want to recreate it from scratch.
+Un developer abre un shell sandbox en un repositorio, arranca una instalación larga de dependencias, y cierra el terminal para ir a una reunión. Una hora después `sbx ls` muestra el sandbox con el status `stopped`. La instalación no terminó, y no se imprimió ningún error en ningún lado donde el developer miró. Concluyen que el daemon crashed o que alguien removió el sandbox, y quieren recrearlo desde cero.
 
-You have the two listings, the daemon log lines for that sandbox, and the output of an explicit stop and a prune from another day.
+Tienes los dos listados, las líneas del log del daemon para ese sandbox, y la salida de un stop explícito y un prune de otro día.
 
-## Evidence
+## Evidencia
 
-- [sbx ls before and after the last session closed](evidence/running-then-stopped.txt)
-- [the two auto-stop lines of the daemon log for m101-demo](evidence/the-daemon-log.txt)
-- [an explicit stop, a prune, and the list after it](evidence/stop-prune-and-the-empty-list.txt)
+- [sbx ls antes y después de que se cerró la última sesión](evidence/running-then-stopped.txt)
+- [las dos líneas de auto-stop del log del daemon para m101-demo](evidence/the-daemon-log.txt)
+- [un stop explícito, un prune, y la lista después de él](evidence/stop-prune-and-the-empty-list.txt)
 
-## Questions
+## Preguntas
 
-1. Did the sandbox crash, get removed, or stop? Which listing settles it?
-2. What do the two daemon log lines say happened, and at what level?
-3. What survives a stop, and what does not?
-4. How do you get back into this sandbox, and what would prune have done?
-5. How do you keep a job running after you disconnect?
+1. ¿El sandbox crashed, fue removido, o se paró? ¿Qué listado lo zanja?
+2. ¿Qué dicen las dos líneas del log del daemon, y en qué nivel?
+3. ¿Qué sobrevive a un stop, y qué no?
+4. ¿Cómo vuelves a entrar a este sandbox, y qué habría hecho prune?
+5. ¿Cómo mantienes un job corriendo después de que te desconectas?
 
-## Walkthrough
+## Recorrido
 
-1. **Read the status.** The first listing shows `running` and the second `stopped`. A removed sandbox is not listed. A crashed daemon could not answer `sbx ls`. The sandbox stopped.
-2. **Read the daemon log.** Both lines are `INFO`, not errors. The first says that the auto-stop grace period expired and the runtime is stopping. The second says that the runtime was auto-stopped after the last session disconnected. The trigger was the closed terminal: it was the last session. Each line carries the daemon version, so you know which release did it.
-3. **Know what a stop keeps.** The explicit stop prints `state preserved` and the restart command. The manual lists what persists across a stop and a restart: installed packages, Docker images, configuration changes, command history, and workspace files not on a mount. A running process is not on that list, so the install died with the microVM.
-4. **Come back the right way.** `sbx run --name m101-demo` reattaches and starts the stopped sandbox. `sbx prune` would have deleted it: in the capture it removed both stopped sandboxes and left an empty list, and `rm` and `prune` also delete the secrets scoped to the sandbox.
-5. **Keep it running on purpose.** `sbx run -d` against an existing sandbox keeps it running after the sessions disconnect, until you stop or remove it. A kit can declare the `long-running@1` capability for the same effect. The manual's ledger marks the auto-stop as observed and not documented, so expect no page to warn you.
+1. **Lee el status.** El primer listado muestra `running` y el segundo `stopped`. Un sandbox removido no está listado. Un daemon crashed no podría responder `sbx ls`. El sandbox se paró.
+2. **Lee el log del daemon.** Ambas líneas son `INFO`, no errores. La primera dice que el grace period de auto-stop expiró y el runtime se está parando. La segunda dice que el runtime fue auto-stopped después de que la última sesión se desconectó. El trigger fue el terminal cerrado: era la última sesión. Cada línea lleva la versión del daemon, así que sabes qué release lo hizo.
+3. **Sabe lo que un stop mantiene.** El stop explícito imprime `state preserved` y el comando de restart. El manual lista lo que persiste a través de un stop y un restart: paquetes instalados, imágenes Docker, cambios de configuración, historial de comandos, y archivos del workspace no en un mount. Un proceso en corrida no está en esa lista, así que la instalación murió con el microVM.
+4. **Vuelve del modo correcto.** `sbx run --name m101-demo` readjunta y arranca el sandbox parado. `sbx prune` lo habría borrado: en el capture removió ambos sandboxes parados y dejó una lista vacía, y `rm` y `prune` también borran los secrets scoped al sandbox.
+5. **Mantenlo corriendo a propósito.** `sbx run -d` contra un sandbox existente lo mantiene corriendo después de que las sesiones se desconectan, hasta que lo pares o remuevas. Un kit puede declarar la capability `long-running@1` para el mismo efecto. El ledger del manual marca el auto-stop como observado y no documentado, así que espera que ninguna página te avise.
 
-## Resolution
+## Resolución
 
-The daemon stopped the sandbox on purpose after the last session closed and a grace period passed, and its log says so at the INFO level. Nothing crashed and nothing was removed. The developer reattaches with `sbx run --name`, finds the packages that had finished installing still there, and starts the install again. For the next long job they start the sandbox detached, so no session is the last one. Prune stays out of the runbook until a sandbox is wanted gone.
+El daemon paró el sandbox a propósito después de que se cerró la última sesión y pasó un grace period, y su log lo dice a nivel INFO. Nada crashed y nada fue removido. El developer se readjunta con `sbx run --name`, encuentra los paquetes que habían terminado de instalarse aún ahí, y arranca la instalación de nuevo. Para el próximo job largo arranca el sandbox detached, para que ninguna sesión sea la última. Prune se queda fuera del runbook hasta que un sandbox se quiera gone.
 
-## Wrong turns
+## Desvíos
 
-- "Run sbx prune to clean up, then create the sandbox again." Prune removes every stopped sandbox, with its state and its secrets. The sandbox you want back is exactly a stopped one.
-- "The daemon crashed." It wrote two INFO lines and answered the listing. A crash would have left no second listing.
-- "Create a new sandbox with the same name." The name belongs to the stopped one, and a new sandbox would lose the installed state. Reattach instead.
+- "Corre sbx prune para limpiar, luego crea el sandbox de nuevo." Prune remueve cada sandbox parado, con su estado y sus secrets. El sandbox que quieres de vuelta es exactamente uno parado.
+- "El daemon crashed." Escribió dos líneas INFO y respondió el listado. Un crash habría dejado sin segundo listado.
+- "Crea un sandbox nuevo con el mismo nombre." El nombre pertenece al parado, y un sandbox nuevo perdería el estado instalado. Readjunta en vez de eso.
 
-## Generalize
+## Generaliza
 
-When a thing you started is gone, ask whether it stopped, failed, or was deleted, and read the log of the component that owns its lifecycle before you rebuild anything. A platform that stops idle work on its own will do so again. Find the flag or the capability that marks work as long-running and use it on purpose.
+Cuando algo que arrancaste se fue, pregunta si se paró, falló, o fue borrado, y lee el log del componente que es dueño de su lifecycle antes de reconstruir nada. Una plataforma que para trabajo idle por su propia cuenta lo hará de nuevo. Encuentra la flag o la capability que marca trabajo como long-running y úsala a propósito.
 
-## Taught in
+## Enseñado en
 
-[The lifecycle page](../../../manuals/docker-sandboxes-101/sections/2-1-sbx-run-create-stop-and-rm.md) records the auto-stop and what a stop keeps, and [the claims ledger](../../../manuals/docker-sandboxes-101/sections/7-4-kit-tck-diagnose-and-the-claims-this-manual-checked.md) gives the behaviour the verdict observed, with no vendor page behind it.
+[La página de lifecycle](../../../manuals/docker-sandboxes-101/sections/2-1-sbx-run-create-stop-and-rm.md) registra el auto-stop y lo que un stop mantiene, y [el ledger de claims](../../../manuals/docker-sandboxes-101/sections/7-4-kit-tck-diagnose-and-the-claims-this-manual-checked.md) da el comportamiento con veredicto observed, sin ninguna página de vendor detrás.

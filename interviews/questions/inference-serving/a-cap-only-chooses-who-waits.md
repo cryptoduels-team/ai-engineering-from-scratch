@@ -16,79 +16,79 @@ related: []
 updated: 2026-11-03
 ---
 
-At 32 concurrent users your L4 chat service streams badly: the P99 inter-token gap is 613 ms, and your target is 100 ms or less per token with a first token within 1 second. A teammate proposes `--max-num-seqs 16` so that each step holds fewer requests. What do you expect, and what does the measurement say?
+Con 32 usuarios concurrentes tu servicio de chat en L4 hace mal el streaming: la brecha inter-token P99 es de 613 ms, y tu objetivo es 100 ms o menos por token con un primer token dentro de 1 segundo. Un compañero propone `--max-num-seqs 16` para que cada paso sostenga menos requests. ¿Qué esperas, y qué dice la medición?
 
-## Short answer
+## Respuesta corta
 
-A cap does not make room for more users; it only chooses who waits. With the cap at 16 and 32 users, each stream got a little smoother, a median ITL of 69.8 against 80.5 ms and a P99 ITL of 595 against 613, but half the users waited in the queue, the median first token went from 1.8 to 12.3 s, and output fell 38 percent to 171.8 tokens per second. At 64 users no cap that the manual tried brought the P99 ITL under 1.1 s, so the fix on this card is fewer users per replica, not a cap.
+Un tope no hace room para más usuarios; solo escoge quién espera. Con el tope en 16 y 32 usuarios, cada stream quedó un poco más suave, con un ITL mediano de 69.8 contra 80.5 ms y un P99 ITL de 595 contra 613, pero la mitad de los usuarios esperó en la cola, el primer token mediano pasó de 1.8 a 12.3 s, y el output cayó 38 por ciento a 171.8 tokens por segundo. A 64 usuarios ningún tope que el manual probó llevó el P99 ITL por debajo de 1.1 s, así que el arreglo en esta tarjeta es menos usuarios por réplica, no un tope.
 
-## Full answer
+## Respuesta completa
 
-### Where the stream broke
+### Dónde se rompió el stream
 
-Qwen/Qwen3-8B on the L4 in the full-clock session, 512 prompt tokens and 128 output tokens, three seeds:
+Qwen/Qwen3-8B en la L4 en la sesión de reloj completo, 512 tokens de prompt y 128 tokens de output, tres seeds:
 
-| Users | Output tok/s | Median TTFT | P99 ITL | Met the target | Median SM clock |
+| Usuarios | Output tok/s | TTFT mediano | P99 ITL | Cumplió el objetivo | Reloj SM mediano |
 |---|---|---|---|---|---|
 | 8 | 112.8 | 0.25 s | 67 ms | 75% | 1,485 MHz |
 | 16 | 201.3 | 0.29 s | 85 ms | 64% | 1,455 MHz |
 | 32 | 275.1 | 1.80 s | 613 ms | 0% | 1,275 MHz |
 | 64 | 242.3 | 11.18 s | 1,233 ms | 0% | 1,005 MHz |
 
-This sweep did not reset the prefix cache, so the rows below 32 users read too well; with a reset the share that met the target at 16 users fell to 25 percent and the P99 ITL there was 522 ms. Each step on this GPU has a budget of 2,048 tokens, and new prompt chunks share the step with the running streams, so the streams pause.
+Este sweep no reseteó el prefix cache, así que las filas por debajo de 32 usuarios se leen demasiado bien; con un reset la proporción que cumplió el objetivo a 16 usuarios cayó a 25 por ciento y el P99 ITL ahí fue de 522 ms. Cada paso en esta GPU tiene un presupuesto de 2,048 tokens, y los nuevos chunks de prompt comparten el paso con los streams en corrida, de modo que los streams se pausan.
 
-### The cap at 32 users
+### El tope a 32 usuarios
 
-| Config | Output tok/s | Median TTFT | Median ITL | P99 ITL | Median SM clock |
+| Config | Output tok/s | TTFT mediano | ITL mediano | P99 ITL | Reloj SM mediano |
 |---|---|---|---|---|---|
 | default, 256 | 275.1 | 1.8 s | 80.5 ms | 613 ms | 1,275 MHz |
 | `--max-num-seqs 16` | 171.8 | 12.3 s | 69.8 ms | 595 ms | 1,365 MHz |
 
-The cap run had the higher clock, so the clock does not explain the loss. The stream got a little smoother, half the users waited for their first token, and output fell by 38 percent.
+La corrida con tope tuvo el reloj más alto, así que el reloj no explica la pérdida. El stream quedó un poco más suave, la mitad de los usuarios esperó su primer token, y el output cayó 38 por ciento.
 
-### Caps at 64 users
+### Topes a 64 usuarios
 
-With the clock locked at 900 MHz, two seeds and a reset per run, against SGLang on the same card:
+Con el reloj fijado en 900 MHz, dos seeds y un reset por corrida, contra SGLang en la misma tarjeta:
 
-| Config | Median TTFT | P99 ITL | Output tok/s |
+| Config | TTFT mediano | P99 ITL | Output tok/s |
 |---|---|---|---|
-| SGLang default | 19.4 s | 143 to 153 ms | 225 to 231 |
+| SGLang default | 19.4 s | 143 a 153 ms | 225 a 231 |
 | vLLM default | 11.8 s | 1,359 ms | 220 |
-| `--max-num-seqs 32` | 17.2 to 20.6 s | 1,163 to 1,399 ms | 196 to 230 |
-| `--max-num-active-seqs 48` | 11.8 s | 1,329 to 1,373 ms | 215 to 218 |
-| `--max-num-active-seqs 16` | 44.8 to 48.8 s | 1,133 to 1,139 ms | 129 to 136 |
+| `--max-num-seqs 32` | 17.2 a 20.6 s | 1,163 a 1,399 ms | 196 a 230 |
+| `--max-num-active-seqs 48` | 11.8 s | 1,329 a 1,373 ms | 215 a 218 |
+| `--max-num-active-seqs 16` | 44.8 a 48.8 s | 1,133 a 1,139 ms | 129 a 136 |
 
-No cap brought the vLLM P99 ITL near the SGLang value. At 16 or 32 running requests the P99 ITL stayed above 1.1 s and the first token waited 17 to 65 s. On this card a cap does not fix the long gaps at 64 users. Fewer users per replica does.
+Ningún tope llevó el P99 ITL de vLLM cerca del valor de SGLang. Con 16 o 32 requests en corrida el P99 ITL se quedó por encima de 1.1 s y el primer token esperó 17 a 65 s. En esta tarjeta un tope no arregla las brechas largas a 64 usuarios. Menos usuarios por réplica sí.
 
-### The small pool is the other queue
+### El pool pequeño es la otra cola
 
-A pool of 6,560 tokens against 24,096 at 32 users gave a median time to first token of 31.6 s against 3.1 s and a P99 first token of 48.0 against 7.1 s. A request of 640 tokens needs 640 tokens of pool by its end, so about 10 requests fit in the small pool and the other 22 waited for a running request to finish. The small-pool run also fell to 248 MHz, but a clock 3.6 times lower cannot explain a first token 10 times later; the queue did.
+Un pool de 6,560 tokens contra 24,096 a 32 usuarios dio un tiempo mediano al primer token de 31.6 s contra 3.1 s y un primer token P99 de 48.0 contra 7.1 s. Un request de 640 tokens necesita 640 tokens de pool al final, así que unas 10 requests caben en el pool pequeño y las otras 22 esperaron a que un request en corrida terminara. La corrida con pool pequeño también cayó a 248 MHz, pero un reloj 3.6 veces más bajo no puede explicar un primer token 10 veces más tarde; la cola sí.
 
-### How SGLang admits, and why a queue is the honest failure
+### Cómo admite SGLang, y por qué una cola es el fallo honesto
 
-SGLang admits a request only when a forecast fits the pool. A new request must fit its uncached prompt tokens plus its remaining `max_new_tokens`, clipped to 4,096. Each running request holds back its remaining `max_new_tokens` times a ratio that starts at 0.7 and falls to 0.098 over 600 decode steps, because most requests stop early. When the forecast is too bold, the scheduler retracts running requests to the queue and they prefill again. In a small pool of 4,096 tokens with 16 users asking for 512 tokens each, exactly five requests ran at a time: each token took 24 ms once a request started, and the median user waited 27.9 s for the first token. Every request succeeded. A long queue with fast tokens is admission control doing its job; a retraction is the alarm, and more than about one per minute is a configuration bug. Set realistic `max_new_tokens` in clients: a client that asks for 4,096 tokens and uses 200 makes the reservation of every new request about 20 times too big.
+SGLang admite un request solo cuando un pronóstico cabe en el pool. Un request nuevo debe caber con sus tokens de prompt sin caché más su `max_new_tokens` restante, recortado a 4,096. Cada request en corrida reserva su `max_new_tokens` restante por una razón que empieza en 0.7 y baja a 0.098 a lo largo de 600 pasos de decode, porque la mayoría de los requests paran temprano. Cuando el pronóstico es demasiado audaz, el scheduler retrae requests en corrida a la cola y hacen prefill de nuevo. En un pool pequeño de 4,096 tokens con 16 usuarios pidiendo 512 tokens cada uno, exactamente cinco requests corrieron a la vez: cada token tomó 24 ms una vez que un request empezó, y el usuario mediano esperó 27.9 s por el primer token. Cada request tuvo éxito. Una cola larga con tokens rápidos es control de admisión haciendo su trabajo; una retracción es la alarma, y más de una por minuto es un bug de configuración. Fija `max_new_tokens` realistas en los clientes: un cliente que pide 4,096 tokens y usa 200 hace la reserva de cada request nuevo unas 20 veces demasiado grande.
 
-### What to do
+### Qué hacer
 
-1. Set the targets for the first token and the time per token.
-2. Sweep users with a reset per run, and find the last count that meets both.
-3. If the cache usage is near full and requests wait, the pool is too small: add room with an FP8 cache or FP8 weights.
-4. If the pool has room and the P99 ITL is too high, the GPU is full: add a GPU or a replica, and enforce the knee in the client or the gateway.
-5. Read the P99 ITL when you pick an engine for chat. On the GB10 the two engines gave the same output at 32 and 64 users, and the vLLM P99 ITL was 478 against 220 ms at 32 users.
+1. Fija los objetivos para el primer token y el tiempo por token.
+2. Barre usuarios con un reset por corrida, y encuentra el último conteo que cumple ambos.
+3. Si el uso de caché está cerca de lleno y los requests esperan, el pool es demasiado pequeño: agrega room con una caché FP8 o pesos FP8.
+4. Si el pool tiene room y el P99 ITL está demasiado alto, la GPU está llena: agrega una GPU o una réplica, y aplica el rodilla en el cliente o el gateway.
+5. Lee el P99 ITL cuando elijas un engine para chat. En la GB10 los dos engines dieron el mismo output a 32 y 64 usuarios, y el P99 ITL de vLLM fue de 478 contra 220 ms a 32 usuarios.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** The cap run had a higher clock than the default run. Why does that matter for the conclusion? Expected: a higher clock should help the cap run, so the clock does not explain its 38 percent lower output; the loss belongs to the cap.
-- **Level 3:** How does SGLang decide to admit a request, and what happens when its forecast is wrong? Expected: a new request must fit its uncached prompt plus its remaining max_new_tokens, and running requests hold back their remaining output times a ratio that starts at 0.7 and falls to 0.098 over 600 decode steps; when the forecast is too bold the scheduler retracts running requests to the queue and they prefill again.
-- **Level 4:** The pool has room, the tail gap is still over target, and a cap only moves the wait. What is left? Expected: the GPU is full; add a GPU or a replica and put fewer users on each, enforce the knee in the client or the gateway, and read the P99 ITL when you pick an engine, because at the same output the two engines differed about twofold on the GB10.
+- **Nivel 3:** La corrida con tope tuvo un reloj más alto que la corrida default. ¿Por qué importa eso para la conclusión? Esperado: un reloj más alto debería ayudar a la corrida con tope, así que el reloj no explica su output 38 por ciento más bajo; la pérdida le pertenece al tope.
+- **Nivel 3:** ¿Cómo decide SGLang admitir un request, y qué pasa cuando su pronóstico está equivocado? Esperado: un request nuevo debe caber con su prompt sin caché más su max_new_tokens restante, y los requests en corrida reservan su output restante por una razón que empieza en 0.7 y baja a 0.098 a lo largo de 600 pasos de decode; cuando el pronóstico es demasiado audaz el scheduler retrae los requests en corrida a la cola y hacen prefill de nuevo.
+- **Nivel 4:** El pool tiene room, la brecha de cola sigue por encima del objetivo, y un tope solo mueve la espera. ¿Qué queda? Esperado: la GPU está llena; agrega una GPU o una réplica y pon menos usuarios en cada una, aplica el rodilla en el cliente o el gateway, y lee el P99 ITL cuando elijas un engine, porque al mismo output los dos engines diferían unas dos veces en la GB10.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "A cap on running requests makes room for more users." It only chooses who waits; at 32 users the cap of 16 moved the wait into the queue, with the first token at 12.3 s, and cost 38 percent of the output.
-- "Lower the maximum model length to help the queue." The pool stays the same size, so it does not help when the cache usage is near full; add room with an FP8 cache or FP8 weights.
-- "Clients should ask for a large max_new_tokens to be safe." The admission forecast reserves it; a client that asks for 4,096 tokens and uses 200 makes the reservation of every new request about 20 times too big, so fewer requests are admitted.
-- "A queue means the server is broken." A long queue with fast tokens is admission control doing its job; the five admitted requests in the small-pool run got 24 ms per token while the median user waited 27.9 s, and a retraction, not a queue, is the alarm.
+- "Un tope en los requests en corrida hace room para más usuarios." Solo escoge quién espera; a 32 usuarios el tope de 16 movió la espera a la cola, con el primer token en 12.3 s, y costó 38 por ciento del output.
+- "Baja la longitud máxima del modelo para ayudar a la cola." El pool se queda del mismo tamaño, así que no ayuda cuando el uso de caché está cerca de lleno; agrega room con una caché FP8 o pesos FP8.
+- "Los clientes deben pedir un max_new_tokens grande por seguridad." El pronóstico de admisión lo reserva; un cliente que pide 4,096 tokens y usa 200 hace la reserva de cada request nuevo unas 20 veces demasiado grande, así que se admiten menos requests.
+- "Una cola significa que el servidor está roto." Una cola larga con tokens rápidos es control de admisión haciendo su trabajo; los cinco requests admitidos en la corrida con pool pequeño recibieron 24 ms por token mientras el usuario mediano esperó 27.9 s, y una retracción, no una cola, es la alarma.
 
-## Taught in
+## Enseñado en
 
-[Tune chat for many users](../../../manuals/vllm-101/sections/3-1-tune-chat-for-many-users.md) measures the caps and the small pool, and [Admission and retraction](../../../manuals/sglang-101/sections/2-3-admission-and-retraction.md) explains the forecast.
+[Tune chat for many users](../../../manuals/vllm-101/sections/3-1-tune-chat-for-many-users.md) mide los topes y el pool pequeño, y [Admission and retraction](../../../manuals/sglang-101/sections/2-3-admission-and-retraction.md) explica el pronóstico.

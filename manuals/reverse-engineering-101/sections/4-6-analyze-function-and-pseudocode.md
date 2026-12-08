@@ -1,20 +1,20 @@
 # analyze_function and pseudocode
 
-> analyze_function returns one dossier with sixteen facets, and its pseudocode is a decompiler's reading that you check against the assembly and the bytes in the same record.
+> analyze_function devuelve un dossier con dieciséis facetas, y su pseudocódigo es la lectura del descompilador que tú compruebas contra el assembly y los bytes en el mismo registro.
 
-You asked for `percent_change` and got a function that returns `ulong` and tests `iVar2 != 0` twice. The source returns `int` and tests once. The instructions in the same record are right, and the text around them is a reading of those instructions. Learning to tell the two apart is what this section is for.
+Pediste `percent_change` y recibiste una función que devuelve `ulong` y prueba `iVar2 != 0` dos veces. La fuente devuelve `int` y prueba una vez. Las instrucciones en el mismo registro están bien, y el texto alrededor de ellas es una lectura de esas instrucciones. Saber distinguir las dos cosas es para lo que existe esta sección.
 
-When you finish this section, you can read the sixteen facets of a dossier. You can mark which lines of pseudocode follow from an instruction and which are a guess. You can also read the error for a name that does not exist.
+Al terminar esta sección puedes leer las dieciséis facetas de un dossier. Puedes marcar qué líneas de pseudocódigo siguen de una instrucción y cuáles son una suposición. También puedes leer el error de un nombre que no existe.
 
-## The dossier
+## El dossier
 
-`rea function` is the CLI name of `analyze_function`. The CLI run on `_grade` and the MCP call in the same session produced the same `evidence_id`, `ev_41e8ca1c` and 56 more digits. The id is a hash of the record's semantic content, and the file path and the display name are left out of it. [Section 5.1](#s-the-evidence-record) reads every field of the record. This section reads its `normalized_result`, which has sixteen facets.
+`rea function` es el nombre CLI de `analyze_function`. La corrida del CLI sobre `_grade` y la llamada MCP en la misma sesión produjeron el mismo `evidence_id`, `ev_41e8ca1c` y 56 dígitos más. El id es un hash del contenido semántico del registro, y el path del archivo y el nombre de display quedan fuera de él. [La sección 5.1](#s-the-evidence-record) lee cada campo del registro. Esta sección lee su `normalized_result`, que tiene dieciséis facetas.
 
 ```listing
-title: the pseudocode, the blocks, and the signature facts of _grade
+title: el pseudocódigo, los bloques y los datos de la firma de _grade
 source: capture/out/06-function-grade.json
 lang: json
-note: Cut from normalized_result. The procedure, assembly, reference, and value-flow facets are cut, and so are the parameter entries of native_api.
+note: Cortado de normalized_result. Las facetas de procedimiento, assembly, referencia y value-flow están cortadas, y también las entradas de parámetro de native_api.
 ---
 "pseudocode": "\nundefined4 _grade(int param_1)\n\n{\n  uint uVar1;\n  \n  uVar1 = param_1 / 10 - 6;\n  if (uVar1 < 5) {\n    return *(undefined4 *)(&DAT_1000007d0 + (ulong)uVar1 * 4);\n  }\n  return 0;\n}\n\n",
 …
@@ -54,7 +54,7 @@ note: Cut from normalized_result. The procedure, assembly, reference, and value-
 },
 ```
 
-The pseudocode is one JSON string. Decoded, it reads:
+El pseudocódigo es una cadena JSON. Decodificado, se lee:
 
 ```c
 undefined4 _grade(int param_1)
@@ -70,43 +70,43 @@ undefined4 _grade(int param_1)
 }
 ```
 
-| Facet | For `_grade` | What it holds |
+| Facet | En `_grade` | Qué guarda |
 |---|---|---|
-| `procedure` | entry `0x100000518`, body 60 bytes | the identity and body of [section 4.2](#s-list-procedures-and-function-bodies) |
-| `pseudocode` | one string | the decompiler text |
-| `assembly` | 15 lines | the Listing text of [section 4.3](#s-procedure-assembly) |
-| `comments` | empty | database comments at the entry |
-| `callers`, `callees` | empty, empty | resolved functions only |
-| `incoming_references`, `outgoing_references` | 1, 2 | typed edges, as in [section 4.4](#s-xrefs-and-the-jump-table) |
-| `unresolved_calls` | empty | call sites whose destination has no known procedure |
-| `referenced_strings`, `referenced_names` | empty, 2 | `LAB_10000054c`, `DAT_1000007d0` |
-| `basic_blocks` | 3 | starts, exclusive ends, successors |
-| `native_api` | `__cdecl`, `signature_source` default | types, storage, confidence, `jump_tables` |
-| `native_value_flow` | 14 operations, 12 def-use edges | high p-code, `truncated: false` |
-| `facet_availability` | eight facets, all `available: true` | whether each facet was observed |
-| `limitations` | 4 | the facet's own limits |
+| `procedure` | entrada `0x100000518`, cuerpo de 60 bytes | la identidad y el cuerpo de [la sección 4.2](#s-list-procedures-and-function-bodies) |
+| `pseudocode` | una cadena | el texto del descompilador |
+| `assembly` | 15 líneas | el texto del Listing de [la sección 4.3](#s-procedure-assembly) |
+| `comments` | vacío | comentarios de la base de datos en la entrada |
+| `callers`, `callees` | vacío, vacío | solo funciones resueltas |
+| `incoming_references`, `outgoing_references` | 1, 2 | aristas tipadas, como en [la sección 4.4](#s-xrefs-and-the-jump-table) |
+| `unresolved_calls` | vacío | call sites cuyo destino no tiene procedimiento conocido |
+| `referenced_strings`, `referenced_names` | vacío, 2 | `LAB_10000054c`, `DAT_1000007d0` |
+| `basic_blocks` | 3 | inicios, fines exclusivos, sucesores |
+| `native_api` | `__cdecl`, `signature_source` default | tipos, storage, confidence, `jump_tables` |
+| `native_value_flow` | 14 operaciones, 12 aristas def-use | p-code alto, `truncated: false` |
+| `facet_availability` | ocho facetas, todas `available: true` | si cada faceta fue observada |
+| `limitations` | 4 | los límites de la propia faceta |
 
-**Dossier:** rea's name for the composed record of one function. The bridge builds it from five Ghidra sources: the FunctionManager, the Listing, the ReferenceManager, the BasicBlockModel, and the decompiler. The record-level limitation names all five. The record carries ten limitations, the result four more, `native_api` three, and `native_value_flow` five. Read them once. They say in rea's words what this section shows with examples.
+**Dossier:** el nombre de rea para el registro compuesto de una función. El bridge lo construye de cinco fuentes de Ghidra: el FunctionManager, el Listing, el ReferenceManager, el BasicBlockModel y el descompilador. La limitation a nivel de registro nombra las cinco. El registro lleva diez limitations, el resultado cuatro más, `native_api` tres y `native_value_flow` cinco. Léelas una vez. Dicen en las palabras de rea lo que esta sección muestra con ejemplos.
 
-The signature facts are the first thing to read. `signature_source` is `default`, which means no analyzer or user set the prototype, and every parameter and the return value carry `confidence: "low"`. The bridge gives `medium` only when the source is `analysis`. `native_api.pseudocode.compilable` is `false`, and the third `native_api` limitation is written into the Java source itself.
+Los datos de la firma son lo primero que se lee. `signature_source` es `default`, lo que significa que ningún analizador ni usuario fijó el prototipo, y cada parámetro y el valor de retorno llevan `confidence: "low"`. El bridge da `medium` solo cuando la fuente es `analysis`. `native_api.pseudocode.compilable` es `false`, y la tercera limitation de `native_api` está escrita en el fuente Java mismo.
 
 ```figure
 id: fig-4-8
 kind: structure
-title: the sixteen facets of the _grade dossier
-claim: One record holds the identity, the text, the edges, the blocks, the signature facts, and the value flow of one function, each with its own limits.
-caption: Read top to bottom. The left column is the facet name, the middle column is its value for _grade, the right column says what the facet holds. From capture/out/06-function-grade.json.
+title: las dieciséis facetas del dossier de _grade
+claim: Un registro guarda la identidad, el texto, las aristas, los bloques, los datos de la firma y el value flow de una función, cada uno con sus propios límites.
+caption: Lee de arriba abajo. La columna izquierda es el nombre de la faceta, la columna media es su valor para _grade, y la columna derecha dice qué guarda la faceta. De capture/out/06-function-grade.json.
 ```
 
-## procedure_pseudo_code: the text alone
+## procedure_pseudo_code: solo el texto
 
-`rea decompile` is the CLI name of `procedure_pseudo_code`. It returns the text and nothing else.
+`rea decompile` es el nombre CLI de `procedure_pseudo_code`. Devuelve el texto y nada más.
 
 ```listing
-title: the pseudocode of _total
+title: el pseudocódigo de _total
 source: capture/out/07-decompile-total.json
 lang: json
-note: Cut to the operation, the start of the text, and the two decompiler limitations of the seven.
+note: Cortado a la operación, el inicio del texto y las dos limitations del descompilador de las siete.
 ---
 "operation": "procedure_pseudo_code",
 "parameters": {
@@ -146,19 +146,19 @@ int _total(int *param_1,uint param_2)
 }
 ```
 
-The bridge opens one `DecompInterface` per program with C output, the syntax tree, and jump loads on, and no instruction limit. Each call is `decompileFunction(function, 0, monitor)`, with no timeout, and an external or bodyless function returns `null`. The text is the `getC()` output of the result.
+El bridge abre un `DecompInterface` por programa con la salida C, el árbol de sintaxis y los jump loads activados, y sin límite de instrucciones. Cada llamada es `decompileFunction(function, 0, monitor)`, sin timeout, y una función externa o sin cuerpo devuelve `null`. El texto es la salida `getC()` del resultado.
 
-`_total` reads well. The `do` loop with `uVar2 - 1` is the rotated loop that `subs x9, x9, #0x1` and `b.ne` make in the assembly. The pointer type `int *param_1` follows from the load `ldr w10, [x0], #0x4`. The one open question is `uint param_2`. The source says `int count`. The instructions compare `w1` as signed once and then count it down in `x9`, so both types fit, and Ghidra picked one.
+`_total` se lee bien. El `do` loop con `uVar2 - 1` es el loop rotado que `subs x9, x9, #0x1` y `b.ne` hacen en el assembly. El tipo de puntero `int *param_1` sigue de la carga `ldr w10, [x0], #0x4`. La única pregunta abierta es `uint param_2`. La fuente dice `int count`. Las instrucciones comparan `w1` como con signo una vez y luego lo cuentan hacia abajo en `x9`, así que ambos tipos encajan, y Ghidra escogió uno.
 
-## Where the text is incomplete or wrong
+## Dónde el texto está incompleto o es incorrecto
 
-**Decompiler artifact:** a line of pseudocode that the decompiler needed to express the machine code and that no source line produced. The `native_api` limitations name three kinds: register variables, compiler-generated blocks, and pointer arithmetic. Three records in the captures show three kinds of gap between the text and the instructions.
+**Decompiler artifact:** una línea de pseudocódigo que el descompilador necesitó para expresar el código de máquina y que ninguna línea fuente produjo. Las limitations de `native_api` nombran tres clases: variables de registro, bloques generados por el compilador y aritmética de punteros. Tres registros en las capturas muestran tres clases de hueco entre el texto y las instrucciones.
 
 ```listing
-title: _percent_change, text and instructions
+title: _percent_change, el texto y las instrucciones
 source: capture/out/10-mcp-09-analyze-function-percent-change-O1.json
 lang: json
-note: The pseudocode string and the complete assembly array of the dossier.
+note: La cadena de pseudocódigo y el array de assembly completo del dossier.
 ---
 "pseudocode": "\nulong _percent_change(ulong param_1,int param_2)\n\n{\n  uint uVar1;\n  int iVar2;\n  \n  iVar2 = (int)param_1;\n  if (iVar2 != 0) {\n    uVar1 = 0;\n    if (iVar2 != 0) {\n      uVar1 = ((param_2 - iVar2) * 100) / iVar2;\n    }\n    param_1 = (ulong)uVar1;\n  }\n  return param_1;\n}\n\n",
 "assembly": [
@@ -171,44 +171,44 @@ note: The pseudocode string and the complete assembly array of the dossier.
 ],
 ```
 
-Six instructions. `cbz w0, 0x100000514` jumps to the `ret` when `before` is zero, and on that path `w0` is zero and the function returns it. The other path computes `(w1 - w0) * 100` and divides with `sdiv w0, w8, w0`. Both paths return 32 bits in `w0`.
+Seis instrucciones. `cbz w0, 0x100000514` salta al `ret` cuando `before` es cero, y en esa ruta `w0` es cero y la función lo devuelve. La otra ruta computa `(w1 - w0) * 100` y divide con `sdiv w0, w8, w0`. Ambas rutas devuelven 32 bits en `w0`.
 
-The pseudocode says the function returns `ulong`, eight bytes, and returns `param_1`, the whole of `x0`. The ABI and the source say four bytes. Nothing in the text marks the difference. The record does: `return_type.data_type` is `ulong`, `confidence` is `low`, and `signature_source` is `default`. The second `if (iVar2 != 0)` repeats a test that one instruction made once. It changes no value, and it is not in the instructions.
+El pseudocódigo dice que la función devuelve `ulong`, ocho bytes, y devuelve `param_1`, el entero de `x0`. La ABI y la fuente dicen cuatro bytes. Nada en el texto marca la diferencia. El registro sí: `return_type.data_type` es `ulong`, `confidence` es `low`, y `signature_source` es `default`. El segundo `if (iVar2 != 0)` repite una prueba que una instrucción hizo una vez. No cambia ningún valor, y no está en las instrucciones.
 
 ```figure
 id: fig-4-9
 kind: comparison
-title: percent_change as written and as decompiled
-claim: Four source lines became fourteen lines of pseudocode, and the three marked lines describe only the registers.
-caption: Read the source first, then the pseudocode. The rose marks name the return width, the repeated test, and the return of the whole register. From capture/fixtures/ledger.c and capture/out/10-mcp-09-analyze-function-percent-change-O1.json.
+title: percent_change como está escrito y como quedó descompilado
+claim: Cuatro líneas fuente se volvieron catorce líneas de pseudocódigo, y las tres líneas marcadas describen solo los registros.
+caption: Lee primero la fuente, luego el pseudocódigo. Las marcas en rosa nombran el ancho del retorno, la prueba repetida y el retorno del registro entero. De capture/fixtures/ledger.c y capture/out/10-mcp-09-analyze-function-percent-change-O1.json.
 ```
 
-`_grade` shows the second kind of gap. The decompiled text keeps the table as `*(undefined4 *)(&DAT_1000007d0 + (ulong)uVar1 * 4)`. The address is right, the element size is right, and the five values are not there. [Section 3.3](#s-address-to-file-offset) turns `0x1000007d0` into file offset 2000, and the 20 bytes there are `1, 2, 3, 4, 4`. The return type is `undefined4`, four bytes of unknown meaning. The text is incomplete, and you complete it from the bytes.
+`_grade` muestra la segunda clase de hueco. El texto descompilado conserva la tabla como `*(undefined4 *)(&DAT_1000007d0 + (ulong)uVar1 * 4)`. La dirección está bien, el tamaño del elemento está bien, y los cinco valores no están ahí. [La sección 3.3](#s-address-to-file-offset) convierte `0x1000007d0` en el file offset 2000, y los 20 bytes ahí son `1, 2, 3, 4, 4`. El tipo de retorno es `undefined4`, cuatro bytes de significado desconocido. El texto está incompleto, y tú lo completas desde los bytes.
 
-The x86-64 build of `grade` shows the third kind. Its pseudocode has the line `uVar1 = -(param_1 >> 0x1f) ^ (uint)((ulong)((long)param_1 * 0x66666667) >> 0x3f);` for the default return value.
+El build x86-64 de `grade` muestra la tercera clase. Su pseudocódigo tiene la línea `uVar1 = -(param_1 >> 0x1f) ^ (uint)((ulong)((long)param_1 * 0x66666667) >> 0x3f);` para el valor de retorno por defecto.
 
 ```listing
-title: grade on x86-64, the default value as an expression
+title: grade en x86-64, el valor por defecto como expresión
 source: capture/out/07-decompile-grade-x86_64-O1.json
 lang: json
-note: The start of the pseudocode string, cut after the line that writes the default value.
+note: El inicio de la cadena de pseudocódigo, cortado después de la línea que escribe el valor por defecto.
 ---
 "value": "\nuint grade(int param_1)\n\n{\n  uint uVar1;\n  uint uVar2;\n  \n  uVar2 = param_1 / 10 - 6;\n  uVar1 = -(param_1 >> 0x1f) ^ (uint)((ulong)((long)param_1 * 0x66666667) >> 0x3f);\n…
 ```
 
-The instruction behind that line is `XOR EAX, EAX` at `0x10002a` in [section 4.3](#s-procedure-assembly). The register is zero. Ghidra wrote it as the sign of `param_1` exclusive-or the sign bit of the product. Those are two spellings of the same bit, and the decompiler did not cancel them. The value is 0 for every `int`, so the text is not false. A reader who trusts the text believes the default depends on the score, which is false.
+La instrucción detrás de esa línea es `XOR EAX, EAX` en `0x10002a` en [la sección 4.3](#s-procedure-assembly). El registro es cero. Ghidra lo escribió como el signo de `param_1` xor el bit de signo del producto. Esas son dos ortografías del mismo bit, y el descompilador no las canceló. El valor es 0 para todo `int`, así que el texto no es falso. Un lector que confía en el texto cree que el valor por defecto depende del puntaje, y eso es falso.
 
-[Lesson 34](phases/13-tools-and-protocols/34-lifting-to-pseudocode) compiles this text and tests it against the source over a grid. It then puts its own lifter output beside Ghidra's and accounts for every difference in `percent_change`, `grade`, and `total`.
+[La lección 34](phases/13-tools-and-protocols/34-lifting-to-pseudocode) compila este texto y lo prueba contra la fuente sobre una grilla. Luego pone su propia salida de lifter al lado de la de Ghidra y explica cada diferencia en `percent_change`, `grade` y `total`.
 
-The rule from the three cases is short. The assembly facet is observed. The pseudocode is observed text about a derived reading. Check a type against the storage, a constant against the bytes, and a branch against the blocks before you repeat what the text says.
+La regla de los tres casos es corta. La faceta de assembly es observada. El pseudocódigo es texto observado sobre una lectura derivada. Comprueba un tipo contra el storage, una constante contra los bytes y una rama contra los bloques antes de repetir lo que dice el texto.
 
 ## A name that does not exist
 
 ```listing
-title: analyze_function for a procedure that is not there
+title: analyze_function para un procedimiento que no está ahí
 source: capture/out/10-mcp-13-analyze-function-missing.json
 lang: json
-note: The request arguments, the error flag, and the decoded error. The text content is the same JSON on one line. The `diagnostics` object in `details` is cut. It holds the run id, the temporary paths, the process id, the Ghidra output, and `remote_code: "not_found"`.
+note: Los argumentos de la petición, el flag de error y el error decodificado. El contenido de texto es el mismo JSON en una línea. El objeto `diagnostics` en `details` está cortado. Lleva el run id, los paths temporales, el process id, la salida de Ghidra y `remote_code: "not_found"`.
 ---
 "name": "analyze_function",
 "arguments": {
@@ -241,31 +241,31 @@ note: The request arguments, the error flag, and the decoded error. The text con
 }
 ```
 
-The bridge tried `_nothing` as a symbol name, then as an address, and failed with `not_found`. The `diagnostics` object in the error shows the remote code `not_found` that the bridge sent. The client maps the remote codes `invalid_request`, `not_found`, and `ambiguous` to `AnalysisInputError`. That error projects to the code `invalid_request`. An error reaches the MCP client as text with `isError: true` and no result. The server log shows where the time went.
+El bridge probó `_nothing` como nombre de símbolo, luego como dirección, y falló con `not_found`. El objeto `diagnostics` del error muestra el remote code `not_found` que el bridge envió. El cliente mapea los códigos remotos `invalid_request`, `not_found` y `ambiguous` a `AnalysisInputError`. Ese error se proyecta al código `invalid_request`. Un error llega al cliente MCP como texto con `isError: true` y sin resultado. El log del servidor muestra dónde se fue el tiempo.
 
 ```listing
-title: the failed call in the server log
+title: la llamada fallida en el log del servidor
 source: capture/out/10-mcp-server.log
 lang: jsonl
-note: Lines 10 and 11. The first is the bridge layer, the second is the server layer. The time and durationMs values change on every run and are cut.
+note: Las líneas 10 y 11. La primera es la capa del bridge, la segunda es la capa del servidor. Los valores de time y durationMs cambian en cada corrida y están cortados.
 ---
 {"level":40,"time":…,"application":"rea","mode":"mcp","layer":"ghidra-bridge","method":"analyze_function","status":"error","msg":"Ghidra bridge request completed"}
 {"level":40,"time":…,"application":"rea","mode":"mcp","layer":"server","tool":"analyze_function","durationMs":…,"status":"error","msg":"MCP tool execution completed"}
 ```
 
-The lookup was a round trip on the socket to Ghidra, a couple of milliseconds in all. `retryable` is `true`: correct the name from [section 4.2](#s-list-procedures-and-function-bodies) and call again. The session stays open and the Ghidra project stays imported.
+La búsqueda fue un ida y vuelta en el socket a Ghidra, un par de milliseconds en total. `retryable` es `true`: corrige el nombre desde [la sección 4.2](#s-list-procedures-and-function-bodies) y llama de nuevo. La sesión queda abierta y el proyecto de Ghidra queda importado.
 
-## What to do with a dossier
+## Qué hacer con un dossier
 
-Read the sixteen facets in this order. Start with `procedure` for the body and `assembly` for what the processor does. Then read `basic_blocks` for the shape and the references for the edges, and `pseudocode` last. [Section 5.5](#s-compare-and-compare-functions) compares two dossiers of the same function from two builds. [Section 7.2](#s-a-proof-harness-outside-rea) shows the test that decides whether a rebuild from this text is equal to the original.
+Lee las dieciséis facetas en este orden. Empieza con `procedure` para el cuerpo y `assembly` para lo que hace el procesador. Luego lee `basic_blocks` para la forma y las referencias para las aristas, y deja `pseudocode` para el final. [La sección 5.5](#s-compare-and-compare-functions) compara dos dossiers de la misma función de dos builds. [La sección 7.2](#s-a-proof-harness-outside-rea) muestra la prueba que decide si un rebuild desde este texto es igual al original.
 
-To see where each line of pseudocode comes from, run the [Inside a Decompiler](https://aiengineeringfromscratch.com/inside-a-decompiler) machine. It decompiles `percent_change` from the x86-64 fixture object in nine stations, from the header to the pseudocode. The instructions, IR and pseudocode on the page are the ones that the course lifter in lesson 34 prints. Switch the build to `-O0` to see stack slots become locals, and switch the symbols off to see the name become an unknown.
+Para ver de dónde viene cada línea de pseudocódigo, corre la máquina [Inside a Decompiler](https://aiengineeringfromscratch.com/inside-a-decompiler). Descompila `percent_change` desde el objeto fixture x86-64 en nueve estaciones, desde la cabecera hasta el pseudocódigo. Las instrucciones, el IR y el pseudocódigo en la página son los que la lección 34 imprime. Cambia el build a `-O0` para ver los stack slots volverse locales, y apaga los símbolos para ver el nombre volverse un desconocido.
 
 ```takeaways
-- Read `signature_source` and the parameter `confidence` before you trust a type in the pseudocode.
-- Check every constant and table address in the text against the assembly and the bytes.
-- Treat `compilable: false` as a fact about the pseudocode text, and do not report it as a defect.
-- Expect `invalid_request` with `retryable: true` for an unknown name, then fix the name.
+- Lee `signature_source` y la `confidence` de cada parámetro antes de confiar en un tipo del pseudocódigo.
+- Comprueba cada constante y dirección de tabla del texto contra el assembly y los bytes.
+- Trata `compilable: false` como un hecho sobre el texto del pseudocódigo, y no lo reportes como un defecto.
+- Espera `invalid_request` con `retryable: true` para un nombre desconocido, y luego corrige el nombre.
 ```
 
 Sources: capture/out/06-function-grade.json, capture/out/10-mcp-10-analyze-function-grade-O1.json, capture/out/07-decompile-total.json, capture/out/07-decompile-grade-x86_64-O1.json, capture/out/10-mcp-09-analyze-function-percent-change-O1.json, capture/out/10-mcp-11-analyze-function-total-O1.json, capture/out/10-mcp-12-analyze-function-grade-label-O1.json, capture/out/10-mcp-13-analyze-function-missing.json, capture/out/10-mcp-server.log, capture/fixtures/ledger.c, capture/fixtures/ledger-arm64-O1; rea 6.7.0 at 27dc42d: src/cliCommandNames.ts, src/domain/evidence.ts, src/ghidra/GhidraProviderCapabilities.ts, src/ghidra/GhidraProviderClient.ts, src/domain/analysisErrorProjection.ts, src/server/toolResult.ts, bridge/ghidra/ReaGhidraBridge.java; the Inside a Decompiler machine: scripts/decompiler-machine/fixture.mjs, scripts/decompiler-machine/model.mjs

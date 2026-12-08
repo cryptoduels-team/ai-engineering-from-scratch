@@ -16,55 +16,55 @@ related: [system-design/feature-store-design, system-design/concept-drift-blind-
 updated: 2026-11-03
 ---
 
-A churn model scored well offline and does worse than the older, simpler model on live traffic. Serving features are computed by another team's service. You have a sample of logged serving requests. Design the triage: which comparisons you run, in which order, what each one isolates, and what the fix looks like for each cause you find.
+Un modelo de churn puntuó bien offline y en tráfico live rinde peor que el modelo más viejo y simple. Las features de serving las computa el servicio de otro equipo. Tienes una muestra de solicitudes de serving registradas. Diseña el triage: qué comparaciones corres, en qué orden, qué aísla cada una, y cómo se ve la corrección para cada causa que encuentres.
 
-## Short answer
+## Respuesta corta
 
-Compare the same entity and time across three pairs. The online store read against the training join tests the whole system and should show zero skew when both read one definition. A fresh computation against the training join isolates staleness, and the second team's code path against a fresh computation isolates code differences such as window boundaries and defaults. Each pair gives a mismatch rate and a mean absolute difference per feature, and the fix for every cause is the same shape: one registry definition that both paths call, with logged serving features checked against it.
+Compara la misma entidad y tiempo a través de tres pares. La lectura del store online contra el join de entrenamiento prueba todo el sistema y debería mostrar skew cero cuando ambos leen una definición. Un cómputo fresco contra el join de entrenamiento aísla staleness, y la ruta de código del segundo equipo contra un cómputo fresco aísla diferencias de código como fronteras de ventana y defaults. Cada par da una tasa de discrepancia y una diferencia media absoluta por feature, y la corrección para cada causa tiene la misma forma: una definición en el registry que ambas rutas llaman, con las features de serving registradas chequeadas contra ella.
 
-## Full answer
+## Respuesta completa
 
-### The four causes
+### Las cuatro causas
 
-| Cause | What happens | Example from the lesson |
+| Causa | Qué pasa | Ejemplo de la lección |
 |---|---|---|
-| Two code paths | Training and serving compute the feature differently | The serving window includes one extra day |
-| Stale features | The served value has a different age than training saw | Training read weekly snapshots, serving computes fresh |
-| Different defaults | The two paths fill a missing value differently | Training used 365 for no purchase yet, serving used -1 |
-| Time travel | Training read a value from after the label time | A naive join took the newest snapshot |
+| Dos rutas de código | Entrenamiento y serving computan la feature distinto | La ventana de serving incluye un día extra |
+| Features viejas | El valor servido tiene una edad distinta a la que vio entrenamiento | Entrenamiento leía snapshots semanales, serving computa fresco |
+| Defaults distintos | Las dos rutas llenan un valor faltante distinto | Entrenamiento usaba 365 para ninguna compra aún, serving usaba -1 |
+| Viaje en el tiempo | Entrenamiento leyó un valor de después del tiempo de etiqueta | Un join ingenuo tomó la snapshot más reciente |
 
-### The three comparisons
+### Las tres comparaciones
 
-1. Online store read against the training join. Both read the same materialized rows from one definition, so every feature should show a mismatch of zero. A nonzero result here means the store or the join itself is wrong.
-2. Fresh computation against the training join. This isolates staleness. In the lesson's demo the fresh value differs on most requests: 83.0% mismatch for days since last purchase, 30.5% for the purchase count, 37.1% for spend. Fresher is not better here, because the model learned from values up to six days old.
-3. Second code path against fresh computation. This isolates code. The demo shows 12.5% mismatch on both window counts, because the other team's window includes one extra day, and 5.5% mismatch on days since last purchase with a mean difference of 20.07, which comes only from new users where the defaults disagree, -1 against 365.
+1. Lectura del store online contra el join de entrenamiento. Ambos leen las mismas filas materializadas de una definición, así que cada feature debería mostrar una discrepancia de cero. Un resultado distinto de cero aquí significa que el store o el join mismo está mal.
+2. Cómputo fresco contra el join de entrenamiento. Esto aísla staleness. En la demo de la lección el valor fresco difiere en la mayoría de las solicitudes: 83.0% de discrepancia para días desde la última compra, 30.5% para el conteo de compras, 37.1% para gasto. Más fresco no es mejor aquí, porque el modelo aprendió de valores de hasta seis días de edad.
+3. Segunda ruta de código contra cómputo fresco. Esto aísla el código. La demo muestra 12.5% de discrepancia en ambos conteos de ventana, porque la ventana del otro equipo incluye un día extra, y 5.5% de discrepancia en días desde la última compra con una diferencia media de 20.07, que viene solo de usuarios nuevos donde los defaults no coinciden, -1 contra 365.
 
-The check needs the same request keys on both sides, and it fails loudly when the keys differ or when there are no requests, because a missing request hides skew and an empty check proves nothing.
+El chequeo necesita las mismas keys de solicitud en ambos lados, y falla estruendosamente cuando las keys difieren o cuando no hay solicitudes, porque una solicitud faltante esconde skew y un chequeo vacío no prueba nada.
 
-### The fixes
+### Las correcciones
 
-- Two code paths: delete the private copy; both services call the registry definition, and a change creates a new version that old models do not pick up.
-- Stale features: match the serving age to the training age, or retrain on the fresher snapshots; a feature's freshness is part of its definition.
-- Different defaults: one default in the registry, applied by one function in both paths.
-- Time travel: the point-in-time join with the TTL, which the demo shows moves offline accuracy from an inflated 0.948 to an honest 0.893 and live accuracy from 0.763 to 0.876.
+- Dos rutas de código: borra la copia privada; ambos servicios llaman la definición del registry, y un cambio crea una versión nueva que los modelos viejos no recogen.
+- Features viejas: empareja la edad de serving con la edad de entrenamiento, o reentrena con las snapshots más frescas; la frescura de una feature es parte de su definición.
+- Defaults distintos: un default en el registry, aplicado por una función en ambas rutas.
+- Viaje en el tiempo: el join point-in-time con el TTL, que la demo muestra que mueve la precisión offline de un inflado 0.948 a un honesto 0.893 y la precisión live de 0.763 a 0.876.
 
-### Why the simpler model won live
+### Por qué ganó el modelo más simple en live
 
-The older model used features that both paths computed the same way. The new model trusted a feature whose live values came from a different window and a different default, so it saw inputs it never trained on.
+El modelo viejo usaba features que ambas rutas computaban igual. El modelo nuevo confió en una feature cuyos valores live venían de una ventana distinta y un default distinto, así que vio inputs en los que nunca entrenó.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Which comparison would you run first with one hour available? Expected: the first one; if the store read matches the training join, the system is consistent and the problem is elsewhere, and if not, every downstream check is moot.
-- **Level 3:** The defaults differ only for new users. Why does the mismatch rate understate the damage? Expected: the rate is low because new users are few, but the difference per mismatch is huge, so the model's output for every new user is wrong.
-- **Level 4:** The other team cannot change their service this quarter. What do you do? Expected: log their served features, train the next model on those logged values so training matches serving, and keep the skew check running so the gap is visible.
-- **Level 4:** How does a created timestamp enter the triage? Expected: a backfill written today can read late-arriving data, so a strict join also drops rows created after the label time; otherwise the training path itself is skewed.
+- **Nivel 3:** ¿Qué comparación correrías primero con una hora disponible? Esperado: la primera; si la lectura del store coincide con el join de entrenamiento, el sistema es consistente y el problema está en otra parte, y si no, todo chequeo downstream es moot.
+- **Nivel 3:** Los defaults difieren solo para usuarios nuevos. ¿Por qué la tasa de discrepancia subestima el daño? Esperado: la tasa es baja porque hay pocos usuarios nuevos, pero la diferencia por discrepancia es enorme, así que la salida del modelo para cada usuario nuevo está mal.
+- **Nivel 4:** El otro equipo no puede cambiar su servicio este trimestre. ¿Qué haces? Esperado: registra sus features servidas, entrena el siguiente modelo con esos valores registrados para que entrenamiento coincida con serving, y mantén el chequeo de skew corriendo para que la brecha sea visible.
+- **Nivel 4:** ¿Cómo entra un timestamp de creación al triage? Esperado: un backfill escrito hoy puede leer datos de llegada tardía, así que un join estricto también descarta filas creadas después del tiempo de etiqueta; si no, la propia ruta de entrenamiento está sesgada.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Fresh serving features are always better than training snapshots." The model learned the training freshness; a different age is skew in either direction.
-- "A mismatch rate under a few percent is fine." A small rate with a large mean difference, as with the defaults, still breaks every affected prediction.
-- "Compare offline accuracy with live accuracy and call it drift." Drift is a change over time; skew is a difference between two readers of the same feature at the same time, and the three comparisons tell them apart.
+- "Las features de serving frescas siempre son mejores que las snapshots de entrenamiento." El modelo aprendió la frescura de entrenamiento; una edad distinta es skew en cualquier dirección.
+- "Una tasa de discrepancia bajo un par por ciento está bien." Una tasa pequeña con una diferencia media grande, como con los defaults, aun así rompe cada predicción afectada.
+- "Compara precisión offline con precisión live y llámalo drift." El drift es un cambio a través del tiempo; el skew es una diferencia entre dos lectores de la misma feature al mismo tiempo, y las tres comparaciones los distinguen.
 
-## Taught in
+## Enseñado en
 
-The [feature store lesson](../../../phases/02-ml-fundamentals/21-feature-stores-and-training-serving-skew/) names the four causes of skew and runs the three comparisons on logged requests.
+La [lección del feature store](../../../phases/02-ml-fundamentals/21-feature-stores-and-training-serving-skew/) nombra las cuatro causas de skew y corre las tres comparaciones sobre solicitudes registradas.

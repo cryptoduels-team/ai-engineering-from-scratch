@@ -16,49 +16,49 @@ related: [prompting-structured-output/json-mode-is-not-a-schema, prompting-struc
 updated: 2026-11-03
 ---
 
-An extraction service turns purchase-order emails into typed records. Name the ways a structured output call can fail, say which of them disappear under strict schema enforcement, and describe how the code should treat what remains.
+Un servicio de extracción convierte emails de órdenes de compra en registros tipados. Nombra las maneras en que una llamada de salida estructurada puede fallar, di cuáles de ellas desaparecen bajo enforcement estricto de schema, y describe cómo debería tratar el código lo que queda.
 
-## Short answer
+## Respuesta corta
 
-Three ways: a parse error, where the output is not JSON; a schema violation, where it parses but breaks a type, a required field, an enum or a range; and a refusal, where the model decides the input does not fit the schema. Strict enforcement removes the first two by construction for a response that finishes. The refusal stays, and it must be a typed outcome that the code logs and returns, never a retry. A response cut at the token limit can still fail to parse, so check the stop reason before you read the output.
+Tres maneras: un error de parseo, donde la salida no es JSON; una violación de schema, donde parsea pero rompe un tipo, un campo requerido, un enum o un rango; y un rechazo, donde el modelo decide que la entrada no calza con el schema. El enforcement estricto remueve las dos primeras por construcción para una respuesta que termina. El rechazo se queda, y debe ser un resultado tipado que el código loguea y devuelve, nunca un retry. Una respuesta cortada en el límite de tokens aún puede fallar el parseo, así que revisa el stop reason antes de leer la salida.
 
-## Full answer
+## Respuesta completa
 
-### Three approaches, three failure profiles
+### Tres enfoques, tres perfiles de falla
 
-1. **Prompt for JSON.** Works 85 to 95 percent of the time on a frontier model. Fails six ways: a missing brace, a trailing comma, wrong types, invented fields, truncation at the token limit, and leaked prose such as "here is your JSON".
-2. **Validate after generation.** Generate freely, parse, validate against the schema, and on failure inject the error and retry. Reliable but you pay for every retry.
-3. **Constrained decoding.** The provider masks invalid tokens at decode time, so a finished output parses and validates by construction. The model-side failure collapses to one mode, refusal; a response cut at the token limit and a request error still need their own error path.
+1. **Pide JSON por prompt.** Funciona el 85 a 95 por ciento del tiempo en un modelo frontier. Falla de seis maneras: una llave faltante, una coma final, tipos equivocados, campos inventados, truncación en el límite de tokens, y prosa filtrada como "here is your JSON".
+2. **Valida después de la generación.** Genera libremente, parsea, valida contra el schema, y en caso de falla inyecta el error y reintenta. Confiable pero pagas cada retry.
+3. **Decoding restringido.** El proveedor enmascara tokens inválidos en tiempo de decode, así que una salida terminada parsea y valida por construcción. La falla del lado del modelo colapsa a un modo, el rechazo; una respuesta cortada en el límite de tokens y un error de request aún necesitan su propio path de error.
 
-### The retry loop, when you are outside strict mode
+### El loop de retry, cuando estás fuera del modo estricto
 
 ```text
 generate -> parse -> validate -> if fail, inject the error and retry, at most 3 times
 ```
 
-One retry is usually enough. Three catches weak-model flakes. Beyond three means the schema or the prompt is wrong for some inputs, and the fix is there, not in a fourth attempt. The validator should return a typed error list with a path and a message for each failure, which is the shape the retry prompt needs.
+Un retry usualmente basta. Tres atrapa los flakes de modelos débiles. Más de tres significa que el schema o el prompt están mal para algunas entradas, y el arreglo está allí, no en un cuarto intento. El validador debería devolver una lista de errores tipados con un path y un mensaje por cada falla, que es la shape que el prompt de retry necesita.
 
-### The refusal branch
+### La rama del rechazo
 
-The model declines because the input does not fit, for example the email was a poem and not an order, or because of a safety reason. The refusal carries the reason. Log it, return it typed, and do not retry. The lesson also uses refusals as a safety signal downstream.
+El modelo declina porque la entrada no calza, por ejemplo el email era un poema y no una orden, o por una razón de seguridad. El rechazo lleva la razón. Logéalo, devuélvelo tipado, y no lo reintentes. La lección también usa los rechazos como señal de seguridad aguas abajo.
 
-### One schema setting that matters
+### Una setting de schema que importa
 
-`additionalProperties: false` forbids fields the schema did not name, which is how strict mode shuts the door on invented fields. Strict mode requires it everywhere.
+`additionalProperties: false` prohíbe los campos que el schema no nombró, que es como el modo estricto cierra la puerta a los campos inventados. El modo estricto lo requiere en todas partes.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** How many retries, and what does needing more tell you? Expected: at most three; one is usually enough, and beyond three the schema or the prompt is wrong for some inputs.
-- **Level 2:** Why must the refusal branch not retry? Expected: the model declined for a reason, often fit or safety; a retry wastes cost and can push a wrong extraction through.
-- **Level 3:** What does the retry prompt need from the validator? Expected: a typed error list with a path and a message per failure, so the model knows which field to fix.
-- **Level 3:** Which schema setting blocks invented fields? Expected: additional properties set to false, which strict mode requires everywhere.
+- **Nivel 2:** ¿Cuántos retries, y qué te dice necesitar más? Esperado: como máximo tres; uno usualmente basta, y más allá de tres el schema o el prompt están mal para algunas entradas.
+- **Nivel 2:** ¿Por qué la rama del rechazo no debe reintentar? Esperado: el modelo declinó por una razón, a menudo fit o seguridad; un retry desperdicia costo y puede empujar una extracción equivocada.
+- **Nivel 3:** ¿Qué necesita el prompt de retry del validador? Esperado: una lista de errores tipados con un path y un mensaje por falla, para que el modelo sepa qué campo arreglar.
+- **Nivel 3:** ¿Qué setting de schema bloquea los campos inventados? Esperado: additional properties en false, que el modo estricto requiere en todas partes.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "A refusal is a failed call, retry it." It is a first-class outcome with a reason attached; log it and return it typed.
-- "Strict mode removes every failure." It removes parse errors and schema violations for a finished response; refusals, truncated responses and wrong values with the right type remain.
-- "Retry until it validates." Past three retries the cost grows and the schema is the real problem.
+- "Un rechazo es una llamada fallida, reintentalo." Es un resultado de primera clase con una razón adjunta; logéalo y devuélvelo tipado.
+- "El modo estricto remueve toda falla." Remueve errores de parseo y violaciones de schema para una respuesta terminada; los rechazos, las respuestas truncadas y los valores equivocados con el tipo correcto quedan.
+- "Reintenta hasta que valide." Pasados tres reintentos el costo crece y el schema es el problema real.
 
-## Taught in
+## Enseñado en
 
-The lesson [structured output](../../../phases/13-tools-and-protocols/04-structured-output/) names the three failure modes, the retry pattern and the refusal branch, and the lesson [structured outputs](../../../phases/11-llm-engineering/03-structured-outputs/) covers validation with error feedback.
+La lección de [salida estructurada](../../../phases/13-tools-and-protocols/04-structured-output/) nombra los tres modos de falla, el patrón de retry y la rama del rechazo, y la lección de [salidas estructuradas](../../../phases/11-llm-engineering/03-structured-outputs/) cubre la validación con feedback de error.

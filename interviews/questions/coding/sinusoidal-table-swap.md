@@ -16,15 +16,15 @@ related: [coding/top-k-then-sample]
 updated: 2026-11-03
 ---
 
-The reference small GPT configuration uses a learned position embedding of shape 1024 by 768. Replace it with a sinusoidal table computed at construction time, add it to a batch of token embeddings, and tell me by how much the parameter count changes and why the model still forwards.
+La configuración de referencia del GPT pequeño usa un position embedding aprendido de forma 1024 por 768. Reemplázalo con una tabla sinusoidal calculada en tiempo de construcción, súmala a un batch de token embeddings, y dime cuánto cambia el conteo de parámetros y por qué el modelo sigue haciendo forward.
 
-## Short answer
+## Respuesta corta
 
-Build a table with one row per position and one column per feature, where column `2i` holds the sine and column `2i + 1` holds the cosine of the position divided by the base raised to `2i` over the model width. Register it as a buffer, slice the first `T` rows at each forward and add them to the token embeddings without changing the caller's array. The table has the same shape as the learned one, so the forward pass is unchanged, and the count drops by 786,432 parameters because the table is no longer learned.
+Construye una tabla con una fila por posición y una columna por feature, donde la columna `2i` guarda el seno y la columna `2i + 1` guarda el coseno de la posición dividida por la base elevada a `2i` sobre el ancho del modelo. Regístrala como buffer, corta las primeras `T` filas en cada forward y súmalas a los token embeddings sin cambiar el arreglo del caller. La tabla tiene la misma forma que la aprendida, así que el forward queda igual, y el conteo baja en 786,432 parámetros porque la tabla ya no es aprendida.
 
-## Full answer
+## Respuesta completa
 
-### The table
+### La tabla
 
 ```python
 def sinusoidal_pe(max_len, d_model, base):
@@ -48,34 +48,34 @@ class SinusoidalPositions(nn.Module):
         return x + self.pe[: x.shape[1]]
 ```
 
-The exponent is `2i` over the width, so the frequencies fall from one down to one over the base across the columns. The columns alternate between sine and cosine; putting all sines in the first half and all cosines in the second is a different layout and does not match the reference. Positions start at zero. An odd width has no pair for its last column, so that column stays zero. The table is built once with numpy and stored as a torch buffer, so it moves to the device of the model and the add sees two tensors on the same device.
+El exponente es `2i` sobre el ancho, así que las frecuencias caen desde uno hasta uno sobre la base a través de las columnas. Las columnas alternan entre seno y coseno; poner todos los senos en la primera mitad y todos los cosenos en la segunda es un layout distinto y no coincide con la referencia. Las posiciones empiezan en cero. Un ancho impar no tiene par para su última columna, así que esa columna queda en cero. La tabla se construye una vez con numpy y se guarda como buffer de torch, así que se mueve al device del modelo y la suma ve dos tensors en el mismo device.
 
-### Why the forward pass is unchanged
+### Por qué el forward queda igual
 
-The assembly adds a position vector to each token vector before the first block. Nothing downstream knows whether that vector came from a learned table or a fixed one. The shape contract is the same, so the blocks, the final LayerNorm and the tied head run unchanged.
+El ensamblaje suma un vector de posición a cada vector de token antes del primer bloque. Nada aguas abajo sabe si ese vector vino de una tabla aprendida o de una fija. El contrato de forma es el mismo, así que los bloques, el LayerNorm final y la cabecera atada corren sin cambios.
 
-### The parameter count
+### El conteo de parámetros
 
-The learned table holds 1024 rows of 768 values each. Removing it from the parameter list drops the unique parameter count by 786,432. The parameter counter must count unique tensors, so that the tied language model head is not counted twice, and it must not count buffers.
+La tabla aprendida sostiene 1024 filas de 768 valores cada una. Quitarla de la lista de parámetros baja el conteo único de parámetros en 786,432. El contador de parámetros debe contar tensors únicos, para que la cabecera de modelo de lenguaje atada no se cuente dos veces, y no debe contar buffers.
 
-### Two mistakes to avoid
+### Dos errores que hay que evitar
 
-- Adding the table in place with `+=` changes the caller's embeddings, which the training loop still holds.
-- Dividing the exponent by the width of the even part instead of the full width gives an odd width the frequencies of a narrower model.
+- Sumar la tabla in situ con `+=` cambia los embeddings del caller, que el training loop aún sostiene.
+- Dividir el exponente por el ancho de la parte par en vez del ancho completo le da a un ancho impar las frecuencias de un modelo más angosto.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why interleave sine and cosine rather than put them in two halves? Expected: a checkpoint trained with the interleaved layout expects each pair of neighbor columns to form one rotation, and the two layouts are not interchangeable.
-- **Level 2:** What does the base control? Expected: the lowest frequency, and so the longest position range before the slowest columns repeat.
-- **Level 3:** Which position scheme does the assembly lesson say turns this model into the next model family? Expected: a rotary scheme applied inside attention replaces the additive table and leaves the block and the head unchanged.
-- **Level 3:** A fixed table has no parameters; what does the model lose? Expected: the ability to learn position features from data, in exchange for a table that extends to any length at construction.
+- **Nivel 2:** ¿Por qué intercalar seno y coseno en vez de ponerlos en dos mitades? Expected: un checkpoint entrenado con el layout intercalado espera que cada par de columnas vecinas forme una rotación, y los dos layouts no son intercambiables.
+- **Nivel 2:** ¿Qué controla la base? Expected: la frecuencia más baja, y por tanto el rango de posiciones más largo antes de que las columnas más lentas se repitan.
+- **Nivel 3:** ¿Qué esquema de posición dice la lección de ensamblaje que convierte este modelo en la siguiente familia de modelos? Expected: un esquema rotario aplicado dentro de la atención reemplaza la tabla aditiva y deja el bloque y la cabecera sin cambios.
+- **Nivel 3:** Una tabla fija no tiene parámetros; ¿qué pierde el modelo? Expected: la capacidad de aprender features de posición desde los datos, a cambio de una tabla que extiende a cualquier longitud en la construcción.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Register the table as a parameter so the optimizer can refine it." Then it is a learned table again and the count does not drop.
-- "Start positions at one so the first row is not all zeros and ones." The reference starts at zero; row zero is the code of position zero.
-- "Use the same exponent for sine and cosine columns but a different base." Both columns of a pair share one angle; only the function differs.
+- "Registra la tabla como parámetro para que el optimizador la refine." Entonces es de nuevo una tabla aprendida y el conteo no baja.
+- "Empieza las posiciones en uno para que la primera fila no sea toda ceros y unos." La referencia empieza en cero; la fila cero es el código de la posición cero.
+- "Usa el mismo exponente para las columnas de seno y coseno pero una base distinta." Las dos columnas de un par comparten un ángulo; solo difiere la función.
 
-## Taught in
+## Enseñado en
 
-The [GPT assembly lesson](../../../phases/19-capstone-projects/35-gpt-model-assembly/) sets this swap as an exercise and gives the parameter delta, and the [sinusoidal encoding practice](../../../practice/sinusoidal-positional-encoding/) checks the interleaved layout.
+La [lección de ensamblaje del GPT](../../../phases/19-capstone-projects/35-gpt-model-assembly/) fija este swap como ejercicio y da el delta de parámetros, y la [práctica de encoding sinusoidal](../../../practice/sinusoidal-positional-encoding/) revisa el layout intercalado.

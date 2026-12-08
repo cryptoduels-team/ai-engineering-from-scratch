@@ -1,0 +1,78 @@
+{
+  "lesson": "27-enterprise-governance-compliance-and-hitl",
+  "title": "Gobernanza empresarial, cumplimiento y revisión humana",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un equipo dice que un workflow de datos sensibles es conforme porque cada salida recibe revisión humana. ¿Cuál es el problema principal de esa afirmación?",
+      "options": [
+        "La única evidencia que falta es un benchmark que pruebe que los revisores superan al modelo en los casos promedio",
+        "La etapa de revisión debería reemplazarse por un segundo modelo porque la consistencia automatizada es más fácil de auditar que el juicio del revisor",
+        "La conformidad se deriva de un plan empresarial y transporte cifrado, por lo que el equipo solo necesita documentar esas configuraciones de producto",
+        "Omite el flujo de datos, la configuración de funcionalidad, el diseño del revisor, la evidencia de control y la decisión de conformidad autorizada"
+      ],
+      "correct": 3,
+      "explanation": "La revisión es un control posible. La gobernanza requiere la frontera de datos exacta, las obligaciones, los controles técnicos, los propietarios, las pruebas, el riesgo residual y las decisiones de autoridades competentes."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué acción sigue la minimización de datos?",
+      "options": [
+        "Eliminar los campos de identidad que la tarea no requiere antes de enviar datos",
+        "Pseudonimizar los identificadores después de la respuesta del proveedor dejando el payload de la solicitud original sin cambios",
+        "Registrar cada campo de entrada, cifrado, para la futura reconstrucción de incidentes",
+        "Enviar cada campo disponible pero instruir al modelo para que ignore los atributos no relacionados con la tarea actual"
+      ],
+      "correct": 0,
+      "explanation": "La minimización evita que los datos innecesarios entren en el sistema. El cifrado y los controles de acceso luego protegen los datos que siguen siendo necesarios."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace de la revisión humana un control real?",
+      "options": [
+        "Dos revisores aprueban cada salida, con independencia del riesgo, la calidad de evidencia, la capacidad de la cola, la autoridad o la reversibilidad",
+        "Un disparador definido, un revisor competente, un paquete de evidencia, una autoridad, un nivel de servicio, un plan alternativo y un registro de auditoría",
+        "Usar la confianza del modelo por sí sola para enrutar las salidas de baja puntuación a un revisor disponible",
+        "Cada salida entra en una cola de revisión general, donde cualquier revisor disponible elige qué evidencia y escalado se necesitan"
+      ],
+      "correct": 1,
+      "explanation": "La revisión reduce el riesgo solo cuando la persona puede detectar y actuar sobre el fallo dentro de un proceso operativamente viable. El diseño debe especificar cada frontera."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué un arquitecto debería verificar la retención de cada funcionalidad habilitada?",
+      "options": [
+        "La retención de funcionalidades determina la precisión del modelo y la capacidad de contexto incluso cuando la ruta de datos desplegada permanece sin cambios",
+        "El redactado del prompt selecciona el nivel de retención del proveedor, y cada funcionalidad acepta una instrucción de retención diferente",
+        "Los archivos, el batch, las sesiones hospedadas, las herramientas y las solicitudes estándar pueden cruzar fronteras de almacenamiento y elegibilidad diferentes",
+        "Todas las funcionalidades hospedadas heredan una política de retención, por lo que el equipo debe verificar esa política compartida solo una vez para la cuenta"
+      ],
+      "correct": 2,
+      "explanation": "El flujo de datos concreto depende de las funcionalidades y del acuerdo en uso. La gobernanza debe evaluar la combinación desplegada contra la documentación oficial vigente."
+    },
+    {
+      "stage": "post",
+      "question": "Un workflow de alto impacto tiene una ganancia de calidad agregada pero una regresión grande para un grupo afectado. ¿Cuál es la respuesta más sólida?",
+      "options": [
+        "Reemplazar el corte del grupo con una muestra global mayor y aplicar el mismo umbral agregado a cada release futuro",
+        "Enrutar el grupo afectado a un modelo mayor mientras el rollout permanece abierto, ya que la capacidad del modelo es la causa más probable",
+        "Desplegar la mejora agregada, monitorear el grupo afectado en producción y esperar una muestra mayor antes de decidir sobre un control separado más tarde",
+        "Investigar el corte, evaluar el daño y la incertidumbre, involucrar al propietario adecuado y bloquear o restringir el rollout hasta que se tome la decisión de riesgo"
+      ],
+      "correct": 3,
+      "explanation": "El rendimiento agregado no puede promediar el daño material de un grupo. El equipo necesita análisis de equidad contextual, evidencia, autoridad y una decisión de despliegue controlada."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué evento debería disparar una reevaluación de gobernanza?",
+      "options": [
+        "Un cambio material en el caso de uso, el modelo, los datos, la autoridad de herramientas, la escala, la política o el riesgo observado",
+        "Cualquier cambio de formato de documentación, porque cada revisión editorial invalida la frontera de aprobación de la arquitectura",
+        "Esperar a la revisión anual de gobernanza a menos que ocurra un incidente de producción de la mayor severidad",
+        "Solo un cambio en el modelo base, porque los prompts, los datos, las herramientas, la escala y la política no alteran el riesgo aprobado"
+      ],
+      "correct": 0,
+      "explanation": "La aprobación aplica a una arquitectura y un perfil de riesgo específicos. Los cambios materiales pueden alterar a las personas afectadas, las fronteras de datos, los controles y el riesgo residual, por lo que la decisión debe replantearse."
+    }
+  ]
+}

@@ -1,15 +1,15 @@
-## Why divide by 1 - p
+## Por qué dividir por 1 - p
 
-An entry is kept with probability $1 - p$. Without the scale, the expected value of the output is $(1 - p) x$. The next layer then sees smaller activations in training than in inference. The division by $1 - p$ makes the expected value $x$ in training mode. Inference mode can then use the plain input.
+Una entrada se conserva con probabilidad $1 - p$. Sin la escala, el valor esperado de la salida es $(1 - p) x$. La capa siguiente entonces ve activaciones más pequeñas en entrenamiento que en inferencia. La división por $1 - p$ hace que el valor esperado sea $x$ en modo entrenamiento. El modo inferencia puede entonces usar la entrada simple.
 
-## The older form
+## La forma más antigua
 
-The original form of dropout does not scale in training. It multiplies the activations by $1 - p$ at inference time. Both forms give the same expected values. The inverted form puts all the work in training, so inference has no cost.
+La forma original de dropout no escala en entrenamiento. Multiplica las activaciones por $1 - p$ en tiempo de inferencia. Ambas formas dan los mismos valores esperados. La forma invertida pone todo el trabajo en entrenamiento, así que la inferencia no tiene costo.
 
-## Why the mask is part of the output
+## Por qué la máscara es parte de la salida
 
-The backward pass must use the same random draw as the forward pass. A layer object keeps the mask as state. A function returns it, as in this problem.
+El paso backward debe usar la misma extracción aleatoria que el paso forward. Un objeto de capa conserva la máscara como estado. Una función la retorna, como en este problema.
 
-## Where this goes next
+## Hacia dónde va esto
 
-Transformers use dropout with $p = 0.1$ after attention and after the feed forward block. The `model.eval()` call in the lesson sets every dropout layer to inference mode. A model that stays in training mode gives a different result on each run.
+Los transformers usan dropout con $p = 0.1$ después de la atención y después del bloque feed forward. La llamada `model.eval()` en la lección pone cada capa dropout en modo inferencia. Un modelo que se queda en modo entrenamiento da un resultado diferente en cada ejecución.

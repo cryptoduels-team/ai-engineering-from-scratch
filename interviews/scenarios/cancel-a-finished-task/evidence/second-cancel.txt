@@ -1,8 +1,8 @@
-title: the second CancelTask on the same id, status and code
+title: el segundo CancelTask sobre el mismo id, estado y código
 source: manuals/a2a-101/capture/out/10-cancel.http
 lines: 138-163
 lang: text
-note: The HTTP status and the code that replaced result.
+note: El estado HTTP y el código que reemplazó a result.
 ---
 ### 3 · CancelTask: again
 POST /a2a/jsonrpc HTTP/1.1

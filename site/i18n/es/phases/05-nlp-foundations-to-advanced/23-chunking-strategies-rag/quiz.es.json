@@ -1,0 +1,102 @@
+{
+  "lesson": "23-chunking-strategies-rag",
+  "title": "Chunking Strategies for RAG",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué la estrategia de chunking es tan importante como el modelo de embeddings en RAG?",
+      "options": [
+        "El chunking reduce el tamaño del modelo",
+        "Los fragmentos más pequeños se entrenan más rápido",
+        "FAISS exige chunking",
+        "Los límites de los fragmentos determinan si la respuesta es siquiera recuperable; unos fragmentos malos arruinan cualquier embedding"
+      ],
+      "correct": 3,
+      "explanation": "El estudio de Vectara de 2025 mostró que la calidad del chunking iguala o supera el impacto del modelo de embeddings en la calidad de la recuperación."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué intenta, en orden, el RecursiveCharacterTextSplitter de LangChain?",
+      "options": [
+        "Intenta dividir por saltos de párrafo, luego por saltos de línea, luego por límites de oración y luego por espacios",
+        "Dividir por IDs de token",
+        "Dividir solo por espacios en blanco",
+        "Dividir siempre en el carácter N"
+      ],
+      "correct": 0,
+      "explanation": "La división recursiva va retrocediendo de párrafo -> salto de línea -> oración -> espacio para preservar la estructura."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el patrón de documento padre mejora la calidad de las respuestas?",
+      "options": [
+        "Elimina los embeddings",
+        "Los fragmentos hijos dan una recuperación precisa; devolver el bloque padre más grande conserva el contexto circundante que el lector necesita",
+        "Evita la tokenización",
+        "Usa menos ciclos de GPU"
+      ],
+      "correct": 1,
+      "explanation": "Recupera con fragmentos hijos pequeños para ganar precisión y luego expande al padre para obtener contexto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué agrega la 'contextual retrieval' de Anthropic a cada fragmento antes de indexarlo?",
+      "options": [
+        "Un resumen de 50 a 100 palabras generado por un LLM que sitúa el fragmento en el contexto general del documento",
+        "Ruido aleatorio",
+        "Una etiqueta POS",
+        "Un código de idioma"
+      ],
+      "correct": 0,
+      "explanation": "La contextual retrieval antepone a cada fragmento un resumen de ubicación escrito por un LLM; mejora de ~35-50% en recall."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hallazgo de 2026 contradice la sabiduría convencional sobre la superposición de fragmentos?",
+      "options": [
+        "La superposición debería ser del 50%",
+        "La superposición es necesaria para BM25",
+        "La superposición solo mejora la recuperación contextual",
+        "Los benchmarks empíricos de 2026 muestran que la superposición a menudo no aporta ningún beneficio medible mientras duplica el costo del índice"
+      ],
+      "correct": 3,
+      "explanation": "Estudios más recientes (SPLADE+Mistral en NQ) muestran que la superposición de fragmentos rara vez ayuda e infla el tamaño del índice."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué tamaño de fragmento asocia el benchmark de 2026 de NVIDIA con las consultas factoides?",
+      "options": [
+        "Aproximadamente 256-512 tokens",
+        "2048-4096 tokens",
+        "8192 tokens",
+        "64 tokens"
+      ],
+      "correct": 0,
+      "explanation": "Las consultas factoides se benefician de fragmentos más pequeños (256-512 tokens) que concentran la señal de la respuesta."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué es importante un piso mínimo de tokens al usar fragmentación semántica?",
+      "options": [
+        "Sin un piso mínimo, la fragmentación semántica puede generar fragmentos diminutos de 40 tokens que perjudican la recuperación",
+        "Lo exige BERT",
+        "Los pisos mínimos evitan la superposición",
+        "Los pisos mínimos aceleran la inferencia"
+      ],
+      "correct": 0,
+      "explanation": "Los fragmentadores semánticos pueden sobre-segmentar; exigir un tamaño mínimo evita fragmentos con poca señal."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué hace el 'late chunking' de manera distinta a la fragmentación tradicional?",
+      "options": [
+        "Fragmenta después de la recuperación",
+        "Genera primero los embeddings del documento completo a nivel de token y luego agrupa los embeddings de tokens en vectores de fragmento para preservar el contexto entre fragmentos",
+        "Omite la fragmentación por completo",
+        "En cambio, usa BM25"
+      ],
+      "correct": 1,
+      "explanation": "El late chunking genera primero los embeddings y luego agrupa, preservando las interacciones contextuales entre los límites de los fragmentos."
+    }
+  ]
+}

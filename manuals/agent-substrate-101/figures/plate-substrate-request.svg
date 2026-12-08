@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 692" role="img" aria-labelledby="plate-substrate-request-title plate-substrate-request-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="plate-substrate-request-title">One request wakes one actor</title>
-  <desc id="plate-substrate-request-desc">An isometric drawing of one request. A client terminal sends POST / through kubectl ate proxy. In the namespace ate-system, atenet-router with the Envoy mark calls ResumeActor on ate-api-server, which reads the actor row in Postgres and binds a worker. Below is the node kind-control-plane with the Kubernetes mark. On it are a worker pod drawn as an open frame, a gVisor sandbox inside it, atelet, and the object store as a bucket. atelet restores the golden snapshot into the sandbox, and the actor my-counter-1 goes from SUSPENDED, a dashed outline, to RUNNING, three solid layers for memory, file, and rootfs. The router then opens a tunnel to port 8443. The first request took 0.358 s, the next four took 0.062 s to 0.091 s, and a request after 900 s with no traffic took 0.080 s.</desc>
+  <title id="plate-substrate-request-title">Una request despierta un actor</title>
+  <desc id="plate-substrate-request-desc">Un dibujo isométrico de una request. Un client terminal manda POST / vía kubectl ate proxy. En el namespace ate-system, atenet-router con la marca Envoy llama ResumeActor a ate-api-server, que lee la fila del actor en Postgres y bindea un worker. Abajo está el node kind-control-plane con la marca Kubernetes. En él hay un worker pod dibujado como un frame abierto, una sandbox gVisor dentro, atelet, y el object store como un bucket. atelet restaura el golden snapshot dentro de la sandbox, y el actor my-counter-1 pasa de SUSPENDED, un outline discont., a RUNNING, tres capas sólidas para memory, file, y rootfs. El router luego abre un tunnel al puerto 8443. La primera request tomó 0.358 s, las siguientes cuatro tomaron 0.062 s a 0.091 s, y una request tras 900 s sin tráfico tomó 0.080 s.</desc>
   <defs><marker id="plate-substrate-request-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="plate-substrate-request-head-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-teal-ink, #18696a)"/></marker><marker id="plate-substrate-request-head-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-amber-ink, #85590c)"/></marker><marker id="plate-substrate-request-head-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-indigo-ink, #4b4f9e)"/></marker></defs>
-  <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">THE REQUEST PATH · AGENT SUBSTRATE V1.0.0</text>
+  <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">EL CAMINO DE LA REQUEST · AGENT SUBSTRATE V1.0.0</text>
   <text x="620" y="18" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">my-counter-1</text>
   <polygon points="248.3,111 625.9,329 539.3,379 161.7,161" fill="var(--m-paper, #fafaf5)" stroke="var(--m-grey-ink, #5e5e59)" stroke-width="1.1" stroke-linejoin="round" stroke-dasharray="5 4"/>
   <polygon points="90.7,66 95.8,63 121.1,70 159.2,92 154,95 128.8,88" fill="var(--m-accent, #3553ff)" fill-opacity="0.12"/>
@@ -69,7 +69,7 @@
   <text x="620" y="196" font-size="11" text-anchor="end" class="m-serif" fill="var(--m-ink-mute, #6f6f6a)">namespace ate-system</text>
   <polyline points="604,202 605.1,317" fill="none" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="0.8" stroke-dasharray="2 3"/>
   <circle cx="605.1" cy="317" r="2" fill="var(--m-ink-mute, #6f6f6a)"/>
-  <text x="620" y="382" font-size="11" text-anchor="end" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">actor row</text>
+  <text x="620" y="382" font-size="11" text-anchor="end" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">fila del actor</text>
   <polyline points="594,371 568.5,334.4" fill="none" stroke="var(--m-teal-ink, #18696a)" stroke-width="0.8" stroke-dasharray="2 3"/>
   <circle cx="568.5" cy="334.4" r="2" fill="var(--m-teal-ink, #18696a)"/>
   <polygon points="88.9,445 237.9,359 244.9,361 627.7,582 478.7,668 471.7,666" fill="var(--m-accent, #3553ff)" fill-opacity="0.12"/>
@@ -160,10 +160,10 @@
   <text x="620" y="505" font-size="11" text-anchor="end" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">rustfs bucket</text>
   <text x="620" y="660" font-size="11" text-anchor="end" class="m-serif" fill="var(--m-ink-mute, #6f6f6a)">node</text>
   <text x="620" y="676" font-size="12" text-anchor="end" font-weight="700" fill="var(--m-grey-ink, #5e5e59)">kind-control-plane</text>
-  <text x="20" y="556" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">MEASURED AT THE CLIENT</text>
-  <text x="20" y="620" font-size="11" class="m-serif" fill="var(--m-ink-mute, #6f6f6a)">through kubectl ate proxy, x86 server guest</text>
-  <text x="20" y="638" font-size="11" class="m-serif" fill="var(--m-ink-mute, #6f6f6a)">after 900 s with no request: 60 of 60 samples RUNNING</text>
-  <text x="20" y="656" font-size="11" class="m-serif" fill="var(--m-ink-mute, #6f6f6a)">then a request took 0.080 s</text>
+  <text x="20" y="556" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">MEDIDO EN EL CLIENT</text>
+  <text x="20" y="620" font-size="11" class="m-serif" fill="var(--m-ink-mute, #6f6f6a)">vía kubectl ate proxy, guest x86 server</text>
+  <text x="20" y="638" font-size="11" class="m-serif" fill="var(--m-ink-mute, #6f6f6a)">tras 900 s sin request: 60 de 60 muestras RUNNING</text>
+  <text x="20" y="656" font-size="11" class="m-serif" fill="var(--m-ink-mute, #6f6f6a)">luego una request tomó 0.080 s</text>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <path d="M120.1 97 L198.9 142.5" fill="none" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-linejoin="round" marker-end="url(#plate-substrate-request-head-ink)"/>
   <circle class="m-packet" r="3.5" fill="var(--m-ink, #1a1a1a)" opacity="0"><animateMotion path="M120.1 97 L198.9 142.5" keyPoints="0;0;1;1" keyTimes="0;0;0.688;1" calcMode="linear" dur="0.8s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0;0.1;0.688;1" dur="0.8s" begin="indefinite" fill="freeze"/></circle>
@@ -212,14 +212,14 @@
   <circle class="m-packet" r="3.5" fill="var(--m-indigo-ink, #4b4f9e)" opacity="0"><animateMotion path="M250 190L250 365" keyPoints="0;0;1;1" keyTimes="0;0.789;0.934;1" calcMode="linear" dur="3.8s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.789;0.811;0.934;1" dur="3.8s" begin="indefinite" fill="freeze"/></circle>
   <circle cx="235" cy="236" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="1"/>
   <text x="235" y="240" font-size="11" text-anchor="middle" fill="var(--m-indigo-ink, #4b4f9e)">6</text>
-  <text x="220" y="240" font-size="11.5" text-anchor="end" fill="var(--m-indigo-ink, #4b4f9e)">tunnel, port 8443</text>
+  <text x="220" y="240" font-size="11.5" text-anchor="end" fill="var(--m-indigo-ink, #4b4f9e)">tunnel, puerto 8443</text>
   </g>
   <g data-beat="7"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.889;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="4.05s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.889;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="4.05s" begin="indefinite" fill="freeze"/>
   <path d="M198.9 157.5 L107.1 104.5" fill="none" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-dasharray="5 4" stroke-linejoin="round" marker-end="url(#plate-substrate-request-head-ink)"/>
   <circle class="m-packet" r="3.5" fill="var(--m-ink, #1a1a1a)" opacity="0"><animateMotion path="M198.9 157.5 L107.1 104.5" keyPoints="0;0;1;1" keyTimes="0;0.818;0.943;1" calcMode="linear" dur="4.4s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.818;0.836;0.943;1" dur="4.4s" begin="indefinite" fill="freeze"/></circle>
   <circle cx="132.2" cy="136" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="132.2" y="140" font-size="11" text-anchor="middle">7</text>
-  <text x="20" y="578" font-size="12" font-weight="700" fill="var(--m-amber-ink, #85590c)">first request 0.358 s</text>
-  <text x="20" y="598" font-size="12" font-weight="700" fill="var(--m-green-ink, #336b40)">next four 0.062 s to 0.091 s</text>
+  <text x="20" y="578" font-size="12" font-weight="700" fill="var(--m-amber-ink, #85590c)">primera request 0.358 s</text>
+  <text x="20" y="598" font-size="12" font-weight="700" fill="var(--m-green-ink, #336b40)">siguientes cuatro 0.062 s a 0.091 s</text>
   </g>
 </svg>

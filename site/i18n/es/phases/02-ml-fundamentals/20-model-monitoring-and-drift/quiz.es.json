@@ -1,0 +1,78 @@
+{
+  "lesson": "20-model-monitoring-and-drift",
+  "title": "Monitoring Models in Production — Data Drift and Concept Drift",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un servicio de modelos responde a cada solicitud con HTTP 200 y una latencia normal. ¿Qué puede seguir ocultando?",
+      "options": [
+        "Nada, porque un servicio saludable siempre devuelve predicciones correctas",
+        "Fugas de memoria, porque las respuestas HTTP 200 nunca asignan memoria nueva",
+        "Predicciones incorrectas, porque los datos se alejaron de los datos de entrenamiento",
+        "Consultas lentas, porque un estado HTTP 200 significa que la solicitud tardó más de un segundo"
+      ],
+      "correct": 2,
+      "explanation": "Las comprobaciones de estado del sistema muestran que el servicio responde. No dicen nada sobre si las respuestas siguen siendo correctas para los datos de hoy."
+    },
+    {
+      "stage": "check",
+      "question": "Los estafadores cambian de táctica, así que las mismas características de pago ahora conllevan un riesgo de fraude diferente. ¿Qué tipo de deriva es esta?",
+      "options": [
+        "Deriva de covariables, porque cambió P(x)",
+        "Deriva a priori, porque solo cambió P(y)",
+        "No hay deriva, porque las entradas se ven igual",
+        "Deriva de concepto, porque cambió P(y | x)"
+      ],
+      "correct": 3,
+      "explanation": "La distribución de las entradas puede mantenerse igual mientras que la respuesta correcta para cada entrada cambia. Eso es la deriva de concepto, y solo los resultados etiquetados la revelan."
+    },
+    {
+      "stage": "check",
+      "question": "Uno de los 10 intervalos de deciles de la referencia contiene el 10 por ciento de la referencia y el 30 por ciento de la ventana actual. ¿Cuánto añade este intervalo al PSI?",
+      "options": [
+        "Aproximadamente 1.10, el logaritmo natural del cociente 0.30 / 0.10",
+        "Aproximadamente 0.66, tres veces la diferencia entre las proporciones",
+        "Aproximadamente 0.22, que es (0.30 - 0.10) por ln(3)",
+        "Aproximadamente 0.20, la diferencia entre las dos proporciones"
+      ],
+      "correct": 2,
+      "explanation": "Cada intervalo añade (proporción actual menos proporción de referencia) por el logaritmo de su cociente. Aquí eso es 0.20 por 1.099, aproximadamente 0.22."
+    },
+    {
+      "stage": "check",
+      "question": "Un monitor de deriva comprueba 50 características cada hora con un alfa de 0.05, y nada ha cambiado. ¿Cuántas falsas alarmas genera por día, aproximadamente?",
+      "options": [
+        "Aproximadamente 2.5",
+        "Aproximadamente 60",
+        "Aproximadamente 1200",
+        "Ninguna, porque alfa protege cada prueba"
+      ],
+      "correct": 1,
+      "explanation": "El monitor ejecuta 50 veces 24, es decir, 1200 pruebas por día. Cada una tiene una tasa de falsas alarmas del 5 por ciento, así que alrededor de 60 se disparan con datos sin cambios."
+    },
+    {
+      "stage": "post",
+      "question": "Con un millón de eventos en cada ventana, la prueba KS reporta p = 2e-7 para una característica, y D es 0.004. ¿Qué debería hacer la política de alertas?",
+      "options": [
+        "Regístralo, a lo sumo, como advertencia, porque el tamaño del efecto D es diminuto",
+        "Avisa al ingeniero de guardia, porque el valor p está muy por debajo de alfa",
+        "Reentrena de inmediato, porque cualquier resultado significativo implica deriva de concepto",
+        "Ignora KS y cambia a PSI, porque KS no es válido para ventanas grandes"
+      ],
+      "correct": 0,
+      "explanation": "Las muestras grandes hacen que las diferencias diminutas resulten significativas. La política necesita un umbral de tamaño de efecto sobre D, además de un umbral de valor p, antes de alertar a una persona."
+    },
+    {
+      "stage": "post",
+      "question": "Los monitores de entrada permanecen en silencio, pero la exactitud en los eventos etiquetados recientemente cae de 0.95 a 0.78. ¿Cuál es el siguiente paso correcto?",
+      "options": [
+        "Ignóralo, porque las pruebas de deriva de entradas no encontraron nada incorrecto en absoluto",
+        "Baja los umbrales de PSI hasta que los monitores de entrada también se activen",
+        "Reentrena con los datos de entrenamiento originales y más épocas",
+        "Trátalo como deriva de concepto y recopila etiquetas recientes para reentrenar"
+      ],
+      "correct": 3,
+      "explanation": "Entradas estables con una exactitud decreciente apuntan a un cambio en P(y | x). Reentrenar con etiquetas antiguas enseña de nuevo el concepto viejo, así que las etiquetas recientes van primero."
+    }
+  ]
+}

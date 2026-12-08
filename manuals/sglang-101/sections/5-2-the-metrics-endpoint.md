@@ -1,28 +1,28 @@
-# The /metrics endpoint
+# El endpoint /metrics
 
-> Gauges report one instant, and the cache hit rate gauge reports one log interval, so you alert on counters and histograms over a time window.
+> Los gauges reportan un instante, y el gauge de tasa de aciertos de caché reporta un intervalo de log, así que alertas con contadores y histogramas a lo largo de una ventana de tiempo.
 
-Your dashboard says the prefix cache hit rate is 94 percent. Over the same run, the server computed 104,057 prompt tokens and took 182,079 from the cache, a real hit rate of 64 percent. Both numbers came from one scrape of the server in our capture. One is a gauge that remembers the last prefill batch it logged. The other is a pair of counters that remember everything.
+Tu dashboard dice que la tasa de aciertos de la caché de prefijos es 94 por ciento. A lo largo del mismo run, el servidor calculó 104,057 tokens de prompt y tomó 182,079 de la caché, una tasa de aciertos real de 64 por ciento. Ambos números vinieron de un solo scrape del servidor en nuestra captura. Uno es un gauge que recuerda el último lote de prefill que registró. El otro es un par de contadores que recuerdan todo.
 
-When you finish this section, you can turn the endpoint on and tell a gauge from a counter and a histogram. You can compute a hit rate that means something, and write six alerts for a server past its knee.
+Al terminar esta sección puedes activar el endpoint y distinguir un gauge de un contador y de un histograma. Puedes calcular una tasa de aciertos que signifique algo, y escribir seis alertas para un servidor que ya pasó su rodilla.
 
-## Turn it on first
+## Actívalo primero
 
-The endpoint is off by default. The field `enable_metrics` defaults to `False` at v0.5.22 {{code}}, and without `--enable-metrics` the server does not mount the path `/metrics` at all. Our capture server started with the flag, as [section 5.1](#s-sglang-benchmark-serving) shows. After the default experiments, it exported 81 metric families in 603 sample lines that start with `sglang:`.
+El endpoint viene desactivado por defecto. El campo `enable_metrics` vale `False` por defecto en v0.5.22 {{code}}, y sin `--enable-metrics` el servidor no monta la ruta `/metrics` en absoluto. Nuestro servidor de captura arrancó con el flag, como muestra [la sección 5.1](#s-sglang-benchmark-serving). Después de los experimentos por defecto, exportó 81 familias de métricas en 603 líneas de muestra que empiezan con `sglang:`.
 
-**Our position:** start every server with `--enable-metrics`, including the one on your laptop. We did not measure its cost, and we expect it to be small next to a decode step. The cost of an incident without history is the whole investigation.
+**Nuestra posición:** inicia cada servidor con `--enable-metrics`, incluido el que está en tu laptop. No medimos su costo, y esperamos que sea pequeño junto a un paso de decode. El costo de un incidente sin historia es toda la investigación.
 
-## Three kinds of series
+## Tres tipos de series
 
-**Gauge:** a value the scheduler overwrites on each log interval, such as the number of running requests. A scrape sees the latest value only. **Counter:** a total that only grows, such as the number of prompt tokens processed. You read it with a rate over a window. **Histogram:** a set of counters, one per bucket, that counts how many requests fell under each limit. You read percentiles from it with a rate over a window.
+**Gauge:** un valor que el scheduler sobrescribe en cada intervalo de log, como el número de peticiones corriendo. Un scrape ve solo el último valor. **Counter:** un total que solo crece, como el número de tokens de prompt procesados. Lo lees con una tasa sobre una ventana. **Histograma:** un conjunto de contadores, uno por bucket, que cuenta cuántas peticiones cayeron bajo cada límite. Lees percentiles de él con una tasa sobre una ventana.
 
-The snapshot below was taken when the server was idle, after all default experiments.
+La instantánea de abajo se tomó cuando el servidor estaba inactivo, después de todos los experimentos por defecto.
 
 ```listing
-title: gauges at idle
+title: gauges en reposo
 source: capture/out/metrics.txt
 lang: text
-note: Labels are cut. The full lines carry engine_type, model_name, and rank labels.
+note: Las labels están recortadas. Las líneas completas llevan las labels engine_type, model_name, y rank.
 ---
 sglang:num_running_reqs{…} 0.0
 sglang:num_queue_reqs{…} 0.0
@@ -32,17 +32,17 @@ sglang:cache_hit_rate{…} 0.9418739997090062
 sglang:num_retracted_reqs{…} 0.0
 ```
 
-Five gauges show an idle server. One does not. The cache hit rate still holds the value from the last prefill batch that ran, which was the shared-prefix benchmark. A gauge answers "what happened in the last interval", and when nothing happens, some gauges decay and some keep their last value.
+Cinco gauges muestran un servidor inactivo. Uno no. La tasa de aciertos de caché todavía guarda el valor del último lote de prefill que corrió, que fue el benchmark de prefijo compartido. Un gauge responde "qué pasó en el último intervalo", y cuando no pasa nada, algunos gauges decaen y algunos guardan su último valor.
 
-## The cache hit rate, two ways
+## La tasa de aciertos de caché, dos formas
 
-The scheduler computes the gauge from the prefill tokens of one log interval. The value is hit tokens divided by hit tokens plus computed tokens. The counters below add up the same two quantities since the server started.
+El scheduler calcula el gauge a partir de los tokens de prefill de un intervalo de log. El valor son tokens acertados dividido entre tokens acertados más tokens calculados. Los contadores de abajo suman las mismas dos cantidades desde que el servidor arrancó.
 
 ```listing
-title: the counters behind the hit rate
+title: los contadores detrás de la tasa de aciertos
 source: capture/out/metrics.txt
 lang: text
-note: Labels are cut except mode. The HELP line is shown in full.
+note: Las labels están recortadas excepto mode. La línea HELP se muestra completa.
 ---
 # HELP sglang:prefill_effective_tokens_total Effective prefill tokens with retracted-request re-counts excluded, updated on each log interval. mode: device_hit, host_hit, storage_hit, input. Windowed prefix cache hit rate = rate(sum of *_hit) / rate(sum of all modes); per-tier rate uses a single *_hit mode in the numerator.
 sglang:prefill_effective_tokens_total{…mode="input"…} 104057.0
@@ -51,54 +51,54 @@ sglang:prefill_effective_tokens_total{…mode="host_hit"…} 0.0
 sglang:prefill_effective_tokens_total{…mode="storage_hit"…} 0.0
 ```
 
-The HELP text says that re-counted tokens are excluded. In the code, that is true only for the `input` mode. The three hit modes add the raw hit counts, so after a retraction they can count the same tokens twice {{code}}. Our run had no retractions, so the numbers below are exact.
+El texto HELP dice que los tokens recountados están excluidos. En el código, eso es verdad solo para el modo `input`. Los tres modos de acierto suman los conteos crudos de aciertos, así que después de una retracción pueden contar los mismos tokens dos veces {{code}}. Nuestro run no tuvo retracciones, así que los números de abajo son exactos.
 
-From the counters, the hit rate over the whole run is 182,079 divided by 286,136, which is 0.636. The gauge says 0.942. Both are correct, and they answer different questions. The gauge describes the shared-prefix benchmark at the end of the run. The counters describe all of it, including the random-prompt benchmarks that could hit nothing.
+A partir de los contadores, la tasa de aciertos a lo largo de todo el run es 182,079 dividido entre 286,136, que es 0.636. El gauge dice 0.942. Ambos son correctos, y responden preguntas distintas. El gauge describe el benchmark de prefijo compartido al final del run. Los contadores describen todo él, incluidos los benchmarks de prompt aleatorio que podían no acertar nada.
 
 ```figure
 id: fig-5-2
 kind: comparison
-title: one server, two cache hit rates
-claim: The gauge reported the last prefill interval at 0.942, while the counters over the whole run gave 0.636.
-caption: Left, the gauge and the interval it remembers. Right, the two counters and their ratio. Green is cached tokens, plum is computed prefill tokens. From capture/out/metrics.txt after the default experiments.
+title: un servidor, dos tasas de aciertos de caché
+claim: El gauge reportó el último intervalo de prefill en 0.942, mientras que los contadores a lo largo de todo el run dieron 0.636.
+caption: Izquierda, el gauge y el intervalo que recuerda. Derecha, los dos contadores y su razón. Verde son tokens en caché, ciruela son tokens de prefill calculados. De capture/out/metrics.txt después de los experimentos por defecto.
 ```
 
-The HELP text of the counter gives the formula for a windowed rate. In PromQL it reads like this:
+El texto HELP del contador da la fórmula para una tasa por ventana. En PromQL se lee así:
 
 ```promql
 sum(rate(sglang:prefill_effective_tokens_total{mode=~".*_hit"}[5m]))
   / sum(rate(sglang:prefill_effective_tokens_total[5m]))
 ```
 
-The server with `--disable-radix-cache` reported a gauge of 0.0 in its own snapshot, so the gauge does reach zero when nothing can hit. A low value from the counters is the signal [section 3.4](#s-prefix-friendly-prompts) teaches you to act on.
+El servidor con `--disable-radix-cache` reportó un gauge de 0.0 en su propia instantánea, así que el gauge sí llega a cero cuando nada puede acertar. Un valor bajo de los contadores es la señal sobre la que [la sección 3.4](#s-prefix-friendly-prompts) te enseña a actuar.
 
-## What to alert on
+## Sobre qué alertar
 
-These six series cover the failures in this manual. Every name below appears in our capture.
+Estas seis series cubren las fallas de este manual. Cada nombre de abajo aparece en nuestra captura.
 
-| Series | Type | Alert when | Why |
+| Serie | Tipo | Alerta cuando | Por qué |
 |---|---|---|---|
-| `time_to_first_token_seconds` | histogram | p99 over 5 min is above your target | users wait for the first token before anything else |
-| `inter_token_latency_seconds` | histogram | p99 over 5 min is above your target | prefill batches stall running decodes, as the 1,948 ms gap in section 5.1 showed |
-| `num_queue_reqs` | gauge | above 0 for several minutes | the server is past its knee, and new requests only wait |
-| `token_usage` | gauge | near 1.0 for several minutes | the KV pool is full, and retraction comes next |
-| `num_retracted_requests_total` | counter | rate above about 1 per minute | the scheduler threw out requests and computes them again, see [section 2.3](#s-admission-and-retraction) |
-| `prefill_effective_tokens_total` | counter | windowed hit rate drops after a deploy | a prompt change broke the prefix, see section 3.4 |
+| `time_to_first_token_seconds` | histograma | el p99 de 5 min está arriba de tu meta | los usuarios esperan el primer token antes que nada |
+| `inter_token_latency_seconds` | histograma | el p99 de 5 min está arriba de tu meta | los lotes de prefill detienen los decodes corriendo, como mostró el hueco de 1,948 ms en la sección 5.1 |
+| `num_queue_reqs` | gauge | por arriba de 0 durante varios minutos | el servidor ya pasó su rodilla, y las peticiones nuevas solo esperan |
+| `token_usage` | gauge | cerca de 1.0 durante varios minutos | el pool KV está lleno, y la retracción viene después |
+| `num_retracted_requests_total` | counter | tasa de más de ~1 por minuto | el scheduler desechó peticiones y las calcula de nuevo, mira [la sección 2.3](#s-admission-and-retraction) |
+| `prefill_effective_tokens_total` | counter | la tasa de aciertos por ventana cae después de un despliegue | un cambio de prompt rompió el prefijo, mira la sección 3.4 |
 
-The p99 of a histogram comes from its buckets:
+El p99 de un histograma viene de sus buckets:
 
 ```promql
 histogram_quantile(0.99,
   sum by (le) (rate(sglang:time_to_first_token_seconds_bucket[5m])))
 ```
 
-**We measured** both histograms in the same snapshot. The queue time histogram has a sum of 251.7 s over 266 requests, a mean of 0.95 s. The streaming TTFT histogram has a sum of 612.7 s over 261 requests, a mean of 2.35 s. The two series count different requests, so their ratio is an estimate, not a measured share. It suggests that queueing was a large part of the first-token time on this Mac. For an exact share, compare queue time and TTFT of the same requests.
+**Medimos** ambos histogramas en la misma instantánea. El histograma del tiempo en cola tiene una suma de 251.7 s sobre 266 peticiones, una media de 0.95 s. El histograma del TTFT en streaming tiene una suma de 612.7 s sobre 261 peticiones, una media de 2.35 s. Las dos series cuentan peticiones distintas, así que su razón es una estimación, no una participación medida. Sugiere que la cola fue una gran parte del tiempo al primer token en este Mac. Para una participación exacta, compara el tiempo en cola y el TTFT de las mismas peticiones.
 
 ```listing
-title: queue time against first-token time
+title: tiempo en cola contra tiempo al primer token
 source: capture/out/metrics.txt
 lang: text
-note: Labels are cut except is_streaming.
+note: Las labels están recortadas excepto is_streaming.
 ---
 sglang:queue_time_seconds_sum{…} 251.74525608913973
 sglang:queue_time_seconds_count{…} 266.0
@@ -106,25 +106,25 @@ sglang:time_to_first_token_seconds_sum{…is_streaming="true"…} 612.7282021734
 sglang:time_to_first_token_seconds_count{…is_streaming="true"…} 261.0
 ```
 
-## Our position
+## Nuestra posición
 
-Alert on latency and activity with histogram percentiles and counter rates over a window. Alert on state with a gauge only when the condition lasts, such as `num_queue_reqs` above 0 or `token_usage` near 1.0 for several minutes. A single gauge scrape describes the last few seconds. When a gauge and a counter disagree, as the cache hit rate did here, the counter is the one to trust.
+Alerta sobre latencia y actividad con percentiles de histograma y tasas de contadores a lo largo de una ventana. Alerta sobre estado con un gauge solo cuando la condición dura, como `num_queue_reqs` por arriba de 0 o `token_usage` cerca de 1.0 durante varios minutos. Un solo scrape de gauge describe los últimos segundos. Cuando un gauge y un contador discrepan, como hizo la tasa de aciertos aquí, el contador es al que hay que confiar.
 
-Read every new metric in its HELP text and in the code before you build on it. Not every gauge works.
+Lee cada métrica nueva en su texto HELP y en el código antes de construir sobre ella. No todos los gauges funcionan.
 
-## The incidents
+## Los incidentes
 
-**A gauge that never moves.** The scheduler code at v0.5.22 carries a comment that `sglang:utilization` stays at 0 since a regression it links to #22713 {{code}}. Our capture agrees: the gauge reads 0.0 after a run that kept the server busy for minutes. A dashboard panel built on it would show an idle fleet during an outage.
+**Un gauge que nunca se mueve.** El código del scheduler en v0.5.22 trae un comentario de que `sglang:utilization` se queda en 0 desde una regresión que enlaza a #22713 {{code}}. Nuestra captura coincide: el gauge lee 0.0 después de un run que mantuvo el servidor ocupado por minutos. Un panel de dashboard construido sobre él mostraría una flota inactiva durante una caída.
 
-**A health probe that piled up work.** [Issue #35884](https://github.com/sgl-project/sglang/issues/35884) reported that a timed-out `/health` call did not cancel its request in the scheduler {{issue #35884}}. Each failed probe left one more orphaned request behind, and under load the probes added to the load they were trying to detect. A related report, [issue #22511](https://github.com/sgl-project/sglang/issues/22511), shows the message "health check failed" under high load on a large model {{issue #22511}}. Watch the queue and latency series, and treat a failing probe as one more symptom.
+**Una health probe que apiló trabajo.** [El issue #35884](https://github.com/sgl-project/sglang/issues/35884) reportó que una llamada `/health` con timeout no cancelaba su petición en el scheduler {{issue #35884}}. Cada probe fallida dejaba una petición huérfana más atrás, y bajo carga las probes sumaban a la carga que intentaban detectar. Un reporte relacionado, [el issue #22511](https://github.com/sgl-project/sglang/issues/22511), muestra el mensaje "health check failed" bajo carga alta en un modelo grande {{issue #22511}}. Observa las series de cola y latencia, y trata una probe fallida como un síntoma más.
 
 ```takeaways
-- Start every server with `--enable-metrics`, because the endpoint is off by default.
-- Alert on histogram percentiles and counter rates over a window, never on one gauge scrape.
-- Compute the cache hit rate from `prefill_effective_tokens_total`, not from the `cache_hit_rate` gauge.
-- Page on sustained `num_queue_reqs` above 0 and on `token_usage` near 1.0.
-- Ignore `sglang:utilization` at v0.5.22, because it stays at 0.
-- Compare queue time and TTFT of the same requests to see how much latency is waiting.
+- Inicia cada servidor con `--enable-metrics`, porque el endpoint viene desactivado por defecto.
+- Alerta con percentiles de histograma y tasas de contadores a lo largo de una ventana, nunca con un solo scrape de gauge.
+- Calcula la tasa de aciertos de caché con `prefill_effective_tokens_total`, no con el gauge `cache_hit_rate`.
+- Activa la alerta crítica con `num_queue_reqs` por arriba de 0 sostenido y con `token_usage` cerca de 1.0.
+- Ignora `sglang:utilization` en v0.5.22, porque se queda en 0.
+- Compara el tiempo en cola y el TTFT de las mismas peticiones para ver cuánto de la latencia es espera.
 ```
 
 Sources: python/sglang/srt/arg_groups/fields/observability.py (enable_metrics), python/sglang/srt/managers/scheduler_components/metrics_reporter.py (cache hit rate and utilization), python/sglang/srt/observability/metrics_collector.py, all at v0.5.22 (baa9befa); capture/out/metrics.txt, capture/out/no-radix-cache-metrics.txt, capture/out/server-default.command.txt; issues #35884 and #22511.

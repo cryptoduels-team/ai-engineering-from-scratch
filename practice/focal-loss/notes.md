@@ -1,15 +1,15 @@
-## Why the factor helps
+## Por qué ayuda el factor
 
-An easy example has $p_t$ near 1, so $(1 - p_t)^\gamma$ is near 0. With $\gamma = 2$, an example with $p_t = 0.9$ gives 100 times less loss than with cross-entropy. An example with $p_t = 0.1$ keeps 81 percent of its loss. In a detector with thousands of easy background regions for each object, this change moves most of the gradient to the hard examples.
+Un ejemplo fácil tiene $p_t$ cerca de 1, así que $(1 - p_t)^\gamma$ está cerca de 0. Con $\gamma = 2$, un ejemplo con $p_t = 0.9$ da 100 veces menos pérdida que con cross-entropy. Un ejemplo con $p_t = 0.1$ conserva el 81 por ciento de su pérdida. En un detector con miles de regiones de fondo fáciles por cada objeto, este cambio mueve la mayor parte del gradiente a los ejemplos difíciles.
 
-## Alpha and gamma together
+## Alpha y gamma juntos
 
-The paper uses $\gamma = 2$ and $\alpha = 0.25$. It is a surprise that the best $\alpha$ gives the rare positive class a smaller weight. The factor $(1 - p_t)^\gamma$ already removes most of the easy negatives, so the remaining negatives need a larger weight.
+El paper usa $\gamma = 2$ y $\alpha = 0.25$. Es una sorpresa que la mejor $\alpha$ da a la clase positiva rara un peso menor. El factor $(1 - p_t)^\gamma$ ya elimina la mayoría de los negativos fáciles, así que los negativos restantes necesitan un peso mayor.
 
-## The numerical trap
+## La trampa numérica
 
-$\log \sigma(x)$ with `np.log(sigmoid(x))` gives minus infinity for $x = -1000$. The form with `np.logaddexp` gives exactly $-1000$. The same problem occurs for $1 - p_t$ when $p_t$ is near 1: compute it as $\sigma(-s)$ and not as `1 - sigmoid(s)`.
+$\log \sigma(x)$ con `np.log(sigmoid(x))` da menos infinito para $x = -1000$. La forma con `np.logaddexp` da exactamente $-1000$. El mismo problema ocurre con $1 - p_t$ cuando $p_t$ está cerca de 1: calcúlalo como $\sigma(-s)$ y no como `1 - sigmoid(s)`.
 
-## Where this goes next
+## Hacia dónde va esto
 
-RetinaNet uses the binary form for each class and each anchor box. The paper also starts the bias of the last layer at $-\log((1 - \pi)/\pi)$ with $\pi = 0.01$, so that the first predictions are rare positives. The computer vision phase uses focal loss for detection.
+RetinaNet usa la forma binaria para cada clase y cada anchor box. El paper también inicia el sesgo de la última capa en $-\log((1 - \pi)/\pi)$ con $\pi = 0.01$, para que las primeras predicciones sean positivos raros. La fase de visión por computadora usa focal loss para detección.

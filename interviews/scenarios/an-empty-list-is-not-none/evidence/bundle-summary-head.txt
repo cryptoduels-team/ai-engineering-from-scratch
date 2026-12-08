@@ -1,8 +1,8 @@
-title: the head of the bundle summary
+title: la cabeza del resumen del bundle
 source: manuals/reverse-engineering-101/capture/out/11-inspect-evidence-bundle-O1.json
 lines: 1-6
 lang: json
-note: Eight records and zero unknown revisions, because no unknown was recorded before the export.
+note: Ocho registros y cero revisiones desconocidas, porque no se registró ninguna antes del export.
 ---
 {
   "kind": "evidence-bundle-summary",

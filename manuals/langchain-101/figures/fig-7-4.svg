@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 414" role="img" aria-labelledby="fig-7-4-title fig-7-4-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-7-4-title">Prompt tokens of each model call, three harnesses</title>
-  <desc id="fig-7-4-desc">A dot chart of the prompt tokens of each model call on the Mac with Qwen3 8B, three runs of each task and harness. For the trivial task the plain loop and create_agent sent 28 tokens and Deep Agents sent 2279. For the tools task the calls were 205 and 275 against 2374 and 2444. For the files task they were 214, 262, 297 against 2293, 2337, 2383. create_agent sent the same count as the plain loop on every call.</desc>
+  <title id="fig-7-4-title">Prompt tokens de cada model call, tres harnesses</title>
+  <desc id="fig-7-4-desc">Un gráfico de puntos de los prompt tokens de cada model call en el Mac con Qwen3 8B, tres runs de cada task y harness. Para la task trivial el loop plain y create_agent enviaron 28 tokens y Deep Agents envió 2279. Para la task tools las calls fueron 205 y 275 contra 2374 y 2444. Para la task files fueron 214, 262, 297 contra 2293, 2337, 2383. create_agent envió el mismo conteo que el loop plain en cada call.</desc>
   <line x1="70" y1="306" x2="610" y2="306" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="64" y="310" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">0</text>
   <line x1="70" y1="257.92" x2="610" y2="257.92" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
@@ -15,7 +15,7 @@
   <text x="64" y="69.62" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">2.5k</text>
   <line x1="70" y1="306" x2="610" y2="306" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <line x1="70" y1="56" x2="70" y2="306" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
-  <text x="70" y="44" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">prompt tokens per model call</text>
+  <text x="70" y="44" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">prompt tokens por model call</text>
   <text x="160" y="22" font-size="11" text-anchor="middle" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">TRIVIAL</text>
   <circle cx="115" cy="303.31" r="2.4" fill="var(--m-olive-ink, #515f26)"/>
   <circle cx="115" cy="303.31" r="3" fill="var(--m-olive-ink, #515f26)"/>
@@ -102,8 +102,8 @@
   <rect class="m-knock" x="548.8" y="57.29" width="32.4" height="15" fill="var(--m-panel, #f3f1e8)"/>
   <text x="565" y="67.87" font-size="11" text-anchor="middle" fill="var(--m-violet-ink, #5b4fa3)">7013</text>
   <text x="565" y="324" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">deep</text>
-  <text x="70" y="350" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Each dot is one model call. Calls of one run sit side by side.</text>
-  <text x="70" y="368" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">The three runs of a cell overlap, because every repeat sent the same count.</text>
-  <text x="70" y="386" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">The number over a cell is the prompt total of one run.</text>
-  <text x="70" y="404" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">plain: an ollama loop. agent: create_agent. deep: create_deep_agent.</text>
+  <text x="70" y="350" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada punto es una model call. Las calls de una run están lado con lado.</text>
+  <text x="70" y="368" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Las tres runs de una celda se traslapan, porque cada repetición envió el mismo conteo.</text>
+  <text x="70" y="386" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">El número sobre una celda es el total de prompt de una run.</text>
+  <text x="70" y="404" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">plain: un loop de ollama. agent: create_agent. deep: create_deep_agent.</text>
 </svg>

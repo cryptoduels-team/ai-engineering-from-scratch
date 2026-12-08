@@ -1,15 +1,15 @@
 ## Hint 1
 
-`np.unique(labels, return_counts=True)` gives the count of each class. Divide the counts by `n` to get the fractions.
+`np.unique(labels, return_counts=True)` da el conteo de cada clase. Divide los conteos entre `n` para obtener las fracciones.
 
 ## Hint 2
 
-`np.unique(x)` returns the unique values in sorted order. For `m` unique values there are `m - 1` midpoints. A feature with one unique value has no midpoint.
+`np.unique(x)` devuelve los valores únicos en orden. Para `m` valores únicos hay `m - 1` puntos medios. Una característica con un único valor no tiene punto medio.
 
 ## Hint 3
 
-Use a boolean mask for each child: `y[x <= threshold]` and `y[x > threshold]`. Weight the impurity of each child by its share of the examples. The plain mean of the two impurities gives a small child too much weight.
+Usa una máscara booleana para cada hijo: `y[x <= threshold]` y `y[x > threshold]`. Pondera la impureza de cada hijo por su proporción de los ejemplos. El promedio simple de las dos impurezas le da demasiado peso a un hijo pequeño.
 
 ## Hint 4
 
-Keep the best result in a variable that starts as `None`. Replace it only when the new impurity is lower than the best impurity minus `1e-12`. Do the same over the features in `best_split`. This keeps the first candidate in every tie.
+Guarda el mejor resultado en una variable que empiece en `None`. Reemplázalo solo cuando la nueva impureza sea menor que la mejor impureza menos `1e-12`. Haz lo mismo sobre las características en `best_split`. Esto conserva el primer candidato en cada empate.

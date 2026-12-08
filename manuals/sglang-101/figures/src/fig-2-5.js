@@ -11,21 +11,21 @@ const lanes = [
 
 const rows = [
   [0, 1, 'call', 'POST, stream true'],
-  [1, 2, 'event', 'tokenized request'],
-  [2, 3, 'event', 'new token ids'],
-  [3, 1, 'event', 'new text'],
+  [1, 2, 'event', 'petición tokenizada'],
+  [2, 3, 'event', 'token ids nuevos'],
+  [3, 1, 'event', 'texto nuevo'],
   [1, 0, 'event', 'SSE chunk'],
-  [2, 2, 'state', 'holds a possible stop prefix'],
-  [2, 2, 'state', 'stop string matched, finish'],
-  [2, 3, 'event', 'last ids, finish_reason stop'],
-  [3, 1, 'event', 'text with the stop trimmed'],
-  [1, 0, 'reply', 'last chunk, then [DONE]'],
+  [2, 2, 'state', 'guarda un posible prefijo de stop'],
+  [2, 2, 'state', 'stop string matcheado, finish'],
+  [2, 3, 'event', 'últimos ids, finish_reason stop'],
+  [3, 1, 'event', 'texto con el stop recortado'],
+  [1, 0, 'reply', 'último chunk, luego [DONE]'],
 ];
 
 module.exports = figure('fig-2-5', {
   height: 492,
-  title: 'One streamed request with a stop string',
-  desc: 'Four lifelines: client, TokenizerManager, scheduler, and detokenizer. The client posts a streaming request, the scheduler sends token ids to the detokenizer, which sends text back for the client as SSE chunks. The scheduler holds back text whose tail could start a stop string, then matches the stop string and finishes, and the detokenizer trims the stop text before the last chunk.',
+  title: 'Una petición en stream con un stop string',
+  desc: 'Cuatro líneas de vida: client, TokenizerManager, scheduler y detokenizer. El cliente envía una petición en streaming, el scheduler manda token ids al detokenizer, que devuelve texto al cliente como chunks SSE. El scheduler retiene el texto cuya cola podría iniciar un stop string, luego matchea el stop string y termina, y el detokenizer recorta el texto del stop antes del último chunk.',
 }, f => {
   for (const lane of lanes) {
     f.box({ x: lane.x, y: 10, w: 140, h: 30, hue: lane.hue, title: lane.name, titleSize: 12, anchor: 'middle' });

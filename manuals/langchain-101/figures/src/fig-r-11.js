@@ -25,10 +25,10 @@ const count = r => subset.filter(t => r.tasks[t]).length;
 
 module.exports = figure('fig-r-11', {
   height: Y0 + 9 * RH + 3 * 22 + 50,
-  title: 'Three greedy runs repeat each other, three sampled runs do not',
-  desc: `A grid of the 30 subset tasks for Qwen3 4B on the Mac. The plain loop and the deep agent each ran three times at temperature 0 and seed 42, and every run gave the same outcome on every task, with the same tokens and tool calls: ${count(ROWS[0])} and ${count(ROWS[3])} of 30. The plain loop at temperature 0.7 with seeds 1, 2 and 3 passed ${seeds.map(k => SP.seeds[k].pass).join(', ')} of 30, and ${SP.mixed.length} tasks changed outcome between seeds: ${SP.mixed.join(', ')}.`,
+  title: 'Tres runs greedy se repiten, tres runs con muestreo no',
+  desc: `Una cuadrícula de las 30 tasks del subset para Qwen3 4B en el Mac. El loop plain y el deep agent corrieron tres veces cada uno a temperature 0 y seed 42, y cada run dio el mismo resultado en cada task, con los mismos tokens y tool calls: ${count(ROWS[0])} y ${count(ROWS[3])} de 30. El loop plain a temperature 0.7 con seeds 1, 2 y 3 pasó ${seeds.map(k => SP.seeds[k].pass).join(', ')} de 30, y ${SP.mixed.length} tasks cambiaron de resultado entre seeds: ${SP.mixed.join(', ')}.`,
 }, f => {
-  f.kicker(20, 22, 'Qwen3 4B, 30 subset tasks');
+  f.kicker(20, 22, 'Qwen3 4B, 30 tasks del subset');
   f.kicker(620, 22, 'pass', { anchor: 'end' });
   FAMS.forEach(p => {
     const ts = subset.filter(t => t.startsWith(p));
@@ -56,5 +56,5 @@ module.exports = figure('fig-r-11', {
   subset.filter(t => mixed.has(t)).forEach(t => {
     f.path(`M${colX(t) + (SQ - 2) / 2} ${y + 10} L${colX(t) + (SQ - 2) / 2 - 4} ${y + 17} L${colX(t) + (SQ - 2) / 2 + 4} ${y + 17} Z`, { hue: 'amber', head: false, width: 1.4, packet: false });
   });
-  f.text(20, y + 34, `amber marks: the ${mixed.size} tasks whose outcome changed between seeds`, { size: 11, serif: true, hue: 'amber' });
+  f.text(20, y + 34, `marcas ámbar: las ${mixed.size} tasks cuyo resultado cambió entre seeds`, { size: 11, serif: true, hue: 'amber' });
 });

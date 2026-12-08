@@ -1,40 +1,40 @@
-A transformer normalizes the vector of each token before attention and before the feed forward block. LayerNorm centers each vector and divides it by its standard deviation. RMSNorm skips the centering and divides by the root mean square. Modern LLMs use RMSNorm because it is cheaper and works as well.
+Un transformer normaliza el vector de cada token antes de la atención y antes del bloque feed-forward. LayerNorm centra cada vector y lo divide por su desviación estándar. RMSNorm se salta el centrado y divide por la raíz de la media cuadrática. Los LLMs modernos usan RMSNorm porque es más barato y funciona igual de bien.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `layer_norm(x, gamma, beta, eps=1e-5)` returns LayerNorm of `x` over the last axis.
-2. `rms_norm(x, weight, eps=1e-6)` returns RMSNorm of `x` over the last axis.
+1. `layer_norm(x, gamma, beta, eps=1e-5)` devuelve el LayerNorm de `x` sobre el último eje.
+2. `rms_norm(x, weight, eps=1e-6)` devuelve el RMSNorm de `x` sobre el último eje.
 
-For each vector $x$ of length $D$ along the last axis:
+Para cada vector $x$ de longitud $D$ a lo largo del último eje:
 
 $$\mu = \frac{1}{D} \sum_j x_j, \quad \sigma^2 = \frac{1}{D} \sum_j (x_j - \mu)^2, \quad \text{LayerNorm}(x)_j = \gamma_j \frac{x_j - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta_j$$
 
 $$\text{RMSNorm}(x)_j = w_j \frac{x_j}{\sqrt{\frac{1}{D} \sum_k x_k^2 + \epsilon}}$$
 
-The variance is the biased variance. It divides by $D$, not by $D - 1$. The `eps` goes inside the square root in both functions.
+La varianza es la varianza sesgada. Divide por $D$, no por $D - 1$. El `eps` va dentro de la raíz cuadrada en ambas funciones.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `x` | float array | `(..., D)` | the vectors to normalize, with zero or more leading axes |
-| `gamma` | float array | `(D,)` | the LayerNorm scale of each feature |
-| `beta` | float array | `(D,)` | the LayerNorm shift of each feature |
-| `weight` | float array | `(D,)` | the RMSNorm scale of each feature |
-| `eps` | float | | the small number added inside the square root |
+| `x` | array float | `(..., D)` | los vectores a normalizar, con cero o más ejes iniciales |
+| `gamma` | array float | `(D,)` | la escala LayerNorm de cada atributo |
+| `beta` | array float | `(D,)` | el desplazamiento LayerNorm de cada atributo |
+| `weight` | array float | `(D,)` | la escala RMSNorm de cada atributo |
+| `eps` | float | | el número pequeño añadido dentro de la raíz cuadrada |
 
-- Both functions return a float array with the shape of `x`.
+- Ambas funciones devuelven un array float con la forma de `x`.
 
-## Constraints
+## Restricciones
 
-- `x` has 1 to 4 axes. `1 <= D <= 1024`.
-- A vector can be constant or all zeros. The output must not contain NaN.
-- Do not change the input arrays.
-- Use numpy only.
+- `x` tiene de 1 a 4 ejes. `1 <= D <= 1024`.
+- Un vector puede ser constante o todo ceros. La salida no debe contener NaN.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 x = np.array([[1.0, 2.0, 3.0, 4.0], [2.0, -2.0, 0.0, 4.0]])

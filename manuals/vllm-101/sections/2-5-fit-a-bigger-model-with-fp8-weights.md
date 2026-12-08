@@ -1,93 +1,93 @@
-# Fit a bigger model with FP8 weights
+# Haz que quepa un modelo más grande con pesos FP8
 
-> FP8 weights free memory for the KV cache, and the speed change depends on what your GPU supports.
+> Los pesos FP8 liberan memoria para la caché KV, y el cambio de velocidad depende de lo que tu GPU soporte.
 
-Your model fits, but only with a small KV pool. When you finish this section, you can decide between a BF16 and an FP8 checkpoint at the same memory budget.
+Tu modelo cabe, pero solo con un pool KV pequeño. Al terminar esta sección puedes decidir entre un checkpoint BF16 y uno FP8 con el mismo presupuesto de memoria.
 
-**Our result:** on our clock-locked L4, the FP8 checkpoint gave 36 percent more output than BF16 at 32 users, at the same pool.
+**Nuestro resultado:** en nuestra L4 con clock fijo, el checkpoint FP8 dio un 36 por ciento más de salida que BF16 a 32 usuarios, con el mismo pool.
 
-## Pick a checkpoint
+## Elige un checkpoint
 
-An FP8 checkpoint stores most weights in 1 byte instead of 2. Many model makers publish one next to the BF16 model. For `Qwen/Qwen3-8B`, the FP8 checkpoint is `Qwen/Qwen3-8B-FP8`, and you serve it like any other model:
+Un checkpoint FP8 guarda la mayoría de los pesos en 1 byte en vez de 2. Muchos creadores de modelos publican uno junto al modelo BF16. Para `Qwen/Qwen3-8B`, el checkpoint FP8 es `Qwen/Qwen3-8B-FP8`, y lo sirves como cualquier otro modelo:
 
 ```bash
 vllm serve Qwen/Qwen3-8B-FP8
 ```
 
-vLLM reads the quantization from the checkpoint config, so you set no extra flag. If no FP8 checkpoint exists, vLLM can quantize a BF16 model when it loads, with `--quantization fp8_per_tensor`. We did not test that path.
+vLLM lee la cuantización de la config del checkpoint, así que no fijas ningún flag extra. Si no existe un checkpoint FP8, vLLM puede cuantizar un modelo BF16 al cargarlo, con `--quantization fp8_per_tensor`. No probamos ese camino.
 
-## Know what your GPU runs
+## Conoce lo que corre tu GPU
 
-The L4 is an Ada GPU, SM 8.9, and it has FP8 math. So vLLM runs the matrix math of the model in FP8, and the speed can rise as well as the free memory.
+La L4 es una GPU Ada, SM 8.9, y tiene matemática FP8. Así que vLLM hace la matemática de matrices del modelo en FP8, y pueden subir tanto la velocidad como la memoria libre.
 
-GPUs before Ada, such as the A100, have no FP8 math. On those, vLLM keeps the weights in FP8 and runs a weight-only kernel. You keep the memory saving, but expect less speed gain. We did not test such a GPU.
+Las GPUs anteriores a Ada, como la A100, no tienen matemática FP8. En esas, vLLM mantiene los pesos en FP8 y corre un kernel weight-only. Te quedas con el ahorro de memoria, pero espera menos ganancia de velocidad. No probamos una GPU así.
 
-## Count the memory it frees
+## Cuenta la memoria que libera
 
-The weights take close to half the memory in FP8. vLLM gives the memory that it frees to the KV pool. For `Qwen/Qwen3-8B`, each GiB of KV pool holds about 7,300 tokens in BF16, as [the FP8 KV cache page](#s-fit-more-users-with-an-fp8-kv-cache) shows.
+Los pesos ocupan casi la mitad de la memoria en FP8. vLLM entrega al pool KV la memoria que libera. Para `Qwen/Qwen3-8B`, cada GiB de pool KV contiene unos 7,300 tokens en BF16, como muestra [la página de caché KV FP8](#s-fit-more-users-with-an-fp8-kv-cache).
 
-In our runs, we held the pool at 24,096 tokens as a [fixed pool](#s-count-the-memory-before-you-pick-a-gpu), so that both runs had the same room. So we did not measure the larger pool. The gain in room comes from the bytes, not from a run.
+En nuestros runs mantuvimos el pool en 24,096 tokens como un [pool fijo](#s-count-the-memory-before-you-pick-a-gpu), para que ambos runs tuvieran el mismo espacio. Así que no medimos el pool más grande. La ganancia de espacio viene de los bytes, no de un run.
 
-## See what our runs show
+## Ve lo que muestran nuestros runs
 
-**We measured** `Qwen/Qwen3-8B-FP8` against `Qwen/Qwen3-8B` on our L4 on 2026-10-22, in [the session locked at 900 MHz](#l4-sessions). We ran 1 and 32 users with two seeds each.
+**Medimos** `Qwen/Qwen3-8B-FP8` contra `Qwen/Qwen3-8B` en nuestra L4 el 2026-10-22, en [la sesión con el clock fijado a 900 MHz](#l4-sessions). Corrimos 1 y 32 usuarios con dos semillas cada uno.
 
 ```figure
 id: fig-2-5
 kind: chart
-title: FP8 weights against BF16 at 32 users
-claim: With the clock locked and the same KV pool, FP8 weights gave 284.7 against 208.8 output tokens per second at 32 users.
-caption: Each bar is the median of two seeds. The BF16 run had a median clock of 881 MHz and the FP8 run 900 MHz. From capture/gpu/summary/l4.json.
+title: pesos FP8 contra BF16 a 32 usuarios
+claim: Con el clock fijo y el mismo pool KV, los pesos FP8 dieron 284.7 contra 208.8 tokens de salida por segundo a 32 usuarios.
+caption: Cada barra es la mediana de dos semillas. El run BF16 tuvo un clock mediano de 881 MHz y el run FP8, 900 MHz. De capture/gpu/summary/l4.json.
 ```
 
-| Users, L4 locked session | Median TPOT, BF16 / FP8 | Output tok/s, BF16 / FP8 | Median SM clock, BF16 / FP8 |
+| Usuarios, sesión L4 con clock fijo | TPOT mediano, BF16 / FP8 | Salida tok/s, BF16 / FP8 | Clock SM mediano, BF16 / FP8 |
 |---|---|---|---|
 | 32 | 119.9 / 83.8 ms | 208.8 / 284.7 | 881 / 900 MHz |
-| 1 | not compared / 35.3 ms | not compared / 25.4 | 210 / 900 MHz |
+| 1 | no comparado / 35.3 ms | no comparado / 25.4 | 210 / 900 MHz |
 
-At 32 users, FP8 gave 36 percent more output and cut the time per token by 30 percent. The seed ranges did not overlap for either number. The BF16 clock was about 2 percent lower, much less than the gap.
+A 32 usuarios, FP8 dio un 36 por ciento más de salida y recortó un 30 por ciento el tiempo por token. Los rangos de las semillas no overlapaban en ninguno de los dos números. El clock de BF16 estuvo unos 2 por ciento más bajo, mucho menos que la brecha.
 
-At one user, the BF16 run fell to 210 MHz, below the lock, because the GPU throttled. So we do not compare the two at one user.
+Con un usuario, el run BF16 cayó a 210 MHz, por debajo del clock fijado, porque la GPU hizo throttle. Así que no comparamos los dos con un usuario.
 
-## Use a 4-bit or 8-bit integer checkpoint
+## Usa un checkpoint de 4 o 8 bits
 
-FP8 halves the weights. A 4-bit checkpoint stores most weights in about half a byte, so a model with twice the parameters can fit. On a 24 GB GPU such as the L4, a 4-bit checkpoint is a common way to serve a 14B model.
+FP8 reduce los pesos a la mitad. Un checkpoint de 4 bits guarda la mayoría de los pesos en medio byte, así que puede caber un modelo con el doble de parámetros. En una GPU de 24 GB como la L4, un checkpoint de 4 bits es una forma común de servir un modelo de 14B.
 
-vLLM 0.31.0 reads these formats from the checkpoint config, so you set no flag for a published checkpoint:
+vLLM 0.31.0 lee estos formatos de la config del checkpoint, así que no fijas ningún flag para un checkpoint ya publicado:
 
-| Format | What it stores | Notes at 0.31.0 |
+| Formato | Qué guarda | Notas en 0.31.0 |
 |---|---|---|
-| AWQ and GPTQ | 4-bit weights, 16-bit math | runs from the Turing GPUs on, with the fast Marlin kernels on Ampere, Ada, and Hopper |
-| compressed-tensors W4A16 or W8A8 | 4-bit or 8-bit weights, made with the LLM Compressor library | the vLLM project suggests this library to make your own checkpoint |
-| bitsandbytes | 4-bit weights, made when the server loads the model | needs the separate `vllm-bnb-plugin` package, then set `--quantization bitsandbytes` for a model that is not quantized |
-| GGUF | the llama.cpp file format | needs the separate `vllm-gguf-plugin` package, and the vLLM documentation calls it experimental |
+| AWQ y GPTQ | pesos de 4 bits, matemática de 16 bits | corre desde las GPUs Turing en adelante, con los kernels Marlin rápidos en Ampere, Ada, y Hopper |
+| compressed-tensors W4A16 o W8A8 | pesos de 4 u 8 bits, hechos con la biblioteca LLM Compressor | el proyecto vLLM sugiere esta biblioteca para hacer tu propio checkpoint |
+| bitsandbytes | pesos de 4 bits, hechos cuando el servidor carga el modelo | necesita el paquete aparte `vllm-bnb-plugin`, y luego fija `--quantization bitsandbytes` en un modelo que no esté cuantizado |
+| GGUF | el formato de archivo de llama.cpp | necesita el paquete aparte `vllm-gguf-plugin`, y la documentación de vLLM lo llama experimental |
 
-For example, Qwen publishes a 4-bit AWQ checkpoint of Qwen3-14B:
+Por ejemplo, Qwen publica un checkpoint AWQ de 4 bits de Qwen3-14B:
 
 ```bash
 vllm serve Qwen/Qwen3-14B-AWQ --max-model-len 8192
 ```
 
-We started this AWQ checkpoint once on an L4, with no `--quantization` flag. The log showed `quantization=auto_awq` and the Marlin kernel. The weights took 9.44 GiB, and the pool held 36,272 tokens. We did not measure its speed or its accuracy.
+Arrancamos este checkpoint AWQ una vez en una L4, sin el flag `--quantization`. El log mostró `quantization=auto_awq` y el kernel Marlin. Los pesos tomaron 9.44 GiB, y el pool contuvo 36,272 tokens. No medimos su velocidad ni su accuracy.
 
-We also started two of the other formats on the shared second GPU of our L4 node on 2026-10-23. That GPU was throttled, so we give no speeds.
+También arrancamos dos de los otros formatos en la segunda GPU compartida de nuestro nodo L4 el 2026-10-23. Esa GPU hizo throttle, así que no damos velocidades.
 
-- **bitsandbytes.** Without the plugin, `--quantization bitsandbytes` stops at start with `Unknown quantization method: bitsandbytes`. Install the plugin first, with `uv pip install vllm-bnb-plugin`, or `pip install vllm-bnb-plugin` on the pip path. With it, `Qwen/Qwen3-1.7B` loaded in 1.33 GiB against 3.22 GiB in BF16, which is 41 percent. The pool grew from 92,960 to 108,512 tokens.
-- **GGUF.** With the plugin installed, `vllm serve unsloth/Qwen3-0.6B-GGUF:Q4_K_M --tokenizer Qwen/Qwen3-0.6B` loaded 0.55 GiB of weights, and a chat request returned HTTP 200.
+- **bitsandbytes.** Sin el plugin, `--quantization bitsandbytes` se para al arrancar con `Unknown quantization method: bitsandbytes`. Instala primero el plugin, con `uv pip install vllm-bnb-plugin`, o `pip install vllm-bnb-plugin` en el camino de pip. Con él, `Qwen/Qwen3-1.7B` cargó en 1.33 GiB contra 3.22 GiB en BF16, que es un 41 por ciento. El pool creció de 92,960 a 108,512 tokens.
+- **GGUF.** Con el plugin instalado, `vllm serve unsloth/Qwen3-0.6B-GGUF:Q4_K_M --tokenizer Qwen/Qwen3-0.6B` cargó 0.55 GiB de pesos, y una petición de chat devolvió HTTP 200.
 
-The 41 percent is for one small model. It includes the embeddings and the output layer, which stay in 16-bit, so the share can differ on a larger model. We did not measure the accuracy of either format.
+El 41 por ciento es de un modelo pequeño. Incluye los embeddings y la capa de salida, que se quedan en 16 bits, así que la proporción puede diferir en un modelo más grande. No medimos la accuracy de ninguno de los dos formatos.
 
-A 4-bit model can lose more accuracy than an FP8 model, and the loss depends on the model and the method. Test both formats on your own prompts.
+Un modelo de 4 bits puede perder más accuracy que uno FP8, y la pérdida depende del modelo y del método. Prueba ambos formatos con tus propios prompts.
 
-## Check the accuracy
+## Comprueba la accuracy
 
-On 2026-10-23 we ran the first 500 GSM8K questions, 8-shot and greedy, on our L4, with `Qwen/Qwen3-8B` against `Qwen/Qwen3-8B-FP8`:
+El 2026-10-23 corrimos las primeras 500 preguntas de GSM8K, 8-shot y greedy, en nuestra L4, con `Qwen/Qwen3-8B` contra `Qwen/Qwen3-8B-FP8`:
 
 ```listing
-title: GSM8K accuracy, 500 questions, 8-shot, Qwen3-8B on vLLM 0.31.0
+title: accuracy GSM8K, 500 preguntas, 8-shot, Qwen3-8B en vLLM 0.31.0
 source: capture/gpu/out-l4/gsm8k-fp8-accuracy.txt
 lang: text
-note: The vLLM rows. The SGLang rows of the same file are cut.
+note: Las filas de vLLM. Las filas de SGLang del mismo archivo están cortadas.
 ---
 engine   config                     correct   accuracy   Wilson 95% interval
 …
@@ -97,12 +97,12 @@ vLLM     FP8 KV cache               454/500   90.8%      87.9 to 93.0
 vLLM     FP8 weights + FP8 KV       453/500   90.6%      87.7 to 92.9
 ```
 
-FP8 weights scored 1.2 points lower, and the two intervals overlap. So this run did not show a difference, and it cannot rule out a loss of a few points. It is one model and one benchmark. Run your own prompts on both checkpoints, and compare the answers before you go to production. We did not run this check on the 4-bit formats.
+Los pesos FP8 puntuaron 1.2 puntos más abajo, y los dos intervalos overlapan. Así que este run no mostró diferencia, y no puede descartar una pérdida de unos pocos puntos. Es un modelo y un benchmark. Corre tus propios prompts en los dos checkpoints, y compara las respuestas antes de pasar a producción. No corrimos este chequeo en los formatos de 4 bits.
 
 ```takeaways
-- Serve a published FP8 checkpoint, and set no extra flag.
-- Use a 4-bit checkpoint when the model does not fit in FP8.
-- Check output quality on your own prompts before production.
+- Sirve un checkpoint FP8 ya publicado, sin ningún flag extra.
+- Usa un checkpoint de 4 bits cuando el modelo no quepa en FP8.
+- Comprueba la calidad de la salida con tus propios prompts antes de producción.
 ```
 
 Sources: capture/gpu/summary/l4.json (load.vllm-lock-b, load.vllm-lock-fp8), the vLLM source at v0.31.0 (vllm/model_executor/layers/quantization/fp8.py), vLLM documentation at v0.31.0 (docs/features/quantization/online.md, docs/features/quantization/README.md, docs/features/quantization/auto_awq.md, docs/features/quantization/gptqmodel.md, docs/features/quantization/bnb.md, docs/features/quantization/gguf.md, docs/features/quantization/llm_compressor/), capture/gpu/out-l4/livecheck-2026-10-22.txt, capture/gpu/out-l4/livecheck-2026-10-23.txt, vLLM documentation at v0.31.0 (docs/features/quantization/bnb.md), capture/gpu/out-l4/gsm8k-fp8-accuracy.txt.

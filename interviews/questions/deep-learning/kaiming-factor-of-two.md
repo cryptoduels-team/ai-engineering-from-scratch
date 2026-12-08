@@ -16,49 +16,49 @@ related: [deep-learning/zero-init-symmetry, deep-learning/residual-scaling-deep-
 updated: 2026-11-03
 ---
 
-Xavier initialization sets the weight variance to 2 over the sum of fan in and fan out. Kaiming initialization sets it to 2 over fan in. Both are called variance preserving. Explain what each one preserves, where the 2 in Kaiming comes from, and what happens to a 50 layer ReLU network that starts from a plain standard normal.
+La inicialización Xavier fija la varianza de los pesos en 2 sobre la suma de fan in y fan out. La inicialización Kaiming la fija en 2 sobre fan in. Ambas se llaman de varianza preservada. Explica qué preserva cada una, de dónde sale el 2 de Kaiming, y qué le pasa a una red ReLU de 50 capas que arranca de una normal estándar simple.
 
-## Short answer
+## Respuesta corta
 
-A layer's pre-activation variance is fan in times the weight variance times the input variance, so a weight variance of 1 over fan in keeps the signal size constant through a linear layer. Xavier balances that condition between the forward and the backward pass, which gives 2 divided by the total of the two fan counts, and it suits sigmoid and tanh, which are near linear around zero. ReLU zeroes half of its inputs and halves the variance at each layer, so Kaiming doubles the variance of each weight to 2 over fan in to compensate. A standard normal with a fan in of 512 multiplies the variance by 512 at every layer, and the signal explodes within a few layers.
+La varianza de pre-activación de una capa es fan in por la varianza de los pesos por la varianza de la entrada, así que una varianza de pesos de 1 sobre fan in mantiene constante el tamaño de la señal a través de una capa lineal. Xavier equilibra esa condición entre el forward y el backward, lo que da 2 dividido entre el total de los dos conteos de fan, y le sienta bien a sigmoid y tanh, que son casi lineales alrededor de cero. ReLU pone en cero la mitad de sus inputs y reduce a la mitad la varianza en cada capa, así que Kaiming duplica la varianza de cada peso a 2 sobre fan in para compensar. Una normal estándar con un fan in de 512 multiplica la varianza por 512 en cada capa, y la señal explota en pocas capas.
 
-## Full answer
+## Respuesta completa
 
-### Variance through one layer
+### La varianza a través de una capa
 
-For z equal to the sum of w_i x_i over fan in terms with independent weights and inputs:
+Para z igual a la suma de w_i x_i sobre fan in términos con pesos y entradas independientes:
 
 ```text
 Var(z) = fan_in * Var(w) * Var(x)
 ```
 
-The lesson's two failures follow at once. With Var(w) equal to 1 and a fan in of 512, each layer multiplies the variance by 512, and after 10 layers the factor is 512 to the tenth, about 1.2 times 10 to the 27. With Var(w) equal to 0.001 the factor per layer is 0.512, and after 10 layers the signal is at 0.00013 of its size. The goal is Var(z) equal to Var(x).
+Las dos fallas de la lección siguen de inmediato. Con Var(w) igual a 1 y un fan in de 512, cada capa multiplica la varianza por 512, y después de 10 capas el factor es 512 a la décima, cerca de 1.2 por 10 a la 27. Con Var(w) igual a 0.001 el factor por capa es 0.512, y después de 10 capas la señal está en 0.00013 de su tamaño. La meta es Var(z) igual a Var(x).
 
 ### Xavier
 
-Glorot and Bengio asked for constant variance in both directions: forward through fan in, backward through fan out. The compromise is Var(w) equal to 2 over (fan in plus fan out), drawn as a normal with that variance or as a uniform with limit the square root of 6 over the same sum. It holds for sigmoid and tanh because, at a well scaled initialization, their inputs sit in the near linear region around zero.
+Glorot y Bengio pidieron varianza constante en ambas direcciones: forward a través de fan in, backward a través de fan out. El compromiso es Var(w) igual a 2 sobre (fan in más fan out), dibujado como una normal con esa varianza o como una uniforme con límite la raíz cuadrada de 6 sobre la misma suma. Sostiene para sigmoid y tanh porque, con una inicialización bien escalada, sus entradas se sientan en la región casi lineal alrededor de cero.
 
 ### Kaiming
 
-ReLU sets every negative pre-activation to zero. On average half the units are off, so the variance that reaches the next layer is half of what the linear analysis predicts. He and colleagues doubled the weight variance to cancel that: Var(w) equal to 2 over fan in. Without the 2 the signal shrinks by about 0.5 per layer, and over 50 layers that is 0.5 to the 50, about 8.8 times 10 to the minus 16. GELU and Swish use the same rule. A framework's linear layer defaults to a Kaiming uniform draw, which is why shallow networks train with no thought given to it.
+ReLU pone en cero toda pre-activación negativa. En promedio la mitad de las unidades está apagada, así que la varianza que llega a la capa siguiente es la mitad de lo que predice el análisis lineal. Él y colegas duplicaron la varianza de los pesos para cancelar eso: Var(w) igual a 2 sobre fan in. Sin el 2 la señal se encoge en ~0.5 por capa, y a lo largo de 50 capas eso es 0.5 a la 50, cerca de 8.8 por 10 a la menos 16. GELU y Swish usan la misma regla. La capa lineal de un framework usa por defecto un draw Kaiming uniforme, que es por eso que las redes superficiales entrenan sin pensar en ello.
 
-### The check
+### La comprobación
 
-Push random inputs through the untrained network and log the mean activation magnitude at each layer. The lesson's experiment prints it at layers 1, 5, 10, 25 and 50: a standard normal explodes, a normal with standard deviation 0.01 vanishes, and both Xavier with sigmoid and Kaiming with ReLU hold near 1.0 through layer 50.
+Empuja inputs aleatorios a través de la red sin entrenar y registra la magnitud media de activación en cada capa. El experimento de la lección lo imprime en las capas 1, 5, 10, 25 y 50: una normal estándar explota, una normal con desviación estándar 0.01 se desvanece, y tanto Xavier con sigmoid como Kaiming con ReLU se sostienen cerca de 1.0 hasta la capa 50.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does zero initialization fail even though its variance stays constant? Expected: every neuron computes the same function and receives the same gradient, so the layer has one effective neuron; random weights break the symmetry.
-- **Level 3:** Which initialization goes with GELU? Expected: Kaiming, as for ReLU.
-- **Level 3:** How do you verify an initialization without training? Expected: push random data through the network and log the mean activation magnitude per layer; it should stay in a band such as 0.5 to 2.0 at every depth.
-- **Level 4:** Why do residual networks need a further scale beyond Kaiming? Expected: each residual addition adds variance, so the stream grows with the layer count; the GPT-2 scheme scales residual weights by 1 over the square root of 2N.
+- **Nivel 2:** ¿Por qué falla la inicialización en cero aunque su varianza se mantenga constante? Expected: cada neurona computa la misma función y recibe el mismo gradiente, así que la capa tiene una neurona efectiva; los pesos aleatorios rompen la simetría.
+- **Nivel 3:** ¿Qué inicialización va con GELU? Expected: Kaiming, igual que para ReLU.
+- **Nivel 3:** ¿Cómo verificas una inicialización sin entrenar? Expected: empuja datos aleatorios por la red y registra la magnitud media de activación por capa; debería permanecer en una banda como 0.5 a 2.0 en toda profundidad.
+- **Nivel 4:** ¿Por qué las redes residuales necesitan un scale adicional más allá de Kaiming? Expected: cada suma residual agrega varianza, así que el stream crece con el conteo de capas; el esquema de GPT-2 escala los pesos residuales por 1 sobre la raíz cuadrada de 2N.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Random is random, the scale does not matter if it is small." Too small vanishes and too large explodes; the lesson shows both, and the margin is thin at 50 layers.
-- "Xavier works for ReLU too, the difference is minor." Xavier under-estimates the variance ReLU needs by a factor of 2, and over 50 layers the signal falls to about 8.8 times 10 to the minus 16.
-- "Kaiming's 2 stands for the forward and backward passes." That 2 compensates for ReLU zeroing half the activations; Xavier's 2 is the one that balances the two passes.
+- "Lo aleatorio es aleatorio, el scale no importa si es pequeño." Demasiado pequeño se desvanece y demasiado grande explota; la lección muestra ambas, y el margen es fino a 50 capas.
+- "Xavier funciona para ReLU también, la diferencia es menor." Xavier subestima por un factor de 2 la varianza que ReLU necesita, y a lo largo de 50 capas la señal cae a cerca de 8.8 por 10 a la menos 16.
+- "El 2 de Kaiming representa los pases forward y backward." Ese 2 compensa que ReLU ponga en cero la mitad de las activaciones; el 2 de Xavier es el que equilibra los dos pases.
 
-## Taught in
+## Enseñado en
 
-The [weight initialization lesson](../../../phases/03-deep-learning-core/08-weight-initialization/) derives both formulas and runs the 50 layer experiment.
+La [lección de inicialización de pesos](../../../phases/03-deep-learning-core/08-weight-initialization/) deriva ambas fórmulas y corre el experimento de 50 capas.

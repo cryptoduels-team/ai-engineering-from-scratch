@@ -37,7 +37,7 @@ const ROWS = [
   {
     rpc: 'rpc GetTask(GetTaskRequest) returns (Task)',
     left: [code('POST /a2a/jsonrpc'), code('"jsonrpc": "2.0", "id": 3,'), bold('"method": "GetTask",'), code('"params": {"id": "d0c28826",'), code('"historyLength": 0}', { indent: 11 })],
-    right: [bold('GET /a2a/rest/tasks/bbfb9ea5'), code('?historyLength=0', { indent: 4 }), note('no body: the path and query carry the request')],
+    right: [bold('GET /a2a/rest/tasks/bbfb9ea5'), code('?historyLength=0', { indent: 4 }), note('sin body: la path y el query llevan la petición')],
     leftReply: [code('HTTP/1.1 200 OK'), code('"jsonrpc": "2.0", "id": 3,'), typed('"result": ', 'Task')],
     rightReply: [code('HTTP/1.1 200 OK'), code('Content-Type: application/a2a+json'), typed('body: ', 'Task')],
   },
@@ -58,8 +58,8 @@ function layout() {
 
 module.exports = figure('fig-two-json-bindings', {
   height: 436,
-  title: 'One operation in two JSON bindings',
-  desc: 'Two rows, SendMessage and GetTask, each headed by its gRPC rpc line from a2a.proto. In each row the left column shows the JSON-RPC request, a POST to /a2a/jsonrpc whose body names the method and carries the request message in params, and a reply whose result holds the response message. The right column shows HTTP+JSON, where the verb and path name the operation, the body or the path and query carry the request, and the reply body is the response message itself. The steps appear in capture order: each request, then its reply.',
+  title: 'Una operación en dos bindings JSON',
+  desc: 'Dos filas, SendMessage y GetTask, cada una encabezada por su línea rpc de gRPC tomada de a2a.proto. En cada fila la columna izquierda muestra la petición JSON-RPC, un POST a /a2a/jsonrpc cuyo body nombra el método y porta el mensaje de petición en params, y una réplica cuyo result porta el mensaje de respuesta. La columna derecha muestra HTTP+JSON, donde el verbo y la path nombran la operación, el body o la path y el query portan la petición, y el body de la réplica es el mensaje de respuesta en sí. Los pasos aparecen en orden de captura: cada petición, luego su réplica.',
 }, f => {
   const rows = layout();
   f.kicker(20, 18, 'A · JSON-RPC');

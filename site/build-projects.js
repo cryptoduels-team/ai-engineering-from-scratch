@@ -179,6 +179,26 @@ function buildData(options = {}) {
     for (const id of route.projects) ensure(readyIds.has(id), `learning-paths/${route.id}: ${id} is not a ready project`);
     return { id: route.id, title: route.title, projects: route.projects.slice() };
   });
+  // Native-Spanish fork: build-projects already emits EN titles from projects/*/project.json.
+  // Bake the ES metadata (i18n/es/site/projects.json) directly into the data so titles,
+  // taglines and level names render ES even before the runtime map is consulted.
+  const esMapPath = path.join(root, 'i18n', 'es', 'site', 'projects.json');
+  if (fs.existsSync(esMapPath)) {
+    const es = JSON.parse(fs.readFileSync(esMapPath, 'utf8'));
+    const esKeyOf = (project, field) => es[`proj:${project.id}:${field}`];
+    for (const project of projects.concat(planned)) {
+      const title = esKeyOf(project, 'title'); if (title) project.title = title;
+      const tagline = esKeyOf(project, 'tagline'); if (tagline) project.tagline = tagline;
+      const summary = esKeyOf(project, 'summary'); if (summary) project.summary = summary;
+    }
+    for (const level of LEVELS) {
+      const name = es[`level:${level.level}:name`]; if (name) level.name = name;
+      const summary = es[`level:${level.level}:summary`]; if (summary) level.summary = summary;
+    }
+    for (const role of roles) {
+      const title = es[`role:${role.id}:title`]; if (title) role.title = title;
+    }
+  }
   return { generated: new Date().toISOString().slice(0, 10), repo: 'https://github.com/rohitg00/ai-engineering-from-scratch', levels: LEVELS, projects, planned, roles };
 }
 
@@ -203,6 +223,22 @@ function main() {
   const data = buildData({ strict: process.argv.includes('--strict') });
   bundleContent(data, ROOT, __dirname);
   fs.writeFileSync(path.join(__dirname, 'projects-data.js'), `window.AIFS_PROJECTS = ${JSON.stringify(data, null, 2)};\n`);
+  // Spanish metadata map (title/tagline/summary per project; level and role names).
+  const esMapPath = path.join(__dirname, '..', 'i18n', 'es', 'site', 'projects.json');
+  if (fs.existsSync(esMapPath)) {
+    const esHtml = path.join(__dirname, 'projects.html');
+    let esHtmlSrc = fs.readFileSync(esHtml, 'utf8');
+    const esTag = `<script id="aifsProjectsEs" type="application/json">`;
+    const esReplace = esTag + JSON.stringify(JSON.parse(fs.readFileSync(esMapPath, 'utf8'))) + `</script>`;
+    if (esHtmlSrc.includes(esTag)) {
+      esHtmlSrc = esHtmlSrc.replace(
+        new RegExp(esTag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[\\s\\S]*?</script>'),
+        esReplace
+      );
+      fs.writeFileSync(esHtml, esHtmlSrc, 'utf8');
+      console.log(`projects.html: ES map injected (${Object.keys(JSON.parse(fs.readFileSync(esMapPath, 'utf8'))).length} keys)`);
+    }
+  }
   console.log(`projects-data.js: ${data.projects.length} ready, ${data.planned.length} planned`);
 }
 if (require.main === module) {

@@ -3,21 +3,21 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const rows = [
-  { does: 'SuspendActor when asked', detail: ['no idle timer: RUNNING in 60 of 60 samples'], add: 'the decision to suspend', how: ['kagent suspends after each turn'], hue: 'plum' },
-  { does: 'a fixed number of workers', detail: ['a full pool returns 503 after 5 s'], add: 'an autoscaler', how: ['on free worker slots, not on CPU use'], hue: 'grey' },
-  { does: 'CRASHED when a sandbox dies', detail: ['a process exit leaves the actor RUNNING'], add: 'a probe for dead processes', how: ['watch for the upstream connect error'], hue: 'grey' },
-  { does: 'one router and one Postgres', detail: ['one egress gateway, two ate-api-server'], add: 'failover', how: ['a database standby, more routers'], hue: 'grey' },
-  { does: 'a key pool and three commands', detail: ['add, activate, and remove a JWT key'], add: 'the rotation schedule', how: ['no component rotates the key'], hue: 'grey' },
-  { does: 'one ingress allowlist', detail: ['a listed client reaches every actor'], add: 'isolation between tenants', how: ['outside Substrate at v1.0.0'], hue: 'grey' },
+  { does: 'SuspendActor cuando se lo pides', detail: ['sin idle timer: RUNNING en 60 de 60 muestras'], add: 'la decisión de suspender', how: ['kagent suspende tras cada turno'], hue: 'plum' },
+  { does: 'un número fijo de workers', detail: ['un pool lleno regresa 503 tras 5 s'], add: 'un autoscaler', how: ['según slots de worker libres, no según CPU'], hue: 'grey' },
+  { does: 'CRASHED cuando una sandbox muere', detail: ['un exit de proceso deja al actor RUNNING'], add: 'una probe de procesos muertos', how: ['vigila el upstream connect error'], hue: 'grey' },
+  { does: 'un router y un Postgres', detail: ['un egress gateway, dos ate-api-server'], add: 'failover', how: ['un standby de database, más routers'], hue: 'grey' },
+  { does: 'un key pool y tres comandos', detail: ['añade, activa y elimina una key JWT'], add: 'el cron de rotación', how: ['ningún componente rota la key'], hue: 'grey' },
+  { does: 'un ingress allowlist', detail: ['un cliente listado llega a cada actor'], add: 'isolation entre tenants', how: ['fuera de Substrate en v1.0.0'], hue: 'grey' },
 ];
 
 module.exports = figure('fig-8-5', {
   height: 408,
-  title: 'Who does each job at v1.0.0',
-  desc: 'Six jobs in rows. On the left is what Substrate does at v1.0.0: it suspends on request, keeps a fixed number of workers, marks an actor crashed when its sandbox dies, runs one router and one database, offers key commands, and keeps one ingress allowlist. On the right is what the operator or the harness must add for each.',
+  title: 'Quién hace cada trabajo en v1.0.0',
+  desc: 'Seis trabajos en filas. A la izquierda está lo que Substrate hace en v1.0.0: suspende cuando se lo pides, mantiene un número fijo de workers, marca crashed un actor cuando su sandbox muere, corre un router y una database, ofrece comandos de key, y mantiene un ingress allowlist. A la derecha está lo que el operador o el harness deben añadir para cada uno.',
 }, f => {
-  f.kicker(20, 20, 'Substrate does');
-  f.kicker(340, 20, 'you add');
+  f.kicker(20, 20, 'Substrate hace');
+  f.kicker(340, 20, 'tú añades');
   rows.forEach((row, index) => {
     const y = 30 + index * 62;
     f.box({ x: 20, y, w: 290, h: 52, hue: 'blue', title: row.does, sub: row.detail });

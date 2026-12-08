@@ -16,47 +16,47 @@ related: [behavioral/riskiest-assumption-first, behavioral/prototype-became-prod
 updated: 2026-11-03
 ---
 
-Your team agrees to ship a minimum viable version of a new assistant. Three proposals are on the table: a polished interface on synthetic data, a working data pipeline with no interface, and a read-only replay over ten real incidents. Which one do you argue for, and how do you justify the choice?
+Tu equipo acuerda lanzar una versión mínima viable de un asistente nuevo. Hay tres propuestas sobre la mesa: una interfaz pulida sobre datos sintéticos, un pipeline de datos funcional sin interfaz, y un replay de solo lectura sobre diez incidentes reales. ¿Cuál defiendes y cómo justificas la elección?
 
-## Short answer
+## Respuesta corta
 
-I argue for the replay over real incidents. Small is useful only when the slice proves something that matters, so I first write the required proof set from the highest-risk open assumptions and reject any candidate that does not cover it. The polished page over fake data and the pipeline without users each remove the exact uncertainty the team needs to test.
+Defiendo el replay sobre incidentes reales. Pequeño solo es útil cuando el slice prueba algo que importa, así que primero escribo el conjunto de prueba requerido a partir de las suposiciones abiertas de mayor riesgo y rechazo cualquier candidata que no lo cubra. La página pulida sobre datos falsos y el pipeline sin usuarios eliminan cada una la incertidumbre exacta que el equipo necesita testear.
 
-## Full answer
+## Respuesta completa
 
-### Vertical means evidence end to end
+### Vertical significa evidencia de punta a punta
 
-A useful slice crosses the minimum real workflow needed to observe an outcome. It can be narrow in users, data, duration and capability. It must not be narrow by cutting out the uncertainty under test. The replay across ten real incidents tests service identification and operator trust at once. A polished page over fake data may test comprehension but not data feasibility. A production auto-remediator would test everything at once with unacceptable consequence.
+Un slice útil cruza el mínimo workflow real necesario para observar un resultado. Puede ser estrecho en usuarios, datos, duración y capacidad. No debe ser estrecho cortando la incertidumbre bajo test. El replay sobre diez incidentes reales testea identificación de servicio y confianza del operador a la vez. Una página pulida sobre datos falsos puede testear comprensión pero no factibilidad de datos. Un auto-remediador en producción testearía todo a la vez con consecuencia inaceptable.
 
-### Required proof comes before scoring
+### La prueba requerida viene antes del puntaje
 
-I take the highest-risk open assumptions and turn them into a proof set. A candidate is eligible only if it covers that set. Among eligible candidates I compare outcome value, uncertainty reduced, effort, consequence and reversibility. The eligibility gate matters more than the arithmetic. A cheaper candidate that proves one required assumption stays ineligible even with a high score.
+Tomo las suposiciones abiertas de mayor riesgo y las convierto en un conjunto de prueba. Una candidata es elegible solo si cubre ese conjunto. Entre las candidatas elegibles comparo valor del resultado, incertidumbre reducida, esfuerzo, consecuencia y reversibilidad. El gate de elegibilidad importa más que la aritmética. Una candidata más barata que prueba una suposición requerida sigue sin ser elegible incluso con puntaje alto.
 
-### False minimums I name in the room
+### Los mínimos falsos que nombro en la sala
 
-- The interface-only minimum removes the data and operational uncertainty.
-- The infrastructure-only minimum proves possibility without user value.
-- The happy-path minimum omits the exception that creates most of the risk.
-- The demo minimum produces a persuasive artifact but no repeatable measurement.
-- The platform minimum builds reusable machinery before one workflow has earned it.
+- El mínimo solo de interfaz elimina la incertidumbre de datos y operacional.
+- El mínimo solo de infraestructura prueba posibilidad sin valor de usuario.
+- El mínimo del happy path omite la excepción que crea la mayor parte del riesgo.
+- El mínimo de demo produce un artefacto persuasivo pero ninguna medición repetible.
+- El mínimo de plataforma construye maquinaria reutilizable antes de que un workflow se la haya ganado.
 
-### The stop rule
+### La regla de paro
 
-Before anyone builds, I write what happens if the slice fails: abandon the outcome, change the target user, test a different mechanism, collect better evidence, or narrow authority further. If every possible result leads to "keep building", the slice is not an experiment.
+Antes de que alguien construya, escribo qué pasa si el slice falla: abandonar el resultado, cambiar el usuario objetivo, testear un mecanismo diferente, recolectar mejor evidencia, o estrechar más la autoridad. Si todo resultado posible lleva a "seguir construyendo", el slice no es un experimento.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** The replay fails. Name two valid next moves. Expected: change the target user or situation, or test a different mechanism; both were written in the stop rule before the build.
-- **Level 2:** Why does a replay beat a live pilot here? Expected: it produces reversible evidence about trust and identification without exposing real users to a system nobody has measured.
-- **Level 3:** A reusable component would speed up all three proposals. When does it get built? Expected: after the slice has produced decisive evidence; building platform machinery first is the platform minimum.
-- **Level 3:** How do you keep the replay from becoming a demo? Expected: a repeatable measurement with a threshold decided in advance, not a persuasive walkthrough.
+- **Nivel 2:** El replay falla. Nombra dos movimientos siguientes válidos. Expected: cambiar el usuario objetivo o la situación, o testear un mecanismo diferente; ambos se escribieron en la regla de paro antes del build.
+- **Nivel 2:** ¿Por qué aquí un replay le gana a un piloto en vivo? Expected: produce evidencia reversible sobre confianza e identificación sin exponer usuarios reales a un sistema que nadie ha medido.
+- **Nivel 3:** Un componente reutilizable aceleraría las tres propuestas. ¿Cuándo se construye? Expected: después de que el slice haya producido evidencia decisiva; construir maquinaria de plataforma primero es el mínimo de plataforma.
+- **Nivel 3:** ¿Cómo evitas que el replay se convierta en una demo? Expected: una medición repetible con un umbral decidido de antemano, no un walkthrough persuasivo.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The smallest build is the one with the fewest features." Smallness is measured by the evidence gained, not by the feature count.
-- "Build the interface first so stakeholders can see progress." A persuasive artifact without a measurement is the demo minimum.
-- "If the slice fails we iterate." Without a written stop rule, every result leads to more building and nothing was tested.
+- "El build más pequeño es el que tiene menos features." La pequeñez se mide por la evidencia obtenida, no por el conteo de features.
+- "Construye la interfaz primero para que los stakeholders vean progreso." Un artefacto persuasivo sin medición es el mínimo de demo.
+- "Si el slice falla iteramos." Sin una regla de paro escrita, todo resultado lleva a más construcción y nada fue testeado.
 
-## Taught in
+## Enseñado en
 
-The [smallest slice lesson](../../../phases/14-agent-engineering/50-choose-the-smallest-testable-slice/) gives the required proof gate, the false minimums and the stop rule.
+La [lección del slice más pequeño](../../../phases/14-agent-engineering/50-choose-the-smallest-testable-slice/) da el gate de prueba requerida, los mínimos falsos y la regla de paro.

@@ -1,8 +1,8 @@
-title: the other engine: the engine core fails, and the three packages behind it
+title: el otro motor: el engine core falla, y los tres paquetes detrás
 source: manuals/vllm-101/capture/gpu/incidents/l4-vllm-flashinfer-jit.txt
 lines: 5-8
 lang: text
-note: Read the versions of the kernel library, the headers and the compiler, which come from three different packages.
+note: Lee las versiones de la librería de kernels, los headers y el compilador, que vienen de tres paquetes distintos.
 ---
 RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
 flashinfer_python-0.7.0.post1.dist-info

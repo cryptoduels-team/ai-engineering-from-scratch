@@ -16,46 +16,46 @@ related: [production-mlops/read-this-span, production-mlops/renamed-token-attrib
 updated: 2026-11-03
 ---
 
-Your trace backend can store the full prompt and completion on every model span. The support team wants it on, because they debug tickets from traces. The security team wants it off. What do you decide, and how do you still give support what they need?
+Tu backend de traces puede almacenar el prompt completo y la completión en cada span de modelo. El equipo de soporte lo quiere activado, porque debuguean tickets desde los traces. El equipo de seguridad lo quiere desactivado. ¿Qué decides, y cómo le das aun así a soporte lo que necesita?
 
-## Short answer
+## Respuesta corta
 
-Keep content capture off, which is the default the conventions recommend. Store prompts and completions in your own store, with access control and a retention period, and record a reference id on the span. Support follows the id from the trace to the content, and the trace backend never holds customer data.
+Mantén el content capture apagado, que es el default que recomiendan las convenciones. Almacena prompts y completiones en tu propio store, con control de acceso y un período de retención, y registra un reference id en el span. Soporte sigue el id desde el trace hasta el contenido, y el backend de traces nunca sostiene datos del cliente.
 
-## Full answer
+## Respuesta completa
 
-### What the default is
+### Cuál es el default
 
-By default a span carries timing and metrics, not prompts or completions. Content capture is opt-in through the stability opt-in variable and separate content variables. When it is on, the content lands in `gen_ai.input.messages`, `gen_ai.output.messages` and `gen_ai.system_instructions`, or in the content events on the span.
+Por default un span lleva timing y métricas, no prompts ni completiones. El content capture es opt-in a través de la variable de stability opt-in y variables de contenido separadas. Cuando está activado, el contenido aterriza en `gen_ai.input.messages`, `gen_ai.output.messages` y `gen_ai.system_instructions`, o en los content events del span.
 
-### What goes wrong when it is on
+### Qué sale mal cuando está activado
 
-Prompts carry personal data, secrets and customer documents. Operators read traces, and the trace backend sets its own retention. The conventions lesson lists "capturing full prompts in spans" as the first way the pattern fails. A trace backend is also an attractive target, because it holds everything in one place.
+Los prompts llevan datos personales, secretos y documentos de clientes. Los operadores leen traces, y el backend de traces fija su propia retención. La lección de convenciones lista "capturar prompts completos en spans" como la primera manera en que el patrón falla. Un backend de traces también es un objetivo atractivo, porque sostiene todo en un solo lugar.
 
-### The pattern that works
+### El patrón que funciona
 
-Store the content outside the trace: in your log store or object store, under your own access control, audit log and retention. Put a reference id on the span. The lesson calls this the external-reference pattern, and it is also the defense against content poisoning, because the poisoned text never enters the telemetry store.
+Almacena el contenido fuera del trace: en tu log store u object store, bajo tu propio control de acceso, audit log y retención. Pon un reference id en el span. La lección llama a esto el patrón de referencia externa, y también es la defensa contra el content poisoning, porque el texto envenenado nunca entra al store de telemetría.
 
-### What support gets
+### Qué recibe soporte
 
-The same debugging path with one extra step: trace, span, reference id, content store. The store can redact known patterns on write and log every read. Most tickets do not need the content at all, because the span already shows the model, the tokens, the latency, the tool calls and the status.
+El mismo path de debugging con un paso extra: trace, span, reference id, content store. El store puede redactar patrones conocidos al escribir y loguear cada lectura. La mayoría de los tickets no necesita el contenido en absoluto, porque el span ya muestra el modelo, los tokens, la latencia, los tool calls y el status.
 
-### What you give up
+### Qué sacrificas
 
-A one-click view of the prompt inside the trace UI. That is the price, and it is small next to a trace backend full of customer data.
+Una vista de un clic del prompt dentro de la UI de traces. Ese es el precio, y es pequeño comparado con un backend de traces lleno de datos de clientes.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Which spans may carry raw content when capture is on? Expected: none in production. Keep one rule, references only, so nobody has to decide per span.
-- **Level 3:** A developer turns capture on in staging for a day. What is the risk? Expected: staging often replays production prompts, and the backend keeps them for its retention period. Use synthetic prompts or scrub before export.
-- **Level 3:** How do you keep the content store from becoming the same leak? Expected: access by role, an audit log of reads, a retention period, and redaction of known patterns before the write.
+- **Nivel 2:** ¿Qué spans pueden llevar contenido crudo cuando el capture está activado? Esperado: ninguno en producción. Mantén una regla, solo referencias, para que nadie tenga que decidir por span.
+- **Nivel 3:** Un desarrollador activa el capture en staging por un día. ¿Cuál es el riesgo? Esperado: staging a menudo replaya prompts de producción, y el backend los conserva por su período de retención. Usa prompts sintéticos o limpia antes del export.
+- **Nivel 3:** ¿Cómo evitas que el content store se vuelva la misma fuga? Esperado: acceso por rol, un audit log de lecturas, un período de retención, y redacción de patrones conocidos antes de la escritura.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Turn it on, the trace backend is internal." Internal operators read traces, and the backend's retention is not your policy.
-- "Store a hash of the prompt on the span." A hash shows a repeat but gives support nothing to read. A reference id into a controlled store does both.
-- "Keep the content on the span and strip personal data with a regex." Patterns miss, and the span is still the wrong store with the wrong retention.
+- "Activarlo, el backend de traces es interno." Los operadores internos leen traces, y la retención del backend no es tu política.
+- "Guarda un hash del prompt en el span." Un hash muestra repetición pero no le da nada que leer a soporte. Un reference id hacia un store controlado hace ambas.
+- "Mantén el contenido en el span y quita los datos personales con una regex." Los patrones fallan, y el span sigue siendo el store equivocado con la retención equivocada.
 
-## Taught in
+## Enseñado en
 
-The [conventions lesson](../../../phases/14-agent-engineering/23-otel-genai-conventions/) sets the opt-in rule and the pattern of storing content outside the span, and the [OpenTelemetry GenAI lesson](../../../phases/13-tools-and-protocols/20-opentelemetry-genai/) names the content events.
+La [lección de convenciones](../../../phases/14-agent-engineering/23-otel-genai-conventions/) fija la regla de opt-in y el patrón de almacenar contenido fuera del span, y la [lección de OpenTelemetry GenAI](../../../phases/13-tools-and-protocols/20-opentelemetry-genai/) nombra los content events.

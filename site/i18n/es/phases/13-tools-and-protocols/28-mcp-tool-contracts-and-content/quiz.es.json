@@ -1,0 +1,78 @@
+{
+  "lesson": "28-mcp-tool-contracts-and-content",
+  "title": "MCP Tool Contracts and Content",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Una herramienta publica un outputSchema con type array. ¿Qué valor de structuredContent es válido?",
+      "options": [
+        "Cualquier valor JSON porque outputSchema es solo documentación",
+        "Solo un objeto porque los resultados estructurados de MCP son exclusivamente objetos",
+        "Un array cuyos elementos satisfacen el schema publicado",
+        "Un bloque de texto sin structuredContent"
+      ],
+      "correct": 2,
+      "explanation": "structuredContent puede ser cualquier valor JSON, incluido un array, pero debe ajustarse a outputSchema cuando la herramienta publica uno."
+    },
+    {
+      "stage": "check",
+      "question": "Un resultado de tools/list contiene nextCursor como una cadena vacía. ¿Qué debe hacer el cliente?",
+      "options": [
+        "Tratar la cadena vacía como el final de la paginación",
+        "Enviar otra solicitud de list con exactamente el cursor de cadena vacía",
+        "Reemplazarlo por el cursor cero",
+        "Decodificarlo para descubrir el número de la página siguiente"
+      ],
+      "correct": 1,
+      "explanation": "Los valores de cursor son opacos. Una cadena vacía es un cursor válido no nulo y debe enviarse de vuelta exactamente igual."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué parámetro debe ser rechazado por una política de despliegue estricta cuando está marcado con x-mcp-header?",
+      "options": [
+        "Un campo token de tipo cadena reflejado como Token",
+        "Un campo shard de tipo entero reflejado como Shard",
+        "Un campo region de tipo cadena reflejado como Region",
+        "Un campo dry_run de tipo booleano reflejado como Dry-Run"
+      ],
+      "correct": 0,
+      "explanation": "El protocolo desaconseja reflejar valores sensibles. Una política estricta de admisión del cliente debe rechazar los campos token, password, secret, credential y de PII."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la diferencia principal entre un bloque resource_link y un bloque de recurso incrustado?",
+      "options": [
+        "Un resource link apunta a datos que se obtienen más tarde, mientras que un recurso incrustado incluye los datos de inmediato",
+        "Un resource link se autoriza automáticamente para siempre",
+        "Un recurso incrustado también debe aparecer en resources/list",
+        "Solo los resource links pueden incluir un URI"
+      ],
+      "correct": 0,
+      "explanation": "Un enlace pospone la obtención de los datos y necesita autorización cuando se accede a él. Un recurso incrustado coloca los datos en el resultado actual."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo debe manejar un cliente un descriptor de herramienta malformado en una página de tools/list?",
+      "options": [
+        "Rechazar esa herramienta mientras continúa evaluando las herramientas no relacionadas",
+        "Reparar el descriptor de forma silenciosa",
+        "Exponerlo pero añadir una advertencia al prompt del modelo",
+        "Tratar cada ejecución de herramienta como una notificación JSON-RPC"
+      ],
+      "correct": 0,
+      "explanation": "La admisión de descriptores se realiza por herramienta. Una definición malformada debe excluirse sin que las herramientas válidas dejen de estar disponibles."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué fallo corresponde a un error JSON-RPC en lugar de a un resultado de herramienta con isError true?",
+      "options": [
+        "Una fuente de informes no está disponible temporalmente",
+        "Una API downstream devuelve un error accionable específico de la herramienta",
+        "Una regla de negocio rechaza una fecha solicitada",
+        "El nombre de herramienta solicitado no existe"
+      ],
+      "correct": 3,
+      "explanation": "Una herramienta desconocida impide el despacho a nivel de protocolo y corresponde a un error JSON-RPC. Los fallos de ejecución sobre los que un modelo puede actuar usan isError true."
+    }
+  ]
+}

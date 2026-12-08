@@ -16,46 +16,46 @@ related: [evaluation/pick-the-eval-method]
 updated: 2026-11-03
 ---
 
-You wrote a rubric, and a judge model now scores faithfulness for your retrieval system. The dashboard shows a high mean, and the team wants to use it as the release gate from Monday. What has to happen before this number can block or approve a release?
+Escribiste una rúbrica, y un modelo judge ahora puntúa la fidelidad de tu sistema de recuperación. El dashboard muestra una media alta, y el equipo lo quiere usar como la puerta de release desde el lunes. ¿Qué tiene que pasar antes de que este número pueda bloquear o aprobar un release?
 
-## Short answer
+## Respuesta corta
 
-Calibrate the judge against people first. Hand label about 100 cases, score them with the judge, and compute the Spearman correlation between the two rankings. Below 0.7 the rubric needs work and the number is noise. Then freeze the judge model and version, and read the bottom scores as well as the mean.
+Calibra el judge contra personas primero. Etiqueta a mano unos 100 casos, puntúalos con el judge, y computa la correlación de Spearman entre los dos rankings. Bajo 0.7 la rúbrica necesita trabajo y el número es ruido. Luego congela el modelo del judge y su versión, y lee los scores bajos tanto como la media.
 
-## Full answer
+## Respuesta completa
 
-### Why a raw judge score lies
+### Por qué un score crudo de judge miente
 
-A judge fails in three silent ways. It carries biases: it prefers longer answers, answers from its own model family and answers that match the prompt style. It can return bad JSON, which becomes a missing score that drops out of the aggregate and raises the mean. It drifts: a new judge version changes every metric at once.
+Un judge falla de tres maneras silenciosas. Carga sesgos: prefiere respuestas más largas, respuestas de su propia familia de modelos y respuestas que coinciden con el estilo del prompt. Puede retornar JSON malo, que se vuelve un score faltante que sale del agregado y sube la media. Deriva: una versión nueva de judge cambia toda métrica a la vez.
 
-### The calibration run
+### El run de calibración
 
-1. Label at least 50 cases by hand; the lesson uses 100. Cover the bottom of the distribution, not only easy cases.
-2. Score the same cases with the judge.
-3. Plot judge against human and compute the Spearman rank correlation.
-4. A correlation below 0.7 means the rubric needs work. A judge at 0.3 is noise.
+1. Etiqueta al menos 50 casos a mano; la lección usa 100. Cubre el fondo de la distribución, no solo casos fáciles.
+2. Puntúa los mismos casos con el judge.
+3. Grafica el judge contra el humano y computa la correlación de rangos de Spearman.
+4. Una correlación bajo 0.7 significa que la rúbrica necesita trabajo. Un judge en 0.3 es ruido.
 
-Use a judge from a different model family than the generator. A model that grades its own family inflates the score by about 10 to 20 percent.
+Usa un judge de una familia de modelos distinta a la del generador. Un modelo que califica a su propia familia infla el score en ~10 a 20 por ciento.
 
-### After the run
+### Después del run
 
-- Freeze the judge model and version. When you upgrade, run the old and the new judge on the same baseline before you compare anything.
-- Inspect the bottom quantile. A mean of 0.85 can hide a 5 percent slice of catastrophic failures.
-- Version the eval set and tag it with every change, so that a score this month means the same as a score last month.
+- Congela el modelo del judge y su versión. Cuando actualices, corre el judge viejo y el nuevo sobre el mismo baseline antes de comparar nada.
+- Inspecciona el cuantil bajo. Una media de 0.85 puede esconder un 5 por ciento de fallas catastróficas.
+- Versiona el eval set y etiquétalo con cada cambio, para que un score de este mes signifique lo mismo que uno del mes pasado.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why Spearman and not the mean difference between judge and human scores? Expected: Spearman compares rankings, so a judge that is harsh but orders the cases the same way still passes.
-- **Level 2:** What is the smallest hand labeled set the lesson accepts? Expected: it refuses a judge tested on fewer than 50 human labeled examples.
-- **Level 3:** The judge is the same model that writes the answers. What will the calibration run probably show? Expected: inflated scores by about 10 to 20 percent; switch the judge to another model family.
-- **Level 3:** The correlation passes, but the bottom decile holds confident wrong scores. Do you ship? Expected: no; the mean correlation can hide catastrophic failures, so inspect the lowest 10 percent before the number gates anything.
+- **Nivel 2:** ¿Por qué Spearman y no la diferencia media entre scores de judge y humanos? Expected: Spearman compara rankings, así que un judge que es duro pero ordena los casos de la misma manera aún pasa.
+- **Nivel 2:** ¿Cuál es el set etiquetado a mano más pequeño que acepta la lección? Expected: rechaza un judge testeado con menos de 50 ejemplos etiquetados por humanos.
+- **Nivel 3:** El judge es el mismo modelo que escribe las respuestas. ¿Qué mostrará probablemente el run de calibración? Expected: scores inflados en ~10 a 20 por ciento; cambia el judge a otra familia de modelos.
+- **Nivel 3:** La correlación pasa, pero el decil bajo sostiene scores seguros equivocados. ¿Lanzas? Expected: no; la correlación de la media puede esconder fallas catastróficas, así que inspecciona el 10 por ciento más bajo antes de que el número gatee algo.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The rubric is clear, so the judge is right." Length and family biases survive a clear rubric; only a correlation against human labels shows their size.
-- "It agrees with our old metric, so it is calibrated." The old metric may share the bias; calibrate against people.
-- "Calibrate once and keep upgrading the judge." Each judge version changes every score; freeze the version or rerun the baseline in parallel.
+- "La rúbrica es clara, así que el judge está bien." Los sesgos de longitud y familia sobreviven una rúbrica clara; solo una correlación contra etiquetas humanas muestra su tamaño.
+- "Coincide con nuestra métrica vieja, así que está calibrado." La métrica vieja puede compartir el sesgo; calibra contra personas.
+- "Calíbralo una vez y sigue actualizando el judge." Cada versión de judge cambia cada score; congela la versión o re-corre el baseline en paralelo.
 
-## Taught in
+## Enseñado en
 
-The [LLM evaluation frameworks lesson](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) gives the calibration recipe and the three silent failures of a judge.
+La [lección de frameworks de evaluación de LLMs](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) da la receta de calibración y las tres fallas silenciosas de un judge.

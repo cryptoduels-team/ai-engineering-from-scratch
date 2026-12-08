@@ -1,0 +1,78 @@
+{
+  "lesson": "08-messages-api-and-application-lifecycle",
+  "title": "La Messages API es una máquina de estados",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Quién posee el historial de la conversación cuando una aplicación realiza llamadas sucesivas a la Messages API?",
+      "options": [
+        "El proveedor, que lleva automáticamente las peticiones de Messages anteriores a la siguiente llamada",
+        "La caché de prompt, que restaura el historial omitido cuando los prefijos coinciden",
+        "La herramienta más reciente, que devuelve tanto su resultado como el estado completo de la conversación",
+        "La aplicación cliente, que selecciona, almacena y reenvía los mensajes requeridos"
+      ],
+      "correct": 3,
+      "explanation": "La Messages API es stateless. El cliente elige, almacena y reenvía el historial de mensajes requerido para cada transición."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debe aparecer antes de un tool_result de rol usuario en la siguiente solicitud?",
+      "options": [
+        "El mensaje de asistente conservado que contiene el bloque tool_use que coincide",
+        "Un mensaje de usuario que contiene solo el ID del tool_result y la salida, sin bloques de contenido previos",
+        "Los bloques de texto de asistente anteriores, con el bloque tool_use quitado tras la ejecución",
+        "Un nuevo resumen de asistente de la llamada a la herramienta solicitada"
+      ],
+      "correct": 0,
+      "explanation": "El bloque tool_use de asistente establece la solicitud. El tool_result siguiente debe referenciar su ID y conservar el orden del protocolo."
+    },
+    {
+      "stage": "check",
+      "question": "Una respuesta parece completa pero tiene stop_reason max_tokens. ¿Cuál es la interpretación más segura?",
+      "options": [
+        "La respuesta es completa si su bloque de contenido final se parsea y termina en un límite de oración",
+        "La salida puede estar incompleta y necesita recuperación o escalamiento explícitos",
+        "El cliente debería reenviar solo el último párrafo y pedir al modelo que continúe desde ahí",
+        "Tratar la puntuación como evidencia de que la respuesta terminó deliberadamente"
+      ],
+      "correct": 1,
+      "explanation": "Los metadatos de control superan a las impresiones visuales. max_tokens significa que la generación alcanzó el límite configurado, así que la salida no puede darse por completa."
+    },
+    {
+      "stage": "check",
+      "question": "Un SDK soportado está disponible para 50.000 clasificaciones independientes que pueden terminar más tarde. ¿Qué patrón de acceso encaja mejor?",
+      "options": [
+        "REST bruto más un bucle de herramientas que programa recursivamente cada registro",
+        "Una solicitud sincrónica de SDK que contiene la colección completa en una conversación",
+        "Message Batches del SDK con IDs personalizados estables y reconciliación asíncrona",
+        "Streaming del SDK para que cada clasificación se confirme desde su primer delta de texto"
+      ],
+      "correct": 2,
+      "explanation": "El SDK soportado reduce la infraestructura de transporte, mientras que Message Batches encaja con trabajo independiente cuyos resultados pueden llegar más tarde. La elección del cliente y el patrón de finalización son decisiones separadas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué debe un consumidor de streaming esperar a un evento terminal antes de confirmar un resultado estructurado?",
+      "options": [
+        "Un stop de bloque de contenido demuestra que el mensaje y el transporte completaron con éxito",
+        "Un streaming sin herramientas puede confirmarse tras su primer objeto JSON completo",
+        "Un prefijo válido puede confirmarse si los campos opcionales faltantes tienen valores por defecto en el esquema",
+        "Los deltas parciales pueden estar incompletos y la conexión aún puede fallar"
+      ],
+      "correct": 3,
+      "explanation": "Un streaming parcial es provisional. El cliente debe saber que el mensaje se completó antes de parsear un contrato final o disparar cambios de estado aguas abajo."
+    },
+    {
+      "stage": "post",
+      "question": "Un usuario facilita un file_id de la Files API que existe en el espacio de trabajo de la aplicación. ¿Qué debe ocurrir antes de incluirlo en un Message?",
+      "options": [
+        "Vincularlo al inquilino autenticado y a un registro de activos propiedad de la aplicación con política de retención",
+        "Recuperarlo porque la existencia en el espacio de trabajo demuestra que el inquilino actual es propietario",
+        "Copiarlo en el system prompt para que Claude decida si la referencia está autorizada",
+        "Convertirlo en base64 inline porque el contenido inline no tiene requisitos de límite de datos"
+      ],
+      "correct": 0,
+      "explanation": "El alcance del espacio de trabajo es más amplio que la autorización del inquilino. La aplicación debe mantener la lista de activos permitidos, vincular propiedad y sensibilidad, y forzar la eliminación de forma independiente del ID opaco."
+    }
+  ]
+}

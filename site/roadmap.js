@@ -29,10 +29,10 @@
   ];
 
   var STAGES = [
-    { id: 'foundations', number: '01', name: 'Foundations', startTier: 0, endTier: 3, focusPhase: 0 },
-    { id: 'model-disciplines', number: '02', name: 'Model disciplines', startTier: 4, endTier: 6, focusPhase: 7 },
-    { id: 'engineering-systems', number: '03', name: 'Engineering systems', startTier: 7, endTier: 11, focusPhase: 11 },
-    { id: 'capstone-proof', number: '04', name: 'Capstone proof', startTier: 12, endTier: 12, focusPhase: 19 }
+    { id: 'foundations', number: '01', name: 'Fundamentos', startTier: 0, endTier: 3, focusPhase: 0 },
+    { id: 'model-disciplines', number: '02', name: 'Disciplinas de modelos', startTier: 4, endTier: 6, focusPhase: 7 },
+    { id: 'engineering-systems', number: '03', name: 'Sistemas de ingeniería', startTier: 7, endTier: 11, focusPhase: 11 },
+    { id: 'capstone-proof', number: '04', name: 'Proyecto final', startTier: 12, endTier: 12, focusPhase: 19 }
   ];
 
   var NODE_W = 210;
@@ -1021,7 +1021,7 @@
     updateInspector(
       '<span class="roadmap-inspector-eyebrow">Route inspector</span>' +
       '<h2>Choose a phase</h2>' +
-      '<p class="roadmap-inspector-copy">Select a node to illuminate the exact route into it, every phase it unlocks, and the best lesson to continue from your local progress.</p>' +
+      '<p class="roadmap-inspector-copy">Selecciona un nodo para iluminar la ruta exacta hacia él, cada fase que abre y la mejor lección por donde continuar según tu progreso local.</p>' +
       recommendationHtml,
       !!animate
     );

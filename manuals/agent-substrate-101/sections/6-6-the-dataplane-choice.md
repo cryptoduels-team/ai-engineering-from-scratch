@@ -1,98 +1,98 @@
-# The dataplane choice: Envoy or agentgateway
+# La elección de dataplane: Envoy o agentgateway
 
-> agentgateway does the work of the Envoy dataplane in 38 MB and two containers, but it holds the interception CA key in the process that actors talk to.
+> agentgateway hace el trabajo del dataplane Envoy en 38 MB y dos contenedores, pero guarda la llave de la CA de interceptación en el proceso que habla con los actores.
 
-The installer has a flag, `--atenet-dataplane`, with two values and no advice. If you install kagent, the choice is already made for you: it runs agentgateway. Either way you now operate one of two proxies. They do not behave the same when a request is refused or a rule is removed.
+El instalador tiene un flag, `--atenet-dataplane`, con dos valores y ningún consejo. Si instalas kagent, la elección ya está hecha por ti: ejecuta agentgateway. De cualquier forma ahora operas uno de dos proxies. No se comportan igual cuando una petición se rechaza o una regla se remueve.
 
-When you finish this section, you can choose a dataplane for a cluster and give the reason. You can also say what happens to an open connection after you remove its rule.
+Al terminar esta sección puedes elegir un dataplane para un cluster y dar la razón. También puedes decir qué pasa con una conexión abierta después de remover su regla.
 
-## One flag changes both gateways
+## Un flag cambia ambos gateways
 
-**Dataplane:** the proxy software inside the pods `atenet-router` and `atenet-egress`. The flag `--atenet-dataplane` takes `envoy`, the default, or `agentgateway`. One value applies to both pods.
+**Dataplane:** el software proxy dentro de los pods `atenet-router` y `atenet-egress`. El flag `--atenet-dataplane` toma `envoy`, el por defecto, o `agentgateway`. Un valor aplica a ambos pods.
 
-The Substrate API does not change with the flag. Actors, policies, and `kubectl ate` work the same. What changes is the code that enforces a policy.
+La API de Substrate no cambia con el flag. Actors, políticas, y `kubectl ate` funcionan igual. Lo que cambia es el código que aplica una política.
 
-On the Envoy dataplane, two pieces of Substrate code decide. A Substrate process beside Envoy authenticates the actor, decides each HTTP request, and supplies the rules. A Substrate module that Envoy loads into its own process decides TLS connections by server name. On the agentgateway dataplane, policy code inside agentgateway v1.7.0 makes it {{code}}. Two implementations of one policy explain every difference in this section.
+En el dataplane Envoy, dos piezas de código de Substrate deciden. Un proceso de Substrate junto a Envoy autentica al actor, decide cada petición HTTP, y provee las reglas. Un módulo de Substrate que Envoy carga en su propio proceso decide las conexiones TLS por nombre de servidor. En el dataplane agentgateway, código de política dentro de agentgateway v1.7.0 lo hace {{code}}. Dos implementaciones de una política explican cada diferencia de esta sección.
 
-You can switch a running cluster. Run `deploy ate-system` again with the same flags and the new value.
+Puedes cambiar un cluster en ejecución. Corre `deploy ate-system` de nuevo con los mismos flags y el nuevo valor.
 
-**We measured** the switch from Envoy to agentgateway once, on a second x86 server guest (16 vCPU, 23 GB). The command took 32 s and exited with 0. Two running actors stayed in `ACTOR_STATE_RUNNING` on their workers through the switch. We did not send requests during those 32 seconds, so we cannot say how many would fail.
+**Medimos** el cambio de Envoy a agentgateway una vez, en un segundo guest de servidor x86 (16 vCPU, 23 GB). El comando tomó 32 s y salió con 0. Dos actores en ejecución se quedaron en `ACTOR_STATE_RUNNING` en sus workers a través del cambio. No enviamos peticiones durante esos 32 segundos, así que no podemos decir cuántas fallarían.
 
-## The full comparison
+## La comparación completa
 
-We captured the same inventory and ran the same probes on each dataplane, on one cluster.
+Capturamos el mismo inventario y ejecutamos las mismas sondas en cada dataplane, en un cluster.
 
-| | Envoy dataplane | agentgateway dataplane |
+| | dataplane Envoy | dataplane agentgateway |
 |---|---|---|
-| Containers in `atenet-router` | `atenet-router`, `envoy` | `agentgateway` |
-| Containers in `atenet-egress` | `envoy`, `ext-proc`, `sdsmint` | `agentgateway` |
-| Router listeners | 8443, 8444 | 8443, 8444 |
-| Router Service ports | 443, 8444 | 443, 8444, 80, 8081, 15020 |
-| Caller with no client certificate | connection cut | TLS alert `certificate required` |
-| Caller with an identity not on the list | TLS alert `certificate unknown` | connection reset |
-| Caller with the allowed identity | `200` on 443 and through 8444 | `200` on 443 and through 8444 |
-| Unknown actor, or no routing header | `404`, with the reason in the body | `404`, `ingress failed` |
-| HTTP from an actor with no policy | connection reset | `403`, `actor egress policy denied` |
-| HTTP to a host outside the policy | `403`, `egress denied` | `403`, `actor egress policy denied` |
-| Minted certificate | 20 minutes, empty subject | year 1975 to 4096, chain has the CA |
-| Interception CA private key | in `sdsmint` only | in the `agentgateway` container |
-| Container `securityContext` | drops all capabilities | not set |
-| Egress log level | default | `RUST_LOG=debug` |
-| Egress log lines after the same test script | 1,369 | 6,477 |
-| Idle memory, router and egress | about 91 MB in 5 containers | about 38 MB in 2 containers |
-| New request after a rule is removed | refused after 3 to 6 s | refused within 1 to 2 s |
+| Contenedores en `atenet-router` | `atenet-router`, `envoy` | `agentgateway` |
+| Contenedores en `atenet-egress` | `envoy`, `ext-proc`, `sdsmint` | `agentgateway` |
+| Listeners del router | 8443, 8444 | 8443, 8444 |
+| Puertos del Service del router | 443, 8444 | 443, 8444, 80, 8081, 15020 |
+| Llamador sin certificado de cliente | conexión cortada | TLS alert `certificate required` |
+| Llamador con una identidad que no está en la lista | TLS alert `certificate unknown` | conexión reseteada |
+| Llamador con la identidad permitida | `200` en 443 y a través de 8444 | `200` en 443 y a través de 8444 |
+| Actor desconocido, o sin header de routing | `404`, con la razón en el body | `404`, `ingress failed` |
+| HTTP desde un actor sin política | conexión reseteada | `403`, `actor egress policy denied` |
+| HTTP a un host fuera de la política | `403`, `egress denied` | `403`, `actor egress policy denied` |
+| Certificado emitido | 20 minutos, sujeto vacío | año 1975 a 4096, la cadena tiene la CA |
+| Llave privada de la CA de interceptación | solo en `sdsmint` | en el contenedor `agentgateway` |
+| `securityContext` del contenedor | suelta todas las capabilities | sin fijar |
+| Nivel de log de egress | por defecto | `RUST_LOG=debug` |
+| Líneas de log de egress después del mismo script de prueba | 1,369 | 6,477 |
+| Memoria inactiva, router y egress | unos 91 MB en 5 contenedores | unos 38 MB en 2 contenedores |
+| Petición nueva después de remover una regla | rechazada después de 3 a 6 s | rechazada dentro de 1 a 2 s |
 
 ```figure
 id: fig-6-6
 kind: chart
-title: idle memory of each dataplane, container by container
-claim: The Envoy dataplane spreads its work over five containers and 91 MB, and agentgateway uses two containers and 38 MB with the CA key inside one.
-caption: Each bar is one dataplane, each box is one container, and each bracket is one pod. The width of a box is the idle memory of that container in MB, from one sample soon after start. The heavy outline marks the container that holds the CA key. From capture/lab/G-dataplane/envoy/13-crictl-stats-atenet.txt and capture/lab/G-dataplane/agentgateway/13-crictl-stats-atenet.txt.
+title: memoria inactiva de cada dataplane, contenedor por contenedor
+claim: El dataplane Envoy reparte su trabajo en cinco contenedores y 91 MB, y agentgateway usa dos contenedores y 38 MB, con la llave de la CA dentro.
+caption: Cada barra es un dataplane, cada caja es un contenedor, y cada corchete es un pod. El ancho de una caja es la memoria inactiva de ese contenedor en MB, de una muestra poco después del inicio. El contorno pesado marca el contenedor que guarda la llave de la CA. De capture/lab/G-dataplane/envoy/13-crictl-stats-atenet.txt y capture/lab/G-dataplane/agentgateway/13-crictl-stats-atenet.txt.
 ```
 
-**We measured** idle memory with one sample for each container, soon after start, on a second x86 server guest (16 vCPU, 23 GB). The five Envoy dataplane containers held 25.6, 21.6, 22.8, 12.0, and 8.9 MB. The two agentgateway containers held 19.9 and 17.8 MB. In bursts of up to 300 resumes, the Envoy process of the router used 0.12 to 0.19 cores on average. It did not set the rate, as [section 4.5](#s-sizing-a-pool) shows. We did not load agentgateway, and we did not compare the two dataplanes under load.
+**Medimos** memoria inactiva con una muestra por cada contenedor, poco después del inicio, en un segundo guest de servidor x86 (16 vCPU, 23 GB). Los cinco contenedores del dataplane Envoy tenían 25.6, 21.6, 22.8, 12.0, y 8.9 MB. Los dos contenedores de agentgateway tenían 19.9 y 17.8 MB. En ráfagas de hasta 300 resumes, el proceso Envoy del router usó 0.12 a 0.19 cores en promedio. No fijó la tasa, como muestra [la sección 4.5](#s-sizing-a-pool). No cargamos agentgateway, y no comparamos los dos dataplanes bajo carga.
 
-Three rows need a comment.
+Tres filas necesitan un comentario.
 
-The log row is a volume and a content matter. At debug level, agentgateway prints the headers of each request. In our run it masked `authorization` and it never printed an injected secret. It did print, in clear, a custom header value that the actor sent. Store those logs with the same care as request headers.
+La fila de logs es un tema de volumen y de contenido. En nivel debug, agentgateway imprime los headers de cada petición. En nuestro run enmascaró `authorization` y nunca imprimió un secret inyectado. Sí imprimió, en claro, un valor de header personalizado que envió el actor. Guarda esos logs con el mismo cuidado que los headers de petición.
 
-The `securityContext` row is as the installer wrote it. We did not try to add one to the agentgateway containers.
+La fila de `securityContext` está como la escribió el instalador. No intentamos agregar uno a los contenedores de agentgateway.
 
-The last row favours agentgateway, and the next subsection puts it in context.
+La última fila favorece a agentgateway, y la siguiente subsección la pone en contexto.
 
-## An open connection outlives its rule
+## Una conexión abierta vive más que su regla
 
-You remove a host from a policy because you want the actor to stop talking to it. The gateway applies the new policy to new work only. This is a known behaviour of v1.0.0 {{issue #3285}}, and both dataplanes have it.
+Remueves un host de una política porque quieres que el actor deje de hablar con él. El gateway aplica la nueva política solo al trabajo nuevo. Este es un comportamiento conocido de v1.0.0 {{issue #3285}}, y ambos dataplanes lo tienen.
 
-Two mechanisms are behind it. The gateway keeps the policy of an actor in a cache, 10 seconds by default on Envoy, so a change takes effect late {{code}}. And a decision is not revisited: an `http` or `https` decision holds for the request, and a `tlsPassthrough` decision holds for the connection {{docs}}.
+Dos mecanismos están detrás. El gateway guarda la política de un actor en una caché, 10 segundos por defecto en Envoy, así que un cambio surte efecto tarde {{code}}. Y una decisión no se revisita: una decisión `http` o `https` vale para la petición, y una decisión `tlsPassthrough` vale para la conexión {{docs}}.
 
-**We measured** each case once for each dataplane, on the second x86 server guest (16 vCPU, 23 GB), with a poll about every 2 seconds. Zero is the moment the update returned.
+**Medimos** cada caso una vez para cada dataplane, en el segundo guest de servidor x86 (16 vCPU, 23 GB), con un sondeo cada 2 segundos aproximadamente. Cero es el momento en que regresó la actualización.
 
-| After the rule is removed | Envoy dataplane | agentgateway dataplane |
+| Después de remover la regla | dataplane Envoy | dataplane agentgateway |
 |---|---|---|
-| New DNS lookup of the host | `NXDOMAIN` at the first sample, under 2 s | `NXDOMAIN` within 3 s |
-| New HTTP request to the known IP | `200` at 1 s and 3 s, `403` from 6 s | `403` at the first sample, under 2 s |
-| New pass-through connection | refused at the first sample, under 2 s | refused at the first sample, under 2 s |
-| HTTP response that had already started | ran to its end, 39 s after removal | ran to its end, 18 s after removal |
-| Second request on an open pass-through connection, 20 s later | `200` | `200` |
-| Next request on a reused HTTP/1.1 connection of an `http` rule | `200` at 6.5 s, `403` from 8.5 s | `403` from the first request, at 0.8 s |
-| Next request on a reused HTTP/2 connection of an `https` rule | `200` at 4.6 s, `403` from 6.6 s | `403` from the first request, at 0.7 s |
+| Búsqueda DNS nueva del host | `NXDOMAIN` en la primera muestra, bajo 2 s | `NXDOMAIN` dentro de 3 s |
+| Petición HTTP nueva a la IP conocida | `200` a 1 s y 3 s, `403` desde 6 s | `403` en la primera muestra, bajo 2 s |
+| Conexión pass-through nueva | rechazada en la primera muestra, bajo 2 s | rechazada en la primera muestra, bajo 2 s |
+| Respuesta HTTP que ya había comenzado | corrió hasta su fin, 39 s después de la remoción | corrió hasta su fin, 18 s después de la remoción |
+| Segunda petición en una conexión pass-through abierta, 20 s después | `200` | `200` |
+| Siguiente petición en una conexión HTTP/1.1 reusada de una regla `http` | `200` a 6.5 s, `403` desde 8.5 s | `403` desde la primera petición, a 0.8 s |
+| Siguiente petición en una conexión HTTP/2 reusada de una regla `https` | `200` a 4.6 s, `403` desde 6.6 s | `403` desde la primera petición, a 0.7 s |
 
-**We measured** the last two rows in a later run on the same guest (16 vCPU, 23 GB), once for each dataplane and each protocol. One curl process in the actor sent 20 requests on one connection, one every 2 s. We removed the rule about 13 s after the start. The start time of each run has a resolution of 1 s, so each time in those rows can be up to 1 s later.
+**Medimos** las últimas dos filas en un run posterior en el mismo guest (16 vCPU, 23 GB), una vez para cada dataplane y cada protocolo. Un proceso curl en el actor envió 20 peticiones en una conexión, una cada 2 s. Removimos la regla unos 13 s después del inicio. La hora de inicio de cada run tiene una resolución de 1 s, así que cada hora en esas filas puede estar hasta 1 s tarde.
 
 ```figure
 id: fig-6-6b
 kind: timeline
-title: after a rule is removed
-claim: Both dataplanes refused new requests and requests on a reused connection within 9 seconds, and neither closed an open response or pass-through connection.
-caption: Read each track from left to right, with the removal at zero. Each dot is one sample, green for served and rose for refused. A bar is a connection that was open before the removal and still carried data. The 39 s and 18 s ends are the ends of our test responses, not a limit of the gateway. From capture/lab/F-egress/envoy/20-results.txt, capture/lab/F-egress/envoy/40-supplement.txt, capture/lab/F-egress/agentgateway/40-supplement.txt, and capture/lab/summary/network-x86.json.
+title: después de remover una regla
+claim: Ambos dataplanes rechazaron peticiones nuevas y peticiones en una conexión reusada dentro de 9 segundos, y ninguno cerró una respuesta abierta ni una conexión pass-through.
+caption: Lee cada pista de izquierda a derecha, con la remoción en cero. Cada punto es una muestra, verde para servida y rosa para rechazada. Una barra es una conexión que estaba abierta antes de la remoción y aún llevaba datos. Los finales de 39 s y 18 s son los finales de nuestras respuestas de prueba, no un límite del gateway. De capture/lab/F-egress/envoy/20-results.txt, capture/lab/F-egress/envoy/40-supplement.txt, capture/lab/F-egress/agentgateway/40-supplement.txt, y capture/lab/summary/network-x86.json.
 ```
 
 ```listing
-title: an open pass-through connection across the removal, Envoy dataplane
+title: una conexión pass-through abierta a través de la remoción, dataplane Envoy
 source: capture/lab/F-egress/envoy/40-supplement.txt
 lang: text
-note: The rule for example.org was removed at 10:57:53. Both responses came on one TLS connection.
+note: La regla para example.org se removió a las 10:57:53. Ambas respuestas vinieron en una conexión TLS.
 ---
 HTTP/1.1 200 OK
 Date: Thu, 12 Nov 2026 10:57:50 GMT
@@ -101,15 +101,15 @@ Date: Thu, 12 Nov 2026 10:58:13 GMT
 end=10:58:17
 ```
 
-The 39 s and the 18 s mark the ends of our test responses. In no run did the gateway end an open connection, so we have no upper limit to give you. An actor that keeps one pass-through connection open keeps its access.
+Los 39 s y los 18 s marcan los finales de nuestras respuestas de prueba. En ningún run el gateway terminó una conexión abierta, así que no tenemos un límite superior para darte. Un actor que mantiene una conexión pass-through abierta mantiene su acceso.
 
-A reused connection is a different case, and it does not keep a removed rule alive. Under an `http` or an `https` rule, both dataplanes check the policy for each request. The next request on the open connection got `403`, over HTTP/1.1 and over HTTP/2. The delay was the same as for a new request: about 1 s on agentgateway, and 5 to 9 s on Envoy. A new connection after the removal failed earlier, because the name did not resolve.
+Una conexión reusada es un caso diferente, y no mantiene viva una regla removida. Bajo una regla `http` o `https`, ambos dataplanes comprueban la política por cada petición. La siguiente petición en la conexión abierta recibió `403`, por HTTP/1.1 y por HTTP/2. El retraso fue el mismo que para una petición nueva: unos 1 s en agentgateway, y 5 a 9 s en Envoy. Una conexión nueva después de la remoción falló antes, porque el nombre no resolvía.
 
 ```listing
-title: one HTTP/1.1 connection across the removal, agentgateway dataplane
+title: una conexión HTTP/1.1 a través de la remoción, dataplane agentgateway
 source: capture/lab/Q-network/h-keepalive/agentgateway/results.txt
 lang: text
-note: Requests 6 to 9 of 20 on one connection. The field new_conns=0 and the same local port show that curl reused the connection. The other requests are cut.
+note: Las peticiones 6 a 9 de 20 en una conexión. El campo new_conns=0 y el mismo puerto local muestran que curl reusó la conexión. Las otras peticiones están recortadas.
 ---
 200 http=1.1 new_conns=0 lport=50509 t=0.012208
 200 http=1.1 new_conns=0 lport=50509 t=0.008836
@@ -118,38 +118,38 @@ note: Requests 6 to 9 of 20 on one connection. The field new_conns=0 and the sam
 …
 ```
 
-So the rule is: a removal stops requests, and it does not stop a response that is streaming or a pass-through connection. Removing a rule is therefore not a way to cut off an actor now. For an `http` rule, remove the rule and then suspend the actor.
+Así que la regla es: una remoción detiene peticiones, y no detiene una respuesta que está en streaming ni una conexión pass-through. Remover una regla no es por tanto una forma de cortarle el paso a un actor de inmediato. Para una regla `http`, remueve la regla y después suspende al actor.
 
-**We measured** that cut-off once on each dataplane, on the same guest (16 vCPU, 23 GB). The actor held one open HTTP response from a host that writes one chunk each second. An asynchronous `suspend actor` returned in 0.64 s on agentgateway and in 0.54 s on Envoy. The upstream saw the connection gone 2.2 s and 1.3 s after the suspend call began. It writes once each second, so the real close can be up to 1 s earlier.
+**Medimos** ese corte una vez en cada dataplane, en el mismo guest (16 vCPU, 23 GB). El actor tenía una respuesta HTTP abierta de un host que escribe un chunk por segundo. Un `suspend actor` asíncrono regresó en 0.64 s en agentgateway y en 0.54 s en Envoy. El upstream vio la conexión fuera 2.2 s y 1.3 s después de que comenzó la llamada de suspend. Escribe una vez por segundo, así que el cierre real puede ser hasta 1 s antes.
 
-The connection does not come back. After a resume, no new chunk reached the actor. The curl processes were still in the process list of the actor, restored from memory with sockets that no longer work. An application that you suspend must be able to reconnect. We used an `http` rule in this test. A repeat with a `tlsPassthrough` connection is planned for the next edition.
+La conexión no vuelve. Después de un resume, ningún chunk nuevo llegó al actor. Los procesos curl seguían en la lista de procesos del actor, restaurados desde memoria con sockets que ya no funcionan. Una aplicación que suspendas debe poder reconectarse. Usamos una regla `http` en esta prueba. Una repetición con una conexión `tlsPassthrough` está planeada para la próxima edición.
 
-## Our verdict
+## Nuestro veredicto
 
-Choose Envoy, the default, for a cluster where actors run code that you do not trust and policies have `https` rules. The reason is the CA key. Envoy keeps it away from the process that parses actor traffic, and [section 6.4](#s-tls-interception) explains what that key can do. Envoy also gives better error bodies at the router. It is the only dataplane that accepts the experimental hook for an extra egress filter {{code}}.
+Elige Envoy, el por defecto, para un cluster donde los actores ejecutan código en que no confías y las políticas tienen reglas `https`. La razón es la llave de la CA. Envoy la mantiene lejos del proceso que analiza el tráfico de los actores, y [la sección 6.4](#s-tls-interception) explica lo que esa llave puede hacer. Envoy también da mejores bodies de error en el router. Es el único dataplane que acepta el hook experimental para un filtro de egress extra {{code}}.
 
-Choose agentgateway in three cases. You run kagent, which installs it. You run small clusters where 53 MB for each cluster matters. Or you already operate agentgateway and want one proxy to know. [Section 7.2](#s-agentgateway) covers that last case.
+Elige agentgateway en tres casos. Ejecutas kagent, que lo instala. Ejecutas clusters pequeños donde importan 53 MB por cluster. O ya operas agentgateway y quieres conocer un proxy. [La sección 7.2](#s-agentgateway) cubre ese último caso.
 
-If you choose agentgateway, do three things. Limit who can read Secrets in `ate-system` and who can open a shell in `atenet-egress`. Send the egress logs to a store with access rules. And set `RUST_LOG=info` on the egress Deployment.
+Si eliges agentgateway, haz tres cosas. Limita quién puede leer Secrets en `ate-system` y quién puede abrir un shell en `atenet-egress`. Envía los logs de egress a un store con reglas de acceso. Y fija `RUST_LOG=info` en el Deployment de egress.
 
-**We measured** that setting with 100 requests at each level, on the same guest (16 vCPU, 23 GB), in one run. At `debug`, the installer default, the gateway wrote 4,380 lines and 1,590,006 bytes. In 200 of those lines it printed the value of a custom header that the actor sent. At `info` it wrote 100 lines and 46,300 bytes, one line for each request, and no header value. At `warn` it wrote no line. All requests returned 200 at every level.
+**Medimos** ese ajuste con 100 peticiones en cada nivel, en el mismo guest (16 vCPU, 23 GB), en un run. En `debug`, el valor por defecto del instalador, el gateway escribió 4,380 líneas y 1,590,006 bytes. En 200 de esas líneas imprimió el valor de un header personalizado que envió el actor. En `info` escribió 100 líneas y 46,300 bytes, una línea por cada petición, y ningún valor de header. En `warn` no escribió ninguna línea. Todas las peticiones devolvieron 200 en cada nivel.
 
 ```bash
 kubectl -n ate-system set env deploy/atenet-egress RUST_LOG=info
 ```
 
-The command restarts the egress pod. The installer writes `debug` again at its next run, so the setting is yours to keep. The level of `atenet-router`, and whether `info` logs enough to debug a denied request, are checks for the next edition.
+El comando reinicia el pod de egress. El instalador escribe `debug` de nuevo en su siguiente run, así que el ajuste te toca conservarlo. El nivel de `atenet-router`, y si `info` registra lo suficiente para depurar una petición denegada, son comprobaciones para la próxima edición.
 
-Do not choose on speed. One allowed request took 0.037 s on Envoy and 0.035 s on agentgateway in our probes, and one request each proves nothing about load.
+No elijas por velocidad. Una petición permitida tomó 0.037 s en Envoy y 0.035 s en agentgateway en nuestras sondas, y una petición cada una no prueba nada sobre carga.
 
 ```takeaways
-- Choose Envoy when actors run untrusted code and policies intercept TLS.
-- Choose agentgateway with kagent, or where 53 MB less memory for each cluster matters.
-- Treat agentgateway egress logs as sensitive, because they hold request headers.
-- Search for both sets of error text when a tool reports a refused request.
-- Do not rely on a removed rule to stop a streaming response or a pass-through connection.
-- Suspend the actor when it must stop talking to a host now, and expect dead sockets after a resume.
-- Set `RUST_LOG=info` on `atenet-egress` with agentgateway, and set it again after each installer run.
+- Elige Envoy cuando los actores ejecutan código no confiable y las políticas interceptan TLS.
+- Elige agentgateway con kagent, o donde importen 53 MB menos de memoria por cluster.
+- Trata los logs de egress de agentgateway como sensibles, porque guardan headers de petición.
+- Busca ambos textos de error cuando una herramienta reporta una petición rechazada.
+- No confíes en una regla removida para detener una respuesta en streaming o una conexión pass-through.
+- Suspende al actor cuando deba dejar de hablar con un host ya, y espera sockets muertos tras un resume.
+- Fija `RUST_LOG=info` en `atenet-egress` con agentgateway, y fíjalo de nuevo tras cada corrida del instalador.
 ```
 
 Sources: capture/lab/summary/restore-limit-x86.json, capture/lab/G-dataplane/envoy/01-pods.txt, capture/lab/G-dataplane/envoy/03-containers-atenet-router.tsv, capture/lab/G-dataplane/envoy/03-containers-atenet-egress.tsv, capture/lab/G-dataplane/envoy/05-sec-res-atenet-router.json, capture/lab/G-dataplane/envoy/05-sec-res-atenet-egress.json, capture/lab/G-dataplane/envoy/06-services.txt, capture/lab/G-dataplane/envoy/13-crictl-stats-atenet.txt, capture/lab/G-dataplane/envoy/ingress-auth/10-results.txt, capture/lab/G-dataplane/envoy/ingress-auth/51-rightid-results.txt, capture/lab/G-dataplane/agentgateway/01-pods.txt, capture/lab/G-dataplane/agentgateway/03-containers-atenet-router.tsv, capture/lab/G-dataplane/agentgateway/03-containers-atenet-egress.tsv, capture/lab/G-dataplane/agentgateway/05-sec-res-atenet-router.json, capture/lab/G-dataplane/agentgateway/05-sec-res-atenet-egress.json, capture/lab/G-dataplane/agentgateway/06-services.txt, capture/lab/G-dataplane/agentgateway/13-crictl-stats-atenet.txt, capture/lab/G-dataplane/agentgateway/ingress-auth/10-results.txt, capture/lab/G-dataplane/agentgateway/ingress-auth/51-rightid-results.txt, capture/lab/G-dataplane/01-switch-in-place/11-timing.txt, capture/lab/G-dataplane/01-switch-in-place/10-deploy-agentgateway-in-place.log, capture/lab/F-egress/agentgateway/00-actors-after-switch.txt, capture/lab/F-egress/envoy/20-results.txt, capture/lab/F-egress/envoy/40-supplement.txt, capture/lab/F-egress/envoy/32-marker-in-logs.txt, capture/lab/F-egress/agentgateway/20-results.txt, capture/lab/F-egress/agentgateway/40-supplement.txt, capture/lab/F-egress/agentgateway/32-marker-in-logs.txt, capture/lab/F-egress/agentgateway/50-custom-header.txt, capture/lab/Q-network/h-keepalive/agentgateway/results.txt, capture/lab/Q-network/h-keepalive/envoy/results.txt, capture/lab/Q-network/k-suspend-cutoff/agentgateway/10-events.tsv, capture/lab/Q-network/k-suspend-cutoff/envoy/10-events.tsv, capture/lab/Q-network/k-suspend-cutoff/agentgateway/results.txt, capture/lab/Q-network/k-suspend-cutoff/envoy/results.txt, capture/lab/Q-network/k-suspend-cutoff/agentgateway/12-drip-server-after-suspend.log, capture/lab/Q-network/j-log-level/10-volume.tsv, capture/lab/Q-network/j-log-level/set-info.log, capture/lab/Q-network/00-dataplane-switch-to-agentgateway/17-after-rerun-rust-log-and-roots.json, capture/lab/summary/network-x86.json, cmd/atenet/internal/router/cmd.go, cmd/atenet/internal/router/egress/policycache.go, cmd/ate-setup/internal/config/load.go, manifests/ate-install/components/agentgateway/kustomization.yaml, docs/guides/network-egress.md at v1.0.0, issue #3285.

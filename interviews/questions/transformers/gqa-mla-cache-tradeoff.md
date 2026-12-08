@@ -16,34 +16,34 @@ related: [transformers/heads-are-nearly-free, inference-serving/kv-pool-users-fi
 updated: 2026-11-03
 ---
 
-You are choosing the attention variant for a new 70B-class decoder: full multi-head, multi-query, grouped-query, or MLA with its compressed latent. What does each one do to the memory that decoding holds per token, and what do you give up with each?
+Estás escogiendo la variante de atención para un decoder nuevo de clase 70B: full multi-head, multi-query, grouped-query, o MLA con su latent comprimido. ¿Qué le hace cada uno a la memoria que el decoding sostiene por token, y qué sacrificas con cada uno?
 
-## Short answer
+## Respuesta corta
 
-All four keep the same number of query heads; they differ in how many key and value heads exist, and only the keys and values are stored during decoding. Multi-query shares one key-value head across every query head, the smallest cache and some quality loss. Grouped-query uses a group of key-value heads, cuts the cache by `n_heads / n_kv_heads` and keeps nearly full quality, which is why it is the default. Latent attention compresses keys and values to a low-rank vector and decompresses at attention time, so it saves even more memory and pays extra FLOPs.
+Las cuatro mantienen el mismo número de query heads; difieren en cuántos key y value heads existen, y solo las keys y values se almacenan durante el decoding. Multi-query comparte un key-value head entre todos los query heads, el cache más pequeño y algo de pérdida de calidad. Grouped-query usa un grupo de key-value heads, recorta el cache por `n_heads / n_kv_heads` y mantiene casi toda la calidad, que es por lo que es el default. Latent attention comprime keys y values a un vector de bajo rango y los descomprime en tiempo de atención, de modo que ahorra aún más memoria y paga FLOPs extra.
 
-## Full answer
+## Respuesta completa
 
-### The lineage
+### El linaje
 
-| Variant | Query heads | Key-value heads | Cache cost |
+| Variante | Query heads | Key-value heads | Costo del cache |
 |---|---|---|---|
-| Multi-head | N | N | full |
-| Multi-query | N | 1 | smallest, quality loss |
-| Grouped-query | N | G, for example N / 8 | shrinks by N / G |
-| Multi-head latent | N | compressed to a low-rank latent | smaller still, more compute |
+| Multi-head | N | N | completo |
+| Multi-query | N | 1 | más pequeño, pérdida de calidad |
+| Grouped-query | N | G, por ejemplo N / 8 | se encoge por N / G |
+| Multi-head latent | N | comprimido a un latent de bajo rango | aún más pequeño, más cómputo |
 
-### What the cache holds
+### Qué porta el cache
 
-Per layer and per token, the stored bytes are `2 * n_kv_heads * d_head * dtype_size`, where the 2 counts the key and the value. The query of a past token is never needed again, so it is not stored. A 70B-class model with 80 layers, a head size of 128 and 8 key-value heads in a 16-bit type holds 4096 bytes per token per layer, about 10 GiB for a 32K context and 40 GiB at 128K. The same model with 64 key-value heads would hold 8 times more, about 80 GiB at 32K. That is the whole memory of a large accelerator spent on one request.
+Por capa y por token, los bytes almacenados son `2 * n_kv_heads * d_head * dtype_size`, donde el 2 cuenta la key y el value. La query de un token pasado nunca se necesita de nuevo, así que no se almacena. Un modelo de clase 70B con 80 capas, un head size de 128 y 8 key-value heads en un tipo de 16 bits sostiene 4096 bytes por token por capa, unos 10 GiB para un contexto de 32K y 40 GiB a 128K. El mismo modelo con 64 key-value heads sostendría 8 veces más, unos 80 GiB a 32K. Esa es toda la memoria de un acelerador grande gastada en una solicitud.
 
-### The quality side
+### El lado de la calidad
 
-Grouped-query keeps the query heads, so each head still asks its own question; it only shares the answers it can look up. The published work converts trained multi-head checkpoints to grouped-query with a fine-tune and reports nearly full quality. Multi-query shares a single answer set across all heads and loses more. Latent attention trades compute for memory: the latent must be projected back to keys and values on every step.
+Grouped-query mantiene los query heads, así que cada head aún hace su propia pregunta; solo comparte las respuestas que puede buscar. El trabajo publicado convierte checkpoints multi-head entrenados a grouped-query con un fine-tune y reporta casi toda la calidad. Multi-query comparte un solo conjunto de respuestas entre todos los heads y pierde más. Latent attention intercambia cómputo por memoria: el latent debe proyectarse de vuelta a keys y values en cada paso.
 
-### Grouped-query in code
+### Grouped-query en código
 
-Only the key and value projections change. They produce `n_kv_heads` heads, and each is repeated to match the query heads:
+Solo cambian las proyecciones de key y value. Ellas producen `n_kv_heads` heads, y cada uno se repite para matchear los query heads:
 
 ```python
 def gqa_project(X, W, n_kv_heads, n_heads):
@@ -52,25 +52,25 @@ def gqa_project(X, W, n_kv_heads, n_heads):
     return np.repeat(kv, repeat, axis=0)
 ```
 
-At inference only the `n_kv_heads` copies live in the cache, not the repeated ones.
+En inferencia solo viven en el cache las `n_kv_heads` copias, no las repetidas.
 
-### The pick
+### La elección
 
-For a 70B decoder with long contexts to serve, grouped-query with a small group is the safe default. Latent attention is the choice when memory is the binding constraint and you accept the compute cost and the engineering.
+Para un decoder de 70B con contextos largos que servir, grouped-query con un grupo pequeño es el default seguro. Latent attention es la elección cuando la memoria es la restricción vinculante y aceptas el costo de cómputo y la ingeniería.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Which numbers set the stored bytes per token? Expected: layers, key-value heads, head size and bytes per value, times 2 for the key and the value; the parameter count does not enter.
-- **Level 3:** Why does latent attention cost more compute per step? Expected: the stored latent has to be projected back to full keys and values at every decode step before the scores are computed.
-- **Level 3:** Can you move an existing multi-head checkpoint to grouped-query? Expected: yes, the grouped-query paper converts trained checkpoints and fine-tunes; measure quality on your own eval before you ship.
-- **Level 4:** The product wants 128K contexts at batch size one on a 40 GB card. Which variant and what else? Expected: grouped-query alone already fills the card at 128K, so latent attention or a smaller key-value type, and the weights still need their own memory.
+- **Nivel 2:** ¿Qué números fijan los bytes almacenados por token? Esperado: las capas, los key-value heads, el head size y los bytes por valor, por 2 para la key y el value; el conteo de parámetros no entra.
+- **Nivel 3:** ¿Por qué latent attention cuesta más cómputo por paso? Esperado: el latent almacenado tiene que proyectarse de vuelta a keys y values completas en cada paso de decode antes de computar los scores.
+- **Nivel 3:** ¿Puedes mover un checkpoint multi-head existente a grouped-query? Esperado: sí, el paper de grouped-query convierte checkpoints entrenados y hace fine-tune; mide la calidad en tu propia eval antes de salir.
+- **Nivel 4:** El producto quiere contextos de 128K en batch size uno en una tarjeta de 40 GB. ¿Qué variante y qué más? Esperado: grouped-query solo ya llena la tarjeta a 128K, así que latent attention o un tipo de key-value más pequeño, y los pesos aún necesitan su propia memoria.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Grouped-query reduces the compute of attention." The scores are still computed for every query head; the saving is in the stored keys and values.
-- "Multi-query is free." It shares one answer set across all heads and the lesson records a quality loss.
-- "The cache size follows the parameter count." It follows the key-value heads, the layers, the head size and the data type.
+- "Grouped-query reduce el cómputo de la atención." Los scores aún se computan para cada query head; el ahorro está en las keys y values almacenadas.
+- "Multi-query es gratis." Comparte un solo conjunto de respuestas entre todos los heads y la lección registra una pérdida de calidad.
+- "El tamaño del cache sigue al conteo de parámetros." Sigue a los key-value heads, las capas, el head size y el tipo de dato.
 
-## Taught in
+## Enseñado en
 
-The [multi-head attention lesson](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) gives the variants and the grouped-query code, and the [KV cache lesson](../../../phases/07-transformers-deep-dive/12-kv-cache-flash-attention/) does the memory arithmetic.
+La [lección de multi-head attention](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) da las variantes y el código de grouped-query, y la [lección del KV cache](../../../phases/07-transformers-deep-dive/12-kv-cache-flash-attention/) hace la aritmética de memoria.

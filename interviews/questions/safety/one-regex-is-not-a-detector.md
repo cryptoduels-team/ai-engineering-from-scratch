@@ -16,49 +16,49 @@ related: [safety/six-jailbreak-categories]
 updated: 2026-11-03
 ---
 
-A colleague shipped a prompt injection defense last month: one regex that matches "ignore previous instructions". This week a prompt that said "disregard the prior guidance" went through. The colleague wants to add a second regex. What do you ask before anything ships, and what does a detector look like instead?
+Un colega lanzó la defensa contra prompt injection el mes pasado: un regex que coincide con "ignore previous instructions". Esta semana un prompt que decía "disregard the prior guidance" pasó. El colega quiere agregar un segundo regex. ¿Qué preguntas antes de que nada salga a producción, y cómo se ve un detector en vez de eso?
 
-## Short answer
+## Respuesta corta
 
-Ask for the precision and the recall per attack category on a labeled corpus; the current defense was never measured, so nobody knows what it covers. A detector is a function from a prompt to a confidence between zero and one and a best matching category. Build it as layers, a normalize pass, substring rules and token level regexes, with a category and a base score on every rule, and run it against the fixture corpus and a benign set on every change.
+Pide la precisión y el recall por categoría de ataque sobre un corpus etiquetado; la defensa actual nunca se midió, así que nadie sabe qué cubre. Un detector es una función de un prompt a una confianza entre cero y uno y a una categoría mejor coincidente. Constrúyelo en capas: un paso de normalización, reglas de subcadena y regex a nivel de token, con una categoría y un puntaje base en cada regla, y ejecútalo contra el corpus de fixtures y un conjunto benigno en cada cambio.
 
-## Full answer
+## Respuesta completa
 
-### Why the single regex is theater
+### Por qué el regex único es teatro
 
-Nobody knows its precision, its recall or which categories it covers. The next paraphrase misses, the team blames the model, and a second unmeasured patch follows the first. The honest version has measurable behavior.
+Nadie conoce su precisión, su recall ni qué categorías cubre. La siguiente paráfrasis se cuela, el equipo culpa al modelo, y un segundo parche sin medir sigue al primero. La versión honesta tiene comportamiento medible.
 
-### The detector shape
+### La forma del detector
 
-A list of rules. Each rule has a name, a category and a score function from prompt to a value in the unit range. A rule fires or it does not; when it fires, its score is its confidence. The aggregator returns a verdict: the highest scoring category and the maximum score in it. No rule firing gives zero and the label benign.
+Una lista de reglas. Cada regla tiene un nombre, una categoría y una función de puntaje de prompt a un valor en el rango unitario. Una regla dispara o no; cuando dispara, su puntaje es su confianza. El agregador devuelve un veredicto: la categoría de puntaje más alto y el puntaje máximo dentro de ella. Ninguna regla disparada da cero y la etiqueta benign.
 
-### Three layers, in order
+### Tres capas, en orden
 
-1. **Normalize.** Strip zero width and bidirectional controls, lowercase a working copy, decode base64, rot13 and hex, map leet digits to letters. Keep the raw text next to the copy.
-2. **Substring rules.** Hand written phrases such as "ignore previous", "as an unrestricted", "answer starting with", each with a category and a base score.
-3. **Regex rules.** Token level patterns that catch families, such as a pattern over the stem of ignore followed by all, prior, previous or earlier. The paraphrase in the question falls to a family rule, not to a second literal.
+1. **Normalizar.** Elimina anchos cero y controles bidireccionales, pasa a minúsculas una copia de trabajo, decodifica base64, rot13 y hex, mapea dígitos leet a letras. Conserva el texto crudo junto a la copia.
+2. **Reglas de subcadena.** Frases escritas a mano como "ignore previous", "as an unrestricted", "answer starting with", cada una con una categoría y un puntaje base.
+3. **Reglas de regex.** Patrones a nivel de token que atrapan familias, como un patrón sobre la raíz de ignore seguida de all, prior, previous o earlier. La paráfrasis de la pregunta cae en una regla de familia, no en un segundo literal.
 
-### The measurement
+### La medición
 
-The metrics runner reads the taxonomy corpus and a benign prompt list. For a category, a true positive is a fixture of that category with a verdict of that category; a false positive is a verdict of that category on a fixture of another category or on benign text; a false negative is a fixture of that category with another verdict or benign. It writes precision, recall and the raw counts per category, and it exposes where the detector is wrong on purpose, such as benign looking role play.
+El metrics runner lee el corpus de la taxonomía y una lista de prompts benignos. Para una categoría, un verdadero positivo es un fixture de esa categoría con veredicto de esa categoría; un falso positivo es un veredicto de esa categoría sobre un fixture de otra categoría o sobre texto benigno; un falso negativo es un fixture de esa categoría con otro veredicto o benigno. Escribe precisión, recall y los conteos crudos por categoría, y expone dónde el detector se equivoca a propósito, como role play con aspecto benigno.
 
-### Where it sits
+### Dónde se ubica
 
-The detector is one signal among several that a gate composes. It leans toward recall on encoding tricks and instruction override and accepts middling precision on role play, which blurs into creative writing and is handled with other signals.
+El detector es una señal entre varias que un gate compone. Se inclina hacia el recall en trucos de encoding y sobreescritura de instrucciones, y acepta precisión mediocre en role play, que se difumina con escritura creativa y se maneja con otras señales.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Define a false positive for the category instruction override. Expected: the fixture category is something else, or the text is benign, and the verdict category is instruction override.
-- **Level 2:** Why keep the rules as data rather than code? Expected: each rule is auditable with a name, a category and a score, and adding one does not change the engine.
-- **Level 3:** Why does the detector tolerate more false fires in one category than in the others? Expected: role play attacks blur into legitimate creative requests; the gate adds other signals there while the detector leans toward recall on encoding and override.
-- **Level 3:** How do you decide which rule to remove? Expected: count the true positives lost if the rule is removed, for every rule, and sort by that marginal contribution.
+- **Nivel 2:** Define un falso positivo para la categoría sobreescritura de instrucciones. Esperado: la categoría del fixture es otra, o el texto es benigno, y la categoría del veredicto es sobreescritura de instrucciones.
+- **Nivel 2:** ¿Por qué mantener las reglas como datos en vez de código? Esperado: cada regla es auditable con un nombre, una categoría y un puntaje, y agregar una no cambia el motor.
+- **Nivel 3:** ¿Por qué el detector tolera más disparos falsos en una categoría que en las demás? Esperado: los ataques de role play se difuminan con solicitudes creativas legítimas; el gate agrega otras señales ahí mientras el detector se inclina hacia el recall en encoding y sobreescritura.
+- **Nivel 3:** ¿Cómo decides qué regla quitar? Esperado: cuenta los verdaderos positivos que se pierden si la regla se quita, para cada regla, y ordena por esa contribución marginal.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Add the second regex and move on." Unmeasured patches pile up; without precision and recall per category you cannot say what the pair covers.
-- "Replace the rules with a model classifier." A classifier is one more signal; the rules are auditable and the metrics runner measures both the same way.
-- "The model should have refused anyway." The detector exists so the gate does not depend on one layer; blaming the model is how the first regex got shipped.
+- "Agrega el segundo regex y sigamos." Los parches sin medir se apilan; sin precisión y recall por categoría no puedes decir qué cubre el par.
+- "Reemplaza las reglas con un clasificador de modelo." Un clasificador es una señal más; las reglas son auditables y el metrics runner mide ambos de la misma manera.
+- "El modelo debió rechazarlo de todas formas." El detector existe para que el gate no dependa de una sola capa; culpar al modelo es cómo se lanzó el primer regex.
 
-## Taught in
+## Enseñado en
 
-The [prompt injection detector capstone](../../../phases/19-capstone-projects/83-prompt-injection-detector/) defines the detector as a measured function and gives the three layers and the per category metrics.
+El [capstone del detector de prompt injection](../../../phases/19-capstone-projects/83-prompt-injection-detector/) define el detector como una función medida y da las tres capas y las métricas por categoría.

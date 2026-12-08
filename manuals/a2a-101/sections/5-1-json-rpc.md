@@ -1,24 +1,24 @@
 # JSON-RPC
 
-> JSON-RPC posts every operation to one URL, names it in `method`, carries the request message in `params`, and returns the response message or an error in a 200 reply.
+> JSON-RPC hace POST de cada operación a una sola URL, la nombra en `method`, lleva el mensaje de petición en `params`, y devuelve el mensaje de respuesta o un error en una contestación 200.
 
-The planner asks `code-reviewer` a question before it sends any diff: "What languages can you review?". The card lists `http://localhost:41242/a2a/jsonrpc` with the binding `JSONRPC`, so the planner sends one POST to that URL. The reviewer answers with a message and no task, and the record is `02-message-reply.http`.
+El planner le hace una pregunta a `code-reviewer` antes de enviar ningún diff: "What languages can you review?". La card lista `http://localhost:41242/a2a/jsonrpc` con el binding `JSONRPC`, así que el planner envía un POST a esa URL. El revisor responde con un mensaje y sin tarea, y el registro es `02-message-reply.http`.
 
-When you finish this section, you can write any A2A call as a JSON-RPC request and read its reply, its stream frames, and its errors.
+Al terminar esta sección puedes escribir cualquier llamada A2A como una petición JSON-RPC y leer su respuesta, sus frames de stream, y sus errores.
 
-## The envelope
+## El envelope
 
-**Protocol binding:** the form the eleven operations take on one transport, with its names, routes, envelopes, headers, and error shapes. Three are standard: JSON-RPC {{spec §9}}, gRPC {{spec §10}}, and HTTP+JSON {{spec §11}}, and a card names each one in `protocolBinding` {{proto AgentInterface}}. The Core Concepts guide still says that every request and response uses JSON-RPC 2.0 as its payload format {{docs key-concepts}}. That describes one binding of three ([conflict D27](#s-ref-sources)).
+**Protocol binding:** la forma que toman las once operaciones sobre un transporte, con sus nombres, rutas, envelopes, headers, y formas de error. Tres son estándar: JSON-RPC {{spec §9}}, gRPC {{spec §10}}, y HTTP+JSON {{spec §11}}, y una card nombra cada uno en `protocolBinding` {{proto AgentInterface}}. La guía de conceptos básicos todavía dice que toda petición y respuesta usa JSON-RPC 2.0 como formato de payload {{docs key-concepts}}. Eso describe un binding de tres ([conflicto D27](#s-ref-sources)).
 
-A JSON-RPC request is one JSON object with four members {{spec §9.3}}. `jsonrpc` is always `2.0`, the client chooses `id`, `method` holds the operation name, and `params` holds the request message. The method names are in PascalCase, like the gRPC names {{spec §9.1}}, so `method` holds `SendMessage` or `GetTask`, the rpc names of `A2AService` {{proto A2AService}}. The template in §9.3 still shows the 0.3 style, `"method": "category/action"` {{spec §9.3}}, so copy the names from §9.1 or from [operations by binding](#s-ref-operations-by-binding) ([conflict D14](#s-ref-sources)). The kit answers the old name `message/send` with `-32601`, as exchange 3 of `11-errors.http` shows.
+Una petición JSON-RPC es un objeto JSON con cuatro miembros {{spec §9.3}}. `jsonrpc` es siempre `2.0`, el cliente escoge `id`, `method` guarda el nombre de la operación, y `params` guarda el mensaje de petición. Los nombres de método están en PascalCase, como los nombres gRPC {{spec §9.1}}, así que `method` guarda `SendMessage` o `GetTask`, los nombres rpc de `A2AService` {{proto A2AService}}. La plantilla de §9.3 todavía muestra el estilo 0.3, `"method": "category/action"` {{spec §9.3}}, así que copia los nombres de §9.1 o de [operaciones por binding](#s-ref-operations-by-binding) ([conflicto D14](#s-ref-sources)). El kit responde al nombre viejo `message/send` con `-32601`, como muestra el intercambio 3 de `11-errors.http`.
 
-The reply repeats the request's `id` and holds the response message in `result` {{spec §9.4.1}}. For `SendMessage` that message is a `SendMessageResponse` with one `task` or one `message` {{proto SendMessageResponse}}:
+La respuesta repite el `id` de la petición y guarda el mensaje de respuesta en `result` {{spec §9.4.1}}. Para `SendMessage` ese mensaje es un `SendMessageResponse` con un `task` o un `message` {{proto SendMessageResponse}}:
 
 ```listing
-title: a question and its direct answer over JSON-RPC
+title: una pregunta y su respuesta directa sobre JSON-RPC
 source: capture/out/02-message-reply.http
 lang: http
-note: The Host and A2A-Version headers and the parts of both messages are cut. [Send message](#s-send-message) explains when the result is a message and when it is a task.
+note: Los headers Host y A2A-Version y los parts de ambos mensajes están recortados. [SendMessage](#s-send-message) explica cuándo el resultado es un mensaje y cuándo es una tarea.
 ---
 POST /a2a/jsonrpc HTTP/1.1
 Content-Type: application/json
@@ -46,21 +46,21 @@ Content-Type: application/json
 …
 ```
 
-## One URL, one content type
+## Una URL, un content type
 
-Every call is a POST to the URL of the chosen interface, because the binding is JSON-RPC 2.0 over HTTP or HTTPS {{spec §9.1}}. The path carries no operation name, and the kit serves all eleven operations at `/a2a/jsonrpc`. Both the request and the reply use `application/json` {{spec §9.1}}, where HTTP+JSON uses its own type, as [HTTP+JSON](#s-http-json) explains.
+Cada llamada es un POST a la URL de la interface escogida, porque el binding es JSON-RPC 2.0 sobre HTTP o HTTPS {{spec §9.1}}. La ruta no lleva nombre de operación, y el kit sirve las once operaciones en `/a2a/jsonrpc`. Tanto la petición como la respuesta usan `application/json` {{spec §9.1}}, donde HTTP+JSON usa su propio tipo, como explica [HTTP+JSON](#s-http-json).
 
-The headers beside the body are the two service parameters, `A2A-Version` and `A2A-Extensions`, which must travel as standard HTTP request headers in this binding {{spec §9.2}}. [A2A-Version and A2A-Extensions](#s-version-and-extension-headers) gives their rules and what each SDK does without them.
+Los headers junto al cuerpo son los dos parámetros de servicio, `A2A-Version` y `A2A-Extensions`, que deben viajar como headers HTTP estándar de petición en este binding {{spec §9.2}}. [A2A-Version y A2A-Extensions](#s-version-and-extension-headers) da sus reglas y qué hace cada SDK sin ellos.
 
-## Streams as SSE frames
+## Streams como frames SSE
 
-`SendStreamingMessage` and `SubscribeToTask` answer with `Content-Type: text/event-stream` instead of one JSON body {{spec §9.4.2}}. Each `data:` line is a complete JSON-RPC response: the same `id` as the request, and one `StreamResponse` in `result` {{spec §9.4.2}} {{proto StreamResponse}}. So one parser reads both the single reply and every frame.
+`SendStreamingMessage` y `SubscribeToTask` responden con `Content-Type: text/event-stream` en vez de un cuerpo JSON {{spec §9.4.2}}. Cada línea `data:` es una respuesta JSON-RPC completa: el mismo `id` que la petición, y un `StreamResponse` en `result` {{spec §9.4.2}} {{proto StreamResponse}}. Así que un parser lee tanto la respuesta única como cada frame.
 
 ```listing
-title: the first two frames of a stream, each a full JSON-RPC response
+title: los dos primeros frames de un stream, cada uno una respuesta JSON-RPC completa
 source: capture/out/05-streaming.http
 lang: sse
-note: The request and the inside of each frame are cut. The file holds all nine frames, and 05-streaming.events.json prints them in full.
+note: La petición y el interior de cada frame están recortados. El archivo guarda los nueve frames, y 05-streaming.events.json los imprime completos.
 ---
 HTTP/1.1 200 OK
 Content-Type: text/event-stream
@@ -70,17 +70,17 @@ data: {"jsonrpc": "2.0", "id": 1, "result": {"task": {"id": "728ba084-97eb-422b-
 data: {"jsonrpc": "2.0", "id": 1, "result": {"statusUpdate": {"taskId": "728ba084-97eb-422b-b94b-b0fe9153ce2c", …
 ```
 
-An HTTP+JSON frame carries the `StreamResponse` alone, and gRPC returns a server-streaming rpc, as [HTTP+JSON](#s-http-json) and [gRPC](#s-grpc) show. In every binding the frames carry the same four payloads and end for the same reasons, which [streaming and subscribing](#s-streaming-and-subscribe-to-task) covers.
+Un frame HTTP+JSON lleva el `StreamResponse` solo, y gRPC devuelve un rpc de server-streaming, como muestran [HTTP+JSON](#s-http-json) y [gRPC](#s-grpc). En todo binding los frames llevan los mismos cuatro payloads y terminan por las mismas razones, que cubre [streaming y suscripción](#s-streaming-and-subscribe-to-task).
 
-## Errors in the same envelope
+## Errores en el mismo envelope
 
-A failed call is still a JSON-RPC response: an `error` member with `code`, `message`, and `data` replaces `result` {{spec §9.5}}. The specification sets no HTTP status for that case, and the kit and the reference SDK send `200` {{sdk src/a2a/server/routes/jsonrpc_dispatcher.py}}. The A2A errors take the codes `-32001` to `-32009`, and the detail that names each one is in `data`. [Errors](#s-errors) reads them in every binding.
+Una llamada fallida sigue siendo una respuesta JSON-RPC: un miembro `error` con `code`, `message` y `data` reemplaza a `result` {{spec §9.5}}. La especificación no fija un status HTTP para ese caso, y el kit y el SDK de referencia envían `200` {{sdk src/a2a/server/routes/jsonrpc_dispatcher.py}}. Los errores A2A toman los códigos `-32001` a `-32009`, y el detalle que nombra cada uno está en `data`. [Errores](#s-errors) los lee en cada binding.
 
 ```takeaways
-- Post every operation to the one JSON-RPC URL on the card, with the PascalCase name in `method`.
-- Send `Content-Type: application/json`, and read the response message from `result`.
-- Parse each SSE `data:` line as a complete JSON-RPC response with the request's `id`.
-- Check every reply and frame for an `error` member before you read `result`.
+- Hace POST de cada operación a la única URL JSON-RPC de la card, con el nombre PascalCase en `method`.
+- Envía `Content-Type: application/json`, y lee el mensaje de respuesta desde `result`.
+- Parsea cada línea `data:` de SSE como una respuesta JSON-RPC completa con el `id` de la petición.
+- Revisa cada respuesta y frame en busca de un miembro `error` antes de leer `result`.
 ```
 
 Sources: spec §9, §9.1, §9.2, §9.3, §9.4.1, §9.4.2, §9.5, §10, §11 (research/sources/specification.md); proto AgentInterface, A2AService, SendMessageResponse, StreamResponse (research/sources/a2a.proto); docs key-concepts (research/sources/docs.md); sdk src/a2a/server/routes/jsonrpc_dispatcher.py (a2a-python 1.2.2); capture/out/02-message-reply.http, 05-streaming.http, 05-streaming.events.json, 11-errors.http; capture/a2a_ref.py

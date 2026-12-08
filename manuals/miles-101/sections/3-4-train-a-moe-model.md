@@ -1,52 +1,52 @@
-# Train a mixture-of-experts model with routing replay
+# Entrena un modelo mixture-of-experts con routing replay
 
-> Routing replay makes the trainer use the same experts that the engine chose, so the two sides agree on which weights each token used.
+> El routing replay hace que el entrenador use los mismos expertos que eligió el motor, así que los dos lados concuerdan en qué pesos usó cada token.
 
-In a mixture-of-experts model, a router picks a few experts for each token. The engine and the trainer each run that router. A tiny numeric difference can make them pick different experts for the same token, and then they compute that token with different weights.
+En un modelo mixture-of-experts, un router elige unos pocos expertos para cada token. El motor y el entrenador ejecutan ese router por separado. Una diferencia numérica mínima puede hacer que elijan expertos distintos para el mismo token, y entonces computan ese token con pesos distintos.
 
-When you finish this section, you can decide when to turn on routing replay and what to watch when you do.
+Al terminar esta sección puedes decidir cuándo activar el routing replay y qué vigilar cuando lo hagas.
 
-We have not run a mixture-of-experts model with Miles on our GB10. This page comes from the Miles source and release notes.
+No hemos ejecutado un modelo mixture-of-experts con Miles en nuestro GB10. Esta página viene del código fuente y las release notes de Miles.
 
-## Why the gap is worse on a MoE model
+## Por qué la brecha es peor en un modelo MoE
 
-On a dense model, the gap between the two sides comes from small rounding differences. On a MoE model, the same rounding can flip an expert choice. A flipped choice is a large difference. The token goes through other weights, and its probability can change a lot.
+En un modelo denso, la brecha entre los dos lados viene de pequeñas diferencias de redondeo. En un modelo MoE, el mismo redondeo puede voltear una elección de experto. Una elección volteada es una diferencia grande. El token pasa por otros pesos, y su probabilidad puede cambiar mucho.
 
-So a MoE run can show a larger gap than a dense model, even when the dense parts of the model agree well.
+Así que un run MoE puede mostrar una brecha más grande que un modelo denso, incluso cuando las partes densas del modelo concuerdan bien.
 
-## Turn on routing replay
+## Activa el routing replay
 
-The flag works only for MoE models. Add it with `MILES_EXTRA_ARGS`, as in [section 1.1](#s-run-grpo-on-one-gpu-add-flags-to-a-run). The Qwen MoE models are too large for full training on one 128 GB machine, as [section 2.1](#s-pick-a-model-size) shows. Our launcher starts one GPU, so use a launcher sized for your GPUs, and pass the same flag:
+La flag funciona solo para modelos MoE. Agrégala con `MILES_EXTRA_ARGS`, como en [la sección 1.1](#s-run-grpo-on-one-gpu-add-flags-to-a-run). Los modelos Qwen MoE son demasiado grandes para entrenamiento completo en una máquina de 128 GB, como muestra [la sección 2.1](#s-pick-a-model-size). Nuestro lanzador inicia una GPU, así que usa un lanzador dimensionado para tus GPU, y pasa la misma flag:
 
 ```bash
 -e MILES_EXTRA_ARGS="--use-rollout-routing-replay"
 ```
 
-**Routing replay:** the engine records the experts it chose for each token during rollout, and the trainer uses those same experts in its forward pass. The flag works only for MoE models.
+**Routing replay:** el motor registra los expertos que eligió para cada token durante el rollout. El entrenador usa esos mismos expertos en su pasada hacia adelante. La flag funciona solo para modelos MoE.
 
-Some models need a matching engine setting. The Miles notes for GLM-5.3-Flash ask for `--sglang-moe-runner-backend triton` with replay.
+Algunos modelos necesitan una configuración de motor pareja. Las notas de Miles para GLM-5.3-Flash piden `--sglang-moe-runner-backend triton` con replay.
 
-## What the Miles team reports
+## Lo que reporta el equipo de Miles
 
-The Miles team ran colocated MoE jobs with routing replay on 8 nodes of 4 GB300 GPUs. Their v0.1.1 release notes give the gap per token for each model. [The sources](#s-ref-sources) list the notes and the routing replay paper.
+El equipo de Miles ejecutó jobs MoE colocitados con routing replay en 8 nodos de 4 GPU GB300. Sus release notes de v0.1.1 dan la brecha por token para cada modelo. [Las fuentes](#s-ref-sources) listan las notas y el paper de routing replay.
 
-| Model | Steps | Gap with replay | Reward |
+| Modelo | Pasos | Brecha con replay | Reward |
 |---|---|---|---|
-| Qwen3.8-Flash-Next | 5 | 0.0083 to 0.0131 | 0.47 to 0.75 |
-| GLM-5.3-Flash | 3 | 0.0085 to 0.0098 | 0.50 to 0.72 |
+| Qwen3.8-Flash-Next | 5 | 0.0083 a 0.0131 | 0.47 a 0.75 |
+| GLM-5.3-Flash | 3 | 0.0085 a 0.0098 | 0.50 a 0.72 |
 
-The GLM-5.3-Flash page of the Miles documentation reports a longer run on 16 nodes of 4 GB300 GPUs. Its gap was 0.0068 to 0.0106 over the first 11 steps.
+La página de GLM-5.3-Flash de la documentación de Miles reporta un run más largo en 16 nodos de 4 GPU GB300. Su brecha fue 0.0068 a 0.0106 sobre los primeros 11 pasos.
 
-These are short runs on hardware we do not have. Read them as the range a working setup reaches, not as a promise for your model.
+Estos son runs cortos en hardware que no tenemos. Léelos como el rango que alcanza una configuración que funciona, no como una promesa para tu modelo.
 
-## A known limit
+## Un límite conocido
 
-If the engine pauses a request and later prefills it again under new weights, the routes from the second prefill can overwrite the recorded routes. An open Miles issue tracks this. If you use a pause mode that retracts requests, check the gap after each weight update.
+Si el motor pausa una petición y luego la hace prefill de nuevo bajo pesos nuevos, el segundo prefill puede sobrescribir las rutas registradas. Un issue abierto de Miles rastrea esto. Si usas un modo de pausa que retira peticiones, comprueba la brecha después de cada actualización de pesos.
 
 ```takeaways
-- Turn on routing replay for every mixture-of-experts run.
-- Read the gap per step, and compare it with a run without replay.
-- Check the engine setting that your model needs with replay.
+- Activa el routing replay en cada run mixture-of-experts.
+- Lee la brecha por paso, y compárala con un run sin replay.
+- Comprueba la configuración de motor que tu modelo necesita con replay.
 ```
 
 Sources: Miles routing replay arguments and release notes v0.1.1 at main 08752a12; Miles GLM-5.3-Flash model documentation; Rollout Routing Replay paper, arXiv 2510.11370; Miles issue 3277.

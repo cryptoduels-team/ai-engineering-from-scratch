@@ -50,7 +50,7 @@ test('a new learner gets the first open beginner lesson with title and minutes',
   const { next, progress } = load(level('new'));
   const first = next.step();
   assert.equal(first.path, 'phases/02-ml-fundamentals/01-what-is-machine-learning');
-  assert.equal(first.title, 'What Is Machine Learning');
+  assert.equal(first.title, 'Qué es el machine learning');
   assert.equal(first.minutes, 45);
   assert.match(first.href, /^lesson\?path=phases%2F02-ml-fundamentals%2F01-what-is-machine-learning$/);
   progress.markLessonComplete(first.path);
@@ -61,12 +61,12 @@ test('a builder placement step takes its title from PHASES and skips a completed
   const placement = { 'aifs:placement': { start: 'phases/02-ml-fundamentals/02-linear-regression', phase: 2, known: [], at: 1 } };
   const { next, progress } = load({ ...level('builder'), ...placement });
   const step = next.step();
-  assert.equal(step.title, 'Linear Regression');
+  assert.equal(step.title, 'Regresión lineal');
   assert.equal(step.minutes, 90);
   progress.markLessonComplete('phases/02-ml-fundamentals/02-linear-regression');
   const after = next.step();
   assert.equal(after.path, 'phases/02-ml-fundamentals/03-logistic-regression');
-  assert.equal(after.title, 'Logistic Regression');
+  assert.equal(after.title, 'Logistic Regression'); // fixture PHASES above keeps EN lesson names
   assert.equal(after.minutes, null);
 });
 

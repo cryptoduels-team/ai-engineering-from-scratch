@@ -1,20 +1,20 @@
-# Push notification configs
+# Configuraciones de notificaciones push
 
-> A TaskPushNotificationConfig tells an agent where to POST the same StreamResponse objects a stream carries, with credentials you chose, after your request has returned.
+> Una TaskPushNotificationConfig le dice a un agente dónde hacer POST de los mismos objetos StreamResponse que lleva un stream, con credenciales que tú escogiste, después de que tu petición ya devolvió.
 
-A test run can outlast any connection the planner wants to hold open. So the planner sends `SendMessage` with `returnImmediately: true` and a webhook, gets the task back in `TASK_STATE_SUBMITTED`, and closes the connection. From then on `test-runner` posts eight notifications to `http://localhost:41250/a2a-events`.
+Una ejecución de pruebas puede sobrevivir a cualquier conexión que el planner quiera mantener abierta. Así que el planner envía `SendMessage` con `returnImmediately: true` y un webhook, recibe la tarea de vuelta en `TASK_STATE_SUBMITTED`, y cierra la conexión. De ahí en adelante `test-runner` publica ocho notificaciones a `http://localhost:41250/a2a-events`.
 
-When you finish this section, you can register a webhook, authenticate what arrives, and build a receiver that stays correct when a notification comes twice.
+Al terminar esta sección puedes registrar un webhook, autenticar lo que llega, y construir un receptor que siga siendo correcto cuando una notificación llegue dos veces.
 
-## The configuration object
+## El objeto de configuración
 
-**TaskPushNotificationConfig:** the object that tells an agent where to post updates for one task and how to authenticate them {{proto TaskPushNotificationConfig}}. Only `url` is REQUIRED. The optional `token` is unique to the task or the session {{proto TaskPushNotificationConfig}}, and the optional `authentication` holds a `scheme` such as `Bearer` and its `credentials` {{proto AuthenticationInfo}}. The server assigns the config's `id`. The prose calls this object `PushNotificationConfig`, a type the proto does not define, so use the proto name {{spec §4.3.1}} ([conflict D4](#s-ref-sources)).
+**TaskPushNotificationConfig:** el objeto que le dice a un agente dónde publicar las actualizaciones de una tarea y cómo autenticarlas {{proto TaskPushNotificationConfig}}. Solo `url` es REQUIRED. El `token` opcional es único para la tarea o la sesión {{proto TaskPushNotificationConfig}}, y el `authentication` opcional guarda un `scheme` como `Bearer` y sus `credentials` {{proto AuthenticationInfo}}. El servidor asigna el `id` de la config. La prosa llama a este objeto `PushNotificationConfig`, un tipo que el proto no define, así que usa el nombre del proto {{spec §4.3.1}} ([conflicto D4](#s-ref-sources)).
 
 ```listing
-title: a webhook registered inside SendMessage
+title: un webhook registrado dentro de SendMessage
 source: capture/out/15-push.http
 lang: http
-note: The headers and the message parts are cut. The configuration carries no task id, because the task does not exist yet.
+note: Los headers y los parts del mensaje están recortados. La configuración no lleva id de tarea, porque la tarea aún no existe.
 ---
 POST /a2a/jsonrpc HTTP/1.1
 …
@@ -34,27 +34,27 @@ POST /a2a/jsonrpc HTTP/1.1
         }
 ```
 
-Inline, as here, the config rides in `configuration.taskPushNotificationConfig` {{proto SendMessageConfiguration}}. That leaves no gap, because the kit and the reference SDK store it before the first event {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}. For a task that already exists, `CreateTaskPushNotificationConfig` takes the config itself, with its `taskId` {{proto A2AService}}. The prose and Appendix A name a `CreateTaskPushNotificationConfigRequest` instead, which the proto does not define {{spec §10.4.7}} ([conflict D5](#s-ref-sources)).
+Inline, como aquí, la config va en `configuration.taskPushNotificationConfig` {{proto SendMessageConfiguration}}. Eso no deja hueco, porque el kit y el SDK de referencia la almacenan antes del primer evento {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}. Para una tarea que ya existe, `CreateTaskPushNotificationConfig` toma la config misma, con su `taskId` {{proto A2AService}}. La prosa y el Apéndice A nombran en cambio un `CreateTaskPushNotificationConfigRequest`, que el proto no define {{spec §10.4.7}} ([conflicto D5](#s-ref-sources)).
 
-Agents SHOULD validate the `url` {{spec §13.2}}, as [Security requirements](#s-security-requirements) explains.
+Los agentes SHOULD validan la `url` {{spec §13.2}}, como explica [Requisitos de seguridad](#s-security-requirements).
 
-## What arrives at the webhook
+## Qué llega al webhook
 
-Each notification is an HTTP POST whose body is one `StreamResponse` {{spec §4.3.3}}. The JSON is always the HTTP+JSON form, whatever binding the agent speaks {{spec §3.5.1}}. So `test-runner` posts a plain `statusUpdate` with no JSON-RPC envelope, as [figure](#fig-push-webhook) shows.
+Cada notificación es un POST HTTP cuyo cuerpo es un `StreamResponse` {{spec §4.3.3}}. El JSON es siempre la forma HTTP+JSON, sea cual sea el binding que hable el agente {{spec §3.5.1}}. Así que `test-runner` publica un `statusUpdate` simple sin envelope JSON-RPC, como muestra [la figura](#fig-push-webhook).
 
 ```figure
 id: fig-push-webhook
 kind: sequence
-title: one test run reported through a webhook
-claim: With a webhook registered, test-runner posts eight StreamResponse bodies to the planner's receiver after the SendMessage call has already returned.
-caption: Read top to bottom in the order the kit ran the steps. The capture file prints the eight deliveries last, but they arrived before the config calls. From capture/out/15-push.http, ids shortened to 8 characters.
+title: una ejecución de pruebas reportada por webhook
+claim: Con un webhook registrado, test-runner publica ocho cuerpos StreamResponse al receptor del planner después de que la llamada SendMessage ya devolvió.
+caption: Lee de arriba abajo en el orden en que el kit corrió los pasos. El archivo de captura imprime las ocho entregas al final, pero llegaron antes de las llamadas de config. From capture/out/15-push.http, ids shortened to 8 characters.
 ```
 
 ```listing
-title: the first notification, as the receiver saw it
+title: la primera notificación, tal como la vio el receptor
 source: capture/out/15-push.http
 lang: http
-note: The status message is cut. The kit's receiver records only these three headers.
+note: El mensaje de status está recortado. El receptor del kit registra solo estos tres headers.
 ---
 POST /a2a-events HTTP/1.1
 Content-Type: application/a2a+json
@@ -71,47 +71,47 @@ X-A2A-Notification-Token: planner-run-0006
       "timestamp": "2026-10-06T09:00:05.000Z"
 ```
 
-The agent must put the credentials from `PushNotificationConfig.authentication` in the request headers {{spec §4.3.3}}. The specification gives the `token` no transport, and the kit sends it in `X-A2A-Notification-Token`, the reference SDK's header {{sdk src/a2a/server/tasks/base_push_notification_sender.py}}.
+El agente debe poner las credenciales de `PushNotificationConfig.authentication` en los headers de la petición {{spec §4.3.3}}. La especificación no le da transporte al `token`, y el kit lo envía en `X-A2A-Notification-Token`, el header del SDK de referencia {{sdk src/a2a/server/tasks/base_push_notification_sender.py}}.
 
-The specification's request format uses `application/a2a+json` {{spec §4.3.3}}, and the reference SDK posts `application/json` {{sdk src/a2a/server/tasks/base_push_notification_sender.py}}, as the kit README lists. The SDKs also differ on the token header and the timeout, and none retries:
+El formato de petición de la especificación usa `application/a2a+json` {{spec §4.3.3}}, y el SDK de referencia publica `application/json` {{sdk src/a2a/server/tasks/base_push_notification_sender.py}}, como lista el README del kit. Los SDK también difieren en el header del token y el timeout, y ninguno reintenta:
 
-| SDK | Content-Type | Token header | Timeout | Retries |
+| SDK | Content-Type | Header del token | Timeout | Reintentos |
 |---|---|---|---|---|
-| a2a-python 1.2.2 {{sdk src/a2a/server/tasks/base_push_notification_sender.py}} | `application/json` | `X-A2A-Notification-Token` | set by the `httpx` client the server passes in | none |
-| a2a-go {{sdk-go a2asrv/push/sender.go at v2.6.0}} | `application/json` | `A2A-Notification-Token` | 30 s | none |
-| a2a-java {{sdk-java server-common/src/main/java/org/a2aproject/sdk/server/tasks/BasePushNotificationSender.java at v1.4.0.Final}} | `application/json` | `X-A2A-Notification-Token` | none set | none |
-| a2a-js {{sdk-js src/server/push_notification/default_push_notification_sender.ts at v1.3.0}} | `application/a2a+json` | `X-A2A-Notification-Token`, only when `authentication` is empty | 5 s | none |
-| a2a-dotnet {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} | no sender: every config operation returns `-32003` | | | |
-| a2a-rs {{sdk-rust a2a-server/src/push/sender.rs at a2a-server-lf-v0.5.1}} | `application/json` | `A2A-Notification-Token` | 30 s | none |
+| a2a-python 1.2.2 {{sdk src/a2a/server/tasks/base_push_notification_sender.py}} | `application/json` | `X-A2A-Notification-Token` | lo fija el cliente `httpx` que pasa el servidor | ninguno |
+| a2a-go {{sdk-go a2asrv/push/sender.go at v2.6.0}} | `application/json` | `A2A-Notification-Token` | 30 s | ninguno |
+| a2a-java {{sdk-java server-common/src/main/java/org/a2aproject/sdk/server/tasks/BasePushNotificationSender.java at v1.4.0.Final}} | `application/json` | `X-A2A-Notification-Token` | sin fijar | ninguno |
+| a2a-js {{sdk-js src/server/push_notification/default_push_notification_sender.ts at v1.3.0}} | `application/a2a+json` | `X-A2A-Notification-Token`, solo cuando `authentication` está vacío | 5 s | ninguno |
+| a2a-dotnet {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} | sin sender: toda operación de config devuelve `-32003` | | | |
+| a2a-rs {{sdk-rust a2a-server/src/push/sender.rs at a2a-server-lf-v0.5.1}} | `application/json` | `A2A-Notification-Token` | 30 s | ninguno |
 
-Every sender in the table posts one `StreamResponse` per event. So accept both content types, read either token header, and put the secret you rely on in `authentication`. The specification does not say which events are posted, and the reference SDK also posts the first `Task` {{sdk src/a2a/server/tasks/push_notification_sender.py}}, so handle every `StreamResponse` member.
+Cada sender de la tabla publica un `StreamResponse` por evento. Así que acepta ambos content types, lee cualquiera de los dos headers de token, y pon el secreto del que dependas en `authentication`. La especificación no dice qué eventos se publican, y el SDK de referencia también publica el primer `Task` {{sdk src/a2a/server/tasks/push_notification_sender.py}}, así que maneja cada miembro de `StreamResponse`.
 
-## Delivery is attempted at least once
+## La entrega se intenta al menos una vez
 
 ```rule
-label: delivery
+label: entrega
 source: spec §4.3.3
 ---
-An agent must try to deliver to each configured webhook at least once.
+Un agente debe intentar entregar al menos una vez a cada webhook configurado.
 ```
 
-At least once means a notification can arrive twice, so the receiver has duties too. It must answer with an HTTP 2xx status to confirm receipt. It should process notifications idempotently, because duplicates can arrive. It must check that the task id matches a task it expects {{spec §4.3.3}}.
+Al menos una vez significa que una notificación puede llegar dos veces, así que el receptor también tiene deberes. Debe responder con un status HTTP 2xx para confirmar la recepción. Debería procesar notificaciones de forma idempotente, porque pueden llegar duplicados. Debe comprobar que el id de tarea coincide con una tarea que espera {{spec §4.3.3}}.
 
-A status update is safe to apply twice, keyed by `taskId` and `timestamp`. An `artifactUpdate` with `append: true` is not, and the specification defines no delivery id. So treat each notification as a signal and read the task with `GetTask`, as the project's guide suggests {{docs streaming-and-async}}.
+Un status update es seguro de aplicar dos veces, claveado por `taskId` y `timestamp`. Un `artifactUpdate` con `append: true` no lo es, y la especificación no define id de entrega. Así que trata cada notificación como una señal y lee la tarea con `GetTask`, como sugiere la guía del proyecto {{docs streaming-and-async}}.
 
-Retries are optional: an agent is allowed to retry a failed delivery with exponential backoff {{spec §4.3.3}}. No SDK in the table retries, so a receiver that was down reads the task with `GetTask` when it comes back.
+Los reintentos son opcionales: un agente puede reintentar una entrega fallida con backoff exponencial {{spec §4.3.3}}. Ningún SDK de la tabla reintenta, así que un receptor que estuvo caído lee la tarea con `GetTask` cuando vuelve.
 
-## Managing configurations
+## Gestionar configuraciones
 
-Four operations manage the stored configs of a task: create, get, list, and delete {{proto A2AService}}. The capture lists, reads, and deletes its config after the run, as [figure](#fig-push-webhook) shows. A config must stay until the task completes or until a client deletes it {{spec §3.1.7}}, and a delete must be idempotent {{spec §3.1.10}}.
+Cuatro operaciones gestionan las configs almacenadas de una tarea: crear, obtener, listar, y borrar {{proto A2AService}}. La captura lista, lee y borra su config después de la ejecución, como muestra [la figura](#fig-push-webhook). Una config debe quedarse hasta que la tarea se complete o hasta que un cliente la borre {{spec §3.1.7}}, y un borrado debe ser idempotente {{spec §3.1.10}}.
 
-Get and list return the stored `credentials` unchanged, in the kit and the reference SDK {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}, so whoever can call them can read the webhook secret. All four operations need `pushNotifications` on the card, or they return `PushNotificationNotSupportedError` {{spec §3.3.4}}.
+Get y list devuelven las `credentials` almacenadas sin cambios, en el kit y en el SDK de referencia {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}, así que quien pueda llamarlas puede leer el secreto del webhook. Las cuatro operaciones necesitan `pushNotifications` en la card, o devuelven `PushNotificationNotSupportedError` {{spec §3.3.4}}.
 
 ```takeaways
-- Register the webhook inline in `SendMessage`, so no event slips out before the config exists.
-- Put the secret your receiver checks in `authentication`, because `token` has no standard header.
-- Read the task with `GetTask` before you act on a notification, because one can arrive twice.
-- Restrict who can call the four config operations, because a read returns the webhook credentials.
+- Registra el webhook inline en `SendMessage`, para que ningún evento se escape antes de que exista la config.
+- Pon el secreto que revisa tu receptor en `authentication`, porque `token` no tiene header estándar.
+- Lee la tarea con `GetTask` antes de actuar sobre una notificación, porque una puede llegar dos veces.
+- Restringe quién puede llamar las cuatro operaciones de config, porque una lectura devuelve las credenciales del webhook.
 ```
 
 Sources: spec §3.1.7, §3.1.10, §3.3.4, §3.5.1, §4.3.1, §4.3.3, §10.4.7, §13.2, Appendix A (research/sources/specification.md); proto TaskPushNotificationConfig, AuthenticationInfo, SendMessageConfiguration, A2AService (research/sources/a2a.proto); docs streaming-and-async (research/sources/docs.md); sdk src/a2a/server/tasks/base_push_notification_sender.py, src/a2a/server/tasks/push_notification_sender.py, src/a2a/server/request_handlers/default_request_handler_v2.py (a2a-python 1.2.2); sdk-go a2asrv/push/sender.go (a2a-go v2.6.0); sdk-java server-common/src/main/java/org/a2aproject/sdk/server/tasks/BasePushNotificationSender.java (a2a-java v1.4.0.Final); sdk-js src/server/push_notification/default_push_notification_sender.ts (a2a-js v1.3.0); sdk-dotnet src/A2A/Server/A2AServer.cs (a2a-dotnet v1.0.0-preview2); sdk-rust a2a-server/src/push/sender.rs (a2a-rs a2a-server-lf-v0.5.1); capture/out/15-push.http; capture/run.py, capture/a2a_ref.py, capture/README.md

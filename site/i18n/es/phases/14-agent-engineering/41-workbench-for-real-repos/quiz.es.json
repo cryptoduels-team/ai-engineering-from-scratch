@@ -1,0 +1,90 @@
+{
+  "lesson": "41-workbench-for-real-repos",
+  "title": "The Workbench on a Real Repo",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el objetivo de ejecutar la misma tarea con pipelines de solo prompt y con pipelines guiados por workbench?",
+      "options": [
+        "Para hacer benchmark de GPUs",
+        "Para comparar modelos",
+        "Para producir un informe antes/después que puedas entregarle a un escéptico con números, no con argumentos",
+        "Para elegir un proveedor"
+      ],
+      "correct": 2,
+      "explanation": "Los números hacen los argumentos; el caso se demuestra con una tarea realista, no con un juguete."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál NO es uno de los cinco resultados medidos?",
+      "options": [
+        "files_outside_scope",
+        "model_perplexity",
+        "acceptance_met",
+        "tests_actually_run"
+      ],
+      "correct": 1,
+      "explanation": "Los cinco son tests_actually_run, acceptance_met, files_outside_scope, handoff_quality y reviewer_total."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué midió Anatomy of an Agent Harness, de LangChain, en Terminal Bench 2.0?",
+      "options": [
+        "El mejor modelo perdió 25 puestos",
+        "Todos los modelos convergieron en el top 3",
+        "Los cambios en el harness no movieron el puesto",
+        "El mismo modelo pasó de estar fuera del top 30 al puesto cinco cambiando únicamente el harness"
+      ],
+      "correct": 3,
+      "explanation": "Una diferencia de 25 puestos con el mismo modelo es la prueba principal del harness frente al modelo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál cita el paper de preprints.org como la tasa de fracaso de los proyectos de agentes empresariales?",
+      "options": [
+        "8%",
+        "Alrededor del 88% no llega a producción, y los fallos se concentran en el runtime, no en el razonamiento",
+        "Alrededor del 50%",
+        "Ninguno falla"
+      ],
+      "correct": 1,
+      "explanation": "El preprint Harness Engineering for Language Agents atribuye los fallos a problemas de runtime (estado obsoleto, reintentos frágiles, contexto sobredimensionado)."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace la precisión base de WebAgent en condiciones de contexto largo?",
+      "options": [
+        "Se mantiene plana",
+        "Cae de 40-50% a menos de 10%, sobre todo por bucles infinitos y pérdida del objetivo",
+        "Sube un 30%",
+        "Se reduce a la mitad, pero se mantiene por encima del 30%"
+      ],
+      "correct": 1,
+      "explanation": "El colapso en contextos largos es justo lo que existen el Ralph Loop y el paquete de traspaso para absorber."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué dice la lección sobre los falsos negativos (casos en los que usar solo prompt es más rápido)?",
+      "options": [
+        "Las tareas factuales de un solo paso, los lints de una línea y las ejecuciones del formateador son más rápidos solo con prompt; enuméralos con honestidad para que el workbench no se presente como una solución excesiva",
+        "Prueban que el workbench falla",
+        "No existen",
+        "Invalidan la tesis del harness"
+      ],
+      "correct": 0,
+      "explanation": "Enumerar con honestidad los casos en los que solo prompt es más rápido mantiene creíble el argumento del harness."
+    },
+    {
+      "stage": "post",
+      "question": "¿Dónde citas el informe de esta lección?",
+      "options": [
+        "En una revisión interna de RR. HH.",
+        "Solo en hackathones",
+        "Cuando alguien quiere quitar la puerta de verificación 'solo para este sprint', o cuando se lanza un nuevo producto de agentes y necesita un benchmark portátil de ahorro de tiempo",
+        "Solo en presentaciones de marketing"
+      ],
+      "correct": 2,
+      "explanation": "Los números llegan más lejos que la explicación; cita el informe cuando la presión intente cortocircuitar las superficies."
+    }
+  ]
+}

@@ -1,16 +1,16 @@
-# Repeat a run and compare
+# Repite un run y compara
 
-> One run cannot tell an effect from noise, so a change needs a second seed before you trust it.
+> Un run no distingue un efecto del ruido, así que un cambio necesita una segunda semilla antes de que le confíes.
 
-We ran the same GRPO setup three times. The first run used the default seed, which the engine logged as 1234, and the others used seeds 2 and 3. Nothing else changed. The three runs still ended in different places.
+Ejecutamos la misma configuración de GRPO tres veces. El primer run usó la semilla por defecto, que el motor registró como 1234, y los otros usaron las semillas 2 y 3. No cambió nada más. Los tres runs aún terminaron en lugares distintos.
 
-When you finish this section, you can tell a real effect from seed noise, and time a run on a hot GPU.
+Al terminar esta sección puedes distinguir un efecto real del ruido de semillas, y cronometrar un run en una GPU caliente.
 
-**Our result:** in our 12-step run with seed 1, the median rollout was 83.9 s over all steps. Over its 6 clean steps, it was 59.1 s.
+**Nuestro resultado:** en nuestro run de 12 pasos con la semilla 1, el rollout mediano fue de 83.9 s sobre todos los pasos. Sobre sus 6 pasos limpios, fue de 59.1 s.
 
-## Know the noise of your setup
+## Conoce el ruido de tu configuración
 
-Each run trained Qwen3-0.6B on GSM8K for 48 steps, with 32 prompts and 8 answers each. We compare the mean of the first 8 steps with the mean of the last 8:
+Cada run entrenó Qwen3-0.6B en GSM8K durante 48 pasos, con 32 prompts y 8 respuestas cada uno. Comparamos la media de los primeros 8 pasos con la de los últimos 8:
 
 | Seed | Reward, first 8 steps | Reward, last 8 steps | Length, first 8 | Length, last 8 | Cut share, first 8 | Cut share, last 8 |
 |---|---|---|---|---|---|---|
@@ -18,44 +18,44 @@ Each run trained Qwen3-0.6B on GSM8K for 48 steps, with 32 prompts and 8 answers
 | 2 | 0.653 | 0.736 | 712 | 480 | 0.30 | 0.12 |
 | 3 | 0.614 | 0.766 | 734 | 456 | 0.34 | 0.09 |
 
-**Length:** the mean answer length in tokens. **Cut share:** the share of answers that reached the 1,024-token limit.
+**Length:** la longitud media de respuesta en tokens. **Cut share:** la porción de respuestas que alcanzaron el límite de 1,024 tokens.
 
-All three seeds learned: the reward rose and the answers got shorter. The final reward still spread from 0.736 to 0.766, so a difference under 0.03 in that number is inside the noise of this setup.
+Las tres semillas aprendieron: el reward subió y las respuestas se hicieron más cortas. El reward final aún se dispersó de 0.736 a 0.766, así que una diferencia de menos de 0.03 en ese número está dentro del ruido de esta configuración.
 
-The gap between the trainer and the engine stayed between 0.0136 and 0.0164 in every step of the three runs.
+La brecha entre el entrenador y el motor se mantuvo entre 0.0136 y 0.0164 en cada paso de los tres runs.
 
-## Compare a change against the spread
+## Compara un cambio contra la dispersión
 
-Before you report that a change helped:
+Antes de reportar que un cambio ayudó:
 
-1. Run the change with at least two seeds.
-2. Compare it with the spread of your baseline seeds, not with one baseline run.
-3. Report the change only when it falls outside that spread.
+1. Ejecuta el cambio con al menos dos semillas.
+2. Compáralo con la dispersión de tus semillas base, no con un run base solo.
+3. Reporta el cambio solo cuando cae fuera de esa dispersión.
 
-A change of 0.01 in reward on one seed tells you nothing on this setup. A change of 0.05 on two seeds is worth a third run.
+Un cambio de 0.01 en el reward en una semilla no te dice nada en esta configuración. Un cambio de 0.05 en dos semillas vale un tercer run.
 
-## Time only clean steps
+## Cronometra solo pasos limpios
 
-Our GB10 got hot under long runs. The heat guard of [section 1.2](#s-add-a-watchdog-guard-the-gpu-heat) pauses the container at 84 C. It resumes the container after the GPU cools, or after two minutes. A pause adds to the phase time of the step it falls in. We expect a pause to leave the samples and the losses unchanged. We have not tested that yet.
+Nuestro GB10 se calentó bajo runs largos. El guard de calor de [la sección 1.2](#s-add-a-watchdog-guard-the-gpu-heat) pausa el contenedor a 84 C. Lo reanuda después de que la GPU se enfría, o a los dos minutos. Una pausa se suma al tiempo de fase del paso en el que cae. Esperamos que una pausa deje las muestras y las losses sin cambios. No lo hemos probado aún.
 
-So we report times from steps whose rollout overlapped no pause. Our summary script finds those steps from the pause log and the step timestamps. [The lab notes](#s-ref-lab-notes) give the rule.
+Así que reportamos tiempos de pasos cuyo rollout no se solapó con ninguna pausa. Nuestro script de resumen encuentra esos pasos desde el log de pausas y los timestamps de los pasos. [Las notas de laboratorio](#s-ref-lab-notes) dan la regla.
 
-Clean steps are not enough on their own. The same setting gave a median rollout of 47.5 s in our first 48-step run. That run came before we added the heat guard, so no pause could touch it. Our 12-step run with seed 1, four days later, gave 59.1 s over its 6 clean steps. On the same 6 step numbers, the 48-step run took 60.9 s.
+Los pasos limpios no bastan por sí solos. La misma configuración dio un rollout mediano de 47.5 s en nuestro primer run de 48 pasos. Ese run vino antes de agregar el guard de calor, así que ninguna pausa pudo tocarlo. Nuestro run de 12 pasos con la semilla 1, cuatro días después, dio 59.1 s sobre sus 6 pasos limpios. Sobre los mismos 6 números de paso, el run de 48 pasos tomó 60.9 s.
 
-The rollout time follows the answer length, and the 48-step median includes the late steps with short answers. So compare times on the same step numbers, and repeat them with a second seed.
+El tiempo de rollout sigue la longitud de respuesta, y la mediana de 48 pasos incluye los pasos finales con respuestas cortas. Así que compara tiempos sobre los mismos números de paso, y repítelos con una segunda semilla.
 ```figure
 id: fig-5-3
 kind: chart
-title: A heat pause adds time that is not the work
-claim: Steps that overlapped a heat pause took about 45 s longer than the clean steps.
-caption: Rollout seconds per step for one 12-step run.
+title: Una pausa de calor agrega tiempo que no es el trabajo
+claim: Los pasos que se solaparon con una pausa de calor tomaron unos 45 s más que los pasos limpios.
+caption: Segundos de rollout por paso para un run de 12 pasos.
 ```
 
 
 ```takeaways
-- Run at least two seeds for every change you want to report.
-- Report a change only when it falls outside the spread of your baseline seeds.
-- Time only steps without a pause, and compare the same step numbers.
+- Ejecuta al menos dos semillas para cada cambio que quieras reportar.
+- Reporta un cambio solo cuando cae fuera de la dispersión de tus semillas base.
+- Cronometra solo pasos sin pausa, y compara los mismos números de paso.
 ```
 
 Sources: capture/gpu/summary/miles-gb10-lab.json (runs.plain-48, runs.plain-48-s2, runs.plain-48-s3, runs.e6a-base, median_unpaused); capture/gpu/summarize_miles.py; capture/gpu/out-gb10/thermostat.log; capture/gpu/out-gb10/unpaused-timing.txt.

@@ -16,56 +16,56 @@ related: [post-training/logprob-gap-at-step-zero]
 updated: 2026-11-03
 ---
 
-Your RL run shows a steady disagreement between trainer and rollout engine on the probability of each sampled token. One engineer wants to turn on a capped importance weighting right away. Another says it is a kernel artifact and should be ignored. Lay out how you decide, and what you would try first.
+Tu run de RL muestra un desacuerdo constante entre el trainer y el rollout engine sobre la probabilidad de cada token sampleado. Un ingeniero quiere activar de inmediato un importance weighting con techo. Otro dice que es un artefacto del kernel y debería ignorarse. Expón cómo decides, y qué probarías primero.
 
-## Short answer
+## Respuesta corta
 
-Match the method to the source of the gap. Five sources exist: tokens re-encoded between turns, expert routing on a mixture model, a sampler that cuts the vocabulary, numeric differences between kernels or precisions, and stale samples. The first three have corrections that remove the cause; try those first, because a reweighting such as truncated importance sampling leaves the gap in place and adds variance to the gradient. A flat gap on a dense model with plain sampling is the kernel floor of that setup; measure it, keep it inside your range, and reweight only what remains after the causes are gone.
+Empareja el método con la fuente de la brecha. Existen cinco fuentes: tokens re-encodeados entre turnos, expert routing en un modelo de mezcla, un sampler que recorta el vocabulario, diferencias numéricas entre kernels o precisiones, y muestras staleness. Las tres primeras tienen correcciones que remueven la causa; pruébalas primero, porque un reweighting como el truncated importance sampling deja la brecha en su lugar y añade varianza al gradiente. Una brecha plana en un modelo denso con sampling simple es el piso de kernel de ese setup; mídela, mantenla dentro de tu rango, y re-pesa solo lo que queda después de que las causas se fueron.
 
-## Full answer
+## Respuesta completa
 
-### Two kinds of method
+### Dos clases de método
 
-A method that removes a cause makes both sides compute the same thing, and that part of the gap is gone. A method that reweights leaves the gap and changes how much each token counts in the loss. Remove causes first.
+Un método que remueve una causa hace que ambos lados computen lo mismo, y esa parte de la brecha desaparece. Un método que re-pesa deja la brecha y cambia cuánto cuenta cada token en la pérdida. Remueve causas primero.
 
-| Method | Kind | Cause |
+| Método | Clase | Causa |
 |---|---|---|
-| Sampling replay | removes | top-p and top-k cut the vocabulary on the engine side only |
-| Routing replay | removes | a mixture-of-experts router picks different experts on each side |
-| Token-in, token-out sessions | removes | text round trips between agent turns change the tokens |
-| True on-policy mode | removes | all kernel differences, for the models and GPUs it covers |
-| Truncated importance sampling | reweights | any remaining gap |
-| A sample age limit | drops | samples from older weights |
+| Sampling replay | remueve | top-p y top-k recortan el vocabulario solo en el lado del engine |
+| Routing replay | remueve | un router de mixture-of-experts escoge expertos distintos en cada lado |
+| Sesiones token-in, token-out | remueve | los ida y vuelta de texto entre turnos del agente cambian los tokens |
+| Modo true on-policy | remueve | todas las diferencias de kernel, para los modelos y GPUs que cubre |
+| Truncated importance sampling | re-pesa | cualquier brecha restante |
+| Un límite de antigüedad de muestras | descarta | muestras de pesos más antiguos |
 
-### What the manual measured
+### Lo que midió el manual
 
-Sampling replay on one seed lowered the median gap from 0.0153 to 0.0135, 11.5 percent. No step of the replay run reached the lowest step of the plain run, and the reward stayed in the same range. The sampler part is not noise: a top-p cut raises the engine's log-probability of a kept token by minus the log of the kept mass, which at a top-p of 0.9 was a median shift of about 0.053 in a check outside the training framework. Deterministic inference removed nothing, because it is not a correction.
+El sampling replay con una semilla bajó la mediana de la brecha de 0.0153 a 0.0135, un 11.5 por ciento. Ningún paso del run con replay alcanzó el paso más bajo del run simple, y la reward se mantuvo en el mismo rango. La parte del sampler no es ruido: un recorte top-p eleva la log-probabilidad del engine de un token conservado por menos el log de la masa conservada, que con un top-p de 0.9 fue un desplazamiento mediano de cerca de 0.053 en una verificación fuera del framework de entrenamiento. La inferencia determinista no removió nada, porque no es una corrección.
 
-### The kernel floor
+### El piso del kernel
 
-On a dense model in BF16 on both sides, the manual's gap stayed at about 0.015 per token in every healthy run. That is the floor of one setup, not a law. A check with FP16 on both sides cut the median gap about 7.8 times, from 0.0073 to 0.00094 on a serving engine against a reference forward pass, and the worst token fell from 0.355 to 0.033. FP16 on one side only did not help. Precision is a lever that removes a cause, and it costs numeric range.
+En un modelo denso en BF16 en ambos lados, la brecha del manual se mantuvo en cerca de 0.015 por token en cada run saludable. Ese es el piso de un setup, no una ley. Una verificación con FP16 en ambos lados recortó la mediana de la brecha unas 7.8 veces, de 0.0073 a 0.00094 en un engine de serving contra un forward pass de referencia, y el peor token cayó de 0.355 a 0.033. FP16 en un solo lado no ayudó. La precisión es una palanca que remueve una causa, y cuesta rango numérico.
 
-### When to reweight
+### Cuándo re-pesar
 
-Truncated importance sampling weights each token by the ratio of the trainer probability to the engine probability and caps the ratio, with `--use-tis --tis-clip 2.0` as the manual's example. Use it for a gap you cannot remove: a low-precision rollout, where FP8 rounding has no kernel fix, or a mixture model after routing replay. Pair it with the step-0 check, so that the reweighting never hides a setup error.
+El truncated importance sampling pesa cada token por la razón de la probabilidad del trainer sobre la del engine y techa la razón, con `--use-tis --tis-clip 2.0` como ejemplo del manual. Úsalo para una brecha que no puedas remover: un rollout de baja precisión, donde el redondeo FP8 no tiene arreglo de kernel, o un modelo de mezcla después del routing replay. Empárelo con la verificación del paso 0, para que el reweighting nunca oculte un error de setup.
 
-### How to run the comparison
+### Cómo correr la comparación
 
-Same seed, same steps, one change per run, and the gap read at every step. A method that helps shows a lower gap on the same steps. A gap that grows after a change names the cause you added.
+Misma semilla, mismos pasos, un cambio por run, y la brecha leída en cada paso. Un método que ayuda muestra una brecha menor en los mismos pasos. Una brecha que crece después de un cambio nombra la causa que añadiste.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why does a reweighting add variance? Expected: tokens with a large ratio get a large weight, so a few tokens dominate the update; the cap limits that, but does not remove it.
-- **Level 3:** Replay needs both a top-k and a top-p set. Why is the top-k needed? Expected: the framework requires a positive top-k for replay, so a run with top-p alone changes the sampler without replaying the kept set.
-- **Level 4:** FP16 on the engine and BF16 on the trainer did not close the gap. Why? Expected: each side's own rounding sets a floor; the gap closes only when both sides round the same way, so the precision must match on both sides.
-- **Level 4:** When is the bit-exact mode the right answer, and when is it not available? Expected: when you need a gap of zero and your model and GPU are in its contract; it pins one attention kernel and batch-invariant operations for specific dense models on one GPU generation, and refuses the rest.
+- **Nivel 3:** ¿Por qué un reweighting añade varianza? Esperado: los tokens con una razón grande reciben un peso grande, así que unos pocos tokens dominan el update; el techo lo limita, pero no lo remueve.
+- **Nivel 3:** El replay necesita un set de top-k y de top-p. ¿Por qué se necesita el top-k? Esperado: el framework requiere un top-k positivo para el replay, así que un run con solo top-p cambia el sampler sin re-replayar el set conservado.
+- **Nivel 4:** FP16 en el engine y BF16 en el trainer no cerraron la brecha. ¿Por qué? Esperado: el redondeo propio de cada lado fija un piso; la brecha solo se cierra cuando ambos lados redondean igual, así que la precisión debe coincidir en ambos lados.
+- **Nivel 4:** ¿Cuándo es el modo bit-exact la respuesta correcta, y cuándo no está disponible? Esperado: cuando necesitas una brecha de cero y tu modelo y GPU están en su contrato; fija un kernel de atención y operaciones batch-invariantes para modelos densos específicos en una generación de GPU, y rechaza el resto.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Turn on importance sampling first; it is cheap." It leaves every cause in place, adds variance, and hides a setup error that the step-0 check would show.
-- "The gap is a kernel artifact, so it never matters." The sampler part was measurable and removable, and a gap that grows after a change is a cause you added.
-- "Deterministic inference is a correction method." It makes the engine repeat itself and leaves the gap where it was; the manual's four runs show the same gap with it on and off.
+- "Activa importance sampling primero; es barato." Deja cada causa en su lugar, añade varianza, y oculta un error de setup que la verificación del paso 0 mostraría.
+- "La brecha es un artefacto del kernel, así que nunca importa." La parte del sampler era medible y removable, y una brecha que crece después de un cambio es una causa que añadiste.
+- "La inferencia determinista es un método de corrección." Hace que el engine se repita a sí mismo y deja la brecha donde estaba; los cuatro runs del manual muestran la misma brecha con ella activada y desactivada.
 
-## Taught in
+## Enseñado en
 
-[Section 8.2 of Miles 101](../../../manuals/miles-101/sections/8-2-the-correction-methods.md) matches each correction to its cause, [section 4.4](../../../manuals/miles-101/sections/4-4-lower-the-logprob-gap.md) measures sampling replay, and [section 8.3](../../../manuals/miles-101/sections/8-3-why-true-on-policy-is-a-contract.md) measures the precision lever.
+La [sección 8.2 de Miles 101](../../../manuals/miles-101/sections/8-2-the-correction-methods.md) empareja cada corrección con su causa, la [sección 4.4](../../../manuals/miles-101/sections/4-4-lower-the-logprob-gap.md) mide el sampling replay, y la [sección 8.3](../../../manuals/miles-101/sections/8-3-why-true-on-policy-is-a-contract.md) mide la palanca de precisión.

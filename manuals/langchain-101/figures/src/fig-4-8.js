@@ -31,10 +31,10 @@ const CHAR = 7.2;
 
 module.exports = figure('fig-4-8', {
   height: 468,
-  title: 'Four PII strategies on one input',
-  desc: `One human message holds an email address, a card number, an IP address, and a URL, each underlined in the hue of the row that matched it. Five rows each ran one PIIMiddleware. ${runs.filter(r => r.content).map(r => `${r.type} with ${r.strategy} replaced "${r.from}" with "${r.to}"`).join('. ')}. email with block raised ${runs[4].raised[1]}, "${runs[4].raised[2]}", and the model got ${runs[4].calls} calls. Each other run made ${runs[0].calls} model call, and only the matched span of the newest human message changed.`,
+  title: 'Cuatro estrategias de PII sobre una entrada',
+  desc: `Un mensaje human contiene un correo electrónico, un número de tarjeta, una dirección IP y una URL, cada uno subrayado en el color de la fila que lo coincidió. Cinco filas ejecutaron cada una un PIIMiddleware. ${runs.filter(r => r.content).map(r => `${r.type} con ${r.strategy} reemplazó "${r.from}" por "${r.to}"`).join('. ')}. email con block lanzó ${runs[4].raised[1]}, "${runs[4].raised[2]}", y el modelo recibió ${runs[4].calls} calls. Cada otra run hizo ${runs[0].calls} model call, y solo cambió el span coincidente del mensaje human más reciente.`,
 }, f => {
-  f.kicker(20, 18, 'the human message');
+  f.kicker(20, 18, 'el mensaje human');
   f.rect(20, 28, 600, 76, { hue: 'violet' });
   const spans = runs.filter(r => r.content && r.strategy !== 'block');
   lines.forEach((line, i) => {
@@ -51,7 +51,7 @@ module.exports = figure('fig-4-8', {
   });
 
   f.kicker(32, 128, 'PIIMiddleware');
-  f.kicker(250, 128, 'the matched span becomes');
+  f.kicker(250, 128, 'el span coincidente se vuelve');
   f.kicker(620, 128, 'model calls', { anchor: 'end' });
   runs.forEach((run, i) => {
     const y = 140 + i * 56;
@@ -71,6 +71,6 @@ module.exports = figure('fig-4-8', {
     f.text(600, y + 27, String(run.calls), { size: 13, weight: 700, anchor: 'middle', hue: run.calls ? 'plum' : 'rose' });
   });
   f.beat(0);
-  f.text(20, 442, 'Each row is one run. Grey: what the input held. Bold: what was saved and sent instead.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 458, 'Only the newest human message changed, because apply_to_input is the default.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 442, 'Cada fila es una run. Gris: lo que traía la entrada. Negrita: lo que se guardó y envió en su lugar.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 458, 'Solo cambió el mensaje human más reciente, porque apply_to_input es el default.', { size: 11, serif: true, hue: 'ink-soft' });
 });

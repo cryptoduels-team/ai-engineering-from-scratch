@@ -16,42 +16,42 @@ related: [evaluation/judge-calibration-before-trust]
 updated: 2026-11-03
 ---
 
-Your product generates answers with one model, and your eval pipeline grades them using that same model plus a rubric. Scores rose after the last release and the team is pleased. A reviewer asks why the gain might not be real. What is the risk, and what do you change?
+Tu producto genera respuestas con un modelo, y tu pipeline de eval las califica usando ese mismo modelo más una rúbrica. Los scores subieron después del último release y el equipo está complacido. Un revisor pregunta por qué la ganancia podría no ser real. ¿Cuál es el riesgo, y qué cambias?
 
-## Short answer
+## Respuesta corta
 
-A model that grades its own family prefers its own style, so self evaluation inflates scores by about 10 to 20 percent. The rise can mean the judge likes the new outputs more, not that users do. Move the judge to a different model family, calibrate it against human labels, and score the baseline and the new version again under that judge.
+Un modelo que califica a su propia familia prefiere su propio estilo, así que la autoevaluación infla los scores en ~10 a 20 por ciento. La subida puede significar que al judge le gustan más las salidas nuevas, no que a los usuarios les gusten. Mueve el judge a una familia de modelos distinta, calíbralo contra etiquetas humanas, y puntúa el baseline y la versión nueva de nuevo bajo ese judge.
 
-## Full answer
+## Respuesta completa
 
-### Where the bias comes from
+### De dónde viene el sesgo
 
-A judge is a model with preferences. It favors longer answers, answers from its own model family and answers that match the prompt style. When the judge comes from the generator's own family, every release that moves the output toward the judge's taste looks like an improvement. The lesson calls this self preference and measures the inflation at about 10 to 20 percent.
+Un judge es un modelo con preferencias. Favorece respuestas más largas, respuestas de su propia familia de modelos y respuestas que coinciden con el estilo del prompt. Cuando el judge viene de la misma familia que el generador, cada release que mueve la salida hacia el gusto del judge parece una mejora. La lección lo llama auto preferencia y mide la inflación en ~10 a 20 por ciento.
 
-### Why the release looked better
+### Por qué el release parecía mejor
 
-A release changes tone, length and structure as well as content. The judge rewards the first three. Without a separate signal you cannot tell which part of the gain is content.
+Un release cambia el tono, la longitud y la estructura tanto como el contenido. El judge premia las primeras tres. Sin una señal separada no puedes decir cuál parte de la ganancia es contenido.
 
-### What to change
+### Qué cambiar
 
-1. Pick a judge from a different model family. Use the cheapest model that still meets the calibration threshold.
-2. Calibrate it: hand label at least 50 cases, the lesson uses 100, and require a Spearman correlation of 0.7 or more with the human ranking.
-3. Score the old and the new release under the same judge and report the difference, not the absolute score.
-4. Normalize for length, or state in the rubric that length does not count.
+1. Elige un judge de una familia de modelos distinta. Usa el modelo más barato que aún cumpla el umbral de calibración.
+2. Calíbralo: etiqueta a mano al menos 50 casos, la lección usa 100, y exige una correlación de Spearman de 0.7 o más con el ranking humano.
+3. Pontúa el release viejo y el nuevo bajo el mismo judge y reporta la diferencia, no el score absoluto.
+4. Normaliza por longitud, o declara en la rúbrica que la longitud no cuenta.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Which two other judge biases does the lesson name next to self preference? Expected: position bias in pairwise comparison and verbosity bias toward longer answers.
-- **Level 2:** The judge from another family is cheaper but correlates less with people. Which one do you take? Expected: the cheapest judge that still meets the calibration threshold; below the threshold the number is noise whatever the family.
-- **Level 3:** You cannot change the judge family this quarter. What limits the damage? Expected: calibrate against human labels and publish the correlation, normalize for length, and read only relative changes under the frozen judge.
-- **Level 3:** After the switch, how do you tell a real gain from a judge preference? Expected: both versions scored by the new judge, the difference with a confidence interval, and a human labeled slice of the cases that moved most.
+- **Nivel 2:** ¿Cuáles otros dos sesgos de judge nombra la lección junto a la auto preferencia? Expected: el sesgo de posición en la comparación pareada y el sesgo de verbosidad hacia respuestas más largas.
+- **Nivel 2:** El judge de otra familia es más barato pero correlaciona menos con las personas. ¿Cuál tomas? Expected: el judge más barato que aún cumpla el umbral de calibración; bajo el umbral el número es ruido cualquiera que sea la familia.
+- **Nivel 3:** No puedes cambiar la familia del judge este trimestre. ¿Qué limita el daño? Expected: calibra contra etiquetas humanas y publica la correlación, normaliza por longitud, y lee solo cambios relativos bajo el judge congelado.
+- **Nivel 3:** Después del cambio, ¿cómo distingues una ganancia real de una preferencia del judge? Expected: ambas versiones puntuadas por el judge nuevo, la diferencia con un intervalo de confianza, y una porción etiquetada por humanos de los casos que más se movieron.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The judge has a rubric, so its family does not matter." The rubric does not remove the preference for its own style; the lesson measures a 10 to 20 percent inflation.
-- "Use the strongest model we have as the judge, which is the one we ship." Strength does not remove self preference; a different family at similar strength is the fix.
-- "Scores went up, so quality went up." The score is a proxy; the output may have moved toward what the judge rewards, such as length and tone.
+- "El judge tiene una rúbrica, así que su familia no importa." La rúbrica no elimina la preferencia por su propio estilo; la lección mide una inflación del 10 a 20 por ciento.
+- "Usa el modelo más fuerte que tenemos como judge, que es el que lanzamos." La fuerza no elimina la auto preferencia; una familia distinta de fuerza similar es la corrección.
+- "Los scores subieron, así que la calidad subió." El score es un proxy; la salida puede haberse movido hacia lo que el judge premia, como la longitud y el tono.
 
-## Taught in
+## Enseñado en
 
-The [LLM evaluation frameworks lesson](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) lists self evaluation as a pitfall, and the [evaluation lesson](../../../phases/10-llms-from-scratch/10-evaluation/) names self preference among the judge failure modes.
+La [lección de frameworks de evaluación de LLMs](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) lista la autoevaluación como una trampa, y la [lección de evaluación](../../../phases/10-llms-from-scratch/10-evaluation/) nombra la auto preferencia entre los modos de falla del judge.

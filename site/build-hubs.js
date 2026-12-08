@@ -19,32 +19,32 @@ const SITE_HEADER = `<header class="site-header"><div class="header-inner"><a hr
 const HEAD_ASSETS = '<link rel="stylesheet" href="/style.css">\n<link rel="stylesheet" href="/hubs.css">';
 const BODY_ASSETS = '<script src="/header.js" defer></script>';
 const EXPLORE_LINKS = [
-  ['/catalog', 'Course catalog'], ['/roadmap', 'Roadmap'], ['/learning-paths', 'Learning paths'], ['/projects', 'Projects'],
-  ['/manuals', 'Manuals'], ['/cheatsheets', 'Cheat sheets'], ['/practice', 'Practice'], ['/interviews', 'Interviews'], ['/certifications', 'Certification prep'], ['/glossary', 'Glossary'],
-  ['/about', 'About'], ['/developer', 'Developer docs'], ['/sponsors', 'Sponsor us'],
+  ['/catalog', 'Catálogo de lecciones'], ['/roadmap', 'Hoja de ruta'], ['/learning-paths', 'Rutas de aprendizaje'], ['/projects', 'Proyectos'],
+  ['/manuals', 'Manuales'], ['/cheatsheets', 'Hojas de referencia'], ['/practice', 'Práctica'], ['/interviews', 'Entrevistas'], ['/certifications', 'Preparación de certificaciones'], ['/glossary', 'Glosario'],
+  ['/about', 'Acerca de'], ['/developer', 'Documentación para desarrolladores'], ['/sponsors', 'Patrocina el proyecto'],
 ];
 
 const PHASE_HEADLINES = {
-  'setup-and-tooling': 'Set Up an AI Development Environment',
-  'math-foundations': 'Learn Math for Machine Learning',
-  'ml-fundamentals': 'Learn Machine Learning from Scratch',
-  'deep-learning-core': 'Learn Deep Learning from Scratch',
-  'computer-vision': 'Learn Computer Vision from Scratch',
-  'nlp-foundations-to-advanced': 'Learn NLP from Scratch',
-  'speech-and-audio': 'Learn Speech and Audio AI from Scratch',
-  'transformers-deep-dive': 'Learn Transformers from Scratch',
-  'generative-ai': 'Learn Generative AI from Scratch',
-  'reinforcement-learning': 'Learn Reinforcement Learning from Scratch',
-  'llms-from-scratch': 'Build an LLM from Scratch',
-  'llm-engineering': 'Learn LLM Engineering',
-  'multimodal-ai': 'Learn Multimodal AI from Scratch',
-  'tools-and-protocols': 'Learn Tool Calling and MCP',
-  'agent-engineering': 'Build AI Agents from Scratch',
-  'autonomous-systems': 'Learn Autonomous AI Systems',
-  'multi-agent-and-swarms': 'Learn Multi-Agent Systems',
-  'infrastructure-and-production': 'Learn LLM Serving and AI Infrastructure',
-  'ethics-safety-alignment': 'Learn AI Ethics, Safety and Alignment',
-  'capstone-projects': 'AI Engineering Capstone Projects',
+  'setup-and-tooling': 'Configura un entorno de desarrollo de IA',
+  'math-foundations': 'Aprende matemáticas para machine learning',
+  'ml-fundamentals': 'Aprende machine learning desde cero',
+  'deep-learning-core': 'Aprende aprendizaje profundo desde cero',
+  'computer-vision': 'Aprende visión por computadora desde cero',
+  'nlp-foundations-to-advanced': 'Aprende PLN desde cero',
+  'speech-and-audio': 'Aprende IA de voz y audio desde cero',
+  'transformers-deep-dive': 'Aprende transformers desde cero',
+  'generative-ai': 'Aprende IA generativa desde cero',
+  'reinforcement-learning': 'Aprende aprendizaje por refuerzo desde cero',
+  'llms-from-scratch': 'Construye un LLM desde cero',
+  'llm-engineering': 'Aprende ingeniería de LLM',
+  'multimodal-ai': 'Aprende IA multimodal desde cero',
+  'tools-and-protocols': 'Aprende llamadas a herramientas y MCP',
+  'agent-engineering': 'Construye agentes de IA desde cero',
+  'autonomous-systems': 'Aprende sistemas de IA autónomos',
+  'multi-agent-and-swarms': 'Aprende sistemas multiagente',
+  'infrastructure-and-production': 'Aprende serving de LLM e infraestructura de IA',
+  'ethics-safety-alignment': 'Aprende ética, seguridad y alineación de la IA',
+  'capstone-projects': 'Proyectos finales de ingeniería de IA',
 };
 
 function escapeHtml(value) {
@@ -216,7 +216,7 @@ function buildPhaseModels(phases, prerequisites, lessonManifest, minutes, root) 
       lede: guide.lede || phase.desc || '',
       slug,
       href: phasePath(slug),
-      headline: `${PHASE_HEADLINES[slug] || `Learn ${phase.name}`}: ${count(lessons.length, 'Free Lesson')}`,
+      headline: `${PHASE_HEADLINES[slug] || `Aprende ${phase.name}`}: ${count(lessons.length, 'lección gratuita', 'lecciones gratuitas')}`,
       lessons,
       minutes: total,
       hours: total ? Math.max(1, Math.round(total / 60)) : 0,
@@ -328,24 +328,39 @@ function lessonTermMap(termModels) {
 
 function termTitle(term) {
   const suffixes = [];
-  if (term.example && term.confusion) suffixes.push('Definition, Examples and Common Confusion');
-  if (term.example) suffixes.push('Definition and Examples');
-  if (term.confusion) suffixes.push('Definition and Common Confusion');
-  suffixes.push('Definition');
+  if (term.example && term.confusion) suffixes.push('Definición, ejemplos y confusión habitual');
+  if (term.example) suffixes.push('Definición y ejemplos');
+  if (term.confusion) suffixes.push('Definición y confusión habitual');
+  suffixes.push('Definición');
   for (const name of [term.term, shortName(term.term)]) {
     for (const suffix of suffixes) {
       const title = `${name}: ${suffix}`;
       if (title.length <= 60) return title;
     }
   }
-  return truncateText(`${shortName(term.term)}: Definition`, 60);
+  return truncateText(`${shortName(term.term)}: Definición`, 60);
 }
 
+const CATEGORY_ES = {
+  'Math & training': 'Matemáticas y entrenamiento',
+  'Models & inference': 'Modelos e inferencia',
+  'Data & representations': 'Datos y representaciones',
+  'Retrieval & generation': 'Recuperación y generación',
+  'Prompting & context': 'Prompts y contexto',
+  'Agents & tools': 'Agentes y herramientas',
+  'Evaluation & safety': 'Evaluación y seguridad',
+  'AI-native development': 'Desarrollo nativo de IA',
+  'Infrastructure & serving': 'Infraestructura y serving',
+  'Reliability & operations': 'Fiabilidad y operaciones',
+  'Security & governance': 'Seguridad y gobernanza',
+  'Multimodal systems': 'Sistemas multimodales',
+};
+const categoryEs = (category) => CATEGORY_ES[category] || category;
+
 function termQuestions(term) {
-  const plural = isPlural(term.term);
-  const questions = [{ id: 'definition', question: `What ${plural ? 'are' : 'is'} ${term.term}?`, answer: term.means }];
-  if (term.whyItMatters) questions.push({ id: 'why-it-matters', question: `Why ${plural ? 'do' : 'does'} ${term.term} matter?`, answer: term.whyItMatters });
-  if (term.confusion) questions.push({ id: 'common-confusion', question: `What is the common confusion about ${term.term}?`, answer: term.confusion });
+  const questions = [{ id: 'definition', question: `¿Qué es ${term.term}?`, answer: term.means }];
+  if (term.whyItMatters) questions.push({ id: 'why-it-matters', question: `¿Por qué importa ${term.term}?`, answer: term.whyItMatters });
+  if (term.confusion) questions.push({ id: 'common-confusion', question: `¿Cuál es la confusión habitual sobre ${term.term}?`, answer: term.confusion });
   return questions;
 }
 
@@ -385,11 +400,11 @@ function siteFooter(phaseModels, termModels, categories) {
   const column = (title, links) => `<nav class="hub-footer-column" aria-label="${escapeHtml(title)}"><p class="hub-label">${escapeHtml(title)}</p>`
     + `<ul>${links.map(([href, label]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`).join('')}</ul></nav>`;
   return '<footer class="site-footer hub-footer"><div class="container"><div class="hub-footer-grid">'
-    + column('Course phases', phaseModels.map(phase => [phase.href, phase.label]))
-    + column('Core glossary terms', coreTerms(termModels).map(model => [model.href, model.term.term]))
-    + column('Glossary by learning area', categories.map(category => [categoryHref(category), category]))
-    + column('Explore', EXPLORE_LINKS)
-    + '</div><div class="footer-inner"><p>AI Engineering from Scratch · open source · free forever.</p>'
+    + column('Fases del curso', phaseModels.map(phase => [phase.href, phase.label]))
+    + column('Términos clave del glosario', coreTerms(termModels).map(model => [model.href, model.term.term]))
+    + column('Glosario por área de aprendizaje', categories.map(category => [categoryHref(category), category]))
+    + column('Explorar', EXPLORE_LINKS)
+    + '</div><div class="footer-inner"><p>AI Engineering from Scratch · código abierto · gratis para siempre.</p>'
     + '<div class="footer-links"><a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener">GitHub</a></div></div></div></footer>';
 }
 
@@ -417,7 +432,7 @@ function pageShell({ title, description, href, card, ogType, jsonLd, main }, con
   const canonical = ORIGIN + href;
   const image = `${ORIGIN}/og/${card}.png`;
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -461,7 +476,7 @@ function termPage(model, context) {
   const { term } = model;
   const href = termPath(model.slug);
   const canonical = ORIGIN + href;
-  const crumbs = [{ name: 'Home', href: '/' }, { name: 'Glossary', href: '/glossary' }, { name: term.term, href }];
+  const crumbs = [{ name: 'Inicio', href: '/' }, { name: 'Glosario', href: '/glossary' }, { name: term.term, href }];
   const questions = termQuestions(term);
   const answer = id => questions.find(item => item.id === id);
   const neighbor = offset => {
@@ -471,39 +486,39 @@ function termPage(model, context) {
   const sections = [];
   const section = (id, heading, body) => sections.push(`<section class="hub-section" aria-labelledby="${id}"><h2 id="${id}">${escapeHtml(heading)}</h2>${body}</section>`);
   if (answer('why-it-matters')) section('why-it-matters', answer('why-it-matters').question, `<p>${escapeHtml(term.whyItMatters)}</p>`);
-  if (term.example) section('in-practice', `${term.term} in practice`, `<p>${escapeHtml(term.example)}</p>`);
+  if (term.example) section('in-practice', `${term.term} en la práctica`, `<p>${escapeHtml(term.example)}</p>`);
   if (answer('common-confusion')) section('common-confusion', answer('common-confusion').question, `<p>${escapeHtml(term.confusion)}</p>`);
-  if (term.whyCalled) section('name', `Why is it called ${term.term}?`, `<p>${escapeHtml(term.whyCalled)}</p>`);
+  if (term.whyCalled) section('name', `Por qué se llama ${term.term}?`, `<p>${escapeHtml(term.whyCalled)}</p>`);
 
   const learn = [];
-  if (model.learn.length) learn.push(`<p class="hub-label">Start with</p><ul class="hub-lessons">${model.learn.map(lesson => lessonItemHtml(lesson, true)).join('')}</ul>`);
+  if (model.learn.length) learn.push(`<p class="hub-label">Empieza con</p><ul class="hub-lessons">${model.learn.map(lesson => lessonItemHtml(lesson, true)).join('')}</ul>`);
   const covered = model.titled.concat(model.mentioned);
   if (covered.length) {
-    learn.push(`<p class="hub-label">Lessons that name ${escapeHtml(term.term)} in a title or section</p><ul class="hub-lessons">${covered.slice(0, MAX_COVERED_LESSONS).map(lesson => lessonItemHtml(lesson, true)).join('')}</ul>`);
+    learn.push(`<p class="hub-label">Lecciones que nombran ${escapeHtml(term.term)} en un título o sección</p><ul class="hub-lessons">${covered.slice(0, MAX_COVERED_LESSONS).map(lesson => lessonItemHtml(lesson, true)).join('')}</ul>`);
   }
-  if (model.taughtIn.length) learn.push(`<p>Taught in ${phaseLinks(model.taughtIn).html}.</p>`);
-  if (model.coveredIn.length) learn.push(`<p>${model.taughtIn.length ? 'Also covered' : 'Covered'} in ${phaseLinks(model.coveredIn).html}.</p>`);
+  if (model.taughtIn.length) learn.push(`<p>Se enseña en ${phaseLinks(model.taughtIn).html}.</p>`);
+  if (model.coveredIn.length) learn.push(`<p>${model.taughtIn.length ? 'También se cubre' : 'Se cubre'} in ${phaseLinks(model.coveredIn).html}.</p>`);
   if (!model.phases.length) {
-    learn.push(`<p>No lesson links to this term yet. Search the <a href="/catalog?q=${encodeURIComponent(shortName(term.term))}">course catalog</a> for it.</p>`);
+    learn.push(`<p>Aún no hay lecciones que enlacen este término. Busca en el <a href="/catalog?q=${encodeURIComponent(shortName(term.term))}">catálogo del curso</a>.</p>`);
   }
-  section('learn', `Learn ${term.term} in the course`, learn.join(''));
-  if (model.related.length) section('related', 'Related terms', `<ul class="hub-terms">${model.related.map(termItemHtml).join('')}</ul>`);
+  section('learn', `Aprende ${term.term} en el curso`, learn.join(''));
+  if (model.related.length) section('related', 'Términos relacionados', `<ul class="hub-terms">${model.related.map(termItemHtml).join('')}</ul>`);
   if (term.sources.length) {
-    section('sources', 'Sources', `<ul class="hub-sources">${term.sources.map(source => `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener">${escapeHtml(source.label)}</a></li>`).join('')}</ul>`);
+    section('sources', 'Fuentes', `<ul class="hub-sources">${term.sources.map(source => `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener">${escapeHtml(source.label)}</a></li>`).join('')}</ul>`);
   }
   const peers = context.termModels.filter(other => other !== model && other.term.category === term.category);
   if (peers.length) {
-    section('category', `More terms in ${term.category}`, `<ul class="hub-columns">${peers.map(peer => `<li><a href="${escapeHtml(peer.href)}">${escapeHtml(peer.term.term)}</a></li>`).join('')}</ul><p><a href="${categoryHref(term.category)}">Open the ${escapeHtml(term.category)} list in the glossary</a></p>`);
+    section('category', `Más términos en ${categoryEs(term.category)}`, `<ul class="hub-columns">${peers.map(peer => `<li><a href="${escapeHtml(peer.href)}">${escapeHtml(peer.term.term)}</a></li>`).join('')}</ul><p><a href="${categoryHref(term.category)}">Abre la lista de ${escapeHtml(categoryEs(term.category))} en el glosario</a></p>`);
   }
 
   const main = `<main id="main" class="hub-page"><div class="container hub-wrap">${breadcrumbHtml(crumbs)}`
-    + `<header class="hub-hero"><p class="hub-kicker"><a href="${categoryHref(term.category)}">${escapeHtml(term.category)}</a> · Glossary term</p>`
+    + `<header class="hub-hero"><p class="hub-kicker"><a href="${categoryHref(term.category)}">${escapeHtml(term.category)}</a> · Término del glosario</p>`
     + `<h1>${escapeHtml(questions[0].question)}</h1><p class="hub-lede">${escapeHtml(term.means)}</p>`
     + `${term.aliases.length ? `<p class="hub-aliases">Also called ${escapeHtml(listText(term.aliases))}.</p>` : ''}`
-    + `${term.says ? `<figure class="hub-says"><figcaption>What people say</figcaption><blockquote><p>“${escapeHtml(term.says)}”</p></blockquote></figure>` : ''}</header>`
+    + `${term.says ? `<figure class="hub-says"><figcaption>Lo que se suele decir</figcaption><blockquote><p>“${escapeHtml(term.says)}”</p></blockquote></figure>` : ''}</header>`
     + sections.join('')
-    + pagerHtml('Previous and next glossary term', neighbor(-1), neighbor(1))
-    + `<p class="hub-source">This entry comes from <a href="${GLOSSARY_SOURCE}" target="_blank" rel="noopener">glossary/terms.md</a> on GitHub. <a href="/glossary">Browse all ${context.termModels.length} glossary terms</a>.</p>`
+    + pagerHtml('Término del glosario anterior y siguiente', neighbor(-1), neighbor(1))
+    + `<p class="hub-source">Esta entrada viene de <a href="${GLOSSARY_SOURCE}" target="_blank" rel="noopener">glossary/terms.md</a> en GitHub. <a href="/glossary">Explora los ${context.termModels.length} términos del glosario</a>.</p>`
     + '</div></main>';
 
   return pageShell({
@@ -547,23 +562,23 @@ function phaseQuestions(phase, facts) {
   let typeText = '';
   if (facts.types.length === 1) typeText = `, all ${facts.types[0][0]} lessons`;
   else if (facts.types.length > 1) typeText = `: ${listText(facts.types.map(([type, value]) => count(value, `${type} lesson`)))}`;
-  const languageText = facts.languages.length ? ` The lesson code uses ${listText(facts.languages.slice(0, 4))}.` : '';
+  const languageText = facts.languages.length ? ` El código de las lecciones usa ${listText(facts.languages.slice(0, 4))}.` : '';
   const plain = text => ({ answer: text, html: escapeHtml(text) });
-  const questions = [{ question: `How many lessons are in ${phase.label}?`, ...plain(`${phase.number} has ${count(total, 'lesson')}${typeText}.${languageText}`) }];
-  const guide = phase.guide.prerequisites ? `The phase guide gives these prerequisites: ${phase.guide.prerequisites}` : '';
-  let prerequisites = plain(guide || 'No earlier phase is required. Start with the first lesson.');
+  const questions = [{ question: `¿Cuántas lecciones hay en ${phase.label}?`, ...plain(`${phase.number} tiene ${count(total, 'lección')}${typeText}.${languageText}`) }];
+  const guide = phase.guide.prerequisites ? `La guía de la fase da estos prerrequisitos: ${phase.guide.prerequisites}` : '';
+  let prerequisites = plain(guide || 'No se requiere ninguna fase previa. Empieza por la primera lección.');
   if (phase.before.length) {
     const lead = guide ? `${guide} ` : '';
     const before = phaseLinks(phase.before);
     prerequisites = {
-      answer: `${lead}In the course roadmap, this phase builds on ${before.text}.`,
-      html: `${escapeHtml(lead)}In the course roadmap, this phase builds on ${before.html}.`,
+      answer: `${lead}En la hoja de ruta, esta fase se apoya en ${before.text}.`,
+      html: `${escapeHtml(lead)}En la hoja de ruta, esta fase se apoya en ${before.html}.`,
     };
   }
-  questions.push({ question: `What should I know before I start ${phase.number}?`, ...prerequisites });
-  questions.push({ question: `Is ${phase.number} free?`, ...plain(`Yes. All ${count(total, 'lesson')} are free to read on this site, and you do not need an account. The lesson code is open source under the MIT license.`) });
+  questions.push({ question: `¿Qué debo saber antes de empezar ${phase.number}?`, ...prerequisites });
+  questions.push({ question: `¿Es gratis ${phase.number}?`, ...plain(`Sí. Todas las ${count(total, 'lección')} se leen gratis en este sitio, sin cuenta. El código de las lecciones es de código abierto bajo la licencia MIT.`) });
   if (phase.minutes) {
-    questions.push({ question: `How long does ${phase.number} take?`, ...plain(`The time estimates of all ${count(total, 'lesson')} add up to ${hoursText(phase.minutes)}.`) });
+    questions.push({ question: `¿Cuánto tarda ${phase.number}?`, ...plain(`Las estimaciones de tiempo de las ${count(total, 'lección')} suman ${hoursText(phase.minutes)}.`) });
   }
   if (phase.after.length) {
     const after = phaseLinks(phase.after);
@@ -593,12 +608,12 @@ function phasePage(phase, context) {
     .concat(facts.languages.length ? [`<li>${escapeHtml(facts.languages.slice(0, 4).join(', '))}</li>`] : []);
   const { start, command, record, intro } = phase.guide;
   const startHtml = start
-    ? `<section class="hub-section" aria-labelledby="start"><h2 id="start">Start ${phase.number}</h2><p><span class="hub-label">${escapeHtml(start.label)}</span> <a href="${start.lesson.href}">${escapeHtml(start.lesson.title)}</a></p>`
+    ? `<section class="hub-section" aria-labelledby="start"><h2 id="start">Empieza ${phase.number}</h2><p><span class="hub-label">${escapeHtml(start.label)}</span> <a href="${start.lesson.href}">${escapeHtml(start.lesson.title)}</a></p>`
       + `${command ? `<p>Run this command from the repository root:</p><pre class="hub-code"><code>${escapeHtml(command)}</code></pre>` : ''}`
       + `${record ? `<p>${escapeHtml(record)}</p>` : ''}</section>`
     : '';
   const termsHtml = phase.terms.length
-    ? `<section class="hub-section" aria-labelledby="terms"><h2 id="terms">Glossary terms in this phase</h2><ul class="hub-terms">${phase.terms.map(termItemHtml).join('')}</ul></section>`
+    ? `<section class="hub-section" aria-labelledby="terms"><h2 id="terms">Términos del glosario en esta fase</h2><ul class="hub-terms">${phase.terms.map(termItemHtml).join('')}</ul></section>`
     : '';
   const neighbor = other => other && { href: other.href, text: other.label };
 
@@ -608,9 +623,9 @@ function phasePage(phase, context) {
     + (phase.sheets.length ? `<p class="hub-sheet">Cheat sheets: ${phase.sheets.map(sheet => `<a href="${escapeHtml(sheet.href)}">${escapeHtml(sheet.title)}</a>`).join(', ')}</p>` : '')
     + `${intro.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</header>`
     + startHtml
-    + `<section class="hub-section" aria-labelledby="lessons"><h2 id="lessons">All ${count(phase.lessons.length, 'lesson')} in ${escapeHtml(phase.number)}</h2><ol class="hub-lessons">${phase.lessons.map(lesson => lessonItemHtml(lesson, false)).join('')}</ol></section>`
+    + `<section class="hub-section" aria-labelledby="lessons"><h2 id="lessons">Las ${count(phase.lessons.length, 'lección', 'lecciones')} de ${escapeHtml(phase.number)}</h2><ol class="hub-lessons">${phase.lessons.map(lesson => lessonItemHtml(lesson, false)).join('')}</ol></section>`
     + termsHtml
-    + `<section class="hub-section hub-faq" aria-labelledby="faq"><h2 id="faq">Frequently asked questions</h2>${questions.map(item => `<h3>${escapeHtml(item.question)}</h3><p>${item.html}</p>`).join('')}</section>`
+    + `<section class="hub-section hub-faq" aria-labelledby="faq"><h2 id="faq">Preguntas frecuentes</h2>${questions.map(item => `<h3>${escapeHtml(item.question)}</h3><p>${item.html}</p>`).join('')}</section>`
     + pagerHtml('Previous and next phase', neighbor(phase.previous), neighbor(phase.next))
     + '</div></main>';
 
@@ -678,10 +693,10 @@ function phaseMarkdown(phase) {
   }
   if (phase.guide.command) lines.push('', '## Start', '', 'Run this command from the repository root:', '', '```bash', phase.guide.command, '```');
   if (phase.terms.length) {
-    lines.push('', '## Glossary terms in this phase', '');
+    lines.push('', '## Términos del glosario en esta fase', '');
     for (const model of phase.terms) lines.push(`- [${model.term.term}](${ORIGIN}${model.href})`);
   }
-  lines.push('', '## Frequently asked questions');
+  lines.push('', '## Preguntas frecuentes');
   for (const item of phaseQuestions(phase, phaseFacts(phase))) lines.push('', `### ${item.question}`, '', item.answer);
   lines.push('', `[Course catalog](${ORIGIN}/catalog) | [Curriculum index](${ORIGIN}/llms.txt)`, '');
   return lines.join('\n');
@@ -711,8 +726,8 @@ function glossaryIndexHtml(termModels, categories) {
   }).filter(Boolean);
   const pages = termModels.filter(model => model.page).length;
   return `          <section class="glossary-index" aria-labelledby="glossaryIndexTitle" data-generated-discovery="glossary">\n`
-    + `            <h2 id="glossaryIndexTitle">All ${termModels.length} terms by learning area</h2>\n`
-    + `            <p>${pages} terms have their own page with the definition, why it matters, common confusion and course links.</p>\n`
+    + `            <h2 id="glossaryIndexTitle">Los ${termModels.length} términos por área de aprendizaje</h2>\n`
+    + `            <p>${pages} términos tienen su propia página con la definición, por qué importa, la confusión habitual y los enlaces del curso.</p>\n`
     + `            <div class="glossary-index-groups">\n${groups.join('\n')}\n            </div>\n`
     + '          </section>';
 }

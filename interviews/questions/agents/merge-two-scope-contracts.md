@@ -16,55 +16,55 @@ related: [agents/a-login-fix-touched-five-files, agents/safe-actions-harmful-tra
 updated: 2026-11-03
 ---
 
-A repository has a project-wide scope contract, and each task adds its own. The checker currently reads whichever file it finds first. Write the merge rule for every field so that the result is mechanical, reviewable and never looser than either input.
+Un repositorio tiene un contrato de scope de proyecto completo, y cada tarea agrega el suyo. El checker hoy lee el archivo que encuentra primero. Escribe la regla de merge para cada campo de modo que el resultado sea mecánico, revisable, y nunca más laxo que cualquiera de las dos entradas.
 
-## Short answer
+## Respuesta corta
 
-Merge by least privilege. Intersect the allowed globs, so that a path must be permitted by both contracts, and union the forbidden globs, so that either contract can prohibit a path. Take the smaller time budget, accumulate the approvals required, and treat the egress allowlist with three states: unset defers to the other side, two lists intersect, and an empty list stays deny-all. Write the rule into the contract schema so that the checker and the reviewer apply the same merge.
+Merge por mínimo privilegio. Intersecta los globs permitidos, para que una ruta deba estar permitida por ambos contratos, y une los globs prohibidos, para que cualquiera de los dos contratos pueda prohibir una ruta. Toma el presupuesto de tiempo menor, acumula las aprobaciones requeridas, y trata la allowlist de egreso con tres estados: sin definir cede al otro lado, dos listas se intersectan, y una lista vacía se queda en deny-all. Escribe la regla en el schema del contrato para que el checker y el revisor apliquen el mismo merge.
 
-## Full answer
+## Respuesta completa
 
-### The field rules
+### Las reglas por campo
 
-| Field | Merge | Reason |
+| Campo | Merge | Razón |
 |---|---|---|
-| `allowed_files` | Intersection | Both contracts must permit the write |
-| `forbidden_files` | Union | Either contract can prohibit |
-| `time_budget_minutes` | Minimum | The stricter clock wins |
-| `approvals_required` | Union | A sign-off demanded by either is demanded by the merge |
-| `network_egress` | See below | Three states, with deny-all absorbing |
-| `acceptance_criteria` | Union | Every proof demanded by either must run |
-| `rollback_plan` | Both kept | The operator needs each runbook |
+| `allowed_files` | Intersección | Ambos contratos deben permitir la escritura |
+| `forbidden_files` | Unión | Cualquiera de los dos contratos puede prohibir |
+| `time_budget_minutes` | Mínimo | Gana el reloj más estricto |
+| `approvals_required` | Unión | Un visto bueno exigido por cualquiera es exigido por el merge |
+| `network_egress` | Ver abajo | Tres estados, con deny-all absorbiendo |
+| `acceptance_criteria` | Unión | Toda prueba exigida por cualquiera debe correr |
+| `rollback_plan` | Se conservan ambos | El operador necesita cada runbook |
 
-### The egress rule in full
+### La regla de egreso completa
 
-`network_egress` has three states. `None` means no enforcement from this contract. `[]` means deny all. A list means an allowlist. Under merge, `None` defers to the other side, two lists intersect, and `[]` on either side yields `[]`. That last point matters: a task contract cannot open the network when the project contract closed it.
+`network_egress` tiene tres estados. `None` significa que este contrato no aplica enforcement. `[]` significa denegar todo. Una lista significa una allowlist. Bajo merge, `None` cede al otro lado, dos listas se intersectan, y `[]` en cualquiera de los lados produce `[]`. Ese último punto importa: un contrato de tarea no puede abrir la red cuando el contrato de proyecto la cerró.
 
-### Why the merge is in the schema
+### Por qué el merge vive en el schema
 
-A merge rule that lives in the checker's code is invisible to the reviewer who approves the contracts. A rule that lives in the schema is read by the checker, by the reviewer and by the agent. The lesson's framing is that the contract turns "stay in scope" from a wish into a check, and a merge that is not written down is a wish again.
+Una regla de merge que vive en el código del checker es invisible para el revisor que aprueba los contratos. Una regla que vive en el schema es leída por el checker, por el revisor y por el agent. El encuadre de la lección es que el contrato convierte "quédate en el scope" de un deseo en una comprobación, y un merge que no está escrito es un deseo otra vez.
 
-### Severity still comes from the contract
+### La severidad sigue viniendo del contrato
 
-Off-scope writes to documentation are usually a warning, and writes under scripts, migrations or production config are always a block. Under merge, take the stricter severity for a path that both contracts classify. Keep the per-task violation budget, so that small slips surface as warnings and only a budget overrun blocks.
+Las escrituras off-scope a documentación suelen ser un warning, y las escrituras bajo scripts, migraciones o config de producción siempre son un block. Bajo merge, toma la severidad más estricta para una ruta que ambos contratos clasifican. Mantén el presupuesto de violaciones por tarea, para que los deslices pequeños aparezcan como warnings y solo un exceso de presupuesto bloquee.
 
-### Where the feature list sits
+### Dónde queda la feature list
 
-The feature list bounds the project, and the contract bounds the task. The merged `allowed_files` must sit inside what the active feature touches. If the task contract asks for a path the feature does not cover, the startup check fails before any write.
+La feature list limita el proyecto, y el contrato limita la tarea. Los `allowed_files` mergeados deben caber dentro de lo que la feature activa toca. Si el contrato de tarea pide una ruta que la feature no cubre, la comprobación de arranque falla antes de cualquier escritura.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** The project contract has no egress field and the task contract lists one host. What is the merged egress? Expected: the one-host allowlist, because an unset value defers to the other side.
-- **Level 4:** Why intersect allowed globs rather than union them? Expected: a union lets a task contract grant a path the project forbade by omission, and least privilege means both parties must agree on every write.
-- **Level 4:** A task legitimately needs a file outside the project contract. What is the path to approval? Expected: an entry in `approvals_required` with a human sign-off recorded, and the project contract updated in review, never a looser merge rule.
-- **Level 4:** How do you test the merge? Expected: a table of input pairs and expected outputs for each field, with the deny-all absorption and the unset deferral as named cases, run in CI against the checker.
+- **Nivel 3:** El contrato de proyecto no tiene campo de egreso y el contrato de tarea lista un host. ¿Cuál es el egreso mergeado? Expected: la allowlist de un host, porque un valor sin definir cede al otro lado.
+- **Nivel 4:** ¿Por qué intersectar los globs permitidos en vez de unirlos? Expected: una unión deja que un contrato de tarea otorgue una ruta que el proyecto prohibió por omisión, y el mínimo privilegio significa que ambas partes deben estar de acuerdo en cada escritura.
+- **Nivel 4:** Una tarea necesita legítimamente un archivo fuera del contrato de proyecto. ¿Cuál es el camino de aprobación? Expected: una entrada en `approvals_required` con un visto bueno humano registrado, y el contrato de proyecto actualizado en revisión, nunca una regla de merge más laxa.
+- **Nivel 4:** ¿Cómo testearías el merge? Expected: una tabla de pares de entradas y salidas esperadas para cada campo, con la absorción deny-all y la cesión por valor sin definir como casos nombrados, corrida en CI contra el checker.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Let the task contract override the project contract, because it is more specific." Specific is not the same as safe, and an override lets any task open any path or host.
-- "Take the union of allowed files so that nothing legitimate is blocked." A union is the loosest result, and the merge must never be looser than either input.
-- "Merge in the checker and keep the contracts simple." A merge the reviewer cannot read is a rule the team cannot audit.
+- "Deja que el contrato de tarea sobreescriba el contrato de proyecto, porque es más específico." Específico no es lo mismo que seguro, y un override deja que cualquier tarea abra cualquier ruta o host.
+- "Toma la unión de los archivos permitidos para que nada legítimo se bloquee." Una unión es el resultado más laxo, y el merge nunca debe ser más laxo que ninguna de las entradas.
+- "Mergea en el checker y mantén los contratos simples." Un merge que el revisor no puede leer es una regla que el equipo no puede auditar.
 
-## Taught in
+## Enseñado en
 
-The [scope contracts lesson](../../../phases/14-agent-engineering/36-scope-contracts/) gives the least-privilege merge and the three-state egress rule.
+La [lección de contratos de scope](../../../phases/14-agent-engineering/36-scope-contracts/) da el merge de mínimo privilegio y la regla de egreso de tres estados.

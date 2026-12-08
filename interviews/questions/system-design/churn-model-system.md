@@ -16,56 +16,56 @@ related: [system-design/metric-layers-churn-auc, system-design/batch-vs-online-s
 updated: 2026-11-03
 ---
 
-A subscription company with 2,000,000 users wants to reduce churn. The retention team can send a save offer to a small share of users each night. Design the system end to end: the prediction, the decision, the serving mode, the baselines, the rollout, and the failure defaults. State the load and the budgets you assume.
+Una empresa de suscripciones con 2,000,000 de usuarios quiere reducir el churn. El equipo de retención puede enviar una oferta de rescate a una pequeña parte de los usuarios cada noche. Diseña el sistema end to end: la predicción, la decisión, el modo de serving, las líneas base, el rollout, y los defaults de falla. Enuncia la carga y los presupuestos que supones.
 
-## Short answer
+## Respuesta corta
 
-The task is binary classification: the probability that a user cancels in the next 30 days, so that the nightly job can pick the top 5 percent for an offer. Nightly scores for every user fit batch inference; the lesson's cost model prices one run a day over the user base at under one dollar, while an online service sized for 40 peak QPS costs $24.00 a day for a freshness nobody needs. The model must beat the idle-days rule by a set lift, ship through shadow and canary stages, and fall back to that rule when anything fails.
+La tarea es clasificación binaria: la probabilidad de que un usuario cancele en los próximos 30 días, para que el job nocturno pueda elegir el 5 por ciento superior para una oferta. Puntajes nocturnos para cada usuario encajan en batch inference; el modelo de costos de la lección precia una corrida al día sobre la base de usuarios en menos de un dólar, mientras un servicio online dimensionado para 40 QPS de pico cuesta $24.00 al día por una frescura que nadie necesita. El modelo debe ganarle a la regla de días inactivo con un lift definido, salir por etapas shadow y canary, y caer a esa regla cuando algo falle.
 
-## Full answer
+## Respuesta completa
 
-### From the goal to a task
+### Del objetivo a una tarea
 
-| Question | Answer |
+| Pregunta | Respuesta |
 |---|---|
-| What is predicted, for which entity | Cancellation in the next 30 days, per user |
-| Which decision uses it | The nightly job sends an offer to the top 5 percent |
-| When is it needed, with which data | Each night, from data up to that night |
-| How do we know the decision got better | 30-day churn in the treated group versus a random holdout |
+| Qué se predice, de qué entidad | Cancelación en los próximos 30 días, por usuario |
+| Qué decisión la usa | El job nocturno envía una oferta al 5 por ciento superior |
+| Cuándo se necesita, con qué datos | Cada noche, de datos hasta esa noche |
+| Cómo sabemos que la decisión mejoró | Churn a 30 días en el grupo tratado contra un holdout aleatorio |
 
-### Load and budgets
+### Carga y presupuestos
 
-Entities: 2,000,000 users. Requests: one score read per user visit. Freshness: a day is fine, because the job runs once a night. Latency budget: one key-value read at request time, a few milliseconds. Cost: the batch plan prices at $0.91 per day for one run over the user base, against $24.00 per day for the minimum two replicas of an online service. A hybrid can score new users online on their first visit, since batch has no score for them until the next run.
+Entidades: 2,000,000 de usuarios. Solicitudes: una lectura de puntaje por visita de usuario. Frescura: un día está bien, porque el job corre una vez por noche. Presupuesto de latencia: una lectura de key-value en tiempo de solicitud, unos pocos milisegundos. Costo: el plan batch precia en $0.91 por día por una corrida sobre la base de usuarios, contra $24.00 por día por las dos réplicas mínimas de un servicio online. Un híbrido puede puntuar usuarios nuevos online en su primera visita, ya que batch no tiene puntaje para ellos hasta la siguiente corrida.
 
-### Metrics and baselines
+### Métricas y líneas base
 
-Offline: precision in the top 5 percent. Online: offer acceptance rate and share of users scored. Business: churn in treated versus holdout. Guardrails: offer cost per saved user, unsubscribe rate. Three baselines: majority class, which scores zero on F1 because it never predicts churn; a one-feature idle-days rule fitted on training data; and the current process. In the lesson's demo the model reaches an F1 of 0.564 against the fitted rule at 0.500, a lift of 0.064 above the minimum of 0.02, so the model earns its place. With weaker features the rule would ship instead.
+Offline: precisión en el 5 por ciento superior. Online: tasa de aceptación de la oferta y parte de usuarios puntuados. Negocio: churn en tratado contra holdout. Guardrails: costo de oferta por usuario salvado, tasa de baja de suscripción. Tres líneas base: la clase mayoritaria, que puntúa cero en F1 porque nunca predice churn; una regla de un feature de días inactivo ajustada con datos de entrenamiento; y el proceso actual. En la demo de la lección el modelo alcanza un F1 de 0.564 contra la regla ajustada en 0.500, un lift de 0.064 por encima del mínimo de 0.02, así que el modelo se gana su lugar. Con features más débiles la regla se lanzaría en su lugar.
 
-### Data
+### Datos
 
-Labels come from the cancellations table, with a 30-day delay. Every feature must exist at the moment of scoring; a cancellation reason written after the fact leaks the label. Hold out the most recent period for the test split.
+Las etiquetas vienen de la tabla de cancelaciones, con un retraso de 30 días. Cada feature debe existir en el momento del puntaje; una razón de cancelación escrita a posteriori filtra la etiqueta. Sella el período más reciente para el split de prueba.
 
 ### Rollout
 
-Shadow first: score live users, log, never act. Then canary: act for a small share, often 1 to 5 percent, and widen in steps with a rollback switch. Then an A/B test against the holdout for the business metric. Keep the old model deployed and switch traffic by configuration.
+Shadow primero: puntúa usuarios live, registra, nunca actúa. Luego canary: actúa para una pequeña parte, a menudo 1 a 5 por ciento, y amplía en pasos con un switch de rollback. Luego una prueba A/B contra el holdout para la métrica de negocio. Mantén el modelo viejo desplegado y cambia el tráfico por configuración.
 
-### Feedback loop and failures
+### Loop de feedback y fallas
 
-Offers keep some users, so next month high-risk users look loyal and the retrained model learns that their features do not predict churn. Keep a random holdout that never gets the offer and log the score and the decision with each row. Failure defaults: a failed nightly job serves the last good scores for a fixed time, then the rule; a missing feature takes its documented default and logs; a sudden move in the score distribution pauses automatic offers and alerts a person.
+Las ofertas retienen a algunos usuarios, así que el mes siguiente los usuarios de alto riesgo parecen leales y el modelo reentrenado aprende que sus features no predicen churn. Mantén un holdout aleatorio que nunca reciba la oferta y registra el puntaje y la decisión con cada fila. Defaults de falla: un job nocturno fallido sirve los últimos puntajes buenos por un tiempo fijo, luego la regla; un feature faltante toma su default documentado y registra; un movimiento súbito en la distribución de puntajes pausa las ofertas automáticas y alerta a una persona.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why does the majority baseline score zero? Expected: F1 counts positive predictions, and the majority class is "stays", so there are none.
-- **Level 2:** The retention team wants hourly freshness. What changes? Expected: more runs per day raise batch cost in proportion, and the online path becomes cheaper at some point; price both with the cost model.
-- **Level 3:** How do you keep the model from learning its own interventions? Expected: a random holdout that never receives offers, plus logging of score and decision so training can separate influenced from clean rows.
-- **Level 3:** What is the safe default when the model service is down during the nightly run? Expected: serve the last good scores for a fixed window, then fall back to the idle-days rule.
+- **Nivel 2:** ¿Por qué la línea base de la mayoría puntúa cero? Esperado: F1 cuenta predicciones positivas, y la clase mayoritaria es "se queda", así que no hay ninguna.
+- **Nivel 2:** El equipo de retención quiere frescura horaria. ¿Qué cambia? Esperado: más corridas por día suben el costo batch en proporción, y la ruta online se vuelve más barato en algún punto; precia ambos con el modelo de costos.
+- **Nivel 3:** ¿Cómo evitas que el modelo aprenda sus propias intervenciones? Esperado: un holdout aleatorio que nunca recibe ofertas, más el registro de puntaje y decisión para que el entrenamiento separe filas influenciadas de limpias.
+- **Nivel 3:** ¿Cuál es el default seguro cuando el servicio del modelo está caído durante la corrida nocturna? Esperado: servir los últimos puntajes buenos por una ventana fija, luego caer a la regla de días inactivo.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Serve it online so scores are always fresh." The decision runs once a night; online replicas cost more for freshness the process cannot use.
-- "Use AUC as the offline metric." The decision uses one threshold; precision in the contacted share is the metric that matches it.
-- "Retrain monthly on all users." Treated users carry the intervention in their labels; without a holdout the model degrades with each retrain.
+- "Sírvelo online para que los puntajes estén siempre frescos." La decisión corre una vez por noche; las réplicas online cuestan más por una frescura que el proceso no puede usar.
+- "Usa AUC como métrica offline." La decisión usa un umbral; la precisión en la parte contactada es la métrica que le coincide.
+- "Reentrena mensualmente con todos los usuarios." Los usuarios tratados llevan la intervención en sus etiquetas; sin un holdout el modelo se degrada con cada reentrenamiento.
 
-## Taught in
+## Enseñado en
 
-The [ML system design lesson](../../../phases/02-ml-fundamentals/19-ml-system-design/) prices the nightly churn job against an online service, compares the model with its baselines, and lists the failure defaults.
+La [lección de diseño de sistemas ML](../../../phases/02-ml-fundamentals/19-ml-system-design/) precia el job nocturno de churn contra un servicio online, compara el modelo con sus líneas base, y lista los defaults de falla.

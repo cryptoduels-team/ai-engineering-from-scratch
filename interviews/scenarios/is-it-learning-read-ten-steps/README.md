@@ -25,57 +25,57 @@ source:
   - manuals/miles-101/sections/5-2-check-the-first-step.md
 ---
 
-## Situation
+## Situación
 
-A GRPO run on GSM8K is six steps old. A teammate posts the reward of each step as the log printed it: 0.62890625, 0.59375, 0.7578125, 0.69140625, 0.58984375, 0.5859375. The last three fell. He says the model is getting worse, wants to stop the run, and wants to halve the learning rate before the next start.
+Una corrida GRPO sobre GSM8K lleva seis pasos. Un compañero publica el reward de cada paso tal como lo imprimió el log: 0.62890625, 0.59375, 0.7578125, 0.69140625, 0.58984375, 0.5859375. Los últimos tres cayeron. Dice que el modelo está empeorando, quiere parar la corrida, y quiere reducir a la mitad la learning rate antes del próximo arranque.
 
-A second teammate opens the step 0 line and finds that the loss and the advantages are so close to zero that the log prints them in scientific notation. She concludes that no training happens at all and that the run is a waste of a GPU. You pull the log again a little later, when ten steps have finished, together with the three lines that the first step wrote.
+Una segunda compañero abre la línea del paso 0 y encuentra que la loss y las advantages están tan cerca de cero que el log las imprime en notación científica. Concluye que no pasa entrenamiento en absoluto y que la corrida es una desperdición de una GPU. Vuelves a tirar el log un poco después, cuando diez pasos han terminado, junto con las tres líneas que escribió el primer paso.
 
-## Evidence
+## Evidencia
 
-- [the reward of the first ten steps](evidence/ten-rewards.txt)
-- [the log probability gap of the first ten steps](evidence/ten-gaps.txt)
-- [the perf line of the first rollout](evidence/first-perf-line.txt)
-- [the rollout 0 line of the trainer](evidence/first-rollout-line.txt)
-- [the step 0 line of the trainer](evidence/first-step-line.txt)
-- [the healthy ranges of five numbers over the first ten steps of three seeds](evidence/healthy-ranges.txt)
-- [the signs of a broken run](evidence/signs-of-a-broken-run.txt)
+- [el reward de los primeros diez pasos](evidence/ten-rewards.txt)
+- [el log probability gap de los primeros diez pasos](evidence/ten-gaps.txt)
+- [la línea de perf del primer rollout](evidence/first-perf-line.txt)
+- [la línea de rollout 0 del trainer](evidence/first-rollout-line.txt)
+- [la línea del paso 0 del trainer](evidence/first-step-line.txt)
+- [los rangos saludables de cinco números sobre los primeros diez pasos de tres semillas](evidence/healthy-ranges.txt)
+- [las señales de una corrida rota](evidence/signs-of-a-broken-run.txt)
 
-## Questions
+## Preguntas
 
-1. Three falling steps in a row. How large is a normal move between two steps on this setup, and over how many steps do you read the reward?
-2. The gap between the engine and the trainer: what is its range over the ten steps, and what would a different shape of that series mean?
-3. Why are the centered rewards and the advantages of the first rollout near zero, and what number on the same line is the real signal?
-4. The step 0 loss is near zero, the clip fraction is 0 and the ppo_kl is 0. Which of those three are expected at step 0, and which number proves that a gradient exists?
-5. How many of the 32 groups gave no learning signal in the first rollout, and how do you read that count?
-6. Write the rule that decides, at any step, whether this run stops.
+1. Tres pasos cayendo seguidos. ¿Qué tan grande es un movimiento normal entre dos pasos en esta configuración, y sobre cuántos pasos lees el reward?
+2. El gap entre el engine y el trainer: ¿cuál es su rango sobre los diez pasos, y qué significaría una forma diferente de esa serie?
+3. ¿Por qué los rewards centrados y las advantages del primer rollout están cerca de cero, y qué número en la misma línea es la señal real?
+4. La loss del paso 0 está cerca de cero, la clip fraction es 0 y el ppo_kl es 0. ¿Cuáles de esos tres son esperados en el paso 0, y qué número prueba que existe un gradiente?
+5. ¿Cuántos de los 32 grupos no dieron señal de aprendizaje en el primer rollout, y cómo lees ese conteo?
+6. Escribe la regla que decide, en cualquier paso, si esta corrida se para.
 
-## Walkthrough
+## Recorrido
 
-1. **Read all ten rewards, not six.** The ten values run from 0.5859375 to 0.7578125, and the four steps after the posted six are 0.6875, 0.67578125, 0.74609375 and 0.6484375. The manual measured steps 0 to 9 of three seeds of this recipe: rewards from 0.53 to 0.74, with a per-seed mean of 0.62 to 0.65, and moves of up to 0.14 from one step to the next. The fall after step 2 is a move of that size, and the three steps that fell are followed by four that did not. The manual's rule is to read the mean over five or more steps, never one step.
-2. **Read the gap.** The ten values of `train/train_rollout_logprob_abs_diff` run from 0.014312651939690113 to 0.01628461480140686, inside the manual's range of 0.0141 to 0.0164 for steps 0 to 9. The series is flat. A gap that grows step after step would mean that the two sides hold different weights, which is the one shape that stops a run at once.
-3. **Read the first perf line.** The answers had a mean length of 739.92578125 tokens and a median of 759.5, with the longest at the limit of 1024 and the shortest at 259. The field `rollout/truncated_ratio` is 0.3203125, so about a third of the answers hit the cap, inside the range of 0.19 to 0.43. The fields `rollout/zero_std/count_1` and `rollout/zero_std/count_0` are 7 and 3: ten of the 32 groups had every answer right or every answer wrong. Those groups teach nothing. The rest do.
-4. **Read the rollout 0 line.** `rollout/rewards` is about minus one point six times ten to the minus nine and `rollout/advantages` is about four point seven times ten to the minus ten. GRPO subtracts the mean reward of each group from each answer, so the mean of the centered rewards is zero by construction, and the advantages are centered the same way. The signal on that line is `rollout/raw_reward`, 0.62890625, the share of correct answers before centering.
-5. **Read the step 0 line.** `train/loss` is near zero for the same reason, because the advantages sum to zero across the batch. `train/pg_clipfrac` is 0.0 and `train/ppo_kl` is 0.0, and both must be 0 at step 0, because nothing can be clipped and the old and new probabilities are the same before the first update. `train/grad_norm` is 0.5216571092605591, inside the range of 0.35 to 4.95 over the whole run. That is the gradient. The gap on this line, 0.015336457639932632, sits inside the step-0 range of 0.0148 to 0.0157 that the manual recorded over 17 runs of this model.
-6. **Check the four signs of a broken run.** Step lines appear, so both processes started. No run of `503 Service Unavailable` lines goes on for minutes. The gap does not grow. The reward is not flat, and most of the 32 groups score with a spread. None of the four signs is present.
+1. **Lee los diez rewards, no seis.** Los diez valores van de 0.5859375 a 0.7578125, y los cuatro pasos después de los seis publicados son 0.6875, 0.67578125, 0.74609375 y 0.6484375. El manual midió los pasos 0 a 9 de tres semillas de esta receta: rewards de 0.53 a 0.74, con una media por semilla de 0.62 a 0.65, y movimientos de hasta 0.14 de un paso al siguiente. La caída después del paso 2 es un movimiento de ese tamaño, y los tres pasos que cayeron van seguidos por cuatro que no. La regla del manual es leer la media sobre cinco o más pasos, nunca un paso solo.
+2. **Lee el gap.** Los diez valores de `train/train_rollout_logprob_abs_diff` van de 0.014312651939690113 a 0.01628461480140686, dentro del rango del manual de 0.0141 a 0.0164 para los pasos 0 a 9. La serie es plana. Un gap que crece paso tras paso significaría que los dos lados sostienen pesos diferentes, que es la única forma que para una corrida de inmediato.
+3. **Lee la primera línea de perf.** Las respuestas tenían una longitud media de 739.92578125 tokens y una mediana de 759.5, con la más larga en el límite de 1024 y la más corta en 259. El campo `rollout/truncated_ratio` es 0.3203125, así que cerca de un tercio de las respuestas chocó con el cap, dentro del rango de 0.19 a 0.43. Los campos `rollout/zero_std/count_1` y `rollout/zero_std/count_0` son 7 y 3: diez de los 32 grupos tenían todas las respuestas correctas o todas incorrectas. Esos grupos no enseñan nada. El resto sí.
+4. **Lee la línea de rollout 0.** `rollout/rewards` es aproximadamente menos uno punto seis por diez a la menos nueve y `rollout/advantages` es aproximadamente cuatro punto siete por diez a la menos diez. GRPO resta el reward medio de cada grupo de cada respuesta, así que la media de los rewards centrados es cero por construcción, y las advantages están centradas del mismo modo. La señal en esa línea es `rollout/raw_reward`, 0.62890625, la proporción de respuestas correctas antes de centrar.
+5. **Lee la línea del paso 0.** `train/loss` está cerca de cero por la misma razón, porque las advantages suman cero a través del batch. `train/pg_clipfrac` es 0.0 y `train/ppo_kl` es 0.0, y ambos deben ser 0 en el paso 0, porque nada puede ser clipeado y las probabilidades vieja y nueva son las mismas antes de la primera actualización. `train/grad_norm` es 0.5216571092605591, dentro del rango de 0.35 a 4.95 sobre toda la corrida. Ese es el gradiente. El gap en esta línea, 0.015336457639932632, se sienta dentro del rango del paso 0 de 0.0148 a 0.0157 que el manual registró sobre 17 corridas de este modelo.
+6. **Revisa las cuatro señales de una corrida rota.** Aparecen líneas de paso, así que ambos procesos arrancaron. Ninguna corrida de líneas `503 Service Unavailable` sigue por minutos. El gap no crece. El reward no es plano, y la mayoría de los 32 grupos puntúa con una dispersión. Ninguna de las cuatro señales está presente.
 
-## Resolution
+## Resolución
 
-The run is healthy on every number that the manual asks you to read, and it stays on. The reward over ten steps sits in the range of the three healthy seeds, the gap is flat and in range, the cut share is in range, the gradient norm is in range, and the two step-0 values that must be zero are zero. The near-zero loss and advantages are what centering does, not a sign of a dead run.
+La corrida es saludable en cada número que el manual te pide leer, y se queda. El reward sobre diez pasos se sienta en el rango de las tres semillas saludables, el gap es plano y está en rango, la proporción de cortes está en rango, la norma del gradiente está en rango, y los dos valores del paso 0 que deben ser cero son cero. La loss y las advantages cerca de cero son lo que hace el centrado, no una señal de una corrida muerta.
 
-The rule for stopping is the table of signs, not the last three rewards: stop when no step line appears within ten minutes, when the error lines do not stop for minutes, when the gap grows step after step, or when the reward stays flat while most groups score the same. For the trend, read means over five or more steps, and expect what the three seeds of the longer run showed: the reward rose, the answers got shorter, from about 720 to about 460 tokens, and the gap stayed flat.
+La regla para parar es la tabla de señales, no los últimos tres rewards: para cuando no aparece una línea de paso dentro de diez minutos, cuando las líneas de error no paran por minutos, cuando el gap crece paso tras paso, o cuando el reward se queda plano mientras la mayoría de los grupos puntúan igual. Para la tendencia, lee medias sobre cinco o más pasos, y espera lo que las tres semillas de la corrida más larga mostraron: el reward subió, las respuestas se hicieron más cortas, de unos 720 a unos 460 tokens, y el gap se quedó plano.
 
-## Wrong turns
+## Desvíos
 
-- "Three falling steps, halve the learning rate." A move of up to 0.14 between two steps is normal on this setup, and the gradient norm sits in its range. A learning rate change now answers noise with a new variable, and the next run cannot be compared with this one.
-- "The loss is zero, so nothing trains." The advantages are centered in each group and sum to zero, which puts the loss near zero by construction. The gradient norm of 0.5216571092605591 is the proof that an update happened.
-- "A third of the answers are cut, raise the length limit." The cut share of 0.3203125 is inside 0.19 to 0.43, and it falls on its own as the model learns shorter answers. A higher limit makes every rollout slower.
-- "Ten groups out of 32 give no signal, so the data is wrong for this model." Those groups cost rollout time and teach nothing, and the rest still teach. The sign to act on is a flat reward with most groups the same, and the reward here is not flat.
+- "Tres pasos cayendo, reduce la learning rate a la mitad." Un movimiento de hasta 0.14 entre dos pasos es normal en esta configuración, y la norma del gradiente se sienta en su rango. Un cambio de learning rate ahora responde al ruido con una nueva variable, y la siguiente corrida no puede compararse con esta.
+- "La loss es cero, así que nada entrena." Las advantages están centradas en cada grupo y suman cero, lo que pone la loss cerca de cero por construcción. La norma del gradiente de 0.5216571092605591 es la prueba de que una actualización pasó.
+- "Un tercio de las respuestas se corta, sube el límite de longitud." La proporción de cortes de 0.3203125 está dentro de 0.19 a 0.43, y cae sola a medida que el modelo aprende respuestas más cortas. Un límite más alto pone cada rollout más lento.
+- "Diez grupos de 32 no dan señal, así que los datos están mal para este modelo." Esos grupos cuestan tiempo de rollout y no enseñan nada, y el resto aún enseña. La señal en la que hay que actuar es un reward plano con la mayoría de los grupos iguales, y el reward aquí no es plano.
 
-## Generalize
+## Generaliza
 
-One number read at one step tells you almost nothing, and the number that everyone reads first, the reward, is the slowest to show a fault. Build a short list of signals with a healthy range for each, from your own seeds, and read them together before you touch a run. Know which values are zero by construction, so that a zero does not look like a dead run, and decide a stop from a sign of breakage, never from a dip.
+Un número leído en un paso solo no te dice casi nada, y el número que todos leen primero, el reward, es el más lento en mostrar una falla. Construye una lista corta de señales con un rango saludable para cada una, desde tus propias semillas, y léelas juntas antes de tocar una corrida. Sabe qué valores son cero por construcción, para que un cero no parezca una corrida muerta, y decide una parada desde una señal de rompimiento, nunca desde un bache.
 
-## Taught in
+## Enseñado en
 
-The Miles manual gives the five numbers and their ranges in [the first ten steps page](../../../manuals/miles-101/sections/1-3-read-your-first-ten-steps.md), the step-0 zeros of the clip fraction and the KL in [the first step page](../../../manuals/miles-101/sections/5-2-check-the-first-step.md), the eight signals of a run in [the read the run page](../../../manuals/miles-101/sections/5-1-read-the-run.md), and the noise between seeds in [the repeat page](../../../manuals/miles-101/sections/5-3-repeat-a-run.md).
+El manual de Miles da los cinco números y sus rangos en [la página de los primeros diez pasos](../../../manuals/miles-101/sections/1-3-read-your-first-ten-steps.md), los ceros del paso 0 de la clip fraction y el KL en [la página del primer paso](../../../manuals/miles-101/sections/5-2-check-the-first-step.md), las ocho señales de una corrida en [la página de read the run](../../../manuals/miles-101/sections/5-1-read-the-run.md), y el ruido entre semillas en [la página de repeat](../../../manuals/miles-101/sections/5-3-repeat-a-run.md).

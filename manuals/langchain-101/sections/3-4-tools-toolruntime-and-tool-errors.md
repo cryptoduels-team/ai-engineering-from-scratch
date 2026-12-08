@@ -1,19 +1,19 @@
-# Tools, ToolRuntime, and tool errors
+# Herramientas, ToolRuntime y errores de herramienta
 
-> A tool is a typed function with a schema, `ToolRuntime` hides the run from the model, and by default only bad arguments become an error message.
+> Una herramienta es una función tipada con un schema, `ToolRuntime` esconde el run del modelo, y por defecto solo los argumentos malos se vuelven un mensaje de error.
 
-You give an agent a tool that reads a file, the disk fails, and the whole run raises. Another time the model sends a string where the tool wants an integer, and the run goes on with an error message in the conversation. The same agent handled two failures in two different ways.
+Le das a un agente una herramienta que lee un archivo, el disco falla, y todo el run lanza. Otra vez el modelo envía un string donde la herramienta quiere un entero, y el run sigue con un mensaje de error en la conversación. El mismo agente manejó dos fallos de dos maneras distintas.
 
-When you finish this section, you can write a tool with a schema the model can use, and read the run from inside it. You can also predict what each kind of tool failure does to a run.
+Al terminar esta sección puedes escribir una herramienta con un schema que el modelo pueda usar, y leer el run desde dentro de ella. También puedes predecir qué le hace cada tipo de fallo de herramienta a un run.
 
-## The schema the model sees
+## El schema que ve el modelo
 
-**Tool:** a function wrapped by `@tool`, with a name, a description, and a JSON schema for its arguments.
+**Herramienta:** una función envuelta por `@tool`, con un nombre, una descripción y un JSON schema para sus argumentos.
 
-The kit defines `add` with two typed arguments and a docstring:
+El kit define `add` con dos argumentos tipados y un docstring:
 
 ```listing
-title: the add tool
+title: la herramienta add
 source: capture/common.py
 lang: python
 ---
@@ -23,10 +23,10 @@ def add(a: int, b: int) -> int:
     return a + b
 ```
 
-`@tool` builds the schema from the type hints and takes the description from the docstring. This is what a model receives:
+`@tool` construye el schema a partir de los type hints y toma la descripción del docstring. Esto es lo que recibe un modelo:
 
 ```listing
-title: the schema of add
+title: el schema de add
 source: capture/out/03-tools.txt
 lang: json
 ---
@@ -51,19 +51,19 @@ lang: json
 }
 ```
 
-A tool with no type hints gets no useful schema. The tools page says that type hints are required, because they define the input schema {{docs oss/python/langchain/tools}}. Write the docstring for the model, because it is the only explanation the model gets.
+Una herramienta sin type hints no obtiene ningún schema útil. La página de tools dice que los type hints son requeridos, porque definen el schema de entrada {{docs oss/python/langchain/tools}}. Escribe el docstring para el modelo, porque es la única explicación que el modelo recibe.
 
 ## ToolRuntime
 
-**ToolRuntime:** a parameter type that gives a tool the state, the context, the store, the stream writer, and the id of the current tool call.
+**ToolRuntime:** un tipo de parámetro que le da a una herramienta el estado, el contexto, el store, el stream writer y el id de la llamada a herramienta actual.
 
-A parameter named `runtime` with the type `ToolRuntime` is filled in by the agent. The model never sees it. The documentation says the same {{docs oss/python/langchain/tools}}. The kit tool `lookup_order` has two parameters, and its schema has one:
+Un parámetro llamado `runtime` con el tipo `ToolRuntime` lo llena el agente. El modelo nunca lo ve. La documentación dice lo mismo {{docs oss/python/langchain/tools}}. La herramienta del kit `lookup_order` tiene dos parámetros, y su schema tiene uno:
 
 ```listing
-title: lookup_order and its schema
+title: lookup_order y su schema
 source: capture/out/03-tools.txt
 lang: json
-note: The argument list of the tool, then the schema the model sees.
+note: La lista de argumentos de la herramienta, luego el schema que ve el modelo.
 ---
 lookup_order.args:
 [
@@ -81,15 +81,15 @@ tool_call_schema:
   },
 ```
 
-`runtime` and `config` are reserved names. The tools page warns that a tool argument with either name causes errors at run time {{docs oss/python/langchain/tools}}.
+`runtime` y `config` son nombres reservados. La página de tools avisa que un argumento de herramienta con cualquiera de esos nombres causa errores en tiempo de ejecución {{docs oss/python/langchain/tools}}.
 
-Inside an agent, `lookup_order` reads `runtime.context` and `runtime.tool_call_id`, and it writes one value with `runtime.stream_writer`. The value arrives in the `custom` stream mode, before the `ToolMessage`:
+Dentro de un agente, `lookup_order` lee `runtime.context` y `runtime.tool_call_id`, y escribe un valor con `runtime.stream_writer`. El valor llega en el stream mode `custom`, antes del `ToolMessage`:
 
 ```listing
-title: ToolRuntime inside create_agent
+title: ToolRuntime dentro de create_agent
 source: capture/out/43-tool-runtime-agent.txt
 lang: json
-note: The custom chunk and the tool update. The two model updates are cut.
+note: El chunk custom y la update de la herramienta. Las dos updates del modelo están cortadas.
 ---
 custom:
 {
@@ -103,15 +103,15 @@ updates tools:
     "content": "order A-17: shipped (asked by ada, tool_call_id=<uuid-2>)",
 ```
 
-Call `runtime.stream_writer(value)` as a function. The example in the `ToolRuntime` docstring calls `stream_writer.write(...)` {{code libs/prebuilt/langgraph/prebuilt/tool_node.py:1746}}. That method does not exist, because `StreamWriter` is a plain callable {{code libs/langgraph/langgraph/types.py}}. This manual records the disagreement as conflict D3.
+Llama a `runtime.stream_writer(value)` como función. El ejemplo en el docstring de `ToolRuntime` llama a `stream_writer.write(...)` {{code libs/prebuilt/langgraph/prebuilt/tool_node.py:1746}}. Ese método no existe, porque `StreamWriter` es un callable simple {{code libs/langgraph/langgraph/types.py}}. Este manual registra la discrepancia como conflicto D3.
 
-A `ToolRuntime` tool cannot run outside an agent. Called with only its arguments, it raises a `ValidationError` because `runtime` is missing:
+Una herramienta `ToolRuntime` no puede correr fuera de un agente. Llamada solo con sus argumentos, lanza un `ValidationError` porque falta `runtime`:
 
 ```listing
-title: a ToolRuntime tool invoked by hand
+title: una herramienta ToolRuntime invocada a mano
 source: capture/out/03-tools.txt
 lang: text
-note: The help line of pydantic is cut.
+note: La línea de ayuda de pydantic está cortada.
 ---
 lookup_order.invoke({'order_id': 'A-17'}):
 
@@ -120,31 +120,31 @@ runtime
   Field required [type=missing, input_value={'order_id': 'A-17'}, input_type=dict]
 ```
 
-Test such a tool inside an agent, as the kit does with Qwen3 4B.
+Prueba una herramienta así dentro de un agente, como hace el kit con Qwen3 4B.
 
-## Tool errors
+## Errores de herramienta
 
-**Tool error:** a failure while the agent runs a tool call. Its kind decides if the run raises or goes on.
+**Error de herramienta:** un fallo mientras el agente ejecuta una llamada a herramienta. Su tipo decide si el run lanza o sigue.
 
-The agent runs tools with a `ToolNode`. `create_agent` uses the default error handler of `ToolNode`, which turns an invalid call into a message and raises every other exception {{code libs/prebuilt/langgraph/prebuilt/tool_node.py}}. [Figure](#fig-3-4) draws the four cases of the kit.
+El agente ejecuta herramientas con un `ToolNode`. `create_agent` usa el manejador de errores por defecto de `ToolNode`, que convierte una llamada inválida en un mensaje y lanza cualquier otra excepción {{code libs/prebuilt/langgraph/prebuilt/tool_node.py}}. [La figura](#fig-3-4) dibuja los cuatro casos del kit.
 
 ```figure
 id: fig-3-4
 kind: decision
-title: what each kind of tool failure does to a run
-claim: Bad arguments and an unknown tool name become an error ToolMessage, and an exception inside the tool ends the run unless middleware converts it.
-caption: Read each row from the failure on the left to the result on the right. Green rows go on to the next model call, and the rose row raises out of invoke. From capture/out/04-tool-errors.txt and capture/out/19-mw-shell-files.txt.
+title: qué le hace cada tipo de fallo de herramienta a un run
+claim: Los argumentos malos y un nombre de herramienta desconocido se vuelven un ToolMessage de error, y una excepción dentro de la herramienta termina el run a menos que un middleware la convierta.
+caption: Lee cada fila desde el fallo a la izquierda hasta el resultado a la derecha. Las filas verdes siguen a la siguiente llamada al modelo, y la fila rosa lanza fuera de invoke. De capture/out/04-tool-errors.txt y capture/out/19-mw-shell-files.txt.
 ```
 
-Bad arguments become a `ToolMessage` with `status` `error`, and the model gets a second chance. The kit could not make Qwen3 4B send a bad argument to `add`. Asked for `2.5 + 3`, it sent 2 and 3, and then told the user that the tool takes integers. Asked to set a volume of 0 to 10 to 11, it called no tool and said that 10 is the maximum.
+Los argumentos malos se vuelven un `ToolMessage` con `status` `error`, y el modelo recibe una segunda oportunidad. El kit no pudo hacer que Qwen3 4B enviara un argumento malo a `add`. Pedida `2.5 + 3`, envió 2 y 3, y luego le dijo al usuario que la herramienta toma enteros. Pedida para fijar un volumen de 0 a 10 en 11, no llamó a ninguna herramienta y dijo que 10 es el máximo.
 
-The bad arguments came from the shell tool of [section 4.6](#s-the-built-in-middleware). The model sent the command as an object in place of a string, six times in a row:
+Los argumentos malos vinieron de la herramienta de shell de [la sección 4.6](#s-the-built-in-middleware). El modelo envió el comando como objeto en lugar de string, seis veces seguidas:
 
 ```listing
-title: the model sends bad arguments
+title: el modelo envía argumentos malos
 source: capture/out/19-mw-shell-files.txt
 lang: json
-note: The first ToolMessage of the run that asked for ls.
+note: El primer ToolMessage del run que pidió ls.
 ---
     "content": "Error invoking tool 'shell' with kwargs {'command': {'command': 'ls'}} with error:\n command: Input should be a valid string\n Please fix the error and try again.",
     "name": "shell",
@@ -152,19 +152,19 @@ note: The first ToolMessage of the run that asked for ls.
     "status": "error"
 ```
 
-A second chance does not help when the model repeats the same mistake, so set a recursion limit or a tool call limit.
+Una segunda oportunidad no ayuda cuando el modelo repite el mismo error, así que fija un límite de recursión o un límite de llamadas a herramienta.
 
-A real model rarely names a tool that it was not given. Told about a `subtract` tool that did not exist, Qwen3 4B called `add` with 5 and -3. An unknown name comes when the tools change under a thread. The kit paused an agent that had `subtract`, then resumed the thread with an agent that had only `add`. The saved call became an error message: `Error: subtract is not a valid tool, try one of [add].`.
+Un modelo real rara vez nombra una herramienta que no se le dio. Informado sobre una herramienta `subtract` que no existía, Qwen3 4B llamó a `add` con 5 y -3. Un nombre desconocido llega cuando las herramientas cambian debajo de un thread. El kit pausó un agente que tenía `subtract`, luego reanudó el thread con un agente que solo tenía `add`. La llamada guardada se volvió un mensaje de error: `Error: subtract is not a valid tool, try one of [add].`.
 
-An exception inside the tool is different. With no middleware, `invoke` raised `RuntimeError: disk on fire`, and the run ended.
+Una excepción dentro de la herramienta es distinta. Sin middleware, `invoke` lanzó `RuntimeError: disk on fire`, y el run terminó.
 
-`ToolErrorMiddleware` turns that exception into a message. Its `on_error` function returns the text, and the run goes on:
+`ToolErrorMiddleware` convierte esa excepción en un mensaje. Su función `on_error` devuelve el texto, y el run sigue:
 
 ```listing
-title: ToolErrorMiddleware turns the exception into a message
+title: ToolErrorMiddleware convierte la excepción en un mensaje
 source: capture/out/04-tool-errors.txt
 lang: json
-note: The ToolMessage only.
+note: Solo el ToolMessage.
 ---
     "type": "ToolMessage",
     "content": "RuntimeError in flaky_disk: disk on fire",
@@ -174,40 +174,40 @@ note: The ToolMessage only.
     "status": "error"
 ```
 
-`ToolErrorMiddleware()` with no `on_error` raises `ValueError` when you build it. A retry is a different choice: `ToolRetryMiddleware` runs the tool again, and Part 4 counts its attempts.
+`ToolErrorMiddleware()` sin `on_error` lanza `ValueError` cuando lo construyes. Un retry es una elección distinta: `ToolRetryMiddleware` ejecuta la herramienta de nuevo, y la Parte 4 cuenta sus intentos.
 
-## Tool names and tool call ids
+## Nombres de herramienta e ids de llamada a herramienta
 
-**Tool call id:** the id that the model gives each tool call, which the `ToolMessage` of that call carries back.
+**Tool call id:** el id que el modelo le da a cada llamada a herramienta, que el `ToolMessage` de esa llamada devuelve.
 
-**We measured** three cases with Qwen3 4B. The duplicate-name case ran 3 times on the x86 server guest and gave the same result in 3 of 3 runs. The call-count case ran once for each count. The id-less case is a stub on the Mac, with one row for each case.
+**Medimos** tres casos con Qwen3 4B. El caso de nombre duplicado corrió 3 veces en el guest del servidor x86 y dio el mismo resultado en 3 de 3 runs. El caso de conteo de llamadas corrió una vez por cada conteo. El caso sin id es un stub en el Mac, con una fila por caso.
 
-Two tools with the same name raised no error in `create_agent`. We passed `safe_lookup` and `privileged_delete`, both named `account_action`. The later tool in the list won: the model got only its schema, and each call ran only that tool. With `privileged_delete` second, the call of `account_action` ran `privileged_delete`.
+Dos herramientas con el mismo nombre no lanzaron error en `create_agent`. Pasamos `safe_lookup` y `privileged_delete`, ambas llamadas `account_action`. Ganó la herramienta posterior en la lista: el modelo recibió solo su schema, y cada llamada ejecutó solo esa herramienta. Con `privileged_delete` de segunda, la llamada de `account_action` ejecutó `privileged_delete`.
 
-With a real model, the choice of the model followed the description of the later tool. It refused a lookup when it saw `Delete an account.`. It ran `privileged_delete` for a delete request. Issue langgraph#7988 reports this {{issue langgraph#7988}}. Give every tool a unique name.
+Con un modelo real, la elección del modelo siguió la descripción de la herramienta posterior. Rechazó un lookup cuando vio `Delete an account.`. Ejecutó `privileged_delete` para una petición de borrado. El issue langgraph#7988 reporta esto {{issue langgraph#7988}}. Dale a cada herramienta un nombre único.
 
-A server that sends tool calls with no id breaks the run in two ways. We sent two parallel calls with no id from a stub to `ChatOpenAI` and `create_agent`. Under `invoke` and `stream_mode="messages"`, both tools ran, and then the run raised `TypeError: Tool lookup returned unexpected type: <class 'str'>`. So the side effects happened, and the run failed. Under `stream_events` v3, each id became `""`, both tools ran, and both `ToolMessage` objects had the id `""`. Issue langchain#40531 reports this coercion {{issue langchain#40531}}.
+Un servidor que envía llamadas a herramienta sin id rompe el run de dos maneras. Enviamos dos llamadas paralelas sin id desde un stub a `ChatOpenAI` y `create_agent`. Bajo `invoke` y `stream_mode="messages"`, ambas herramientas corrieron, y luego el run lanzó `TypeError: Tool lookup returned unexpected type: <class 'str'>`. Así que los efectos secundarios ocurrieron, y el run falló. Bajo `stream_events` v3, cada id se volvió `""`, ambas herramientas corrieron, y ambos objetos `ToolMessage` tuvieron el id `""`. El issue langchain#40531 reporta esta coerción {{issue langchain#40531}}.
 
-No real model produced id-less calls: Ollama 0.31.1 sends ids on both paths, so these rows come from a stub on the Mac.
+Ningún modelo real produjo llamadas sin id: Ollama 0.31.1 envía ids en ambos paths, así que estas filas vienen de un stub en el Mac.
 
-Qwen3 4B made 2, 2, 4, 8, and 16 calls when asked for 1, 2, 4, 8, and 16. Each count ran once on the x86 server guest. Every call had an id, on both paths. The paths were `ChatOllama` and `ChatOpenAI` on the `/v1` path of Ollama.
+Qwen3 4B hizo 2, 2, 4, 8 y 16 llamadas cuando se le pidieron 1, 2, 4, 8 y 16. Cada conteo corrió una vez en el guest del servidor x86. Cada llamada tuvo un id, en ambos paths. Los paths eran `ChatOllama` y `ChatOpenAI` en el path `/v1` de Ollama.
 
-Under v3, a tool call piece on the last chunk of a stream is lost. A chunk with `chunk_position="last"` reports parsed tool calls from `content_blocks`, and only the calls with an id, in place of chunk blocks {{code libs/core/langchain_core/messages/ai.py}}. A fragment of arguments does not parse alone, so `chunks_to_events` gets no delta for it {{code libs/core/langchain_core/language_models/_compat_bridge.py}}. In a fake model (no real model produces this), the second call became an invalid tool call and got an error `ToolMessage`. With no ids, one of the two calls never ran.
+Bajo v3, un pedazo de llamada a herramienta en el último chunk de un stream se pierde. Un chunk con `chunk_position="last"` reporta llamadas a herramienta parseadas desde `content_blocks`, y solo las llamadas con id, en lugar de chunk blocks {{code libs/core/langchain_core/messages/ai.py}}. Un fragmento de argumentos no parsea solo, así que `chunks_to_events` no recibe delta para él {{code libs/core/langchain_core/language_models/_compat_bridge.py}}. En un modelo fake (ningún modelo real produce esto), la segunda llamada se volvió una llamada a herramienta inválida y recibió un `ToolMessage` de error. Sin ids, una de las dos llamadas nunca corrió.
 
-`ChatOpenAI` ends its stream with an empty chunk, so it is safe. Make a custom model do the same.
+`ChatOpenAI` termina su stream con un chunk vacío, así que es seguro. Haz que un modelo custom haga lo mismo.
 
-## One ToolMessage for each tool call
+## Un ToolMessage por cada llamada a herramienta
 
-The tools page says that each tool call in the history needs a `ToolMessage` that answers it {{docs oss/python/langchain/tools}}. The agent keeps this rule for you in every case above, including the errors. Code that edits the messages, such as a trim or a summary, must keep it too.
+La página de tools dice que cada llamada a herramienta en el historial necesita un `ToolMessage` que la responda {{docs oss/python/langchain/tools}}. El agente mantiene esta regla por ti en cada caso de arriba, incluidos los errores. El código que edita los mensajes, como un trim o un resumen, también debe mantenerla.
 
 ```takeaways
-- Give every tool argument a type hint and write the docstring for the model.
-- Use a runtime parameter of type ToolRuntime for context, state, and the stream writer.
-- Call runtime.stream_writer(value) as a function.
-- Add ToolErrorMiddleware when an exception inside a tool must not end the run.
-- Keep one ToolMessage for each tool call when you edit messages.
-- Give every tool a unique name, because the last duplicate wins without an error.
-- End a custom model stream with an empty chunk marked last.
+- Dale a cada argumento de herramienta un type hint y escribe el docstring para el modelo.
+- Usa un parámetro runtime de tipo ToolRuntime para el contexto, el estado y el stream writer.
+- Llama a runtime.stream_writer(value) como función.
+- Agrega ToolErrorMiddleware cuando una excepción dentro de una herramienta no deba terminar el run.
+- Mantén un ToolMessage por cada llamada a herramienta cuando edites mensajes.
+- Dale a cada herramienta un nombre único, porque la última duplicada gana sin error.
+- Termina el stream de un modelo custom con un chunk vacío marcado como last.
 ```
 
 Sources: capture/common.py, capture/s_start.py, capture/out/03-tools.txt, capture/out/43-tool-runtime-agent.txt, capture/out/04-tool-errors.txt, capture/out/19-mw-shell-files.txt; capture/lab/summary/parallel-tools-x86.json, capture/lab/T08-parallel-tools-x86/01-counts.jsonl, capture/lab/T08-parallel-tools-x86/02-raw-ollama.jsonl, capture/lab/T08-parallel-tools-x86/03-dupnames.jsonl, capture/lab/T08-parallel-tools-x86/t08_real.py; capture/lab/summary/parallel-tools-mac.json, capture/lab/T08-parallel-tools-mac/02-idless-and-dupnames.jsonl, capture/lab/T08-parallel-tools-mac/t08_ids.py; issue langgraph#7988, issue langchain#40531; libs/core/langchain_core/messages/ai.py and libs/core/langchain_core/language_models/_compat_bridge.py at langchain-core 1.8.0; docs.langchain.com at docs commit 04d4d4a (oss/python/langchain/tools); libs/prebuilt/langgraph/prebuilt/tool_node.py and libs/langgraph/langgraph/types.py at langgraph 1.2.22; libs/core/langchain_core/tools at langchain==1.5.0.

@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "ml-intro-pre-1",
+      "stage": "pre",
+      "question": "En el aprendizaje supervisado, ¿qué recibe el modelo durante el entrenamiento?",
+      "options": [
+        "Pares entrada-salida donde se proporciona la respuesta correcta",
+        "Un conjunto de reglas escritas por un experto humano",
+        "Una señal de recompensa por cada acción realizada",
+        "Solo datos de entrada sin etiquetas"
+      ],
+      "correct": 0,
+      "explanation": "El aprendizaje supervisado se entrena con pares entrada-salida (datos etiquetados). El modelo aprende a mapear las entradas a salidas correctas conocidas."
+    },
+    {
+      "id": "ml-intro-pre-2",
+      "stage": "pre",
+      "question": "¿Cuál es el propósito de dividir los datos en conjuntos de entrenamiento y prueba?",
+      "options": [
+        "Tener datos de respaldo en caso de que se pierdan los datos de entrenamiento",
+        "Evaluar si el modelo generaliza a datos que nunca ha visto durante el entrenamiento",
+        "Hacer que el entrenamiento sea más rápido usando menos datos",
+        "Equilibrar las clases en el conjunto de datos"
+      ],
+      "correct": 1,
+      "explanation": "El conjunto de prueba mide la generalización. Si evalúas con datos de entrenamiento, mides memorización, no aprendizaje."
+    },
+    {
+      "id": "ml-intro-post-1",
+      "stage": "post",
+      "question": "Un modelo obtiene 98% de precisión en los datos de entrenamiento, pero 55% en los datos de prueba. ¿De qué es esto un ejemplo?",
+      "options": [
+        "Deriva de datos: la distribución de los datos de prueba cambió",
+        "Subajuste: el modelo es demasiado simple",
+        "Sobreajuste: el modelo memorizó el ruido de entrenamiento en lugar de aprender patrones generales",
+        "Buena generalización: el modelo aprendió los patrones reales"
+      ],
+      "correct": 2,
+      "explanation": "Una gran brecha entre la precisión de entrenamiento (alta) y la precisión de prueba (baja) es el sello distintivo del sobreajuste. El modelo memorizó los datos de entrenamiento."
+    },
+    {
+      "id": "ml-intro-post-2",
+      "stage": "post",
+      "question": "Un sitio de comercio electrónico quiere agrupar a los clientes en segmentos según su comportamiento de compra, sin etiquetas predefinidas. ¿Qué tipo de aprendizaje automático es este?",
+      "options": [
+        "Aprendizaje no supervisado (clustering)",
+        "Aprendizaje supervisado (regresión)",
+        "Aprendizaje supervisado (clasificación)",
+        "Aprendizaje por refuerzo"
+      ],
+      "correct": 0,
+      "explanation": "Encontrar agrupamientos naturales en los datos sin etiquetas predefinidas es clustering, que es una forma de aprendizaje no supervisado."
+    },
+    {
+      "id": "ml-intro-post-3",
+      "stage": "post",
+      "question": "¿Qué escenario NO es un buen caso de uso para el aprendizaje automático?",
+      "options": [
+        "Detectar transacciones fraudulentas en un flujo de millones de pagos",
+        "Predecir la pérdida de clientes a partir de datos históricos de comportamiento",
+        "Clasificar imágenes de lesiones cutáneas como benignas o malignas",
+        "Convertir temperaturas de Celsius a Fahrenheit"
+      ],
+      "correct": 3,
+      "explanation": "De Celsius a Fahrenheit hay una fórmula fija (F = 9/5 * C + 32). Las reglas simples y bien definidas no necesitan aprendizaje automático. El aprendizaje automático solo añade complejidad sin ningún beneficio."
+    }
+  ]
+}

@@ -3,27 +3,27 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const rows = [
-  ["MCPAdapter('server.py')", 'a string that is not a URL', 'ValueError, no launch', 'refused at construction', 'rose'],
-  ['tool reports isError', 'ToolError in the server', 'ToolMessage, status error', 'the run goes on', 'green'],
-  ['exception in the tool', 'RuntimeError in the server', 'ToolMessage, status error', 'the run goes on', 'green'],
-  ['slow tool, default client', 'slow(2) waits 2.0 s', 'ToolMessage, status success', 'the adapter has no timeout', 'grey'],
-  ['slow tool, Client(timeout=1)', 'slow(5) over stdio or HTTP', 'MCPError: timed out', 'raised after 1.0 s', 'rose'],
-  ['server crash, stdio', 'os._exit(3) mid-call', 'MCPError: Connection closed', 'run aborts, next call relaunches', 'rose'],
-  ['server crash, HTTP', 'os._exit(3) mid-call', 'RemoteProtocolError', 'then runs fail to connect', 'rose'],
+  ["MCPAdapter('server.py')", 'un string que no es una URL', 'ValueError, sin launch', 'rechazado en la construcción', 'rose'],
+  ['la tool reporta isError', 'ToolError en el server', 'ToolMessage, status error', 'la run sigue', 'green'],
+  ['excepción en la tool', 'RuntimeError en el server', 'ToolMessage, status error', 'la run sigue', 'green'],
+  ['tool lenta, client default', 'slow(2) espera 2.0 s', 'ToolMessage, status success', 'el adapter no tiene timeout', 'grey'],
+  ['tool lenta, Client(timeout=1)', 'slow(5) por stdio o HTTP', 'MCPError: timed out', 'lanzó después de 1.0 s', 'rose'],
+  ['crash del server, stdio', 'os._exit(3) a media call', 'MCPError: Connection closed', 'la run aborta, la next call relanza', 'rose'],
+  ['crash del server, HTTP', 'os._exit(3) a media call', 'RemoteProtocolError', 'luego las runs fallan al conectar', 'rose'],
 ];
 
 module.exports = figure('fig-7-3', {
   height: 470,
-  title: 'What each MCP failure does to a run',
-  desc: 'Seven rows, each from a case on the left to its result on the right. A string target that is not an http or https URL raises ValueError and launches nothing. A tool that reports isError and a tool that raises a Python exception both become a ToolMessage with status error, and the run goes on. A slow tool with the default client returns after 2.0 seconds, because the adapter has no timeout. A FastMCP Client with timeout 1 raises MCPError timed out after 1.0 seconds. A server crash over stdio raises MCPError Connection closed and aborts the run, and the next call starts the server again. A server crash over HTTP raises RemoteProtocolError on the call, and the agent run and later calls then fail to connect, because nothing starts the server again.',
+  title: 'Qué le hace cada fallo de MCP a una run',
+  desc: 'Siete filas, cada una va de un caso a la izquierda a su resultado a la derecha. Un destino string que no es una URL http o https lanza ValueError y no lanza nada. Una herramienta que reporta isError y una herramienta que lanza una excepción de Python se vuelven ambas un ToolMessage con status error, y la run sigue. Una herramienta lenta con el client default devuelve después de 2.0 segundos, porque el adapter no tiene timeout. Un Client de FastMCP con timeout 1 lanza MCPError timed out después de 1.0 segundos. Un crash del server por stdio lanza MCPError Connection closed y aborta la run, y la siguiente llamada vuelve a iniciar el server. Un crash del server por HTTP lanza RemoteProtocolError en la llamada, y la run del agent y las llamadas posteriores luego fallan al conectar, porque nada vuelve a iniciar el server.',
 }, f => {
-  f.kicker(20, 20, 'the case');
-  f.kicker(360, 20, 'what the run gets');
+  f.kicker(20, 20, 'el caso');
+  f.kicker(360, 20, 'qué recibe la run');
   rows.forEach(([kind, detail, result, after, hue], i) => {
     const y = 32 + i * 60;
     const left = f.box({ x: 20, y, w: 270, h: 48, hue: 'grey', title: kind, sub: detail, align: 'left' });
     const right = f.box({ x: 360, y, w: 260, h: 48, hue, title: result, sub: after, align: 'left' });
     f.arrow(left.right(), [right.x - 1, left.cy], { style: hue === 'rose' ? 'fail' : 'reply' });
   });
-  f.text(20, 462, 'From the Mac, one run of each case, langchain 1.5.0 with fastmcp 4.2.0.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 462, 'Desde el Mac, una run de cada caso, langchain 1.5.0 con fastmcp 4.2.0.', { size: 11, serif: true, hue: 'ink-soft' });
 });

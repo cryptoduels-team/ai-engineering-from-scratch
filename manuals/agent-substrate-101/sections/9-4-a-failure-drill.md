@@ -1,26 +1,26 @@
-# A failure drill
+# Un drill de fallos
 
-> One script causes six failures on a test cluster and prints the symptom, the state, the fix, and the recovery time for each.
+> Un script causa seis fallos en un cluster de prueba e imprime el síntoma, el estado, el arreglo, y el tiempo de recuperación para cada uno.
 
-Your first crashed actor will arrive at a bad time. A user reports a 503, and you read error texts that you have never seen before. You can see every one of those texts today, on a cluster that nobody depends on, in about one minute.
+Tu primer actor crashed llegará en un mal momento. Un usuario reporta un 503, y lees textos de error que nunca has visto antes. Puedes ver cada uno de esos textos hoy, en un cluster de que nadie dependa, en unos un minuto.
 
-When you finish this section, you can run the six failures of this manual on your own cluster. You can also compare your recovery times with ours and know which fix belongs to which symptom.
+Al terminar esta sección puedes ejecutar los seis fallos de este manual en tu propio cluster. También puedes comparar tus tiempos de recuperación con los nuestros y saber qué arreglo pertenece a qué síntoma.
 
-## What the drill does
+## Qué hace el drill
 
-**Failure drill:** a script that causes each known failure on purpose, on a cluster you can lose, and records what a client sees.
+**Failure drill:** un script que causa cada fallo conocido a propósito, en un cluster que puedes perder, y registra lo que ve un cliente.
 
-The drill uses one small actor. It counts requests, and it has two extra paths. A request to `/exit` ends the process. A request to `/oom` allocates memory until the sandbox stops it. The pool has two workers with room for one actor each, so the pool is easy to fill.
+El drill usa un actor pequeño. Cuenta peticiones, y tiene dos rutas extra. Una petición a `/exit` termina el proceso. Una petición a `/oom` asigna memoria hasta que la sandbox lo detiene. El pool tiene dos workers con espacio para un actor cada uno, así que el pool es fácil de llenar.
 
 ```figure
 id: fig-9-4
 kind: timeline
-title: six failures, from the symptom to the first good answer
-claim: Each of the six failures gave a good answer in under one second after its fix, and only one of them needed two commands.
-caption: Read each row left to right. The rose mark is the first failed request, the label names the fix, and the green mark is the first good answer after it. From capture/lab/summary/demos-x86.json.
+title: seis fallos, del síntoma a la primera buena respuesta
+claim: Cada uno de los seis fallos dio una buena respuesta en menos de un segundo después de su arreglo, y solo uno de ellos necesitó dos comandos.
+caption: Lee cada fila de izquierda a derecha. La marca rosa es la primera petición fallida, la etiqueta nombra el arreglo, y la marca verde es la primera buena respuesta después de él. De capture/lab/summary/demos-x86.json.
 ```
 
-For each case the script prints the same five facts. The symptom is the status code, the time, and the body of the first failed request. The state is what `kubectl ate get actor` reports. The fix is the command that we ran. The recovery line is the first request that returned 200 after the fix.
+Para cada caso el script imprime los mismos cinco hechos. El síntoma es el código de status, la hora, y el body de la primera petición fallida. El estado es lo que reporta `kubectl ate get actor`. El arreglo es el comando que ejecutamos. La línea de recuperación es la primera petición que devolvió 200 después del arreglo.
 
 ```bash
 export REGISTRY=localhost:5001
@@ -29,7 +29,7 @@ export KIND_NODE=kind-control-plane
 ./drill.sh run | tee my-drill.log
 ```
 
-The script is about 200 lines of shell, and the actor is 45 lines of Python. Both are in [the failure drill folder](manuals/agent-substrate-101/capture/demos/failure-drill). The core of each case is short. This is the first one.
+El script son unas 200 líneas de shell, y el actor son 45 líneas de Python. Ambos están en [la carpeta del drill de fallos](manuals/agent-substrate-101/capture/demos/failure-drill). El núcleo de cada caso es corto. Este es el primero.
 
 ```bash
 actor d1 8701
@@ -42,17 +42,17 @@ K revert actor d1 -a "$SPACE"
 report recover "$(call 8701 /)"
 ```
 
-## The recorded run
+## El run grabado
 
-**We measured** one full run on a second x86 server guest (16 vCPU, 31 GB). Substrate came from the release images, with the Envoy dataplane. The run took 70 seconds for the six cases.
+**Medimos** un run completo en un segundo guest de servidor x86 (16 vCPU, 31 GB). Substrate vino de las imágenes de release, con el dataplane Envoy. El run tomó 70 segundos para los seis casos.
 
-Three cases end in `ACTOR_STATE_CRASHED` without help, and one command repairs each of them.
+Tres casos terminan en `ACTOR_STATE_CRASHED` sin ayuda, y un comando repara cada uno de ellos.
 
 ```listing
-title: a deleted worker pod, a lost snapshot, and an actor over its memory limit
+title: un pod worker borrado, un snapshot perdido, y un actor por encima de su límite de memoria
 source: capture/lab/N-demos/failure-drill/drill-run.log
 lang: text
-note: Cases 1, 2 and 4. Long lines are cut at the mark.
+note: Casos 1, 2 y 4. Las líneas largas están cortadas en la marca.
 ---
 == 1 worker pod deleted under a running actor
   detect    CRASHED after 0.2 s
@@ -74,15 +74,15 @@ note: Cases 1, 2 and 4. Long lines are cut at the mark.
   recover   200 in 0.364615 s: count=1 process_age_s=47.3 (new actor from the golden snapshot)
 ```
 
-Read the three recovery lines with care, because each actor returns at a different point. The actor of case 1 had no snapshot of its own, so it restarts from the golden snapshot with a count of 1. The actor of case 2 had a durable snapshot at a count of 3, and it answers 4. Calls 4 and 5 from before the failure are gone. [CRASHED and RevertActor](#s-crashed-and-revertactor) explains that rule.
+Lee las tres líneas de recuperación con cuidado, porque cada actor regresa en un punto diferente. El actor del caso 1 no tenía snapshot propio, así que reinicia desde el golden snapshot con un count de 1. El actor del caso 2 tenía un snapshot durable en un count de 3, y responde 4. Las llamadas 4 y 5 de antes del fallo desaparecieron. [CRASHED y RevertActor](#s-crashed-and-revertactor) explica esa regla.
 
-The third case is the one to practise. The process inside the sandbox ends, and Substrate does not see it.
+El tercer caso es el que hay que practicar. El proceso dentro de la sandbox termina, y Substrate no lo ve.
 
 ```listing
-title: a process that exits leaves the actor in the running state
+title: un proceso que sale deja al actor en el estado en ejecución
 source: capture/lab/N-demos/failure-drill/drill-run.log
 lang: text
-note: Case 3. Long lines are cut at the mark.
+note: Caso 3. Las líneas largas están cortadas en la marca.
 ---
 == 3 the actor process exits inside the sandbox
   symptom   503 in 0.055202 s: upstream connect error or disconnect/reset before headers. reset reason: connection ter …
@@ -92,15 +92,15 @@ note: Case 3. Long lines are cut at the mark.
   recover   200 in 0.408503 s: count=2 process_age_s=41.6 (durable snapshot held count=1)
 ```
 
-Five seconds after the exit, the state is still `ACTOR_STATE_RUNNING`, and each request returns a 503 from the proxy. The drill calls `SuspendActor` to make Substrate look. That call fails, the state changes to crashed, and the revert then works. The two commands took 0.7 seconds together.
+Cinco segundos después de la salida, el estado sigue siendo `ACTOR_STATE_RUNNING`, y cada petición devuelve un 503 desde el proxy. El drill llama a `SuspendActor` para que Substrate mire. Esa llamada falla, el estado cambia a crashed, y el revert entonces funciona. Los dos comandos tomaron 0.7 segundos juntos.
 
-The last two cases are not crashes. No actor needs a revert.
+Los últimos dos casos no son crashes. Ningún actor necesita un revert.
 
 ```listing
-title: a full pool and 30 seconds without Postgres
+title: un pool lleno y 30 segundos sin Postgres
 source: capture/lab/N-demos/failure-drill/drill-run.log
 lang: text
-note: Cases 5 and 6. Long lines are cut at the mark.
+note: Casos 5 y 6. Las líneas largas están cortadas en la marca.
 ---
 == 5 more running actors than the pool has room for
   symptom   503 in 5.050146 s: actor demo-drill/d5c unavailable: no worker has room for the actor
@@ -118,42 +118,42 @@ note: Cases 5 and 6. Long lines are cut at the mark.
 total 70 s
 ```
 
-A full pool gives a 503 after the 5 second parking budget, and a suspend of another actor frees the room. Without Postgres, a running actor and a suspended actor both return 503 after 5 seconds. The CLI fails too, because it finds no Ready `ate-api-server` pod for its port-forward.
+Un pool lleno da un 503 después del presupuesto de parking de 5 segundos, y un suspend de otro actor libera el espacio. Sin Postgres, un actor en ejecución y un actor suspendido ambos devuelven 503 después de 5 segundos. El CLI también falla, porque no encuentra ningún pod `ate-api-server` Ready para su port-forward.
 
-## What our run adds to the earlier sections
+## Lo que nuestro run agrega a las secciones anteriores
 
-The drill ran on a different guest and a different install from the runs in Part 3 and Part 8. The symptom texts and the states agree for five of the six cases. The Postgres case does not agree, and you need both sets of symptoms.
+El drill corrió en un guest diferente y una instalación diferente de los runs en la Parte 3 y la Parte 8. Los textos de síntoma y los estados concuerdan para cinco de los seis casos. El caso de Postgres no concuerda, y necesitas ambos sets de síntomas.
 
-| | The drill, this section | The dependency test of [When a dependency is down](#s-when-a-dependency-is-down) |
+| | El drill, esta sección | La prueba de dependencia de [Cuándo una dependencia está caída](#s-when-a-dependency-is-down) |
 |---|---|---|
-| Machine | a second x86 server guest (16 vCPU, 31 GB) | a second x86 server guest (16 vCPU, 23 GB) |
-| Postgres away for | about 30 s | 61 s |
-| Running actor | 503 after 5.06 s, `actor demo-drill/d6 unavailable` | no answer until the client timeout of 9 s, then 500 `error resuming actor`, and no 503 |
-| Suspended actor | 503 after 5.05 s, `actor demo-drill/d6s unavailable` | 503 after 5 s with the same `unavailable` text, or 500 `error resuming actor` |
-| First resume that worked | 0.4 s after Postgres was ready | 27 s after Postgres was ready |
+| Máquina | un segundo guest de servidor x86 (16 vCPU, 31 GB) | un segundo guest de servidor x86 (16 vCPU, 23 GB) |
+| Postgres fuera por | unos 30 s | 61 s |
+| Actor en ejecución | 503 después de 5.06 s, `actor demo-drill/d6 unavailable` | sin respuesta hasta el timeout de cliente de 9 s, luego 500 `error resuming actor`, y ningún 503 |
+| Actor suspendido | 503 después de 5.05 s, `actor demo-drill/d6s unavailable` | 503 después de 5 s con el mismo texto `unavailable`, o 500 `error resuming actor` |
+| Primer resume que funcionó | 0.4 s después de que Postgres estuvo listo | 27 s después de que Postgres estuvo listo |
 
-So a Postgres outage can look like either pattern to a running actor. One is a hang and then a 500. The other is a 503 with `unavailable` after 5 s, which is also the text of an `ate-api-server` outage. Check the database and the `ate-api-server` pods when you see either one.
+Así que una caída de Postgres puede parecerle a un actor en ejecución cualquiera de los dos patrones. Uno es una espera colgada y luego un 500. El otro es un 503 con `unavailable` después de 5 s, que también es el texto de una caída de `ate-api-server`. Revisa la base de datos y los pods `ate-api-server` cuando veas cualquiera de los dos.
 
-The two runs differ in the machine, the install, and the length of the outage. We do not compare their seconds, and we did not find which condition changes the symptom. Plan for the longer recovery.
+Los dos runs difieren en la máquina, la instalación, y la duración de la caída. No comparamos sus segundos, y no encontramos qué condición cambia el síntoma. Planea la recuperación más larga.
 
-## Limits of the drill
+## Límites del drill
 
-- It needs a kind cluster, because case 2 removes a directory inside the node container.
-- It does not restart a node, and it does not stop `ate-api-server` or the Kubernetes API server. Part 8 has those runs.
-- It uses one small actor. An actor with more memory needs more time for each resume.
-- It stops Postgres with a scale to zero. A network fault or a slow disk can look different to a client.
+- Necesita un cluster kind, porque el caso 2 remueve un directorio dentro del contenedor del nodo.
+- No reinicia un nodo, y no detiene `ate-api-server` ni el API server de Kubernetes. La Parte 8 tiene esos runs.
+- Usa un actor pequeño. Un actor con más memoria necesita más tiempo para cada resume.
+- Detiene Postgres con una escala a cero. Una falla de red o un disco lento pueden verse diferente para un cliente.
 
-## What to change for production
+## Qué cambiar para producción
 
-Do not run the drill on a cluster with users. Run it on a staging cluster after each Substrate upgrade, and keep the log. A changed symptom text or a new state in that log means that your alerts and your runbook need an update.
+No ejecutes el drill en un cluster con usuarios. Ejecútalo en un cluster de staging después de cada upgrade de Substrate, y conserva el log. Un texto de síntoma cambiado o un estado nuevo en ese log significa que tus alertas y tu runbook necesitan una actualización.
 
-Add your own actor to the drill. Replace the image in the template with yours, and check what your application does after a revert to an older snapshot.
+Agrega tu propio actor al drill. Reemplaza la imagen en el template con la tuya, y comprueba qué hace tu aplicación después de un revert a un snapshot más viejo.
 
 ```takeaways
-- Run the drill on a test cluster before your first incident, and keep the log.
-- Match the error text to the fix: revert a crashed actor, and suspend another actor when the pool is full.
-- Suspend, then revert, an actor that returns the upstream connect error while it reads running and Postgres is up.
-- Run the drill again after each upgrade, and compare the symptom texts.
+- Ejecuta el drill en un cluster de prueba antes de tu primer incidente, y conserva el log.
+- Empareja el texto de error con el arreglo: revert a un actor crashed, y suspende otro actor cuando el pool está lleno.
+- Suspende, luego revert, a un actor que devuelve el upstream connect error mientras lee running y Postgres está arriba.
+- Ejecuta el drill de nuevo después de cada upgrade, y compara los textos de síntoma.
 ```
 
 Sources: capture/lab/N-demos/failure-drill/drill-run.log, capture/lab/summary/demos-x86.json, capture/lab/E-dependency-loss/20-analysis.txt, capture/lab/summary/dependency-loss-x86.json, capture/demos/failure-drill/drill.sh, capture/demos/failure-drill/drill_actor.py, capture/lab/N-demos/install/steps.tsv

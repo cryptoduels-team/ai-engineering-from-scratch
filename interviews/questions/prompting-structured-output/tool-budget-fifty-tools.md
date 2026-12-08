@@ -16,46 +16,46 @@ related: [prompting-structured-output/lost-in-the-middle-order, prompting-struct
 updated: 2026-11-03
 ---
 
-A coding assistant exposes 50 tools, each defined with a name, a description and a parameter schema. Estimate what the tool definitions cost on every call, and say how you would cut that cost without removing a single tool from the product.
+Un asistente de código expone 50 tools, cada una definida con un nombre, una descripción y un schema de parámetros. Estima cuánto cuestan las definiciones de tools en cada llamada, y di cómo recortarías ese costo sin remover una sola tool del producto.
 
-## Short answer
+## Respuesta corta
 
-Each definition costs 50 to 200 tokens, so 50 tools at 150 tokens each is 7,500 tokens before the conversation begins, repeated on every call. Classify the intent of the query and include only the tools that match it; the lesson puts the reduction at 60 to 80 percent, from about 8,000 tokens down to about 1,000. The product keeps every tool; only the per-call definition list changes.
+Cada definición cuesta 50 a 200 tokens, así que 50 tools a 150 tokens cada una son 7,500 tokens antes de que la conversación empiece, repetidos en cada llamada. Clasifica la intención de la query e incluye solo las tools que matchean con ella; la lección pone la reducción en 60 a 80 por ciento, desde unos 8,000 tokens hasta unos 1,000. El producto conserva cada tool; solo la lista de definiciones por llamada cambia.
 
-## Full answer
+## Respuesta completa
 
-### The count in context
+### El conteo en el contexto
 
-The lesson's breakdown for a coding assistant: system prompt 500 tokens, tool definitions for 50 tools 8,000, retrieved documentation 4,000, history for ten turns 6,000, the query 200, and a generation budget of 4,000, for a total of 22,700 tokens. The tool block is the largest item, and unlike the history it does not depend on how long the conversation has been.
+El desglose de la lección para un asistente de código: system prompt 500 tokens, definiciones de tools para 50 tools 8,000, documentación recuperada 4,000, historial para diez turnos 6,000, la query 200, y un presupuesto de generación de 4,000, para un total de 22,700 tokens. El block de tools es el ítem más grande, y a diferencia del historial no depende de qué tan larga ha sido la conversación.
 
-### Why it repeats
+### Por qué se repite
 
-Definitions live in the context, so a 50-turn conversation pays the full block 50 times. Every token of it also displaces a token that could carry signal, which is the context engineering point: the window is a scarce resource, not a dump.
+Las definiciones viven en el contexto, así que una conversación de 50 turnos paga el block completo 50 veces. Cada token de él también desplaza un token que podría llevar señal, que es el punto de context engineering: la ventana es un recurso escaso, no un dump.
 
-### Pruning without removing
+### Poda sin remover
 
-1. Classify the intent of the query. The lesson does it with keyword lists per intent: code, calendar, email, research, data.
-2. Tag each tool with the categories it serves.
-3. Include tools whose categories match the intents, in order, until a token budget is reached; the lesson's selector stops at 2,000 tokens.
-4. A code question never sees the calendar tools, and a scheduling question never sees the file system tools.
+1. Clasifica la intención de la query. La lección lo hace con listas de keywords por intención: código, calendario, email, investigación, datos.
+2. Etiqueta cada tool con las categorías a las que sirve.
+3. Incluye las tools cuyas categorías matchean las intenciones, en orden, hasta que se alcance un presupuesto de tokens; el selector de la lección se detiene en 2,000 tokens.
+4. Una pregunta de código nunca ve las tools de calendario, y una pregunta de scheduling nunca ve las tools de file system.
 
-### Check the cost of being wrong
+### Revisa el costo de equivocarse
 
-Pruning risks leaving out a tool that the classifier did not predict. The lesson's exercise measures task success with 5, 10, 20 and 50 tools included and compares the curves; a priority score per tool, filled in descending order until the budget is spent, is the refinement over a binary include or exclude.
+Podar arriesga dejar fuera una tool que el clasificador no predijo. El ejercicio de la lección mide el éxito de tarea con 5, 10, 20 y 50 tools incluidas y compara las curvas; un score de prioridad por tool, llenado en orden descendente hasta que el presupuesto se gasta, es el refinamiento sobre un incluir o excluir binario.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why does the cost repeat? Expected: definitions sit in the context on every call, so a 50-turn conversation pays the full block 50 times.
-- **Level 3:** How does the lesson choose which tools to send? Expected: keyword intent classification over the query, then the tools whose categories match, added until a 2,000 token budget is reached.
-- **Level 4:** What does pruning risk, and how do you check it? Expected: a needed tool left out for a misread query; measure task success with 5, 10, 20 and 50 tools included and watch the misses per intent.
-- **Level 4:** How do the 7,500 tokens compare with the rest of the lesson's breakdown? Expected: the breakdown totals 22,700 tokens, and the tool block at about 8,000 is the largest item, ahead of history at 6,000 and retrieved text at 4,000.
+- **Nivel 3:** ¿Por qué se repite el costo? Esperado: las definiciones se sientan en el contexto en cada llamada, así que una conversación de 50 turnos paga el block completo 50 veces.
+- **Nivel 3:** ¿Cómo escoge la lección qué tools enviar? Esperado: clasificación de intención por keyword sobre la query, luego las tools cuyas categorías matchean, añadidas hasta que se alcance un presupuesto de 2,000 tokens.
+- **Nivel 4:** ¿Qué arriesga podar, y cómo lo revisas? Esperado: una tool necesaria dejada fuera por una query mal leída; mide el éxito de tarea con 5, 10, 20 y 50 tools incluidas y observa los misses por intención.
+- **Nivel 4:** ¿Cómo se comparan los 7,500 tokens con el resto del desglose de la lección? Esperado: el desglose totaliza 22,700 tokens, y el block de tools a unos 8,000 es el ítem más grande, por delante del historial en 6,000 y el texto recuperado en 4,000.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Tokens are cheap, send all 50." It is the largest block in the lesson's breakdown and it repeats on every call; it also displaces context that carries signal.
-- "Shorten every description to one word." Then the model cannot tell the tools apart; prune by relevance and keep each description precise.
-- "Remove the rarely used tools from the product." The product need not change; the per-call definition list does.
+- "Los tokens son baratos, envía las 50." Es el block más grande en el desglose de la lección y se repite en cada llamada; además desplaza contexto que lleva señal.
+- "Acorta cada descripción a una palabra." Entonces el modelo no puede distinguir las tools; poda por relevancia y mantén cada descripción precisa.
+- "Remueve las tools poco usadas del producto." El producto no tiene por qué cambiar; la lista de definiciones por llamada sí.
 
-## Taught in
+## Enseñado en
 
-The lesson [context engineering](../../../phases/11-llm-engineering/05-context-engineering/) gives the token breakdown, the tool pruning numbers and the dynamic tool selector.
+La lección de [context engineering](../../../phases/11-llm-engineering/05-context-engineering/) da el desglose de tokens, los números de poda de tools y el selector dinámico de tools.

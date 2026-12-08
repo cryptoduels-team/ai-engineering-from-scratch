@@ -19,30 +19,30 @@ const chunks = Number(chunkMatch[2]);
 
 module.exports = figure('fig-7-1', {
   height: 330,
-  title: 'Index time and query time of the retrieval capture',
-  desc: `Two rows. At index time, three Markdown files go to RecursiveCharacterTextSplitter from langchain-text-splitters, which makes ${chunks} chunks of at most 80 characters. OllamaEmbeddings from langchain-ollama, with the model nomic-embed-text, turns each chunk into ${dims} numbers, and InMemoryVectorStore from langchain-core keeps them as doc-0 to doc-${chunks - 1}. At query time, create_agent asks the model, the model calls the tool search_docs, the tool calls a retriever from as_retriever with k equal to 1, the retriever searches the store, and the ToolMessage carries chunk doc-${chunkMatch[1]} back to the model, which starts with "${shown}"`,
+  title: 'Tiempo de indexado y de query del capture de retrieval',
+  desc: `Dos filas. En el tiempo de indexado, tres archivos Markdown van a RecursiveCharacterTextSplitter de langchain-text-splitters, que hace ${chunks} chunks de máximo 80 caracteres. OllamaEmbeddings de langchain-ollama, con el modelo nomic-embed-text, convierte cada chunk en ${dims} números, e InMemoryVectorStore de langchain-core los guarda como doc-0 a doc-${chunks - 1}. En el tiempo de query, create_agent le pregunta al modelo, el modelo llama la herramienta search_docs, la herramienta llama un retriever de as_retriever con k igual a 1, el retriever busca en el store, y el ToolMessage lleva el chunk doc-${chunkMatch[1]} de vuelta al modelo, que empieza con "${shown}"`,
 }, f => {
-  f.kicker(20, 20, 'index time: once');
-  const files = f.box({ x: 20, y: 32, w: 128, h: 58, hue: 'violet', title: '3 files', sub: ['checkpoints.md', 'and two more'] });
+  f.kicker(20, 20, 'tiempo de indexado: una vez');
+  const files = f.box({ x: 20, y: 32, w: 128, h: 58, hue: 'violet', title: '3 archivos', sub: ['checkpoints.md', 'y dos más'] });
   const split = f.box({ x: 176, y: 32, w: 136, h: 58, hue: 'blue', title: 'TextSplitter', sub: ['Recursive, size 80', `${chunks} chunks`] });
-  const embed = f.box({ x: 340, y: 32, w: 130, h: 58, hue: 'plum', title: 'embedding', sub: ['nomic-embed-text', `${dims} numbers each`] });
-  const store = f.box({ x: 498, y: 32, w: 122, h: 58, hue: 'blue', title: 'vector store', sub: ['InMemory', `doc-0 to doc-${chunks - 1}`] });
+  const embed = f.box({ x: 340, y: 32, w: 130, h: 58, hue: 'plum', title: 'embedding', sub: ['nomic-embed-text', `${dims} números/chunk`] });
+  const store = f.box({ x: 498, y: 32, w: 122, h: 58, hue: 'blue', title: 'vector store', sub: ['InMemory', `doc-0 a doc-${chunks - 1}`] });
   f.arrow(files.right(), [split.x - 1, files.cy], { style: 'call' });
   f.arrow(split.right(), [embed.x - 1, split.cy], { style: 'call' });
   f.arrow(embed.right(), [store.x - 1, embed.cy], { style: 'call' });
   f.text(176, 108, 'langchain-text-splitters', { size: 11, serif: true, hue: 'ink-soft' });
   f.text(340, 108, 'langchain-ollama', { size: 11, serif: true, hue: 'ink-soft' });
   f.text(498, 108, 'langchain-core', { size: 11, serif: true, hue: 'ink-soft' });
-  f.kicker(20, 146, 'query time: each tool call');
-  const agent = f.box({ x: 20, y: 160, w: 128, h: 58, hue: 'indigo', title: 'create_agent', sub: ['model node', 'tools node'] });
-  const tool = f.box({ x: 176, y: 160, w: 136, h: 58, hue: 'green', title: 'search_docs', sub: ['@tool, one', 'argument: query'] });
+  f.kicker(20, 146, 'tiempo de query: cada tool call');
+  const agent = f.box({ x: 20, y: 160, w: 128, h: 58, hue: 'indigo', title: 'create_agent', sub: ['nodo model', 'nodo tools'] });
+  const tool = f.box({ x: 176, y: 160, w: 136, h: 58, hue: 'green', title: 'search_docs', sub: ['@tool, un', 'argumento: query'] });
   const retr = f.box({ x: 340, y: 160, w: 130, h: 58, hue: 'blue', title: 'retriever', sub: ['as_retriever', 'k=1'] });
   f.arrow(agent.right(agent.h / 2 - 12), [tool.x - 1, agent.cy - 12], { style: 'call' });
   f.arrow([tool.x - 1, agent.cy + 14], [agent.x + agent.w + 1, agent.cy + 14], { style: 'reply' });
   f.arrow(tool.right(), [retr.x - 1, tool.cy], { style: 'call' });
   f.path(`M${retr.x + retr.w} ${retr.cy} H604 V${store.y + store.h + 1}`, { style: 'call' });
-  f.text(562, 160, 'search', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 246, 'The start of the ToolMessage back to the model:', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(562, 160, 'busca', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 246, 'El inicio del ToolMessage de vuelta al modelo:', { size: 11, serif: true, hue: 'ink-soft' });
   f.box({ x: 20, y: 256, w: 600, h: 34, hue: 'green', title: shown, titleSize: 11.5, weight: 400, align: 'left' });
-  f.text(20, 316, `nomic-embed-text on Ollama picked chunk ${chunkMatch[1]} of ${chunks} for the question of the model.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 316, `nomic-embed-text en Ollama eligió el chunk ${chunkMatch[1]} de ${chunks} para la pregunta del modelo.`, { size: 11, serif: true, hue: 'ink-soft' });
 });

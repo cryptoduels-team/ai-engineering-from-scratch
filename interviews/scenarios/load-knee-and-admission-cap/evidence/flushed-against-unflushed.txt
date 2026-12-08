@@ -1,8 +1,8 @@
-title: the share that met the target and the P99 ITL, with and without a cache reset before each run
+title: la proporción que cumplió el objetivo y el P99 ITL, con y sin un reset de cache antes de cada run
 source: manuals/vllm-101/capture/gpu/out-l4/load-flushed-vs-unflushed.txt
 lines: 15-26
 lang: text
-note: The number before the slash is the run with a reset. Find the user count where the share falls below half.
+note: El número antes de la diagonal es la run con reset. Busca el número de usuarios donde la proporción cae por debajo de la mitad.
 ---
 share of requests with TTFT <= 1 s and a mean ITL <= 100 ms, flushed against unflushed
 users   vLLM                  SGLang

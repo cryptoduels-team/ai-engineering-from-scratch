@@ -1,50 +1,50 @@
-A decoder turns the logits of the next token into a distribution and draws from it. Temperature changes how flat that distribution is. Top p then cuts off the tail. In this lab you sweep the temperature on fixed logits and measure the entropy, the top 1 probability and the number of tokens that top p keeps.
+Un decoder convierte los logits del siguiente token en una distribución y saca una muestra de ella. La temperatura cambia lo plana que es esa distribución. Top-p corta luego la cola. En este laboratorio barres la temperatura sobre logits fijos y mides la entropía, la probabilidad top-1 y el número de tokens que top-p conserva.
 
-`support.py` gives the 10 token vocabulary and the logits from the GPT lesson demo, `LOGITS = [3.2, 1.1, 2.8, 0.4, 0.9, 1.5, -0.2, 2.1, 0.7, 0.1]`. It also gives the grid `TEMPERATURES` from 0.1 to 3.0 in steps of 0.1, `TARGET_ENTROPY = 2.0` bits and `TOP_P = 0.9`.
+`support.py` da el vocabulario de 10 tokens y los logits de la demo de la lección GPT, `LOGITS = [3.2, 1.1, 2.8, 0.4, 0.9, 1.5, -0.2, 2.1, 0.7, 0.1]`. También da la rejilla `TEMPERATURES` de 0.1 a 3.0 en pasos de 0.1, `TARGET_ENTROPY = 2.0` bits y `TOP_P = 0.9`.
 
-## Task
+## Tarea
 
-Write five helper functions and `answers()`.
+Escribe cinco funciones auxiliares y `answers()`.
 
-1. `softmax_t(logits, temperature)` returns $p_i = e^{z_i / T} / \sum_j e^{z_j / T}$. It must not overflow for large logits or a small $T$.
-2. `entropy_bits(probs)` returns $H = -\sum_i p_i \log_2 p_i$ in bits. A zero probability adds 0.
-3. `sweep_temperature(logits, temperatures)` returns two float arrays of the length of `temperatures`: the entropy and the top 1 probability $\max_i p_i$ at each temperature.
-4. `temperature_for_entropy(logits, target, lo=0.05, hi=10.0, iters=60)` finds the temperature where the entropy equals `target`, by bisection. Do `iters` rounds. In each round, let $m$ be the midpoint of `lo` and `hi`. If the entropy at $m$ is below `target`, move `lo` to $m$. Else move `hi` to $m$. After the last round, return the midpoint of `lo` and `hi`.
-5. `kept_count(probs, p)` sorts the probabilities from high to low and returns the length of the shortest prefix whose cumulative sum is greater than or equal to `p`. If no prefix reaches `p` because of rounding, it returns the number of tokens.
+1. `softmax_t(logits, temperature)` devuelve $p_i = e^{z_i / T} / \sum_j e^{z_j / T}$. No debe hacer overflow con logits grandes o una $T$ pequeña.
+2. `entropy_bits(probs)` devuelve $H = -\sum_i p_i \log_2 p_i$ en bits. Una probabilidad cero añade 0.
+3. `sweep_temperature(logits, temperatures)` devuelve dos arrays float de la longitud de `temperatures`: la entropía y la probabilidad top-1 $\max_i p_i$ en cada temperatura.
+4. `temperature_for_entropy(logits, target, lo=0.05, hi=10.0, iters=60)` encuentra la temperatura donde la entropía iguala `target`, por bisección. Haz `iters` rondas. En cada ronda, sea $m$ el punto medio de `lo` y `hi`. Si la entropía en $m$ está por debajo de `target`, mueve `lo` a $m$. Si no, mueve `hi` a $m$. Tras la última ronda, devuelve el punto medio de `lo` y `hi`.
+5. `kept_count(probs, p)` ordena las probabilidades de mayor a menor y devuelve la longitud del prefijo más corto cuya suma acumulada es mayor o igual que `p`. Si ningún prefijo llega a `p` por redondeo, devuelve el número de tokens.
 
-Then do the experiment in `answers()`.
+Haz después el experimento en `answers()`.
 
-1. Set the temperature to 1.0. Report the entropy as `entropy_t1`.
-2. Set the temperature to 0.7. Report the top 1 probability as `top1_t07`.
-3. Change the temperature over `TEMPERATURES`. Measure the entropy at each one. Report the first grid temperature with an entropy greater than or equal to `TARGET_ENTROPY` as `first_grid_temperature`.
-4. Find the exact crossing with `temperature_for_entropy(LOGITS, TARGET_ENTROPY)`. Report it as `crossing_temperature`.
-5. Apply top p with `TOP_P` at the temperatures 0.7, 1.0 and 1.5. Report the kept counts as `kept_p09_t07`, `kept_p09_t10` and `kept_p09_t15`.
+1. Pon la temperatura en 1.0. Informa la entropía como `entropy_t1`.
+2. Pon la temperatura en 0.7. Informa la probabilidad top-1 como `top1_t07`.
+3. Barre la temperatura sobre `TEMPERATURES`. Mide la entropía en cada una. Informa la primera temperatura de la rejilla con entropía mayor o igual que `TARGET_ENTROPY` como `first_grid_temperature`.
+4. Encuentra el cruce exacto con `temperature_for_entropy(LOGITS, TARGET_ENTROPY)`. Informalo como `crossing_temperature`.
+5. Aplica top-p con `TOP_P` a las temperaturas 0.7, 1.0 y 1.5. Informa los conteos conservados como `kept_p09_t07`, `kept_p09_t10` y `kept_p09_t15`.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `logits` | float array | `(V,)` | one score for each token |
-| `temperature` | float | scalar | the divisor $T$ of the logits, $T > 0$ |
-| `probs` | float array | `(V,)` | a distribution that sums to 1 |
-| `temperatures` | list of floats | `(k,)` | the temperatures of the sweep |
-| `target` | float | scalar | the entropy to reach, in bits |
-| `p` | float | scalar | the top p mass, `0 < p <= 1` |
+| `logits` | array float | `(V,)` | una puntuación por token |
+| `temperature` | float | escalar | el divisor $T$ de los logits, $T > 0$ |
+| `probs` | array float | `(V,)` | una distribución que suma 1 |
+| `temperatures` | lista de floats | `(k,)` | las temperaturas del barrido |
+| `target` | float | escalar | la entropía a alcanzar, en bits |
+| `p` | float | escalar | la masa top-p, `0 < p <= 1` |
 
-- `softmax_t` returns a float array of shape `(V,)`.
-- `entropy_bits` returns a float.
-- `sweep_temperature` returns a tuple of two float arrays of shape `(k,)`.
-- `temperature_for_entropy` returns a float. `kept_count` returns an int.
-- `answers()` returns a dict with the seven keys above. Each value is a Python `float`.
+- `softmax_t` devuelve un array float de forma `(V,)`.
+- `entropy_bits` devuelve un float.
+- `sweep_temperature` devuelve una tupla de dos arrays float de forma `(k,)`.
+- `temperature_for_entropy` devuelve un float. `kept_count` devuelve un int.
+- `answers()` devuelve un dict con las siete claves anteriores. Cada valor es un `float` de Python.
 
-## Constraints
+## Restricciones
 
-- `2 <= V <= 1000`. The logits are finite and can be larger than 700.
-- Do not change the input arrays.
-- Do not round the answers. The checks accept a relative difference of `1e-6` from the reference run.
-- Use numpy and the standard library only.
+- `2 <= V <= 1000`. Los logits son finitos y pueden pasar de 700.
+- No cambies los arrays de entrada.
+- No redondees las respuestas. Las comprobaciones aceptan una diferencia relativa de `1e-6` respecto de la ejecución de referencia.
+- Usa solo numpy y la biblioteca estándar.
 
-## Examples
+## Ejemplos
 
 ```python
 softmax_t(np.array([1.0, 2.0, 3.0]), 0.5)

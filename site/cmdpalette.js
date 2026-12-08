@@ -126,8 +126,8 @@
             id:         'l:' + i + ':' + j,
             phaseId:    phase.id,
             phaseName:  phase.name,
-            name:       lesson.name     || '',
-            summary:    lesson.summary  || '',
+            name:       (typeof window !== 'undefined' && window.AIFS_currentLang && window.AIFS_currentLang() === 'es' && lesson.name_es) ? lesson.name_es : (lesson.name || ''),
+            summary:    (typeof window !== 'undefined' && window.AIFS_currentLang && window.AIFS_currentLang() === 'es' && lesson.summary_es) ? lesson.summary_es : (lesson.summary || ''),
             keywords:   lesson.keywords || '',
             type:       lesson.type     || '',
             lang:       lesson.lang     || '',
@@ -386,7 +386,7 @@
     el.id = PALETTE_ID;
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', 'Search learning paths, lessons, and glossary');
+    el.setAttribute('aria-label', 'Busca rutas de aprendizaje, lecciones y glosario');
     el.setAttribute('aria-hidden', 'true');
     el.inert = true;
 
@@ -401,29 +401,29 @@
             '<line x1="21" y1="21" x2="16.65" y2="16.65"/>' +
           '</svg>' +
           '<input class="cp-input" id="cpInput" type="search"' +
-          ' placeholder="Search paths, lessons, and glossary…"' +
+          ' placeholder="Busca rutas, lecciones y glosario…"' +
           ' autocomplete="off" autocorrect="off"' +
           ' autocapitalize="off" spellcheck="false"' +
-          ' role="combobox" aria-label="Search" aria-autocomplete="list"' +
+          ' role="combobox" aria-label="Buscar" aria-autocomplete="list"' +
           ' aria-haspopup="listbox" aria-expanded="false"' +
           ' aria-controls="cpResults">' +
           '<button class="cp-kbd-esc" id="cpClose" type="button"' +
-          ' aria-label="Close search">Esc</button>' +
+          ' aria-label="Cerrar la búsqueda">Esc</button>' +
         '</div>' +
         '<ul class="cp-results" id="cpResults"' +
-        ' role="listbox" aria-label="Search results"></ul>' +
+        ' role="listbox" aria-label="Resultados de búsqueda"></ul>' +
         '<div class="cp-footer">' +
           '<span class="cp-footer-group">' +
             '<kbd>↑</kbd><kbd>↓</kbd>' +
-            '<span class="cp-footer-label">navigate</span>' +
+            '<span class="cp-footer-label">navegar</span>' +
           '</span>' +
           '<span class="cp-footer-group">' +
             '<kbd>↵</kbd>' +
-            '<span class="cp-footer-label">open</span>' +
+            '<span class="cp-footer-label">abrir</span>' +
           '</span>' +
           '<span class="cp-footer-group">' +
             '<kbd>Esc</kbd>' +
-            '<span class="cp-footer-label">close</span>' +
+            '<span class="cp-footer-label">cerrar</span>' +
           '</span>' +
           '<span class="cp-footer-shortcut">' + shortcutLabel + '</span>' +
         '</div>' +
@@ -538,18 +538,18 @@
       var learningPathCount = inventory.filter(function (item) { return item.kind === 'learning-path'; }).length;
       var artifactCount = inventory.filter(function (item) { return item.kind === 'artifact'; }).length;
       var glossaryCount = inventory.filter(function (item) { return item.kind === 'glossary'; }).length;
-      var inventoryParts = [countLabel(lessonCount, 'lesson', 'lessons')];
+      var inventoryParts = [countLabel(lessonCount, 'lección', 'lecciones')];
       if (learningPathCount) {
-        inventoryParts.push(countLabel(learningPathCount, 'focused learning path', 'focused learning paths'));
+        inventoryParts.push(countLabel(learningPathCount, 'ruta enfocada', 'rutas enfocadas'));
       }
       if (certificationLessonCount) {
-        inventoryParts.push(countLabel(certificationLessonCount, 'certification lesson', 'certification lessons'));
+        inventoryParts.push(countLabel(certificationLessonCount, 'lección de certificación', 'lecciones de certificación'));
       }
-      inventoryParts.push(countLabel(artifactCount, 'output', 'outputs'));
-      inventoryParts.push(countLabel(glossaryCount, 'glossary term', 'glossary terms'));
+      inventoryParts.push(countLabel(artifactCount, 'artefacto', 'artefactos'));
+      inventoryParts.push(countLabel(glossaryCount, 'término del glosario', 'términos del glosario'));
       list.innerHTML =
         '<li class="cp-empty" role="option" aria-disabled="true">' +
-        'Search ' + inventoryParts.slice(0, -1).join(', ') + ', and ' +
+        'Busca entre ' + inventoryParts.slice(0, -1).join(', ') + ' y ' +
         inventoryParts[inventoryParts.length - 1] +
         '</li>';
       _activeIdx = -1;
@@ -560,7 +560,7 @@
     if (results.length === 0) {
       list.innerHTML =
         '<li class="cp-empty" role="option" aria-disabled="true">' +
-        'No results for <em>' + escHtml(query) + '</em>' +
+        'Sin resultados para <em>' + escHtml(query) + '</em>' +
         '</li>';
       _activeIdx = -1;
       _clearActiveDescendant();

@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Cuál es el propósito principal de un tokenizer en un pipeline de LLM?",
+      "options": [
+        "Traducir texto entre idiomas",
+        "Comprimir texto para almacenarlo",
+        "Convertir texto en una secuencia de enteros que el modelo pueda procesar",
+        "Eliminar las stop words del texto"
+      ],
+      "correct": 2,
+      "explanation": "Los LLM procesan números, no texto. El tokenizer convierte cada carácter, palabra y símbolo en IDs enteros de un vocabulario fijo. Esta conversión no es neutral: determina cómo el modelo 've' el lenguaje.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué hace BPE (Byte Pair Encoding) para construir su vocabulario?",
+      "options": [
+        "Asigna IDs aleatorios a subcadenas",
+        "Busca palabras completas en un diccionario",
+        "Divide el texto solo en caracteres individuales",
+        "Combina iterativamente el par adyacente de tokens más frecuente hasta alcanzar el tamaño de vocabulario objetivo"
+      ],
+      "correct": 3,
+      "explanation": "BPE parte de bytes/caracteres individuales y combina repetidamente el par adyacente más común. 'th' + 'e' se convierte en 'the'. Después de miles de fusiones, las palabras frecuentes se vuelven tokens únicos, mientras que las palabras raras se dividen en fragmentos subword.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Por qué el tamaño del vocabulario implica un compromiso en el diseño de los LLM?",
+      "options": [
+        "El tamaño del vocabulario no afecta el rendimiento del modelo",
+        "Los vocabularios más pequeños siempre son más eficientes",
+        "Los vocabularios más grandes siempre funcionan mejor",
+        "Si es demasiado pequeño genera secuencias largas (más cómputo); si es demasiado grande desperdicia parámetros de embeddings en tokens raros"
+      ],
+      "correct": 3,
+      "explanation": "Un vocabulario pequeño (por ejemplo, a nivel de carácter) significa que cada palabra son muchos tokens, lo que aumenta la longitud de la secuencia y el cómputo. Un vocabulario grande desperdicia parámetros en tokens que aparecen poco en los datos de entrenamiento. La mayoría de los LLM usan entre 32K y 100K tokens.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué problema resuelve el fallback a nivel de byte en la tokenización?",
+      "options": [
+        "Garantiza que cualquier entrada (emojis, escrituras poco comunes, datos binarios) pueda codificarse sin tokens 'desconocidos'",
+        "Mejora la precisión del modelo",
+        "Reduce el tamaño del vocabulario",
+        "Acelera la tokenización"
+      ],
+      "correct": 0,
+      "explanation": "Con el fallback a nivel de byte, el tokenizer puede recurrir a los valores crudos de byte (256 posibles) para cualquier carácter que no esté en el vocabulario. Esto garantiza una cobertura completa: ninguna entrada queda 'desconocida'.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cómo afecta el tokenizador al rendimiento en idiomas no ingleses en los LLM?",
+      "options": [
+        "Los tokenizadores funcionan igual de bien para todos los idiomas",
+        "El texto no inglés siempre se tokeniza a nivel de carácter",
+        "La tokenización no afecta el rendimiento del idioma",
+        "Los idiomas subrepresentados en los datos de entrenamiento reciben fusiones de tokens peores, lo que requiere más tokens por palabra y desperdicia la ventana de contexto"
+      ],
+      "correct": 3,
+      "explanation": "Las fusiones de BPE se aprenden a partir de los datos de entrenamiento. Si el texto japonés representa el 5 % del corpus, los caracteres japoneses reciben menos fusiones y requieren 2-5x más tokens por palabra que el inglés. Esto reduce de forma efectiva la ventana de contexto para el texto no inglés.",
+      "stage": "post"
+    }
+  ]
+}

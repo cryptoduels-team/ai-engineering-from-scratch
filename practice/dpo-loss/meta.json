@@ -1,18 +1,35 @@
 {
   "id": "dpo-loss",
-  "title": "DPO loss and implicit rewards",
+  "title": "Pérdida DPO y recompensas implícitas",
   "kind": "research",
-  "summary": "The direct preference optimization loss, its implicit rewards and its gradient, from policy and reference log probabilities.",
+  "summary": "La pérdida de optimización directa de preferencias, sus recompensas implícitas y su gradiente, a partir de log-probabilidades de la política y la referencia.",
   "difficulty": "medium",
-  "tags": ["dpo", "alignment", "loss-functions", "gradients"],
+  "tags": [
+    "dpo",
+    "alignment",
+    "loss-functions",
+    "gradients"
+  ],
   "lesson": "phases/10-llms-from-scratch/08-dpo",
   "cheatsheet": "rlhf-dpo",
   "minutes": 25,
-  "entry": ["implicit_reward", "dpo_loss", "dpo_grad"],
-  "collections": ["papers-to-code", "rl-basics"],
+  "entry": [
+    "implicit_reward",
+    "dpo_loss",
+    "dpo_grad"
+  ],
+  "collections": [
+    "papers-to-code",
+    "rl-basics"
+  ],
   "time_limit_s": 10,
   "method": "direct-preference-optimization-dpo",
-  "paper": {"title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model", "authors": "Rafailov et al.", "year": 2023, "url": "https://arxiv.org/abs/2305.18290"},
+  "paper": {
+    "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+    "authors": "Rafailov et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2305.18290"
+  },
   "mutants": {
     "beta_twice": "Multiplies the margin by beta a second time, so the loss uses beta squared.",
     "eps_log": "Computes the loss as minus log of sigmoid plus 1e-8, so very large margins give wrong losses.",

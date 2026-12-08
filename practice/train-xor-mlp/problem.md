@@ -1,40 +1,40 @@
-XOR is the classic problem that one neuron cannot solve. A network with one hidden layer can solve it, but only after training. In this task you train a small sigmoid network on noisy XOR points with full-batch gradient descent. The checks then measure it on new points that your code never sees.
+XOR es el problema clásico que una neurona no puede resolver. Una red con una capa oculta puede resolverlo, pero solo tras entrenar. En esta tarea entrenas una red sigmoid pequeña sobre puntos XOR ruidosos con descenso de gradiente por lote completo. Las comprobaciones luego la miden en puntos nuevos que tu código nunca ve.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `train(X, y, rng)` trains a network and returns the trained model.
-2. `predict(model, X)` returns the label 0 or 1 for each row of `X`.
+1. `train(X, y, rng)` entrena una red y devuelve el modelo entrenado.
+2. `predict(model, X)` devuelve la etiqueta 0 o 1 para cada fila de `X`.
 
-The data comes from `make_xor(n, rng)` in `support.py`. Each point is a corner of the unit square, $(0, 0)$, $(0, 1)$, $(1, 0)$ or $(1, 1)$, plus Gaussian noise with standard deviation 0.15. The label is the XOR of the two corner bits.
+Los datos vienen de `make_xor(n, rng)` de `support.py`. Cada punto es una esquina del cuadrado unitario, $(0, 0)$, $(0, 1)$, $(1, 0)$ o $(1, 1)$, más ruido gaussiano de desviación estándar 0.15. La etiqueta es el XOR de los dos bits de la esquina.
 
-Use the network of the lesson: 2 inputs, a hidden layer of 4 sigmoid units and 1 sigmoid output, $p = \sigma(\sigma(X W_1 + b_1) W_2 + b_2)$. Train it with backpropagation and gradient descent on the whole batch. The mean squared error $\frac{1}{N} \sum_i (p_i - y_i)^2$ is a good loss. Binary cross-entropy also works. The label is 1 when $p \ge 0.5$.
+Usa la red de la lección: 2 entradas, una capa oculta de 4 unidades sigmoid y 1 salida sigmoid con la pérdida de entropía cruzada binaria. La salida es $p = \sigma(\sigma(X W_1 + b_1) W_2 + b_2)$. Entrénala con retropropagación y descenso de gradiente sobre el lote completo. El error cuadrático medio $\frac{1}{N} \sum_i (p_i - y_i)^2$ es una buena pérdida. La entropía cruzada binaria también funciona. La etiqueta es 1 cuando $p \ge 0.5$.
 
-During training, call `report(step, loss)` from `practice_check` once for each update step. The first step is 0. The page draws these values as a live loss curve, and the checks count them.
+Durante el entrenamiento, llama `report(step, loss)` de `practice_check` una vez por cada paso de actualización. El primer paso es 0. La página dibuja estos valores como una curva de pérdida en vivo, y las comprobaciones los cuentan.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `X` | float array | `(N, 2)` | the training points |
-| `y` | int array | `(N,)` | the label of each point, 0 or 1 |
-| `rng` | `np.random.Generator` | | the only source of random numbers |
-| `model` | any | | the value that `train` returns |
+| `X` | array float | `(N, 2)` | los puntos de entrenamiento |
+| `y` | array int | `(N,)` | la etiqueta de cada punto, 0 o 1 |
+| `rng` | `np.random.Generator` | | la única fuente de números aleatorios |
+| `model` | cualquiera | | el valor que devuelve `train` |
 
-- `train` returns the model. The model can be any Python value, for example a list of weight arrays.
-- `predict` returns an int array of shape `(M,)` for an input of shape `(M, 2)`.
+- `train` devuelve el modelo. El modelo puede ser cualquier valor de Python, por ejemplo una lista de arrays de pesos.ht arrays.
+- `predict` devuelve un array int de forma `(M,)` para una entrada de forma `(M, 2)`.
 
-## Constraints
+## Restricciones
 
-- Budget: at most 2000 update steps, so at most 2000 calls to `report`.
-- Target: accuracy of at least 0.95 on a held-out set of 2000 points made with a seed that this page does not give.
-- Take every random number from `rng`. The same seed must give the same model.
+- Presupuesto: como mucho 2000 pasos de actualización, o sea como mucho 2000 llamadas a `report`.
+- Objetivo: precisión de al menos 0.95 sobre un conjunto reservado de 2000 puntos con una semilla que esta página no da.
+- Toma cada número aleatorio de `rng`. La misma semilla debe dar el mismo modelo.
 - Do not change `X` or `y`.
 - `predict` must work for one point, shape `(1, 2)`.
-- Use numpy only. One full submit has a limit of 20 seconds.
+- Usa solo numpy. Un Envío completo tiene un límite de 20 segundos.
 
-## Examples
+## Ejemplos
 
 ```python
 X, y = make_xor(200, np.random.default_rng(0))
@@ -46,4 +46,4 @@ predict(model, np.array([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]]))
 [0 1 1 0]
 ```
 
-The reference reaches a training accuracy of 0.99 on these 200 points. Its first reported loss is 0.2479 and its last is 0.0103, after 2000 steps.
+La referencia alcanza una precisión de entrenamiento de 0.99 sobre estos 200 puntos. Su primera pérdida informada es 0.2479 y su última es 0.0103, tras 2000 pasos.

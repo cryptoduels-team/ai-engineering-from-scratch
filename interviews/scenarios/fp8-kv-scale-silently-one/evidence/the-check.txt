@@ -1,8 +1,8 @@
-title: the manual's check for scales in the checkpoint and in the startup log
+title: el chequeo del manual para los scales en el checkpoint y en el log de arranque
 source: manuals/vllm-101/sections/2-4-fit-more-users-with-an-fp8-kv-cache.md
 lines: 110-114
 lang: text
-note: The last line names the warning to search for in the log.
+note: La última línea nombra la advertencia a buscar en el log.
 ---
 No output means that the checkpoint has no scales.
 

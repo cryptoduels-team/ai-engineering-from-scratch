@@ -1,22 +1,22 @@
-# Actor and its seven states
+# Actor y sus siete estados
 
-> An actor is always in one of seven states, and that state decides what a request, a resume, and a suspend do.
+> Un actor siempre está en uno de siete estados, y ese estado decide qué hacen una petición, un resume, y un suspend.
 
-A request to your actor returns 503. `kubectl get pods` shows every pod as Running, and the worker pod log does not name your actor. Kubernetes cannot tell you more, because an actor is not a pod. Its state is a row in Postgres, and `kubectl ate get actors` reads that row.
+Una petición a tu actor devuelve 503. `kubectl get pods` muestra todos los pods como Running, y el log del pod worker no nombra a tu actor. Kubernetes no puede decirte más, porque un actor no es un pod. Su estado es una fila en Postgres, y `kubectl ate get actors` lee esa fila.
 
-When you finish this section, you can read the state of an actor and name the call that moves it. You can also predict what a request does in each state.
+Al terminar esta sección puedes leer el estado de un actor y nombrar la llamada que lo mueve. También puedes predecir qué hace una petición en cada estado.
 
-## The Actor object
+## El objeto Actor
 
-**Actor:** one instance of an ActorTemplate, with a name that is unique in its atespace. An actor is the unit that Substrate suspends and resumes. It can run on a different worker after each resume.
+**Actor:** una instancia de un ActorTemplate, con un nombre que es único en su atespace. Un actor es la unidad que Substrate suspende y restaura. Puede correr en un worker distinto después de cada resume.
 
-This is the counter actor of the quickstart while it runs.
+Este es el actor contador del quickstart mientras corre.
 
 ```listing
-title: the actor my-counter-1 in ACTOR_STATE_RUNNING
+title: el actor my-counter-1 en ACTOR_STATE_RUNNING
 source: capture/lab/B-lifecycle/26-actor-after-revert.yaml
 lang: yaml
-note: The snapshot list and the runtime attributes are cut.
+note: La lista de snapshots y los atributos de runtime están recortados.
 ---
 actorTemplate:
   atespace: ate-demo-counter
@@ -43,54 +43,54 @@ status:
     workerPool: counter
 ```
 
-| Field | What it tells you |
+| Campo | Qué te dice |
 |---|---|
-| `metadata.version` | A counter that rises on every change of the actor. This actor reached 16 in 17 minutes. |
-| `status.state` | One of the seven states. |
-| `status.workerAssignment` | The worker pod that hosts the sandbox. It is set only while a worker holds the actor. |
-| `status.assignedNode` | The node of the worker while the actor runs, and the node that keeps the newest snapshot on its disk after a suspend. |
-| `status.snapshots` | The snapshots that the actor can resume from, at most 16 {{code}}. |
-| `status.crash` | A time and a message. It is set when the actor enters `ACTOR_STATE_CRASHED`, and a revert clears it {{code}}. |
+| `metadata.version` | Un contador que sube en cada cambio del actor. Este actor llegó a 16 en 17 minutos. |
+| `status.state` | Uno de los siete estados. |
+| `status.workerAssignment` | El pod worker que sostiene el sandbox. Solo se fija mientras un worker sostiene al actor. |
+| `status.assignedNode` | El nodo del worker mientras el actor corre, y el nodo que conserva el snapshot más nuevo en su disco después de un suspend. |
+| `status.snapshots` | Los snapshots desde los cuales el actor puede restaurarse, máximo 16 {{code}}. |
+| `status.crash` | Un tiempo y un mensaje. Se fija cuando el actor entra en `ACTOR_STATE_CRASHED`, y un revert lo limpia {{code}}. |
 
-`workerAssignment` and `assignedNode` answer different questions. The first says where the actor runs now. The second also says where its last snapshot is after a suspend, and [section 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives) shows how long that lasts.
+`workerAssignment` y `assignedNode` responden preguntas distintas. El primero dice dónde corre el actor ahora. El segundo también dice dónde está su último snapshot después de un suspend, y [la sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives) muestra cuánto dura eso.
 
-## The seven states
+## Los siete estados
 
-The enum `ActorState` has seven values at v1.0.0 {{code}}. The state diagram on the architecture page of the project draws four of them, so trust the enum.
+El enum `ActorState` tiene siete valores en v1.0.0 {{code}}. El diagrama de estados en la página de arquitectura del proyecto dibuja cuatro de ellos, así que confía en el enum.
 
-| State | What the actor has | What a request does |
+| Estado | Qué tiene el actor | Qué hace una petición |
 |---|---|---|
-| `ACTOR_STATE_SUSPENDED` | No sandbox, and zero or more snapshots | The router resumes the actor, then the actor answers |
-| `ACTOR_STATE_RESUMING` | A worker, and a restore that is not complete | It waits for the same resume {{code}} |
-| `ACTOR_STATE_RUNNING` | A sandbox on a worker | The actor answers |
-| `ACTOR_STATE_SUSPENDING` | A worker, and a checkpoint that is not complete | A request that is open when the suspend starts gets a 503. We did not test a request that arrives in this state |
-| `ACTOR_STATE_CRASHED` | No sandbox, and a `crash` record | 503 at once, with the state in the text |
-| `ACTOR_STATE_REVERTING` | A revert that is not complete | 503 at once, with the state in the text |
-| `ACTOR_STATE_DELETING` | A delete that is not complete | 503 at once, with the state in the text |
+| `ACTOR_STATE_SUSPENDED` | Ningún sandbox, y cero o más snapshots | El router restaura al actor, luego el actor responde |
+| `ACTOR_STATE_RESUMING` | Un worker, y una restauración que no está completa | Espera el mismo resume {{code}} |
+| `ACTOR_STATE_RUNNING` | Un sandbox en un worker | El actor responde |
+| `ACTOR_STATE_SUSPENDING` | Un worker, y un checkpoint que no está completo | Una petición que estaba abierta cuando empezó el suspend recibe un 503. No probamos una petición que llega en este estado |
+| `ACTOR_STATE_CRASHED` | Ningún sandbox, y un registro `crash` | 503 al instante, con el estado en el texto |
+| `ACTOR_STATE_REVERTING` | Un revert que no está completo | 503 al instante, con el estado en el texto |
+| `ACTOR_STATE_DELETING` | Un delete que no está completo | 503 al instante, con el estado en el texto |
 
-Three of these states are stable. `ACTOR_STATE_SUSPENDED` lasts until a request or a resume call arrives. `ACTOR_STATE_CRASHED` lasts until a revert or a delete, and a request does not end it. `ACTOR_STATE_RUNNING` lasts until a caller suspends the actor or Substrate marks it crashed. [Section 3.3](#s-suspendactor-and-resumeactor) proves that Substrate does not suspend it. The other four states are steps of one operation.
+Tres de estos estados son estables. `ACTOR_STATE_SUSPENDED` dura hasta que llega una petición o una llamada de resume. `ACTOR_STATE_CRASHED` dura hasta un revert o un delete, y una petición no lo termina. `ACTOR_STATE_RUNNING` dura hasta que un llamador suspende al actor o Substrate lo marca crashed. [La sección 3.3](#s-suspendactor-and-resumeactor) prueba que Substrate no lo suspende. Los otros cuatro estados son pasos de una operación.
 
-`ACTOR_STATE_RUNNING` does not prove that the process is alive. Two actors whose process had exited read `ACTOR_STATE_RUNNING` for the 20 minutes of our watch. [Section 3.5](#s-crashed-and-revertactor) shows that run.
+`ACTOR_STATE_RUNNING` no prueba que el proceso esté vivo. Dos actores cuyo proceso había salido leyeron `ACTOR_STATE_RUNNING` durante los 20 minutos de nuestra vigilancia. [La sección 3.5](#s-crashed-and-revertactor) muestra ese run.
 
-Old tutorials name a state `ACTOR_STATE_PAUSED` and a command `kubectl ate pause actor`. Both are gone at v1.0.0 {{code}}.
+Los tutoriales antiguos nombran un estado `ACTOR_STATE_PAUSED` y un comando `kubectl ate pause actor`. Ambos desaparecieron en v1.0.0 {{code}}.
 
 ```figure
 id: fig-3-2
 kind: state
-title: the seven actor states
-claim: An actor leaves ACTOR_STATE_CRASHED only through RevertActor or DeleteActor, and no request can resume it.
-caption: Read the top row left to right for a resume, and follow the right edge down for a suspend. The thick arrow is the only one that leaves the rose state. Amber and rose arrows are transitions from our traces, and the dotted grey arrow comes from the code only. The two times are medians from the kagent guest. From capture/lab/B-lifecycle/20-trace-ops.tsv, capture/lab/D-durability/30-local-loss.tsv, capture/lab/J-container-death/10-trace.tsv, capture/lab/K-kagent/logs/actor-state-changes.tsv, and capture/lab/summary/kagent-turns-x86.json.
+title: los siete estados del actor
+claim: Un actor sale de ACTOR_STATE_CRASHED solo a través de RevertActor o DeleteActor, y ninguna petición puede restaurarlo.
+caption: Lee la fila de arriba de izquierda a derecha para un resume, y sigue el borde derecho hacia abajo para un suspend. La flecha gruesa es la única que sale del estado rosa. Las flechas ámbar y rosa son transiciones de nuestras trazas, y la flecha gris punteada viene solo del código. Los dos tiempos son medianas del guest de kagent. De capture/lab/B-lifecycle/20-trace-ops.tsv, capture/lab/D-durability/30-local-loss.tsv, capture/lab/J-container-death/10-trace.tsv, capture/lab/K-kagent/logs/actor-state-changes.tsv, y capture/lab/summary/kagent-turns-x86.json.
 ```
 
-## The transitions we saw
+## Las transiciones que vimos
 
-We drove `my-counter-1` through a suspend, a resume, a crash, and a revert in 13 seconds. A script read the state after each step.
+Movimos `my-counter-1` a través de un suspend, un resume, un crash, y un revert en 13 segundos. Un script leyó el estado después de cada paso.
 
 ```listing
-title: one actor from suspended to crashed and back
+title: un actor de suspended a crashed y de vuelta
 source: capture/lab/B-lifecycle/20-trace-ops.tsv
 lang: text
-note: Five lines of the trace. The columns are the time, the event, the state, the assigned node, the version, and the snapshots.
+note: Cinco líneas de la traza. Las columnas son el tiempo, el evento, el estado, el nodo asignado, la versión, y los snapshots.
 ---
 2026-11-12T10:30:09.378Z	state	ACTOR_STATE_SUSPENDED	kind-control-plane	9	SNAPSHOT_OWNER_ACTOR:SNAPSHOT_STORAGE_STATE_COMPLETED:gen3
 2026-11-12T10:30:10.310Z	state	ACTOR_STATE_RUNNING	kind-control-plane	11	SNAPSHOT_OWNER_ACTOR:SNAPSHOT_STORAGE_STATE_COMPLETED:gen3
@@ -102,38 +102,38 @@ note: Five lines of the trace. The columns are the time, the event, the state, t
 2026-11-12T10:30:18.333Z	state	ACTOR_STATE_RUNNING	kind-control-plane	16	SNAPSHOT_OWNER_ACTOR:SNAPSHOT_STORAGE_STATE_COMPLETED:gen3
 ```
 
-Look at the version column. A resume moved it from 9 to 11, and the revert moved it from 12 to 14. Each operation writes the actor two times: one write for the step state, and one for the stable state. Our script read the state after each command returned, so it never saw the state between.
+Mira la columna de versión. Un resume la movió de 9 a 11, y el revert la movió de 12 a 14. Cada operación escribe al actor dos veces: una escritura para el estado del paso, y otra para el estado estable. Nuestro script leyó el estado después de que cada comando devolvió, así que nunca vio el estado intermedio.
 
-The log of `ate-api-server` does show those states. The listing in [section 3.1](#s-actortemplate-and-the-golden-snapshot) has `resuming` before `running`, `suspending` before `suspended`, and `deleting` before `deleted`.
+El log de `ate-api-server` sí muestra esos estados. El listado en [la sección 3.1](#s-actortemplate-and-the-golden-snapshot) tiene `resuming` antes de `running`, `suspending` antes de `suspended`, y `deleting` antes de `deleted`.
 
-**We measured** the step states in the kagent run, on a second x86 server guest (16 vCPU, 31 GB). There a harness resumes and suspends an actor for every turn. Over 98 turns, the actor spent a median of 0.38 seconds in `ACTOR_STATE_RESUMING`. Over 99 suspends, it spent a median of 0.14 seconds in `ACTOR_STATE_SUSPENDING`. Those actors keep files only, so the times are low.
+**Medimos** los estados de paso en el run con kagent, en un segundo guest de servidor x86 (16 vCPU, 31 GB). Ahí un harness restaura y suspende un actor por cada turno. A lo largo de 98 turnos, el actor pasó una mediana de 0.38 segundos en `ACTOR_STATE_RESUMING`. A lo largo de 99 suspends, pasó una mediana de 0.14 segundos en `ACTOR_STATE_SUSPENDING`. Esos actores conservan solo archivos, así que los tiempos son bajos.
 
-A step state can also last. In our dependency test, one actor was still in `ACTOR_STATE_RESUMING` five minutes after Postgres came back. [Section 8.2](#s-when-a-dependency-is-down) has that case.
+Un estado de paso también puede durar. En nuestra prueba de dependencia, un actor seguía en `ACTOR_STATE_RESUMING` cinco minutos después de que Postgres volvió. [La sección 8.2](#s-when-a-dependency-is-down) tiene ese caso.
 
-## Who moves an actor
+## Quién mueve un actor
 
-| Call | Accepted from | Result | Who calls it |
+| Llamada | Aceptada desde | Resultado | Quién la llama |
 |---|---|---|---|
-| `CreateActor` | no actor | `SUSPENDED` | You, or your harness |
-| `ResumeActor` | `SUSPENDED`, `RESUMING` (the call continues the resume), and `RUNNING` (no change) | `RESUMING`, then `RUNNING` | The router for every request, or `kubectl ate resume actor` |
-| `SuspendActor` | `RUNNING` | `SUSPENDING`, then `SUSPENDED` | You, or your harness |
-| `RevertActor` | `CRASHED`, `RUNNING`, `SUSPENDED` with a snapshot on the node, and `REVERTING` (the call continues the revert) | `REVERTING`, then `SUSPENDED` | You, or your harness |
-| `DeleteActor` | every state | `DELETING`, then no actor | You, or your harness |
+| `CreateActor` | ningún actor | `SUSPENDED` | Tú, o tu harness |
+| `ResumeActor` | `SUSPENDED`, `RESUMING` (la llamada continúa el resume), y `RUNNING` (sin cambio) | `RESUMING`, luego `RUNNING` | El router por cada petición, o `kubectl ate resume actor` |
+| `SuspendActor` | `RUNNING` | `SUSPENDING`, luego `SUSPENDED` | Tú, o tu harness |
+| `RevertActor` | `CRASHED`, `RUNNING`, `SUSPENDED` con un snapshot en el nodo, y `REVERTING` (la llamada continúa el revert) | `REVERTING`, luego `SUSPENDED` | Tú, o tu harness |
+| `DeleteActor` | cualquier estado | `DELETING`, luego ningún actor | Tú, o tu harness |
 
-Substrate itself makes one move: it marks an actor `ACTOR_STATE_CRASHED` when the sandbox, the worker, or a restore is lost. [Section 3.5](#s-crashed-and-revertactor) lists every way that we reached that state.
+Substrate mismo hace un movimiento: marca un actor como `ACTOR_STATE_CRASHED` cuando se pierde el sandbox, el worker, o una restauración. [La sección 3.5](#s-crashed-and-revertactor) lista cada forma en que llegamos a ese estado.
 
-A call in the wrong state does not wait. `ResumeActor` on a crashed actor returns `FailedPrecondition` at once, and a request gets the same text as a 503. `SuspendActor` on a suspended actor returns the actor with no change {{docs}}.
+Una llamada en el estado equivocado no espera. `ResumeActor` sobre un actor crashed devuelve `FailedPrecondition` al instante, y una petición recibe el mismo texto como un 503. `SuspendActor` sobre un actor suspendido devuelve el actor sin cambio {{docs}}.
 
-The router calls `ResumeActor` for every request, also when the actor runs. On a running actor the call succeeds, changes nothing, and returns `resumed=false` {{code}}. That is why a plain HTTP request is enough to start a suspended actor. [Section 1.2](#s-one-request-from-client-to-actor) follows one such request.
+El router llama a `ResumeActor` por cada petición, también cuando el actor corre. En un actor en ejecución la llamada tiene éxito, no cambia nada, y devuelve `resumed=false` {{code}}. Por eso una petición HTTP simple basta para iniciar un actor suspendido. [La sección 1.2](#s-one-request-from-client-to-actor) sigue una petición así.
 
-Our position: read the state before you debug the network. `kubectl ate get actors -a <atespace>` costs one call. It separates a crashed actor from a full pool and from a dead process, and each of those needs a different fix.
+Nuestra posición: lee el estado antes de depurar la red. `kubectl ate get actors -a <atespace>` cuesta una llamada. Separa un actor crashed de un pool lleno y de un proceso muerto, y cada uno necesita una reparación distinta.
 
 ```takeaways
-- Read the state with kubectl ate get actors before you read pod logs.
-- Use the enum in the proto as the list of states, not the diagram in the docs.
-- Watch metadata.version to see if an actor changed between two reads.
-- Send a request to start a suspended actor, because the router calls ResumeActor.
-- Expect only your own calls to end CRASHED, and only a call or a crash to end RUNNING.
+- Lee el estado con kubectl ate get actors antes de leer logs de pods.
+- Usa el enum del proto como la lista de estados, no el diagrama en los docs.
+- Vigila metadata.version para ver si un actor cambió entre dos lecturas.
+- Envía una petición para iniciar un actor suspendido, porque el router llama a ResumeActor.
+- Espera que solo tus propias llamadas terminen CRASHED, y solo una llamada o un crash terminen RUNNING.
 ```
 
 Sources: capture/lab/V-validation/11-process-exit-long-watch/10-watch.tsv, capture/lab/V-validation/12-suspend-during-request/10-inflight.tsv, capture/lab/L-gaps/multinode/90-stop-while-running.tsv, capture/lab/L-gaps/multinode/93-after-node-return.tsv, capture/lab/summary/kagent-turns-x86.json, capture/lab/B-lifecycle/26-actor-after-revert.yaml, capture/lab/B-lifecycle/20-trace-ops.tsv, capture/lab/B-lifecycle/00-actor-before.json, capture/lab/B-lifecycle/25-actor-crashed.yaml, capture/lab/D-durability/30-local-loss.tsv, capture/lab/J-container-death/10-trace.tsv, capture/lab/K-kagent/logs/actor-state-changes.tsv, capture/lab/E-dependency-loss/21-nonsteady-actors-after.txt, capture/lab/summary/failures-x86.json. Agent Substrate v1.0.0: api/ateapi/v1/ateapi.proto (ActorState, ActorStatus, Actor), cmd/ateapi/internal/controlapi/workflow_resume.go, workflow_suspend.go, workflow_revert.go, docs/reference/api-guide.md (ResumeActor, SuspendActor, RevertActor, DeleteActor), docs/concepts/architecture.md (the state diagram).

@@ -1,8 +1,8 @@
 {
   "id": "beam-search",
-  "title": "Beam search with EOS and length normalization",
+  "title": "Beam search con EOS y normalización por longitud",
   "kind": "implement",
-  "summary": "Keep the best beam_width partial sequences over a step function, finish beams at EOS, and rank them with a length penalty.",
+  "summary": "Conserva las mejores secuencias parciales beam_width sobre una función step, termina los beams en EOS y los ordena con una penalización de longitud.",
   "difficulty": "hard",
   "tags": [
     "beam-search",

@@ -16,45 +16,45 @@ related: [sandboxes/deny-wins-and-the-two-scopes]
 updated: 2026-11-03
 ---
 
-Your agent reports that `example.com` over HTTPS timed out inside the sandbox, and `npm install` fails with a connection error. The sandbox keeps no shell history. Show how you find out which rule decided, and prove that this was a policy decision and not a network fault.
+Tu agente reporta que `example.com` sobre HTTPS tuvo timeout dentro del sandbox, y que `npm install` falla con un error de conexión. El sandbox no conserva historial de shell. Muestra cómo descubres qué regla decidió, y demuestra que esto fue una decisión de política y no una falla de red.
 
-## Short answer
+## Respuesta corta
 
-It did not time out: the proxy accepted the `CONNECT`, then answered inside the TLS session with `403 Forbidden` and a 90-byte body that reads `Approval required for example.com:443`. Run `sbx policy log SANDBOX --json` and read the `blocked_hosts` row: `proxy_type`, the `rule` text and the `reason`. Then run `sbx policy check network --sandbox NAME example.com:443 --json` and read `deny_kind`, where `implicit` means no rule matched and the default denied, and `explicit` names the deny rule. Add an allow in the right scope, or remove the deny first.
+No hubo timeout: el proxy aceptó el `CONNECT`, y luego respondió dentro de la sesión TLS con `403 Forbidden` y un cuerpo de 90 bytes que dice `Approval required for example.com:443`. Corre `sbx policy log SANDBOX --json` y lee la fila `blocked_hosts`: `proxy_type`, el texto de `rule` y `reason`. Luego corre `sbx policy check network --sandbox NAME example.com:443 --json` y lee `deny_kind`, donde `implicit` significa que ninguna regla coincidió y el default negó, y `explicit` nombra la regla de deny. Agrega un allow en el scope correcto, o quita primero el deny.
 
-## Full answer
+## Respuesta completa
 
-### What curl shows
+### Qué muestra curl
 
-With `-I`, the request prints two status lines. `HTTP/1.1 200 OK` is the proxy accepting the tunnel. `HTTP/1.1 403 Forbidden` with `Content-Length: 90` arrives inside TLS, under the proxy's own certificate authority, which the guest trusts because `PROXY_CA_CERT_B64` is merged into `/etc/ssl/certs/ca-certificates.crt`. The agent read the body as a failure and called it a timeout.
+Con `-I`, la petición imprime dos líneas de estado. `HTTP/1.1 200 OK` es el proxy aceptando el túnel. `HTTP/1.1 403 Forbidden` con `Content-Length: 90` llega dentro de TLS, bajo la autoridad certificadora propia del proxy, en la que el invitado confía porque `PROXY_CA_CERT_B64` se fusiona en `/etc/ssl/certs/ca-certificates.crt`. El agente leyó el cuerpo como un fallo y lo llamó timeout.
 
-After `sbx policy allow network --sandbox NAME example.com`, the same request gets `HTTP/1.0 200 Connection established` and then `HTTP/2 200` from the origin. The log classes that one as `forward-bypass`: a tunnel with no inspection and no credential injection. The proxy terminates TLS only when it has to speak, on a blocked host or a host with a bound credential.
+Después de `sbx policy allow network --sandbox NAME example.com`, la misma petición recibe `HTTP/1.0 200 Connection established` y luego `HTTP/2 200` del origen. El log lo clasifica como `forward-bypass`: un túnel sin inspección y sin inyección de credenciales. El proxy termina TLS solo cuando tiene que hablar, en un host bloqueado o un host con una credencial ligada.
 
-### Reading the log
+### Leyendo el log
 
-Each `blocked_hosts` row carries `host`, `vm_name`, `proxy_type`, `rule`, `reason`, `last_seen`, `since` and `count_since`. The `rule` text names the operation, `op(action=net:connect:tcp, resource=net:domain:example.com:443)`, and either `no applicable policies` or the rule that matched. An allowed row may carry an empty `rule`, so the log says that a host passed and `check network` says why. `PROXY` takes five values: `forward`, `forward-bypass`, `transparent`, `network` and `browser-open`.
+Cada fila de `blocked_hosts` lleva `host`, `vm_name`, `proxy_type`, `rule`, `reason`, `last_seen`, `since` y `count_since`. El texto de `rule` nombra la operación, `op(action=net:connect:tcp, resource=net:domain:example.com:443)`, y ya sea `no applicable policies` o la regla que coincidió. Una fila permitida puede llevar un `rule` vacío, así que el log dice que un host pasó y `check network` dice por qué. `PROXY` toma cinco valores: `forward`, `forward-bypass`, `transparent`, `network` y `browser-open`.
 
-### When npm cannot resolve the host
+### Cuando npm no puede resolver el host
 
-A deny covers more than TCP. Since v0.33.0 a sandboxed process cannot resolve a domain that policy denies, loopback names excepted, and since v0.45.0 DNS stops when no rule permits the host. Outgoing ICMP stays blocked and cannot be allowed. The card so far shows a denial only for `example.com`, and `registry.npmjs.org:443` is on the `balanced` default allowlist, so find the npm host in `blocked_hosts` first. If a row names it, the connection error from npm is the lookup failing, which looks like a network fault and is a policy decision. If no row names it, look for another cause.
+Un deny cubre más que TCP. Desde v0.33.0 un proceso sandboxed no puede resolver un dominio que la política niega, exceptuando nombres de loopback, y desde v0.45.0 el DNS se detiene cuando ninguna regla permite el host. El ICMP saliente sigue bloqueado y no se puede permitir. La tarjeta hasta ahora muestra una denegación solo para `example.com`, y `registry.npmjs.org:443` está en la lista de allow por defecto `balanced`, así que busca primero el host de npm en `blocked_hosts`. Si una fila lo nombra, el error de conexión de npm es la búsqueda fallando, lo que parece una falla de red y es una decisión de política. Si ninguna fila lo nombra, busca otra causa.
 
-### The bypass that is not one
+### El bypass que no lo es
 
-A request to a name listed in `NO_PROXY` skips the forward proxy and opens a plain TCP connection. The transparent path catches it, blocks it, and the log records `transparent`. Both paths enforce the same policy.
+Una petición a un nombre listado en `NO_PROXY` se salta el proxy forward y abre una conexión TCP simple. La ruta transparent la atrapa, la bloquea, y el log registra `transparent`. Ambas rutas hacen cumplir la misma política.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** An allowed row shows an empty `rule` field. Which command tells you which rule admitted it? Expected: `sbx policy check network` with the same context; the log records that a host passed and the check names the rule.
-- **Level 2:** Is name resolution outside the policy? Expected: no; a denied domain does not resolve, and from v0.45.0 the lookup itself stops when no rule permits it.
-- **Level 3:** `deny_kind` is `explicit`. What changes about the fix? Expected: a deny exists for that host in that scope, and the CLI refuses an allow that conflicts with it, so remove the deny first or move scope.
-- **Level 3:** Why does `curl -I` print a 200 before the 403? Expected: the 200 is the tunnel being accepted, and the 403 is the proxy's own answer inside the TLS session it terminated.
+- **Nivel 2:** Una fila permitida muestra un campo `rule` vacío. ¿Qué comando te dice qué regla lo admitió? Esperado: `sbx policy check network` con el mismo contexto; el log registra que un host pasó y el check nombra la regla.
+- **Nivel 2:** ¿La resolución de nombres está fuera de la política? Esperado: no; un dominio negado no resuelve, y desde v0.45.0 la búsqueda misma se detiene cuando ninguna regla lo permite.
+- **Nivel 3:** `deny_kind` es `explicit`. ¿Qué cambia en la corrección? Esperado: existe un deny para ese host en ese scope, y la CLI rechaza un allow que entre en conflicto con él, así que quita primero el deny o cambia de scope.
+- **Nivel 3:** ¿Por qué `curl -I` imprime un 200 antes del 403? Esperado: el 200 es el túnel siendo aceptado, y el 403 es la respuesta propia del proxy dentro de la sesión TLS que terminó.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The network is flaky, retry with a longer timeout." The proxy answered at once with a body that names the approval command; nothing waited.
-- "Put the host in `NO_PROXY` so the request goes around the proxy." The transparent path catches the direct connection and blocks it; the log shows it as `transparent`.
-- "The agent's TLS library is broken because the certificate is unknown." The guest trusts the proxy CA on purpose; that is how the 403 arrives inside TLS.
+- "La red es inestable, reintenta con un timeout más largo." El proxy respondió al instante con un cuerpo que nombra el comando de aprobación; nada esperó.
+- "Pon el host en `NO_PROXY` para que la petición rodee el proxy." La ruta transparent atrapa la conexión directa y la bloquea; el log la muestra como `transparent`.
+- "La librería TLS del agente está rota porque el certificado es desconocido." El invitado confía en la CA del proxy a propósito; así es como el 403 llega dentro de TLS.
 
-## Taught in
+## Enseñado en
 
-The [proxy section](../../../manuals/docker-sandboxes-101/sections/3-4-sbx-policy-log-and-the-proxy.md) records the blocked and allowed requests and the log rows, and the [policy section](../../../manuals/docker-sandboxes-101/sections/3-3-sbx-policy-init-allow-deny-and-check-network.md) shows the two kinds of denial from `check network`.
+La [sección del proxy](../../../manuals/docker-sandboxes-101/sections/3-4-sbx-policy-log-and-the-proxy.md) registra las peticiones bloqueadas y permitidas y las filas del log, y la [sección de política](../../../manuals/docker-sandboxes-101/sections/3-3-sbx-policy-init-allow-deny-and-check-network.md) muestra los dos tipos de denegación de `check network`.

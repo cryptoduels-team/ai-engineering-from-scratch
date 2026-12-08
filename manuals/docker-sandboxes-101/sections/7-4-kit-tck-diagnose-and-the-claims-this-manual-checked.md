@@ -1,55 +1,55 @@
-# kit-tck, sbx diagnose, and the claims this manual checked
+# kit-tck, sbx diagnose y las afirmaciones que verificó este manual
 
-> Every claim this manual repeats from Docker's pages or the community was checked against a capture or marked unverified, and this section is the ledger.
+> Toda afirmación que este manual repite de las páginas de Docker o de la comunidad se contrastó contra una captura o se marcó sin verificar, y esta sección es el libro de actas.
 
-A vendor page says that credential values never enter the VM {{docs-sbx Security model}}. A Hacker News thread from 2026-08-10 says the proxy re-signs every certificate, and a podcast from 2026-09-26 says nobody audited the boundary. You want to know which of those three someone checked. When you finish this section, you can say which claims this manual verified, with which file, and which it only reports.
+Una página de proveedor dice que los valores de credenciales nunca entran a la VM {{docs-sbx Security model}}. Un hilo de Hacker News del 2026-08-10 dice que el proxy vuelve a firmar cada certificado, y un podcast del 2026-09-26 dice que nadie auditó el límite.Quieres saber cuál de esas tres cosas verificó alguien. Al terminar esta sección puedes decir qué afirmaciones verificó este manual, con qué archivo, y cuáles solo reporta.
 
-## The ledger
+## El libro de actas
 
-Each row names the claim and its source, the verdict, and the capture file behind the verdict. A verdict of confirmed means a recorded file shows the behaviour. Contradicted means a file shows the opposite. Disputed means two sources disagree and no capture settles it, and unverified means no capture was planned or recorded.
+Cada fila nombra la afirmación y su fuente, el veredicto y el archivo de captura detrás del veredicto. Un veredicto de confirmado significa que un archivo grabado muestra el comportamiento. Contradicho significa que un archivo muestra lo contrario. Disputado significa que dos fuentes no coinciden y ninguna captura lo resuelve, y sin verificar significa que ninguna captura se planeó o se grabó.
 
-| Claim and where it is made | Verdict | Evidence |
+| Afirmación y dónde se hace | Veredicto | Evidencia |
 |---|---|---|
-| credential values never enter the VM (docs, Security model) | confirmed | `10-env-sentinel.txt` has `M101_RECV_KEY=sbx-cs-<rand>` and `ANTHROPIC_API_KEY=proxy-managed`, and `10-receiver.log` shows the host receiver got `Bearer m101-dummy-receiver-0000` |
-| the secret is injected only for a bound host, and the whole header is replaced (HN 2026-08-10, C34) | confirmed, both sides | `10-swap-curl.txt`: 204 on `host.docker.internal:18080` and `000` on `gateway.docker.internal:18080`, while `10-receiver.log` shows the swap with and without `Bearer`, and in `X-Demo` |
-| outbound TCP is blocked unless a rule allows it (docs, Default security posture) | confirmed | `09-blocked.txt`: 403, and `09-check-verbose.json`: `"deny_kind": "implicit"` |
-| each sandbox has its own Docker Engine with no path to the host daemon (docs, Security model) | confirmed in part | `04-guest.txt`: Docker Engine 29.8.1 server inside, user `agent` in group `docker`, and no probe for a host path was run |
-| `--clone` commits reach the host through `sandbox-<name>` (help, `sbx create`) | confirmed | `08-clone-host.txt`: `git fetch sandbox-m101-clone` brought `81e11df from sandbox`, and `08-clone-commit.txt`: a push to `/run/sandbox/source` is rejected |
-| the guest uses 16 KiB pages on Apple silicon (blog 2026-05-26, C45) | confirmed | `04-guest.txt`: `getconf PAGESIZE` prints 16384 |
-| the proxy is `gateway.docker.internal:3128` (issue #12, C26) | confirmed | `04-env.txt`: `HTTPS_PROXY=http://gateway.docker.internal:3128`, and `PROXY_CA_CERT_B64` set |
-| HTTPS is intercepted and re-signed (issue #12, HN 2026-08-10) | not checked | `09-allowed.txt` shows the CONNECT tunnel and a `cloudflare` reply, and no certificate chain was read |
-| one MCP gateway endpoint per sandbox (docs, Architecture) | confirmed | `11-static-inside.txt`: `MCP_GATEWAY_URL=http://mcp-gateway.docker.internal/mcp`, and `11-gateway-tools-static.json`: `ask_wiki_question` |
-| 27 toolset types, and `transfer_task` is not one of them (schema, C56) | confirmed | `16-toolsets.txt`: 27 rows, neither implicit name |
-| the `sbx kit` commands are v1 and v2 tooling (C13) | confirmed | `13-kit-v3-validate.txt`: "is a v3 source kit and this load path has no kit builder configured", and `12-validate.txt`: `VALID` |
-| a kit signature verifies with `sbx kit sign` and `verify` (docs, Build and distribute kits) | not checked | no sign or verify step was recorded, only `13-kit-builder-status.txt` |
-| a local model runs with no key (docs, Use local and hosted models) | confirmed | `25-doctor.txt`: every provider credential `not set`, Docker Model Runner reachable with `docker.io/ai/qwen3:4b`, and `25-run-dmr.txt` answers `Hello` live. `18-cassette-head.txt` shows the recorded requests going to `localhost:12434`, and `27-inside-run.txt` answers from inside the VM. The 8B `ai/qwen3:latest` failed to pull (`25-model-pull-latest.txt`) |
-| local use needs a Docker sign-in (docs, FAQ, disputed in HN 2026-08-10 and issue #321, C15) | confirmed in part | `02-diagnose.txt` lists Authentication as a check, the kit's prerequisites include `sbx login`, and `help-sbx-cloud.md` notes a TLS attempt to login.docker.com on every `--help` |
-| `sbx policy approval` is not a command (the v0.47.0 help tree, C16) | unverified | `09-blocked.txt`: the 403 body says "Review and respond with: sbx policy approval ls", and no capture ran that command |
-| the VMM is libkrun (talk 2026-01-14, HN 2026-08-10, C4) | unverified | `00-sbx-version.json` names no runtime, and `04-guest.txt` shows kernel `7.0.14` and nothing more |
-| a sandbox starts in tens of milliseconds (talk 2026-02-10, C29) | not checked | the timing runs planned as K35 were not recorded |
-| an allowed host can carry data out (HN 2026-08-10, talk 2026-04-07) | disputed | both sides are printed in [the proxy section](#s-sbx-policy-log-and-the-proxy), and no capture tested it |
-| a microVM HTTP API, a Kubernetes runtime, Warp Oz (blog 2026-05-26, blog 2026-08-21, talk 2026-03-31) | unverified | no Docker page confirms any of them (C105, C106) |
-| an independent audit of the boundary exists | none found | the podcast of 2026-09-26 says none exists, and the corpus has none (T24) |
-| `sbx ls` hangs on macOS (#163), Windows start fails (#350) | not reproduced | `99-final-state.txt`: `sbx ls` answered at the end of the run |
-| a sandbox stops itself after the last session ends (not in the docs) | observed | `04-auto-stop.txt`: "auto-stop grace period expired, stopping runtime" |
+| los valores de credenciales nunca entran a la VM (docs, Security model) | confirmado | `10-env-sentinel.txt` trae `M101_RECV_KEY=sbx-cs-<rand>` y `ANTHROPIC_API_KEY=proxy-managed`, y `10-receiver.log` muestra que el receptor del host recibió `Bearer m101-dummy-receiver-0000` |
+| el secreto se inyecta solo para un host vinculado, y todo el header se reemplaza (HN 2026-08-10, C34) | confirmado, ambos lados | `10-swap-curl.txt`: 204 en `host.docker.internal:18080` y `000` en `gateway.docker.internal:18080`, mientras `10-receiver.log` muestra el intercambio con y sin `Bearer`, y en `X-Demo` |
+| el TCP saliente está bloqueado salvo que una regla lo permita (docs, Default security posture) | confirmado | `09-blocked.txt`: 403, y `09-check-verbose.json`: `"deny_kind": "implicit"` |
+| cada sandbox trae su propio Docker Engine sin camino al daemon del host (docs, Security model) | confirmado en parte | `04-guest.txt`: Docker Engine 29.8.1 server adentro, usuario `agent` en el grupo `docker`, y no se corrió ninguna prueba de un camino al host |
+| los commits de `--clone` llegan al host a través de `sandbox-<name>` (ayuda, `sbx create`) | confirmado | `08-clone-host.txt`: `git fetch sandbox-m101-clone` trajo `81e11df from sandbox`, y `08-clone-commit.txt`: un push a `/run/sandbox/source` se rechaza |
+| el guest usa páginas de 16 KiB en Apple silicon (blog 2026-05-26, C45) | confirmado | `04-guest.txt`: `getconf PAGESIZE` imprime 16384 |
+| el proxy es `gateway.docker.internal:3128` (issue #12, C26) | confirmado | `04-env.txt`: `HTTPS_PROXY=http://gateway.docker.internal:3128`, y `PROXY_CA_CERT_B64` fijado |
+| HTTPS se intercepta y se vuelve a firmar (issue #12, HN 2026-08-10) | sin comprobar | `09-allowed.txt` muestra el túnel CONNECT y una respuesta de `cloudflare`, y no se leyó ninguna cadena de certificados |
+| un endpoint de MCP gateway por sandbox (docs, Architecture) | confirmado | `11-static-inside.txt`: `MCP_GATEWAY_URL=http://mcp-gateway.docker.internal/mcp`, y `11-gateway-tools-static.json`: `ask_wiki_question` |
+| 27 tipos de toolset, y `transfer_task` no es uno de ellos (schema, C56) | confirmado | `16-toolsets.txt`: 27 filas, ningún nombre implícito |
+| los comandos `sbx kit` son herramienta v1 y v2 (C13) | confirmado | `13-kit-v3-validate.txt`: "is a v3 source kit and this load path has no kit builder configured", y `12-validate.txt`: `VALID` |
+| una firma de kit verifica con `sbx kit sign` y `verify` (docs, Build and distribute kits) | sin comprobar | no se grabó ningún paso de sign ni de verify, solo `13-kit-builder-status.txt` |
+| un modelo local corre sin llave (docs, Use local and hosted models) | confirmado | `25-doctor.txt`: toda credencial de provider `not set`, Docker Model Runner alcanzable con `docker.io/ai/qwen3:4b`, y `25-run-dmr.txt` responde `Hello` en vivo. `18-cassette-head.txt` muestra las requests grabadas yendo a `localhost:12434`, y `27-inside-run.txt` responde desde dentro de la VM. El 8B `ai/qwen3:latest` falló el pull (`25-model-pull-latest.txt`) |
+| el uso local necesita un inicio de sesión de Docker (docs, FAQ, en disputa en HN 2026-08-10 y issue #321, C15) | confirmado en parte | `02-diagnose.txt` lista Authentication como chequeo, los prerrequisitos del kit incluyen `sbx login`, y `help-sbx-cloud.md` nota un intento TLS a login.docker.com en cada `--help` |
+| `sbx policy approval` no es un comando (el árbol de ayuda de v0.47.0, C16) | sin verificar | `09-blocked.txt`: el body del 403 dice "Review and respond with: sbx policy approval ls", y ninguna captura corrió ese comando |
+| el VMM es libkrun (charla 2026-01-14, HN 2026-08-10, C4) | sin verificar | `00-sbx-version.json` no nombra ningún runtime, y `04-guest.txt` muestra kernel `7.0.14` y nada más |
+| una sandbox arranca en decenas de milisegundos (charla 2026-02-10, C29) | sin comprobar | las corridas de timing planeadas como K35 no se grabaron |
+| un host permitido puede sacar datos hacia afuera (HN 2026-08-10, charla 2026-04-07) | disputado | ambos lados se imprimen en [la sección del proxy](#s-sbx-policy-log-and-the-proxy), y ninguna captura lo probó |
+| una API HTTP de microVM, un runtime de Kubernetes, Warp Oz (blog 2026-05-26, blog 2026-08-21, charla 2026-03-31) | sin verificar | ninguna página de Docker los confirma (C105, C106) |
+| existe una auditoría independiente del límite | ninguna encontrada | el podcast del 2026-09-26 dice que no existe, y el corpus no tiene ninguna (T24) |
+| `sbx ls` se cuelga en macOS (#163), el arranque falla en Windows (#350) | sin reproducir | `99-final-state.txt`: `sbx ls` respondió al final del run |
+| una sandbox se detiene sola después de que termina la última sesión (no está en las docs) | observado | `04-auto-stop.txt`: "auto-stop grace period expired, stopping runtime" |
 
 ```figure
 id: fig-7-4
 kind: comparison
-title: confirmed by a file, or only reported
-claim: Eight claims were confirmed by a recorded file, five are reported without a test, and the community disputes one more.
-caption: Left, each confirmed claim with the capture file that shows it, coloured by the layer it belongs to. Right, dashed boxes are claims this manual reports without a test, and the rose box is the claim the community disputes. From the files named in each box.
+title: confirmado por un archivo, o solo reportado
+claim: Ocho afirmaciones se confirmaron con un archivo grabado, cinco se reportan sin una prueba, y la comunidad disputa una más.
+caption: A la izquierda, cada afirmación confirmada con el archivo de captura que la muestra, coloreada por la capa a la que pertenece. A la derecha, las cajas discontinuas son afirmaciones que este manual reporta sin prueba, y la caja rosa es la afirmación que disputa la comunidad. De los archivos nombrados en cada caja.
 ```
 
-## sbx diagnose, the only self-check
+## sbx diagnose, el único autochequeo
 
-**sbx diagnose:** the one command that checks an installation, in the four groups that [the captured output](manuals/docker-sandboxes-101/capture/out/02-diagnose.txt) shows: Installation, Platform, Storage, and Connection. It takes `--json`, `--output github-issue` for a report to paste into an issue, and `--upload` to send diagnostics to Docker support {{help-sbx sbx diagnose}}.
+**sbx diagnose:** el único comando que comprueba una instalación, en los cuatro grupos que muestra [la salida capturada](manuals/docker-sandboxes-101/capture/out/02-diagnose.txt): Installation, Platform, Storage y Connection. Toma `--json`, `--output github-issue` para un reporte que pegar en un issue, y `--upload` para enviar diagnósticos al soporte de Docker {{help-sbx sbx diagnose}}.
 
 ```listing
-title: the platform and connection checks on the recording host
+title: los chequeos de platform y connection en el host de la grabación
 source: capture/out/02-diagnose.txt
 lang: text
-note: The Installation and Storage groups are cut. The byte counts and sizes are masked by the kit.
+note: Los grupos Installation y Storage se cortan. El kit enmascara los conteos de bytes y los tamaños.
 ---
   Platform
   ✓ Virtualization — supported
@@ -67,19 +67,19 @@ note: The Installation and Storage groups are cut. The byte counts and sizes are
   13 passed
 ```
 
-All 13 checks passed, and the JSON form in `02-diagnose.json` carries the same rows with a `summary` of `pass`, `warn`, `fail`, and `skip` counts. The Platform group is where [the microVM boundary section](#s-sbx-diagnose-and-the-microvm-boundary) reads the hypervisor and the page size. `sbx --cloud diagnose` runs a different set, sign-in, the cloud API, and account access, and needs no daemon {{docs-sbx Use cloud sandboxes}}.
+Los 13 chequeos pasaron, y la forma JSON en `02-diagnose.json` trae las mismas filas con un `summary` de conteos `pass`, `warn`, `fail` y `skip`. El grupo Platform es donde [la sección del límite de la microVM](#s-sbx-diagnose-and-the-microvm-boundary) lee el hypervisor y el tamaño de página. `sbx --cloud diagnose` corre un conjunto distinto: inicio de sesión, la API de cloud y el acceso a la cuenta, y no necesita daemon {{docs-sbx Use cloud sandboxes}}.
 
-## kit-tck, not run in this edition
+## kit-tck, sin correr en esta edición
 
-**kit-tck:** the conformance suite of the Sandbox Kit Specification v3, with two independent halves, one for a published kit artifact and one for a runtime. The conformance page of the specification repository describes both ([our source record](manuals/docker-sandboxes-101/research/sources/kit-spec-extras.md)). `kit-tck validate <reference>` judges a published artifact against the publishing and OCI layout rules, and the BuildKit frontend runs the same checks before it exports. `kit-tck runtime --adapter <path>` drives an adapter, an executable with verbs such as `capabilities`, `create`, `exec`, `stop`, `start`, `recreate`, and `rm`.
+**kit-tck:** la suite de conformidad de la Sandbox Kit Specification v3, con dos mitades independientes, una para un artefacto de kit publicado y otra para un runtime. La página de conformidad del repositorio de la especificación describe ambas ([nuestro registro de fuente](manuals/docker-sandboxes-101/research/sources/kit-spec-extras.md)). `kit-tck validate <reference>` juzga un artefacto publicado contra las reglas de publicación y de layout OCI, y el frontend de BuildKit corre los mismos chequeos antes de exportar. `kit-tck runtime --adapter <path>` maneja un adapter, un ejecutable con verbos como `capabilities`, `create`, `exec`, `stop`, `start`, `recreate` y `rm`.
 
-The suite judges what the runtime does through those verbs. An adapter exits 2 when it refuses a request by policy, and any other non-zero code is a failure. A runtime that cannot provide a required capability must therefore refuse the kit.
+La suite juzga lo que el runtime hace a través de esos verbos. Un adapter sale con 2 cuando rechaza una petición por política, y cualquier otro código distinto de cero es un fallo. Un runtime que no pueda brindar una capacidad requerida debe por tanto rechazar el kit.
 
 ```listing
-title: the two suites and the artifact commands
+title: las dos suites y los comandos de artefacto
 source: research/sources/kit-spec-extras.md
 lang: text
-note: Four lines from the README of docker/sandbox-kit-spec. The task lines run from a checkout, and the kit-tck lines run a released binary.
+note: Cuatro líneas del README de docker/sandbox-kit-spec. Las líneas task corren desde un checkout, y las líneas kit-tck corren un binario ya publicado.
 ---
 task tck:kit REF=docker.io/me/sbx-kit-gh:1.0.0   # is this artifact a conforming Kit?
 task tck:runtime ADAPTER=./my-adapter            # does this runtime behave as the pages require?
@@ -88,19 +88,19 @@ kit-tck validate docker.io/me/sbx-kit-gh:1.0.0 --verbose
 kit-tck validate docker.io/me/sbx-kit-gh:1.0.0 --format json
 ```
 
-Released `kit-tck` binaries are attached to each GitHub release of the specification for Linux, macOS, and Windows. `kit-tck inspect` reads a kit's descriptor and recipe without judging it. The suite places three known values in the adapter's environment, `KIT_TCK_HOST_SENTINEL`, `KIT_TCK_BOUND_SECRET`, and `KIT_TCK_SKILL_NAME`. A leak of host environment or of a bound secret is then visible.
+Los binarios `kit-tck` publicados se adjuntan a cada GitHub release de la especificación para Linux, macOS y Windows. `kit-tck inspect` lee el descriptor y la receta de un kit sin juzgarlo. La suite coloca tres valores conocidos en el entorno del adapter, `KIT_TCK_HOST_SENTINEL`, `KIT_TCK_BOUND_SECRET` y `KIT_TCK_SKILL_NAME`. Una fuga del entorno del host o de un secreto vinculado se vuelve visible.
 
-This edition did not run it. The capture kit built a v3 artifact and pushed it to a local registry (`28-buildx.txt`, `28-manifest.json`), but no `kit-tck` step ran against it.
+Esta edición no la corrió. El kit de captura construyó un artefacto v3 y lo empujó a un registry local (`28-buildx.txt`, `28-manifest.json`), pero ningún paso de `kit-tck` corrió contra él.
 
-## The agent regression check
+## El chequeo de regresión del agente
 
-For agent runs, the planned check is `docker-agent sessions diff --fail-on-divergence`, which compares the tool calls of two recorded sessions, not the prose of the assistant {{help-agent docker-agent sessions diff}}. It stops at the first divergence. The capture kit ran it on recorded sessions (`21-sessions-diff.txt`). Two replays of one run are identical across five turns, and a run that called `shell` first diverges at turn 0 and exits 1. A relative reference such as `-1` needs `--` before it, or the parser reads it as a flag. [The sessions section](#s-session-db-sessions-diff-and-eval) explains the session store.
+Para los runs de agentes, el chequeo planeado es `docker-agent sessions diff --fail-on-divergence`, que compara las llamadas a herramienta de dos sesiones grabadas, no la prosa del asistente {{help-agent docker-agent sessions diff}}. Se detiene en la primera divergencia. El kit de captura lo corrió sobre sesiones grabadas (`21-sessions-diff.txt`). Dos reproducciones de un run son idénticas a lo largo de cinco turnos, y un run que llamó a `shell` primero diverge en el turno 0 y sale con 1. Una referencia relativa como `-1` necesita `--` antes, o el parser la lee como una flag. [La sección de sesiones](#s-session-db-sessions-diff-and-eval) explica el almacén de sesiones.
 
 ```takeaways
-- Treat a claim as confirmed only when [a captured run](manuals/docker-sandboxes-101/capture/out) shows the behaviour.
-- Run `sbx diagnose` first and attach `--output github-issue` to any report.
-- Run `kit-tck validate` on a kit you publish, and read its findings by the specification section they name.
-- Keep two recorded sessions per agent and compare them with `sessions diff --fail-on-divergence`.
+- Toma una afirmación como confirmada solo cuando [un run capturado](manuals/docker-sandboxes-101/capture/out) muestra el comportamiento.
+- Corre `sbx diagnose` primero y adjunta `--output github-issue` a cualquier reporte.
+- Corre `kit-tck validate` en un kit que publiques, y lee sus hallazgos por la sección de la especificación que nombran.
+- Conserva dos sesiones grabadas por agente y compáralas con `sessions diff --fail-on-divergence`.
 ```
 
 Sources: docs-sbx Security model, Default security posture, Architecture, FAQ, Use cloud sandboxes, Build and distribute kits, Use local and hosted models (research/sources/docs-sandboxes.md); help-sbx sbx diagnose, sbx create (research/sources/help-sbx.md); help-agent docker-agent sessions diff (research/sources/help-docker-agent.md); research/sources/kit-spec-extras.md (README Conformance, docs/spec/conformance.md); research/sources/help-sbx-cloud.md; research/conflicts-register.md rows C4, C13, C15, C16, C26, C29, C34, C45, C56, C105, C106 and the community rows of research/plan.md; capture/out/00-sbx-version.json, 02-diagnose.txt, 02-diagnose.json, 04-auto-stop.txt, 04-env.txt, 04-guest.txt, 08-clone-commit.txt, 08-clone-host.txt, 09-allowed.txt, 09-blocked.txt, 09-check-verbose.json, 10-env-sentinel.txt, 10-receiver.log, 10-swap-curl.txt, 11-gateway-tools-static.json, 11-static-inside.txt, 12-validate.txt, 13-kit-builder-status.txt, 13-kit-v3-validate.txt, 16-toolsets.txt, 18-cassette-head.txt, 21-sessions-diff.txt, 25-doctor.txt, 25-model-pull-latest.txt, 25-run-dmr.txt, 27-inside-run.txt, 28-buildx.txt, 28-manifest.json, 99-final-state.txt

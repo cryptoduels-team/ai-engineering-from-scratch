@@ -28,54 +28,54 @@ source:
   - manuals/reverse-engineering-101/sections/8-1-the-rea-mcp-server.md
 ---
 
-## Situation
+## Situación
 
-A team wraps rea in an agent pipeline that analyses binaries overnight. The wrapper has one rule for failures: on any failed call, close the target, stop the Java process, open the target again, and retry. The night log shows the engine restarted eleven times, each restart followed by the same failure, and the import of the target paid for again each time. Two failures appear in the log, and the wrapper treated them the same way.
+Un equipo envuelve rea en un pipeline de agent que analiza binarios durante la noche. El wrapper tiene una regla para fallos: en cualquier llamada fallida, cierra el target, para el proceso Java, abre el target de nuevo, y reintenta. El log nocturno muestra que el engine se reinició once veces, cada reinicio seguido del mismo fallo, y la importación del target se pagó de nuevo cada vez. Dos fallos aparecen en el log, y el wrapper los trató del mismo modo.
 
-The first came from the command line on the Mac that runs the pipeline: a layout inspection of an object file exited 1. The second came from the MCP session: `analyze_function` returned an error for a procedure name that the agent had typed. You have the command record, the two error envelopes, the session index and the server log. Say what each failure was, and write the retry rule that the wrapper should have had.
+El primero vino de la línea de comandos en la Mac que corre el pipeline: una inspección de layout de un archivo de objeto salió con 1. El segundo vino de la sesión MCP: `analyze_function` devolvió un error para un nombre de procedimiento que el agent había tipeado. Tienes el record del comando, los dos envelopes de error, el índice de la sesión y el log del servidor. Di qué fue cada fallo, y escribe la regla de retry que el wrapper debería haber tenido.
 
-## Evidence
+## Evidencia
 
-- [the CLI call that exited 1](evidence/layout-call-exit-1.txt)
-- [the whole envelope of that call](evidence/capability-unavailable.txt)
-- [three consecutive calls of the MCP session](evidence/session-around-the-error.txt)
-- [the decoded error of the MCP call](evidence/invalid-request-envelope.txt)
-- [the end of the diagnostics object](evidence/diagnostics-tail.txt)
-- [the server log around the failed call](evidence/server-log-around-the-error.txt)
+- [la llamada CLI que salió con 1](evidence/layout-call-exit-1.txt)
+- [el envelope entero de esa llamada](evidence/capability-unavailable.txt)
+- [tres llamadas consecutivas de la sesión MCP](evidence/session-around-the-error.txt)
+- [el error decodificado de la llamada MCP](evidence/invalid-request-envelope.txt)
+- [el final del objeto de diagnostics](evidence/diagnostics-tail.txt)
+- [el log del servidor alrededor de la llamada fallida](evidence/server-log-around-the-error.txt)
 
-## Questions
+## Preguntas
 
-1. Both envelopes have the same five fields. Which two fields decide what to do next, before you read the message?
-2. The first failure says that a profile supports Linux x64 only. What was wrong, the host, the file, or the engine, and what is the right next call?
-3. The second failure is `retryable: true`. What would a retry with the same arguments return, and what has to change?
-4. How does the diagnostics object tell you that the Ghidra process was healthy when the call failed?
-5. Name the codes for which a restart of the engine is the correct response.
+1. Ambos envelopes tienen los mismos cinco campos. ¿Qué dos campos deciden qué hacer después, antes de leer el mensaje?
+2. El primer fallo dice que un profile soporta solo Linux x64. ¿Qué estaba mal, el host, el archivo, o el engine, y cuál es la siguiente llamada correcta?
+3. El segundo fallo es `retryable: true`. ¿Qué devolvería un retry con los mismos argumentos, y qué tiene que cambiar?
+4. ¿Cómo te dice el objeto de diagnostics que el proceso Ghidra estaba sano cuando la llamada falló?
+5. Nombra los codes para los que un reinicio del engine es la respuesta correcta.
 
-## Walkthrough
+## Recorrido
 
-1. **Read code, category and retryable first.** Every rea error carries `code`, `category`, `message`, `retryable` and `remediation`. The code is the discriminator, one of twenty. The category is one of ten and names the kind of problem. The flag says whether the same call can succeed later. The message is for a person. A wrapper branches on the first two fields and the flag, never on the message text.
-2. **Read the CLI failure.** The command record shows `inspect-binary-layout` on the object file, exit 1 after 0.6 s. The envelope has code `capability_unavailable`, category `unsupported_provider`, and `retryable: false`. The details name the provider `pwntools-elf` and the operation. That provider runs on one platform, Linux x64, and the pipeline runs on a Mac. The engine never ran. The right next call is another provider or another host, and the manual uses `inspect-macho` as the layout tool on this machine. No restart can change a provider that does not run here.
-3. **Read the MCP failure.** The session index shows the call before and the call after both completed on the same open target, and the failed call took 4 ms. The decoded error has code `invalid_request`, category `invalid_input`, and `retryable: true`. The one issue in the details says that the procedure name is unknown. The flag means that a corrected call can succeed on the same connection. A retry with the same name returns the same error, so the argument has to change, and `list_procedures` gives the names that exist.
-4. **Read the diagnostics.** `failure_output` holds the stdout and stderr that Ghidra wrote during the failed request: both empty, with `complete: true`. The remote code is `not_found`. An empty, complete output with a remote code says that the engine answered the question and the answer was no. The server log agrees: two lines at level 40, one for the bridge layer and one for the server layer, with a duration of 2.73 ms, and the next line is `close_binary` with status `ok`. The engine was healthy before, during and after.
-5. **Place the restart.** A restart answers a different family of codes: `provider_unavailable`, `provider_timeout`, and an `execution_failure` whose diagnostics show incomplete output. The manual names `provider_timeout` as the code of a first Ghidra-backed call that passes the startup deadline of 330,000 ms, and `target_unavailable` as the code of every provider tool before `open_binary`. Neither appeared in these two failures.
+1. **Lee el code, la categoría y retryable primero.** Cada error de rea carga `code`, `category`, `message`, `retryable` y `remediation`. El code es el discriminador, uno de veinte. La categoría es una de diez y nombra el tipo de problema. La flag dice si la misma llamada puede tener éxito después. El mensaje es para una persona. Un wrapper ramifica en los dos primeros campos y la flag, nunca en el texto del mensaje.
+2. **Lee el fallo de CLI.** El record del comando muestra `inspect-binary-layout` en el archivo de objeto, exit 1 después de 0.6 s. El envelope tiene code `capability_unavailable`, categoría `unsupported_provider`, y `retryable: false`. Los details nombran el provider `pwntools-elf` y la operación. Ese provider corre en una plataforma, Linux x64, y el pipeline corre en una Mac. El engine nunca corrió. La siguiente llamada correcta es otro provider u otro host, y el manual usa `inspect-macho` como la herramienta de layout en esta máquina. Ningún reinicio puede cambiar un provider que no corre aquí.
+3. **Lee el fallo de MCP.** El índice de la sesión muestra que la llamada antes y la llamada después completaron en el mismo target abierto, y la llamada fallida tomó 4 ms. El error decodificado tiene code `invalid_request`, categoría `invalid_input`, y `retryable: true`. El único issue en los details dice que el nombre de procedimiento es desconocido. La flag significa que una llamada corregida puede tener éxito en la misma conexión. Un retry con el mismo nombre devuelve el mismo error, así que el argumento tiene que cambiar, y `list_procedures` da los nombres que existen.
+4. **Lee los diagnostics.** `failure_output` sostiene el stdout y el stderr que Ghidra escribió durante el request fallido: ambos vacíos, con `complete: true`. El remote code es `not_found`. Una salida vacía y completa con un remote code dice que el engine respondió la pregunta y la respuesta fue no. El log del servidor concuerda: dos líneas a nivel 40, una para la capa de bridge y una para la capa de servidor, con una duración de 2.73 ms, y la siguiente línea es `close_binary` con status `ok`. El engine estaba sano antes, durante y después.
+5. **Coloca el reinicio.** Un reinicio responde a otra familia de codes: `provider_unavailable`, `provider_timeout`, y un `execution_failure` cuyos diagnostics muestran salida incompleta. El manual nombra `provider_timeout` como el code de una primera llamada respaldada por Ghidra que pasa la deadline de arranque de 330,000 ms, y `target_unavailable` como el code de cada herramienta de provider antes de `open_binary`. Ninguno apareció en estos dos fallos.
 
-## Resolution
+## Resolución
 
-Neither failure was the engine's. The first was a provider that does not run on the host, not retryable, fixed by a different tool. The second was a wrong argument, retryable after the argument changes, and the Ghidra process stayed up and served the next call in the same session. The eleven restarts bought nothing and cost an import each.
+Ningún fallo fue del engine. El primero fue un provider que no corre en el host, no retryable, arreglado por una herramienta diferente. El segundo fue un argumento errado, retryable después de que el argumento cambia, y el proceso Ghidra se quedó arriba y sirvió la siguiente llamada en la misma sesión. Los once reinicios no compraron nada y costaron una importación cada uno.
 
-The wrapper now reads `category` and `retryable` before anything else. `unsupported_provider` and `unsupported_target` route to a different provider or host and stop. `invalid_input` corrects the argument from a listing and retries once. `unavailable`, `timeout` and an `execution_failure` with incomplete output restart the engine, with a bound on the count. Everything else is reported to a person with the message and the remediation. After the change, the next night ran with no restart, and the two failures became one line each in the report.
+El wrapper ahora lee `category` y `retryable` antes que nada. `unsupported_provider` y `unsupported_target` rutean a un provider u host diferente y se paran. `invalid_input` corrige el argumento desde un listing y reintenta una vez. `unavailable`, `timeout` y un `execution_failure` con salida incompleta reinician el engine, con un bound sobre el conteo. Todo lo demás se reporta a una persona con el mensaje y la remediation. Después del cambio, la siguiente noche corrió sin ningún reinicio, y los dos fallos se convirtieron en una línea cada uno en el reporte.
 
-## Wrong turns
+## Desvíos
 
-- "Exit 1 means the engine crashed; restart it." The envelope says `unsupported_provider`, not retryable. The provider never started, and a restart starts nothing new.
-- "retryable is true, so retry the same call." The flag says that the call can succeed later, after the input changes. The same unknown name gets the same answer.
-- "Match the message text to decide the branch." Messages are written for people and can change between releases. The code, the category and the flag are the contract.
-- "Any level 40 line in the server log means the bridge is unhealthy." Both lines record one failed request that completed in 2.73 ms, and the next line records a successful call on the same connection.
+- "Exit 1 significa que el engine crashed; reinícialo." El envelope dice `unsupported_provider`, no retryable. El provider nunca arrancó, y un reinicio no arranca nada nuevo.
+- "retryable es true, así que reintenta la misma llamada." La flag dice que la llamada puede tener éxito después, luego de que el input cambia. El mismo nombre desconocido recibe la misma respuesta.
+- "Matchea el texto del mensaje para decidir la rama." Los mensajes están escritos para personas y pueden cambiar entre releases. El code, la categoría y la flag son el contrato.
+- "Cualquier línea a nivel 40 en el log del servidor significa que el bridge está unhealthy." Ambas líneas registran un request fallido que completó en 2.73 ms, y la siguiente línea registra una llamada exitosa en la misma conexión.
 
-## Generalize
+## Generaliza
 
-An error envelope is a typed answer, and a retry policy that ignores its type turns every failure into the most expensive one. Read the discriminator and the retryable flag, keep a table from category to action, and look at the diagnostics for proof that the engine was alive before you restart it. The cheapest fix for most failures is a changed input, and the most expensive is a cold start, so the policy must tell them apart.
+Un envelope de error es una respuesta tipada, y una política de retry que ignora su tipo convierte cada fallo en el más caro de todos. Lee el discriminador y la flag retryable, mantén una tabla de categoría a acción, y mira los diagnostics por prueba de que el engine estaba vivo antes de reiniciarlo. El fix más barato para la mayoría de los fallos es un input cambiado, y el más caro es un cold start, así que la política debe saber separarlos.
 
-## Taught in
+## Enseñado en
 
-The [errors reference of Reverse Engineering 101](../../../manuals/reverse-engineering-101/sections/r-3-errors.md#the-shape-every-rea-error-has) lists the five fields and the twenty codes, the [dossier page](../../../manuals/reverse-engineering-101/sections/4-6-analyze-function-and-pseudocode.md#a-name-that-does-not-exist) reads the unknown-name error and its log lines, the [MCP server page](../../../manuals/reverse-engineering-101/sections/8-1-the-rea-mcp-server.md#the-startup-deadline-against-the-client-default) gives the startup deadline and the recovery that a timeout deserves, and the [failure modes lesson](../../../phases/14-agent-engineering/26-failure-modes-agentic/) names cascading errors as the mode where one wrong response triggers more calls.
+[La referencia de errores de Reverse Engineering 101](../../../manuals/reverse-engineering-101/sections/r-3-errors.md#the-shape-every-rea-error-has) lista los cinco campos y los veinte codes, [la página del dossier](../../../manuals/reverse-engineering-101/sections/4-6-analyze-function-and-pseudocode.md#a-name-that-does-not-exist) lee el error de nombre desconocido y sus líneas de log, [la página del MCP server](../../../manuals/reverse-engineering-101/sections/8-1-the-rea-mcp-server.md#the-startup-deadline-against-the-client-default) da la deadline de arranque y la recuperación que un timeout merece, y [la lección de failure modes](../../../phases/14-agent-engineering/26-failure-modes-agentic/) nombra los errores en cascada como el modo donde una respuesta errónea dispara más llamadas.

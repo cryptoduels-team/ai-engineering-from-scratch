@@ -16,46 +16,46 @@ related: [evaluation/effective-context-spec-sheet]
 updated: 2026-11-03
 ---
 
-A model card advertises a context window of one million tokens and a perfect score on a needle in a haystack test at that length. Your product asks the model to reconcile figures that appear in several places across a long contract. Does the card answer your question, and what do you measure instead?
+Una model card anuncia una ventana de contexto de un millón de tokens y un score perfecto en un test de aguja en un pajar a esa longitud. Tu producto le pide al modelo reconciliar cifras que aparecen en varios lugares a lo largo de un contrato largo. ¿La card responde tu pregunta, y qué mides en vez de eso?
 
-## Short answer
+## Respuesta corta
 
-No. A single needle test measures retrieval of one planted fact, and frontier models saturate it. Your task is multi hop aggregation, which degrades sharply past about 128k tokens on most models. Run a multi hop test at your target length and report two numbers: the effective retrieval length and the effective reasoning length.
+No. Un test de aguja sola mide la recuperación de un hecho plantado, y los modelos frontier lo saturan. Tu tarea es agregación multi hop, que se degrada bruscamente más allá de ~128k tokens en la mayoría de los modelos. Corre un test multi hop en tu longitud objetivo y reporta dos números: la longitud efectiva de recuperación y la longitud efectiva de razonamiento.
 
-## Full answer
+## Respuesta completa
 
-### What the needle test measures
+### Qué mide el test de aguja
 
-Place one fact at a controlled depth in filler text and ask for it. Sweep depth and length. It is the baseline, and it is necessary but not sufficient. Single needle success does not predict multi needle success, and neither predicts reasoning over dispersed facts, which is the first task to fail.
+Coloca un hecho a una profundidad controlada en texto de relleno y pídelo. Barré profundidad y longitud. Es la línea base, y es necesaria pero no suficiente. El éxito con una aguja sola no predice el éxito con varias agujas, y ninguno predice el razonamiento sobre hechos dispersos, que es la primera tarea en fallar.
 
-### What the harder benchmarks add
+### Qué agregan los benchmarks más duros
 
-- A multi task suite with 13 task types across retrieval, multi hop tracing, aggregation and question answering. In its first release only half of 17 models that claimed 32k context kept their quality at 32k.
-- A multi round coreference test with 8, 24 or 100 needles, which shows how many facts a model can hold at once. On one advertised 10M token model, the 8 needle variant fell to 26.3 percent at 1M tokens.
-- Non lexical needles that share no words with the query, so retrieval needs one reasoning step.
+- Una suite multi-tarea con 13 tipos de tarea a través de recuperación, trazado multi hop, agregación y question answering. En su primer lanzamiento solo la mitad de los 17 modelos que reclamaban contexto 32k mantuvo su calidad a 32k.
+- Un test de coreferencia multi-ronda con 8, 24 o 100 agujas, que muestra cuántos hechos puede sostener un modelo a la vez. En un modelo anunciado de 10M tokens, la variante de 8 agujas cayó a 26.3 por ciento a 1M tokens.
+- Agujas no léxicas que no comparten palabras con la consulta, para que la recuperación necesite un paso de razonamiento.
 
-### The two numbers for your spec sheet
+### Los dos números para tu spec sheet
 
-1. **Effective retrieval length**: the longest context where the needle test still passes at a threshold such as 90 percent.
-2. **Effective reasoning length**: the longest context where a multi hop or aggregation task passes at a threshold such as 70 percent. It is usually 25 to 50 percent of the advertised window.
+1. **Longitud efectiva de recuperación**: el contexto más largo donde el test de aguja aún pasa con un umbral como 90 por ciento.
+2. **Longitud efectiva de razonamiento**: el contexto más largo donde una tarea multi hop o de agregación pasa con un umbral como 70 por ciento. Usualmente es el 25 a 50 por ciento de la ventana anunciada.
 
-### Build the test for your contract
+### Construye el test para tu contrato
 
-Plant three linked assignments in filler, such as a value, a second value defined from the first and a third defined from the second, and ask for the last one. Test depths 0, 0.25, 0.5, 0.75 and 1.0 at each length. Use needles that do not share keywords with the filler. Record the time to first token with every run; a million token prompt can take 30 to 120 seconds to prefill.
+Planta tres asignaciones encadenadas en el relleno, como un valor, un segundo valor definido desde el primero y un tercero definido desde el segundo, y pide el último. Testea profundidades 0, 0.25, 0.5, 0.75 y 1.0 en cada longitud. Usa agujas que no compartan palabras clave con el relleno. Registra el tiempo de primer token con cada run; un prompt de un millón de tokens puede tardar 30 a 120 segundos en prefildearse.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does a single needle pass not predict a three needle pass? Expected: several facts need attention at several positions at once; the multi needle test measures juggling, not retrieval.
-- **Level 2:** Which depths do you test? Expected: 0, 0.25, 0.5, 0.75 and 1.0, because models under attend to the middle of the input.
-- **Level 3:** The planted fact uses the same words as the surrounding text. What goes wrong? Expected: retrieval becomes trivial lexical matching; use a needle with no literal overlap.
-- **Level 3:** What do you measure next to accuracy at the target length? Expected: time to first token and cost per query; a million token prompt can take 30 to 120 seconds to prefill.
+- **Nivel 2:** ¿Por qué un pase de aguja sola no predice un pase de tres agujas? Expected: varios hechos necesitan atención en varias posiciones a la vez; el test multi-aguja mide malabares, no recuperación.
+- **Nivel 2:** ¿Qué profundidades testeas? Expected: 0, 0.25, 0.5, 0.75 y 1.0, porque los modelos atienden menos el medio del input.
+- **Nivel 3:** El hecho plantado usa las mismas palabras que el texto circundante. ¿Qué sale mal? Expected: la recuperación se vuelve match léxico trivial; usa una aguja sin solapamiento literal.
+- **Nivel 3:** ¿Qué mides junto a la precisión en la longitud objetivo? Expected: tiempo de primer token y costo por query; un prompt de un millón de tokens puede tardar 30 a 120 segundos en prefildearse.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The vendor's score is independent evidence." Vendors publish their own scores; rerun on your task at your length.
-- "Pass at one million means pass at every shorter length and every task." Report the curve per task type; an aggregate hides large task level differences.
-- "Test the middle depth only." Many implementations do; the middle is where models under attend, so test five depths.
+- "El score del proveedor es evidencia independiente." Los proveedores publican sus propios scores; re-córrelo sobre tu tarea a tu longitud.
+- "Pasar a un millón significa pasar a toda longitud más corta y toda tarea." Reporta la curva por tipo de tarea; un agregado esconde grandes diferencias a nivel de tarea.
+- "Testea solo la profundidad media." Muchas implementaciones lo hacen; el medio es donde los modelos atienden menos, así que testea cinco profundidades.
 
-## Taught in
+## Enseñado en
 
-The [long context evaluation lesson](../../../phases/05-nlp-foundations-to-advanced/28-long-context-evaluation/) names the benchmarks and the two numbers for a spec sheet.
+La [lección de evaluación de contexto largo](../../../phases/05-nlp-foundations-to-advanced/28-long-context-evaluation/) nombra los benchmarks y los dos números para una spec sheet.

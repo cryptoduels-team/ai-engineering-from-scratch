@@ -1,46 +1,46 @@
-# Why one token budget replaces a prefill phase
+# Por qué un presupuesto de tokens reemplaza una fase de prefill
 
-> This page explains the scheduler loop, decode first, and preemption by recompute.
+> Esta página explica el loop del scheduler, decode primero, y la preemption por recomputación.
 
-Most explanations of LLM serving describe a prefill phase and a decode phase. The vLLM scheduler has neither. When you finish this section, you can explain what the scheduler does in one step, and why that design makes chunked prefill the default.
+La mayoría de las explicaciones del serving de LLM describen una fase de prefill y una fase de decode. El scheduler de vLLM no tiene ninguna de las dos. Al terminar esta sección puedes explicar qué hace el scheduler en un paso, y por qué ese diseño hace que el chunked prefill sea el valor por defecto.
 
-## One question for every request
+## Una pregunta para cada petición
 
-The scheduler asks the same question about every request: how many tokens does this request still need to compute? A new request needs all of its prompt tokens. A running request needs one token, or more with speculative decoding. A comment in the scheduler source says the same in its own words. No decode phase and no prefill phase exist, only a count of tokens still to compute.
+El scheduler hace la misma pregunta sobre cada petición: ¿cuántos tokens le faltan por calcular a esta petición? Una petición nueva necesita todos sus tokens de prompt. Una petición activa necesita un token, o más con speculative decoding. Un comentario en el código fuente del scheduler dice lo mismo con sus propias palabras. No existe fase de decode ni fase de prefill, solo un conteo de tokens por calcular.
 
-In each step, the scheduler has a budget of tokens, set by `--max-num-batched-tokens`. For `vllm serve` on a GPU with less than 70 GiB, such as the L4, the default is 2,048. It spends the budget in this order:
+En cada paso, el scheduler tiene un presupuesto de tokens, fijado por `--max-num-batched-tokens`. Para `vllm serve` en una GPU con menos de 70 GiB, como la L4, el valor por defecto es 2,048. Gasta el presupuesto en este orden:
 
-1. It gives each running request the tokens it needs, up to the budget.
-2. It admits waiting requests while budget and room for running requests remain. `--max-num-seqs` limits the running requests. For `vllm serve`, the default is 256 on a GPU with less than 70 GiB and 1,024 on a larger one other than an A100.
+1. Da a cada petición activa los tokens que necesita, hasta el presupuesto.
+2. Admite peticiones en espera mientras queden presupuesto y espacio para peticiones activas. `--max-num-seqs` limita las peticiones activas. Para `vllm serve`, el valor por defecto es 256 en una GPU con menos de 70 GiB y 1,024 en una más grande que no sea una A100.
 
-A long prompt that does not fit the rest of the budget gets a part of the budget now and the rest in later steps. That is chunked prefill. It is on by default, because the budget design needs nothing else to support it.
+Un prompt largo que no cabe en el resto del presupuesto recibe una parte del presupuesto ahora y el resto en pasos posteriores. Eso es chunked prefill. Viene encendido por defecto, porque el diseño del presupuesto no necesita nada más para soportarlo.
 
 ```figure
 id: fig-8-2
 kind: timeline
-title: one token budget
-claim: Each step spends 2,048 tokens: running requests get a decode token first, and a new prompt fills the rest in chunks.
-caption: Each row is one scheduler step. Prompt chunks are drawn to scale, and decode blocks are widened so you can see them. Dashed space is unused budget. From the vLLM source at v0.31.0.
+title: un presupuesto de tokens
+claim: Cada paso gasta 2,048 tokens: las peticiones activas reciben primero un token de decode, y un prompt nuevo llena el resto en chunks.
+caption: Cada fila es un paso del scheduler. Los chunks de prompt se dibujan a escala, y los bloques de decode se ensanchan para que se puedan ver. El espacio punteado es presupuesto sin usar. Del código fuente de vLLM en 0.31.0.
 ```
 
-## Why decode goes first
+## Por qué va decode primero
 
-Running requests come first, so a user who already sees a stream keeps seeing it. A new prompt waits for the budget that is left. The vLLM documentation states the trade. A smaller budget gives a smoother stream, and a larger one gives a faster first token for long prompts. The small default of 2,048 is a choice for the stream. GPUs with 70 GiB or more get 8,192, and [the long prompts page](#s-keep-long-prompts-from-stalling-short-ones) lists the rule.
+Las peticiones activas van primero, así que un usuario que ya ve un stream lo sigue viendo. Un prompt nuevo espera el presupuesto que queda. La documentación de vLLM enuncia el intercambio. Un presupuesto más pequeño da un stream más suave, y uno más grande da un primer token más rápido para prompts largos. El valor pequeño por defecto de 2,048 es una elección a favor del stream. Las GPUs con 70 GiB o más reciben 8,192, y [la página de prompts largos](#s-keep-long-prompts-from-stalling-short-ones) lista la regla.
 
-## What happens when memory runs out
+## Qué pasa cuando la memoria se agota
 
-A running request needs a new KV block every 16 tokens. If no block is free, the scheduler preempts a request. Under the default first-come policy, it picks the newest running request. It frees all of its blocks and puts the request back at the head of the waiting queue. When the request runs again, vLLM computes its tokens again from the start.
+Una petición activa necesita un bloque KV nuevo cada 16 tokens. Si no hay ningún bloque libre, el scheduler hace preemption de una petición. Bajo la política por defecto first-come, escoge la petición activa más nueva. Libera todos sus bloques y pone la petición de nuevo al frente de la cola de espera. Cuando la petición corre de nuevo, vLLM calcula sus tokens de nuevo desde el inicio.
 
-Older vLLM versions could also copy the blocks to CPU memory and back. The current engine only recomputes, because the documentation judges the recompute cheaper in this architecture. The cost shows up as a longer time for the preempted request, and as the `vllm:num_preemptions` counter.
+Las versiones anteriores de vLLM también podían copiar los bloques a memoria de CPU y volverlos. El engine actual solo recomputa, porque la documentación juzga la recomputación más barata en esta arquitectura. El costo aparece como un tiempo más largo para la petición con preemption, y como el contador `vllm:num_preemptions`.
 
-## Why one budget
+## Por qué un solo presupuesto
 
-One budget for every kind of work keeps the scheduler simple. Prefix caching only lowers the count of tokens to compute. Speculative decoding only raises the count for a running request. The same loop serves all of them. The cost is that one number decides the balance between the first token and the stream. No single value of that number suits every workload.
+Un solo presupuesto para cada clase de trabajo mantiene simple al scheduler. La caché de prefijos solo baja el conteo de tokens por calcular. Speculative decoding solo sube el conteo para una petición activa. El mismo loop atiende a todos. El costo es que un solo número decide el balance entre el primer token y el stream. Ningún valor único de ese número le sirve a toda carga.
 
 ```takeaways
-- The scheduler gives each request the tokens it still needs, from one budget for each step.
-- Running requests get the budget first, so the stream stays smooth.
-- When memory runs out, vLLM frees a request and computes it again later.
+- El scheduler da a cada petición los tokens que aún necesita, desde un presupuesto para cada paso.
+- Las peticiones activas reciben el presupuesto primero, así el stream se mantiene suave.
+- Cuando la memoria se agota, vLLM libera una petición y la calcula de nuevo después.
 ```
 
 Sources: the vLLM source at v0.31.0 (vllm/v1/core/sched/scheduler.py, vllm/config/scheduler.py), vLLM documentation at v0.31.0 (docs/configuration/optimization.md).

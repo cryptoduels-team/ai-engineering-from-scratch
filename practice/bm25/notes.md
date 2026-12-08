@@ -1,19 +1,19 @@
-## What k1 does
+## Qué hace k1
 
-The term weight $f (k_1 + 1) / (f + k_1)$ grows with $f$ but never passes $k_1 + 1$. The tenth occurrence of a term adds much less than the first. A small $k_1$ saturates fast. A large $k_1$ acts more like raw term frequency.
+El peso del término $f (k_1 + 1) / (f + k_1)$ crece con $f$ pero nunca pasa $k_1 + 1$. La décima ocurrencia de un término suma mucho menos que la primera. Un $k_1$ pequeño satura rápido. Un $k_1$ grande se comporta más como la frecuencia cruda del término.
 
-## What b does
+## Qué hace b
 
-With $b = 1$, a document twice the mean length needs about twice the term count for the same weight. With $b = 0$, length has no effect. The default $b = 0.75$ sits between the two.
+Con $b = 1$, un documento con el doble de la longitud media necesita aproximadamente el doble de ocurrencias del término para el mismo peso. Con $b = 0$, la longitud no tiene efecto. El valor por defecto $b = 0.75$ se sitúa entre los dos.
 
-## Why the 1 + in the idf
+## Por qué el 1 + en el idf
 
-The classic Robertson idf $\ln((N - n + 0.5) / (n + 0.5))$ is negative when a term occurs in more than half of the documents. A negative weight lets a common word push a good document down. The 1 + keeps every idf above 0. Lucene uses the same form.
+El idf clásico de Robertson $\ln((N - n + 0.5) / (n + 0.5))$ es negativo cuando un término aparece en más de la mitad de los documentos. Un peso negativo deja que una palabra común hunda un buen documento. El 1 + mantiene todos los idf por encima de 0. Lucene usa la misma forma.
 
-## Tie rule
+## Regla de desempate
 
-The lesson sorts `(score, index)` tuples with `reverse=True`, so equal scores put the higher index first. This problem fixes the lower index first, to match the other retrieval problems. Ties are common in BM25, because every document without a query term scores exactly 0.
+La lección ordena tuplas `(score, index)` con `reverse=True`, así que con scores empatados el índice mayor va primero. Este problema fija el índice menor primero, para coincidir con los otros problemas de retrieval. Los empates son comunes en BM25, porque todo documento sin un término de la query puntúa exactamente 0.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The hybrid retrieval capstone runs this index next to a dense search and merges the two lists with reciprocal rank fusion.
+El capstone de retrieval híbrido ejecuta este índice junto a una búsqueda densa y fusiona las dos listas con reciprocal rank fusion.

@@ -1,0 +1,78 @@
+{
+  "lesson": "27-skill-evals-packaging-and-portability",
+  "title": "Skill Evals, Packaging, and Portability",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué conjunto de evaluación revela mejor si la descripción de una skill se sobre-activa en el modelo de la lección?",
+      "options": [
+        "Prompts positivos claros más prompts semánticamente cercanos que deberían permanecer negativos",
+        "Solo una demostración exitosa de extremo a extremo",
+        "Una lista de extensiones de archivo admitidas",
+        "Solo prompts copiados del nombre de la skill"
+      ],
+      "correct": 0,
+      "explanation": "Los positivos fáciles miden si la tarea prevista puede activarse. Los negativos casi coincidentes ('near-miss') miden si las tareas adyacentes se activan por error, algo necesario para calcular los falsos positivos y la precisión."
+    },
+    {
+      "stage": "check",
+      "question": "Una prueba de activación tiene 8 verdaderos positivos y 2 falsos positivos. ¿Cuál es su precisión?",
+      "options": [
+        "Recall de 0.8, pero la precisión no se puede calcular",
+        "0.8",
+        "0.2",
+        "1.0"
+      ],
+      "correct": 1,
+      "explanation": "La precisión es la cantidad de verdaderos positivos dividida por todos los positivos predichos: 8 / (8 + 2) = 0.8. El recall necesita la cantidad de falsos negativos, que este escenario no proporciona."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué comparar los artefactos de la línea base y los obtenidos con la skill usando las mismas aserciones?",
+      "options": [
+        "Para garantizar que la skill funciona en todos los hosts",
+        "Para eliminar la necesidad de pruebas de activación",
+        "Para permitir que la skill modifique el resultado esperado durante la evaluación",
+        "Para medir si la skill mejora el resultado de la tarea en lugar de simplemente activarse"
+      ],
+      "correct": 3,
+      "explanation": "La activación no es el resultado. Un contrato de artefactos compartido comprueba si cargar la skill cambia los encabezados requeridos, la evidencia, el esquema o el contenido prohibido, manteniendo la medición comparable a la línea base."
+    },
+    {
+      "stage": "check",
+      "question": "Un host carga SKILL.md, pero omite `references/` y `scripts/` durante la instalación. ¿Cómo debería clasificar una matriz de portabilidad un paquete que requiere ambos?",
+      "options": [
+        "Nativo, porque el frontmatter se cargó",
+        "Se requiere un adaptador, y deben listarse las capacidades faltantes de archivos complementarios y de scripts",
+        "Sin soporte, incluso si un adaptador pudiera conservar los archivos",
+        "Portabilidad garantizada tras renombrar el directorio"
+      ],
+      "correct": 1,
+      "explanation": "El host comprende el archivo principal, por lo que no está totalmente sin soporte. Aun así, no puede satisfacer de forma nativa los requisitos declarados del paquete, y la matriz debería detallar el trabajo exacto del adaptador en lugar de reducir la portabilidad a un sí o un no."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué aporta una tasa de ejecuciones repetidas más allá de una única evaluación de activación exitosa?",
+      "options": [
+        "Un reemplazo del lint estructural del paquete",
+        "Permiso para que la skill ejecute los scripts incluidos en el bundle",
+        "Evidencia sobre la consistencia entre múltiples ejecuciones de cada caso",
+        "Un comando de invocación universal del host"
+      ],
+      "correct": 2,
+      "explanation": "Una sola ejecución puede ocultar el no determinismo. Las tasas de ejecuciones repetidas por caso revelan activaciones o producciones de artefactos inestables, mientras que el lint estructural, los permisos en tiempo de ejecución y los adaptadores de host siguen siendo cuestiones separadas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la puerta de liberación más completa para un bundle de Agent Skill?",
+      "options": [
+        "El bundle tiene muchos archivos de referencia y una descripción larga",
+        "La skill funciona en la máquina del autor sin una línea base",
+        "SKILL.md existe y un prompt positivo lo activa",
+        "Las seis capas pasan, los valores locales en modo de captura tienen digests vinculados a la fuente que coinciden, y una attestation confiable externa al bundle vincula la raíz de evidencia completa"
+      ],
+      "correct": 3,
+      "explanation": "Las seis capas son: estructura del paquete; enrutamiento de activación con precisión, recall y estabilidad en ejecuciones repetidas; comportamiento de instrucciones y artefactos; corrección de los scripts; seguridad y autoridad; y empaquetado junto con la portabilidad, incluyendo una instalación limpia verificada mediante el manifest. Cada capa debe pasar. Los digests locales vinculados a la fuente detectan discrepancias, pero pueden recalcularse con fixtures reetiquetadas, por lo que la preparación para producción también requiere una attestation externa cuyo SHA-256 confiable y exacto vincule la raíz de evidencia completa."
+    }
+  ]
+}

@@ -1,34 +1,34 @@
-# CancelTask and terminal states
+# CancelTask y estados terminales
 
-> Four terminal states end a task, the agent chooses three of them and CancelTask asks for the fourth, and no later call moves a task out of one.
+> Cuatro estados terminales terminan una tarea, el agente escoge tres de ellos y CancelTask pide el cuarto, y ninguna llamada posterior saca a una tarea de uno.
 
-The planner asks `test-runner` to run the unit tests at commit `9f3c2e1`. One test fails, and the task comes back in `TASK_STATE_COMPLETED`. A planner that reads only the state deploys broken code, and a planner that reads the artifact stops the release.
+El planner le pide a `test-runner` que corra las pruebas unitarias en el commit `9f3c2e1`. Una prueba falla, y la tarea vuelve en `TASK_STATE_COMPLETED`. Un planner que solo lee el estado despliega código roto, y uno que lee el artifact detiene el release.
 
-When you finish this section, you can tell the four endings apart, call `CancelTask`, and predict what a finished task answers.
+Al terminar esta sección puedes distinguir los cuatro finales, llamar a `CancelTask`, y predecir qué responde una tarea terminada.
 
-## Terminal states
+## Estados terminales
 
-**Terminal state:** one of the four states that end a task: `TASK_STATE_COMPLETED`, `TASK_STATE_FAILED`, `TASK_STATE_CANCELED`, and `TASK_STATE_REJECTED`. The proto marks each one as terminal {{proto TaskState}}.
+**Estado terminal:** uno de los cuatro estados que terminan una tarea: `TASK_STATE_COMPLETED`, `TASK_STATE_FAILED`, `TASK_STATE_CANCELED` y `TASK_STATE_REJECTED`. El proto marca cada uno como terminal {{proto TaskState}}.
 
-A terminal task never changes again: once it is completed, canceled, rejected, or failed, it cannot restart {{docs life-of-a-task}}. [Figure](#fig-task-endings) sets the four endings side by side.
+Una tarea terminal no cambia nunca más: una vez completada, cancelada, rechazada o fallida, no puede reiniciarse {{docs life-of-a-task}}. [La figura](#fig-task-endings) pone los cuatro finales lado a lado.
 
 ```figure
 id: fig-task-endings
 kind: comparison
-title: four ways a task ends
-claim: The agent chose three of these endings and the client one, and once a task ends, the server refuses any further message or cancel.
-caption: Each card is one task from the kit: who chose the ending, the final status message, and the artifacts left behind. The bottom rows show what the canceled task answers afterwards. Ids are shortened to 8 characters. From capture/out/03-blocking-task.http, 09-failed.http, 10-cancel.http, and 08-rejected.http.
+title: cuatro formas en que termina una tarea
+claim: El agente escogió tres de estos finales y el cliente uno, y una vez que termina una tarea, el servidor rechaza cualquier mensaje o cancelación posterior.
+caption: Cada tarjeta es una tarea del kit: quién escogió el final, el mensaje de status final, y los artifacts que quedan. Las filas de abajo muestran qué responde la tarea cancelada después. Los ids se acortan a 8 caracteres. From capture/out/03-blocking-task.http, 09-failed.http, 10-cancel.http, and 08-rejected.http.
 ```
 
-## The agent's three endings
+## Los tres finales del agente
 
-Task `3d8f7801` ran the suite at `9f3c2e1`. One of twelve tests failed, and the task still ended in `TASK_STATE_COMPLETED`:
+La tarea `3d8f7801` corrió la suite en `9f3c2e1`. Una de doce pruebas falló, y la tarea aun así terminó en `TASK_STATE_COMPLETED`:
 
 ```listing
-title: a completed task that reports a failing test
+title: una tarea completada que reporta una prueba fallida
 source: capture/out/03-blocking-task.http
 lang: json
-note: Cut to the state, the status message, and the start of the summary.json data part.
+note: Recortado al estado, el mensaje de status y el inicio del part de datos summary.json.
 ---
     "task": {
       "id": "3d8f7801-f421-4e4e-aa2d-8b6da17d9281",
@@ -46,27 +46,27 @@ note: Cut to the state, the status message, and the start of the summary.json da
                 "failed": 1,
 ```
 
-Completed means that a task finished successfully {{proto TaskState}}, and the job was to run the suite. Whether the code is good is a result, and results travel in artifacts {{spec §3.7}}. The kit's planner reads the `failed` count in `summary.json` before a deploy.
+Completed significa que la tarea terminó con éxito {{proto TaskState}}, y el trabajo era correr la suite. Si el código está bien es un resultado, y los resultados viajan en artifacts {{spec §3.7}}. El planner del kit lee el conteo `failed` en `summary.json` antes de un deploy.
 
-Commit `deadbee` does not exist, so task `8ae21dcb` ended in `TASK_STATE_FAILED`, which means that the task finished with an error {{proto TaskState}}. The same request fails the same way, so fix the input and start a new task. If the agent crashes, the reference SDK stores the task as failed, yet a blocking send gets an error {{sdk src/a2a/server/agent_execution/active_task.py}}. Treat that error as an unknown outcome.
+El commit `deadbee` no existe, así que la tarea `8ae21dcb` terminó en `TASK_STATE_FAILED`, que significa que la tarea terminó con un error {{proto TaskState}}. La misma petición falla igual, así que arregla la entrada e inicia una tarea nueva. Si el agente se cae, el SDK de referencia almacena la tarea como fallida, aun así un envío bloqueante recibe un error {{sdk src/a2a/server/agent_execution/active_task.py}}. Trata ese error como un resultado desconocido.
 
-The planner asked `deployer` for a production deploy. Task `23cf3710` went straight to `TASK_STATE_REJECTED`, which means that the agent decided not to do the task {{proto TaskState}}. A loop that stops only on completed, failed, and canceled polls a rejected task forever. The same request gets the same refusal, so follow the status message: "Production deploys are outside this agent's policy. Use the release train."
+El planner le pidió a `deployer` un deploy a producción. La tarea `23cf3710` fue directa a `TASK_STATE_REJECTED`, que significa que el agente decidió no hacer la tarea {{proto TaskState}}. Un loop que para solo en completed, failed y canceled hace poll de una tarea rechazada por siempre. La misma petición recibe la misma negativa, así que sigue el mensaje de status: "Production deploys are outside this agent's policy. Use the release train."
 
 ## CancelTask
 
-**CancelTask:** the operation that asks the server to stop a task, given its `id` {{proto CancelTaskRequest}}. Task `f22ed7af` was running the full suite when the planner called it. The reply was the task in `TASK_STATE_CANCELED`, with the two log chunks it had already written.
+**CancelTask:** la operación que le pide al servidor detener una tarea, dado su `id` {{proto CancelTaskRequest}}. La tarea `f22ed7af` corría la suite completa cuando el planner la llamó. La respuesta fue la tarea en `TASK_STATE_CANCELED`, con los dos chunks de log que ya había escrito.
 
-A cancel is a request: the server tries to cancel the task, but success is not guaranteed {{spec §3.1.5}}. The specification does not say which unfinished states a server must cancel, and the reference SDK cancels any task that is not terminal {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}.
+Una cancelación es una petición: el servidor intenta cancelar la tarea, pero el éxito no está garantizado {{spec §3.1.5}}. La especificación no dice qué estados sin terminar debe cancelar un servidor, y el SDK de referencia cancela cualquier tarea que no sea terminal {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}.
 
 A second `CancelTask` gets `TaskNotCancelableError`, `-32002`, from the kit and the reference SDK {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}, as §3.1.5 lists for a finished task {{spec §3.1.5}}. Section 3.3.1 disagrees: it calls Cancel Task idempotent, so several cancel requests have the same effect {{spec §3.3.1}}. A repeat on a deleted task is allowed to return `TaskNotFoundError` {{spec §3.3.1}}.
 
 So after a cancel that errors, call `GetTask`. Canceled means an earlier cancel worked, another terminal state means the task ended first, and running means the server cannot stop it {{spec §3.1.5}}.
 
-## Calls on a finished task
+## Llamadas sobre una tarea terminada
 
-A finished task still answers. `GetTask` returns the final task {{spec §3.1.3}}. `SendMessage` with its `taskId` gets `UnsupportedOperationError`, `-32004` {{spec §3.1.1}}, and `SubscribeToTask` gets the same error {{spec §3.1.6}}. `CancelTask` gets `TaskNotCancelableError` {{spec §3.1.5}}. `UnsupportedOperationError` also covers unrelated failures, so read its details, as [Errors](#s-errors) explains.
+Una tarea terminada aun responde. `GetTask` devuelve la tarea final {{spec §3.1.3}}. `SendMessage` con su `taskId` recibe `UnsupportedOperationError`, `-32004` {{spec §3.1.1}}, y `SubscribeToTask` recibe el mismo error {{spec §3.1.6}}. `CancelTask` recibe `TaskNotCancelableError` {{spec §3.1.5}}. `UnsupportedOperationError` también cubre fallos no relacionados, así que lee sus detalles, como explica [Errores](#s-errors).
 
-The official SDKs send the same error, with two differences in the other bindings:
+Los SDK oficiales envían el mismo error, con dos diferencias en los otros bindings:
 
 | SDK | JSON-RPC | HTTP+JSON | gRPC |
 |---|---|---|---|
@@ -74,18 +74,18 @@ The official SDKs send the same error, with two differences in the other binding
 | a2a-go {{sdk-go a2asrv/agentexec.go at v2.6.0}} | `-32004` | `400` | `FAILED_PRECONDITION` |
 | a2a-java {{sdk-java server-common/src/main/java/org/a2aproject/sdk/server/requesthandlers/DefaultRequestHandler.java at v1.4.0.Final}} | `-32004` | `400` | `UNIMPLEMENTED` |
 | a2a-js {{sdk-js src/server/request_handler/default_request_handler.ts at v1.3.0}} | `-32004` | `400` | `FAILED_PRECONDITION` |
-| a2a-dotnet {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} | `-32004` | `400`, a problem-details body | none at this release |
+| a2a-dotnet {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} | `-32004` | `400`, con un cuerpo problem-details | ninguno en esta versión |
 | a2a-rs {{sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1}} | `-32004` | `400` | `FAILED_PRECONDITION` |
 
-a2a-java answers gRPC with `UNIMPLEMENTED` where §5.4 maps the error to `FAILED_PRECONDITION` {{spec §5.4}}. a2a-go in its experimental cluster mode answers `InvalidParamsError`, `-32602`, instead {{sdk-go internal/taskexec/distributed_manager.go at v2.6.0}}.
+a2a-java responde gRPC con `UNIMPLEMENTED` donde §5.4 mapea el error a `FAILED_PRECONDITION` {{spec §5.4}}. a2a-go en su modo cluster experimental responde `InvalidParamsError`, `-32602`, en cambio {{sdk-go internal/taskexec/distributed_manager.go at v2.6.0}}.
 
-To go on, start a new task in the same context, naming the finished one in `referenceTaskIds` {{spec §3.4.3}}, as [contextId](#s-context-id) shows.
+Para seguir, inicia una tarea nueva en el mismo contexto, nombrando la terminada en `referenceTaskIds` {{spec §3.4.3}}, como muestra [contextId](#s-context-id).
 
 ```takeaways
-- Stop every wait or poll loop on all four terminal states, `TASK_STATE_REJECTED` included.
-- Read the artifacts for the result, because a completed test run can carry a failing test.
-- After a cancel that errors, call `GetTask` and act on the state it returns.
-- Start a new task in the same context, with `referenceTaskIds`, instead of messaging a finished task.
+- Detén todo loop de espera o poll en los cuatro estados terminales, incluido `TASK_STATE_REJECTED`.
+- Lee los artifacts para el resultado, porque una ejecución de pruebas completada puede llevar una prueba fallida.
+- Tras una cancelación que dé error, llama a `GetTask` y actúa según el estado que devuelva.
+- Inicia una tarea nueva en el mismo contexto, con `referenceTaskIds`, en vez de mensaje a una tarea terminada.
 ```
 
 Sources: spec §3.1.1, §3.1.3, §3.1.5, §3.1.6, §3.3.1, §3.4.3, §3.7, §5.4 (research/sources/specification.md); proto TaskState, CancelTaskRequest (research/sources/a2a.proto); docs life-of-a-task (research/sources/docs.md); sdk src/a2a/server/agent_execution/active_task.py, src/a2a/server/request_handlers/default_request_handler_v2.py, src/a2a/utils/errors.py (a2a-python 1.2.2); sdk-go a2asrv/agentexec.go, internal/taskexec/distributed_manager.go (a2a-go v2.6.0); sdk-java server-common/src/main/java/org/a2aproject/sdk/server/requesthandlers/DefaultRequestHandler.java (a2a-java v1.4.0.Final); sdk-js src/server/request_handler/default_request_handler.ts (a2a-js v1.3.0); sdk-dotnet src/A2A/Server/A2AServer.cs (a2a-dotnet v1.0.0-preview2); sdk-rust a2a-server/src/handler.rs (a2a-rs a2a-server-lf-v0.5.1); capture/out/03-blocking-task.http, 08-rejected.http, 09-failed.http, 10-cancel.http, 14-resubscribe.http; capture/planner.py

@@ -1,0 +1,90 @@
+{
+  "lesson": "07-memory-virtual-context-memgpt",
+  "title": "Agent Memory — Virtual Context and Memory Paging",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿En qué analogía con los sistemas operativos se basa MemGPT?",
+      "options": [
+        "Memoria virtual: el contexto principal como RAM, el almacenamiento externo como disco y las herramientas de memoria como entrada y salida de páginas",
+        "Procesos e hilos",
+        "Sockets de red",
+        "Descriptores de archivos"
+      ],
+      "correct": 0,
+      "explanation": "MemGPT asigna el prompt a la RAM, el almacenamiento externo al disco y las herramientas de memoria a transferencias al estilo de fallos de página."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué las ventanas de contexto más grandes no resuelven por completo el problema de la memoria?",
+      "options": [
+        "El modelo rechaza entradas largas",
+        "El contexto largo no tiene costo",
+        "El desbordamiento, la dilución de la atención y la falta de persistencia entre sesiones siguen afectando incluso con ventanas de 128k",
+        "Los proveedores las limitan a 4k tokens"
+      ],
+      "correct": 2,
+      "explanation": "Mem0 midió que las líneas base con ventanas de 128k siguen omitiendo hechos que un agente de 4k con memoria externa detecta; el desbordamiento, la dilución y la persistencia siguen presentes."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de estas NO es una de las herramientas de memoria canónicas de MemGPT?",
+      "options": [
+        "archival_memory_search",
+        "core_memory_append",
+        "conversation_search",
+        "gradient_memory_update"
+      ],
+      "correct": 3,
+      "explanation": "No existe una herramienta de memoria de gradiente; la superficie de herramientas son las operaciones core/archival/conversation."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace el patrón de interrupción en MemGPT?",
+      "options": [
+        "Detiene toda la ejecución del agente ante cualquier error",
+        "A mitad de la conversación, el agente invoca una herramienta de memoria, el runtime la ejecuta y el resultado se inserta en el siguiente turno",
+        "Evita por completo la ventana de contexto",
+        "Dispara un reentrenamiento del modelo"
+      ],
+      "correct": 1,
+      "explanation": "Memoria como interrupción: se invoca la herramienta de memoria, el runtime la consulta y el resultado regresa como una nueva observación en el siguiente turno (como un read() de Unix)."
+    },
+    {
+      "stage": "check",
+      "question": "¿En qué sistema de producción evolucionó MemGPT en 2024?",
+      "options": [
+        "Pinecone",
+        "Mem0",
+        "Zep",
+        "Letta"
+      ],
+      "correct": 3,
+      "explanation": "MemGPT se convirtió en Letta en septiembre de 2024; el repositorio de investigación cpacker/MemGPT sigue existiendo como el origen."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es el envenenamiento de memoria en este contexto?",
+      "options": [
+        "Leer desde el disco cuando hay RAM disponible",
+        "Deriva de versión del modelo de embeddings",
+        "Un bug que corrompe los índices vectoriales",
+        "El contenido de un atacante se guarda como una nota de memoria y se vuelve a ingerir en futuras recuperaciones"
+      ],
+      "correct": 3,
+      "explanation": "La memoria externa es texto recuperado; si un contenido accesible por un atacante termina en una nota de memoria, el agente lo reingiere en la siguiente sesión."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la lección dice que los sistemas de memoria en producción son variantes de MemGPT?",
+      "options": [
+        "Letta, Mem0, los hilos de Assistants y Claude Agent SDK siguen todos el patrón de memoria paginada de dos niveles (o más); las diferencias son de forma operativa",
+        "Comparten pesos",
+        "Usan la misma base de datos vectorial",
+        "MemGPT es dueño de la marca"
+      ],
+      "correct": 0,
+      "explanation": "Elige según la forma operativa, no según el patrón; todos comparten el esqueleto de entrada/salida de páginas de MemGPT."
+    }
+  ]
+}

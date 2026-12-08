@@ -27,62 +27,62 @@ source:
   - manuals/sglang-101/capture/gpu/out-l4/prefix-cache-flush.txt
 ---
 
-## Situation
+## Situación
 
-A benchmark kit starts one SGLang server with `Qwen/Qwen3-30B-A3B-Instruct-2507` and runs a load sweep against it. Each run sends random prompts of 512 tokens and asks for 128 tokens back. The kit runs each concurrency cap once, one after the other, on the same server.
+Un benchmark kit arranca un servidor SGLang con `Qwen/Qwen3-30B-A3B-Instruct-2507` y corre un sweep de carga contra él. Cada corrida envía prompts aleatorios de 512 tokens y pide 128 tokens de vuelta. El kit corre cada cap de concurrencia una vez, una después de la otra, en el mismo servidor.
 
-The report says that a cap of 8 gave a median first token of 677.61 ms, and a cap of 32 gave 390.38 ms. Four times the load gave a faster first token. A teammate wants to publish the result as "the scheduler gets more efficient under load". You review the run before it goes out.
+El reporte dice que un cap de 8 dio un primer token mediano de 677.61 ms, y un cap de 32 dio 390.38 ms. Cuatro veces la carga dio un primer token más rápido. Un compañero quiere publicar el resultado como "el scheduler se vuelve más eficiente bajo carga". Revisas la corrida antes de que salga.
 
-## Evidence
+## Evidencia
 
-- [The server command](evidence/server-command.txt)
-- [The first-token block at a cap of 8](evidence/ttft-cap-8.txt)
-- [The first-token block at a cap of 32](evidence/ttft-cap-32.txt)
-- [The client arguments](evidence/client-arguments.txt)
-- [Two prefill lines from the run at a cap of 32](evidence/prefill-lines.txt)
-- [The same caps with three seeds](evidence/three-seed-rerun.txt)
-- [One load four times in a row](evidence/flush-test.txt)
+- [el comando del servidor](evidence/server-command.txt)
+- [el bloque de primer token con un cap de 8](evidence/ttft-cap-8.txt)
+- [el bloque de primer token con un cap de 32](evidence/ttft-cap-32.txt)
+- [los argumentos del client](evidence/client-arguments.txt)
+- [dos líneas de prefill de la corrida con un cap de 32](evidence/prefill-lines.txt)
+- [los mismos caps con tres semillas](evidence/three-seed-rerun.txt)
+- [una carga cuatro veces seguidas](evidence/flush-test.txt)
 
-## Questions
+## Preguntas
 
-1. Which explanations fit a median first token that falls when the load rises? Name at least two before you read the logs.
-2. The mean and the P99 at a cap of 32 are much higher than the median. What does that shape tell you?
-3. What in the client arguments makes two runs send the same prompts?
-4. What do the prefill lines prove, and what do they not prove?
-5. How do you run the sweep again so that the result is trustworthy?
+1. ¿Qué explicaciones calzan con un primer token mediano que cae cuando la carga sube? Nombra al menos dos antes de leer los logs.
+2. La media y el P99 con un cap de 32 son mucho más altos que la mediana. ¿Qué te dice esa forma?
+3. ¿Qué en los argumentos del client hace que dos corridas envíen los mismos prompts?
+4. ¿Qué prueban las líneas de prefill, y qué no prueban?
+5. ¿Cómo corres el sweep de nuevo para que el resultado sea confiable?
 
-## Walkthrough
+## Recorrido
 
-1. **Doubt one sample.** No queue model makes the first token faster under more load. Each cap ran once, so the first suspect is the method, not the scheduler. Write down the candidate causes: a warm cache, a different GPU clock, a different pool, or noise in one run.
-2. **Read the whole distribution.** At a cap of 32 the median was 390.38 ms, but the mean was 1166.51 ms and P99 was 2910.22 ms. A median far below the mean says the requests split into a fast group and a slow group. Something made part of the requests cheap.
-3. **Read the client arguments.** The run used the random dataset with `seed=7` and `flush_cache=False`. The same seed sends the same first prompts in every run. Nothing cleared the cache between runs on the same server.
-4. **Read the server log.** Two prefill batches admitted 14 and 15 requests that needed one new token each, with 6879 and 7634 cached tokens. Those prompts were already in the cache from the run before. A cached prompt skips its prefill, so its first token comes fast.
-5. **Count, then test.** The manual counted the prefill lines of each run. At a cap of 32, 64 of the 128 prompts were in the cache before the run started. At a cap of 8, 16 of the 64 were. Half of the requests had the advantage at 32, and a quarter at 8. Then change the variable that the reading blames: run each cap with three seeds, and the 677.61 ms result does not come back.
+1. **Duda una muestra.** Ningún modelo de cola hace que el primer token sea más rápido bajo más carga. Cada cap corrió una vez, así que el primer sospechoso es el método, no el scheduler. Escribe las causas candidatas: una cache caliente, un clock de GPU diferente, un pool diferente, o ruido en una corrida.
+2. **Lee toda la distribución.** Con un cap de 32 la mediana fue 390.38 ms, pero la media fue 1166.51 ms y el P99 fue 2910.22 ms. Una mediana muy abajo de la media dice que los requests se parten en un grupo rápido y un grupo lento. Algo hizo que parte de los requests fuera barato.
+3. **Lee los argumentos del client.** La corrida usó el dataset random con `seed=7` y `flush_cache=False`. La misma semilla envía los mismos primeros prompts en cada corrida. Nada limpió la cache entre corridas en el mismo servidor.
+4. **Lee el log del servidor.** Dos batches de prefill admitieron 14 y 15 requests que necesitaban un token nuevo cada uno, con 6879 y 7634 tokens en cache. Esos prompts ya estaban en la cache desde la corrida anterior. Un prompt en cache se salta su prefill, así que su primer token llega rápido.
+5. **Cuenta, luego prueba.** El manual contó las líneas de prefill de cada corrida. Con un cap de 32, 64 de los 128 prompts estaban en la cache antes de que la corrida empezara. Con un cap de 8, 16 de los 64. La mitad de los requests tenía la ventaja con 32, y un cuarto con 8. Luego cambia la variable que la lectura culpa: corre cada cap con tres semillas, y el resultado de 677.61 ms no vuelve.
 
-## Resolution
+## Resolución
 
-The prefix cache made the result. The kit reused one seed and one server and never flushed the cache, so each run found the prompts of the run before it. The sweep with seeds 1, 2 and 3 gave a median of 209.98 ms at a cap of 8 and 416.37 ms at a cap of 32. With clean runs, the first token gets slower as the cap grows, as the queue predicts.
+La prefix cache hizo el resultado. El kit reusó una semilla y un servidor y nunca hizo flush a la cache, así que cada corrida encontró los prompts de la corrida anterior. El sweep con semillas 1, 2 y 3 dio una mediana de 209.98 ms con un cap de 8 y 416.37 ms con un cap de 32. Con corridas limpias, el primer token se pone más lento a medida que el cap crece, como predice la cola.
 
-The fix is a protocol, not a server flag:
+El fix es un protocolo, no una flag del servidor:
 
-1. Start each run with an empty cache. Pass `--flush-cache` to the benchmark client, call `POST /flush_cache`, or restart the server.
-2. Check that the flush ran. The server flushes only when no request runs or waits.
-3. Use a new seed for each run, so that the client sends new prompts.
-4. Record `sglang:cached_tokens_total` before and after each run, and write the cached tokens next to the result.
+1. Arranca cada corrida con una cache vacía. Pasa `--flush-cache` al benchmark client, llama `POST /flush_cache`, o reinicia el servidor.
+2. Chequea que el flush corrió. El servidor hace flush solo cuando ningún request corre o espera.
+3. Usa una semilla nueva para cada corrida, para que el client envíe prompts nuevos.
+4. Registra `sglang:cached_tokens_total` antes y después de cada corrida, y escribe los tokens en cache al lado del resultado.
 
-A separate test on an L4 measured the size of the effect. A repeat without a flush read a median first token about 4.8 times lower than the fresh run. After a flush, it went back near the fresh run.
+Una prueba separada en una L4 midió el tamaño del efecto. Una repetición sin flush leyó un primer token mediano unas 4.8 veces más bajo que la corrida fresca. Después de un flush, volvió cerca de la corrida fresca.
 
-## Wrong turns
+## Desvíos
 
-- "The scheduler batches better at a high cap." A queue can only add wait time. The median fell because the cache removed prefill work.
-- "Turn the prefix cache off for the benchmark." Production runs with the cache on. Reset it between runs and record the hits, so that the test measures the real server.
-- "Run more requests at each cap with the same seed." More requests with the same seed repeat the same prompts and keep the cache warm.
-- "Blame the GPU clock." A clock change can move a result, but the prefill lines show cached tokens, which a clock change cannot make.
+- "El scheduler hace mejor batching con un cap alto." Una cola solo puede agregar tiempo de espera. La mediana cayó porque la cache removió trabajo de prefill.
+- "Apaga la prefix cache para el benchmark." Producción corre con la cache encendida. Resétala entre corridas y registra los hits, para que el test mida el servidor real.
+- "Corre más requests en cada cap con la misma semilla." Más requests con la misma semilla repiten los mismos prompts y mantienen la cache caliente.
+- "Culpa al clock de la GPU." Un cambio de clock puede mover un resultado, pero las líneas de prefill muestran tokens en cache, que un cambio de clock no puede hacer.
 
-## Generalize
+## Generaliza
 
-A benchmark that repeats its inputs measures its own cache. Before you trust a result that runs against the expected direction, read the full distribution, check which state carries over between runs, and change the one variable that your explanation blames. Run three seeds per point and report the range. The time per token is less exposed to this error than the first token, because a cache hit removes prefill work and leaves the decode work the same.
+Un benchmark que repite sus inputs mide su propia cache. Antes de confiar en un resultado que corre contra la dirección esperada, lee la distribución completa, chequea qué estado se arrastra entre corridas, y cambia la única variable que tu explicación culpa. Corre tres semillas por punto y reporta el rango. El tiempo por token está menos expuesto a este error que el primer token, porque un hit de cache remueve trabajo de prefill y deja el trabajo de decode igual.
 
-## Taught in
+## Enseñado en
 
-The [benchmark section of SGLang 101](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md#reset-the-prefix-cache-between-runs) finds this result and its cause, and the [load testing lesson](../../../phases/17-infrastructure-and-production/22-load-testing-llm-apis/) explains why identical prompts in a loop test only one point.
+[La sección de benchmark de SGLang 101](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md#reset-the-prefix-cache-between-runs) encuentra este resultado y su causa, y [la lección de load testing](../../../phases/17-infrastructure-and-production/22-load-testing-llm-apis/) explica por qué prompts idénticos en un loop test solo miden un punto.

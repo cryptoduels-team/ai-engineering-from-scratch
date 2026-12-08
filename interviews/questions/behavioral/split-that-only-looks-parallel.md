@@ -16,56 +16,56 @@ related: [behavioral/plan-you-would-reject, behavioral/agent-decides-alone]
 updated: 2026-11-03
 ---
 
-Your manager wants a feature finished faster and suggests that you run two coding agents, or two engineers, in parallel on it. Tell me about a time you had to make that call. How did you decide, and what did you put in place before anyone started?
+Tu manager quiere que una feature termine más rápido y sugiere correr dos coding agents, o dos engineers, en paralelo en ella. Cuéntame sobre una vez que tuviste que tomar esa decisión. ¿Cómo decidiste, y qué preparaste antes de que alguien empezara?
 
-## Short answer
+## Respuesta corta
 
-I delegate only when the work is really independent: two investigations that answer different unknowns, two implementations with disjoint files and contracts, a reviewer who only reads, or a slow external check that runs while local work continues. When the parts need the same files, the same open decision or the same mutable environment, I keep them serial, because a parallel split then converts one clear task into a coordination problem. Before anyone starts, each unit gets a goal, an owner, exclusive write paths, dependencies, a proof and a handoff.
+Delego solo cuando el trabajo es realmente independiente: dos investigaciones que responden incógnitas distintas, dos implementaciones con archivos y contratos disjuntos, un revisor que solo lee, o una comprobación externa lenta que corre mientras el trabajo local continúa. Cuando las partes necesitan los mismos archivos, la misma decisión abierta o el mismo ambiente mutable, las mantengo en serie, porque un split paralelo entonces convierte una tarea clara en un problema de coordinación. Antes de que alguien empiece, cada unidad recibe un objetivo, un dueño, rutas de escritura exclusivas, dependencias, una prueba y un handoff.
 
-## Full answer
+## Respuesta completa
 
-### The parallelism test
+### El test de paralelismo
 
-More available workers is not a reason. The split is justified when at least one of these holds:
+Tener más workers disponibles no es una razón. El split se justifica cuando se cumple al menos una de estas:
 
-- two investigations can answer different unknowns on their own;
-- two implementations own disjoint files and contracts;
-- a reviewer can inspect a finished artifact without changing it;
-- a slow external check can run while local work continues.
+- dos investigaciones pueden responder incógnitas distintas por su cuenta;
+- dos implementaciones son dueñas de archivos y contratos disjuntos;
+- un revisor puede inspeccionar un artefacto terminado sin cambiarlo;
+- una comprobación externa lenta puede correr mientras el trabajo local continúa.
 
-### A work unit is a contract
+### Una unidad de trabajo es un contrato
 
-"Handle the backend" is not a unit. "Implement the duplicate check in one named file and prove it with the focused account test" is. Each unit records the goal, one accountable owner, exclusive paths, completed units it waits for, the exact evidence it returns, and a handoff with the files changed, the decisions made and the remaining risk.
+"Llévate el backend" no es una unidad. "Implementa la comprobación de duplicados en un archivo nombrado y pruébala con el test de cuenta enfocado" sí. Cada unidad registra el objetivo, un dueño responsable, rutas exclusivas, las unidades completas que espera, la evidencia exacta que devuelve, y un handoff con los archivos cambiados, las decisiones tomadas y el riesgo restante.
 
-### Three layers of isolation
+### Tres capas de aislamiento
 
-1. Filesystem: separate worktrees or sandboxes stop accidental shared edits.
-2. Ownership: the contract stops two workers from editing the same path on purpose.
-3. State: separate logs and outputs stop one worker from overwriting another's evidence.
+1. Filesystem: worktrees o sandboxes separados detienen ediciones compartidas accidentales.
+2. Ownership: el contrato evita que dos workers editen el mismo path a propósito.
+3. State: logs y salidas separados evitan que un worker sobrescriba la evidencia de otro.
 
-Filesystem isolation does not solve ownership. Two clean worktrees can still produce two conflicting designs. The merge contract has to settle shared interfaces before work begins.
+El aislamiento de filesystem no resuelve el ownership. Dos worktrees limpios pueden producir aun así dos diseños en conflicto. El contrato de merge tiene que arreglar las interfaces compartidas antes de que el trabajo comience.
 
-### What the integrator does
+### Qué hace el integrador
 
-The integrator confirms each handoff matches its scope, reads the proof output rather than the summary, combines changes in dependency order, runs the full cross-unit gate, rejects hidden scope growth, and records conflicts as new decisions instead of silent edits. If integration means rewriting most of a worker's result, the split was wrong.
+El integrador confirma que cada handoff coincide con su scope, lee la salida de la prueba en vez del resumen, combina los cambios en orden de dependencia, corre el gate completo entre unidades, rechaza crecimiento oculto de scope, y registra los conflictos como decisiones nuevas en vez de ediciones silenciosas. Si integrar significa reescribir la mayor parte del resultado de un worker, el split estuvo mal.
 
-### The call I made
+### La decisión que tomé
 
-The time this mattered most, the two halves looked independent but both needed the same response type to change. I ran one short unit to fix that contract first, then let the two implementations run in parallel against it. The serial step was shorter than the merge conflict it prevented.
+La vez que más importó, las dos mitades parecían independientes pero ambas necesitaban cambiar el mismo response type. Corrí una unidad corta para arreglar ese contrato primero, luego dejé que las dos implementaciones corrieran en paralelo contra él. El paso serial fue más corto que el conflicto de merge que previno.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** A docs unit asks to own the whole application directory. What happens? Expected: the plan is blocked, because that parent path overlaps the paths of the implementation unit.
-- **Level 3:** A worker's dependency becomes invalid half way through. What is the rule? Expected: a written cancellation rule decided before the start, so the worker stops and returns a handoff instead of building on a dead contract.
-- **Level 4:** Where does the human stay in the loop when agents do the work? Expected: on choices that change public behavior, risk, authority or irreversible cost; agents own bounded investigation, implementation, verification and review.
-- **Level 4:** How do you know the decomposition was right after the fact? Expected: the integrator combined the handoffs without rewriting them, and the final changed-file set matched the union of the unit contracts.
+- **Nivel 3:** Una unidad de docs pide ser dueña del directorio completo de la aplicación. ¿Qué pasa? Expected: el plan se bloquea, porque ese path padre se solapa con los paths de la unidad de implementación.
+- **Nivel 3:** Una dependencia de un worker se vuelve invalida a mitad de camino. ¿Cuál es la regla? Expected: una regla de cancelación escrita decidida antes del inicio, para que el worker pare y devuelva un handoff en vez de construir sobre un contrato muerto.
+- **Nivel 4:** ¿Dónde permanece el humano en el loop cuando los agents hacen el trabajo? Expected: en las elecciones que cambian comportamiento público, riesgo, autoridad o costo irreversible; los agents son dueños de investigación acotada, implementación, verificación y revisión.
+- **Nivel 4:** ¿Cómo sabes que la descomposición fue correcta a posteriori? Expected: el integrador combinó los handoffs sin reescribirlos, y el conjunto final de archivos cambiados coincidió con la unión de los contratos de las unidades.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Two agents are always faster than one." Parallel work saves wall time only when the pieces are independent; otherwise it raises the failure rate.
-- "Separate worktrees solve the conflicts." They prevent accidental shared edits, not two conflicting designs of one interface.
-- "The integrator fixes whatever does not fit." If most of a result must be rewritten at integration, the original split was the mistake.
+- "Dos agents siempre son más rápidos que uno." El trabajo paralelo ahorra wall time solo cuando las piezas son independientes; de lo contrario sube la tasa de falla.
+- "Los worktrees separados resuelven los conflictos." Previenen ediciones compartidas accidentales, no dos diseños en conflicto de una interfaz.
+- "El integrador arregla lo que no encaje." Si la mayor parte de un resultado debe reescribirse al integrar, el split original fue el error.
 
-## Taught in
+## Enseñado en
 
-The [delegation lesson](../../../phases/14-agent-engineering/45-delegate-with-isolation/) gives the parallelism test, the unit contract and the isolation layers.
+La [lección de delegación](../../../phases/14-agent-engineering/45-delegate-with-isolation/) da el test de paralelismo, el contrato de unidad y las capas de aislamiento.

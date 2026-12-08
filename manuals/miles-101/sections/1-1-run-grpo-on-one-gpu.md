@@ -1,46 +1,46 @@
-# Run GRPO on one GPU with the radixark/miles image
+# Ejecuta GRPO en una GPU con la imagen radixark/miles
 
-> One container, one small model, and one launcher script give you a logged GRPO step on a single GPU in about ten minutes.
+> Un contenedor, un modelo pequeño y un script lanzador te dan un paso GRPO registrado en una sola GPU en unos diez minutos.
 
-We start from an empty folder and end with one finished GRPO step, logged to a file. The model is Qwen3-0.6B and the data is GSM8K, so the run fits on one GPU and each step takes a few minutes.
+Empezamos desde una carpeta vacía y terminamos con un paso GRPO completado, registrado en un archivo. El modelo es Qwen3-0.6B y los datos son GSM8K, así que el run cabe en una GPU y cada paso toma unos minutos.
 
-When you finish this section, you can start a GRPO run on one GPU. You can also find the log lines that prove the first step finished.
+Al terminar esta sección puedes iniciar un run de GRPO en una GPU. También puedes encontrar las líneas del log que prueban que el primer paso terminó.
 
-**Our result:** in a 12-step run of Qwen3-0.6B on one GB10, the first step took 233 s and the median step 167 s.
+**Nuestro resultado:** en un run de 12 pasos de Qwen3-0.6B en un GB10, el primer paso tomó 233 s y el paso mediano 167 s.
 
 ```figure
 id: fig-1-1
 kind: flow
-title: One GRPO step on one GPU
-claim: Each step runs rollout, scoring, log probabilities, training, and a weight update, in that order, on one GPU.
-caption: Medians of our 48-step run, made before we added the heat guard, so no pause could occur. Qwen3-0.6B on one GB10. The numbers follow the order of the arrows.
+title: Un paso GRPO en una GPU
+claim: Cada paso ejecuta rollout, puntuación, log probabilidades, entrenamiento y una actualización de pesos, en ese orden, en una GPU.
+caption: Medianas de nuestro run de 48 pasos, hecho antes de agregar el guard de calor, así que no pudo ocurrir ninguna pausa. Qwen3-0.6B en un GB10. Los números siguen el orden de las flechas.
 ```
 
-## Check what you need
+## Qué necesitas
 
-You need one NVIDIA GPU, Docker, and the NVIDIA container toolkit. Run this check first:
+Necesitas una GPU NVIDIA, Docker y el NVIDIA container toolkit. Ejecuta esta comprobación primero:
 
 ```bash
 docker run --rm --gpus all radixark/miles:latest nvidia-smi --query-gpu=name,memory.total --format=csv
 ```
 
-You should see your GPU name. If Docker says it cannot select a device driver, install the NVIDIA container toolkit and restart Docker.
+Deberías ver el nombre de tu GPU. Si Docker dice que no puede seleccionar un device driver, instala el NVIDIA container toolkit y reinicia Docker.
 
 ```listing
-title: the GPU check on our machine
+title: la comprobación de GPU en nuestra máquina
 source: capture/gpu/out-gb10/gpu-check.txt
 lang: text
-note: The GB10 shares one memory pool between the CPU and the GPU, so it reports no separate GPU memory.
+note: El GB10 comparte un solo pool de memoria entre la CPU y la GPU, así que reporta sin memoria GPU separada.
 ---
 name, memory.total [MiB]
 NVIDIA GB10, [N/A]
 ```
 
-Our GPU was a DGX Spark GB10 with 128 GB of shared memory. We did not test a smaller card. [Section 2.1](#s-pick-a-model-size) covers model size and memory.
+Nuestra GPU fue un DGX Spark GB10 con 128 GB de memoria compartida. No probamos una tarjeta más pequeña. [La sección 2.1](#s-pick-a-model-size) cubre el tamaño del modelo y la memoria.
 
-## Pull the image and record what you pulled
+## Trae la imagen y registra lo que trajiste {#s-run-grpo-on-one-gpu-pull-the-image-and-record-what-you-pulled}
 
-The `latest` tag moves. Record the image digest and the Miles commit before the run, so you can compare runs later.
+La etiqueta `latest` se mueve. Registra el digest de la imagen y el commit de Miles antes del run, para poder comparar runs después.
 
 ```bash
 docker pull radixark/miles:latest
@@ -50,73 +50,73 @@ docker run --rm --entrypoint /opt/sglang/bin/python3 radixark/miles:latest -c "i
 ```
 
 ```listing
-title: the image we ran
+title: la imagen que ejecutamos
 source: capture/gpu/out-gb10/image-identity.txt
 lang: text
-note: The digest, the CPU architecture, the Miles commit, and the SGLang version inside the image.
+note: El digest, la arquitectura de CPU, el commit de Miles y la versión de SGLang dentro de la imagen.
 ---
 radixark/miles@sha256:c64fa344e3a86715f03c0a1b6a422c474e0035355591a2f6da87bf52a74c52da arm64
 08752a1283 2026-10-15 fix(ci): keep host networks out of the builder disk cleanup (#4130)
 0.5.22.dev46+g7b6993a
 ```
 
-The image is built for `arm64` and `amd64`. It holds its own build of SGLang, which is the rollout engine. Use that build and do not install another SGLang into the image.
+La imagen está construida para `arm64` y `amd64`. Trae su propia compilación de SGLang, que es el motor de rollout. Usa esa compilación y no instales otro SGLang dentro de la imagen.
 
-## Make a lab folder
+## Crea una carpeta de laboratorio
 
-The container reads the launcher script, the model, and the data from one folder that you mount at `/root/lab`. Create it and download the launcher script of this manual into it:
+El contenedor lee el script lanzador, el modelo y los datos desde una carpeta que montas en `/root/lab`. Créala y descarga dentro de ella el script lanzador de este manual:
 
 ```bash
 mkdir -p ~/miles-lab/runs ~/.cache/huggingface
 curl -fsSL -o ~/miles-lab/miles_grpo.py https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/main/manuals/miles-101/capture/gpu/miles_grpo.py
 ```
 
-If you have a clone of this repository, run `cp manuals/miles-101/capture/gpu/miles_grpo.py ~/miles-lab/` from its root instead. The second folder is the model cache that the run mounts. If it does not exist, Docker creates it as root, and later downloads on the host fail.
+Si tienes un clon de este repositorio, ejecuta `cp manuals/miles-101/capture/gpu/miles_grpo.py ~/miles-lab/` desde su raíz en su lugar. La segunda carpeta es la cache de modelos que monta el run. Si no existe, Docker la crea como root, y las descargas posteriores en el host fallan.
 
-The launcher downloads `Qwen/Qwen3-0.6B` and the `zhuzilin/gsm8k` dataset into the folder on its first run. Then it builds the Miles command and starts it.
+El lanzador descarga `Qwen/Qwen3-0.6B` y el dataset `zhuzilin/gsm8k` en la carpeta en su primer run. Luego construye el comando de Miles y lo inicia.
 
-## Read the settings the launcher uses
+## Lee las configuraciones que usa el lanzador
 
-The launcher passes 36 flags to Miles. Most of them keep their defaults. These are the ones that shape the run:
+El lanzador pasa 36 flags a Miles. La mayoría conserva sus valores por defecto. Estas son las que dan forma al run:
 
-| Flag | Value | What it decides |
+| Bandera | Valor | Qué decide |
 |---|---|---|
-| `--colocate` | on | the trainer and the rollout engine share the one GPU and take turns |
-| `--train-backend` | `fsdp` | the trainer uses PyTorch FSDP. Megatron, the default trainer of Miles, needs a checkpoint conversion first |
-| `--rollout-batch-size` | 32 | prompts per step |
-| `--n-samples-per-prompt` | 8 | answers per prompt, which form one group |
-| `--global-batch-size` | 256 | samples per optimizer step, which is 32 times 8 |
-| `--rollout-max-response-len` | 1024 | the longest answer, in tokens |
-| `--rm-type` | `math` | the reward is 1 for a correct final answer and 0 otherwise |
-| `--sglang-mem-fraction-static` | 0.4 | the share of GPU memory the rollout engine keeps for weights and the KV cache |
+| `--colocate` | on | el entrenador y el motor de rollout comparten la única GPU y se turnan |
+| `--train-backend` | `fsdp` | el entrenador usa PyTorch FSDP. Megatron, el entrenador por defecto de Miles, necesita primero una conversión de checkpoint |
+| `--rollout-batch-size` | 32 | prompts por paso |
+| `--n-samples-per-prompt` | 8 | respuestas por prompt, que forman un grupo |
+| `--global-batch-size` | 256 | muestras por paso del optimizer, que son 32 por 8 |
+| `--rollout-max-response-len` | 1024 | la respuesta más larga, en tokens |
+| `--rm-type` | `math` | el reward es 1 para una respuesta final correcta y 0 en cualquier otro caso |
+| `--sglang-mem-fraction-static` | 0.4 | la porción de memoria GPU que el motor de rollout guarda para pesos y la KV cache |
 
-**Group:** the answers that one prompt gets in one step. GRPO scores each answer against the mean reward of its group.
+**Group:** las respuestas que un prompt obtiene en un paso. GRPO puntúa cada respuesta contra el reward medio de su grupo.
 
-The rollout batch size counts prompts, and the global batch size counts samples. With 32 prompts and 8 answers each, one rollout gives 256 samples, so each step makes one optimizer update.
+El rollout batch size cuenta prompts, y el global batch size cuenta muestras. Con 32 prompts y 8 respuestas cada uno, un rollout da 256 muestras, así que cada paso hace una actualización del optimizer.
 
-## Add flags to a run
+## Agrega flags a un run {#s-run-grpo-on-one-gpu-add-flags-to-a-run}
 
-The launcher reads its settings from environment variables. Set each one with `-e` on the `docker run` line:
+El lanzador lee sus configuraciones desde variables de entorno. Define cada una con `-e` en la línea de `docker run`:
 
-| Variable | Default | What it sets |
+| Variable | Por defecto | Qué define |
 |---|---|---|
-| `MILES_NUM_ROLLOUT` | 12 | the number of steps |
-| `MILES_RUN` | `plain` | the run name, which names the folder of the step events under `runs/` |
-| `MILES_SEED` | not set | the trainer seed and the rollout seed |
-| `MILES_MODEL` | `Qwen3-0.6B` | the Qwen model that the launcher downloads |
-| `MILES_EXTRA_ARGS` | empty | more Miles flags, added after the 36 flags of the launcher |
+| `MILES_NUM_ROLLOUT` | 12 | el número de pasos |
+| `MILES_RUN` | `plain` | el nombre del run, que nombra la carpeta de los eventos del paso bajo `runs/` |
+| `MILES_SEED` | sin definir | la semilla del entrenador y la semilla del rollout |
+| `MILES_MODEL` | `Qwen3-0.6B` | el modelo Qwen que descarga el lanzador |
+| `MILES_EXTRA_ARGS` | vacía | más flags de Miles, agregados después de los 36 flags del lanzador |
 
-Every recipe in this manual adds its flags through `MILES_EXTRA_ARGS`. For example, this line adds the top-p and top-k settings of [section 4.4](#s-lower-the-logprob-gap):
+Cada receta de este manual agrega sus flags con `MILES_EXTRA_ARGS`. Por ejemplo, esta línea agrega las configuraciones de top-p y top-k de [la sección 4.4](#s-lower-the-logprob-gap):
 
 ```bash
 -e MILES_EXTRA_ARGS="--rollout-top-p 0.95 --rollout-top-k 64"
 ```
 
-When a flag is in the launcher and also in `MILES_EXTRA_ARGS`, the value in `MILES_EXTRA_ARGS` wins, because Miles keeps the last value. Our runs with an engine memory fraction of 0.25 set it that way. There is one exception. With `MILES_TRUE_ON_POLICY=1`, the launcher adds its true on-policy flags after `MILES_EXTRA_ARGS`, so those flags win. Set the attention backends of that mode with `MILES_SGLANG_ATTENTION` and `MILES_FSDP_ATTENTION` instead.
+Cuando un flag está en el lanzador y también en `MILES_EXTRA_ARGS`, gana el valor de `MILES_EXTRA_ARGS`, porque Miles conserva el último valor. Nuestros runs con una fracción de memoria del motor de 0.25 la definen así. Hay una excepción. Con `MILES_TRUE_ON_POLICY=1`, el lanzador agrega sus flags de true on-policy después de `MILES_EXTRA_ARGS`, así que esos flags ganan. Define los attention backends de ese modo con `MILES_SGLANG_ATTENTION` y `MILES_FSDP_ATTENTION` en su lugar.
 
-## Start the run
+## Inicia el run
 
-Run the container with the GPU, the lab folder, and your model cache mounted:
+Ejecuta el contenedor con la GPU, la carpeta de laboratorio y tu cache de modelos montados:
 
 ```bash
 cd ~/miles-lab
@@ -126,75 +126,75 @@ docker run --rm --name miles-plain --gpus all --ipc=host --shm-size 32g --ulimit
   radixark/miles:latest python /root/lab/miles_grpo.py > runs/plain.log 2>&1
 ```
 
-Our 12-step run took 35 minutes on the GB10, from the first log line to the last. Start the watchdog from [section 1.2](#s-add-a-watchdog) in a second terminal before you leave the run alone.
+Nuestro run de 12 pasos tomó 35 minutos en el GB10, desde la primera línea del log hasta la última. Inicia el watchdog de [la sección 1.2](#s-add-a-watchdog) en una segunda terminal antes de dejar el run solo.
 
-To end a run early, stop its container from another terminal:
+Para terminar un run antes, detén su contenedor desde otra terminal:
 
 ```bash
 docker stop miles-plain
 ```
 
-Give each run its own container name, `MILES_RUN`, and log file, so that two runs never share a log.
+Dale a cada run su propio nombre de contenedor, `MILES_RUN` y archivo de log, para que dos runs nunca compartan un log.
 
-## Read the startup lines
+## Lee las líneas de arranque
 
-Open the log in another terminal with `tail -f runs/plain.log`. The run starts Ray, then the rollout engine, then the trainer. These lines tell you each part came up:
+Abre el log en otra terminal con `tail -f runs/plain.log`. El run inicia Ray, luego el motor de rollout, luego el entrenador. Estas líneas te dicen que cada parte arrancó:
 
 ```listing
-title: the startup of a colocated run
+title: el arranque de un run colocitado
 source: capture/gpu/out-gb10/plain-first-step.log
 lang: text
-note: Three lines from our 12-step run. The middle of each long line is cut.
+note: Tres líneas de nuestro run de 12 pasos. El medio de cada línea larga está cortado.
 ---
 [2026-10-17 15:53:16.726 launcher] common.py:290 - EXEC: export PYTHONUNBUFFERED=1 && ray start --head --node-ip-address 127.0.0.1 --num-gpus 1 …
 (CommandActor pid=2546) [2026-10-17 15:54:38] Load weight end. elapsed=5.85 s, type=Qwen3ForCausalLM, avail mem=94.82 GB, mem usage=1.40 GB.
 (CommandActor pid=2546) [2026-10-17 15:54:40] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 345645, K size: 18.46 GB, V size: 18.46 GB
 ```
 
-The engine loaded 1.40 GB of weights and kept room for 345,645 tokens of KV cache. One step needs at most 256 answers of 1,024 tokens each, plus their prompts.
+El motor cargó 1.40 GB de pesos y guardó espacio para 345,645 tokens de KV cache. Un paso necesita hasta 256 respuestas de 1,024 tokens cada una, más sus prompts.
 
-If no `KV Cache is allocated` line appears within five minutes, the rollout engine did not start. Read the lines above it for an `Error` or an `AssertionError`, and see [section 7.1](#s-troubleshoot-by-symptom).
+Si no aparece una línea `KV Cache is allocated` en cinco minutos, el motor de rollout no arrancó. Lee las líneas de arriba para buscar un `Error` o un `AssertionError`, y mira [la sección 7.1](#s-troubleshoot-by-symptom).
 
-## Find the first finished step
+## Encuentra el primer paso terminado
 
-A step ends when the trainer logs a `step 0` line and a `perf 0` line. Search for them:
+Un paso termina cuando el entrenador registra una línea `step 0` y una línea `perf 0`. Búscalas:
 
 ```bash
 grep -c " - step [0-9]*: {" runs/plain.log
 ```
 
-The count is the number of finished steps. Our first step logged these lines:
+El conteo es el número de pasos terminados. Nuestro primer paso registró estas líneas:
 
 ```listing
-title: the first step, from rollout to timers
+title: el primer paso, del rollout a los timers
 source: capture/gpu/out-gb10/plain-first-step.log
 lang: text
-note: Each line is cut to the fields that this section uses.
+note: Cada línea está cortada a los campos que usa esta sección.
 ---
 (FSDPTrainRayActor pid=2551) [2026-10-17 15:56:48.271 actor_cell00000_rank00000] log_utils.py:125 - rollout 0: {'rollout/response_lengths': 739.92578125, … 'rollout/raw_reward': 0.62890625, …
 (FSDPTrainRayActor pid=2551) [2026-10-17 15:58:15.687 actor_cell00000_rank00000] log_utils.py:554 - step 0: { … 'train/train_rollout_logprob_abs_diff': 0.015336457639932632, …
 (FSDPTrainRayActor pid=2551) [2026-10-17 15:58:15.688 actor_cell00000_rank00000] perf.py:56 - perf 0: {'perf/sleep_time': 2.1116080284118652, … 'perf/update_weights_time': 0.6647534370422363, … 'perf/step_time': 233.29494333267212, …
 ```
 
-In this 12-step run, the first step took 233 s and the median step took 167 s. In a typical step, the rollout took 57 s and the training phase took 105 s, and 25 s of that computed log probabilities. The weight update from the trainer to the engine took 0.65 s.
+En este run de 12 pasos, el primer paso tomó 233 s y el paso mediano tomó 167 s. En un paso típico, el rollout tomó 57 s y la fase de entrenamiento tomó 105 s. De eso, 25 s computó log probabilidades. La actualización de pesos del entrenador al motor tomó 0.65 s.
 
-The two figures on this page use our 48-step run of the same setup. Its median step was 152.6 s and its median rollout 47.5 s. Its later steps wrote shorter answers, so its medians are lower.
+Las dos figuras de esta página usan nuestro run de 48 pasos con la misma configuración. Su paso mediano fue 152.6 s y su rollout mediano 47.5 s. Sus pasos posteriores escribieron respuestas más cortas, así que sus medianas son más bajas.
 
-[Section 1.3](#s-read-your-first-ten-steps) explains how to read these numbers over the first ten steps.
+[La sección 1.3](#s-read-your-first-ten-steps) explica cómo leer estos números sobre los primeros diez pasos.
 ```figure
 id: fig-1-1b
 kind: chart
-title: Where the time of one step goes
-claim: Training and rollout take almost all of a step, and the hand-offs take about 2 s.
-caption: Median seconds per phase over our 48-step run, made before we added the heat guard. The log-probability pass and the gradient step together make the training phase.
+title: A dónde va el tiempo de un paso
+claim: El entrenamiento y el rollout toman casi todo un paso, y los traspasos toman unos 2 s.
+caption: Segundos medianos por fase en nuestro run de 48 pasos, hecho antes de agregar el guard de calor. La pasada de log-probabilidad y el paso de gradiente forman la fase de entrenamiento.
 ```
 
 
 ```takeaways
-- Record the image digest and the Miles commit before every run.
-- Set the rollout batch in prompts and the global batch in samples.
-- Wait for the KV cache line before you trust that the engine started.
-- Count finished steps with the step lines in the log.
+- Registra el digest de la imagen y el commit de Miles antes de cada run.
+- Define el rollout batch en prompts y el global batch en muestras.
+- Espera la línea de la KV cache antes de confiar en que el motor arrancó.
+- Cuenta los pasos terminados con las líneas step del log.
 ```
 
 Sources: capture/gpu/miles_grpo.py; capture/gpu/out-gb10/gpu-check.txt; capture/gpu/out-gb10/image-identity.txt; capture/gpu/out-gb10/plain-first-step.log; capture/gpu/summary/miles-gb10-lab.json (runs.plain); Miles arguments at main 08752a12.

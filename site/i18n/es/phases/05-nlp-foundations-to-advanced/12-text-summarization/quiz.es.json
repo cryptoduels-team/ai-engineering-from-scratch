@@ -1,0 +1,102 @@
+{
+  "lesson": "12-text-summarization",
+  "title": "Text Summarization",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la diferencia clave de comportamiento entre el resumen extractivo y el abstractivo?",
+      "options": [
+        "El extractivo es solo multilingüe",
+        "El extractivo devuelve oraciones literales de la fuente; el abstractivo genera texto nuevo y puede alucinar",
+        "El extractivo usa TF-IDF; el abstractivo usa Word2Vec",
+        "El extractivo es más lento que el abstractivo"
+      ],
+      "correct": 1,
+      "explanation": "El extractivo toma oraciones de forma literal; el abstractivo las reescribe y corre el riesgo de alucinar."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué mide ROUGE?",
+      "options": [
+        "Perplejidad a nivel de token",
+        "Similitud de embeddings",
+        "Superposición de n-gramas y de la subsecuencia común más larga entre los resúmenes del sistema y los de referencia",
+        "Tiempo de lectura"
+      ],
+      "correct": 2,
+      "explanation": "ROUGE-1/2/L miden la superposición de unigramas, bigramas y LCS con las referencias."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo puntúa TextRank las oraciones en el resumen extractivo?",
+      "options": [
+        "Ejecutando una iteración estilo PageRank sobre un grafo donde las aristas son pesos de similitud entre oraciones",
+        "Mediante el coseno de embeddings respecto a la pregunta",
+        "Comparándolas con un resumen de referencia",
+        "Por el conteo bruto de palabras"
+      ],
+      "correct": 0,
+      "explanation": "TextRank usa PageRank sobre un grafo de similitud entre oraciones; las oraciones más conectadas obtienen la puntuación más alta."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué activar el stemming al calcular ROUGE?",
+      "options": [
+        "Sin stemming, 'running' y 'run' cuentan como tokens distintos y ROUGE subestima la superposición real",
+        "El stemming normaliza las mayúsculas",
+        "El stemming es obligatorio en el paquete rouge-score",
+        "Para acelerar ROUGE"
+      ],
+      "correct": 0,
+      "explanation": "El stemming fusiona variantes morfológicas para que ROUGE reconozca formas semánticamente equivalentes."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué métrica de 2026 está diseñada específicamente para detectar alucinaciones en resúmenes mediante entailment de NLI?",
+      "options": [
+        "Verificaciones de fidelidad (por ejemplo, FactCC o fidelidad de RAGAS) que usan NLI entre las afirmaciones de la fuente y las del resumen",
+        "BLEU",
+        "chrF",
+        "ROUGE-L"
+      ],
+      "correct": 0,
+      "explanation": "La puntuación de fidelidad basada en NLI marca las afirmaciones del resumen que no están implicadas por la fuente."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué se prefiere el resumen extractivo para contenido ligado al cumplimiento normativo?",
+      "options": [
+        "El extractivo admite salidas más largas",
+        "Las salidas se toman literalmente de la fuente, lo que elimina la clase de alucinaciones abstractivas",
+        "Es más rápido",
+        "Las puntuaciones ROUGE son más altas"
+      ],
+      "correct": 1,
+      "explanation": "La extracción literal no puede inventar contenido, algo que importa cuando la factualidad está regulada."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál de estas es un tipo de alucinación abstractiva que se debe monitorear?",
+      "options": [
+        "Oraciones largas",
+        "Intercambio de entidades (por ejemplo, 'John Smith' aparece como 'John Brown'), deriva numérica, inversión de polaridad o invención de hechos",
+        "Deriva de puntuación",
+        "Eliminación de stopwords"
+      ],
+      "correct": 1,
+      "explanation": "Los intercambios de entidades, la deriva numérica, las inversiones de polaridad y los hechos inventados son los modos de falla abstractivos canónicos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo elegirías un checkpoint de Pegasus en lugar de BART-large-CNN?",
+      "options": [
+        "Al evaluar BLEU",
+        "Cuando necesitas una salida extractiva",
+        "En dominios como los resúmenes científicos, donde el objetivo de preentrenamiento gap-sentence de Pegasus se ajusta mejor",
+        "Cuando la entrada es corta"
+      ],
+      "correct": 2,
+      "explanation": "El objetivo gap-sentence de Pegasus destaca en el resumen extenso de textos de un dominio específico (por ejemplo, pubmed)."
+    }
+  ]
+}

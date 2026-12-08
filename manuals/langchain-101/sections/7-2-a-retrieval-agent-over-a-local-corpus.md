@@ -1,27 +1,27 @@
-# A retrieval agent over a local corpus
+# Un agente de retrieval sobre un corpus local
 
-> A retrieval agent has two parts that fail apart: the retriever finds the right passage or not, and the model calls the retriever or not, so test each one.
+> Un agente de retrieval tiene dos partes que fallan por separado: el retriever encuentra el pasaje correcto o no, y el modelo llama al retriever o no, así que prueba cada una.
 
-Your team wants answers from its own documents, with the file named after each claim. You build a vector store and give the agent a search tool. The first answers look fine. Then someone asks a question that a document answers word for word, and the agent says the documents do not cover it.
+Tu equipo quiere respuestas de sus propios documentos, con el archivo nombrado después de cada afirmación. Construyes un vector store y le das al agente una herramienta de búsqueda. Las primeras respuestas se ven bien. Luego alguien pregunta algo que un documento responde palabra por palabra, y el agente dice que los documentos no lo cubren.
 
-When you finish this section, you can build a retrieval agent on a local embedding model and record the source of each answer. You can also say if a wrong answer came from the retriever or from the model.
+Al terminar esta sección puedes construir un agente de retrieval sobre un modelo de embeddings local y registrar la source de cada respuesta. También puedes decir si una respuesta incorrecta vino del retriever o del modelo.
 
-## What the demo builds
+## Lo que construye la demo
 
-The corpus is six lesson files of this repository, on embeddings, RAG, LangGraph, agent frameworks, and durable execution. They hold about 89,600 characters. The repository is MIT licensed, so the demo reads the files where they are, and records their SHA-256.
+El corpus son seis archivos de lecciones de este repositorio, sobre embeddings, RAG, LangGraph, frameworks de agentes y ejecución durable. Sostienen unos 89,600 caracteres. El repositorio tiene licencia MIT, así que la demo lee los archivos donde están, y registra su SHA-256.
 
-The demo applies these sections:
+La demo aplica estas secciones:
 
-- [Embeddings, splitters, vector stores, and retrievers](#s-embeddings-splitters-vector-stores-and-retrievers): the splitter, the store, and `create_retriever_tool`.
-- [Tools, ToolRuntime, and tool errors](#s-tools-toolruntime-and-tool-errors): the model sees only the content of a `ToolMessage`, so the source path goes into that text.
-- [The system prompt](#s-the-system-prompt): the rule to cite each claim, and to say when the lessons do not cover a question.
+- [Embeddings, splitters, vector stores y retrievers](#s-embeddings-splitters-vector-stores-and-retrievers): el splitter, el store y `create_retriever_tool`.
+- [Herramientas, ToolRuntime y errores de herramienta](#s-tools-toolruntime-and-tool-errors): el modelo solo ve el contenido de un `ToolMessage`, así que la path del archivo entra en ese texto.
+- [El system prompt](#s-the-system-prompt): la regla de citar cada afirmación, y de decir cuándo las lecciones no cubren una pregunta.
 
-## The pipeline
+## El pipeline
 
-`nomic-embed-text` expects a task prefix on each text: `search_document:` for a passage and `search_query:` for a question. `OllamaEmbeddings` sends each text as it gets it {{code langchain_ollama/embeddings.py}}, so the demo wraps it:
+`nomic-embed-text` espera un prefijo de tarea en cada texto: `search_document:` para un pasaje y `search_query:` para una pregunta. `OllamaEmbeddings` envía cada texto tal como lo recibe {{code langchain_ollama/embeddings.py}}, así que la demo lo envuelve:
 
 ```listing
-title: the embedding wrapper
+title: el wrapper de embeddings
 source: capture/demos/retrieval-agent/retrieval_agent.py
 lang: python
 ---
@@ -36,12 +36,12 @@ class NomicEmbeddings(Embeddings):
         return self.inner.embed_query(f"search_query: {text}")
 ```
 
-The splitter cuts the files into chunks of at most 1,000 characters with 150 of overlap. `add_start_index=True` keeps the offset of each chunk, so a hit names a place in a file. The store is `InMemoryVectorStore`, rebuilt on every run.
+El splitter corta los archivos en chunks de a lo más 1,000 caracteres con 150 de overlap. `add_start_index=True` conserva el offset de cada chunk, así que un hit nombra un lugar dentro de un archivo. El store es `InMemoryVectorStore`, reconstruido en cada run.
 
-The tool comes from `create_retriever_tool`. Its document prompt writes the path in square brackets in front of each passage. With `content_and_artifact`, the documents also stay on the message as its artifact, so the script can check each citation against what the search returned:
+La herramienta viene de `create_retriever_tool`. Su document prompt escribe la path entre corchetes delante de cada pasaje. Con `content_and_artifact`, los documentos también se quedan en el mensaje como su artifact, así que el script puede comprobar cada cita contra lo que devolvió la búsqueda:
 
 ```listing
-title: the retriever as a tool
+title: el retriever como herramienta
 source: capture/demos/retrieval-agent/retrieval_agent.py
 lang: python
 ---
@@ -56,16 +56,16 @@ lang: python
     agent = create_agent(model(), tools=[search], system_prompt=SYSTEM_PROMPT)
 ```
 
-Before each agent run, the script searches the store itself and prints the top four hits. That line shows the retriever alone, whatever the model then does.
+Antes de cada run del agente, el script busca en el store él mismo e imprime los cuatro hits mejores. Esa línea muestra al retriever solo, independientemente de lo que haga luego el modelo.
 
-## The recorded run
+## El run registrado
 
-The demo asks five questions. Four have an answer in one lesson file, and one, about which GPU to buy, has none. It runs once with Qwen3 4B and once with Qwen3 8B.
+La demo hace cinco preguntas. Cuatro tienen una respuesta en un archivo de lección, y una, sobre qué GPU comprar, no tiene ninguna. Corre una vez con Qwen3 4B y una vez con Qwen3 8B.
 
-The split gave 122 chunks, and embedding them took 2.2 s. For the question about Matryoshka embeddings, the first hit was the right file. Qwen3 8B searched, answered, and cited that file:
+El split dio 122 chunks, y embedearlos tomó 2.2 s. Para la pregunta sobre Matryoshka embeddings, el primer hit fue el archivo correcto. Qwen3 8B buscó, respondió y citó ese archivo:
 
 ```listing
-title: one question, Qwen3 8B
+title: una pregunta, Qwen3 8B
 source: capture/lab/retrieval-agent/run-8b.log
 lang: text
 ---
@@ -82,13 +82,13 @@ lang: text
   model calls 2, prompt tokens 1802, 10.3 s
 ```
 
-Qwen3 4B got the same top four hits, because the retriever does not depend on the chat model. It never called the tool:
+Qwen3 4B recibió los mismos cuatro hits mejores, porque el retriever no depende del modelo de chat. Nunca llamó la herramienta:
 
 ```listing
-title: the same question, Qwen3 4B
+title: la misma pregunta, Qwen3 4B
 source: capture/lab/retrieval-agent/run-4b.log
 lang: text
-note: The top four hits are cut. They are the same as in the run of Qwen3 8B.
+note: Los cuatro hits mejores están cortados. Son los mismos que en el run de Qwen3 8B.
 ---
 == matryoshka: How much storage does Matryoshka truncation from 1536 to 256 dimensions save, and what does it cost in accuracy?
 …
@@ -98,28 +98,28 @@ note: The top four hits are cut. They are the same as in the run of Qwen3 8B.
   model calls 1, prompt tokens 291, 0.9 s
 ```
 
-## What the run shows
+## Lo que muestra el run
 
-**We measured** one run of each model on the Mac, Apple M1 Max, 10 cores, 64 GiB, with Ollama 0.31.1 and five questions per model.
+**Medimos** un run de cada modelo en el Mac, Apple M1 Max, 10 cores, 64 GiB, con Ollama 0.31.1 y cinco preguntas por modelo.
 
-| Question | Top hit is the right file | Qwen3 4B | Qwen3 8B |
+| Pregunta | El top hit es el archivo correcto | Qwen3 4B | Qwen3 8B |
 |---|---|---|---|
-| a field with no reducer | yes | no search, said not covered | no search, said not covered |
-| Matryoshka truncation | yes | no search, said not covered | searched, cited the right file |
-| reliability decay | yes | no search, said not covered | searched, cited the right file |
-| the key of a checkpoint | yes | no search, said not covered | searched, cited the right file |
-| which GPU to buy | not in the corpus | said not covered | said not covered |
+| un campo con un reducer | sí | sin búsqueda, dijo que no está cubierto | sin búsqueda, dijo que no está cubierto |
+| Matryoshka truncation | sí | sin búsqueda, dijo que no está cubierto | buscó, citó el archivo correcto |
+| reliability decay | sí | sin búsqueda, dijo que no está cubierto | buscó, citó el archivo correcto |
+| la clave de un checkpoint | sí | sin búsqueda, dijo que no está cubierto | buscó, citó el archivo correcto |
+| qué GPU comprar | no está en el corpus | dijo que no está cubierto | dijo que no está cubierto |
 
-The retriever put the right file first for all four questions that the corpus answers. The failures are all model results. Qwen3 4B answered every question from its own reading of the prompt and never called `search_lessons`. Qwen3 8B skipped the search once, on the reducer question. Every citation that either model wrote was a file that a search had returned in that run.
+El retriever puso el archivo correcto primero en las cuatro preguntas que el corpus responde. Los fallos son todos resultados del modelo. Qwen3 4B respondió cada pregunta desde su propia lectura del prompt y nunca llamó `search_lessons`. Qwen3 8B se saltó la búsqueda una vez, en la pregunta del reducer. Cada cita que escribió cualquiera de los dos modelos fue un archivo que una búsqueda había devuelto en ese run.
 
-So when an answer says the documents do not cover a question, check the trace for a tool call before you tune the retriever. A run with no search is a model problem. A run with a search and the wrong passages is a retriever problem.
+Así que cuando una respuesta dice que los documentos no cubren una pregunta, comprueba la traza en busca de una llamada a herramienta antes de afinar el retriever. Un run sin búsqueda es un problema del modelo. Un run con búsqueda y los pasajes incorrectos es un problema del retriever.
 
 ```takeaways
-- Put the source path into the text of each passage, because the model sees only that text.
-- Keep the documents as the artifact, and check each citation against them.
-- Log the top hits of the retriever beside each answer, so you can test it alone.
-- Check for a tool call before you tune chunks or embeddings.
-- Add the task prefixes that your embedding model expects.
+- Pon la path del archivo en el texto de cada pasaje, porque el modelo solo ve ese texto.
+- Conserva los documentos como el artifact, y comprueba cada cita contra ellos.
+- Registra los top hits del retriever al lado de cada respuesta, para poder probarlo solo.
+- Busca una llamada a herramienta antes de afinar chunks o embeddings.
+- Agrega los prefijos de tarea que espera tu modelo de embeddings.
 ```
 
 Sources: capture/demos/retrieval-agent/retrieval_agent.py, capture/demos/retrieval-agent/run.sh, capture/demos/retrieval-agent/README.md; capture/lab/retrieval-agent/run-4b.log, capture/lab/retrieval-agent/run-8b.log, capture/lab/retrieval-agent/run-4b.jsonl, capture/lab/retrieval-agent/run-8b.jsonl, capture/lab/retrieval-agent/corpus.txt, capture/lab/summary/demos-mac.json; libs/core/langchain_core/tools/retriever.py at langchain-core 1.8.0; langchain_ollama/embeddings.py at langchain-ollama 1.1.0.

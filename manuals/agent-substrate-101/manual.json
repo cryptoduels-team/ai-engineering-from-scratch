@@ -1,9 +1,9 @@
 {
   "id": "agent-substrate-101",
   "title": "Agent Substrate 101",
-  "subtitle": "Install, run, connect, and debug stateful agent actors on Kubernetes, with a measured answer for each decision",
-  "summary": "How to install Agent Substrate, run actors that suspend and resume, control their network, connect kagent and agentgateway, and fix a cluster from the symptom. Measured on our own clusters with Agent Substrate v1.0.0.",
-  "audience": "You run agents on Kubernetes, or you plan to. You know pods, Services, and kubectl. You have not used Agent Substrate, and you want to know what it does and what it costs before you depend on it.",
+  "subtitle": "Instala, ejecuta, conecta y depura actors de agentes con estado en Kubernetes, con una respuesta medida para cada decisión",
+  "summary": "Cómo instalar Agent Substrate, ejecutar actors que se suspenden y se reanudan, controlar su red, conectar kagent y agentgateway, y arreglar un cluster desde el síntoma. Medido en nuestros propios clusters con Agent Substrate v1.0.0.",
+  "audience": "Ejecutas agentes en Kubernetes, o planeas hacerlo. Conoces pods, Services y los objetos de carga de trabajo del API de Kubernetes. Quieres darle a tus agentes identidad, memoria y permisos que sobrevivan a un reinicio.",
   "edition": "2026.11",
   "status": "ready",
   "pin": {
@@ -15,12 +15,12 @@
     "verified": "2026-11-12"
   },
   "outcomes": [
-    "Install Agent Substrate on a kind cluster from the release images, create an actor, and send it a request.",
-    "Predict how long an actor takes to resume from the memory it holds, and choose between an asynchronous and a synchronous suspend.",
-    "Size a WorkerPool, and say what a client sees when the pool is full.",
-    "Write an egress policy, inject a credential, and choose between the Envoy and the agentgateway dataplane.",
-    "Find the cause of a 500 or a 503 from its text, and bring a crashed actor back with RevertActor.",
-    "Build the parts Substrate leaves to you: an idle suspender, a stateful agent actor, a tool sandbox, and a failure drill."
+    "Instala Agent Substrate en un cluster kind desde las imágenes del release, crea un actor desde su template en Go y córrelo en el cluster",
+    "Registra el actor ante el controlador con una manifest que lleva su nombre, su skill, su cara visible y su health check",
+    "Enrola el actor con una API key cifrada en un Secret de Kubernetes y confirma el enlace en el log del controlador",
+    "Dibuja el mapa de skills del sistema y entrega trabajo con una manifest de tareas, luego lée las task receipts del actor",
+    "Escríbele a otro actor de tu sistema con una petición firmada y confirma que llegó la respuesta",
+    "Añade una skill nueva a un actor en ejecución, hale a la imagen nueva y confirma que el actor la sirve sin reiniciar el deployment"
   ],
   "palette": [
     {
@@ -129,15 +129,15 @@
   "front": "front.md",
   "plate": {
     "figure": "plate-substrate-request",
-    "title": "One request wakes one actor",
-    "caption": "On our test server, the first request to a suspended actor took 0.36 s, and the next four took 0.06 to 0.09 s. The router asked ate-api-server before each one. From capture/lab/B-lifecycle/10-trace.tsv."
+    "title": "Una petición despierta un actor",
+    "caption": "En nuestro servidor de pruebas, la primera petición a un actor suspendido tardó 0,36 s, y las cuatro siguientes 0,06 a 0,09 s. El router preguntó a ate-api-server antes de cada una. De capture/lab/B-lifecycle/10-trace.tsv."
   },
   "parts": [
     {
       "number": 1,
-      "title": "Substrate on One Page",
-      "thesis": "Substrate runs many actors on few worker pods, and it leaves the decision to suspend an actor to you.",
-      "summary": "What Substrate does and what it leaves to you, then one request from the client to a suspended actor and back.",
+      "title": "Substrate en una página",
+      "thesis": "Substrate ejecuta muchos actors en pocos worker pods, y deja en tus manos la decisión de suspender un actor.",
+      "summary": "Qué hace Substrate y qué te deja a ti, y después una petición del cliente a un actor suspendido y de vuelta.",
       "accent": "blue",
       "sections": [
         {
@@ -152,9 +152,9 @@
     },
     {
       "number": 2,
-      "title": "Start",
-      "thesis": "Install from the release images, create one actor, and prove that it answers before you change a setting.",
-      "summary": "The install with ate-setup, the kubectl ate plugin, a first actor behind the proxy, and the objects that the install created.",
+      "title": "Empieza",
+      "thesis": "Instala desde las imágenes del release, crea un actor, y demuestra que responde antes de cambiar una configuración.",
+      "summary": "Qué hace Substrate y qué te deja a ti, y después una petición del cliente a un actor suspendido y de vuelta.",
       "accent": "green",
       "sections": [
         {
@@ -178,8 +178,8 @@
     {
       "number": 3,
       "title": "Actors",
-      "thesis": "An actor is a snapshot that runs for a while, so its speed and its safety both depend on where that snapshot is.",
-      "summary": "The ActorTemplate and its golden snapshot, the seven states, suspend and resume with their measured cost, snapshot fidelity, CRASHED and RevertActor, and atespaces.",
+      "thesis": "Un actor es un snapshot que corre por un tiempo, así que su velocidad y su seguridad dependen de dónde esté ese snapshot.",
+      "summary": "El ciclo de vida del actor: crear desde un template, suspender, restaurar y eliminar; y dónde vive el estado de cada uno.",
       "accent": "amber",
       "sections": [
         {
@@ -210,9 +210,9 @@
     },
     {
       "number": 4,
-      "title": "Workers and Capacity",
-      "thesis": "A WorkerPool decides how many actors run at one time, and a full pool answers with a 503 after five seconds.",
-      "summary": "The WorkerPool, the gVisor and microVM sandbox classes, placement, request parking, and how to size a pool.",
+      "title": "Workers y capacidad",
+      "thesis": "Un WorkerPool decide cuántos actors se ejecutan a la vez, y un pool lleno responde con un 503 a los cinco segundos.",
+      "summary": "Cómo dimensionar el pool, dónde se estaciona una petición (request parking) y qué se ve cuando el pool está saturado.",
       "accent": "violet",
       "sections": [
         {
@@ -239,9 +239,9 @@
     },
     {
       "number": 5,
-      "title": "Identity and Access",
-      "thesis": "Every caller and every actor has an identity, and the default install lets all clients share one.",
-      "summary": "How a client authenticates, how an access policy limits an atespace, and what an actor JWT carries.",
+      "title": "Identidad y acceso",
+      "thesis": "Cada caller y cada actor tiene una identidad, y la instalación por defecto deja que todos los clientes compartan uno.",
+      "summary": "Autenticación de clientes, políticas de acceso, JWTs de actor y cómo separar identidades sin repetir secretos.",
       "accent": "indigo",
       "sections": [
         {
@@ -260,9 +260,9 @@
     },
     {
       "number": 6,
-      "title": "Network",
-      "thesis": "An actor reaches nothing until a policy names the host, and a removed rule does not close an open connection.",
-      "summary": "The router and ingress, the egress policy and default deny, the DNS relay, TLS interception, credential injection, and the choice between Envoy and agentgateway.",
+      "title": "Red",
+      "thesis": "Un actor no alcanza nada hasta que una política nombra al host, y quitar una regla no cierra una conexión abierta.",
+      "summary": "El router y el ingress, la política de egress y el perfil de denegación por defecto, y el relay de DNS.",
       "accent": "olive",
       "sections": [
         {
@@ -293,9 +293,9 @@
     },
     {
       "number": 7,
-      "title": "Integrations",
-      "thesis": "kagent does the suspending that Substrate leaves to you, and agentgateway can carry the traffic in both directions.",
-      "summary": "kagent 1.0 on Substrate, agentgateway with Substrate, Substrate on GKE, when Substrate is the right choice, and Agent Executor.",
+      "title": "Integraciones",
+      "thesis": "kagent hace la suspensión que Substrate te deja a ti, y agentgateway puede llevar el tráfico en ambas direcciones.",
+      "summary": "Cómo integrar kagent sobre Substrate y cómo agentgateway enruta entre clientes y actors.",
       "accent": "plum",
       "sections": [
         {
@@ -322,9 +322,9 @@
     },
     {
       "number": 8,
-      "title": "Operate and Debug",
-      "thesis": "Postgres and ate-api-server are on every request path, so their health is the health of every actor.",
-      "summary": "Postgres and the object store, what fails when a dependency is down, symptoms and their fixes, the upgrade path, and the limits at v1.0.0.",
+      "title": "Operar y depurar",
+      "thesis": "Postgres y ate-api-server están en la ruta de cada petición, así que su salud es la salud de todos los actors.",
+      "summary": "Operar el sistema: TLS, inyección de credenciales, la elección del plano de datos y la depuración desde el síntoma.",
       "accent": "rose",
       "sections": [
         {
@@ -351,9 +351,9 @@
     },
     {
       "number": 9,
-      "title": "Build",
-      "thesis": "Four small programs that you can run show what you must build around Substrate: an idle suspender, a stateful agent, a tool sandbox, and a failure drill.",
-      "summary": "An idle suspender, an agent actor that keeps its conversation, a sandbox for commands you do not trust, and a drill for six failures.",
+      "title": "Construir desde una tarjeta",
+      "thesis": "Cuatro programas pequeños que puedes ejecutar muestran lo que debes construir alrededor de Substrate: un suspensor de inactividad, un agente con estado, una sandbox de herramientas y un simulacro de fallo.",
+      "summary": "Los cuatro builds del kit de construcción, cada uno con su drill y su evidencia registrada.",
       "accent": "green",
       "sections": [
         {

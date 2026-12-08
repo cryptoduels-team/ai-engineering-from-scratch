@@ -16,59 +16,59 @@ related: [tokenization-decoding/mtp-sequential-vs-parallel, tokenization-decodin
 updated: 2026-11-03
 ---
 
-You are about to pretrain a model that will later serve a large volume using speculative decoding. Three ways to get a draft are on the table: bake sequential multi-token modules into pretraining, train a hidden-state draft head after pretraining, or reuse a small model of the same family. Give the decision with its costs, and name the gate you measure before you ship the flag.
+Estás por pre-entrenar un modelo que luego servirá gran volumen usando speculative decoding. Tres caminos para conseguir un draft están sobre la mesa: hornear módulos secuenciales de multi-token en el pre-entrenamiento, entrenar un draft head de hidden-state después del pre-entrenamiento, o reusar un modelo pequeño de la misma familia. Da la decisión con sus costos, y nombra el gate que mides antes de lanzar el flag.
 
-## Short answer
+## Respuesta corta
 
-If I control pretraining and the hidden size is at least 4096, I bake in the sequential modules: about 10 percent slower training buys a denser supervision signal and a draft that accepts 80 percent or more at depth one. If the weights already exist, I train a post-hoc head on the verifier's features with about 60 to 200B tokens; it is backward compatible and reaches 0.88 to 0.92 acceptance on general chat. A same-family small model needs no training and sits around 0.55 to 0.70. Whatever I pick, the gate is measured acceptance on my own traffic mix at production concurrency, with the flag off below about 0.55 and the tail latency watched, not the mean.
+Si controlo el pre-entrenamiento y el hidden size es al menos 4096, horneo los módulos secuenciales: un entrenamiento un 10 por ciento más lento compra una señal de supervisión más densa y un draft que acepta 80 por ciento o más en profundidad uno. Si los pesos ya existen, entreno un head post-hoc sobre las features del verifier con unos 60 a 200B tokens; es retrocompatible y alcanza aceptación de 0.88 a 0.92 en chat general. Un modelo pequeño de la misma familia no necesita entrenamiento y se sienta alrededor de 0.55 a 0.70. Lo que escoga, el gate es la aceptación medida sobre mi propia mezcla de tráfico en la concurrencia de producción, con el flag apagado por debajo de ~0.55 y la latencia de cola observada, no la media.
 
-## Full answer
+## Respuesta completa
 
-### The three options
+### Las tres opciones
 
-| Option | When trained | Works with existing weights | Draft parameters | Acceptance | Extra benefit |
+| Opción | Cuándo se entrena | Funciona con pesos existentes | Parámetros del draft | Aceptación | Beneficio extra |
 |---|---|---|---|---|---|
-| Sequential modules in pretraining | during pretraining | no | one block plus a projection per depth | 0.80 and above at depth one | denser training signal |
-| Post-hoc head on verifier features | after pretraining | yes | one or two layers, trained on about 60 to 200B tokens | 0.88 to 0.92 on chat | none beyond speed |
-| Same-family small model | none | yes | a whole small model | 0.55 to 0.70 | none, and it costs memory |
+| Módulos secuenciales en pre-entrenamiento | durante el pre-entrenamiento | no | un bloque más una proyección por profundidad | 0.80 y arriba en profundidad uno | señal de entrenamiento más densa |
+| Head post-hoc sobre features del verifier | después del pre-entrenamiento | sí | una o dos capas, entrenadas con ~60 a 200B tokens | 0.88 a 0.92 en chat | ninguno más allá de la velocidad |
+| Modelo pequeño de la misma familia | ninguno | sí | un modelo pequeño completo | 0.55 a 0.70 | ninguno, y cuesta memoria |
 
-### The decision tree
+### El árbol de decisión
 
-1. **Do you own pretraining?** If yes and the model is large enough, the modules are the only option that improves the model and the serving at once; the report that introduced them measured about 1.8 times generation throughput from the draft alone. At a 1B scale the overhead hurts more than it helps.
-2. **Do the weights already exist?** Then the post-hoc head. It is a light training job compared with the verifier, and it does not touch the verifier's outputs.
-3. **No training budget at all?** The small model, as a prototype, knowing the acceptance ceiling is low and the second model takes memory.
+1. **¿Eres dueño del pre-entrenamiento?** Si sí y el modelo es lo bastante grande, los módulos son la única opción que mejora el modelo y el serving a la vez; el reporte que los introdujo midió ~1.8 veces el throughput de generación solo por el draft. A escala de 1B el overhead lastima más de lo que ayuda.
+2. **¿Los pesos ya existen?** Entonces el head post-hoc. Es un job de entrenamiento ligero comparado con el verifier, y no toca las salidas del verifier.
+3. **¿Cero presupuesto de entrenamiento?** El modelo pequeño, como prototipo, sabiendo que el techo de aceptación es bajo y que el segundo modelo toma memoria.
 
-### The gate
+### El gate
 
-Speculation is opt-in on the production engine, and the production lesson's rule is that flipping the flag without measuring acceptance on real traffic is an anti-pattern. The plan:
+La especulación es opt-in en el engine de producción, y la regla de la lección de producción es que prender el flag sin medir aceptación en tráfico real es un anti-pattern. El plan:
 
-1. Serve the target plain and record time to first token, inter-token latency and throughput at the target concurrency.
-2. Enable the draft and rerun the same benchmark.
-3. Read accepted draft tokens and proposed draft tokens per request from the engine and divide the first by the second to get acceptance.
-4. Below about 0.55 at production concurrency, disable the flag or train a domain-specific head.
-5. Confirm that the tail inter-token latency did not get worse, because a rejected draft costs a verify and a re-roll.
+1. Sirve el target simple y registra tiempo al primer token, latencia inter-token y throughput en la concurrencia objetivo.
+2. Prende el draft y vuelve a correr el mismo benchmark.
+3. Lee del engine los draft tokens aceptados y los draft tokens propuestos por solicitud y divide el primero por el segundo para obtener la aceptación.
+4. Por debajo de ~0.55 en concurrencia de producción, apaga el flag o entrena un head específico de dominio.
+5. Confirma que la latencia inter-token de cola no empeoró, porque un draft rechazado cuesta una verify y un re-roll.
 
-### Traffic mix
+### Mezcla de tráfico
 
-A head trained on general chat sits at 0.6 to 0.8 there and falls to 0.4 to 0.6 on code, medical or legal traffic. Weight the acceptance by traffic share before you decide, and measure each slice on its own; a blended number can hide a slice where speculation is net negative. The capstone's exercise asks exactly this for a 70 percent chat and 30 percent code mix with acceptances of 0.7 and 0.4.
+Un head entrenado en chat general se sienta en 0.6 a 0.8 allí y cae a 0.4 a 0.6 en tráfico médico, legal o de código. Pondera la aceptación por parte de tráfico antes de decidir, y mide cada slice por su cuenta; un número blend puede esconder un slice donde la especulación es neta negativa. El ejercicio del capstone pide exactamente esto para una mezcla de 70 por ciento chat y 30 por ciento código con aceptaciones de 0.7 y 0.4.
 
-### Operate it
+### Operarlo
 
-Acceptance drifts when the target changes version and the draft does not, so alert on it per slice, and keep a draft-free or n-gram fallback for the slices where the head stops paying.
+La aceptación deriva cuando el target cambia de versión y el draft no, así que alerta sobre ella por slice, y mantén un fallback sin draft o de n-gram para los slices donde el head deja de rendir.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** The traffic is 70 percent chat at 0.7 acceptance and 30 percent code at 0.4. How do you decide? Expected: weight by traffic share, then check each slice against the floor; code alone is below it, so route code to a plain decode or train a code head.
-- **Level 4:** The target gets a new version next quarter. What happens to each option? Expected: the baked-in modules move with the model; the post-hoc head must be retrained against the new target; the small model drifts further; alert on acceptance per version.
-- **Level 4:** What does a hidden-state head read in the current generation? Expected: features from several target layers, not only the last, which is part of why acceptance rose.
-- **Level 4:** Where does the small-model option still win? Expected: a prototype with no training budget, or a CPU deployment where the engine ships only the plain draft path.
+- **Nivel 3:** El tráfico es 70 por ciento chat con aceptación 0.7 y 30 por ciento código con 0.4. ¿Cómo decides? Esperado: pondera por parte de tráfico, luego chequea cada slice contra el piso; el código solo está bajo él, así que rutea código a decode simple o entrena un head de código.
+- **Nivel 4:** El target recibe una nueva versión el próximo trimestre. ¿Qué le pasa a cada opción? Esperado: los módulos horneados se mueven con el modelo; el head post-hoc debe reentrenarse contra el nuevo target; el modelo pequeño deriva más; alerta sobre aceptación por versión.
+- **Nivel 4:** ¿Qué lee un head de hidden-state en la generación actual? Esperado: features de varias capas del target, no solo la última, que es parte de por qué la aceptación subió.
+- **Nivel 4:** ¿Dónde sigue ganando la opción del modelo pequeño? Esperado: un prototipo sin presupuesto de entrenamiento, o un deployment en CPU donde el engine solo trae la ruta de draft simple.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Always use the latest hidden-state draft; it is strictly best." It needs training against your target and its acceptance on domain traffic can fall to 0.4; the baked-in modules give you a draft and a better model if you own pretraining.
-- "Bake the modules in later with a fine-tune." They are a pretraining choice; an existing dense model gets a post-hoc head instead.
-- "Pick by the speedup on a public benchmark." Acceptance depends on your traffic; the gate is measured on your own mix at your concurrency.
+- "Usa siempre el draft de hidden-state más reciente; es estrictamente el mejor." Necesita entrenamiento contra tu target y su aceptación en tráfico de dominio puede caer a 0.4; los módulos horneados te dan un draft y un mejor modelo si eres dueño del pre-entrenamiento.
+- "Hornea los módulos después con un fine-tune." Son una elección de pre-entrenamiento; a un modelo denso existente se le da un head post-hoc en su lugar.
+- "Escoge por el speedup en un benchmark público." La aceptación depende de tu tráfico; el gate se mide en tu propia mezcla con tu concurrencia.
 
-## Taught in
+## Enseñado en
 
-The [multi-token prediction lesson](../../../phases/10-llms-from-scratch/18-multi-token-prediction/) and the [EAGLE-3 lesson](../../../phases/10-llms-from-scratch/15-speculative-decoding-eagle3/) give the two trained options and their costs, the [production EAGLE-3 lesson](../../../phases/17-infrastructure-and-production/05-eagle3-speculative-decoding/) sets the measurement gate, and the [speculative decoding server capstone](../../../phases/19-capstone-projects/14-speculative-decoding-server/) covers drift and fallback.
+La [lección de multi-token prediction](../../../phases/10-llms-from-scratch/18-multi-token-prediction/) y la [lección de EAGLE-3](../../../phases/10-llms-from-scratch/15-speculative-decoding-eagle3/) dan las dos opciones entrenadas y sus costos, la [lección de producción de EAGLE-3](../../../phases/17-infrastructure-and-production/05-eagle3-speculative-decoding/) fija el gate de medición, y el [capstone del servidor de speculative decoding](../../../phases/19-capstone-projects/14-speculative-decoding-server/) cubre deriva y fallback.

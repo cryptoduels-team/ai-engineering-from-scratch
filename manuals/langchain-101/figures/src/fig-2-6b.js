@@ -6,7 +6,7 @@ const { load } = require('../../../_shared/chart.js');
 
 const data = load(path.join(__dirname, '../../capture/lab/internals/08-costs/breakdown.json'));
 const ROWS = ['none/async', 'memory/async', 'memory/sync', 'memory/exit', 'sqlite/async', 'sqlite/sync', 'sqlite/exit'];
-const NAME = { none: 'no saver', memory: 'InMemorySaver', sqlite: 'SqliteSaver' };
+const NAME = { none: 'sin saver', memory: 'InMemorySaver', sqlite: 'SqliteSaver' };
 const LOOP = ['prepare_next_tasks', 'apply_writes', 'loop._put_checkpoint', 'loop.put_writes'];
 const bars = ROWS.map(key => {
   const row = data.rows[key];
@@ -36,13 +36,13 @@ const RH = 34;
 
 module.exports = figure('fig-2-6b', {
   height: 400,
-  title: 'Framework time per superstep, by saver and durability mode',
-  desc: `Seven horizontal bars, one per saver and durability mode, for one create_agent run of ${data.k} tool round trips with Qwen3 4B on the x86 server guest, 22 supersteps, ${data.n} runs per row, medians. The guest was loaded, so read the share and the order of the bars, not the milliseconds. The framework time is the wall time minus the time inside the Ollama call and the tool function. Each bar gives milliseconds per superstep: ${bars.map(b => `${b.saver} ${b.mode} ${b.total.toFixed(2)}`).join(', ')}. The indigo part is the loop functions: planning, applying, building the checkpoint, and recording task writes. The grey part is the rest: node wrappers and the saver work that the loop waits for. The right column is the framework share of the wall time, ${shareLo} to ${shareHi} percent, in runs of about ${bars[0].wall.toFixed(1)} s that the model filled.`,
+  title: 'Tiempo de framework por superstep, por saver y modo de durabilidad',
+  desc: `Siete barras horizontales, una por saver y modo de durabilidad, para una run de create_agent de ${data.k} round trips de herramienta con Qwen3 4B en el guest servidor x86, 22 supersteps, ${data.n} runs por fila, medianas. El guest estaba cargado, así que lee la proporción y el orden de las barras, no los milisegundos. El tiempo de framework es el tiempo de wall menos el tiempo dentro de la llamada a Ollama y la función de herramienta. Cada barra da milisegundos por superstep: ${bars.map(b => `${b.saver} ${b.mode} ${b.total.toFixed(2)}`).join(', ')}. La parte índigo son las funciones del loop: planificar, aplicar, construir el checkpoint, y registrar las writes de task. La parte gris es el resto: los wrappers de nodo y el trabajo del saver que el loop espera. La columna derecha es la proporción de framework del wall time, ${shareLo} a ${shareHi} por ciento, en runs de unos ${bars[0].wall.toFixed(1)} s que llenó el modelo.`,
 }, f => {
-  f.kicker(20, 24, 'saver, mode');
-  f.text(X0, 24, 'framework ms per superstep', { size: 11, serif: true, hue: 'ink-soft' });
+  f.kicker(20, 24, 'saver, modo');
+  f.text(X0, 24, 'ms de framework por superstep', { size: 11, serif: true, hue: 'ink-soft' });
   f.kicker(620, 24, 'share', { anchor: 'end' });
-  f.text(620, 40, 'of wall', { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
+  f.text(620, 40, 'del wall', { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
   for (let t = 0; t <= MAXV; t += 2) {
     f.rule(X(t), Y0 - 14, X(t), Y0 + ROWS.length * RH - 10, { hue: 'ink-mute', opacity: 0.25 });
     f.text(X(t), Y0 + ROWS.length * RH + 6, `${t} ms`, { size: 11, anchor: 'middle', hue: 'ink-soft' });
@@ -60,8 +60,8 @@ module.exports = figure('fig-2-6b', {
   f.beat(0);
   const ky = Y0 + ROWS.length * RH + 40;
   f.rect(20, ky - 11, 22, 14, { hue: 'indigo' });
-  f.text(48, ky, 'loop: plan, apply, checkpoint, task writes', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(48, ky, 'loop: planificar, aplicar, checkpoint, writes de task', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(20, ky + 11, 22, 14, { hue: 'grey' });
-  f.text(48, ky + 22, 'rest: node wrappers, saver waits on the loop', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, ky + 50, `the model filled the other ${(100 - shareHi).toFixed(2)} percent or more of each ${bars[0].wall.toFixed(1)} s run`, { size: 11, hue: 'plum' });
+  f.text(48, ky + 22, 'resto: wrappers de nodo, esperas del saver al loop', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, ky + 50, `el modelo llenó el otro ${(100 - shareHi).toFixed(2)} por ciento o más de cada run de ${bars[0].wall.toFixed(1)} s`, { size: 11, hue: 'plum' });
 });

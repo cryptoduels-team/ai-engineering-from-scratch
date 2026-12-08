@@ -1,87 +1,87 @@
-# Task, TaskStatus, and TaskState
+# Task, TaskStatus y TaskState
 
-> A `Task` carries one `TaskStatus`, whose `state` is one of nine `TaskState` values, and the specification names those values without a table of the transitions between them.
+> Un `Task` lleva un `TaskStatus`, cuyo `state` es uno de nueve valores `TaskState`, y la especificación nombra esos valores sin una tabla de las transiciones entre ellos.
 
-Your planner holds three tasks at once: the tests on `test-runner`, the review on `code-reviewer`, and the deploy on `deployer`. Each is a `Task` with a `status`, and the planner's next action turns on `status.state`: wait, act, or stop.
+Tu planner tiene tres tareas a la vez: las pruebas en `test-runner`, la revisión en `code-reviewer` y el deploy en `deployer`. Cada una es un `Task` con un `status`, y la siguiente acción del planner depende de `status.state`: esperar, actuar o parar.
 
-When you finish this section, you can read every field of a `Task`, classify every `TaskState` value, and say which transitions the specification defines.
+Al terminar esta sección puedes leer cada campo de un `Task`, clasificar cada valor `TaskState` y decir qué transiciones define la especificación.
 
 ## Task
 
-**Task:** the basic unit of work in A2A, with a unique id {{spec §2.2}}. The proto gives `Task` six fields and marks `id` and `status` REQUIRED {{proto Task}}. The server creates the `id` {{proto Task}}, and a client cannot supply one {{spec §3.4.2}}.
+**Task:** la unidad básica de trabajo en A2A, con un id único {{spec §2.2}}. El proto da a `Task` seis campos y marca `id` y `status` como REQUIRED {{proto Task}}. El servidor crea el `id` {{proto Task}}, y un cliente no puede suministrar uno {{spec §3.4.2}}.
 
-The optional fields are `contextId`, `artifacts`, `history`, and `metadata` {{proto Task}}. [contextId](#s-context-id), [Artifact and chunks](#s-artifact-and-chunks), and [GetTask and ListTasks](#s-get-task-and-list-tasks) cover the first three in turn. [Figure](#fig-task-object-model) lays out task `3d8f7801` from the blocking run.
+Los campos opcionales son `contextId`, `artifacts`, `history` y `metadata` {{proto Task}}. [contextId](#s-context-id), [Artifact y chunks](#s-artifact-and-chunks) y [GetTask y ListTasks](#s-get-task-and-list-tasks) cubren los tres primeros por turnos. [La figura](#fig-task-object-model) despliega la tarea `3d8f7801` de la ejecución bloqueante.
 
 ```figure
 id: fig-task-object-model
 kind: structure
-title: the object model of one task
-claim: A task carries its own id, its context, one current status, its artifacts, and its history, and every message and artifact inside it is made of parts.
-caption: Read the task table from the top, in the order the blocking run filled it. The boxes on the right expand its last two rows, and the chips below show the four kinds of part. Values come from the blocking-task capture, ids shortened to 8 characters. The raw and url examples come from the input-required and error captures.
+title: el modelo de objetos de una tarea
+claim: Una tarea lleva su propio id, su contexto, un status actual, sus artifacts y su historial, y cada mensaje y artifact dentro de ella está hecho de parts.
+caption: Lee la tabla de la tarea de arriba, en el orden en que la llenó la ejecución bloqueante. Las cajas de la derecha expanden sus últimas dos filas, y las fichas de abajo muestran los cuatro tipos de part. Los valores provienen de la captura blocking-task, ids acortados a 8 caracteres. Los ejemplos raw y url provienen de las capturas input-required y de errores.
 ```
 
 ## TaskStatus
 
-**TaskStatus:** the current status of a task, with `state` REQUIRED and `message` and `timestamp` optional {{proto TaskStatus}}. The message belongs to the status {{proto TaskStatus}}, and the timestamp is the ISO 8601 time when the status was recorded {{proto TaskStatus}}.
+**TaskStatus:** el status actual de una tarea, con `state` REQUIRED y `message` y `timestamp` opcionales {{proto TaskStatus}}. El mensaje pertenece al status {{proto TaskStatus}}, y el timestamp es la hora ISO 8601 en la que se registró el status {{proto TaskStatus}}.
 
-A task has one status at a time, and the previous status message can move into `history`, as `06-input-required.http` shows.
+Una tarea tiene un status a la vez, y el mensaje de status anterior puede pasar a `history`, como muestra `06-input-required.http`.
 
 ## TaskState
 
-The enum `TaskState` has nine values, numbered 0 to 8 {{proto TaskState}}. In JSON, a state travels as its name {{spec §5.5}}.
+El enum `TaskState` tiene nueve valores, numerados del 0 al 8 {{proto TaskState}}. En JSON, un estado viaja como su nombre {{spec §5.5}}.
 
-**Terminal state:** a state that ends the task for good. The proto marks four values as terminal {{proto TaskState}}.
+**Estado terminal:** un estado que termina la tarea para siempre. El proto marca cuatro valores como terminales {{proto TaskState}}.
 
-**Interrupted state:** a state in which the task waits for something from outside the agent. The proto marks two values as interrupted {{proto TaskState}}.
+**Estado interrumpido:** un estado en el que la tarea espera algo de fuera del agente. El proto marca dos valores como interrumpidos {{proto TaskState}}.
 
-**Active state:** this manual's name for `TASK_STATE_SUBMITTED` and `TASK_STATE_WORKING`, which the proto puts in neither group.
+**Estado activo:** el nombre que usa este manual para `TASK_STATE_SUBMITTED` y `TASK_STATE_WORKING`, que el proto no pone en ningún grupo.
 
-| Value | Number | Class | In the kit |
+| Valor | Número | Clase | En el kit |
 |---|---|---|---|
-| `TASK_STATE_UNSPECIFIED` | 0 | none | never sent |
-| `TASK_STATE_SUBMITTED` | 1 | active | every new task, `04-polling.http` |
-| `TASK_STATE_WORKING` | 2 | active | the suite runs, `05-streaming.http` |
-| `TASK_STATE_COMPLETED` | 3 | terminal | the tests end, `03-blocking-task.http` |
+| `TASK_STATE_UNSPECIFIED` | 0 | ninguna | nunca se envía |
+| `TASK_STATE_SUBMITTED` | 1 | activo | toda tarea nueva, `04-polling.http` |
+| `TASK_STATE_WORKING` | 2 | activo | la suite corre, `05-streaming.http` |
+| `TASK_STATE_COMPLETED` | 3 | terminal | terminan las pruebas, `03-blocking-task.http` |
 | `TASK_STATE_FAILED` | 4 | terminal | commit `deadbee`, `09-failed.http` |
-| `TASK_STATE_CANCELED` | 5 | terminal | after `CancelTask`, `10-cancel.http` |
-| `TASK_STATE_INPUT_REQUIRED` | 6 | interrupted | the base branch question, `06-input-required.http` |
-| `TASK_STATE_REJECTED` | 7 | terminal | a production deploy, `08-rejected.http` |
-| `TASK_STATE_AUTH_REQUIRED` | 8 | interrupted | waiting for an operator, `07-auth-required.http` |
+| `TASK_STATE_CANCELED` | 5 | terminal | tras `CancelTask`, `10-cancel.http` |
+| `TASK_STATE_INPUT_REQUIRED` | 6 | interrumpido | la pregunta de la rama base, `06-input-required.http` |
+| `TASK_STATE_REJECTED` | 7 | terminal | un deploy a producción, `08-rejected.http` |
+| `TASK_STATE_AUTH_REQUIRED` | 8 | interrumpido | esperando a un operador, `07-auth-required.http` |
 
-`TASK_STATE_UNSPECIFIED` is the proto3 zero value, for a task whose state is unknown {{proto TaskState}}. The kit never sends it, so treat it and any unknown name as an error.
+`TASK_STATE_UNSPECIFIED` es el valor cero de proto3, para una tarea cuyo estado se desconoce {{proto TaskState}}. El kit nunca lo envía, así que trátalo igual que cualquier nombre desconocido: como un error.
 
-A client needs both named sets, because a blocking `SendMessage` returns at a terminal or an interrupted state {{spec §3.2.2}}, as [SendMessage](#s-send-message) shows.
+Un cliente necesita ambos conjuntos con nombre, porque un `SendMessage` bloqueante devuelve en un estado terminal o interrumpido {{spec §3.2.2}}, como muestra [SendMessage](#s-send-message).
 
-## The transitions the specification allows
+## Las transiciones que permite la especificación
 
-The specification says that tasks move through a defined lifecycle {{spec §2.2}}, yet neither its prose nor the proto has a transition table. What it says about transitions fits in four rules:
+La especificación dice que las tareas pasan por un ciclo de vida definido {{spec §2.2}}, pero ni su prosa ni el proto tienen una tabla de transiciones. Lo que dice sobre transiciones cabe en cuatro reglas:
 
-- Input: an agent can ask for more input during the work by moving a task to the `input-required` state {{spec §3.4.3}}. That is the 0.3 name of `TASK_STATE_INPUT_REQUIRED` ([conflict D37](#s-ref-sources)).
-- Authorization: an agent "MUST transition the TaskState to `TASK_STATE_AUTH_REQUIRED`" to ask for it, and can resume without a client message {{spec §7.6.1}}.
-- Rejection: an agent can reject a task when it creates it or later {{proto TaskState}}.
-- Finality: a terminal task refuses messages {{spec §3.1.1}}, cancellation {{spec §3.1.5}}, and subscription {{spec §3.1.6}}.
+- Entrada: un agente puede pedir más entrada durante el trabajo moviendo una tarea al estado `input-required` {{spec §3.4.3}}. Ese es el nombre 0.3 de `TASK_STATE_INPUT_REQUIRED` ([conflicto D37](#s-ref-sources)).
+- Autorización: un agente "MUST transition the TaskState to `TASK_STATE_AUTH_REQUIRED`" para pedirla, y puede reanudar sin un mensaje del cliente {{spec §7.6.1}}.
+- Rechazo: un agente puede rechazar una tarea cuando la crea o después {{proto TaskState}}.
+- Finalidad: una tarea terminal rechaza mensajes {{spec §3.1.1}}, cancelaciones {{spec §3.1.5}} y suscripciones {{spec §3.1.6}}.
 
-The migration guide says that 1.0 made the state transitions for cancellation clearer {{docs whats-new-v1}}, and the specification lists none ([conflict D38](#s-ref-sources)). The extensions guide lists extensions that add new states or transitions {{docs extensions}}. It also says that extensions should use the existing enum values {{docs extensions}} ([conflict D29](#s-ref-sources)). Expect only the nine values.
+La guía de migración dice que 1.0 aclaró las transiciones de estado para la cancelación {{docs whats-new-v1}}, y la especificación no lista ninguna ([conflicto D38](#s-ref-sources)). La guía de extensiones lista extensiones que añaden estados o transiciones nuevas {{docs extensions}}. También dice que las extensiones deberían usar los valores de enum existentes {{docs extensions}} ([conflicto D29](#s-ref-sources)). Espera solo los nueve valores.
 
-With no table in the protocol, an agent's transitions are whatever its code emits. [Figure](#fig-task-states) collects every transition the kit's agents make.
+Sin tabla en el protocolo, las transiciones de un agente son las que emita su código. [La figura](#fig-task-states) reúne todas las transiciones que hacen los agentes del kit.
 
 ```figure
 id: fig-task-states
 kind: state
-title: the nine task states and the transitions the kit makes
-claim: The kit's captures show nine transitions between task states, and none of them leaves a double-bordered terminal state.
-caption: Boxes are TaskState values with the TASK_STATE_ prefix dropped. Dashed arrows are the transitions the kit's agents make, in capture order, labelled with the capture that shows each one. Read them as one implementation's behavior, never as the protocol's rules. Blocking captures return only the final state, so their earlier transitions come from the history they return and from the kit's agent code.
+title: los nueve estados de tarea y las transiciones que hace el kit
+claim: Las capturas del kit muestran nueve transiciones entre estados de tarea, y ninguna deja un estado terminal de borde doble.
+caption: Las cajas son valores TaskState sin el prefijo TASK_STATE_. Las flechas discontinuas son las transiciones que hacen los agentes del kit, en orden de captura, etiquetadas con la captura que muestra cada una. Léelas como el comportamiento de una implementación, nunca como las reglas del protocolo. Las capturas bloqueantes devuelven solo el estado final, así que sus transiciones anteriores provienen del historial que devuelven y del código de agente del kit.
 ```
 
-The deployer leaves `TASK_STATE_AUTH_REQUIRED` with no message from the client, as the specification allows {{spec §7.6.1}}, and rejects straight from `TASK_STATE_SUBMITTED`. The reference SDK enforces no table either {{sdk src/a2a/server/agent_execution/active_task.py}}, so accept any transition out of a state that is not terminal.
+El deployer sale de `TASK_STATE_AUTH_REQUIRED` sin ningún mensaje del cliente, como permite la especificación {{spec §7.6.1}}, y rechaza directo desde `TASK_STATE_SUBMITTED`. El SDK de referencia tampoco aplica ninguna tabla {{sdk src/a2a/server/agent_execution/active_task.py}}, así que acepta cualquier transición fuera de un estado que no sea terminal.
 
-A terminal task refuses a message on its `taskId` and `SubscribeToTask` with `UnsupportedOperationError`, and `CancelTask` with `TaskNotCancelableError` {{spec §3.1.1}} {{spec §3.1.5}} {{spec §3.1.6}}. [CancelTask and terminal states](#s-cancel-task-and-terminal-states) covers the four endings, and [the state table](#s-ref-task-states) lists the client's next step for each value.
+Una tarea terminal rechaza un mensaje en su `taskId` y `SubscribeToTask` con `UnsupportedOperationError`, y `CancelTask` con `TaskNotCancelableError` {{spec §3.1.1}} {{spec §3.1.5}} {{spec §3.1.6}}. [CancelTask y estados terminales](#s-cancel-task-and-terminal-states) cubre los cuatro finales, y [la tabla de estados](#s-ref-task-states) lista el siguiente paso del cliente para cada valor.
 
 ```takeaways
-- Hard-code the two sets: terminal is `COMPLETED`, `FAILED`, `CANCELED`, `REJECTED`, and interrupted is `INPUT_REQUIRED`, `AUTH_REQUIRED`, each with the `TASK_STATE_` prefix.
-- Compare states by name, and treat `TASK_STATE_UNSPECIFIED` or an unknown name as an error.
-- Accept any transition out of a state that is not terminal, including a rejection straight after creation.
-- Check the state before you message, cancel, or subscribe, because all three fail on a terminal task.
+- Fija los dos conjuntos a mano: terminal es `COMPLETED`, `FAILED`, `CANCELED` y `REJECTED`, e interrumpido es `INPUT_REQUIRED` y `AUTH_REQUIRED`, cada uno con el prefijo `TASK_STATE_`.
+- Compara estados por nombre, y trata `TASK_STATE_UNSPECIFIED` o un nombre desconocido como un error.
+- Acepta cualquier transición fuera de un estado que no sea terminal, incluido un rechazo justo después de la creación.
+- Revisa el estado antes de enviar un mensaje, cancelar o suscribirte, porque las tres fallan en una tarea terminal.
 ```
 
 Sources: spec §2.2, §3.1.1, §3.1.5, §3.1.6, §3.2.2, §3.4.2, §3.4.3, §5.5, §7.6.1 (research/sources/specification.md); proto Task, TaskStatus, TaskState (research/sources/a2a.proto); docs docs/topics/extensions.md and docs/whats-new-v1.md at v1.0.1; sdk src/a2a/server/agent_execution/active_task.py at a2a-python 1.2.2; capture/out/03-blocking-task.http, 04-polling.http, 05-streaming.http, 06-input-required.http, 07-auth-required.http, 08-rejected.http, 09-failed.http, 10-cancel.http, 11-errors.http; capture/agents.py

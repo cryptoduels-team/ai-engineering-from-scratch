@@ -1,38 +1,38 @@
-Attention does not see the order of the tokens. The original transformer adds a fixed table of sines and cosines to the token embeddings. Each row of the table is the code of one position, and each pair of columns turns at its own frequency.
+La atención no ve el orden de los tokens. El transformer original añade una tabla fija de senos y cosenos a los embeddings de token. Cada fila de la tabla es el código de una posición, y cada par de columnas gira a su propia frecuencia.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `sinusoidal_pe(max_len, d_model, base=10000.0)` returns the table of shape `(max_len, d_model)`.
-2. `add_positional_encoding(x, base=10000.0)` returns `x` plus the table for its sequence length.
+1. `sinusoidal_pe(max_len, d_model, base=10000.0)` devuelve la tabla de forma `(max_len, d_model)`.
+2. `add_positional_encoding(x, base=10000.0)` devuelve `x` más la tabla para su longitud de secuencia.
 
-For position $p = 0, 1, \dots, \text{max\_len} - 1$ and pair $i = 0, 1, \dots, \lfloor d/2 \rfloor - 1$, with $d$ = `d_model`:
+Para la posición $p = 0, 1, \dots, \text{max\_len} - 1` y el par $i = 0, 1, \dots, \lfloor d/2 \rfloor - 1`, con $d` = `d_model`:
 
 $$PE[p, 2i] = \sin\left(p / \text{base}^{2i/d}\right), \qquad PE[p, 2i+1] = \cos\left(p / \text{base}^{2i/d}\right)$$
 
-The sin and the cos of one pair are in adjacent columns. When `d_model` is odd, the last column has no pair. It stays 0. The exponent still divides by `d_model`.
+El seno y el coseno de un par están en columnas adyacentes. Cuando `d_model` es impar, la last column has no pair. It stays 0. The exponent still divides by `d_model`.
 
-`add_positional_encoding` adds row `t` of the table to the vector of token `t`. The tokens are on the second to last axis of `x`. Every leading axis gets the same table.
+`add_positional_encoding` añade la fila `t` de la tabla al vector del token `t`. Los tokens están en el penúltimo eje de `x`. Cada eje inicial recibe la misma tabla.
 
 ## Input and output
 
 | Name | Type | Shape | Meaning |
 |---|---|---|---|
-| `max_len` | int | | the number of positions |
-| `d_model` | int | | the number of columns |
-| `base` | float | | the base of the frequencies |
-| `x` | float array | `(..., T, d_model)` | the embeddings of `T` tokens, with zero or more leading batch axes |
+| `max_len` | int | | el número de posiciones |
+| `d_model` | int | | el número de columnas |
+| `base` | float | | la base de las frecuencias |
+| `x` | array float | `(..., T, d_model)` | los embeddings de `T` tokens, con cero o más ejes de lote iniciales |
 
-- `sinusoidal_pe` returns a float array of shape `(max_len, d_model)`.
-- `add_positional_encoding` returns a new float array with the shape of `x`.
+- `sinusoidal_pe` devuelve un array float de forma `(max_len, d_model)`.
+- `add_positional_encoding` devuelve un array float nuevo con la forma de `x`.
 
 ## Constraints
 
 - `1 <= max_len <= 8192` and `1 <= d_model <= 1024`.
 - Positions start at 0.
-- Do not change the input arrays.
-- Use numpy only.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
 ## Examples
 

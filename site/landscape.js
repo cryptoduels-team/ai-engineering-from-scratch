@@ -3,6 +3,18 @@
 
   var data = window.LANDSCAPE || { categories: [], entries: [], repo: '' };
   var rules = window.LandscapeRules;
+  var ES = window.LANDSCAPE_ES || null;
+  var langEs = false;
+  try {
+    langEs = (localStorage.getItem('aifs-lang') === 'es' || document.documentElement.lang === 'es');
+  } catch (error) { langEs = false; }
+  function t(en) {
+    if (langEs && ES && ES[en] !== undefined) return ES[en];
+    return en;
+  }
+  function tEntry(entry, field) {
+    return t(entry[field]);
+  }
   var state = { query: '', license: 'all', category: 'all', view: 'grid' };
 
   function el(tag, className, text) {
@@ -18,7 +30,15 @@
     if (state.category !== 'all' && entry.categories.indexOf(state.category) === -1) return false;
     if (!state.query) return true;
     var haystack = (entry.name + ' ' + entry.description + ' ' + (entry.x || '')).toLowerCase();
-    return haystack.indexOf(state.query) !== -1;
+    var found = haystack.indexOf(state.query) !== -1;
+    if (!found && langEs && ES) {
+      // Bilingual search: match the Spanish translation of name/description too.
+      var esName = ES[entry.name], esDescription = ES[entry.description];
+      if ((esName || esDescription)) {
+        found = ((esName || entry.name) + ' ' + (esDescription || entry.description)).toLowerCase().indexOf(state.query) !== -1;
+      }
+    }
+    return found;
   }
 
   function categoryById(id) {
@@ -26,7 +46,7 @@
   }
 
   function licenseBadge(entry) {
-    return el('span', entry.open_source ? 'ls-badge ls-badge-open' : 'ls-badge', entry.open_source ? 'Open source' : 'Closed source');
+    return el('span', entry.open_source ? 'ls-badge ls-badge-open' : 'ls-badge', entry.open_source ? t('Open source') : t('Closed source'));
   }
 
   function logoImage(entry) {
@@ -49,7 +69,7 @@
     link.href = entry.url;
     link.target = '_blank';
     link.rel = 'nofollow noopener';
-    link.title = entry.name + ': ' + entry.description;
+    link.title = t(entry.name) + ': ' + t(entry.description);
 
     var plate = el('span', 'ls-plate');
     if (entry.logo) {
@@ -66,13 +86,13 @@
     link.appendChild(plate);
 
     var body = el('span', 'ls-tile-body');
-    body.appendChild(el('span', 'ls-name', entry.name));
-    body.appendChild(el('span', 'ls-description', entry.description));
+    body.appendChild(el('span', 'ls-name', t(entry.name)));
+    body.appendChild(el('span', 'ls-description', t(entry.description)));
     var meta = el('span', 'ls-meta');
     meta.appendChild(licenseBadge(entry));
     if (entry.x) meta.appendChild(el('span', 'ls-handle', '@' + entry.x));
     body.appendChild(meta);
-    if (entry.sponsor) link.appendChild(el('span', 'ls-sponsor-tag', 'Sponsor'));
+    if (entry.sponsor) link.appendChild(el('span', 'ls-sponsor-tag', t('Sponsor')));
     link.appendChild(body);
     return link;
   }
@@ -158,7 +178,7 @@
         var wrap = el('section', 'ls-groupwrap');
         wrap.id = 'group-' + rules.slugify(category.group);
         var rail = el('div', 'ls-rail');
-        var label = el('h2', 'ls-group', category.group);
+        var label = el('h2', 'ls-group', t(category.group));
         rail.appendChild(label);
         wrap.appendChild(rail);
         row = el('div', 'ls-row-wrap');
@@ -176,21 +196,21 @@
       section.style.setProperty('--ls-weight', String(Math.min(Math.max(visible.length + pinnedCount * 3, 3), 26)));
       var head = el('div', 'ls-category-head');
       var title = el('h3');
-      title.title = category.name + ': ' + category.summary;
-      title.appendChild(el('span', 'ls-category-name', category.name));
+      title.title = t(category.name) + ': ' + t(category.summary);
+      title.appendChild(el('span', 'ls-category-name', t(category.name)));
       head.appendChild(title);
       head.appendChild(el('span', 'ls-category-count', String(visible.length)));
-      var learn = el('a', 'ls-learn', 'Learn');
-      learn.title = 'Lessons that teach how this kind of tool works';
+      var learn = el('a', 'ls-learn', t('Learn'));
+      learn.title = t('Lessons that teach how this kind of tool works');
       learn.href = category.learn;
       head.appendChild(learn);
       section.appendChild(head);
-      section.appendChild(el('p', 'ls-category-summary', category.summary));
+      section.appendChild(el('p', 'ls-category-summary', t(category.summary)));
 
       var tiles = el('div', 'ls-tiles');
       visible.forEach(function (entry) { tiles.appendChild(tile(entry)); });
       if (!all.length) {
-        var empty = el('a', 'ls-empty', 'No tools listed yet. Add the first one.');
+        var empty = el('a', 'ls-empty', t('No tools listed yet. Add the first one.'));
         empty.href = '#add';
         empty.addEventListener('click', function () { selectFormCategory(category.id); });
         tiles.appendChild(empty);
@@ -200,9 +220,9 @@
     });
 
     if (!shown && filtering) {
-      grid.appendChild(el('p', 'ls-no-results', 'No tools match these filters.'));
+      grid.appendChild(el('p', 'ls-no-results', t('No tools match these filters.')));
     }
-    if (count) count.textContent = data.entries.filter(matches).length + ' of ' + data.entries.length + ' tools';
+    if (count) count.textContent = data.entries.filter(matches).length + ' de ' + data.entries.length + ' herramientas';
     watchLogos(Array.prototype.slice.call(grid.querySelectorAll('.ls-category')));
   }
 
@@ -212,8 +232,8 @@
     chips.textContent = '';
     var select = el('select', 'ls-select');
     select.id = 'landscapeCategory';
-    select.setAttribute('aria-label', 'Category');
-    var every = el('option', '', 'All ' + data.categories.length + ' categories');
+    select.setAttribute('aria-label', t('Category'));
+    var every = el('option', '', data.categories.length === 1 ? t('All 1 category') : t('All') + ' ' + data.categories.length + (langEs ? ' categorías' : ' categories'));
     every.value = 'all';
     select.appendChild(every);
     var groups = {};
@@ -223,7 +243,7 @@
         groups[category.group].label = category.group;
         select.appendChild(groups[category.group]);
       }
-      var option = el('option', '', category.name);
+      var option = el('option', '', t(category.name));
       option.value = category.id;
       groups[category.group].appendChild(option);
     });
@@ -309,18 +329,18 @@
     } else {
       logo.textContent = entry.name.slice(0, 1).toUpperCase();
     }
-    document.getElementById('detailName').textContent = entry.name;
-    document.getElementById('detailDescription').textContent = entry.description;
+    document.getElementById('detailName').textContent = t(entry.name);
+    document.getElementById('detailDescription').textContent = t(entry.description);
     var badges = document.getElementById('detailBadges');
     badges.textContent = '';
     badges.appendChild(licenseBadge(entry));
-    if (entry.sponsor) badges.appendChild(el('span', 'ls-badge ls-badge-sponsor', 'Sponsor'));
+    if (entry.sponsor) badges.appendChild(el('span', 'ls-badge ls-badge-sponsor', t('Sponsor')));
     var list = document.getElementById('detailList');
     list.textContent = '';
     var categoryLinks = el('span', 'ls-detail-cats');
     entry.categories.forEach(function (id) {
       var item = categoryById(id);
-      var categoryLink = el('a', '', item.name);
+      var categoryLink = el('a', '', t(item.name));
       categoryLink.href = '#category-' + item.id;
       categoryLink.addEventListener('click', function (event) {
         dialog.close();
@@ -330,14 +350,14 @@
       });
       categoryLinks.appendChild(categoryLink);
     });
-    list.appendChild(detailRow(entry.categories.length > 1 ? 'Categories' : 'Category', categoryLinks));
-    list.appendChild(detailRow('Group', document.createTextNode(category.group)));
-    list.appendChild(detailRow('Website', outLink(entry.url, entry.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''))));
-    if (entry.repo) list.appendChild(detailRow('Source', outLink(entry.repo, entry.repo.replace(/^https:\/\//, ''))));
+    list.appendChild(detailRow(entry.categories.length > 1 ? t('Categories') : t('Category'), categoryLinks));
+    list.appendChild(detailRow(t('Group'), document.createTextNode(t(category.group))));
+    list.appendChild(detailRow(t('Website'), outLink(entry.url, entry.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''))));
+    if (entry.repo) list.appendChild(detailRow(t('Source'), outLink(entry.repo, entry.repo.replace(/^https:\/\//, ''))));
     if (entry.x) list.appendChild(detailRow('X', outLink('https://x.com/' + entry.x, '@' + entry.x)));
-    var learn = el('a', '', 'Lessons for this category');
+    var learn = el('a', '', t('Lessons for this category'));
     learn.href = category.learn;
-    list.appendChild(detailRow('Learn', learn));
+    list.appendChild(detailRow(t('Learn'), learn));
     var visit = document.getElementById('detailVisit');
     visit.href = entry.url;
     var edit = document.getElementById('detailEdit');
@@ -414,7 +434,7 @@
     };
   }
 
-  var FORM_LABELS = { name: 'Tool name', url: 'Website', category: 'Category', description: 'Description', repo: 'Source repository', logo_url: 'Link to your logo', x: 'X account' };
+  var FORM_LABELS = { name: t('Tool name'), url: t('Website'), category: t('Category'), description: t('Description'), repo: t('Source repository'), logo_url: t('Link to your logo'), x: 'X account' };
 
   function formProblem(problem) {
     if (/^give "logo_url"/.test(problem)) return 'Link to your logo is required';
@@ -442,7 +462,7 @@
     list.textContent = '';
     if (touched) errors.forEach(function (problem) { list.appendChild(el('li', '', formProblem(problem))); });
     var status = document.getElementById('addStatus');
-    if (status) status.textContent = errors.length ? 'The button turns on when the form has no problems. ' + errors.length + ' left.' : 'Ready. GitHub opens in a new tab.';
+    if (status) status.textContent = errors.length ? ('El botón se activa cuando el formulario no tiene problemas. Faltan ' + errors.length + '.') : 'Listo. GitHub abre en una pestaña nueva.';
 
     var submit = document.getElementById('addSubmit');
     var ready = errors.length === 0;
@@ -455,7 +475,7 @@
     if (!form || !rules) return;
     var select = document.getElementById('addCategory');
     data.categories.forEach(function (category) {
-      var option = el('option', '', category.name);
+      var option = el('option', '', t(category.name));
       option.value = category.id;
       select.appendChild(option);
     });
@@ -514,7 +534,7 @@
     var stat = document.getElementById('landscapeStat');
     if (!stat) return;
     var open = data.entries.filter(function (entry) { return entry.open_source; }).length;
-    [[data.entries.length, 'Tools'], [data.categories.length, 'Categories'], [open, 'Open source']].forEach(function (pair) {
+    [[data.entries.length, langEs ? 'Herramientas' : 'Tools'], [data.categories.length, langEs ? 'Categorías' : 'Categories'], [open, langEs ? 'Open source' : 'Open source']].forEach(function (pair) {
       var block = el('div');
       block.appendChild(el('dt', '', pair[1]));
       block.appendChild(el('dd', '', String(pair[0])));

@@ -1,22 +1,22 @@
-# Stop Ray from killing the job on unified memory
+# Evita que Ray mate el trabajo en memoria unificada
 
-> On a GB10, the GPU allocations and the host share one memory, so a Ray memory kill there means the machine really was close to full.
+> En un GB10, la GPU y el host comparten una sola memoria, así que un kill de memoria de Ray ahí significa que la máquina estaba de verdad cerca de llenarse.
 
-Our Qwen3-4B run finished its first rollout, then stopped in the training phase of that step, 15 minutes after start. The log holds no CUDA out-of-memory error. Ray had stopped the trainer because the node was nearly full.
+Nuestro run de Qwen3-4B terminó su primer rollout y luego se detuvo en la fase de entrenamiento de ese paso, 15 minutos después de iniciar. El log no tiene ningún error de CUDA out-of-memory. Ray había detenido el entrenador porque el nodo estaba casi lleno.
 
-When you finish this section, you can recognize a Ray memory kill and lower the memory that the run needs.
+Al terminar esta sección puedes reconocer un kill de memoria de Ray y reducir la memoria que necesita el run.
 
-**Our result:** Ray stopped our 4B trainer twice, with the node at 115.86 and then 119.18 of 121.69 GB. Both stops were real memory pressure.
+**Nuestro resultado:** Ray detuvo nuestro entrenador 4B dos veces, con el nodo en 115.86 y luego 119.18 de 121.69 GB. Las dos paradas fueron presión de memoria real.
 
-## Read the kill message
+## Lee el mensaje del kill
 
-Search the log for `OutOfMemoryError` before you change anything. A Ray memory kill names the node, not a GPU:
+Busca `OutOfMemoryError` en el log antes de cambiar nada. Un kill de memoria de Ray nombra el nodo, no una GPU:
 
 ```listing
-title: Ray stops the trainer of a Qwen3-4B run
+title: Ray detiene el entrenador de un run de Qwen3-4B
 source: capture/gpu/out-gb10/ray-oom-4b.log
 lang: text
-note: The first line gives the share of node memory in use. The table lists the largest processes. The last line names the two settings that control the kill.
+note: La primera línea da la porción de memoria del nodo en uso. La tabla lista los procesos más grandes. La última línea nombra las dos configuraciones que controlan el kill.
 ---
 (TrainerController pid=2656) ray.exceptions.OutOfMemoryError: 1 worker(s) were killed due to the node running low on memory. Memory on the node (IP: 172.17.0.3, ID: 08904870a17c5413c623abfc21db2e7fcfdc39d5be90e997b2391f37) was 115.86GB / 121.69GB (0.952127)
 (TrainerController pid=2656) Top 10 memory users: PID	MEM(GB)	COMMAND
@@ -26,38 +26,38 @@ note: The first line gives the share of node memory in use. The table lists the 
 To adjust the kill threshold, set the environment variable `RAY_memory_usage_threshold` when starting Ray. To disable worker killing, set the environment variable `RAY_memory_monitor_refresh_ms` to zero.
 ```
 
-The node held 115.86 GB of 121.69 GB, which is 95.2 percent. The trainer process alone held 36.77 GB. The rest of the used memory was not in the process list.
+El nodo tenía 115.86 GB de 121.69 GB, es decir, 95.2 por ciento. El proceso del entrenador, por sí solo, tenía 36.77 GB. El resto de la memoria usada no aparecía en la lista de procesos.
 
-## Why this happens on a GB10
+## Por qué esto pasa en un GB10
 
-On a GB10, the CPU and the GPU use one pool of memory. Ray reads the memory of the whole node. So the GPU allocations count in the number that Ray watches. Those are the model weights, the optimizer state, and the KV cache. That is our explanation of the memory that the process list does not show. We did not measure the split.
+En un GB10, la CPU y la GPU usan un solo pool de memoria. Ray lee la memoria de todo el nodo, así que las asignaciones de la GPU cuentan en el número que Ray vigila. Esas asignaciones son los pesos del modelo, el estado del optimizer y la caché KV. Esa es nuestra explicación de la memoria que la lista de procesos no muestra. No medimos cómo se divide.
 
-That number is real. When it reaches 100 percent, the machine has no memory left for anyone. So a Ray kill at 95 percent is a warning that the run does not fit, and not a false alarm.
+Ese número es real. Cuando llega a 100 por ciento, la máquina se queda sin memoria para nadie. Por eso un kill de Ray a 95 por ciento es una advertencia de que el run no cabe, y no una falsa alarma.
 
 ```figure
 id: fig-2-3
 kind: layers
-title: Ray reads one memory for the whole GB10
-claim: On a GB10, Ray reads one memory for the whole node, so its kill means the machine is close to full.
-caption: The memory Ray read when it stopped the first 4B run, drawn as one bar.
+title: Ray lee una sola memoria para todo el GB10
+claim: En un GB10, Ray lee una memoria para todo el nodo, así que su kill significa que la máquina está cerca de llenarse.
+caption: La memoria que Ray leyó al detener el primer run de 4B, dibujada como una barra.
 ```
 
-## Lower the memory the run needs
+## Baja la memoria que necesita el run
 
-Change the run, not the watcher:
+Cambia el run, no al vigilante:
 
-1. Use a smaller model. On our GB10, only a smaller model got past the kill.
-2. Lower the work per step. Use fewer prompts, fewer answers per prompt, or shorter answers. We did not test this on 4B.
-3. Lower the engine memory. `--sglang-mem-fraction-static` sets the share of GPU memory that the rollout engine takes. In our 4B test, 0.2 in place of 0.4 did not prevent the kill.
+1. Usa un modelo más pequeño. En nuestro GB10, solo un modelo más pequeño pasó del kill.
+2. Baja el trabajo por paso. Usa menos prompts, menos respuestas por prompt o respuestas más cortas. No probamos esto en 4B.
+3. Baja la memoria del motor. `--sglang-mem-fraction-static` define la porción de memoria GPU que toma el motor de rollout. En nuestra prueba de 4B, 0.2 en lugar de 0.4 no evitó el kill.
 
-The log also names `RAY_memory_usage_threshold`. Do not raise it on unified memory. A higher threshold lets the node get closer to full. If the node does run out, the operating system can stop any process on the machine, and that stop leaves no Ray message to read.
+El log también nombra `RAY_memory_usage_threshold`. No lo subas en memoria unificada. Un umbral más alto deja que el nodo se acerque más a llenarse. Y si el nodo se queda sin memoria, el sistema operativo puede detener cualquier proceso de la máquina, sin dejar ningún mensaje de Ray que leer.
 
-We ran the same Qwen3-4B job again with `--sglang-mem-fraction-static 0.2` and the default Ray threshold. Ray stopped it again, at 119.18 GB. The trainer process held 36.75 GB, almost the same as in the first run, so the smaller engine share did not make room. [Section 2.1](#s-pick-a-model-size) shows how to choose a model size that fits.
+Ejecutamos el mismo trabajo de Qwen3-4B otra vez, con `--sglang-mem-fraction-static 0.2` y el umbral por defecto de Ray. Ray lo detuvo de nuevo, a 119.18 GB. El proceso del entrenador tenía 36.75 GB, casi lo mismo que en el primer run, así que la porción menor del motor no hizo espacio. [La sección 2.1](#s-pick-a-model-size) muestra cómo elegir un tamaño de modelo que cabe.
 
 ```takeaways
-- Read the Ray OutOfMemoryError line before you change anything.
-- On unified memory, treat a Ray memory kill as a real shortage.
-- Use a smaller model or less work per step, and leave the Ray threshold at its default.
+- Lee la línea de OutOfMemoryError de Ray antes de cambiar nada.
+- En memoria unificada, trata un kill de memoria de Ray como una escasez real.
+- Usa un modelo más pequeño o menos trabajo por paso, y deja el umbral de Ray en su defecto.
 ```
 
 Sources: capture/gpu/out-gb10/ray-oom-4b.log; capture/gpu/out-gb10/ray-oom-4b-timing.txt; capture/gpu/out-gb10/ray-oom-4b-lowmem.log; capture/gpu/summary/miles-gb10-lab.json (excluded.e4-4b); Ray memory monitor message in the e4-4b run log.

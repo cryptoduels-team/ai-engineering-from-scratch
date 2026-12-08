@@ -1,8 +1,8 @@
-title: two 2-step runs of the same day without eval, which reached step 0 and step 1
+title: dos runs de 2 steps del mismo día sin eval, que llegaron al step 0 y al step 1
 source: manuals/miles-101/capture/gpu/out-gb10/tracker-eval-checks.txt
 lines: 5-11
 lang: text
-note: The tracker checks used the same recipe and the same machine, with no eval flags.
+note: Los chequeos del tracker usaron la misma receta y la misma máquina, sin flags de eval.
 ---
 ## wandb with --wandb-group plain (wandb-check.log): step 0: step 1: 
 W&B offline mode enabled. Data will be saved locally.

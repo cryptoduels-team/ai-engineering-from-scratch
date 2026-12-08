@@ -16,45 +16,45 @@ related: [multi-agent/the-single-agent-ceiling]
 updated: 2026-11-03
 ---
 
-A research system with one lead agent and several worker agents beat a single agent on an internal evaluation by a wide margin. Explain the mechanism, and say which single variable explains most of the gain.
+Un sistema de investigación con un lead agent y varios worker agents le ganó a un agent único por un amplio margen en una evaluación interna. Explica el mecanismo, y di qué variable única explica la mayor parte de la ganancia.
 
-## Short answer
+## Respuesta corta
 
-The lead plans and decomposes the question, each worker gets a fresh window for one narrow sub-question, and the lead synthesizes the worker summaries without ever reading the raw sources. Three mechanisms carry the gain: fresh context per worker, a narrow prompt per role, and workers that run at the same time. The variable that explains most of it is total token usage, which the lesson's source puts at 80 percent of the variance on one browsing benchmark. A worker that does not carry the lead's planning tokens has room to read.
+El lead planea y descompone la pregunta, cada worker recibe una ventana fresca para una sub-pregunta estrecha, y el lead sintetiza los summaries de los workers sin leer nunca las fuentes crudas. Tres mecanismos cargan la ganancia: contexto fresco por worker, un prompt estrecho por rol, y workers que corren al mismo tiempo. La variable que explica la mayor parte es el uso total de tokens, que la fuente de la lección pone en 80 por ciento de la varianza en un benchmark de browsing. Un worker que no carga los tokens de planeación del lead tiene espacio para leer.
 
-## Full answer
+## Respuesta completa
 
-### The shape
+### La forma
 
-The lead receives the question, splits it into sub-questions, and sends one to each worker. Each worker starts from its own system prompt and its sub-question, not from the lead's history. The workers return summaries. The lead never sees the raw material, only the summaries, and writes the answer from them.
+El lead recibe la pregunta, la parte en sub-preguntas, y le manda una a cada worker. Cada worker empieza desde su propio system prompt y su sub-pregunta, no desde el historial del lead. Los workers devuelven summaries. El lead nunca ve el material crudo, solo los summaries, y escribe la respuesta a partir de ellos.
 
-### The three mechanisms
+### Los tres mecanismos
 
-1. **Fresh context.** A worker on one sub-question does not carry the tens of thousands of tokens the lead spent planning. It has a full window for its question. The lesson's figure is a 200k window per worker against the 40k the lead already used.
-2. **Specialization by prompt.** The lead's prompt says decompose and synthesize. Each worker's prompt says find what changed in one thing. Narrow prompts produce narrow, usable outputs.
-3. **Parallelism.** Workers run concurrently, so wall-clock time is about the longest worker plus planning plus synthesis, not the sum of all workers.
+1. **Contexto fresco.** Un worker en una sub-pregunta no carga las decenas de miles de tokens que el lead gastó planeando. Tiene una ventana completa para su pregunta. La cifra de la lección es una ventana de 200k por worker contra los 40k que el lead ya usó.
+2. **Especialización por prompt.** El prompt del lead dice descomponer y sintetizar. El prompt de cada worker dice encuentra qué cambió en una cosa. Los prompts estrechos producen salidas estrechas y usables.
+3. **Paralelismo.** Los workers corren en paralelo, así que el tiempo wall-clock es más o menos el worker más largo más planeación más síntesis, no la suma de todos los workers.
 
-### The gain and its price
+### La ganancia y su precio
 
-The lesson reports a gain of 90.2 percent over the single agent on the internal evaluation, and a cost of about 15 times the tokens of a single agent. The same source says that about 80 percent of the variance on one browsing benchmark is explained by token usage alone. The pattern wins because it spends more tokens where they help, not because the lead is clever.
+La lección reporta una ganancia de 90.2 por ciento sobre el agent único en la evaluación interna, y un costo de unas 15 veces los tokens de un agent único. La misma fuente dice que cerca del 80 por ciento de la varianza en un benchmark de browsing se explica solo por el uso de tokens. El patrón gana porque gasta más tokens donde ayudan, no porque el lead sea listo.
 
-### Operational lessons that come with it
+### Lecciones operacionales que vienen con él
 
-Scale the effort to the question: a simple query needs one agent and a few tool calls, and a complex one may need more than ten workers, and the lead must estimate that. Decompose broad first, then go deeper where an answer warrants it. Long-running stateful agents need a gradual deployment where old versions drain, not a hot swap.
+Escala el esfuerzo a la pregunta: una query simple necesita un agent y unos cuantos tool calls, y una compleja puede necesitar más de diez workers, y el lead debe estimar eso. Descompone lo amplio primero, luego profundiza donde una respuesta lo justifique. Los agents de vida larga con estado necesitan un despliegue gradual donde las versiones viejas se drenen, no un hot swap.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** Why does the lead not read the raw sources? Expected: so that its window stays free for planning and synthesis, and so that each source is read once by the worker who owns it.
-- **Level 2:** When does the pattern lose to a pipeline? Expected: when step two needs step one's output, because then there is no parallel work and the extra agents only add tokens.
-- **Level 2:** What does the lead do when two workers disagree? Expected: it re-asks or notes the disagreement in the answer, and never picks one side in silence.
-- **Level 3:** A worker drifts beyond its sub-question. What stops it? Expected: an explicit scope in its prompt, a timeout at about twice the median worker runtime, and a token cap, after which the lead re-spawns with a narrower question or proceeds without it.
+- **Nivel 1:** ¿Por qué el lead no lee las fuentes crudas? Esperado: para que su ventana se quede libre para planeación y síntesis, y para que cada fuente se lea una sola vez, por el worker que la posee.
+- **Nivel 2:** ¿Cuándo el patrón pierde contra una pipeline? Esperado: cuando el paso dos necesita el output del paso uno, porque entonces no hay trabajo en paralelo y los agents extra solo agregan tokens.
+- **Nivel 2:** ¿Qué hace el lead cuando dos workers discrepan? Esperado: re-pregunta o nota el desacuerdo en la respuesta, y nunca escoge un lado en silencio.
+- **Nivel 3:** Un worker deriva más allá de su sub-pregunta. ¿Qué lo detiene? Esperado: un scope explícito en su prompt, un timeout de unas dos veces el runtime mediano del worker, y un tope de tokens, tras el cual el lead lo re-genera con una pregunta más estrecha o procede sin él.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The lead is a bigger model, so it is smarter." The gain tracks token usage, and the workers do the reading; a bigger lead alone changes nothing about context.
-- "Multi-agent is cheaper because workers are small." It costs about 15 times the tokens, and it is worth it only when the task value covers that.
-- "Give the lead the raw sources too, so it can check the workers." That fills the lead's window with what the workers already read and removes the fresh-context advantage.
+- "El lead es un modelo más grande, así que es más listo." La ganancia rastrea el uso de tokens, y los workers hacen la lectura; un lead más grande solo no cambia nada del contexto.
+- "Multi-agent es más barato porque los workers son pequeños." Cuesta unas 15 veces los tokens, y vale la pena solo cuando el valor de la tarea lo cubre.
+- "Dale al lead también las fuentes crudas, para que pueda revisar a los workers." Eso llena la ventana del lead con lo que los workers ya leyeron y quita la ventaja del contexto fresco.
 
-## Taught in
+## Enseñado en
 
-The [supervisor pattern lesson](../../../phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/) builds the lead and the parallel workers and reports the measured gain.
+La [lección del patrón supervisor](../../../phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/) construye al lead y a los workers en paralelo y reporta la ganancia medida.

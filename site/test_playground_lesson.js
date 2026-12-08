@@ -25,7 +25,7 @@ test('the lesson page loads the loader and no playground asset at start', () => 
 });
 
 test('a browser lesson gets Run in browser beside Open file and Copy command, and a local one a reason', () => {
-  assert.match(lesson, /data-playground-open>Run in browser<\/button>/);
+  assert.match(lesson, /data-playground-open>Ejecutar en el navegador<\/button>/);
   assert.match(lesson, /renderCodeFiles\(codeEl, playgroundCodeFiles\(item\)\)/);
   assert.match(lesson, /setLessonActionRun\(panel, playgroundCodeFiles\(item\)\)/);
   assert.match(lesson, />Open file<\/a>/);
@@ -297,9 +297,9 @@ test('mapped lessons still list every file in the code folder', () => {
 });
 
 test('every lesson can open the Playground and run its Python blocks', () => {
-  assert.match(lesson, /<button class="lesson-action-playground" type="button" data-playground-open hidden>Playground<\/button>/);
+  assert.match(lesson, /<button class="lesson-action-playground" type="button" data-playground-open hidden>Zona de pruebas<\/button>/);
   assert.match(lesson, /playgroundAvailable\(\)\.then\(function \(ok\) \{ playgroundButton\.hidden = !ok; \}\);/);
-  assert.match(lesson, /data-playground-open>Open Playground<\/button>/);
+  assert.match(lesson, /data-playground-open>Abrir zona de pruebas<\/button>/);
   assert.match(lesson, /article\.querySelectorAll\('\.cb\[data-lang="python"\]'\)/);
   assert.match(lesson, /blocks\.slice\(0, index \+ 1\)/);
   assert.match(lesson, /if \(view && playground\.view === view && view\.tryCode\) view\.tryCode\(code\);/);

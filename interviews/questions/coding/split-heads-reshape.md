@@ -16,7 +16,7 @@ related: [coding/output-projection-missing, coding/gqa-repeat-not-tile]
 updated: 2026-11-03
 ---
 
-A submission splits a tensor of shape batch, tokens, features into heads with one call:
+Una entrega divide un tensor de forma batch, tokens, features en heads con una sola llamada:
 
 ```python
 def split_heads(x, n_heads):
@@ -24,19 +24,19 @@ def split_heads(x, n_heads):
     return x.reshape(B, n_heads, T, D // n_heads)
 ```
 
-The shape test passes and every attention test fails. Explain what the function actually did to the data and write the correct version.
+El test de forma pasa y todos los tests de atención fallan. Explica qué le hizo la función realmente a los datos y escribe la versión correcta.
 
-## Short answer
+## Respuesta corta
 
-The reshape alone reinterprets memory. It keeps the bytes in order and relabels them, so the head axis cuts across tokens and features instead of slicing the feature axis. The correct split reshapes to batch, tokens, heads, head size and then transposes the token and head axes, so that head `h` holds a contiguous block of `d_head` neighbor columns for every token.
+El reshape solo reinterpreta la memoria. Mantiene los bytes en orden y los renombra, así que el eje de heads corta a través de tokens y features en vez de rebanar el eje de features. El split correcto redimensiona a batch, tokens, heads, tamaño de head y luego transpone los ejes de token y head, para que el head `h` sostenga un bloque contiguo de `d_head` columnas vecinas por cada token.
 
-## Full answer
+## Respuesta completa
 
-### What the bug does
+### Qué hace el bug
 
-Row-major memory lists features of token zero, then features of token one, and so on. Reshaping straight to batch, heads, tokens, head size slices that flat list into equal pieces. The first "head" then holds the first `T` times `d_head` numbers, which are the complete feature vectors of the first few tokens, not a slice of every token. Shapes agree. Numbers are scrambled.
+La memoria row-major lista las features del token cero, luego las del token uno, y así. Redimensionar directo a batch, heads, tokens, tamaño de head corta esa lista plana en piezas iguales. El primer "head" entonces sostiene los primeros `T` por `d_head` números, que son los vectores de features completos de los primeros tokens, no una rebanada de cada token. Las formas coinciden. Los números están revueltos.
 
-### The fix
+### La corrección
 
 ```python
 def split_heads(x, n_heads):
@@ -52,28 +52,28 @@ def merge_heads(x):
     return x.transpose(0, 2, 1, 3).reshape(B, T, H * d_head)
 ```
 
-Reshape to batch, tokens, heads, head size first, which only splits the last axis. Then transpose so the head axis comes before the token axis. The merge is the same two operations in reverse. One reshape and one transpose, no loop; that is also what the framework version does under the hood.
+Primero redimensiona a batch, tokens, heads, tamaño de head, lo que solo divide el último eje. Luego transpone para que el eje de heads venga antes que el eje de tokens. El merge son las mismas dos operaciones al revés. Un reshape y una transposición, sin loop; eso es también lo que hace la versión de framework por debajo.
 
-### The strided variant of the bug
+### La variante del bug con strided
 
-A second wrong version gives head `h` the columns `h`, `h + H`, `h + 2H` and so on. That slices the feature axis, so the per-head attention runs, but it does not match the convention that a head owns one contiguous block of columns, and a checkpoint trained with the standard layout no longer loads into it.
+Una segunda versión incorrecta le da al head `h` las columnas `h`, `h + H`, `h + 2H` y así. Eso sí rebanada el eje de features, así que la atención por head corre, pero no coincide con la convención de que un head es dueño de un bloque contiguo de columnas, y un checkpoint entrenado con el layout estándar ya no carga en él.
 
-### How to test it
+### Cómo testearlo
 
-`merge_heads(split_heads(x, H))` must return `x` exactly, and `split_heads(x, H)[b, h, t, j]` must equal `x[b, t, h * d_head + j]`. The second check is the one that fails for both wrong versions.
+`merge_heads(split_heads(x, H))` debe devolver `x` exactamente, y `split_heads(x, H)[b, h, t, j]` debe igualar `x[b, t, h * d_head + j]`. La segunda comprobación es la que falla para ambas versiones incorrectas.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does the round-trip test catch the plain reshape bug? Expected: `merge_heads` transposes the head and token axes before it reshapes, so it does not undo a plain reshape and the features come back in a different order; only a merge written as a plain reshape would hide the bug.
-- **Level 2:** What does the scale factor become after the split? Expected: the square root of the head size, not of the full feature dimension.
-- **Level 3:** After the split, how does attention run for all heads at once? Expected: as one batched matmul over the leading batch and head axes, so adding heads costs no extra kernel launches.
+- **Nivel 2:** ¿Por qué el test de round-trip atrapa el bug del reshape simple? Expected: `merge_heads` transpone los ejes de head y token antes de redimensionar, así que no deshace un reshape simple y las features vuelven en un orden distinto; solo un merge escrito como reshape simple escondería el bug.
+- **Nivel 2:** ¿En qué se convierte el factor de escala después del split? Expected: en la raíz cuadrada del tamaño de head, no de la dimensión completa de features.
+- **Nivel 3:** Después del split, ¿cómo corre la atención para todos los heads a la vez? Expected: como un matmul en batch sobre los ejes líderes de batch y head, así que agregar heads no cuesta kernel launches extra.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Reshape is the same as transpose for equal sizes." Reshape relabels memory in place; transpose reorders it.
-- "Any split works as long as merge undoes it." The attention tests and any loaded checkpoint depend on each head owning one block of neighbor columns.
-- "Loop over heads and slice columns." It is correct but slow; the reshape and transpose give the same result in two operations.
+- "Reshape es lo mismo que transpose para tamaños iguales." El reshape renombra la memoria in situ; la transposición la reordena.
+- "Cualquier split sirve mientras el merge lo deshaga." Los tests de atención y cualquier checkpoint cargado dependen de que cada head sea dueño de un bloque de columnas vecinas.
+- "Haz loop sobre los heads y corta columnas." Es correcto pero lento; el reshape y la transposición dan el mismo resultado en dos operaciones.
 
-## Taught in
+## Enseñado en
 
-The [multi-head attention lesson](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) gives the split and combine pair as a reshape followed by a transpose, and the [split and merge practice](../../../practice/multi-head-split-merge/) checks each element of the split.
+La [lección de multi-head attention](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) da el par de split y combine como un reshape seguido de una transposición, y la [práctica de split y merge](../../../practice/multi-head-split-merge/) revisa cada elemento del split.

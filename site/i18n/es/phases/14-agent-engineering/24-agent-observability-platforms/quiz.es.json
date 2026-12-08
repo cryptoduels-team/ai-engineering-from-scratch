@@ -1,0 +1,90 @@
+{
+  "lesson": "24-agent-observability-platforms",
+  "title": "Agent Observability: Langfuse, Phoenix, Opik",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Con qué licencia distribuye Langfuse tras la apertura como código abierto, en junio de 2025, de los módulos que antes eran comerciales?",
+      "options": [
+        "Apache 2.0",
+        "GPLv3",
+        "Elastic License 2.0",
+        "MIT"
+      ],
+      "correct": 3,
+      "explanation": "Langfuse es MIT, e incluye LLM-as-a-judge, colas de anotación, experimentos de prompt y Playground después de junio de 2025."
+    },
+    {
+      "stage": "pre",
+      "question": "¿En qué destaca más Arize Phoenix según la lección?",
+      "options": [
+        "Evaluación profunda específica para agentes: clustering de trazas, detección de anomalías, relevancia de la recuperación en RAG, autoinstrumentación con OpenInference",
+        "Bucle de optimización automatizado",
+        "Versionado de prompts",
+        "Análisis estático del código"
+      ],
+      "correct": 0,
+      "explanation": "Phoenix se centra en la deriva del comportamiento y en la evaluación de RAG con autoinstrumentación de OpenInference."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué plataforma combina la optimización automatizada de prompts con salvaguardas (redacción de PII, restricciones temáticas) y detección de alucinaciones mediante un LLM como evaluador?",
+      "options": [
+        "Langfuse",
+        "Phoenix",
+        "Jaeger",
+        "Opik"
+      ],
+      "correct": 3,
+      "explanation": "Opik se centra en el bucle de optimización + salvaguardas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué plataforma recomienda la lección para una solución todo en uno con gestión de prompts?",
+      "options": [
+        "Opik",
+        "Datadog APM",
+        "Phoenix",
+        "Langfuse"
+      ],
+      "correct": 3,
+      "explanation": "Langfuse cubre de extremo a extremo: trazado + gestión de prompts + evaluaciones + reproducción de sesiones."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué dice la lección sobre los benchmarks de plataforma publicados por los proveedores?",
+      "options": [
+        "Son definitivos",
+        "Tómalos como orientativos; mide tu propio corpus",
+        "Solo los de Opik son confiables",
+        "OpenTelemetry los prohíbe"
+      ],
+      "correct": 1,
+      "explanation": "Incluso la diferencia de 14x citada entre Opik y Langfuse debería medirse con tus propios datos antes de decidir."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué se considera que el tracing sin evaluación es logging costoso?",
+      "options": [
+        "Los proveedores cobran por los spans",
+        "Ves las ejecuciones, pero no las puntúas, así que las regresiones son invisibles y la bisección es imposible",
+        "El disco cuesta más que la CPU",
+        "Los spans no se pueden reproducir"
+      ],
+      "correct": 1,
+      "explanation": "Las evals son lo que convierte los traces en señales de calidad accionables."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la advertencia de la lección sobre los LLM-judges creados por uno mismo?",
+      "options": [
+        "Se aplica CRITIC: los jueces necesitan un grounding externo para la verificación factual o terminan aprobando todo sin criterio",
+        "Deben ejecutarse en GPUs",
+        "Apache 2.0 los prohíbe",
+        "Solo funcionan en TypeScript"
+      ],
+      "correct": 0,
+      "explanation": "Sin una verificación externa fundamentada en herramientas, los LLM-judges derivan hacia aprobar todo sin criterio (CRITIC, Lección 5)."
+    }
+  ]
+}

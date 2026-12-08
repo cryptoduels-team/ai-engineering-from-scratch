@@ -1,18 +1,18 @@
-# open_binary and the headless bridge
+# open_binary y el bridge headless
 
-> open_binary binds one target to one provider without a Ghidra import, and the first Ghidra-backed call pays for a headless import, auto-analysis, and a private socket.
+> open_binary bindea un objetivo a un proveedor sin importar Ghidra, y la primera llamada con Ghidra paga una importación headless, auto-análisis y un socket privado.
 
-Your agent opened `ledger-arm64-O1` over MCP in under two seconds and then waited several seconds for `list_procedures`. Nothing was wrong. The open call did not import the file into Ghidra. The first question did, and every question after it came back in milliseconds.
+Tu agent abrió `ledger-arm64-O1` sobre MCP en menos de dos segundos y luego esperó varios segundos por `list_procedures`. Nada estaba mal. La llamada open no importó el archivo a Ghidra. La primera pregunta sí, y cada pregunta después de ella volvió en milisegundos.
 
-When you finish this section, you can read the server log of a session and name the process that the first query started. You can also predict which calls will be slow.
+Al terminar esta sección puedes leer el log del servidor de una sesión y nombrar el proceso que inició la primera consulta. También puedes predecir qué llamadas serán lentas.
 
 ## open_binary
 
 ```listing
-title: the open_binary exchange
+title: el intercambio open_binary
 source: capture/out/10-mcp-03-open-binary-O1.json
 lang: json
-note: The request and the result. The text copy of the result is cut by the capture kit.
+note: La petición y el resultado. La copia de texto del resultado está cortada por el kit de captura.
 ---
 "method": "tools/call",
 "params": {
@@ -34,15 +34,17 @@ note: The request and the result. The text copy of the result is cut by the capt
 }
 ```
 
-The handler calls `session.open` with the path and the provider id, then returns five fields: `path`, `format`, `kind`, `sha256`, and `architecture`. To fill them rea reads the magic bytes: `7f 45 4c 46` for ELF, `MZ` for DOS and PE, and four Mach-O values. It hashes the whole file in 64 KiB chunks. A file with no header needs an explicit `format`. With `format: "raw-binary"` you also give `architecture` and `entry_point`, and the result adds `entry_point`. rea refuses a WebAssembly module here and sends it to `inspect_wasm_artifact`. For every other target, rea selects the provider you asked for, and `binary_session` records that choice.
+El handler llama `session.open` con el path y el id del proveedor, y luego devuelve cinco campos: `path`, `format`, `kind`, `sha256` y `architecture`. Para llenarlos rea lee los bytes mágicos: `7f 45 4c 46` para ELF, `MZ` para DOS y PE, y cuatro valores de Mach-O. Hashea el archivo entero en chunks de 64 KiB.
 
-The selection waits for the provider's readiness checks. On the capture Mac, the server log shows about 1.6 s for the first `open_binary` and about 0.4 s for the second. The design docs allow the wait: a readiness check can wait for the commands that it owns. Release 6.5.0 answered the same calls in 36 ms and 1 ms. Neither version imports the target at this step.
+Un archivo sin cabecera necesita un `format` explícito. Con `format: "raw-binary"` también das `architecture` y `entry_point`, y el resultado añade `entry_point`. Aquí rea rechaza un módulo WebAssembly y lo envía a `inspect_wasm_artifact`. Para todo otro objetivo, rea selecciona el proveedor que pediste, y `binary_session` registra esa elección.
+
+La selección espera las comprobaciones de disponibilidad del proveedor. El log del servidor de la captura muestra cerca de 1.6 s en el primer `open_binary` y 0.4 s en el segundo. Los docs de diseño permiten la espera: una comprobación de disponibilidad puede esperar por los comandos que le poseen. La release 6.5.0 respondió las mismas llamadas en 36 ms y 1 ms. Ninguna versión importa el objetivo en este paso.
 
 ```listing
-title: the binding that binary_session reports
+title: el binding que reporta binary_session
 source: capture/out/10-mcp-04-binary-session.json
 lang: json
-note: Cut to the provider binding and the server identity. The capabilities, candidates, and tool availability lists are cut.
+note: Cortado al binding del proveedor y a la identidad del servidor. Las listas de capabilities, candidatos y disponibilidad de herramientas están cortadas.
 ---
 "open": true,
 …
@@ -74,22 +76,22 @@ note: Cut to the provider binding and the server identity. The capabilities, can
   …
 ```
 
-`selection_source: "request"` says the agent chose Ghidra. The profile digest is the one every Ghidra record of this target carries. The docs state the limit of the open call in one sentence:
+`selection_source: "request"` dice que el agent escogió Ghidra. El digest del profile es el que lleva cada registro de Ghidra de este objetivo. Los docs dicen el límite de la llamada open en una oración:
 
 ```rule
-label: what open_binary does not do
+label: lo que open_binary no hace
 source: mcp §Ghidra first-query deadlines and recovery
 ---
 `open_binary` picks the target and binds the provider. It does not prove that Ghidra has finished the import of the target.
 ```
 
-## The first Ghidra-backed call
+## La primera llamada con Ghidra detrás
 
 ```listing
-title: six calls from the session index
+title: seis llamadas del índice de la sesión
 source: capture/out/10-mcp-session.txt
 lang: text
-note: Lines 03 to 08 of the index. The time in parentheses is measured by the capture client around each call, changes on every run, and is cut.
+note: Las líneas 03 a 08 del índice. El tiempo entre paréntesis lo mide el cliente de captura alrededor de cada llamada, cambia en cada corrida y está cortado.
 ---
 03  tools/call open_binary              ok     -> 10-mcp-03-open-binary-O1.json  (…)
 04  tools/call binary_session           ok     -> 10-mcp-04-binary-session.json  (…)
@@ -100,10 +102,10 @@ note: Lines 03 to 08 of the index. The time in parentheses is measured by the ca
 ```
 
 ```listing
-title: the same calls in the server log
+title: las mismas llamadas en el log del servidor
 source: capture/out/10-mcp-server.log
 lang: jsonl
-note: The first five lines of the stderr of rea mcp. durationMs is measured inside the server. The time and durationMs values change on every run and are cut.
+note: Las primeras cinco líneas del stderr de rea mcp. durationMs se mide dentro del servidor. Los valores de tiempo y durationMs cambian en cada corrida y están cortados.
 ---
 {"level":30,"time":…,"application":"rea","mode":"mcp","layer":"server","tool":"open_binary","durationMs":…,"status":"ok","msg":"MCP tool execution completed"}
 {"level":30,"time":…,"application":"rea","mode":"mcp","layer":"server","tool":"list_procedures","durationMs":…,"status":"ok","msg":"MCP tool execution completed"}
@@ -112,65 +114,65 @@ note: The first five lines of the stderr of rea mcp. durationMs is measured insi
 {"level":30,"time":…,"application":"rea","mode":"mcp","layer":"server","tool":"list_strings","durationMs":…,"status":"ok","msg":"MCP tool execution completed"}
 ```
 
-The capture kit records the pattern in its README. The first Ghidra-backed call after `open_binary` takes 5 to 7 s. Every later call on the same target takes under 100 ms. The difference is the Ghidra start. `GhidraClient.callTool` awaits `start()` before it queues any request, so the first call pays for the whole sequence in `#startWithin`:
+El kit de captura registra el patrón en su README. La primera llamada con Ghidra detrás después de `open_binary` toma 5 a 7 s. Cada llamada posterior sobre el mismo objetivo toma menos de 100 ms. La diferencia es el arranque de Ghidra. `GhidraClient.callTool` espera `start()` antes de encolar cualquier petición, así que la primera llamada paga la secuencia entera en `#startWithin`:
 
-1. Create a private runtime root named `rea-ghidra-` and a random suffix under the session root.
-2. Allocate the endpoint, a Unix socket on macOS and Linux.
-3. Copy the target into the root as `target-01b5d08b08fb.bin`, hashing while copying, and refuse a digest mismatch.
-4. Mint a 32-byte random token and a run id.
-5. Write `session.json` with `transport`, `endpoint_path`, `token`, `run_id`, `target_sha256`, `provider_version`, and `profile_digest`.
-6. Start Java and wait for the bridge to accept a connection.
+1. Crea una raíz de runtime privada nombrada `rea-ghidra-` con un sufijo aleatorio bajo la raíz de la sesión.
+2. Asigna el endpoint, un Unix socket en macOS y Linux.
+3. Copia el objetivo al root como `target-01b5d08b08fb.bin`, hasheando mientras copia, y rechaza una discrepancia de digest.
+4. Emite un token aleatorio de 32 bytes y un run id.
+5. Escribe `session.json` con `transport`, `endpoint_path`, `token`, `run_id`, `target_sha256`, `provider_version` y `profile_digest`.
+6. Inicia Java y espera que el bridge acepte una conexión.
 
-**Headless import:** a Ghidra run with no window that imports one file into a project and runs the default analyzers. On macOS and Linux, rea does not run the `analyzeHeadless` shell script. It asks Ghidra's `LaunchSupport.jar` for the environment and the JVM arguments, then runs `java` itself. The heap is `-Xmx2G` unless `GHIDRA_HEADLESS_MAXMEM` or `GHIDRA_MAXMEM` is set. The command adds `-Djava.awt.headless=true` and names the class `ghidra.Ghidra` with `ghidra.app.util.headless.AnalyzeHeadless`.
+**Headless import:** una corrida de Ghidra sin ventana que importa un archivo a un proyecto y corre los analizadores por defecto. En macOS y Linux, rea no corre el shell script `analyzeHeadless`. Le pide a `LaunchSupport.jar` de Ghidra el entorno y los argumentos de la JVM, y luego corre `java` él mismo. El heap es `-Xmx2G` salvo que estén fijados `GHIDRA_HEADLESS_MAXMEM` o `GHIDRA_MAXMEM`. El comando añade `-Djava.awt.headless=true` y nombra la clase `ghidra.Ghidra` con `ghidra.app.util.headless.AnalyzeHeadless`.
 
-The docs give the reason for the direct start. On Apple platforms the shell wrappers hide their environment from ownership checks. With the wrappers in place, rea could not cancel the process group safely during startup {{install §Ghidra}}.
+Los docs dan la razón del arranque directo. En plataformas Apple los wrappers de shell esconden su entorno de las comprobaciones de propiedad. Con los wrappers en su lugar, rea no podía cancelar el grupo de procesos con seguridad durante el arranque {{install §Ghidra}}.
 
-The headless arguments come in one fixed order:
+Los argumentos headless vienen en un orden fijo:
 
-- the project root and the project name `rea-project`
-- `-import` with the copied target
-- `-readOnly` and `-deleteProject`
-- `-log` and `-scriptlog` into the runtime root, and `-scriptPath` at the bridge directory
+- el root del proyecto y el nombre del proyecto `rea-project`
+- `-import` con el objetivo copiado
+- `-readOnly` y `-deleteProject`
+- `-log` y `-scriptlog` hacia la raíz de runtime, y `-scriptPath` en el directorio del bridge
 - `-postScript ReaGhidraNoReturnFix.java`
-- `-postScript ReaGhidraBridge.java` with the path of `session.json`, last
+- `-postScript ReaGhidraBridge.java` con el path de `session.json`, al final
 
-Some targets and settings need more arguments. A raw binary, a DOS file, or a language override adds a loader and a processor. Seeds and disabled analyzers add pre-scripts. The fixtures of this manual need none of them.
+Algunos objetivos y configuraciones necesitan más argumentos. Un raw binary, un archivo DOS o un override de lenguaje añade un loader y un processor. Las seeds y los analizadores desactivados añaden pre-scripts. Los fixtures de este manual no necesitan ninguno de ellos.
 
 ```figure
 id: fig-4-1
 kind: sequence
-title: one open and three questions over MCP
-claim: The open call returns after the readiness checks with no import, the first question waits seconds for the headless import, and the next takes under 100 ms.
-caption: Time runs down. Solid arrows are calls, dashed arrows are replies. The violet lanes are rea's Ghidra client and the Java bridge inside analyzeHeadless. The times are the ranges that the kit notes record. From capture/out/10-mcp-server.log and 10-mcp-session.txt.
+title: un open y tres preguntas sobre MCP
+claim: La llamada open devuelve tras las comprobaciones de disponibilidad sin importar, la primera espera segundos por la importación headless, y la siguiente menos de 100 ms.
+caption: El tiempo corre hacia abajo. Las flechas sólidas son llamadas, las flechas discontinuas son respuestas. Los carriles violet son el cliente de Ghidra de rea y el bridge Java dentro de analyzeHeadless. Los tiempos son los rangos que registran las notas del kit. De capture/out/10-mcp-server.log y 10-mcp-session.txt.
 ```
 
-## The bridge on the Java side
+## El bridge del lado de Java
 
-`ReaGhidraBridge.java` is a Ghidra script that runs after the import and the analyzers. Its `run()` reads `session.json` and deletes it, then requires an imported program. It checks that the Ghidra version equals `provider_version` and compares the program's own SHA-256 with `target_sha256` in constant time. It then ends the script transaction, initializes the decompiler, and serves. On a Unix socket it binds the path, sets the mode to `rw-------`, and accepts one client.
+`ReaGhidraBridge.java` es un script de Ghidra que corre después de la importación y los analizadores. Su `run()` lee `session.json` y lo borra, y luego exige un programa importado. Comprueba que la versión de Ghidra iguala `provider_version` y compara el SHA-256 propio del programa con `target_sha256` en tiempo constante. Luego termina la transacción del script, inicializa el descompilador y sirve. En un Unix socket bindea el path, fija el modo a `rw-------` y acepta un cliente.
 
-Each request is one JSON line, `{ id, token, method, params }`. Each reply is `{ id, ok: true, result }` or `{ id, ok: false, error: { code, message } }`, and rea parses it with a strict schema. `list_procedures` was request number 2 on that socket, after the `ping` of the handshake, and it took the Java side a few milliseconds. The seconds before it were the import and the analyzers.
+Cada petición es una línea JSON, `{ id, token, method, params }`. Cada respuesta es `{ id, ok: true, result }` o `{ id, ok: false, error: { code, message } }`, y rea la parsea con un schema estricto. `list_procedures` fue la petición 2 en ese socket, después del `ping` del handshake, y tomó pocos milisegundos del lado de Java. Los segundos antes de él fueron la importación y los analizadores.
 
 ```figure
 id: fig-4-2
 kind: tree
-title: the private runtime root of one session
-claim: One session owns one directory with the project, the hashed target copy, the descriptor, the socket, and the logs, and close_binary deletes it.
-caption: Read top to bottom. Each entry names the file or directory and what writes it. From src/ghidra/GhidraLauncher.ts and src/ghidra/GhidraClient.ts at rea 6.7.0, and capture/out/05-analyze-arm64-O1.json for the document name.
+title: la raíz de runtime privada de una sesión
+claim: Una sesión posee un directorio con el proyecto, la copia hasheada del objetivo, el descriptor, el socket y los logs, y close_binary lo borra.
+caption: Lee de arriba abajo. Cada entrada nombra el archivo o directorio y qué lo escribe. De src/ghidra/GhidraLauncher.ts y src/ghidra/GhidraClient.ts en rea 6.7.0, y capture/out/05-analyze-arm64-O1.json para el nombre del documento.
 ```
 
-## Deadlines and the close
+## Deadlines y el cierre
 
-rea allows 330,000 ms for the start, set by `REA_GHIDRA_STARTUP_TIMEOUT_MS`. On the capture Mac the start took 5 to 7 s, and the client limit is the one to watch. The pinned client SDK 2.3.1 waits 60,000 ms by default, so it can cancel before the REA startup deadline {{mcp §Ghidra first-query deadlines and recovery}}.
+rea permite 330,000 ms para el arranque, fijado por `REA_GHIDRA_STARTUP_TIMEOUT_MS`. En el Mac de la captura el arranque tomó 5 a 7 s, y el límite que hay que vigilar es el del cliente. El SDK de cliente fijado 2.3.1 espera 60,000 ms por defecto, así que puede cancelar antes del deadline de arranque de REA {{mcp §Ghidra first-query deadlines and recovery}}.
 
-The docs record about 64 s on a Linux fixture and about 163 s on Windows. Set the client deadline from your own first run on your own machine.
+Los docs registran cerca de 64 s en un fixture de Linux y cerca de 163 s en Windows. Fija el deadline del cliente desde tu primer run en tu propia máquina.
 
-`close_binary` takes a fraction of a second in the log. The client sends `shutdown` to the bridge with a 10 s limit, the bridge disposes the decompiler, and `-deleteProject` removes the project. The next `open_binary` on `ledger-arm64-O2` took about 0.4 s. Its first `analyze_function` again took seconds, because every new provider session imports the target again into a new temporary project {{mcp §Ghidra first-query deadlines and recovery}}.
+`close_binary` toma una fracción de segundo en el log. El cliente envía `shutdown` al bridge con un límite de 10 s, el bridge desecha el descompilador, y `-deleteProject` quita el proyecto. El siguiente `open_binary` sobre `ledger-arm64-O2` tomó cerca de 0.4 s. Su primer `analyze_function` tomó segundos otra vez, porque cada sesión nueva del proveedor importa el objetivo otra vez a un proyecto temporal nuevo {{mcp §Ghidra first-query deadlines and recovery}}.
 
 ```takeaways
-- Expect the first Ghidra-backed call after `open_binary` to take seconds and the rest milliseconds.
-- Set the MCP client deadline from a measured cold start on your own machine.
-- Ask every question you have before `close_binary`, because the project is deleted.
-- Read `durationMs` in the server log to separate rea time from Ghidra time.
+- Espera que la primera llamada con Ghidra detrás de `open_binary` tome segundos y el resto milisegundos.
+- Fija el deadline del cliente MCP desde un cold start medido en tu propia máquina.
+- Haz cada pregunta que tengas antes de `close_binary`, porque el proyecto se borra.
+- Lee `durationMs` en el log del servidor para separar el tiempo de rea del tiempo de Ghidra.
 ```
 
 Sources: capture/out/10-mcp-03-open-binary-O1.json, capture/out/10-mcp-04-binary-session.json, capture/out/10-mcp-session.txt, capture/out/10-mcp-server.log, capture/out/05-analyze-arm64-O1.json, capture/README.md; rea 6.7.0 at 27dc42d: src/server/registerSessionTools.ts, src/contracts/sessionLifecycleInputs.ts, src/domain/binaryTarget.ts, src/application/BinaryTargetResolver.ts, src/ghidra/GhidraClient.ts, src/ghidra/GhidraTransport.ts, src/ghidra/GhidraTargetSnapshot.ts, src/ghidra/GhidraLauncher.ts, src/ghidra/GhidraJavaLaunch.ts, src/ghidra/GhidraClientWire.ts, src/ghidra/protocol.ts, src/config/providerStartupTimeout.ts, src/application/binary/AnalysisProviderRegistry.ts, bridge/ghidra/ReaGhidraBridge.java; rea docs/mcp-contracts.md, rea docs/installation.md, rea docs/tool-design.md; the 6.5.0 recording of capture/out/10-mcp-server.log in commit 99d70723c of this repository

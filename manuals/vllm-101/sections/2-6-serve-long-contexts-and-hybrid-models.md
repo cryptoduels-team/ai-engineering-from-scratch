@@ -1,59 +1,59 @@
-# Serve long contexts and hybrid models
+# Sirve contextos largos y modelos híbridos
 
-> A long context and a hybrid model each change how vLLM counts memory, and both can fail at startup for a reason the error hides.
+> Un contexto largo y un modelo híbrido cambian cada uno cómo cuenta memoria vLLM, y ambos pueden fallar al arrancar por una razón que el error esconde.
 
-You want a context longer than the default, or you serve a model that mixes attention layers with sliding-window or state-space layers. When you finish this section, you can set the maximum length on purpose and read what the cache does for each kind of layer.
+Quieres un contexto más largo que el por defecto, o sirves un modelo que mezcla capas de atención con capas de ventana deslizante o de espacio de estados. Al terminar esta sección puedes fijar la longitud máxima a propósito y leer qué hace la caché para cada tipo de capa.
 
-We did not run a long-context or a hybrid model for this manual. This page comes from the vLLM documentation, the source at 0.31.0, and the release notes.
+No corrimos un modelo de contexto largo ni un modelo híbrido para este manual. Esta página viene de la documentación de vLLM, del código fuente en 0.31.0, y de las notas de versión.
 
-## Set the maximum length on purpose
+## Fija la longitud máxima a propósito
 
-If you do not set `--max-model-len`, vLLM takes the length from the model config. For `Qwen/Qwen3-8B` that is 40,960 tokens. At 144 KiB per token, one request at that length needs 5.6 GiB of KV cache. On a 24 GB GPU, the 16.4 GB of weights can leave room for less than one such request, and then the start fails.
+Si no fijas `--max-model-len`, vLLM toma la longitud de la config del modelo. Para `Qwen/Qwen3-8B` esa son 40,960 tokens. A 144 KiB por token, una petición a esa longitud necesita 5.6 GiB de caché KV. En una GPU de 24 GB, los 16.4 GB de pesos pueden dejar espacio para menos de una petición así, y entonces el arranque falla.
 
-Set `--max-model-len` to the longest prompt plus answer that your users send. The pool size stays the same. A shorter limit only stops one request from claiming the whole pool, and it lets the start check pass.
+Fija `--max-model-len` al prompt más la respuesta más larga que envíen tus usuarios. El tamaño del pool se queda igual. Un límite más corto solo evita que una petición reclame todo el pool, y deja pasar la comprobación de arranque.
 
-## Check the length after an upgrade
+## Comprueba la longitud tras una actualización
 
-Some models extend their context with a scaling method such as YaRN. In release 0.30.0, vLLM changed its YaRN handling to match the Hugging Face Transformers library. For some models, the length that vLLM derives from the config became shorter. The release notes give one model that went from 131,072 to 32,768 tokens.
+Algunos modelos extienden su contexto con un método de escalado como YaRN. En la versión 0.30.0, vLLM cambió su manejo de YaRN para coincidir con la biblioteca Hugging Face Transformers. Para algunos modelos, la longitud que vLLM deriva de la config se volvió más corta. Las notas de versión dan un modelo que pasó de 131,072 a 32,768 tokens.
 
-After an upgrade, read the derived length in the startup log. If it changed, set `--max-model-len` yourself, or check that the model still supports the longer length.
+Tras una actualización, lee la longitud derivada en el log de arranque. Si cambió, fija `--max-model-len` tú mismo, o comprueba que el modelo aún soporte la longitud más larga.
 
-## Know how a hybrid model uses the cache
+## Sepa cómo un modelo híbrido usa la caché
 
-A hybrid model has more than one kind of layer. vLLM puts each kind in its own KV cache group. The table gives the rules for each group.
+Un modelo híbrido tiene más de un tipo de capa. vLLM pone cada tipo en su propio grupo de caché KV. La tabla da las reglas para cada grupo.
 
-| Layer kind | What it keeps | When a cached prefix is a hit |
+| Tipo de capa | Qué guarda | Cuándo un prefijo en caché es un acierto |
 |---|---|---|
-| Full attention | keys and values for every token | every block of the prefix is still in the cache |
-| Sliding window | keys and values for the last window of tokens | the blocks inside the last window are still in the cache |
-| State space, such as Mamba | one state for each request, not one entry for each token | a saved state must exist for that point in the prompt, and the rules for saving it changed between releases |
+| Atención completa | claves y valores de cada token | cada bloque del prefijo sigue en la caché |
+| Ventana deslizante | claves y valores de la última ventana de tokens | los bloques dentro de la última ventana siguen en la caché |
+| Espacio de estados, como Mamba | un estado por petición, no una entrada por token | debe existir un estado guardado para ese punto del prompt, y las reglas para guardarlo cambiaron entre versiones |
 
-The group design lets one pool serve all the kinds. It also means that the prefix-cache hit rate of a hybrid model differs from the hit rate of a full-attention model with the same prompts.
+El diseño de grupos deja a un solo pool servir todos los tipos. También significa que la tasa de aciertos de la caché de prefijos de un modelo híbrido difiere de la tasa de aciertos de un modelo de atención completa con los mismos prompts.
 
-## Avoid the removed and renamed flags
+## Evita los flags eliminados y renombrados
 
-Hybrid support changes fast. Three changes between 0.29 and 0.32 matter:
+El soporte híbrido cambia rápido. Tres cambios entre 0.29 y 0.32 importan:
 
-- The `all` mode for the Mamba cache was deprecated in 0.30, and it made vLLM use the older model runner. Release 0.32 removed it.
-- Release 0.31 renamed `--enable-mamba-fine-grained-prefix-cache` to `--enable-mamba-shared-prefix-checkpoint`.
-- After the removal of the `all` mode, an open issue reports that `--mamba-block-size` has no effect.
+- El modo `all` para la caché Mamba quedó obsoleto en 0.30, y hacía que vLLM usara el model runner anterior. La versión 0.32 lo eliminó.
+- La versión 0.31 renombró `--enable-mamba-fine-grained-prefix-cache` a `--enable-mamba-shared-prefix-checkpoint`.
+- Tras la eliminación del modo `all`, un issue abierto reporta que `--mamba-block-size` no tiene efecto.
 
-If a hybrid model starts slower or uses more memory after an upgrade, check these flags first. `--disable-hybrid-kv-cache-manager` turns the groups off, as a test of whether the groups cause the problem.
+Si un modelo híbrido arranca más lento o usa más memoria tras una actualización, comprueba estos flags primero. `--disable-hybrid-kv-cache-manager` apaga los grupos, como prueba de si los grupos causan el problema.
 
-## Check the setup
+## Comprueba la configuración
 
-Start the server and read the pool line. It gives the maximum concurrency at your maximum length:
+Arranca el servidor y lee la línea del pool. Da la concurrencia máxima a tu longitud máxima:
 
 ```bash
 grep "GPU KV cache size" server.log
 ```
 
-The pool line prints only when the start succeeds. If the start stops with the error about the KV cache and the maximum length, lower `--max-model-len` until the pool line prints. Then read its concurrency, and compare it with the users you plan to serve at full length.
+La línea del pool se imprime solo cuando el arranque tiene éxito. Si el arranque se detiene con el error sobre la caché KV y la longitud máxima, baja `--max-model-len` hasta que la línea del pool se imprima. Luego lee su concurrencia, y compárala con los usuarios que planeas servir a longitud completa.
 
 ```takeaways
-- Set the maximum model length to your longest request, not to the model limit.
-- Read the derived length after every upgrade.
-- Expect a different prefix-cache hit rate on a hybrid model, and test it on your prompts.
+- Fija la longitud máxima del modelo a tu petición más larga, no al límite del modelo.
+- Lee la longitud derivada tras cada actualización.
+- Espera una tasa de aciertos de caché de prefijos distinta en un modelo híbrido, y pruébala con tus prompts.
 ```
 
 Sources: vLLM documentation at v0.31.0 (docs/design/hybrid_kv_cache_manager.md, docs/configuration/optimization.md), the vLLM source at v0.31.0 (vllm/config/scheduler.py, vllm/config/cache.py), the release notes for v0.30.0, v0.31.0, and v0.32.0, vLLM issue 60838, the model config of Qwen/Qwen3-8B.

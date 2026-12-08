@@ -1,31 +1,31 @@
-# Write a custom reward function
+# Escribe una función de reward personalizada
 
-> A custom reward plugs in with one flag, and a reward with fractions needs a check on how the advantage is centered.
+> Un reward personalizado se conecta con una sola flag, y un reward con fracciones exige revisar cómo se centra la advantage.
 
-The reward decides what the model learns. Miles has a set of built-in rewards, and you can name your own function when none of them fits your task.
+El reward decide qué aprende el modelo. Miles trae un conjunto de rewards integrados, y puedes nombrar tu propia función cuando ninguno ajuste a tu tarea.
 
-When you finish this section, you can plug in your own reward function and check its advantages before a long run.
+Al terminar esta sección puedes conectar tu propia función de reward y revisar sus advantages antes de un run largo.
 
-We have not measured a custom reward on our GB10. Our runs used the built-in `math` reward, which gives 1 for a correct answer and 0 otherwise.
+No hemos medido un reward personalizado en nuestro GB10. Nuestros runs usaron el reward `math` integrado, que da 1 para una respuesta correcta y 0 en cualquier otro caso.
 
-## Check the built-in rewards first
+## Revisa primero los rewards integrados
 
-`--rm-type` picks a built-in reward. The ones you are most likely to need:
+`--rm-type` elige un reward integrado. Estos son los que más probablemente necesites:
 
-| `--rm-type` | Score |
+| `--rm-type` | Puntuación |
 |---|---|
-| `math` | 1 when the answer matches the label, else 0 |
-| `dapo` | 1 for a correct answer and -1 otherwise, returned as a dict, so it needs `--reward-key score` |
-| `deepscaler` | the DeepScaleR rule-based score |
-| `f1` | the F1 overlap with the label |
-| `gpqa` | the score for GPQA multiple choice |
-| `remote_rm` | the score from an HTTP reward service at `--rm-url` |
+| `math` | 1 cuando la respuesta coincide con la etiqueta, si no 0 |
+| `dapo` | 1 para una respuesta correcta y -1 en cualquier otro caso, devuelto como un dict, así que necesita `--reward-key score` |
+| `deepscaler` | la puntuación basada en reglas de DeepScaleR |
+| `f1` | el solapamiento F1 con la etiqueta |
+| `gpqa` | la puntuación para opción múltiple de GPQA |
+| `remote_rm` | la puntuación de un servicio de reward HTTP en `--rm-url` |
 
-Add the prefix `boxed_` to a math type, such as `boxed_math`, to grade only the answer inside `\boxed{}`.
+Agrega el prefijo `boxed_` a un tipo math, como `boxed_math`, para calificar solo la respuesta dentro de `\boxed{}`.
 
-## Plug in your own function
+## Conecta tu propia función
 
-Save the function as `~/miles-lab/my_rewards.py` on the host. The container sees it as `/root/lab/my_rewards.py`:
+Guarda la función como `~/miles-lab/my_rewards.py` en el host. El contenedor la ve como `/root/lab/my_rewards.py`:
 
 ```python
 import re
@@ -42,42 +42,42 @@ async def custom_rm(args, sample, **kwargs):
     return 1.0 if answer is not None and answer == label else 0.0
 ```
 
-This example grades a number answer. It compares the last number in the answer with the label as a value. So an answer of 142 does not match a label of 42. Change the extraction for answers that are not numbers.
+Este ejemplo califica una respuesta numérica. Compara el último número de la respuesta con la etiqueta como valor. Así que una respuesta de 142 no coincide con una etiqueta de 42. Cambia la extracción para respuestas que no son números.
 
-Then add two settings to the run of [section 1.1](#s-run-grpo-on-one-gpu). `PYTHONPATH` lets Miles import the file from the lab folder, and the flag names the function by its import path:
+Luego agrega dos configuraciones al run de [la sección 1.1](#s-run-grpo-on-one-gpu). `PYTHONPATH` le permite a Miles importar el archivo desde la carpeta de laboratorio, y la flag nombra la función por su ruta de importación:
 
 ```bash
 -e PYTHONPATH=/root/lab -e MILES_EXTRA_ARGS="--custom-rm-path my_rewards.custom_rm"
 ```
 
-The launcher passes `PYTHONPATH` on to the Ray workers that score the answers. When the import works, the first `rollout 0` line shows a `rollout/raw_reward` that your function computed.
+El lanzador pasa `PYTHONPATH` a los workers de Ray que puntúan las respuestas. Cuando la importación funciona, la primera línea `rollout 0` muestra un `rollout/raw_reward` que calculó tu función.
 
-If Miles cannot find the file, the log shows `ModuleNotFoundError: No module named 'my_rewards'`. The run does not stop by itself after this error. In our test the job stayed up for two hours with no rollout step. The watchdog did not stop it, because the engine wrote only 44 lines of `503 Service Unavailable` in that time. When you see the error, stop the container, fix `PYTHONPATH`, and start the run again.
+Si Miles no encuentra el archivo, el log muestra `ModuleNotFoundError: No module named 'my_rewards'`. El run no se detiene solo después de este error. En nuestra prueba el trabajo siguió activo dos horas sin ningún paso de rollout. El watchdog no lo detuvo, porque el motor escribió solo 44 líneas de `503 Service Unavailable` en ese tiempo. Cuando veas el error, detén el contenedor, corrige `PYTHONPATH` y vuelve a iniciar el run.
 
-Write the function with `async def`. The flag help shows a plain function, but Miles awaits the result, so a plain function fails. The function receives the run arguments and one sample, with the answer in `sample.response` and the label in `sample.label`. If it returns a dict, name the field that holds the reward with `--reward-key`. With `--group-rm`, Miles passes the whole group as a list of samples instead, and the function must return one reward for each sample.
+Escribe la función con `async def`. La ayuda de la flag muestra una función normal, pero Miles espera el resultado, así que una función normal falla. La función recibe los argumentos del run y una muestra, con la respuesta en `sample.response` y la etiqueta en `sample.label`. Si devuelve un dict, nombra con `--reward-key` el campo que guarda el reward. Con `--group-rm`, Miles pasa el grupo entero como una lista de muestras, y la función debe devolver un reward por cada muestra.
 
-## Test it before the run
+## Pruébala antes del run
 
-Call the function inside the container before the run. This command scores one answer:
+Llama la función dentro del contenedor antes del run. Este comando puntúa una respuesta:
 
 ```bash
 docker run --rm -v "$HOME/miles-lab:/root/lab" -e PYTHONPATH=/root/lab radixark/miles:latest python -c "import asyncio, types, my_rewards; s = types.SimpleNamespace(response='So the answer is 42.', label='42'); print(asyncio.run(my_rewards.custom_rm(None, s)))"
 ```
 
-It should print `1.0`. Then run the function on ten answers that you have scored by hand. Include a correct answer, a wrong answer, an empty answer, and an answer cut at the length limit. A reward that crashes on an empty answer can stop the rollout of the whole step.
+Debería imprimir `1.0`. Luego ejecuta la función sobre diez respuestas que hayas puntuado a mano. Incluye una respuesta correcta, una incorrecta, una vacía y una cortada en el límite de longitud. Un reward que falle con una respuesta vacía puede detener el rollout del paso entero.
 
-## Check the advantages of fractional rewards
+## Revisa las advantages de rewards con fracciones
 
-GRPO subtracts the mean reward of each group from each answer, then divides by the standard deviation of the group. When every answer in a group gets the same reward, every advantage should be 0, and the group teaches nothing.
+GRPO resta a cada respuesta el reward medio de su grupo y luego divide por la desviación estándar del grupo. Cuando todas las respuestas de un grupo reciben el mismo reward, cada advantage debería ser 0, y el grupo no enseña nada.
 
-A report in the Miles issue tracker shows that this fails for some fractions. In float32, the mean of 16 rewards of 0.3 is not exactly 0.3, so a tiny remainder stays. The division by a standard deviation near 0 makes it large: about 0.029 per answer. A binary reward of 0 or 1 does not hit this, because its mean is exact.
+Un reporte en el rastreador de issues de Miles muestra que esto falla con algunas fracciones. En float32, la media de 16 rewards de 0.3 no es exactamente 0.3, así que queda un residuo diminuto. La división por una desviación estándar cercana a 0 lo hace grande: alrededor de 0.029 por respuesta. Un reward binario de 0 o 1 no cae aquí, porque su media es exacta.
 
-If your reward gives fractions, find groups where every answer has the same reward and check that their advantages are 0. If they are not, round the rewards to values that a float32 holds exactly, such as multiples of 0.25.
+Si tu reward da fracciones, encuentra grupos donde todas las respuestas tengan el mismo reward y comprueba que sus advantages sean 0. Si no lo son, redondea los rewards a valores que un float32 guarde exactamente, como múltiplos de 0.25.
 
 ```takeaways
-- Use a built-in reward when one fits, because it is already tested.
-- Write a custom reward as an async function, and test it on ten hand-scored answers.
-- Check that groups with equal fractional rewards get advantages of 0.
+- Usa un reward integrado cuando haya uno que ajuste, porque ya está probado.
+- Escribe un reward personalizado como función async, y pruébalo con diez respuestas puntuadas a mano.
+- Comprueba que los grupos con rewards fraccionarios iguales reciban advantages de 0.
 ```
 
 Sources: Miles reward hub, function loader, and reward arguments at main 08752a12; Miles launcher PYTHONPATH handling in the Ray backend at main 08752a12; capture/gpu/miles_grpo.py; Miles issue 4019; capture/gpu/out-gb10/custom-rm-noenv-hang.txt (live check, 2026-10-23).

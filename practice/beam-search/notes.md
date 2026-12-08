@@ -1,15 +1,15 @@
-## Why beam search helps
+## Por qué beam search ayuda
 
-Greedy decoding commits to the best token at each step. In the toy model, token 1 has the highest first probability, but every token after it is unlikely. Token 2 is a little worse at first, and EOS after it has probability 0.9. Width 2 keeps both paths alive long enough to see this.
+El decoding greedy se compromete con el mejor token en cada paso. En el modelo de juguete, el token 1 tiene la primera probabilidad más alta, pero todos los tokens después de él son improbables. El token 2 es un poco peor al principio, y el EOS después de él tiene probabilidad 0.9. Un ancho 2 mantiene ambos caminos vivos el tiempo suficiente para ver esto.
 
-## What beam search does not promise
+## Lo que beam search no promete
 
-Beam search is a heuristic. A beam wide enough to keep every hypothesis is an exhaustive search, but any narrower beam can miss the best sequence. A wider beam often finds a better sequence, but this is not a theorem: a new candidate can push out a hypothesis that a narrower beam keeps and later extends to a better finish.
+Beam search es una heurística. Un beam lo bastante ancho como para mantener todas las hipótesis es una búsqueda exhaustiva, pero cualquier beam más estrecho puede perder la mejor secuencia. Un beam más ancho a menudo encuentra una secuencia mejor, pero esto no es un teorema: un candidato nuevo puede expulsar una hipótesis que un beam más estrecho conserva y que luego extiende hacia un final mejor.
 
-## Length normalization
+## Normalización por longitud
 
-Each log-prob is 0 or less, so a raw score only goes down as a sequence grows. Without a correction, beam search prefers short outputs. Division by $L^{\alpha}$ removes part of that bias. Production decoders apply it when they rank finished hypotheses, as this problem does. The seq2seq lesson explains why beam width 3 to 5 is standard for translation.
+Cada log-prob es 0 o menor, así que un score sin normalizar solo baja a medida que crece la secuencia. Sin una corrección, beam search prefiere salidas cortas. La división por $L^{\alpha}$ elimina parte de ese sesgo. Los decoders de producción la aplican cuando clasifican hipótesis terminadas, como hace este problema. La lección de seq2seq explica por qué un ancho de beam de 3 a 5 es el estándar para traducción.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The machine translation lesson decodes with `num_beams=5`. The GPT lesson compares beam search with sampling and shows why open chat output uses sampling.
+La lección de traducción automática decodifica con `num_beams=5`. La lección de GPT compara beam search con muestreo y muestra por qué la salida de chat abierta usa muestreo.

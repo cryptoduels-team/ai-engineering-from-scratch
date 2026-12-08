@@ -1,26 +1,26 @@
-# Lower the log probability gap with top-p and top-k
+# Baja la brecha de log probabilidades con top-p y top-k
 
-> When you sample with top-p or top-k, Miles replays the sampled token set in the trainer, and the gap between the two sides gets smaller.
+> Cuando muestreas con top-p o top-k, Miles reproduce el conjunto de tokens muestreado en el entrenador, y la brecha entre los dos lados se hace más pequeña.
 
-The engine samples each token from a cut-down set of the vocabulary when you use top-p or top-k. The trainer scores the same token over the full vocabulary. So the two sides give different probabilities for reasons that have nothing to do with the kernels.
+Cuando usas top-p o top-k, el motor muestrea cada token desde un conjunto recortado del vocabulario. El entrenador puntúa ese mismo token sobre el vocabulario completo. Así que los dos lados dan probabilidades distintas por razones ajenas a los kernels.
 
-When you finish this section, you can turn on sampling replay and check that it lowers the gap.
+Al terminar esta sección puedes activar el sampling replay y comprobar que baja la brecha.
 
-**Our result:** top-p and top-k replay lowered the median gap from 0.0153 to 0.0135, 11.5 percent, on one seed.
+**Nuestro resultado:** el replay de top-p y top-k bajó la brecha mediana de 0.0153 a 0.0135, un 11.5 por ciento, en una semilla.
 
-## Why the engine number is higher
+## Por qué el número del motor es más alto
 
-Top-p keeps the smallest set of tokens whose probabilities add up to at least the top-p value. The engine then scales the kept probabilities so that they add up to 1 again. Take two sides that compute the same scores before the cut. For a kept token, the engine log probability is then higher than the full-vocabulary score by minus the log of the kept mass. If the kept tokens hold 0.9 of the mass, the difference is about 0.105. Top-k cuts the set in the same way, and the kernel gap comes on top of this.
+Top-p conserva el conjunto más pequeño de tokens cuyas probabilidades suman al menos el valor de top-p. El motor luego escala las probabilidades conservadas para que vuelvan a sumar 1. Toma dos lados que calculan las mismas puntuaciones antes del corte. Para un token conservado, la log probabilidad del motor es entonces más alta que la puntuación de vocabulario completo en menos el log de la masa conservada. Si los tokens conservados guardan 0.9 de la masa, la diferencia es de unos 0.105. Top-k recorta el conjunto del mismo modo, y encima se suma la brecha de los kernels.
 
-That difference is not noise. It is different for each token, and it always pushes the ratio between the trainer and the engine the same way. A 2026 issue report for another RL library describes this bias in its importance-sampling ratio. Sampling replay removes it, because the trainer then scores over the same kept set.
+Esa diferencia no es ruido. Es distinta para cada token, y siempre empuja la razón entre el entrenador y el motor en el mismo sentido. Un reporte de issue de 2026 de otra biblioteca de RL describe este sesgo en su razón de importance sampling. El sampling replay lo elimina, porque el entrenador pasa a puntuar sobre el mismo conjunto conservado.
 
-We checked the formula on an L4 GPU on 2026-10-23, outside Miles. We used `Qwen/Qwen3-0.6B` in BF16, 16 prompts of 48 tokens, temperature 1, and top-p 0.9. A float32 Transformers pass over the full vocabulary gave the reference. The GPU was shared and had no clock lock, which does not change these values.
+Comprobamos la fórmula en una GPU L4 el 2026-10-23, fuera de Miles. Usamos `Qwen/Qwen3-0.6B` en BF16, 16 prompts de 48 tokens, temperatura 1 y top-p 0.9. Una pasada de Transformers en float32 sobre el vocabulario completo dio la referencia. La GPU era compartida y no tenía clock bloqueado, lo que no cambia estos valores.
 
 ```listing
-title: returned logprob minus the full-vocabulary reference
+title: la logprob devuelta menos la referencia de vocabulario completo
 source: capture/gpu/out-l4/logprobs-top-p.txt
 lang: text
-note: Three rows of the summary. The second SGLang row, with the variable set to 1, gave the same value.
+note: Tres filas del resumen. La segunda fila de SGLang, con la variable en 1, dio el mismo valor.
 ---
 engine and mode                                  returned minus reference, median   median absolute
 vLLM --logprobs-mode raw_logprobs                0.0000                             0.005
@@ -28,33 +28,33 @@ vLLM --logprobs-mode processed_logprobs          +0.0527
 SGLang return_logprob, ORIGINAL_LOGPROB=0        0.0000                             0.0066
 ```
 
-- vLLM can return the value after top-p, with `--logprobs-mode processed_logprobs`. That value was higher than the reference by minus the log of the kept mass, with a residual of 8e-9. This is the formula above.
-- At top-p 0.9 the median shift was about 0.053, and the kept mass was below 0.99 for most sampled tokens.
-- SGLang 0.5.22 returned the value from before top-p. The setting of `SGLANG_RETURN_ORIGINAL_LOGPROB` did not change it at temperature 1. Our Miles image runs a development build of the same version, and we did not repeat the check on it.
+- vLLM puede devolver el valor después de top-p, con `--logprobs-mode processed_logprobs`. Ese valor era más alto que la referencia en menos el log de la masa conservada, con un residuo de 8e-9. Esta es la fórmula de arriba.
+- Con top-p 0.9 el desplazamiento mediano fue de unos 0.053, y la masa conservada estaba por debajo de 0.99 para la mayoría de los tokens muestreados.
+- SGLang 0.5.22 devolvió el valor de antes de top-p. Ajustar `SGLANG_RETURN_ORIGINAL_LOGPROB` no lo cambió con temperatura 1. Nuestra imagen de Miles ejecuta una compilación de desarrollo de la misma versión, y no repetimos la comprobación en ella.
 
-So the size of this gap depends on which value the engine returns. Check it on your engine version before you read the gap.
+Así que el tamaño de esta brecha depende del valor que devuelva el motor. Compruébalo en tu versión de motor antes de leer la brecha.
 
-## Turn it on
+## Activarlo
 
-Add the sampler settings to the run of [section 1.1](#s-run-grpo-on-one-gpu) with `MILES_EXTRA_ARGS`:
+Agrega las configuraciones del sampler al run de [la sección 1.1](#s-run-grpo-on-one-gpu) con `MILES_EXTRA_ARGS`:
 
 ```bash
 -e MILES_EXTRA_ARGS="--rollout-top-p 0.95 --rollout-top-k 64"
 ```
 
-Miles turns on sampling replay by itself when `--rollout-top-p` is below 1 or `--rollout-top-k` is above 0. The engine then returns the set of tokens that each step could sample from. The trainer scores each token over that set only.
+Miles activa el sampling replay solo cuando `--rollout-top-p` está por debajo de 1 o `--rollout-top-k` por encima de 0. El motor devuelve entonces el conjunto de tokens desde el que cada paso puede muestrear. El entrenador puntúa cada token solo sobre ese conjunto.
 
-Set a positive top-k whenever you set a top-p below 1, because Miles requires both for replay. Miles refuses to start when replay is on together with a KL loss or on-policy distillation. It also refuses replay with `--recompute-logprobs-via-prefill`.
+Define un top-k positivo cada vez que definas un top-p por debajo de 1, porque Miles exige ambos para el replay. Miles se niega a iniciar cuando el replay está activo junto con una loss KL o destilación on-policy. También rechaza el replay con `--recompute-logprobs-via-prefill`.
 
-## Check the gap
+## Comprueba la brecha
 
-Read `train/train_rollout_logprob_abs_diff` in each step. It is the mean absolute difference between the log probabilities of the trainer and of the engine.
+Lee `train/train_rollout_logprob_abs_diff` en cada paso. Es la diferencia absoluta media entre las log probabilidades del entrenador y del motor.
 
 ```listing
-title: the engine settings of the two runs
+title: las configuraciones de motor de los dos runs
 source: capture/gpu/out-gb10/engine-settings.txt
 lang: text
-note: Both runs used the same attention backend and sampler. Only the top-p and top-k flags differ.
+note: Los dos runs usaron el mismo attention backend y el mismo sampler. Solo difieren las flags de top-p y top-k.
 ---
 run                    attention_backend  enable_deterministic_inference  sampling_backend  --rollout-top-p  --rollout-top-k
 e6a-base               flashinfer         False                           flashinfer        not set          not set
@@ -66,26 +66,26 @@ e11-topp-topk          flashinfer         False                           flashi
 | No top-p or top-k | 0.0153 | 0.0150 to 0.0159 | 0.66 |
 | Top-p 0.95, top-k 64 | 0.0135 | 0.0128 to 0.0141 | 0.68 |
 
-**We measured** a gap 11.5 percent lower with replay. No step of the replay run reached the lowest step of the run without it. The reward stayed in the same range.
+**Medimos** una brecha 11.5 por ciento más baja con replay. Ningún paso del run con replay alcanzó el paso más bajo del run sin él. El reward se mantuvo en el mismo rango.
 
-This is one seed of 12 steps on Qwen3-0.6B. The step ranges did not overlap, so we report the direction. Run a second seed before you report the size for your own model.
+Esta es una semilla de 12 pasos en Qwen3-0.6B. Los rangos de pasos no se solaparon, así que reportamos la dirección. Ejecuta una segunda semilla antes de reportar el tamaño para tu propio modelo.
 
 ```figure
 id: fig-4-4
 kind: chart
-title: Replaying the sampled tokens lowers the gap
-claim: With top-p and top-k replay, the gap was lower at every one of the 12 steps.
-caption: The logprob gap per step for two 12-step runs with seed 1.
+title: Reproducir los tokens muestreados baja la brecha
+claim: Con replay de top-p y top-k, la brecha fue más baja en cada uno de los 12 pasos.
+caption: La brecha de logprob por paso para dos runs de 12 pasos con la semilla 1.
 ```
 
-## What replay does not fix
+## Lo que el replay no arregla
 
-Replay removes the part of the gap that comes from the sampler. The rest most likely comes from the kernels, because the engine and the trainer add the same numbers in a different order. [Section 4.5](#s-use-deterministic-inference) shows that deterministic inference does not remove that part. [Section 8.3](#s-why-true-on-policy-is-a-contract) explains what does.
+El replay elimina la parte de la brecha que viene del sampler. El resto viene con alta probabilidad de los kernels, porque el motor y el entrenador suman los mismos números en distinto orden. [La sección 4.5](#s-use-deterministic-inference) muestra que la inferencia determinista no elimina esa parte. [La sección 8.3](#s-why-true-on-policy-is-a-contract) explica qué sí la elimina.
 
 ```takeaways
-- Set top-p and top-k together, and Miles replays the sampled set in the trainer.
-- Compare train/train_rollout_logprob_abs_diff before and after, over the same steps and seed.
-- Expect replay to lower the gap, not to close it.
+- Define top-p y top-k juntos, y Miles reproduce el conjunto muestreado en el entrenador.
+- Compara train/train_rollout_logprob_abs_diff antes y después, sobre los mismos pasos y la misma semilla.
+- Espera que el replay baje la brecha, no que la cierre.
 ```
 
 Sources: capture/gpu/summary/miles-gb10-lab.json (runs.e6a-base, runs.e11-topp-topk); capture/gpu/out-gb10/engine-settings.txt; capture/gpu/out-l4/logprobs-top-p.txt; Miles sampling-support replay documentation and arguments at main 08752a12; TRL issue 6789.

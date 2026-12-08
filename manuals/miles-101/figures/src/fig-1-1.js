@@ -12,15 +12,15 @@ const gradient = `${((diffs[diffs.length / 2 - 1] + diffs[diffs.length / 2]) / 2
 
 module.exports = figure('fig-1-1', {
   height: 360,
-  title: 'One GRPO step on one GPU',
-  desc: `Six stages repeat every step on one DGX Spark GB10 with Qwen3-0.6B. Prompts go to the SGLang engine, which writes 256 answers in ${s('rollout_time_s')}. A math reward scores each answer. The FSDP trainer computes log probabilities in ${s('log_probs_time_s')}, then takes the gradient step in ${gradient}. Together they are the training phase of ${s('train_time_s')}. A weight update of ${m.update_weights_time_s.median.toFixed(2)} s gives the engine the new weights. Medians of ${m.step_time_s.steps} steps of a run made before we added the heat guard, so no pause could occur.`,
+  title: 'Un paso GRPO en una GPU',
+  desc: `Seis etapas se repiten cada paso en un DGX Spark GB10 con Qwen3-0.6B. Los prompts van al motor SGLang, que escribe 256 respuestas en ${s('rollout_time_s')}. Una recompensa matemática puntúa cada respuesta. El entrenador FSDP calcula las log probabilities en ${s('log_probs_time_s')} y luego da el paso de gradiente en ${gradient}. Juntas forman la fase de entrenamiento de ${s('train_time_s')}. Una actualización de pesos de ${m.update_weights_time_s.median.toFixed(2)} s le entrega al motor los nuevos pesos. Medianas de ${m.step_time_s.steps} pasos de una corrida hecha antes de agregar el heat guard, así que ninguna pausa pudo ocurrir.`,
 }, f => {
-  const prompts = f.box({ x: 20, y: 36, w: 160, h: 64, hue: 'green', title: 'GSM8K prompts', sub: ['32 prompts a step'] });
-  const engine = f.box({ x: 240, y: 36, w: 170, h: 64, hue: 'violet', title: 'SGLang engine', sub: ['sglang::scheduler', `256 answers, ${s('rollout_time_s')}`] });
-  const reward = f.box({ x: 470, y: 36, w: 150, h: 64, hue: 'green', title: 'math reward', sub: ['1 or 0 per answer'] });
+  const prompts = f.box({ x: 20, y: 36, w: 160, h: 64, hue: 'green', title: 'prompts de GSM8K', sub: ['32 prompts por paso'] });
+  const engine = f.box({ x: 240, y: 36, w: 170, h: 64, hue: 'violet', title: 'motor SGLang', sub: ['sglang::scheduler', `256 respuestas, ${s('rollout_time_s')}`] });
+  const reward = f.box({ x: 470, y: 36, w: 150, h: 64, hue: 'green', title: 'recompensa mat.', sub: ['1 o 0 por respuesta'] });
   const logp = f.box({ x: 470, y: 176, w: 150, h: 64, hue: 'blue', title: 'log probabilities', titleSize: 12, sub: ['FSDPTrainRayActor', s('log_probs_time_s')] });
-  const train = f.box({ x: 240, y: 176, w: 170, h: 64, hue: 'blue', title: 'GRPO update', sub: ['Adam, one step', gradient] });
-  const sync = f.box({ x: 20, y: 176, w: 160, h: 64, hue: 'amber', title: 'weight update', sub: ['GPU handles, GPU copy', `${m.update_weights_time_s.median.toFixed(2)} s`] });
+  const train = f.box({ x: 240, y: 176, w: 170, h: 64, hue: 'blue', title: 'actualización GRPO', sub: ['Adam, un paso', gradient] });
+  const sync = f.box({ x: 20, y: 176, w: 160, h: 64, hue: 'amber', title: 'update de pesos', titleSize: 11, sub: ['manejos GPU→copia GPU', `${m.update_weights_time_s.median.toFixed(2)} s`] });
 
   f.arrow([prompts.x + prompts.w, 68], [engine.x - 1, 68], { style: 'call' });
   f.step(210, 56, 1);
@@ -35,7 +35,7 @@ module.exports = figure('fig-1-1', {
   f.path(`M100 ${sync.y} V138 H325 V${engine.y + engine.h + 1}`, { style: 'state' });
   f.step(118, 126, 6);
 
-  f.kicker(20, 290, `one step, median of ${m.step_time_s.steps} steps, run before the heat guard`);
-  f.text(20, 314, `${s('step_time_s')} in all. Training takes the most time, and the weight update the least.`, { size: 12, serif: true });
-  f.text(20, 336, 'Engine and trainer take turns on the same GPU memory.', { size: 12, serif: true, hue: 'ink-soft' });
+  f.kicker(20, 290, `un paso, mediana de ${m.step_time_s.steps} pasos, corrida previa al heat guard`);
+  f.text(20, 314, `${s('step_time_s')} en total. El entrenamiento consume más tiempo, y la actualización de pesos, menos.`, { size: 12, serif: true });
+  f.text(20, 336, 'El motor y el entrenador se turnan sobre la misma memoria de GPU.', { size: 12, serif: true, hue: 'ink-soft' });
 });

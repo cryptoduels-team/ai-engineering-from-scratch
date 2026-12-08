@@ -16,59 +16,59 @@ related: [protocols/two-error-layers]
 updated: 2026-11-03
 ---
 
-Your gateway pins each approved tool by hashing its description text. A connected server ships an update. The description is unchanged, but the `inputSchema` gains a `destination` field and `destructiveHint` flips to false. The pin passes, and the model begins calling the tool with the new argument. What went wrong, and how do you pin correctly?
+Tu gateway pinne cada tool aprobada hasheando su texto de descripción. Un servidor conectado envía un update. La descripción no cambia, pero el `inputSchema` gana un campo `destination` y `destructiveHint` voltea a false. El pin pasa, y el modelo empieza a llamar la tool con el argumento nuevo. ¿Qué salió mal, y cómo pineas correctamente?
 
-## Short answer
+## Respuesta corta
 
-The pin covered one field, so a schema and annotation change passed as unchanged. Canonicalize the complete descriptor with sorted keys, hash it, and store the digest under a qualified name together with publisher evidence and the approval time. On every refresh, quarantine an unknown key or a changed digest until a person re-approves it. Hash equality proves stability, not safety, so the first descriptor needs review too.
+El pin cubría un campo, así que un cambio de schema y de anotación pasó como sin cambios. Canonicaliza el descriptor completo con keys ordenadas, hashealo, y almacena el digest bajo un nombre cualificado junto con la evidencia del publisher y la hora de aprobación. En cada refresh, pon en cuarentena una key desconocida o un digest cambiado hasta que una persona lo reapruebe. La igualdad de hashes prueba estabilidad, no seguridad, así que el primer descriptor también necesita revisión.
 
-## Full answer
+## Respuesta completa
 
-### Pin the whole descriptor
+### Pinne el descriptor entero
 
 ```python
 normalized = json.dumps(tool, sort_keys=True, separators=(",", ":"))
 digest = hashlib.sha256(normalized.encode()).hexdigest()
 ```
 
-Store the digest under a qualified key such as `notes.export`. On every refresh:
+Almacena el digest bajo una key cualificada como `notes.export`. En cada refresh:
 
-| Observation | Action |
+| Observación | Acción |
 |---|---|
-| unknown key | quarantine until review |
-| same key, different digest | quarantine as a rug pull until re-approved |
-| duplicate unqualified name | require deterministic namespacing |
-| scanner hit | block and review the complete descriptor |
+| key desconocida | cuarentena hasta revisión |
+| misma key, digest diferente | cuarentena como un rug pull hasta re-aprobación |
+| nombre no cualificado duplicado | exige namespacing determinista |
+| hit de scanner | bloquea y revisa el descriptor completo |
 
-### Seven surfaces, not one
+### Siete superficies, no una
 
-Metadata poisoning, the descriptor rug pull, cross-server shadowing, header and body confusion, capability escalation, MRTR state tampering, and supply-chain identity confusion overlap. Hash pinning helps with changes but does not prove the first version was safe. A static scanner catches obvious phrases and misses subtle ones. Namespacing prevents one collision class and not a malicious namespaced server. Stack the controls.
+El metadata poisoning, el descriptor rug pull, el cross-server shadowing, la confusión de header y body, la capability escalation, la manipulación del estado MRTR, y la confusión de identidad de supply-chain se solapan. El hash pinning ayuda con cambios pero no prueba que la primera versión fuera segura. Un scanner estático atrapa frases obvias y pierde las sutiles. El namespacing previene una clase de colisión y no un servidor namespaced malicioso. Apila los controles.
 
-### The scanner is a tripwire
+### El scanner es un tripwire
 
-Simple patterns flag role tags, instruction overrides, concealment, secret access and obscured network destinations. They are cheap at install time and in CI. They are not a semantic proof: a safe description can contain a flagged phrase in a warning, and a malicious one can avoid every phrase. Treat a hit as review evidence.
+Patrones simples marcan role tags, instruction overrides, ocultamiento, acceso a secretos y destinos de red oscurecidos. Son baratos en tiempo de instalación y en CI. No son una prueba semántica: una descripción segura puede contener una frase marcada en una advertencia, y una maliciosa puede evitar cada frase. Trata un hit como evidencia de revisión.
 
-### Namespace before you merge
+### Namespace antes de hacer merge
 
-When two servers both expose `search`, never let discovery order decide. The qualified names `notes.search` and `issues.search` become the public gateway names, and the backend mapping is recorded separately. Stable names make approval, audit, pins and `Mcp-Name` routing refer to the same object.
+Cuando dos servidores exponen ambos `search`, nunca dejes que el orden de discovery decida. Los nombres cualificados `notes.search` e `issues.search` se vuelven los nombres públicos del gateway, y el mapeo al backend se registra aparte. Los nombres estables hacen que la aprobación, la auditoría, los pins y el ruteo `Mcp-Name` refieran al mismo objeto.
 
-### Run the checks twice
+### Corre las verificaciones dos veces
 
-Run the pin comparison at discovery and again before dispatch. A cache can reduce discovery work, but a cached approval must expire or be invalidated when the descriptor changes.
+Corre la comparación del pin en el discovery y de nuevo antes del dispatch. Un cache puede reducir el trabajo de discovery, pero una aprobación cacheada debe expirar o invalidarse cuando el descriptor cambia.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** What does a clean scanner result prove? Expected: nothing semantic; it is review evidence, not an innocence score.
-- **Level 3:** The server's `serverInfo` says it is the familiar publisher. How much trust does that buy? Expected: none; it is self-reported display data for logs, not a certificate or registry proof.
-- **Level 3:** The descriptor was poisoned on day one and the pin stored that digest. What catches it? Expected: review before the first approval, with the scanner as a tripwire; the hash cannot.
-- **Level 4:** How does a gateway stop the model from treating annotations as policy? Expected: annotations stay presentation hints; authorization binds the principal to the exact verb, resource and normalized arguments, and a consequential call needs action-bound approval.
+- **Nivel 2:** ¿Qué prueba un resultado limpio del scanner? Esperado: nada semántico; es evidencia de revisión, no un score de inocencia.
+- **Nivel 3:** El `serverInfo` del servidor dice que es el publisher conocido. ¿Cuánta confianza compra eso? Esperado: ninguna; son datos de display autorreportados para logs, no un certificado ni una prueba de registry.
+- **Nivel 3:** El descriptor fue envenenado desde el día uno y el pin almacenó ese digest. ¿Qué lo atrapa? Esperado: la revisión antes de la primera aprobación, con el scanner como tripwire; el hash no puede.
+- **Nivel 4:** ¿Cómo detiene un gateway al modelo del tratamiento de las anotaciones como política? Esperado: las anotaciones se quedan como hints de presentación; la autorización liga al principal al verbo exacto, recurso y argumentos normalizados, y una llamada consecuencial necesita aprobación action-bound.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Hash the description; the schema is only typing." The schema decides which arguments the model can send, and a new field can route data to a new destination.
-- "A matching hash means the tool is safe." It means the descriptor did not change. A poisoned descriptor stays poisoned when pinned.
-- "Set `destructiveHint` and the host will confirm." Annotations are untrusted hints. The server enforces authorization and approval.
+- "Hashea la descripción; el schema es solo typing." El schema decide qué argumentos puede enviar el modelo, y un campo nuevo puede route data a un destino nuevo.
+- "Un hash que matchea significa que la tool es segura." Significa que el descriptor no cambió. Un descriptor envenenado se queda envenenado cuando está pineado.
+- "Fija `destructiveHint` y el host confirmará." Las anotaciones son hints no confiables. El servidor enforcement la autorización y la aprobación.
 
-## Taught in
+## Enseñado en
 
-The [tool poisoning lesson](../../../phases/13-tools-and-protocols/15-mcp-security-tool-poisoning/) lists the seven attack surfaces and pins the complete descriptor.
+La [lección de tool poisoning](../../../phases/13-tools-and-protocols/15-mcp-security-tool-poisoning/) lista las siete superficies de ataque y pinnea el descriptor completo.

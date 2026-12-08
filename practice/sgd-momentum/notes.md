@@ -1,15 +1,15 @@
-## Why momentum helps
+## Por qué ayuda el momentum
 
-With a constant gradient $g$, the velocity after $k$ steps is $g (1 - \beta^k) / (1 - \beta)$. For $\beta = 0.9$ the step grows to 10 times the plain gradient step in a consistent direction. When the gradient changes sign from step to step, the terms cancel and the velocity stays small. This is why momentum moves fast along a valley and slowly across it.
+Con un gradiente constante $g$, la velocidad después de $k$ pasos es $g (1 - \beta^k) / (1 - \beta)$. Para $\beta = 0.9$, el paso crece hasta 10 veces el paso de gradiente plano en una dirección consistente. Cuando el gradiente cambia de signo de un paso a otro, los términos se cancelan y la velocidad se queda pequeña. Por esto el momentum se mueve rápido a lo largo de un valle y despacio a través de él.
 
-## Two conventions
+## Dos convenciones
 
-The lesson adds the raw gradient: $v \leftarrow \beta v + g$. Some texts use an average: $v \leftarrow \beta v + (1 - \beta) g$. The two give the same direction, but the second has a step that is $1 - \beta$ times smaller. When you copy a learning rate from a paper or a framework, check which convention it uses.
+La lección suma el gradiente crudo: $v \leftarrow \beta v + g$. Algunos textos usan un promedio: $v \leftarrow \beta v + (1 - \beta) g$. Los dos dan la misma dirección, pero el segundo tiene un paso $1 - \beta$ veces más pequeño. Cuando copies una tasa de aprendizaje de un paper o un framework, comprueba qué convención usa.
 
 ## Nesterov
 
-Nesterov momentum looks ahead. It computes the gradient where the velocity will carry the parameters. When the velocity points past the minimum, the lookahead gradient already points back, so the method corrects earlier. On the example quadratic the Nesterov trajectory overshoots less.
+El momentum de Nesterov mira hacia adelante. Calcula el gradiente en el punto donde la velocidad va a llevar los parámetros. Cuando la velocidad apunta más allá del mínimo, el gradiente de mira adelante ya apunta de regreso, así que el método corrige antes. En el ejemplo cuadrático, la trayectoria de Nesterov se pasa menos del objetivo.
 
-## Where this goes next
+## Hacia dónde va esto
 
-Adam keeps the same first moment, but as an average with the $1 - \beta_1$ factor and a bias correction. The learning rate schedules lesson changes `lr` from step to step around the same update.
+Adam conserva el mismo primer momento, pero como un promedio con el factor $1 - \beta_1$ y una corrección de sesgo. La lección de las programaciones de la tasa de aprendizaje cambia `lr` de un paso a otro alrededor de la misma actualización.

@@ -1,24 +1,24 @@
-# Streaming: v1, v2, stream_events v3, and the tools mode
+# Streaming: v1, v2, stream_events v3 y el modo tools
 
-> One agent run can stream as v1 chunks whose shape follows your options, as v2 StreamPart dicts with one shape, or as v3 events, which are beta.
+> Un run de agente puede transmitir como chunks v1 cuya forma sigue tus opciones, como dicts StreamPart v2 con una forma única, o como eventos v3, que están en beta.
 
-You stream an agent into a chat window with `stream_mode="messages"`, and the tokens arrive. Then you add `"updates"` to show tool progress, and your loop breaks, because each chunk is now a tuple. The run did not change. The stream API changed the shape of what it yields.
+Transmites un agente a una ventana de chat con `stream_mode="messages"`, y los tokens llegan. Luego agregas `"updates"` para mostrar el progreso de las herramientas, y tu bucle se rompe, porque cada chunk ahora es una tupla. El run no cambió. La API de stream cambió la forma de lo que entrega.
 
-When you finish this section, you can choose a stream API and a stream mode, and predict each chunk of one run. You can also read the tool events of the `tools` mode, which the stream mode type leaves out.
+Al terminar esta sección puedes elegir una API de stream y un stream mode, y predecir cada chunk de un run. También puedes leer los eventos de herramienta del modo `tools`, que el tipo de stream mode deja fuera.
 
-## Stream modes in v1
+## Los stream modes en v1
 
-**Stream mode:** the name that you pass as `stream_mode`, which decides what `stream` yields at each step of the graph.
+**Stream mode:** el nombre que pasas como `stream_mode`, que decide qué entrega `stream` en cada paso del grafo.
 
-**Chunk:** one item that `stream` yields. Its shape depends on the stream mode, the number of modes, and the stream version.
+**Chunk:** un ítem que `stream` entrega. Su forma depende del stream mode, del número de modes y de la versión del stream.
 
-The kit streams the agent of [section 1.3](#s-one-create-agent-run) in each mode. In `updates` mode, each chunk is one node and the state keys that it wrote:
+El kit transmite el agente de [la sección 1.3](#s-one-create-agent-run) en cada modo. En el modo `updates`, cada chunk es un nodo y las claves de estado que escribió:
 
 ```listing
-title: the first chunk in updates mode
+title: el primer chunk en modo updates
 source: capture/out/21-stream-updates-values.txt
 lang: json
-note: The tool call is cut to its name and id.
+note: La llamada a herramienta está cortada a su nombre y su id.
 ---
 chunk 0:
 {
@@ -35,15 +35,15 @@ chunk 0:
             "id": "<uuid-2>",
 ```
 
-In `values` mode, each chunk is the whole state. The first chunk holds only the input, so the same run gives four chunks in `values` mode and three in `updates` mode.
+En el modo `values`, cada chunk es todo el estado. El primer chunk contiene solo la entrada, así que el mismo run da cuatro chunks en modo `values` y tres en modo `updates`.
 
-In `messages` mode, each chunk is a pair: a message chunk and its metadata. The metadata names the node and the step. `ChatOllama` sent the tool call whole on one chunk, then an empty chunk marked `last`. The `ToolMessage` of the tools node comes as a chunk too:
+En el modo `messages`, cada chunk es un par: un chunk de mensaje y su metadata. La metadata nombra el nodo y el paso. `ChatOllama` envió la llamada a herramienta entera en un chunk, luego un chunk vacío marcado `last`. El `ToolMessage` del nodo de herramientas también viene como chunk:
 
 ```listing
-title: the first three chunks in messages mode
+title: los primeros tres chunks en modo messages
 source: capture/out/22-stream-messages.txt
 lang: json
-note: The tool call, the metadata of the reply, and the triggers are cut.
+note: La llamada a herramienta, la metadata de la respuesta y los triggers están cortados.
 ---
 chunk 0:
 {
@@ -76,39 +76,39 @@ chunk 2:
     "langgraph_step": 2,
 ```
 
-The final answer `2 + 3 = 5.` then came as eight text chunks, such as `2`, ` +`, and ` `. Two empty chunks followed, and the second was marked `last`. Ollama chose those pieces, so another model or another version splits the text in another way.
+La respuesta final `2 + 3 = 5.` luego vino como ocho chunks de texto, como `2`, ` +` y ` `. Dos chunks vacíos siguieron, y el segundo fue marcado `last`. Ollama eligió esos pedazos, así que otro modelo u otra versión parte el texto de otra manera.
 
-[Figure](#fig-5-1) puts the chunks of each mode on the three node runs of this one run.
+[La figura](#fig-5-1) pone los chunks de cada modo sobre los tres runs de nodos de este run.
 
 ```figure
 id: fig-5-1
 kind: timeline
-title: the chunks of one agent run in each stream mode
-claim: The same run yields 3 chunks in updates mode, 4 in values mode, 13 in messages mode, and 23 events from stream_events v3.
-caption: Each row is one stream of the same agent run. Each mark is one chunk, placed on the node run that made it. Colour shows what a chunk carries: indigo a whole state, plum model output, green tool output, amber a task that starts (outlined) or ends. The tools row is the slow_sum agent, which emits two deltas. From capture/out/21-stream-updates-values.txt, capture/out/22-stream-messages.txt, capture/out/23-stream-tasks-custom-debug.txt, capture/out/25-stream-events-v3.txt, and capture/out/26-stream-tools-mode.txt.
+title: los chunks de un run de agente en cada stream mode
+claim: El mismo run entrega 3 chunks en modo updates, 4 en modo values, 13 en modo messages, y 23 eventos de stream_events v3.
+caption: Cada fila es un stream del mismo run de agente. Cada marca es un chunk, colocado en el run de nodo que lo hizo. El color muestra qué lleva un chunk: índigo un estado completo, plum la salida del modelo, verde la salida de herramienta, ámbar una tarea que empieza (contorneada) o termina. La fila de tools es el agente slow_sum, que emite dos deltas. De capture/out/21-stream-updates-values.txt, capture/out/22-stream-messages.txt, capture/out/23-stream-tasks-custom-debug.txt, capture/out/25-stream-events-v3.txt y capture/out/26-stream-tools-mode.txt.
 ```
 
-| Mode | One chunk is | Chunks for the add run |
+| Modo | Un chunk es | Chunks para el run de add |
 |---|---|---|
-| `updates` | `{node: what it wrote}` | 3 |
-| `values` | the whole state after a step | 4 |
-| `messages` | a message chunk and its metadata | 13 |
-| `tasks` | the start or the result of one node run | 6 |
-| `debug` | a task or a task result, with the step and a time | 6 |
-| `custom` | a value that a node or tool writes with its stream writer | 0, because `add` writes nothing |
-| `tools` | a tool event: started, an output delta, or finished | 4, from the `slow_sum` agent |
+| `updates` | `{node: lo que escribió}` | 3 |
+| `values` | todo el estado después de un paso | 4 |
+| `messages` | un chunk de mensaje y su metadata | 13 |
+| `tasks` | el inicio o el resultado de un run de nodo | 6 |
+| `debug` | una tarea o un resultado de tarea, con el paso y una hora | 6 |
+| `custom` | un valor que un nodo o herramienta escribe con su stream writer | 0, porque `add` no escribe nada |
+| `tools` | un evento de herramienta: started, un delta de salida, o finished | 4, del agente `slow_sum` |
 
-The streaming page of LangGraph says that `tasks` mode needs a checkpointer {{docs oss/python/langgraph/streaming}}. The kit ran `tasks` and `debug` with no checkpointer and got six chunks from each. Without a checkpointer, the four `debug` chunks that the kit prints were `task` and `task_result` chunks. The kit does not print the last two. This manual records the disagreement as conflict D124. The `checkpoints` mode is not in the kit, and it comes in the next edition, as [section 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition) says.
+La página de streaming de LangGraph dice que el modo `tasks` necesita un checkpointer {{docs oss/python/langgraph/streaming}}. El kit corrió `tasks` y `debug` sin checkpointer y obtuvo seis chunks de cada uno. Sin checkpointer, los cuatro chunks `debug` que imprime el kit fueron chunks `task` y `task_result`. El kit no imprime los dos últimos. Este manual registra la discrepancia como conflicto D124. El modo `checkpoints` no está en el kit, y viene en la próxima edición, como dice [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
 
-## Several modes at once
+## Varios modes a la vez
 
-Pass a list of modes, and each v1 chunk becomes a tuple of the mode and the data. Code written for one mode breaks when a second mode is added:
+Pasa una lista de modes, y cada chunk v1 se vuelve una tupla del modo y los datos. El código escrito para un modo se rompe cuando se agrega un segundo modo:
 
 ```listing
-title: two modes in v1
+title: dos modes en v1
 source: capture/out/22-stream-messages.txt
 lang: json
-note: The kit printed the mode, the text, and the node of each tuple. Chunks 3 to 14 are cut.
+note: El kit imprimió el modo, el texto y el nodo de cada tupla. Los chunks 3 a 14 están cortados.
 ---
 chunk 0:
 {
@@ -141,19 +141,19 @@ chunk 15:
 }
 ```
 
-The `messages` chunks of a model call come before the `updates` chunk of the same node. The node must end before LangGraph knows what it wrote.
+Los chunks `messages` de una llamada al modelo vienen antes del chunk `updates` del mismo nodo. El nodo debe terminar antes de que LangGraph sepa lo que escribió.
 
-## StreamPart in v2
+## StreamPart en v2
 
-**StreamPart:** the dict that `stream(..., version="v2")` yields, with three keys: `type`, `ns`, and `data`. `type` names the mode, and `ns` names the subgraph.
+**StreamPart:** el dict que entrega `stream(..., version="v2")`, con tres claves: `type`, `ns` y `data`. `type` nombra el modo, y `ns` nombra el subgrafo.
 
-LangGraph 1.1 added `version="v2"` {{docs oss/python/langgraph/streaming}}. Every chunk then has the same three keys, with one mode or with several:
+LangGraph 1.1 agregó `version="v2"` {{docs oss/python/langgraph/streaming}}. Cada chunk tiene entonces las mismas tres claves, con un modo o con varios:
 
 ```listing
-title: one StreamPart in v2
+title: un StreamPart en v2
 source: capture/out/24-stream-v2.txt
 lang: json
-note: The state update is cut. The kit added the keys list.
+note: La update de estado está cortada. El kit agregó la lista de claves.
 ---
 part 2:
 {
@@ -170,10 +170,10 @@ part 2:
 }
 ```
 
-`invoke(..., version="v2")` returns a `GraphOutput` with `value` and `interrupts`. The old dict access still works, and it warns:
+`invoke(..., version="v2")` devuelve un `GraphOutput` con `value` e `interrupts`. El acceso antiguo por dict aún funciona, y avisa:
 
 ```listing
-title: dict access on GraphOutput
+title: acceso por dict en GraphOutput
 source: capture/out/24-stream-v2.txt
 lang: text
 ---
@@ -182,27 +182,27 @@ result['messages'] has 4 messages
 warning LangGraphDeprecatedSinceV11: Accessing GraphOutput via `result[key]` is deprecated. Use `result.value` to access the output value directly, or `result.interrupts` for interrupts. Deprecated in LangGraph V1.1 to be removed in V3.0.
 ```
 
-Use v2 in new code. A loop that switches on `part["type"]` keeps working when you add a mode or a subgraph. [Figure](#fig-5-1b) sets the three shapes side by side.
+Usa v2 en código nuevo. Un bucle que hace switch con `part["type"]` sigue funcionando cuando agregas un modo o un subgrafo. [La figura](#fig-5-1b) pone las tres formas lado a lado.
 
 ```figure
 id: fig-5-1b
 kind: comparison
-title: the same tool result in v1, v2, and v3
-claim: v1 changes its shape with the number of modes, v2 always yields type, ns, and data, and v3 adds a method and a sequence number.
-caption: Each column is one stream API. Read the outer shape at the top, then the tool result that it carries. From capture/out/22-stream-messages.txt, capture/out/24-stream-v2.txt, and capture/out/25-stream-events-v3.events.json.
+title: el mismo resultado de herramienta en v1, v2 y v3
+claim: v1 cambia su forma con el número de modes, v2 siempre entrega type, ns y data, y v3 agrega un método y un número de secuencia.
+caption: Cada columna es una API de stream. Lee la forma exterior arriba, luego el resultado de herramienta que lleva. De capture/out/22-stream-messages.txt, capture/out/24-stream-v2.txt y capture/out/25-stream-events-v3.events.json.
 ```
 
 ## stream_events v3
 
-**GraphRunStream:** the object that `stream_events(..., version="v3")` returns. You iterate it for raw events, or read its typed views such as `messages`, `values`, and `output`.
+**GraphRunStream:** el objeto que devuelve `stream_events(..., version="v3")`. Lo iteras para eventos crudos, o lees sus vistas tipadas como `messages`, `values` y `output`.
 
-The LangChain streaming page recommends event streaming for new applications {{docs oss/python/langchain/streaming}}. At the pin it is beta, and the call warns:
+La página de streaming de LangChain recomienda el streaming de eventos para aplicaciones nuevas {{docs oss/python/langchain/streaming}}. En el pin está en beta, y la llamada avisa:
 
 ```listing
-title: stream_events v3 and its members
+title: stream_events v3 y sus miembros
 source: capture/out/25-stream-events-v3.txt
 lang: text
-note: The list of members is cut to five.
+note: La lista de miembros está cortada a cinco.
 ---
 warning LangChainBetaWarning: The v3 streaming protocol on Pregel is experimental.
 
@@ -220,10 +220,10 @@ public members of GraphRunStream:
 23 events
 ```
 
-Each event has a `method`, a `params` object with a namespace and a time, and a sequence number `seq`. The tool call of the run is two events of the method `tools`:
+Cada evento tiene un `method`, un objeto `params` con un namespace y una hora, y un número de secuencia `seq`. La llamada a herramienta del run es dos eventos del método `tools`:
 
 ```listing
-title: one v3 event
+title: un evento v3
 source: capture/out/25-stream-events-v3.events.json
 lang: json
 ---
@@ -247,16 +247,16 @@ lang: json
   },
 ```
 
-A model call is a group of `messages` events: `message-start`, `content-block-start`, the deltas, `content-block-finish`, and `message-finish`. The first call had one `content-block-delta` of type `tool-call-delta`, which carried the whole call. The second had eight of type `text-delta`, one for each piece of text. A `values` event follows each step. That is 23 events for the run, against 13 chunks in `messages` mode.
+Una llamada al modelo es un grupo de eventos `messages`: `message-start`, `content-block-start`, los deltas, `content-block-finish` y `message-finish`. La primera llamada tuvo un `content-block-delta` de tipo `tool-call-delta`, que llevaba la llamada entera. La segunda tuvo ocho de tipo `text-delta`, uno por cada pedazo de texto. Un evento `values` sigue a cada paso. Eso son 23 eventos para el run, contra 13 chunks en modo `messages`.
 
-Three differences from v1 and v2 break code that you port:
+Tres diferencias con v1 y v2 rompen el código que portes:
 
-- `stream_events(version="v3")` rejects `stream_mode` with a `TypeError`, because v3 builds its own set of modes.
-- The sync `stream_events(version="v2")` raises `NotImplementedError`. Use `astream_events` for v1 and v2 events.
-- The AI messages in `run.output` have their content as a list of standard blocks, with `output_version` `v1` in `response_metadata`. In v1 and v2 the same messages had string content.
+- `stream_events(version="v3")` rechaza `stream_mode` con un `TypeError`, porque v3 construye su propio conjunto de modes.
+- El `stream_events(version="v2")` sync lanza `NotImplementedError`. Usa `astream_events` para eventos v1 y v2.
+- Los mensajes AI en `run.output` tienen su contenido como una lista de bloques estándar, con `output_version` `v1` en `response_metadata`. En v1 y v2 los mismos mensajes tenían contenido string.
 
 ```listing
-title: the last message of run.output
+title: el último mensaje de run.output
 source: capture/out/25-stream-events-v3.txt
 lang: json
 ---
@@ -277,16 +277,16 @@ lang: json
     },
 ```
 
-Read the text of such a message with `message.text`, which works for both forms, as [section 3.3](#s-messages-and-content-blocks) shows.
+Lee el texto de un mensaje así con `message.text`, que funciona para las dos formas, como muestra [la sección 3.3](#s-messages-and-content-blocks).
 
-## The tools mode
+## El modo tools
 
-**Tool event:** a chunk of the `tools` stream mode. It is `tool-started`, `tool-output-delta`, or `tool-finished`, and it carries the `tool_call_id`.
+**Evento de herramienta:** un chunk del stream mode `tools`. Es `tool-started`, `tool-output-delta` o `tool-finished`, y lleva el `tool_call_id`.
 
-The type `StreamMode` lists seven modes, and the `stream` docstring lists the same seven {{code libs/langgraph/langgraph/types.py}}. The loop also accepts `tools` {{code libs/langgraph/langgraph/pregel/main.py}}. The LangGraph streaming page does not list it either {{docs oss/python/langgraph/streaming}}. This manual records the gap as conflict D4. A tool sends a delta with `runtime.emit_output_delta`:
+El tipo `StreamMode` lista siete modes, y el docstring de `stream` lista los mismos siete {{code libs/langgraph/langgraph/types.py}}. El bucle también acepta `tools` {{code libs/langgraph/langgraph/pregel/main.py}}. La página de streaming de LangGraph tampoco la lista {{docs oss/python/langgraph/streaming}}. Este manual registra el faltante como conflicto D4. Una herramienta envía un delta con `runtime.emit_output_delta`:
 
 ```listing
-title: a tool that reports progress
+title: una herramienta que reporta progreso
 source: capture/s_stream.py
 lang: python
 ---
@@ -299,10 +299,10 @@ def slow_sum(a: int, b: int, runtime: ToolRuntime) -> int:
 ```
 
 ```listing
-title: the tools mode
+title: el modo tools
 source: capture/out/26-stream-tools-mode.txt
 lang: json
-note: The finished event is cut to its first lines.
+note: El evento finished está cortado a sus primeras líneas.
 ---
 chunk 0:
 {
@@ -330,36 +330,36 @@ chunk 3:
   "tool_call_id": "<uuid-1>",
 ```
 
-In a stream without `tools` mode, `emit_output_delta` does nothing. The kit streamed the same agent in `updates` mode and got the three node chunks only. In v2, a tool event is a StreamPart with `type` `tools`.
+En un stream sin el modo `tools`, `emit_output_delta` no hace nada. El kit transmitió el mismo agente en modo `updates` y obtuvo solo los tres chunks de nodo. En v2, un evento de herramienta es un StreamPart con `type` `tools`.
 
-## Delivery delay of each stream API
+## El retardo de entrega de cada API de stream
 
-**Delivery delay:** the time from the moment the model server sends a token to the moment your loop sees it, on one clock.
+**Retardo de entrega:** el tiempo desde el momento en que el servidor del modelo envía un token hasta el momento en que tu bucle lo ve, en un solo reloj.
 
-**We measured** delivery delay on the Mac, an Apple M1 Max with 10 cores and 64 GiB, for nine ways to stream one agent. Qwen3 4B on Ollama streamed each reply through a proxy on 127.0.0.1 that stamped each line as it passed it on. Each API ran 24 times for a text reply of 80 tokens, about 32 ms apart. It also ran 24 times for one tool call followed by a one-sentence answer. Other work ran on the machine, with a load average of 1.4 to 6.2.
+**Medimos** el retardo de entrega en el Mac, un Apple M1 Max con 10 núcleos y 64 GiB, para nueve maneras de transmitir un agente. Qwen3 4B en Ollama transmitió cada respuesta a través de un proxy en 127.0.0.1 que selló cada línea al pasarla. Cada API corrió 24 veces para una respuesta de texto de 80 tokens, a unos 32 ms de distancia. También corrió 24 veces para una llamada a herramienta seguida de una respuesta de una oración. Otro trabajo corrió en la máquina, con un load average de 1.4 a 6.2.
 
-Eight of the nine APIs delivered the tokens one at a time, at the gaps that the server used. The median first-token delay of a text reply was 1.28 to 3.46 ms, and the worst p95 was 7.63 ms. The request reached the proxy 3.8 to 10.5 ms after the call. A claim on the web says that LangGraph streaming adds 100 to 300 ms to the first token. It does not hold here, and this manual records it as conflict D211.
+Ocho de las nueve APIs entregaron los tokens de a uno, en los huecos que usó el servidor. El retardo mediano al primer token de una respuesta de texto fue de 1.28 a 3.46 ms, y el peor p95 fue 7.63 ms. El request llegó al proxy 3.8 a 10.5 ms después de la llamada. Una afirmación en la web dice que el streaming de LangGraph agrega 100 a 300 ms al primer token. No se sostiene aquí, y este manual lo registra como conflicto D211.
 
-The layers cost CPU time, and they add no delay that you can see. The CPU times below are indicative, not absolute costs, because other work ran on the machine. One run of 80 tokens used 63.4 ms of CPU in a plain `openai` loop and 80.3 ms in `ChatOpenAI.stream`. Through the agent it used 102.3 to 140.4 ms. A run with a tool call and a short answer used 20.1 ms in the plain loop and 41.0 to 49.0 ms through the agent.
+Las capas cuestan tiempo de CPU, y no agregan ningún retardo visible. Los tiempos de CPU de abajo son indicativos, no costos absolutos, porque otro trabajo corrió en la máquina. Un run de 80 tokens usó 63.4 ms de CPU en un bucle `openai` plano y 80.3 ms en `ChatOpenAI.stream`. A través del agente usó 102.3 a 140.4 ms. Un run con una llamada a herramienta y una respuesta corta usó 20.1 ms en el bucle plano y 41.0 a 49.0 ms a través del agente.
 
-A tool call delayed the final text only by the tool round trip. Ollama sent each tool call in one chunk, and the chunk reached the loop 1.9 to 9.4 ms after the send. On the second request, the first token reached the loop 1.74 to 3.69 ms after the send. The rose row of [figure](#fig-5-1c) is the exception.
+Una llamada a herramienta atrasó el texto final solo por el round trip de la herramienta. Ollama envió cada llamada a herramienta en un chunk, y el chunk llegó al bucle 1.9 a 9.4 ms después del envío. En el segundo request, el primer token llegó al bucle 1.74 a 3.69 ms después del envío. La fila rosa de [la figura](#fig-5-1c) es la excepción.
 
 ```figure
 id: fig-5-1c
 kind: chart
-title: first-token delivery delay of each run, by stream API
-claim: Eight of the nine stream APIs deliver the first token about 2 ms after the send, and the loop that reads reasoning first waits 2,663 ms.
-caption: Each row is one stream API, and each dot is one run of 80 tokens of Qwen3 4B, 24 per API, on a log scale. The tick is the median, also printed on the right. From capture/lab/summary/streaming-mac-real.json.
+title: retardo de entrega del primer token de cada run, por API de stream
+claim: Ocho de las nueve APIs de stream entregan el primer token unos 2 ms después del envío, y el bucle que lee reasoning primero espera 2,663 ms.
+caption: Cada fila es una API de stream, y cada punto es un run de 80 tokens de Qwen3 4B, 24 por API, en escala log. La marca es la mediana, también impresa a la derecha. De capture/lab/summary/streaming-mac-real.json.
 ```
 
-## Projections of one v3 message
+## Proyecciones de un mensaje v3
 
-**Projection:** a typed view of one v3 message, such as `message.text`, `message.reasoning`, or `message.tool_calls`, that yields its own deltas.
+**Proyección:** una vista tipada de un mensaje v3, como `message.text`, `message.reasoning` o `message.tool_calls`, que entrega sus propios deltas.
 
-Issue langchain#38484 reports that a v3 consumer gets the final answer in one burst {{issue langchain#38484}}. Our runs reproduce it. The order in which the loop reads the projections sets it off, and the cause is in the projection code. The rose row of [figure](#fig-5-1c) reads `message.reasoning`, then `message.text`, as the issue does:
+El issue langchain#38484 reporta que un consumidor v3 recibe la respuesta final en una ráfaga {{issue langchain#38484}}. Nuestros runs lo reproducen. El orden en que el bucle lee las proyecciones lo detona, y la causa está en el código de la proyección. La fila rosa de [la figura](#fig-5-1c) lee `message.reasoning`, luego `message.text`, como hace el issue:
 
 ```listing
-title: a loop that reads reasoning before text
+title: un bucle que lee reasoning antes que texto
 source: capture/lab/T04-streaming-mac-real/t04_run.py
 lang: python
 ---
@@ -371,40 +371,40 @@ lang: python
                 rec.on_text(d, label)
 ```
 
-Qwen3 4B Instruct sends no reasoning, and the reasoning loop still ends only when the message ends. Then the 80 text tokens arrive at once, 2,663 ms late at the median.
+Qwen3 4B Instruct no envía reasoning, y el bucle de reasoning aun así termina solo cuando termina el mensaje. Entonces los 80 tokens de texto llegan de golpe, 2,663 ms tarde en la mediana.
 
-## Why the second projection waits
+## Por qué espera la segunda proyección
 
-A v3 stream runs no background thread. The reader pulls it. When a projection such as `message.text` has no new delta in its list, its iterator runs the graph until the next event arrives {{code libs/core/langchain_core/language_models/chat_model_stream.py:247-269}} {{code libs/langgraph/langgraph/stream/run_stream.py:136-160}}. Each pulled event goes to every projection of its message. A text delta goes into the list of `message.text`, even while nobody reads that list.
+Un stream v3 no ejecuta ningún thread en background. El lector lo tira. Cuando una proyección como `message.text` no tiene delta nuevo en su lista, su iterador ejecuta el grafo hasta que llegue el siguiente evento {{code libs/core/langchain_core/language_models/chat_model_stream.py:247-269}} {{code libs/langgraph/langgraph/stream/run_stream.py:136-160}}. Cada evento tirado va a cada proyección de su mensaje. Un delta de texto entra en la lista de `message.text`, incluso mientras nadie lee esa lista.
 
-A projection iterator stops only when its projection is marked done. All three projections of a message are marked done in one place, when the whole message finishes {{code libs/core/langchain_core/language_models/chat_model_stream.py:1092-1094}}. The end of the reasoning block closes that block, and it does not complete `message.reasoning` {{code libs/core/langchain_core/language_models/chat_model_stream.py:962-976}}.
+Un iterador de proyección se detiene solo cuando su proyección está marcada como hecha. Las tres proyecciones de un mensaje se marcan como hechas en un solo lugar, cuando termina el mensaje entero {{code libs/core/langchain_core/language_models/chat_model_stream.py:1092-1094}}. El fin del bloque de reasoning cierra ese bloque, y no completa `message.reasoning` {{code libs/core/langchain_core/language_models/chat_model_stream.py:962-976}}.
 
-So the reasoning loop cannot end before the last text token arrives. While it waits, it pulls every text delta into the list of `message.text`. When the message ends, the text loop finds all of them there at once. [Section 2.5](#s-where-each-stream-mode-comes-from) follows this path through the code.
+Así que el bucle de reasoning no puede terminar antes de que llegue el último token de texto. Mientras espera, tira cada delta de texto a la lista de `message.text`. Cuando el mensaje termina, el bucle de texto los encuentra todos allí de golpe. [La sección 2.5](#s-where-each-stream-mode-comes-from) sigue este path por el código.
 
-**We measured** the cause on the x86 server guest with Qwen3 8B, reasoning on, through `create_agent`. Three sync v3 loops ran 5 times each, interleaved. Each reply had 211 reasoning deltas, then 60 text deltas. In 5 of 5 runs, the loop that read reasoning first got all 60 text deltas within 0.1 ms. The model had sent the whole reply over 8.64 to 8.89 s. 
+**Medimos** la causa en el guest del servidor x86 con Qwen3 8B, reasoning encendido, a través de `create_agent`. Tres bucles sync v3 corrieron 5 veces cada uno, entrelazados. Cada respuesta tuvo 211 deltas de reasoning, luego 60 deltas de texto. En 5 de 5 runs, el bucle que leía reasoning primero recibió los 60 deltas de texto dentro de 0.1 ms. El modelo había enviado la respuesta entera en 8.64 a 8.89 s. 
 
-This is one machine under load, so read it as an order. The Mac rows below give the lag as 4.0 to 8.5 s.
+Esto es una máquina bajo carga, así que léelo como un orden. Las filas del Mac de abajo dan el retraso como 4.0 a 8.5 s.
 
-The loop over `message.text` alone got each delta with a median lag of 0.7 ms and a maximum of 4.9 ms. The loop over the raw events of each message had a median of 0.7 ms and a maximum of 0.9 ms.
+El bucle solo sobre `message.text` recibió cada delta con un retraso mediano de 0.7 ms y un máximo de 4.9 ms. El bucle sobre los eventos crudos de cada mensaje tuvo una mediana de 0.7 ms y un máximo de 0.9 ms.
 
-**We measured** the same burst on the Mac with Qwen3 8B and reasoning on, five async v3 loops, 5 runs each. Each reply had 763 reasoning deltas and 62 text deltas. The loop in the order of the docs and the `asyncio.gather` loop of the issue got all 62 text deltas within 0.2 ms. That burst came 4.0 to 8.5 s after the first text delta was sent, in 10 of 10 runs. A loop over `message.text` only, and a loop over the raw events, saw each text delta at most 15.3 ms after its send. [Figure](#fig-5-1d) puts one run of Qwen3 4B on a time axis for two of the loops.
+**Medimos** la misma ráfaga en el Mac con Qwen3 8B y reasoning encendido, cinco bucles async v3, 5 runs cada uno. Cada respuesta tuvo 763 deltas de reasoning y 62 deltas de texto. El bucle en el orden de la docs y el bucle `asyncio.gather` del issue recibieron los 62 deltas de texto dentro de 0.2 ms. Esa ráfaga vino 4.0 a 8.5 s después de que se enviara el primer delta de texto, en 10 de 10 runs. Un bucle solo sobre `message.text`, y un bucle sobre los eventos crudos, vio cada delta de texto como máximo 15.3 ms después de su envío. [La figura](#fig-5-1d) pone un run de Qwen3 4B en un eje de tiempo para dos de los bucles.
 
 ```figure
 id: fig-5-1d
 kind: timeline
-title: when each token was sent and seen, in two async v3 loops
-claim: A v3 loop that reads reasoning first sees all 80 tokens at once at 4,052 ms, and a text-only loop sees each as sent.
-caption: The top pair is a loop over message.text only, and the bottom pair reads message.reasoning first. Olive ticks are sends by Qwen3 4B on Ollama, and the other ticks are the moments the loop saw a token. From capture/lab/summary/streaming-mac-real.json.
+title: cuándo se envió y se vio cada token, en dos bucles async v3
+claim: Un bucle v3 que lee reasoning primero ve los 80 tokens de golpe a los 4,052 ms, y un bucle solo de texto ve cada uno como se envió.
+caption: El par de arriba es un bucle solo sobre message.text, y el par de abajo lee message.reasoning primero. Las marcas oliva son envíos de Qwen3 4B en Ollama, y las otras marcas son los momentos en que el bucle vio un token. De capture/lab/summary/streaming-mac-real.json.
 ```
 
-The order matters for the other projections too. In the tool phase, the docs loop reads `message.text` and then `message.tool_calls`. Ollama sends a call in one chunk, so with Qwen3 4B the docs loop saw the call 7.9 ms after the send at the median. Its async form saw it after 9.4 ms, and the plain loop after 1.9 ms.
+El orden importa para las otras proyecciones también. En la fase de herramienta, el bucle de la docs lee `message.text` y luego `message.tool_calls`. Ollama envía una llamada en un chunk, así que con Qwen3 4B el bucle de la docs vio la llamada 7.9 ms después del envío en la mediana. Su forma async la vio después de 9.4 ms, y el bucle plano después de 1.9 ms.
 
-**We measured** the order with a real reasoning model on the Mac: `ChatOllama` with Qwen3 4B and `reasoning=True`, 3 runs per order. With reasoning first, 484 reasoning deltas streamed live. Then all 103 text deltas arrived at one instant, 3,424 to 4,036 ms after the last reasoning delta. With text first, the text streamed, and the reasoning arrived in one burst at the end. Qwen3 8B did the same in 5 runs. With text first, its 763 reasoning deltas arrived within 2 ms at the end, 57 to 112 s late.
+**Medimos** el orden con un modelo de reasoning real en el Mac: `ChatOllama` con Qwen3 4B y `reasoning=True`, 3 runs por orden. Con reasoning primero, 484 deltas de reasoning se transmitieron en vivo. Luego los 103 deltas de texto llegaron en un solo instante, 3,424 a 4,036 ms después del último delta de reasoning. Con texto primero, el texto se transmitió, y el reasoning llegó en una ráfaga al final. Qwen3 8B hizo lo mismo en 5 runs. Con texto primero, sus 763 deltas de reasoning llegaron dentro de 2 ms al final, 57 a 112 s tarde.
 
-The reasoning examples of the LangChain streaming pages read `message.reasoning` first, and then `message.text` {{docs oss/python/langchain/streaming}} {{docs oss/python/langchain/event-streaming}}. With a reasoning model, those examples show the answer only after the whole message. The LangGraph page says to read the raw events when you need every delta in arrival order {{docs oss/python/langgraph/event-streaming}}. The raw loop of the lab does that, and it streamed every token in [figure](#fig-5-1c):
+Los ejemplos de reasoning de las páginas de streaming de LangChain leen `message.reasoning` primero, y luego `message.text` {{docs oss/python/langchain/streaming}} {{docs oss/python/langchain/event-streaming}}. Con un modelo de reasoning, esos ejemplos muestran la respuesta solo después del mensaje entero. La página de LangGraph dice leer los eventos crudos cuando necesitas cada delta en orden de llegada {{docs oss/python/langgraph/event-streaming}}. El bucle crudo del lab hace eso, y transmitió cada token en [la figura](#fig-5-1c):
 
 ```listing
-title: a loop over the raw v3 events
+title: un bucle sobre los eventos crudos v3
 source: capture/lab/T04-streaming-mac-real/t04_run.py
 lang: python
 ---
@@ -424,17 +424,17 @@ def run_v3_raw(ctx, model, scenario, tag, rec):
             rec.on_text(d.get("text", ""), "raw")
 ```
 
-Its first tool call delta arrived 4.4 ms after the send, and its text 2.4 ms after the send.
+Su primer delta de llamada a herramienta llegó 4.4 ms después del envío, y su texto 2.4 ms después del envío.
 
-## The consumer to write
+## El consumidor que debes escribir
 
-Pick one of two shapes. When you show only the answer, read `message.text` alone. When you show the reasoning and the answer, iterate the raw events of each message and switch on the delta type. Each delta then reaches your UI in the order the model sent it. This is the loop of the x86 runs above:
+Elige una de dos formas. Cuando muestres solo la respuesta, lee `message.text` solo. Cuando muestres el reasoning y la respuesta, itera los eventos crudos de cada mensaje y haz switch con el tipo de delta. Cada delta entonces llega a tu UI en el orden en que el modelo lo envió. Este es el bucle de los runs x86 de arriba:
 
 ```listing
-title: a consumer that shows reasoning and text as they arrive
+title: un consumidor que muestra reasoning y texto según llegan
 source: capture/lab/internals/05-streaming/run.py
 lang: python
-note: The branches of the other two loops are cut.
+note: Las ramas de los otros dos bucles están cortadas.
 ---
     stream = agent.stream_events({"messages": [{"role": "user", "content": PROMPT_38484}]}, version="v3")
     for message in stream.messages:
@@ -446,19 +446,19 @@ note: The branches of the other two loops are cut.
                     got.append((now(), kind, delta.get("reasoning") or delta.get("text")))
 ```
 
-Do not read two projections of one message one after the other. A projection that you read second always waits for the end of the message. The rule holds for `message.tool_calls` too, as the tool phase above showed. A task for each projection could also work, and [section 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition) lists it as not run.
+No leas dos proyecciones de un mensaje una tras otra. Una proyección que leas de segunda siempre espera el fin del mensaje. La regla se sostiene para `message.tool_calls` también, como mostró la fase de herramienta arriba. Una tarea por proyección también podría funcionar, y [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition) la lista como no corrida.
 
-A closed pull request for the issue, #38533, passed the run config to `model_.invoke` in `create_agent` {{code libs/langchain_v1/langchain/agents/factory.py:1509}}. That change does not touch the projection code. In the same agent, the text-only and raw loops already got every delta live. So do not wait for a fix in `create_agent`.
+Un pull request cerrado para el issue, #38533, pasó la run config a `model_.invoke` en `create_agent` {{code libs/langchain_v1/langchain/agents/factory.py:1509}}. Ese cambio no toca el código de la proyección. En el mismo agente, los bucles de solo texto y crudo ya recibían cada delta en vivo. Así que no esperes una corrección en `create_agent`.
 
-## How a real model streams a tool call
+## Cómo transmite un modelo real una llamada a herramienta
 
-`ChatOllama` sends each tool call whole, with its id, on one chunk. Its `tool_call_chunks` entry has the full arguments as one string and the `index` `null`. An empty chunk marked `chunk_position="last"` ends the reply:
+`ChatOllama` envía cada llamada a herramienta entera, con su id, en un chunk. Su entrada `tool_call_chunks` tiene los argumentos completos como un string y el `index` `null`. Un chunk vacío marcado `chunk_position="last"` termina la respuesta:
 
 ```listing
-title: the chunk that carries the tool call
+title: el chunk que lleva la llamada a herramienta
 source: capture/out/27-stream-tool-call-chunks.txt
 lang: json
-note: The usage and the metadata are cut.
+note: El usage y la metadata están cortados.
 ---
 13 chunks, 1 with tool_call_chunks
 …
@@ -473,18 +473,18 @@ note: The usage and the metadata are cut.
       ],
 ```
 
-The kit also asked the model to write `Let me add.` before the call. Four text chunks came first, then the chunk with the call, then the empty `last` chunk. So the call never rides on the chunk marked `last`, and v3 got one `tool-call-delta` for it. A model or a fake that splits the arguments and ends on a flagged chunk loses the last piece under v3, as [section 3.4](#s-tools-toolruntime-and-tool-errors) shows.
+El kit también le pidió al modelo escribir `Let me add.` antes de la llamada. Cuatro chunks de texto vinieron primero, luego el chunk con la llamada, luego el chunk `last` vacío. Así que la llamada nunca viaja sobre el chunk marcado `last`, y v3 obtuvo un `tool-call-delta` para ella. Un modelo o un fake que parta los argumentos y termine en un chunk marcado pierde el último pedazo bajo v3, como muestra [la sección 3.4](#s-tools-toolruntime-and-tool-errors).
 
 ```takeaways
-- Use version="v2" and switch on part["type"], so a new mode does not change the shape.
-- Expect messages mode to yield the ToolMessage as well as the model tokens.
-- Pass a checkpointer only when you need checkpoints, because tasks and debug work without one.
-- Add "tools" to stream_mode to get tool progress from emit_output_delta.
-- Treat stream_events v3 as beta, and read message.text for content in either form.
-- Test streaming against a real model, because a fake decides how a tool call is chunked.
-- Read the raw v3 events, or one projection per message, when tokens must arrive live.
-- Never read message.reasoning before message.text in one loop, because every projection ends with the message.
-- Expect about 2 ms of delivery delay from eight of the nine stream APIs on one machine.
+- Usa version="v2" y haz switch con part["type"], para que un modo nuevo no cambie la forma.
+- Espera que el modo messages entregue el ToolMessage además de los tokens del modelo.
+- Pasa un checkpointer solo cuando necesites checkpoints, porque tasks y debug funcionan sin él.
+- Agrega "tools" a stream_mode para obtener progreso de herramienta desde emit_output_delta.
+- Trata stream_events v3 como beta, y lee message.text para el contenido en cualquiera de las dos formas.
+- Prueba el streaming contra un modelo real, porque un fake decide cómo se parte una llamada a herramienta.
+- Lee los eventos crudos v3, o una proyección por mensaje, cuando los tokens deban llegar en vivo.
+- Nunca leas message.reasoning antes que message.text en un bucle, porque cada proyección termina con el mensaje.
+- Espera unos 2 ms de retardo de entrega de ocho de las nueve APIs de stream en una máquina.
 ```
 
 Sources: capture/s_stream.py, capture/out/21-stream-updates-values.txt, capture/out/22-stream-messages.txt, capture/out/23-stream-tasks-custom-debug.txt, capture/out/24-stream-v2.txt, capture/out/25-stream-events-v3.txt, capture/out/25-stream-events-v3.events.json, capture/out/26-stream-tools-mode.txt, capture/out/27-stream-tool-call-chunks.txt; libs/langgraph/langgraph/types.py, libs/langgraph/langgraph/pregel/main.py, and libs/langgraph/langgraph/pregel/_tools.py at langgraph 1.2.22; libs/partners/ollama/langchain_ollama/chat_models.py at langchain-ollama 1.1.0; capture/lab/summary/streaming-mac-real.json, capture/lab/T04-streaming-mac-real/real_text-per-run.jsonl, capture/lab/T04-streaming-mac-real/real_tool-per-run.jsonl, capture/lab/T04-streaming-mac-real/03-iso38484-qwen3-8b.jsonl, capture/lab/T04-streaming-mac-real/real_text-runs-excerpt.jsonl, capture/lab/T04-streaming-mac-real/real_text-server-excerpt.jsonl, capture/lab/T04-streaming-mac-real/t04_run.py, capture/lab/T04-streaming-mac-real/t04_stream_server.py, capture/lab/T04-streaming-mac-real/t04_iso_real.py; capture/lab/summary/streaming-mac.json, capture/lab/T04-streaming-mac/reasoning-ollama-runs.jsonl; capture/lab/internals/05-streaming/run.py, capture/lab/internals/05-streaming/trace.txt, capture/lab/internals/05-streaming/v3_38484.json; libs/core/langchain_core/messages/ai.py, libs/core/langchain_core/language_models/_compat_bridge.py, and libs/core/langchain_core/language_models/chat_model_stream.py at langchain-core 1.8.0; libs/langgraph/langgraph/stream/run_stream.py at langgraph 1.2.22; libs/langchain_v1/langchain/agents/factory.py at langchain==1.5.0; issue langchain#38484 and pull request #38533; docs.langchain.com at docs commit 04d4d4a (oss/python/langgraph/streaming, oss/python/langchain/streaming, oss/python/langchain/event-streaming, oss/python/langgraph/event-streaming).

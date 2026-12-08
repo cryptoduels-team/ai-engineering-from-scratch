@@ -1,109 +1,109 @@
-# The KV pool and bytes per token
+# La caché KV y los bytes por token
 
-> SGLang stores every token of every running request in one pool of fixed-size slots, so a model's bytes per token decide how many users one GPU can serve.
+> SGLang guarda cada token de cada petición en marcha en un pool de ranuras de tamaño fijo, así que los bytes por token de un modelo deciden cuántos usuarios puede servir una GPU.
 
-You rent a GPU with 80 GB of memory for an 8-billion-parameter model. The weights take about 16 GB, so most people expect room for a large number of users. Then the server queues requests at a few dozen concurrent conversations, and the GPU still shows free compute. The weights did not fill the memory. The keys and values of every token did.
+Alquilas una GPU con 80 GB de memoria para un modelo de 8 mil millones de parámetros. Los pesos ocupan unos 16 GB, así que la mayoría espera lugar para una gran cantidad de usuarios. Luego el servidor pone peticiones en cola con unas pocas docenas de conversaciones concurrentes, y la GPU aún muestra cómputo libre. Los pesos no llenaron la memoria. Las claves y los valores de cada token sí.
 
-When you finish this section, you can compute the KV cost of a model from its config. You can find the same number in the startup log and explain why SGLang counts capacity in tokens.
+Al terminar esta sección puedes computar el costo KV de un modelo desde su config. También puedes encontrar el mismo número en el log de arranque y explicar por qué SGLang cuenta capacidad en tokens.
 
-## Why the cache exists
+## Por qué existe la caché
 
-**KV cache:** the stored keys and values of every earlier token, for every layer, kept so that decode does not compute them again. A decode step makes one new token. That token attends to the keys and values of all the tokens before it. Without the cache, each new token would repeat the whole prefill of the conversation.
+**Caché KV:** las claves y los valores guardados de cada token anterior, para cada capa, conservados para que decode no los vuelva a computar. Un paso de decode produce un token nuevo. Ese token atiende a las claves y los valores de todos los tokens anteriores. Sin la caché, cada token nuevo repetiría todo el prefill de la conversación.
 
-So the cache grows with two things: the length of each conversation and the number of conversations that run at the same time. After the weights, it is the largest user of memory in a serving engine. Every scheduling decision in [Part 2](#p-2) is a decision about this memory.
+Así que la caché crece con dos cosas: la longitud de cada conversación y la cantidad de conversaciones que corren al mismo tiempo. Después de los pesos, es lo que más memoria consume en un motor de serving. Cada decisión de scheduling en [la parte 2](#p-2) es una decisión sobre esta memoria.
 
-## The formula, and our first measured number
+## La fórmula, y nuestro primer número medido
 
-For a model with ordinary multi-head or grouped-query attention, one token costs this many bytes:
+Para un modelo con atención multi-cabeza ordinaria o grouped-query, un token cuesta esta cantidad de bytes:
 
 `2 × layers × KV heads × head dim × bytes per value`
 
-The 2 counts the key and the value. **Grouped-query attention:** several query heads share one key and value head, which is why modern models have far fewer KV heads than attention heads. SGLang computes this number when it starts {{code}}. On our Mac, the MLX backend printed it in the first lines of the log.
+El 2 cuenta la clave y el valor. **Grouped-query attention:** varias cabezas de query comparten una cabeza de clave y valor, y por eso los modelos modernos tienen muchas menos cabezas KV que cabezas de atención. SGLang computa este número cuando arranca {{code}}. En nuestro Mac, el backend MLX lo imprimió en las primeras líneas del log.
 
 ```listing
-title: the KV pool, sized at startup
+title: la caché KV, dimensionada al arrancar
 source: capture/out/server-default.log
 lang: text
-note: Two lines from the startup log of the default kit configuration.
+note: Dos líneas del log de arranque con la configuración por defecto del kit.
 ---
 [2026-10-16 13:58:03] Auto-sized attention KV pool: sys_available=48.49 GB, mlx_limit=51.8 GB, mlx_used=0.31 GB, kv_budget=19.39 GB, bytes_per_slot=114688, pool_size=181574
 …
 [2026-10-16 13:58:08] MlxAttentionKVPool: 181575 slots x 28 layers x 8 heads x 128 dim, dtype=mlx.core.bfloat16, ~19859.8 MB
 ```
 
-We measured `bytes_per_slot=114688` for Qwen3-0.6B. The second line gives every term: 28 layers, 8 KV heads, a head dimension of 128, and bfloat16, which is 2 bytes. So the cost is 2 × 28 × 8 × 128 × 2, which is 114,688 bytes, or 112 KiB per token. The formula and the log agree to the byte.
+Medimos `bytes_per_slot=114688` para Qwen3-0.6B. La segunda línea da cada término: 28 capas, 8 cabezas KV, una dimensión de cabeza de 128, y bfloat16, que son 2 bytes. Así que el costo es 2 × 28 × 8 × 128 × 2, que es 114,688 bytes, o 112 KiB por token. La fórmula y el log coinciden al byte.
 
-The same arithmetic on public model configs gives these costs:
+La misma aritmética con configs públicos de modelos da estos costos:
 
-| Model | Attention | Bytes per token, bf16 | Per GPU |
+| Modelo | Atención | Bytes por token, bf16 | Por GPU |
 |---|---|---|---|
-| Qwen3-0.6B (our capture) | GQA, 28 layers, 8 KV heads | 112 KiB | 112 KiB on one GPU |
-| Llama-3.1-8B | GQA, 32 layers, 8 KV heads | 128 KiB | 128 KiB on one GPU |
-| Llama-3.1-70B | GQA, 80 layers, 8 KV heads | 320 KiB | 40 KiB with 8-way tensor parallelism |
-| DeepSeek-V3 | MLA, 61 layers, latent 512 plus 64 | 68.6 KiB | 68.6 KiB on every GPU |
+| Qwen3-0.6B (nuestra captura) | GQA, 28 capas, 8 cabezas KV | 112 KiB | 112 KiB en una GPU |
+| Llama-3.1-8B | GQA, 32 capas, 8 cabezas KV | 128 KiB | 128 KiB en una GPU |
+| Llama-3.1-70B | GQA, 80 capas, 8 cabezas KV | 320 KiB | 40 KiB con paralelismo tensorial de 8 |
+| DeepSeek-V3 | MLA, 61 capas, latente 512 más 64 | 68.6 KiB | 68.6 KiB en cada GPU |
 
-Two results surprise most people. A 0.6B model costs almost as much per token as an 8B model. The layer count and the KV heads decide the cost, and the parameter count does not. A 100,000-token conversation on Llama-3.1-8B holds 12.2 GiB of KV, which is close to the size of the weights.
+Dos resultados sorprenden a la mayoría. Un modelo 0.6B cuesta casi lo mismo por token que un modelo 8B. El número de capas y las cabezas KV deciden el costo, y el número de parámetros no. Una conversación de 100,000 tokens en Llama-3.1-8B guarda 12.2 GiB de KV, cerca del tamaño de los pesos.
 
-**Multi-head latent attention (MLA):** DeepSeek's attention, which stores one compressed latent per token instead of separate keys and values per head. MLA is small per token, but every tensor-parallel rank stores the full latent {{code}}. Add GPUs with tensor parallelism and you do not add tokens. [Section 6.1](#s-tp-size-dp-size-and-attn-dp-size) shows how data-parallel attention answers that problem.
+**Multi-head latent attention (MLA):** la atención de DeepSeek, que guarda un latente comprimido por token en lugar de claves y valores separados por cabeza. MLA es pequeño por token, pero cada rank de paralelismo tensorial guarda el latente completo {{code}}. Agrega GPUs con paralelismo tensorial y no agregas tokens. [La sección 6.1](#s-tp-size-dp-size-and-attn-dp-size) muestra cómo la atención en paralelo de datos responde a ese problema.
 
 ```figure
 id: fig-3-1
 kind: structure
-title: what one token costs in Qwen3-0.6B
-claim: One token of Qwen3-0.6B costs 114,688 bytes, the product of five numbers from the model config.
-caption: Read left to right. Each box is one factor of the bytes_per_slot value in the startup log. From capture/out/server-default.log.
+title: lo que cuesta un token en Qwen3-0.6B
+claim: Un token de Qwen3-0.6B cuesta 114,688 bytes, el producto de cinco números de la config del modelo.
+caption: Lee de izquierda a derecha. Cada caja es un factor del valor bytes_per_slot del log de arranque. De capture/out/server-default.log.
 ```
 
-## Two tables, one pool
+## Dos tablas, un pool
 
-SGLang keeps the KV cache in a pool of fixed-size slots, one slot per token. Two tables sit in front of it, and they answer different questions {{code}}.
+SGLang mantiene la caché KV en un pool de ranuras de tamaño fijo, una ranura por token. Dos tablas se ubican delante de él, y responden preguntas distintas {{code}}.
 
-**ReqToTokenPool:** a table with one row per running request and one column per token position. Each cell holds the index of a slot in the KV pool. Row 0 is padding, so that padded batch entries write to a harmless place.
+**ReqToTokenPool:** una tabla con una fila por petición en marcha y una columna por posición de token. Cada celda guarda el índice de una ranura en el pool KV. La fila 0 es padding, para que las entradas de lote con padding escriban en un lugar inofensivo.
 
-**TokenToKVPoolAllocator:** the free list of KV slots. It gives out slot indices when a request needs room and takes them back when the request ends. Slot 0 is reserved for the same padding reason. That is why our log shows a buffer of 181,575 slots for a pool of 181,574.
+**TokenToKVPoolAllocator:** la lista libre de ranuras KV. Entrega índices de ranuras cuando una petición necesita espacio y los recupera cuando la petición termina. La ranura 0 está reservada por la misma razón de padding. Por eso nuestro log muestra un buffer de 181,575 ranuras para un pool de 181,574.
 
-The physical pool holds the tensors. Attention kernels read the keys and values through the request's row in `ReqToTokenPool`. This design has one large effect. Two requests that share a prefix can point their rows at the same slots, so the shared tokens exist once in memory. [Section 3.3](#s-radixcache) shows the radix tree that finds those shared slots.
+El pool físico guarda los tensores. Los kernels de atención leen las claves y los valores a través de la fila de la petición en `ReqToTokenPool`. Este diseño tiene un efecto grande. Dos peticiones que comparten un prefijo pueden apuntar sus filas a las mismas ranuras, así que los tokens compartidos existen una sola vez en memoria. [La sección 3.3](#s-radixcache) muestra el radix tree que encuentra esas ranuras compartidas.
 
 ```figure
 id: fig-3-1b
 kind: structure
-title: request rows point into one slot pool
-claim: Two requests that share a system prompt point their first rows at the same KV slots, so the prefix exists once in memory.
-caption: Read top to bottom. Each row is a ReqToTokenPool entry, and the strip below is the KV pool. Mechanism from the v0.5.22 code, sizes illustrative.
+title: las filas de petición apuntan a un pool de ranuras
+claim: Dos peticiones que comparten un system prompt apuntan sus primeras filas a las mismas ranuras KV, así que el prefijo existe una sola vez en memoria.
+caption: Lee de arriba abajo. Cada fila es una entrada de ReqToTokenPool, y la tira de abajo es el pool KV. Mecanismo del código v0.5.22, tamaños ilustrativos.
 ```
 
-## The cache is the pool
+## El pool es la caché
 
-SGLang has no separate setting for cache size. The SGLang paper makes this a design choice: cached tokens and running requests use one memory pool {{paper}}. A cached prefix is KV that no running request locks right now. When a new request needs room, SGLang evicts prefixes that no request locks, from the same pool.
+SGLang no tiene un ajuste separado para el tamaño de la caché. El paper de SGLang convierte esto en una decisión de diseño: los tokens en caché y las peticiones en marcha usan un único pool de memoria {{paper}}. Un prefijo en caché es KV que ninguna petición en marcha bloquea ahora mismo. Cuando una petición nueva necesita espacio, SGLang desaloja prefijos que ninguna petición bloquea, del mismo pool.
 
-This is why the startup log reports one number, `max_total_num_tokens`, and not two. On our Mac with `--mem-fraction-static 0.4`, that number was 181,574 tokens. The model allows a context of 40,960 tokens. So the pool holds four full-length conversations, or about 180 conversations of 1,000 tokens each. Running requests and cached prefixes compete for those same slots.
+Por eso el log de arranque reporta un número, `max_total_num_tokens`, y no dos. En nuestro Mac con `--mem-fraction-static 0.4`, ese número fue 181,574 tokens. El modelo permite un contexto de 40,960 tokens. Así que el pool contiene cuatro conversaciones de longitud completa, o unas 180 conversaciones de 1,000 tokens cada una. Las peticiones en marcha y los prefijos en caché compiten por esas mismas ranuras.
 
-## Our position: count tokens, not gigabytes
+## Nuestra posición: cuenta tokens, no gigabytes
 
-Size a deployment from `max_total_num_tokens`, not from free memory. Multiply your typical context length by the concurrency you need, and compare the product with that number. If the product is larger, the scheduler retracts or queues requests, and [section 2.3](#s-admission-and-retraction) shows what that costs.
+Dimensiona un despliegue desde `max_total_num_tokens`, no desde la memoria libre. Multiplica la longitud de contexto típica por la concurrencia que necesitas, y compara el producto con ese número. Si el producto es mayor, el scheduler retrae o pone en cola peticiones, y [la sección 2.3](#s-admission-and-retraction) muestra lo que eso cuesta.
 
-The two levers that change the number are the memory fraction in [section 3.2](#s-mem-fraction-static-and-startup-sizing) and the KV data type. `--kv-cache-dtype` defaults to `auto`, which keeps the model data type unless the checkpoint asks for FP8 {{code}}. FP8 halves the bytes per token.
+Las dos palancas que cambian el número son la fracción de memoria en [la sección 3.2](#s-mem-fraction-static-and-startup-sizing) y el tipo de dato KV. `--kv-cache-dtype` vale `auto` por defecto, que mantiene el tipo de dato del modelo a menos que el checkpoint pida FP8 {{code}}. FP8 reduce a la mitad los bytes por token.
 
-A field report shows the size of that lever. Cloudflare reported that FP8 KV raised the context held in memory for Kimi K2.6 from about 686,000 to about 1.37 million tokens {{field Cloudflare 2026-08}}. The same report measured a few percent less throughput per request at low concurrency. At concurrency 64, the BF16 configuration ran out of memory, and the FP8 configuration reached 2,192 tokens per second. In that report, FP8 KV traded a little speed per token for twice the users.
+Un reporte de campo muestra el tamaño de esa palanca. Cloudflare reportó que la caché KV en FP8 elevó el contexto guardado en memoria para Kimi K2.6 de unas 686,000 a unas 1.37 millones de tokens {{field Cloudflare 2026-08}}. El mismo reporte midió unos pocos puntos porcentuales menos de rendimiento por petición a baja concurrencia. A concurrencia 64, la configuración BF16 se quedó sin memoria, y la configuración FP8 alcanzó 2,192 tokens por segundo. En ese reporte, la caché KV en FP8 cambió un poco de velocidad por token por el doble de usuarios.
 
-Our own FP8 runs changed the weights and the KV cache together, and they were faster per user. On the L4 they gave 24.5 against 13.4 tokens per second at 1 user, as [section 4.3](#s-quantization) shows. Read the [Cloudflare post](https://blog.cloudflare.com/smaller-faster-safer-models/) for their accuracy checks before you copy the change.
+Nuestros propios runs en FP8 cambiaron los pesos y la caché KV juntos, y fueron más rápidos por usuario. En el L4 dieron 24.5 contra 13.4 tokens por segundo con 1 usuario, como muestra [la sección 4.3](#s-quantization). Lee el [post de Cloudflare](https://blog.cloudflare.com/smaller-faster-safer-models/) para sus comprobaciones de precisión antes de copiar el cambio.
 
-The [Inside an LLM Serving GPU](https://aiengineeringfromscratch.com/inside-an-llm-serving-gpu?users=64) machine draws the KV pool as cells on the six GDDR6 packages of an L4. This link opens the BF16 run at 64 users: the 24,094-token pool holds 37 requests of 640 tokens, and the other 27 wait. Switch the weights and the KV cache to FP8 to see the pool grow to 142,369 tokens.
+La máquina de [Inside an LLM Serving GPU](https://aiengineeringfromscratch.com/inside-an-llm-serving-gpu?users=64) dibuja el pool KV como celdas en los seis paquetes GDDR6 de una L4. Este enlace abre el run en BF16 con 64 usuarios: el pool de 24,094 tokens contiene 37 peticiones de 640 tokens, y las otras 27 esperan. Cambia los pesos y la caché KV a FP8 para ver el pool crecer a 142,369 tokens.
 
-## What to measure
+## Qué medir
 
-- Read `bytes_per_slot` or compute it, and check that the two agree.
-- Read `max_total_num_tokens` in the startup log, and divide it by your typical context length.
-- Watch `token usage` in the scheduler log. It is the fraction of the pool that running requests and cached prefixes hold.
+- Lee `bytes_per_slot` o computa el valor, y comprueba que los dos coincidan.
+- Lee `max_total_num_tokens` en el log de arranque, y divídelo por tu longitud de contexto típica.
+- Observa `token usage` en el log del scheduler. Es la fracción del pool que retienen las peticiones en marcha y los prefijos en caché.
 
-The lesson on [inference optimization](phases/10-llms-from-scratch/12-inference-optimization) builds a KV cache from scratch, if you want the mechanism below SGLang.
+La lección sobre [inference optimization](phases/10-llms-from-scratch/12-inference-optimization) construye una caché KV desde cero, si quieres el mecanismo debajo de SGLang.
 
 ```takeaways
-- Compute bytes per token from layers, KV heads, head dimension, and data type.
-- Check the computed number against bytes_per_slot in the startup log.
-- Plan capacity in tokens with max_total_num_tokens, not in gigabytes.
-- Expect MLA KV on every tensor-parallel rank, so more ranks add no tokens.
-- Try FP8 KV before you buy more GPUs, and check accuracy on your data.
+- Computa los bytes por token desde las capas, las cabezas KV, la dimensión de cabeza, y el tipo de dato.
+- Comprueba el número computado contra bytes_per_slot en el log de arranque.
+- Planea capacidad en tokens con max_total_num_tokens, no en gigabytes.
+- Espera caché KV en cada rank de paralelismo tensorial, así que más ranks no agregan tokens.
+- Prueba la caché KV en FP8 antes de comprar más GPUs, y comprueba la precisión en tus datos.
 ```
 
 Sources: python/sglang/srt/model_executor/pool_configurator.py (_compute_cell_size, calculate_pool_sizes), python/sglang/srt/mem_cache/memory_pool.py (ReqToTokenPool), python/sglang/srt/mem_cache/allocator/token.py (TokenToKVPoolAllocator), python/sglang/srt/hardware_backend/mlx/model_runner.py (_compute_pool_size), python/sglang/srt/arg_groups/fields/model.py (kv_cache_dtype) at v0.5.22, capture/out/server-default.log, the SGLang paper (arXiv 2312.07104), the Cloudflare report of 2026-08-03, capture/gpu/out-l4/server-load-default.log and capture/gpu/out-l4/server-load-fp8.log for the L4 pools.

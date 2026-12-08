@@ -16,50 +16,50 @@ related: [cost-capacity/size-the-pool-from-peak, cost-capacity/autoscale-on-the-
 updated: 2026-11-03
 ---
 
-A self-hosted server shows its KV pool near full for hours while the request rate is normal. A few requests have been generating for many minutes each, and the users behind the other requests wait. What is going on, and what do you change tonight and tomorrow?
+Un servidor self-hosted muestra su pool de KV casi lleno durante horas mientras la tasa de requests es normal. Unas cuantas requests han estado generando por muchos minutos cada una, y los usuarios detrás de las otras requests esperan. ¿Qué está pasando, y qué cambias esta noche y mañana?
 
-## Short answer
+## Respuesta corta
 
-A handful of requests are in a generation loop. Every token of a running request stays in the pool until the request ends, so a request that never stops grows until it crowds out the rest. Tonight, cap the output length so that every request ends, and add a presence penalty for the workloads that loop. Tomorrow, set the shutdown grace period from the new cap, because a request that runs to the cap decides how long a graceful restart takes.
+Un puñado de requests está en un loop de generación. Cada token de una request en ejecución se queda en el pool hasta que la request termina, así que una request que nunca para crece hasta apretar a las demás. Esta noche, pon un tope a la longitud de salida para que toda request termine, y agrega una penalización de presencia para los workloads que loopean. Mañana, fija el período de gracia del shutdown desde el nuevo tope, porque una request que corre hasta el tope decide cuánto tarda un reinicio graceful.
 
-## Full answer
+## Respuesta completa
 
-### The mechanism
+### El mecanismo
 
-The pool holds the keys and values of every token of every running request. A request in a loop keeps generating, so it keeps taking slots until it reaches the output limit or the context length. With no cap, one looping request can hold a large share of the pool for the whole context, and new requests wait or running ones are retracted.
+El pool sostiene las keys y values de cada token de cada request en ejecución. Una request en un loop sigue generando, así que sigue tomando slots hasta que alcanza el límite de salida o la longitud de contexto. Sin tope, una request que loopea puede sostener una gran porción del pool durante todo el contexto, y las requests nuevas esperan o las en ejecución son retractadas.
 
-### A production report with the same shape
+### Un reporte de producción con la misma forma
 
-The SGLang manual summarizes an academic service that served a hundred billion tokens and ran into model loops that held KV cache. Their traffic came from agentic coding tools, with a median prompt of 2,179 tokens and a 95th percentile of 99,746 tokens. Their fix was operational, not a kernel: an output cap of 32K tokens and a presence penalty for the workloads that loop. The manual's advice is to read such a report for its order of fixes, and that service capped output before it tuned anything else.
+El manual de SGLang resume un servicio académico que sirvió cien mil millones de tokens y chocó con loops de modelo que sostuvieron KV cache. Su tráfico venía de herramientas de coding agénticas, con un prompt mediano de 2,179 tokens y un percentil 95 de 99,746 tokens. Su corrección fue operacional, no un kernel: un tope de salida de 32K tokens y una penalización de presencia para los workloads que loopean. El consejo del manual es leer un reporte así por su orden de correcciones, y ese servicio puso el tope de salida antes de ajustar nada más.
 
-### Read the metrics
+### Lee las métricas
 
-The vLLM manual's alert table has the pattern: cache usage above 0.95 for more than a minute, waiting requests above zero, and a preemption rate above zero. Its pairing rule names the cause: preemptions with long answers mean that running requests grow until the pool runs out. The fixes it lists are lower concurrency or an FP8 KV cache, and the output cap is what turns the long answers into bounded ones.
+La tabla de alertas del manual de vLLM tiene el patrón: uso de cache por encima de 0.95 por más de un minuto, requests en espera por encima de cero, y una tasa de preemption por encima de cero. Su regla de pairing nombra la causa: preemptions con respuestas largas significan que las requests en ejecución crecen hasta que se agota el pool. Las correcciones que lista son menor concurrencia o una KV cache FP8, y el tope de salida es lo que convierte las respuestas largas en acotadas.
 
-### Why the cap comes before the grace period
+### Por qué el tope viene antes que el período de gracia
 
-A graceful shutdown drains the running requests before it stops. The grace period has to outlast the longest request, and the longest request is one that runs to the cap. The SGLang manual's arithmetic: an answer of 32K tokens at 30 tokens per second needs more than 18 minutes. Cap the output first, then set the termination grace period from the cap, or a drain can never finish in time and a rolling update kills requests mid-answer.
+Un shutdown graceful drena las requests en ejecución antes de detenerse. El período de gracia tiene que durar más que la request más larga, y la request más larga es la que corre hasta el tope. La aritmética del manual de SGLang: una respuesta de 32K tokens a 30 tokens por segundo necesita más de 18 minutos. Pon el tope de salida primero, luego fija el período de gracia de terminación desde el tope, o un drain puede nunca terminar a tiempo y un rolling update mata requests a media respuesta.
 
-### Tomorrow
+### Mañana
 
-- Find the loops: requests that finished with the length reason at the cap, grouped by tenant and prompt template.
-- Set per-tenant output caps that the product agreed to.
-- If the long answers turn out to be real agent sessions, grow the pool with an FP8 KV cache or more memory, and lower the concurrency cap.
-- Alert on the pair: cache usage near one with a normal request rate.
+- Encuentra los loops: requests que terminaron con la razón de longitud en el tope, agrupadas por tenant y template de prompt.
+- Fija topes de salida por tenant con los que el producto haya acordado.
+- Si las respuestas largas resultan ser sesiones de agent reales, crece el pool con una KV cache FP8 o más memoria, y baja el tope de concurrencia.
+- Alerta sobre el par: uso de cache cerca de uno con una tasa de requests normal.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why does a looping request hurt other users and not only itself? Expected: the pool is shared. A request that never ends keeps its slots, so new requests wait or running ones are retracted.
-- **Level 3:** How do you find the looping requests after the fact? Expected: requests that finished with the length reason at the cap, grouped by tenant and prompt template.
-- **Level 4:** Why does the cap on output length come first, before you pick how long a drain may take? Expected: the grace period must outlast the longest request, and the longest request runs to the cap. The manual's arithmetic gives more than 18 minutes for 32K tokens at 30 tokens per second.
-- **Level 4:** The long answers are legitimate agent sessions. What then? Expected: grow the pool with an FP8 KV cache or more memory, lower the concurrency cap, and keep an output cap that the product agreed to.
+- **Nivel 3:** ¿Por qué una request que loopea daña a otros usuarios y no solo a sí misma? Expected: el pool es compartido. Una request que nunca termina conserva sus slots, así que las requests nuevas esperan o las en ejecución son retractadas.
+- **Nivel 3:** ¿Cómo encuentras las requests que loopean a posteriori? Expected: requests que terminaron con la razón de longitud en el tope, agrupadas por tenant y template de prompt.
+- **Nivel 4:** ¿Por qué el tope de longitud de salida viene primero, antes de elegir cuánto puede tardar un drain? Expected: el período de gracia debe durar más que la request más larga, y la request más larga corre hasta el tope. La aritmética del manual da más de 18 minutos para 32K tokens a 30 tokens por segundo.
+- **Nivel 4:** Las respuestas largas son sesiones de agent legítimas. ¿Y entonces? Expected: crece el pool con una KV cache FP8 o más memoria, baja el tope de concurrencia, y mantén un tope de salida con el que el producto haya acordado.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Restart the server to clear the pool." Every running request fails, and the loops come back on the next prompt.
-- "Raise the memory fraction." A larger pool delays the symptom. A request with no cap fills any pool.
-- "Lower the temperature to stop the loops." Sampling settings change the odds of a loop. Only a cap guarantees that a request ends.
+- "Reinicia el servidor para limpiar el pool." Toda request en ejecución falla, y los loops vuelven con el siguiente prompt.
+- "Sube la fracción de memoria." Un pool más grande retrasa el síntoma. Una request sin tope llena cualquier pool.
+- "Baja la temperature para detener los loops." Los ajustes de muestreo cambian las probabilidades de un loop. Solo un tope garantiza que una request termine.
 
-## Taught in
+## Enseñado en
 
-The [operating section of SGLang 101](../../../manuals/sglang-101/sections/7-1-operating-sglang.md) reports the output cap and the grace period arithmetic, and the [production watching section of vLLM 101](../../../manuals/vllm-101/sections/5-2-watch-vllm-in-production.md) pairs the preemption counter with the length of the answers.
+La [sección de operación de SGLang 101](../../../manuals/sglang-101/sections/7-1-operating-sglang.md) reporta el tope de salida y la aritmética del período de gracia, y la [sección de observación en producción de vLLM 101](../../../manuals/vllm-101/sections/5-2-watch-vllm-in-production.md) empareja el counter de preemptions con la longitud de las respuestas.

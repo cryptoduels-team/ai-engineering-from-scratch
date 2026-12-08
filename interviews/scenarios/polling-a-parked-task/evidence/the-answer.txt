@@ -1,8 +1,8 @@
-title: the message that answers the question
+title: el mensaje que responde la pregunta
 source: manuals/a2a-101/capture/out/06-input-required.http
 lines: 82-99
 lang: text
-note: Read which ids the message carries and where they came from.
+note: Lee qué ids lleva el mensaje y de dónde vinieron.
 ---
 {
   "jsonrpc": "2.0",

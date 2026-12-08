@@ -1,65 +1,65 @@
-# Train math reasoning on GSM8K
+# Entrena razonamiento matemático en GSM8K
 
-> GSM8K with a binary reward is the smallest recipe that shows GRPO learning, and its group size decides how much each step teaches.
+> GSM8K con un reward binario es la receta más pequeña que muestra aprendizaje de GRPO, y su tamaño de grupo decide cuánto enseña cada paso.
 
-When you finish this section, you can train a small model on GSM8K and choose how many answers to sample for each prompt.
+Al terminar esta sección puedes entrenar un modelo pequeño en GSM8K y elegir cuántas respuestas muestrear para cada prompt.
 
-**Our result:** in 24 steps, 4, 8, and 16 answers for each prompt gave reward gains inside one range. More answers made each rollout longer.
+**Nuestro resultado:** en 24 pasos, 4, 8 y 16 respuestas por prompt dieron ganancias de reward dentro de un solo rango. Más respuestas hicieron cada rollout más largo.
 
-## Run the recipe
+## Ejecuta la receta
 
-The launcher from [section 1.1](#s-run-grpo-on-one-gpu) is this recipe. These flags shape each step:
+El lanzador de [la sección 1.1](#s-run-grpo-on-one-gpu) es esta receta. Estas flags dan forma a cada paso:
 
 ```bash
 --rollout-batch-size 32 --n-samples-per-prompt 8 --global-batch-size 256 --rm-type math
 ```
 
-**Group:** the answers that the engine writes for one prompt. GRPO compares each answer with the other answers in its group, so a group where every answer gets the same reward teaches nothing.
+**Group:** las respuestas que el motor escribe para un prompt. GRPO compara cada respuesta con las otras de su grupo. Un grupo donde todas las respuestas obtienen el mismo reward no enseña nada.
 
-Keep `--global-batch-size` equal to the prompts times the answers, here 32 times 8. Then each rollout gives exactly one optimizer step.
+Mantén `--global-batch-size` igual a los prompts por las respuestas, aquí 32 por 8. Entonces cada rollout da exactamente un paso del optimizer.
 
-## Choose the group size
+## Elige el tamaño del grupo
 
-We changed only `--n-samples-per-prompt` and set `--global-batch-size` to match. For 4 answers, the run of [section 1.1](#s-run-grpo-on-one-gpu) gets this line:
+Cambiamos solo `--n-samples-per-prompt` y definimos `--global-batch-size` para que coincida. Con 4 respuestas, el run de [la sección 1.1](#s-run-grpo-on-one-gpu) obtiene esta línea:
 
 ```bash
 -e MILES_NUM_ROLLOUT=24 -e MILES_EXTRA_ARGS="--n-samples-per-prompt 4 --global-batch-size 128"
 ```
 
- The table compares the first 24 steps of each run. The gain is the mean reward of steps 16 to 23 minus the mean of steps 0 to 7.
+La tabla compara los primeros 24 pasos de cada run. La ganancia es el reward medio de los pasos 16 a 23 menos la media de los pasos 0 a 7.
 
-| Answers per prompt | Runs | Reward gain | Answer length, first 8 to last 8 steps | Rollout time per step |
+| Respuestas por prompt | Runs | Ganancia de reward | Longitud de respuesta, primeros 8 a últimos 8 pasos | Tiempo de rollout por paso |
 |---|---|---|---|---|
-| 4 | 1 seed | +0.053 | 735 to 673 tokens | 32.5 s on 14 clean steps |
-| 8 | 3 seeds | +0.038 to +0.098 | 712 to 734, then 580 to 637 | 59.1 s on the same 14 steps, 48-step run with the default seed |
-| 16 | 1 seed | +0.097 | 728 to 591 tokens | 188.2 s, no clean step |
+| 4 | 1 semilla | +0.053 | 735 a 673 tokens | 32.5 s en 14 pasos limpios |
+| 8 | 3 semillas | +0.038 a +0.098 | 712 a 734, luego 580 a 637 | 59.1 s en los mismos 14 pasos, run de 48 pasos con la semilla por defecto |
+| 16 | 1 semilla | +0.097 | 728 a 591 tokens | 188.2 s, sin paso limpio |
 
 ```figure
 id: fig-3-1
 kind: chart
-title: More answers per prompt, same learning in 24 steps
-claim: The reward gain with 4 and with 16 answers per prompt fell inside the range of three seeds with 8.
-caption: Reward gain over the first 24 steps for each run. The three green bars are the same recipe with three seeds.
+title: Más respuestas por prompt, mismo aprendizaje en 24 pasos
+claim: La ganancia de reward con 4 y con 16 respuestas por prompt cayó dentro del rango de tres semillas con 8.
+caption: Ganancia de reward sobre los primeros 24 pasos para cada run. Las tres barras verdes son la misma receta con tres semillas.
 ```
 
-**We measured** no clear effect of the group size on the reward in 24 steps. The 16-answer run gained +0.097, and one of the three 8-answer seeds gained +0.098. The seed spread at 8 answers, 0.038 to 0.098, covers all the runs.
+**Medimos** ningún efecto claro del tamaño del grupo sobre el reward en 24 pasos. El run de 16 respuestas ganó +0.097, y una de las tres semillas de 8 respuestas ganó +0.098. La dispersión de semillas con 8 respuestas, 0.038 a 0.098, cubre todos los runs.
 
-The cost is clear. More answers mean more tokens to write in each step. The 4-answer rollout took 32.5 s on its 14 clean steps. Our 48-step run with 8 answers and the default seed ran on another day, before we added the heat guard, so no pause touched it. On the same 14 step numbers it took 59.1 s.
+El costo es claro. Más respuestas significan más tokens que escribir en cada paso. El rollout de 4 respuestas tomó 32.5 s en sus 14 pasos limpios. Nuestro run de 48 pasos con 8 respuestas y la semilla por defecto corrió en otro día. Corrió antes de agregar el guard de calor, así que ninguna pausa lo tocó. En los mismos 14 números de paso tomó 59.1 s.
 
-Every step of the 16-answer run overlapped a heat pause, so it has no clean time. Its median of 188.2 s includes the pauses.
+Cada paso del run de 16 respuestas se solapó con una pausa de calor, así que no tiene tiempo limpio. Su mediana de 188.2 s incluye las pausas.
 
-The 16-answer run also logged 22,357 `503 Service Unavailable` lines, in bursts of up to 60 s. The client retried each request, and the run went on. With 512 open requests, the router probably found no free engine for a short time. We did not confirm that cause. [Section 1.2](#s-add-a-watchdog) replays these bursts through the watchdog.
+El run de 16 respuestas también registró 22,357 líneas `503 Service Unavailable`, en ráfagas de hasta 60 s. El cliente reintentó cada petición, y el run siguió. Con 512 peticiones abiertas, el router probablemente no encontró un motor libre por un momento. No confirmamos esa causa. [La sección 1.2](#s-add-a-watchdog) reproduce estas ráfagas a través del watchdog.
 
-Read this result with its limits. The runs with 4 and 16 answers have one seed each. The 16-answer run finished all 24 steps. Then the time limit of our run queue stopped the container while it shut down, as [the lab notes](#s-ref-lab-notes) explain.
+Lee este resultado con sus límites. Los runs con 4 y 16 respuestas tienen una semilla cada uno. El run de 16 respuestas terminó los 24 pasos. Luego el límite de tiempo de nuestra cola de runs detuvo el contenedor mientras se apagaba, como explican [las notas de laboratorio](#s-ref-lab-notes).
 
-## What we did not run
+## Lo que no ejecutamos
 
-We did not run the rollout batch size sweep with 16 and 64 prompts for each step. We stopped it to keep the lab inside its time limit.
+No ejecutamos la barrida del rollout batch size con 16 y 64 prompts por paso. La detuvimos para mantener el laboratorio dentro de su límite de tiempo.
 
 ```takeaways
-- Start with 32 prompts and 8 answers for each prompt.
-- Keep the global batch size equal to the prompts times the answers.
-- Change the group size only with a second seed, because one run sits inside the seed spread.
+- Empieza con 32 prompts y 8 respuestas por prompt.
+- Mantén el global batch size igual a los prompts por las respuestas.
+- Cambia el tamaño del grupo solo con una segunda semilla. Un run queda dentro de la dispersión de semillas.
 ```
 
 Sources: capture/gpu/miles_grpo.py; capture/gpu/out-gb10/503-bursts.txt; capture/gpu/summary/miles-gb10-lab.json (runs.e2-n4, runs.e2-n16, runs.plain-48, runs.plain-48-s2, runs.plain-48-s3, partial).

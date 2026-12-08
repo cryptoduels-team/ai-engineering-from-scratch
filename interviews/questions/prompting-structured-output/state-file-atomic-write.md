@@ -16,7 +16,7 @@ related: [prompting-structured-output/take-home-two-tier-memory]
 updated: 2026-11-03
 ---
 
-An agent workbench persists its state between sessions with this code. Review it. What can go wrong, what does the lesson's writer do instead, and what else belongs around the write?
+Un workbench de agente persiste su estado entre sesiones con este código. Revísalo. ¿Qué puede salir mal, qué hace el writer de la lección en su lugar, y qué más pertenece alrededor de la escritura?
 
 ```python
 def save_state(path, state):
@@ -26,52 +26,52 @@ def save_state(path, state):
         return
 ```
 
-## Short answer
+## Respuesta corta
 
-Two faults. A crash in the middle of the write leaves a truncated file that the next session loads as corrupt state, and the silent except hides it, so the agent resumes against garbage with no signal. The lesson's writer creates a temp file in the same directory, writes, syncs to disk and renames over the target, so the file on disk is either the old version or the new one. Around it belong a schema check that refuses a bad state before it is written, a version field with a migration path, and idempotency keys for tool calls that are not safe to repeat.
+Dos fallas. Un crash en medio de la escritura deja un archivo truncado que la siguiente sesión carga como estado corrupto, y el except silencioso lo esconde, así que el agente reanuda contra basura sin señal. El writer de la lección crea un archivo temp en el mismo directorio, escribe, sincroniza al disco y renombra sobre el target, para que el archivo en disco sea o la versión vieja o la nueva. Alrededor suyo pertenecen una verificación de schema que rechaza un estado malo antes de que se escriba, un campo de versión con un path de migración, e idempotency keys para llamadas a tools que no son seguras de repetir.
 
-## Full answer
+## Respuesta completa
 
-### The two bugs
+### Los dos bugs
 
-The lesson points at a bug report from an open-source project in March 2026 with this exact shape: the state file was written with a plain text write and exceptions were caught and silenced. Partial writes left sessions resuming against corrupt state with no signal. The first bug is the non-atomic write. The second is the except clause that turns a loud failure into a quiet one.
+La lección señala un bug report de un proyecto open-source de marzo de 2026 con esta shape exacta: el archivo de estado se escribía con una escritura de texto simple y las excepciones se capturaban y silenciaban. Las escrituras parciales dejaban sesiones reanudando contra estado corrupto sin señal. El primer bug es la escritura no atómica. El segundo es la cláusula except que convierte una falla ruidosa en una callada.
 
-### The atomic writer
+### El writer atómico
 
-1. Create a temp file with `tempfile.mkstemp` beside the target, inside its directory.
-2. Write the content.
-3. `fsync` so the bytes reach the disk.
-4. `os.replace` the temp file over the target, which is an atomic rename on POSIX and on Windows.
+1. Crea un archivo temp con `tempfile.mkstemp` junto al target, dentro de su directorio.
+2. Escribe el contenido.
+3. `fsync` para que los bytes lleguen al disco.
+4. `os.replace` el archivo temp sobre el target, que es un rename atómico en POSIX y en Windows.
 
-A reader sees the old file or the new file, never a mix.
+Un lector ve el archivo viejo o el nuevo, nunca una mezcla.
 
-### Schema first
+### Schema primero
 
-The state file carries a contract: required keys, an enum of allowed status values, forbidden values such as null for an array, a pattern for task ids, and a `schema_version` integer. The manager validates before it writes, so a bad write is a refused write, and it refuses to load a file at a version it cannot migrate. A migration script ships with every schema bump and runs idempotently on startup.
+El archivo de estado lleva un contrato: keys requeridas, un enum de valores de status permitidos, valores prohibidos como null para un array, un patrón para task ids, y un entero `schema_version`. El manager valida antes de escribir, así que una escritura mala es una escritura rechazada, y se niega a cargar un archivo en una versión que no puede migrar. Un script de migración se envía con cada bump de schema y corre idempotently al arranque.
 
-### Around the write
+### Alrededor de la escritura
 
-- **Idempotency keys.** If a crash lands between a tool call and its checkpoint, recovery retries the call. Fine for a read; dangerous for an email or a database insert. Log a started record with the call id before execution and a completed record with the result after it. On retry, a call with a completed record is skipped and its stored result is used. A call with only a started record may or may not have run, so reconcile it first, for example by asking the target system whether that idempotency key was applied, before you repeat or skip it.
-- **Small state, separate artifacts.** Transcripts, generated files and data sets live in their own files or in object storage; the state holds only the paths.
-- **Event log plus snapshot.** Append every mutation to an event log and snapshot the state on a schedule; resume reads the snapshot and replays later events, which also lets you replay agent decisions when debugging.
+- **Idempotency keys.** Si un crash aterriza entre una llamada a tool y su checkpoint, la recuperación reintenta la llamada. Bien para un read; peligroso para un email o un insert de database. Loguea un registro de started con el call id antes de la ejecución y un registro de completed con el resultado después de ella. En un retry, una llamada con un registro completed se salta y se usa su resultado almacenado. Una llamada con solo un registro started puede o no haber corrido, así que reconcíliala primero, por ejemplo preguntando al sistema target si esa idempotency key fue aplicada, antes de repetirla o saltarla.
+- **Estado pequeño, artifacts separados.** Transcripts, archivos generados y datasets viven en sus propios archivos o en object storage; el estado sostiene solo los paths.
+- **Event log más snapshot.** Añade cada mutación a un event log y toma un snapshot del estado en un schedule; la reanudación lee el snapshot y replayea los eventos posteriores, lo que también te deja replayar decisiones del agente al debuguear.
 
-### What belongs in the file
+### Qué pertenece al archivo
 
-The active task id, the files touched this session, the assumptions made, open blockers and the next action. Not raw transcripts, reasoning traces, sampled completions or vendor model ids. The test is whether the entry would be useful three months from now in a CI rerun.
+El task id activo, los archivos tocados esta sesión, las suposiciones hechas, los blockers abiertos y la próxima acción. No transcripts crudos, traces de razonamiento, completions sampleadas ni model ids de proveedor. El test es si la entrada sería útil dentro de tres meses en un rerun de CI.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why does the temp file live in the same directory as the target? Expected: so the final step is a rename on the same filesystem and stays atomic; the lesson's recipe is a temp file beside the target, write, sync, replace.
-- **Level 4:** An agent crashes after a tool call and before the checkpoint. What goes wrong on recovery, and what fixes it? Expected: the call is retried, which is dangerous for an email or an insert; log a started record with the call id before execution and a completed record with the result after it; reuse the result of a completed call, and reconcile a call that has only a started record before you repeat it.
-- **Level 4:** Two agents write the same state file within 50 ms. What does the atomic rename save, and what does it not? Expected: it prevents a torn file, so each reader sees one complete version; it does not stop the second write from replacing the first, which needs coordination between the writers.
-- **Level 4:** What belongs in the state file and what does not? Expected: the active task, touched files, assumptions, blockers and the next action; not transcripts, reasoning traces, completions or vendor model ids, and large artifacts only by path.
+- **Nivel 3:** ¿Por qué el archivo temp vive en el mismo directorio que el target? Esperado: para que el paso final sea un rename en el mismo filesystem y se mantenga atómico; la receta de la lección es un archivo temp junto al target, escribir, sincronizar, reemplazar.
+- **Nivel 4:** Un agente crash-ea después de una llamada a tool y antes del checkpoint. ¿Qué sale mal en la recuperación, y qué lo arregla? Esperado: la llamada se reintenta, lo que es peligroso para un email o un insert; loguea un registro de started con el call id antes de la ejecución y un registro de completed con el resultado después; reusa el resultado de una llamada completed, y reconcilia una llamada que tiene solo un registro started antes de repetirla.
+- **Nivel 4:** Dos agentes escriben el mismo archivo de estado dentro de 50 ms. ¿Qué salva el rename atómico, y qué no? Esperado: previene un archivo roto, así que cada lector ve una versión completa; no evita que la segunda escritura reemplace a la primera, lo que necesita coordinación entre los writers.
+- **Nivel 4:** ¿Qué pertenece al archivo de estado y qué no? Esperado: la tarea activa, los archivos tocados, las suposiciones, los blockers y la próxima acción; no transcripts, traces de razonamiento, completions ni model ids de proveedor, y los artifacts grandes solo por path.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Catch the exception and keep going, the next write will fix it." The silent except is the second bug; it hides a truncated file that the next session loads.
-- "Write to a temp file, then copy it over the target." A copy can be interrupted too; the atomic step is the rename.
-- "Store the full transcript in the state so nothing is lost." Transcripts are telemetry, not durable state; keep the file small and keep artifacts in separate files with only their paths in state.
+- "Atrapa la excepción y sigue, la próxima escritura lo arreglará." El except silencioso es el segundo bug; esconde un archivo truncado que la siguiente sesión carga.
+- "Escribe a un archivo temp, luego cópialo sobre el target." Una copia también puede ser interrumpida; el paso atómico es el rename.
+- "Guarda el transcript completo en el estado para que no se pierda nada." Los transcripts son telemetría, no estado durable; mantén el archivo pequeño y mantén los artifacts en archivos separados con solo sus paths en el estado.
 
-## Taught in
+## Enseñado en
 
-The lesson [repo memory](../../../phases/14-agent-engineering/34-repo-memory-and-state/) gives the atomic write recipe, the schema-first contract, idempotency keys and the event log pattern.
+La lección de [repo memory](../../../phases/14-agent-engineering/34-repo-memory-and-state/) da la receta de la escritura atómica, el contrato de schema primero, las idempotency keys y el patrón de event log.

@@ -16,43 +16,43 @@ related: [evaluation/two-pass-at-k-formulas]
 updated: 2026-11-03
 ---
 
-Your coding agent scores a pass at one of 0.6 on the fixture suite and a pass at five of 0.95. One manager reads this as a failing agent; another reads it as a passing agent. What does each number tell you, and what do you put in the report?
+Tu coding agent puntúa un pass at one de 0.6 y un pass at five de 0.95 en la suite de fixtures. Un manager lee esto como un agent que falla; otro lo lee como un agent que pasa. ¿Qué te dice cada número, y qué pones en el reporte?
 
-## Short answer
+## Respuesta corta
 
-Pass at one says the first sample fixes the task on about six tasks in ten. Pass at five says that at least one of five samples passes on almost every task, so the right answer is usually within reach and the gap is selection. Report both, with the raw pass counts per task, because pass at k alone hides an agent that succeeds once in twenty tries.
+Pass at one dice que la primera muestra arregla la tarea en unas seis tareas de cada diez. Pass at five dice que al menos una de cinco muestras pasa en casi toda tarea, así que la respuesta correcta usualmente está al alcance y la brecha es la selección. Reporta ambos, con los conteos crudos de pases por tarea, porque pass at k solo esconde a un agent que tiene éxito una vez en veinte intentos.
 
-## Full answer
+## Respuesta completa
 
-### What the harness computes
+### Qué computa el harness
 
-The harness runs each fixture task k times. Each sample goes through a deterministic verifier: a file equals an expected file, a regex matches, or a shell command exits zero. The per task pass rate p is passes over samples. Pass at k is the chance that k samples contain at least one pass. The harness also stores the raw counts, so a reviewer can see the variance behind the rate.
+El harness corre cada tarea fixture k veces. Cada muestra pasa por un verifier determinista: un archivo iguala un archivo esperado, un regex hace match, o un comando shell sale con cero. La tasa de pase por tarea p es pases sobre muestras. Pass at k es la probabilidad de que k muestras contengan al menos un pase. El harness también almacena los conteos crudos, para que un revisor pueda ver la varianza detrás de la tasa.
 
-### Reading the gap
+### Leyendo la brecha
 
-A low pass at one with a high pass at five says the agent is stochastic, not incapable. The fix is sampling plus ranking: generate several candidates and let a verifier choose. It is not always more training. Without a selector in production, the user receives the first sample, so pass at one is the number they feel.
+Un pass at one bajo con un pass at five alto dice que el agent es estocástico, no incapaz. La corrección es muestreo más ranking: genera varios candidatos y deja que un verifier elija. No siempre es más entrenamiento. Sin un selector en producción, el usuario recibe la primera muestra, así que pass at one es el número que sienten.
 
-### Why both numbers stay
+### Por qué se quedan los dos números
 
-Pass at k papers over a real failure. An agent that passes once in twenty tries has a respectable pass at twenty and is useless. The harness prints both so that neither manager can read the result alone.
+Pass at k encubre una falla real. Un agent que pasa una vez en veinte intentos tiene un pass at twenty respetable y es inútil. El harness imprime ambos para que ningún manager pueda leer el resultado solo.
 
-### The rest of the report
+### El resto del reporte
 
-The harness exists to stop three failures: an unverified pass, where the agent claims success and nobody checks; an undetected regression, where a prompt change makes the loud task 4 percent better and the quiet task 14 percent worse; and per task drift, where Monday ran 100 tasks and Friday ran 95 because five were renamed. So the report carries pass at one, pass at k, per task counts, mean and 95th percentile latency, and mean cost, over the same fixed task list every run.
+El harness existe para detener tres fallas: un pase sin verificar, donde el agent reclama éxito y nadie revisa; una regresión no detectada, donde un cambio de prompt hace la tarea ruidosa 4 por ciento mejor y la tarea silenciosa 14 por ciento peor; y deriva por tarea, donde el lunes corrieron 100 tareas y el viernes 95 porque cinco fueron renombradas. Así que el reporte lleva pass at one, pass at k, conteos por tarea, latencia media y de percentil 95, y costo medio, sobre la misma lista fija de tareas cada run.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** What do you need in production to turn a high pass at five into a high pass at one? Expected: a verifier that selects the passing sample, such as tests that run; without it the user gets the first sample.
-- **Level 2:** Why does the harness print raw pass counts next to the rate? Expected: to show variance per task and expose a task that passes once in many tries.
-- **Level 3:** The pass rate rose from Monday to Friday while five fixtures were renamed. Is it real? Expected: no; the task set changed, so the runs are not comparable, and the harness must run every fixture every time in a fixed order.
-- **Level 3:** Which three failure modes does the harness exist to prevent? Expected: unverified pass, undetected regression across tasks, and drift in the task set.
+- **Nivel 2:** ¿Qué necesitas en producción para convertir un pass at five alto en un pass at one alto? Expected: un verifier que seleccione la muestra aprobada, como tests que corran; sin él el usuario recibe la primera muestra.
+- **Nivel 2:** ¿Por qué el harness imprime los conteos crudos de pases junto a la tasa? Expected: para mostrar la varianza por tarea y exponer una tarea que pasa una vez en muchos intentos.
+- **Nivel 3:** La tasa de pase subió del lunes al viernes mientras cinco fixtures fueron renombradas. ¿Es real? Expected: no; el set de tareas cambió, así que los runs no son comparables, y el harness debe correr cada fixture cada vez en un orden fijo.
+- **Nivel 3:** ¿Cuáles tres modos de falla existe el harness para prevenir? Expected: pase sin verificar, regresión no detectada entre tareas, y deriva en el set de tareas.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Pass at five is the real score." It measures the ceiling with selection; users get one sample unless you build the selector.
-- "A pass at one of 0.6 means the agent is broken." It means the first sample fails on four tasks in ten; the high pass at five says the capability is there and selection is the gap.
-- "Trust the agent's own success report." Self reported success is the first failure mode the harness exists to remove; a deterministic verifier decides.
+- "Pass at five es el score real." Mide el techo con selección; los usuarios reciben una muestra a menos que construyas el selector.
+- "Un pass at one de 0.6 significa que el agent está roto." Significa que la primera muestra falla en cuatro tareas de cada diez; el pass at five alto dice que la capacidad está ahí y la selección es la brecha.
+- "Confía en el reporte de éxito propio del agent." El éxito autorreportado es el primer modo de falla que el harness existe para remover; un verifier determinista decide.
 
-## Taught in
+## Enseñado en
 
-The [eval harness with fixture tasks capstone](../../../phases/19-capstone-projects/27-eval-harness-fixture-tasks/) defines pass at one and pass at k and explains why both are reported.
+El [capstone del eval harness con tareas fixture](../../../phases/19-capstone-projects/27-eval-harness-fixture-tasks/) define pass at one y pass at k y explica por qué se reportan ambos.

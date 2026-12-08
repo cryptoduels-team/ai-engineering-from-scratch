@@ -1,91 +1,91 @@
-# Train with the DAPO filter
+# Entrena con el filtro DAPO
 
-> The DAPO filter drops groups where every answer scored the same, so each step trains only on groups that teach something.
+> El filtro DAPO descarta los grupos donde todas las respuestas puntuaron igual, así que cada paso entrena solo con grupos que enseñan algo.
 
-In a plain GRPO step, about half of our groups had every answer right or every answer wrong. Those groups give no learning signal. The filter drops them and asks the engine for more prompts until the step has enough groups that do.
+En un paso GRPO normal, alrededor de la mitad de nuestros grupos tenían todas las respuestas correctas o todas incorrectas. Esos grupos no dan señal de aprendizaje. El filtro los descarta y le pide al motor más prompts hasta que el paso tenga suficientes grupos que sí den señal.
 
-When you finish this section, you can turn on the zero-variance filter and check how many groups it drops. You can also measure what the extra prompts cost.
+Al terminar esta sección puedes activar el filtro de varianza cero y comprobar cuántos grupos descarta. También puedes medir cuánto cuestan los prompts extra.
 
-**Our result:** the filter dropped 16 to 48 groups in each step, and most of them had every answer right. The rollout took 1.5 to 2.8 times as long. In 12 steps on one seed, the reward counted before the filter read higher than the run without it. We read that as a bias of the metric, not as learning.
+**Nuestro resultado:** el filtro descartó 16 a 48 grupos en cada paso, y la mayoría tenían todas las respuestas correctas. El rollout tomó 1.5 a 2.8 veces más. En 12 pasos con una semilla, el reward contado antes del filtro leía más alto que el run sin él. Leemos eso como un sesgo de la métrica, no como aprendizaje.
 
-## Turn it on
+## Actívalo
 
-Add two flags to the run of [section 1.1](#s-run-grpo-on-one-gpu) with `MILES_EXTRA_ARGS`:
+Agrega dos flags al run de [la sección 1.1](#s-run-grpo-on-one-gpu) con `MILES_EXTRA_ARGS`:
 
 ```bash
 -e MILES_EXTRA_ARGS="--dynamic-sampling-filter-path miles.rollout.filter_hub.common_filters.apply_reward_nonzero_std_filter --over-sampling-batch-size 48"
 ```
 
-Our lab runs used an older path for the same filter, which Miles marks as deprecated. At the version we ran, the older path calls the filter shown here, so the results are the same.
+Los runs de nuestro laboratorio usaron una ruta más antigua para el mismo filtro, que Miles marca como deprecated. En la versión que ejecutamos, la ruta antigua llama al filtro mostrado aquí, así que los resultados son los mismos.
 
-**Over-sampling batch:** the number of prompts that the rollout sends to the engine at a time. It must be at least `--rollout-batch-size`.
+**Over-sampling batch:** el número de prompts que el rollout envía al motor a la vez. Debe ser al menos `--rollout-batch-size`.
 
-The rollout sends 48 prompts. As each group finishes, the filter keeps it or drops it. When the kept and the waiting groups cannot reach 32, the rollout sends 48 more prompts. When 32 groups are kept, it stops the rest of the requests. The answers of the stopped requests are not used.
+El rollout envía 48 prompts. A medida que cada grupo termina, el filtro lo conserva o lo descarta. Cuando los grupos conservados y los en espera no alcanzan 32, el rollout envía 48 prompts más. Cuando se conservan 32 grupos, detiene el resto de las peticiones. Las respuestas de las peticiones detenidas no se usan.
 
-## Count the dropped groups
+## Cuenta los grupos descartados
 
-The rollout writes three numbers for the filter in its `perf N` line:
+El rollout escribe tres números del filtro en su línea `perf N`:
 
-| Log name | What it counts |
+| Nombre en el log | Qué cuenta |
 |---|---|
-| `rollout/dynamic_filter/drop_zero_std_0` | dropped groups where every answer was wrong |
-| `rollout/dynamic_filter/drop_zero_std_1` | dropped groups where every answer was right |
-| `rollout/raw_reward_unfiltered` | the mean reward of every finished answer, before the filter |
+| `rollout/dynamic_filter/drop_zero_std_0` | grupos descartados donde todas las respuestas fueron incorrectas |
+| `rollout/dynamic_filter/drop_zero_std_1` | grupos descartados donde todas las respuestas fueron correctas |
+| `rollout/raw_reward_unfiltered` | el reward medio de cada respuesta terminada, antes del filtro |
 
-Without the filter, the same groups stay in the batch. Read `rollout/zero_std/count_0` and `rollout/zero_std/count_1` to see how many there are.
+Sin el filtro, los mismos grupos se quedan en el batch. Lee `rollout/zero_std/count_0` y `rollout/zero_std/count_1` para ver cuántos hay.
 
-**We measured** these counts over 12 steps with seed 1, with and without the filter:
+**Medimos** estos conteos sobre 12 pasos con la semilla 1, con y sin el filtro:
 
-| Run | Groups with one reward for every answer | Of those, every answer right |
+| Run | Grupos con un reward para todas las respuestas | De esos, todas las respuestas correctas |
 |---|---|---|
-| no filter, trained on | 191 of 384 | 142 |
-| DAPO filter, dropped | 399, next to 384 kept | 306 |
+| sin filtro, entrenó con | 191 de 384 | 142 |
+| filtro DAPO, descartó | 399, junto a 384 conservados | 306 |
 
-Without the filter, half of the groups that the trainer used taught nothing. With the filter, the step dropped 16 to 48 groups, with a median of 36. Most dropped groups were easy prompts that the model already answered right every time.
+Sin el filtro, la mitad de los grupos que usó el entrenador no enseñaban nada. Con el filtro, el paso descartó 16 a 48 grupos, con una mediana de 36. La mayoría de los grupos descartados eran prompts fáciles que el modelo ya respondía correcto cada vez.
 
-## Measure the over-sampling cost
+## Mide el costo del over-sampling
 
-Every rollout of the filter run overlapped a heat-guard pause, so this run has no clean step. To compare the rollout times, we took the pause time out of each rollout. The run without the filter is our 12-step run with seed 1. With the pause time taken out, it gave a median of 58.0 s, close to the 59.1 s of its 6 clean steps.
+Cada rollout del run con filtro se solapó con una pausa del guard de calor, así que este run no tiene paso limpio. Para comparar los tiempos de rollout, quitamos el tiempo de pausa de cada rollout. El run sin filtro es nuestro run de 12 pasos con la semilla 1. Quitando el tiempo de pausa, dio una mediana de 58.0 s, cerca de los 59.1 s de sus 6 pasos limpios.
 
 ```figure
 id: fig-3-2
 kind: chart
-title: The filter costs one or two extra batches of prompts
-claim: A step that dropped 16 groups or fewer needed one batch of 48 prompts, and a step that dropped more needed two.
-caption: Rollout seconds per step with the pause time taken out, 12 steps with seed 1.
+title: El filtro cuesta uno o dos batches extra de prompts
+claim: Un paso que descartó 16 grupos o menos necesitó un batch de 48 prompts, y un paso que descartó más necesitó dos.
+caption: Segundos de rollout por paso con el tiempo de pausa quitado, 12 pasos con la semilla 1.
 ```
 
-Three steps dropped 16 groups or fewer, so one batch of 48 prompts was enough. Their rollouts took a median of 88.7 s, 1.5 times the 58.0 s without the filter. The other nine steps needed a second batch and took a median of 164.4 s, 2.8 times as long.
+Tres pasos descartaron 16 grupos o menos, así que un batch de 48 prompts fue suficiente. Sus rollouts tomaron una mediana de 88.7 s, 1.5 veces los 58.0 s sin el filtro. Los otros nueve pasos necesitaron un segundo batch y tomaron una mediana de 164.4 s, 2.8 veces más.
 
-One batch of 48 prompts is 1.5 times the work of 32 prompts, which matches the first ratio. A second batch adds more, and the step must wait for the slowest groups that it keeps. The sum of the 12 step times was 113 minutes with the filter and 60 minutes without it, with the heat pauses in both.
+Un batch de 48 prompts es 1.5 veces el trabajo de 32 prompts, lo que coincide con la primera razón. Un segundo batch agrega más, y el paso debe esperar a los grupos más lentos que conserva. La suma de los 12 tiempos de paso fue 113 minutos con el filtro y 60 sin él. Ambos incluyen las pausas de calor.
 
-## Compare the reward
+## Compara el reward
 
-The filter changes what `rollout/raw_reward` means, because the dropped groups are not in it. To compare the two runs, read `rollout/raw_reward_unfiltered` for the filter run.
+El filtro cambia lo que significa `rollout/raw_reward`, porque los grupos descartados no están en él. Para comparar los dos runs, lee `rollout/raw_reward_unfiltered` en el run con filtro.
 
 ```figure
 id: fig-3-2b
 kind: chart
-title: The reward before the filter read higher
-claim: Over 12 steps on one seed, the reward counted before the filter was higher in 8 of the 12 steps.
-caption: Mean reward per step over every finished answer, 12 steps with seed 1.
+title: El reward antes del filtro leía más alto
+claim: Sobre 12 pasos con una semilla, el reward contado antes del filtro fue más alto en 8 de los 12 pasos.
+caption: Reward medio por paso sobre cada respuesta terminada, 12 pasos con la semilla 1.
 ```
 
-The mean over 12 steps was 0.686 with the filter and 0.657 without it. Our five baseline runs gave 12-step means of 0.638 to 0.660, so 0.686 is above all of them. The mean of the first four steps was also higher, 0.672 against 0.625, before the filter could have changed the model much.
+La media sobre 12 pasos fue 0.686 con el filtro y 0.657 sin él. Nuestros cinco runs de línea base dieron medias de 12 pasos de 0.638 a 0.660, así que 0.686 está por encima de todas. La media de los primeros cuatro pasos también fue más alta, 0.672 contra 0.625. Aún no había tiempo para que el filtro cambiara mucho el modelo.
 
-We think the reason is in what the number counts. The reward before the filter counts only the groups that finished before the rollout stopped. The stopped requests are the slowest, with the longest answers. An answer cut at the length limit usually scores 0, as [section 4.2](#s-handle-long-responses) shows. So this number can lean high, and we read the higher mean as that bias, not as a learning effect.
+Creemos que la razón está en lo que cuenta el número. El reward antes del filtro cuenta solo los grupos que terminaron antes de que el rollout se detuviera. Las peticiones detenidas son las más lentas, con las respuestas más largas. Una respuesta cortada en el límite de longitud normalmente puntúa 0, como muestra [la sección 4.2](#s-handle-long-responses). Así que este número puede inclinarse hacia arriba, y leemos la media más alta como ese sesgo, no como un efecto de aprendizaje.
 
-This is one seed of 12 steps. The filter run finished all 12 steps. Then the time limit of our run queue stopped the container while it shut down. To see a reward effect, run more steps and a second seed, and compare against the spread of your baseline seeds.
+Esta es una semilla de 12 pasos. El run con filtro terminó los 12 pasos. Luego el límite de tiempo de nuestra cola de runs detuvo el contenedor mientras se apagaba. Para ver un efecto de reward, ejecuta más pasos y una segunda semilla. Compara contra la dispersión de tus semillas de línea base.
 
 ## Decide
 
-Use the filter when many groups score the same for every answer, and when you can pay for a longer rollout. Set the over-sampling batch from your drop rate. With half of the groups dropped, a batch of 48 prompts for 32 kept groups was too small for most of our steps.
+Usa el filtro cuando muchos grupos puntuen igual para todas las respuestas, y cuando puedas pagar un rollout más largo. Define el over-sampling batch desde tu tasa de descarte. Con la mitad de los grupos descartados, un batch de 48 prompts para 32 conservados quedó corto en casi todos nuestros pasos.
 
 ```takeaways
-- Turn on the filter when many groups score the same for every answer.
-- Count the dropped groups in every step, and split them into all right and all wrong.
-- Expect each extra batch of prompts to add to the rollout time.
-- Compare the reward before the filter, and run a second seed before you report a gain.
+- Activa el filtro cuando muchos grupos puntuen igual para todas las respuestas.
+- Cuenta los grupos descartados en cada paso, y sepáralos en todas correctas y todas incorrectas.
+- Espera que cada batch extra de prompts agregue al tiempo de rollout.
+- Compara el reward antes del filtro, y ejecuta una segunda semilla antes de reportar una ganancia.
 ```
 
 Sources: Miles filter hub, common_filters and dynamic_sampling_filters, at main 08752a12; capture/gpu/summary/miles-gb10-lab.json (runs.e2b-dapo-filter, runs.e6a-base, runs.plain, runs.plain-48, runs.plain-48-s2, runs.plain-48-s3); capture/gpu/summarize_miles.py; Miles rollout loop and filter metrics at main 08752a12.

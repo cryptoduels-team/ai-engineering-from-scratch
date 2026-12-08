@@ -1,0 +1,78 @@
+{
+  "lesson": "80-checkpoint-sharded-resume",
+  "title": "Sharded Checkpoint and Atomic Resume",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué gather-then-write es el patrón de checkpoint equivocado a escala?",
+      "options": [
+        "Todo el estado pasa por el rank 0; el ancho de banda de escritura es el del enlace individual más lento, no el agregado, así que una escritura del orden de TB toma horas",
+        "Necesita hardware especial",
+        "Usa demasiada CPU",
+        "Se ve feo"
+      ],
+      "correct": 0,
+      "explanation": "La escritura fragmentada escala con el tamaño del clúster: 64 ranks escribiendo en paralelo terminan en 1/64 del tiempo que tarda un solo rank en escribir el estado reunido."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué registra el manifest que los archivos de shard no pueden?",
+      "options": [
+        "world_size, la versión del esquema, el sha256 por shard y la propiedad de cada shard; le da al loader un contrato para validar antes de tocar el estado",
+        "Nombre de host",
+        "Números aleatorios",
+        "Nombre del sistema de archivos"
+      ],
+      "correct": 0,
+      "explanation": "Sin el manifest, el loader tiene que adivinar qué shard pertenece a qué rank y confiar en que la cantidad de archivos sea correcta."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué escribir en <name>.tmp y renombrar en lugar de escribir directamente?",
+      "options": [
+        "Lo requiere torch",
+        "Más rápido",
+        "Ahorra memoria",
+        "El rename de POSIX dentro de un sistema de archivos es atómico: un fallo a mitad de la escritura deja el archivo anterior intacto. Las escrituras directas pueden dejar checkpoints a medio terminar que envenenan el próximo resume"
+      ],
+      "correct": 3,
+      "explanation": "Sin una escritura atómica, un guardado parcial más un manifest actualizado que apunte a él corrompe el estado en la siguiente carga."
+    },
+    {
+      "stage": "check",
+      "question": "¿Contra qué protege el sha256 por shard?",
+      "options": [
+        "Ralentización",
+        "Ataques de red",
+        "Escrituras parciales o corruptas; verificar el hash al cargar detecta los shards truncados antes de que toquen el estado del modelo",
+        "Fuga de memoria"
+      ],
+      "correct": 2,
+      "explanation": "Sin la verificación sha256, un shard truncado se carga en silencio y corrompe el optimizador, lo que se manifiesta más tarde como una pérdida NaN."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la ruta de carga rechaza de forma explícita una discrepancia de world_size?",
+      "options": [
+        "Reanudar una distribución de shards de 4 ranks con 8 ranks asigna mal los shards en silencio; el rechazo explícito obliga al operador a usar la ruta de reequilibrio entre distintos world_size",
+        "El hardware lo necesita",
+        "Es más fácil de programar",
+        "Cosmético"
+      ],
+      "correct": 0,
+      "explanation": "El reequilibrio entre distintos world_size es una operación separada; encajar shards de tamaño incorrecto en silencio corrompe el estado."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué producción rota los checkpoints (conserva los últimos K)?",
+      "options": [
+        "Compresión",
+        "Estético",
+        "No lo hace",
+        "Sin rotación, el disco se llena a mitad de la ejecución y el siguiente checkpoint falla; la rotación elimina el más antiguo antes de escribir el nuevo, lo que limita el uso de disco"
+      ],
+      "correct": 3,
+      "explanation": "Las ejecuciones reales conservan de 3 a 5 checkpoints recientes; el más antiguo se descarta antes de cada nuevo guardado, de modo que el presupuesto de disco queda fijo."
+    }
+  ]
+}

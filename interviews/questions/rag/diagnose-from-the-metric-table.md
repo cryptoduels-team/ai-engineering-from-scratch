@@ -16,45 +16,45 @@ related: [rag/recall-at-k-first, rag/judge-grades-its-own-work]
 updated: 2026-11-03
 ---
 
-After a release, the nightly RAG eval shows recall at 5 unchanged and still high, MRR down from last week, and faithfulness unchanged. Nobody touched the retriever. Which stage do you suspect, how do you confirm it, and what would other patterns have told you?
+Después de un release, el eval nocturno de RAG muestra recall at 5 sin cambio y aún alto, MRR abajo desde la semana pasada, y faithfulness sin cambio. Nadie tocó el retriever. ¿Qué etapa sospechas, cómo lo confirmas, y qué habrían dicho otros patrones?
 
-## Short answer
+## Respuesta corta
 
-The reranker. On average the gold chunk still arrives in the top 5, so recall holds, but it sits lower in the list, so MRR falls, and the generator stays grounded in what it receives. Confirm it from the per-query trace: compare the rank of the gold chunk before and after the release, then look at what changed in the reranker, such as its weights, its candidate pool size, or the order of the query and the document in the pair.
+El reranker. En promedio el chunk gold aún llega al top 5, así que el recall se sostiene, pero se sienta más abajo en la lista, así que MRR cae, y el generador se queda grounded en lo que recibe. Confírmalo desde el trace por query: compara el rank del chunk gold antes y después del release, luego mira qué cambió en el reranker, como sus pesos, el tamaño de su pool de candidatos, o el orden de la query y el documento en el par.
 
-## Full answer
+## Respuesta completa
 
-### Why the pattern points at one stage
+### Por qué el patrón apunta a una etapa
 
-MRR is the mean over queries of one divided by the rank of the first relevant document. Rank 1 contributes 1.0, rank 2 contributes 0.5, rank 10 contributes 0.1, so the metric is dominated by the top of the list. Recall at 5 is blind to position inside the top 5. A move in MRR with recall flat suggests that the right chunk moved down inside the window, and the stage that sets the order inside the window is the reranker. A flat average does not prove it: one query can lose its gold chunk from the top 5 while another gains one. The per-query rank trace below separates reranker movement from retrieval loss.
+MRR es la media sobre queries de uno dividido entre el rank del primer documento relevante. Rank 1 contribuye 1.0, rank 2 contribuye 0.5, rank 10 contribuye 0.1, así que la métrica está dominada por el inicio de la lista. El recall at 5 es ciego a la posición dentro del top 5. Un movimiento en MRR con recall plano sugiere que el chunk correcto se movió hacia abajo dentro de la ventana, y la etapa que fija el orden dentro de la ventana es el reranker. Un promedio plano no lo prueba: una query puede perder su chunk gold del top 5 mientras otra gana uno. El trace de rank por query de abajo separa el movimiento del reranker de la pérdida de recuperación.
 
-### The full table
+### La tabla completa
 
-| Symptom | Likely cause | What to fix |
+| Síntoma | Causa probable | Qué arreglar |
 |---|---|---|
-| Low recall at k, low precision at k | the chunker cut the answer, or the retriever cannot find it | chunk boundaries, or the retrieval modality |
-| Decent recall at k, low MRR | the right chunk is in the top k but not at position 1 | the reranker |
-| High MRR, low faithfulness | the generator invents content with the right context in front of it | the generation prompt, force cite or refuse |
-| High faithfulness, low relevance | the answer is grounded but off topic | the query rewriter, or the prompt |
-| All four high, users still complain | the eval set is not representative | add real user queries to the qrels |
+| Recall at k bajo, precision at k baja | el chunker cortó la respuesta, o el retriever no puede encontrarla | fronteras de chunk, o la modalidad de recuperación |
+| Recall at k decente, MRR bajo | el chunk correcto está en el top k pero no en la posición 1 | el reranker |
+| MRR alta, faithfulness baja | el generador inventa contenido con el contexto correcto delante | el prompt de generación, force cite o refuse |
+| Faithfulness alta, relevancia baja | la respuesta está grounded pero fuera de tema | el query rewriter, o el prompt |
+| Las cuatro altas, los usuarios siguen quejándose | el set de eval no es representativo | añade queries reales de usuarios a los qrels |
 
-### Confirm, do not guess
+### Confirma, no adivines
 
-Persist the metric trace per query on every CI run. Then the question is not "which number fell" but "which queries fell, and to which rank". Slice by query class. A fall confined to one class, such as queries that carry a literal symbol, points at a different change than a fall across every class.
+Persiste el trace de métrica por query en cada run de CI. Luego la pregunta no es "qué número cayó" sino "qué queries cayeron, y a qué rank". Shortea por clase de query. Una caída confinada a una clase, como queries que llevan un símbolo literal, apunta a un cambio distinto que una caída a través de cada clase.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** The trace shows the gold chunk at rank 3 only for literal identifier queries. What does the slice suggest? Expected: a change that hurt the lexical signal inside the pool for those queries; slice by class to find it rather than averaging it away.
-- **Level 3:** Which release changes can move MRR while recall at 5 stays fixed? Expected: anything inside the reranker: new weights, a smaller candidate pool, or the query and the document swapped in the pair.
-- **Level 4:** Faithfulness is also down while recall and MRR are fine. Where do you look? Expected: the generation prompt, and the judge itself, because a judge from the same model family grades its own output too kindly; hand-grade a sample.
-- **Level 4:** Why keep the per-query trace rather than the averages? Expected: a 90 percent average hides a class that always misses, and when a user complains you can find the matching qrel and see whether the eval would have caught it.
+- **Nivel 3:** El trace muestra el chunk gold en rank 3 solo para queries de identificador literal. ¿Qué sugiere el slice? Esperado: un cambio que dañó la señal léxica dentro del pool para esas queries; shortea por clase para encontrarlo en vez de promediarlo hacia afuera.
+- **Nivel 3:** ¿Qué cambios de release pueden mover MRR mientras el recall at 5 se queda fijo? Esperado: cualquier cosa dentro del reranker: pesos nuevos, un pool de candidatos más pequeño, o la query y el documento swapeados en el par.
+- **Nivel 4:** La faithfulness también cae mientras el recall y MRR están bien. ¿Dónde miras? Esperado: el prompt de generación, y el judge mismo, porque un judge de la misma familia de modelos califica su propio output demasiado bondadoso; califica a mano una muestra.
+- **Nivel 4:** ¿Por qué mantener el trace por query en vez de los promedios? Esperado: un promedio de 90 por ciento esconde una clase que siempre falla, y cuando un usuario se queja puedes encontrar el qrel que matchea y ver si el eval lo habría atrapado.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The retriever regressed." Nobody touched the retriever and recall at 5 did not move; a flat average can still hide a query that lost its gold chunk, so check the per-query rank trace before you blame retrieval.
-- "The model started to hallucinate." Faithfulness did not move; the generator is still grounded in what it receives.
-- "Run it again, it is noise." The eval is offline and deterministic on the fixture; one metric down with the others flat points at one stage.
+- "El retriever regresionó." Nadie tocó el retriever y el recall at 5 no se movió; un promedio plano aún puede esconder una query que perdió su chunk gold, así que revisa el trace de rank por query antes de culpar a la recuperación.
+- "El modelo empezó a alucinar." La faithfulness no se movió; el generador sigue grounded en lo que recibe.
+- "Correlo de nuevo, es ruido." El eval es offline y determinista sobre el fixture; una métrica caída con las otras planas apunta a una etapa.
 
-## Taught in
+## Enseñado en
 
-The lesson [RAG evaluation](../../../phases/19-capstone-projects/68-rag-eval-precision-recall/) defines MRR and gives the symptom table.
+La lección de [evaluación de RAG](../../../phases/19-capstone-projects/68-rag-eval-precision-recall/) define MRR y da la tabla de síntomas.

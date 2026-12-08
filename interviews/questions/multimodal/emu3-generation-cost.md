@@ -16,15 +16,15 @@ related: [multimodal/early-or-late-fusion]
 updated: 2026-11-03
 ---
 
-A unified next-token model generates a 512 by 512 image as a sequence of discrete codes. Estimate how long one image takes at a typical decode speed, compare it with a diffusion model, and say what a four-second video clip at low resolution costs in codes. Then name the levers that change the answer.
+Un modelo unificado next-token genera una imagen de 512 por 512 como una secuencia de códigos discretos. Estima cuánto tarda una imagen a una velocidad de decode típica, compárala con un modelo de difusión, y di cuánto cuestan en códigos un clip de video de cuatro segundos a baja resolución. Luego nombra las palancas que cambian la respuesta.
 
-## Short answer
+## Respuesta corta
 
-The reference model's tokenizer reduces 8 by 8 pixels to one code, so a 512 by 512 image is 4096 codes; at about 30 codes per second that is about 2 minutes per image, against 2 to 5 seconds for a diffusion model of the same quality tier. A 4-second clip at 8 frames per second is 32 frames; with the same 8 times spatial reduction and a 4-frame temporal reduction, a 256 by 256 clip is 32 times 32 times 8, which is 8,192 codes. The levers are the codes per image, the decode speed through speculative decoding or the KV cache, and a different decoding scheme such as masked parallel decoding, which needs about 16 passes instead of one pass per code.
+El tokenizer del modelo de referencia reduce 8 por 8 píxeles a un código, así que una imagen de 512 por 512 son 4096 códigos; a unos 30 códigos por segundo eso son unos 2 minutos por imagen, frente a 2 a 5 segundos de un modelo de difusión del mismo tier de calidad. Un clip de 4 segundos a 8 frames por segundo son 32 frames; con la misma reducción espacial de 8 veces y una reducción temporal de 4 frames, un clip de 256 por 256 es 32 por 32 por 8, que son 8,192 códigos. Las palancas son los códigos por imagen, la velocidad de decode mediante speculative decoding o el KV cache, y un esquema de decoding distinto como el masked parallel decoding, que necesita unos 16 pases en vez de un pase por código.
 
-## Full answer
+## Respuesta completa
 
-### The image
+### La imagen
 
 ```text
 512 / 8 = 64 codes per side
@@ -32,44 +32,44 @@ The reference model's tokenizer reduces 8 by 8 pixels to one code, so a 512 by 5
 4096 codes at about 30 per second = about 2 minutes
 ```
 
-A diffusion model samples a continuous latent in a few dozen steps and finishes in 2 to 5 seconds. Autoregressive image generation is compute-heavy by construction: one pass per code.
+Un modelo de difusión muestrea un latente continuo en unas pocas decenas de pasos y termina en 2 a 5 segundos. La generación de imágenes autorregresiva es pesada en compute por construcción: un pase por código.
 
-### The video
+### El video
 
-The video tokenizer is three-dimensional: one code covers 4 frames by 8 by 8 pixels.
+El tokenizer de video es tridimensional: un código cubre 4 frames por 8 por 8 píxeles.
 
 ```text
 frames: 4 s x 8 per second = 32
 codes: (256 / 8) x (256 / 8) x (32 / 4) = 32 x 32 x 8 = 8,192
 ```
 
-### Why the model pays this price
+### Por qué el modelo paga este precio
 
-The same weights do image generation, image understanding and video with one next-token loss, no diffusion schedule and no separate text encoder. The tokenizer's quality is the ceiling: the reference reports a reconstruction of 30.5 dB against about 32 for a continuous latent space, with four times the codes and four times the codebook of the earlier early-fusion model.
+Los mismos pesos hacen generación de imagen, comprensión de imagen y video con una sola pérdida next-token, sin schedule de difusión y sin encoder de texto separado. La calidad del tokenizer es el techo: la referencia reporta una reconstrucción de 30.5 dB frente a unos 32 de un espacio latente continuo, con cuatro veces los códigos y cuatro veces el codebook del modelo early-fusion anterior.
 
-### The inference knobs
+### Las perillas de inferencia
 
-- Classifier-free guidance: generate with and without the caption and mix the logits with a weight, typically 3.0 to 7.0; it doubles the forward passes per code.
-- Temperature: 0.8 for image generation and 1.0 for understanding in the reference recipe.
-- Speculative decoding narrows the gap to diffusion, and so does the KV cache, but neither closes it.
+- Classifier-free guidance: genera con y sin el caption y mezcla los logits con un peso, típicamente de 3.0 a 7.0; duplica los forward passes por código.
+- Temperature: 0.8 para generación de imagen y 1.0 para comprensión en la receta de referencia.
+- El speculative decoding estrecha la brecha con la difusión, y el KV cache también, pero ninguno la cierra.
 
-### A different decoding scheme
+### Un esquema de decoding distinto
 
-Masked parallel decoding keeps discrete codes but predicts all masked positions at once and commits the most confident ones, in about 16 passes for an image, against about 20 for continuous diffusion and one pass per code for plain next-token generation.
+El masked parallel decoding mantiene códigos discretos pero predice todas las posiciones enmascaradas a la vez y confirma las más confiables, en unos 16 pases para una imagen, frente a unos 20 de la difusión continua y un pase por código de la generación next-token simple.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does guidance double the cost? Expected: each step needs a conditional and an unconditional forward pass to mix.
-- **Level 2:** What happens to the per-image time at 1024 by 1024? Expected: four times the codes at the same reduction, so about four times the decode time; the lesson's exercise asks for that count.
-- **Level 3:** Where does the quality ceiling of this model sit, and what moved it up from the first shared-vocabulary model? Expected: in the tokenizer's reconstruction; four times the codes per image and a four times larger codebook lifted it to 30.5 dB.
-- **Level 3:** When do you still pick this over a diffusion model? Expected: when one model must understand and generate across image, video and text with one loss, and the latency budget allows minutes per image or a batch pipeline.
+- **Nivel 2:** ¿Por qué la guided duplica el costo? Esperado: cada paso necesita un forward pass condicional y uno incondicional para mezclar.
+- **Nivel 2:** ¿Qué pasa con el tiempo por imagen a 1024 por 1024? Esperado: cuatro veces los códigos con la misma reducción, así unas cuatro veces el tiempo de decode; el ejercicio de la lección pide ese conteo.
+- **Nivel 3:** ¿Dónde se sitúa el techo de calidad de este modelo, y qué lo elevó respecto al primer modelo de vocabulario compartido? Esperado: en la reconstrucción del tokenizer; cuatro veces los códigos por imagen y un codebook cuatro veces mayor lo elevaron a 30.5 dB.
+- **Nivel 3:** ¿Cuándo aun así eliges esto sobre un modelo de difusión? Esperado: cuando un solo modelo debe comprender y generar en imagen, video y texto con una sola pérdida, y el presupuesto de latencia permite minutos por imagen o un pipeline por lotes.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "An image is a few hundred tokens, like a VLM input." Those are projected encoder tokens for understanding; generation needs discrete codes at the tokenizer's density, 4096 for this image size.
-- "Diffusion is slower because it iterates." Diffusion takes a few dozen passes over all pixels at once; next-token generation takes one pass per code, thousands per image.
-- "A larger codebook makes generation faster." It raises the reconstruction quality; the pass count is set by the number of codes, not by the codebook size.
+- "Una imagen son unos cientos de tokens, como una entrada de VLM." Esos son tokens del encoder proyectados para comprensión; la generación necesita códigos discretos a la densidad del tokenizer, 4096 para este tamaño de imagen.
+- "La difusión es más lenta porque itera." La difusión da unos pocos pases sobre todos los píxeles a la vez; la generación next-token da un pase por código, miles por imagen.
+- "Un codebook más grande hace la generación más rápida." Eleva la calidad de reconstrucción; el número de pases lo fija la cantidad de códigos, no el tamaño del codebook.
 
-## Taught in
+## Enseñado en
 
-The [Emu3 lesson](../../../phases/12-multimodal-ai/12-emu3-next-token-for-generation/) counts the image and video codes and gives the decode cost, and the [Show-o lesson](../../../phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/) compares the pass counts of the three decoding schemes.
+La [lección de Emu3](../../../phases/12-multimodal-ai/12-emu3-next-token-for-generation/) cuenta los códigos de imagen y video y da el costo de decode, y la [lección de Show-o](../../../phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/) compara los conteos de pases de los tres esquemas de decoding.

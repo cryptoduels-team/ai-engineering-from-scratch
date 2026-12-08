@@ -16,48 +16,48 @@ related: [cost-capacity/cost-per-outcome, cost-capacity/budget-circuit-breaker]
 updated: 2026-11-03
 ---
 
-Take-home. You receive one day of request logs from a multi-tenant assistant. Each record follows the lesson's attribution trace: a trace id, a timestamp, the tenant, the user, the task id and its route, the model, the token counts for each of the four layers in the lesson's trace, whether the input was cached, and whether the task was resolved. You also receive the daily spend of each tenant over the previous weeks, as the baseline for the kill switch. Build a simulator that attributes spend by tenant, task and user, splits the tokens into layers, computes a cost per resolved task per tenant, and enforces a rate limit, a daily spend cap and a kill switch. Inject one abusive tenant and show when each control fires.
+Take-home. Recibes un día de logs de requests de un asistente multi-tenant. Cada registro sigue el trace de atribución de la lección: un trace id, un timestamp, el tenant, el usuario, el task id y su ruta, el modelo, los conteos de tokens de cada una de las cuatro capas del trace de la lección, si la entrada estuvo cacheada, y si la tarea se resolvió. También recibes el gasto diario de cada tenant de las semanas anteriores, como línea base del kill switch. Construye un simulador que atribuya gasto por tenant, tarea y usuario, separe los tokens en capas, calcule un costo por tarea resuelta por tenant, y aplique un rate limit, un tope de gasto diario y un kill switch. Inyecta un tenant abusivo y muestra cuándo se dispara cada control.
 
-## Short answer
+## Respuesta corta
 
-Price every call from a pricing table, roll the cost up by tenant, by task with its route and by user, and split the tokens into prompt, tool, memory and response so that the report names the layer that drives each tenant's spend. Compute the cost per resolved task from the outcome field, not from the token totals. Implement the ladder from the lesson: a rate limit at 2 to 3 times the expected peak, a daily cap at 1.5 to 3 times the contracted ceiling, and a kill switch on a spend z-score above 4 against the tenant's own baseline. Show the abusive tenant hit the rate limit first, then the cap, then the kill switch when its spend jumps far above its history.
+Precio cada llamada desde una tabla de precios, acumula el costo por tenant, por tarea con su ruta y por usuario, y separa los tokens en prompt, tool, memory y response para que el reporte nombre la capa que maneja el gasto de cada tenant. Calcula el costo por tarea resuelta desde el campo de outcome, no desde los totales de tokens. Implementa la escalera de la lección: un rate limit de 2 a 3 veces el pico esperado, un tope diario de 1.5 a 3 veces el techo contratado, y un kill switch sobre un z-score de gasto mayor a 4 contra la línea base del propio tenant. Muestra al tenant abusivo golpeando primero el rate limit, luego el tope, luego el kill switch cuando su gasto salte mucho por encima de su historial.
 
-## Full answer
+## Respuesta completa
 
-### What a complete submission contains
+### Qué contiene una entrega completa
 
-1. **A cost on every call.** A pricing table with the cached input price, as the earlier caching lesson builds it, and a function that turns tokens into dollars per call.
-2. **Attribution in three dimensions.** Spend by tenant, by task and route, and by user, joined by the trace id as the telemetry joiner pattern does. Nothing is inferred after the fact.
-3. **Four token layers.** Prompt, tool, memory and response per task, as shares. The lesson's typical bands are the sanity check: prompt 40 to 60 percent, tool 20 to 40 percent on agent work, memory and response 10 to 30 percent each.
-4. **The unit metric.** For every tenant and every feature, the spend divided by the resolved tasks, from the resolution field. A task that was not resolved still cost money, and that is the point of the metric.
-5. **The enforcement ladder.** The rate limit answers with a 429 and a retry header. The cap tightens the rate limit and raises an alert. The kill switch pauses the tenant and pages.
-6. **The injected tenant.** A timeline of its spend and of the control that fired at each point, with the z-score plotted against the threshold.
-7. **The first five dashboard views.** The lesson's exercise asks for them. A strong answer: spend per tenant over time, the per-tenant spend divided by resolved tasks, the layer split per task, the top users by spend, and the enforcement events.
+1. **Un costo en cada llamada.** Una tabla de precios con el precio de la entrada cacheada, como la construye la lección de caching anterior, y una función que convierte tokens en dólares por llamada.
+2. **Atribución en tres dimensiones.** Gasto por tenant, por tarea y ruta, y por usuario, unidos por el trace id como hace el patrón de telemetría. Nada se infiere a posteriori.
+3. **Cuatro capas de tokens.** Prompt, tool, memory y response por tarea, como porciones. Las bandas típicas de la lección son la comprobación de cordura: prompt 40 a 60 por ciento, tool 20 a 40 por ciento en trabajo de agent, memory y response 10 a 30 por ciento cada una.
+4. **La métrica unitaria.** Para cada tenant y cada feature, el gasto dividido entre las tareas resueltas, desde el campo de resolución. Una tarea que no se resolvió igual costó dinero, y ahí está el punto de la métrica.
+5. **La escalera de aplicación.** El rate limit responde con un 429 y un header de reintento. El tope aprieta el rate limit y levanta una alerta. El kill switch pausa el tenant y busca al on-call.
+6. **El tenant inyectado.** Una línea de tiempo de su gasto y del control que se disparó en cada punto, con el z-score graficado contra el umbral.
+7. **Las primeras cinco vistas del dashboard.** El ejercicio de la lección las pide. Una respuesta fuerte: gasto por tenant en el tiempo, el gasto por tenant dividido entre tareas resueltas, la separación por capas por tarea, los top usuarios por gasto, y los eventos de aplicación.
 
-### What the reviewer looks for
+### Qué busca el revisor
 
-- The attribution is stamped at request creation and joined by trace id, never guessed from the bill.
-- The layers are separate, and the report says which one to fix for each heavy tenant.
-- The unit metric is tied to an outcome.
-- The kill switch is relative to the tenant's own baseline, and the threshold is justified, which is the lesson's first exercise.
-- The order of the controls is explained: friction first, pause last.
+- La atribución se estampa en la creación del request y se une por trace id, nunca se adivina desde la factura.
+- Las capas están separadas, y el reporte dice cuál arreglar para cada tenant pesado.
+- La métrica unitaria está ligada a un outcome.
+- El kill switch es relativo a la línea base del propio tenant, y el umbral está justificado, que es el primer ejercicio de la lección.
+- El orden de los controles está explicado: fricción primero, pausa al final.
 
-### What to argue in the write-up
+### Qué argumentar en el write-up
 
-The lesson's third exercise: the largest tenant has a negative margin. Propose three interventions ordered by customer impact, such as caching and routing on their heaviest task first, a quota change second, and a price change at renewal last. Then argue whether retroactive tagging can ever work, which the lesson asks in its last exercise. The honest answer is that it fills a gap for legacy data and always misses cases.
+El tercer ejercicio de la lección: el tenant más grande tiene margen negativo. Propón tres intervenciones ordenadas por impacto en el cliente, como caching y routing sobre su tarea más pesada primero, un cambio de quota segundo, y un cambio de precio en la renovación al final. Luego argumenta si el tagging retroactivo puede funcionar alguna vez, que la lección pregunta en su último ejercicio. La respuesta honesta es que llena un hueco para datos legacy y siempre se pierde casos.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why is the kill switch relative to each tenant's history instead of a fixed amount? Expected: tenants differ by orders of magnitude. A fixed amount pauses a large tenant on a normal day and never fires for a small one.
-- **Level 4:** Your largest tenant is unprofitable in the report. What do you propose? Expected: three interventions ordered by customer impact, such as caching and routing on their heaviest task, then a quota change, then a price change at renewal.
-- **Level 4:** Which five views would you put on the dashboard first? Expected: spend per tenant over time, the per-tenant spend divided by resolved tasks, the layer split per task, the top users by spend, and the enforcement events timeline.
+- **Nivel 3:** ¿Por qué el kill switch es relativo al historial de cada tenant en vez de un monto fijo? Expected: los tenants difieren por órdenes de magnitud. Un monto fijo pausa a un tenant grande en un día normal y nunca se dispara para uno pequeño.
+- **Nivel 4:** Tu tenant más grande es no rentable en el reporte. ¿Qué propones? Expected: tres intervenciones ordenadas por impacto en el cliente, como caching y routing sobre su tarea más pesada, luego un cambio de quota, luego un cambio de precio en la renovación.
+- **Nivel 4:** ¿Cuáles cinco vistas pondrías primero en el dashboard? Expected: gasto por tenant en el tiempo, el gasto por tenant dividido entre tareas resueltas, la separación por capas por tarea, los top usuarios por gasto, y la línea de tiempo de eventos de aplicación.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Attribute the bill by dividing it by seats." That hides the heavy tenants and the heavy features, which is what the exercise is for.
-- "One token bucket for everything." A single bucket cannot say which layer or tenant to fix, and it cannot carry a per-tenant cap.
-- "Fire the kill switch at a fixed dollar amount." Tenants differ by orders of magnitude. A fixed amount is wrong for all but one of them.
+- "Atribuye la factura dividiéndola entre asientos." Eso esconde a los tenants pesados y a las features pesadas, que es para lo que sirve el ejercicio.
+- "Un solo token bucket para todo." Un bucket único no puede decir qué capa o tenant arreglar, y no puede llevar un tope por tenant.
+- "Dispara el kill switch a un monto fijo en dólares." Los tenants difieren por órdenes de magnitud. Un monto fijo está mal para todos menos para uno de ellos.
 
-## Taught in
+## Enseñado en
 
-The [FinOps for LLMs lesson](../../../phases/17-infrastructure-and-production/27-finops-llms/) defines the attribution dimensions, the token layers and the enforcement ladder, and the [caching and cost lesson](../../../phases/11-llm-engineering/11-caching-cost/) supplies the pricing table and the cost tracker.
+La [lección de FinOps para LLMs](../../../phases/17-infrastructure-and-production/27-finops-llms/) define las dimensiones de atribución, las capas de tokens y la escalera de aplicación, y la [lección de caching y costo](../../../phases/11-llm-engineering/11-caching-cost/) aporta la tabla de precios y el rastreador de costo.

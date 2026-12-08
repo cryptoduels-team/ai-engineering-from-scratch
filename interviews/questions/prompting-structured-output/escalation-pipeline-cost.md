@@ -16,55 +16,55 @@ related: [prompting-structured-output/self-consistency-at-temperature-zero, prom
 updated: 2026-11-03
 ---
 
-A team runs every question through the full escalation pipeline from the lesson: one deterministic chain, then five sampled chains with a vote, then a tree search when the vote is weak. Latency and cost are now the top complaint. As the staff engineer, how do you restructure the pipeline, and what do you measure to defend the new shape?
+Un equipo corre cada pregunta por el pipeline de escalación completo de la lección: una cadena determinista, luego cinco cadenas sampleadas con un voto, luego una búsqueda en árbol cuando el voto es débil. La latencia y el costo son ahora la queja principal. Como staff engineer, ¿cómo reestructuras el pipeline, y qué mides para defender la nueva shape?
 
-## Short answer
+## Respuesta corta
 
-Make the pipeline earn each stage. Most questions should end at the cheap stage, so start the vote at the minimum of three samples and widen it only on disagreement, and reserve the tree search, which costs up to 39 calls at a branching factor of 3 and a depth of 3, for the questions where the vote fails. Measure accuracy against cost per question for each stage on a held-out set, and report the share of questions that each stage resolves.
+Haz que el pipeline gane cada etapa. La mayoría de las preguntas debería terminar en la etapa barata, así que arranca el voto en el mínimo de tres samples y ámploialo solo ante desacuerdo, y reserva la búsqueda en árbol, que cuesta hasta 39 llamadas con un branching factor de 3 y una profundidad de 3, para las preguntas donde el voto falla. Mide la precisión contra el costo por pregunta de cada etapa en un set reservado, y reporta la porción de preguntas que cada etapa resuelve.
 
-## Full answer
+## Respuesta completa
 
-### What the lesson's pipeline does
+### Qué hace el pipeline de la lección
 
-The deterministic chain runs once. The vote runs five samples at temperature 0.7 and accepts when 4 of 5 agree, a confidence of 0.8, and the majority matches the deterministic answer. Anything else goes to the tree search, where every node is a model call.
+La cadena determinista corre una vez. El voto corre cinco samples a temperatura 0.7 y acepta cuando 4 de 5 coinciden, una confianza de 0.8, y la mayoría calza con la respuesta determinista. Cualquier otra cosa va a la búsqueda en árbol, donde cada nodo es una llamada al modelo.
 
-### Where the money goes
+### Dónde se va el dinero
 
-| Stage | Calls | Token overhead |
+| Etapa | Llamadas | Overhead de tokens |
 |---|---|---|
-| One few-shot chain | 1 | 300 to 600 tokens |
-| Vote over five chains | 5 | five times the tokens |
-| Tree search | 10 to 40 or more | 10 to 40 times the tokens |
-| A reasoning model | 1 | hidden, 2 to 10 times internal |
+| Una cadena few-shot | 1 | 300 a 600 tokens |
+| Voto sobre cinco cadenas | 5 | cinco veces los tokens |
+| Búsqueda en árbol | 10 a 40 o más | 10 a 40 veces los tokens |
+| Un modelo de razonamiento | 1 | oculto, 2 a 10 veces interno |
 
-Run on every question, the vote alone multiplies the bill by five, and the tree search is unbounded in the tail.
+Corrido en cada pregunta, el voto solo multiplica la factura por cinco, y la búsqueda en árbol es ilimitada en la cola.
 
-### The restructure
+### La reestructura
 
-1. **Route by task first.** Simple recall and single-step classification get a single zero-shot call; the chain and the vote are for multi-step problems.
-2. **Vote small, widen on doubt.** Three samples is the minimum for a meaningful vote and five captures most of the benefit; start at three and add samples only when the three disagree.
-3. **Cap the tree.** Keep it for problems with a large but evaluatable search space, set a call budget per question, and report how often the budget is hit.
-4. **Test a reasoning model as a drop-in.** It runs the chain internally and subsumes the vote on many tasks; its hidden cost belongs on the same curve as the other stages.
+1. **Rutea por tarea primero.** El recall simple y la clasificación de paso único reciben una llamada zero-shot simple; la cadena y el voto son para problemas multi-paso.
+2. **Vota pequeño, ámplialo ante la duda.** Tres samples es el mínimo para un voto significativo y cinco captura la mayor parte del beneficio; empieza en tres y añade samples solo cuando los tres discrepan.
+3. **Acota el árbol.** Consérvalo para problemas con un espacio de búsqueda grande pero evaluables, fija un presupuesto de llamadas por pregunta, y reporta con qué frecuencia se golpea el presupuesto.
+4. **Testea un modelo de razonamiento como drop-in.** Corre la cadena internamente y subsume el voto en muchas tareas; su costo oculto pertenece a la misma curva que las otras etapas.
 
-### What defends it
+### Qué lo defiende
 
-- The accuracy against total tokens curve from a sweep of N over 1, 3, 5, 7 and 10 on a held-out set, with the knee marked.
-- The share of questions resolved at each stage, and the accuracy of each stage on the questions it resolved.
-- The share of questions that only the tree search gets right, against its share of the bill.
+- La curva de precisión contra tokens totales de un sweep de N sobre 1, 3, 5, 7 y 10 en un set reservado, con la rodilla marcada.
+- La porción de preguntas resueltas en cada etapa, y la precisión de cada etapa sobre las preguntas que resolvió.
+- La porción de preguntas que solo la búsqueda en árbol acierta, contra su porción de la factura.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** What does the tree search cost at the lesson's defaults? Expected: each node is a model call, so a branching factor of 3 and a depth of 3 means up to 39 calls.
-- **Level 4:** Where does a reasoning model fit in the new shape? Expected: as a drop-in for the chain and the vote on many tasks, one call with hidden internal reasoning at 2 to 10 times the tokens, compared on the same accuracy against cost curve.
-- **Level 4:** How do you pick the vote size? Expected: sweep N over 1, 3, 5, 7 and 10 on a held-out set and plot accuracy against total tokens; the lesson puts the knee near 5 and the minimum meaningful vote at 3.
-- **Level 4:** Which one number justifies keeping the tree search at all? Expected: the share of questions that only the tree search gets right, against its share of the bill; if that share is near zero, cut the stage.
+- **Nivel 3:** ¿Qué cuesta la búsqueda en árbol con los defaults de la lección? Esperado: cada nodo es una llamada al modelo, así que un branching factor de 3 y una profundidad de 3 significa hasta 39 llamadas.
+- **Nivel 4:** ¿Dónde encaja un modelo de razonamiento en la nueva shape? Esperado: como drop-in de la cadena y el voto en muchas tareas, una llamada con razonamiento interno oculto a 2 a 10 veces los tokens, comparado en la misma curva de precisión contra costo.
+- **Nivel 4:** ¿Cómo escoges el tamaño del voto? Esperado: haz un sweep de N sobre 1, 3, 5, 7 y 10 en un set reservado y plotea la precisión contra los tokens totales; la lección pone la rodilla cerca de 5 y el voto mínimo significativo en 3.
+- **Nivel 4:** ¿Qué número solo justifica mantener la búsqueda en árbol en absoluto? Esperado: la porción de preguntas que solo la búsqueda en árbol acierta, contra su porción de la factura; si esa porción es cercana a cero, corta la etapa.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Run the tree search on everything for the best accuracy." It costs 10 to 40 or more calls per question, and the lesson keeps it for large, evaluatable search spaces.
-- "Drop the vote and keep one chain at temperature zero." One chain is cheap but carries no confidence signal; the vote share is what tells you when to stop or escalate.
-- "Set the confidence gate to 1.0 to be safe." Then any single disagreement triggers the tree search; the lesson accepts 4 of 5.
+- "Corre la búsqueda en árbol sobre todo para la mejor precisión." Cuesta 10 a 40 llamadas o más por pregunta, y la lección la conserva para espacios de búsqueda grandes y evaluables.
+- "Suelta el voto y mantén una cadena a temperatura cero." Una cadena es barata pero no lleva señal de confianza; la porción de voto es lo que te dice cuándo parar o escalar.
+- "Fija la puerta de confianza en 1.0 para estar seguro." Entonces cualquier desacuerdo único dispara la búsqueda en árbol; la lección acepta 4 de 5.
 
-## Taught in
+## Enseñado en
 
-The lesson [few-shot and chain-of-thought](../../../phases/11-llm-engineering/02-few-shot-cot/) builds the escalation pipeline and gives the cost of each technique.
+La lección de [few-shot y chain-of-thought](../../../phases/11-llm-engineering/02-few-shot-cot/) construye el pipeline de escalación y da el costo de cada técnica.

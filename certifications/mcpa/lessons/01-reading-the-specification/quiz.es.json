@@ -1,0 +1,78 @@
+{
+  "lesson": "01-reading-the-specification",
+  "title": "Leer la especificación de MCP",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Según el resumen de la especificación, ¿qué tres componentes DEBE soportar toda implementación de MCP?",
+      "options": [
+        "Funciones de servidor, funciones de cliente y utilidades",
+        "Recursos, prompts, tools y elicitation, todos juntos",
+        "El protocolo base, el versionado y los patrones de mensajes",
+        "Autorización, extensiones y utilidades de completion"
+      ],
+      "correct": 2,
+      "explanation": "La especificación establece que todas las implementaciones DEBEN soportar el protocolo base, el versionado y los patrones de mensajes, mientras que las funciones de servidor, funciones de cliente, autorización y utilidades PUEDEN implementarse según las necesidades de la aplicación."
+    },
+    {
+      "stage": "check",
+      "question": "Una frase dice, escrita en minúsculas, que un cliente no debe agrupar peticiones en lotes. ¿Qué peso normativo tiene eso según BCP 14?",
+      "options": [
+        "El mismo peso prohibitivo que MUST NOT escrito en mayúsculas",
+        "Hace que todo ese párrafo sea una página de especificación inválida",
+        "Una recomendación suave, tratada igual que SHOULD NOT",
+        "Ningún peso normativo; solo cuentan los términos clave en mayúsculas"
+      ],
+      "correct": 3,
+      "explanation": "Los términos clave de BCP 14 tienen su significado definido solo cuando aparecen en mayúsculas; las palabras idénticas en minúsculas son prosa ordinaria sin fuerza normativa."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué afirmación describe correctamente la relación entre schema.ts y schema.json en el repositorio de la especificación?",
+      "options": [
+        "schema.ts es la fuente de verdad y schema.json se genera a partir de él",
+        "schema.json es el documento autoritativo para los SDK y schema.ts es solo un borrador",
+        "schema.json se escribe a mano primero y schema.ts se genera a partir de él",
+        "Los dos archivos se mantienen de forma independiente y pueden no coincidir"
+      ],
+      "correct": 0,
+      "explanation": "La especificación nombra a schema.ts como la fuente de verdad de cada mensaje y estructura del protocolo, y schema.json se genera automáticamente a partir de él para las herramientas."
+    },
+    {
+      "stage": "check",
+      "question": "Una característica se marca como Deprecated en la revisión de la especificación publicada el 2026-07-28, con un periodo de doce meses. ¿Desde cuándo se mide ese periodo?",
+      "options": [
+        "Desde el día en que los Core Maintainers aprobaron el SEP en revisión",
+        "Desde la publicación de la revisión de la especificación que la marca como Deprecated",
+        "Desde el día en que el SEP de deprecación alcanzó el estado Final",
+        "Desde el día en que el SEP de deprecación se abrió por primera vez como pull request"
+      ],
+      "correct": 1,
+      "explanation": "SEP-2596 mide el periodo de deprecación desde la publicación de la revisión que marca por primera vez la característica como Deprecated, no desde el momento en que su propio SEP alcanzó el estado Final."
+    },
+    {
+      "stage": "post",
+      "question": "Roots, Sampling y Logging a veces se describen como eliminados en la revisión 2026-07-28. ¿Qué dice en realidad la especificación sobre su estado?",
+      "options": [
+        "Siguen activos; nada sobre su estado cambió en esta revisión",
+        "Eliminados por completo; un servidor conforme MUST NOT implementarlos",
+        "Deprecados, no eliminados; siguen plenamente especificados y funcionales",
+        "Ahora experimentales; solo los SDK de Tier 3 están obligados a soportarlos"
+      ],
+      "correct": 2,
+      "explanation": "SEP-2577 deprecó Roots, Sampling y Logging en la revisión 2026-07-28; siguen plenamente especificados y funcionales, y su eliminación no será elegible antes de la primera revisión publicada el 2027-07-28 o después."
+    },
+    {
+      "stage": "post",
+      "question": "Una entrada del changelog cita un número de SEP como la fuente de un cambio mayor del protocolo. ¿Qué debería hacer un lector cuidadoso antes de repetir esa afirmación?",
+      "options": [
+        "Asumir que el cambio sigue en revisión hasta que se publique la siguiente revisión",
+        "Leer solo el diff de schema.json, ya que los SEP rara vez tocan el schema",
+        "Confiar en el resumen de una línea del changelog, ya que los SEP se cierran al aceptarse",
+        "Abrir el archivo del SEP para ver su texto, justificación y estado final"
+      ],
+      "correct": 3,
+      "explanation": "Una entrada del changelog remite al SEP que la produjo, y leer el SEP en sí confirma el texto exacto de la especificación, la justificación y si realmente alcanzó el estado Final."
+    }
+  ]
+}

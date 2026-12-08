@@ -10,29 +10,29 @@ const xOf = iso => {
 };
 
 const events = [
-  { n: 1, date: '2025-09-18', track: 'agent', row: 'old', text: '2025-09-18: cagent launch blog, the public repo dates from 2025-09-01' },
-  { n: 2, date: '2025-10-23', track: 'agent', row: 'old', text: '2025-10-23: Desktop 4.49.0 bundles the agent, later renamed in the notes' },
-  { n: 3, date: '2025-11-06', track: 'sandbox', row: 'old', text: '2025-11-06: Desktop 4.50.0, container-based docker sandbox run (plan timeline)' },
-  { n: 4, date: '2026-01-26', track: 'sandbox', row: 'old', removal: true, text: '2026-01-26: Desktop 4.58.0, microVM sandboxes, --mount-docker-socket gone' },
-  { n: 5, date: '2026-02-16', track: 'agent', row: 'new', text: '2026-02-16 and 02-19: v1.23.3 docker agent plugin, v1.23.4 restructure' },
-  { n: 6, date: '2026-02-18', track: 'sandbox', row: 'old', text: '2026-02-18: Desktop 4.61.0 bundles plugin v0.12.0, the legacy help quoted here' },
-  { n: 7, date: '2026-03-09', track: 'agent', row: 'new', text: '2026-03-09: v1.30.0 completes the rename to docker-agent, CAGENT_* still read' },
-  { n: 8, date: '2026-03-31', track: 'sandbox', row: 'new', text: '2026-03-31: v0.21.0, the first public standalone sbx tag' },
-  { n: 9, date: '2026-06-29', track: 'sandbox', row: 'old', removal: true, text: '2026-06-29: Desktop 4.80.0 removes the docker sandbox plugin' },
-  { n: 10, date: '2026-07-06', track: 'agent', row: 'old', removal: true, text: '2026-07-06: Desktop 4.81.0 removes the cagent binary' },
-  { n: 11, date: '2026-09-21', track: 'sandbox', row: 'new', text: '2026-09-21: v0.45.0 adds sbx --cloud and v3 kits' },
-  { n: 12, date: '2026-10-07', track: 'sandbox', row: 'new', text: '2026-10-05 and 10-07: v0.47.0 and v1.149.0, the pin of this manual' },
+  { n: 1, date: '2025-09-18', track: 'agent', row: 'old', text: '2025-09-18: blog de lanzamiento de cagent, el repo público data de 2025-09-01' },
+  { n: 2, date: '2025-10-23', track: 'agent', row: 'old', text: '2025-10-23: Desktop 4.49.0 integra el agente, renombrado luego en las notas' },
+  { n: 3, date: '2025-11-06', track: 'sandbox', row: 'old', text: '2025-11-06: Desktop 4.50.0, docker sandbox run basado en container (timeline del plan)' },
+  { n: 4, date: '2026-01-26', track: 'sandbox', row: 'old', removal: true, text: '2026-01-26: Desktop 4.58.0, sandboxes microVM, --mount-docker-socket eliminado' },
+  { n: 5, date: '2026-02-16', track: 'agent', row: 'new', text: '2026-02-16 y 02-19: plugin docker agent v1.23.3, v1.23.4 reestructura' },
+  { n: 6, date: '2026-02-18', track: 'sandbox', row: 'old', text: '2026-02-18: Desktop 4.61.0 integra el plugin v0.12.0, el help legacy citado aquí' },
+  { n: 7, date: '2026-03-09', track: 'agent', row: 'new', text: '2026-03-09: v1.30.0 completa el rename a docker-agent, CAGENT_* aún se leen' },
+  { n: 8, date: '2026-03-31', track: 'sandbox', row: 'new', text: '2026-03-31: v0.21.0, el primer tag público standalone de sbx' },
+  { n: 9, date: '2026-06-29', track: 'sandbox', row: 'old', removal: true, text: '2026-06-29: Desktop 4.80.0 elimina el plugin docker sandbox' },
+  { n: 10, date: '2026-07-06', track: 'agent', row: 'old', removal: true, text: '2026-07-06: Desktop 4.81.0 elimina el binario cagent' },
+  { n: 11, date: '2026-09-21', track: 'sandbox', row: 'new', text: '2026-09-21: v0.45.0 añade sbx --cloud y kits v3' },
+  { n: 12, date: '2026-10-07', track: 'sandbox', row: 'new', text: '2026-10-05 y 10-07: v0.47.0 y v1.149.0, el pin de este manual' },
 ];
 
 const tracks = {
   sandbox: { label: 'sandboxes', old: 62, new: 96, oldSpan: ['2025-11-06', '2026-06-29'], newSpan: ['2026-03-31', '2026-10-07'], hue: 'blue', oldName: 'docker sandbox plugin', newName: 'sbx' },
-  agent: { label: 'agent', old: 160, new: 194, oldSpan: ['2025-09-18', '2026-07-06'], newSpan: ['2026-02-16', '2026-10-07'], hue: 'violet', oldName: 'cagent', newName: 'docker-agent' },
+  agent: { label: 'agente', old: 160, new: 194, oldSpan: ['2025-09-18', '2026-07-06'], newSpan: ['2026-02-16', '2026-10-07'], hue: 'violet', oldName: 'cagent', newName: 'docker-agent' },
 };
 
 module.exports = figure('fig-7-3', {
   height: 516,
-  title: 'Two product tracks from 2025-09 to 2026-10',
-  desc: 'Two tracks over one date axis from 2025-09 to 2026-10. The sandboxes track shows the docker sandbox plugin as a grey bar from 2025-11-06 to its removal in Desktop 4.80.0 on 2026-06-29, and sbx as a blue bar from v0.21.0 on 2026-03-31 to v0.47.0 on 2026-10-05. The agent track shows cagent as a grey bar from the 2025-09-18 launch blog to its removal in Desktop 4.81.0 on 2026-07-06, and docker-agent as a violet bar from the v1.23.3 plugin on 2026-02-16 to v1.149.0 on 2026-10-07. Rose lines mark three removals: the socket mount with Desktop 4.58.0, the plugin with 4.80.0, and the cagent binary with 4.81.0. A numbered key lists all twelve events.',
+  title: 'Dos tracks de producto de 2025-09 a 2026-10',
+  desc: 'Dos tracks sobre un eje de fechas de 2025-09 a 2026-10. El track sandboxes muestra el plugin docker sandbox como barra gris desde 2025-11-06 hasta su eliminación en Desktop 4.80.0 el 2026-06-29, y sbx como barra azul desde v0.21.0 el 2026-03-31 hasta v0.47.0 el 2026-10-05. El track agente muestra cagent como barra gris desde el blog de lanzamiento del 2025-09-18 hasta su eliminación en Desktop 4.81.0 el 2026-07-06, y docker-agent como barra violeta desde el plugin v1.23.3 el 2026-02-16 hasta v1.149.0 el 2026-10-07. Líneas rosa marcan tres eliminaciones: el mount del socket con Desktop 4.58.0, el plugin con 4.80.0 y el binario cagent con 4.81.0. Una clave numerada lista los doce eventos.',
 }, f => {
   for (const track of Object.values(tracks)) {
     f.kicker(20, track.old - 18, track.label);
@@ -59,7 +59,7 @@ module.exports = figure('fig-7-3', {
     const y = event.row === 'old' ? track.old + 8 : track.new + 8;
     f.step(xOf(event.date), y, event.n, { hue: event.removal ? 'rose' : track.hue });
   }
-  f.kicker(20, 282, 'key');
+  f.kicker(20, 282, 'clave');
   events.forEach((event, index) => {
     const y = 302 + index * 18;
     f.step(30, y - 4, event.n, { hue: event.removal ? 'rose' : tracks[event.track].hue });

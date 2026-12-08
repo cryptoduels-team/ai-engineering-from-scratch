@@ -1,0 +1,78 @@
+{
+  "lesson": "32-architect-professional-system-capstone",
+  "title": "Proyecto final del sistema Architect Professional",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el entregable principal del capstone?",
+      "options": [
+        "Un paquete de arquitectura conectado y vinculado a evidencia que cubre requisitos, diseño, validación, rollout y operaciones",
+        "Un inventario de funcionalidades de modelo que mapee cada capacidad disponible al componente donde podría habilitarse",
+        "Un informe de alineación con el examen que vincule patrones de arquitectura con dominios del blueprint y puntuaciones de práctica",
+        "Un diagrama multiagente exhaustivo que muestre cada rol disponible, ruta de modelo, integración y camino de comunicación"
+      ],
+      "correct": 0,
+      "explanation": "La preparación profesional requiere decisiones conectadas, contratos, controles, pruebas, rollout, propiedad y recuperación. La complejidad y las listas de funcionalidades no lo demuestran."
+    },
+    {
+      "stage": "check",
+      "question": "Una arquitectura candidata tiene calidad media excelente pero una puerta dura de autorización sin verificar. ¿Cuál es la decisión de lanzamiento?",
+      "options": [
+        "Lanzar porque la calidad agregada demuestra que el riesgo restante de autorización es poco probable que afecte la mayoría de las solicitudes",
+        "Bloquear el lanzamiento hasta que el control de autorización se implemente y verifique en la frontera de ejecución",
+        "Reducir el peso de la puerta de autorización para que una calidad agregada más fuerte compense la evidencia faltante",
+        "Añadir una instrucción de sistema que diga al modelo que evite acciones no autorizadas y luego monitorear el piloto en busca de infracciones"
+      ],
+      "correct": 1,
+      "explanation": "Una puerta dura representa una restricción que no puede promediarse. La autorización debe probarse en la frontera de ejecución antes de la exposición."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué una llamada de modelo o agente debe rastrear hasta un requisito?",
+      "options": [
+        "Cada requisito necesita una llamada de modelo porque los componentes deterministas son insuficientes",
+        "Un mapeo uno a uno facilita la propiedad de la arquitectura y la revisión de implementación entre equipos",
+        "Las llamadas injustificadas añaden coste, latencia, superficie de ataque y mantenimiento sin valor demostrado",
+        "Cada requisito debería recibir la misma asignación de tokens de modelo entre capacidades"
+      ],
+      "correct": 2,
+      "explanation": "La arquitectura gasta complejidad para satisfacer restricciones y resultados. Una llamada sin requisito es exceso de capacidad y debe eliminarse o justificarse."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace representativa una evaluación del capstone?",
+      "options": [
+        "Mide disponibilidad de API, latencia de solicitud, uso de tokens y tasa de error porque las métricas operativas son objetivas y comparables",
+        "Reproduce una demostración de extremo a extremo exitosa con el prompt, modelo, herramientas y datos exactos previstos para el lanzamiento",
+        "Usa un conjunto sintético grande de entradas bien formadas para que cada componente reciba suficientes casos de éxito estadísticamente consistentes",
+        "Cubre la distribución de tareas, los estratos de riesgo, la ambigüedad, los datos obsoletos, los ataques, los fallos de dependencias, la calidad, la trayectoria, la latencia, el coste y la revisión"
+      ],
+      "correct": 3,
+      "explanation": "La evidencia representativa cubre el trabajo ordinario y los fallos que la arquitectura debe controlar, en los resultados finales y en la trayectoria que los produjo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué afirmación defiende mejor un workflow determinista frente a un agente adaptativo?",
+      "options": [
+        "La ruta es conocida, la latencia estricta y la auditoría son requisitos, y las evaluaciones no muestran valor del planificamiento adaptativo",
+        "Los workflows deterministas son categoricamente más seguros que los agentes, por lo que los requisitos y la evidencia de evaluación no necesitan influir en la elección",
+        "Los agentes adaptativos consumen más tokens en muchas trayectorias, por lo que el recuento de tokens por sí solo establece que un workflow fijo es el patrón correcto",
+        "El equipo carece de experiencia con Agent SDK, por lo que un workflow fijo reduce el riesgo de implementación, pruebas y entrega para este release"
+      ],
+      "correct": 0,
+      "explanation": "Una defensa sólida conecta el patrón con requisitos y evidencia explícitos. También deja margen para revertir la decisión si la distribución de tareas cambia."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué prueba un handoff operativo en el capstone?",
+      "options": [
+        "El piloto se completa sin error visible, lo cual demuestra que el propietario receptor podrá manejar fallos futuros",
+        "El propietario receptor puede monitorear, evaluar, contener, hacer rollback, recuperar y cambiar el sistema usando evidencia aceptada",
+        "El arquitecto aprueba el paquete de entrega final y permanece disponible para explicar cualquier suposición operativa no documentada",
+        "El repositorio, el paquete de arquitectura, los dashboards y los runbooks existen en ubicaciones a las que el equipo receptor puede acceder"
+      ],
+      "correct": 1,
+      "explanation": "El handoff es capacidad operativa demostrada y responsabilidad aceptada. Los ensayos de recuperación, runbooks, acceso, evaluación y propiedad lo prueban."
+    }
+  ]
+}

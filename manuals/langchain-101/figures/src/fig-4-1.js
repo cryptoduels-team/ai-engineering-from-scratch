@@ -43,7 +43,7 @@ const hueOf = name => (name === 'model' ? 'plum' : name === 'tools' ? 'green' : 
 const agentEdges = list(agent, '## edges').map(e => ({ from: e.split(' -> ')[0], to: e.split(' -> ')[1].replace(' (conditional)', ''), conditional: e.includes('(conditional)') }));
 const small = (f, y, nodes, label, edges) => {
   f.text(20, y - 8, label, { size: 11.5, weight: 700, hue: 'violet' });
-  f.text(620, y - 8, `${nodes.length} nodes`, { size: 11, anchor: 'end', hue: 'ink-soft' });
+  f.text(620, y - 8, `${nodes.length} nodos`, { size: 11, anchor: 'end', hue: 'ink-soft' });
   const x = name => 20 + nodes.indexOf(name) * 140;
   nodes.forEach(name => f.box({ x: x(name), y, w: 104, h: H, hue: hueOf(name), title: name, titleSize: 11, pad: 2 }));
   for (const e of edges) {
@@ -61,16 +61,16 @@ const small = (f, y, nodes, label, edges) => {
 
 module.exports = figure('fig-4-1', {
   height: 512,
-  title: 'What each argument of create_agent builds',
-  desc: `Three compiled graphs read from the capture kit. create_agent with a model and no tools has ${bare.length} nodes: ${bare.join(', ')}. Adding tools=[add] adds the tools node, ${withTools.length} nodes. Adding middleware=[A, B, C] with all four node hooks adds ${hooks.length} hook nodes, ${mwNodes.length} in all, drawn as a grid with the ${mwEdges.length} edges of the graph: the before hooks run A, B, C, the after_model hooks run C, B, A, and A.after_model routes to tools, back to A.before_model, or to the after_agent hooks. A dashed amber edge leaves a node with more than one next node. The system_prompt and the response_format add no node. They change each request inside the model node. Every agent gets the config recursion_limit ${config.recursion_limit} and stream_mode ${streamMode}.`,
+  title: 'Qué construye cada argumento de create_agent',
+  desc: `Tres grafos compilados leídos del capture kit. create_agent con un modelo y sin tools tiene ${bare.length} nodos: ${bare.join(', ')}. Agregar tools=[add] agrega el nodo tools, ${withTools.length} nodos. Agregar middleware=[A, B, C] con los cuatro hooks de nodo agrega ${hooks.length} nodos de hook, ${mwNodes.length} en total, dibujado como una cuadrícula con las ${mwEdges.length} aristas del grafo: los hooks before corren A, B, C, los hooks after_model corren C, B, A, y A.after_model enruta a tools, de vuelta a A.before_model, o a los hooks after_agent. Una arista ámbar punteada sale de un nodo con más de un nodo next. system_prompt y response_format no agregan ningún nodo. Cambian cada petición dentro del nodo model. Cada agent recibe el config recursion_limit ${config.recursion_limit} y stream_mode ${streamMode}.`,
 }, f => {
-  f.kicker(20, 18, 'the nodes of the compiled graph');
+  f.kicker(20, 18, 'los nodos del grafo compilado');
   small(f, 50, bare, 'create_agent(model)', [{ from: bare[0], to: bare[1] }, { from: bare[1], to: bare[2] }]);
   small(f, 114, withTools, 'create_agent(model, tools=[add])', agentEdges);
-  f.text(20, 170, 'a graph with no tools has one next node after model. Tools add the tools node and a choice.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 170, 'un grafo sin tools tiene un solo nodo next después de model. Tools agrega el nodo tools y una decisión.', { size: 11, serif: true, hue: 'ink-soft' });
 
   f.text(20, 204, 'create_agent(model, tools=[add], middleware=[A, B, C])', { size: 11.5, weight: 700, hue: 'violet' });
-  f.text(620, 204, `${mwNodes.length} nodes, ${hooks.length} of them hooks`, { size: 11, anchor: 'end', hue: 'ink-soft' });
+  f.text(620, 204, `${mwNodes.length} nodos, ${hooks.length} de ellos hooks`, { size: 11, anchor: 'end', hue: 'ink-soft' });
   for (const name of mwNodes) {
     const p = at(name);
     f.box({ x: p.x, y: p.y, w: W, h: H, hue: hueOf(name), title: name, titleSize: 11, pad: 2, weight: name.includes('.') ? 400 : 700 });
@@ -95,7 +95,7 @@ module.exports = figure('fig-4-1', {
       f.path(`M${a.cx} ${down ? a.y + H : a.y} V${mid} H${tx} V${down ? b.y - 1 : b.y + H + 1}`, style);
     }
   }
-  f.text(20, 464, 'Solid: the only next node. Dashed amber: a conditional edge, the next node is chosen at run time.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 482, 'system_prompt and response_format add no node: they change each request inside model.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 500, `Every agent also gets recursion_limit ${config.recursion_limit} and stream_mode ${streamMode} in its config.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 464, 'Sólido: el único nodo next. Ámbar punteado: conditional edge, el next se elige en tiempo de run.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 482, 'system_prompt y response_format no agregan nodo: cambian cada petición dentro de model.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 500, `Cada agent también recibe recursion_limit ${config.recursion_limit} y stream_mode ${streamMode} en su config.`, { size: 11, serif: true, hue: 'ink-soft' });
 });

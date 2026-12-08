@@ -16,21 +16,21 @@ related: [protocols/a2a-rejected-task-loop, protocols/a2a-webhook-at-least-once]
 updated: 2026-11-03
 ---
 
-Your client watches a long test run over `SendStreamingMessage`. After four frames the connection drops, while the agent keeps working and appends more lines to the log artifact. Design the recovery: how the client learns what it missed, how it rebuilds the log, and how it knows when to stop reconnecting.
+Tu cliente vigila un test run largo por `SendStreamingMessage`. Después de cuatro frames la conexión se cae, mientras el agente sigue trabajando y añade más líneas al artifact de log. Diseña la recuperación: cómo el cliente aprende lo que se perdió, cómo reconstruye el log, y cómo sabe cuándo dejar de reconectar.
 
-## Short answer
+## Respuesta corta
 
-Nothing is replayed, because a stream is a live view and the specification defines no cursor. The client calls `SubscribeToTask` with the task id, and the first frame must be a `Task` snapshot that already holds every chunk written while the client was away. The client replaces its partial artifact with the snapshot's copy and appends the frames that follow. When a later subscribe answers `UnsupportedOperationError`, the task is terminal, so the client stops reconnecting and reads the final task with `GetTask`.
+Nada se replaya, porque un stream es una vista en vivo y la especificación define ningún cursor. El cliente llama `SubscribeToTask` con el task id, y el primer frame debe ser un snapshot de `Task` que ya sostiene cada chunk escrito mientras el cliente estuvo fuera. El cliente reemplaza su artifact parcial con la copia del snapshot y añade los frames que siguen. Cuando un subscribe posterior responde `UnsupportedOperationError`, el task es terminal, así que el cliente deja de reconectar y lee el task final con `GetTask`.
 
-## Full answer
+## Respuesta completa
 
-### What a stream is
+### Qué es un stream
 
-Every event carries one `StreamResponse` with exactly one of `task`, `message`, `statusUpdate` or `artifactUpdate`. Every implementation must deliver events in the order it created them and to every open stream of the task. The lifecycle of a task does not depend on the lifecycle of any one stream.
+Cada evento lleva un `StreamResponse` con exactamente uno de `task`, `message`, `statusUpdate` o `artifactUpdate`. Cada implementación debe entregar los eventos en el orden en que los creó y a cada stream abierto del task. El lifecycle de un task no depende del lifecycle de ningún stream individual.
 
-In the recorded run the client closed after four frames. The agent then appended two chunks that no connection carried. Those events are gone, and the stored task holds both chunks.
+En el run grabado el cliente cerró después de cuatro frames. El agente luego añadió dos chunks que ninguna conexión llevó. Esos eventos se fueron, y el task almacenado sostiene ambos chunks.
 
-### The snapshot is the source of truth
+### El snapshot es la fuente de verdad
 
 ```text
 SubscribeToTask {id}
@@ -39,34 +39,34 @@ SubscribeToTask {id}
   frame 6: statusUpdate, TASK_STATE_COMPLETED, "96 passed"
 ```
 
-Rebuild by `artifactId`. A chunk without `append` replaces the artifact or creates it, and a chunk with `append: true` adds its parts to the stored artifact with that id. The snapshot holds only the current `status`, so a reconnecting client can miss status updates. Results belong in artifacts for that reason.
+Reconstruye por `artifactId`. Un chunk sin `append` reemplaza el artifact o lo crea, y un chunk con `append: true` añade sus partes al artifact almacenado con ese id. El snapshot sostiene solo el `status` actual, así que un cliente que reconecta puede perderse status updates. Los resultados pertenecen en artifacts por esa razón.
 
-### When the stream ends
+### Cuándo termina el stream
 
-Version 1.0 removed the `final` flag, so no frame announces the end. A stream must close when the task reaches a terminal state. At an interrupted state the sources disagree: the recorded kit closes at `TASK_STATE_INPUT_REQUIRED` and stays open through `TASK_STATE_AUTH_REQUIRED`, and the six SDKs split the same way. So a close by itself means that reading ended. Call `GetTask`, and if the task is not terminal, act on its state and subscribe again.
+La versión 1.0 removió el flag `final`, así que ningún frame anuncia el final. Un stream debe cerrarse cuando el task alcanza un terminal state. En un estado interrumpido las fuentes discrepan: el kit grabado cierra en `TASK_STATE_INPUT_REQUIRED` y se queda abierto a través de `TASK_STATE_AUTH_REQUIRED`, y los seis SDKs se parten igual. Así que un close por sí mismo significa que esa lectura terminó. Llama `GetTask`, y si el task no es terminal, actúa sobre su estado y subscribe de nuevo.
 
-### When to stop
+### Cuándo parar
 
-A `SubscribeToTask` on a completed task fails with `UnsupportedOperationError`, `-32004`, as plain JSON with no stream. That is the stop signal. Read the final task with `GetTask` and treat the artifacts there as the result.
+Un `SubscribeToTask` sobre un task completed falla con `UnsupportedOperationError`, `-32004`, como JSON simple sin stream. Esa es la señal de parada. Lee el task final con `GetTask` y trata los artifacts allí como el resultado.
 
-### Two more rules from the captures
+### Dos reglas más de las capturas
 
-- Send the first chunk of every artifact without `append`, because servers disagree about `append: true` on an unknown id: one fails the task, one drops the chunk, two start a new artifact.
-- Over HTTP+JSON, send `POST` to `/tasks/{id}:subscribe`, because two SDK servers route no `GET`; a server should accept both.
+- Envía el primer chunk de cada artifact sin `append`, porque los servidores discrepan sobre `append: true` en un id desconocido: uno falla el task, uno suelta el chunk, dos arrancan un artifact nuevo.
+- Sobre HTTP+JSON, envía `POST` a `/tasks/{id}:subscribe`, porque dos SDK servers no rutean ningún `GET`; un servidor debería aceptar ambos.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why replace the artifact from the snapshot instead of merging? Expected: missed chunks never replay and the snapshot is the stored copy, so a merge would duplicate parts.
-- **Level 3:** The stream closes right after a status frame in `TASK_STATE_INPUT_REQUIRED`. Is the task over? Expected: no; the close ended the reading, so call `GetTask` and answer the question on the same task.
-- **Level 4:** The last status message said "done" but no terminal state arrived before the close. What do you trust? Expected: the state from `GetTask`; a task is finished only when a terminal state is recorded, never on the close or on prose.
-- **Level 4:** How does `lastChunk` relate to the end of the task? Expected: it closes one artifact only; the recorded stream carried two more frames after a `lastChunk`, and a canceled task can store an artifact that never got one.
+- **Nivel 3:** ¿Por qué reemplazar el artifact desde el snapshot en vez de hacer merge? Esperado: los chunks perdidos nunca se replayan y el snapshot es la copia almacenada, así que un merge duplicaría partes.
+- **Nivel 3:** El stream se cierra justo después de un frame de status en `TASK_STATE_INPUT_REQUIRED`. ¿Terminó el task? Esperado: no; el close terminó la lectura, así que llama `GetTask` y responde la pregunta sobre el mismo task.
+- **Nivel 4:** El último status message decía "done" pero no llegó un terminal state antes del close. ¿En qué confías? Esperado: en el state de `GetTask`; un task está terminado solo cuando un terminal state está registrado, nunca en el close ni en prosa.
+- **Nivel 4:** ¿Cómo se relaciona `lastChunk` con el final del task? Esperado: cierra solo un artifact; el stream grabado llevó dos frames más después de un `lastChunk`, y un task canceled puede almacenar un artifact que nunca recibió uno.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Reconnect with a last event id so that the server replays." The specification defines no cursor and no replay. `SubscribeToTask` starts with a snapshot instead.
-- "The close means the task finished." Servers close at different states. Confirm the state with `GetTask` before you stop.
-- "Keep the chunks you had and append the snapshot's." That duplicates parts. The snapshot replaces your copy, and the following frames append.
+- "Reconecta con un último event id para que el servidor replaye." La especificación define ningún cursor ni replay. `SubscribeToTask` empieza con un snapshot en su lugar.
+- "El close significa que el task terminó." Los servidores cierran en estados distintos. Confirma el state con `GetTask` antes de parar.
+- "Conserva los chunks que tenías y añade los del snapshot." Eso duplica partes. El snapshot reemplaza tu copia, y los frames siguientes añaden.
 
-## Taught in
+## Enseñado en
 
-The [streaming section](../../../manuals/a2a-101/sections/4-5-streaming-and-subscribe-to-task.md) records the dropped stream and the snapshot, and the [artifact section](../../../manuals/a2a-101/sections/3-3-artifact-and-chunks.md) gives the rebuild rules.
+La [sección de streaming](../../../manuals/a2a-101/sections/4-5-streaming-and-subscribe-to-task.md) registra el stream caído y el snapshot, y la [sección de artifact](../../../manuals/a2a-101/sections/3-3-artifact-and-chunks.md) da las reglas de reconstrucción.

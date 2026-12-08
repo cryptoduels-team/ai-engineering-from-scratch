@@ -1,15 +1,15 @@
 ## Hint 1
 
-Convert `ys` to a numpy float array. The slice `values[1:]` holds each new value and the slice `values[:-1]` holds the value before it.
+Convierte `ys` a un arreglo numpy float. El corte `values[1:]` conserva cada valor nuevo y el corte `values[:-1]` conserva el valor anterior a él.
 
 ## Hint 2
 
-In `saturation_point`, step `i` goes from `xs[i]` to `xs[i + 1]`. When that step has a low gain, the useful level is `xs[i]`, not `xs[i + 1]`.
+En `saturation_point`, el paso `i` va de `xs[i]` a `xs[i + 1]`. Cuando ese paso tiene una ganancia baja, el nivel útil es `xs[i]`, no `xs[i + 1]`.
 
 ## Hint 3
 
-Use `column(rows, key)` from `support.py` to get one list for each metric. For the `MIXED` rows, read `row["median_ttft_ms"]["median"]` for the value and pass the whole inner dict to `ranges_overlap`.
+Usa `column(rows, key)` de `support.py` para obtener una lista por cada métrica. Para las filas `MIXED`, lee `row["median_ttft_ms"]["median"]` para el valor y pasa el diccionario interno completo a `ranges_overlap`.
 
 ## Hint 4
 
-The SLO question uses the p99 TTFT, not the median TTFT. Goodput counts the requests that meet the SLO, so its best level can be higher than the level where the p99 still meets the SLO.
+La pregunta del SLO usa el TTFT p99, no el TTFT mediano. El goodput cuenta las peticiones que cumplen el SLO, así que su mejor nivel puede ser más alto que el nivel donde el p99 todavía cumple el SLO.

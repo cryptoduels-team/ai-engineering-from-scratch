@@ -1,0 +1,102 @@
+{
+  "lesson": "10-attention-mechanism",
+  "title": "Attention Mechanism — The Breakthrough",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué problema en seq2seq resolvió la atención de Bahdanau?",
+      "options": [
+        "Discrepancia en la tokenización",
+        "Latencia de la búsqueda en haz",
+        "El cuello de botella del vector de contexto de tamaño fijo, donde el decodificador solo veía el estado final del codificador",
+        "Gradientes que se desvanecen en los codificadores"
+      ],
+      "correct": 2,
+      "explanation": "La atención permite que el decodificador consulte todos los estados del codificador, no solo el último."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué es el vector de contexto de atención en el paso t del decodificador?",
+      "options": [
+        "El estado oculto final del codificador",
+        "El embedding de entrada del decodificador",
+        "Una proyección aleatoria",
+        "Un promedio ponderado de los estados ocultos del codificador, donde los pesos provienen de una puntuación query-key"
+      ],
+      "correct": 3,
+      "explanation": "Contexto = suma de alpha_i * h_i, un promedio ponderado de los estados del codificador que depende del paso."
+    },
+    {
+      "stage": "check",
+      "question": "En la atención de Bahdanau (aditiva), ¿qué papel cumple el vector v_a?",
+      "options": [
+        "Codifica las posiciones",
+        "Introduce un sesgo en el softmax",
+        "Controla el dropout",
+        "Es la proyección que convierte la combinación oculta de dimensión de atención en una puntuación escalar por cada posición del codificador"
+      ],
+      "correct": 3,
+      "explanation": "v_a hace el producto escalar con tanh(W_a s + U_a h) para reducir un vector de d_attn a una puntuación escalar."
+    },
+    {
+      "stage": "check",
+      "question": "En la variante de atención 'dot' de Luong, ¿qué restricción debe cumplirse?",
+      "options": [
+        "Se requiere la búsqueda en haz",
+        "El estado del decodificador y el estado del codificador deben tener la misma dimensionalidad (d_s == d_h)",
+        "El softmax debe estar en espacio logarítmico",
+        "El codificador debe ser bidireccional"
+      ],
+      "correct": 1,
+      "explanation": "dot usa s^T h sin proyección, por lo que las dimensiones deben coincidir exactamente."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué mapeo de Q/K/V describe la atención clásica (Bahdanau/Luong)?",
+      "options": [
+        "Q del encoder, K y V del decoder",
+        "Q, K y V son tres proyecciones aprendidas independientes de la fuente",
+        "Q = estado del decoder; K y V = estados del encoder (mismo tensor)",
+        "Q es aleatoria, K y V son aprendidas"
+      ],
+      "correct": 2,
+      "explanation": "En la atención clásica, las claves y los valores son ambos estados del encoder; los transformers separan K y V mediante proyecciones aprendidas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué se considera frágil reportar los pesos de atención crudos como 'explicación'?",
+      "options": [
+        "Investigaciones (por ejemplo, Jain y Wallace, 2019) mostraron que las distribuciones de atención pueden permutarse sin cambiar las predicciones en algunas tareas",
+        "Los pesos de atención no son diferenciables",
+        "Los pesos de atención filtran etiquetas",
+        "Son demasiado pequeños para graficarlos"
+      ],
+      "correct": 0,
+      "explanation": "Los pesos de atención están correlacionados con las predicciones, pero no son explicaciones fieles sin verificaciones de ablación o contrafactuales."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué paso conecta la atención de Bahdanau con la autoatención de los transformers?",
+      "options": [
+        "Consultar una secuencia contra sí misma con proyecciones Q, K y V aprendidas por separado, ejecutadas en cabezas en paralelo",
+        "Eliminar el beam search",
+        "Reemplazar softmax por sigmoid",
+        "Agregar más capas RNN"
+      ],
+      "correct": 0,
+      "explanation": "La autoatención consulta la misma secuencia, con proyecciones K y V separadas, paralelizadas entre cabezas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es un caso de uso práctico del enmascarado en la atención?",
+      "options": [
+        "Reemplazar dropout",
+        "Codificar posiciones",
+        "Establecer en cero el peso de atención de los tokens de relleno para que no contribuyan al vector de contexto",
+        "Reducir el tamaño del modelo"
+      ],
+      "correct": 2,
+      "explanation": "Enmascarar el relleno (o los tokens futuros en un decoder) evita que el softmax reparta peso sobre posiciones inválidas."
+    }
+  ]
+}

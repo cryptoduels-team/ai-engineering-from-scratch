@@ -16,52 +16,52 @@ related: [protocols/tool-resource-or-prompt]
 updated: 2026-11-03
 ---
 
-A notes server wants a shared cache in front of it, so its `resources/read` results carry a public scope and a five-minute freshness hint. A security reviewer objects. What is the risk, which scope and freshness do you pick for a user's note, and what do you do with a result that must never be stored at all?
+Un servidor de notas quiere un cache compartido delante de él, para que sus resultados de `resources/read` lleven un scope público y un hint de frescura de cinco minutos. Un revisor de seguridad objeta. ¿Cuál es el riesgo, qué scope y frescura eliges para una nota de usuario, y qué haces con un resultado que nunca debe almacenarse en absoluto?
 
-## Short answer
+## Respuesta corta
 
-A public scope lets a shared cache hand one user's note to another user who asks for the same URI. Content bound to a user gets `cacheScope: "private"`, which ties the entry to the requesting credential context, and a short freshness such as one minute. MCP defines only `public` and `private`, so a secret-bearing or fast-changing result gets `private` with `ttlMs: 0`, and the host adds a stricter no-store rule in its own cache policy.
+Un scope público deja que un cache compartido le entregue la nota de un usuario a otro usuario que pide la misma URI. El contenido ligado a un usuario recibe `cacheScope: "private"`, lo que ata la entrada al contexto de credencial que hizo la petición, y una frescura corta como un minuto. MCP define solo `public` y `private`, así que un resultado con secretos o de cambio rápido recibe `private` con `ttlMs: 0`, y el host añade una regla no-store más estricta en su propia política de cache.
 
-## Full answer
+## Respuesta completa
 
-### Two scopes, one rule
+### Dos scopes, una regla
 
-| Scope | Meaning | Typical use |
+| Scope | Significado | Uso típico |
 |---|---|---|
-| `public` | may be reused across users when authorization permits | a public prompt catalog |
-| `private` | bound to the requesting user or credential context | user-owned note content |
+| `public` | puede reutilizarse entre usuarios cuando la autorización lo permite | un catálogo público de prompts |
+| `private` | ligado al usuario o contexto de credencial que hizo la petición | contenido de nota del usuario |
 
-The hints describe freshness and sharing. They never replace authorization. The server still authorizes every read, and a cached response must not cross authorization contexts.
+Los hints describen frescura y sharing. Nunca reemplazan la autorización. El servidor aún autoriza cada lectura, y una respuesta cacheada no debe cruzar contextos de autorización.
 
-### Which results carry hints
+### Qué resultados llevan hints
 
-`tools/list`, `resources/list`, `prompts/list`, `resources/templates/list`, `resources/read` and `server/discover` are cacheable and include `ttlMs` and `cacheScope`. A rendered `prompts/get` result is complete, but it is not one of the cacheable results. A safe default is `ttlMs: 0` with `cacheScope: "private"`.
+`tools/list`, `resources/list`, `prompts/list`, `resources/templates/list`, `resources/read` y `server/discover` son cacheables e incluyen `ttlMs` y `cacheScope`. Un resultado de `prompts/get` renderizado está completo, pero no es uno de los resultados cacheables. Un default seguro es `ttlMs: 0` con `cacheScope: "private"`.
 
-### Choosing the freshness
+### Escogiendo la frescura
 
-Pick the TTL from the data's change rate and the damage of staleness. A public prompt catalog can live for minutes. A private note read may use one minute. The lesson's examples use `300000` for a resource list, `600000` for a prompt list and `3600000` for discovery.
+Escoge el TTL desde el rate de cambio de los datos y el daño de la staleness. Un catálogo público de prompts puede vivir por minutos. Una lectura de nota privada puede usar un minuto. Los ejemplos de la lección usan `300000` para una lista de recursos, `600000` para una lista de prompts y `3600000` para discovery.
 
-### Keys and determinism
+### Keys y determinismo
 
-A cache key must include every request dimension that changes visibility: tenant, user, scope, locale and pagination cursor. If a shared cache cannot express those dimensions safely, use `private` with a zero TTL and a host-level no-store policy. List results also need deterministic ordering, so that equal results give stable cache keys and stable model context.
+Una cache key debe incluir cada dimensión de request que cambia visibilidad: tenant, usuario, scope, locale y cursor de paginación. Si un cache compartido no puede expresar esas dimensiones de forma segura, usa `private` con un TTL cero y una política no-store a nivel de host. Los resultados de lista también necesitan orden determinista, para que resultados iguales den cache keys estables y contexto de modelo estable.
 
-### The trade
+### El cambio
 
-A shared cache saves work on public catalogs and costs nothing in safety there. On private content it buys a few milliseconds and risks a cross-user leak that no TTL can shorten to zero. Cache the catalog, not the note.
+Un cache compartido ahorra trabajo en catálogos públicos y no cuesta nada en seguridad allí. En contenido privado compra unos pocos milisegundos y arriesga una fuga cross-usuario que ningún TTL puede acortar a cero. Cachea el catálogo, no la nota.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why must `resources/list` return a stable order? Expected: so that equivalent responses produce stable cache keys and stable model context, and host UIs do not jump between refreshes.
-- **Level 2:** A client receives a cached list and wants to know when it changes. What does it do? Expected: open `subscriptions/listen` with the list-change category, and refetch after expiry or after an event.
-- **Level 3:** `tools/list` differs by principal because of per-user authorization. Which scope? Expected: `private`; per-user tool visibility must not sit behind a shared public cache.
-- **Level 4:** The team proposes `cacheScope: "no-store"`. What do you answer? Expected: it is not an MCP value; return `private` with `ttlMs: 0` and apply no-store in the host cache policy.
+- **Nivel 2:** ¿Por qué `resources/list` debe devolver un orden estable? Esperado: para que respuestas equivalentes produzcan cache keys estables y contexto de modelo estable, y las UIs del host no salten entre refreshes.
+- **Nivel 2:** Un cliente recibe una lista cacheada y quiere saber cuándo cambia. ¿Qué hace? Esperado: abre `subscriptions/listen` con la categoría de list-change, y refetch-ea tras la expiración o tras un evento.
+- **Nivel 3:** `tools/list` difiere por principal debido a autorización por usuario. ¿Qué scope? Esperado: `private`; la visibilidad de tools por usuario no debe sentarse detrás de un cache público compartido.
+- **Nivel 4:** El equipo propone `cacheScope: "no-store"`. ¿Qué respondes? Esperado: no es un valor de MCP; devuelve `private` con `ttlMs: 0` y aplica no-store en la política de cache del host.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "A short TTL makes the public scope safe." Scope decides who may share an entry, and TTL decides for how long. One second of sharing still leaks the note.
-- "The cache hints are the authorization." They are freshness and sharing hints. The server authorizes every read on its own.
-- "Only tool lists need cache hints." Resource reads and discovery carry them too, and a user-specific read is where the private scope matters most.
+- "Un TTL corto hace seguro el scope público." El scope decide quién puede compartir una entrada, y el TTL por cuánto tiempo. Un segundo de sharing aún filtra la nota.
+- "Los hints de cache son la autorización." Son hints de frescura y sharing. El servidor autoriza cada lectura por su cuenta.
+- "Solo las listas de tools necesitan hints de cache." Las lecturas de recursos y el discovery también los llevan, y una lectura específica de usuario es donde el scope privado importa más.
 
-## Taught in
+## Enseñado en
 
-The [resources and prompts lesson](../../../phases/13-tools-and-protocols/10-mcp-resources-and-prompts/) treats cache hints as part of correctness, and the [server lesson](../../../phases/13-tools-and-protocols/07-building-an-mcp-server/) lists which results carry them.
+La [lección de recursos y prompts](../../../phases/13-tools-and-protocols/10-mcp-resources-and-prompts/) trata los hints de cache como parte de la corrección, y la [lección del servidor](../../../phases/13-tools-and-protocols/07-building-an-mcp-server/) lista qué resultados los llevan.

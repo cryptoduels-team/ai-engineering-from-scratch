@@ -1,14 +1,14 @@
-# Check that the server is healthy
+# Comprueba que el servidor está sano
 
-> Before you send traffic, confirm that the server answers, that it can produce a token, and that it chose the memory sizes you expect.
+> Antes de enviar tráfico, confirma que el servidor responde, que puede producir un token, y que eligió los tamaños de memoria que esperas.
 
-The ready line in the log says that the server started. It does not say that the server can serve your traffic. A pool that is too small, or a server that cannot produce a token, still prints the same line.
+La línea de listo en el log dice que el servidor arrancó. No dice que el servidor pueda servir tu tráfico. Una caché demasiado pequeña, o un servidor que no puede producir un token, imprime la misma línea.
 
-When you finish this section, you can choose the right health endpoint for a script or a probe. You can also read the three startup lines that size the server, warm it up, and read its first metrics.
+Al terminar esta sección puedes elegir el endpoint de salud correcto para un script o una sonda. También puedes leer las tres líneas de arranque que dimensionan el servidor, lo calientan, y leen sus primeras métricas.
 
-## Wait until /health returns 200
+## Espera hasta que /health devuelva 200
 
-To wait for the server in a script, ask `/health` until it returns 200:
+Para esperar al servidor en un script, pregunta `/health` hasta que devuelva 200:
 
 ```bash
 until curl -sf -o /dev/null http://127.0.0.1:30000/health; do sleep 2; done
@@ -17,10 +17,10 @@ until curl -sf -o /dev/null http://127.0.0.1:30000/health; do sleep 2; done
 Our capture kit did the same, every 2 seconds. The server log shows the answer change from 503 to 200:
 
 ```listing
-title: /health during the start of our L4 server
+title: /health durante el arranque de nuestro servidor L4
 source: capture/gpu/out-l4/server-default.log
 lang: text
-note: Lines 36 to 43 of the log. The /model_info request and the first two prefill lines are cut.
+note: Líneas 36 a 43 del log. La petición /model_info y las dos primeras líneas de prefill están recortadas.
 ---
 [2026-10-17 14:43:37] INFO:     127.0.0.1:58250 - "GET /health HTTP/1.1" 503 Service Unavailable
 …
@@ -31,27 +31,27 @@ note: Lines 36 to 43 of the log. The /model_info request and the first two prefi
 [2026-10-17 14:43:40] INFO:     127.0.0.1:58298 - "GET /health HTTP/1.1" 200 OK
 ```
 
-Look at the line before the 200. The scheduler ran a one-token prefill for the health check. By default, `/health` does not only answer. It sends a one-token request through the model and waits for the result.
+Mira la línea anterior al 200. El scheduler ejecutó un prefill de un token para la prueba de salud. Por defecto, `/health` no solo responde. Envía una petición de un token por el modelo y espera el resultado.
 
-## Choose the endpoint for the job
+## Elige el endpoint para el trabajo
 
-SGLang has three health endpoints {{code}}. Pick one by the question you ask:
+SGLang tiene tres endpoints de salud {{code}}. Elige uno por la pregunta que haces:
 
-- **Is the server up and accepting requests?** Use `/ready`. It returns 200 when the tokenizer manager is ready, and it sends no request to the model.
-- **Can the server produce a token now?** Use `/health_generate`. It sends a one-token request and returns 503 when no output arrives within 20 s.
-- **`/health`** shares the handler of `/health_generate`. With the default settings, it also generates a token.
+- **¿El servidor está arriba y acepta peticiones?** Usa `/ready`. Devuelve 200 cuando el tokenizer manager está listo, y no envía ninguna petición al modelo.
+- **¿Puede el servidor producir un token ahora?** Usa `/health_generate`. Envía una petición de un token y devuelve 503 cuando no llega salida en 20 s.
+- **`/health`** comparte el handler de `/health_generate`. Con los ajustes por defecto, también genera un token.
 
-For a script that waits for a start, any of the three works. For Kubernetes probes, the choice matters under load. A probe that generates waits in the same queue as your users. [Section 7.1](#s-operating-sglang) gives the probe settings we recommend and the incident behind them.
+Para un script que espera un arranque, cualquiera de los tres funciona. Para sondas de Kubernetes, la elección importa bajo carga. Una sonda que genera espera en la misma cola que tus usuarios. [La sección 7.1](#s-operating-sglang) da los ajustes de sonda que recomendamos y el incidente detrás de ellos.
 
-## Read the three startup lines
+## Lee las tres líneas de arranque
 
-Three lines in the startup log tell you how much the server can hold. Read them on every start, because SGLang computes them for you:
+Tres líneas del log de arranque te dicen cuánto puede contener el servidor. Léelas en cada arranque, porque SGLang las computa por ti:
 
 ```listing
-title: the sizing lines of our L4 server
+title: las líneas de dimensionado de nuestro servidor L4
 source: capture/gpu/out-l4/server-default.log
 lang: text
-note: Three lines from the startup log. The lines between them are cut.
+note: Tres líneas del log de arranque. Las líneas que hay entre ellas están recortadas.
 ---
 [2026-10-17 14:42:45] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 22939, K size: 1.58 GB, V size: 1.58 GB
 …
@@ -60,37 +60,37 @@ note: Three lines from the startup log. The lines between them are cut.
 [2026-10-17 14:43:36] Tree cache initialized: source=default impl=UnifiedRadixCache hybrid_swa=False hybrid_ssm=False hicache_attached=False
 ```
 
-**KV pool:** the GPU memory that holds the keys and values of every token that the server keeps, for all requests together. Our pool holds 22,939 tokens.
+**Caché KV:** la memoria GPU que guarda las claves y los valores de cada token que el servidor conserva, para todas las peticiones junto. Nuestra caché contiene 22,939 tokens.
 
-Compare the pool with `context_len=40960`. One request can be longer than the whole pool, so a single long request can fill it. Twenty-three users with 1,000 tokens each also fill it.
+Compara la caché con `context_len=40960`. Una petición puede ser más larga que la caché entera, así que una sola petición larga puede llenarla. Veintitrés usuarios con 1,000 tokens cada uno también la llenan.
 
-`max_running_requests=2048` is the most requests that the scheduler runs at once. The server computed this value, and we did not set it. The pool is the real limit long before 2,048 requests.
+`max_running_requests=2048` es la cantidad máxima de peticiones que el scheduler ejecuta a la vez. El servidor computó este valor, y nosotros no lo fijamos. La caché es el límite real mucho antes de 2,048 peticiones.
 
-The last line names the prefix cache that the server uses. `UnifiedRadixCache` is the default radix cache, and `hicache_attached=False` says that HiCache is off. [Section 3.5](#s-eviction-policies-and-hicache) explains when to turn it on.
+La última línea nombra la caché de prefijos que usa el servidor. `UnifiedRadixCache` es la radix cache por defecto, y `hicache_attached=False` dice que HiCache está apagado. [La sección 3.5](#s-eviction-policies-and-hicache) explica cuándo encenderlo.
 
-If the pool is smaller than your traffic needs, go to [section 3.1](#s-kv-bytes-per-token-and-the-kv-pool) to count the memory, and to [section 3.2](#s-mem-fraction-static-and-startup-sizing) to change the size.
+Si la caché es más pequeña de lo que necesita tu tráfico, ve a [la sección 3.1](#s-kv-bytes-per-token-and-the-kv-pool) para contar la memoria, y a [la sección 3.2](#s-mem-fraction-static-and-startup-sizing) para cambiar el tamaño.
 
-## Warm up the server before you measure
+## Calienta el servidor antes de medir
 
-The listing in the first part of this section shows a `POST /generate` and a `POST /freeze_gc` before the ready line. The server sent itself one request. Then it froze the Python garbage collector, so the objects from the start are not scanned again.
+El listado de la primera parte de esta sección muestra un `POST /generate` y un `POST /freeze_gc` antes de la línea de listo. El servidor se envió a sí mismo una petición. Luego congeló el recolector de basura de Python, para que los objetos del arranque no se escaneen de nuevo.
 
-The freeze has a history. A field report from LinkedIn found garbage collection pauses of 100 to 300 ms every few seconds on a small ranking model {{field LinkedIn 2026-02}}. The fix was this warm-up and the frozen collector, merged as pull request 9241.
+El congelado tiene historia. Un reporte de campo de LinkedIn encontró pausas de recolección de basura de 100 a 300 ms cada pocos segundos en un modelo pequeño de ranking {{field LinkedIn 2026-02}}. La solución fue este calentamiento y el recolector congelado, integrado como pull request 9241.
 
-The warm-up does not make your first request fast on every machine. On our L4, the first request after the start reached its first token in 68 ms. On our Mac, the first request of the same kind took 889 ms. Send a few requests of your own before you measure anything.
+El calentamiento no hace que tu primera petición sea rápida en todas las máquinas. En nuestro L4, la primera petición después del arranque alcanzó su primer token en 68 ms. En nuestro Mac, la primera petición del mismo tipo tomó 889 ms. Envía unas cuantas peticiones propias antes de medir nada.
 
-## Check the first metrics
+## Comprueba las primeras métricas
 
-The server that we started with `--enable-metrics` serves Prometheus metrics on `/metrics`. Read four of them now, and keep the command for later:
+El servidor que iniciamos con `--enable-metrics` sirve métricas de Prometheus en `/metrics`. Lee cuatro ahora, y guarda el comando para después:
 
 ```bash
 curl -s http://127.0.0.1:30000/metrics | grep -E '^sglang:(num_running_reqs|num_queue_reqs|token_usage|cache_hit_rate)\{'
 ```
 
 ```listing
-title: four metrics after our L4 runs
+title: cuatro métricas después de nuestros runs en el L4
 source: capture/gpu/out-l4/metrics.txt
 lang: text
-note: Four lines from /metrics, read after the benchmark runs of the default server.
+note: Cuatro líneas de /metrics, leídas después de los runs de benchmark del servidor por defecto.
 ---
 sglang:num_running_reqs{engine_type="unified",model_name="Qwen/Qwen3-8B",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
 sglang:num_queue_reqs{engine_type="unified",model_name="Qwen/Qwen3-8B",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
@@ -98,19 +98,19 @@ sglang:cache_hit_rate{engine_type="unified",model_name="Qwen/Qwen3-8B",moe_ep_ra
 sglang:token_usage{engine_type="unified",model_name="Qwen/Qwen3-8B",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
 ```
 
-- `num_running_reqs` and `num_queue_reqs` count the requests that run now and the requests that wait.
-- `token_usage` is the share of the KV pool in use, from 0 to 1.
-- `cache_hit_rate` is the share of prompt tokens that the prefix cache found.
+- `num_running_reqs` y `num_queue_reqs` cuentan las peticiones que corren ahora y las peticiones que esperan.
+- `token_usage` es la fracción de la caché KV en uso, de 0 a 1.
+- `cache_hit_rate` es la fracción de tokens de prompt que encontró la caché de prefijos.
 
-Our hit rate is 0.956 because our benchmarks sent many prompts with a shared prefix. On an idle server, all four values are near 0.
+Nuestro hit rate es 0.956 porque nuestros benchmarks enviaron muchos prompts con un prefijo compartido. En un servidor inactivo, los cuatro valores están cerca de 0.
 
-The endpoint is off by default. If the command prints nothing, start the server again with `--enable-metrics`. [Section 5.2](#s-the-metrics-endpoint) lists the metrics to alert on.
+El endpoint está apagado por defecto. Si el comando no imprime nada, inicia el servidor de nuevo con `--enable-metrics`. [La sección 5.2](#s-the-metrics-endpoint) lista las métricas sobre las que alertar.
 
 ```takeaways
-- Use /ready to wait for a start, and /health_generate to prove the model answers.
-- Read the KV pool, max_running_requests, and tree cache lines on every start.
-- Send warm-up requests before you measure anything.
-- Read num_queue_reqs and token_usage before you blame the model for slow answers.
+- Usa /ready para esperar un arranque, y /health_generate para comprobar que el modelo responde.
+- Lee las líneas de la caché KV, max_running_requests, y tree cache en cada arranque.
+- Envía peticiones de calentamiento antes de medir nada.
+- Lee num_queue_reqs y token_usage antes de culpar al modelo por respuestas lentas.
 ```
 
 Sources: capture/gpu/out-l4/server-default.log, capture/gpu/out-l4/metrics.txt, capture/gpu/out-l4/generate.txt, capture/gpu/run.py, capture/out/generate.txt; python/sglang/srt/entrypoints/http_server.py (health, health_generate, ready, _execute_server_warmup, _freeze_gc_after_server_warmup) at v0.5.22; LinkedIn Engineering, "Scaling LLM-based ranking systems with SGLang at LinkedIn" (https://www.linkedin.com/blog/engineering/ai/scaling-llm-based-ranking-systems-with-sglang-at-linkedin, 2026-02-20); pull request 9241 (https://github.com/sgl-project/sglang/pull/9241).

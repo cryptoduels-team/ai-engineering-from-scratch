@@ -1,46 +1,46 @@
-Greedy decoding picks the best token at each step and can never go back. Beam search keeps the `beam_width` best partial sequences at each step and picks the best finished one at the end. Translation and summarization models decode with beam search.
+La decodificación greedy elige el mejor token en cada paso y nunca puede volver atrás. Beam search conserva las `beam_width` mejores secuencias parciales en cada paso y elige la mejor terminada al final. Los modelos de traducción y resumen decodifican con beam search.
 
-## Task
+## Tarea
 
-Write `beam_search(step_fn, bos_id, eos_id, beam_width, max_len, length_penalty=0.0)`.
+Escribe `beam_search(step_fn, bos_id, eos_id, beam_width, max_len, length_penalty=0.0)`.
 
-A hypothesis is a tuple of token ids and a raw score. The search starts with one alive hypothesis: the tuple `(bos_id,)` with score 0. The raw score of a hypothesis is the sum of $\log p(t_i \mid t_{<i})$ over its generated tokens.
+Una hipótesis es una tupla de ids de tokens y una puntuación cruda. La búsqueda empieza con una hipótesis viva: la tupla `(bos_id,)` con puntuación 0. La puntuación cruda de una hipótesis es la suma de $\log p(t_i \mid t_{<i})$ sobre sus tokens generados.
 
-Repeat at most `max_len` times:
+Repite como mucho `max_len` veces:
 
-1. For each alive hypothesis, call `step_fn(tokens)` once. It returns the log-probs of the next token, a float array of length $V$.
-2. Make one candidate for each alive hypothesis and each token id from 0 to $V - 1$. The candidate score is the parent score plus the log-prob of the token.
-3. Sort all candidates by raw score, highest first. For equal scores, the smaller token tuple comes first, in Python tuple order. Keep the first `beam_width` candidates.
-4. A kept candidate that ends with `eos_id` is finished. The other kept candidates are the new alive hypotheses.
-5. Stop when no hypothesis is alive.
+1. Para cada hipótesis viva, llama `step_fn(tokens)` una vez. Devuelve los log-probs del siguiente token, un array float de longitud $V$.
+2. Forma un candidato por cada hipótesis viva y cada id de token de 0 a $V - 1$. La puntuación del candidato es la del padre más el log-prob del token.
+3. Ordena todos los candidatos por puntuación cruda, de mayor a menor. Para puntuaciones iguales, la tupla de tokens menor va primero, en orden de tuplas de Python. Conserva los primeros `beam_width` candidatos.
+4. Un candidato conservado que acaba en `eos_id` está terminado. Los demás candidatos conservados son las nuevas hipótesis vivas.
+5. Para cuando no queda ninguna hipótesis viva.
 
-After the loop, the hypotheses that are still alive are also part of the result. Each hypothesis then gets its final score $s / L^{\alpha}$, where $s$ is the raw score, $L$ is the number of generated tokens (BOS does not count, EOS counts) and $\alpha$ is `length_penalty`. With $\alpha = 0$ the final score is the raw score. The length penalty does not change the pruning in step 3.
+Tras el bucle, las hipótesis que sigan vivas también forman parte del resultado. Cada hipótesis recibe entonces su puntuación final $s / L^{\alpha}$, donde $s$ es la puntuación cruda, $L$ el número de tokens generados (BOS no cuenta, EOS cuenta) y $\alpha$ es `length_penalty`. Con $\alpha = 0$ la puntuación final es la cruda. La penalización de longitud no cambia el recorte del paso 3.
 
-Return every finished hypothesis as a list of `(tokens, final_score)` pairs. Sort the list by final score, highest first. For equal scores, the smaller token tuple comes first. The first pair is the answer of the search.
+Devuelve todas las hipótesis terminadas como lista de pares `(tokens, final_score)`. Ordena la lista por puntuación final, de mayor a menor. Para puntuaciones iguales, la tupla de tokens menor va primero. El primer par es la respuesta de la búsqueda.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `step_fn` | function | tuple of ints to float array `(V,)` | the log-probs of the next token after a prefix |
-| `bos_id` | int | scalar | the first token of every sequence |
-| `eos_id` | int | scalar | the token that finishes a sequence, from 0 to `V - 1` |
-| `beam_width` | int | scalar | the number of candidates to keep at each step, `>= 1` |
-| `max_len` | int | scalar | the largest number of generated tokens, `>= 1` |
-| `length_penalty` | float | scalar | the exponent $\alpha$ of the length in the final score |
+| `step_fn` | función | tupla de ints a array float `(V,)` | los log-probs del siguiente token tras un prefijo |
+| `bos_id` | int | escalar | el primer token de toda secuencia |
+| `eos_id` | int | escalar | el token que termina una secuencia, de 0 a `V - 1` |
+| `beam_width` | int | escalar | el número de candidatos que se conservan en cada paso, `>= 1` |
+| `max_len` | int | escalar | el máximo número de tokens generados, `>= 1` |
+| `length_penalty` | float | escalar | el exponente $\alpha$ de la longitud en la puntuación final |
 
-- Returns a list of `(tokens, score)` pairs. `tokens` is a tuple of ints that starts with `bos_id`. `score` is a float.
+- Devuelve una lista de pares `(tokens, score)`. `tokens` es una tupla de ints que empieza por `bos_id`. `score` es un float.
 
-## Constraints
+## Restricciones
 
-- `2 <= V <= 50` and `max_len <= 20`.
-- Never call `step_fn` on a prefix that ends with `eos_id`.
-- `step_fn` can return a new array on each call. Do not change the arrays that it returns.
-- Use Python and numpy only.
+- `2 <= V <= 50` y `max_len <= 20`.
+- Nunca llames `step_fn` sobre un prefijo que acaba en `eos_id`.
+- `step_fn` puede devolver un array nuevo en cada llamada. No cambies los arrays que devuelve.
+- Usa solo Python y numpy.
 
-## Examples
+## Ejemplos
 
-The toy model has $V = 4$, BOS 4 and EOS 0. It gives these probabilities for the next token:
+El modelo de juguete tiene $V = 4$, BOS 4 y EOS 0. Da estas probabilidades para el siguiente token:
 
 ```python
 TABLE = {

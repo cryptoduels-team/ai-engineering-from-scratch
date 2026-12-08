@@ -1,14 +1,14 @@
-# Benchmark your server in 15 minutes
+# Haz un benchmark de tu servidor en 15 minutos
 
-> One sweep over concurrency finds the point where your latency starts to grow, and four defaults change the result.
+> Un solo sweep de concurrencia encuentra el punto donde tu latencia empieza a crecer, y cuatro valores por defecto cambian el resultado.
 
-You changed a flag and you want to know if it helped. When you finish this section, you can run a concurrency sweep, find the latency jump, and avoid the four mistakes that make two runs disagree.
+Cambiaste un flag y quieres saber si ayudó. Al terminar esta sección puedes correr un sweep de concurrencia, encontrar el salto de latencia, y evitar los cuatro errores que hacen que dos runs no coincidan.
 
-**Our result:** on our L4, output peaked near 275 tokens per second at 32 users and fell at 64 users.
+**Nuestro resultado:** en nuestra L4, la salida alcanzó su pico cerca de 275 tokens por segundo a 32 usuarios y cayó a 64 usuarios.
 
-## Run one sweep
+## Corre un sweep
 
-Our tables came from the benchmark client of SGLang 0.5.22, not from the vLLM client, at temperature 0. We used one client for both engines, so that [the engine page](#s-decide-between-vllm-and-sglang) compares the engines with one method. To compare your GPU with our table, use the same client. Install it in a separate virtual environment, so that it does not change your vLLM install:
+Nuestras tablas vinieron del benchmark client de SGLang 0.5.22, no del client de vLLM, a temperature 0. Usamos un solo client para los dos engines, para que [la página de engines](#s-decide-between-vllm-and-sglang) compare los engines con un solo método. Para comparar tu GPU con nuestra tabla, usa el mismo client. Instálalo en un entorno virtual aparte, para que no cambie tu instalación de vLLM:
 
 ```bash
 uv venv bench --python 3.12 --seed
@@ -16,7 +16,7 @@ source bench/bin/activate
 uv pip install sglang==0.5.22
 ```
 
-Start the vLLM server in one terminal. In a second terminal, run the client once for each concurrency. This is the command that made our table:
+Arranca el servidor vLLM en un terminal. En un segundo terminal, corre el client una vez por cada concurrencia. Este es el comando que hizo nuestra tabla:
 
 ```bash
 for c in 1 2 4 8 16 32 64; do
@@ -27,17 +27,17 @@ for c in 1 2 4 8 16 32 64; do
 done
 ```
 
-We ran the loop three times, with `--seed 1`, `2`, and `3`, and report the median. With `--backend vllm`, the client sends each request to `/v1/completions`. It sends one warmup request first, and it tells the server to ignore the end-of-sequence token, so every answer has the full 128 tokens.
+Corrimos el loop tres veces, con `--seed 1`, `2`, y `3`, y reportamos la mediana. Con `--backend vllm`, el client envía cada petición a `/v1/completions`. Envía primero una petición de warmup, y le dice al servidor que ignore el token de fin de secuencia, así cada respuesta tiene los 128 tokens completos.
 
-Each run prints a summary with four numbers. They are the output throughput, the time to first token (TTFT), the time per output token (TPOT), and the inter-token latency (ITL). Keep the four numbers together. A throughput number alone hides the latency that your users feel.
+Cada run imprime un resumen con cuatro números. Son el rendimiento de salida, el tiempo hasta el primer token (TTFT), el tiempo por token de salida (TPOT), y la latencia entre tokens (ITL). Mantén los cuatro números juntos. Un número de rendimiento solo esconde la latencia que sienten tus usuarios.
 
-## Read the knee
+## Lee la rodilla
 
-**Knee:** the concurrency where the latency starts to rise fast while the output stops rising. Past the knee, more users get slower answers and the server writes almost no more tokens.
+**Rodilla (knee):** la concurrencia donde la latencia empieza a subir rápido mientras la salida deja de subir. Pasada la rodilla, más usuarios reciben respuestas más lentas y el servidor escribe casi ningún token extra.
 
-Here is the sweep from our L4 with `Qwen/Qwen3-8B` in BF16, run on 2026-10-21 in [the full-clock session](#l4-sessions). Each number is the median of three seeds. The pool was 24,096 tokens.
+Aquí está el sweep de nuestra L4 con `Qwen/Qwen3-8B` en BF16, corrido el 2026-10-21 en [la sesión a clock completo](#l4-sessions). Cada número es la mediana de tres semillas. El pool era de 24,096 tokens.
 
-| Users, L4 full-clock session | Output tok/s | Median TTFT | Median TPOT | P99 ITL | Median SM clock |
+| Usuarios, sesión L4 a clock completo | Salida tok/s | TTFT mediano | TPOT mediano | P99 ITL | Clock SM mediano |
 |---|---|---|---|---|---|
 | 1 | 13.5 | 191 ms | 60.4 ms | 105 ms | 1,275 MHz |
 | 8 | 112.8 | 253 ms | 65.8 ms | 67 ms | 1,485 MHz |
@@ -45,15 +45,15 @@ Here is the sweep from our L4 with `Qwen/Qwen3-8B` in BF16, run on 2026-10-21 in
 | 32 | 275.1 | 1,800 ms | 101.8 ms | 613 ms | 1,275 MHz |
 | 64 | 242.3 | 11,181 ms | 129.2 ms | 1,233 ms | 1,005 MHz |
 
-Up to 16 users, each new user adds output, and the time per token rises only from 60 to 70 ms. In this table, the median first token goes from 0.3 s to 1.8 s between 16 and 32 users. The P99 ITL goes from 85 to 613 ms.
+Hasta 16 usuarios, cada usuario nuevo suma salida, y el tiempo por token sube solo de 60 a 70 ms. En esta tabla, el primer token mediano va de 0.3 s a 1.8 s entre 16 y 32 usuarios. El P99 ITL va de 85 a 613 ms.
 
-Do not take that jump as the knee. This sweep did not reset the prefix cache between user counts, and each seed sent the same first prompts at every count. Below 32 users, many requests found their prompt in the cache. We ran the sweep again on 2026-10-23 with a reset before each run, with the clock locked at 900 MHz:
+No tomes ese salto como la rodilla. Este sweep no reinició la caché de prefijos entre conteos de usuarios, y cada semilla enviaba los mismos prompts primeras en cada conteo. Por debajo de 32 usuarios, muchas peticiones encontraron su prompt en la caché. Corrimos el sweep de nuevo el 2026-10-23 con un reinicio antes de cada run, con el clock fijado en 900 MHz:
 
 ```listing
-title: median TTFT with and without a cache flush, Qwen3-8B on our L4 at 900 MHz
+title: TTFT mediano con y sin flush de caché, Qwen3-8B en nuestra L4 a 900 MHz
 source: capture/gpu/out-l4/load-flushed-vs-unflushed.txt
 lang: text
-note: The median TTFT rows. The share that met the target and the P99 ITL lines are cut.
+note: Las filas de TTFT mediano. Las líneas de la proporción que cumplió la meta y del P99 ITL están cortadas.
 ---
 median TTFT, flushed against unflushed
 users   vLLM                                   SGLang
@@ -64,16 +64,16 @@ users   vLLM                                   SGLang
 …
 ```
 
-With the reset, the median first token rose at every step. It was about 0.65 s at 4 users, 1.0 s at 8, and 1.6 s at 16. The P99 ITL jumped from about 70 ms at 8 users to 522 ms at 16. So on this card the knee sits between 8 and 16 users. The cache hid it. Pick your production concurrency below the knee that you measure with a reset.
+Con el reinicio, el primer token mediano subió en cada paso. Fue de unos 0.65 s a 4 usuarios, 1.0 s a 8, y 1.6 s a 16. El P99 ITL saltó de unos 70 ms a 8 usuarios a 522 ms a 16. Así que en esta tarjeta la rodilla está entre 8 y 16 usuarios. La caché la escondía. Escoge tu concurrencia de producción por debajo de la rodilla que midas con un reinicio.
 
-At 64 users, the output fell. Two causes overlap here. At 640 tokens each, 64 users need more than the 24,096-token pool, so requests waited. The GPU also throttled, with a median clock of 1,005 MHz against 1,455 at 16 users. Our sweep cannot separate the two.
+A 64 usuarios, la salida cayó. Dos causas se solapan aquí. Con 640 tokens cada uno, 64 usuarios necesitan más del pool de 24,096 tokens, así que las peticiones esperaron. La GPU también hizo throttle, con un clock mediano de 1,005 MHz contra 1,455 a 16 usuarios. Nuestro sweep no puede separar las dos.
 
 ```figure
 id: fig-5-1
 kind: chart
-title: the throughput peak of the old sweep
-claim: Without a cache reset, output peaked at 275 tokens per second at 32 users, which is the throughput peak and not the latency knee.
-caption: Users double at each step on the axis. The band spans the lowest and highest of three runs. The figure and the table show the same sweep of 2026-10-21, which had no cache reset. The latency knee with a reset is between 8 and 16 users, as the text says. From capture/gpu/summary/l4.json.
+title: el pico de rendimiento del sweep viejo
+claim: Sin un reinicio de caché, la salida alcanzó su pico en 275 tokens por segundo a 32 usuarios, que es el pico de rendimiento y no la rodilla de latencia.
+caption: Los usuarios se duplican en cada paso del eje. La banda abarca el run más bajo y el más alto de tres runs. La figura y la tabla muestran el mismo sweep del 2026-10-21, que no tuvo reinicio de caché. La rodilla de latencia con un reinicio está entre 8 y 16 usuarios, como dice el texto. De capture/gpu/summary/l4.json.
 ```
 
 ## Avoid the four mistakes
@@ -83,34 +83,34 @@ caption: Users double at each step on the axis. The band spans the lowest and hi
 3. **Skipping the warmup.** The first requests after a start pay for compiled kernels and cold caches. Use `--num-warmups` or send a few requests before you measure.
 4. **Ignoring the clock.** A GPU that throttles or that other work shares runs slower. Record `nvidia-smi --query-gpu=clocks.sm,temperature.gpu --format=csv -l 1` during the run. Compare two runs only at similar clocks.
 
-## Reset the prefix cache between runs
+## Reinicia la caché de prefijos entre runs
 
-The prefix cache keeps the KV blocks of earlier prompts. It changes two things between runs: the speed, and sometimes the output of a greedy request. [The reproducibility page](#s-get-reproducible-outputs) shows the output effect.
+La caché de prefijos conserva los bloques KV de prompts anteriores. Cambia dos cosas entre runs: la velocidad, y a veces la salida de una petición greedy. [La página de reproducibilidad](#s-get-reproducible-outputs) muestra el efecto en la salida.
 
-To see the speed effect, we ran one load twice with the same seed and no reset. This was on the second GPU of our L4 node on 2026-10-22 and 2026-10-23. We used `Qwen/Qwen3-0.6B`, 64 prompts at 16 users, 512 tokens in and 128 out. That GPU is shared with its owner and had no clock lock, so trust the ratio and not the times.
+Para ver el efecto de velocidad, corrimos una carga dos veces con la misma semilla y sin reinicio. Fue en la segunda GPU de nuestro nodo L4 el 2026-10-22 y 2026-10-23. Usamos `Qwen/Qwen3-0.6B`, 64 prompts a 16 usuarios, 512 tokens de entrada y 128 de salida. Esa GPU se comparte con su dueño y no tenía clock lock, así que confía en la razón y no en los tiempos.
 
 ```listing
-title: median TTFT in ms, the same load four times in a row
+title: TTFT mediano en ms, la misma carga cuatro veces seguidas
 source: capture/gpu/out-l4/prefix-cache-flush.txt
 lang: text
-note: The vLLM row of the summary. The SGLang row is cut.
+note: La fila de vLLM del resumen. La fila de SGLang está cortada.
 ---
 engine        fresh   repeat, not flushed   repeat after a flush   repeat, not flushed
 …
 vLLM 0.6B     925     148                   1,163                  184
 ```
 
-The repeat without a reset read a median TTFT about 6 times lower than the fresh run. After a reset, the TTFT came back to the level of the fresh run. The time per token changed by less than 15 percent, because a cache hit removes prefill work and leaves the decode work the same.
+La repetición sin reinicio leyó un TTFT mediano unas 6 veces más bajo que el run fresco. Después de un reinicio, el TTFT volvió al nivel del run fresco. El tiempo por token cambió menos de 15 por ciento, porque un acierto de caché quita trabajo de prefill y deja el trabajo de decode igual.
 
-Use this protocol for every run that you compare:
+Usa este protocolo para cada run que compares:
 
-1. Start each run with an empty cache. Restart the server, or call `POST /reset_prefix_cache`. That route exists only with `VLLM_SERVER_DEV_MODE=1`, and a server in that mode must not be exposed.
-2. Use a new `--seed` for each run, so that the random dataset sends new prompts.
-3. Record the cached tokens. Read `vllm:prefix_cache_hits_total` and `vllm:prefix_cache_queries_total` before and after the run.
-4. For a count on each response, start the server with `--enable-prompt-tokens-details`. Then read `usage.prompt_tokens_details.cached_tokens` in each response.
-5. Write the cache setting and the cached tokens next to the result.
+1. Arranca cada run con la caché vacía. Reinicia el servidor, o llama a `POST /reset_prefix_cache`. Esa ruta existe solo con `VLLM_SERVER_DEV_MODE=1`, y un servidor en ese modo no se debe exponer.
+2. Usa una `--seed` nueva para cada run, para que el dataset random envíe prompts nuevos.
+3. Registra los tokens en caché. Lee `vllm:prefix_cache_hits_total` y `vllm:prefix_cache_queries_total` antes y después del run.
+4. Para un conteo en cada respuesta, arranca el servidor con `--enable-prompt-tokens-details`. Luego lee `usage.prompt_tokens_details.cached_tokens` en cada respuesta.
+5. Escribe la opción de caché y los tokens en caché junto al resultado.
 
-`vllm bench sweep serve` resets the server caches between its runs for you.
+`vllm bench sweep serve` reinicia las cachés del servidor entre sus runs por ti.
 
 ## Choose a closed loop or a fixed rate
 
@@ -120,7 +120,7 @@ Use this protocol for every run that you compare:
 
 ## Use the vLLM client
 
-vLLM has its own client, `vllm bench serve`. It reports the same four numbers, and it needs no second install. At 0.31.0, `VLLM_USE_RUST_BENCH=1` runs a Rust version of the same client. This loop runs the same sweep with it:
+vLLM tiene su propio client, `vllm bench serve`. Reporta los mismos cuatro números, y no necesita una segunda instalación. En 0.31.0, `VLLM_USE_RUST_BENCH=1` corre una versión en Rust del mismo client. Este loop corre el mismo sweep con él:
 
 ```bash
 for c in 1 2 4 8 16 32 64; do
@@ -132,15 +132,15 @@ for c in 1 2 4 8 16 32 64; do
 done
 ```
 
-We ran this loop as written on 2026-10-23, with `Qwen/Qwen3-8B-FP8` on the shared second GPU of our L4 node. Each run finished and wrote its result file. The GPU was throttled, so we give no numbers from that run.
+Corrimos este loop tal como está escrito el 2026-10-23, con `Qwen/Qwen3-8B-FP8` en la segunda GPU compartida de nuestro nodo L4. Cada run terminó y escribió su archivo de resultado. La GPU hizo throttle, así que no damos números de ese run.
 
-We ran three clients against one vLLM server with `Qwen/Qwen3-0.6B` on 2026-10-23: the SGLang client, `vllm bench serve`, and its Rust version. This was the shared second GPU of our L4 node. Its clock was throttled, but it stayed at 420 to 495 MHz for every run. We reset the cache before every run and alternated the clients over two rounds.
+Corrimos tres clients contra un servidor vLLM con `Qwen/Qwen3-0.6B` el 2026-10-23: el client de SGLang, `vllm bench serve`, y su versión en Rust. Fue la segunda GPU compartida de nuestro nodo L4. Su clock hizo throttle, pero se quedó en 420 a 495 MHz en cada run. Reiniciamos la caché antes de cada run y alternamos los clients en dos rondas.
 
 ```listing
-title: output tok/s from three clients, two rounds each
+title: salida tok/s de tres clients, dos rondas cada uno
 source: capture/gpu/out-l4/bench-client-bias.txt
 lang: text
-note: The rows at 64 users from the throughput table. The other rows and the TTFT table are cut.
+note: Las filas a 64 usuarios de la tabla de rendimiento. Las otras filas y la tabla de TTFT están cortadas.
 ---
 users   temperature   SGLang client    vllm bench       vllm bench, Rust
 …
@@ -148,20 +148,20 @@ users   temperature   SGLang client    vllm bench       vllm bench, Rust
 64      0.7           331, 343         360, 363         356, 353
 ```
 
-- **The two vLLM clients agreed.** The Python and the Rust versions of `vllm bench serve` gave the same numbers within the noise at 1, 16, and 64 users.
-- **The SGLang client read a slower server.** Its median TTFT was 3 to 10 percent higher than `vllm bench serve`. At 16 and 64 users, its output throughput was 2 to 8 percent lower. At one user, one of its rounds read a higher throughput than every other round, so we give no throughput gap there.
-- **The prompts differ.** The two clients send different prompt tokens from their random datasets, so part of a small gap can come from the prompts.
-- **Temperature changes the result.** Temperature 0.7 raised the median TPOT over temperature 0. It was 10 to 13 percent higher at one user, and 3 to 6 percent higher at 16 and 64 users.
+- **Los dos clients de vLLM coincidieron.** Las versiones en Python y en Rust de `vllm bench serve` dieron los mismos números dentro del ruido a 1, 16, y 64 usuarios.
+- **El client de SGLang leyó un servidor más lento.** Su TTFT mediano fue 3 a 10 por ciento más alto que `vllm bench serve`. A 16 y 64 usuarios, su rendimiento de salida fue 2 a 8 por ciento más bajo. Con un usuario, una de sus rondas leyó un rendimiento más alto que todas las demás rondas, así que no damos una brecha de rendimiento ahí.
+- **Los prompts difieren.** Los dos clients envían tokens de prompt diferentes desde sus datasets random, así que parte de una brecha pequeña puede venir de los prompts.
+- **La temperature cambia el resultado.** La temperature 0.7 subió el TPOT mediano sobre la temperature 0. Fue 10 a 13 por ciento más alta con un usuario, y 3 a 6 por ciento más alta a 16 y 64 usuarios.
 
-So our tables, from the SGLang client at temperature 0, can read a few percent slower than a run with `vllm bench serve`. Pick one client and one temperature, and keep them for every run that you compare.
+Así que nuestras tablas, del client de SGLang a temperature 0, pueden leer unos pocos puntos más lento que un run con `vllm bench serve`. Escoge un client y una temperature, y mantenlos para cada run que compares.
 
 ```takeaways
-- Sweep concurrency with one client, and read throughput, TTFT, TPOT, and ITL together.
-- Use a new seed for each run, ignore the end token, and warm up first.
-- Reset the prefix cache and record the cached tokens for each run you compare.
-- Record the GPU clock, and compare runs only at similar clocks.
-- Run a fixed request rate as well as a closed loop before you set a capacity limit.
-- Write the client and the temperature next to every result.
+- Barre la concurrencia con un solo client, y lee rendimiento, TTFT, TPOT, e ITL juntos.
+- Usa una semilla nueva para cada run, ignora el token de fin, y calienta primero.
+- Reinicia la caché de prefijos y registra los tokens en caché para cada run que compares.
+- Registra el clock de GPU, y compara runs solo con clocks similares.
+- Corre una rate de peticiones fija además de un loop cerrado antes de fijar un límite de capacidad.
+- Escribe el client y la temperature junto a cada resultado.
 ```
 
 Sources: vLLM documentation at v0.31.0 (docs/benchmarking/cli.md, docs/benchmarking/sweeps.md), the vLLM source at v0.31.0 (vllm/benchmarks/serve.py), capture/gpu/summary/l4.json (load.vllm-b), the sweep tool of the SGLang 101 manual (capture/gpu/sweep.py), the SGLang 0.5.22 benchmark client source (python/sglang/benchmark/serving.py, python/sglang/benchmark/datasets/random.py), capture/gpu/out-l4/prefix-cache-flush.txt, capture/gpu/out-l4/bench-client-bias.txt, capture/gpu/out-l4/livecheck-2026-10-23.txt, capture/gpu/out-l4/load-flushed-vs-unflushed.txt.

@@ -9,15 +9,15 @@ const ratio = runs.eagle3.points.map(p => [p.x, runs.default.points.find(q => q.
 
 module.exports = figure('fig-4-4b', {
   height: 350,
-  title: 'On a mixture-of-experts model the EAGLE-3 gain holds as the batch grows',
-  desc: 'Speedup of median time per output token with EAGLE-3 over the BF16 default for Qwen3-30B-A3B on a GB10. It is 1.60 times at concurrency 1 and 1.56 at 2, peaks at 1.89 at 32 and is 1.84 at 64, while the accept length stays near 2.7 tokens per step.',
+  title: 'En un modelo mixture-of-experts la ganancia de EAGLE-3 se sostiene al crecer el batch',
+  desc: 'Aceleración del tiempo mediano por token de salida con EAGLE-3 sobre el por defecto BF16 para Qwen3-30B-A3B en un GB10. Es de 1.60 veces en concurrencia 1 y 1.56 en 2, alcanza 1.89 en 32 y queda en 1.84 en 64, mientras el accept length se mantiene cerca de 2.7 tokens por paso.',
 }, f => {
-  const c = chart(f, { x: 66, y: 56, w: 540, h: 220, xScale: 'log2', xDomain: [1, 64], yDomain: [0, 3], xTicks: [1, 2, 4, 8, 16, 32, 64], yTicks: [0, 1, 2, 3], xLabel: 'max concurrency (benchmark client)', yLabel: 'default TPOT divided by EAGLE-3 TPOT', yFormat: v => `x${v}` });
+  const c = chart(f, { x: 66, y: 56, w: 540, h: 220, xScale: 'log2', xDomain: [1, 64], yDomain: [0, 3], xTicks: [1, 2, 4, 8, 16, 32, 64], yTicks: [0, 1, 2, 3], xLabel: 'concurrencia máxima (cliente del benchmark)', yLabel: 'TPOT por defecto / TPOT de EAGLE-3', yFormat: v => `x${v}` });
   f.rule(c.px(1), c.py(1), c.px(64), c.py(1), { hue: 'rose', dash: 'dashed' });
-  c.note(64, 1, 'no gain', { dx: -4, dy: 16, anchor: 'end', hue: 'rose' });
-  c.series(ratio, { hue: 'violet', name: 'speedup' });
+  c.note(64, 1, 'sin ganancia', { dx: -4, dy: 16, anchor: 'end', hue: 'rose' });
+  c.series(ratio, { hue: 'violet', name: 'aceleración' });
   for (const [x, y] of ratio) c.note(x, y, `x${y.toFixed(2)}`, { dx: x === 1 ? 6 : x === 64 ? -4 : 0, dy: 20, anchor: x === 1 ? 'start' : x === 64 ? 'end' : 'middle', hue: 'violet' });
   const acc = runs.eagle3.points.map(p => p.accept_length.median);
-  f.text(66, 340, `accept length ${Math.min(...acc).toFixed(2)} to ${Math.max(...acc).toFixed(2)} tokens per step at every concurrency`, { size: 11, serif: true, hue: 'ink-soft' });
-  legend(f, [{ name: 'EAGLE-3 speedup', hue: 'violet' }], 66, 22);
+  f.text(66, 340, `accept length de ${Math.min(...acc).toFixed(2)} a ${Math.max(...acc).toFixed(2)} tokens por paso en toda concurrencia`, { size: 11, serif: true, hue: 'ink-soft' });
+  legend(f, [{ name: 'aceleración de EAGLE-3', hue: 'violet' }], 66, 22);
 });

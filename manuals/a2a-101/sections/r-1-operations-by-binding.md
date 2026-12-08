@@ -1,40 +1,40 @@
-# Operations by binding
+# Operaciones por binding
 
-> Every A2A operation has one name in JSON-RPC and gRPC, one route in HTTP+JSON, one request and one response message, and a fixed list of errors.
+> Cada operación A2A tiene un nombre en JSON-RPC y gRPC, una ruta en HTTP+JSON, un mensaje de petición y uno de respuesta, y una lista fija de errores.
 
-The proto defines eleven operations in one gRPC service, `A2AService`, and the JSON-RPC `method` carries the same name as the rpc {{proto A2AService}} {{spec §5.3}}. The routes are the proto's `google.api.http` templates {{proto A2AService}}. The first column links each operation to the section that explains it.
+El proto define once operaciones en un servicio gRPC, `A2AService`, y el `method` de JSON-RPC lleva el mismo nombre que el rpc {{proto A2AService}} {{spec §5.3}}. Las rutas son las plantillas `google.api.http` del proto {{proto A2AService}}. La primera columna liga cada operación a la sección que la explica.
 
-| JSON-RPC method | gRPC rpc | HTTP+JSON route | Request in, response out |
+| Método JSON-RPC | rpc gRPC | Ruta HTTP+JSON | Petición entra, respuesta sale |
 |---|---|---|---|
 | [SendMessage](#s-send-message) | `SendMessage` | `POST /message:send` | `SendMessageRequest`, `SendMessageResponse` |
-| [SendStreamingMessage](#s-streaming-and-subscribe-to-task) | `SendStreamingMessage` | `POST /message:stream` | `SendMessageRequest`, a stream of `StreamResponse` |
+| [SendStreamingMessage](#s-streaming-and-subscribe-to-task) | `SendStreamingMessage` | `POST /message:stream` | `SendMessageRequest`, un stream de `StreamResponse` |
 | [GetTask](#s-get-task-and-list-tasks) | `GetTask` | `GET /tasks/{id=*}` | `GetTaskRequest`, `Task` |
 | [ListTasks](#s-get-task-and-list-tasks) | `ListTasks` | `GET /tasks` | `ListTasksRequest`, `ListTasksResponse` |
 | [CancelTask](#s-cancel-task-and-terminal-states) | `CancelTask` | `POST /tasks/{id=*}:cancel` | `CancelTaskRequest`, `Task` |
-| [SubscribeToTask](#s-streaming-and-subscribe-to-task) | `SubscribeToTask` | `GET /tasks/{id=*}:subscribe` in the proto, and `POST` in §5.3 and §11.3.2, so accept both verbs, as the reference SDK does ([conflict D1](#s-ref-sources-the-conflict-register)) {{sdk src/a2a/server/routes/rest_routes.py}} | `SubscribeToTaskRequest`, a stream of `StreamResponse` |
-| [CreateTaskPushNotificationConfig](#s-push-notification-configs) | `CreateTaskPushNotificationConfig` | `POST /tasks/{task_id=*}/pushNotificationConfigs` | `TaskPushNotificationConfig` in and out, with no request wrapper ([conflict D5](#s-ref-sources-the-conflict-register)) |
+| [SubscribeToTask](#s-streaming-and-subscribe-to-task) | `SubscribeToTask` | `GET /tasks/{id=*}:subscribe` en el proto, y `POST` en §5.3 y §11.3.2, así que acepta ambos verbos, como hace el SDK de referencia ([conflicto D1](#s-ref-sources-the-conflict-register)) {{sdk src/a2a/server/routes/rest_routes.py}} | `SubscribeToTaskRequest`, un stream de `StreamResponse` |
+| [CreateTaskPushNotificationConfig](#s-push-notification-configs) | `CreateTaskPushNotificationConfig` | `POST /tasks/{task_id=*}/pushNotificationConfigs` | `TaskPushNotificationConfig` entra y sale, sin wrapper de petición ([conflicto D5](#s-ref-sources-the-conflict-register)) |
 | [GetTaskPushNotificationConfig](#s-push-notification-configs) | `GetTaskPushNotificationConfig` | `GET /tasks/{task_id=*}/pushNotificationConfigs/{id=*}` | `GetTaskPushNotificationConfigRequest`, `TaskPushNotificationConfig` |
 | [ListTaskPushNotificationConfigs](#s-push-notification-configs) | `ListTaskPushNotificationConfigs` | `GET /tasks/{task_id=*}/pushNotificationConfigs` | `ListTaskPushNotificationConfigsRequest`, `ListTaskPushNotificationConfigsResponse` |
 | [DeleteTaskPushNotificationConfig](#s-push-notification-configs) | `DeleteTaskPushNotificationConfig` | `DELETE /tasks/{task_id=*}/pushNotificationConfigs/{id=*}` | `DeleteTaskPushNotificationConfigRequest`, `google.protobuf.Empty` |
 | [GetExtendedAgentCard](#s-extended-cards-and-signatures) | `GetExtendedAgentCard` | `GET /extendedAgentCard` | `GetExtendedAgentCardRequest`, `AgentCard` |
 
-Every rpc has a second route in its `additional_bindings`, the same path under a `/{tenant}` prefix, such as `POST /{tenant}/message:send` {{proto A2AService}}. The prose in §5.3, §11.3, and §11.5 lists only the plain routes ([discrepancy N12](#s-ref-sources-discrepancies-found-after-the-register)). In JSON-RPC the same value travels as `params.tenant`, and in gRPC as the `tenant` field of the request. In every binding it must match the `tenant` of the chosen interface when that is set {{proto SendMessageRequest}}, as [HTTP+JSON](#s-http-json) explains.
+Cada rpc tiene una segunda ruta en sus `additional_bindings`, la misma ruta bajo un prefijo `/{tenant}`, como `POST /{tenant}/message:send` {{proto A2AService}}. La prosa en §5.3, §11.3, y §11.5 lista solo las rutas simples ([discrepancia N12](#s-ref-sources-discrepancies-found-after-the-register)). En JSON-RPC el mismo valor viaja como `params.tenant`, y en gRPC como el campo `tenant` de la petición. En todo binding debe coincidir con el `tenant` de la interface escogida cuando está fijado {{proto SendMessageRequest}}, como explica [HTTP+JSON](#s-http-json).
 
-`SendMessageResponse` holds one `task` or one `message`. A send requires `message`, and get, cancel, and subscribe require the task `id`. The get, list, and delete configuration requests require `taskId`, get and delete also require `id`, and create requires `url`. JSON-RPC posts each call as one envelope, with the name in `method` and the request message in `params` {{spec §9.3}}.
+`SendMessageResponse` guarda un `task` o un `message`. Un envío requiere `message`, y get, cancel, y subscribe requieren el `id` de la tarea. Las peticiones de get, list, y delete de configuración requieren `taskId`; get y delete también requieren `id`, y create requiere `url`. JSON-RPC hace POST de cada llamada como un envelope, con el nombre en `method` y el mensaje de petición en `params` {{spec §9.3}}.
 
-Each operation can raise the errors §3.1 lists for it. The last column names the card capability that must be `true`. When it is `false` or absent, the push configuration methods fail with `PushNotificationNotSupportedError` and the others with `UnsupportedOperationError` {{spec §3.3.4}}.
+Cada operación puede lanzar los errores que §3.1 lista para ella. La última columna nombra la capacidad de la card que debe estar en `true`. Cuando está en `false` o falta, los métodos de configuración de push fallan con `PushNotificationNotSupportedError` y los otros con `UnsupportedOperationError` {{spec §3.3.4}}.
 
-| Method | Other A2A errors | Capability flag |
+| Método | Otros errores A2A | Flag de capacidad |
 |---|---|---|
-| SendMessage | `ContentTypeNotSupportedError`, `TaskNotFoundError`, and `UnsupportedOperationError` for a terminal task | none |
-| SendStreamingMessage | The same three as `SendMessage` | streaming |
-| GetTask | `TaskNotFoundError` | none |
-| ListTasks | None beyond the standard protocol errors | none |
-| CancelTask | `TaskNotCancelableError`, `TaskNotFoundError` | none |
-| SubscribeToTask | `TaskNotFoundError`, and `UnsupportedOperationError` for a terminal task | streaming |
-| The four push configuration methods | `TaskNotFoundError`, which `GetTaskPushNotificationConfig` also returns for a missing configuration | pushNotifications |
-| GetExtendedAgentCard | `ExtendedAgentCardNotConfiguredError` when the flag is on and no extended card is configured | extendedAgentCard |
+| SendMessage | `ContentTypeNotSupportedError`, `TaskNotFoundError`, y `UnsupportedOperationError` para una tarea terminal | ninguno |
+| SendStreamingMessage | Los mismos tres que `SendMessage` | streaming |
+| GetTask | `TaskNotFoundError` | ninguno |
+| ListTasks | Ninguno más allá de los errores estándar del protocolo | ninguno |
+| CancelTask | `TaskNotCancelableError`, `TaskNotFoundError` | ninguno |
+| SubscribeToTask | `TaskNotFoundError`, y `UnsupportedOperationError` para una tarea terminal | streaming |
+| Los cuatro métodos de configuración de push | `TaskNotFoundError`, que `GetTaskPushNotificationConfig` también devuelve por una configuración que falte | pushNotifications |
+| GetExtendedAgentCard | `ExtendedAgentCardNotConfiguredError` cuando el flag está prendido y no hay card extendida configurada | extendedAgentCard |
 
-Any operation can also fail with `VersionNotSupportedError`, `ExtensionSupportRequiredError`, or an authentication or authorization error {{spec §3.6.2}} {{spec §3.3.2}}. [Errors](#s-ref-errors) gives their codes in every binding, and [the gRPC binding](#s-grpc) shows one rpc with its full annotation.
+Cualquier operación también puede fallar con `VersionNotSupportedError`, `ExtensionSupportRequiredError`, o un error de autenticación o autorización {{spec §3.6.2}} {{spec §3.3.2}}. [Errores](#s-ref-errors) da sus códigos en cada binding, y [el binding gRPC](#s-grpc) muestra un rpc con su anotación completa.
 
 Sources: proto `A2AService` with its `google.api.http` routes and `additional_bindings`, and the request and response messages from `SendMessageRequest` to `ListTaskPushNotificationConfigsResponse` (research/sources/a2a.proto); spec §3.1.1 to §3.1.11, §3.3.2, §3.3.4, §3.6.2, §5.3, §9.3, §11.3, §11.3.2, §11.5 (research/sources/specification.md); research/brief-spec.md sections 2.7, 2.8, 3.0, 7.5 and 12.2; research/migration.md section D.6 (N12); sdk src/a2a/server/routes/rest_routes.py at v1.2.2

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" role="img" aria-labelledby="fig-3-3c-title fig-3-3c-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-3-3c-title">The longer the shared prompt, the more the tree saves</title>
-  <desc id="fig-3-3c-desc">Median time to first token against the length of a shared system prompt on one NVIDIA L4 with Qwen3-8B, three seeds per point, on a log scale. With the radix cache the median stays between 349 and 479 ms. Without it the median grows from 379 ms with no shared prompt to 14,706 ms with 4,096 shared tokens.</desc>
+  <title id="fig-3-3c-title">Mientras más largo el prompt compartido, más ahorra el árbol</title>
+  <desc id="fig-3-3c-desc">Tiempo mediano al primer token contra la longitud de un system prompt compartido en una NVIDIA L4 con Qwen3-8B, tres seeds por punto, en escala log. Con la radix cache la mediana se mantiene entre 349 y 479 ms. Sin ella la mediana crece de 379 ms sin prompt compartido a 14,706 ms con 4,096 tokens compartidos.</desc>
   <line x1="70" y1="286" x2="606" y2="286" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="64" y="290" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">100</text>
   <line x1="70" y1="243.24" x2="606" y2="243.24" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
@@ -25,8 +25,8 @@
   <text x="472" y="303" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">3.1k</text>
   <line x1="606" y1="286" x2="606" y2="290" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="606" y="303" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">4.1k</text>
-  <text x="338" y="320" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">shared system prompt, tokens</text>
-  <text x="70" y="52" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">median TTFT, ms (log scale)</text>
+  <text x="338" y="320" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">system prompt compartido, tokens</text>
+  <text x="70" y="52" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">TTFT mediano, ms (escala log)</text>
   <path d="M70.0 237.0 L103.5 225.4 L204.0 224.9 L338.0 224.6 L606.0 221.0 L606.0 225.3 L338.0 228.3 L204.0 226.8 L103.5 239.5 L70.0 240.6 Z" fill="var(--m-green-ink, #336b40)" fill-opacity="0.14" stroke="none"/>
   <path d="M70.0 237.3 L103.5 225.4 L204.0 226.4 L338.0 228.3 L606.0 225.0" fill="none" stroke="var(--m-green-ink, #336b40)" stroke-width="1.8" stroke-linejoin="round"/>
   <circle cx="70" cy="237.31" r="2.8" fill="var(--m-green-ink, #336b40)"/>
@@ -44,7 +44,7 @@
   <circle cx="606" cy="91.75" r="2.8" fill="var(--m-rose-ink, #b0344d)"/>
   <text x="598" y="81.75" font-size="11" text-anchor="end" class="m-serif" fill="var(--m-rose-ink, #b0344d)">14,706 ms</text>
   <path d="M70 18 H88" fill="none" stroke="var(--m-green-ink, #336b40)" stroke-width="2" stroke-linejoin="round"/>
-  <text x="94" y="22" font-size="11" fill="var(--m-green-ink, #336b40)">radix cache on</text>
-  <path d="M204.39999999999998 18 H222.39999999999998" fill="none" stroke="var(--m-rose-ink, #b0344d)" stroke-width="2" stroke-linejoin="round"/>
-  <text x="228.4" y="22" font-size="11" fill="var(--m-rose-ink, #b0344d)">--disable-radix-cache</text>
+  <text x="94" y="22" font-size="11" fill="var(--m-green-ink, #336b40)">radix cache encendida</text>
+  <path d="M250.6 18 H268.6" fill="none" stroke="var(--m-rose-ink, #b0344d)" stroke-width="2" stroke-linejoin="round"/>
+  <text x="274.6" y="22" font-size="11" fill="var(--m-rose-ink, #b0344d)">--disable-radix-cache</text>
 </svg>

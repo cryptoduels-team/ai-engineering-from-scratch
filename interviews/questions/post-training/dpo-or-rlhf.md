@@ -16,57 +16,57 @@ related: [post-training/dpo-implicit-reward, post-training/kl-penalty-purpose]
 updated: 2026-11-03
 ---
 
-A team of four engineers with eight GPUs has about 20,000 preference pairs for a customer support assistant and wants it aligned in three weeks. One engineer wants the full RLHF stack with a reward model and PPO. Another wants DPO. Which do you pick, and under what conditions would you reverse the choice?
+Un equipo de cuatro ingenieros con ocho GPUs tiene unos 20,000 pares de preferencia para un asistente de soporte al cliente y quiere alinearlo en tres semanas. Un ingeniero quiere el stack RLHF completo con reward model y PPO. Otro quiere DPO. ¿Cuál eliges, y bajo qué condiciones invertirías la elección?
 
-## Short answer
+## Respuesta corta
 
-Pick DPO. With tens of thousands of pairs it matches or beats the full stack, it trains one model against a frozen reference in a supervised loop, it needs about a third of the compute, and each experiment takes hours instead of days. Reverse the choice when the signal has several dimensions and needs a learned reward you can inspect and reuse, when you want an online loop that rates fresh samples, or when DPO plateaus on your eval.
+Elige DPO. Con decenas de miles de pares iguala o supera al stack completo, entrena un modelo contra una referencia congelada en un loop supervisado, necesita cerca de un tercio del compute, y cada experimento toma horas en vez de días. Invierte la elección cuando la señal tenga varias dimensiones y necesite una reward aprendida que puedas inspeccionar y reutilizar, cuando quieras un loop online que evalúe samples frescos, o cuando DPO se estanque en tu eval.
 
-## Full answer
+## Respuesta completa
 
-### What DPO buys
+### Qué compra DPO
 
-| Aspect | RLHF with PPO | DPO |
+| Aspecto | RLHF con PPO | DPO |
 |---|---|---|
-| Models trained | three: SFT, reward, policy | one: the policy |
-| Models in memory | three or four during PPO | two: policy and reference |
-| Hyperparameters | learning rate, KL coefficient, clip ratio, reward model rate, epochs for each stage | learning rate, beta, epochs |
-| Stability | sensitive to the settings | close to SFT |
+| Modelos entrenados | tres: SFT, reward, política | uno: la política |
+| Modelos en memoria | tres o cuatro durante PPO | dos: política y referencia |
+| Hiperparámetros | learning rate, coeficiente KL, ratio de clip, tasa del reward model, épocas de cada etapa | learning rate, beta, épocas |
+| Estabilidad | sensible a las settings | cercana a SFT |
 
-For a 70B model each copy takes 140GB in FP16, so one model fewer in memory is a different hardware tier.
+Para un modelo de 70B cada copia toma 140GB en FP16, así que un modelo menos en memoria es un tier de hardware distinto.
 
-### When DPO wins
+### Cuándo gana DPO
 
-- Small datasets, 5,000 to 20,000 pairs. A reward model needs enough data to generalize and overfits below that; DPO never fits one.
-- Limited compute. One training loop instead of three, roughly one third of the full stack.
-- Fast iteration. Trying 10 preference sets takes ten runs of hours each, with no reward model to retrain for each one.
+- Datasets pequeños, de 5,000 a 20,000 pares. Un reward model necesita suficientes datos para generalizar y sobreajusta por debajo de eso; DPO nunca ajusta uno.
+- Compute limitado. Un loop de entrenamiento en vez de tres, aproximadamente un tercio del stack completo.
+- Iteración rápida. Probar 10 sets de preferencia toma diez runs de horas cada uno, sin reward model que reentrenar por cada uno.
 
-The lesson's reference result: a 7B model aligned with DPO on 60K pairs scored 6.47 on a chat benchmark against 6.86 for a 70B chat model trained with the full stack, within six percent of a model ten times its size.
+El resultado de referencia de la lección: un modelo de 7B alineado con DPO sobre 60K pares puntuó 6.47 en un benchmark de chat contra 6.86 de un modelo de chat de 70B entrenado con el stack completo, dentro de un seis por ciento de un modelo diez veces su tamaño.
 
-### When the full stack wins
+### Cuándo gana el stack completo
 
-- Several quality dimensions at once, such as helpfulness, harmlessness and honesty. A reward model learns the trade-off; DPO sees each pair as one binary signal.
-- An online loop: sample from the current policy, rate, retrain the reward model, continue. DPO works on a fixed set.
-- A reward model you can reuse for best-of-N sampling or as a judge at decode time.
-- The largest scales, where a separate reward model has captured more nuance in published pipelines.
+- Varias dimensiones de calidad a la vez, como utilidad, inofensividad y honestidad. Un reward model aprende el trade-off; DPO ve cada par como una señal binaria.
+- Un loop online: samplea de la política actual, evalúa, reentrena el reward model, continúa. DPO trabaja sobre un set fijo.
+- Un reward model que puedas reutilizar para muestreo best-of-N o como juez en tiempo de decode.
+- Las escalas más grandes, donde un reward model separado capturó más matices en pipelines publicados.
 
-### The practical path
+### El camino práctico
 
-Start with DPO. Switch to the full stack when the eval plateaus. Several production pipelines run both: the full stack first for broad alignment, DPO after it for targeted refinement.
+Empieza con DPO. Cambia al stack completo cuando el eval se estanque. Varios pipelines de producción corren ambos: el stack completo primero para un alignment amplio, DPO después para un refinamiento dirigido.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** What does the DPO run still need from the RLHF recipe? Expected: an SFT checkpoint as the frozen reference, a held-out eval, and a beta choice that plays the role of the KL coefficient.
-- **Level 3:** The pairs come from an older model's outputs. Does that matter for DPO? Expected: yes; pairs that are rare under the reference produce arbitrary implicit rewards, so sample the pairs from the SFT model or filter them by reference likelihood.
-- **Level 4:** How would you turn the three weeks into an iterative loop without PPO? Expected: run DPO, generate from the new policy, collect preferences on those samples, run DPO again; the lesson's exercise calls this iterative DPO.
-- **Level 4:** Which failure mode do both methods share? Expected: over-optimization of a proxy, the reward model in one case and the ratio to the reference in the other; both need a blind eval and early stopping.
+- **Nivel 3:** ¿Qué aún necesita el run de DPO de la receta de RLHF? Esperado: un checkpoint SFT como referencia congelada, un eval reservado, y una elección de beta que hace el papel del coeficiente KL.
+- **Nivel 3:** Los pares vienen de salidas de un modelo más antiguo. ¿Eso importa para DPO? Esperado: sí; los pares que son raros bajo la referencia producen rewards implícitas arbitrarias, así que samplea los pares desde el modelo SFT o fíltralos por verosimilitud de la referencia.
+- **Nivel 4:** ¿Cómo convertirías las tres semanas en un loop iterativo sin PPO? Esperado: corre DPO, genera desde la nueva política, recolecta preferencias sobre esos samples, corre DPO otra vez; el ejercicio de la lección llama a esto DPO iterativo.
+- **Nivel 4:** ¿Qué modo de falla comparten ambos métodos? Esperado: la sobreoptimización de un proxy, el reward model en un caso y la razón contra la referencia en el otro; ambos necesitan un eval ciego y early stopping.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "RLHF is the proven path, so start there." The full stack is fragile to tune and needs three training loops; the lesson's practical guidance starts with DPO and switches only on a plateau.
-- "DPO needs no SFT stage." It needs a reference policy, and that reference is the SFT checkpoint; the single-stage methods are different losses.
-- "DPO has no hyperparameters to worry about." Beta decides how far the policy moves from the reference, and the lesson's sweep shows degenerate answers at a small value and no learning at a large one.
+- "RLHF es el camino probado, así que empieza por ahí." El stack completo es frágil de ajustar y necesita tres loops de entrenamiento; la guía práctica de la lección empieza con DPO y cambia solo ante un estancamiento.
+- "DPO no necesita etapa SFT." Necesita una política de referencia, y esa referencia es el checkpoint SFT; los métodos de etapa única son pérdidas distintas.
+- "DPO no tiene hiperparámetros de los que preocuparse." Beta decide qué tan lejos se mueve la política de la referencia, y el barrido de la lección muestra respuestas degeneradas con un valor pequeño y ningún aprendizaje con uno grande.
 
-## Taught in
+## Enseñado en
 
-The [DPO lesson](../../../phases/10-llms-from-scratch/08-dpo/) compares both methods on data, compute and memory, and the [reward modeling lesson](../../../phases/09-reinforcement-learning/09-reward-modeling-rlhf/) places each in the layered alignment stack.
+La [lección de DPO](../../../phases/10-llms-from-scratch/08-dpo/) compara ambos métodos en datos, compute y memoria, y la [lección de reward modeling](../../../phases/09-reinforcement-learning/09-reward-modeling-rlhf/) sitúa cada uno en el stack de alignment por capas.

@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "eval-pre-1",
+      "stage": "pre",
+      "question": "¿Por qué nunca deberías ajustar los hiperparámetros basándote en el rendimiento del conjunto de prueba?",
+      "options": [
+        "El conjunto de prueba es demasiado pequeño para obtener estimaciones confiables",
+        "Ajustar el modelo según los resultados de prueba equivale, en la práctica, a entrenar con el conjunto de prueba, lo que hace que el rendimiento reportado carezca de sentido",
+        "Los hiperparámetros no se pueden cambiar después del entrenamiento",
+        "El conjunto de prueba siempre tiene características diferentes a las del conjunto de entrenamiento"
+      ],
+      "correct": 1,
+      "explanation": "Cada vez que ajustas tu modelo según el rendimiento en la prueba, filtras información del test en tus decisiones de modelado. El conjunto de prueba debe usarse exactamente una vez al final para obtener una estimación sin sesgo."
+    },
+    {
+      "id": "eval-pre-2",
+      "stage": "pre",
+      "question": "Un conjunto de datos tiene 95% de muestras negativas y 5% positivas. Un modelo predice 'negativa' para cada muestra. ¿Cuál es su exactitud?",
+      "options": [
+        "0%",
+        "95%",
+        "50%",
+        "5%"
+      ],
+      "correct": 1,
+      "explanation": "Exactitud = predicciones correctas / total = 950/1000 = 95%. Esto muestra por qué la exactitud es engañosa con datos desbalanceados: un modelo inútil parece excelente."
+    },
+    {
+      "id": "eval-post-1",
+      "stage": "post",
+      "question": "En la validación cruzada k-fold con K=5, ¿cuántas veces se usa cada punto de datos para la validación?",
+      "options": [
+        "Exactamente una vez",
+        "5 veces",
+        "Depende de la semilla aleatoria",
+        "Nunca: todos los datos se usan para el entrenamiento"
+      ],
+      "correct": 0,
+      "explanation": "En la validación cruzada k-fold, los datos se dividen en K pliegues iguales. Cada pliegue se usa como conjunto de validación exactamente una vez, mientras que los K-1 pliegues restantes se usan para el entrenamiento."
+    },
+    {
+      "id": "eval-post-2",
+      "stage": "post",
+      "question": "Una curva de aprendizaje muestra una puntuación de entrenamiento = 0.95 y una puntuación de validación = 0.60 que no mejora con más datos. ¿Qué deberías intentar?",
+      "options": [
+        "Aumentar la tasa de aprendizaje",
+        "Usar un modelo más simple o añadir regularización para reducir la varianza (sobreajuste)",
+        "Eliminar el conjunto de validación para darle al modelo más datos de entrenamiento",
+        "Recopilar más datos de entrenamiento"
+      ],
+      "correct": 1,
+      "explanation": "Una brecha grande entre las puntuaciones de entrenamiento (altas) y de validación (bajas) indica alta varianza (sobreajuste). La solución es un modelo más simple, más regularización o técnicas como dropout, no más datos si la brecha persiste."
+    },
+    {
+      "id": "eval-post-3",
+      "stage": "post",
+      "question": "AUC-ROC = 0.5 para un clasificador binario. ¿Qué indica esto?",
+      "options": [
+        "El modelo separa perfectamente las dos clases",
+        "El modelo no funciona mejor que una adivinanza aleatoria al ordenar los positivos por encima de los negativos",
+        "El modelo tiene una exactitud del 50%",
+        "El modelo tiene la misma precisión y exhaustividad"
+      ],
+      "correct": 1,
+      "explanation": "AUC-ROC = 0.5 significa que el ordenamiento de los ejemplos positivos y negativos del modelo no es mejor que el azar. AUC = 1.0 sería una separación perfecta. La métrica es independiente del umbral."
+    }
+  ]
+}

@@ -16,56 +16,56 @@ related: [sandboxes/blocked-host-reads-as-timeout]
 updated: 2026-11-03
 ---
 
-`sbx policy init balanced` gave one global policy with 194 allow entries. A developer adds `example.com` with `--sandbox m101-policy`, later tries a deny for the same host at the same level, and gets a refusal. Explain the rule grammar, the two scopes, and the order in which the authorizer decides one connection.
+`sbx policy init balanced` dio una política global con 194 entradas de allow. Un desarrollador agrega `example.com` con `--sandbox m101-policy`, luego intenta un deny para el mismo host al mismo nivel, y recibe un rechazo. Explica la gramática de reglas, los dos scopes, y el orden en que el autorizador decide una conexión.
 
-## Short answer
+## Respuesta corta
 
-An allow rule is a comma-separated list of hostnames, domains, IP addresses or CIDR prefixes, with globs such as `*.example.com`, `**.example.com`, `api?.example.com`, `example.com:443` and `**` for every host; an allow covers TCP unless `--protocol` says otherwise, and a deny covers TCP and UDP. Rules live in two scopes, global by default and local with `--sandbox`. For the same hostname or CIDR a deny wins over an allow, so the CLI refuses a deny that conflicts with an allow in the same scope and you remove the allow first. The authorizer stops at a matching deny, admits on an allow from any active scope, and otherwise denies as `implicit`.
+Una regla de allow es una lista separada por comas de nombres de host, dominios, direcciones IP o prefijos CIDR, con globs como `*.example.com`, `**.example.com`, `api?.example.com`, `example.com:443` y `**` para todo host; un allow cubre TCP salvo que `--protocol` diga lo contrario, y un deny cubre TCP y UDP. Las reglas viven en dos scopes, global por defecto y local con `--sandbox`. Para el mismo nombre de host o CIDR un deny gana sobre un allow, así que la CLI rechaza un deny que entre en conflicto con un allow en el mismo scope y tú quitas primero el allow. El autorizador se detiene en un deny coincidente, admite en un allow de cualquier scope activo, y si no niega como `implicit`.
 
-## Full answer
+## Respuesta completa
 
-### What `init` sets
+### Qué fija `init`
 
-`policy init` sets the first global policy, not a default for each sandbox. It runs once with `allow-all`, `balanced` or `deny-all`, and `sbx policy reset` or `sbx daemon start --policy` starts over. The balanced preset on the recorded host held six network groups and two filesystem rules, all with `created_via: default`. The list changes between releases without a changelog, so read `sbx policy ls --wide --json` before you trust it.
+`policy init` fija la primera política global, no un default por sandbox. Corre una vez con `allow-all`, `balanced` o `deny-all`, y `sbx policy reset` o `sbx daemon start --policy` empiezan de nuevo. El preset balanced en el host grabado tenía seis grupos de red y dos reglas de filesystem, todos con `created_via: default`. La lista cambia entre versiones sin changelog, así que lee `sbx policy ls --wide --json` antes de confiar en ella.
 
-### Scope, provenance and who may edit
+### Scope, procedencia y quién puede editar
 
-A rule added with `--sandbox` prints `scope: sandbox:<name>`, `layer: local`, `origin: scoped`, `created_via: added` and `editable: true`. A kit's grant arrives as `created_via: provisioned` with `editable: false`, and `--source kit` lists it. `--deny-network HOST` on `create` or `run` adds a per-sandbox deny at creation, and the help says why that is safe under governance: a local deny can only make egress narrower, never wider.
+Una regla agregada con `--sandbox` imprime `scope: sandbox:<name>`, `layer: local`, `origin: scoped`, `created_via: added` y `editable: true`. El grant de un kit llega como `created_via: provisioned` con `editable: false`, y `--source kit` lo lista. `--deny-network HOST` en `create` o `run` agrega un deny por sandbox en la creación, y la ayuda dice por qué eso es seguro bajo governance: un deny local solo puede hacer el egress más estrecho, nunca más ancho.
 
-### The decision order
+### El orden de decisión
 
-1. A matching deny ends the walk at once, and the deny also covers UDP and the name lookup.
-2. An allow from any active scope admits the host.
-3. Nothing matched: `implicit` denial, with the reason `No matching allow rule (default deny)`, which under balanced or deny-all becomes an approval request.
+1. Un deny coincidente termina el recorrido al instante, y el deny también cubre UDP y la búsqueda de nombre.
+2. Un allow de cualquier scope activo admite el host.
+3. Nada coincidió: negación `implicit`, con la razón `No matching allow rule (default deny)`, que bajo balanced o deny-all se vuelve una solicitud de aprobación.
 
-A host without a port is evaluated at port 443, and `check network` checks network access only, never an HTTP method or path. An allowed hostname is not checked against CIDR rules for the address it resolves to.
+Un host sin puerto se evalúa en el puerto 443, y `check network` chequea solo acceso de red, nunca un método o ruta HTTP. Un nombre de host permitido no se chequea contra reglas CIDR por la dirección a la que resuelve.
 
-### Under organization governance
+### Bajo governance de organización
 
-When an organization policy is active, only organization allow rules grant access. Local and kit allow rules are inactive, and local and kit deny rules still apply. A local deny even beats an organization approval requirement: the request is blocked and no prompt appears.
+Cuando una política de organización está activa, solo las reglas de allow de organización otorgan acceso. Las reglas de allow locales y de kit quedan inactivas, y las reglas de deny locales y de kit siguen aplicando. Un deny local incluso gana a un requisito de aprobación de organización: la solicitud se bloquea y no aparece ningún prompt.
 
-| Rule | Evaluated under governance |
+| Regla | Evaluada bajo governance |
 |---|---|
-| organization allow | yes |
-| organization deny | yes |
-| local allow | no |
-| local deny | yes |
-| kit allow | no |
-| kit deny | yes |
+| allow de organización | sí |
+| deny de organización | sí |
+| allow local | no |
+| deny local | sí |
+| allow de kit | no |
+| deny de kit | sí |
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** You allow `*.example.com` and deny a CIDR that covers its address. What happens to a connection to `api.example.com`? Expected: it is allowed; an allowed hostname is not checked against CIDR rules for the resolved address.
-- **Level 3:** A kit granted `example.com` to a sandbox and you want it blocked there. What do you do, given the kit rule is not editable? Expected: add a local deny with `--deny-network` or `sbx policy deny network --sandbox`, because a deny wins and a local deny only narrows.
-- **Level 3:** Why can a local deny be trusted under central governance? Expected: it can only reduce egress; it is evaluated while local allows are not, and it even suppresses an organization approval prompt.
-- **Level 4:** How do you keep a recorded policy list honest across releases? Expected: capture `sbx policy ls --wide --json` with the version and the date, because the preset changes without a changelog.
+- **Nivel 2:** Haces allow de `*.example.com` y niegas un CIDR que cubre su dirección. ¿Qué pasa con una conexión a `api.example.com`? Esperado: se permite; un nombre de host permitido no se chequea contra reglas CIDR por la dirección resuelta.
+- **Nivel 3:** Un kit otorgó `example.com` a un sandbox y quieres que esté bloqueado ahí. ¿Qué haces, dado que la regla del kit no es editable? Esperado: agrega un deny local con `--deny-network` o `sbx policy deny network --sandbox`, porque un deny gana y un deny local solo estrecha.
+- **Nivel 3:** ¿Por qué se puede confiar en un deny local bajo governance central? Esperado: solo puede reducir el egress; se evalúa mientras los allows locales no, e incluso suprime un prompt de aprobación de organización.
+- **Nivel 4:** ¿Cómo mantienes honesta una lista de políticas grabada entre versiones? Esperado: captura `sbx policy ls --wide --json` con la versión y la fecha, porque el preset cambia sin changelog.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The later rule wins, so add the deny after the allow." A deny wins regardless of order, and the CLI refuses the conflicting pair in one scope.
-- "A hostname deny also blocks the address it resolves to." Host rules and CIDR rules are evaluated apart; an allowed hostname skips the CIDR check.
-- "`policy init` sets the default for each new sandbox." It sets one global policy; per-sandbox rules come from `--sandbox`, `--deny-network` or a kit.
+- "La regla posterior gana, así que agrega el deny después del allow." Un deny gana sin importar el orden, y la CLI rechaza el par en conflicto en un mismo scope.
+- "Un deny de nombre de host también bloquea la dirección a la que resuelve." Las reglas de host y las reglas CIDR se evalúan aparte; un nombre de host permitido se salta el chequeo CIDR.
+- "`policy init` fija el default de cada sandbox nuevo." Fija una política global; las reglas por sandbox vienen de `--sandbox`, `--deny-network` o un kit.
 
-## Taught in
+## Enseñado en
 
-The [policy section](../../../manuals/docker-sandboxes-101/sections/3-3-sbx-policy-init-allow-deny-and-check-network.md) gives the grammar, the scopes and the recorded conflict, and the [governance section](../../../manuals/docker-sandboxes-101/sections/7-2-org-policies-profiles-and-the-audit-log.md) prints the precedence table.
+La [sección de política](../../../manuals/docker-sandboxes-101/sections/3-3-sbx-policy-init-allow-deny-and-check-network.md) da la gramática, los scopes y el conflicto grabado, y la [sección de governance](../../../manuals/docker-sandboxes-101/sections/7-2-org-policies-profiles-and-the-audit-log.md) imprime la tabla de precedencia.

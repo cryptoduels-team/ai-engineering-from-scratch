@@ -1,55 +1,55 @@
-# Leave async scheduling on
+# Deja async scheduling encendido
 
-> Async scheduling is on by default for most generate models, and a few settings turn it off without an error.
+> Async scheduling viene encendido por defecto para la mayoría de los modelos de generate, y unas cuantas configuraciones lo apagan sin un error.
 
-You read about async scheduling and you want to know whether to set it. When you finish this section, you can check whether your server runs with it, and name the settings that turn it off.
+Leíste sobre async scheduling y quieres saber si debes fijarlo. Al terminar esta sección puedes comprobar si tu servidor corre con él, y nombrar las configuraciones que lo apagan.
 
-**Our result:** on a throttled L4, turning async scheduling off made one user about 3 percent slower per token. Treat it as an unconfirmed result, because the clock was low and we had two seeds.
+**Nuestro resultado:** en una L4 con throttle, apagar async scheduling hizo que un usuario fuera unos 3 por ciento más lento por token. Trátalo como un resultado sin confirmar, porque el clock estaba bajo y teníamos dos semillas.
 
-## Know what it does
+## Sepa qué hace
 
-Without async scheduling, each step runs in order. The scheduler picks a batch, the GPU runs it, and the scheduler reads the result before it picks the next batch. While the scheduler works, the GPU waits.
+Sin async scheduling, cada paso corre en orden. El scheduler elige un lote, la GPU lo corre, y el scheduler lee el resultado antes de elegir el siguiente lote. Mientras el scheduler trabaja, la GPU espera.
 
-With async scheduling, the scheduler picks the next batch while the GPU still runs the current one. It counts the tokens that are not sampled yet as placeholders, so it does not schedule a request past its token limit. The GPU spends less time idle between steps. [The Model Runner V2 page](#s-what-model-runner-v2-changed) explains why the new model runner makes this possible.
+Con async scheduling, el scheduler elige el siguiente lote mientras la GPU aún corre el actual. Cuenta los tokens todavía no muestreados como placeholders, así que no agenda una petición más allá de su límite de tokens. La GPU pasa menos tiempo inactiva entre pasos. [La página de Model Runner V2](#s-what-model-runner-v2-changed) explica por qué el nuevo model runner hace esto posible.
 
-## Know when it is on
+## Sepa cuándo está encendido
 
-In vLLM 0.31.0, the setting has three values. `--async-scheduling` turns it on, `--no-async-scheduling` turns it off, and no flag lets vLLM decide. When you set no flag, vLLM turns it on unless, among other cases, one of these holds:
+En vLLM 0.31.0, la configuración tiene tres valores. `--async-scheduling` la enciende, `--no-async-scheduling` la apaga, y sin flag dejas que vLLM decida. Cuando no fijas ningún flag, vLLM la enciende salvo que, entre otros casos, se cumpla uno de estos:
 
-- The model is a pooling model, such as an embedding model.
-- The speculation method is n-gram, suffix, Medusa, or MLP speculator. EAGLE, MTP, DFlash, and DSpark methods, the GPU n-gram method, and a draft model keep it on.
-- Pipeline parallelism is on and the old model runner runs.
-- The executor does not support it.
+- El modelo es un modelo de pooling, como un modelo de embeddings.
+- El método de especulación es n-gram, suffix, Medusa, o MLP speculator. Los métodos EAGLE, MTP, DFlash, y DSpark, el método n-gram de GPU, y un modelo draft la mantienen encendido.
+- Pipeline parallelism está encendido y corre el model runner anterior.
+- El executor no lo soporte.
 
-In those cases, vLLM turns it off. For most of them it writes a warning to the log, but for a pooling model only a debug line. The server runs, so the change is easy to miss. Read the startup log after you add a speculation method or change the parallel layout.
+En esos casos, vLLM la apaga. Para la mayoría escribe una advertencia en el log, pero para un modelo de pooling solo una línea de debug. El servidor corre, así que el cambio es fácil de pasar por alto. Lee el log de arranque después de agregar un método de especulación o de cambiar el layout de paralelismo.
 
-## See how much two runs of one setting differ
+## Ve en qué se diferencian dos runs de una configuración
 
-We ran the L4 load sweep twice on 2026-10-21 with `Qwen/Qwen3-8B`, in [the full-clock session](#l4-sessions). One run had no flag, and one had `--async-scheduling`. For this model with no speculation, the flag sets what the default already sets, so the two runs are the same setting.
+Corrimos la barrida de carga de la L4 dos veces el 2026-10-21 con `Qwen/Qwen3-8B`, en [la sesión a clock completo](#l4-sessions). Un run no tenía flag, y uno tenía `--async-scheduling`. Para este modelo sin especulación, el flag fija lo que el valor por defecto ya fija, así que los dos runs son la misma configuración.
 
-The two runs differed by at most 1.8 percent of output and 0.8 percent of time per token. Their seed ranges overlapped at every concurrency. So on this card, a gap of a few percent between two configs is run-to-run variation unless the seed ranges separate. [The lab notes](#s-ref-lab-notes) have the full table under the configs `vllm-b` and `vllm-async`.
+Los dos runs diferieron en máximo 1.8 por ciento de salida y 0.8 por ciento de tiempo por token. Sus rangos de semillas se solaparon en toda concurrencia. Así que en esta tarjeta, una brecha de unos pocos puntos porcentuales entre dos configuraciones es variación entre runs salvo que los rangos de semillas se separen. [Las notas de laboratorio](#s-ref-lab-notes) tienen la tabla completa bajo las configs `vllm-b` y `vllm-async`.
 
-## See what turning it off costs
+## Ve cuánto cuesta apagarlo
 
-**We measured** `--no-async-scheduling` against the default in [the shared-GPU session](#l4-sessions) of our L4 node on 2026-10-22, with `Qwen/Qwen3-8B`. That GPU held a pool of 2,928 tokens, so we tested 1 and 4 users.
+**Medimos** `--no-async-scheduling` contra el valor por defecto en [la sesión de GPU compartida](#l4-sessions) de nuestro nodo L4 el 2026-10-22, con `Qwen/Qwen3-8B`. Esa GPU tenía un pool de 2,928 tokens, así que probamos 1 y 4 usuarios.
 
-| Users, L4 shared-GPU session | Median TPOT, on / off | Output tok/s, on / off | Median SM clock, on / off | Seeds, on / off |
+| Usuarios, sesión de GPU compartida en la L4 | Mediana de TPOT, on / off | Salida tok/s, on / off | Reloj SM mediano, on / off | Semillas, on / off |
 |---|---|---|---|---|
 | 1 | 241.7 / 249.6 ms | 3.98 / 3.87 | 375 / 368 MHz | 2 / 2 |
 | 4 | 272.6 / 277.2 ms | 13.02 / 12.85 | 428 / 450 MHz | 2 / 1 |
 
-At one user, the time per token rose by 3.3 percent with async scheduling off, and the seed ranges did not overlap. That gap is larger than the 0.8 percent that two runs of one setting differed by. But we measured that variation on the other GPU at full clocks. At four users, it rose by 1.7 percent, from one seed only.
+Con un usuario, el tiempo por token subió 3.3 por ciento con async scheduling apagado, y los rangos de semillas no se solaparon. Esa brecha es más grande que el 0.8 por ciento en que diferieron dos runs de una configuración. Pero medimos esa variación en la otra GPU a clock completo. Con cuatro usuarios, subió 1.7 por ciento, con una sola semilla.
 
-The GPU ran at 368 to 450 MHz, far below its full clock. The runs with async scheduling off at one user had a clock 2 percent lower, close to the size of the effect. So read this as an unconfirmed result. The gain is small at these batch sizes, and we did not test it at a full clock or at high concurrency.
+La GPU corrió entre 368 y 450 MHz, muy por debajo de su clock completo. Los runs con async scheduling apagado con un usuario tenían un clock 2 por ciento más bajo, cerca del tamaño del efecto. Así que lee esto como un resultado sin confirmar. La ganancia es pequeña en estos tamaños de lote, y no la probamos a clock completo ni a alta concurrencia.
 
 ## Decide
 
-Set no flag, and let vLLM choose. If you add a speculation method or pipeline parallelism, read the log for the warning. If the warning appears, measure the time per token with and without the feature, because you lose async scheduling together with the feature.
+No fijes ningún flag, y deja que vLLM elija. Si agregas un método de especulación o pipeline parallelism, lee el log para ver la advertencia. Si aparece la advertencia, mide el tiempo por token con y sin la función, porque pierdes async scheduling junto con la función.
 
 ```takeaways
-- Set no flag, and let vLLM turn async scheduling on.
-- Read the startup log for the warning after you add speculation or pipeline parallelism.
-- Treat a small gap with overlapping seed ranges as run-to-run variation.
+- No fijes ningún flag, y deja que vLLM encienda async scheduling.
+- Lee el log de arranque para ver la advertencia después de agregar especulación o pipeline parallelism.
+- Trata una brecha pequeña con rangos de semillas solapados como variación entre runs.
 ```
 
 Sources: capture/gpu/summary/l4.json (load.vllm-b, load.vllm-async, load.vllm), capture/gpu/summary/l4-gpu1.json (load.vllm-fast-b, load.vllm-no-async), the vLLM source at v0.31.0 (vllm/config/scheduler.py, vllm/config/vllm.py, vllm/v1/core/sched/async_scheduler.py), vLLM documentation at v0.31.0 (docs/design/model_runner_v2.md).

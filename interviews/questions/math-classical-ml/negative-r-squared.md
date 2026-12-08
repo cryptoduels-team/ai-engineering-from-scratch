@@ -16,15 +16,15 @@ related: [math-classical-ml/scaler-fit-before-split]
 updated: 2026-11-03
 ---
 
-A regression report shows a negative R-squared on the test set. A teammate says the metric code must be broken, because R-squared lives between 0 and 1. How do you answer?
+Un reporte de regresión muestra un R-squared negativo en el set de test. Un compañero dice que el código de la métrica debe estar roto, porque R-squared vive entre 0 y 1. ¿Cómo respondes?
 
-## Short answer
+## Respuesta corta
 
-R-squared is one minus the ratio of the residual sum of squares to the total sum of squares around the mean. It is 1 for a perfect fit, 0 for a model that only predicts the mean, and below zero when the model does worse than that constant. A negative value is a real result, and it says the fitted model hurts on this data.
+R-squared es uno menos la razón entre la suma de cuadrados de los residuales y la suma total de cuadrados alrededor de la media. Vale 1 para un ajuste perfecto, 0 para un modelo que solo predice la media, y por debajo de cero cuando el modelo hace peor que esa constante. Un valor negativo es un resultado real, y dice que el modelo ajustado perjudica en estos datos.
 
-## Full answer
+## Respuesta completa
 
-### The formula
+### La fórmula
 
 ```text
 R-squared = 1 - SS_res / SS_tot
@@ -32,31 +32,31 @@ SS_res = sum of (y_true - y_pred)^2
 SS_tot = sum of (y_true - y_mean)^2
 ```
 
-The total sum of squares is the error of the simplest model: predict the mean every time. When the model's residuals are larger than that, the ratio is above 1 and the metric goes negative. There is no lower bound.
+La suma total de cuadrados es el error del modelo más simple: predecir la media cada vez. Cuando los residuales del modelo son más grandes que eso, la razón está por encima de 1 y la métrica se vuelve negativa. No hay cota inferior.
 
-### How it happens on a test set
+### Cómo pasa en un set de test
 
-The model was fit on the training set. On the test set, a model that overfit the training data, or data whose distribution moved, can give predictions that are further from the targets than the test mean. The evaluation lesson prints a mean baseline next to the model for this reason, and a model must beat it. That baseline uses the mean of the training targets. It scores near 0 only when the test mean is close to the training mean, and below 0 when the two means differ.
+El modelo se ajustó en el set de entrenamiento. En el set de test, un modelo que sobreajustó los datos de entrenamiento, o datos cuya distribución se movió, puede dar predicciones más lejos de los targets que la media del test. La lección de evaluación imprime una línea base de la media junto al modelo por esta razón, y un modelo debe ganarle. Esa línea base usa la media de los targets de entrenamiento. Pontúa cerca de 0 solo cuando la media del test está cerca de la media de entrenamiento, y por debajo de 0 cuando las dos medias difieren.
 
-### What to do with the number
+### Qué hacer con el número
 
-1. Compare with the training R-squared. A high training value and a negative test value points at overfitting or a shift between the two sets.
-2. Check the split. A time series shuffled before the split, or a scaler fit on all the data, gives a very different pair of numbers.
-3. Report RMSE and MAE next to it. RMSE is in the units of the target. R-squared is a scale free fraction of the variance. Each answers a different question.
+1. Compara con el R-squared de entrenamiento. Un valor alto de entrenamiento y un valor negativo de test apunta a sobreajuste o a un shift entre los dos sets.
+2. Revisa el split. Una serie de tiempo barajada antes del split, o un scaler ajustado sobre todos los datos, da un par de números muy diferente.
+3. Reporta RMSE y MAE junto a él. RMSE está en las unidades del target. R-squared es una fracción de la varianza sin escala. Cada uno responde una pregunta distinta.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** What value does a model that predicts the training mean get on the test set? Expected: near 0 when the test mean is close to the training mean, because the residual and total sums are almost the same; below 0 when the two means differ.
-- **Level 2:** Training R-squared is high and the test value is negative. What does the gap say? Expected: the model fit the training data and does not transfer; suspect overfitting or a shift between the sets.
-- **Level 2:** Why report R-squared next to RMSE? Expected: RMSE is in the units of the target and shows the size of a typical error; R-squared is a fraction of variance and has no units.
-- **Level 3:** The target has a heavy tail. What else do you check? Expected: MAE next to MSE, because squared errors let a few outliers dominate both MSE and R-squared.
+- **Nivel 1:** ¿Qué valor obtiene en el set de test un modelo que predice la media de entrenamiento? Esperado: cerca de 0 cuando la media del test está cerca de la media de entrenamiento, porque las sumas de residual y total son casi las mismas; por debajo de 0 cuando las dos medias difieren.
+- **Nivel 2:** El R-squared de entrenamiento es alto y el valor de test es negativo. ¿Qué dice la brecha? Esperado: el modelo ajustó los datos de entrenamiento y no transfiere; sospecha sobreajuste o un shift entre los sets.
+- **Nivel 2:** ¿Por qué reportar R-squared junto a RMSE? Esperado: RMSE está en las unidades del target y muestra el tamaño de un error típico; R-squared es una fracción de varianza y no tiene unidades.
+- **Nivel 3:** El target tiene una cola pesada. ¿Qué otra cosa revisas? Esperado: MAE junto a MSE, porque los errores al cuadrado dejan que unos cuantos outliers dominen tanto MSE como R-squared.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "R-squared cannot be negative, so the code has a bug." The formula has no lower bound. A model that predicts worse than the mean gives a negative value.
-- "Negative means the slope is negative." R-squared compares residuals with the variance around the mean. It carries no sign of a slope.
-- "Clip it to zero in the report." That hides the fact that the mean would beat the model.
+- "R-squared no puede ser negativo, así que el código tiene un bug." La fórmula no tiene cota inferior. Un modelo que predice peor que la media da un valor negativo.
+- "Negativo significa que la pendiente es negativa." R-squared compara residuales con la varianza alrededor de la media. No lleva ningún signo de una pendiente.
+- "Recórtalo a cero en el reporte." Eso esconde el hecho de que la media le ganaría al modelo.
 
-## Taught in
+## Enseñado en
 
-The [linear regression lesson](../../../phases/02-ml-fundamentals/02-linear-regression/) defines R-squared, and the [model evaluation lesson](../../../phases/02-ml-fundamentals/09-model-evaluation/) compares a model with the mean baseline.
+La [lección de regresión lineal](../../../phases/02-ml-fundamentals/02-linear-regression/) define R-squared, y la [lección de evaluación de modelos](../../../phases/02-ml-fundamentals/09-model-evaluation/) compara un modelo con la línea base de la media.

@@ -1,26 +1,26 @@
-# sbx template save and sbx template load
+# sbx template save y sbx template load
 
-> A template is a snapshot in the sandbox runtime's image store, reused with `--pull never -t TAG`, exported as a tar, and loaded on another host.
+> Una plantilla es un snapshot en el almacén de imágenes del runtime de sandboxes, que se reutiliza con `--pull never -t TAG`, se exporta como un tar y se carga en otro host.
 
-You spent an hour inside `m101-demo` installing a toolchain, and tomorrow a second sandbox needs the same tools without the hour. The capture leaves a marker file at `/opt/marker-from-demo`, saves the sandbox as `m101-tpl:v1`, and creates `m101-from-tpl` from it. When you finish this section, you can save a template, start a sandbox from it, and carry it to another host as a tar.
+Pasaste una hora dentro de `m101-demo` instalando una toolchain, y mañana una segunda sandbox necesita las mismas herramientas sin esa hora. La captura deja un archivo marcador en `/opt/marker-from-demo`, guarda la sandbox como `m101-tpl:v1` y crea `m101-from-tpl` desde ella. Al terminar esta sección puedes guardar una plantilla, iniciar una sandbox desde ella y llevarla a otro host como un tar.
 
-## What a template holds
+## Qué guarda una plantilla
 
-**Template:** a saved snapshot of a sandbox's container filesystem, stored as an image. You create new sandboxes from it with `sbx run --pull never -t TAG AGENT [WORKSPACE]` {{help-sbx sbx template}}. The docs draw the line between image and kit. A template holds image content, and the agent kit still supplies the runtime settings, such as credentials and network rules {{docs-sbx Saving a sandbox as a template}}. Mounted filesystems are not in it, because a saved template is not a backup of the whole sandbox {{docs-sbx Saving a sandbox as a template}}.
+**Plantilla:** un snapshot guardado del sistema de archivos de contenedores de una sandbox, almacenado como imagen. Creas sandboxes nuevas desde ella con `sbx run --pull never -t TAG AGENT [WORKSPACE]` {{help-sbx sbx template}}. Las docs trazan la línea entre imagen y kit. Una plantilla guarda contenido de imagen, y el agent kit sigue aportando las configuraciones del runtime, como credenciales y reglas de red {{docs-sbx Saving a sandbox as a template}}. Los sistemas de archivos montados no están en ella, porque una plantilla guardada no es un respaldo de toda la sandbox {{docs-sbx Saving a sandbox as a template}}.
 
-That excludes host workspaces and the Docker store at `/var/lib/docker`. Everything else in the container filesystem is in it, including any key an agent wrote to a file. Keep credentials in [sbx secret](#s-sbx-secret-set-import-and-set-custom) and the proxy instead. Agent configuration files such as `/home/agent/.claude/settings.json` are written again every time a sandbox is created {{docs-sbx Limitations}}, so a change there does not survive either.
+Eso excluye los workspaces del host y el almacén de Docker en `/var/lib/docker`. Todo lo demás en el sistema de archivos del contenedor sí está en ella, incluida cualquier clave que un agente escriba en un archivo. Mejor guarda las credenciales en [sbx secret](#s-sbx-secret-set-import-and-set-custom) y en el proxy. Los archivos de configuración del agente, como `/home/agent/.claude/settings.json`, se escriben de nuevo cada vez que se crea una sandbox {{docs-sbx Limitations}}, así que un cambio ahí tampoco sobrevive.
 
-Every built-in agent starts from `docker/sandbox-templates:<variant>`, and `m101-demo` pulled `docker/sandbox-templates:shell-docker`. A variant with a `-docker` suffix includes Docker Engine, so you can build and run containers inside the sandbox {{docs-sbx Choose a template}}. That is why `docker version` answers inside `m101-demo`. With `platform.images.useDHI` set, the default template `docker/sandbox-templates:claude-code-docker` changes to `dhi/sbx-templates:claude-code-docker` {{docs-sbx platform.images.useDHI}}, and the tag stays the same.
+Cada agente integrado arranca desde `docker/sandbox-templates:<variant>`, y `m101-demo` trajo `docker/sandbox-templates:shell-docker`. Una variante con sufijo `-docker` incluye Docker Engine, así que puedes compilar y ejecutar contenedores dentro de la sandbox {{docs-sbx Choose a template}}. Por eso `docker version` responde dentro de `m101-demo`. Con `platform.images.useDHI` activado, la plantilla por defecto `docker/sandbox-templates:claude-code-docker` cambia a `dhi/sbx-templates:claude-code-docker` {{docs-sbx platform.images.useDHI}}, y el tag se mantiene igual.
 
 ## sbx template save
 
-`sbx template save SANDBOX TAG` needs a stopped sandbox. The capture tries it on the running `m101-demo`, reads `cannot save a running sandbox`, stops it, and saves `m101-tpl:v1`. The image goes to the image store of the sandbox runtime {{help-sbx sbx template save}}. That store is separate from the image store of the Docker daemon on the host {{docs-sbx Load a template}}. The 2025 plugin's `docker sandbox save` loaded the image into the host daemon by default, and `--output` was the way to a file, as [conflict C32](#s-ref-sources-and-the-conflicts-register) records.
+`sbx template save SANDBOX TAG` necesita una sandbox detenida. La captura lo intenta en `m101-demo` en marcha, lee `cannot save a running sandbox`, la detiene y guarda `m101-tpl:v1`. La imagen va al almacén de imágenes del runtime de sandboxes {{help-sbx sbx template save}}. Ese almacén es separado del almacén de imágenes del daemon de Docker en el host {{docs-sbx Load a template}}. El `docker sandbox save` del plugin de 2025 cargaba la imagen en el daemon del host por defecto, y `--output` era la vía hacia un archivo, como registra [el conflicto C32](#s-ref-sources-and-the-conflicts-register).
 
 ```listing
-title: a save refused, a stop, and a save
+title: un guardado rechazado, una detención y un guardado
 source: capture/out/07-template-save.txt
 lang: text
-note: The exec that creates the marker file is cut. The capture directory is masked as $CAPTURE.
+note: El exec que crea el archivo marcador se corta. El directorio de la captura se enmascara como $CAPTURE.
 ---
 $ sbx template save m101-demo m101-tpl:v1 --output $CAPTURE/work/m101-tpl.tar
 Sandbox m101-demo is running and must be stopped before saving. Stop it now? (y/N): error: cannot save a running sandbox; stop it first with:
@@ -41,13 +41,13 @@ Save complete. To use the image as a template:
 [exit 0]
 ```
 
-`sbx template ls --json` then lists three images: the base `docker.io/docker/sandbox-templates:shell-docker`, the new `docker.io/library/m101-tpl:v1` with flavor `shell`, and `docker.io/sandboxes-swap/m101-demo:bf19e491`. The last one is an image the runtime keeps for the stopped sandbox, and it is gone once every sandbox is removed. Each record has `id`, `repository`, `tag`, `flavor`, `created_at`, and `size`, and the capture masks the id, so this manual does not state its format.
+`sbx template ls --json` lista entonces tres imágenes: la base `docker.io/docker/sandbox-templates:shell-docker`, la nueva `docker.io/library/m101-tpl:v1` con flavor `shell`, y `docker.io/sandboxes-swap/m101-demo:bf19e491`. La última es una imagen que el runtime conserva para la sandbox detenida, y desaparece cuando se elimina toda sandbox. Cada registro tiene `id`, `repository`, `tag`, `flavor`, `created_at` y `size`, y la captura enmascara el id, así que este manual no afirma su formato.
 
 ```listing
-title: the template in the image store
+title: la plantilla en el almacén de imágenes
 source: capture/out/07-template-ls.json
 lang: json
-note: Cut to the record of m101-tpl:v1.
+note: Cortado al registro de m101-tpl:v1.
 ---
 {
   "images": [
@@ -65,15 +65,15 @@ note: Cut to the record of m101-tpl:v1.
 }
 ```
 
-## Reuse with --pull never -t
+## Reutilizar con --pull never -t
 
-Reuse is `sbx run --pull never -t TAG AGENT [WORKSPACE]`, and the help explains the flag: `--pull never` uses the saved image and does not try a registry {{help-sbx sbx template save}}. The capture uses `sbx create --pull never -t m101-tpl:v1 shell --name m101-from-tpl`, reads `Checking image` instead of `Pulling image`, and finds `/opt/marker-from-demo` inside the new sandbox. Name the agent that the template was built for. A Claude template run with `codex` prints a warning that the sandbox can fail to work correctly {{docs-sbx Limitations}}.
+Reutilizar es `sbx run --pull never -t TAG AGENT [WORKSPACE]`, y el help explica la flag: `--pull never` usa la imagen guardada y no intenta un registry {{help-sbx sbx template save}}. La captura usa `sbx create --pull never -t m101-tpl:v1 shell --name m101-from-tpl`, lee `Checking image` en lugar de `Pulling image`, y encuentra `/opt/marker-from-demo` dentro de la sandbox nueva. Nombra el agente para el que se construyó la plantilla. Un run de plantilla de Claude con `codex` imprime una advertencia de que la sandbox puede no funcionar correctamente {{docs-sbx Limitations}}.
 
 ```listing
-title: a sandbox from the template, with the marker file
+title: una sandbox desde la plantilla, con el archivo marcador
 source: capture/out/07-template-run.txt
 lang: text
-note: The sbx ls between the two commands is cut.
+note: El sbx ls entre los dos comandos se corta.
 ---
 $ sbx create --pull never -t m101-tpl:v1 shell --name m101-from-tpl
 
@@ -93,27 +93,27 @@ $ sbx exec m101-from-tpl sh -c 'ls -l /opt/marker-from-demo'
 [exit 0]
 ```
 
-`sbx template inspect` works only in the cloud in v1, and it needs `--cloud` {{help-sbx sbx template inspect}}. The local attempt in the capture exits 1 with a hint to run `docker image inspect -- m101-tpl:v1`. That command reads the host daemon's store, which the runtime does not share, so use `sbx template ls` for a local template. `sbx template rm m101-tpl:v1 --force` prints `Removed: m101-tpl:v1`, and `sbx reset` clears the cached images too.
+`sbx template inspect` funciona solo en la nube en v1, y necesita `--cloud` {{help-sbx sbx template inspect}}. El intento local en la captura sale con 1 y una pista para ejecutar `docker image inspect -- m101-tpl:v1`. Ese comando lee el almacén del daemon del host, que el runtime no comparte, así que usa `sbx template ls` para una plantilla local. `sbx template rm m101-tpl:v1 --force` imprime `Removed: m101-tpl:v1`, y `sbx reset` también limpia las imágenes en caché.
 
-## Export and load
+## Exportar y cargar
 
-`--output FILE` on save also writes a tar. `work/m101-tpl.tar` has 24 entries and starts with `blobs/sha256/`, the layout of an OCI image. On the other host, `sbx template load FILE` loads the image from the tar file into the image store of the sandbox runtime {{help-sbx sbx template load}}, and `sbx run --pull never -t m101-tpl:v1 shell` starts from it. The capture did not load the tar on a second machine, so [figure](#fig-2-2) draws that step from the help text. The same path imports an image that you built yourself: `docker image save` writes the tar, and `sbx template load` imports it. So no registry needs to serve the image when the sandbox is created {{docs-sbx Load a template}}.
+`--output FILE` en el guardado también escribe un tar. `work/m101-tpl.tar` tiene 24 entradas y empieza con `blobs/sha256/`, el layout de una imagen OCI. En el otro host, `sbx template load FILE` carga la imagen desde el archivo tar al almacén de imágenes del runtime de sandboxes {{help-sbx sbx template load}}, y `sbx run --pull never -t m101-tpl:v1 shell` arranca desde ella. La captura no cargó el tar en una segunda máquina, así que [la figura](#fig-2-2) dibuja ese paso desde el help text. La misma ruta importa una imagen que compilaste tú mismo: `docker image save` escribe el tar, y `sbx template load` lo importa. Así, ningún registry necesita servir la imagen cuando se crea la sandbox {{docs-sbx Load a template}}.
 
 ```figure
 id: fig-2-2
 kind: flow
-title: from a stopped sandbox to a template, a tar, and a new sandbox
-claim: A template moves from a stopped sandbox into the runtime image store, out as a tar, and into a new sandbox with --pull never -t.
-caption: Read left to right, then down. Solid teal arrows are durable writes into a store or a file. The solid ink arrow is the create call, and the dashed olive arrow is a copy you make outside sbx. The solid steps come from the template captures. The load on another host is not recorded and follows the help text of sbx template load.
+title: de una sandbox detenida a una plantilla, un tar y una sandbox nueva
+claim: Una plantilla se mueve desde una sandbox detenida al almacén de imágenes del runtime, sale como un tar y entra en una sandbox nueva con --pull never -t.
+caption: Lee de izquierda a derecha y luego hacia abajo. Las flechas teal sólidas son escrituras durables en un almacén o un archivo. La flecha ink sólida es la llamada create, y la flecha olive discontinua es una copia que haces fuera de sbx. Los pasos sólidos vienen de las capturas de la plantilla. La carga en otro host no está registrada y sigue el help text de sbx template load.
 ```
 
-In the cloud, `sbx --cloud template load FILE NAME` needs `--cpus` and `--memory-mib` that together name a billable shape {{help-sbx sbx template load}}. The shapes run from micro, 1 vCPU and 2048 MiB, to xl, 16 vCPU and 32768 MiB. `--capture-mode all` adds memory and a microVM checkpoint to the disk capture. Tier C was not recorded, so this manual shows no cloud listing, and [sbx --cloud](#s-sbx-cloud-run-move-and-ttl) cites the help text instead.
+En la nube, `sbx --cloud template load FILE NAME` necesita `--cpus` y `--memory-mib` que juntos nombran una forma facturable {{help-sbx sbx template load}}. Las formas van de micro, 1 vCPU y 2048 MiB, a xl, 16 vCPU y 32768 MiB. `--capture-mode all` agrega memoria y un checkpoint de la microVM a la captura de disco. El Tier C no se registró, así que este manual no muestra ningún listing de nube, y [sbx --cloud](#s-sbx-cloud-run-move-and-ttl) cita el help text en su lugar.
 
 ```takeaways
-- Stop the sandbox, then run `sbx template save SANDBOX TAG --output FILE`.
-- Start from a template with `--pull never -t TAG` and the agent the template was built for.
-- Keep secrets in `sbx secret set`, because a template copies every file in the container filesystem.
-- Load a tar with `sbx template load`, since the runtime store is separate from the host daemon.
+- Detén la sandbox y luego ejecuta `sbx template save SANDBOX TAG --output FILE`.
+- Arranca desde una plantilla con `--pull never -t TAG` y el agente para el que se construyó la plantilla.
+- Guarda los secretos en `sbx secret set`, porque una plantilla copia cada archivo del sistema de archivos del contenedor.
+- Carga un tar con `sbx template load`, ya que el almacén del runtime es separado del daemon del host.
 ```
 
 Sources: help-sbx sbx template, sbx template save, sbx template load, sbx template inspect, sbx template rm (research/sources/help-sbx.md); docs-sbx usage, Saving a sandbox as a template, Load a template, Template caching, Choose a template, platform.images.useDHI (research/sources/docs-sandboxes.md); conflict C32 (research/conflicts-register.md); capture/out/04-create.txt, 04-guest.txt, 07-template-save.txt, 07-template-ls.json, 07-template-ls.txt, 07-template-run.txt, 07-template-inspect.txt, 07-template-rm.txt, 07-template-tar-head.txt, 99-final-state.txt

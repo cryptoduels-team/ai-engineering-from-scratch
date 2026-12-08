@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes de que un host envíe jamás un tools/call, ¿qué ve exactamente el modelo sobre una tool?",
+      "options": [
+        "La implementación completa del lado del servidor de la tool, su código fuente y sus secretos guardados",
+        "La entrada completa de server.json del registro bajo la que la tool se publicó originalmente",
+        "El nombre, la descripción, el schema de entrada y cualquier annotations que el servidor enviara de la tool",
+        "Un identificador de sesión cacheado que el servidor asignó durante un handshake anterior"
+      ],
+      "correct": 2,
+      "explanation": "El modelo solo ve los campos de definición de tools/list: nombre, descripción, inputSchema y annotations cuando el servidor los envía; nunca ve la implementación del servidor, una entrada de registro ni una sesión, ya que 2026-07-28 no tiene ninguna de esas cosas."
+    },
+    {
+      "stage": "check",
+      "question": "Una llamada close_ticket en borrador apunta a una tool que no tiene ningún bloque annotations. ¿Qué debe hacer el host antes de que el cliente envíe nada?",
+      "options": [
+        "Esperar a una notificación list_changed antes de decidir si confirmar",
+        "Enviar la llamada de inmediato, ya que un bloque annotations ausente significa que la tool es segura",
+        "Rechazar la llamada por completo, ya que una tool sin annotations es inválida",
+        "Tratar la tool como destructiva por defecto y confirmar primero con un humano"
+      ],
+      "correct": 3,
+      "explanation": "readOnlyHint vale false por defecto y destructiveHint vale true por defecto, por lo que una tool enviada sin ningún bloque annotations es destructiva según los propios valores por defecto de la especificación, y el host debería confirmar con un humano antes de enviarla."
+    },
+    {
+      "stage": "check",
+      "question": "Un resultado de tools/call vuelve con isError true porque faltaba un argumento obligatorio. ¿Qué debe hacer el modelo a continuación?",
+      "options": [
+        "Leer la explicación en content y reintentar con argumentos corregidos y un id nuevo",
+        "Reenviar la llamada idéntica de nuevo, porque la mayoría de los fallos transitorios se resuelven solos",
+        "Esperar a que el servidor envíe un resultado input_required antes de volver a intentarlo",
+        "Detener toda la conversación, ya que isError true siempre significa que la llamada no puede reintentarse"
+      ],
+      "correct": 0,
+      "explanation": "Un error de ejecución de tool es un resultado normal con isError true y un content accionable que el modelo puede leer, y reintenta con argumentos corregidos usando un id nuevo, que es un mecanismo distinto del patrón input_required."
+    },
+    {
+      "stage": "check",
+      "question": "Una llamada open_ticket vuelve con resultType input_required. ¿Cómo debe diferir el reintento del cliente de la petición original?",
+      "options": [
+        "Debe omitir requestState por completo, ya que el servidor ya tiene ese contexto",
+        "Debe usar un id JSON-RPC nuevo y devolver requestState exactamente igual",
+        "Debe reutilizar el mismo id JSON-RPC para que el servidor pueda emparejar las dos llamadas",
+        "Debe enviar la petición por un stream subscriptions/listen recién abierto"
+      ],
+      "correct": 1,
+      "explanation": "Un reintento MRTR debe usar un id JSON-RPC nuevo y devolver requestState byte a byte cuando el servidor envió uno, por lo que reutilizar el id original o inventar un valor de estado distinto rompe el patrón que la especificación define."
+    },
+    {
+      "stage": "post",
+      "question": "El modelo prueba un nombre de tool que el servidor no expone y recibe un error JSON-RPC con código -32602. ¿Qué debe hacer el bucle a continuación?",
+      "options": [
+        "Convertir el error en un resultado isError true y reintentar con correcciones",
+        "Abrir un round trip input_required para preguntarle al usuario qué tool usar",
+        "Seguir adelante sin reenviar la llamada idéntica, ya que nada sobre la petición cambió",
+        "Reenviar exactamente el mismo tools/call de nuevo con los mismos argumentos"
+      ],
+      "correct": 2,
+      "explanation": "Un error de protocolo como una tool desconocida no le da al modelo nada que corregir, por lo que un bucle bien construido no reintenta la petición idéntica, a diferencia de un error de ejecución de tool, que sí invita a un reintento corregido con un id nuevo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué importa devolver tools/list en el mismo orden determinístico cada turno para un host que mantiene una conversación larga?",
+      "options": [
+        "Permite al host saltar el envío de metadatos de protocolo obligatorios en peticiones posteriores",
+        "Es obligatorio antes de que el cliente pueda abrir un stream subscriptions/listen",
+        "Permite al servidor saltar la validación de argumentos en cada llamada posterior que reciba",
+        "Mantiene estable el prefijo en cache y protege la propia cache de prompts del proveedor"
+      ],
+      "correct": 3,
+      "explanation": "La mayoría de los proveedores de modelo cachean el prefijo del prompt que contiene el arreglo de tools, por lo que un orden estable y determinístico permite al host reutilizar ese contexto entre turnos sin invalidar la cache del proveedor y pagar de nuevo por las definiciones."
+    }
+  ]
+}

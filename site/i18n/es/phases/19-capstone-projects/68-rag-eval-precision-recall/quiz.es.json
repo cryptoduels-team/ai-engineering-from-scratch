@@ -1,0 +1,78 @@
+{
+  "lesson": "68-rag-eval-precision-recall",
+  "title": "RAG Evaluation: Precision, Recall, MRR, nDCG, Faithfulness, Answer Relevance",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué recall@k suele ser la métrica principal de recuperación en RAG en producción?",
+      "options": [
+        "El recall ignora el ranking",
+        "El recall lo exige la especificación de OpenAPI",
+        "El recall es lo mismo que la precisión en RAG",
+        "La generación puede descartar fragmentos irrelevantes, pero no puede inventar una respuesta a partir de un fragmento que nunca vio, por lo que perder el fragmento correcto es el fallo más costoso"
+      ],
+      "correct": 3,
+      "explanation": "Un recuperador que pierde el fragmento correcto no puede repararse aguas abajo; los fragmentos sobrantes desperdician tokens, pero rara vez envenenan la respuesta."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué calcula MRR?",
+      "options": [
+        "El número de tokens de la respuesta",
+        "La media geométrica de la similitud coseno",
+        "El rango mediano del segundo documento relevante",
+        "El promedio de 1 / posición-del-primer-documento-relevante entre las consultas"
+      ],
+      "correct": 3,
+      "explanation": "MRR está dominado por la parte superior de la lista: el puesto 1 aporta 1.0, el puesto 2 aporta 0.5 y el puesto 10 aporta 0.1."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo conviene recurrir a nDCG en lugar de recall@k?",
+      "options": [
+        "Cuando el recuperador no devuelve puntuaciones",
+        "Cuando el corpus es pequeño",
+        "Nunca",
+        "Cuando las etiquetas doradas tienen relevancia gradual (por ejemplo, el doc A vale 3, el doc B vale 2 y el doc C vale 1) y las métricas binarias pierden información"
+      ],
+      "correct": 3,
+      "explanation": "nDCG usa ganancias graduales y un descuento por posición; el recall aplana todo a binario."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la diferencia entre fidelidad y relevancia de la respuesta?",
+      "options": [
+        "La fidelidad es una métrica de recuperación y la relevancia es una métrica del chunker",
+        "Son la misma métrica con dos nombres",
+        "La fidelidad mide la precisión; la relevancia mide el recall",
+        "La fidelidad pregunta '¿está la respuesta fundamentada en el contexto recuperado?'; la relevancia de la respuesta pregunta '¿la respuesta aborda la pregunta?'"
+      ],
+      "correct": 3,
+      "explanation": "Una respuesta fiel pero que se desvía del tema obtiene una puntuación alta en fidelidad y baja en relevancia; una respuesta relevante pero sin fundamento obtiene una puntuación alta en relevancia y baja en fidelidad."
+    },
+    {
+      "stage": "check",
+      "question": "Un pipeline muestra un recall@5 aceptable pero un MRR bajo. ¿Qué etapa deberías investigar primero?",
+      "options": [
+        "El generador",
+        "El chunker",
+        "El ingestor del corpus",
+        "El reranker, porque el chunk correcto está en el top-k pero no en la primera posición"
+      ],
+      "correct": 3,
+      "explanation": "Recall@5 significa que la respuesta gold está en el top-5; un MRR bajo significa que no está al principio de la lista. Eso es tarea de la etapa de reranking."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué riesgo en producción hace que un archivo qrels congelado resulte peligroso con el tiempo?",
+      "options": [
+        "La suite de evaluación consume espacio en disco",
+        "Los vectores de embeddings expiran",
+        "El retriever deja de funcionar a los seis meses",
+        "Los qrels envejecen: el corpus cambia y un documento que era la respuesta gold el trimestre pasado ya no es la respuesta correcta; las métricas se reportan con etiquetas desactualizadas"
+      ],
+      "correct": 3,
+      "explanation": "Programa una revisión trimestral de los qrels o tus métricas estarán midiendo lo equivocado a medida que el corpus evolucione."
+    }
+  ]
+}

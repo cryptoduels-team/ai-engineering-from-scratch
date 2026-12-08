@@ -1,0 +1,78 @@
+{
+  "lesson": "13-mcp-server-with-registry",
+  "title": "Capstone 13: Stateless MCP Server with Registry and Governance",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué este proyecto final usa tanto server.json como server/discover?",
+      "options": [
+        "server.json almacena sesiones, mientras que server/discover las elimina",
+        "El Registry requiere que ambos archivos contengan fechas de versión idénticas",
+        "Son dos nombres para el mismo manifiesto de herramientas",
+        "server.json publica los metadatos de instalación y de endpoint, mientras que server/discover informa las capacidades del protocolo en vivo"
+      ],
+      "correct": 3,
+      "explanation": "El registro en el Registry ayuda a los clientes a localizar y configurar un servidor. El RPC en vivo informa lo que admite el proceso en ejecución. Sus esquemas y sus dominios de versión son independientes, pero la identidad publicada debe usar el espacio de nombres autenticado y coincidir con el serverInfo en vivo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué reemplaza al handshake initialize en la revisión 2026-07-28 de MCP?",
+      "options": [
+        "Mcp-Session-Id más notifications/initialized",
+        "Cada solicitud lleva la versión del protocolo y las capacidades del cliente, y los clientes pueden llamar a server/discover, que es obligatorio",
+        "Una solicitud GET que abre un stream permanente del servidor",
+        "Una cookie de sesión enviada una vez por conexión TCP"
+      ],
+      "correct": 1,
+      "explanation": "El protocolo es sin estado. La versión y las capacidades son metadatos de la solicitud, mientras que server/discover permite descubrir la versión y las capacidades en vivo sin crear una sesión."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué comportamiento de tools/list favorece un descubrimiento seguro y eficiente?",
+      "options": [
+        "Una respuesta en cache para siempre y sin un scope",
+        "Un orden aleatorio de herramientas en cada réplica",
+        "Una lista local de la conexión creada durante initialize",
+        "Un orden determinista más ttlMs y un cacheScope público o privado correcto"
+      ],
+      "correct": 3,
+      "explanation": "El orden estable mejora la reproducibilidad y el prompt caching. ttlMs comunica la vigencia de los datos y cacheScope evita que los resultados específicos de un usuario se filtren a través de caches compartidas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué diseño de Streamable HTTP coincide con el transporte sin estado actual?",
+      "options": [
+        "Todos los clientes requieren enrutamiento sticky del balanceador de carga",
+        "POST crea una sesión, GET la reanuda y DELETE la cierra",
+        "Un stream GET independiente usa la retransmisión de Last-Event-ID",
+        "Cada mensaje JSON-RPC usa su propio POST, con JSON o SSE con alcance de solicitud para cada petición"
+      ],
+      "correct": 3,
+      "explanation": "El Streamable HTTP actual es solo POST para los mensajes de MCP y no tiene sesión de protocolo, stream GET independiente, DELETE de sesión ni reanudación con Last-Event-ID."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué debe validar un servidor en producción antes de que se ejecute un manejador de herramientas aprobado por la política?",
+      "options": [
+        "Solo que server.json liste la URL remota",
+        "Solo la anotación destructiveHint de la herramienta",
+        "Solo que una persona haya publicado un mensaje de aprobación",
+        "Los metadatos del protocolo más el emisor del token, la audiencia o el recurso, la expiración, el alcance y cualquier aprobación de acción exacta"
+      ],
+      "correct": 3,
+      "explanation": "Los metadatos de transporte, la validación del token y la política son puertas de control separadas. Las anotaciones y los metadatos de publicación no otorgan autoridad."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué evidencia respalda mejor la afirmación de que el servidor escala sin sesiones de protocolo?",
+      "options": [
+        "Una entrada remota de server.json",
+        "Una ejecución concurrente a nivel de protocolo (wire) entre dos réplicas intercambiables, sin dependencia de afinidad",
+        "Una prueba unitaria que construye un diccionario de respuesta",
+        "Un diagrama que muestra un balanceador de carga"
+      ],
+      "correct": 1,
+      "explanation": "Debe ejercerse el límite real de transporte y despliegue. Alternar solicitudes entre réplicas demuestra que la corrección no está oculta en un solo proceso ni en una sesión pegajosa (sticky session)."
+    }
+  ]
+}

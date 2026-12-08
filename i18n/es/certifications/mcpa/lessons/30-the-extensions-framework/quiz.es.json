@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un equipo quiere añadir una capacidad más allá de las primitivas centrales de MCP sin chocar con nadie más que hubiera tenido la misma idea. ¿Qué debe incluir su identificador de extensión?",
+      "options": [
+        "Un checksum calculado sobre el objeto de ajustes que lleva",
+        "Un sufijo numérico de versión colocado justo después del nombre",
+        "Un prefijo de vendor obligatorio antes de la barra y el nombre",
+        "Un guion bajo inicial que marca el campo como experimental"
+      ],
+      "correct": 2,
+      "explanation": "Los identificadores de extensión siguen vendor-prefix/extension-name y, a diferencia de una clave _meta ordinaria, el prefijo es obligatorio, de modo que vendors no relacionados y extensiones oficiales nunca chocan sobre el mismo nombre."
+    },
+    {
+      "stage": "check",
+      "question": "Bajo la revisión de 2026-07-28, ¿dónde declara un cliente qué extensiones quiere activas para una petición tools/call concreta?",
+      "options": [
+        "En las capacidades de la petición initialize, enviada una vez cuando se abre la conexión",
+        "En un encabezado Mcp-Extensions adjunto a ese mismo pedido HTTP",
+        "En una llamada separada de negociación de extensiones enviada justo antes",
+        "En el propio _meta de esa petición, bajo extensions de clientCapabilities"
+      ],
+      "correct": 3,
+      "explanation": "En 2026-07-28 no hay handshake initialize ni sesión; un cliente declara sus extensiones de nuevo en _meta en cada petición, bajo io.modelcontextprotocol/clientCapabilities.extensions."
+    },
+    {
+      "stage": "check",
+      "question": "Una petición de un cliente declara las extensiones A y B. Las capacidades del servidor listan las extensiones B y C. ¿Qué extensión está activa para esta llamada?",
+      "options": [
+        "Solo B, porque es la única que ambos lados nombraron",
+        "Ninguna de ellas, porque la activación necesita un paso de confirmación aparte",
+        "A, B y C, porque declarar cualquiera de ellas activa las tres",
+        "Solo A, porque el cliente es quien pide el comportamiento"
+      ],
+      "correct": 0,
+      "explanation": "Una extensión solo está activa cuando tanto las capacidades declaradas por el cliente como las propias capacidades del servidor nombran el mismo identificador, así que el conjunto negociado aquí es solo B."
+    },
+    {
+      "stage": "check",
+      "question": "Una tool no tiene comportamiento central con sentido y solo funciona con una extensión obligatoria concreta activa. Un cliente la llama sin esa extensión declarada. ¿Qué devuelve un servidor conforme?",
+      "options": [
+        "Un error JSON-RPC -32001, un código antiguo de fallo de tool",
+        "Un error JSON-RPC -32021, nombrando la extensión que aún necesita",
+        "Un error JSON-RPC -32601, porque el método en sí es desconocido",
+        "Un resultado normal con isError true y ningún otro detalle"
+      ],
+      "correct": 1,
+      "explanation": "Una petición que necesita una capacidad, incluida una extensión, que sus propios clientCapabilities no declararon se rechaza con MissingRequiredClientCapabilityError, -32021, nombrando lo que faltó en data.requiredCapabilities."
+    },
+    {
+      "stage": "post",
+      "question": "Antes de que los Core Maintainers revisen siquiera una nueva propuesta de extensión oficial, ¿qué debe existir ya?",
+      "options": [
+        "Una votación pública entre cada operario de servidor MCP registrado",
+        "Un año completo de tráfico en producción registrado contra el borrador",
+        "Una implementación de referencia funcional en un SDK oficial",
+        "Una matriz de soporte de cliente completada mostrando cada cliente importante"
+      ],
+      "correct": 2,
+      "explanation": "Un SEP de la pista de extensiones debe tener ya una implementación de referencia en un SDK oficial antes de que los Core Maintainers lo revisen, a diferencia de un SEP de la pista de estándares."
+    },
+    {
+      "stage": "post",
+      "question": "A los mantenedores de una extensión oficial les toca quitar un campo del que implementaciones existentes dependen. ¿Qué exige el marco que hagan?",
+      "options": [
+        "Pedir a cada vendor de cliente que actualice el mismo día",
+        "Esperar una ventana de deprecación de doce meses como una característica central",
+        "Publicar el cambio en silencio, porque las extensiones evolucionan sin revisión central",
+        "Lanzarlo bajo un identificador nuevo en vez del existente"
+      ],
+      "correct": 3,
+      "explanation": "Un cambio rompedor como quitar un campo debe lanzarse bajo un nuevo identificador de extensión, por ejemplo un sufijo v2 añadido, para que las implementaciones que siguen declarando el antiguo conserven el antiguo comportamiento sin modificar."
+    }
+  ]
+}

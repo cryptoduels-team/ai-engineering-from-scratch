@@ -1,50 +1,50 @@
-# Train an agent with tool calls and many turns
+# Entrena un agente con tool calls y muchos turns
 
-> An agent rollout has many turns and tool calls, and Miles runs them through a generate function that you choose by name.
+> Un rollout de agente tiene muchos turns y tool calls, y Miles los ejecuta a través de una generate function que eliges por nombre.
 
-A math rollout is one prompt and one answer. An agent rollout is a conversation: the model writes, calls a tool, reads the result, and writes again. Each turn adds tokens that the trainer must score exactly as the engine produced them.
+Un rollout matemático es un prompt y una respuesta. Un rollout de agente es una conversación: el modelo escribe, llama una herramienta, lee el resultado y escribe de nuevo. Cada turn agrega tokens que el entrenador debe puntuar exactamente como los produjo el motor.
 
-When you finish this section, you can pick a starting point for an agent recipe and know the settings that keep its turns consistent.
+Al terminar esta sección puedes elegir un punto de partida para una receta de agente y conocer las configuraciones que mantienen sus turns consistentes.
 
-We have not run an agent recipe on our GB10. This page comes from the Miles source and examples.
+No hemos ejecutado una receta de agente en nuestro GB10. Esta página viene del código fuente y los ejemplos de Miles.
 
-## Start from an example
+## Empieza desde un ejemplo
 
-Miles has agent recipes. Two of them are in the experimental folder. Pick the one closest to your task, and change its tools and data:
+Miles tiene recetas de agente. Dos de ellas están en la carpeta experimental. Elige la más cercana a tu tarea, y cambia sus herramientas y datos:
 
-| Example | What the agent does |
+| Ejemplo | Qué hace el agente |
 |---|---|
-| `retool_v2` | writes Python, runs it in a sandbox, and uses the output while it reasons |
-| `search-r1`, experimental | calls a search tool over several turns |
-| `swe-agent-harbor-docker` | works on code and terminal tasks inside local Docker sandboxes |
-| `tau-bench`, experimental | serves a simulated customer with tool calls |
+| `retool_v2` | escribe Python, lo ejecuta en un sandbox y usa la salida mientras razona |
+| `search-r1`, experimental | llama una herramienta de búsqueda en varios turns |
+| `swe-agent-harbor-docker` | trabaja en tareas de código y terminal dentro de sandboxes Docker locales |
+| `tau-bench`, experimental | atiende a un cliente simulado con tool calls |
 
-`retool_v2` also has a mode that runs on one GPU with `--fully-async --num-gpus-per-node 1`. That is the closest start for a single-GPU lab.
+`retool_v2` también tiene un modo que corre en una GPU con `--fully-async --num-gpus-per-node 1`. Ese es el inicio más cercano para un laboratorio de una GPU.
 
-## Choose the generate function
+## Elige la generate function
 
-The rollout of each sample comes from a generate function. Miles has three built in: one turn, many turns, and agentic tool calls. Name your own with `--custom-generate-function-path`, which takes a Python import path.
+El rollout de cada muestra viene de una generate function. Miles tiene tres integradas: un turn, muchos turns, y tool calls agénticas. Nombra la tuya con `--custom-generate-function-path`, que toma una ruta de importación de Python.
 
-A generate function receives one sample, its sampling settings, and the router address. It fills in the sample: the tokens, the log probabilities from the engine, and a loss mask. The loss mask marks the tokens that the model wrote, and only those tokens count in the loss. Tool output is context, not model output.
+Una generate function recibe una muestra, sus configuraciones de muestreo y la dirección del router. Llena la muestra: los tokens, las log probabilidades del motor y una loss mask. La loss mask marca los tokens que escribió el modelo, y solo esos tokens cuentan en la loss. La salida de las herramientas es contexto, no salida del modelo.
 
-## Keep the tokens of each turn exact
+## Mantén exactos los tokens de cada turn
 
-Between turns, an agent loop often turns tokens into text and back into tokens. That round trip can change the tokens, and then the trainer scores a sequence the engine never produced.
+Entre turns, un loop de agente a menudo convierte tokens en texto y de vuelta en tokens. Ese ida y vuelta puede cambiar los tokens, y entonces el entrenador puntúa una secuencia que el motor nunca produjo.
 
-Miles avoids that with a session server that passes tokens in and tokens out for every turn. With `--use-session-server`, the router also keeps all turns of one conversation on the same engine. So each turn reuses the cache of the turns before it.
+Miles lo evita con un session server que pasa tokens hacia dentro y tokens hacia fuera en cada turn. Con `--use-session-server`, el router también mantiene todos los turns de una conversación en el mismo motor. Así cada turn reusa la cache de los turns anteriores.
 
-Partial rollout from [section 4.2](#s-handle-long-responses) does not work with these recipes. The session server and the multi-turn and agent generate functions refuse it.
+El partial rollout de [la sección 4.2](#s-handle-long-responses) no funciona con estas recetas. El session server y las generate functions de multi-turn y de agente lo rechazan.
 
-## What to watch
+## Qué vigilar
 
-- The share of tokens that the model wrote against the share that tools wrote. A recipe where tools write most of the tokens teaches the model little per step.
-- The gap between the trainer and the engine, as in [section 5.2](#s-check-the-first-step). A gap far above your single-turn range points to a token mismatch between turns.
-- The step time. Tools add wall-clock time that the GPU spends waiting.
+- La porción de tokens que escribió el modelo contra la porción que escribieron las herramientas. Una receta donde las herramientas escriben la mayoría de los tokens enseña poco al modelo por paso.
+- La brecha entre el entrenador y el motor, como en [la sección 5.2](#s-check-the-first-step). Una brecha muy por encima de tu rango de un turn señala un desajuste de tokens entre turns.
+- El tiempo de paso. Las herramientas agregan tiempo de reloj real que la GPU pasa esperando.
 
 ```takeaways
-- Start an agent recipe from the Miles example closest to your task.
-- Mask tool output so that only the tokens the model wrote count in the loss.
-- Use the session server so that each turn keeps its exact tokens and its cache.
+- Empieza una receta de agente desde el ejemplo de Miles más cercano a tu tarea.
+- Deja fuera de la loss la salida de las herramientas, para que solo cuenten los tokens que escribió el modelo.
+- Usa el session server para que cada turn conserve sus tokens exactos y su cache.
 ```
 
 Sources: Miles examples (retool_v2, search-r1, swe-agent-harbor-docker, tau-bench), generate hub, session server, and router arguments at main 08752a12; Miles fully async documentation.

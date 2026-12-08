@@ -16,15 +16,15 @@ related: [evaluation/pass-at-k-reading]
 updated: 2026-11-03
 ---
 
-Two harnesses in the repository compute pass at k. The first takes the empirical pass rate p and returns `1 - (1 - p) ** k`. The second takes the sample count n, the pass count c and k, and returns `1 - C(n - c, k) / C(n, k)`. Read both. When do they agree, when do they differ, and which one goes in the report?
+Dos harnesses en el repositorio computan pass at k. El primero toma la tasa de pase empírica p y retorna `1 - (1 - p) ** k`. El segundo toma el conteo de muestras n, el conteo de pases c y k, y retorna `1 - C(n - c, k) / C(n, k)`. Lee ambos. ¿Cuándo coinciden, cuándo difieren, y cuál va en el reporte?
 
-## Short answer
+## Respuesta corta
 
-The first formula treats every draw as independent with success probability p and is a plug in estimate. The second counts the exact chance that k samples drawn from the n you ran contain at least one pass, and it is the unbiased estimator that code generation benchmarks use. They agree only as n grows large; for the samples you ran, the plug in is lower and noisier, and it extrapolates when k exceeds n. Report the unbiased one with the raw counts next to it.
+La primera fórmula trata cada sorteo como independiente con probabilidad de éxito p, y es un estimador plug in. La segunda cuenta la probabilidad exacta de que k muestras extraídas de las n que corriste contengan al menos un pase, y es el estimador insesgado que usan los benchmarks de generación de código. Coinciden solo a medida que n crece grande; para las muestras que corriste, el plug in es más bajo y más ruidoso, y extrapola cuando k excede n. Reporta el insesgado con los conteos crudos al lado.
 
-## Full answer
+## Respuesta completa
 
-### Reading the first function
+### Leyendo la primera función
 
 ```python
 def pass_at_k(empirical_pass_rate, k):
@@ -34,9 +34,9 @@ def pass_at_k(empirical_pass_rate, k):
     return 1 - (1 - p) ** k
 ```
 
-It clamps p and assumes independent draws. It accepts any k, including a k larger than the number of samples the harness ran, so it can print a pass at ten from five samples.
+Acota p y asume sorteos independientes. Acepta cualquier k, incluyendo un k mayor que el número de muestras que corrió el harness, así que puede imprimir un pass at ten desde cinco muestras.
 
-### Reading the second function
+### Leyendo la segunda función
 
 ```python
 def pass_at_k(n, c, k):
@@ -50,29 +50,29 @@ def pass_at_k(n, c, k):
     return 1 - math.exp(log_prob)
 ```
 
-It refuses to extrapolate: for k above n it returns whether any sample passed, which is a different quantity and should be labeled as such. When fewer than k samples failed, every k subset holds a pass, so it returns one. Otherwise it multiplies the chance that each of k draws without replacement is a failure, in log space to avoid large binomial coefficients. The estimator layer averages this value over tasks.
+Se niega a extrapolar: para k por encima de n retorna si alguna muestra pasó, que es una cantidad distinta y debería etiquetarse como tal. Cuando fallaron menos de k muestras, todo subconjunto de k sostiene un pase, así que retorna uno. De lo contrario multiplica la probabilidad de que cada uno de k sorteos sin reemplazo sea una falla, en espacio log para evitar coeficientes binomiales grandes. La capa de estimador promedia este valor sobre las tareas.
 
-### Where they differ
+### Dónde difieren
 
-Take k equal to n. The second says one whenever a single sample passed. The first says less than one, because it imagines drawing with replacement. In general, drawing without replacement makes all k failures less likely, so the exact value is at or above the plug in for the same n and c. The plug in is also a biased estimate with high variance at small n.
+Toma k igual a n. La segunda dice uno siempre que una sola muestra haya pasado. La primera dice menos de uno, porque imagina un sorteo con reemplazo. En general, el sorteo sin reemplazo hace menos probables las k fallas, así que el valor exacto está en o por encima del plug in para los mismos n y c. El plug in también es un estimador sesgado con alta varianza en n pequeño.
 
-### What to report
+### Qué reportar
 
-Run n samples per task with n at least k, as in the capstone's example of ten samples and pass at five. Report pass at one as c over n, pass at k from the unbiased function, and the raw counts. Never print a pass at k for a k you did not sample.
+Corre n muestras por tarea con n al menos k, como en el ejemplo del capstone de diez muestras y pass at five. Reporta pass at one como c sobre n, pass at k desde la función insesgada, y los conteos crudos. Nunca imprimas un pass at k para un k que no muestreaste.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** In the second function, why return one when n minus c is smaller than k? Expected: you cannot pick k failing samples from fewer than k failures, so every k subset contains a pass.
-- **Level 3:** Why compute the product in log space? Expected: binomial coefficients overflow for moderate n; the log of the ratio is a short sum of logs.
-- **Level 4:** A team ran five samples per task and reports pass at ten. What is wrong? Expected: k exceeds n, so nothing was measured; the second function falls back to whether any sample passed and the first extrapolates.
-- **Level 4:** Do the two functions agree on pass at one? Expected: yes; both reduce to c over n when k is one.
+- **Nivel 3:** En la segunda función, ¿por qué retorna uno cuando n menos c es menor que k? Expected: no puedes elegir k muestras fallidas de menos de k fallas, así que todo subconjunto de k contiene un pase.
+- **Nivel 3:** ¿Por qué computas el producto en espacio log? Expected: los coeficientes binomiales desbordan para n moderado; el log de la razón es una suma corta de logs.
+- **Nivel 4:** Un equipo corrió cinco muestras por tarea y reporta pass at ten. ¿Qué está mal? Expected: k excede n, así que nada fue medido; la segunda función cae a si alguna muestra pasó y la primera extrapola.
+- **Nivel 4:** ¿Coinciden las dos funciones en pass at one? Expected: sí; ambas se reducen a c sobre n cuando k es uno.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "They are the same formula." They agree only as n grows; for the samples you ran, the plug in is lower and noisier.
-- "Pass at k is the probability the agent is right." It is the chance that a set of k samples contains at least one pass; without a selector the user still gets one sample.
-- "More samples per task raise pass at one." They make the estimate more precise; the value is the per sample pass rate.
+- "Son la misma fórmula." Coinciden solo a medida que n crece; para las muestras que corriste, el plug in es más bajo y más ruidoso.
+- "Pass at k es la probabilidad de que el agent acierte." Es la probabilidad de que un conjunto de k muestras contenga al menos un pase; sin un selector el usuario aún recibe una muestra.
+- "Más muestras por tarea suben pass at one." Hacen la estimación más precisa; el valor es la tasa de pase por muestra.
 
-## Taught in
+## Enseñado en
 
-The [eval harness capstone](../../../phases/19-capstone-projects/27-eval-harness-fixture-tasks/) uses the independence formula, and the [code exec metric capstone](../../../phases/19-capstone-projects/72-code-exec-metric/) gives the unbiased estimator and its edge cases.
+El [capstone del eval harness](../../../phases/19-capstone-projects/27-eval-harness-fixture-tasks/) usa la fórmula de independencia, y el [capstone de la métrica code exec](../../../phases/19-capstone-projects/72-code-exec-metric/) da el estimador insesgado y sus edge cases.

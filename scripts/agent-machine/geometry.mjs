@@ -137,7 +137,7 @@ function basePlate() {
   const label = { x: 68, y: PLATE.y + PLATE.d - 26, w: 40, d: 15, r: 1.4 };
   out.push(S(k.slabOf(label, 0, 0.8, P, 4), { tone: "lo" }));
   out.push(Ln(k.planOutline(k.insetPlan(label, 1.6), 0.8, P, 4), { tone: "faint" }));
-  out.push(faceText("top", [label.x + 4, label.y + 6.6, 0.8], "AGENT RUNTIME", 3.2, "mid"));
+  out.push(faceText("top", [label.x + 4, label.y + 6.6, 0.8], "RUNTIME DEL AGENTE", 3.2, "mid"));
   out.push(Ln(k.lineOnTop([label.x + 4, label.y + 9.6], [label.x + 28, label.y + 9.6], 0.8, P), { tone: "lo", free: true }));
   out.push(Ln(k.lineOnTop([label.x + 4, label.y + 11.8], [label.x + 20, label.y + 11.8], 0.8, P), { tone: "lo", free: true }));
   out.push(screws([[label.x + 2, label.y + 2, 0.8], [label.x + label.w - 2, label.y + label.d - 2, 0.8]], 0.4));

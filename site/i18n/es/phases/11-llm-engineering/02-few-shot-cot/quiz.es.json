@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Cuál es la diferencia clave entre el prompting zero-shot y el few-shot?",
+      "options": [
+        "El zero-shot da solo la instrucción; el few-shot incluye demostraciones de ejemplo con entrada y salida antes de la consulta real",
+        "El zero-shot no usa un system prompt",
+        "El few-shot usa un modelo diferente",
+        "El zero-shot es más rápido"
+      ],
+      "correct": 0,
+      "explanation": "El prompting few-shot incluye ejemplos resueltos (demostraciones) que le muestran al modelo el patrón esperado. Es como mostrarle a alguien cómo llenar un formulario antes de pedirle que llene el suyo.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué hace el prompting 'Chain of Thought'?",
+      "options": [
+        "Le indica al modelo que muestre los pasos intermedios de su razonamiento antes de dar la respuesta final, lo que mejora la precisión en problemas de varios pasos",
+        "Genera respuestas más largas",
+        "Encadena varias llamadas a la API",
+        "Conecta varios modelos en secuencia"
+      ],
+      "correct": 0,
+      "explanation": "El prompting CoT (por ejemplo, 'Let's think step by step') le da al modelo una 'hoja de borrador' para resolver problemas. En los problemas de matemáticas de GSM8K, esto por sí solo mejoró la precisión de GPT-4o del 78% al 91%.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿En qué se diferencia Tree-of-Thought de Chain-of-Thought?",
+      "options": [
+        "Explora varias rutas de razonamiento en paralelo y evalúa cuál conduce a la mejor respuesta",
+        "Usa una estructura de datos de árbol para el almacenamiento",
+        "Usa un modelo diferente",
+        "Es solo una cadena de pensamiento más larga"
+      ],
+      "correct": 0,
+      "explanation": "CoT sigue una única ruta de razonamiento. Tree-of-Thought genera varias rutas candidatas, las evalúa (posiblemente con el propio LLM) y elige la mejor. Esto ayuda en problemas donde la primera ruta de razonamiento podría ser incorrecta.",
+      "stage": "post"
+    },
+    {
+      "question": "Al seleccionar ejemplos few-shot, ¿qué es lo que más importa?",
+      "options": [
+        "Usar los ejemplos más cortos",
+        "Elegir ejemplos diversos que cubran diferentes casos y muestren el formato exacto y el patrón de razonamiento que quieres",
+        "Usar tantos ejemplos como sea posible",
+        "Usar ejemplos del conjunto de prueba"
+      ],
+      "correct": 1,
+      "explanation": "La calidad de los ejemplos pesa más que la cantidad. De 3 a 5 ejemplos diversos y bien formateados que cubran distintos casos límite le enseñan el patrón al modelo mejor que 20 ejemplos repetitivos que desperdician tokens de la ventana de contexto.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Por qué el prompting con CoT mejora la precisión si el modelo tiene el mismo conocimiento con o sin él?",
+      "options": [
+        "Usa más cómputo",
+        "Activa capacidades ocultas del modelo",
+        "Cambia los pesos del modelo",
+        "Generar tokens intermedios crea un contexto efectivo más amplio para la respuesta final, lo que permite que el modelo se condicione sobre su propio razonamiento"
+      ],
+      "correct": 3,
+      "explanation": "Sin CoT, el modelo debe saltar directamente a la respuesta en un solo token. Con CoT, cada paso intermedio es un token sobre el cual el modelo se condiciona para el siguiente paso. El modelo esencialmente 'piensa en voz alta', construyendo gradualmente hasta llegar a la respuesta.",
+      "stage": "post"
+    }
+  ]
+}

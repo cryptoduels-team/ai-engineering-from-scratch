@@ -1,43 +1,43 @@
-A decision tree grows by splitting a node into two children. At each node it tries every feature and every threshold. It keeps the split that gives the purest children. Gini impurity measures how mixed the labels in a node are. This search is the core of every tree, random forest and gradient boosted tree.
+Un árbol de decisión crece dividiendo un nodo en dos hijos. En cada nodo prueba cada atributo y cada umbral. Conserva la división que da los hijos más puros. La impureza de Gini mide cuán mezcladas están las etiquetas en un nodo. Esta búsqueda es el núcleo de todo árbol, bosque aleatorio y gradient boosted tree.
 
-## Task
+## Tarea
 
-Write four functions.
+Escribe cuatro funciones.
 
-1. `gini_impurity(labels)` returns $G = 1 - \sum_c p_c^2$, where $p_c$ is the fraction of the labels in class $c$. An empty set has $G = 0.0$.
-2. `split_impurity(x, y, threshold)` returns the weighted impurity of the split of one feature. The left child has the examples with $x \le$ `threshold`. The right child has the examples with $x >$ `threshold`. The value is $\frac{n_L}{n} G(y_L) + \frac{n_R}{n} G(y_R)$.
-3. `best_threshold(x, y)` returns `(threshold, impurity)` for the best threshold of one feature.
-4. `best_split(X, y)` returns `(feature, threshold, impurity)` for the best split over all the features.
+1. `gini_impurity(labels)` devuelve $G = 1 - \sum_c p_c^2$, donde $p_c$ es la fracción de etiquetas de la clase $c$. Un conjunto vacío tiene $G = 0.0$.
+2. `split_impurity(x, y, threshold)` devuelve la impureza ponderada de la división de un atributo. El hijo izquierdo tiene los ejemplos con $x \le$ `threshold`. El hijo derecho tiene los ejemplos con $x >$ `threshold`. El valor es $\frac{n_L}{n} G(y_L) + \frac{n_R}{n} G(y_R)$.
+3. `best_threshold(x, y)` devuelve `(threshold, impurity)` para el mejor umbral de un atributo.
+4. `best_split(X, y)` devuelve `(feature, threshold, impurity)` para la mejor división sobre todos los atributos.
 
-Use these rules.
+Usa estas reglas.
 
-- Candidates: sort the unique values of the feature. Each candidate threshold is the midpoint of two neighbors, $(v_i + v_{i+1}) / 2$.
-- The best split has the lowest weighted impurity.
-- Tie rule: test the thresholds from low to high and the features from index 0 up. A candidate replaces the current best only when its impurity is lower by more than `1e-12`. So in a tie, the lower threshold and the lower feature index win.
-- A feature with only one unique value has no candidate. `best_threshold` returns `None` for it, and `best_split` skips it.
-- When no feature has a candidate, `best_split` returns `None`.
+- Candidatos: ordena los valores únicos del atributo. Cada umbral candidato es el punto medio de dos vecinos, $(v_i + v_{i+1}) / 2$.
+- La mejor división tiene la impureza ponderada más baja.
+- Regla de desempate: prueba los umbrales de menor a mayor y los atributos desde el índice 0 hacia arriba. Un candidato reemplaza al mejor actual solo cuando su impureza es menor por más de `1e-12`. Así, en un empate, ganan el umbral menor y el índice de atributo menor.
+- Un atributo con un solo valor único no tiene candidatos. `best_threshold` devuelve `None` para él, y `best_split` lo salta.
+- Cuando ningún atributo tiene candidatos, `best_split` devuelve `None`.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `labels`, `y` | int array | `(n,)` | the class of each example, any integers |
-| `x` | float array | `(n,)` | the values of one feature |
-| `threshold` | float | scalar | the split point |
-| `X` | float array | `(n, d)` | one example in each row, one feature in each column |
+| `labels`, `y` | array int | `(n,)` | la clase de cada ejemplo, enteros cualesquiera |
+| `x` | array float | `(n,)` | los valores de un atributo |
+| `threshold` | float | escalar | el punto de división |
+| `X` | array float | `(n, d)` | un ejemplo en cada fila, un atributo en cada columna |
 
-- `gini_impurity` and `split_impurity` return a Python `float`.
-- `best_threshold` returns a tuple of two floats, or `None`.
-- `best_split` returns a tuple of an `int` and two floats, or `None`.
+- `gini_impurity` y `split_impurity` devuelven un `float` de Python.
+- `best_threshold` devuelve una tupla de dos floats, o `None`.
+- `best_split` devuelve una tupla de un `int` y dos floats, o `None`.
 
-## Constraints
+## Restricciones
 
-- `1 <= n <= 200` and `1 <= d <= 20`.
-- Features can have repeated values.
-- Do not change the input arrays.
-- Use numpy only.
+- `1 <= n <= 200` y `1 <= d <= 20`.
+- Los atributos pueden tener valores repetidos.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 gini_impurity(np.array([0, 0, 1, 1, 1, 2]))
@@ -59,7 +59,7 @@ best_threshold(x, y)
 (2.5, 0.25)
 ```
 
-The thresholds 2.5 and 4.5 both give 0.25. The tie rule keeps 2.5.
+Los umbrales 2.5 y 4.5 dan ambos 0.25. La regla de desempate conserva 2.5.
 
 ```python
 X = np.array([[1.0, 1.0], [2.0, 2.0], [3.0, 9.0], [4.0, 3.0], [5.0, 8.0], [6.0, 7.0]])

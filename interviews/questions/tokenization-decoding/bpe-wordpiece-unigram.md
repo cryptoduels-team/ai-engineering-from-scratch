@@ -16,15 +16,15 @@ related: [tokenization-decoding/bpe-training-loop]
 updated: 2026-11-03
 ---
 
-Three subword algorithms dominate: byte-pair encoding, WordPiece and Unigram. Contrast how each builds its vocabulary, tell me which one can give two different segmentations of the same word on purpose, and name the libraries you would reach for.
+Tres algoritmos de subword dominan: byte-pair encoding, WordPiece y Unigram. Contrasta cómo cada uno construye su vocabulario, dime cuál puede dar dos segmentaciones distintas de la misma palabra a propósito, y nombra las libraries a las que recurrirías.
 
-## Short answer
+## Respuesta corta
 
-Byte-pair encoding merges the most frequent adjacent pair, bottom up. WordPiece also merges bottom up but scores a pair by the count of the merged piece over the product of the counts of its parts, so it prefers pairs that co-occur more than chance, and it marks continuation pieces with a double-hash prefix. Unigram works top down: it starts from a large candidate set, assigns each piece a probability, and prunes the pieces whose removal hurts the corpus likelihood least, which is why it can also sample alternative segmentations for regularization.
+Byte-pair encoding fusiona el par adyacente más frecuente, de abajo hacia arriba. WordPiece también fusiona de abajo hacia arriba pero puntúa un par por el conteo de la pieza fusionada sobre el producto de los conteos de sus partes, así que prefiere pares que co-ocurren más que por azar, y marca las piezas de continuación con un prefijo de doble almohadilla. Unigram trabaja de arriba hacia abajo: parte de un conjunto candidato grande, asigna a cada pieza una probabilidad, y poda las piezas cuya remoción daña menos la verosimilitud del corpus, que es por lo que también puede muestrear segmentaciones alternativas para regularización.
 
-## Full answer
+## Respuesta completa
 
-### The criteria side by side
+### Los criterios lado a lado
 
 ```text
 BPE merge criterion:        count(A, B)
@@ -32,41 +32,41 @@ WordPiece merge criterion:  count(AB) / (count(A) * count(B))
 Unigram:                    prune the piece whose removal least lowers the corpus log-likelihood
 ```
 
-The first asks which pair appears most. The second asks which pair appears together more often than you would expect from its parts. The third asks which pieces the corpus can best do without.
+El primero pregunta qué par aparece más. El segundo pregunta qué par aparece junto más de lo que esperarías de sus partes. El tercero pregunta qué piezas el corpus puede hacer mejor sin.
 
-### Who uses what
+### Quién usa qué
 
-| Algorithm | Direction | Marker | Used by |
+| Algoritmo | Dirección | Marcador | Usado por |
 |---|---|---|---|
-| Byte-pair encoding | merge up | leading space kept on word-initial pieces | most decoder families, with vocabularies of 50,257, 128,256 and more |
-| WordPiece | merge up by likelihood ratio | `##` for continuation pieces | the classic encoder with 30,522 tokens |
-| Unigram | prune down | `▁` for a space when trained without pre-tokenization | an encoder-decoder family with 32,000 tokens |
+| Byte-pair encoding | merge hacia arriba | espacio inicial conservado en piezas iniciales de palabra | la mayoría de las familias decoder, con vocabularios de 50,257, 128,256 y más |
+| WordPiece | merge hacia arriba por razón de verosimilitud | `##` para piezas de continuación | el encoder clásico con 30,522 tokens |
+| Unigram | poda hacia abajo | `▁` para un espacio cuando se entrena sin pre-tokenización | una familia encoder-decoder con 32,000 tokens |
 
-### Sampling segmentations
+### Muestrear segmentaciones
 
-A Unigram model is probabilistic at inference. It can return the most likely segmentation or sample another one, which gives subword regularization during training: the same word arrives in several forms and the model learns pieces more robustly. The merge-based algorithms are deterministic.
+Un modelo Unigram es probabilístico en inferencia. Puede devolver la segmentación más probable o muestrear otra, lo cual da regularización de subwords durante el entrenamiento: la misma palabra llega en varias formas y el modelo aprende las piezas con más robustez. Los algoritmos basados en merge son deterministas.
 
 ### Libraries
 
-One library trains vocabularies for either the merge or the prune algorithm directly on raw text, encoding the space as a visible symbol and needing no pre-tokenization, which is why it is the default for multilingual work. A second, Rust-backed encoder is fast and matches the vocabularies of a widely used API family, but it only encodes. A third library trains and serves both algorithms in one place.
+Una library entrena vocabularios para el algoritmo de merge o de poda directamente sobre texto crudo, codificando el espacio como un símbolo visible y sin necesitar pre-tokenización, que es por lo que es el default para trabajo multilingüe. Una segunda, encoder respaldado por Rust, es rápida y matchea los vocabularios de una familia amplia de APIs usada, pero solo codifica. Una tercera library entrena y sirve ambos algoritmos en un solo lugar.
 
-### Picking
+### Elegir
 
-Training a monolingual model: byte-pair encoding. Training multilingual: Unigram with a character coverage near 0.9995. Serving against an existing API vocabulary: the encoder-only library. Edge inference with a small model: Unigram with a smaller vocabulary.
+Entrenar un modelo monolingüe: byte-pair encoding. Entrenar multilingüe: Unigram con una cobertura de caracteres cerca de 0.9995. Servir contra un vocabulario de API existente: la library de solo encoding. Inferencia en el edge con un modelo pequeño: Unigram con un vocabulario más pequeño.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** What is subword regularization? Expected: training on sampled segmentations from a Unigram model so the same word appears in several forms.
-- **Level 2:** What does the visible-space symbol buy? Expected: the space becomes an ordinary symbol, so the tokenizer needs no pre-tokenization and works for scripts without spaces.
-- **Level 3:** Which algorithm and setting for a multilingual vocabulary? Expected: Unigram trained on raw text with character coverage near 0.9995, so rare scripts are kept rather than mapped to unknown.
-- **Level 3:** Why can an encode-only library not train your tokenizer? Expected: it ships pre-built vocabularies and a fast encoder; the training step lives in the other two libraries.
+- **Nivel 2:** ¿Qué es la regularización de subwords? Esperado: entrenar con segmentaciones muestreadas de un modelo Unigram para que la misma palabra aparezca en varias formas.
+- **Nivel 2:** ¿Qué compra el símbolo de espacio visible? Esperado: el espacio se vuelve un símbolo ordinario, así que el tokenizer no necesita pre-tokenización y funciona para escrituras sin espacios.
+- **Nivel 3:** ¿Qué algoritmo y setting para un vocabulario multilingüe? Esperado: Unigram entrenado sobre texto crudo con cobertura de caracteres cerca de 0.9995, para que las escrituras raras se conserven en vez de mapearse a desconocido.
+- **Nivel 3:** ¿Por qué una library de solo encoding no puede entrenar tu tokenizer? Esperado: trae vocabularios pre-construidos y un encoder rápido; el paso de entrenamiento vive en las otras dos libraries.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "WordPiece and byte-pair encoding give the same vocabulary on the same corpus." The criteria differ, so the merges differ; the likelihood ratio favors surprising pairs over merely frequent ones.
-- "Unigram is deterministic like the merge algorithms." It is probabilistic and can sample segmentations on purpose.
-- "The library that encodes the space as a symbol is itself an algorithm." It is a library that trains either the merge or the prune algorithm on raw text.
+- "WordPiece y byte-pair encoding dan el mismo vocabulario con el mismo corpus." Los criterios difieren, así que los merges difieren; la razón de verosimilitud favorece pares sorprendentes sobre los meramente frecuentes.
+- "Unigram es determinista como los algoritmos de merge." Es probabilístico y puede muestrear segmentaciones a propósito.
+- "La library que codifica el espacio como un símbolo es en sí misma un algoritmo." Es una library que entrena el algoritmo de merge o de poda sobre texto crudo.
 
-## Taught in
+## Enseñado en
 
-The [subword tokenization lesson](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) contrasts the three algorithms and the libraries, and the [tokenizers lesson](../../../phases/10-llms-from-scratch/01-tokenizers/) gives the merge criteria and the vocabulary sizes.
+La [lección de tokenización de subword](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) contrasta los tres algoritmos y las libraries, y la [lección de tokenizers](../../../phases/10-llms-from-scratch/01-tokenizers/) da los criterios de merge y los tamaños de vocabulario.

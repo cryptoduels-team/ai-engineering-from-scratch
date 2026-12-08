@@ -1,0 +1,78 @@
+{
+  "lesson": "25-consent-and-least-privilege",
+  "title": "Consentimiento y mínimo privilegio",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Una llamada a una tool destructiva necesita que una persona la apruebe antes de que el servidor la ejecute. ¿Cómo pide esa aprobación el servidor en MCP 2026-07-28?",
+      "options": [
+        "Envía una petición nueva iniciada por el servidor directamente al cliente por la conexión aún abierta, sin demora",
+        "Devuelve un resultado input_required que lleva una petición elicitation/create, y el cliente reintenta con una respuesta",
+        "Rechaza la llamada con un error JSON-RPC hasta que una persona ejecute un paso de aprobación separado",
+        "Abre un Mcp-Session-Id nuevo y exclusivo para esta aprobación y simplemente espera en esa sesión"
+      ],
+      "correct": 1,
+      "explanation": "Los servidores nunca empujan peticiones al cliente; una tools/call que necesita aprobación humana devuelve resultType input_required con un inputRequest elicitation/create, y el cliente responde reintentando con inputResponses y un id nuevo."
+    },
+    {
+      "stage": "check",
+      "question": "Un cliente pide por primera vez un access token para un servidor MCP, y el challenge de 401 no llevaba ningún parámetro scope. ¿Qué scopes debería pedir el cliente?",
+      "options": [
+        "Un único scope administrativo que alguna persona operadora elija en nombre del cliente, completamente a mano",
+        "Ningún scope, dejando que el servidor asigne un conjunto funcional por defecto cuando la persona inicie sesión",
+        "Solo los scopes que nombró el challenge WWW-Authenticate, o todos los scopes_supported si el challenge omitió ese campo",
+        "Todos los scopes que el authorization server haya emitido alguna vez a cualquier cliente, solo para ahorrarse una ida y vuelta"
+      ],
+      "correct": 2,
+      "explanation": "La estrategia de selección de scope es usar el scope del challenge WWW-Authenticate cuando está presente y volver a scopes_supported como conjunto inicial mínimo cuando el challenge lo omite."
+    },
+    {
+      "stage": "check",
+      "question": "Un cliente ya tiene un token acotado a files:read. Una llamada a una tool recibe HTTP 403 con error insufficient_scope y scope files:write. ¿Qué debe pedir el cliente a continuación?",
+      "options": [
+        "Solo files:write, descartando files:read, porque el servidor solo pidió esta vez el scope nuevo",
+        "Todos los scopes que el servidor haya definido alguna vez, para que ninguna llamada futura vuelva a disparar un 403",
+        "El scope que la llamada a la tool anterior en esta misma sesión estuviera usando ya en su lugar",
+        "La unión de files:read y files:write, para no perder la concesión anterior durante la re-autorización"
+      ],
+      "correct": 3,
+      "explanation": "La autorización de paso superior calcula la unión de los scopes concedidos antes y los scopes del challenge actual, así que un challenge de scope por operación nunca descarta en silencio permisos que el cliente ya tenía."
+    },
+    {
+      "stage": "check",
+      "question": "Una persona aprueba la tool delete_file en un servidor. ¿Qué cubre esa única aprobación?",
+      "options": [
+        "Solo delete_file en sí; otra tool diferente en ese mismo servidor sigue necesitando su aprobación propia",
+        "Lo que la anotación destructiveHint de la tool afirma ahora mismo que es seguro, aunque ese valor cambie",
+        "Todas las tools de ese servidor, porque la persona ya confía en el servidor en su conjunto",
+        "Todas las llamadas futuras a delete_file más cualquier otra tool cuyo nombre también empiece por delete"
+      ],
+      "correct": 0,
+      "explanation": "El consentimiento está acotado a la tool exacta por nombre para la que se concedió, nunca a un servidor, un patrón de nombre o una categoría, así que una segunda tool sensible siempre necesita su propia aprobación explícita."
+    },
+    {
+      "stage": "post",
+      "question": "El resultado tools/call de un servidor vuelve con resultType input_required. ¿Cómo debe tener forma el siguiente intento del cliente a esa misma llamada?",
+      "options": [
+        "Debe reutilizar el id de la petición original para que el servidor pueda emparejar ambos intentos, siempre",
+        "Debe usar un id de petición nuevo, incluir inputResponses y devolver requestState eco byte a byte tal como lo recibió",
+        "Debe esperar a que el servidor empuje una petición de seguimiento en vez de reintentar por su cuenta",
+        "Debe abrir una conexión nueva al servidor para que el reintento parta de una sesión limpia"
+      ],
+      "correct": 1,
+      "explanation": "Un reintento multi-ida-y-vuelta siempre lleva un id JSON-RPC nuevo, reúne las respuestas en inputResponses bajo las mismas claves que usó el servidor y devuelve requestState eco byte a byte si el servidor envió uno."
+    },
+    {
+      "stage": "post",
+      "question": "El token de un llamador solo lleva payments:read. El servidor también expone una tool send_payment acotada a payments:write. ¿Qué debe devolver tools/list a este llamador?",
+      "options": [
+        "Un resultado de error, porque un cliente nunca debería llamar a tools/list sin tener todos los scopes que define el servidor",
+        "La lista completa de tools, pero con send_payment marcada isError para que el modelo aprenda a no llamarla",
+        "Una lista de tools que omite send_payment, porque el resultado puede variar según la autorización de la petición",
+        "La lista completa de tools incluida send_payment, porque tools/list nunca debe variar entre llamadores distintos"
+      ],
+      "correct": 2,
+      "explanation": "El privilegio mínimo también aplica a los resultados de lista: tools/list no debe cambiar como efecto secundario de peticiones no relacionadas, pero sí puede variar según la autorización presentada, así que un llamador solo ve las tools que sus scopes actuales permiten de verdad."
+    }
+  ]
+}

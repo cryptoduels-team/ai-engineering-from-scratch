@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 519" role="img" aria-labelledby="fig-4-6b-title fig-4-6b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-4-6b-title">RubricMiddleware on the 25 tasks that Qwen3 8B failed as a plain loop</title>
-  <desc id="fig-4-6b-desc">One row for each of the 25 tasks that a plain loop of Qwen3 8B failed, rerun with create_agent and RubricMiddleware with Qwen3 14B as the grader. Squares give each grader verdict in order. 14 runs ended with the verdict satisfied and 12 of those still failed the state checker. 11 runs reached the limit of three rounds. 3 tasks passed: r06, sql03, sql09.</desc>
-  <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">GRADER VERDICTS, IN ORDER</text>
-  <text x="404" y="40" font-size="11" text-anchor="end" fill="var(--m-ink-mute, #6f6f6a)">worker calls</text>
+  <title id="fig-4-6b-title">RubricMiddleware en las 25 tasks que Qwen3 8B falló como plain loop</title>
+  <desc id="fig-4-6b-desc">Una fila por cada una de las 25 tasks que un plain loop de Qwen3 8B falló, rehechas con create_agent y RubricMiddleware con Qwen3 14B como grader. Los cuadrados dan el veredicto de cada grader en orden. 14 runs terminaron con el veredicto satisfied y 12 de esas aún fallaron el state checker. 11 runs alcanzaron el límite de tres rondas. 3 tasks pasaron: r06, sql03, sql09.</desc>
+  <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">VEREDICTOS DEL GRADER, EN ORDEN</text>
+  <text x="404" y="40" font-size="11" text-anchor="end" fill="var(--m-ink-mute, #6f6f6a)">calls del worker</text>
   <text x="20" y="56" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">task</text>
-  <text x="84" y="56" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">verdicts</text>
-  <text x="212" y="56" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">state check</text>
+  <text x="84" y="56" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">veredictos</text>
+  <text x="212" y="56" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">check de state</text>
   <text x="350" y="56" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">plain</text>
   <text x="404" y="56" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">rubric</text>
   <text x="466" y="56" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">grader</text>
-  <text x="486" y="56" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">failure left</text>
+  <text x="486" y="56" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">fallo restante</text>
   <line x1="20" y1="62" x2="620" y2="62" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
   <text x="20" y="83" font-size="11" fill="var(--m-ink, #1a1a1a)">chain04</text>
   <rect x="84" y="74" width="10" height="10" fill="var(--m-green-ink, #336b40)"/>
@@ -69,7 +69,7 @@
   <text x="350" y="173" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">3</text>
   <text x="404" y="173" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">9</text>
   <text x="466" y="173" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">2</text>
-  <text x="486" y="173" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">none</text>
+  <text x="486" y="173" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">ninguno</text>
   <text x="20" y="188" font-size="11" fill="var(--m-ink, #1a1a1a)">sql07</text>
   <rect x="84" y="179" width="10" height="10" fill="var(--m-amber-ink, #85590c)"/>
   <rect x="96" y="179" width="10" height="10" fill="var(--m-amber-ink, #85590c)"/>
@@ -87,7 +87,7 @@
   <text x="350" y="203" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">10</text>
   <text x="404" y="203" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">11</text>
   <text x="466" y="203" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">1</text>
-  <text x="486" y="203" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">none</text>
+  <text x="486" y="203" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">ninguno</text>
   <text x="20" y="218" font-size="11" fill="var(--m-ink, #1a1a1a)">sql10</text>
   <rect x="84" y="209" width="10" height="10" fill="var(--m-amber-ink, #85590c)"/>
   <rect x="96" y="209" width="10" height="10" fill="var(--m-amber-ink, #85590c)"/>
@@ -155,7 +155,7 @@
   <text x="350" y="308" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">3</text>
   <text x="404" y="308" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">12</text>
   <text x="466" y="308" font-size="11" text-anchor="end" fill="var(--m-ink, #1a1a1a)">3</text>
-  <text x="486" y="308" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">none</text>
+  <text x="486" y="308" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">ninguno</text>
   <text x="20" y="323" font-size="11" fill="var(--m-ink, #1a1a1a)">r09</text>
   <rect x="84" y="314" width="10" height="10" fill="var(--m-green-ink, #336b40)"/>
   <rect x="212" y="314" width="10" height="10" fill="var(--m-rose-ink, #b0344d)"/>
@@ -246,10 +246,10 @@
   <rect x="20" y="456" width="10" height="10" fill="var(--m-green-ink, #336b40)"/>
   <text x="34" y="465" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">satisfied</text>
   <rect x="150" y="456" width="10" height="10" fill="var(--m-amber-ink, #85590c)"/>
-  <text x="164" y="465" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">needs revision</text>
+  <text x="164" y="465" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">necesita revisión</text>
   <rect x="280" y="456" width="10" height="10" fill="var(--m-rose-ink, #b0344d)"/>
-  <text x="294" y="465" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">round limit</text>
+  <text x="294" y="465" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">límite de rondas</text>
   </g>
-  <text x="20" y="485" font-size="11" class="m-serif" fill="var(--m-ink, #1a1a1a)">14 runs ended satisfied and 12 of them failed the check. 3 of 25 tasks passed.</text>
-  <text x="20" y="501" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Worker calls 108 to 173, plus 56 grader calls.</text>
+  <text x="20" y="485" font-size="11" class="m-serif" fill="var(--m-ink, #1a1a1a)">14 runs terminaron satisfied y 12 de ellas fallaron el check. 3 de 25 tasks pasaron.</text>
+  <text x="20" y="501" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Calls del worker de 108 a 173, más 56 calls del grader.</text>
 </svg>

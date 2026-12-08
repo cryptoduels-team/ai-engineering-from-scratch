@@ -16,46 +16,46 @@ related: [transformers/heads-are-nearly-free]
 updated: 2026-11-03
 ---
 
-A paper draft shows attention heatmaps as proof that the model "reasons over the right tokens". You are the reviewer. What do you say about the heatmaps, and what would convince you that a given head does something specific?
+Un borrador de paper muestra heatmaps de atención como prueba de que el modelo "razona sobre los tokens correctos". Tú eres el revisor. ¿Qué dices sobre los heatmaps, y qué te convencería de que un head dado hace algo específico?
 
-## Short answer
+## Respuesta corta
 
-Attention weights are a distribution over positions, and on their own they are not an explanation: for some tasks they can be permuted or replaced by arbitrary alternatives without changing the prediction, so a heatmap shows where mass went, not that it mattered. Ask for an ablation or a counterfactual, zero or shuffle the head and show that the prediction moves. The head roles that have survived probing are specific and testable: heads that attend to the previous token, copy heads, and induction heads that find an earlier occurrence of the current token and copy what followed it.
+Las attention weights son una distribución sobre posiciones, y por sí solas no son una explicación: para algunas tareas pueden permutarse o reemplazarse por alternativas arbitrarias sin cambiar la predicción, así que un heatmap muestra a dónde fue la masa, no que importó. Pide una ablación o un contrafactual, pon a cero o baraja el head y muestra que la predicción se mueve. Los roles de head que han sobrevivido al probing son específicos y testeables: heads que atienden al token anterior, copy heads, e induction heads que encuentran una ocurrencia anterior del token corriente y copian lo que lo siguió.
 
-## Full answer
+## Respuesta completa
 
-### The caveat from the literature
+### La advertencia de la literatura
 
-A 2019 study showed that on some tasks the attention distribution can be permuted, or swapped for an adversarial alternative, while the output stays the same. The lesson's rule follows: never report attention weights as evidence of reasoning without an ablation or a counterfactual check. Reviewers like heatmaps because they are easy to read; that is a reason to be careful, not a reason to accept them.
+Un estudio de 2019 mostró que en algunas tareas la distribución de atención puede permutarse, o intercambiarse por una alternativa adversarial, mientras la salida se queda igual. La regla de la lección sigue: nunca reportes attention weights como evidencia de razonamiento sin una ablación o un chequeo contrafactual. Los revisores gustan de los heatmaps porque son fáciles de leer; esa es una razón para tener cuidado, no para aceptarlos.
 
-### What a head can show you
+### Lo que un head puede mostrarte
 
-The inspection hook in the lesson's block returns the per-head weights of shape `(B, H, T, T)`. In a trained model the patterns differ by head: some attend to the token just before, some to the start of the sequence, some spread almost uniformly. Those are descriptions. Turning a description into a claim takes an intervention.
+El hook de inspección en el bloque de la lección devuelve las weights por head de forma `(B, H, T, T)`. En un modelo entrenado los patrones difieren por head: algunos atienden al token justo antes, algunos al inicio de la secuencia, algunos se dispersan casi uniformemente. Esas son descripciones. Convertir una descripción en un claim necesita una intervención.
 
-### The evidence that convinces
+### La evidencia que convence
 
-1. **Ablation.** Zero the head's output or replace its weights with a uniform row and measure the change in loss or in the specific prediction. A head that matters moves the number.
-2. **Counterfactual input.** Change the token the heatmap points at and show that the output changes in the direction the story predicts.
-3. **A behavioral test for the claimed role.** For an induction head, feed a random token sequence repeated twice and show that the head attends from each token to the token that followed its first occurrence, and that ablating the head removes the copying.
-4. **Replication across seeds and prompts.** One heatmap on one example is an anecdote.
+1. **Ablación.** Pon a cero la salida del head o reemplaza sus weights por una fila uniforme y mide el cambio en la pérdida o en la predicción específica. Un head que importa mueve el número.
+2. **Input contrafactual.** Cambia el token al que apunta el heatmap y muestra que la salida cambia en la dirección que predice la historia.
+3. **Un test de comportamiento para el rol reclamado.** Para un induction head, alimenta una secuencia de tokens aleatoria repetida dos veces y muestra que el head atiende desde cada token al token que siguió a su primera ocurrencia, y que ablatar el head remueve el copying.
+4. **Replicación a través de seeds y prompts.** Un heatmap en un ejemplo es una anécdota.
 
-### What to write in the review
+### Qué escribir en la revisión
 
-Ask the authors to keep the heatmaps as illustration and to add the intervention results as the evidence. If the ablation does not move the prediction, the heatmap was decoration.
+Pide a los autores que mantengan los heatmaps como ilustración y agreguen los resultados de la intervención como la evidencia. Si la ablación no mueve la predicción, el heatmap era decoración.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** A head attends almost uniformly across positions. What does that tell you? Expected: little on its own; it may carry an average or nothing, and only an ablation says which.
-- **Level 3:** Describe a test for an induction head in one sentence. Expected: repeat a random token sequence and check that the head attends from each token to the token after its earlier occurrence, with ablation removing the copy behavior.
-- **Level 4:** Why can the weights be permuted without changing the output? Expected: the values at the attended positions may carry near-identical information, other heads may be redundant, and later layers can compensate.
-- **Level 4:** What replaces the heatmap as the headline figure? Expected: the change in loss or in the target probability under ablation and counterfactual edits, with a band across seeds.
+- **Nivel 3:** Un head atiende casi uniformemente a través de las posiciones. ¿Qué te dice eso? Esperado: poco por sí solo; puede portar un promedio o nada, y solo una ablación dice cuál.
+- **Nivel 3:** Describe un test para un induction head en una oración. Esperado: repite una secuencia de tokens aleatoria y chequea que el head atiende desde cada token al token después de su ocurrencia anterior, con la ablación removiendo la conducta de copia.
+- **Nivel 4:** ¿Por qué las weights pueden permutarse sin cambiar la salida? Esperado: los values en las posiciones atendidas pueden portar información casi idéntica, otros heads pueden ser redundantes, y las capas posteriores pueden compensar.
+- **Nivel 4:** ¿Qué reemplaza al heatmap como la figura de titular? Esperado: el cambio en la pérdida o en la probabilidad objetivo bajo ablación y ediciones contrafactuales, con una banda a través de seeds.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "A high weight means the token caused the output." Weight shows where the lookup went; causation needs an intervention.
-- "Average the heads to get the model's attention." Heads do different things; the average hides the roles and still is not evidence.
-- "If the heatmap matches human intuition, the model reasons like a human." Agreement with intuition is not a test; the permutation result shows intuitive maps can be irrelevant to the output.
+- "Un peso alto significa que el token causó la salida." El peso muestra a dónde fue la búsqueda; la causalidad necesita una intervención.
+- "Promedia los heads para obtener la atención del modelo." Los heads hacen cosas distintas; el promedio esconde los roles y sigue sin ser evidencia.
+- "Si el heatmap coincide con la intuición humana, el modelo razona como un humano." El acuerdo con la intuición no es un test; el resultado de la permutación muestra que los mapas intuitivos pueden ser irrelevantes para la salida.
 
-## Taught in
+## Enseñado en
 
-The [attention mechanism lesson](../../../phases/05-nlp-foundations-to-advanced/10-attention-mechanism/) states the explanation trap, the [multi-head lesson](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) lists the probed head roles, and the [attention capstone](../../../phases/19-capstone-projects/33-multihead-self-attention/) exposes the weights for inspection.
+La [lección del mecanismo de atención](../../../phases/05-nlp-foundations-to-advanced/10-attention-mechanism/) enuncia la trampa de la explicación, la [lección de multi-head](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) lista los roles de head probeados, y el [capstone de atención](../../../phases/19-capstone-projects/33-multihead-self-attention/) expone las weights para inspección.

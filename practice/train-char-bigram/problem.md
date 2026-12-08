@@ -1,41 +1,41 @@
-A bigram language model predicts the next character from the current character only. It is the smallest model that uses context, and its loss is the same next-token cross-entropy that trains a GPT. In this task you train a table of next-character logits with gradient descent. The checks then measure it on a held-out text that your code never sees.
+Un modelo de lenguaje de bigramas predice el siguiente carácter solo a partir del actual. Es el modelo más pequeño que usa contexto, y su pérdida es la misma entropía cruzada de siguiente token que entrena a un GPT. En esta tarea entrenas una tabla de logits del siguiente carácter con descenso de gradiente. Las comprobaciones luego la miden sobre un texto reservado que tu código nunca ve.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `train(ids, vocab_size, rng)` trains the model on one long sequence of character ids and returns the model.
-2. `next_log_probs(model, prev_ids)` returns $\log P(\text{next} \mid \text{prev})$ for each context in `prev_ids`.
+1. `train(ids, vocab_size, rng)` entrena el modelo sobre una trayectoria larga de ids de caracteres y devuelve el modelo.
+2. `next_log_probs(model, prev_ids)` devuelve $\log P(\text{next} \mid \text{prev})$ para cada contexto de `prev_ids`.
 
-The model is a matrix $W$ of shape $(V, V)$. Row $a$ holds the logits of the character that follows character $a$, so $P(\cdot \mid a) = \mathrm{softmax}(W_a)$. The training pairs are $(x_t, x_{t+1})$ for $t = 0, \dots, T - 2$. Train $W$ with gradient descent on the mean negative log-likelihood
+El modelo es una matriz $W$ de forma $(V, V)$. La fila $a$ guarda los logits del carácter que sigue al carácter $a$, así $P(\cdot \mid a) = \mathrm{softmax}(W_a)$. Los pares de entrenamiento son $(x_t, x_{t+1})$ para $t = 0, \dots, T - 2$. Entrena $W$ con descenso de gradiente sobre la log-verosimilitud negativa media
 
 $$L = -\frac{1}{T - 1} \sum_{t=0}^{T-2} \log P(x_{t+1} \mid x_t).$$
 
-The training text is `TEXT` in `support.py`. It holds the "What it actually means" lines of the first 26 entries of the course glossary, `glossary/terms.md`, from "Activation Checkpointing" to "Benchmark Contamination". The text is lower case. Every character outside `VOCAB` is a space. `VOCAB` has 29 characters: the space, the letters a to z, the full stop and the comma. `encode(text)` gives the ids and `decode(ids)` gives the text back.
+El texto de entrenamiento es `TEXT` de `support.py`. Contiene las líneas "What it actually means" de las primeras 26 entradas del glosario del curso, `glossary/terms.md`, desde "Activation Checkpointing" hasta "Benchmark Contamination". El texto está en minúsculas. Todo carácter fuera de `VOCAB` es un espacio. `VOCAB` tiene 29 caracteres: el espacio, las letras de la a a la z, el punto y la coma. `encode(text)` da los ids y `decode(ids)` devuelve el texto.
 
-During training, call `report(step, loss)` from `practice_check` once for each update step. The first step is 0. The page draws these values as a live loss curve, and the checks count them.
+Durante el entrenamiento, llama `report(step, loss)` de `practice_check` una vez por cada paso de actualización. El primer paso es 0. La página dibuja estos valores como una curva de pérdida en vivo, y las comprobaciones los cuentan.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `ids` | int array | `(T,)` | the character ids of the training text, from 0 to `vocab_size - 1` |
-| `vocab_size` | int | | the number of characters, 29 |
-| `rng` | `np.random.Generator` | | the only source of random numbers |
-| `model` | any | | the value that `train` returns |
-| `prev_ids` | int array | `(M,)` | the context characters |
+| `ids` | array int | `(T,)` | los ids de carácter del texto de entrenamiento, de 0 a `vocab_size - 1` |
+| `vocab_size` | int | | el número de caracteres, 29 |
+| `rng` | `np.random.Generator` | | la única fuente de números aleatorios |
+| `model` | cualquiera | | el valor que devuelve `train` |
+| `prev_ids` | array int | `(M,)` | los caracteres de contexto |
 
-- `train` returns the model. The model can be any Python value, for example the matrix $W$.
-- `next_log_probs` returns a float array of shape `(M, 29)`. Row $i$ holds the log probabilities of the 29 characters after `prev_ids[i]`.
+- `train` devuelve el modelo. El modelo puede ser cualquier valor de Python, por ejemplo la matriz $W$.
+- `next_log_probs` devuelve un array float de forma `(M, 29)`. La fila $i$ guarda las log-probabilidades de los 29 caracteres tras `prev_ids[i]`.
 
-## Constraints
+## Restricciones
 
-- Budget: at most 300 update steps, so at most 300 calls to `report`.
-- Target: a mean negative log-likelihood of at most 2.55 nats per character on a held-out text from other glossary entries. This page does not show that text. A uniform model gets $\log 29 = 3.367$. A unigram model that ignores the context gets about 2.9.
-- Train with gradient descent. Pairs that never occur in the training text must keep a finite log probability.
-- Take every random number from `rng`. The same seed must give the same model.
+- Presupuesto: como mucho 300 pasos de actualización, o sea como mucho 300 llamadas a `report`.
+- Objetivo: una log-verosimilitud negativa media de como mucho 2.55 nats por carácter sobre un texto reservado de otras entradas del glosario. Esta página no muestra ese texto. Un modelo uniforme da $\log 29 = 3.367$. Un modelo unigrama que ignora el contexto da unos 2.9.
+- Entrena con descenso de gradiente. Los pares que nunca aparecen en el texto deben conservar una log-probabilidad finitaite log probability.
+- Toma cada número aleatorio de `rng`. La misma semilla debe dar el mismo modelo.
 - Do not change `ids`.
-- Use numpy only. One full submit has a limit of 15 seconds.
+- Usa solo numpy. Un Envío completo tiene un límite de 15 segundos.
 
 ## Examples
 
@@ -49,4 +49,4 @@ np.exp(next_log_probs(model, encode("q"))[:, encode("u")])
 [[0.9663]]
 ```
 
-The output is rounded to 4 decimals. After `q`, the model gives the letter `u` a probability of 0.9663. The reference starts with logits near 0, so its first reported loss is 3.3666, close to $\log 29$. After 300 steps its loss on the training text is 2.3148. A unigram model gets 2.9110 on the same text.
+La salida está redondeada a 4 decimales. Tras el `q`, el modelo da a la letra `u` una probabilidad de 0.9663. La referencia empieza con logits cerca de 0, así que su primera pérdida informada es 3.3666, cerca de $\log 29$. Tras 300 pasos su pérdida sobre el texto de entrenamiento es 2.3148. Un modelo unigrama da 2.9110 sobre el mismo texto.

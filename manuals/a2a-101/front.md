@@ -1,68 +1,68 @@
-# How to read this manual
+# Cómo leer este manual
 
-> Every claim in this manual traces to a ranked source, and every request, response, and stream frame comes from a capture kit you can run yourself.
+> Cada afirmación de este manual remite a una fuente jerarquizada, y cada petición, respuesta y frame de stream proviene de un kit de captura que puedes ejecutar tú mismo.
 
-This manual explains the Agent2Agent protocol, A2A, at release 1.0.1, through one system: a planner that gives work to three agents it cannot see inside.
+Este manual explica el protocolo Agent2Agent, A2A, en su versión 1.0.1, a través de un sistema: un planner que da trabajo a tres agentes cuyo interior no puede ver.
 
-## Who this manual is for
+## Para quién es este manual
 
-You have built an agent that calls tools or a model API, and you know HTTP and JSON. Now you want to give work to an agent that another team owns.
+Has construido un agente que llama a herramientas o a una API de modelo, y conoces HTTP y JSON. Ahora quieres darle trabajo a un agente que pertenece a otro equipo.
 
-After the last part, you can:
+Al terminar la última parte, podrás:
 
-- Read an agent card and say what the agent offers, how to reach it, and what it requires.
-- Predict which state a task is in at any point of a run, and what a client can do next.
-- Choose between a blocking call, polling, streaming, and push notifications for a given job.
-- Read any A2A request, response, or stream frame line by line, in either JSON binding.
-- Name the errors a client must handle and the rules a server can break without noticing.
+- Leer una agent card y decir qué ofrece el agente, cómo alcanzarlo y qué requiere.
+- Predecir en qué estado está una tarea en cualquier punto de una ejecución, y qué puede hacer un cliente después.
+- Elegir entre una llamada bloqueante, polling, streaming y notificaciones push para un trabajo dado.
+- Leer línea por línea cualquier petición, respuesta o frame de stream A2A, en cualquiera de los dos bindings JSON.
+- Nombrar los errores que un cliente debe manejar y las reglas que un servidor puede romper sin darse cuenta.
 
-[The A2A lesson](phases/13-tools-and-protocols/19-a2a-protocol) predates version 1.0, so where the two differ, follow this manual.
+[La lección de A2A](phases/13-tools-and-protocols/19-a2a-protocol) es anterior a la versión 1.0, así que donde difieran, sigue este manual.
 
-## How it was made
+## Cómo se hizo
 
-The manual pins tag `v1.0.1` of the A2A repository, commit `3303592`. In requests and cards, that release is protocol version `1.0`, because requests, responses, and Agent Cards should not carry a patch version number {{spec §3.6}}. The facts were also checked against the main branch at commit `679ab3a` of 2026-10-05, where v1.0.1 was still the latest release.
+El manual fija la tag `v1.0.1` del repositorio A2A, commit `3303592`. En peticiones y cards, esa edición es la versión de protocolo `1.0`, porque peticiones, respuestas y Agent Cards no deberían llevar un número de versión de parche {{spec §3.6}}. Los hechos también se verificaron contra la rama main en el commit `679ab3a` de 2026-10-05, donde v1.0.1 seguía siendo la última versión publicada.
 
-Facts come from five sources, ranked by authority. When two of them disagree, the higher one wins and the text says so.
+Los hechos provienen de cinco fuentes, jerarquizadas por autoridad. Cuando dos discrepan, gana la de mayor rango y el texto lo dice.
 
-| Rank | Source | What the manual takes from it | Source key |
+| Rango | Fuente | Lo que el manual toma de ella | Clave de fuente |
 |---|---|---|---|
-| 1 | `specification/a2a.proto` at v1.0.1 | every object, field, enum value, and method | `proto` and a message or enum name |
-| 2 | `docs/specification.md` at v1.0.1 | every behavior rule, stated in our own words | `spec` and a section number |
-| 3 | the project's documentation pages at v1.0.1 | the project's own framing, flagged where a page is out of date | `docs` and a page name |
-| 4 | the reference SDK, a2a-python 1.2.2 | what a production implementation does where the specification is silent | `sdk` and a source file |
-| 5 | the capture kit in `capture/` | every request, response, and stream frame the manual shows | the capture file name |
+| 1 | `specification/a2a.proto` en v1.0.1 | cada objeto, campo, valor de enum y método | `proto` y un nombre de mensaje o enum |
+| 2 | `docs/specification.md` en v1.0.1 | cada regla de comportamiento, dicha con nuestras palabras | `spec` y un número de sección |
+| 3 | las páginas de documentación del proyecto en v1.0.1 | el enfoque del proyecto, señalando cuándo una página está desactualizada | `docs` y un nombre de página |
+| 4 | el SDK de referencia, a2a-python 1.2.2 | lo que hace una implementación de producción donde la especificación calla | `sdk` y un archivo de código fuente |
+| 5 | el kit de captura en `capture/` | cada petición, respuesta y frame de stream que muestra el manual | el nombre del archivo de captura |
 
-The proto, the specification, and the documentation pages are vendored unchanged [in the repository](manuals/a2a-101/research/sources).
+El proto, la especificación y las páginas de documentación están incluidos sin cambios [en el repositorio](manuals/a2a-101/research/sources).
 
-The specification disagrees with itself or the proto on [the HTTP verb for `SubscribeToTask`](#s-json-rpc) ([conflict D1](#s-ref-sources)) and on [whether a send waits](#s-send-message) ([conflict D2](#s-ref-sources)). It also disagrees on [when a stream closes](#s-input-required-and-auth-required) ([conflict D3](#s-ref-sources)) and on [the name of the card's security field](#s-security-schemes-and-in-task-authorization) ([conflict D6](#s-ref-sources)). [The sources reference](#s-ref-sources) lists all forty conflicts with the section that discusses each.
+La especificación se contradice a sí misma o con el proto sobre [el verbo HTTP de `SubscribeToTask`](#s-json-rpc) ([conflicto D1](#s-ref-sources)) y sobre [si un envío espera](#s-send-message) ([conflicto D2](#s-ref-sources)). También discrepa sobre [cuándo se cierra un stream](#s-input-required-and-auth-required) ([conflicto D3](#s-ref-sources)) y sobre [el nombre del campo de seguridad de la card](#s-security-schemes-and-in-task-authorization) ([conflicto D6](#s-ref-sources)). [La referencia de fuentes](#s-ref-sources) lista los cuarenta conflictos con la sección que discute cada uno.
 
-## The capture kit
+## El kit de captura
 
-The capture kit runs three remote agents and a recording client on your machine, with the Python standard library only and no network or keys.
+El kit de captura ejecuta tres agentes remotos y un cliente que graba en tu máquina, solo con la biblioteca estándar de Python y sin red ni claves.
 
-| Agent | Port | What it does | What its runs show |
+| Agente | Puerto | Qué hace | Qué muestran sus ejecuciones |
 |---|---|---|---|
-| `test-runner` | 41241 | runs a test suite and streams the log | streaming, artifacts in chunks, polling, cancel, push notifications, both JSON bindings |
-| `code-reviewer` | 41242 | reviews a diff against a base branch | direct message replies, `TASK_STATE_INPUT_REQUIRED`, rejected content types, no push support |
-| `deployer` | 41243 | deploys a build to staging after an operator approves | bearer authentication, `TASK_STATE_AUTH_REQUIRED` with approval outside A2A, rejection, extended and signed cards |
+| `test-runner` | 41241 | ejecuta una suite de pruebas y transmite el log | streaming, artifacts en chunks, polling, cancel, notificaciones push, ambos bindings JSON |
+| `code-reviewer` | 41242 | revisa un diff contra una rama base | respuestas directas de mensaje, `TASK_STATE_INPUT_REQUIRED`, content types rechazados, sin soporte de push |
+| `deployer` | 41243 | despliega un build a staging tras la aprobación de un operador | autenticación bearer, `TASK_STATE_AUTH_REQUIRED` con aprobación fuera de A2A, rechazos, cards extendidas y firmadas |
 
-[A client](#s-a-client) walks through [the real planner](manuals/a2a-101/capture/planner.py).
+[Un cliente](#s-a-client) recorre [el planner real](manuals/a2a-101/capture/planner.py).
 
-Seeded ids and a fixed clock make two runs byte-identical. [The kit README](manuals/a2a-101/capture/README.md) lists where the kit differs from the reference SDK.
+Ids con semilla y un reloj fijo hacen que dos ejecuciones sean idénticas byte a byte. [El README del kit](manuals/a2a-101/capture/README.md) lista dónde difiere el kit del SDK de referencia.
 
-## Conventions
+## Convenciones
 
-Each section records its sources in the manual source, where the audit checks every quote and number. The sections do not show them. The sources reference lists them.
+Cada sección registra sus fuentes en el código fuente del manual, donde la auditoría verifica cada cita y cada número. Las secciones no las muestran. La referencia de fuentes las lista.
 
-A listing copies lines from a capture file unchanged, and a `…` marks a cut that the note explains.
+Un listing copia líneas de un archivo de captura sin cambios, y un `…` marca un recorte que explica la nota.
 
-Field names and enum values are set in code type as they travel, such as `messageId`. Figures shorten task and context ids to 8 characters, so `728ba084-97eb-422b-b94b-b0fe9153ce2c` appears as `728ba084`.
+Los nombres de campos y los valores de enum aparecen en su tipo de código tal cual viajan, como `messageId`. Las figuras acortan los ids de tarea y de contexto a 8 caracteres, así que `728ba084-97eb-422b-b94b-b0fe9153ce2c` aparece como `728ba084`.
 
-Figures animate on the web, where a Replay button runs the steps again, and print and reduced motion show the final frame.
+Las figuras se animan en la web, donde un botón Replay reproduce los pasos de nuevo, y la versión impresa y el movimiento reducido muestran el frame final.
 
-## A first run
+## Una primera ejecución
 
-The kit needs Python 3 and four free ports on `127.0.0.1`: 41241 to 41243 for the agents and 41250 for the webhook receiver. From the repository root, run it and check it:
+El kit necesita Python 3 y cuatro puertos libres en `127.0.0.1`: del 41241 al 41243 para los agentes y el 41250 para el receptor de webhook. Desde la raíz del repositorio, ejecútalo y verifícalo:
 
 ```bash
 cd manuals/a2a-101
@@ -70,13 +70,13 @@ python3 capture/run.py
 python3 capture/run.py --check
 ```
 
-Open `capture/out/02-message-reply.http` first: a question to `code-reviewer` and a direct answer, with no task. Then open `capture/out/05-streaming.http`, where a request to `test-runner` opens a stream of nine `data:` lines:
+Abre primero `capture/out/02-message-reply.http`: una pregunta a `code-reviewer` y una respuesta directa, sin tarea. Luego abre `capture/out/05-streaming.http`, donde una petición a `test-runner` abre un stream de nueve líneas `data:`:
 
 ```listing
-title: the start of a stream
+title: el inicio de un stream
 source: capture/out/05-streaming.http
 lang: http
-note: The request body and the rest of the first frame are cut. Frames 2 to 9 follow it in the file.
+note: El cuerpo de la petición y el resto del primer frame están recortados. Los frames 2 al 9 lo siguen en el archivo.
 ---
 POST /a2a/jsonrpc HTTP/1.1
 Host: localhost:41241
@@ -90,30 +90,30 @@ Content-Type: text/event-stream
 data: {"jsonrpc": "2.0", "id": 1, "result": {"task": {"id": "728ba084-97eb-422b-b94b-b0fe9153ce2c", … "state": "TASK_STATE_SUBMITTED", …
 ```
 
-The first frame is the `task` itself, and [one task, request by request](#s-one-task-request-by-request) reads all nine.
+El primer frame es el `task` en sí, y [una tarea, petición a petición](#s-one-task-request-by-request) lee los nueve.
 
-## How the parts are ordered
+## Cómo se ordenan las partes
 
-Part 1 gives you the whole protocol. Parts 2 to 6 each take one layer, from the AgentCard to security and extensions, and Part 7 builds a client and a server:
+La parte 1 te da el protocolo completo. Las partes 2 a 6 toman cada una una capa, desde la AgentCard hasta seguridad y extensiones, y la parte 7 construye un cliente y un servidor:
 
 ```parts
 ```
 
-## Colour in figures
+## El color en las figuras
 
-Each hue keeps one meaning in every figure:
+Cada tono mantiene un significado en todas las figuras:
 
 ```palette
 ```
 
-[Figure](#fig-reading-a-sequence) teaches seven of the eight arrow styles. It leaves out solid plum, because A2A never carries a model call.
+[La figura](#fig-reading-a-sequence) enseña siete de los ocho estilos de flecha. Deja fuera el plum sólido, porque A2A nunca lleva una llamada de modelo.
 
 ```figure
 id: fig-reading-a-sequence
 kind: sequence
-title: reading a sequence figure in this manual
-claim: Each of the seven arrow styles marks one kind of exchange, and the label on each arrow is a real name from a run of the kit.
-caption: Read each numbered row from the tail of the arrow to its head. The note under a label gives the style and its meaning. The rows come from 03-blocking-task.http, 05-streaming.http, 15-push.http, 19-planner.log, and 11-errors.http, and the task store is the kit's own store inside test-runner.
+title: cómo leer una figura de secuencia en este manual
+claim: Cada uno de los siete estilos de flecha marca un tipo de intercambio, y la etiqueta de cada flecha es un nombre real de una ejecución del kit.
+caption: Lee cada fila numerada desde la cola de la flecha hasta su cabeza. La nota bajo una etiqueta da el estilo y su significado. Las filas provienen de 03-blocking-task.http, 05-streaming.http, 15-push.http, 19-planner.log y 11-errors.http, y el almacén de tareas es el almacén propio del kit dentro de test-runner.
 ```
 
 Sources: spec §3.6, §3.7 (research/sources/specification.md); proto TaskState (research/sources/a2a.proto); docs life-of-a-task (research/sources/docs.md); sdk src/a2a/server/tasks/task_manager.py; manual.json; research/sources/README.md; research/brief-spec.md §12.2; research/brief-docs.md; research/sources/specification-main.md (main at 679ab3a); capture/README.md, capture/run.py, capture/agents.py, capture/a2a_ref.py, capture/planner.py; capture/out/02-message-reply.http, 03-blocking-task.http, 05-streaming.http, 11-errors.http, 15-push.http, 19-planner.log

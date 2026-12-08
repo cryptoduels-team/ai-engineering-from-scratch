@@ -983,7 +983,7 @@ test('a note that cannot be saved keeps its editor open with the typed text and 
   page.rowButton(b.id, 'edit').click();
   assert.equal(page.note().value, 'typed for a');
   assert.equal(page.editor().hidden, false);
-  assert.match(page.find('.aifs-hl-editor-status').textContent, /could not be saved/);
+  assert.match(page.find('.aifs-hl-editor-status').textContent, /No se pudo guardar/);
   page.store.update = realUpdate;
   page.rowButton(b.id, 'edit').click();
   assert.equal(page.store.items(UI_PATH).find(item => item.id === a.id).note, 'typed for a');
@@ -1004,7 +1004,7 @@ test('a note kept only in memory after a quota failure moves on and says the tab
   assert.equal(page.store.items(UI_PATH).find(item => item.id === a.id).note, 'typed for a');
   assert.equal(page.note().value, 'note b');
   assert.equal(page.store.info().lastError, 'quota');
-  assert.match(page.find('.aifs-hl-sr').textContent, /Browser storage is full/);
+  assert.match(page.find('.aifs-hl-sr').textContent, /almacenamiento del navegador está lleno/);
 });
 
 test('saving a dirty note before showing the toolbar puts back the selection the repaint dropped', () => {
@@ -1103,15 +1103,15 @@ test('find again is cancelled with a message when its highlight is deleted, and 
   page.rowButton(a.id, 'find').click();
   page.otherTab().remove(UI_PATH, a.id);
   page.syncFromOtherTab();
-  assert.match(page.find('.aifs-hl-toast').textContent, /deleted.*cancelled/);
+  assert.match(page.find('.aifs-hl-toast').textContent, /se eliminó.*se canceló/);
 
   page.rowButton(b.id, 'find').click();
-  assert.match(page.find('.aifs-hl-toast').textContent, /Select the text/);
+  assert.match(page.find('.aifs-hl-toast').textContent, /Selecciona el texto/);
   page.find('.aifs-hl-launch').click();
   page.find('.aifs-hl-launch').click();
   page.otherTab().remove(UI_PATH, b.id);
   page.syncFromOtherTab();
-  assert.match(page.find('.aifs-hl-toast').textContent, /Select the text/);
+  assert.match(page.find('.aifs-hl-toast').textContent, /Selecciona el texto/);
 });
 
 test('removing the share fragment from the address ends share-link mode', () => {

@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Tres herramientas nombradas search, find y lookup tienen descripciones casi idénticas. ¿Qué debe corregirse primero?",
+      "options": [
+        "Mantener el catálogo pero reintentar la selección con ejemplos de llamadas previas exitosas",
+        "Crear fronteras distintas de acción, fuente, caso de uso, esquema y efectos secundarios",
+        "Exponer las tres herramientas a todos los roles para que un agente pueda recuperarse de una primera elección débil",
+        "Usar un modelo más fuerte para inferir las diferencias solapadas de esquema"
+      ],
+      "correct": 1,
+      "explanation": "El catálogo eliminó la información necesaria para la selección. Nombres, descripciones, usos negativos, esquemas y fronteras de autoridad distintos reparan la interfaz de forma estructural."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debe comunicar un error estructurado de autorización?",
+      "options": [
+        "Una petición para cambiar de modelo y repetir la llamada con argumentos más conservadores",
+        "Una categoría genérica de fallo más un retraso de reintento automático que oculta los detalles de la política",
+        "Categoría, estado no reintentable, mensaje seguro y el próximo paso de aprobación o acceso correcto",
+        "La traza de pilas interna y los claims de identidad rechazados para que el agente pueda diagnosticar el acceso"
+      ],
+      "correct": 2,
+      "explanation": "La autorización no cambiará con un reintento a ciegas. El harness necesita una categoría segura y una acción de escalado sin fuga de información interna ni de credenciales."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo debe una aplicación forzar una herramienta de salida estructurada?",
+      "options": [
+        "Cada vez que una conversación puede llamar a una herramienta en algún momento, para que cada respuesta permanezca estructurada",
+        "Cuando una acción está autorizada en el prompt pero el cliente no puede inspeccionar sus argumentos",
+        "Cuando el modelo debe tanto formatear una solicitud de reembolso como ejecutar la transacción",
+        "Cuando necesita un registro tipado y validado sin efecto secundario en el mundo real"
+      ],
+      "correct": 3,
+      "explanation": "Una herramienta solo de esquema puede aplicar el contrato de salida. La ejecución en el mundo real sigue siendo una acción autorizada separada y no debe forzarse solo para obtener JSON."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué usar descubrimiento progresivo para un catálogo de herramientas grande?",
+      "options": [
+        "Reduce la carga de contexto y de selección preservando una superficie inicial pequeña y estable",
+        "Garantiza que las herramientas seleccionadas son seguras porque el descubrimiento ocurre solo tras una solicitud del modelo",
+        "Mantiene las credenciales fuera del código de integración cargándolas junto con las descripciones",
+        "Hace que las herramientas no descubiertas sean inalcanzables, por lo que la autorización de ejecución no es necesaria"
+      ],
+      "correct": 0,
+      "explanation": "Cargar las capacidades relevantes bajo demanda puede mejorar el contexto, la selección y el comportamiento de caché. Sigue siendo necesario un descubrimiento con alcance y una autorización de ejecución."
+    },
+    {
+      "stage": "post",
+      "question": "¿Dónde debe un equipo almacenar las declaraciones compartidas de servidores MCP y los valores personales de secretos?",
+      "options": [
+        "Versionar juntos las declaraciones y los valores de secretos cifrados como una única configuración compartida",
+        "Declaraciones compartidas y seguras en ámbito de proyecto; valores de secretos en entorno o almacenamiento de secretos aprobado",
+        "Almacenar referencias de secretos y valores resueltos en descripciones visibles solo para el host",
+        "Colocar las declaraciones en las instrucciones del proyecto y que cada usuario proporcione los secretos en prompts"
+      ],
+      "correct": 1,
+      "explanation": "La configuración de proyecto soporta colaboración versionada, mientras que los valores de secretos deben permanecer fuera del control de versiones y provisionarse mediante un mecanismo seguro."
+    },
+    {
+      "stage": "post",
+      "question": "Un documento de política estático se expone como una herramienta llamada get_policy sin efectos secundarios. ¿Qué primitiva de MCP puede expresar el límite de forma más directa?",
+      "options": [
+        "Una tarea entre agentes asignada a un especialista de política con acceso al documento",
+        "Un hook de aprobación que inyecta el documento después de confirmar el uso previsto",
+        "Un recurso que expone la política como datos contextuales direccionados por URI",
+        "Una herramienta de solo lectura porque la recuperación elegida por el modelo siempre debe usar la primitiva de herramientas"
+      ],
+      "correct": 2,
+      "explanation": "Un recurso representa datos contextuales que el host o el modelo pueden leer. Las herramientas es mejor reservarlas para acciones o cálculos solicitados por el modelo."
+    }
+  ]
+}

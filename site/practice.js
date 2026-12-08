@@ -5,8 +5,8 @@
   var KATEX_JS_SRI = 'sha384-CwjPRVHTvLiMBFjEoij+QZViMV5rhTOIp7CJzl24JEqpRDA1sJFHVXXLURktbYYp';
   var KATEX_CSS_SRI = 'sha384-nH0MfJ44wi1dd7w6jinlyBgljjS8EJAh2JBoRad8a3VDw2K69vfaaqm4WnR+gXtA';
   var BOOT_LIMIT_MS = 180000;
-  var LAYER_TITLES = { examples: 'Examples', properties: 'Properties', edge: 'Edge cases', reference: 'Reference' };
-  var STATUS_LABELS = { 'new': 'Not started', attempted: 'Attempted', solved: 'Solved' };
+  var LAYER_TITLES = { examples: 'Ejemplos', properties: 'Propiedades', edge: 'Casos límite', reference: 'Referencia' };
+  var STATUS_LABELS = { 'new': 'Sin empezar', attempted: 'Intentada', solved: 'Resuelta' };
   var store = window.AIFSPracticeStore || null;
 
   function $(selector, root) {
@@ -175,7 +175,7 @@
       $('[data-stat="solved"]', box).textContent = counts.solved + ' / ' + ids.length;
       $('[data-stat="attempted"]', box).textContent = String(counts.attempted);
       var streak = store.streak();
-      $('[data-stat="streak"]', box).textContent = streak + (streak === 1 ? ' day' : ' days');
+      $('[data-stat="streak"]', box).textContent = streak + (streak === 1 ? ' día' : ' días');
       ['easy', 'medium', 'hard'].forEach(function (level) {
         var group = rows.filter(function (row) { return row.getAttribute('data-difficulty') === level; }).map(function (row) { return row.getAttribute('data-id'); });
         var node = $('[data-stat="' + level + '"]', box);
@@ -479,19 +479,19 @@
     var details = '';
     if (open) {
       details += '<p class="pr-res-msg">' + escapeHtml(result.message) + '</p>';
-      if (result.expected !== null && result.expected !== undefined) details += '<div class="pr-res-io"><span>Expected</span><pre>' + escapeHtml(result.expected) + '</pre></div>';
+      if (result.expected !== null && result.expected !== undefined) details += '<div class="pr-res-io"><span>Esperado</span><pre>' + escapeHtml(result.expected) + '</pre></div>';
       if (result.actual !== null && result.actual !== undefined) details += '<div class="pr-res-io"><span>Your value</span><pre>' + escapeHtml(result.actual) + '</pre></div>';
     }
-    details += '<p class="pr-res-why"><span>What this checks</span>' + escapeHtml(result.explain) + '</p>';
+    details += '<p class="pr-res-why"><span>Qué comprueba esto</span>' + escapeHtml(result.explain) + '</p>';
     return '<li class="pr-res pr-res-' + result.status + '"><details' + (open ? ' open' : '') + '><summary><span class="pr-res-mark">' + mark + '</span><span class="pr-res-name">' + escapeHtml(result.name) + '</span></summary>' + details + '</details></li>';
   }
 
   function reportHtml(report, kind) {
     var sum = report.summary;
     var head;
-    if (kind === 'submit' && sum.ok) head = '<p class="pr-verdict pr-verdict-pass" role="status"><strong>Accepted.</strong> All ' + sum.total + ' checks pass. The solution and the notes are open below.</p>';
-    else if (kind === 'run' && sum.ok) head = '<p class="pr-verdict pr-verdict-run" role="status"><strong>The examples pass.</strong> Select Submit to run the properties, the hidden edge cases and the reference checks.</p>';
-    else head = '<p class="pr-verdict pr-verdict-fail" role="status"><strong>' + sum.passed + ' of ' + sum.total + ' checks pass.</strong> Open a failed check to see the expected value and your value.</p>';
+    if (kind === 'submit' && sum.ok) head = '<p class="pr-verdict pr-verdict-pass" role="status"><strong>Aceptada.</strong> Las ' + sum.total + ' comprobaciones pasan. La solución y las notas quedan abiertas abajo.</p>';
+    else if (kind === 'run' && sum.ok) head = '<p class="pr-verdict pr-verdict-run" role="status"><strong>Los ejemplos pasan.</strong> Pulsa Enviar para ejecutar las propiedades, los casos límite ocultos y las comprobaciones de referencia.</p>';
+    else head = '<p class="pr-verdict pr-verdict-fail" role="status"><strong>' + sum.passed + ' de ' + sum.total + ' comprobaciones pasan.</strong> Abre una comprobación fallida para ver el valor esperado y tu valor.</p>';
     var groups = {};
     var order = [];
     report.results.forEach(function (result) {
@@ -536,7 +536,7 @@
     function data() {
       if (!dataPromise) {
         dataPromise = fetch(main.getAttribute('data-data')).then(function (response) {
-          if (!response.ok) throw new Error('The problem data did not load (' + response.status + ').');
+          if (!response.ok) throw new Error('Los datos de la tarea no se cargaron (' + response.status + ').');
           return response.json();
         });
         dataPromise.catch(function () { dataPromise = null; });
@@ -567,12 +567,12 @@
 
     function paintRuntime(phase, ms) {
       var text = {
-        loading: 'Downloading Python (about 15 MB the first time)',
-        runtime: 'Starting Python',
-        numpy: 'Loading numpy',
-        ready: 'Python ready' + (ms ? ' in ' + (ms / 1000).toFixed(1) + ' s' : ''),
-        stopped: 'Python stopped. It restarts on the next run',
-        failed: 'Python did not load. It tries again on the next run'
+        loading: 'Descargando Python (unos 15 MB la primera vez)',
+        runtime: 'Iniciando Python',
+        numpy: 'Cargando numpy',
+        ready: 'Python listo' + (ms ? ' en ' + (ms / 1000).toFixed(1) + ' s' : ''),
+        stopped: 'Python se detuvo. Se reinicia en la siguiente ejecución',
+        failed: 'Python no se cargó. Reintenta en la siguiente ejecución'
       }[phase] || '';
       runtimeLabel.textContent = text;
       runtimeLabel.setAttribute('data-phase', phase);
@@ -593,7 +593,7 @@
       executing = true;
       var code = editor.value();
       persist(code);
-      setBusy(true, kind === 'submit' ? 'Running every check' : 'Running the examples');
+      setBusy(true, kind === 'submit' ? 'Ejecutando todas las comprobaciones' : 'Ejecutando los ejemplos');
       data().then(function (problem) {
         curve.reset();
         return runner.run({ tests: problem.tests, fixtures: problem.fixtures, support: problem.support, code: code, layers: kind === 'submit' ? [] : ['examples'], limit: problem.limit || limit });
@@ -602,13 +602,13 @@
         if (outcome.busy) return;
         setBusy(false);
         if (outcome.timeout) {
-          results.innerHTML = '<p class="pr-verdict pr-verdict-fail" role="status"><strong>Time limit.</strong> The checks did not finish in ' + Math.round(outcome.limit / 1000) + ' seconds. Look for a loop that does not end, or for work that grows too fast with the input size.</p>';
+          results.innerHTML = '<p class="pr-verdict pr-verdict-fail" role="status"><strong>Límite de tiempo.</strong> Las comprobaciones no terminaron en ' + Math.round(outcome.limit / 1000) + ' segundos. Busca un bucle que no acaba, o trabajo que crece demasiado rápido con el tamaño de la entrada.</p>';
           if (store) store.record(id, kind, 0, 1);
           paintStatuses();
           return;
         }
         if (outcome.error) {
-          results.innerHTML = '<p class="pr-verdict pr-verdict-fail" role="status"><strong>The run did not complete.</strong> ' + escapeHtml(outcome.error) + '</p>';
+          results.innerHTML = '<p class="pr-verdict pr-verdict-fail" role="status"><strong>La ejecución no se completó.</strong> ' + escapeHtml(outcome.error) + '</p>';
           return;
         }
         var report = outcome.report;
@@ -623,7 +623,7 @@
       }, function (error) {
         executing = false;
         setBusy(false);
-        results.innerHTML = '<p class="pr-verdict pr-verdict-fail" role="status"><strong>The run did not start.</strong> ' + escapeHtml(error.message) + '</p>';
+        results.innerHTML = '<p class="pr-verdict pr-verdict-fail" role="status"><strong>La ejecución no empezó.</strong> ' + escapeHtml(error.message) + '</p>';
       });
     }
 
@@ -700,7 +700,7 @@
     runButton.addEventListener('click', function () { execute('run'); });
     submitButton.addEventListener('click', function () { execute('submit'); });
     resetButton.addEventListener('click', function () {
-      if (editor.value() !== starter && !window.confirm('Replace your code with the starter? Your current code is lost.')) return;
+      if (editor.value() !== starter && !window.confirm('¿Reemplazar tu código con el inicial? Perderás tu código actual.')) return;
       cancelSave();
       editor.set(starter);
       if (store) store.clearCode(id);

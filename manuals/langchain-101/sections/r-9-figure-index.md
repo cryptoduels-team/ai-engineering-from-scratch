@@ -1,19 +1,19 @@
-# Index of figures
+# Índice de figuras
 
-> Every figure of this manual, in order, by the one claim that its caption makes.
+> Cada figura de este manual, en orden, por el único claim que hace su caption.
 
-Each row links to its figure, and the claim is the `claim:` field of the figure block. The build numbers the figures of each part in the order they appear, so a figure number is its place in its part. A measured number in a figure comes from [our recorded runs](manuals/langchain-101/capture/lab), and each chart reads one file of [the summary folder](manuals/langchain-101/capture/lab/summary). The charts of Part 9 read [the summaries of the production service](manuals/langchain-101/capture/lab/prodapp-mac/summary). The colours follow the palette of the front matter:
+Cada fila linkea a su figura, y el claim es el campo `claim:` del bloque de la figura. El build numera las figuras de cada parte en el orden en que aparecen, así que el número de una figura es su lugar en su parte. Un número medido en una figura viene de [nuestros runs registrados](manuals/langchain-101/capture/lab), y cada chart lee un archivo de [la carpeta de summary](manuals/langchain-101/capture/lab/summary). Los charts de la parte 9 leen [los summaries del servicio de producción](manuals/langchain-101/capture/lab/prodapp-mac/summary). Los colores siguen la paleta del front matter:
 
-- violet is your code: the caller, its input, and its config
-- blue is LangChain: `create_agent`, middleware, messages, and tools as objects
-- indigo is LangGraph: the graph, its nodes, the Pregel loop, and its streams
-- plum is the chat model and each model call
-- green is tools and the results they return
-- olive is a service outside the process, such as a provider, LangSmith, or Ollama
-- amber is lifecycle: steps, next nodes, interrupts, and resumes
-- teal is durable state: checkpoints, stores, and their rows
-- rose is a failure: an exception, an error message, or a repeated side effect
-- grey is outside LangChain: Python, packages, the machine, and the operator
+- violeta es tu código: el llamador, su entrada y su config
+- azul es LangChain: `create_agent`, middleware, mensajes y herramientas como objetos
+- índigo es LangGraph: el grafo, sus nodos, el bucle de Pregel y sus streams
+- plum es el chat model y cada llamada a modelo
+- verde son las herramientas y los resultados que devuelven
+- oliva es un servicio fuera del proceso, como un proveedor, LangSmith u Ollama
+- ámbar es el lifecycle: steps, next nodes, interrupts y reanudaciones
+- teal es el estado durable: checkpoints, stores y sus filas
+- rosa es una falla: una excepción, un mensaje de error o un efecto secundario repetido
+- gris es fuera de LangChain: Python, paquetes, la máquina y el operador
 
 ```figure-index
 ```

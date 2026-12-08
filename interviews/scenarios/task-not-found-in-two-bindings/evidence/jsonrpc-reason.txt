@@ -1,8 +1,8 @@
-title: the detail inside data of the same JSON-RPC error
+title: el detalle dentro de data del mismo error JSON-RPC
 source: manuals/a2a-101/capture/out/11-errors.http
 lines: 28-36
 lang: text
-note: The reason and the domain name the error. The metadata repeats the id that was asked for.
+note: El reason y el domain nombran el error. La metadata repite el id que se pidió.
 ---
         "reason": "TASK_NOT_FOUND",
         "domain": "a2a-protocol.org",

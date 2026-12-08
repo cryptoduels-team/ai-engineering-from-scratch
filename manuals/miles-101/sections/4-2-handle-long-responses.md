@@ -1,59 +1,59 @@
-# Handle long responses with partial rollout
+# Maneja respuestas largas con partial rollout
 
-> Partial rollout stops the slowest answers from setting the time of every step.
+> El partial rollout evita que las respuestas más lentas fijen el tiempo de cada paso.
 
-A rollout step ends when its last answer ends. If a few answers run to the length limit, the whole step waits for them, and the engine has idle capacity while it does.
+Un paso de rollout termina cuando termina su última respuesta. Si unas pocas respuestas corren hasta el límite de longitud, todo el paso las espera, y el motor tiene capacidad ociosa mientras lo hace.
 
-When you finish this section, you can measure how much the long answers cost you, and keep them from slowing every step.
+Al terminar esta sección puedes medir cuánto te cuestan las respuestas largas, y evitar que ralenticen cada paso.
 
-We have not run partial rollout on our GB10. The measured part of this page is the cut share of our baseline runs.
+No hemos ejecutado partial rollout en nuestro GB10. La parte medida de esta página es la porción de cortes de nuestros runs de línea base.
 
-## Measure the long answers first
+## Mide primero las respuestas largas
 
-`rollout/truncated` reports the share of answers that hit the length limit, `--rollout-max-response-len`. Our three baseline seeds used a limit of 1,024 tokens. In their first 8 steps, 0.30 to 0.34 of the answers hit the limit. In their last 8 steps, the model had learned shorter answers, and 0.08 to 0.12 did. [Section 5.3](#s-repeat-a-run) has the numbers for each seed.
+`rollout/truncated` reporta la porción de respuestas que golpean el límite de longitud, `--rollout-max-response-len`. Nuestras tres semillas de línea base usaron un límite de 1,024 tokens. En sus primeros 8 pasos, 0.30 a 0.34 de las respuestas golpearon el límite. En sus últimos 8 pasos, el modelo había aprendido respuestas más cortas, y 0.08 a 0.12 lo hicieron. [La sección 5.3](#s-repeat-a-run) tiene los números para cada semilla.
 
-A high cut share has two costs. A cut answer usually stops before its final answer, so the math reward scores it 0. And the step waits for the longest answers.
+Una porción de cortes alta tiene dos costos. Una respuesta cortada normalmente se detiene antes de su respuesta final, así que el reward matemático la puntúa 0. Y el paso espera a las respuestas más largas.
 
-## Choose between a higher limit and partial rollout
+## Elige entre un límite más alto y partial rollout
 
-If the cut answers are close to right, raise `--rollout-max-response-len`. The model then gets credit for long correct answers, and each step takes longer.
+Si las respuestas cortadas están cerca de ser correctas, sube `--rollout-max-response-len`. El modelo entonces recibe crédito por respuestas largas correctas, y cada paso toma más tiempo.
 
-If a few very long answers set the step time, use partial rollout instead:
+Si unas pocas respuestas muy largas fijan el tiempo del paso, usa partial rollout en su lugar:
 
 ```bash
 -e MILES_EXTRA_ARGS="--partial-rollout --over-sampling-batch-size 48 --dynamic-sampling-filter-path miles.rollout.filter_hub.common_filters.apply_reward_nonzero_std_filter"
 ```
 
-The filter is the one from [section 3.2](#s-train-with-the-dapo-filter).
+El filtro es el de [la sección 3.2](#s-train-with-the-dapo-filter).
 
-With partial rollout, the step takes the groups that finish first. Groups that are not done go back to the data buffer, and a later step continues them from the tokens they already have. The engine does not generate those tokens again.
+Con partial rollout, el paso toma los grupos que terminan primero. Los grupos que no están listos vuelven al buffer de datos, y un paso posterior los continúa desde los tokens que ya tienen. El motor no genera esos tokens de nuevo.
 
-Partial rollout works together with over-sampling. `--over-sampling-batch-size` sets the size of each new batch of prompts that the rollout starts when it runs short of finished groups. Keep such a run synchronous. `--fully-async` and the session server both refuse `--partial-rollout`. The multi-turn and agent generate functions do not support it either.
+El partial rollout funciona junto con over-sampling. `--over-sampling-batch-size` define el tamaño de cada nuevo batch de prompts que el rollout inicia cuando se queda sin grupos terminados. Mantén ese run síncrono. `--fully-async` y el session server ambos rechazan `--partial-rollout`. Las generate functions de multi-turn y de agente tampoco lo soportan.
 
-## The cost of continued answers
+## El costo de las respuestas continuadas
 
-A continued answer starts under one set of weights and ends under a later one. So part of its tokens come from older weights. Watch the gap between the trainer and the engine, as in [section 5.2](#s-check-the-first-step), after you turn partial rollout on.
+Una respuesta continuada empieza bajo un conjunto de pesos y termina bajo uno posterior. Así que parte de sus tokens viene de pesos más antiguos. Vigila la brecha entre el entrenador y el motor, como en [la sección 5.2](#s-check-the-first-step), después de activar partial rollout.
 
-## Speculative decoding, a lever we have not measured
+## Speculative decoding, una palanca que no hemos medido
 
-Speculative decoding is another way to shorten rollout. A cheap draft guesses the next few tokens, and the engine checks all of them in one forward pass. Miles passes the SGLang speculative flags through with the `--sglang-` prefix. For a model with its own MTP layers, such as GLM-4.7 or DeepSeek-V3, the Miles documentation gives these flags:
+El speculative decoding es otra forma de acortar el rollout. Un draft barato adivina los siguientes tokens, y el motor los revisa todos en una pasada hacia adelante. Miles pasa las flags de speculative de SGLang con el prefijo `--sglang-`. Para un modelo con sus propias capas MTP, como GLM-4.7 o DeepSeek-V3, la documentación de Miles da estas flags:
 
 ```bash
 --sglang-speculative-algorithm EAGLE --sglang-speculative-num-steps 3 --sglang-speculative-eagle-topk 1 --sglang-speculative-num-draft-tokens 4
 ```
 
-There are two kinds of draft to start from:
+Hay dos tipos de draft para empezar:
 
-- **An MTP draft.** The flags above use the MTP layers of the model as the draft. A model without them needs a separate draft, set with `--sglang-speculative-draft-model-path`. As training changes the policy, the draft falls behind, and fewer of its tokens pass the check. Miles can train the MTP layers with the policy: `--mtp-num-layers 1 --enable-mtp-training`, on the Megatron trainer only.
-- **An n-gram draft.** `--sglang-speculative-algorithm NGRAM` needs no draft model. It guesses from tokens that the engine already generated. SGLang supports it on CUDA only, and it turns off the overlap scheduler.
+- **Un draft MTP.** Las flags de arriba usan las capas MTP del modelo como draft. Un modelo sin ellas necesita un draft separado, definido con `--sglang-speculative-draft-model-path`. A medida que el entrenamiento cambia la policy, el draft se queda atrás, y menos de sus tokens pasan la revisión. Miles puede entrenar las capas MTP con la policy: `--mtp-num-layers 1 --enable-mtp-training`, solo en el entrenador Megatron.
+- **Un draft n-gram.** `--sglang-speculative-algorithm NGRAM` no necesita modelo de draft. Adivina desde tokens que el motor ya generó. SGLang lo soporta solo en CUDA, y apaga el overlap scheduler.
 
-The Miles documentation advises against speculative decoding on dense models below about 13B parameters when rollout is the bottleneck. There, the check can cost more than the draft saves. Our Qwen3-0.6B is in that range, and we have not measured it. If you try it, compare the rollout time and the gap over the same steps and seed.
+La documentación de Miles aconseja evitar el speculative decoding en modelos densos de menos de unos 13B parámetros. Ese consejo aplica cuando el rollout es el cuello de botella: la revisión puede costar más de lo que el draft ahorra. Nuestro Qwen3-0.6B está en ese rango, y no lo hemos medido. Si lo intentas, compara el tiempo de rollout y la brecha sobre los mismos pasos y semilla.
 
 ```takeaways
-- Read the cut share before you change the length limit.
-- Raise the limit when the cut answers are close to right.
-- Use partial rollout when a few long answers set the step time, and then watch the gap.
-- Treat speculative decoding as a lever to measure, not a default, on a small dense model.
+- Lee la porción de cortes antes de cambiar el límite de longitud.
+- Sube el límite cuando las respuestas cortadas estén cerca de ser correctas.
+- Usa partial rollout cuando unas pocas respuestas largas fijen el tiempo del paso, y luego vigila la brecha.
+- Trata el speculative decoding como palanca que se mide, no como defecto, en un modelo denso pequeño.
 ```
 
 Sources: capture/gpu/summary/miles-gb10-lab.json (runs.plain-48, runs.plain-48-s2, runs.plain-48-s3); Miles partial rollout and over-sampling arguments and the single-turn generate function at main 08752a12; Miles speculative decoding documentation and SGLang argument pass-through at main 08752a12; SGLang speculative decoding documentation.

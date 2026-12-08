@@ -1,15 +1,15 @@
 ## Hint 1
 
-Work on whole rows with numpy. `np.max(logits, axis=1, keepdims=True)` gives the maximum of each row with shape `(N, 1)`, so it broadcasts against `(N, C)`.
+Trabaja con filas completas con numpy. `np.max(logits, axis=1, keepdims=True)` da el máximo de cada fila con forma `(N, 1)`, así que se hace broadcast contra `(N, C)`.
 
 ## Hint 2
 
-Softmax does not change when you subtract the same number from every logit in a row. Subtract the row maximum before `np.exp`. The largest exponent is then 0, so `np.exp` cannot overflow.
+El softmax no cambia cuando restas el mismo número a cada logit de una fila. Resta el máximo de la fila antes de `np.exp`. El exponente más grande es entonces 0, así que `np.exp` no puede desbordar.
 
 ## Hint 3
 
-For the loss, compute the log of softmax directly: the shifted logit minus the log of the sum of the exponentials. Then pick the value of the correct class in each row with `log_probs[np.arange(N), targets]`.
+Para la pérdida, calcula el logaritmo del softmax directamente: el logit desplazado menos el logaritmo de la suma de las exponenciales. Luego toma el valor de la clase correcta en cada fila con `log_probs[np.arange(N), targets]`.
 
 ## Hint 4
 
-The gradient of one example is `softmax(z) - one_hot(y)`. The batch loss is a mean, so divide the gradient by `N`.
+El gradiente de un ejemplo es `softmax(z) - one_hot(y)`. La pérdida del batch es una media, así que divide el gradiente por `N`.

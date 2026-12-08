@@ -1,82 +1,82 @@
-# Flags by job
+# Flags por job
 
-> The Miles flags this manual uses, grouped by the job they do.
+> Las flags de Miles que usa este manual, agrupadas por el trabajo que hacen.
 
-The value column gives the setting of our lab runs where we set it. A dash means our runs did not set the flag.
+La columna de valor da la configuración de nuestros runs de laboratorio donde la definimos. Un guion significa que nuestros runs no definieron la flag.
 
-## Model and data
+## Modelo y datos
 
-| Flag | Our value | What it sets |
+| Flag | Nuestro valor | Qué define |
 |---|---|---|
-| `--hf-checkpoint` | the Qwen3-0.6B folder | the model that the engine and the FSDP trainer load |
-| `--prompt-data` | the GSM8K training file | the prompts |
-| `--input-key`, `--label-key` | `messages`, `label` | the fields of each data row |
-| `--apply-chat-template` | on | wraps each prompt in the chat template of the model |
-| `--rollout-shuffle` | on | shuffles the prompts |
+| `--hf-checkpoint` | la carpeta de Qwen3-0.6B | el modelo que carga el motor y el entrenador FSDP |
+| `--prompt-data` | el archivo de entrenamiento de GSM8K | los prompts |
+| `--input-key`, `--label-key` | `messages`, `label` | los campos de cada fila de datos |
+| `--apply-chat-template` | on | envuelve cada prompt en el chat template del modelo |
+| `--rollout-shuffle` | on | mezcla los prompts |
 
 ## Rollout
 
-| Flag | Our value | What it sets |
+| Flag | Nuestro valor | Qué define |
 |---|---|---|
-| `--num-rollout` | 12, 24, or 48, and 4 in the model-size runs | the number of steps |
-| `--rollout-batch-size` | 32 | prompts per step |
-| `--n-samples-per-prompt` | 8 | answers per prompt |
-| `--rollout-max-response-len` | 1024, and 256 in the model-size runs | the answer limit in tokens |
-| `--rollout-temperature` | 1 | the sampling temperature |
-| `--rollout-top-p`, `--rollout-top-k` | 0.95, 64 in one run | the sampler, and sampling replay when set |
-| `--rollout-num-gpus-per-engine` | 1 | GPUs per engine |
-| `--rollout-seed` | the run seed | the sampling seed |
-| `--partial-rollout` | - | continues long answers in a later step |
-| `--over-sampling-batch-size` | - | the batch of new prompts when finished groups run short |
-| `--dynamic-sampling-filter-path` | - | the group filter |
+| `--num-rollout` | 12, 24 o 48, y 4 en los runs de tamaño de modelo | el número de pasos |
+| `--rollout-batch-size` | 32 | prompts por paso |
+| `--n-samples-per-prompt` | 8 | respuestas por prompt |
+| `--rollout-max-response-len` | 1024, y 256 en los runs de tamaño de modelo | el límite de respuestas en tokens |
+| `--rollout-temperature` | 1 | la temperatura de muestreo |
+| `--rollout-top-p`, `--rollout-top-k` | 0.95, 64 en un run | el sampler, y sampling replay cuando se definen |
+| `--rollout-num-gpus-per-engine` | 1 | GPU por motor |
+| `--rollout-seed` | la semilla del run | la semilla de muestreo |
+| `--partial-rollout` | - | continúa respuestas largas en un paso posterior |
+| `--over-sampling-batch-size` | - | el batch de prompts nuevos cuando se acaban los grupos terminados |
+| `--dynamic-sampling-filter-path` | - | el group filter |
 
-## Reward and loss
+## Reward y loss
 
-| Flag | Our value | What it sets |
+| Flag | Nuestro valor | Qué define |
 |---|---|---|
-| `--rm-type` | `math` | the built-in reward |
-| `--custom-rm-path` | - | your own reward function |
-| `--advantage-estimator` | `grpo` | the advantage method |
-| `--global-batch-size` | 256 | samples per optimizer step |
-| `--eps-clip`, `--eps-clip-high` | 0.2, 0.28 | the clip range of the update |
-| `--kl-loss-coef`, `--kl-coef`, `--entropy-coef` | 0 | the KL and entropy terms |
-| `--lr` | 1e-6 | the learning rate, constant |
-| `--use-tis`, `--tis-clip` | - | truncated importance sampling |
-| `--use-rollout-routing-replay` | - | routing replay for MoE models |
+| `--rm-type` | `math` | el reward integrado |
+| `--custom-rm-path` | - | tu propia función de reward |
+| `--advantage-estimator` | `grpo` | el método de advantage |
+| `--global-batch-size` | 256 | muestras por paso del optimizer |
+| `--eps-clip`, `--eps-clip-high` | 0.2, 0.28 | el rango de clip de la actualización |
+| `--kl-loss-coef`, `--kl-coef`, `--entropy-coef` | 0 | los términos de KL y entropía |
+| `--lr` | 1e-6 | la learning rate, constante |
+| `--use-tis`, `--tis-clip` | - | importance sampling truncado |
+| `--use-rollout-routing-replay` | - | routing replay para modelos MoE |
 
-## Placement and memory
+## Placement y memoria
 
-| Flag | Our value | What it sets |
+| Flag | Nuestro valor | Qué define |
 |---|---|---|
-| `--colocate` | on | trainer and engine on the same GPU, with offload |
-| `--train-backend` | `fsdp` | the trainer |
-| `--actor-num-nodes`, `--actor-num-gpus-per-node` | 1, 1 | trainer GPUs |
-| `--sglang-mem-fraction-static` | 0.4, 0.25 in three runs, 0.2 in one 4B run | the engine share of GPU memory |
-| `--offload-rollout-level` | the default, `kv_cache` in one run | what the engine gives back between phases |
-| `--no-offload-rollout`, `--no-offload-train` | in two runs and in one run | keep one side loaded |
-| `--update-weight-buffer-size` | 536870912 | the weight update bucket, in bytes |
-| `--update-weight-transfer-mode` | - | the weight transfer method in a split layout |
+| `--colocate` | on | entrenador y motor en la misma GPU, con offload |
+| `--train-backend` | `fsdp` | el entrenador |
+| `--actor-num-nodes`, `--actor-num-gpus-per-node` | 1, 1 | GPU del entrenador |
+| `--sglang-mem-fraction-static` | 0.4, 0.25 en tres runs, 0.2 en un run 4B | la porción del motor de la memoria GPU |
+| `--offload-rollout-level` | el por defecto, `kv_cache` en un run | lo que el motor devuelve entre fases |
+| `--no-offload-rollout`, `--no-offload-train` | en dos runs y en un run | mantener un lado cargado |
+| `--update-weight-buffer-size` | 536870912 | el bucket de actualización de pesos, en bytes |
+| `--update-weight-transfer-mode` | - | el método de transferencia de pesos en un layout split |
 
-## Engine
+## Motor
 
-| Flag | Our value | What it sets |
+| Flag | Nuestro valor | Qué define |
 |---|---|---|
-| `--sglang-attention-backend` | the default, or `triton` or `flashinfer` | the engine attention kernel |
-| `--sglang-enable-deterministic-inference` | in three runs | deterministic engine kernels |
-| `--sglang-enable-metrics` | on | the engine metrics |
-| `--use-session-server` | - | token-in, token-out sessions for agents |
-| `--use-miles-router` | - | the Python router instead of the default |
+| `--sglang-attention-backend` | el por defecto, o `triton` o `flashinfer` | el kernel de atención del motor |
+| `--sglang-enable-deterministic-inference` | en tres runs | kernels deterministas del motor |
+| `--sglang-enable-metrics` | on | las métricas del motor |
+| `--use-session-server` | - | sesiones token-in, token-out para agentes |
+| `--use-miles-router` | - | el router de Python en vez del por defecto |
 
-## Checks and debugging
+## Revisiones y depuración
 
-| Flag | Our value | What it sets |
+| Flag | Nuestro valor | Qué define |
 |---|---|---|
-| `--seed` | the run seed | the trainer seed |
-| `--save-debug-event-data` | a folder per run | the events of each step |
-| `--save-debug-rollout-data`, `--load-debug-rollout-data` | - | saves and replays rollout samples |
-| `--debug-train-only`, `--debug-rollout-only` | - | runs one side alone |
-| `--check-weight-update-equal` | - | compares engine and trainer weights after the first update |
-| `--use-fault-tolerance`, `--ft-components` | - | fault tolerance |
+| `--seed` | la semilla del run | la semilla del entrenador |
+| `--save-debug-event-data` | una carpeta por run | los eventos de cada paso |
+| `--save-debug-rollout-data`, `--load-debug-rollout-data` | - | guarda y reproduce muestras de rollout |
+| `--debug-train-only`, `--debug-rollout-only` | - | corre un lado solo |
+| `--check-weight-update-equal` | - | compara los pesos del motor y del entrenador tras la primera actualización |
+| `--use-fault-tolerance`, `--ft-components` | - | tolerancia a fallas |
 | `--save`, `--save-interval`, `--load` | - | checkpoints |
 
 Sources: capture/gpu/miles_grpo.py; capture/gpu/out-gb10/engine-settings.txt; Miles arguments at main 08752a12.

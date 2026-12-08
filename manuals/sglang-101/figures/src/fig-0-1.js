@@ -3,31 +3,31 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const lanes = [
-  { title: 'client', sub: 'Python script', hue: 'olive' },
+  { title: 'client', sub: 'script Python', hue: 'olive' },
   { title: 'tokenizer', sub: 'manager', hue: 'blue' },
-  { title: 'scheduler', sub: 'event loop', hue: 'blue' },
-  { title: 'model', sub: 'MLX, Qwen3', hue: 'violet' },
+  { title: 'scheduler', sub: 'loop', hue: 'blue' },
+  { title: 'modelo', sub: 'MLX, Qwen3', hue: 'violet' },
   { title: 'detokenizer', sub: 'manager', hue: 'blue' },
-  { title: 'macOS', sub: 'Metal, disk', hue: 'grey' },
+  { title: 'macOS', sub: 'Metal, disco', hue: 'grey' },
 ];
 const cx = index => 60 + index * 104;
 
 const rows = [
-  [0, 1, 'call', 'POST /v1/chat/completions', 'a call · solid ink'],
-  [1, 2, 'event', 'TokenizedGenerateReqInput', 'a ZMQ message · dotted indigo'],
-  [2, 3, 'state', 'request waiting to running', 'a state change · dashed amber'],
-  [2, 3, 'model', 'prefill 1 new token, 2998 cached', 'model compute · solid plum'],
-  [3, 5, 'effect', 'Metal memory limit 51.8 GB', 'an outside effect · dashed olive'],
-  [3, 5, 'write', '9 model files to the HF cache', 'a durable write · solid teal'],
-  [2, 4, 'event', 'BatchTokenIDOutput', 'a ZMQ message · dotted indigo'],
-  [1, 0, 'reply', '200 OK, cached_tokens 2998', 'a reply · dashed ink'],
-  [3, 2, 'fail', 'Insufficient Memory at c=32', 'a failure · dashed rose'],
+  [0, 1, 'call', 'POST /v1/chat/completions', 'una llamada · tinta sólida'],
+  [1, 2, 'event', 'TokenizedGenerateReqInput', 'un mensaje ZMQ · índigo punteado'],
+  [2, 3, 'state', 'petición waiting a running', 'un cambio de estado · ámbar discontinuo'],
+  [2, 3, 'model', 'prefill de 1 token nuevo, 2998 cacheados', 'cálculo del modelo · ciruela sólido'],
+  [3, 5, 'effect', 'Metal memory limit 51.8 GB', 'un efecto externo · oliva discontinuo'],
+  [3, 5, 'write', '9 archivos del modelo a la cache HF', 'una escritura durable · verde azulado'],
+  [2, 4, 'event', 'BatchTokenIDOutput', 'un mensaje ZMQ · índigo punteado'],
+  [1, 0, 'reply', '200 OK, cached_tokens 2998', 'una respuesta · tinta discontinua'],
+  [3, 2, 'fail', 'Insufficient Memory at c=32', 'un fallo · rosa discontinuo'],
 ];
 
 module.exports = figure('fig-0-1', {
   height: 520,
-  title: 'Reading a sequence figure in this manual',
-  desc: 'Six lifelines: the client script, the tokenizer manager, the scheduler, the model on MLX, the detokenizer manager, and macOS. Nine numbered rows use the eight arrow styles: POST /v1/chat/completions as a solid ink call, TokenizedGenerateReqInput as a dotted indigo ZMQ message, waiting to running as a dashed amber state change, a prefill of 1 new token with 2998 cached as a solid plum model call, the Metal memory limit of 51.8 GB as a dashed olive outside effect, the model files in the Hugging Face cache as a solid teal durable write, BatchTokenIDOutput as a dotted indigo message, 200 OK with cached_tokens 2998 as a dashed ink reply, and Insufficient Memory at concurrency 32 as a dashed rose failure.',
+  title: 'Cómo leer una figura de secuencia en este manual',
+  desc: 'Seis líneas de vida: el script del cliente, el manager del tokenizer, el scheduler, el modelo en MLX, el manager del detokenizer y macOS. Nueve filas numeradas usan los ocho estilos de flecha: POST /v1/chat/completions como una llamada en tinta sólida, TokenizedGenerateReqInput como un mensaje ZMQ índigo punteado, waiting a running como un cambio de estado ámbar discontinuo, un prefill de 1 token nuevo con 2998 cacheados como una llamada al modelo en ciruela sólido, el límite de memoria de Metal de 51.8 GB como un efecto externo oliva discontinuo, los archivos del modelo en la cache de Hugging Face como una escritura durable verde azulado, BatchTokenIDOutput como un mensaje índigo punteado, 200 OK con cached_tokens 2998 como una respuesta en tinta discontinua e Insufficient Memory en concurrencia 32 como un fallo rosa discontinuo.',
 }, f => {
   lanes.forEach((lane, index) => {
     f.box({ x: cx(index), y: 8, w: 92, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 11, anchor: 'middle', pad: 3 });

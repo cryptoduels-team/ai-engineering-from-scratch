@@ -18,14 +18,14 @@ const row = (label, c, hue) => ({ label, k: c.pass, n: c.n, hue });
 const profile = (m, name) => {
   const d = S.profiles[m];
   return [
-    { head: `${name}, 99 tasks`, rows: [row('plain loop', d.plain, 'violet'), row('deep agent', d.deep, 'blue'), row('deep, profile B', d.profB, 'plum')] },
-    { head: `${name}, 30-task subset`, rows: [row('plain loop', d.plain_sub, 'violet'), row('deep agent', d.deep_sub, 'blue'), row('deep, profile A', d.profA, 'plum'), row('deep, profile B', d.profB_sub, 'plum')] },
+    { head: `${name}, 99 tasks`, rows: [row('loop plain', d.plain, 'violet'), row('deep agent', d.deep, 'blue'), row('deep, profile B', d.profB, 'plum')] },
+    { head: `${name}, subset de 30 tasks`, rows: [row('loop plain', d.plain_sub, 'violet'), row('deep agent', d.deep_sub, 'blue'), row('deep, profile A', d.profA, 'plum'), row('deep, profile B', d.profB_sub, 'plum')] },
   ];
 };
 const ptc = (m, name) => {
   const d = S.ptc[m];
-  const arms = [['plain', 'plain loop', 'violet'], ['deep', 'deep agent', 'blue'], ['ptc', 'deep + eval tool', 'green'], ['nudge', 'deep + eval, asked', 'indigo']];
-  return { head: `${name}, chain and sql`, rows: arms.filter(([a]) => d[a]).map(([a, l, h]) => row(l, d[a], h)) };
+  const arms = [['plain', 'loop plain', 'violet'], ['deep', 'deep agent', 'blue'], ['ptc', 'deep + eval tool', 'green'], ['nudge', 'deep + eval, pedido', 'indigo']];
+  return { head: `${name}, chain y sql`, rows: arms.filter(([a]) => d[a]).map(([a, l, h]) => row(l, d[a], h)) };
 };
 const GROUPS = [
   ...profile(Q4, 'Qwen3 4B'),
@@ -34,7 +34,7 @@ const GROUPS = [
   ptc('qwen3:14b', 'Qwen3 14B'),
   ptc('gpt-oss:20b', 'gpt-oss 20B'),
   ptc('claude-haiku-5-5', 'Claude Haiku 5.5'),
-  { head: 'Qwen3 8B with a Qwen3 14B grader', rows: [{ label: 'rubric, tasks failed before', k: S.rubric.recovered.length, n: S.rubric.n, hue: 'olive' }] },
+  { head: 'Qwen3 8B con un grader Qwen3 14B', rows: [{ label: 'rubric, tasks fallidas antes', k: S.rubric.recovered.length, n: S.rubric.n, hue: 'olive' }] },
 ];
 const AX = 250;
 const AW = 260;
@@ -51,11 +51,11 @@ const narrowest = Math.min(...widths);
 
 module.exports = figure('fig-r-11b', {
   height: Y0 + nRows * RH + GROUPS.length * (HEAD + 6) + 50,
-  title: 'The pass rate and its interval for every cell of the second bench',
-  desc: `Dots with 95 percent Wilson intervals for ${nRows} cells of the second bench, in ${GROUPS.length} groups: two profile experiments on Qwen3 4B and Qwen3 8B, the eval tool on four models, and one rubric run. ${small} of the cells have fewer than 30 tasks. The widest interval is ${Math.round(100 * widest)} points and the narrowest is ${Math.round(100 * narrowest)} points.`,
+  title: 'El pass rate y su intervalo para cada celda del segundo bench',
+  desc: `Puntos con intervalos Wilson de 95 por ciento para ${nRows} celdas del segundo bench, en ${GROUPS.length} grupos: dos experimentos de profile en Qwen3 4B y Qwen3 8B, la eval tool en cuatro modelos, y una run de rubric. ${small} de las celdas tienen menos de 30 tasks. El intervalo más ancho es de ${Math.round(100 * widest)} puntos y el más estrecho de ${Math.round(100 * narrowest)} puntos.`,
 }, f => {
-  f.kicker(20, 22, 'cell');
-  f.kicker(620, 22, 'pass of n', { anchor: 'end' });
+  f.kicker(20, 22, 'celda');
+  f.kicker(620, 22, 'pass de n', { anchor: 'end' });
   [0, 0.5, 1].forEach(v => {
     f.text(px(v), 44, `${v * 100}%`, { size: 11, anchor: 'middle', hue: 'ink-soft' });
   });
@@ -77,6 +77,6 @@ module.exports = figure('fig-r-11b', {
     y += 6;
   });
   f.beat(0);
-  f.text(20, y + 8, 'Whiskers are 95% Wilson intervals. Rose counts are cells of fewer than 30 tasks.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, y + 24, 'The rubric cell holds only tasks that the plain loop failed, so its baseline is 0 of 25.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, y + 8, 'Los bigotes son intervalos Wilson de 95%. Los conteos rosa son celdas con menos de 30 tasks.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, y + 24, 'La celda de rubric solo contiene tasks que falló el loop plain, así que su baseline es 0 de 25.', { size: 11, serif: true, hue: 'ink-soft' });
 });

@@ -1,19 +1,19 @@
-## Why dx has three terms
+## Por qué dx tiene tres términos
 
-The first term is the direct path through $\hat{x}$. The second term removes the mean of $g$ over the batch, because each $x_{ij}$ also moves $\mu_j$. The third term removes the part of $g$ along $\hat{x}$, because each $x_{ij}$ also moves $\sigma^2_j$. For this reason, each column of `dx` sums to 0, and `dx` is orthogonal to $\hat{x}$ in each column.
+El primer término es la ruta directa a través de $\hat{x}$. El segundo término elimina la media de $g$ sobre el batch, porque cada $x_{ij}$ también mueve $\mu_j$. El tercer término elimina la parte de $g$ a lo largo de $\hat{x}$, porque cada $x_{ij}$ también mueve $\sigma^2_j$. Por esta razón, cada columna de `dx` suma 0, y `dx` es ortogonal a $\hat{x}$ en cada columna.
 
-## Why eps goes inside the square root
+## Por qué eps va dentro de la raíz cuadrada
 
-$\sqrt{\sigma^2 + \epsilon}$ is at least $\sqrt{\epsilon}$, so the division is safe when a feature is constant. $\sqrt{\sigma^2} + \epsilon$ also avoids a division by 0, but it gives a different output when the variance is close to $\epsilon$. Frameworks use the first form.
+$\sqrt{\sigma^2 + \epsilon}$ es al menos $\sqrt{\epsilon}$, así que la división es segura cuando una feature es constante. $\sqrt{\sigma^2} + \epsilon$ también evita una división por 0, pero da una salida diferente cuando la varianza está cerca de $\epsilon$. Los frameworks usan la primera forma.
 
-## Biased or unbiased variance
+## Varianza sesgada o insesgada
 
-The lesson and this problem use the biased variance for the running statistics. Some frameworks store the unbiased variance, with $N - 1$, in the running statistics. The normalization of the batch uses the biased variance in both cases. Check this detail when you load weights from another framework.
+La lección y este problema usan la varianza sesgada para las estadísticas running. Algunos frameworks guardan la varianza insesgada, con $N - 1$, en las estadísticas running. En ambos casos, la normalización del batch usa la varianza sesgada. Verifica este detalle al cargar pesos de otro framework.
 
-## Training and inference
+## Entrenamiento e inferencia
 
-The forward pass depends on the mode. A model that stays in training mode at test time gives outputs that change with the other examples in the batch. This is a common bug. The `model.train()` and `model.eval()` calls in the lesson switch this mode.
+El forward depende del modo. Un modelo que se queda en modo de entrenamiento al momento del test da salidas que cambian con los otros ejemplos del batch. Este es un bug común. Las llamadas `model.train()` y `model.eval()` en la lección cambian este modo.
 
-## Where this goes next
+## Hacia dónde va esto
 
-LayerNorm uses the same formula over the feature axis of each example. It needs no running statistics, so training and inference are the same. Transformers use LayerNorm or RMSNorm for this reason.
+LayerNorm usa la misma fórmula sobre el eje de features de cada ejemplo. No necesita estadísticas running, así que el entrenamiento y la inferencia son iguales. Los transformers usan LayerNorm o RMSNorm por esta razón.

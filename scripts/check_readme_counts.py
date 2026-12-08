@@ -58,17 +58,17 @@ PATTERNS: tuple[CountPattern, ...] = (
         description="lesson-count badge URL",
     ),
     CountPattern(
-        regex=re.compile(r'alt="(\d+) lessons"'),
+        regex=re.compile(r'alt="(\d+) (?:lessons|lecciones)"'),
         field="lessons",
         description="lesson-count badge alt text",
     ),
     CountPattern(
-        regex=re.compile(r"^> (\d+) lessons\. \d+ phases\.", re.MULTILINE),
+        regex=re.compile(r"^> (\d+) (?:lessons|lecciones)\. \d+ (?:phases|fases)\.", re.MULTILINE),
         field="lessons",
         description="hero blockquote lesson count",
     ),
     CountPattern(
-        regex=re.compile(r"^> \d+ lessons\. (\d+) phases\.", re.MULTILINE),
+        regex=re.compile(r"^> \d+ (?:lessons|lecciones)\. (\d+) (?:phases|fases)\.", re.MULTILINE),
         field="phases",
         description="hero blockquote phase count",
     ),
@@ -78,22 +78,22 @@ PATTERNS: tuple[CountPattern, ...] = (
         description="phase-count badge URL",
     ),
     CountPattern(
-        regex=re.compile(r'alt="(\d+) phases"'),
+        regex=re.compile(r'alt="(\d+) (?:phases|fases)"'),
         field="phases",
         description="phase-count badge alt text",
     ),
     CountPattern(
-        regex=re.compile(r"The repo ships (\d+) skills"),
+        regex=re.compile(r"(?:The repo ships|repositorio incluye) (\d+) skills"),
         field="skills",
         description="toolkit section skill count",
     ),
     CountPattern(
-        regex=re.compile(r"The repo ships \d+ skills and (\d+) prompts"),
+        regex=re.compile(r"(?:The repo ships|repositorio incluye) \d+ skills y (\d+) prompts"),
         field="prompts",
         description="toolkit section prompt count",
     ),
     CountPattern(
-        regex=re.compile(r"MIT-licensed, (\d+) lessons\."),
+        regex=re.compile(r"(?:MIT-licensed,|con licencia MIT y) (\d+) (?:lessons|lecciones)(?:\.|\.)"),
         field="lessons",
         description="sponsor section lesson count",
     ),
@@ -204,6 +204,15 @@ def check_book_volumes() -> list[str]:
     the release download links, so any disagreement fails here.
     """
     volumes = json.loads(VOLUMES_PATH.read_text(encoding="utf-8"))["volumes"]
+    # Fork: the README is translated; each volume carries a Spanish title·subtitle equivalent.
+    README_ES_NAMES = {
+        1: "Fundamentos · Matemáticas, herramientas y aprendizaje automático clásico",
+        2: "Aprendizaje profundo · Redes, visión y habla",
+        3: "Lenguaje · Fundamentos de PLN y el Transformer",
+        4: "Grandes modelos de lenguaje · Generación, refuerzo, preentrenamiento e ingeniería",
+        5: "Agentes · Multimodalidad, protocolos, autonomía y enjambres",
+        6: "Producción · Infraestructura, seguridad y proyectos finales",
+    }
     readme = README_PATH.read_text(encoding="utf-8")
     book_readme = BOOK_README_PATH.read_text(encoding="utf-8")
     index_html = INDEX_HTML_PATH.read_text(encoding="utf-8")
@@ -221,7 +230,7 @@ def check_book_volumes() -> list[str]:
         if not m or "aiefs-vol" not in m.group(3):
             errors.append(f"README.md book table: no row for {where}")
         else:
-            if m.group(1) != f"{title} · {subtitle}":
+            if m.group(1) not in (f"{title} · {subtitle}", README_ES_NAMES.get(n)):
                 errors.append(
                     f"README.md book table {where}: name cell {m.group(1)!r} != "
                     f"{title!r} · {subtitle!r}"

@@ -16,21 +16,21 @@ related: [coding/adamw-decoupled-decay, coding/rmsnorm-vs-layernorm]
 updated: 2026-11-03
 ---
 
-A training run looks healthy for the first few thousand steps, then the loss starts to climb and samples degrade. The optimizer is built with one parameter group:
+Un training run se ve saludable durante los primeros miles de pasos, luego la loss empieza a subir y las muestras se degradan. El optimizador se construyó con un solo grupo de parámetros:
 
 ```python
 optimizer = AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
 ```
 
-Write the function that builds the parameter groups correctly and explain which tensors must be excluded from decay and why.
+Escribe la función que construye los grupos de parámetros correctamente y explica qué tensors deben excluirse del decaimiento y por qué.
 
-## Short answer
+## Respuesta corta
 
-Decay belongs on matrix-shaped tensors, which are the linear weights and the embedding tables, and not on normalization scales or biases. A decayed LayerNorm scale drifts toward zero over thousands of steps until normalization stops working, which matches the late failure. Split the parameters by shape into a decay group and a no-decay group and pass both to the optimizer.
+El decaimiento pertenece a tensors con forma de matriz, que son los pesos lineales y las tablas de embedding, y no a escalas de normalización ni sesgos. Una escala de LayerNorm con decaimiento deriva hacia cero a lo largo de miles de pasos hasta que la normalización deja de funcionar, lo que coincide con la falla tardía. Separa los parámetros por forma en un grupo con decaimiento y un grupo sin decaimiento y pasa ambos al optimizador.
 
-## Full answer
+## Respuesta completa
 
-### The split
+### La separación
 
 ```python
 def build_param_groups(model, weight_decay):
@@ -45,32 +45,32 @@ def build_param_groups(model, weight_decay):
     ]
 ```
 
-A two-dimensional or larger tensor is a weight matrix or an embedding table. A one-dimensional tensor is a scale or a shift, which includes LayerNorm parameters and every bias. The rule by dimension is simple and matches the standard recipe.
+Un tensor bidimensional o mayor es una matriz de pesos o una tabla de embedding. Un tensor unidimensional es una escala o un shift, lo que incluye los parámetros de LayerNorm y todos los sesgos. La regla por dimensión es simple y coincide con la receta estándar.
 
-### Why decay on a scale is harmful
+### Por qué el decaimiento sobre una escala es dañino
 
-Weight decay pulls every decayed parameter toward zero on every step. A linear weight has gradient pressure in many directions and the pull acts as regularization. A LayerNorm scale has one job, to set the magnitude of the normalized activations, and a steady pull toward zero shrinks the residual stream of every block until the signal is too small for the layers that follow. The effect accumulates slowly, which is why the run looks fine at first.
+El weight decay tira de cada parámetro decaído hacia cero en cada paso. Un peso lineal tiene presión de gradiente en muchas direcciones y el tirón actúa como regularización. Una escala de LayerNorm tiene un solo trabajo, fijar la magnitud de las activaciones normalizadas, y un tirón constante hacia cero encoge el residual stream de cada bloque hasta que la señal es demasiado pequeña para las capas que siguen. El efecto se acumula lento, por eso el run parece bien al inicio.
 
-### Why decay on a bias is waste
+### Por qué el decaimiento sobre un sesgo es desperdicio
 
-Decaying a bias is mathematically harmless but spends update cycles on a parameter that regularization does not need to control. The split excludes it along with the scales.
+Decaer un sesgo es matemáticamente inocuo pero gasta ciclos de update en un parámetro que la regularización no necesita controlar. La separación lo excluye junto con las escalas.
 
-### How to test the split
+### Cómo testear la separación
 
-A unit test can walk the named parameters and assert that each scale and bias landed in the no-decay group and each linear and embedding weight landed in the decay group. The loop lesson lists exactly this test as its first exercise.
+Un unit test puede recorrer los parámetros nombrados y afirmar que cada escala y sesgo cayó al grupo sin decaimiento y cada peso lineal y de embedding cayó al grupo con decaimiento. La lección del loop lista exactamente este test como su primer ejercicio.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** The language model head is tied to the token embedding. Which group is it in, and how many times? Expected: once, in the decay group, because it is the same tensor as the embedding table.
-- **Level 3:** A model uses RMSNorm instead of LayerNorm. Does the rule change? Expected: no; the RMSNorm weight is one-dimensional and stays out of the decay group.
-- **Level 4:** Why does the problem appear late rather than at the start of training? Expected: the decay shrinks the scale by a small fraction per step, so the damage compounds over thousands of steps before the activations become too small.
+- **Nivel 3:** La cabecera del modelo de lenguaje está atada al token embedding. ¿En qué grupo está, y cuántas veces? Expected: una vez, en el grupo con decaimiento, porque es el mismo tensor que la tabla de embedding.
+- **Nivel 3:** Un modelo usa RMSNorm en vez de LayerNorm. ¿Cambia la regla? Expected: no; el peso de RMSNorm es unidimensional y queda fuera del grupo con decaimiento.
+- **Nivel 4:** ¿Por qué el problema aparece tarde en vez de al inicio del entrenamiento? Expected: el decaimiento encoge la escala en una pequeña fracción por paso, así que el daño se compone a lo largo de miles de pasos antes de que las activaciones se vuelvan demasiado pequeñas.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Weight decay applies to all weights by definition." The standard recipe excludes normalization and bias tensors; applying it everywhere breaks normalization over time.
-- "Decide by parameter name, excluding anything called bias." Names vary across implementations; the dimension rule is robust.
-- "Lower the weight decay until the run is stable." A smaller value slows the drift but keeps the pull on the scales.
+- "Weight decay se aplica a todos los pesos por definición." La receta estándar excluye los tensors de normalización y de sesgo; aplicarlo en todas partes rompe la normalización con el tiempo.
+- "Decide por nombre de parámetro, excluyendo todo lo que se llame bias." Los nombres varían entre implementaciones; la regla por dimensión es robusta.
+- "Baja el weight decay hasta que el run sea estable." Un valor más pequeño ralentiza la deriva pero mantiene el tirón sobre las escalas.
 
-## Taught in
+## Enseñado en
 
-The [training loop lesson](../../../phases/19-capstone-projects/36-training-loop-eval/) defines the two-group AdamW split and the test for it, and the [Adam practice](../../../practice/adam-step/) implements the decoupled decay the groups feed into.
+La [lección del training loop](../../../phases/19-capstone-projects/36-training-loop-eval/) define la separación AdamW de dos grupos y su test, y la [práctica de Adam](../../../practice/adam-step/) implementa el decaimiento desacoplado al que alimentan los grupos.

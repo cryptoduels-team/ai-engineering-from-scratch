@@ -1,19 +1,19 @@
-## Why it works
+## Por qué funciona
 
-Each gradient is a product of local derivatives. The backward pass computes the gradient for one layer and then reuses it for the layer below. The cost of the backward pass is about the same as the cost of the forward pass. A finite difference check needs two forward passes for each parameter, so it is only a test tool.
+Cada gradiente es un producto de derivadas locales. El paso backward calcula el gradiente de una capa y luego lo reutiliza para la capa de abajo. El costo del paso backward es más o menos el mismo que el costo del paso forward. Una comprobación por diferencias finitas necesita dos forward por cada parámetro, así que es solo una herramienta de prueba.
 
-## Matrix shapes give the order of the products
+## Las formas matriciales dan el orden de los productos
 
-The gradient of $W_2$ must have the shape `(n_hidden, n_out)`. The only product of $a_1$ and $\partial L / \partial z_2$ with that shape is $a_1^T \, \partial L / \partial z_2$. The same rule gives every other product. When the shapes do not fit, the order of a product is wrong.
+El gradiente de $W_2$ debe tener la forma `(n_hidden, n_out)`. El único producto de $a_1$ y $\partial L / \partial z_2$ con esa forma es $a_1^T \, \partial L / \partial z_2$. La misma regla da todos los demás productos. Cuando las formas no encajan, el orden de un producto está mal.
 
-## The batch sums the gradients
+## El batch suma los gradientes
 
-The bias adds to each row of the batch. Its gradient is a sum over the rows, not a mean. The division by the batch size is already in $\partial L / \partial a_2$, because the loss is a mean.
+El sesgo se suma a cada fila del batch. Su gradiente es una suma sobre las filas, no una media. La división por el tamaño del batch ya está en $\partial L / \partial a_2$, porque la pérdida es una media.
 
-## The vanishing gradient
+## El gradiente que se desvanece
 
-The derivative of the sigmoid is at most 0.25. Each sigmoid layer multiplies the gradient by this factor or by a smaller one. In a deep sigmoid network the gradient of the first layers is close to 0. The lesson on activation functions replaces the sigmoid with ReLU for this reason.
+La derivada de la sigmoid es como máximo 0.25. Cada capa sigmoid multiplica el gradiente por este factor o por uno menor. En una red sigmoid profunda, el gradiente de las primeras capas se acerca a 0. La lección sobre funciones de activación reemplaza la sigmoid por ReLU por esta razón.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The lesson builds the same gradients one scalar at a time with a `Value` graph. The mini framework lesson puts each layer in a class with its own `forward` and `backward`. Batch norm and dropout in the next problems use the same pattern.
+La lección construye los mismos gradientes de a un escalar a la vez con un grafo de `Value`. La lección del mini framework pone cada capa en una clase con su propio `forward` y `backward`. La batch norm y el dropout en los siguientes problemas usan el mismo patrón.

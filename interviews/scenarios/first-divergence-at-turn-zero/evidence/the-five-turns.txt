@@ -1,8 +1,8 @@
-title: the transcript that the cassette replays
+title: la transcripción que reproduce el cassette
 source: manuals/docker-sandboxes-101/capture/out/18-transcript.txt
 lines: 1-12
 lang: text
-note: Count the model replies: each one is a turn for the comparison.
+note: Cuenta las respuestas del modelo: cada una es un turno para la comparación.
 ---
 user: List the files in the working directory.
 root -> tool_call list_directory {"path": "."}

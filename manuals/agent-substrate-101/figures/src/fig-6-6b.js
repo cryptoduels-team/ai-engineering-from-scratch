@@ -34,8 +34,8 @@ function samples(dataplane) {
 }
 
 const groups = [
-  { name: 'Envoy dataplane', data: samples('envoy'), responseEnd: 39 },
-  { name: 'agentgateway dataplane', data: samples('agentgateway'), responseEnd: 18 },
+  { name: 'Dataplane Envoy', data: samples('envoy'), responseEnd: 39 },
+  { name: 'Dataplane agentgateway', data: samples('agentgateway'), responseEnd: 18 },
 ];
 const FROM = -6;
 const END = 40;
@@ -47,19 +47,19 @@ const lastServed = points => Math.max(...points.filter(point => point.ok).map(po
 
 module.exports = figure('fig-6-6b', {
   height: 490,
-  title: 'New work and open connections after a rule is removed',
-  desc: `Two groups of seven tracks over a time axis from ${FROM} to ${END} seconds, where zero is the removal of the rule. Each dot is one sample, about every 2 seconds. On the Envoy dataplane, the first sample after the removal is a refusal for a new DNS lookup and for a new pass-through connection. New HTTP requests are served until ${Math.round(lastServed(groups[0].data.http))} seconds and refused from ${Math.round(first(groups[0].data.http))} seconds. A request on a reused HTTP/1.1 connection is refused from ${Math.round(first(groups[0].data.h1))} seconds, and on a reused HTTP/2 connection of an https rule from ${Math.round(first(groups[0].data.h2))} seconds. An HTTP response that was open ran until the server ended it at 39 seconds, and an open pass-through connection served a second request at 20 seconds. On the agentgateway dataplane, the first sample after the removal is a refusal for all three kinds of new work and for the next request on both reused connections. An open HTTP response ran until the server ended it at 18 seconds, and an open pass-through connection served a second request at 20 seconds.`,
+  title: 'Trabajo nuevo y conexiones abiertas tras quitar una regla',
+  desc: `Dos grupos de siete tracks sobre un eje temporal de ${FROM} a ${END} segundos, donde cero es la eliminación de la regla. Cada punto es una muestra, cada unos 2 segundos. En el dataplane Envoy, la primera muestra tras la eliminación es un rechazo para un nuevo DNS lookup y para una nueva conexión pass-through. Las nuevas peticiones HTTP se sirven hasta los ${Math.round(lastServed(groups[0].data.http))} segundos y se rechazan desde los ${Math.round(first(groups[0].data.http))} segundos. Una petición en una conexión HTTP/1.1 reutilizada se rechaza desde los ${Math.round(first(groups[0].data.h1))} segundos, y en una conexión HTTP/2 reutilizada de una regla https desde los ${Math.round(first(groups[0].data.h2))} segundos. Una respuesta HTTP abierta corrió hasta que el servidor la terminó a los 39 segundos, y una conexión pass-through abierta sirvió una segunda petición a los 20 segundos. En el dataplane agentgateway, la primera muestra tras la eliminación es un rechazo para los tres tipos de trabajo nuevo y para la siguiente petición en ambas conexiones reutilizadas. Una respuesta HTTP abierta corrió hasta que el servidor la terminó a los 18 segundos, y una conexión pass-through abierta sirvió una segunda petición a los 20 segundos.`,
 }, f => {
   const lastGroupBottom = 30 + groups.length * 204;
   groups.forEach((group, g) => {
     const top = 30 + g * 204;
     f.kicker(16, top, group.name);
     const tracks = [
-      ['new DNS lookup', group.data.dns],
-      ['new HTTP request', group.data.http],
-      ['new pass-through connection', group.data.conn],
-      ['reused HTTP/1.1 connection', group.data.h1],
-      ['reused HTTP/2, https rule', group.data.h2],
+      ['nuevo DNS lookup', group.data.dns],
+      ['nueva petición HTTP', group.data.http],
+      ['nueva conexión pass-through', group.data.conn],
+      ['conexión HTTP/1.1 reusada', group.data.h1],
+      ['HTTP/2 reusada, regla https', group.data.h2],
     ];
     tracks.forEach(([label, points], index) => {
       const y = top + 26 + index * 24;
@@ -71,11 +71,11 @@ module.exports = figure('fig-6-6b', {
       }
       const t = first(points);
       const immediate = points.filter(point => point.t >= 0)[0].t === t;
-      f.text(immediate ? px(0) + 6 : px(t) - 5, y - 8, immediate ? 'refused at the first sample' : `refused from ${Math.round(t)} s`, { size: 11, hue: 'rose', weight: 700 });
+      f.text(immediate ? px(0) + 6 : px(t) - 5, y - 8, immediate ? 'rechazado en la 1ª muestra' : `rechazado desde ${Math.round(t)} s`, { size: 11, hue: 'rose', weight: 700 });
     });
     const open = [
-      ['open HTTP response', group.responseEnd, `the server ended it at ${group.responseEnd} s`],
-      ['open pass-through', 20, 'second request served at 20 s'],
+      ['respuesta HTTP abierta', group.responseEnd, `el servidor la cortó a los ${group.responseEnd} s`],
+      ['pass-through abierto', 20, '2ª petición a los 20 s'],
     ];
     open.forEach(([label, end, note], index) => {
       const y = top + 26 + (index + 5) * 24;
@@ -87,17 +87,17 @@ module.exports = figure('fig-6-6b', {
     });
   });
   f.rule(px(0), 22, px(0), lastGroupBottom, { hue: 'ink', dash: 'dashed' });
-  f.text(px(0) + 6, 20, 'rule removed', { size: 11, hue: 'ink-soft' });
+  f.text(px(0) + 6, 20, 'regla removida', { size: 11, hue: 'ink-soft' });
   const axis = lastGroupBottom;
   f.rule(px(FROM), axis, px(END), axis, { hue: 'ink' });
   for (let t = -5; t <= END; t += 5) {
     f.rule(px(t), axis, px(t), axis + 5, { hue: 'ink' });
     if (t % 10 === 0) f.text(px(t), axis + 18, String(t), { size: 11, anchor: 'middle', hue: 'ink-soft' });
   }
-  f.text(16, axis + 18, 'seconds after the removal', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(16, axis + 18, 'segundos tras la eliminación', { size: 11, serif: true, hue: 'ink-soft' });
   f.dot(px(FROM) + 4, axis + 34, { hue: 'green', r: 3.2 });
-  f.text(px(FROM) + 12, axis + 38, 'served', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(px(FROM) + 12, axis + 38, 'servido', { size: 11, serif: true, hue: 'ink-soft' });
   f.dot(px(FROM) + 74, axis + 34, { hue: 'rose', r: 3.2 });
-  f.text(px(FROM) + 82, axis + 38, 'refused', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(px(FROM) + 150, axis + 38, 'bar: a connection opened before the removal', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(px(FROM) + 82, axis + 38, 'rechazado', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(px(FROM) + 150, axis + 38, 'barra: conexión abierta antes de quitar la regla', { size: 11, serif: true, hue: 'ink-soft' });
 });

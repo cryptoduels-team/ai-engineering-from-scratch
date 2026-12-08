@@ -1,15 +1,15 @@
 ## Hint 1
 
-Use `np.argmax(np.abs(v))` to find the index for the sign rule. `np.argmax` returns the first index in a tie.
+Usa `np.argmax(np.abs(v))` para encontrar el índice de la regla del signo. `np.argmax` devuelve el primer índice en caso de empate.
 
 ## Hint 2
 
-Normalize `v0` before the loop. Without it, the dot product in the first stop test is not a cosine and the loop can stop too early.
+Normaliza `v0` antes del bucle. Sin eso, el producto punto en la primera prueba de parada no es un coseno y el bucle puede parar demasiado pronto.
 
 ## Hint 3
 
-Count the iterations inside the loop. Increase the counter at the start of each pass, so that a stop in the first pass gives `iters = 1`.
+Cuenta las iteraciones dentro del bucle. Aumenta el contador al inicio de cada pasada, para que una parada en la primera pasada dé `iters = 1`.
 
 ## Hint 4
 
-Use `np.abs(np.dot(v_new, v))` in the stop test. For the eigenvalue, use `v @ M @ v` and not the norm of `M v`. The norm is never negative, so it loses the sign of a negative eigenvalue.
+Usa `np.abs(np.dot(v_new, v))` en la prueba de parada. Para el valor propio, usa `v @ M @ v` y no la norma de `M v`. La norma nunca es negativa, así que pierde el signo de un valor propio negativo.

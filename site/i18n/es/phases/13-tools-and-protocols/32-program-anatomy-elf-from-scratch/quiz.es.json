@@ -1,0 +1,78 @@
+{
+  "lesson": "32-program-anatomy-elf-from-scratch",
+  "title": "Program Anatomy: An ELF Reader From Scratch",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué regla se aplica a todos los objetivos de análisis en las lecciones 32 a 36?",
+      "options": [
+        "El objetivo es un programa que escribiste y compilaste tú mismo",
+        "El objetivo es un programa con un source map publicado",
+        "El objetivo es un programa de menos de un megabyte",
+        "El objetivo es cualquier programa instalado en tu máquina"
+      ],
+      "correct": 0,
+      "explanation": "La ruta analiza solo código del que eres propietario. Eso mantiene cada lección dentro de las reglas de autorización del 17 U.S.C. 1201(f), la Directiva 2009/24/CE, Sega y Connectix."
+    },
+    {
+      "stage": "check",
+      "question": "Un símbolo en un objeto reubicable tiene st_value 0x10 y st_shndx 2, y la sección 2 tiene sh_offset 0x40 y sh_addr 0. ¿Dónde están sus bytes en el archivo?",
+      "options": [
+        "En el offset 0x50 del archivo, el offset de la sección más el valor",
+        "En el offset 0x42 del archivo, el índice de la sección más el valor",
+        "En el offset 0x10 del archivo, porque st_value es un offset de archivo",
+        "En el offset 0x40 del archivo, el inicio de su sección"
+      ],
+      "correct": 0,
+      "explanation": "En un objeto, st_value es un offset dentro de la sección del símbolo. El offset en el archivo es sh_offset + st_value - sh_addr; aquí, 0x40 + 0x10 - 0 = 0x50."
+    },
+    {
+      "stage": "check",
+      "question": "Una entrada en .rela.text indica offset 0x36, R_X86_64_PC32, .rodata+0x10, y la instrucción lea que contiene el campo termina en 0x3a. ¿A dónde apunta el lea después de enlazar?",
+      "options": [
+        "En .rodata+0x36, el offset del campo",
+        "En .rodata+0x10, el addend designa el destino",
+        "En .text+0x10, las reubicaciones siempre apuntan a la sección que se parchea",
+        "En .rodata+0x14, ya que S + A - P se suma al final de la instrucción"
+      ],
+      "correct": 3,
+      "explanation": "El procesador suma el valor almacenado a 0x3a. El valor almacenado es S + A - P con P = 0x36, así que el resultado es .rodata + 0x10 + 4 = .rodata + 0x14."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué estructura lee el cargador de ELF para mapear un ejecutable en memoria?",
+      "options": [
+        "La tabla de cadenas, que se localiza mediante e_shstrndx",
+        "La tabla de encabezados de programa, que se localiza mediante e_phoff",
+        "La tabla de símbolos, que se localiza mediante .symtab",
+        "La tabla de encabezados de sección, que se localiza mediante e_shoff"
+      ],
+      "correct": 1,
+      "explanation": "Los encabezados de programa son la vista de ejecución. Un ejecutable stripped puede carecer por completo de tabla de encabezados de sección y aun así ejecutarse."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo determina un lector de Mach-O la longitud de una función a partir de una entrada nlist_64?",
+      "options": [
+        "Lee el campo n_desc, que almacena el tamaño de la función en bytes",
+        "Toma la dirección del siguiente símbolo en la misma sección y le resta esta",
+        "Lee el tamaño del registro section_64 que contiene el símbolo",
+        "Lee el tamaño del comando LC_SYMTAB, con un campo por símbolo"
+      ],
+      "correct": 1,
+      "explanation": "nlist_64 tiene n_strx, n_type, n_sect, n_desc y n_value, y ningún campo de tamaño. El st_size de ELF no tiene equivalente en Mach-O en un archivo objeto."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué las pruebas de la lección comparan el lector con el texto capturado de llvm-objdump en lugar de ejecutar la herramienta?",
+      "options": [
+        "Porque el texto capturado se procesa más rápido que ejecutar la herramienta en cada prueba",
+        "Porque llvm-objdump no puede leer objetos reubicables sin un sysroot de Linux",
+        "Porque la comparación se ejecuta en cualquier máquina y el oráculo no puede desviarse",
+        "Porque el curso prohíbe toda herramienta externa, incluido el compilador"
+      ],
+      "correct": 2,
+      "explanation": "El fixture contiene la salida de la herramienta de una versión conocida. Las pruebas no requieren ninguna herramienta instalada, y una versión posterior de la herramienta no puede cambiar contra qué se compara el lector."
+    }
+  ]
+}

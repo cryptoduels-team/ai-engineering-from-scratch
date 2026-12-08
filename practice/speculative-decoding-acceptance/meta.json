@@ -1,18 +1,36 @@
 {
   "id": "speculative-decoding-acceptance",
-  "title": "Speculative decoding: accept, reject and resample",
+  "title": "Decodificación especulativa: aceptar, rechazar y remuestrear",
   "kind": "research",
-  "summary": "The min(1, p/q) acceptance rule and the residual distribution that keep speculative decoding exactly equal to the target model.",
+  "summary": "La regla de aceptación min(1, p/q) y la distribución residual que mantienen la decodificación especulativa exactamente igual al modelo objetivo.",
   "difficulty": "hard",
-  "tags": ["speculative-decoding", "sampling", "inference", "probability"],
+  "tags": [
+    "speculative-decoding",
+    "sampling",
+    "inference",
+    "probability"
+  ],
   "lesson": "phases/07-transformers-deep-dive/16-speculative-decoding",
   "cheatsheet": "speculative-decoding",
   "minutes": 35,
-  "entry": ["acceptance_rate", "residual_distribution", "speculative_step", "expected_tokens"],
-  "collections": ["papers-to-code", "llm-inference"],
+  "entry": [
+    "acceptance_rate",
+    "residual_distribution",
+    "speculative_step",
+    "expected_tokens"
+  ],
+  "collections": [
+    "papers-to-code",
+    "llm-inference"
+  ],
   "time_limit_s": 10,
   "method": "speculative-decoding",
-  "paper": {"title": "Fast Inference from Transformers via Speculative Decoding", "authors": "Leviathan et al.", "year": 2023, "url": "https://arxiv.org/abs/2211.17192"},
+  "paper": {
+    "title": "Fast Inference from Transformers via Speculative Decoding",
+    "authors": "Leviathan et al.",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2211.17192"
+  },
   "mutants": {
     "accept_ratio_inverted": "Accepts with probability min(1, q / p), the draft over the target.",
     "alpha_unweighted": "Computes alpha as the mean over the vocabulary of min(1, p / q), not the sum of min(p, q).",

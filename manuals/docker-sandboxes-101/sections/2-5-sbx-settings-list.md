@@ -1,18 +1,18 @@
 # sbx settings list
 
-> Every setting has a default, a source, a user override, and a restart flag, some have an environment alias, and `sbx settings list --json` is the only complete list.
+> Cada configuración tiene un valor por defecto, una fuente, un override de usuario y una flag de reinicio; algunas tienen un alias de entorno, y `sbx settings list --json` es la única lista completa.
 
-Your company routes every connection through a proxy, and your first `sbx run` cannot pull a template. The fix is a setting, `proxy`. The questions are where to set it, whether the daemon must restart, and which value wins when an environment variable disagrees. When you finish this section, you can read one record of `sbx settings list --json`, change a setting, and know when `sbx daemon restart` is needed.
+Tu empresa enruta cada conexión por un proxy, y tu primer `sbx run` no puede traer una plantilla. La solución es una configuración, `proxy`. Las preguntas son dónde fijarla, si el daemon debe reiniciarse y qué valor gana cuando una variable de entorno discrepa. Al terminar esta sección puedes leer un registro de `sbx settings list --json`, cambiar una configuración y saber cuándo se necesita `sbx daemon restart`.
 
-## One record
+## Un registro
 
-**Setting:** a key such as `proxy` with a type, a default, an evaluated value, and a source. `sbx settings list --json` printed 31 records on the recording Mac, each with `key`, `type`, `default`, `value`, `source`, and `description`, and some with `env_var` or `requires_restart`. The source is one of three values: `default`, `envvar`, or `override` {{help-sbx sbx settings list}}. The type is `bool`, `int`, `float`, `string`, or `json`, and `sbx settings set KEY VALUE` parses the value by that type {{help-sbx sbx settings set}}. Thirteen of the 31 keys have no `env_var`, among them `proxy`, `mcp.forceLocalGateway`, and `skills.defaultMode`, so the environment cannot set them and only an override can.
+**Configuración:** una clave como `proxy` con un tipo, un valor por defecto, un valor evaluado y una fuente. `sbx settings list --json` imprimió 31 registros en el Mac de la grabación, cada uno con `key`, `type`, `default`, `value`, `source` y `description`, y algunos con `env_var` o `requires_restart`. La fuente es uno de tres valores: `default`, `envvar` u `override` {{help-sbx sbx settings list}}. El tipo es `bool`, `int`, `float`, `string` o `json`, y `sbx settings set KEY VALUE` analiza el valor por ese tipo {{help-sbx sbx settings set}}. Trece de las 31 claves no tienen `env_var`, entre ellas `proxy`, `mcp.forceLocalGateway` y `skills.defaultMode`, así que el entorno no puede fijarlas y solo un override puede.
 
 ```listing
-title: five of the 31 records
+title: cinco de los 31 registros
 source: capture/out/02-settings.json
 lang: json
-note: Cut to kit.trustedSigners, proxy, proxy.sandbox, skills.defaultMode, and ssh.defaultAgent, in the order the file has them.
+note: Cortado a kit.trustedSigners, proxy, proxy.sandbox, skills.defaultMode y ssh.defaultAgent, en el orden que los tiene el archivo.
 ---
 [
   …
@@ -75,38 +75,38 @@ note: Cut to kit.trustedSigners, proxy, proxy.sandbox, skills.defaultMode, and s
 ]
 ```
 
-The `proxy` record shows the shape of a value. It takes a URL, a PAC source, `system`, or `direct`, and an empty string means automatic: `HTTP(S)_PROXY` if set, otherwise the host OS proxy. `proxy.sandbox` narrows that to sandbox egress only, and it is the one with an environment alias, `DOCKER_SANDBOXES_PROXY`.
+El registro de `proxy` muestra la forma de un valor. Acepta una URL, una fuente PAC, `system` o `direct`, y una cadena vacía significa automático: `HTTP(S)_PROXY` si está definida, si no el proxy del sistema operativo del host. `proxy.sandbox` lo estrecha solo al egreso de la sandbox, y es la que tiene un alias de entorno, `DOCKER_SANDBOXES_PROXY`.
 
-## Precedence and restart
+## Precedencia y reinicio
 
-An environment variable wins over a user override {{help-sbx sbx settings set}}, so an exported `DOCKER_SANDBOXES_PROXY` beats `sbx settings set proxy.sandbox`. Above both sits the organization. Administrator constraints also apply to saved overrides, and the daemon rejects a value that conflicts with them {{help-sbx sbx settings set}}. `sbx settings unset KEY` removes the override, and the administrator policy stays in effect {{help-sbx sbx settings unset}}. After that, the value comes from the environment variable, a remote default, or the built-in default {{help-sbx sbx settings unset}}. The remote default is a fourth origin that the SOURCE column does not name.
+Una variable de entorno gana sobre un override de usuario {{help-sbx sbx settings set}}, así que un `DOCKER_SANDBOXES_PROXY` exportado le gana a `sbx settings set proxy.sandbox`. Por encima de ambos está la organización. Las restricciones del administrador también se aplican a los overrides guardados, y el daemon rechaza un valor que entre en conflicto con ellas {{help-sbx sbx settings set}}. `sbx settings unset KEY` elimina el override, y la política del administrador sigue en efecto {{help-sbx sbx settings unset}}. Después de eso, el valor viene de la variable de entorno, un valor por defecto remoto o el por defecto integrado {{help-sbx sbx settings unset}}. El valor por defecto remoto es un cuarto origen que la columna SOURCE no nombra.
 
-Most changes take effect within about five seconds {{help-sbx sbx settings}}, and the rest need `sbx daemon restart`. The table marks them in its RESTART column, and its footer says who needs the restart.
+La mayoría de los cambios surten efecto en unos cinco segundos {{help-sbx sbx settings}}, y el resto necesitan `sbx daemon restart`. La tabla los marca en su columna RESTART, y su pie dice quién necesita el reinicio.
 
 ```listing
-title: the two notes under the settings table
+title: las dos notas bajo la tabla de configuraciones
 source: capture/out/02-settings.txt
 lang: text
-note: Cut to the two lines after the table.
+note: Cortado a las dos líneas después de la tabla.
 ---
 Some fields were truncated; use --no-trunc or --json to see them in full.
 
 RESTART=yes: existing daemon-side consumers require `sbx daemon restart`. Supported CLI clients and new sandboxes use their current proxy settings immediately.
 ```
 
-Fifteen keys carry `"requires_restart": true` on the recording Mac: the four `proxy*` keys, the three `no_proxy*` keys, the six `ssh.*` keys, `tls.allowNegativeSerial`, and `mcp.forceLocalGateway`. The other sixteen apply within the five seconds. Some of them, such as `skills.defaultMode` and `sandbox.disk.dockerVolume`, say in their description that only sandboxes created after the change see the new value.
+Quince claves llevan `"requires_restart": true` en el Mac de la grabación: las cuatro claves `proxy*`, las tres claves `no_proxy*`, las seis claves `ssh.*`, `tls.allowNegativeSerial` y `mcp.forceLocalGateway`. Las otras dieciséis aplican dentro de los cinco segundos. Algunas de ellas, como `skills.defaultMode` y `sandbox.disk.dockerVolume`, dicen en su descripción que solo las sandboxes creadas después del cambio ven el valor nuevo.
 
-## Where the CLI and the docs disagree
+## Dónde discrepan la CLI y las docs
 
-The docs settings page and the CLI list different keys, and [the settings table](#s-ref-settings-keys-environment-variables-and-paths) prints only the keys the CLI returned. Four keys are in the CLI and not in the docs: `ssh.autoCreate`, `ssh.defaultAgent` with default `shell`, `ssh.defaultTemplate`, and `ssh.workspaceRoot`, as [conflict C20](#s-ref-sources-and-the-conflicts-register) records. Four keys are in the docs and not in the CLI output: `feature.model`, `feature.sandbox-gpu`, `feature.udp-egress`, and `diagnostics.autoUploadErrorCooldownInDays`, as [conflict C19](#s-ref-sources-and-the-conflicts-register) records. The last one has a documented default of 1 {{docs-sbx diagnostics.autoUploadErrorCooldownInDays}}. The capture ran `sbx settings get` only on `skills.defaultMode` and `kit.allowedSources`, so what `get` answers for a `feature.*` key is open.
+La página de configuraciones de las docs y la CLI listan claves distintas, y [la tabla de configuraciones](#s-ref-settings-keys-environment-variables-and-paths) imprime solo las claves que devolvió la CLI. Cuatro claves están en la CLI y no en las docs: `ssh.autoCreate`, `ssh.defaultAgent` con valor por defecto `shell`, `ssh.defaultTemplate` y `ssh.workspaceRoot`, como registra [el conflicto C20](#s-ref-sources-and-the-conflicts-register). Cuatro claves están en las docs y no en la salida de la CLI: `feature.model`, `feature.sandbox-gpu`, `feature.udp-egress` y `diagnostics.autoUploadErrorCooldownInDays`, como registra [el conflicto C19](#s-ref-sources-and-the-conflicts-register). La última tiene un valor por defecto documentado de 1 {{docs-sbx diagnostics.autoUploadErrorCooldownInDays}}. La captura ejecutó `sbx settings get` solo en `skills.defaultMode` y `kit.allowedSources`, así que lo que `get` responde para una clave `feature.*` está abierto.
 
-One default disagrees. The docs tell you to run `sbx settings set platform.allowExperimentalFeatures true` before `feature.model` {{docs-sbx Enable model selection}}, which implies `false`. The capture prints `true` with source `default`, as [conflict C18](#s-ref-sources-and-the-conflicts-register) records.
+Un valor por defecto discrepa. Las docs te dicen que ejecutes `sbx settings set platform.allowExperimentalFeatures true` antes de `feature.model` {{docs-sbx Enable model selection}}, lo que implica `false`. La captura imprime `true` con fuente `default`, como registra [el conflicto C18](#s-ref-sources-and-the-conflicts-register).
 
 ```listing
-title: the experimental flag as the CLI reports it
+title: la flag experimental como la reporta la CLI
 source: capture/out/02-settings-experimental.json
 lang: json
-note: Nothing is cut.
+note: No se corta nada.
 ---
 {
   "default": true,
@@ -119,17 +119,17 @@ note: Nothing is cut.
 }
 ```
 
-The same gap covers commands. The `model.providers` description names `sbx run --model <model> --provider <id>`, and the docs show `sbx run --name <SANDBOX_NAME> --model <MODEL_NAME> --provider <PROVIDER_ID>` {{docs-sbx configuration/models}}, but `sbx run --help` in v0.47.0 lists neither flag. The secret help text mentions mounts that you add later with `sbx mount` {{help-sbx sbx secret set}}, and the help tree has no `sbx mount` page. `sbx ssh proxy`, `sbx policy approval`, and `--usb` are named in the sources that [conflict C16](#s-ref-sources-and-the-conflicts-register) lists, and none of them has a help page either. This manual documents what `--help` prints, and [the command table](#s-ref-sbx-commands) is that list.
+La misma brecha cubre comandos. La descripción de `model.providers` nombra `sbx run --model <model> --provider <id>`, y las docs muestran `sbx run --name <SANDBOX_NAME> --model <MODEL_NAME> --provider <PROVIDER_ID>` {{docs-sbx configuration/models}}, pero `sbx run --help` en v0.47.0 no lista ninguna de las dos flags. El help text de los secretos menciona mounts que agregas después con `sbx mount` {{help-sbx sbx secret set}}, y el árbol de help no tiene página de `sbx mount`. `sbx ssh proxy`, `sbx policy approval` y `--usb` se nombran en las fuentes que lista [el conflicto C16](#s-ref-sources-and-the-conflicts-register), y ninguno tiene página de help tampoco. Este manual documenta lo que imprime `--help`, y [la tabla de comandos](#s-ref-sbx-commands) es esa lista.
 
-## The kit defaults
+## Los valores por defecto del kit
 
-Six `kit.*` keys decide which kits a sandbox accepts, and all six print `default` as their source. `kit.allowedSources` is `["docker.io/"]`, and `kit.allowLocalKits` and `kit.allowExtractedAgents` are `true`. `kit.requireSignature` and `kit.ignoreTransparencyLog` are `false`, and `kit.trustedSigners` trusts any `@docker.com` identity through `https://accounts.google.com`. [Kit signing](#s-sbx-kit-pack-push-sign-and-verify) shows what a signature check does with them.
+Seis claves `kit.*` deciden qué kits acepta una sandbox, y las seis imprimen `default` como su fuente. `kit.allowedSources` es `["docker.io/"]`, y `kit.allowLocalKits` y `kit.allowExtractedAgents` son `true`. `kit.requireSignature` y `kit.ignoreTransparencyLog` son `false`, y `kit.trustedSigners` confía en cualquier identidad `@docker.com` a través de `https://accounts.google.com`. [La firma de kits](#s-sbx-kit-pack-push-sign-and-verify) muestra qué hace una comprobación de firma con ellas.
 
 ```takeaways
-- Read `sbx settings list --json`, because the table truncates values and the docs list a different set of keys.
-- Export an environment alias only when it must win over every `sbx settings set`.
-- Run `sbx daemon restart` after any `proxy*`, `no_proxy*`, `ssh.*`, `tls.*`, or `mcp.forceLocalGateway` change.
-- Check `sbx settings get --json KEY` before you trust a documented default.
+- Lee `sbx settings list --json`, porque la tabla trunca los valores y las docs listan un conjunto de claves distinto.
+- Exporta un alias de entorno solo cuando deba ganarle a todo `sbx settings set`.
+- Ejecuta `sbx daemon restart` después de cualquier cambio en `proxy*`, `no_proxy*`, `ssh.*`, `tls.*` o `mcp.forceLocalGateway`.
+- Comprueba `sbx settings get --json KEY` antes de confiar en un valor por defecto documentado.
 ```
 
 Sources: help-sbx sbx settings, sbx settings list, sbx settings set, sbx settings unset, sbx secret set (research/sources/help-sbx.md); docs-sbx configuration/settings, configuration/models (research/sources/docs-sandboxes.md); conflicts C16, C18, C19, C20 (research/conflicts-register.md); research/sources/probes/sbx-settings-list.txt; capture/out/02-settings.json, 02-settings.txt, 02-settings-get.txt, 02-settings-experimental.json

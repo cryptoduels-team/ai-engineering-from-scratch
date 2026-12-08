@@ -6,27 +6,26 @@ const lanes = [
   { title: 'client', sub: 'curl', hue: 'olive' },
   { title: 'atenet-router', sub: 'dataplane', hue: 'indigo' },
   { title: 'ate-api-server', sub: 'control plane', hue: 'blue' },
-  { title: 'Postgres', sub: 'actor rows', hue: 'teal' },
+  { title: 'Postgres', sub: 'filas del actor', hue: 'teal' },
   { title: 'worker pod', sub: 'my-counter-1', hue: 'violet' },
-  { title: 'other hosts', sub: 'not Substrate', hue: 'olive' },
-];
+  { title: 'otros hosts', sub: 'no-Substrate', hue: 'olive' },];
 const cx = index => 60 + index * 104;
 
 const rows = [
-  [0, 1, 'call', 'POST /, ate-target-actor', 'a call · solid ink'],
-  [2, 3, 'write', 'worker assignment row', 'a durable write · solid teal'],
-  [2, 4, 'state', 'SUSPENDED to RUNNING', 'a state change · dashed amber'],
-  [1, 4, 'event', 'CONNECT tunnel, port 8443', 'a stream · dotted indigo'],
-  [4, 5, 'model', 'POST to mock-llm:8080', 'a model call · solid plum'],
-  [4, 5, 'effect', 'GET https://example.org/, 200', 'an outside effect · dashed olive'],
-  [1, 0, 'reply', '200, count 1, 0.36 s', 'a reply · dashed ink'],
-  [1, 0, 'fail', '503 no worker has room', 'a failure · dashed rose'],
+  [0, 1, 'call', 'POST /, ate-target-actor', 'una llamada · tinta sólida'],
+  [2, 3, 'write', 'worker assignment row', 'escritura duradera · teal sólida'],
+  [2, 4, 'state', 'SUSPENDED to RUNNING', 'cambio de estado · ámbar discont.'],
+  [1, 4, 'event', 'CONNECT tunnel, port 8443', 'stream · índigo punteado'],
+  [4, 5, 'model', 'POST to mock-llm:8080', 'llamada a modelo · ciruela sólida'],
+  [4, 5, 'effect', 'GET https://example.org/, 200', 'efecto externo · oliva discont.'],
+  [1, 0, 'reply', '200, count 1, 0.36 s', 'respuesta · tinta discont.'],
+  [1, 0, 'fail', '503 no worker has room', 'fallo · rosa discont.'],
 ];
 
 module.exports = figure('fig-0-1', {
   height: 470,
-  title: 'Reading a sequence figure in this manual',
-  desc: 'Six lifelines: the client, atenet-router, ate-api-server, Postgres, the worker pod that runs my-counter-1, and other hosts. Eight numbered rows use the eight arrow styles: POST with the ate-target-actor header as a solid ink call, the worker assignment row as a solid teal durable write, SUSPENDED to RUNNING as a dashed amber state change, the CONNECT tunnel on port 8443 as a dotted indigo stream, a POST to mock-llm as a solid plum model call, a GET to example.org as a dashed olive outside effect, 200 with count 1 in 0.36 s as a dashed ink reply, and 503 no worker has room as a dashed rose failure.',
+  title: 'Cómo leer una figura de secuencia en este manual',
+  desc: 'Seis líneas de vida: el cliente, atenet-router, ate-api-server, Postgres, el worker pod que corre my-counter-1, y otros hosts. Ocho filas numeradas usan los ocho estilos de flecha: POST con el header ate-target-actor como una llamada en tinta sólida, la fila de asignación de worker como una escritura duradera en teal sólido, SUSPENDED to RUNNING como un cambio de estado en ámbar discont., el túnel CONNECT en el puerto 8443 como un stream en índigo punteado, un POST a mock-llm como una llamada a modelo en ciruela sólida, un GET a example.org como un efecto externo en oliva discont., 200 con count 1 en 0.36 s como una respuesta en tinta discont., y 503 no worker has room como un fallo en rosa discont.',
 }, f => {
   lanes.forEach((lane, index) => {
     f.box({ x: cx(index), y: 8, w: 100, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 11, anchor: 'middle', pad: 3 });

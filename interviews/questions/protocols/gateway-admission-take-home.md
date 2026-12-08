@@ -16,69 +16,69 @@ related: [protocols/descriptor-pin-rug-pull, protocols/empty-cursor-stops-early,
 updated: 2026-11-03
 ---
 
-Take-home. Build the admission module of an MCP gateway. It takes the `tools/list` results of several servers and produces an admitted set, a rejected set and an audit trail. It must page through every list completely, pin each descriptor, qualify names before it merges, reject a descriptor that mirrors a sensitive parameter into a header or places `x-mcp-header` anywhere but a direct top-level property, validate structured results against output schemas on the invoke path, and emit header audit events that carry names and never values. Describe your design, the tests you ship, and the evidence a reviewer should expect.
+Take-home. Construye el módulo de admisión de un gateway MCP. Toma los resultados de `tools/list` de varios servidores y produce un conjunto admitido, un conjunto rechazado y un audit trail. Debe pagear cada lista completa, pinne cada descriptor, cualifica nombres antes de hacer merge, rechaza un descriptor que espeja un parámetro sensible a un header o coloca `x-mcp-header` en cualquier lugar que no sea una propiedad top-level directa, valida resultados estructurados contra output schemas en el path de invoke, y emite eventos de auditoría de header que llevan nombres y nunca valores. Describe tu diseño, los tests que envías, y la evidencia que un revisor debería esperar.
 
-## Short answer
+## Respuesta corta
 
-Run the five gates in order and keep them separate. Discover with an opaque cursor loop that stops only when `nextCursor` is absent or `null`; admit each descriptor against a canonical whole-descriptor digest, a full schema-tree walk for `x-mcp-header`, and a sensitive-name policy; qualify every tool as `<server>.<tool>` before the merge; and validate `structuredContent` against the published output schema before anything reaches the model. Tests prove that one rejected descriptor does not block valid tools, that an empty-string cursor continues, that an annotation under `oneOf`, `items` or `$ref` is rejected, and that a changed `inputSchema` fails the pin. The evidence is the page trace, the admitted and rejected sets, the digest ledger and redacted audit events.
+Corre las cinco puertas en orden y mantenlas separadas. Discover con un loop de cursor opaco que pare solo cuando `nextCursor` esté ausente o sea `null`; admite cada descriptor contra un digest canónico de descriptor completo, un full schema-tree walk para `x-mcp-header`, y una política de nombres sensibles; cualifica cada tool como `<server>.<tool>` antes del merge; y valida `structuredContent` contra el output schema publicado antes de que nada llegue al modelo. Los tests prueban que un descriptor rechazado no bloquea las tools válidas, que un cursor de string vacío continúa, que una anotación bajo `oneOf`, `items` o `$ref` es rechazada, y que un `inputSchema` cambiado falla el pin. La evidencia es el trace de páginas, los conjuntos admitido y rechazado, el ledger de digests y los eventos de auditoría redactados.
 
-## Full answer
+## Respuesta completa
 
-### Modules
+### Módulos
 
-| Module | Responsibility |
+| Módulo | Responsabilidad |
 |---|---|
-| `discover` | opaque cursor loop per server; records every request as a page trace |
-| `admit` | canonical digest, schema walk, header policy, scanner tripwire |
-| `namespace` | qualified names, backend mapping, collision policy |
-| `consume` | argument validation before invoke, result validation before model use |
-| `audit` | header names, rejection categories, digests; no values |
+| `discover` | loop de cursor opaco por servidor; registra cada request como un trace de páginas |
+| `admit` | digest canónico, schema walk, política de header, tripwire del scanner |
+| `namespace` | nombres cualificados, mapeo al backend, política de colisión |
+| `consume` | validación de argumentos antes del invoke, validación de resultados antes del uso por el modelo |
+| `audit` | nombres de header, categorías de rechazo, digests; ningún valor |
 
-### Admission rules
+### Reglas de admisión
 
-1. Canonicalize the descriptor with sorted keys and compact separators, hash it, and store the digest under the qualified name with publisher evidence and approval time. An unknown key is quarantined. A changed digest is a rug pull and is quarantined until re-approved.
-2. Walk the entire `inputSchema` tree. `x-mcp-header` is legal only on a direct member of `inputSchema.properties`, with type string, integer or boolean, a non-empty token header name unique without regard to case, and integer values inside the JavaScript safe range. Reject it under a nested object, a `oneOf` branch, `items`, a `$ref` target or any output schema.
-3. Reject a descriptor whose mirrored property is named `password`, `secret`, `token`, `api_key` or `authorization`.
-4. Run the static scanner for role tags, instruction overrides, concealment, secret access and obscured destinations. Treat a hit as review evidence, not as a verdict.
-5. A descriptor without an input schema object is rejected; a tool with no arguments declares `{"type": "object", "additionalProperties": false}`.
-6. Store the verified publisher namespace and the live `server/discover` identity with the approved record. On a later refresh, quarantine a server whose namespace or live identity differs, even when every descriptor digest still matches.
+1. Canonicaliza el descriptor con keys ordenadas y separadores compactos, hashealo, y almacena el digest bajo el nombre cualificado con evidencia del publisher y hora de aprobación. Una key desconocida se pone en cuarentena. Un digest cambiado es un rug pull y se pone en cuarentena hasta re-aprobación.
+2. Recorre el árbol entero de `inputSchema`. `x-mcp-header` es legal solo en un miembro directo de `inputSchema.properties`, con tipo string, integer o boolean, un nombre de header token no vacío único sin regardar mayúsculas, y valores enteros dentro del rango seguro de JavaScript. Recházalo bajo un objeto anidado, una rama `oneOf`, `items`, un target `$ref` o cualquier output schema.
+3. Rechaza un descriptor cuya propiedad espejada se nombre `password`, `secret`, `token`, `api_key` o `authorization`.
+4. Corre el scanner estático por role tags, instruction overrides, ocultamiento, acceso a secretos y destinos oscurecidos. Trata un hit como evidencia de revisión, no como un veredicto.
+5. Un descriptor sin un objeto de input schema es rechazado; una tool sin argumentos declara `{"type": "object", "additionalProperties": false}`.
+6. Almacena el namespace de publisher verificado y la identidad `server/discover` en vivo con el registro aprobado. En un refresh posterior, pon en cuarentena un servidor cuyo namespace o identidad en vivo difieran, incluso cuando cada digest de descriptor aún matche.
 
-### Namespacing and merge
+### Namespacing y merge
 
-Qualified names are the public gateway names. Record the backend mapping separately. Sort before merging so local order does not depend on process timing. Never let discovery order decide a collision.
+Los nombres cualificados son los nombres públicos del gateway. Registra el mapeo al backend aparte. Ordena antes de hacer merge para que el orden local no dependa del timing del proceso. Nunca dejes que el orden de discovery decida una colisión.
 
-### The invoke path
+### El path de invoke
 
-Validate arguments before the call. Encode mirrored header values as plain visible ASCII or the exact base64 UTF-8 sentinel. Validate `structuredContent` as any JSON value against the output schema, including results with `isError: true`. Audit the header name and the encoding decision, never the value.
+Valida los argumentos antes de la llamada. Codifica los valores de header espejados como ASCII visible simple o el sentinel base64 UTF-8 exacto. Valida `structuredContent` como cualquier valor JSON contra el output schema, incluyendo resultados con `isError: true`. Audita el nombre de header y la decisión de encoding, nunca el valor.
 
-### Tests to ship
+### Tests a enviar
 
-- A two-page list whose first page returns `""` as the cursor produces two requests.
-- One unsafe descriptor is rejected and every valid descriptor on the same server is admitted.
-- An annotation under `oneOf`, `items`, a nested `properties` or a `$ref` definition is rejected even when that branch is never used.
-- Changing `inputSchema` without changing the description fails the pin.
-- An unchanged descriptor behind a changed `server/discover` identity is quarantined.
-- Two servers that both expose `search` become two qualified names and two digests.
-- An array result passes an array output schema and an object fails it.
-- Header audit events contain names and no values, checked by a test that greps for the value.
+- Una lista de dos páginas cuya primera página devuelve `""` como cursor produce dos requests.
+- Un descriptor unsafe es rechazado y cada descriptor válido en el mismo servidor es admitido.
+- Una anotación bajo `oneOf`, `items`, un `properties` anidado o una definición `$ref` es rechazada incluso cuando esa rama nunca se usa.
+- Cambiar `inputSchema` sin cambiar la descripción falla el pin.
+- Un descriptor sin cambios detrás de una identidad `server/discover` cambiada se pone en cuarentena.
+- Dos servidores que exponen ambos `search` se vuelven dos nombres cualificados y dos digests.
+- Un resultado de array pasa un output schema de array y un objeto lo falla.
+- Los eventos de auditoría de header contienen nombres y ningún valor, chequeado por un test que busque el valor con grep.
 
-### Evidence for the reviewer
+### Evidencia para el revisor
 
-The capstone grades admission evidence: verified publisher namespace and live `server/discover` identity, deterministic and complete paginated discovery, descriptor validation before model exposure, validated structured output, and routing metadata that preserves authorization boundaries. Capture the descriptor, the page trace, the admitted set, the rejected set with a reason per descriptor, the digest ledger and one validated result. Do not claim gateway compatibility from a successful `tools/call` alone.
+El capstone califica la evidencia de admisión: namespace de publisher verificado e identidad `server/discover` en vivo, discovery paginado determinista y completo, validación de descriptor antes de la exposición al modelo, salida estructurada validada, y metadata de ruteo que preserva las fronteras de autorización. Capture el descriptor, el trace de páginas, el conjunto admitido, el conjunto rechazado con una razón por descriptor, el ledger de digests y un resultado validado. No reclamés compatibilidad de gateway desde un `tools/call` exitoso solo.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why not stop pagination when a page's `tools` array is empty? Expected: emptiness is the server's choice; continue while `nextCursor` is present and not `null`.
-- **Level 4:** Two servers return byte-identical descriptors under different names. What does the ledger hold? Expected: two qualified keys with two digests; the same digest under different keys is fine, and a different digest under the same key is the rug pull.
-- **Level 4:** The scanner flags a legitimate warning sentence in a description. What happens? Expected: review, not automatic rejection; the scanner is a tripwire and a human approves the full descriptor.
-- **Level 4:** A descriptor passes every check and is poisoned from day one. What catches it? Expected: nothing automatic; the design needs a review queue before the first pin, because hash equality proves stability and not safety.
+- **Nivel 3:** ¿Por qué no parar la paginación cuando el array `tools` de una página está vacío? Esperado: la vaciedad es elección del servidor; continúa mientras `nextCursor` esté presente y no sea `null`.
+- **Nivel 4:** Dos servidores devuelven descriptors byte-idénticos bajo nombres distintos. ¿Qué sostiene el ledger? Esperado: dos keys cualificadas con dos digests; el mismo digest bajo keys distintas está bien, y un digest distinto bajo la misma key es el rug pull.
+- **Nivel 4:** El scanner marca una oración de advertencia legítima en una descripción. ¿Qué pasa? Esperado: revisión, no rechazo automático; el scanner es un tripwire y una persona aprueba el descriptor completo.
+- **Nivel 4:** Un descriptor pasa cada verificación y está envenenado desde el día uno. ¿Qué lo atrapa? Esperado: nada automático; el diseño necesita una cola de revisión antes del primer pin, porque la igualdad de hashes prueba estabilidad y no seguridad.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Hash the description; schemas rarely change." Schema and annotation changes are the rug pull; pin the whole canonical descriptor.
-- "Trust the server's deterministic order and skip the sort." Local registry order must not depend on process startup timing; sort before you merge.
-- "Log header values to make debugging easier." A mirrored value can be routing data or, in a bad descriptor, a secret; audit names and rejection categories only.
+- "Hashea la descripción; los schemas rara vez cambian." Los cambios de schema y de anotación son el rug pull; pinnea el descriptor canónico completo.
+- "Confía en el orden determinista del servidor y sáltate el sort." El orden del registry local no debe depender del timing del arranque del proceso; ordena antes de hacer merge.
+- "Loguea valores de header para hacer el debugging más fácil." Un valor espejado puede ser routing data o, en un descriptor malo, un secreto; audita solo nombres y categorías de rechazo.
 
-## Taught in
+## Enseñado en
 
-The [tool poisoning lesson](../../../phases/13-tools-and-protocols/15-mcp-security-tool-poisoning/) gives the pin and the scanner, the [tool contracts lesson](../../../phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content/) gives the header and cursor rules, and the [capstone](../../../phases/19-capstone-projects/13-mcp-server-with-registry/) names the admission evidence.
+La [lección de tool poisoning](../../../phases/13-tools-and-protocols/15-mcp-security-tool-poisoning/) da el pin y el scanner, la [lección de tool contracts](../../../phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content/) da las reglas de header y cursor, y el [capstone](../../../phases/19-capstone-projects/13-mcp-server-with-registry/) nombra la evidencia de admisión.

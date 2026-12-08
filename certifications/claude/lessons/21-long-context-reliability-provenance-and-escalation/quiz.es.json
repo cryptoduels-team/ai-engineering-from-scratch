@@ -1,0 +1,78 @@
+{
+  "lesson": "21-long-context-reliability-provenance-and-escalation",
+  "title": "Haz el contexto largo observable",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Una política crítica cabe dentro de un prompt muy largo pero se omite repetidamente. ¿Cuál es el primer rediseño más fuerte?",
+      "options": [
+        "Colocar la política completa antes de la tarea, conservar su jerarquía original y confiar en que la ventana de contexto mantiene cada regla disponible",
+        "Resumir la política en una lista de comprobación compacta, descartar los metadatos de fuente y colocar esa lista inmediatamente antes de la decisión final",
+        "Dividir la política en fragmentos fijos solapados, recuperar los fragmentos mejor clasificados y omitir las restricciones repetidas para reducir la redundancia del prompt",
+        "Colocar la tarea y las restricciones duras de forma clara, recuperar el fragmento de política relevante con metadatos y repetir solo los invariantes críticos cerca de la decisión"
+      ],
+      "correct": 3,
+      "explanation": "La capacidad no garantiza un uso fiable. Una colocación clara y una recuperación enfocada mejoran la saliencia preservando la identidad de la fuente."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué resumen de resultado de herramienta preserva el estado de recuperación más útil?",
+      "options": [
+        "Parcial: 18 de 24 archivos revisados, dos IDs de hallazgos, seis archivos omitidos, categoría de timeout reintentable, ID de traza y referencia completa del artefacto",
+        "Parcial: 18 de 24 archivos revisados, seis archivos omitidos tras un timeout, y toda la revisión debe reiniciarse desde el principio",
+        "Completo: se devolvieron hallazgos de 18 archivos revisados, se omitieron seis archivos tras el timeout y se adjuntó un resumen sin referencias de traza ni de artefacto",
+        "Fallido: se conservaron 18 resultados de archivo, seis archivos quedaron sin resolver y se ofreció un reintento sin detalles de cobertura ni referencias de hallazgos inspeccionables"
+      ],
+      "correct": 0,
+      "explanation": "El resultado parcial estructurado preserva la cobertura, el trabajo válido, la semántica del error y la evidencia inspeccionable en lugar de borrar la brecha."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el trabajo principal de un manifiesto de base de código grande?",
+      "options": [
+        "Una resolución generada de afirmaciones de fuentes en conflicto",
+        "Estado durable de cobertura, propiedad, versión, hallazgos y trabajo sin resolver",
+        "Un sustituto compacto de los archivos fuente, las pruebas y los artefactos",
+        "Un mapa temporal de archivos y un orden de lectura de sesión"
+      ],
+      "correct": 1,
+      "explanation": "Un manifiesto es el estado de flujo de trabajo externo y autoritativo. Los borradores, el contexto y la compactación cumplen trabajos temporales o representativos distintos."
+    },
+    {
+      "stage": "check",
+      "question": "Una fuente de política conectada entra en conflicto con otra fuente aprobada y la prioridad no está definida. ¿Qué debe hacer el agente?",
+      "options": [
+        "Recuperar ambas fuentes con una consulta más estrecha, comparar las puntuaciones de relevancia y seguir el pasaje mejor clasificado para este caso",
+        "Fusionar las declaraciones compatibles y luego aplicar la redacción actualizada más reciente donde las fuentes aprobadas sigan en desacuerdo",
+        "Preservar ambas fuentes y escalar el conflicto de política exacto al propietario",
+        "Preferir la fuente más estrecha como la regla más específica"
+      ],
+      "correct": 2,
+      "explanation": "Una prioridad de política indefinida es un vacío de autoridad. Generar más o reintentar no puede resolverlo con seguridad."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué política de revisión detecta mejor tanto clases de fallo conocidas como desconocidas a escala?",
+      "options": [
+        "Revisar muestras estratificadas de los registros más cortos y más largos, usando el tamaño de entrada como proxy de casos fáciles y difíciles",
+        "Revisar cada registro que falla una comprobación determinista o recibe baja confianza del modelo, y luego aceptar la población restante",
+        "Aceptar los resultados ordinarios válidos según el esquema y revisar solo los registros con metadatos de conflicto explícito, procedencia o cobertura incompleta",
+        "Revisar casos de alto impacto, parciales, en conflicto, novedosos y de umbral, más una muestra aleatoria de aprobaciones ordinarias"
+      ],
+      "correct": 3,
+      "explanation": "Las capas de riesgo enfocan la atención en peligros conocidos, mientras que el muestreo aleatorio comprueba si el propio sistema de detección está dejando pasar nuevos fallos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué deben permanecer asociados el tipo de contenido y el método de extracción a la evidencia?",
+      "options": [
+        "El aplanado puede perder tablas, notas al pie, estructura de código y relaciones renderizadas necesarias para interpretar la afirmación",
+        "Distinguen defectos del parser de conflictos de fuente para que cada fallo de extracción pueda reintentarse sin reabrir el artefacto original",
+        "Establecen que una fuente es autoritativa cuando el mismo proceso de extracción puede reproducir el texto citado desde el artefacto",
+        "Permiten que la validación semántica reconstruya el significado dependiente del diseño sin conservar la fuente renderizada original para su revisión"
+      ],
+      "correct": 0,
+      "explanation": "El formato porta significado. La procedencia debe explicar cómo se produjo el span citado y dónde pudo cambiar la información dependiente del diseño."
+    }
+  ]
+}

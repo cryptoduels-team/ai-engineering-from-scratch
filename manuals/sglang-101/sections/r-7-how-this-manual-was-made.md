@@ -1,89 +1,89 @@
-# How this manual was made
+# Cómo se hizo este manual
 
-> This page records the version, the sources, the machines, and the capture kits behind every fact and number in the manual.
+> Esta página registra la versión, las fuentes, las máquinas, y los kits de captura detrás de cada hecho y cada número del manual.
 
-## The version
+## La versión
 
-The manual pins SGLang 0.5.22, tagged on 2026-10-13 at commit `baa9befa381511cd4d56f83980951e5a45fffc6d`. The facts were verified on 2026-10-16. SGLang releases about every three weeks, and several defaults changed between 0.5.20 and 0.5.22. A recipe written for an older version can be wrong at this one, and the sections say where.
+El manual fija SGLang 0.5.22, taggeado el 2026-10-13 en el commit `baa9befa381511cd4d56f83980951e5a45fffc6d`. Los hechos fueron verificados el 2026-10-16. SGLang lanza versiones cada unas tres semanas, y varios valores por defecto cambiaron entre 0.5.20 y 0.5.22. Una receta escrita para una versión más vieja puede estar incorrecta en esta, y las secciones dicen dónde.
 
-## The sources, ranked
+## Las fuentes, ordenadas
 
-Facts come from seven sources, ranked by authority. When two of them disagree, the higher one wins and the text says so.
+Los hechos vienen de siete fuentes, ordenadas por autoridad. Cuando dos de ellas discrepan, gana la de rango más alto y el texto lo dice.
 
-| Rank | Source | What the manual takes from it | Cited as |
+| Rango | Fuente | Qué toma el manual de ella | Citada como |
 |---|---|---|---|
-| 1 | the SGLang source at the tag, `baa9befa` | every default and every mechanism | the file list in the Sources line of each section |
-| 2 | the captured runs [on the Mac](manuals/sglang-101/capture/out) and [on the GPUs](manuals/sglang-101/capture/gpu) | every listing and every number marked as measured | the capture file name |
-| 3 | SGLang issues and pull requests | incidents and the design history of each feature | `issue` and its number |
-| 4 | papers | the original design of RadixAttention and the methods SGLang implements | `paper` and a title |
-| 5 | the SGLang documentation at the tag | documented behaviour, checked against the code | `docs` and a heading |
-| 6 | independent field reports | GPU setups that we could not run, such as many GPUs in one server | `field`, the author, and the month |
-| 7 | SGLang team and vendor reports | claims, always labeled as the claim of the author | `team` or the vendor, and the month |
+| 1 | el código de SGLang en el tag, `baa9befa` | cada valor por defecto y cada mecanismo | la lista de archivos en la línea Sources de cada sección |
+| 2 | los runs capturados [en el Mac](manuals/sglang-101/capture/out) y [en las GPUs](manuals/sglang-101/capture/gpu) | cada listado y cada número marcado como medido | el nombre del archivo de captura |
+| 3 | issues y pull requests de SGLang | los incidentes y la historia de diseño de cada feature | `issue` y su número |
+| 4 | papers | el diseño original de RadixAttention y los métodos que SGLang implementa | `paper` y un título |
+| 5 | la documentación de SGLang en el tag | comportamiento documentado, contrastado con el código | `docs` y un encabezado |
+| 6 | reportes de campo independientes | setups de GPU que no pudimos correr, como muchas GPUs en un servidor | `field`, el autor, y el mes |
+| 7 | reportes del equipo de SGLang y de proveedores | afirmaciones, siempre etiquetadas como la afirmación del autor | `team` o el proveedor, y el mes |
 
-The documentation ranks below the code on purpose. At 0.5.22 the documentation still lists two attention backends that the code removed. It also gives other HiCache prefetch timeouts than the code uses. When we say the default, we mean the value the code sets.
+La documentación queda deliberadamente por debajo del código. En 0.5.22 la documentación todavía lista dos backends de atención que el código eliminó. También da otros timeouts de prefetch de HiCache de los que usa el código. Cuando decimos el valor por defecto, nos referimos al valor que fija el código.
 
-## Four kinds of evidence
+## Cuatro tipos de evidencia
 
-Every number in this manual carries one of four labels in the text.
+Cada número de este manual lleva una de cuatro etiquetas en el texto.
 
-**We measured:** the number comes from our runs [on the Mac](manuals/sglang-101/capture/out) or [on the GPUs](manuals/sglang-101/capture/gpu), recorded on the machines in the tables below. You can run the kit and get the same facts.
+**Medimos:** el número viene de nuestros runs [en el Mac](manuals/sglang-101/capture/out) o [en las GPUs](manuals/sglang-101/capture/gpu), registrados en las máquinas de las tablas de abajo. Puedes correr el kit y obtener los mismos hechos.
 
-**The code:** the default or the mechanism comes from the SGLang source at the tag. The Sources line names the files.
+**El código:** el valor por defecto o el mecanismo viene del código de SGLang en el tag. La línea Sources nombra los archivos.
 
-**A field report:** an engineer or a company outside the SGLang team ran SGLang and published the result. The text names them, the month, the version when they stated it, and what they tuned.
+**Un reporte de campo:** un ingeniero o una empresa fuera del equipo de SGLang corrió SGLang y publicó el resultado. El texto los nombra, el mes, la versión cuando lo declararon, y lo que ajustaron.
 
-**The team reports** or **the vendor reports:** the SGLang team, RadixArk, or a hardware vendor published the number. We repeat it as their claim and set it against independent results where they exist.
+**Los reportes del equipo** o **los reportes del proveedor:** el equipo de SGLang, RadixArk, o un proveedor de hardware publicó el número. Lo repetimos como su afirmación y lo contrastamos con resultados independientes donde existen.
 
-DeepEP and prefill-decode disaggregation across many GPUs need hardware that we did not have. For those sections, the code and the field reports carry the argument, and the label says so.
+DeepEP y la disaggregation prefill-decode a través de muchas GPUs necesitan hardware que no teníamos. Para esas secciones, el código y los reportes de campo cargan el argumento, y la etiqueta lo dice.
 
-## The capture kit
+## El kit de captura
 
-[The capture kit](manuals/sglang-101/capture) starts the real SGLang server on Apple silicon through its MLX backend. It sends requests, runs the official benchmark, and writes what it sees to [its output folder](manuals/sglang-101/capture/out). `python3 capture/run.py` records everything. `python3 capture/run.py --check` records again into a temporary directory and compares the facts that must not change. Those facts are the generated text at temperature 0, the token and cached-token counts, and the request counts. The KV bytes per token and the metric names are facts too.
+[El kit de captura](manuals/sglang-101/capture) inicia el servidor SGLang real en Apple silicon a través de su backend MLX. Envía peticiones, corre el benchmark oficial, y escribe lo que ve en [su carpeta de salida](manuals/sglang-101/capture/out). `python3 capture/run.py` registra todo. `python3 capture/run.py --check` registra de nuevo en un directorio temporal y compara los hechos que no deben cambiar. Esos hechos son el texto generado a temperatura 0, los conteos de tokens y de cached-token, y los conteos de peticiones. Los bytes de KV por token y los nombres de las métricas también son hechos.
 
-Timings change on every run, so the check does not compare them.
+Los tiempos cambian en cada run, así que la comprobación no los compara.
 
-The kit needs SGLang 0.5.22 with its MLX extra on Apple silicon, so it cannot run in the repository CI. Without that setup, `--check` prints `skipped` with the reason and exits 0. Every file of the Mac runs was recorded on one machine:
+El kit necesita SGLang 0.5.22 con su extra de MLX en Apple silicon, así que no puede correr en la CI del repositorio. Sin ese setup, `--check` imprime `skipped` con la razón y sale con 0. Cada archivo de los runs del Mac fue registrado en una sola máquina:
 
-| Item | Value |
+| Elemento | Valor |
 |---|---|
-| Host | an Apple silicon laptop, macOS 26.2, build 25C56, arm64 |
-| SGLang | 0.5.22, installed from the tag with the `srt_mps` extra |
+| Host | una laptop con Apple silicon, macOS 26.2, build 25C56, arm64 |
+| SGLang | 0.5.22, instalado desde el tag con el extra `srt_mps` |
 | Frameworks | PyTorch 2.13.0, MLX 0.32.4, Python 3.12.12 |
-| Model | `mlx-community/Qwen3-0.6B-4bit` |
-| Server flags | `SGLANG_USE_MLX=1`, `--disable-cuda-graph`, `--enable-cache-report`, `--enable-metrics`, `--mem-fraction-static 0.4` |
-| Recorded on | 2026-10-16 |
+| Modelo | `mlx-community/Qwen3-0.6B-4bit` |
+| Flags del servidor | `SGLANG_USE_MLX=1`, `--disable-cuda-graph`, `--enable-cache-report`, `--enable-metrics`, `--mem-fraction-static 0.4` |
+| Registrado el | 2026-10-16 |
 
-The kit starts four servers. They are the default configuration, one without the radix cache, one without the overlap scheduler, and one with a 4,096-token pool. The server without the overlap scheduler crashed on its first real batch at 0.5.22, and the kit records that crash on purpose. [Section 2.4](#s-the-overlap-scheduler) reads it.
+El kit inicia cuatro servidores. Son la configuración por defecto, uno sin la caché radix, uno sin el overlap scheduler, y uno con un pool de 4,096 tokens. El servidor sin el overlap scheduler cayó en su primer lote real en 0.5.22, y el kit registra esa falla a propósito. [La sección 2.4](#s-the-overlap-scheduler) la lee.
 
-## The GPU kit
+## El kit de GPU
 
-[The GPU kit](manuals/sglang-101/capture/gpu) runs the same idea on an NVIDIA GPU. [Its run script](manuals/sglang-101/capture/gpu/run.py) starts eight server configurations and writes [the GB10 run logs](manuals/sglang-101/capture/gpu/out-gb10). [The sweep script](manuals/sglang-101/capture/gpu/sweep.py) repeats each benchmark point with three seeds and records the GPU clock and temperature of every run. [The summary script](manuals/sglang-101/capture/gpu/summarize.py) writes one summary for each machine: [the GB10 summary data](manuals/sglang-101/capture/gpu/summary/gb10.json), [the L4 summary data](manuals/sglang-101/capture/gpu/summary/l4.json), and [the throttled L4 summary data](manuals/sglang-101/capture/gpu/summary/l4-throttled.json). [The Miles summary script](manuals/sglang-101/capture/gpu/summarize_miles.py) writes [the Miles summary data](manuals/sglang-101/capture/gpu/summary/miles-gb10.json). The charts read those four files.
+[El kit de GPU](manuals/sglang-101/capture/gpu) corre la misma idea en una GPU NVIDIA. [Su script de run](manuals/sglang-101/capture/gpu/run.py) inicia ocho configuraciones de servidor y escribe [los logs de run del GB10](manuals/sglang-101/capture/gpu/out-gb10). [El script de barrido](manuals/sglang-101/capture/gpu/sweep.py) repite cada punto de benchmark con tres seeds y registra la frecuencia de reloj y la temperatura de GPU de cada run. [El script de resumen](manuals/sglang-101/capture/gpu/summarize.py) escribe un resumen para cada máquina: [los datos de resumen del GB10](manuals/sglang-101/capture/gpu/summary/gb10.json), [los datos de resumen de la L4](manuals/sglang-101/capture/gpu/summary/l4.json), y [los datos de resumen de la L4 con throttling](manuals/sglang-101/capture/gpu/summary/l4-throttled.json). [El script de resumen de Miles](manuals/sglang-101/capture/gpu/summarize_miles.py) escribe [los datos de resumen de Miles](manuals/sglang-101/capture/gpu/summary/miles-gb10.json). Las gráficas leen esos cuatro archivos.
 
-Each row below is one sweep of the GPU kit. The link opens its summary file, and each section gives the date and the clocks of the runs that it uses.
+Cada fila de abajo es un barrido del kit de GPU. El enlace abre su archivo de resumen, y cada sección da la fecha y las frecuencias de reloj de los runs que usa.
 
 ```lab-runs
 ```
 
-Every GB10 run log and the GB10 summary data were recorded on one machine:
+Cada log de run del GB10 y los datos de resumen del GB10 fueron registrados en una sola máquina:
 
-| Item | Value |
+| Elemento | Valor |
 |---|---|
-| Host | an NVIDIA DGX Spark, Ubuntu 24.04, aarch64 |
-| GPU | NVIDIA GB10, compute capability 12.1, 121.7 GiB of memory shared with the CPU |
-| SGLang | 0.5.22 from PyPI, sglang-kernel 0.4.9, flashinfer 0.7.1 |
+| Host | un NVIDIA DGX Spark, Ubuntu 24.04, aarch64 |
+| GPU | NVIDIA GB10, compute capability 12.1, 121.7 GiB de memoria compartida con la CPU |
+| SGLang | 0.5.22 desde PyPI, sglang-kernel 0.4.9, flashinfer 0.7.1 |
 | Frameworks | PyTorch 2.14.1+cu130, CUDA 13.0, driver 580.159.03, Python 3.12.3 |
-| Models | `Qwen/Qwen3-30B-A3B-Instruct-2507`, its FP8 checkpoint, and the EAGLE-3 draft `lmsys/SGLang-EAGLE3-Qwen3-30B-A3B-Instruct-2507-SpecForge-Nex` |
-| Server flags | `--enable-cache-report`, `--enable-metrics`, `--mem-fraction-static 0.7` |
-| Recorded on | 2026-10-16 |
+| Modelos | `Qwen/Qwen3-30B-A3B-Instruct-2507`, su checkpoint FP8, y el draft EAGLE-3 `lmsys/SGLang-EAGLE3-Qwen3-30B-A3B-Instruct-2507-SpecForge-Nex` |
+| Flags del servidor | `--enable-cache-report`, `--enable-metrics`, `--mem-fraction-static 0.7` |
+| Registrado el | 2026-10-16 |
 
-The kit also has an `l4` profile for Qwen3-8B on an NVIDIA L4, which wrote [the L4 run logs](manuals/sglang-101/capture/gpu/out-l4) and [the L4 summary data](manuals/sglang-101/capture/gpu/summary/l4.json). Part 1 uses that L4 server for its listings. Our first L4 sweep ran hot and throttled, and [section 5.1](#s-sglang-benchmark-serving) tells it as an incident. We then ran the L4 again with a cool-down to 72°C before each run. [Section 4.3](#s-quantization), [section 4.4](#s-speculative-decoding), and section 5.1 use those runs, and section 5.1 shows that the cooled card still lowered its clock under long load.
+El kit también tiene un profile `l4` para Qwen3-8B en una NVIDIA L4, que escribió [los logs de run de la L4](manuals/sglang-101/capture/gpu/out-l4) y [los datos de resumen de la L4](manuals/sglang-101/capture/gpu/summary/l4.json). La parte 1 usa ese servidor L4 para sus listados. Nuestro primer barrido en la L4 corrió caliente y con throttling, y [la sección 5.1](#s-sglang-benchmark-serving) lo cuenta como un incidente. Luego corrimos la L4 de nuevo con un enfriamiento hasta 72°C antes de cada run. [La sección 4.3](#s-quantization), [la sección 4.4](#s-speculative-decoding), y la sección 5.1 usan esos runs, y la sección 5.1 muestra que la tarjeta enfriada aun bajó su reloj bajo carga larga.
 
-## Conventions
+## Convenciones
 
-`sglang serve` starts the server in every command. The older `python -m sglang.launch_server` still works at 0.5.22 and prints a deprecation warning. Ports are the default `30000`. `~` stands for the home directory in recorded output.
+`sglang serve` inicia el servidor en cada comando. El comando más viejo `python -m sglang.launch_server` todavía funciona en 0.5.22 e imprime una advertencia de deprecación. Los puertos son el `30000` por defecto. `~` representa el directorio home en la salida registrada.
 
-Citations name a place. `{{issue #35129}}` names an issue in the SGLang repository. `{{field Jarvislabs 2026-05}}` names a field report by its author and month, and the text links it. The SGLang source files a section was written from are listed once, in the Sources line at its end. A listing copies lines from a capture file unchanged, and a `…` marks a cut that the note explains.
+Las citas nombran un lugar. `{{issue #35129}}` nombra un issue en el repositorio de SGLang. `{{field Jarvislabs 2026-05}}` nombra un reporte de campo por su autor y mes, y el texto lo enlaza. Los archivos fuente de SGLang de los que se escribió una sección se listan una vez, en la línea Sources de su final. Un listado copia líneas de un archivo de captura sin cambios, y un `…` marca un recorte que la nota explica.
 
-Figures animate on the web, where a Replay button runs the steps again. Print and reduced motion show the final frame.
+Las figuras se animan en la web, donde un botón Replay corre los pasos de nuevo. La impresión y el movimiento reducido muestran el frame final.
 
 Sources: manual.json; capture/README.md; capture/run.py; capture/gpu/run.py, capture/gpu/sweep.py, capture/gpu/summarize.py, capture/gpu/summarize_miles.py, capture/gpu/out-gb10/environment.json, capture/gpu/out-l4/environment.json; capture/out/environment.json, server-no-overlap.log.

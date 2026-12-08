@@ -1,28 +1,28 @@
 # LangSmith tracing
 
-> On the hosted LangSmith API, tracing added about 6 ms to a real agent run, and `enabled="local"` still sent every LangChain run there.
+> En la API hospedada de LangSmith, el tracing agregó unos 6 ms a un run real de agente, y `enabled="local"` aún envió cada run de LangChain allá.
 
-You turn on tracing to see why an agent called the wrong tool. Later the LangSmith endpoint goes down, and your nightly script waits at exit, and never exits if the endpoint hangs. You switch to `tracing_context(enabled="local")` to keep the data on your machine, and the client still sends the agent runs to your account.
+Enciendes el tracing para ver por qué un agente llamó la herramienta equivocada. Más tarde el endpoint de LangSmith se cae, y tu script nocturno espera en la salida, y no sale si el endpoint se cuelga. Cambias a `tracing_context(enabled="local")` para mantener los datos en tu máquina, y el cliente aún envía los runs del agente a tu cuenta.
 
-When you finish this section, you can turn tracing on and off, and read the run tree that the server stores. You can also predict what tracing costs a run, when a trace becomes readable, and what keeps a trace on your machine.
+Al terminar esta sección puedes encender y apagar el tracing, y leer el árbol de runs que guarda el servidor. También puedes predecir qué le cuesta el tracing a un run, cuándo un trace se vuelve legible, y qué mantiene un trace en tu máquina.
 
-## How tracing turns on
+## Cómo se enciende el tracing
 
-**Trace:** a tree of runs for one top-level call. Each run has a name, a run type, inputs, outputs, an error, and its child runs.
+**Trace:** un árbol de runs de una llamada de más alto nivel. Cada run tiene un nombre, un run type, entradas, salidas, un error y sus runs hijos.
 
-**Run tree:** the in-memory object of one run, `RunTree` in `langsmith`. The client sends each run tree to the LangSmith API.
+**Run tree:** el objeto en memoria de un run, `RunTree` en `langsmith`. El cliente envía cada run tree a la API de LangSmith.
 
-The docs turn tracing on for LangChain with two variables: `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` {{docs langsmith/observability-quickstart}}. An account outside the US also sets `LANGSMITH_ENDPOINT`. The SDK decides on each call with `tracing_is_enabled()`, in this order {{code src/langsmith/utils.py}}. It reads each variable once per process and caches it, so set the variables before the first call:
+Las docs encienden el tracing para LangChain con dos variables: `LANGSMITH_TRACING=true` y `LANGSMITH_API_KEY` {{docs langsmith/observability-quickstart}}. Una cuenta fuera de EE. UU. también fija `LANGSMITH_ENDPOINT`. El SDK decide en cada llamada con `tracing_is_enabled()`, en este orden {{code src/langsmith/utils.py}}. Lee cada variable una vez por proceso y la cachea, así que fija las variables antes de la primera llamada:
 
-1. The value of the current `tracing_context`, when it is not `None`.
-2. True when a parent run tree is active.
-3. A global value set with `langsmith.configure`.
-4. The variable `LANGSMITH_TRACING_V2` or `LANGCHAIN_TRACING_V2`, and when neither is set, `LANGSMITH_TRACING` or `LANGCHAIN_TRACING`. Only the exact string `true` turns tracing on.
+1. El valor del `tracing_context` actual, cuando no es `None`.
+2. True cuando hay un run tree padre activo.
+3. Un valor global fijado con `langsmith.configure`.
+4. La variable `LANGSMITH_TRACING_V2` o `LANGCHAIN_TRACING_V2`, y cuando ninguna esté fijada, `LANGSMITH_TRACING` o `LANGCHAIN_TRACING`. Solo el string exacto `true` enciende el tracing.
 
-`langsmith` is a dependency of `langchain-core`, so every agent has the SDK. With no variable set, a `traceable` function is a plain call, and no run tree exists:
+`langsmith` es una dependencia de `langchain-core`, así que todo agente tiene el SDK. Sin ninguna variable fijada, una función `traceable` es una llamada plana, y no existe run tree:
 
 ```listing
-title: traceable with tracing off
+title: traceable con el tracing apagado
 source: capture/out/42-langsmith.txt
 lang: json
 ---
@@ -36,13 +36,13 @@ lang: json
 get_current_run_tree() inside the call: None
 ```
 
-Inside `tracing_context(enabled="local")`, the same function builds a run tree. The kit gives the tree to an `on_end` callback and records it. The child run `lookup` shares the trace id of its parent, and its `dotted_order` starts with the order of the parent:
+Dentro de `tracing_context(enabled="local")`, la misma función construye un run tree. El kit le da el árbol a un callback `on_end` y lo registra. El run hijo `lookup` comparte el trace id de su padre, y su `dotted_order` empieza con el orden del padre:
 
 ```listing
-title: the child run of a local trace
+title: el run hijo de un trace local
 source: capture/out/42-langsmith.txt
 lang: json
-note: The child run, cut to its identity fields.
+note: El run hijo, cortado a sus campos de identidad.
 ---
       "name": "lookup",
       "run_type": "tool",
@@ -52,15 +52,15 @@ note: The child run, cut to its identity fields.
       "dotted_order": "<dotted-time><uuid-1>.<dotted-time><uuid-2>",
 ```
 
-## The tree that the server stores
+## El árbol que guarda el servidor
 
-A LangChain run makes a deeper tree, with one chain run for each graph node and one leaf for each model call and tool call. [Section 1.3](#s-one-create-agent-run) draws that tree for one agent turn.
+Un run de LangChain hace un árbol más profundo, con un run de chain por cada nodo del grafo y una hoja por cada llamada a modelo y a herramienta. [La sección 1.3](#s-one-create-agent-run) dibuja ese árbol para un turno de agente.
 
-**We measured** the tree on the hosted API with a new account on the free plan, from the Mac. The agent was `create_agent` with Qwen3 4B on Ollama and one tool `add`. We read one stored trace back with the client. It held 7 runs, with the same names as the local recorder had received:
+**Medimos** el árbol en la API hospedada con una cuenta nueva en el plan gratuito, desde el Mac. El agente fue `create_agent` con Qwen3 4B en Ollama y una herramienta `add`. Leímos un trace guardado de vuelta con el cliente. Sostuvo 7 runs, con los mismos nombres que había recibido el grabador local:
 
-| Run | Type | Parent | Tags | Tokens |
+| Run | Tipo | Padre | Tags | Tokens |
 |---|---|---|---|---|
-| `LangGraph` | chain | none | none | 574 |
+| `LangGraph` | chain | ninguno | ninguno | 574 |
 | `model` | chain | `LangGraph` | `graph:step:1` | 278 |
 | `ChatOllama` | llm | `model` | `seq:step:1` | 278 |
 | `tools` | chain | `LangGraph` | `graph:step:2` | 0 |
@@ -68,41 +68,41 @@ A LangChain run makes a deeper tree, with one chain run for each graph node and 
 | `model` | chain | `LangGraph` | `graph:step:3` | 296 |
 | `ChatOllama` | llm | `model` | `seq:step:1` | 296 |
 
-The root holds the sum of the tokens, 545 in and 29 out. `first_token_time` is set on the root, on each `model` run, and on each `llm` run. `total_cost` is null on every run, because the server has no price for an Ollama model.
+La raíz sostiene la suma de los tokens, 545 in y 29 out. `first_token_time` se fija en la raíz, en cada run `model` y en cada run `llm`. `total_cost` es null en cada run, porque el servidor no tiene precio para un modelo de Ollama.
 
-The metadata of an `llm` run holds `ls_provider`, `ls_model_name`, `ls_temperature`, and the `langgraph_*` keys of its node. The client also copies `LANGSMITH_PROJECT` and `LANGSMITH_TRACING` into the metadata of every run. `extra.runtime` holds the SDK and library versions and the platform string of the machine.
+La metadata de un run `llm` sostiene `ls_provider`, `ls_model_name`, `ls_temperature` y las claves `langgraph_*` de su nodo. El cliente también copia `LANGSMITH_PROJECT` y `LANGSMITH_TRACING` en la metadata de cada run. `extra.runtime` sostiene las versiones del SDK y de la librería y el string de plataforma de la máquina.
 
-The same tree shows in the trace view of the LangSmith web app. [Figure](#fig-7-6d) redraws one of the 30 traced runs against the hosted API that are timed below. The agent asked for `add(a=305, b=18)` and answered 323 in 6.13 s. The two model calls took 3.33 s and 2.79 s, and the tool call took less than 0.01 s.
+El mismo árbol aparece en la vista de trace de la app web de LangSmith. [La figura](#fig-7-6d) redibuja uno de los 30 runs tracados contra la API hospedada que se miden abajo. El agente pidió `add(a=305, b=18)` y respondió 323 en 6.13 s. Las dos llamadas a modelo tomaron 3.33 s y 2.79 s, y la llamada a herramienta tomó menos de 0.01 s.
 
 ```figure
 id: fig-7-6d
 kind: tree
-title: one traced agent run in the LangSmith trace view
-claim: One create_agent run of Qwen3 4B is a LangGraph root with 6 child runs, and its two model calls take 3.33 s and 2.79 s of 6.13 s.
-caption: Read the run tree on the left from the top, and the messages of the root run on the right. Redrawn from a screenshot of the trace view on the hosted free plan. The run is row 58 of capture/lab/T21-langsmith-account-mac/02-e1-timing.jsonl.
+title: un run de agente tracado en la vista de trace de LangSmith
+claim: Un run de create_agent de Qwen3 4B es una raíz LangGraph con 6 runs hijos, y sus dos llamadas a modelo toman 3.33 s y 2.79 s de 6.13 s.
+caption: Lee el run tree de la izquierda de arriba hacia abajo, y los mensajes del run raíz a la derecha. Redibujado de una captura de la vista de trace en el plan gratuito hospedado. El run es la fila 58 de capture/lab/T21-langsmith-account-mac/02-e1-timing.jsonl.
 ```
 
-## The value "local" sends LangChain runs
+## El valor "local" envía runs de LangChain
 
-`tracing_context` accepts `True`, `False`, `None`, and the string `"local"` for `enabled` {{code src/langsmith/run_helpers.py}}. The docstring of `langsmith.configure` describes the four values {{code src/langsmith/run_trees.py}}. `True` traces and sends, `False` turns tracing off, `None` reads the environment, and `"local"` traces and keeps the data local. The `traceable` code of `langsmith` keeps that promise. It sends a run only when the value is `True` {{code src/langsmith/run_helpers.py}}.
+`tracing_context` acepta `True`, `False`, `None` y el string `"local"` para `enabled` {{code src/langsmith/run_helpers.py}}. El docstring de `langsmith.configure` describe los cuatro valores {{code src/langsmith/run_trees.py}}. `True` tracea y envía, `False` apaga el tracing, `None` lee el entorno, y `"local"` tracea y mantiene los datos locales. El código `traceable` de `langsmith` sostiene esa promesa. Envía un run solo cuando el valor es `True` {{code src/langsmith/run_helpers.py}}.
 
-LangChain code does not. The callback manager of `langchain-core` asks `tracing_is_enabled()` and treats any truthy answer as on {{code libs/core/langchain_core/callbacks/manager.py}}. The string `"local"` is truthy, so the manager adds a `LangChainTracer`, and that tracer sends each run {{code libs/core/langchain_core/tracers/context.py}}. [Figure](#fig-7-6c) follows both paths.
+El código de LangChain no lo hace. El callback manager de `langchain-core` pregunta `tracing_is_enabled()` y trata cualquier respuesta truthy como encendido {{code libs/core/langchain_core/callbacks/manager.py}}. El string `"local"` es truthy, así que el manager agrega un `LangChainTracer`, y ese tracer envía cada run {{code libs/core/langchain_core/tracers/context.py}}. [La figura](#fig-7-6c) sigue ambos caminos.
 
 ```figure
 id: fig-7-6c
 kind: sequence
-title: what tracing_context(enabled="local") keeps and sends
-claim: A traceable function in a local context keeps its run tree, an agent in the same context sends 14 requests, and enabled=False with collect_runs sends none.
-caption: Read the rows from top to bottom. Rows 1 and 2 are a traceable function, and rows 3 to 5 are an agent in the same context. Rows 6 and 7 are the agent with tracing off. From capture/out/42-langsmith.txt.
+title: qué mantiene y qué envía tracing_context(enabled="local")
+claim: Una función traceable en un contexto local conserva su run tree, un agente en el mismo contexto envía 14 peticiones, y enabled=False con collect_runs no envía ninguna.
+caption: Lee las filas de arriba hacia abajo. Las filas 1 y 2 son una función traceable, y las filas 3 a 5 son un agente en el mismo contexto. Las filas 6 y 7 son el agente con el tracing apagado. De capture/out/42-langsmith.txt.
 ```
 
-The kit wraps one agent turn in a local trace, with a client whose HTTP session records each request and sends nothing:
+El kit envuelve un turno de agente en un trace local, con un cliente cuya HTTP session registra cada petición y no envía nada:
 
 ```listing
-title: an agent turn inside tracing_context(enabled="local")
+title: un turno de agente dentro de tracing_context(enabled="local")
 source: capture/out/42-langsmith.txt
 lang: json
-note: The requests for the traceable runs, then the requests for the agent turn.
+note: Las peticiones de los runs traceables, y luego las peticiones del turno de agente.
 ---
 HTTP requests the client received for the traceable runs:
 {}
@@ -114,10 +114,10 @@ HTTP requests the client received, by method and path:
 }
 ```
 
-**We measured** the same case against the hosted API on the Mac, with `langsmith` 0.14.17 and `langchain-core` 1.8.0. The process had a key and a project name, and `LANGSMITH_TRACING` was unset. Three agent runs inside `"local"` each called a `traceable` function too. All 21 LangChain runs reached the server, in 7 multipart posts. The server created the project `aiefs-lc101-local` for them. The `traceable` function sent nothing:
+**Medimos** el mismo caso contra la API hospedada en el Mac, con `langsmith` 0.14.17 y `langchain-core` 1.8.0. El proceso tenía una key y un nombre de proyecto, y `LANGSMITH_TRACING` estaba sin fijar. Tres runs de agente dentro de `"local"` también llamaron una función `traceable` cada uno. Los 21 runs de LangChain llegaron al servidor, en 7 multipart posts. El servidor creó el proyecto `aiefs-lc101-local` para ellos. La función `traceable` no envió nada:
 
 ```listing
-title: what the server stored for three agent runs inside enabled="local"
+title: lo que el servidor guardó por tres runs de agente dentro de enabled="local"
 source: capture/lab/summary/langsmith-account-mac.json
 lang: json
 ---
@@ -140,12 +140,12 @@ lang: json
   "traceable_stored": 0
 ```
 
-So `"local"` keeps nothing local for an agent, even on a real account. We filed a report in `langchain-ai/langchain` as #41870.
+Así que `"local"` no mantiene nada local para un agente, ni siquiera en una cuenta real. Presentamos un reporte en `langchain-ai/langchain` como #41870.
 
-**We measured** the same case earlier against a local recorder on the Mac, with no endpoint, no key, and `LANGSMITH_TRACING=false`. The agent run tried to reach the default host. We had replaced the HTTP layer, so nothing left the machine:
+**Medimos** el mismo caso antes contra un grabador local en el Mac, sin endpoint, sin key, y con `LANGSMITH_TRACING=false`. El run del agente intentó llegar al host por defecto. Habíamos reemplazado la capa HTTP, así que nada salió de la máquina:
 
 ```listing
-title: the requests of a local agent run with no environment
+title: las peticiones de un run de agente local sin entorno
 source: capture/lab/summary/tracing-mac-real.json
 lang: json
 ---
@@ -164,21 +164,21 @@ lang: json
    "tracing_is_enabled": "local"
 ```
 
-So a process with no key at all still tries to send. Wrapping the agent in `traceable` did not help, because the LangChain runs below it still went out.
+Así que un proceso sin ninguna key aún intenta enviar. Envolver el agente en `traceable` no ayudó, porque los runs de LangChain debajo de él aún salieron.
 
-## What keeps a trace on your machine
+## Qué mantiene un trace en tu máquina
 
-At the pin, no environment variable and no value of `enabled` keeps LangChain runs local while tracing is on. Use one of these instead:
+En el pin, ninguna variable de entorno y ningún valor de `enabled` mantiene los runs de LangChain locales mientras el tracing está encendido. Usa una de estas en su lugar:
 
-- **Turn tracing off for LangChain code.** Wrap the call in `tracing_context(enabled=False)`. The context value comes first in the order above, so it wins over an outer `"local"` context and over every variable. Leaving `LANGSMITH_TRACING` unset is not enough, because `LANGSMITH_TRACING_V2`, `LANGCHAIN_TRACING_V2`, or an outer context can still turn tracing on.
-- **Collect the runs in memory.** `collect_runs()` from `langchain_core.tracers.context` adds a collector that keeps every finished run, with tracing on or off.
-- **Run your own endpoint.** Set `LANGSMITH_ENDPOINT` to a LangSmith server on your own machine or network. Then the runs leave the process and stay with you.
-- **Use `"local"` for `traceable` code only.** It keeps the run trees of functions that call no LangChain code.
+- **Apaga el tracing para el código de LangChain.** Envuelve la llamada en `tracing_context(enabled=False)`. El valor del contexto viene primero en el orden de arriba, así que gana sobre un contexto `"local"` externo y sobre cada variable. Dejar `LANGSMITH_TRACING` sin fijar no es suficiente, porque `LANGSMITH_TRACING_V2`, `LANGCHAIN_TRACING_V2` o un contexto externo aún pueden encender el tracing.
+- **Colecciona los runs en memoria.** `collect_runs()` de `langchain_core.tracers.context` agrega un colector que conserva cada run terminado, con el tracing encendido o apagado.
+- **Corre tu propio endpoint.** Fija `LANGSMITH_ENDPOINT` a un servidor LangSmith en tu propia máquina o red. Entonces los runs salen del proceso y se quedan contigo.
+- **Usa `"local"` solo para código `traceable`.** Mantiene los run trees de funciones que no llaman código de LangChain.
 
-The kit runs the agent with tracing off inside an outer `"local"` context, and collects the runs:
+El kit corre el agente con el tracing apagado dentro de un contexto `"local"` externo, y colecciona los runs:
 
 ```listing
-title: tracing_context(enabled=False) with collect_runs
+title: tracing_context(enabled=False) con collect_runs
 source: capture/out/42-langsmith.txt
 lang: json
 ---
@@ -194,57 +194,57 @@ HTTP requests the client received:
 {}
 ```
 
-`traced_runs` holds the top run of each callback tree in the order they finished. The `LangGraph` run holds the node runs as its children. The client received nothing.
+`traced_runs` sostiene el run top de cada árbol de callback en el orden en que terminaron. El run `LangGraph` sostiene los runs de nodo como sus hijos. El cliente no recibió nada.
 
-## What tracing costs a run
+## Lo que le cuesta el tracing a un run
 
-The LangSmith product page says that the SDK sends traces in the background and that application performance is never affected {{site langchain.com/langsmith/observability}}.
+La página de producto de LangSmith dice que el SDK envía traces en background y que el rendimiento de la aplicación nunca se ve afectado {{site langchain.com/langsmith/observability}}.
 
-**We measured** the agent against the hosted API on the Mac, 30 runs with tracing on and 30 with it off, interleaved in one process. Every run answered right. We took the time outside the model: the wall time minus the time Ollama reported for its two replies. We left out the first traced run, which spent 121 ms outside the model.
+**Medimos** el agente contra la API hospedada en el Mac, 30 runs con el tracing encendido y 30 con él apagado, intercalados en un proceso. Cada run respondió bien. Tomamos el tiempo fuera del modelo: el wall time menos el tiempo que Ollama reportó por sus dos respuestas. Dejamos fuera el primer run tracado, que gastó 121 ms fuera del modelo.
 
-- **Tracing off.** The median run spent 10.9 ms outside the model.
-- **Tracing on.** The median run spent 16.9 ms outside the model.
-- **The difference.** The medians differ by 5.9 ms. A bootstrap of 10,000 resamples gives a 95% interval of 3.5 to 8.6 ms.
+- **Tracing apagado.** El run mediano gastó 10.9 ms fuera del modelo.
+- **Tracing encendido.** El run mediano gastó 16.9 ms fuera del modelo.
+- **La diferencia.** Las medianas difieren en 5.9 ms. Un bootstrap de 10,000 remuestreos da un intervalo del 95% de 3.5 a 8.6 ms.
 
-The median wall time was 11.66 s off and 11.78 s on. Another agent used the same Ollama model during the batch, so the model time moved by seconds. Read no result from the wall time.
+El wall time mediano fue 11.66 s apagado y 11.78 s encendido. Otro agente usó el mismo modelo de Ollama durante el lote, así que el tiempo del modelo se movió por segundos. No leas ningún resultado del wall time.
 
-**We measured** the cost first against a local recorder on the Mac, which answered at once. One process ran 122 runs and turned tracing on and off on every other run. We left out the first two, which leaves 60 runs per condition. [Figure](#fig-7-6) shows each run.
+**Medimos** el costo primero contra un grabador local en el Mac, que respondía al instante. Un proceso corrió 122 runs y encendió y apagó el tracing en cada run alternado. Dejamos fuera los dos primeros, lo que deja 60 runs por condición. [La figura](#fig-7-6) muestra cada run.
 
 ```figure
 id: fig-7-6
 kind: chart
-title: time outside the model of one agent run with tracing off and on
-claim: Tracing raised the median time outside the model from 17.7 ms to 26.3 ms, 7.4 ms in pairs, about 1.1 ms for each of seven traced runs.
-caption: Each dot is one agent run on the Mac, 60 per condition, interleaved in one process, and the black line is the median. The endpoint was a local recorder that answered at once. From capture/lab/summary/tracing-mac-real.json.
+title: tiempo fuera del modelo de un run de agente con el tracing apagado y encendido
+claim: El tracing subió el tiempo mediano fuera del modelo de 17.7 ms a 26.3 ms, 7.4 ms en pares, unos 1.1 ms por cada uno de siete runs tracados.
+caption: Cada punto es un run de agente en el Mac, 60 por condición, intercalados en un proceso, y la línea negra es la mediana. El endpoint era un grabador local que respondía al instante. De capture/lab/summary/tracing-mac-real.json.
 ```
 
-With the recorder, tracing added 7.4 ms in pairs of runs. That is close to the 5.9 ms against the hosted API. Next to a model call, 6 ms is small. It is not zero, and the first call of a short-lived process pays more.
+Con el grabador, el tracing agregó 7.4 ms en pares de runs. Eso está cerca de los 5.9 ms contra la API hospedada. Al lado de una llamada a modelo, 6 ms es poco. No es cero, y la primera llamada de un proceso de vida corta paga más.
 
-With the recorder, the first run of six of seven traced processes spent 83 to 243 ms outside the model. In its first traced run, the client starts and asks the endpoint for its settings.
+Con el grabador, el primer run de seis de siete procesos tracados gastó 83 a 243 ms fuera del modelo. En su primer run tracado, el cliente arranca y pide al endpoint sus settings.
 
-A third traced condition set `LANGCHAIN_CALLBACKS_BACKGROUND=false`, in three processes of 21 runs against the recorder. The docs say that `false` makes callbacks wait {{docs langsmith/trace-with-langchain}}, but no code in `langchain-core` 1.8.0 or `langsmith` 0.14.17 reads it. Only two packages name it. `langgraph-cli` lists it as reserved in its deploy command {{code libs/cli/langgraph_cli/deploy.py:76}}, which is line 71 in the 0.4.43 wheel. `langgraph-api` 0.18.0 sets it to `true` for its JS worker {{code langgraph_api/js/remote.py:119}}. No Python code reads it.
+Una tercera condición tracada fijó `LANGCHAIN_CALLBACKS_BACKGROUND=false`, en tres procesos de 21 runs contra el grabador. Las docs dicen que `false` hace esperar los callbacks {{docs langsmith/trace-with-langchain}}, pero ningún código en `langchain-core` 1.8.0 ni `langsmith` 0.14.17 lo lee. Solo dos paquetes lo nombran. `langgraph-cli` lo lista como reservado en su comando de deploy {{code libs/cli/langgraph_cli/deploy.py:76}}, que es la línea 71 en el wheel 0.4.43. `langgraph-api` 0.18.0 lo fija en `true` para su worker JS {{code langgraph_api/js/remote.py:119}}. Ningún código Python lo lee.
 
-So that condition ran the same code as tracing on. They ran in separate processes under a load of 4.6 to 27.5, so we read no effect from their times. The register records the docs and the code as D111.
+Así que esa condición corrió el mismo código que el tracing encendido. Corrieron en procesos separados bajo una carga de 4.6 a 27.5, así que no leímos ningún efecto de sus tiempos. El registro guarda las docs y el código como D111.
 
-## When a trace becomes readable
+## Cuándo un trace se vuelve legible
 
-`invoke` returns before the server has the trace. The client sends the runs from a background thread, and the server stores them later.
+`invoke` devuelve antes de que el servidor tenga el trace. El cliente envía los runs desde un thread en background, y el servidor los guarda después.
 
-**We measured** the delay on the 30 traced runs against the hosted API. After each `invoke` returned, the script called `read_run` on the root every 0.25 s, plus the time of each read. So the resolution is set by the poll and the reads, and the numbers below are estimates:
+**Medimos** el retraso en los 30 runs tracados contra la API hospedada. Después de que cada `invoke` devolvió, el script llamó `read_run` sobre la raíz cada 0.25 s, más el tiempo de cada lectura. Así que la resolución la fijan el sondeo y las lecturas, y los números de abajo son estimaciones:
 
-| Event | Median | p90 | Max |
+| Evento | Mediana | p90 | Max |
 |---|---|---|---|
-| the root run is readable | 1.46 s | 2.06 s | 3.57 s |
-| the root has its end time and outputs | 5.63 s | 7.78 s | 10.49 s |
+| el run raíz se puede leer | 1.46 s | 2.06 s | 3.57 s |
+| la raíz tiene su end time y sus outputs | 5.63 s | 7.78 s | 10.49 s |
 
-No poll timed out. A test that reads its own trace right after a run must wait. Poll for the end time, and allow at least 10 s.
+Ningún sondeo expiró. Una prueba que lee su propio trace justo después de un run debe esperar. Sondea el end time, y permite al menos 10 s.
 
-## What the client sends
+## Qué envía el cliente
 
-**We measured** every request of the 30 traced runs against the hosted API. The client sent only `POST /runs/multipart`, three posts per traced run, and each one got status 202. It sent no `PATCH` and no `POST /runs`. The only other requests were two `GET /info`, one for each client in the process:
+**Medimos** cada petición de los 30 runs tracados contra la API hospedada. El cliente envió solo `POST /runs/multipart`, tres posts por run tracado, y cada uno recibió status 202. No envió ningún `PATCH` ni ningún `POST /runs`. Las únicas otras peticiones fueron dos `GET /info`, una por cada cliente en el proceso:
 
 ```listing
-title: the requests of 30 traced runs to the hosted API
+title: las peticiones de 30 runs tracados a la API hospedada
 source: capture/lab/summary/langsmith-account-mac.json
 lang: json
 ---
@@ -255,43 +255,43 @@ lang: json
   "responses_with_rate_limit_headers": 0,
 ```
 
-Each post carried `Content-Encoding` and the headers `X-Pre-Compressed-Size` and `X-Post-Compressed-Size`. The client compresses with zstd when the `/info` of the server enables it {{code src/langsmith/_internal/_background_thread.py:572}} {{code src/langsmith/client.py:3599}}. The hosted `/info` set `zstd_compression_enabled` to true. No response carried a rate limit header.
+Cada post llevaba `Content-Encoding` y los headers `X-Pre-Compressed-Size` y `X-Post-Compressed-Size`. El cliente comprime con zstd cuando el `/info` del servidor lo habilita {{code src/langsmith/_internal/_background_thread.py:572}} {{code src/langsmith/client.py:3599}}. El `/info` hospedado fijó `zstd_compression_enabled` en true. Ninguna respuesta llevaba un header de rate limit.
 
-The usage page of the docs says that the SDK batches up to 100 runs of one session into one API call {{docs langsmith/usage-and-billing}}. With the local recorder and a real model, each post held 1 to 4 runs, mostly 3 or 4. The client sent what it had while the model ran. Against a recorder that took 2 s per request, a post held up to 18 runs.
+La página de usage de las docs dice que el SDK agrupa hasta 100 runs de una session en una llamada a API {{docs langsmith/usage-and-billing}}. Con el grabador local y un modelo real, cada post sostuvo 1 a 4 runs, sobre todo 3 o 4. El cliente envió lo que tenía mientras el modelo corría. Contra un grabador que tomó 2 s por petición, un post sostuvo hasta 18 runs.
 
-The kit turns batching off with `auto_batch_tracing=False`, so it shows one `POST /runs` and one `PATCH` for each run. The default client does not send that shape.
+El kit apaga el batching con `auto_batch_tracing=False`, así que muestra un `POST /runs` y un `PATCH` por cada run. El cliente por defecto no envía esa forma.
 
-## When the endpoint fails
+## Cuando el endpoint falla
 
-The same product page says that your agent keeps running normally during a LangSmith incident {{site langchain.com/langsmith/observability}}. The tracing docs warn that the process can end before all traces are sent {{docs langsmith/trace-with-langchain}}.
+La misma página de producto dice que tu agente sigue corriendo normalmente durante un incidente de LangSmith {{site langchain.com/langsmith/observability}}. Las docs de tracing advierten que el proceso puede terminar antes de que se envíen todos los traces {{docs langsmith/trace-with-langchain}}.
 
-**We measured** one process of 50 agent runs of Qwen3 4B, 350 traced runs, for each state of a local recorder on the Mac. A recorder can fail on demand, and the hosted API cannot. [Figure](#fig-7-6b) shows the time from the last run to the exit of the process.
+**Medimos** un proceso de 50 runs de agente de Qwen3 4B, 350 runs tracados, para cada estado de un grabador local en el Mac. Un grabador puede fallar a demanda, y la API hospedada no. [La figura](#fig-7-6b) muestra el tiempo desde el último run hasta la salida del proceso.
 
 ```figure
 id: fig-7-6b
 kind: chart
-title: seconds from the last run to process exit, by endpoint
-claim: Every agent run answered in every case, a failing endpoint held the exit for 9.9 to 17.1 seconds, and a hanging one kept the process alive.
-caption: Each dot is one process of 50 agent runs of Qwen3 4B on the Mac. The fraction over a dot is the traced runs that reached the endpoint. The hanging endpoint is an arrow, because we killed that process at 300 s. From capture/lab/summary/tracing-mac-real.json.
+title: segundos desde el último run hasta la salida del proceso, por endpoint
+claim: Cada run de agente respondió en cada caso, un endpoint que falla sostuvo la salida por 9.9 a 17.1 segundos, y uno colgado mantuvo el proceso vivo.
+caption: Cada punto es un proceso de 50 runs de agente de Qwen3 4B en el Mac. La fracción sobre un punto son los runs tracados que llegaron al endpoint. El endpoint colgado es una flecha, porque matamos ese proceso a los 300 s. De capture/lab/summary/tracing-mac-real.json.
 ```
 
-- **The runs.** In every case, all 50 agent runs returned the right answer and raised no error. The claim holds for the runs.
-- **An endpoint that is down.** The exit waited 9.9 s, and none of the 350 runs arrived.
-- **An endpoint that returns 500.** The client sent 132 posts, retries included, and the exit waited 17.1 s. All 350 runs reached the endpoint, and it refused each one.
-- **An endpoint that accepts and never answers.** The process did not exit on its own. We killed it after 300 s, 208 s after its last run. By then 50 of the 350 runs had reached the endpoint, in 6 posts of the same 50 runs.
-- **A slow endpoint.** With 2 s per request, the exit waited 3.7 s, and all 350 runs arrived.
+- **Los runs.** En cada caso, los 50 runs de agente devolvieron la respuesta correcta y no lanzaron ningún error. El reclamo se sostiene para los runs.
+- **Un endpoint que está caído.** La salida esperó 9.9 s, y ninguno de los 350 runs llegó.
+- **Un endpoint que devuelve 500.** El cliente envió 132 posts, reintentos incluidos, y la salida esperó 17.1 s. Los 350 runs llegaron al endpoint, y este rechazó cada uno.
+- **Un endpoint que acepta y nunca responde.** El proceso no salió por su cuenta. Lo matamos después de 300 s, 208 s después de su último run. Para entonces 50 de los 350 runs habían llegado al endpoint, en 6 posts de esos mismos 50 runs.
+- **Un endpoint lento.** Con 2 s por petición, la salida esperó 3.7 s, y llegaron los 350 runs.
 
-At the pin, the exit waited for the traces, so the warning in the docs did not apply to a working endpoint. The cost moved to the exit, where a script, a test run, or a serverless handler pays it. Call `wait_for_all_tracers()` from `langchain_core.tracers.langchain` at a point you choose. After it, the exit took 0.4 s. The flush itself took 68 ms against a working recorder and 4.0 s against a slow one.
+En el pin, la salida esperó por los traces, así que la advertencia de las docs no aplicaba a un endpoint que funciona. El costo se movió a la salida, donde un script, un run de prueba o un handler serverless lo paga. Llama `wait_for_all_tracers()` de `langchain_core.tracers.langchain` en un punto que elijas. Después de ella, la salida tomó 0.4 s. El flush mismo tomó 68 ms contra un grabador que funciona y 4.0 s contra uno lento.
 
-## The limits that the account reports
+## Los límites que reporta la cuenta
 
-The client reads its batch settings from `GET /info`, and the server also reports its limits there. **We measured** what the hosted API returned to the new account on the free plan, with GET requests only:
+El cliente lee sus settings de batch de `GET /info`, y el servidor también reporta sus límites ahí. **Medimos** lo que la API hospedada devolvió a la cuenta nueva en el plan gratuito, con peticiones GET solo:
 
 ```listing
-title: the batch settings and limits in GET /info of the hosted API
+title: los settings de batch y los límites en GET /info de la API hospedada
 source: capture/lab/summary/langsmith-account-mac.json
 lang: json
-note: The batch settings, then the instance flags.
+note: Los settings de batch, y luego las flags de la instancia.
 ---
   "batch_ingest_config": {
    "scale_down_nempty_trigger": 4,
@@ -311,21 +311,21 @@ note: The batch settings, then the instance flags.
    "trace_tree_max_runs": 1000,
 ```
 
-- **A batch.** One post holds at most 100 runs and 20 MiB, and the client uses the multipart endpoint.
-- **A trace.** One trace holds at most 1,000 runs. A deep agent that loops for a long time can reach it.
-- **Retention.** The default tier of new traces is `shortlived`, set by the system. `/info` gives 14 days for it and 400 for `longlived`. The flag `max_longlived_ttl_days` says 180, and the allowed values go from 30 to 400. We did not find which one applies. Retention per project was off.
-- **Rate limits.** No response carried a rate limit header. `/usage-limits` returned an empty list, and the rate limit fields of the organization were null.
-- **The plan.** The organization allowed one workspace and one identity.
+- **Un batch.** Un post sostiene a lo más 100 runs y 20 MiB, y el cliente usa el endpoint multipart.
+- **Un trace.** Un trace sostiene a lo más 1,000 runs. Un deep agent que buclea por mucho tiempo puede alcanzarlo.
+- **Retention.** El tier por defecto de los traces nuevos es `shortlived`, fijado por el sistema. `/info` da 14 días para él y 400 para `longlived`. La flag `max_longlived_ttl_days` dice 180, y los valores permitidos van de 30 a 400. No encontramos cuál aplica. La retention por proyecto estaba apagada.
+- **Rate limits.** Ninguna respuesta llevaba un header de rate limit. `/usage-limits` devolvió una lista vacía, y los campos de rate limit de la organización eran null.
+- **El plan.** La organización permitía un workspace y una identidad.
 
-`GET /sessions` answered with a `deprecation` header and a `sunset` date of 1 July 2027, and it named `/api/v2/sessions` as the successor. The SDK warns that `list_runs` is deprecated after 31 January 2027, and the code marks `read_run` the same way {{code src/langsmith/client.py:4063}}. Code that reads or lists runs needs a new call before then. We did not send enough data to reach any of these limits.
+`GET /sessions` respondió con un header `deprecation` y una fecha `sunset` de 1 de julio de 2027, y nombró `/api/v2/sessions` como sucesor. El SDK avisa que `list_runs` está deprecado después del 31 de enero de 2027, y el código marca `read_run` del mismo modo {{code src/langsmith/client.py:4063}}. El código que lee o lista runs necesita una llamada nueva antes de entonces. No enviamos datos suficientes para alcanzar ninguno de estos límites.
 
 ```takeaways
-- Wrap LangChain code in tracing_context(enabled=False) when its traces must stay on the machine.
-- Use collect_runs to keep the runs of an agent in memory without a LangSmith endpoint.
-- Call wait_for_all_tracers() before a script or a handler exits.
-- Poll for the end time of a root run before a test reads its trace.
-- Expect the first traced run of each new process to spend about 120 ms outside the model.
-- Set a timeout on the job that runs a traced script, because a hanging endpoint blocks the exit.
+- Envuelve el código de LangChain en tracing_context(enabled=False) cuando sus traces deban quedarse en la máquina.
+- Usa collect_runs para conservar los runs de un agente en memoria sin un endpoint de LangSmith.
+- Llama wait_for_all_tracers() antes de que salga un script o un handler.
+- Sondea el end time de un run raíz antes de que una prueba lea su trace.
+- Espera que el primer run tracado de cada proceso nuevo gaste unos 120 ms fuera del modelo.
+- Fija un timeout en el job que corre un script tracado, porque un endpoint colgado bloquea la salida.
 ```
 
 Sources: capture/s_integrations.py, capture/out/42-langsmith.txt; capture/lab/summary/langsmith-account-mac.json, capture/lab/T21-langsmith-account-mac/02-e1-timing.jsonl, capture/lab/T21-langsmith-account-mac/02-e1-timing-requests.jsonl, capture/lab/T21-langsmith-account-mac/03-e1-tree.jsonl, capture/lab/T21-langsmith-account-mac/03b-e1-local.json, capture/lab/T21-langsmith-account-mac/01-account-probe.json, capture/lab/T21-langsmith-account-mac/_scripts/t21_e1_trace.py, capture/lab/T21-langsmith-account-mac/_scripts/t21_probe.py; capture/lab/summary/tracing-mac-real.json, capture/lab/TRC-tracing-mac-real/04-interleave-summary.jsonl, capture/lab/TRC-tracing-mac-real/03-latency-summary.jsonl, capture/lab/TRC-tracing-mac-real/01-failure-summary.jsonl, capture/lab/TRC-tracing-mac-real/02-tracing-context-local.jsonl, capture/lab/TRC-tracing-mac-real/trc_child_real.py, capture/lab/TRC-tracing-mac-real/trc_driver.py; src/langsmith/utils.py, src/langsmith/run_helpers.py, src/langsmith/run_trees.py, src/langsmith/client.py, and src/langsmith/_internal/_background_thread.py at langsmith v0.14.17; libs/core/langchain_core/callbacks/manager.py, libs/core/langchain_core/tracers/context.py, and libs/core/langchain_core/tracers/langchain.py at langchain==1.5.0; libs/cli/langgraph_cli/deploy.py at langgraph 1.2.22; langgraph_api/js/remote.py at langgraph-api 0.18.0; docs.langchain.com at docs commit 04d4d4a (langsmith/observability-quickstart, langsmith/trace-with-langchain, langsmith/usage-and-billing); the product page www.langchain.com/langsmith/observability, read 2026-11-14; issue langchain-ai/langchain#41870.

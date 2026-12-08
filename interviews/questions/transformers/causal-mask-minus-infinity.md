@@ -16,17 +16,17 @@ related: []
 updated: 2026-11-03
 ---
 
-A decoder must not read tokens that come after the current position. A teammate proposes to run the softmax first and then set the weights of later positions to zero. Why is that wrong, and where does the usual triangle of negative infinity really come from?
+Un decoder no debe leer tokens que vienen después de la posición corriente. Un compañero propone correr el softmax primero y luego poner a cero las weights de las posiciones posteriores. ¿Por qué eso está mal, y de dónde viene realmente el triángulo habitual de infinito negativo?
 
-## Short answer
+## Respuesta corta
 
-Zeroing weights after the softmax leaves rows that no longer sum to one, and the later tokens already shaped the normalization. The mask adds minus infinity to the scores before the softmax, so the exponential gives an exact zero there and each row is a distribution over the past alone. The triangle is not a patch on attention: a causal running average is a lower-triangular row-normalized matrix, and the mask is that same zero pattern written in the input domain of the softmax.
+Poner a cero las weights después del softmax deja filas que ya no suman uno, y los tokens posteriores ya moldearon la normalización. La máscara suma menos infinito a los scores antes del softmax, de modo que la exponencial da un cero exacto ahí y cada fila es una distribución solo sobre el pasado. El triángulo no es un parche sobre la atención: un promedio causal corriente es una matriz triangular inferior normalizada por fila, y la máscara es ese mismo patrón de ceros escrito en el dominio de entrada del softmax.
 
-## Full answer
+## Respuesta completa
 
-### Three stages, one invariant
+### Tres etapas, un invariante
 
-Start with the simplest causal summary: position i becomes the mean of positions 0 to i. As a matrix:
+Empieza con el resumen causal más simple: la posición i se vuelve la media de las posiciones 0 a i. Como matriz:
 
 ```python
 A = np.tril(np.ones((n, n)))
@@ -34,42 +34,42 @@ A = A / A.sum(axis=1, keepdims=True)
 out = A @ X
 ```
 
-The zeros above the diagonal are the causality. Nothing was masked; the future was never in the sum.
+Los ceros arriba de la diagonal son la causalidad. Nada fue enmascarado; el futuro nunca estuvo en la suma.
 
-Now replace the ones with learned scores S. The rows no longer sum to one, so normalize each row with a softmax. A softmax never outputs an exact zero, so the future entries must enter as minus infinity, because `exp(-inf) = 0`:
+Ahora reemplaza los unos con scores aprendidos S. Las filas ya no suman uno, así que normaliza cada fila con un softmax. Un softmax nunca outputea un cero exacto, así que las entradas del futuro deben entrar como menos infinito, porque `exp(-inf) = 0`:
 
 ```python
 S = S + np.triu(np.full((n, n), -np.inf), k=1)
 A = softmax(S, axis=1)
 ```
 
-Finally let the scores depend on the tokens: `S = Q @ K.T / sqrt(d_k)`. Mask, softmax, matmul. The mask survived from the average; it was never added to attention.
+Finalmente deja que los scores dependan de los tokens: `S = Q @ K.T / sqrt(d_k)`. Máscara, softmax, matmul. La máscara sobrevivió del promedio; nunca se le agregó a la atención.
 
-### Why minus infinity and not zero
+### Por qué menos infinito y no cero
 
-A score of zero still gets a weight of `exp(0) = 1` before normalization. Only minus infinity gives zero weight.
+Un score de cero aún recibe una weight de `exp(0) = 1` antes de la normalización. Solo menos infinito da weight cero.
 
-### What it buys at training time
+### Qué compra en tiempo de entrenamiento
 
-With the mask in place one forward pass over a sequence of N tokens gives N next-token predictions, each of which saw only its past. That is why training is parallel along the sequence. Without the mask the model reads its own target and the loss collapses while the model learns nothing useful.
+Con la máscara en su lugar una pasada forward sobre una secuencia de N tokens da N predicciones de siguiente token, cada una de las cuales vio solo su pasado. Por eso el entrenamiento es paralelo a lo largo de la secuencia. Sin la máscara el modelo lee su propio target y la pérdida colapsa mientras el modelo no aprende nada útil.
 
-### How a production block stores it
+### Cómo lo almacena un bloque de producción
 
-Register the mask as a buffer at construction, sized to the maximum context, and slice the top-left (T, T) corner at forward time. It then lives on the same device as the weights and never enters the gradient graph. Rebuilding it on each call turns the mask into an allocator hot spot at long context.
+Registra la máscara como un buffer en la construcción, dimensionada al máximo contexto, y rebanza la esquina superior izquierda (T, T) en tiempo de forward. Luego vive en el mismo device que los pesos y nunca entra al grafo de gradiente. Reconstruirla en cada llamada convierte la máscara en un hot spot del allocador en contexto largo.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why not multiply the future scores by zero? Expected: a zero score still receives weight `exp(0)` before normalization, so the future still contributes.
-- **Level 2:** Where does the mask live in a real block and why? Expected: a registered buffer at the maximum context length, sliced per forward pass, so it sits on the right device and is not allocated on every call.
-- **Level 3:** Does an encoder need this triangle? Expected: no, an encoder is bidirectional; it needs a padding mask, which also uses minus infinity but follows the batch, not the diagonal.
-- **Level 3:** What does the mask have to do with parallel training? Expected: it lets one pass produce every next-token prediction at once while each prediction sees only its past, so the N losses are valid together.
+- **Nivel 2:** ¿Por qué no multiplicar los scores del futuro por cero? Esperado: un score de cero aún recibe weight `exp(0)` antes de la normalización, así que el futuro aún contribuye.
+- **Nivel 2:** ¿Dónde vive la máscara en un bloque real y por qué? Esperado: un buffer registrado al máximo longitud de contexto, rebanzado por pasada forward, para que se siente en el device correcto y no se allocate en cada llamada.
+- **Nivel 3:** ¿Necesita un encoder este triángulo? Esperado: no, un encoder es bidireccional; necesita una máscara de padding, que también usa menos infinito pero sigue al batch, no a la diagonal.
+- **Nivel 3:** ¿Qué tiene que ver la máscara con el entrenamiento paralelo? Esperado: deja que una pasada produzca cada predicción de siguiente token a la vez mientras cada predicción ve solo su pasado, de modo que las N pérdidas son válidas juntas.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Set the future scores to zero." Zero is a legal score and still earns weight after the exponential; only minus infinity gives a zero weight.
-- "The mask is a training-only trick, so serving can drop it." The prompt is processed in one pass at serving time, and without the mask the prompt tokens would read their own future.
-- "Encoders also need the triangle." The encoder sees both sides by design; the triangle is what makes a decoder a decoder.
+- "Pon los scores del futuro a cero." Cero es un score legal y aún gana weight después de la exponencial; solo menos infinito da una weight cero.
+- "La máscara es un truco solo de entrenamiento, así que el serving puede soltarla." El prompt se procesa en una pasada en tiempo de serving, y sin la máscara los tokens del prompt leerían su propio futuro.
+- "Los encoders también necesitan el triángulo." El encoder ve ambos lados por diseño; el triángulo es lo que hace que un decoder sea un decoder.
 
-## Taught in
+## Enseñado en
 
-The [causal language modeling lesson](../../../phases/07-transformers-deep-dive/07-gpt-causal-language-modeling/) derives the triangle from the prefix average, and the [attention capstone](../../../phases/19-capstone-projects/33-multihead-self-attention/) and the [block capstone](../../../phases/19-capstone-projects/34-transformer-block/) register it as a buffer.
+La [lección de modelado causal de lenguaje](../../../phases/07-transformers-deep-dive/07-gpt-causal-language-modeling/) deriva el triángulo del promedio de prefijo, y el [capstone de atención](../../../phases/19-capstone-projects/33-multihead-self-attention/) y el [capstone de bloque](../../../phases/19-capstone-projects/34-transformer-block/) la registran como un buffer.

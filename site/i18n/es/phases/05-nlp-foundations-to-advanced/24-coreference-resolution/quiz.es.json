@@ -1,0 +1,102 @@
+{
+  "lesson": "24-coreference-resolution",
+  "title": "Coreference Resolution",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el objetivo de la resolución de coreferencias?",
+      "options": [
+        "Agrupar todas las menciones (nombradas, nominales y pronominales) que se refieren a la misma entidad del mundo real",
+        "Extraer relaciones",
+        "Etiquetar categorías gramaticales",
+        "Traducir pronombres en sustantivos"
+      ],
+      "correct": 0,
+      "explanation": "La coreferencia agrupa los fragmentos de mención que todos se refieren a la misma entidad."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué tipo de expresión es una mención 'nominal'?",
+      "options": [
+        "Un verbo",
+        "Un pronombre como 'ella'",
+        "Solo un sustantivo propio",
+        "Una frase nominal como 'el CEO' o 'la empresa'"
+      ],
+      "correct": 3,
+      "explanation": "Las menciones nominales son frases nominales como 'la empresa'; las menciones pronominales son pronombres."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la arquitectura moderna de coreferencia (Lee et al., 2017)?",
+      "options": [
+        "Solo análisis sintáctico basado en reglas",
+        "Árboles de decisión",
+        "Basada en fragmentos y de extremo a extremo: enumerar fragmentos, puntuar menciones, luego puntuar las probabilidades del antecedente y agrupar de forma voraz",
+        "Recuperación con BM25"
+      ],
+      "correct": 2,
+      "explanation": "La coreferencia neuronal de extremo a extremo enumera fragmentos y aprende de forma conjunta la puntuación de menciones y antecedentes."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué promedia el F1 de CoNLL?",
+      "options": [
+        "Las puntuaciones F1 de MUC, B-cubed y CEAF-phi4",
+        "Precisión y exhaustividad",
+        "F1 entre idiomas",
+        "F1 de tokens y fragmentos"
+      ],
+      "correct": 0,
+      "explanation": "El F1 de CoNLL es el promedio de las métricas MUC, B-cubed y CEAF-phi4."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es la anáfora de puente?",
+      "options": [
+        "Una referencia implícita como 'las ruedas', que implica las ruedas de un auto mencionado antes",
+        "Una mala traducción",
+        "Un pronombre antes que su referente",
+        "Un pronombre sin antecedente"
+      ],
+      "correct": 0,
+      "explanation": "El puente (bridging) vincula una mención con una entidad de la que forma parte o con una entidad relacionada, que estaba implícita pero no se mencionó explícitamente."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la coreferencia basada solo en LLMs no es confiable en documentos largos?",
+      "options": [
+        "La coreferencia requiere una CFG",
+        "Los LLMs no pueden leer texto",
+        "Los tokenizers fallan",
+        "Los LLMs con una sola llamada combinan de más o descartan menciones silenciosamente en más de 50 párrafos; requieren ventana deslizante más fusión"
+      ],
+      "correct": 3,
+      "explanation": "La coreferencia con LLMs en documentos largos se degrada; la ventana deslizante con fusión entre ventanas lo mitiga."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué fusionar los clústeres de coreferencia con los resultados de NER antes de las tareas posteriores?",
+      "options": [
+        "Lo requiere Wikidata",
+        "Para que las tareas posteriores vean una entidad por clúster en lugar de una por cada mención superficial, lo que mejora drásticamente la cobertura",
+        "Menor latencia",
+        "Para aumentar la cantidad de tokens"
+      ],
+      "correct": 1,
+      "explanation": "Sin fusión, NER cuenta cada forma superficial por separado y pierde el 60-80% de las menciones de entidades."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué las reglas de género codificadas a mano son una fragilidad en los sistemas de coreferencia?",
+      "options": [
+        "Fallan con referentes no binarios, organizaciones y animales; el puntaje aprendido es más robusto",
+        "No pueden usar etiquetas POS",
+        "Requieren GPU",
+        "Se ejecutan demasiado rápido"
+      ],
+      "correct": 0,
+      "explanation": "Las heurísticas de género fallan en textos demográficamente diversos; se prefieren modelos aprendidos."
+    }
+  ]
+}

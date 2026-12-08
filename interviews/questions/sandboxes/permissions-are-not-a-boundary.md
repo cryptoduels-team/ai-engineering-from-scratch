@@ -16,50 +16,50 @@ related: [sandboxes/hypervisor-is-the-boundary]
 updated: 2026-11-03
 ---
 
-An agent file has `allow: shell:cmd=echo*` and `deny: shell:cmd=rm*`, and the agent runs unattended in CI with `--exec`. A `pwd` call was rejected in one run and ran in another. Explain the decision order, pick the safety mode for an unattended run, and say what permissions do not give you.
+Un archivo de agente tiene `allow: shell:cmd=echo*` y `deny: shell:cmd=rm*`, y el agente corre sin atención en CI con `--exec`. Una llamada `pwd` fue rechazada en una corrida y corrió en otra. Explica el orden de decisión, escoge el modo de seguridad para una corrida no atendida, y di qué no te dan los permisos.
 
-## Short answer
+## Respuesta corta
 
-A call is decided in order: preempting `pre_tool_use` hooks, then `deny`, then `allow`, then `ask`, then the safety mode on the call's label, then default hooks, then the user. `pwd` matched no pattern and carries the label `safe`, so `strict` asked and the empty terminal turned the prompt into a rejection, while `restricted` allowed it. Pick `restricted` for unattended runs, because it allows `safe` and denies `destructive` and `unknown`. Permissions are enforced by the client; the docs say they stop accidents and are not a security boundary for an agent you do not trust, so isolation needs a sandbox.
+Una llamada se decide en orden: hooks `pre_tool_use` que preemptan, luego `deny`, luego `allow`, luego `ask`, luego el modo de seguridad sobre la etiqueta de la llamada, luego hooks por defecto, luego el usuario. `pwd` no matcheó ningún patrón y porta la etiqueta `safe`, así que `strict` pidió y el terminal vacío convirtió el prompt en un rechazo, mientras `restricted` lo permitió. Escoge `restricted` para corridas no atendidas, porque permite `safe` y niega `destructive` y `unknown`. Los permisos los hace cumplir el cliente; los docs dicen que detienen accidentes y no son una frontera de seguridad para un agente en el que no confías, así que el aislamiento necesita un sandbox.
 
-## Full answer
+## Respuesta completa
 
-### The safety-mode table
+### La tabla de modos de seguridad
 
-| Mode | `safe` | `destructive` | `unknown` |
+| Modo | `safe` | `destructive` | `unknown` |
 |---|---|---|---|
 | `strict` | ask | ask | ask |
 | `balanced` | allow | ask | ask |
 | `restricted` | allow | deny | deny |
 | `autonomous` | allow | allow | allow |
 
-`--yolo` is `--safety autonomous`. A session that never chooses a mode keeps the older default: read-only tools run without a prompt and every other tool asks. That is why a `wc -l` call asked in a recorded run even though its label was `safe`: the `shell` tool carries `readOnlyHint: false`.
+`--yolo` es `--safety autonomous`. Una sesión que nunca escoge un modo mantiene el default anterior: las herramientas de solo lectura corren sin prompt y toda otra herramienta pregunta. Por eso una llamada `wc -l` pidió en una corrida grabada aun cuando su etiqueta era `safe`: la herramienta `shell` porta `readOnlyHint: false`.
 
-### What the recorded runs showed
+### Qué mostraron las corridas grabadas
 
-Three commands went through `strict` and `restricted` with no terminal. `echo` ran in both because the allow pattern matched. `rm -rf` was refused in both with `Tool 'shell' is denied by permissions configuration.` Only the unmatched `pwd` changed between modes. Patterns from the agent file and from the user's settings merge, and a deny from either side wins.
+Tres comandos pasaron por `strict` y `restricted` sin terminal. `echo` corrió en ambas porque el patrón de allow matcheó. `rm -rf` fue rechazado en ambas con `Tool 'shell' is denied by permissions configuration.` Solo el `pwd` sin match cambió entre modos. Los patrones del archivo de agente y de los ajustes del usuario se fusionan, y un deny de cualquiera de los dos lados gana.
 
-### What a hook can and cannot change
+### Qué puede y qué no puede cambiar un hook
 
-A `command` hook reads one JSON object on stdin, answers with JSON on stdout, blocks with exit code 2, and times out after 60 seconds by default. A hook marked `preempt_yolo` runs first and no mode or allow rule can bypass its deny or ask. Its allow is only advice: the recorded hook printed `permission_decision: allow` on all three calls, and `rm` was still denied and `strict` still asked for `pwd`. Two builtin transform hooks run on every call because `redact_secrets` is on by default. When one message asked for three commands, the hook ran three times at once and two runs wrote to the log together, so write each record in one write.
+Un hook `command` lee un objeto JSON en stdin, responde con JSON en stdout, bloquea con código de salida 2, y hace timeout después de 60 segundos por defecto. Un hook marcado `preempt_yolo` corre primero y ningún modo ni regla allow puede saltarse su deny o su ask. Su allow es solo consejo: el hook grabado imprimió `permission_decision: allow` en las tres llamadas, y `rm` igualmente fue denegado y `strict` igualmente pidió por `pwd`. Dos hooks de transformación builtin corren en cada llamada porque `redact_secrets` está prendido por defecto. Cuando un mensaje pidió tres comandos, el hook corrió tres veces a la vez y dos corridas escribieron al log juntas, así que escribe cada registro en una sola escritura.
 
-### The headless failure
+### La falla headless
 
-With `--exec` and no terminal, `tool_call_confirmation` has nobody to answer it. The tool result becomes `The user rejected the tool call.`, and the model routes around it or repeats itself. An unattended run therefore needs `restricted` plus explicit `allow` rules for the tools it must call.
+Con `--exec` y sin terminal, `tool_call_confirmation` no tiene nadie que la responda. El resultado de la herramienta se convierte en `The user rejected the tool call.`, y el modelo lo rodea o se repite. Una corrida no atendida por lo tanto necesita `restricted` más reglas `allow` explícitas para las herramientas que debe llamar.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why did a read-only command prompt when no mode was set? Expected: the old default allows read-only tools only, and `shell` declares `readOnlyHint: false`, so its label does not help.
-- **Level 3:** A preempting hook returns allow for an `rm` call. Does it run? Expected: no; an allow from a preempting hook is advice, and the deny pattern blocks the call.
-- **Level 3:** Your hook log has interleaved half-lines. What happened? Expected: several hook instances ran at once for one message; append each record with a single write.
-- **Level 4:** What does `restricted` leave uncovered? Expected: anything that does not pass through the runtime, a tool whose label is wrong, and the host itself; run the agent in a sandbox for isolation.
+- **Nivel 2:** ¿Por qué pidió un comando de solo lectura cuando no se fijó ningún modo? Esperado: el default viejo permite solo herramientas de solo lectura, y `shell` declara `readOnlyHint: false`, así que su etiqueta no ayuda.
+- **Nivel 3:** Un hook que preempta devuelve allow para una llamada `rm`. ¿Corre? Esperado: no; un allow de un hook que preempta es consejo, y el patrón de deny bloquea la llamada.
+- **Nivel 3:** Tu log de hooks tiene medio-líneas entremezcladas. ¿Qué pasó? Esperado: varias instancias de hook corrieron a la vez para un mensaje; agrega cada registro con una sola escritura.
+- **Nivel 4:** ¿Qué deja sin cubrir `restricted`? Esperado: todo lo que no pasa por el runtime, una herramienta cuya etiqueta esté mal, y el host mismo; corre el agente en un sandbox para aislamiento.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "`restricted` is a security boundary, so the host is safe." The docs call it an extra layer against unwanted calls, enforced client-side.
-- "Use `autonomous` in CI so nothing blocks." It allows `destructive` calls too; `restricted` fails closed on them.
-- "A hook can grant a call that `deny` blocks." A deny from any side wins, and a hook's allow is advice.
+- "`restricted` es una frontera de seguridad, así que el host está seguro." Los docs la llaman una capa extra contra llamadas no deseadas, hecha cumplir del lado del cliente.
+- "Usa `autonomous` en CI para que nada bloquee." También permite llamadas `destructive`; `restricted` falla cerrado en ellas.
+- "Un hook puede otorgar una llamada que `deny` bloquea." Un deny de cualquier lado gana, y el allow de un hook es consejo.
 
-## Taught in
+## Enseñado en
 
-The [permissions section](../../../manuals/docker-sandboxes-101/sections/5-5-permissions-safety-and-hooks.md) records the two modes and the hook input, and the [run section](../../../manuals/docker-sandboxes-101/sections/5-1-docker-agent-run-new-and-doctor.md) shows the headless confirmation that became a rejection.
+La [sección de permisos](../../../manuals/docker-sandboxes-101/sections/5-5-permissions-safety-and-hooks.md) registra los dos modos y el input del hook, y la [sección de run](../../../manuals/docker-sandboxes-101/sections/5-1-docker-agent-run-new-and-doctor.md) muestra la confirmación headless que se volvió rechazo.

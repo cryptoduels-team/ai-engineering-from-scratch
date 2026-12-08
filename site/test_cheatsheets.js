@@ -167,7 +167,7 @@ test('diagram edges go around nodes and labels do not overlap', () => {
     assert.ok(spanning.points.length > 2 || narrow);
   }
   assert.match(sheets.architectureSvg(block), /<polyline class="cs-arch-edge"/);
-  const topics = sheets.loadTopics(root);
+  const topics = sheets.loadTopics(root, { preferSpanish: false });
   const problems = topics.flatMap(item => item.blocks.filter(entry => entry.type === 'architecture').flatMap(entry => [false, true].flatMap(narrow => sheets.architectureOverlaps(entry, narrow).map(problem => `${item.id}: ${problem}`))));
   assert.deepEqual(problems, []);
 });
@@ -177,8 +177,38 @@ test('posters do not print source lines', () => {
   for (const page of built.pages) assert.doesNotMatch(page.html, /class="cs-from"/, page.file);
 });
 
+// i18n-es-full: the generated posters are Spanish. Chrome strings (legend,
+// colour key, copy buttons, lesson links, licence, pager titles) and the
+// Spanish source prose must not leak English residuals into the poster.
+test('the Spanish poster carries no English residuals', () => {
+  const built = sheets.buildCheatsheets({ edition: '2026-01-01' });
+  const page = built.pages.find(item => item.file === 'deep-learning-training.html');
+  assert.ok(page, 'deep-learning-training poster is generated');
+  const residuals = [
+    'Concepts and terms', 'Tasks and commands', 'Annotated code', 'Diagrams',
+    'Defaults and numbers', 'Troubleshooting', 'Questions and tips', 'Colour key',
+    'forward pass output', 'chain rule fills grads', 'clear old gradients',
+    'fill .grad by chain rule', 'update the weights', 'Warmup then cosine',
+    'MIT license', 'Lesson 03.03', 'Click to copy', 'Copy code',
+    'Decision, Change and Tutorial Tools', 'Delegation, Isolation and Feedback Ratchets',
+  ];
+  for (const residual of residuals) assert.ok(!page.html.includes(residual), `English residual: ${residual}`);
+  // The diagram sub-labels wrap across <text> elements in the SVG, so assert
+  // the contiguous first line of each wrapped Spanish sub-label.
+  const spanish = [
+    'Conceptos y términos', 'Tareas y comandos', 'Código anotado', 'Diagramas',
+    'Valores por defecto y números', 'Solución de problemas', 'Preguntas y consejos',
+    'Clave de colores', 'salida de la propagación hacia',
+    'regla de la cadena llena los', 'licencia MIT', 'Lección 03.03',
+    'Clic para copiar', 'Copiar código',
+    'Herramientas de decisión, cambios y tutoriales',
+    'Delegación, aislamiento y trinquetes de retroalimentación',
+  ];
+  for (const text of spanish) assert.ok(page.html.includes(text), `missing Spanish text: ${text}`);
+});
+
 test('the real topics pass every check and fit two pages', () => {
-  const topics = sheets.loadTopics(root);
+  const topics = sheets.loadTopics(root, { preferSpanish: false });
   assert.ok(topics.length >= 3);
   const cache = new Map();
   for (const topic of topics) {

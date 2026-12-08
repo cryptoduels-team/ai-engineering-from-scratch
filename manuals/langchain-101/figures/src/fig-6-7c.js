@@ -19,8 +19,8 @@ const height = 20 + body + 30 + (multi ? 44 : 28);
 
 module.exports = figure('fig-6-7c', {
   height,
-  title: `One recorded run of ${TASK} through each pattern`,
-  desc: `Five swim-lane panels, one per pattern, for task ${TASK} on Claude Haiku 5.5, on a shared time axis of ${tmax} seconds. Each lane is one agent, each plum box is one model call, and each triangle is one tool call. ${runs.map(r => `${lane.PATTERN_NAME[r.pattern]}: ${r.calls} model calls, ${r.in} input tokens, ${r.wall.toFixed(1)} s, ${r.passed ? 'pass' : 'fail'}`).join('; ')}.`,
+  title: `Una run grabada de ${TASK} en cada patrón`,
+  desc: `Cinco paneles swimlane, uno por patrón, para la task ${TASK} en Claude Haiku 5.5, en un eje de tiempo compartido de ${tmax} segundos. Cada carril es un agent, cada caja plum es una model call, y cada triángulo es una tool call. ${runs.map(r => `${lane.PATTERN_NAME[r.pattern]}: ${r.calls} model calls, ${r.in} input tokens, ${r.wall.toFixed(1)} s, ${r.passed ? 'pass' : 'fail'}`).join('; ')}.`,
 }, f => {
   let y = 12;
   runs.forEach((r, i) => {

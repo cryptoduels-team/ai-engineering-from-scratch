@@ -16,48 +16,48 @@ related: [sandboxes/blocked-host-reads-as-timeout, sandboxes/kit-grants-union-an
 updated: 2026-11-03
 ---
 
-The balanced preset allows `github.com:443` and `**.github.com:443`. A reviewer argues that an agent which reads a private repository can post its contents into an issue or a gist on that same allowed host, so the allowlist is theatre. Evaluate the claim, state what the product can and cannot see on that connection, and design the narrowing.
+El preset balanced permite `github.com:443` y `**.github.com:443`. Un revisor argumenta que un agente que lee un repositorio privado puede publicar su contenido en un issue o un gist en ese mismo host permitido, así que la lista de allow es teatro. Evalúa la afirmación, di qué puede y no puede ver el producto en esa conexión, y diseña la reducción.
 
-## Short answer
+## Respuesta corta
 
-The claim holds for host rules: a host allow permits every request to that host with any method, path and body, the vendor's own staff said in 2026 that an issue body or a gist on an allowed host is not blocked, and the manual records the claim as disputed with no capture that tests it. On an allowed connection the proxy runs `forward-bypass`, a tunnel with no inspection and no credential injection; it terminates TLS only to speak on a blocked host or to inject on a host with a bound credential. The narrowing is an HTTP rule, a kit's `network-policy@2` entry with `methods` and `paths` or an organization HTTP rule, plus less to read in the first place: clone mode with secrets outside the repository, and deny-all with approvals so an unexpected host waits for a person.
+La afirmación se sostiene para reglas de host: un allow de host permite toda petición a ese host con cualquier método, ruta y cuerpo; el propio staff del proveedor dijo en 2026 que un cuerpo de issue o un gist en un host permitido no se bloquea, y el manual registra la afirmación como discutida sin ninguna captura que la pruebe. En una conexión permitida el proxy corre `forward-bypass`, un túnel sin inspección y sin inyección de credenciales; termina TLS solo para hablar en un host bloqueado o para inyectar en un host con una credencial ligada. La reducción es una regla HTTP, una entrada `network-policy@2` de un kit con `methods` y `paths` o una regla HTTP de organización, menos lectura para empezar: modo clon con secrets fuera del repositorio, y deny-all con aprobaciones para que un host inesperado espere a una persona.
 
-## Full answer
+## Respuesta completa
 
-### What the proxy sees, and when
+### Qué ve el proxy, y cuándo
 
-Agents send HTTP and HTTPS through a forward proxy, and other TCP is forwarded transparently; both paths enforce policy. The guest trusts the proxy's certificate authority, which is why a blocked host gets a `403` inside TLS with an approval body. After an allow, the recorded request got `HTTP/1.0 200 Connection established` and then the origin's own `HTTP/2 200`, and the log classed it `forward-bypass`. So on the path the reviewer worries about, the proxy is a pipe. `policy log` keeps one row per host with a request count, not a body.
+Los agentes envían HTTP y HTTPS por un proxy forward, y el otro TCP se reenvía de forma transparente; ambas rutas hacen cumplir la política. El invitado confía en la autoridad certificadora del proxy, que es por lo que un host bloqueado recibe un `403` dentro de TLS con un cuerpo de aprobación. Después de un allow, la petición grabada recibió `HTTP/1.0 200 Connection established` y luego el `HTTP/2 200` propio del origen, y el log la clasificó como `forward-bypass`. Así que en la ruta que preocupa al revisor, el proxy es una tubería. `policy log` guarda una fila por host con un conteo de peticiones, no un cuerpo.
 
-### What a host rule cannot say
+### Qué no puede decir una regla de host
 
-A deny covers TCP, UDP and the name lookup, and ICMP cannot be allowed. An allow says nothing about method or path. The product's answer is the HTTP rule: a `network-policy@2` entry with `hosts`, `methods` and `paths` grants those requests and nothing else, a deny entry can refuse one method on one host, and the proxy answers a refused request with `403`. A network allow is a ceiling that HTTP rules carve into. Two limits follow. Neither `check network` nor `policy log` evaluates a method or a path, so the only test is a real request. And the local `--method` and `--path` flags are absent from the v0.47.0 help, so HTTP rules come from kits or from an organization policy.
+Un deny cubre TCP, UDP y la búsqueda de nombre, y ICMP no se puede permitir. Un allow no dice nada sobre método ni ruta. La respuesta del producto es la regla HTTP: una entrada `network-policy@2` con `hosts`, `methods` y `paths` otorga esas peticiones y nada más, una entrada de deny puede rechazar un método en un host, y el proxy responde a una petición rechazada con `403`. Un allow de red es un techo que las reglas HTTP tallan. Se siguen dos límites. Ni `check network` ni `policy log` evalúan un método o una ruta, así que la única prueba es una petición real. Y los flags locales `--method` y `--path` están ausentes de la ayuda de v0.47.0, así que las reglas HTTP vienen de kits o de una política de organización.
 
-### What governance adds
+### Qué agrega governance
 
-An organization network rule can be HTTP, one destination with methods and path patterns, and it can require approval. Under governance only organization allows grant, so a developer cannot re-widen the host. The audit record for `http_request` carries method, host, port and path, which is the first place the request shape becomes visible after the fact, and still never the body.
+Una regla de red de organización puede ser HTTP, un destino con métodos y patrones de ruta, y puede exigir aprobación. Bajo governance solo los allows de organización otorgan, así que un desarrollador no puede ensanchar de nuevo el host. El registro de auditoría para `http_request` lleva método, host, puerto y ruta, que es el primer lugar donde la forma de la petición se vuelve visible a posteriori, y nunca el cuerpo.
 
-### The design
+### El diseño
 
-1. Reduce the readable set: clone mode, no secrets in the repository, mountless where the task allows.
-2. Replace the host allow for the code host with bounded entries: read paths with `GET`, the one write path the workflow needs with `POST`, a deny for the rest.
-3. Keep deny-all or balanced with approvals, so a new destination is a human decision that leaves a `created_via: approval` rule.
-4. Put the bounded rules in a kit or an organization policy, pin the kit, and treat any new allow as a widening that stops.
-5. Test with a real `DELETE` and a real post to a path outside the grant, expecting `403`, and keep the `policy log` rows as the record of hosts reached.
+1. Reduce el conjunto legible: modo clon, sin secrets en el repositorio, mountless donde la tarea lo permita.
+2. Reemplaza el allow de host para el host de código con entradas acotadas: rutas de lectura con `GET`, la única ruta de escritura que el flujo necesita con `POST`, un deny para el resto.
+3. Mantén deny-all o balanced con aprobaciones, para que un destino nuevo sea una decisión humana que deja una regla `created_via: approval`.
+4. Pon las reglas acotadas en un kit o una política de organización, fija el kit, y trata todo allow nuevo como una ampliación que se detiene.
+5. Prueba con un `DELETE` real y un post real a una ruta fuera del grant, esperando `403`, y conserva las filas del `policy log` como registro de los host alcanzados.
 
-What remains open is stated plainly: a bounded `POST` to the one write path is still a channel. The design shrinks the channel to the request the workflow needs and makes every other destination a decision.
+Lo que queda abierto se dice claro: un `POST` acotado a la única ruta de escritura sigue siendo un canal. El diseño encoge el canal a la petición que el flujo necesita y hace que todo otro destino sea una decisión.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why does the proxy not read the body of an allowed request even though it holds a CA the guest trusts? Expected: it terminates TLS only when it has to speak or inject; an allowed host without a bound credential is a `forward-bypass` tunnel.
-- **Level 4:** Where is a method rule enforced, and where can you see that it fired? Expected: enforced by the proxy from a kit or organization rule, visible as a `403` to the request and in an organization audit record, not in `check network` or `policy log`.
-- **Level 4:** The workflow must open pull requests. Write the minimum grant. Expected: bounded `GET` entries for the read paths, one bounded `POST` for the pull-request path, a deny for `DELETE`, and clone mode so the readable set is the repository alone.
+- **Nivel 3:** ¿Por qué el proxy no lee el cuerpo de una petición permitida aun reteniendo una CA en la que confía el invitado? Esperado: termina TLS solo cuando tiene que hablar o inyectar; un host permitido sin credencial ligada es un túnel `forward-bypass`.
+- **Nivel 4:** ¿Dónde se hace cumplir una regla de método, y dónde puedes ver que disparó? Esperado: hecha cumplir por el proxy desde una regla de kit u organización, visible como un `403` en la petición y en un registro de auditoría de organización, no en `check network` ni `policy log`.
+- **Nivel 4:** El flujo debe abrir pull requests. Escribe el grant mínimo. Esperado: entradas `GET` acotadas para las rutas de lectura, un `POST` acotado para la ruta de pull-request, un deny para `DELETE`, y modo clon para que el conjunto legible sea el repositorio solo.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Deny the main host and allow only the API host." It is still a host allow; any body to that host passes.
-- "The proxy has a CA, so it inspects everything." It intercepts only to block or to inject; the allowed path is a tunnel.
-- "`policy log` will show the leak." It shows the host and a count; the body never appears anywhere.
+- "Niega el host principal y permite solo el host de la API." Sigue siendo un allow de host; cualquier cuerpo a ese host pasa.
+- "El proxy tiene una CA, así que inspecciona todo." Intercepta solo para bloquear o inyectar; la ruta permitida es un túnel.
+- "`policy log` mostrará la filtración." Muestra el host y un conteo; el cuerpo nunca aparece en ninguna parte.
 
-## Taught in
+## Enseñado en
 
-The [proxy section](../../../manuals/docker-sandboxes-101/sections/3-4-sbx-policy-log-and-the-proxy.md) records the tunnel and the limits of a host-level allow, the [capabilities section](../../../manuals/docker-sandboxes-101/sections/4-2-com-docker-sandbox-capabilities.md) defines the bounded entries, and the [governance section](../../../manuals/docker-sandboxes-101/sections/7-2-org-policies-profiles-and-the-audit-log.md) shows the `http_request` audit payload.
+La [sección del proxy](../../../manuals/docker-sandboxes-101/sections/3-4-sbx-policy-log-and-the-proxy.md) registra el túnel y los límites de un allow a nivel de host, la [sección de capacidades](../../../manuals/docker-sandboxes-101/sections/4-2-com-docker-sandbox-capabilities.md) define las entradas acotadas, y la [sección de governance](../../../manuals/docker-sandboxes-101/sections/7-2-org-policies-profiles-and-the-audit-log.md) muestra el payload de auditoría `http_request`.

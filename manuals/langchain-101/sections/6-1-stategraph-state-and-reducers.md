@@ -1,21 +1,21 @@
-# StateGraph, state, and reducers
+# StateGraph, estado y reducers
 
-> A `StateGraph` node returns a partial update, and each state key merges that update with its reducer, or replaces the old value when the key has no reducer.
+> Un nodo `StateGraph` devuelve una update parcial, y cada clave de estado fusiona esa update con su reducer, o reemplaza el valor viejo cuando la clave no tiene reducer.
 
-You write a graph in which three nodes run in the same step, and each one adds a joke to a list. One version of the graph ends with three jokes. Another version raises an error before the step ends. What decides it is the reducer of the key that the nodes write.
+Escribes un grafo en el que tres nodos corren en el mismo paso, y cada uno agrega un chiste a una lista. Una versión del grafo termina con tres chistes. Otra versión lanza un error antes de que termine el paso. Lo que decide es el reducer de la clave que escriben los nodos.
 
-When you finish this section, you can declare a state schema and choose a reducer for each key. You can also predict what two writes to one key in one step do.
+Al terminar esta sección puedes declarar un schema de estado y elegir un reducer para cada clave. También puedes predecir qué hacen dos escrituras a una clave en un paso.
 
-## The state schema
+## El schema de estado
 
-**State:** the shared data of one graph run, declared as a schema whose keys are the values that nodes read and write.
+**Estado:** los datos compartidos de un run de grafo, declarados como un schema cuyas claves son los valores que los nodos leen y escriben.
 
-**Reducer:** a function of the old value and an update that returns the new value of one state key.
+**Reducer:** una función del valor viejo y una update que devuelve el nuevo valor de una clave de estado.
 
-`create_agent` built its graph for you in Part 1. A `StateGraph` is the same object, and you build it by hand. The kit declares its state as a `TypedDict`. Two keys carry a reducer in `Annotated`, and three keys have none:
+`create_agent` construyó su grafo por ti en la Parte 1. Un `StateGraph` es el mismo objeto, y tú lo construyes a mano. El kit declara su estado como un `TypedDict`. Dos claves llevan un reducer en `Annotated`, y tres claves no tienen ninguno:
 
 ```listing
-title: a state schema with two reducers
+title: un schema de estado con dos reducers
 source: capture/s_graph.py
 lang: python
 ---
@@ -27,14 +27,14 @@ class Fanout(TypedDict):
     best: str
 ```
 
-A key with no reducer keeps the last value written to it. The graph API page states this default too, and it adds that a node returns only the keys it changes {{docs oss/python/langgraph/graph-api}}. LangGraph stores such a key in a `LastValue` channel, and a key with a reducer in a `BinaryOperatorAggregate` channel {{docs oss/python/langgraph/pregel}}. A schema can also be a dataclass or a Pydantic model, but `create_agent` needs a `TypedDict` {{docs oss/python/langgraph/graph-api}}.
+Una clave sin reducer conserva el último valor escrito en ella. La página de graph API enuncia este defecto también, y agrega que un nodo devuelve solo las claves que cambia {{docs oss/python/langgraph/graph-api}}. LangGraph guarda una clave así en un canal `LastValue`, y una clave con reducer en un canal `BinaryOperatorAggregate` {{docs oss/python/langgraph/pregel}}. Un schema también puede ser un dataclass o un modelo Pydantic, pero `create_agent` necesita un `TypedDict` {{docs oss/python/langgraph/graph-api}}.
 
-## A node returns a partial update
+## Un nodo devuelve una update parcial
 
-A node is a function of the state. It returns a dict with only the keys it changes. The first node of the kit graph writes two of the five keys:
+Un nodo es una función del estado. Devuelve un dict con solo las claves que cambia. El primer nodo del grafo del kit escribe dos de las cinco claves:
 
 ```listing
-title: the plan node
+title: el nodo plan
 source: capture/s_graph.py
 lang: python
 ---
@@ -42,15 +42,15 @@ lang: python
         return {"subjects": ["cats", "dogs", "owls"], "log": ["plan"]}
 ```
 
-LangGraph applies each key of the update with the reducer of that key. `subjects` has no reducer, so the list replaces the empty list of the input. `log` has `operator.add`, so `["plan"]` joins the end of the old list. Every node after it adds one entry to `log` in the same way.
+LangGraph aplica cada clave de la update con el reducer de esa clave. `subjects` no tiene reducer, así que la lista reemplaza la lista vacía de la entrada. `log` tiene `operator.add`, así que `["plan"]` se une al final de la lista vieja. Cada nodo posterior le agrega una entrada a `log` del mismo modo.
 
-The run ends with six entries in `log`, one for each node run:
+El run termina con seis entradas en `log`, una por cada run de nodo:
 
 ```listing
-title: the final state of the run
+title: el estado final del run
 source: capture/out/34-stategraph-reducers-send-command.txt
 lang: json
-note: The final state. The topic and subjects keys are cut.
+note: El estado final. Las claves topic y subjects están cortadas.
 ---
   "jokes": [
     "a joke about cats",
@@ -68,14 +68,14 @@ note: The final state. The topic and subjects keys are cut.
   "best": "a joke about cats"
 ```
 
-## Two writes to one key in one step
+## Dos escrituras a una clave en un paso
 
-The three `write_joke` runs happen in one step, and each returns one joke under `jokes`. The reducer joins the three updates, so the state holds three jokes. [Section 6.2](#s-edges-send-and-command) shows how the graph starts three runs of one node.
+Los tres runs de `write_joke` ocurren en un paso, y cada uno devuelve un chiste bajo `jokes`. El reducer une las tres updates, así que el estado contiene tres chistes. [La sección 6.2](#s-edges-send-and-command) muestra cómo el grafo arranca tres runs de un nodo.
 
-A key with no reducer accepts one write in each step. The kit builds a graph whose two nodes both start after `__start__`, and both write `value`:
+Una clave sin reducer acepta una escritura en cada paso. El kit construye un grafo cuyos dos nodos empiezan ambos después de `__start__`, y ambos escriben `value`:
 
 ```listing
-title: two nodes write one key with no reducer
+title: dos nodos escriben una clave sin reducer
 source: capture/s_graph.py
 lang: python
 ---
@@ -89,10 +89,10 @@ lang: python
     g.add_edge(START, "b")
 ```
 
-The run raises at the end of the step, and the error names the key:
+El run lanza al final del paso, y el error nombra la clave:
 
 ```listing
-title: the error for two writes to one key
+title: el error por dos escrituras a una clave
 source: capture/out/34-stategraph-reducers-send-command.txt
 lang: text
 ---
@@ -100,29 +100,29 @@ raised langgraph.errors.InvalidUpdateError: At key 'value': Can receive only one
 For troubleshooting, visit: https://docs.langchain.com/oss/python/langgraph/errors/INVALID_CONCURRENT_GRAPH_UPDATE
 ```
 
-[Figure](#fig-6-1) sets the two keys side by side.
+[La figura](#fig-6-1) pone las dos claves lado a lado.
 
 ```figure
 id: fig-6-1
 kind: comparison
-title: two writes to one key in one step
-claim: Three writes to a key with operator.add join into one list, and two writes to a key with no reducer raise InvalidUpdateError at the end of the step.
-caption: Read each column from the writes at the top to the state at the bottom. The left column is jokes in the joke graph, and the right column is value in the two-node graph. From capture/out/34-stategraph-reducers-send-command.txt.
+title: dos escrituras a una clave en un paso
+claim: Tres escrituras a una clave con operator.add se unen en una lista, y dos escrituras a una clave sin reducer lanzan InvalidUpdateError al final del paso.
+caption: Lee cada columna desde las escrituras arriba hasta el estado abajo. La columna de izquierda es jokes en el grafo de chistes, y la columna de derecha es value en el grafo de dos nodos. De capture/out/34-stategraph-reducers-send-command.txt.
 ```
 
-The joined list keeps the order of the three subjects: cats, dogs, owls. The kit check records that order again on every run.
+La lista unida conserva el orden de los tres subjects: cats, dogs, owls. El check del kit registra ese orden de nuevo en cada run.
 
-## What the error leaves in a saved thread
+## Lo que el error deja en un thread guardado
 
-On a graph with a checkpointer, the error does more than fail one run. Both node bodies ran before the update raised, and both writes were saved as pending writes. Every later read of the thread applies those writes again, and raises again.
+En un grafo con checkpointer, el error hace más que fallar un run. Ambos cuerpos de nodo corrieron antes de que la update lanzara, y ambas escrituras se guardaron como pending writes. Cada lectura posterior del thread aplica esas escrituras de nuevo, y vuelve a lanzar.
 
-The runtime part ran the two-node graph with a checkpointer, `InMemorySaver`. Each node asked Qwen3 4B for a digit and returned it as `x`, on the x86 server guest:
+La parte de runtime corrió el grafo de dos nodos con un checkpointer, `InMemorySaver`. Cada nodo le pidió a Qwen3 4B un dígito y lo devolvió como `x`, en el guest del servidor x86:
 
 ```listing
-title: the thread after the conflict
+title: el thread después del conflicto
 source: capture/lab/internals/02-channels/trace.txt
 lang: text
-note: The frame list and the per-checkpoint dump are cut.
+note: La lista de frames y el dump por checkpoint están cortados.
 ---
 raised InvalidUpdateError: At key 'x': Can receive only one value per step. Use an Annotated key to handle multiple values.
 …
@@ -135,17 +135,17 @@ raw saver.get_tuple works: checkpoint step=0 pending_writes=[('26351ed0', 'x', 1
 invoke(None) resume raises again: InvalidUpdateError; node bodies re-run on resume: [] (empty means the saved writes were reapplied, not re-executed)
 ```
 
-So `get_state` raises, and an admin page that reads the thread fails too. `invoke(None)` raises without running a node. A new turn on the same thread raises as well. Only `get_state_history` and the raw saver still read the thread. We reported this as langgraph issue #9712 {{issue langgraph#9712}}. [Section 2.2](#s-channels-and-colliding-writes) follows the raise through the update phase.
+Así que `get_state` lanza, y una página de administración que lea el thread también falla. `invoke(None)` lanza sin ejecutar un nodo. Un turno nuevo en el mismo thread también lanza. Solo `get_state_history` y el saver crudo aún leen el thread. Reportamos esto como el issue langgraph #9712 {{issue langgraph#9712}}. [La sección 2.2](#s-channels-and-colliding-writes) sigue el raise a través de la fase de update.
 
-## Recovering the thread
+## Recuperando el thread
 
-**We measured** four ways out on the x86 server guest with Qwen3 4B, one run each, on the same graph:
+**Medimos** cuatro salidas en el guest del servidor x86 con Qwen3 4B, un run cada una, en el mismo grafo:
 
 ```listing
-title: the first two of four ways out of a LastValue conflict
+title: los dos primeros de cuatro salidas de un conflicto LastValue
 source: capture/lab/internals/02-channels/repair.txt
 lang: text
-note: The checkpoint id in the update_state result is cut, and so are parts 3 and 4.
+note: El checkpoint id en el resultado de update_state está cortado, y también las partes 3 y 4.
 ---
 ## 1. same graph, after the raise
 get_state: raises InvalidUpdateError: At key 'x': Can receive only one value per step. Use an Annotated key to handle multiple v
@@ -160,24 +160,24 @@ invoke(None): ok -> {'x': 3}
 node bodies run by invoke(None): []; model calls so far 8
 ```
 
-- A reducer repairs the thread from its saved writes. The same saver, under a graph with `x: Annotated[int, operator.add]`, read the thread at once and finished the run. No node ran again, so no model call was paid twice. The value was 3, the input 0 plus 1 plus 2.
-- `update_state` recovers the thread too. It writes a new checkpoint with the value you pass, and the repro of issue #9712 reads the thread again after it. The graph is still wrong, though. The next `invoke(None)` ran both nodes and both model calls again, and raised again.
-- A fork from the input checkpoint, under the same graph, ran both nodes and raised.
-- `delete_thread` clears the thread, and you lose its history.
+- Un reducer repara el thread a partir de sus escrituras guardadas. El mismo saver, bajo un grafo con `x: Annotated[int, operator.add]`, leyó el thread al instante y terminó el run. Ningún nodo corrió de nuevo, así que ninguna llamada al modelo se pagó dos veces. El valor fue 3, la entrada 0 más 1 más 2.
+- `update_state` también recupera el thread. Escribe un checkpoint nuevo con el valor que pasas, y el repro del issue #9712 lee el thread de nuevo después de él. El grafo sigue estando mal, empero. El siguiente `invoke(None)` corrió ambos nodos y ambas llamadas al modelo de nuevo, y volvió a lanzar.
+- Un fork desde el checkpoint de entrada, bajo el mismo grafo, corrió ambos nodos y lanzó.
+- `delete_thread` limpia el thread, y pierdes su historial.
 
-So deploy the reducer first. Every broken thread then finishes from its saved writes. Use `update_state` when you must set the value by hand, and only on a graph that has the reducer. Choose the reducer for what the key means, because it decides the value of the repaired thread.
+Así que despliega el reducer primero. Cada thread roto termina entonces a partir de sus escrituras guardadas. Usa `update_state` cuando necesites fijar el valor a mano, y solo en un grafo que tenga el reducer. Elige el reducer por lo que la clave significa, porque decide el valor del thread reparado.
 
-## add_messages and MessagesState
+## add_messages y MessagesState
 
-**add_messages:** the reducer for a list of messages. It appends a message with a new id, replaces a message with the same id, and deletes the message that a `RemoveMessage` names.
+**add_messages:** el reducer para una lista de mensajes. Agrega un mensaje con un id nuevo, reemplaza un mensaje con el mismo id, y borra el mensaje que nombra un `RemoveMessage`.
 
-The kit calls `add_messages` on two messages `m1` and `m2`. An update with a new text for `m2` and a new message `m3` replaced one and appended the other. An update with `RemoveMessage(id="m1")` left only `m2`:
+El kit llama a `add_messages` con dos mensajes `m1` y `m2`. Una update con un texto nuevo para `m2` y un mensaje nuevo `m3` reemplazó uno y agregó el otro. Una update con `RemoveMessage(id="m1")` dejó solo `m2`:
 
 ```listing
-title: add_messages replaces by id and removes
+title: add_messages reemplaza por id y remueve
 source: capture/out/34-stategraph-reducers-send-command.txt
 lang: json
-note: The first result is cut to its three ids and texts.
+note: El primer resultado está cortado a sus tres ids y textos.
 ---
 replace m2, append m3:
 …
@@ -200,21 +200,21 @@ remove m1:
 ]
 ```
 
-So the `messages` key of an agent can change in place. The agents page calls it append only {{docs oss/python/langchain/agents}}, and the short-term memory page removes messages with `RemoveMessage` {{docs oss/python/langchain/short-term-memory}}. The code of `add_messages` decides, and this manual records the disagreement as conflict D104.
+Así que la clave `messages` de un agente puede cambiar en el lugar. La página de agents la llama append only {{docs oss/python/langchain/agents}}, y la página de memoria de corto plazo remueve mensajes con `RemoveMessage` {{docs oss/python/langchain/short-term-memory}}. El código de `add_messages` decide, y este manual registra la discrepancia como conflicto D104.
 
-`MessagesState` is a schema with one `messages` key and the `add_messages` reducer. A node can return a dict such as `{"role": "assistant", "content": "..."}`, and the reducer turns it into an `AIMessage` with a new UUID. Every message in the state then has an id, so a later update can replace or remove it.
+`MessagesState` es un schema con una clave `messages` y el reducer `add_messages`. Un nodo puede devolver un dict como `{"role": "assistant", "content": "..."}`, y el reducer lo convierte en un `AIMessage` con un UUID nuevo. Cada mensaje en el estado entonces tiene un id, así que una update posterior puede reemplazarlo o removerlo.
 
-## Clearing a key that has a reducer
+## Limpiando una clave que tiene un reducer
 
-A node that returns an empty list for `log` does not clear it, because `operator.add` joins the empty list to the old one. The state page says to wrap the value in `Overwrite` to skip the reducer {{docs oss/python/langgraph/graph-api-state}}. The kit does not run `Overwrite` yet. A capture of it comes in the next edition, with the other open items of [section 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
+Un nodo que devuelve una lista vacía para `log` no la limpia, porque `operator.add` une la lista vacía a la vieja. La página de estado dice envolver el valor en `Overwrite` para saltarse el reducer {{docs oss/python/langgraph/graph-api-state}}. El kit aún no corre `Overwrite`. Una captura de él viene en la próxima edición, con los otros ítems abiertos de [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
 
 ```takeaways
-- Return only the keys a node changes, and let each reducer merge them.
-- Give a key a reducer when two nodes can write it in one step.
-- Read InvalidUpdateError as two writes to a key with no reducer.
-- After InvalidUpdateError on a saved thread, deploy the reducer, then resume with invoke(None).
-- Give each message an id when a later update must replace or remove it.
-- Use Overwrite to clear a key that has a merging reducer.
+- Devuelve solo las claves que cambia un nodo, y deja que cada reducer las fusione.
+- Dale a una clave un reducer cuando dos nodos puedan escribirla en un paso.
+- Lee InvalidUpdateError como dos escrituras a una clave sin reducer.
+- Después de InvalidUpdateError en un thread guardado, despliega el reducer, luego reanuda con invoke(None).
+- Dale a cada mensaje un id cuando una update posterior deba reemplazarlo o removerlo.
+- Usa Overwrite para limpiar una clave que tiene un reducer de fusión.
 ```
 
 Sources: capture/s_graph.py, capture/out/34-stategraph-reducers-send-command.txt; capture/lab/internals/02-channels/trace.txt, capture/lab/internals/02-channels/run.py, capture/lab/internals/02-channels/repair.txt, capture/lab/internals/02-channels/repair.py; libs/langgraph/langgraph/graph/state.py, libs/langgraph/langgraph/graph/message.py, libs/langgraph/langgraph/channels/last_value.py, libs/langgraph/langgraph/pregel/_algo.py, and libs/langgraph/langgraph/pregel/main.py at langgraph 1.2.22; GitHub issue langchain-ai/langgraph#9712; docs.langchain.com at docs commit 04d4d4a (oss/python/langgraph/graph-api, oss/python/langgraph/graph-api-state, oss/python/langgraph/pregel, oss/python/langchain/agents, oss/python/langchain/short-term-memory).

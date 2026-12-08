@@ -24,8 +24,8 @@ const r1 = value => Math.round(value * 10) / 10;
 
 module.exports = figure('plate-substrate-request', {
   height: 692,
-  title: 'One request wakes one actor',
-  desc: `An isometric drawing of one request. A client terminal sends POST / through kubectl ate proxy. In the namespace ate-system, atenet-router with the Envoy mark calls ResumeActor on ate-api-server, which reads the actor row in Postgres and binds a worker. Below is the node kind-control-plane with the Kubernetes mark. On it are a worker pod drawn as an open frame, a gVisor sandbox inside it, atelet, and the object store as a bucket. atelet restores the golden snapshot into the sandbox, and the actor my-counter-1 goes from SUSPENDED, a dashed outline, to RUNNING, three solid layers for memory, file, and rootfs. The router then opens a tunnel to port 8443. The first request took ${s(first)}, the next four took ${s(low)} to ${s(high)}, and a request after ${idle} with no traffic took ${s(afterIdle)}.`,
+  title: 'Una request despierta un actor',
+  desc: `Un dibujo isométrico de una request. Un client terminal manda POST / vía kubectl ate proxy. En el namespace ate-system, atenet-router con la marca Envoy llama ResumeActor a ate-api-server, que lee la fila del actor en Postgres y bindea un worker. Abajo está el node kind-control-plane con la marca Kubernetes. En él hay un worker pod dibujado como un frame abierto, una sandbox gVisor dentro, atelet, y el object store como un bucket. atelet restaura el golden snapshot dentro de la sandbox, y el actor my-counter-1 pasa de SUSPENDED, un outline discont., a RUNNING, tres capas sólidas para memory, file, y rootfs. El router luego abre un tunnel al puerto 8443. La primera request tomó ${s(first)}, las siguientes cuatro tomaron ${s(low)} a ${s(high)}, y una request tras ${idle} sin tráfico tomó ${s(afterIdle)}.`,
 }, f => {
   const U = forms.isoView(f, { ox: OX, oy: UP, angle: ANGLE });
   const D = forms.isoView(f, { ox: OX, oy: DOWN, angle: ANGLE });
@@ -34,7 +34,7 @@ module.exports = figure('plate-substrate-request', {
     if (sub) f.text(x, y + 15, sub, { size: 11, serif: true, hue: 'ink-soft', anchor });
   };
 
-  f.kicker(20, 18, 'the request path · Agent Substrate v1.0.0');
+  f.kicker(20, 18, 'el camino de la request · Agent Substrate v1.0.0');
   f.text(620, 18, 'my-counter-1', { size: 11, anchor: 'end', hue: 'ink-soft' });
 
   forms.tile(f, U, [-50, -48, 0], 'grey', { w: 436, d: 100 });
@@ -52,7 +52,7 @@ module.exports = figure('plate-substrate-request', {
   tag(r1(pcx), 240, 'Postgres', null, 'teal', 'middle');
   f.text(620, 196, 'namespace ate-system', { size: 11, serif: true, hue: 'ink-mute', anchor: 'end' });
   f.leader([604, 202], U.P(362, -48, 0), { hue: 'ink-mute' });
-  f.text(620, 382, 'actor row', { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
+  f.text(620, 382, 'fila del actor', { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
   f.leader([594, 371], postgres.rim(9.5), { hue: 'teal' });
 
   forms.slab(f, D, [-70, -56, 0], 'grey', { w: 442, d: 172, mark: { id: 'kubernetes', size: 46, at: [336, 82] } });
@@ -84,10 +84,10 @@ module.exports = figure('plate-substrate-request', {
   tag(620, 490, 'object store', 'rustfs bucket', 'teal', 'end');
   f.text(620, 660, 'node', { size: 11, serif: true, hue: 'ink-mute', anchor: 'end' });
   tag(620, 676, 'kind-control-plane', null, 'grey', 'end');
-  f.kicker(20, 556, 'measured at the client');
-  f.text(20, 620, 'through kubectl ate proxy, x86 server guest', { size: 11, serif: true, hue: 'ink-mute' });
-  f.text(20, 638, `after ${idle} with no request: ${samples} of ${samples} samples RUNNING`, { size: 11, serif: true, hue: 'ink-mute' });
-  f.text(20, 656, `then a request took ${s(afterIdle)}`, { size: 11, serif: true, hue: 'ink-mute' });
+  f.kicker(20, 556, 'medido en el client');
+  f.text(20, 620, 'vía kubectl ate proxy, guest x86 server', { size: 11, serif: true, hue: 'ink-mute' });
+  f.text(20, 638, `tras ${idle} sin request: ${samples} de ${samples} muestras RUNNING`, { size: 11, serif: true, hue: 'ink-mute' });
+  f.text(20, 656, `luego una request tomó ${s(afterIdle)}`, { size: 11, serif: true, hue: 'ink-mute' });
 
   f.beat(1);
   f.isoFlow(U, [[CX + 48, 12, 0], [-47, 12, 0]], { style: 'call' });
@@ -121,11 +121,11 @@ module.exports = figure('plate-substrate-request', {
   const routerFoot = U.P(28, 28, 0);
   f.path(`M${routerFoot[0]} ${routerFoot[1] + 2}L${routerFoot[0]} ${actor.top[1] - 3}`, { style: 'event' });
   f.step(routerFoot[0] - 15, 236, 6, { hue: 'indigo' });
-  f.text(routerFoot[0] - 30, 240, 'tunnel, port 8443', { size: 11.5, hue: 'indigo', anchor: 'end' });
+  f.text(routerFoot[0] - 30, 240, `tunnel, puerto 8443`, { size: 11.5, hue: 'indigo', anchor: 'end' });
 
   f.beat(7);
   f.isoFlow(U, [[-32, 27, 0], [CX + 48, 27, 0]], { style: 'reply' });
   f.step(...U.P(-92, 44, 0), 7);
-  f.text(20, 578, `first request ${s(first)}`, { size: 12, weight: 700, hue: 'amber' });
-  f.text(20, 598, `next four ${s(low)} to ${s(high)}`, { size: 12, weight: 700, hue: 'green' });
+  f.text(20, 578, `primera request ${s(first)}`, { size: 12, weight: 700, hue: 'amber' });
+  f.text(20, 598, `siguientes cuatro ${s(low)} a ${s(high)}`, { size: 12, weight: 700, hue: 'green' });
 });

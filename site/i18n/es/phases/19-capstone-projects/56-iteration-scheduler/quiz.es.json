@@ -1,0 +1,78 @@
+{
+  "lesson": "56-iteration-scheduler",
+  "title": "Iteration Scheduler",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el planificador usa puntuación UCB en lugar de elegir siempre la mejor rama actual?",
+      "options": [
+        "Porque la cola no podría ordenarse de otra manera",
+        "Porque asyncio requiere UCB",
+        "Porque UCB es más rápido de calcular",
+        "Porque las elecciones codiciosas nunca exploran; UCB equilibra la explotación con la exploración"
+      ],
+      "correct": 3,
+      "explanation": "Lo codicioso se fija en el primer líder. Uniforme nunca explota. UCB elige al líder y reserva capacidad para las ramas menos exploradas mediante el término sqrt(ln N / n)."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué puntuación recibe una rama con cero ejecuciones completadas bajo UCB1?",
+      "options": [
+        "Infinito positivo, así que las ramas sin probar siempre se eligen primero",
+        "La recompensa media de todas las demás ramas",
+        "Cero",
+        "La constante de exploración c"
+      ],
+      "correct": 0,
+      "explanation": "La lección asigna +inf para runs=0. Esto garantiza que cada rama se pruebe al menos una vez antes de que se vuelva a visitar alguna rama."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo mantiene el planificador varios slots ocupados?",
+      "options": [
+        "Usa asyncio.create_task por cada hipótesis despachada y espera FIRST_COMPLETED sobre el conjunto de tareas en curso",
+        "Ejecuta el runner en un pool de hilos",
+        "Bloquea el bucle de eventos con un sleep",
+        "Usa multiprocessing"
+      ],
+      "correct": 0,
+      "explanation": "Cada hipótesis despachada se convierte en una tarea. El bucle principal espera a FIRST_COMPLETED para que un slot terminado se libere de inmediato y se despache otra hipótesis."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo emite el planificador un paper.trigger para una rama?",
+      "options": [
+        "Cada vez que un resultado aterriza en esa rama",
+        "Cuando se alcanza el umbral de poda",
+        "Solo al final de la ejecución",
+        "En el primer resultado cuya media de la rama iguale o supere el umbral de paper, y solo una vez por rama"
+      ],
+      "correct": 3,
+      "explanation": "El disparador se activa una vez por rama, la primera vez que la media de la rama cruza el umbral. El flag paper_triggered en BranchStats evita que se repita."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué ocurre con una rama cuya recompensa media sigue por debajo del piso de poda después de superar el umbral mínimo de ejecuciones?",
+      "options": [
+        "Nada; UCB terminará eligiendo otra rama",
+        "El piso de recompensa se reduce automáticamente",
+        "La rama se marca como podada y las hipótesis restantes de esa rama se eliminan de la cola",
+        "El planificador lanza una excepción"
+      ],
+      "correct": 2,
+      "explanation": "La poda elimina la rama de la planificación futura. La poda es independiente del selector: UCB clasifica, la poda descarta."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué dos presupuestos aplica el planificador como límites estrictos?",
+      "options": [
+        "Memoria y CPU",
+        "disparadores de paper y cantidad de podas",
+        "slots y profundidad de la cola",
+        "max_experiments (ejecuciones totales) y max_seconds (tiempo real)"
+      ],
+      "correct": 3,
+      "explanation": "Ambos se activan como motivos de detención. max_experiments limita el trabajo total. max_seconds limita el tiempo real. La traza registra cuál de los dos detuvo la ejecución."
+    }
+  ]
+}

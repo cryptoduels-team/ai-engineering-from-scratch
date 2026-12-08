@@ -16,7 +16,7 @@ related: [deep-learning/xor-needs-a-hidden-layer, deep-learning/missing-zero-gra
 updated: 2026-11-03
 ---
 
-This Layer class comes from a pure Python forward pass.
+Esta clase Layer viene de un forward pass en Python puro.
 
 ```python
 class Layer:
@@ -39,49 +39,49 @@ class Layer:
         return self.last_output
 ```
 
-For a 2-3-1 network, give the shape of each weight matrix and bias. Then say what happens when someone builds the hidden layer as `Layer(n_inputs=3, n_neurons=2)` by mistake.
+Para una red 2-3-1, da la forma de cada matriz de pesos y sesgo. Luego di qué pasa cuando alguien construye la capa oculta como `Layer(n_inputs=3, n_neurons=2)` por error.
 
-## Short answer
+## Respuesta corta
 
-The hidden weights form a 3 by 2 matrix, one row per neuron and one column per input, with a bias of length 3; the output weights form a 1 by 3 matrix with a bias of length 1. The swapped call builds a 2 by 3 matrix: zip pairs each row's three weights with the two inputs and stops at the shorter one, the layer returns two values instead of three, and the output layer's zip truncates again. Nothing raises, and the network computes the wrong function.
+Los pesos ocultos forman una matriz de 3 por 2, una fila por neurona y una columna por input, con un sesgo de longitud 3; los pesos de salida forman una matriz de 1 por 3 con un sesgo de longitud 1. La llamada invertida construye una matriz de 2 por 3: zip empareja los tres pesos de cada fila con los dos inputs y se detiene en el más corto, la capa retorna dos valores en vez de tres, y el zip de la capa de salida trunca de nuevo. Nada lanza una excepción, y la red computa la función equivocada.
 
-## Full answer
+## Respuesta completa
 
-### The rule and the table
+### La regla y la tabla
 
-The weight matrix of a layer has shape (neurons in this layer, neurons in the previous layer). Rows match the current layer, columns match the previous one.
+La matriz de pesos de una capa tiene forma (neuronas en esta capa, neuronas en la capa previa). Las filas coinciden con la capa actual, las columnas con la previa.
 
-| Step | Operation | Shapes | Result |
+| Paso | Operación | Formas | Resultado |
 |---|---|---|---|
 | Input | x | | (2,) |
-| Hidden linear | W1 x + b1 | W1 (3, 2), b1 (3,) | (3,) |
-| Hidden activation | sigmoid | | (3,) |
-| Output linear | W2 h + b2 | W2 (1, 3), b2 (1,) | (1,) |
-| Output activation | sigmoid | | (1,) |
+| Oculto lineal | W1 x + b1 | W1 (3, 2), b1 (3,) | (3,) |
+| Oculto activación | sigmoid | | (3,) |
+| Salida lineal | W2 h + b2 | W2 (1, 3), b2 (1,) | (1,) |
+| Salida activación | sigmoid | | (1,) |
 
-In the class, `len(self.weights)` is the neuron count and each row has `n_inputs` entries. The forward loop computes one dot product per row, adds that row's bias, and applies the sigmoid. The output of one layer is the input list of the next.
+En la clase, `len(self.weights)` es el conteo de neuronas y cada fila tiene `n_inputs` entradas. El loop del forward computa un producto punto por fila, suma el sesgo de esa fila, y aplica el sigmoid. La salida de una capa es la lista de inputs de la siguiente.
 
-### What the swapped call does
+### Qué hace la llamada invertida
 
-`Layer(n_inputs=3, n_neurons=2)` allocates two rows of three weights. The forward pass receives a two element input. Python's zip stops at the shorter sequence, so each row uses only its first two weights and the third is ignored. The layer returns two values. The output layer was built for three inputs, so its zip drops a weight too. No exception, no warning, and a model whose parameters are partly dead. A matrix library would raise on the inner size mismatch; this loop does not, which is why the lesson calls shape tracking the most important debugging skill in deep learning.
+`Layer(n_inputs=3, n_neurons=2)` asigna dos filas de tres pesos. El forward pass recibe un input de dos elementos. El zip de Python se detiene en la secuencia más corta, así que cada fila usa solo sus dos primeros pesos y el tercero se ignora. La capa retorna dos valores. La capa de salida se construyó para tres inputs, así que su zip descarta un peso también. Sin excepción, sin advertencia, y un modelo cuyos parámetros están parcialmente muertos. Una biblioteca de matrices lanzaría un error por el desajuste de tamaño interno; este loop no, que es por lo que la lección llama al seguimiento de formas la habilidad de debugging más importante en deep learning.
 
-### Make it fail loudly
+### Haz que falle en voz alta
 
-Add an assertion in forward that the input length equals the number of columns, or let the Network class check that each layer's input count equals the previous layer's neuron count when it is built.
+Agrega una aserción en forward de que la longitud del input iguala el número de columnas, o deja que la clase Network revise que el conteo de entrada de cada capa iguala el conteo de neuronas de la capa previa cuando se construye.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** How many parameters does the 2-3-1 network have? Expected: nine in the hidden layer, six weights and three biases, and four in the output layer, three weights and one bias.
-- **Level 2:** Why does the loop not raise on the swapped shapes? Expected: zip stops at the shorter sequence, so extra weights are ignored and no error occurs; a matrix library would raise on the mismatch.
-- **Level 3:** Where do you put a check so the bug fails at once? Expected: an assertion in forward that the input length equals the column count, or a shape check between layers when the Network is built.
-- **Level 3:** A text model has a hidden state 768 wide and its input is one token id. Does the rule still hold? Expected: yes; the embedding maps the token to a 768 vector, and each later matrix has rows equal to its own width and columns equal to the previous width.
+- **Nivel 2:** ¿Cuántos parámetros tiene la red 2-3-1? Expected: nueve en la capa oculta, seis pesos y tres sesgos, y cuatro en la capa de salida, tres pesos y un sesgo.
+- **Nivel 2:** ¿Por qué el loop no lanza un error con las formas invertidas? Expected: zip se detiene en la secuencia más corta, así que los pesos extra se ignoran y no ocurre ningún error; una biblioteca de matrices lanzaría un error por el desajuste.
+- **Nivel 3:** ¿Dónde pones una comprobación para que el bug falle de inmediato? Expected: una aserción en forward de que la longitud del input iguala el conteo de columnas, o una comprobación de formas entre capas cuando se construye la Network.
+- **Nivel 3:** Un modelo de texto tiene un estado oculto de 768 de ancho y su entrada es un token id. ¿La regla sigue en pie? Expected: sí; el embedding mapea el token a un vector de 768, y cada matriz posterior tiene filas iguales a su propio ancho y columnas iguales al ancho previo.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The weight matrix is inputs by neurons, so 2 by 3 for the hidden layer." In this class each row holds one neuron's weights across all inputs, so the matrix is neurons by inputs.
-- "A wrong shape always raises an error." A library matmul raises; this loop with zip does not, and a framework can broadcast a wrong shape silently.
-- "There is one bias per input." A bias belongs to a neuron, so there is one per output of the layer.
+- "La matriz de pesos es inputs por neuronas, así que 2 por 3 para la capa oculta." En esta clase cada fila sostiene los pesos de una neurona a través de todos los inputs, así que la matriz es neuronas por inputs.
+- "Una forma equivocada siempre lanza un error." Un matmul de biblioteca lanza; este loop con zip no, y un framework puede hacer broadcast de una forma equivocada en silencio.
+- "Hay un sesgo por input." Un sesgo pertenece a una neurona, así que hay uno por salida de la capa.
 
-## Taught in
+## Enseñado en
 
-The [multi-layer networks lesson](../../../phases/03-deep-learning-core/02-multi-layer-networks/) builds this Layer class and traces the dimensions of the 2-3-1 network.
+La [lección de redes multi-capas](../../../phases/03-deep-learning-core/02-multi-layer-networks/) construye esta clase Layer y traza las dimensiones de la red 2-3-1.

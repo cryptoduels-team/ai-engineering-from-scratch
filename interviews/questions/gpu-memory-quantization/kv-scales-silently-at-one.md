@@ -16,64 +16,64 @@ related: []
 updated: 2026-11-03
 ---
 
-You enabled an FP8 KV cache on a checkpoint that ships calibrated scales, and accuracy on your eval dropped. The startup log contains a line about the scaling factor. What happened, how do you confirm it, and what are your options?
+Activaste una cache FP8 en un checkpoint que trae escalas calibradas, y la precisión de tu eval bajó. El log de arranque contiene una línea sobre el scaling factor. ¿Qué pasó, cómo lo confirmas, y cuáles son tus opciones?
 
-## Short answer
+## Respuesta corta
 
-The server is running the cache with a scale of 1.0, because the loader did not use the scales in the checkpoint: vLLM prints `Using KV cache scaling factor 1.0` when that is the case. SGLang prints `Using FP8 KV cache but no scaling factors provided` whenever no `--quantization-param-path` is passed, so its warning alone does not show which scales the server uses. Confirm the vLLM case by searching the weight index of the checkpoint for tensors that end in `k_scale` or `v_scale`; if they exist and vLLM still prints the warning, the loader dropped them, which at 0.31.0 happens for one whole model family and for one draft loader in open issues. The options are another checkpoint or version whose scales load, a scale file passed through the quantization parameter path on SGLang, or a BF16 cache until they do, with an accuracy run on your own task after each change.
+El servidor está corriendo la cache con una escala de 1.0, porque el loader no usó las escalas del checkpoint: vLLM imprime `Using KV cache scaling factor 1.0` cuando eso es lo que pasa. SGLang imprime `Using FP8 KV cache but no scaling factors provided` cada vez que no se pasa `--quantization-param-path`, así que su advertencia por sola no muestra qué escalas usa el servidor. Confirma el caso de vLLM buscando en el weight index del checkpoint tensores que terminen en `k_scale` o `v_scale`; si existen y vLLM aun así imprime la advertencia, el loader las descartó, lo cual en 0.31.0 ocurre para una familia completa de modelos y para un draft loader, según issues abiertos. Las opciones son otro checkpoint o versión cuyas escalas sí carguen, un archivo de escalas pasado por el quantization parameter path en SGLang, o una cache BF16 hasta que carguen, con una corrida de precisión en tu propia tarea tras cada cambio.
 
-## Full answer
+## Respuesta completa
 
-### What a scale does
+### Qué hace una escala
 
-FP8 needs a scale for each tensor to map the range of the keys and values into the format. Without one, every scale is 1.0. The vLLM team treats that as the worst case for accuracy. In their tests of uncalibrated caches most models stayed close to BF16, and one model family on a latent-attention backend did not work well without calibrated scales. A fix in SGLang for dropped scales on compressed-tensors checkpoints measured GSM8K at 0.960 with the scales dropped and 0.965 with them loaded, on a checkpoint whose scales were close to 1.0; a checkpoint with scales far from 1.0 loses more.
+FP8 necesita una escala por tensor para mapear el rango de las keys y los values al formato. Sin una, toda escala es 1.0. El equipo de vLLM trata eso como el peor caso para la precisión. En sus pruebas de caches sin calibrar la mayoría de los modelos se mantuvo cerca de BF16, y una familia de modelos con un backend de latent attention no funcionó bien sin escalas calibradas. Un arreglo en SGLang para escalas descartadas en checkpoints de compressed-tensors midió GSM8K en 0.960 con las escalas descartadas y 0.965 con ellas cargadas, en un checkpoint cuyas escalas estaban cerca de 1.0; un checkpoint con escalas lejos de 1.0 pierde más.
 
-### Confirm it in three steps
+### Confírmalo en tres pasos
 
-1. Look for the scales in the checkpoint. Search the weight index for tensor names that end in `k_scale` or `v_scale`:
+1. Busca las escalas en el checkpoint. Busca en el weight index nombres de tensores que terminen en `k_scale` o `v_scale`:
 
 ```bash
 grep -oE '"[^"]*(k|v)_scale"' model.safetensors.index.json | sort -u
 ```
 
-No output means that the checkpoint has no scales. A checkpoint with one weight file has no index; list its tensor names with the safetensors package instead.
+Sin salida significa que el checkpoint no tiene escalas. Un checkpoint con un solo archivo de pesos no tiene index; lista sus nombres de tensores con el paquete safetensors en su lugar.
 
-2. Read the startup log. In vLLM the scaling factor warning with scales present in the checkpoint means that the loader dropped them. In SGLang the provided-scales warning prints whenever you pass no scale file, so it alone does not say which scales the server uses; a warning about a missing `k_scale` or `v_scale` parameter does say that the loader skipped them.
+2. Lee el log de arranque. En vLLM, la advertencia de scaling factor con escalas presentes en el checkpoint significa que el loader las descartó. En SGLang, la advertencia de escalas no provistas se imprime cada vez que no pasas un archivo de escalas, así que por sola no dice qué escalas usa el servidor; una advertencia sobre un parámetro `k_scale` o `v_scale` faltante sí dice que el loader los saltó.
 
-3. Run your own prompts with and without the FP8 cache and compare the answers before you go to production.
+3. Corre tus propios prompts con y sin la cache FP8 y compara las respuestas antes de ir a producción.
 
-### The loaders at the pinned versions
+### Los loaders en las versiones fijadas
 
-At vLLM 0.31.0 one model family never loads its KV scales, and one speculative draft loader drops them too; both issues are open. SGLang dropped the KV scales of compressed-tensors checkpoints before a fix merged on 2026-08-20, and the log reported each `k_scale` parameter as not found; the fix is in v0.5.22. A later release of vLLM also fixed a case where a level 2 sleep cleared calibrated scales and the first request after a reload returned wrong values.
+En vLLM 0.31.0 una familia de modelos nunca carga sus KV scales, y un draft loader especulativo también las descarta; ambos issues están abiertos. SGLang descartaba las KV scales de checkpoints de compressed-tensors antes de un arreglo mergeado el 2026-08-20, y el log reportaba cada parámetro `k_scale` como no encontrado; el arreglo está en v0.5.22. Una release posterior de vLLM también arregló un caso donde un sleep de nivel 2 borraba escalas calibradas y la primera request tras un reload devolvía valores incorrectos.
 
-### Weight scales are not KV scales
+### Las weight scales no son KV scales
 
-The FP8 checkpoint of Qwen3-30B-A3B lists weight scales and no KV scales in its index, so its cache ran with a scale of 1.0 on the manual's GB10. An FP8 checkpoint says nothing about its cache until you look.
+El checkpoint FP8 de Qwen3-30B-A3B lista weight scales y ninguna KV scale en su index, así que su cache corrió con una escala de 1.0 en la GB10 del manual. Un checkpoint FP8 no dice nada sobre su cache hasta que la revisas.
 
-### What the manual measured without scales
+### Lo que el manual midió sin escalas
 
-Qwen3-8B has no KV scales, so the manual's FP8 KV runs used a scale of 1.0. On 500 GSM8K questions, 8-shot and greedy, vLLM scored 90.8 percent with the FP8 cache against 91.8 in BF16, and SGLang 91.6 against 91.6. Every interval overlapped. That is not a licence: 500 questions cannot rule out a loss of a few points, it is one model and one benchmark, and a model with another attention layout can lose more.
+Qwen3-8B no tiene KV scales, así que las corridas de KV cache FP8 del manual usaron una escala de 1.0. En 500 preguntas de GSM8K, 8-shot y greedy, vLLM puntuó 90.8 por ciento con la cache FP8 contra 91.8 en BF16, y SGLang 91.6 contra 91.6. Todos los intervalos se solaparon. Eso no es una licencia: 500 preguntas no pueden descartar una pérdida de unos cuantos puntos, es un modelo y un benchmark, y un modelo con otro layout de attention puede perder más.
 
-### The options
+### Las opciones
 
-- Another checkpoint, or another engine version, whose scales load; read the log after the change.
-- On SGLang, a scale file through `--quantization-param-path`.
-- A BF16 cache until the scales load, and the capacity from FP8 weights instead.
-- In every case, the accuracy run on your own task, with the cached warning read as a defect to track.
+- Otro checkpoint, u otra versión del motor, cuyas escalas sí carguen; lee el log tras el cambio.
+- En SGLang, un archivo de escalas por `--quantization-param-path`.
+- Una cache BF16 hasta que las escalas carguen, y la capacidad a partir de los pesos FP8 en su lugar.
+- En todos los casos, la corrida de precisión en tu propia tarea, con la advertencia de la cache leída como un defecto que hay que rastrear.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** The checkpoint has one weight file and no index. How do you look for the scales? Expected: list the tensor names with the safetensors package instead of searching the index, and look for names that end in k_scale or v_scale.
-- **Level 3:** The warning prints, but your GSM8K run shows no loss. Are you done? Expected: no; 500 questions cannot rule out a loss of a few points, the loss depends on the model and its attention layout, and one family needed calibrated scales while most did not; run your own task and track the warning as a defect.
-- **Level 4:** Why do calibrated scales matter more for some attention layouts than for others? Expected: the scale maps the range of the keys and values into the FP8 range, and a layout whose values spread wider than the format clips or loses precision at a scale of 1.0; the vLLM team named one latent-attention family that did not work well uncalibrated while most models stayed close to BF16, so the layout and the calibration decide together.
+- **Nivel 3:** El checkpoint tiene un solo archivo de pesos y ningún index. ¿Cómo buscas las escalas? Esperado: lista los nombres de tensores con el paquete safetensors en vez de buscar en el index, y busca nombres que terminen en k_scale o v_scale.
+- **Nivel 3:** La advertencia se imprime, pero tu corrida de GSM8K no muestra pérdida. ¿Terminaste? Esperado: no; 500 preguntas no pueden descartar una pérdida de unos cuantos puntos, la pérdida depende del modelo y su layout de attention, y una familia necesitó escalas calibradas mientras que la mayoría no; corre tu propia tarea y rastrea la advertencia como un defecto.
+- **Nivel 4:** ¿Por qué las escalas calibradas importan más para algunos layouts de attention que para otros? Esperado: la escala mapea el rango de las keys y los values al rango FP8, y un layout cuyos values se dispersan más ancho recorta o pierde precisión con una escala de 1.0; el equipo de vLLM nombró una familia de latent attention que no funcionó bien sin calibrar mientras la mayoría de los modelos se mantuvo cerca de BF16, así que el layout y la calibración deciden juntos.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The checkpoint is FP8, so the KV scales are loaded." Weight scales and KV scales are different tensors, and a checkpoint with KV scales can still have them dropped by the loader; the warning tells you what the server uses.
-- "The warning is informational." On vLLM it means that every KV scale is 1.0, which the vLLM team treats as the worst case for accuracy; with scales in the checkpoint it means that the loader dropped them.
-- "A scale of 1.0 worked for Qwen3-8B, so it works." It gave overlapping intervals on 500 GSM8K questions for one model, which cannot rule out a loss of a few points, and another family lost accuracy at 1.0.
-- "Pass --quantization fp8 to load the scales." The weight method and the cache scales are separate; on SGLang the scales come from the checkpoint or from the quantization parameter path file, and a weight flag that does not match the checkpoint raises at startup.
+- "El checkpoint es FP8, así que las KV scales están cargadas." Las weight scales y las KV scales son tensores distintos, y un checkpoint con KV scales puede tenerlas descartadas igualmente por el loader; la advertencia te dice qué usa el servidor.
+- "La advertencia es informativa." En vLLM significa que toda KV scale es 1.0, lo cual el equipo de vLLM trata como el peor caso para la precisión; con escalas en el checkpoint significa que el loader las descartó.
+- "Una escala de 1.0 funcionó para Qwen3-8B, así que funciona." Dio intervalos que se solapan en 500 preguntas de GSM8K para un modelo, lo cual no puede descartar una pérdida de unos cuantos puntos, y otra familia perdió precisión con 1.0.
+- "Pasa --quantization fp8 para cargar las escalas." El método de pesos y las escalas de la cache son separados; en SGLang las escalas vienen del checkpoint o del archivo del quantization parameter path, y un flag de pesos que no coincide con el checkpoint lanza un error al arranque.
 
-## Taught in
+## Enseñado en
 
-[Fit more users with an FP8 KV cache](../../../manuals/vllm-101/sections/2-4-fit-more-users-with-an-fp8-kv-cache.md) and [the SGLang quantization section](../../../manuals/sglang-101/sections/4-3-quantization.md) show the scale warnings and how to check that scales load.
+[Fit more users with an FP8 KV cache](../../../manuals/vllm-101/sections/2-4-fit-more-users-with-an-fp8-kv-cache.md) y [la sección de cuantización de SGLang](../../../manuals/sglang-101/sections/4-3-quantization.md) muestran las advertencias de escala y cómo comprobar que las escalas cargan.

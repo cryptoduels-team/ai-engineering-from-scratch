@@ -16,49 +16,49 @@ related: [deep-learning/kaiming-factor-of-two, deep-learning/layernorm-not-batch
 updated: 2026-11-03
 ---
 
-A transformer with Kaiming-initialized weights trains without trouble at 20 layers and diverges at 126 layers with the same recipe. Nothing else changed. Explain why depth breaks it even with a variance preserving initialization, and what the GPT-2 style fix does.
+Un transformer con pesos inicializados con Kaiming entrena sin problema a 20 capas y diverge a 126 capas con la misma receta. Nada más cambió. Explica por qué la profundidad lo rompe incluso con una inicialización de varianza preservada, y qué hace la corrección estilo GPT-2.
 
-## Short answer
+## Respuesta corta
 
-Kaiming keeps the variance constant through each sub-layer, but a residual block adds the sub-layer's output back onto its input, and the variance of a sum of independent terms adds. With N residual additions the stream's variance grows in proportion to N, so a deeper stack carries a larger residual signal, and the attention logits and feed-forward activations built from it grow with it. The GPT-2 fix scales the weights of the layers that write into the residual stream by 1 over the square root of 2N, so the accumulated variance stays the same at any depth.
+Kaiming mantiene la varianza constante a través de cada subcapa, pero un bloque residual suma la salida del subcapa de vuelta sobre su entrada, y la varianza de una suma de términos independientes se suma. Con N sumas residuales la varianza del stream crece en proporción a N, así que un stack más profundo lleva una señal residual más grande, y los logits de atención y las activaciones feed-forward construidos con ella crecen con él. La corrección GPT-2 escala los pesos de las capas que escriben en el residual stream por 1 sobre la raíz cuadrada de 2N, para que la varianza acumulada se mantenga igual a cualquier profundidad.
 
-## Full answer
+## Respuesta completa
 
-### Two kinds of variance preservation
+### Dos tipos de preservación de varianza
 
-Kaiming answers one question: how to draw weights so that a matrix multiply followed by a ReLU returns a signal with the same variance it received. It knows nothing about what happens next. In a residual block the next thing is an addition:
+Kaiming responde una pregunta: cómo dibujar pesos para que una multiplicación matricial seguida de una ReLU devuelva una señal con la misma varianza que recibió. No sabe nada de lo que pasa después. En un bloque residual lo siguiente es una suma:
 
 ```text
 x = x + sublayer(x)
 ```
 
-If the sub-layer output has about the same variance as x and is roughly independent of it, the sum has about twice the variance. Each block adds again. After N additions the stream has grown in proportion to N. The lesson states this directly: each addition increases variance, and with N residual layers the variance grows proportionally to N.
+Si la salida del subcapa tiene varianza parecida a la de x y es aproximadamente independiente de ella, la suma tiene el doble de varianza. Cada bloque suma de nuevo. Después de N sumas el stream ha crecido en proporción a N. La lección lo enuncia directamente: cada suma incrementa la varianza, y con N capas residuales la varianza crece proporcionalmente a N.
 
-### Why it shows up as depth
+### Por qué se muestra como profundidad
 
-At 20 layers the growth is a modest factor and the optimizer copes. At 126 layers, the depth the lesson cites for a 405B parameter model, the stream is large enough at initialization that the softmax inside attention and the activations in the feed-forward blocks run far from their intended range, and the first updates are oversized. Without a correction, the lesson says, the residual stream would grow without bound through the stack.
+A 20 capas el crecimiento es un factor modesto y el optimizador lo maneja. A 126 capas, la profundidad que la lección cita para un modelo de 405B parámetros, el stream es lo bastante grande en la inicialización para que el softmax dentro de la atención y las activaciones en los bloques feed-forward corran lejos de su rango previsto, y los primeros updates son desmedidos. Sin una corrección, dice la lección, el residual stream crecería sin cota a través del stack.
 
-### The fix
+### La corrección
 
-GPT-2 scales the weights of the residual projections, the layers that write into the stream, by 1 over the square root of 2N, where N is the number of layers. The 2 counts the two writes per layer, one from attention and one from the feed-forward block. The sum of 2N contributions each scaled by that factor has the same variance as one, so the stream stays in range at any depth. The lesson notes that the 405B model uses a similar scheme and that a transformer built from scratch must add this scaling itself.
+GPT-2 escala los pesos de las proyecciones residuales, las capas que escriben en el stream, por 1 sobre la raíz cuadrada de 2N, donde N es el número de capas. El 2 cuenta las dos escrituras por capa, una de la atención y una del bloque feed-forward. La suma de 2N contribuciones cada una escalada por ese factor tiene la misma varianza que una, así que el stream se mantiene en rango a cualquier profundidad. La lección nota que el modelo 405B usa un esquema similar y que un transformer construido desde cero debe agregar este scale por su cuenta.
 
-### How to confirm before you change anything
+### Cómo confirmar antes de cambiar nada
 
-Push random tokens through the untrained model and log the residual stream magnitude at each layer. Growth with depth confirms the diagnosis. Run it again with the scaling and the curve should be flat. The lesson's exercise does exactly this over 50 layers.
+Empuja tokens aleatorios por el modelo sin entrenar y registra la magnitud del residual stream en cada capa. El crecimiento con la profundidad confirma el diagnóstico. Correrlo de nuevo con el scale y la curva debería quedar plana. El ejercicio de la lección hace exactamente esto sobre 50 capas.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why does Kaiming not account for this? Expected: it preserves variance through a matrix multiply followed by ReLU; it knows nothing about the addition that follows.
-- **Level 3:** Why 2N and not N? Expected: each transformer layer writes into the stream twice, once from attention and once from the feed-forward block, so N layers make 2N additions.
-- **Level 4:** How would you confirm the diagnosis before changing the initialization? Expected: push random input through the untrained model and log the residual stream magnitude per layer; growth with depth confirms it, and the scaled version should be flat.
-- **Level 4:** Does a Pre-LN layout remove the need for the scaling? Expected: it normalizes what enters each sub-layer and helps stability, but the additions into the stream sit outside the norm, so the lesson still applies the scaling to the writers.
+- **Nivel 3:** ¿Por qué Kaiming no contempla esto? Expected: preserva la varianza a través de una multiplicación matricial seguida de ReLU; no sabe nada de la suma que sigue.
+- **Nivel 3:** ¿Por qué 2N y no N? Expected: cada capa de transformer escribe en el stream dos veces, una desde la atención y una desde el bloque feed-forward, así que N capas hacen 2N sumas.
+- **Nivel 4:** ¿Cómo confirmarías el diagnóstico antes de cambiar la inicialización? Expected: empuja input aleatorio por el modelo sin entrenar y registra la magnitud del residual stream por capa; el crecimiento con la profundidad lo confirma, y la versión escalada debería quedar plana.
+- **Nivel 4:** ¿Un layout Pre-LN elimina la necesidad del scale? Expected: normaliza lo que entra a cada subcapa y ayuda a la estabilidad, pero las sumas hacia el stream se sientan fuera de la norma, así que la lección aún aplica el scale a los escritores.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Deeper models just need a smaller learning rate." A smaller rate slows the growth of the weights; it does nothing about the variance that accumulates in the forward pass at initialization.
-- "Kaiming is variance preserving, so depth cannot be the issue." It preserves variance through each sub-layer, not through the sum of a sub-layer and its input.
-- "Divide the residual stream by N at the output." The fix has to act where the variance accumulates; scaling the writers keeps every intermediate layer in range, not only the last one.
+- "Los modelos más profundos solo necesitan una learning rate más pequeña." Una rate más pequeña retrasa el crecimiento de los pesos; no hace nada por la varianza que se acumula en el forward pass en la inicialización.
+- "Kaiming preserva la varianza, así que la profundidad no puede ser el problema." Preserva la varianza a través de cada subcapa, no a través de la suma de un subcapa con su entrada.
+- "Divide el residual stream por N en la salida." La corrección debe actuar donde se acumula la varianza; escalar los escritores mantiene cada capa intermedia en rango, no solo la última.
 
-## Taught in
+## Enseñado en
 
-The [weight initialization lesson](../../../phases/03-deep-learning-core/08-weight-initialization/) explains residual variance growth and the GPT-2 scaling scheme.
+La [lección de inicialización de pesos](../../../phases/03-deep-learning-core/08-weight-initialization/) explica el crecimiento de varianza residual y el esquema de scale de GPT-2.

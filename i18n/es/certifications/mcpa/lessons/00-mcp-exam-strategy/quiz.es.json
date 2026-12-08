@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué te dice de forma más directa el peso de un dominio en el blueprint de MCPA?",
+      "options": [
+        "El orden en el que aparecen los cinco dominios en la guía oficial",
+        "La proporción de preguntas del examen extraídas de ese dominio, en promedio",
+        "La puntuación mínima que un candidato debe alcanzar solo en ese dominio",
+        "El número de horas de formación oficial requeridas antes de intentarlo"
+      ],
+      "correct": 1,
+      "explanation": "El peso publicado de un dominio es su porción del blueprint, es decir, la proporción del contenido del examen que representa; no fija un orden de lectura, un número de horas requeridas ni una puntuación mínima por dominio."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué par de dominios tiene la mayor porción combinada del blueprint de MCPA?",
+      "options": [
+        "MCP Fundamentals y Architecture and Components, los dos dominios fundamentales",
+        "Architecture and Components y Use Cases and Ecosystem, los dos dominios de peso medio",
+        "Interactions and Execution y Security and Governance, los dos dominios más pesados",
+        "Use Cases and Ecosystem y MCP Fundamentals, los dos dominios orientados a la adopción"
+      ],
+      "correct": 2,
+      "explanation": "Interactions and Execution tiene un peso del 26 por ciento y Security and Governance del 24 por ciento, la mitad del blueprint en conjunto, por eso merecen la mayor parte de las horas de estudio."
+    },
+    {
+      "stage": "check",
+      "question": "La página de certificación de MCPA y el propio comunicado de prensa de lanzamiento de la Linux Foundation no coinciden en un dato del examen. ¿Qué dato es y qué fuente sigue este currículo?",
+      "options": [
+        "El número de reintentos incluidos",
+        "El periodo de validez del título",
+        "La tarifa del examen",
+        "La duración del examen"
+      ],
+      "correct": 3,
+      "explanation": "La página de certificación indica una duración de 90 minutos mientras el comunicado de prensa indica 120; este currículo sigue la página de certificación como fuente específica del examen y registra el conflicto en lugar de elegir un número en silencio."
+    },
+    {
+      "stage": "check",
+      "question": "Una pregunta de práctica afirma que un cliente debe llamar a initialize antes de que un servidor 2026-07-28 acepte cualquier otra petición. ¿Cómo debe leer esa afirmación un candidato preparado?",
+      "options": [
+        "Un distractor de protocolo de la era legacy",
+        "Verdadero solo para servidores MCP antiguos",
+        "Un detalle específico solo de stdio",
+        "Un requisito verdadero y aún vigente"
+      ],
+      "correct": 0,
+      "explanation": "La revisión 2026-07-28 eliminó por completo el handshake initialize y las sesiones de protocolo, por lo que cada petición ahora lleva su propia versión de protocolo y capacidades en sus metadatos, en vez de depender de un handshake previo."
+    },
+    {
+      "stage": "post",
+      "question": "Un candidato obtiene 100 por ciento en MCP Fundamentals, con un peso del 16 por ciento, y 0 por ciento en todo lo demás. ¿Por qué una estimación de preparación ponderada es más útil aquí que un promedio simple de los cinco dominios?",
+      "options": [
+        "Redondea todas las puntuaciones hacia arriba para que el candidato siempre parezca preparado",
+        "Muestra una preparación cercana al 16 por ciento en lugar de un promedio engañoso del 20 por ciento",
+        "Reemplaza los cinco dominios por una única marca combinada de aprobado o reprobado",
+        "Descarta las puntuaciones del dominio más débil antes de calcular cualquier resultado final"
+      ],
+      "correct": 1,
+      "explanation": "Un promedio simple muestra 20 por ciento porque uno de los cinco dominios es perfecto, pero una estimación ponderada refleja que el dominio dominado es solo el 16 por ciento del examen, lo que es un retrato más honesto de la preparación global."
+    },
+    {
+      "stage": "post",
+      "question": "Algunas lecciones de la ruta de 34 lecciones, como JSON-RPC y Meta, están etiquetadas con dos dominios en vez de uno. ¿Qué refleja eso sobre la ruta?",
+      "options": [
+        "Una señal de que esas lecciones son opcionales y pueden saltarse",
+        "Una señal de que esas lecciones reciben el doble de tiempo de estudio",
+        "Un concepto evaluado desde dos dominios a la vez",
+        "Un error de numeración que el currículo necesita corregir"
+      ],
+      "correct": 2,
+      "explanation": "Una lección puede estar en una intersección genuina, como un sobre de mensajes que es a la vez un concepto central y una pieza de la arquitectura, por lo que la ruta la etiqueta bajo ambos dominios en vez de forzar una elección arbitraria."
+    }
+  ]
+}

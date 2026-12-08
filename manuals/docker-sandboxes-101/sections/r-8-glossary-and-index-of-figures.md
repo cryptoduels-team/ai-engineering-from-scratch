@@ -1,69 +1,69 @@
-# Glossary and index of figures
+# Glosario e índice de figuras
 
-> Each term below has one meaning across the manual and names the section that defines it, and the index lists every figure by the claim it makes.
+> Cada término de abajo tiene un solo significado a lo largo del manual y nombra la sección que lo define, y el índice lista cada figura por la afirmación que hace.
 
-Every term is defined once, in the section the last column names, with the sources that section cites. The meanings below come from the help text, the schema, the kit specification, and the docs that the sources reference lists.
+Cada término se define una sola vez, en la sección que nombra la última columna, con las fuentes que esa sección cita. Los significados de abajo vienen del help text, el esquema, la especificación del kit y las docs que lista la referencia de fuentes.
 
-## Glossary
+## Glosario
 
-| Term | Meaning in this manual | Defined in |
+| Término | Significado en este manual | Definido en |
 |---|---|---|
-| Agent | One entry under `agents`, with a model, an instruction, toolsets, and optional sub-agents | [5.2](#s-agents-models-and-providers) |
-| Agent file | The YAML or HCL file `docker-agent run` loads, titled Docker Agent Configuration in the schema: `agents`, `models`, `providers`, `toolsets`, and the rules between them | [5.2](#s-agents-models-and-providers) |
-| Alloy | A model reference of two models with a comma between them, `a,b`, that the runtime alternates between in one conversation | [5.2](#s-agents-models-and-providers) |
-| Attestation | A signed statement attached to an artifact: SLSA provenance on a kit, or the DSSE publication statement on a shared agent | [4.3](#s-sbx-kit-pack-push-sign-and-verify) and [6.4](#s-share-push-and-share-pull) |
-| Audit record | One JSONL line the daemon writes for each decision under the auditkit directory, rotated by time, count, and size | [7.2](#s-org-policies-profiles-and-the-audit-log) |
-| Background agent | A sub-agent started by `run_background_agent` that runs while the parent continues | [sub_agents, transfer_task, and background_agents](#s-sub-agents-transfer-task-and-background-agents) |
-| Binding | A record in `credentials.yaml` of the credential mechanism and the domains approved for one service | [3.5](#s-sbx-secret-set-import-and-set-custom) |
-| Capability | A typed, versioned request a kit makes of the host, `com.docker.sandbox/<name>@N`, answered as granted, refused, or prompted | [4.2](#s-com-docker-sandbox-capabilities) |
-| Cassette | The file `--record` writes with the model API interactions of a run, and `--fake` replays | [5.1](#s-docker-agent-run-new-and-doctor) |
-| Clone mode | The `--clone` workspace mode: the host repository is mounted read-only at `/run/sandbox/source` and the agent works on a private clone, whose commits return through the `sandbox-<name>` remote | [3.2](#s-clone-and-run-sandbox-source) |
-| Cloud sandbox | A sandbox run through `sbx --cloud` on Docker's compute, with no host workspace, a shape, and a TTL | [7.1](#s-sbx-cloud-run-move-and-ttl) |
-| Delegation | The `transfer_task` tool: the parent sends a task to a sub-agent, which runs in a sub-session and returns a result | [sub_agents, transfer_task, and background_agents](#s-sub-agents-transfer-task-and-background-agents) |
-| Environment file | `sbxenv.yaml`, which declares the agent, kits, workspace, secrets, ports, MCP servers, and host commands of one sandbox | [4.4](#s-sbxenv-yaml-and-sbx-env-plan) |
-| Environment plan | The list of everything applying an environment file would set up, printed by `sbx env plan` and approved before `create` or `run` acts | [4.4](#s-sbxenv-yaml-and-sbx-env-plan) |
-| Eval | A saved session that `docker-agent eval` replays in a container and scores | [5.6](#s-session-db-sessions-diff-and-eval) |
-| Flavor | A named YAML patch under `flavors`, applied with `--flavor` before the file is parsed | [5.2](#s-agents-models-and-providers) |
-| Forward proxy | The host proxy that HTTP and HTTPS requests from a sandbox pass through. It enforces policy and injects credentials | [3.4](#s-sbx-policy-log-and-the-proxy) |
-| Gateway | The one MCP endpoint a sandbox sees, served on the host, through which every registered server is reached. The Toolkit gateway and the hosted gateway are separate things with the same name | [3.6](#s-sbx-mcp-add-load-and-static-mcp) |
-| Governance profile | A named profile from remote governance policies, assigned to a sandbox with `--profile` | [7.2](#s-org-policies-profiles-and-the-audit-log) |
-| `handoff` | The tool that `handoffs:` injects. It moves the whole conversation to another agent in the same session, and the previous agent leaves the loop | [sub_agents, transfer_task, and background_agents](#s-sub-agents-transfer-task-and-background-agents) |
-| Harness | An external coding CLI, `claude-code`, `codex`, `pi`, or `opencode`, that runs an agent instead of a model provider | [5.1](#s-docker-agent-run-new-and-doctor) |
-| Hook | A command, builtin, model, or evaluator that runs at one of the 33 lifecycle events of an agent | [5.5](#s-permissions-safety-and-hooks) |
-| Kit | One OCI image whose manifest annotation `vnd.docker.sandbox.kit.descriptor` carries its declarations. For the `sbx kit` commands, a v1 or v2 artifact with a `spec.yaml` | [4.1](#s-syntax-docker-sandbox-kit-3-and-kit-yaml) |
-| Kit argument | A value for an argument a kit declares, given as `--kit-arg name=value` | [4.1](#s-syntax-docker-sandbox-kit-3-and-kit-yaml) |
-| Kit set | A `kind: set` descriptor that lists kits and is never published | [4.1](#s-syntax-docker-sandbox-kit-3-and-kit-yaml) |
-| Mixin | A kit of `kind: mixin`: an overlay on the filesystem of a workload, zero or more per composition | [4.1](#s-syntax-docker-sandbox-kit-3-and-kit-yaml) |
-| Model reference | `provider/model`, a name from `models`, `auto`, an alloy, or a `first_available` list | [5.2](#s-agents-models-and-providers) |
-| Models gateway | An address set with `--models-gateway` that model traffic routes through, with a Docker token | [R.6](#s-ref-providers-and-models) |
-| Permission rule | An `allow`, `ask`, or `deny` pattern on a tool name and its arguments, evaluated deny, then allow, then ask | [5.5](#s-permissions-safety-and-hooks) |
-| Policy | A set of rules that controls what sandboxes can reach. Local rules apply to all sandboxes or to one | [3.3](#s-sbx-policy-init-allow-deny-and-check-network) |
-| Policy scope | `global`, all sandboxes, or `local`, one sandbox named with `--sandbox` | [3.3](#s-sbx-policy-init-allow-deny-and-check-network) |
-| Preset | `allow-all`, `balanced`, or `deny-all`, chosen once with `sbx policy init` | [3.3](#s-sbx-policy-init-allow-deny-and-check-network) |
-| Provider | A model API docker-agent knows by id, such as `anthropic` or `dmr`, or an entry under `providers` with its own base URL | [5.2](#s-agents-models-and-providers) |
-| Proxy type | The `PROXY` column of `sbx policy log`: `forward`, `forward-bypass`, `transparent`, `network`, or `browser-open` | [3.4](#s-sbx-policy-log-and-the-proxy) |
-| Proxy-managed | A credential whose real value stays on the host while the proxy swaps its sentinel into outbound requests. Also the literal sentinel value `proxy-managed` | [3.5](#s-sbx-secret-set-import-and-set-custom) |
-| Rule | One allow or deny entry of a policy, with a `RULE_ID`, a resource pattern, and a protocol | [3.3](#s-sbx-policy-init-allow-deny-and-check-network) |
-| Safety mode | `strict`, `balanced`, `restricted`, or `autonomous`: what the runtime does with a tool call that no permission rule matched | [5.5](#s-permissions-safety-and-hooks) |
-| Sandbox | A microVM with its own kernel and a private Docker Engine, in which the agent runs as a container. It has a name, a workspace, a template, and a lifecycle | [2.1](#s-sbx-run-create-stop-and-rm) |
-| `sandboxd` | The host daemon that owns every local sandbox, reached over a Unix socket | [2.4](#s-sandboxd-diagnose-and-reset) |
-| Secret | A value `sbx secret set` stores in the host keychain for one of 13 services, a custom host, or a registry. It never enters the sandbox | [3.5](#s-sbx-secret-set-import-and-set-custom) |
-| Sentinel | The placeholder value the agent sees in place of a secret, such as `proxy-managed` | [3.5](#s-sbx-secret-set-import-and-set-custom) |
-| Session | The record of one conversation in `session.db`: every message, tool call, sub-agent run, and cost | [5.6](#s-session-db-sessions-diff-and-eval) |
-| Shape | A billable cloud size, `micro`, `small`, `medium`, `large`, or `xl`, from 1 vCPU and 2048 MiB to 16 vCPU and 32768 MiB | [7.1](#s-sbx-cloud-run-move-and-ttl) |
-| Skills store | The shared directory of `SKILL.md` skills that sbx links into every sandbox, read-only by default | [4.5](#s-sbx-skills-add-and-skills-true) |
-| Static set | The MCP servers fixed at creation with `--static-mcp`, as opposed to servers attached later with `sbx mcp load` | [3.6](#s-sbx-mcp-add-load-and-static-mcp) |
-| Sub-agent | An agent listed in `sub_agents` that the parent delegates to with `transfer_task` | [sub_agents, transfer_task, and background_agents](#s-sub-agents-transfer-task-and-background-agents) |
-| Template | A container image a sandbox starts from: the default `docker/sandbox-templates:<agent>` image, a saved snapshot, or a loaded tar | [2.3](#s-sbx-template-save-and-load) |
-| Toolset | One entry under `toolsets` with a `type` from the 27 built-in types, which gives the agent a set of tools | [5.3](#s-toolsets-and-mcps) |
-| Transparent proxy | The host proxy that intercepts TCP traffic other than HTTP and HTTPS. It enforces policy and injects nothing | [3.4](#s-sbx-policy-log-and-the-proxy) |
-| TTL | The time-to-live of a cloud sandbox, 1 hour by default, under a 24 hour ceiling from creation | [7.1](#s-sbx-cloud-run-move-and-ttl) |
-| Workload | A kit of `kind: workload`: the root filesystem with entrypoint, cmd, env, user, and workdir, exactly one per composition | [4.1](#s-syntax-docker-sandbox-kit-3-and-kit-yaml) |
-| Workspace | The host directory a sandbox mounts at the same absolute path, read-write by default, with extra paths marked `:ro` | [2.1](#s-sbx-run-create-stop-and-rm) |
+| Agent | Una entrada bajo `agents`, con un modelo, una instrucción, toolsets y subagentes opcionales | [5.2](#s-agents-models-and-providers) |
+| Agent file | El archivo YAML o HCL que `docker-agent run` carga, titulado Docker Agent Configuration en el esquema: `agents`, `models`, `providers`, `toolsets` y las reglas entre ellos | [5.2](#s-agents-models-and-providers) |
+| Alloy | Una referencia de modelo de dos modelos con una coma entre ellos, `a,b`, entre los que el runtime alterna en una conversación | [5.2](#s-agents-models-and-providers) |
+| Attestation | Una declaración firmada adjunta a un artifact: la procedencia SLSA de un kit, o la declaración de publicación DSSE de un agente compartido | [4.3](#s-sbx-kit-pack-push-sign-and-verify) y [6.4](#s-share-push-and-share-pull) |
+| Audit record | Una línea JSONL que el daemon escribe por cada decisión bajo el directorio auditkit, rotada por tiempo, conteo y tamaño | [7.2](#s-org-policies-profiles-and-the-audit-log) |
+| Background agent | Un subagente iniciado por `run_background_agent` que corre mientras el padre continúa | [sub_agents, transfer_task y background_agents](#s-sub-agents-transfer-task-and-background-agents) |
+| Binding | Un registro en `credentials.yaml` del mecanismo de credencial y los dominios aprobados para un servicio | [3.5](#s-sbx-secret-set-import-and-set-custom) |
+| Capability | Una petición tipada y versionada que un kit hace del host, `com.docker.sandbox/<name>@N`, respondida como concedida, rechazada o con prompt | [4.2](#s-com-docker-sandbox-capabilities) |
+| Cassette | El archivo que `--record` escribe con las interacciones de la API del modelo de un run, y que `--fake` reproduce | [5.1](#s-docker-agent-run-new-and-doctor) |
+| Clone mode | El modo de workspace `--clone`: el repositorio del host se monta de solo lectura en `/run/sandbox/source` y el agente trabaja sobre un clon privado, cuyos commits regresan por el remote `sandbox-<name>` | [3.2](#s-clone-and-run-sandbox-source) |
+| Cloud sandbox | Una sandbox corrida por `sbx --cloud` en la infraestructura de cómputo de Docker, sin workspace del host, con una forma y un TTL | [7.1](#s-sbx-cloud-run-move-and-ttl) |
+| Delegation | La herramienta `transfer_task`: el padre envía una tarea a un subagente, que corre en una sub-sesión y devuelve un resultado | [sub_agents, transfer_task y background_agents](#s-sub-agents-transfer-task-and-background-agents) |
+| Environment file | `sbxenv.yaml`, que declara el agente, los kits, el workspace, los secretos, los puertos, los servidores MCP y los comandos del host de una sandbox | [4.4](#s-sbxenv-yaml-and-sbx-env-plan) |
+| Environment plan | La lista de todo lo que aplicarlo configuraría un archivo de entorno, impresa por `sbx env plan` y aprobada antes de que `create` o `run` actúen | [4.4](#s-sbxenv-yaml-and-sbx-env-plan) |
+| Eval | Una sesión guardada que `docker-agent eval` reproduce en un contenedor y puntúa | [5.6](#s-session-db-sessions-diff-and-eval) |
+| Flavor | Un parche YAML con nombre bajo `flavors`, aplicado con `--flavor` antes de parsear el archivo | [5.2](#s-agents-models-and-providers) |
+| Forward proxy | El proxy del host por el que pasan las peticiones HTTP y HTTPS de una sandbox. Aplica la política e inyecta credenciales | [3.4](#s-sbx-policy-log-and-the-proxy) |
+| Gateway | El único endpoint MCP que ve una sandbox, servido en el host, por el que se alcanza cada servidor registrado. El gateway del Toolkit y el gateway hospedado son cosas separadas con el mismo nombre | [3.6](#s-sbx-mcp-add-load-and-static-mcp) |
+| Governance profile | Un perfil nombrado de políticas de gobernanza remotas, asignado a una sandbox con `--profile` | [7.2](#s-org-policies-profiles-and-the-audit-log) |
+| `handoff` | La herramienta que inyecta `handoffs:`. Mueve toda la conversación a otro agente en la misma sesión, y el agente anterior sale del bucle | [sub_agents, transfer_task y background_agents](#s-sub-agents-transfer-task-and-background-agents) |
+| Harness | Un CLI de código externo, `claude-code`, `codex`, `pi` u `opencode`, que ejecuta un agente en lugar de un provider de modelo | [5.1](#s-docker-agent-run-new-and-doctor) |
+| Hook | Un comando, builtin, modelo o evaluator que corre en uno de los 33 eventos de ciclo de vida de un agente | [5.5](#s-permissions-safety-and-hooks) |
+| Kit | Una imagen OCI cuyo manifest lleva sus declaraciones en la anotación `vnd.docker.sandbox.kit.descriptor`. Para los comandos `sbx kit`, un artifact v1 o v2 con un `spec.yaml` | [4.1](#s-syntax-docker-sandbox-kit-3-and-kit-yaml) |
+| Kit argument | Un valor para un argumento que declara un kit, dado como `--kit-arg name=value` | [4.1](#s-syntax-docker-sandbox-kit-3-and-kit-yaml) |
+| Kit set | Un descriptor `kind: set` que lista kits y nunca se publica | [4.1](#s-syntax-docker-sandbox-kit-3-and-kit-yaml) |
+| Mixin | Un kit de `kind: mixin`: una superposición sobre el sistema de archivos de una workload, cero o más por composición | [4.1](#s-syntax-docker-sandbox-kit-3-and-kit-yaml) |
+| Model reference | `provider/model`, un nombre de `models`, `auto`, un alloy o una lista `first_available` | [5.2](#s-agents-models-and-providers) |
+| Models gateway | Una dirección fijada con `--models-gateway` por la que se enruta el tráfico de modelo, con un token de Docker | [R.6](#s-ref-providers-and-models) |
+| Permission rule | Un patrón `allow`, `ask` o `deny` sobre un nombre de herramienta y sus argumentos, evaluado deny, luego allow, luego ask | [5.5](#s-permissions-safety-and-hooks) |
+| Policy | Un conjunto de reglas que controla a qué pueden llegar las sandboxes. Las reglas locales aplican a todas las sandboxes o a una | [3.3](#s-sbx-policy-init-allow-deny-and-check-network) |
+| Policy scope | `global`, todas las sandboxes, o `local`, una sandbox nombrada con `--sandbox` | [3.3](#s-sbx-policy-init-allow-deny-and-check-network) |
+| Preset | `allow-all`, `balanced` o `deny-all`, elegido una sola vez con `sbx policy init` | [3.3](#s-sbx-policy-init-allow-deny-and-check-network) |
+| Provider | Una API de modelo que docker-agent conoce por id, como `anthropic` o `dmr`, o una entrada bajo `providers` con su propia URL base | [5.2](#s-agents-models-and-providers) |
+| Proxy type | La columna `PROXY` de `sbx policy log`: `forward`, `forward-bypass`, `transparent`, `network` o `browser-open` | [3.4](#s-sbx-policy-log-and-the-proxy) |
+| Proxy-managed | Una credencial cuyo valor real se queda en el host mientras el proxy intercambia su sentinel en las peticiones salientes. También el valor sentinel literal `proxy-managed` | [3.5](#s-sbx-secret-set-import-and-set-custom) |
+| Rule | Una entrada allow o deny de una política, con un `RULE_ID`, un patrón de recurso y un protocolo | [3.3](#s-sbx-policy-init-allow-deny-and-check-network) |
+| Safety mode | `strict`, `balanced`, `restricted` o `autonomous`: qué hace el runtime con una llamada a herramienta que ninguna regla de permisos emparejó | [5.5](#s-permissions-safety-and-hooks) |
+| Sandbox | Una microVM con su propio kernel y un Docker Engine privado, en la que el agente corre como contenedor. Tiene un nombre, un workspace, una plantilla y un ciclo de vida | [2.1](#s-sbx-run-create-stop-and-rm) |
+| `sandboxd` | El daemon del host que posee toda sandbox local, alcanzado por un socket Unix | [2.4](#s-sandboxd-diagnose-and-reset) |
+| Secret | Un valor que `sbx secret set` guarda en el keychain del host para uno de 13 servicios, un host personalizado o un registry. Nunca entra a la sandbox | [3.5](#s-sbx-secret-set-import-and-set-custom) |
+| Sentinel | El valor placeholder que ve el agente en lugar de un secreto, como `proxy-managed` | [3.5](#s-sbx-secret-set-import-and-set-custom) |
+| Session | El registro de una conversación en `session.db`: cada mensaje, llamada a herramienta, run de subagente y costo | [5.6](#s-session-db-sessions-diff-and-eval) |
+| Shape | Un tamaño de nube facturable, `micro`, `small`, `medium`, `large` o `xl`, de 1 vCPU y 2048 MiB a 16 vCPU y 32768 MiB | [7.1](#s-sbx-cloud-run-move-and-ttl) |
+| Skills store | El directorio compartido de skills `SKILL.md` que sbx linkea en cada sandbox, de solo lectura por defecto | [4.5](#s-sbx-skills-add-and-skills-true) |
+| Static set | Los servidores MCP fijados en la creación con `--static-mcp`, en oposición a servidores adjuntados después con `sbx mcp load` | [3.6](#s-sbx-mcp-add-load-and-static-mcp) |
+| Sub-agent | Un agente listado en `sub_agents` al que el padre delega con `transfer_task` | [sub_agents, transfer_task y background_agents](#s-sub-agents-transfer-task-and-background-agents) |
+| Template | Una imagen de contenedor desde la que arranca una sandbox: la imagen por defecto `docker/sandbox-templates:<agent>`, un snapshot guardado o un tar cargado | [2.3](#s-sbx-template-save-and-load) |
+| Toolset | Una entrada bajo `toolsets` con un `type` de los 27 tipos integrados, que le da al agente un conjunto de herramientas | [5.3](#s-toolsets-and-mcps) |
+| Transparent proxy | El proxy del host que intercepta tráfico TCP distinto de HTTP y HTTPS. Aplica la política e inyecta nada | [3.4](#s-sbx-policy-log-and-the-proxy) |
+| TTL | El time-to-live de una sandbox en la nube, 1 hora por defecto, bajo un techo de 24 horas desde la creación | [7.1](#s-sbx-cloud-run-move-and-ttl) |
+| Workload | Un kit de `kind: workload`: el sistema de archivos raíz con entrypoint, cmd, env, user y workdir, exactamente uno por composición | [4.1](#s-syntax-docker-sandbox-kit-3-and-kit-yaml) |
+| Workspace | El directorio del host que una sandbox monta en el mismo path absoluto, de lectura y escritura por defecto, con paths extra marcados `:ro` | [2.1](#s-sbx-run-create-stop-and-rm) |
 
-## Index of figures
+## Índice de figuras
 
-Each number links to its figure, and the claim is the bold sentence that opens the caption.
+Cada número enlaza a su figura, y la afirmación es la oración en negrita que abre el caption.
 
 ```figure-index
 ```

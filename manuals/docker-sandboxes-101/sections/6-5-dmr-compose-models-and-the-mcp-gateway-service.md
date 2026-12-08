@@ -1,20 +1,20 @@
-# DMR, Compose models, and the docker/mcp-gateway service
+# DMR, Compose models y el servicio docker/mcp-gateway
 
-> A local model is an unauthenticated OpenAI-compatible endpoint on port 12434, Compose binds it to a service as two variables, and four things named gateway stay distinct.
+> Un modelo local es un endpoint compatible con OpenAI sin autenticación en el puerto 12434, Compose lo liga a un servicio como dos variables, y cuatro cosas llamadas gateway siguen siendo distintas.
 
-Every model call in Part 5 and in this part ran with no API key and no cloud account. The model was `ai/qwen3:4b` on Docker Model Runner, on the same Mac as the agent.
+Toda llamada al modelo en la Parte 5 y en esta parte corrió sin API key y sin cuenta de cloud. El modelo era `ai/qwen3:4b` en Docker Model Runner, en el mismo Mac que el agente.
 
-When you finish this section, you can reach the runner from the host, a container, and a sandbox, and give it to a Compose service.
+Al terminar esta sección puedes alcanzar el runner desde el host, desde un contenedor y desde una sandbox, y dárselo a un servicio de Compose.
 
 ## Docker Model Runner on port 12434
 
-**Docker Model Runner (DMR):** the Docker component that pulls models from Docker Hub, an OCI registry, or Hugging Face {{docs-dmr Docker Model Runner}}. It serves them over OpenAI, Anthropic, and Ollama compatible APIs {{docs-dmr DMR REST API}}. Since Desktop 4.71.0, Docker Model Runner is off by default, and you turn it on in Settings {{docs-desktop 4.71.0}}. `docker desktop enable model-runner --tcp <port>` turns on host TCP {{docs-dmr DMR REST API}}, and the capture used port 12434.
+**Docker Model Runner (DMR):** el componente de Docker que baja modelos desde Docker Hub, un registry OCI o Hugging Face {{docs-dmr Docker Model Runner}}. Los sirve por APIs compatibles con OpenAI, Anthropic y Ollama {{docs-dmr DMR REST API}}. Desde Desktop 4.71.0, Docker Model Runner viene desactivado por defecto, y se activa en Settings {{docs-desktop 4.71.0}}. `docker desktop enable model-runner --tcp <port>` activa el TCP del host {{docs-dmr DMR REST API}}, y la captura usó el puerto 12434.
 
 ```listing
-title: the runner as docker model status --json reports it
+title: el runner tal como lo reporta docker model status --json
 source: capture/out/25-model-status.json
 lang: json
-note: The other backends are cut.
+note: Los otros backends se cortan.
 ---
 {
   "running": true,
@@ -29,7 +29,7 @@ note: The other backends are cut.
 }
 ```
 
-The Model Runner API has no authentication {{docs-dmr Docker Model Runner}}. Any client that reaches the port can pull, load, and run models. The base URL depends on where the caller runs, and [figure](#fig-6-5) maps the five that this manual met:
+La API de Model Runner no tiene autenticación {{docs-dmr Docker Model Runner}}. Cualquier cliente que alcance el puerto puede bajar, cargar y correr modelos. La base URL depende de dónde corre quien llama, y [la figura](#fig-6-5) mapea las cinco que encontró este manual:
 
 | Caller | Base URL | Evidence |
 |---|---|---|
@@ -39,27 +39,27 @@ The Model Runner API has no authentication {{docs-dmr Docker Model Runner}}. Any
 | a process on the host, through the Docker socket | `http://localhost/exp/vDD4.40` | [capture](manuals/docker-sandboxes-101/capture/out/25-model-status.json), `endpointHost` |
 | `docker-agent` inside a sandbox, through its proxy | `http://host.docker.internal:12434` | [capture](manuals/docker-sandboxes-101/capture/out/27-inside-run.txt) |
 
-After the base URL come path prefixes and whole endpoints. The OpenAI paths sit under `/engines/v1/`, and `/engines/llama.cpp/v1/` names the engine {{docs-dmr DMR REST API}}. The Anthropic table lists `/anthropic/v1/messages`, while its examples call `/v1/messages` ([conflict C79](#s-ref-sources-and-the-conflicts-register)). No capture tested either path. Ollama clients use `/api/`. The capture also met the `/v1/` root, which `status` reports as `endpoint`.
+Después de la base URL vienen los prefijos de ruta y los endpoints completos. Las rutas de OpenAI viven bajo `/engines/v1/`, y `/engines/llama.cpp/v1/` nombra el engine {{docs-dmr DMR REST API}}. La tabla de Anthropic lista `/anthropic/v1/messages`, mientras sus ejemplos llaman a `/v1/messages` ([conflicto C79](#s-ref-sources-and-the-conflicts-register)). Ninguna captura probó ninguna de las dos rutas. Los clientes de Ollama usan `/api/`. La captura también encontró la raíz `/v1/`, que `status` reporta como `endpoint`.
 
 ```figure
 id: fig-6-5
 kind: structure
-title: five base URLs for one Docker Model Runner
-claim: Five callers reach the same runner through five base URLs, and every path after them is open to any client that reaches the port.
-caption: Read each row left to right, from the caller to the runner. The dashed caller comes from the docs and was not captured. The paths on the right follow any base URL. From capture/out/25-model-status.json, 25-models.json, 26-compose-up.txt, capture/fixtures/agents/files-sandbox.yaml, and research/sources/docs-model-runner.md.
+title: cinco base URLs para un Docker Model Runner
+claim: Cinco callers alcanzan al mismo runner por cinco base URLs, y toda ruta después de ellas queda abierta a cualquier cliente que alcance el puerto.
+caption: Lee cada fila de izquierda a derecha, del caller al runner. El caller discontinuo viene de las docs y no se capturó. Las rutas de la derecha siguen a cualquier base URL. De capture/out/25-model-status.json, 25-models.json, 26-compose-up.txt, capture/fixtures/agents/files-sandbox.yaml y research/sources/docs-model-runner.md.
 ```
 
-The 8B tag `ai/qwen3:latest` failed to pull on the recording Mac, as [docker-agent run, new, and doctor](#s-docker-agent-run-new-and-doctor) explains ([the capture](manuals/docker-sandboxes-101/capture/out/25-model-pull-latest.txt)). With only the 4B tag pulled, `doctor` resolves `auto` to `dmr/docker.io/ai/qwen3:4b` ([the capture](manuals/docker-sandboxes-101/capture/out/25-doctor.txt)). By default, Model Runner unloads an idle model after a few minutes {{docs-agent Docker Model Runner}}, and `provider_opts.keep_alive` changes that time. `provider_opts.context_size` sets the context window through the runner's `_configure` endpoint {{docs-agent Docker Model Runner}}. No capture ran `docker model configure`, so [conflict C77](#s-ref-sources-and-the-conflicts-register) stays open.
+La tag 8B `ai/qwen3:latest` falló al hacer pull en el Mac de la grabación, como explica [docker-agent run, new y doctor](#s-docker-agent-run-new-and-doctor) ([la captura](manuals/docker-sandboxes-101/capture/out/25-model-pull-latest.txt)). Con solo la tag 4B en pull, `doctor` resuelve `auto` a `dmr/docker.io/ai/qwen3:4b` ([la captura](manuals/docker-sandboxes-101/capture/out/25-doctor.txt)). Por defecto, Model Runner descarga un modelo ocioso después de unos minutos {{docs-agent Docker Model Runner}}, y `provider_opts.keep_alive` cambia ese tiempo. `provider_opts.context_size` fija la ventana de contexto por el endpoint `_configure` del runner {{docs-agent Docker Model Runner}}. Ninguna captura corrió `docker model configure`, así que [el conflicto C77](#s-ref-sources-and-the-conflicts-register) queda abierto.
 
-An agent file can also name the runner in a `providers:` block. `fixtures/agents/dmr.yaml` sets `base_url: http://localhost:12434/engines/llama.cpp/v1`, and its run answered `Hello` ([the capture](manuals/docker-sandboxes-101/capture/out/25-run-dmr.txt)). An explicit `base_url` bypasses the `--record` proxy, so that run is live on every capture ([the capture](manuals/docker-sandboxes-101/capture/README.md)).
+Un agent file también puede nombrar al runner en un bloque `providers:`. `fixtures/agents/dmr.yaml` fija `base_url: http://localhost:12434/engines/llama.cpp/v1`, y su run respondió `Hello` ([la captura](manuals/docker-sandboxes-101/capture/out/25-run-dmr.txt)). Un `base_url` explícito se salta el proxy de `--record`, así que ese run va en vivo en cada captura ([la captura](manuals/docker-sandboxes-101/capture/README.md)).
 
 ## Compose models
 
 ```listing
-title: the Compose file of the capture
+title: el archivo Compose de la captura
 source: capture/fixtures/compose/compose.yaml
 lang: yaml
-note: The command of printer is cut.
+note: El comando de printer se corta.
 ---
 name: m101
 
@@ -83,13 +83,13 @@ services:
 …
 ```
 
-**models:** the top-level Compose element that declares a model, which a service binds by name. The short syntax derives `LLM_URL` and `LLM_MODEL` from the name `llm`, and `endpoint_var` and `model_var` choose the names. Compose v2.38 or later is required ([our source record](manuals/docker-sandboxes-101/research/sources/docs-compose-models.md)). `docker compose up` pulled and configured the model before it started a container:
+**models:** el elemento de primer nivel de Compose que declara un modelo, que un servicio liga por nombre. La sintaxis corta deriva `LLM_URL` y `LLM_MODEL` del nombre `llm`, y `endpoint_var` y `model_var` eligen los nombres. Se requiere Compose v2.38 o posterior ([nuestro registro de fuente](manuals/docker-sandboxes-101/research/sources/docs-compose-models.md)). `docker compose up` bajó y configuró el modelo antes de iniciar un contenedor:
 
 ```listing
-title: the model step and what printer saw
+title: el paso del modelo y lo que vio printer
 source: capture/out/26-compose-up.txt
 lang: text
-note: The container steps, the gateway log, and the exit lines are cut.
+note: Los pasos de los contenedores, el log del gateway y las líneas de salida se cortan.
 ---
  llm Pulling
  llm Pulled
@@ -102,36 +102,36 @@ printer-1 | {"object":"list","data":[{"id":"docker.io/ai/qwen3:4b","object":"mod
 printer-1 | wget: server returned error: HTTP/1.1 401 Unauthorized
 ```
 
-Compose injected the `/v1/` root, where the plan, read from the model-runner source, expected `/engines/v1/`. `GET ${LLM_URL}models` answered from inside the container all the same. Compose cannot start sandboxes ([conflict C96](#s-ref-sources-and-the-conflicts-register)), and no capture ran `models:` on the private engine inside a sandbox ([conflict C95](#s-ref-sources-and-the-conflicts-register)).
+Compose inyectó la raíz `/v1/`, donde el plan, leído de la fuente de model-runner, esperaba `/engines/v1/`. Aun así, `GET ${LLM_URL}models` respondió desde dentro del contenedor. Compose no puede iniciar sandboxes ([conflicto C96](#s-ref-sources-and-the-conflicts-register)), y ninguna captura corrió `models:` en el engine privado dentro de una sandbox ([conflicto C95](#s-ref-sources-and-the-conflicts-register)).
 
-## The docker/mcp-gateway service
+## El servicio docker/mcp-gateway
 
-The `mcp-gateway` service runs the open source MCP gateway with the host's Docker API socket, so that it can start MCP servers as containers. In the capture it found no profile and no server, listed 0 tools, and added its own management tools such as `mcp-find` and `mcp-add`. It printed `Gateway URL: http://localhost:8811/mcp` and a bearer token, and the request of `printer` without that token got 401 ([the capture](manuals/docker-sandboxes-101/capture/out/26-compose-up.txt)). [Figure](#fig-6-6) draws the stack.
+El servicio `mcp-gateway` ejecuta el MCP gateway de código abierto con el socket de la API de Docker del host, para poder iniciar servidores MCP como contenedores. En la captura no encontró ningún profile ni ningún servidor, listó 0 herramientas y agregó sus propias herramientas de management como `mcp-find` y `mcp-add`. Imprimió `Gateway URL: http://localhost:8811/mcp` y un bearer token, y la petición de `printer` sin ese token recibió 401 ([la captura](manuals/docker-sandboxes-101/capture/out/26-compose-up.txt)). [La figura](#fig-6-6) dibuja el stack.
 
 ```figure
 id: fig-6-6
 kind: flow
-title: the capture compose.yaml with a model and a gateway
-claim: Compose pulls the model, injects two variables into printer, and runs the gateway with the API socket, which refuses a request without its bearer token.
-caption: Read from the models element at the top left. Solid ink arrows are calls and the dashed rose arrow is the refused request. From capture/fixtures/compose/compose.yaml and capture/out/26-compose-config.txt and 26-compose-up.txt.
+title: el compose.yaml de la captura, con un modelo y un gateway
+claim: Compose baja el modelo, inyecta dos variables en printer y ejecuta el gateway con el socket de la API, que rechaza una petición sin su bearer token.
+caption: Lee desde el elemento models arriba a la izquierda. Las flechas de tinta sólida son llamadas, y la flecha discontinua rosa es la petición rechazada. De capture/fixtures/compose/compose.yaml y capture/out/26-compose-config.txt y 26-compose-up.txt.
 ```
 
-## Four things named gateway
+## Cuatro cosas llamadas gateway
 
-| Name in this manual | What it is | Address in the captures |
+| Nombre en este manual | Qué es | Dirección en las capturas |
 |---|---|---|
-| models gateway | the address set by `--models-gateway` or `DOCKER_AGENT_MODELS_GATEWAY`, which sends all provider traffic through one models gateway URL {{docs-agent A2A Protocol}} | `http://localhost:12434/engines`, which `--record` with `dmr` needs ([the capture](manuals/docker-sandboxes-101/capture/README.md)) |
-| sbx MCP gateway | one host-side gateway per sandbox, set up by `sbx mcp`, separate from the MCP Toolkit {{docs-sbx MCP gateway}} | `http://mcp-gateway.docker.internal/mcp` inside the VM |
-| MCP gateway service | `docker mcp gateway run` or the `docker/mcp-gateway` image, mcp v0.44.1 on the recording host | `http://localhost:8811/mcp` inside the service |
-| hosted MCP gateway | the gateway of Docker AI Governance, "an invite-only feature" {{docs-mcp MCP Gateway}} | not captured |
+| models gateway | la dirección que fija `--models-gateway` o `DOCKER_AGENT_MODELS_GATEWAY`, que envía todo el tráfico de providers por una sola URL de models gateway {{docs-agent A2A Protocol}} | `http://localhost:12434/engines`, que `--record` con `dmr` necesita ([la captura](manuals/docker-sandboxes-101/capture/README.md)) |
+| sbx MCP gateway | un gateway del lado del host por sandbox, que arma `sbx mcp`, aparte del MCP Toolkit {{docs-sbx MCP gateway}} | `http://mcp-gateway.docker.internal/mcp` dentro de la VM |
+| servicio MCP gateway | `docker mcp gateway run` o la imagen `docker/mcp-gateway`, mcp v0.44.1 en el host de la grabación | `http://localhost:8811/mcp` dentro del servicio |
+| MCP gateway hospedado | el gateway de Docker AI Governance, "an invite-only feature" {{docs-mcp MCP Gateway}} | sin capturar |
 
-The Toolkit gateway runs each MCP server in its own container. Each MCP tool container has a limit of 2 GB {{docs-mcp MCP Toolkit}}, and each one gets 1 CPU. A docker-agent toolset with `ref: docker:<name>` takes that route, and runs the MCP server as a Docker container behind the MCP Gateway {{docs-agent MCP Tool}}. The sbx MCP gateway is [sbx mcp add, sbx mcp load, and --static-mcp](#s-sbx-mcp-add-load-and-static-mcp), and [the MCP gateways lesson](phases/13-tools-and-protocols/17-mcp-gateways-and-registries) covers the pattern.
+El gateway del Toolkit ejecuta cada servidor MCP en su propio contenedor. Cada contenedor de herramienta MCP tiene un límite de 2 GB {{docs-mcp MCP Toolkit}}, y cada uno recibe 1 CPU. Un toolset de docker-agent con `ref: docker:<name>` toma esa ruta, y ejecuta el servidor MCP como un contenedor Docker detrás del MCP Gateway {{docs-agent MCP Tool}}. El sbx MCP gateway es [sbx mcp add, sbx mcp load y --static-mcp](#s-sbx-mcp-add-load-and-static-mcp), y [la lección de los MCP gateways](phases/13-tools-and-protocols/17-mcp-gateways-and-registries) cubre el patrón.
 
 ```takeaways
-- Enable host TCP for Docker Model Runner before an agent on the host calls `dmr`.
-- Keep port 12434 off networks you do not trust, because the runner checks no credentials.
-- Read `LLM_URL` inside the service, never a path you typed by hand.
-- Say which gateway you mean: models, sbx MCP, MCP service, or hosted.
+- Activa el TCP del host para Docker Model Runner antes de que un agente en el host llame a `dmr`.
+- Mantén el puerto 12434 fuera de redes en las que no confíes, porque el runner no comprueba credenciales.
+- Lee `LLM_URL` dentro del servicio, nunca una ruta que escribiste a mano.
+- Di a qué gateway te refieres: models, sbx MCP, servicio MCP o hospedado.
 ```
 
 Sources: docs-dmr Docker Model Runner, DMR REST API, Get started (research/sources/docs-model-runner.md); docs-desktop 4.71.0 (research/sources/docs-desktop-release-notes.md); docs-agent Docker Model Runner, A2A Protocol, MCP Tool (research/sources/docs-docker-agent.md); docs-mcp MCP Gateway, MCP Toolkit (research/sources/docs-mcp.md); docs-sbx MCP gateway (research/sources/docs-sandboxes.md); research/sources/docs-compose-models.md; research/sources/mcp-gateway-README.md; research/conflicts-register.md rows C77, C79, C82, C84, C88, C91, C94, C95, C96; research/plan.md, Part 6; capture/README.md; capture/fixtures/agents/dmr.yaml, files-sandbox.yaml; capture/fixtures/compose/compose.yaml; capture/out/25-model-status.json, 25-models.json, 25-model-ls.txt, 25-model-pull-latest.txt, 25-doctor.txt, 25-run-dmr.txt, 26-compose-config.txt, 26-compose-up.txt, 26-compose-down.txt, 27-inside-run.txt, 11-static-inside.txt

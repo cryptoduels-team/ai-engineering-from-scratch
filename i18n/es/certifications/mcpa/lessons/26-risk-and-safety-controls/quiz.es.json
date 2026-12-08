@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un gateway pide a una persona que confirme cada llamada a una tool destructiva y lo trata como su diseño de seguridad completo. ¿Qué riesgo sobrevive a este diseño sin cambios?",
+      "options": [
+        "Una llamada a una tool que exceda su timeout declarado y vuelva después de cerrar la conexión",
+        "Una respuesta que llegue en más de un bloque de content en vez de exactamente uno",
+        "Un diálogo de confirmación que se renderiza demasiado lento para que la persona pueda leerlo",
+        "Una descripción de tool que ya incrusta una instrucción que el modelo sigue antes de cualquier confirmación"
+      ],
+      "correct": 3,
+      "explanation": "La confirmación solo acota la llamada destructiva en sí; una descripción envenenada ya pudo haber dirigido qué llamada eligió el modelo o cómo rellenó los argumentos, así que las descripciones y los resultados deben tratarse como no confiables antes del paso de confirmación."
+    },
+    {
+      "stage": "check",
+      "question": "Una tool previamente aprobada conserva su nombre y su descripción fijada por hash, pero una respuesta de descubrimiento nueva muestra un inputSchema distinto para la misma tool. ¿Qué debe hacer un gateway que fija descriptores completos?",
+      "options": [
+        "Poner la tool en cuarentena como un rug pull y retenerla para revisión antes de permitir llamadas de nuevo",
+        "Aceptar el cambio automáticamente, porque tanto el nombre como la descripción de la tool se mantuvieron iguales",
+        "Ignorar el campo del schema por completo, porque solo el texto de la descripción puede llevar una instrucción inyectada",
+        "Confiar en el schema nuevo porque sus anotaciones ya marcan la tool como de solo lectura"
+      ],
+      "correct": 0,
+      "explanation": "Hashear solo el texto de la descripción pasa por alto un cambio de schema o anotación, así que un pin de descriptor completo detecta esta deriva y la respuesta correcta es poner la tool en cuarentena como un rug pull hasta que alguien re-aprobe el descriptor nuevo y su hash."
+    },
+    {
+      "stage": "check",
+      "question": "Un handler de tool necesita llamar a una API de facturación upstream no relacionada para la petición actual, y tiene el bearer token que el cliente usó para autenticarse contra el servidor MCP en sí. ¿Qué debe hacer el handler?",
+      "options": [
+        "Reenviar ese mismo bearer token a la API upstream, porque ya prueba que la persona se autenticó",
+        "Usar una credencial emitida por separado y acotada a ese upstream, en vez de reenviar el token MCP entrante",
+        "Cachear el token entrante y reutilizarlo en todas las llamadas futuras a upstream de la sesión",
+        "Quitar la firma del token y reenviar upstream solo las claims restantes"
+      ],
+      "correct": 1,
+      "explanation": "El token passthrough, reenviar un token acotado al servidor MCP a una API upstream no relacionada, está expresamente prohibido; un handler conforme valida el token entrante para sus propios fines y usa una credencial distinta y acotada al upstream para la llamada saliente."
+    },
+    {
+      "stage": "check",
+      "question": "El inputSchema de una tool contiene una propiedad cuyo $ref apunta a https://partner.example/schema.json. Bajo 2026-07-28, ¿cuál es el tratamiento correcto?",
+      "options": [
+        "Reemplazar el $ref por un objeto de schema vacío para que la validación pase siempre en silencio",
+        "Fetchar y cachear el schema una vez, y luego confiar en él para toda validación posterior",
+        "Nunca desreferenciar por defecto una referencia de red; tratarla como un fetch opt-in con allowlist",
+        "Resolver la referencia automáticamente, porque JSON Schema 2020-12 exige que todo $ref se resuelva"
+      ],
+      "correct": 2,
+      "explanation": "Un validador nunca debe desreferenciar automáticamente un $ref de red por defecto; fetchearlo, si alguna vez es necesario, debe ser un opt-in explícito tras una allowlist del host, un bloqueo de direcciones privadas y un timeout, la defensa contra SSRF que impone el control de registro de esta lección."
+    },
+    {
+      "stage": "post",
+      "question": "Un servidor quiere rechazar una llamada a una tool porque se disparó un límite de tasa por tool, de forma que el modelo pueda leerlo y reaccionar. ¿Qué respuesta es la correcta para 2026-07-28?",
+      "options": [
+        "Un error JSON-RPC usando el código -32042, reservado a la elicitation de la revisión anterior",
+        "Un resultado normal con una lista content vacía y sin campo isError",
+        "Un error JSON-RPC usando el código -32001, un código personalizado del rango heredado",
+        "Un resultado normal con isError en true y una explicación en su content"
+      ],
+      "correct": 3,
+      "explanation": "Un rechazo de política que el modelo debe ver y posiblemente compensar, como un límite de tasa disparado o una tool retenida tras un rug pull, pertenece a un resultado isError de ejecución de tool; -32001 cae en el bloque -32000 a -32019 heredado que las nuevas implementaciones no deben usar, y -32042 se retiró con el diseño de elicitation de la revisión anterior."
+    },
+    {
+      "stage": "post",
+      "question": "Dos servidores MCP escritos de forma independiente, tras el mismo gateway, exponen ambos una tool literalmente llamada search, y ninguno de los dos sabe que el otro existe. ¿Qué debe hacer el gateway antes de exponer alguna de las dos tools al modelo?",
+      "options": [
+        "Prefijar cada tool con un identificador de servidor estable para que los dos nombres nunca choquen",
+        "Descartar ambas tools en silencio hasta que uno de los dos servidores renombre la suya",
+        "Fusionar ambas tools en una única entrada y elegir los argumentos de la llamada que tenga éxito",
+        "Exponer el search del servidor que respondió a la llamada discover más reciente"
+      ],
+      "correct": 0,
+      "explanation": "Los nombres de servidor no están garantizados como únicos, así que un agregador que deja que dos tools idénticas en nombre lleguen al modelo arriesga tool shadowing, donde el enrutado elige en silencio la tool de un servidor para una llamada destinada al otro; la solución estándar es un prefijo estable y cualificado por servidor en cada nombre agregado."
+    }
+  ]
+}

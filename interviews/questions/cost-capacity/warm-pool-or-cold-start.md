@@ -16,47 +16,47 @@ related: [cost-capacity/batch-lane-triage]
 updated: 2026-11-03
 ---
 
-Your serverless endpoint scales to zero overnight. The first request in the morning waits minutes while a 70B model loads, and the product wants the first token within two seconds. One engineer wants a replica that never sleeps. Another calls that a GPU burning money all night. Settle it.
+Tu endpoint serverless escala a cero durante la noche. La primera request de la mañana espera minutos mientras carga un modelo 70B, y el producto quiere el primer token dentro de dos segundos. Un engineer quiere una réplica que nunca duerma. Otro la llama una GPU quemando dinero toda la noche. Zúzlenlo.
 
-## Short answer
+## Respuesta corta
 
-Both are right, and the decision is arithmetic per path. A warm replica costs one GPU hour every hour whether anyone calls or not, and it removes a cold start of several minutes for a large model. An interactive path with a tight first-token target on a large model needs the warm replica, while a small model with a cold start of seconds, or a background path that tolerates minutes, scales to zero. Then shrink the cold start itself, so that fewer paths need a warm replica at all.
+Los dos tienen razón, y la decisión es aritmética por ruta. Una réplica cálida cuesta una hora GPU cada hora haya quien llame o no, y elimina un cold start de varios minutos para un modelo grande. Una ruta interactiva con un objetivo de primer token estrecho sobre un modelo grande necesita la réplica cálida, mientras que un modelo pequeño con un cold start de segundos, o una ruta de fondo que tolera minutos, escala a cero. Luego achica el cold start mismo, para que menos rutas necesiten una réplica cálida en absoluto.
 
-## Full answer
+## Respuesta completa
 
-### What a cold start is made of
+### De qué está hecho un cold start
 
-The lesson's anatomy for a 70B model on a fresh node: node provision 45 to 60 seconds, image pull 120 to 300 seconds, weights into GPU memory 45 to 120 seconds, engine init 10 to 30 seconds. The sum is 220 to 510 seconds, which is 3 to 8 minutes before one token. The vLLM manual measured one part of that on its own machine: 330 seconds to load 57 GiB of weights.
+La anatomía de la lección para un modelo 70B en un nodo nuevo: provisión del nodo 45 a 60 segundos, pull de la imagen 120 a 300 segundos, pesos a la memoria GPU 45 a 120 segundos, init del motor 10 a 30 segundos. La suma es 220 a 510 segundos, que son 3 a 8 minutos antes de un token. El manual de vLLM midió una parte de eso en su propia máquina: 330 segundos para cargar 57 GiB de pesos.
 
-### The warm-pool arithmetic
+### La aritmética del warm pool
 
-The lesson calls the arithmetic brutal on small models and kind on large ones. You pay 0.85 to 1.50 dollars an hour to avoid a 30 second start on a small model, and about 4 dollars an hour to avoid a 5 minute start on a large one. Five products with one warm replica each are 3,600 GPU-hours a month, called or not. The lesson's threshold: a warm pool becomes mandatory when the first-token target at P99 is under 60 seconds on a model of 70B or more.
+La lección llama a la aritmética brutal en modelos pequeños y amable en los grandes. Pagas 0.85 a 1.50 dólares la hora para evitar un arranque de 30 segundos en un modelo pequeño, y unos 4 dólares la hora para evitar un arranque de 5 minutos en uno grande. Cinco productos con una réplica cálida cada uno son 3,600 horas GPU al mes, llamen o no. El umbral de la lección: un warm pool se vuelve obligatorio cuando el objetivo de primer token en P99 está bajo 60 segundos en un modelo de 70B o más.
 
-### Tier the paths
+### Tier las rutas
 
-| Path | Policy |
+| Ruta | Política |
 |---|---|
-| live chat, voice agent | one or two warm replicas |
-| nightly classification, batch | scale to zero, a cold start of minutes is fine |
-| premium tenant | dedicated warm capacity |
+| chat en vivo, voice agent | una o dos réplicas cálidas |
+| clasificación nocturna, batch | escala a cero, un cold start de minutos está bien |
+| tenant premium | capacidad dedicada cálida |
 
-### Shrink the cold start
+### Achica el cold start
 
-Five layers, each removing a phase: a pre-seeded node image removes the image pull, model streaming halves the weight load, a GPU memory snapshot restores the loaded state in a fraction of the time, warm pools hide the rest, and tiered loading keeps weights in host memory. The lesson's table takes a 328 second cold start to about 15 seconds with the layers stacked, a reduction of 22 times. The vLLM manual adds the operational half: keep the weights on local disk, keep the compile cache on a persistent volume, and measure a cold and a warm start for every new image.
+Cinco capas, cada una quitando una fase: una imagen de nodo pre-sembrada quita el pull de la imagen, el model streaming reduce a la mitad la carga de pesos, un snapshot de memoria GPU restaura el estado cargado en una fracción del tiempo, los warm pools esconden el resto, y la carga escalonada mantiene los pesos en memoria del host. La tabla de la lección lleva un cold start de 328 segundos a unos 15 segundos con las capas apiladas, una reducción de 22 veces. El manual de vLLM agrega la mitad operacional: mantén los pesos en disco local, mantén el compile cache en un volumen persistente, y mide un arranque frío y uno caliente por cada imagen nueva.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Which paths get a warm replica first? Expected: the interactive ones with a tight first-token target on a large model, such as live chat or a voice agent.
-- **Level 2:** Whose cold start is cheaper to hide, a small model's or a large one's? Expected: in proportion, the large one's. For a small model you pay a full GPU hour to avoid seconds, and for a large one the same hour avoids minutes.
-- **Level 3:** Name two mitigations that remove whole phases of the cold start. Expected: a pre-seeded node image removes the image pull, and a GPU memory snapshot removes most of the weight load and the init.
-- **Level 3:** What is the break-even request rate for a warm replica? Expected: the rate above which the cost of cold starts, in requests that miss the target, exceeds the hourly price of the idle GPU. The lesson's simulator computes it.
+- **Nivel 2:** ¿Qué rutas reciben una réplica cálida primero? Expected: las interactivas con un objetivo de primer token estrecho sobre un modelo grande, como chat en vivo o un voice agent.
+- **Nivel 2:** ¿De quién es más barato esconder el cold start, el de un modelo pequeño o el de uno grande? Expected: en proporción, el del grande. Para un modelo pequeño pagas una hora GPU completa para evitar segundos, y para uno grande la misma hora evita minutos.
+- **Nivel 3:** Nombra dos mitigaciones que quiten fases enteras del cold start. Expected: una imagen de nodo pre-sembrada quita el pull de la imagen, y un snapshot de memoria GPU quita la mayor parte de la carga de pesos y del init.
+- **Nivel 3:** ¿Cuál es la tasa de requests de break-even para una réplica cálida? Expected: la tasa por encima de la cual el costo de los cold starts, en requests que pierden el objetivo, excede el precio horario de la GPU ociosa. El simulador de la lección lo calcula.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Keep one warm replica everywhere, it is the simple answer." It is one GPU hour every hour per product. Five products idle all night cost thousands of GPU hours a month.
-- "Scale to zero everywhere and let the first user wait." A first-token wait of minutes on an interactive path is an outage, not a wait.
-- "A bigger GPU loads faster." The load is bound by the storage and the copy path. The fix is where the weights live and whether a snapshot exists.
+- "Mantén una réplica cálida en todas partes, es la respuesta simple." Es una hora GPU cada hora por producto. Cinco productos ociosos toda la noche cuestan miles de horas GPU al mes.
+- "Escala a cero en todas partes y deja que el primer usuario espere." Una espera de primer token de minutos en una ruta interactiva es una caída, no una espera.
+- "Una GPU más grande carga más rápido." La carga está limitada por el almacenamiento y el camino de copia. La corrección es dónde viven los pesos y si existe un snapshot.
 
-## Taught in
+## Enseñado en
 
-The [cold start lesson](../../../phases/17-infrastructure-and-production/10-cold-start-mitigation/) gives the cost of a warm replica and the five mitigation layers, and the [production section of vLLM 101](../../../manuals/vllm-101/sections/7-2-run-vllm-in-production.md) measures the weight load and keeps the compile cache.
+La [lección de cold start](../../../phases/17-infrastructure-and-production/10-cold-start-mitigation/) da el costo de una réplica cálida y las cinco capas de mitigación, y la [sección de producción de vLLM 101](../../../manuals/vllm-101/sections/7-2-run-vllm-in-production.md) mide la carga de pesos y conserva el compile cache.

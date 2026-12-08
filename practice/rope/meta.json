@@ -1,15 +1,25 @@
 {
   "id": "rope",
-  "title": "Rotary position embedding",
+  "title": "Embedding posicional rotatorio",
   "kind": "implement",
-  "summary": "Rotate adjacent coordinate pairs of queries and keys by position times base^(-2i/d), so attention scores depend only on the position gap.",
+  "summary": "Rota los pares de coordenadas adyacentes de queries y keys por posición veces base^(-2i/d), de modo que las puntuaciones de atención dependan solo del hueco de posición.",
   "difficulty": "medium",
-  "tags": ["positional-encoding", "rope", "transformers", "attention"],
+  "tags": [
+    "positional-encoding",
+    "rope",
+    "transformers",
+    "attention"
+  ],
   "lesson": "phases/07-transformers-deep-dive/04-positional-encoding",
   "cheatsheet": "positional-encoding",
   "minutes": 25,
-  "entry": ["rope_frequencies", "apply_rope"],
-  "collections": ["transformers-from-scratch"],
+  "entry": [
+    "rope_frequencies",
+    "apply_rope"
+  ],
+  "collections": [
+    "transformers-from-scratch"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "exponent_i_over_d": "Uses the exponent i / d in place of 2i / d, so the frequencies fall too slowly.",

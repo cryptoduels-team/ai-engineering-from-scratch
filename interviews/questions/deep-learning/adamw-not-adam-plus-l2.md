@@ -16,53 +16,53 @@ related: [deep-learning/adam-bias-correction-first-steps, deep-learning/train-mo
 updated: 2026-11-03
 ---
 
-You want weight decay on a transformer trained with Adam. One engineer adds an L2 penalty on the weights to the loss. Another uses an AdamW optimizer with a weight decay argument. They say the two are the same thing. Are they, and which do you choose?
+Quieres weight decay en un transformer entrenado con Adam. Un engineer agrega una penalización L2 sobre los pesos a la loss. Otro usa un optimizador AdamW con un argumento de weight decay. Ellos dicen que las dos son lo mismo. ¿Lo son, y cuál eliges?
 
-## Short answer
+## Respuesta corta
 
-They are the same only under plain SGD. In Adam, a penalty inside the loss becomes part of the gradient and is divided by the running gradient size like every other term, so weights with large gradient variance get less decay and weights with small variance get more. AdamW subtracts lr times lambda times w after the adaptive update, so every weight shrinks by the same fraction. Choose AdamW; the lesson makes it the default for transformers for this reason.
+Son lo mismo solo bajo SGD simple. En Adam, una penalización dentro de la loss se vuelve parte del gradiente y se divide por el tamaño corrido del gradiente como cualquier otro término, así que los pesos con gran varianza de gradiente reciben menos decaimiento y los pesos con varianza pequeña reciben más. AdamW resta lr por lambda por w después del update adaptativo, así que cada peso se encoge en la misma fracción. Elige AdamW; la lección lo toma por defecto para transformers por esta razón.
 
-## Full answer
+## Respuesta completa
 
-### Where they agree
+### Dónde coinciden
 
-The L2 term lambda over 2 times the sum of w squared has gradient lambda w. Under SGD the update subtracts lr times lambda w from each weight, which is weight decay by definition. Both names describe one operation.
+El término L2 lambda sobre 2 por la suma de w al cuadrado tiene gradiente lambda w. Bajo SGD el update resta lr por lambda w de cada peso, que es weight decay por definición. Ambos nombres describen una operación.
 
-### Where Adam breaks the equivalence
+### Dónde Adam rompe la equivalencia
 
-Adam does not apply the gradient. It averages it into the first moment, squares it into the second, and divides by the root of the second moment. A penalty that rides along in the gradient is rescaled per parameter by that division. A weight with noisy, large gradients has a large second moment and receives a small share of the decay. A weight with quiet gradients receives a large share. The regularization is uneven, and the lesson reports that it converges to worse solutions than the decoupled form on almost every task.
+Adam no aplica el gradiente. Lo promedia en el primer momento, lo eleva al cuadrado en el segundo, y divide por la raíz del segundo momento. Una penalización que viaja dentro del gradiente se reescala por parámetro con esa división. Un peso con gradientes grandes y ruidosos tiene un segundo momento grande y recibe una porción pequeña del decaimiento. Un peso con gradientes tranquilos recibe una porción grande. La regularización es desigual, y la lección reporta que converge a soluciones peores que la forma desacoplada en casi toda tarea.
 
-### What AdamW does instead
+### Qué hace AdamW en vez de eso
 
 ```text
 w = w - lr * m_hat / (sqrt(v_hat) + eps) - lr * lambda * w
 ```
 
-The decay term sits outside the adaptive factor. Every weight loses the same fraction lr times lambda at each step. In the lesson's from-scratch class this is one extra line after the Adam update: subtract lr times weight decay times the parameter.
+El término de decaimiento se sienta fuera del factor adaptativo. Cada peso pierde la misma fracción lr por lambda en cada paso. En la clase desde cero de la lección esto es una línea extra después del update de Adam: resta lr por weight decay por el parámetro.
 
-### Values the lessons give
+### Valores que dan las lecciones
 
-- 0.01 for AdamW on transformers; the fine-tuning default is also 0.01.
-- 1e-4 for SGD on CNNs, where the two forms coincide.
-- Up to 0.1 for a model that overfits heavily.
+- 0.01 para AdamW en transformers; el valor por defecto de fine-tuning también es 0.01.
+- 1e-4 para SGD en CNNs, donde las dos formas coinciden.
+- Hasta 0.1 para un modelo que hace overfit pesado.
 
-### A test that shows the difference
+### Un test que muestra la diferencia
 
-The lesson's exercise: initialize weights with large magnitudes, train Adam with L2 and AdamW with the same decay, and plot the weight norm over training. AdamW shrinks it faster and more evenly.
+El ejercicio de la lección: inicializa pesos con magnitudes grandes, entrena Adam con L2 y AdamW con el mismo decaimiento, y grafiquea la norma de los pesos a lo largo del entrenamiento. AdamW la encoge más rápido y más parejo.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why is the decay uniform in AdamW? Expected: it is applied to the weights directly, outside the adaptive division, so the fraction removed per step is lr times lambda for every weight.
-- **Level 3:** Where exactly does the penalty go wrong inside Adam? Expected: it enters the gradient, so it is averaged into the first moment and squared into the second, and the division by the root of the second moment rescales it per parameter.
-- **Level 3:** What decay values does the lesson give? Expected: 0.01 for AdamW on transformers, 1e-4 for SGD on CNNs, up to 0.1 for a heavily overfit model.
-- **Level 4:** What experiment shows the difference in a few lines? Expected: start from weights of large magnitude, train both with the same decay, and plot the weight norm; AdamW shrinks it faster and more evenly.
+- **Nivel 2:** ¿Por qué el decaimiento es uniforme en AdamW? Expected: se aplica a los pesos directamente, fuera de la división adaptativa, así que la fracción removida por paso es lr por lambda para cada peso.
+- **Nivel 3:** ¿Dónde exactamente se va de malo la penalización dentro de Adam? Expected: entra al gradiente, así que se promedia en el primer momento y se eleva al cuadrado en el segundo, y la división por la raíz del segundo momento lo reescala por parámetro.
+- **Nivel 3:** ¿Qué valores de decaimiento da la lección? Expected: 0.01 para AdamW en transformers, 1e-4 para SGD en CNNs, hasta 0.1 para un modelo con overfit pesado.
+- **Nivel 4:** ¿Qué experimento muestra la diferencia en unas cuantas líneas? Expected: parte de pesos de magnitud grande, entrena ambos con el mismo decaimiento, y grafiquea la norma de los pesos; AdamW la encoge más rápido y más parejo.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Weight decay and L2 are the same by definition." They coincide under SGD; under an adaptive optimizer the penalty is rescaled per parameter.
-- "Use Adam with L2 and a bigger lambda to compensate." A bigger lambda does not fix the unevenness; some weights still receive almost no decay.
-- "Adam adapts, so it does not need weight decay." Adaptation sets step sizes; it does not shrink weights. Overfit transformers still need decay.
+- "Weight decay y L2 son lo mismo por definición." Coinciden bajo SGD; bajo un optimizador adaptativo la penalización se reescala por parámetro.
+- "Usa Adam con L2 y un lambda más grande para compensar." Un lambda más grande no arregla la desigualdad; algunos pesos aún reciben casi nada de decaimiento.
+- "Adam se adapta, así que no necesita weight decay." La adaptación fija tamaños de paso; no encoge pesos. Los transformers con overfit aún necesitan decaimiento.
 
-## Taught in
+## Enseñado en
 
-The [optimizers lesson](../../../phases/03-deep-learning-core/06-optimizers/) builds Adam and AdamW and explains the decoupling, and the [regularization lesson](../../../phases/03-deep-learning-core/07-regularization/) gives the decay values.
+La [lección de optimizers](../../../phases/03-deep-learning-core/06-optimizers/) construye Adam y AdamW y explica el desacoplamiento, y la [lección de regularización](../../../phases/03-deep-learning-core/07-regularization/) da los valores de decaimiento.

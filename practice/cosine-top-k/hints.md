@@ -1,15 +1,15 @@
 ## Hint 1
 
-Use `np.linalg.norm(X, axis=1, keepdims=True)` to get one norm for each row, with shape `(n, 1)`.
+Usa `np.linalg.norm(X, axis=1, keepdims=True)` para obtener una norma por fila, con forma `(n, 1)`.
 
 ## Hint 2
 
-A zero norm gives a division by zero. Replace each zero norm with 1 before you divide. A zero row divided by 1 stays a zero row, so its scores are 0.
+Una norma cero da una división por cero. Reemplaza cada norma cero por 1 antes de dividir. Una fila de ceros dividida por 1 sigue siendo una fila de ceros, así que sus scores son 0.
 
 ## Hint 3
 
-After you normalize both matrices, one matrix product gives all the scores. The shape of the result is `(n_queries, n_docs)`.
+Después de normalizar ambas matrices, un solo producto matricial da todos los scores. La forma del resultado es `(n_queries, n_docs)`.
 
 ## Hint 4
 
-Sort the negated scores with `np.argsort(..., axis=1, kind="stable")`. A stable sort keeps equal scores in index order, so the lower index comes first. Then keep the first `k` columns.
+Ordena los scores negados con `np.argsort(..., axis=1, kind="stable")`. Un sort estable mantiene los scores empatados en orden de índice, así que el índice menor viene primero. Luego conserva las primeras `k` columnas.

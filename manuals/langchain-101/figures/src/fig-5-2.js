@@ -28,10 +28,10 @@ const restart = (turns[1][turns[1].length - 1].step + turns[2][0].step) / 2;
 
 module.exports = figure('fig-5-2', {
   height: 300,
-  title: 'Three turns of one thread in the SQLite file',
-  desc: `${rows.length} rows of the checkpoints table of SqliteSaver for the thread ${rows[0].thread}, on one step axis from ${rows[0].step} to ${rows[rows.length - 1].step}. ${turns.map((turn, i) => `Turn ${i + 1}, "${humans[i]}", has an input checkpoint at step ${turn[0].step} and loop checkpoints at steps ${turn.slice(1).map(r => r.step).join(', ')}, and leaves ${counts[i]} messages in the state`).join('. ')}. Between turn 2 and turn 3 the connection was closed and a new process opened the same file. The file holds ${table('checkpoints')} checkpoint rows and ${table('writes')} rows of pending writes.`,
+  title: 'Tres turnos de un thread en el archivo SQLite',
+  desc: `${rows.length} filas de la tabla de checkpoints de SqliteSaver para el thread ${rows[0].thread}, en un eje de steps desde ${rows[0].step} hasta ${rows[rows.length - 1].step}. ${turns.map((turn, i) => `Turno ${i + 1}, "${humans[i]}", tiene un checkpoint de entrada en el step ${turn[0].step} y checkpoints del loop en los steps ${turn.slice(1).map(r => r.step).join(', ')}, y deja ${counts[i]} mensajes en el state`).join('. ')}. Entre el turno 2 y el turno 3 se cerró la conexión y un proceso nuevo abrió el mismo archivo. El archivo guarda ${table('checkpoints')} filas de checkpoint y ${table('writes')} filas de writes pendientes.`,
 }, f => {
-  f.kicker(20, 18, `thread ${rows[0].thread}, one row per checkpoint`);
+  f.kicker(20, 18, `thread ${rows[0].thread}, una fila por checkpoint`);
   turns.forEach((turn, i) => {
     const x1 = px(turn[0].step) - 19;
     const x2 = px(turn[turn.length - 1].step) + 19;
@@ -39,7 +39,7 @@ module.exports = figure('fig-5-2', {
     f.rule(x1, 62, x2, 62, { hue: 'violet' });
     f.rule(x1, 58, x1, 66, { hue: 'violet' });
     f.rule(x2, 58, x2, 66, { hue: 'violet' });
-    f.text(x1 + 6, 38, `turn ${i + 1}`, { size: 11, hue: 'violet', weight: 700 });
+    f.text(x1 + 6, 38, `turno ${i + 1}`, { size: 11, hue: 'violet', weight: 700 });
     f.text(x1 + 6, 52, humans[i], { size: 11, serif: true, hue: 'violet' });
     turn.forEach(row => {
       const hue = row.source === 'input' ? 'amber' : 'teal';
@@ -47,8 +47,8 @@ module.exports = figure('fig-5-2', {
       f.text(px(row.step), 104, row.source, { size: 11, anchor: 'middle', hue });
       f.rule(px(row.step), 116, px(row.step), 150, { hue: 'ink-mute', opacity: 0.5 });
     });
-    f.text((x1 + x2) / 2, 210, `${counts[i]} messages`, { size: 11, anchor: 'middle', hue: 'teal', weight: 700 });
-    f.text((x1 + x2) / 2, 224, 'in the state after', { size: 11, serif: true, anchor: 'middle', hue: 'ink-soft' });
+    f.text((x1 + x2) / 2, 210, `${counts[i]} mensajes`, { size: 11, anchor: 'middle', hue: 'teal', weight: 700 });
+    f.text((x1 + x2) / 2, 224, 'en el state después', { size: 11, serif: true, anchor: 'middle', hue: 'ink-soft' });
   });
   f.beat(0);
   f.rule(px(rows[0].step) - 20, 150, px(rows[rows.length - 1].step) + 20, 150, { hue: 'ink' });
@@ -58,15 +58,15 @@ module.exports = figure('fig-5-2', {
   }
   f.text(px(rows[0].step) - 20, 188, 'metadata.step', { size: 11, serif: true, hue: 'ink-soft' });
   f.rule(px(restart), 66, px(restart), 236, { hue: 'grey', dash: 'dashed' });
-  f.text(px(restart) + 6, 252, 'connection closed, a new', { size: 11, serif: true, hue: 'grey' });
-  f.text(px(restart) + 6, 266, 'process opens the same file', { size: 11, serif: true, hue: 'grey' });
+  f.text(px(restart) + 6, 252, 'conexión cerrada, un', { size: 11, serif: true, hue: 'grey' });
+  f.text(px(restart) + 6, 266, 'proceso nuevo abre el archivo', { size: 11, serif: true, hue: 'grey' });
 
   const db = flat.cylinder(f, 584, 74, 'teal', { w: 48, h: 60 });
   f.text(584, db.y + db.h + 18, 'checkpoints.db', { size: 11, weight: 700, anchor: 'middle', hue: 'teal' });
   f.text(584, db.y + db.h + 34, `checkpoints ${table('checkpoints')}`, { size: 11, anchor: 'middle', hue: 'ink-soft' });
   f.text(584, db.y + db.h + 50, `writes ${table('writes')}`, { size: 11, anchor: 'middle', hue: 'ink-soft' });
 
-  const legend = [['amber', 'input', 'the new message is in'], ['teal', 'loop', 'saved after a step']];
+  const legend = [['amber', 'input', 'el mensaje nuevo entra'], ['teal', 'loop', 'guardado después de un step']];
   legend.forEach(([hue, mark, name], i) => {
     const y = 252 + i * 20;
     f.rect(20, y - 12, 40, 16, { fill: color(`${hue}-fill`), stroke: color(`${hue}-ink`) });

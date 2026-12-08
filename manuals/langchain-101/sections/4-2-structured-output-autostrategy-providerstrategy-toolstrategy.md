@@ -1,40 +1,40 @@
-# Structured output: AutoStrategy, ProviderStrategy, ToolStrategy
+# Salida estructurada: AutoStrategy, ProviderStrategy, ToolStrategy
 
-> `ToolStrategy` asks for a tool call and retries without a limit, `ProviderStrategy` asks the provider for JSON and never retries, and `AutoStrategy` picks one before each model call.
+> `ToolStrategy` pide una llamada a herramienta y reintenta sin límite, `ProviderStrategy` le pide JSON al proveedor y nunca reintenta, y `AutoStrategy` elige una antes de cada llamada al modelo.
 
-You need an order object out of an email, so you pass a Pydantic class as `response_format`. On one model the run returns the object. On a smaller model it loops until the recursion limit. On a third provider it raises before the first request. The strategy that ran decides which of the three you get.
+Necesitas un objeto de orden a partir de un email, así que pasas una clase Pydantic como `response_format`. En un modelo el run devuelve el objeto. En un modelo más pequeño buclea hasta el límite de recursión. En un tercer proveedor lanza antes del primer request. La estrategia que corrió decide cuál de las tres obtienes.
 
-When you finish this section, you can predict which strategy an agent uses, what it sends to the model, and how it fails. You can also choose a strategy from failure rates we measured on four model sizes.
+Al terminar esta sección puedes predecir qué estrategia usa un agente, qué envía al modelo y cómo falla. También puedes elegir una estrategia a partir de tasas de fallo que medimos en cuatro tamaños de modelo.
 
-## Three strategies
+## Tres estrategias
 
-**Structured output strategy:** the way `create_agent` gets an object of your schema from the model. The result goes in `structured_response` in the output state.
+**Estrategia de salida estructurada:** la manera en que `create_agent` consigue un objeto de tu schema desde el modelo. El resultado va en `structured_response` en el estado de salida.
 
-- **ToolStrategy:** binds one tool for each schema, forces `tool_choice="any"`, and parses the arguments of the tool call. On a parse error it sends the error back to the model and asks again.
-- **ProviderStrategy:** passes the schema to the provider as `response_format`, and parses the JSON text of the reply. It makes one attempt.
-- **AutoStrategy:** holds a schema and resolves to one of the other two before each model call.
+- **ToolStrategy:** vincula una herramienta por cada schema, fuerza `tool_choice="any"` y parsea los argumentos de la llamada a herramienta. En un error de parseo envía el error de vuelta al modelo y pide de nuevo.
+- **ProviderStrategy:** pasa el schema al proveedor como `response_format`, y parsea el texto JSON de la respuesta. Hace un solo intento.
+- **AutoStrategy:** guarda un schema y resuelve a una de las otras dos antes de cada llamada al modelo.
 
-A plain schema, such as a Pydantic class, becomes `AutoStrategy` {{code libs/langchain_v1/langchain/agents/factory.py}}. The strategies are in `langchain.agents.structured_output`.
+Un schema simple, como una clase Pydantic, se convierte en `AutoStrategy` {{code libs/langchain_v1/langchain/agents/factory.py}}. Las estrategias están en `langchain.agents.structured_output`.
 
-## How AutoStrategy chooses
+## Cómo elige AutoStrategy
 
-`AutoStrategy` picks `ProviderStrategy` when the model profile says `structured_output` is true. A Gemini model before the 3 series is the exception when the agent has tools. In every other case, it checks the model name against a fixed list, such as `gpt-4o`, `gpt-4.1`, and some Claude models. When no name matches, it picks `ToolStrategy` {{code libs/langchain_v1/langchain/agents/factory.py:581-626}}. [Figure](#fig-4-2) draws the choice.
+`AutoStrategy` elige `ProviderStrategy` cuando el perfil del modelo dice que `structured_output` es true. Un modelo Gemini anterior a la serie 3 es la excepción cuando el agente tiene herramientas. En cualquier otro caso, comprueba el nombre del modelo contra una lista fija, como `gpt-4o`, `gpt-4.1` y algunos modelos Claude. Cuando ningún nombre coincide, elige `ToolStrategy` {{code libs/langchain_v1/langchain/agents/factory.py:581-626}}. [La figura](#fig-4-2) dibuja la elección.
 
 ```figure
 id: fig-4-2
 kind: decision
-title: which strategy runs, and how it fails
-claim: An explicit strategy is never changed, and AutoStrategy chooses before each call from the profile or the name, so no failure moves a run to the other.
-caption: Read from the top. The amber boxes are choices that create_agent makes before the request. The rose boxes are the failures each strategy ends in. From capture/out/07-structured-output.txt, capture/out/08-structured-errors.txt, capture/lab/summary/structured-output-mac.json, and capture/lab/T06-structured-output-mac-real/01-provider-paths.jsonl.
+title: qué estrategia corre, y cómo falla
+claim: Una estrategia explícita nunca se cambia, y AutoStrategy elige antes de cada llamada a partir del perfil o el nombre, así que ningún fallo mueve un run a la otra.
+caption: Lee de arriba. Las cajas ámbar son elecciones que create_agent hace antes del request. Las cajas rosa son los fallos en los que termina cada estrategia. De capture/out/07-structured-output.txt, capture/out/08-structured-errors.txt, capture/lab/summary/structured-output-mac.json y capture/lab/T06-structured-output-mac-real/01-provider-paths.jsonl.
 ```
 
-The kit runs the same schema on two `ChatOllama` models with no tools of their own. The first has no profile, and the agent binds a tool named after the schema:
+El kit ejecuta el mismo schema en dos modelos `ChatOllama` sin herramientas propias. El primero no tiene perfil, y el agente vincula una herramienta nombrada con el nombre del schema:
 
 ```listing
-title: a plain schema on a model with no profile
+title: un schema simple en un modelo sin perfil
 source: capture/out/07-structured-output.txt
 lang: json
-note: The first model call, cut to its messages and bound tools.
+note: La primera llamada al modelo, cortada a sus mensajes y herramientas vinculadas.
 ---
     "messages": [
       "human: What is 2 + 3?"
@@ -44,15 +44,15 @@ note: The first model call, cut to its messages and bound tools.
     ]
 ```
 
-The agent also asks for `tool_choice="any"`. `ChatOllama.bind_tools` drops that argument, because Ollama has no such option {{code libs/partners/ollama/langchain_ollama/chat_models.py}}. So on Ollama nothing forces the call of the schema tool. Here the model called `Answer` anyway, with `value` 5.
+El agente también pide `tool_choice="any"`. `ChatOllama.bind_tools` descarta ese argumento, porque Ollama no tiene esa opción {{code libs/partners/ollama/langchain_ollama/chat_models.py}}. Así que en Ollama nada fuerza la llamada de la herramienta del schema. Aquí el modelo llamó a `Answer` de todos modos, con `value` 5.
 
-The second model has the profile `{"structured_output": True}`. The agent binds no schema tool and passes `response_format`, which `ChatOllama` sends to Ollama as a JSON schema format:
+El segundo modelo tiene el perfil `{"structured_output": True}`. El agente no vincula ninguna herramienta de schema y pasa `response_format`, que `ChatOllama` envía a Ollama como formato de JSON schema:
 
 ```listing
-title: a plain schema on a model whose profile says structured_output
+title: un schema simple en un modelo cuyo perfil dice structured_output
 source: capture/out/07-structured-output.txt
 lang: json
-note: The first model call, cut to its messages and its format.
+note: La primera llamada al modelo, cortada a sus mensajes y a su formato.
 ---
     "messages": [
       "human: What is 2 + 3?"
@@ -60,19 +60,19 @@ note: The first model call, cut to its messages and its format.
     "format": "json schema"
 ```
 
-The reply was the text `{"value": 5}`, and the agent filled `unit` from its default.
+La respuesta fue el texto `{"value": 5}`, y el agente completó `unit` desde su defecto.
 
-`ChatOllama` has no profile, and Ollama model names are not in the list. So on Ollama a plain schema and `AutoStrategy` always run as `ToolStrategy`. On `claude-haiku-5-5` at the pin, `AutoStrategy` also resolves to `ToolStrategy`. Its profile has `structured_output` false, and the model name is not in the list of names that pick `ProviderStrategy`.
+`ChatOllama` no tiene perfil, y los nombres de modelos de Ollama no están en la lista. Así que en Ollama un schema simple y `AutoStrategy` siempre corren como `ToolStrategy`. En `claude-haiku-5-5` en el pin, `AutoStrategy` también resuelve a `ToolStrategy`. Su perfil tiene `structured_output` false, y el nombre del modelo no está en la lista de nombres que eligen `ProviderStrategy`.
 
 ## ToolStrategy
 
-`ToolStrategy` accepts a Pydantic class, a dataclass, a `TypedDict`, a JSON schema `dict`, or a union of classes. It splits a union into one tool for each member, so the model picks the type by picking the tool:
+`ToolStrategy` acepta una clase Pydantic, un dataclass, un `TypedDict`, un `dict` de JSON schema o una unión de clases. Divide una unión en una herramienta por cada miembro, así que el modelo elige el tipo eligiendo la herramienta:
 
 ```listing
-title: ToolStrategy with a union binds one tool for each schema
+title: ToolStrategy con una unión vincula una herramienta por cada schema
 source: capture/out/07-structured-output.txt
 lang: json
-note: The bound tools of the union run.
+note: Las herramientas vinculadas del run de la unión.
 ---
     "tools": [
       "Answer",
@@ -80,13 +80,13 @@ note: The bound tools of the union run.
     ]
 ```
 
-A `TypedDict` gives back a `dict`, and a dataclass gives back an instance of it. A JSON schema `dict` gives back the arguments with no validation {{code libs/langchain_v1/langchain/agents/structured_output.py}}. The kit asked for the value as an English word, to send a string to an integer field. Qwen3 4B sent the number anyway:
+Un `TypedDict` devuelve un `dict`, y un dataclass devuelve una instancia de él. Un `dict` de JSON schema devuelve los argumentos sin validación {{code libs/langchain_v1/langchain/agents/structured_output.py}}. El kit pidió el valor como una palabra en inglés, para enviar un string a un campo entero. Qwen3 4B envió el número de todos modos:
 
 ```listing
-title: the JSON schema run
+title: el run de JSON schema
 source: capture/out/07-structured-output.txt
 lang: text
-note: The structured_response of the JSON schema run.
+note: El structured_response del run de JSON schema.
 ---
 structured_response:
 {
@@ -94,15 +94,15 @@ structured_response:
 }
 ```
 
-When the arguments fail validation, `ToolStrategy` writes the error into a `ToolMessage` and calls the model again. The message ends with `Please fix your mistakes.` It is the template `STRUCTURED_OUTPUT_ERROR_TEMPLATE` {{code libs/langchain_v1/langchain/agents/factory.py:128}}. Our model never sent an invalid value. Asked to put 3.5 into the integer field `value`, it sent `value` 3 and `unit` `"5"`, which is valid.
+Cuando los argumentos fallan la validación, `ToolStrategy` escribe el error en un `ToolMessage` y llama al modelo de nuevo. El mensaje termina con `Please fix your mistakes.` Es la plantilla `STRUCTURED_OUTPUT_ERROR_TEMPLATE` {{code libs/langchain_v1/langchain/agents/factory.py:128}}. Nuestro modelo nunca envió un valor inválido. Pedido poner 3.5 en el campo entero `value`, envió `value` 3 y `unit` `"5"`, lo cual es válido.
 
-Two structured tool calls in one AI message get the same kind of retry. The kit asked for `Answer` and `Refusal` in one reply, and the model sent both:
+Dos llamadas a herramienta estructuradas en un mensaje AI reciben el mismo tipo de reintento. El kit pidió `Answer` y `Refusal` en una sola respuesta, y el modelo envió ambas:
 
 ```listing
-title: the retry message after two structured calls
+title: el mensaje de reintento después de dos llamadas estructuradas
 source: capture/out/08-structured-errors.txt
 lang: json
-note: The first of the two ToolMessages. The second has the same text.
+note: El primero de los dos ToolMessages. El segundo tiene el mismo texto.
 ---
     "content": "Error: Model incorrectly returned multiple structured responses (Answer, Refusal) when only one is expected.\n Please fix your mistakes.",
     "name": "Answer",
@@ -110,60 +110,60 @@ note: The first of the two ToolMessages. The second has the same text.
     "status": "success"
 ```
 
-The model then sent one `Answer` call, and the run ended with `value` 5. The `status` of each retry message is `success`, though it carries an error. Code that counts error `ToolMessage` objects does not count these retries.
+El modelo luego envió una llamada `Answer`, y el run terminó con `value` 5. El `status` de cada mensaje de reintento es `success`, aunque trae un error. El código que cuenta objetos `ToolMessage` de error no cuenta estos reintentos.
 
-**handle_errors:** the `ToolStrategy` parameter that sets the retry. `True`, the default, retries on every parse error. A string replaces the retry text. An exception type or a tuple retries only those errors. A callable gets the error and returns the retry text. `False` raises `StructuredOutputValidationError` on the first bad call.
+**handle_errors:** el parámetro de `ToolStrategy` que fija el reintento. `True`, el defecto, reintenta en cada error de parseo. Un string reemplaza el texto de reintento. Un tipo de excepción o una tupla reintenta solo esos errores. Un callable recibe el error y devuelve el texto de reintento. `False` lanza `StructuredOutputValidationError` en la primera llamada mala.
 
-The retry logic is `_handle_structured_output_error` {{code libs/langchain_v1/langchain/agents/factory.py:649-671}}. The two raises are in {{code libs/langchain_v1/langchain/agents/factory.py:1271}} and {{code libs/langchain_v1/langchain/agents/factory.py:1333}}. The parameter, with its type and its default `True`, is in {{code libs/langchain_v1/langchain/agents/structured_output.py:212-253}}. Its docstring says that dict schemas are not validated, so `handle_errors` does nothing for them.
+La lógica de reintento es `_handle_structured_output_error` {{code libs/langchain_v1/langchain/agents/factory.py:649-671}}. Los dos raises están en {{code libs/langchain_v1/langchain/agents/factory.py:1271}} y {{code libs/langchain_v1/langchain/agents/factory.py:1333}}. El parámetro, con su tipo y su defecto `True`, está en {{code libs/langchain_v1/langchain/agents/structured_output.py:212-253}}. Su docstring dice que los schemas dict no se validan, así que `handle_errors` no hace nada para ellos.
 
 ## ProviderStrategy
 
-`ProviderStrategy` sends the schema to the provider and reads the text of the reply as JSON. When the text is not JSON, or fails validation, the run raises on the first call.
+`ProviderStrategy` envía el schema al proveedor y lee el texto de la respuesta como JSON. Cuando el texto no es JSON, o falla la validación, el run lanza en la primera llamada.
 
-On Ollama the schema becomes the format of the request, and the reply must fit it. The kit asked for a word, for 3.5, and for one plain English sentence. Each time the model returned valid JSON, such as `{ "value": 5 }`. The failure came from a tool. With `add` bound, the reply had no text, and the agent parsed the empty content as JSON:
+En Ollama el schema se convierte en el formato del request, y la respuesta debe encajar en él. El kit pidió una palabra, por 3.5, y por una oración simple en inglés. Cada vez el modelo devolvió JSON válido, como `{ "value": 5 }`. El fallo vino de una herramienta. Con `add` vinculada, la respuesta no tuvo texto, y el agente parseó el contenido vacío como JSON:
 
 ```listing
-title: ProviderStrategy with the add tool bound
+title: ProviderStrategy con la herramienta add vinculada
 source: capture/out/07-structured-output.txt
 lang: text
 ---
 raised langchain.agents.structured_output.StructuredOutputValidationError: Failed to parse structured output for tool 'Answer': Native structured output expected valid JSON for Answer, but parsing failed: Expecting value: line 1 column 1 (char 0)..
 ```
 
-A union does not get that far. `ProviderStrategy(Union[Refund, Exchange])` raised `ValueError: Unsupported schema type` when the strategy was built, before `create_agent` ran, in every run we made {{code libs/langchain_v1/langchain/agents/structured_output.py:180-194}}.
+Una unión no llega tan lejos. `ProviderStrategy(Union[Refund, Exchange])` lanzó `ValueError: Unsupported schema type` cuando se construyó la estrategia, antes de que `create_agent` corriera, en cada run que hicimos {{code libs/langchain_v1/langchain/agents/structured_output.py:180-194}}.
 
-## No change of strategy at run time
+## Ningún cambio de estrategia en tiempo de ejecución
 
-The structured output page says that an agent uses tool calling in place of provider output when the model does not support structured output. It says this of a plain schema and of `ProviderStrategy` both {{docs oss/python/langchain/structured-output}}. The code keeps an explicit strategy as it is, and resolves `AutoStrategy` from the profile and the name only {{code libs/langchain_v1/langchain/agents/factory.py}}. This manual follows the code and records the disagreement as conflicts D121 and D209.
+La página de salida estructurada dice que un agente usa tool calling en lugar de la salida del proveedor cuando el modelo no soporta salida estructurada. Dice esto tanto de un schema simple como de `ProviderStrategy` {{docs oss/python/langchain/structured-output}}. El código mantiene una estrategia explícita tal cual, y resuelve `AutoStrategy` desde el perfil y el nombre solo {{code libs/langchain_v1/langchain/agents/factory.py}}. Este manual sigue el código y registra la discrepancia como conflictos D121 y D209.
 
-We ran it against five models on Ollama, with `ChatOpenAI` and `ChatOllama`, 3 runs per case. No chat model rejected the format. `ProviderStrategy` sent `response_format` `json_schema` on `/v1` and `format` on `/api/chat`, and got a valid `Contact` in 24 of 24 runs. `AutoStrategy` chose `ToolStrategy` for every Ollama model, because no profile marks them for structured output. The one real rejection came from `nomic-embed-text`, an embedding model:
+Lo ejecutamos contra cinco modelos en Ollama, con `ChatOpenAI` y `ChatOllama`, 3 runs por caso. Ningún chat model rechazó el formato. `ProviderStrategy` envió `response_format` `json_schema` en `/v1` y `format` en `/api/chat`, y obtuvo un `Contact` válido en 24 de 24 runs. `AutoStrategy` eligió `ToolStrategy` para cada modelo de Ollama, porque ningún perfil los marca para salida estructurada. El único rechazo real vino de `nomic-embed-text`, un modelo de embeddings:
 
 ```listing
-title: an explicit ProviderStrategy against a model that cannot chat
+title: un ProviderStrategy explícito contra un modelo que no puede chatear
 source: capture/lab/T06-structured-output-mac-real/01-provider-paths.jsonl
 lang: json
-note: Cut to the client, the strategy, the model, the outcome, the error, and the one request.
+note: Cortado al cliente, la estrategia, el modelo, el resultado, el error y el único request.
 ---
 {"kind": "run", "client": "ChatOpenAI", "strategy": "ProviderStrategy", "model": "nomic-embed-text:latest", …"outcome": "raised", "error_type": "OpenAIInvalidRequestError", "error": "Error code: 400 - \"nomic-embed-text:latest\" does not support chat", …"requests": [{"path": "/v1/chat/completions", "status": 400, "req_keys": ["messages", "model", "response_format", "seed", "stream", "temperature", "tools"], "response_format_type": "json_schema", …}], "n_requests": 1, …}
 ```
 
-One request, one error, and no second request with tools. The code does not switch strategy on an error, so the page holds only where the code already knows the model.
+Un request, un error, y ningún segundo request con herramientas. El código no cambia de estrategia ante un error, así que la página se sostiene solo donde el código ya conoce el modelo.
 
-The two paths also differ in time. On the Mac, with Qwen3 4B, `ProviderStrategy` took 18 to 27 s per run, against 2.3 to 3.9 s for the tool call. The model wrote 239 tokens under the format, against 35 for the call. With `gpt-oss:20b` and `qwen3:8b`, the format took 35 to 46 s, though the model wrote fewer tokens than for the call. `qwen3:0.6b` took 2.3 to 3.9 s on both paths.
+Los dos paths también difieren en tiempo. En el Mac, con Qwen3 4B, `ProviderStrategy` tomó 18 a 27 s por run, contra 2.3 a 3.9 s para la llamada a herramienta. El modelo escribió 239 tokens bajo el formato, contra 35 para la llamada. Con `gpt-oss:20b` y `qwen3:8b`, el formato tomó 35 a 46 s, aunque el modelo escribió menos tokens que para la llamada. `qwen3:0.6b` tomó 2.3 a 3.9 s en ambos paths.
 
-## Two runs that end with nothing
+## Dos runs que terminan con nada
 
-`handle_errors=True` has no retry count. With `tools=[]`, the agent graph has a `model` to `model` edge that loops until a structured response exists. Only the recursion limit stops it, and the agent default is 9999 steps. In the lab, Qwen3 0.6B on Ollama never called the tool. It answered in text or with an empty message on every call, and the agent sent each answer back with the ones before it. It made 12 model calls under `recursion_limit=12` and 25 under 25, then raised `GraphRecursionError`, in 10 of 10 runs.
+`handle_errors=True` no tiene conteo de reintentos. Con `tools=[]`, el grafo del agente tiene una arista de `model` a `model` que buclea hasta que exista una respuesta estructurada. Solo el límite de recursión lo detiene, y el defecto del agente es de 9999 pasos. En el lab, Qwen3 0.6B en Ollama nunca llamó a la herramienta. Respondió en texto o con un mensaje vacío en cada llamada, y el agente envió cada respuesta de vuelta con las anteriores. Hizo 12 llamadas al modelo bajo `recursion_limit=12` y 25 bajo 25, y luego lanzó `GraphRecursionError`, en 10 de 10 runs.
 
-Qwen3 4B Instruct ends the loop sooner, at the provider. With a `TypedDict` and with a dataclass, the model answered `2 + 3 = 5.` in text, twice. The agent sent the third request with two AI messages at the end, and Ollama refused it with a 400.
+Qwen3 4B Instruct termina el bucle antes, en el proveedor. Con un `TypedDict` y con un dataclass, el modelo respondió `2 + 3 = 5.` en texto, dos veces. El agente envió el tercer request con dos mensajes AI al final, y Ollama lo rechazó con un 400.
 
-On the Mac this happened in 40 of 40 runs, with `ChatOllama` and with `ChatOpenAI` on `/v1`, under `recursion_limit` 12 and 25. `ChatOpenAI` sent `tool_choice: "required"`, and the model still answered in text. Qwen3 0.6B on the same server got no 400, so the check depends on the model. The kit run on the x86 server guest shows the third request:
+En el Mac esto ocurrió en 40 de 40 runs, con `ChatOllama` y con `ChatOpenAI` en `/v1`, bajo `recursion_limit` 12 y 25. `ChatOpenAI` envió `tool_choice: "required"`, y el modelo aún respondió en texto. Qwen3 0.6B en el mismo servidor no recibió 400, así que la comprobación depende del modelo. El run del kit en el guest del servidor x86 muestra el tercer request:
 
 ```listing
-title: the third request of the TypedDict run
+title: el tercer request del run de TypedDict
 source: capture/out/07-structured-output.txt
 lang: text
-note: The error, then the messages of the third model call.
+note: El error, luego los mensajes de la tercera llamada al modelo.
 ---
 raised ollama._types.ResponseError: {"error":{"code":400,"message":"Cannot have 2 or more assistant messages at the end of the list.","type":"invalid_request_error"}} (status code: 400)
 …
@@ -175,46 +175,46 @@ raised ollama._types.ResponseError: {"error":{"code":400,"message":"Cannot have 
     ],
 ```
 
-With at least one tool of your own, a plain text answer ends the run. With `add` bound, the model called `add`, then answered in text. `structured_response` was `None` after two model calls, with no exception. Check `structured_response` for `None` after every run.
+Con al menos una herramienta propia, una respuesta de texto simple termina el run. Con `add` vinculada, el modelo llamó a `add`, luego respondió en texto. `structured_response` fue `None` después de dos llamadas al modelo, sin excepción. Comprueba `structured_response` por `None` después de cada run.
 
-## Failure rates on four model sizes
+## Tasas de fallo en cuatro tamaños de modelo
 
-**We measured** each strategy on the Mac with four Qwen3 models on Ollama, with thinking off and temperature 0. The agent had no tools and a limit of 10 model calls per run. Four schemas: flat, nested, a union, and two enums. Each model and schema had 20 inputs on the 0.6B model and 10 on the others, so 600 runs in all. These runs had no tools. With lookup tools bound, both strategies failed on Ollama, and [section 4.3](#s-structured-output-which-strategy-on-which-provider) measures that case.
+**Medimos** cada estrategia en el Mac con cuatro modelos Qwen3 en Ollama, con thinking apagado y temperature 0. El agente no tenía herramientas y un límite de 10 llamadas al modelo por run. Cuatro schemas: plano, anidado, una unión y dos enums. Cada modelo y schema tuvo 20 entradas en el modelo 0.6B y 10 en los otros, así que 600 runs en total. Estos runs no tenían herramientas. Con herramientas de lookup vinculadas, ambas estrategias fallaron en Ollama, y [la sección 4.3](#s-structured-output-which-strategy-on-which-provider) mide ese caso.
 
-`AutoStrategy` and `ToolStrategy` were the same configuration on Ollama, and their runs gave the same outcomes. A run failed when it raised or returned no `structured_response`:
+`AutoStrategy` y `ToolStrategy` fueron la misma configuración en Ollama, y sus runs dieron los mismos resultados. Un run falló cuando lanzó o no devolvió `structured_response`:
 
-| Model | `ToolStrategy` failed | `ProviderStrategy` failed | `ProviderStrategy` without the union |
+| Modelo | `ToolStrategy` falló | `ProviderStrategy` falló | `ProviderStrategy` sin la unión |
 |---|---|---|---|
-| `qwen3:0.6b` | 36 of 80, 45% | 20 of 80, 25% | 0 of 60 |
-| `qwen3:1.7b` | 6 of 40, 15% | 10 of 40, 25% | 0 of 30 |
-| `qwen3:4b-instruct` | 11 of 40, 27.5% | 13 of 40, 32.5% | 3 of 30 |
-| `qwen3:8b` | 10 of 40, 25% | 10 of 40, 25% | 0 of 30 |
+| `qwen3:0.6b` | 36 de 80, 45% | 20 de 80, 25% | 0 de 60 |
+| `qwen3:1.7b` | 6 de 40, 15% | 10 de 40, 25% | 0 de 30 |
+| `qwen3:4b-instruct` | 11 de 40, 27.5% | 13 de 40, 32.5% | 3 de 30 |
+| `qwen3:8b` | 10 de 40, 25% | 10 de 40, 25% | 0 de 30 |
 
-Every `ProviderStrategy` failure on the 0.6B, 1.7B, and 8B models was the union at build time. Without the union, `ToolStrategy` failed 36 of 60, 6 of 30, 11 of 30, and 10 of 30. [Figure](#fig-4-2b) shows each run.
+Cada fallo de `ProviderStrategy` en los modelos 0.6B, 1.7B y 8B fue la unión en tiempo de construcción. Sin la unión, `ToolStrategy` falló 36 de 60, 6 de 30, 11 de 30 y 10 de 30. [La figura](#fig-4-2b) muestra cada run.
 
 ```figure
 id: fig-4-2b
 kind: chart
-title: the outcome of each structured output run
-claim: ProviderStrategy failed only on the union and on 3 enum runs, and all but 2 ToolStrategy failures were on the nested and enum schemas.
-caption: Each dot is one run on the Mac. Each row is one schema and strategy, and each column is one model. Blue is valid on the first call, amber is valid after a retry, and rose raised. From capture/lab/summary/structured-output-mac.json.
+title: el resultado de cada run de salida estructurada
+claim: ProviderStrategy falló solo en la unión y en 3 runs de enum, y todos menos 2 fallos de ToolStrategy fueron en los schemas anidado y enum.
+caption: Cada punto es un run en el Mac. Cada fila es un schema y una estrategia, y cada columna es un modelo. Azul es válido en la primera llamada, ámbar es válido después de un reintento, y rosa lanzó. De capture/lab/summary/structured-output-mac.json.
 ```
 
-The nested schema hit the limit of 10 calls in 10 of 10 `ToolStrategy` runs on the 8B model. It hit it in 19 of 20 on the 0.6B model. The model sent the schema back in place of the data, and each retry repeated it. On the 4B model, three nested runs ended with an Ollama error about truncated tool call JSON. Three enum runs ended with an Ollama 400, because the retries left two AI messages in a row.
+El schema anidado tocó el límite de 10 llamadas en 10 de 10 runs de `ToolStrategy` en el modelo 8B. Lo tocó en 19 de 20 en el modelo 0.6B. El modelo envió el schema de vuelta en lugar de los datos, y cada reintento lo repitió. En el modelo 4B, tres runs anidados terminaron con un error de Ollama sobre JSON de llamada a herramienta truncado. Tres runs de enum terminaron con un 400 de Ollama, porque los reintentos dejaron dos mensajes AI seguidos.
 
-The structured output page calls `ProviderStrategy` the most reliable method when it is available {{docs oss/python/langchain/structured-output}}. On the nested schema it gave more valid objects than `ToolStrategy` on three models, and tied on the 1.7B model. On the enum schema it gave more on the 0.6B and 1.7B models, and tied on the 4B and 8B models. It cannot take a union, and it never retries.
+La página de salida estructurada llama a `ProviderStrategy` el método más confiable cuando está disponible {{docs oss/python/langchain/structured-output}}. En el schema anidado dio más objetos válidos que `ToolStrategy` en tres modelos, y empató en el modelo 1.7B. En el schema enum dio más en los modelos 0.6B y 1.7B, y empató en los modelos 4B y 8B. No puede tomar una unión, y nunca reintenta.
 
-## Valid is not correct
+## Válido no es correcto
 
-A valid object matches the schema. It can still hold the wrong values. In the enum schema, the model chose a priority and a category for a support ticket. Look at the `ProviderStrategy` runs with a `structured_response`, from the smallest model to the largest. The values agreed with our labels in 4 of 20, 3 of 10, 4 of 7, and 4 of 10. Our labels are judgement calls, so read this as agreement with one reader.
+Un objeto válido encaja en el schema. Aún puede contener los valores equivocados. En el schema enum, el modelo eligió una prioridad y una categoría para un ticket de soporte. Mira los runs de `ProviderStrategy` con un `structured_response`, del modelo más pequeño al más grande. Los valores coincidieron con nuestras etiquetas en 4 de 20, 3 de 10, 4 de 7 y 4 de 10. Nuestras etiquetas son decisiones de criterio, así que lee esto como acuerdo con un solo lector.
 
 ```takeaways
-- Pick the strategy for each provider yourself, because AutoStrategy reads only the profile and the model name.
-- Use ToolStrategy for a union, because ProviderStrategy rejects it when you build the strategy.
-- Set recursion_limit on runs with ToolStrategy, because handle_errors=True retries without a count.
-- Check structured_response for None after each run that has tools.
-- Expect ProviderStrategy to raise on the first bad reply, and on Ollama with tools on the first call.
-- Test the values of structured output against labels, because a valid object can be wrong.
+- Elige la estrategia para cada proveedor tú mismo, porque AutoStrategy solo lee el perfil y el nombre del modelo.
+- Usa ToolStrategy para una unión, porque ProviderStrategy la rechaza cuando construyes la estrategia.
+- Fija recursion_limit en runs con ToolStrategy, porque handle_errors=True reintenta sin conteo.
+- Comprueba structured_response por None después de cada run que tenga herramientas.
+- Espera que ProviderStrategy lance en la primera respuesta mala, y en Ollama con herramientas en la primera llamada.
+- Prueba los valores de la salida estructurada contra etiquetas, porque un objeto válido puede estar equivocado.
 ```
 
 Sources: capture/out/07-structured-output.txt, capture/out/08-structured-errors.txt, capture/s_agents.py; libs/partners/ollama/langchain_ollama/chat_models.py at langchain-ollama 1.1.0; capture/lab/summary/structured-output-mac.json, capture/lab/T06-structured-output-mac/01-ollama-runs.jsonl, capture/lab/T06-structured-output-mac/03-ollama-seq-n10.jsonl, capture/lab/T06-structured-output-mac/t06_run.py, capture/lab/T06-structured-output-mac/t06_schemas.py; capture/lab/last-two-mac/01-toolstrategy-text.jsonl, capture/lab/last-two-mac/04-small-model-probe.jsonl, capture/lab/last-two-mac/lt1_toolstrategy_text.py, capture/lab/last-two-mac/lt1b_small_model_probe.py, capture/lab/last-two-mac/lt_common.py; capture/lab/summary/structured-output-mac-real.json, capture/lab/T06-structured-output-mac-real/01-provider-paths.jsonl, capture/lab/T06-structured-output-mac-real/t06_provider_real.py; docs.langchain.com at docs commit 04d4d4a (oss/python/langchain/structured-output); libs/langchain_v1/langchain/agents/factory.py and libs/langchain_v1/langchain/agents/structured_output.py at langchain==1.5.0.

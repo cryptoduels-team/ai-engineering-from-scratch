@@ -5,20 +5,20 @@ const { figure } = require('../../../_shared/figkit.js');
 const { load } = require('../../../_shared/chart.js');
 
 const tasks = load(path.join(__dirname, '../../capture/lab/summary/demos-x86.json')).tool_sandbox;
-const names = ['download from the mirror', 'outside host, by name', 'outside host, by IP', 'Kubernetes API, by name', '2 s of CPU work', '640 MiB of memory'];
-const results = ['file saved, exit 0', 'NXDOMAIN', '403 from the gateway', 'name not resolved', '2.38 s of wall time', '503, actor CRASHED'];
+const names = ['download desde el mirror', 'fuera del host, por nombre', 'fuera del host, por IP', 'API de Kubernetes, por nombre', '2 s de trabajo de CPU', '640 MiB de memoria'];
+const results = ['guardado, exit 0', 'NXDOMAIN', '403 del gateway', 'nombre sin resolver', '2.38 s de wall time', '503, actor CRASHED'];
 const good = [true, false, false, false, true, false];
 const two = value => value.toFixed(2);
 
 module.exports = figure('fig-9-3', {
   height: 336,
-  title: 'Six tasks in one sandbox actor, each followed by a revert',
-  desc: `Six rows for six commands sent to one sandbox actor on the second x86 server guest, with one egress rule for a package mirror, 500 millicores and 256 MiB. ${tasks.map((t, i) => `${names[i]}: ${results[i]}, revert in ${two(t.revert_seconds)} s, ${t.files_after_revert} files after it`).join('. ')}.`,
+  title: 'Seis tasks en un actor sandbox, cada una seguida de un revert',
+  desc: `Seis filas para seis comandos mandados a un actor sandbox en el segundo guest x86 server, con una egress rule para un package mirror, 500 millicores y 256 MiB. ${tasks.map((t, i) => `${names[i]}: ${results[i]}, revert en ${two(t.revert_seconds)} s, ${t.files_after_revert} files tras él`).join('. ')}.`,
 }, f => {
-  f.kicker(16, 28, 'the command tries');
-  f.kicker(232, 28, 'what it gets');
+  f.kicker(16, 28, 'el comando intenta');
+  f.kicker(232, 28, 'qué recibe');
   f.kicker(420, 28, 'revert', { hue: 'amber' });
-  f.kicker(506, 28, 'files in /work', { hue: 'green' });
+  f.kicker(506, 28, 'files en /work', { hue: 'green' });
   tasks.forEach((task, index) => {
     const y = 46 + index * 46;
     const hue = good[index] ? 'green' : 'rose';

@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué describe la 'forma' de un tensor?",
+      "options": [
+        "Una tupla que indica el tamaño a lo largo de cada eje",
+        "La dirección de memoria del tensor",
+        "El número total de elementos del tensor",
+        "El tipo de dato de los elementos del tensor"
+      ],
+      "correct": 0,
+      "explanation": "La forma es una tupla que indica el tamaño a lo largo de cada eje. Por ejemplo, un tensor con forma (2, 3, 4) tiene 2 elementos a lo largo del eje 0, 3 a lo largo del eje 1 y 4 a lo largo del eje 2."
+    },
+    {
+      "stage": "pre",
+      "question": "En PyTorch, ¿qué disposición usa por defecto un tensor de lote de imágenes?",
+      "options": [
+        "CHWN (canales, altura, ancho, lote)",
+        "NHWC (lote, altura, ancho, canales)",
+        "WHCN (ancho, altura, canales, lote)",
+        "NCHW (lote, canales, altura, ancho)"
+      ],
+      "correct": 3,
+      "explanation": "PyTorch usa por defecto la disposición NCHW (canales primero). TensorFlow usa por defecto NHWC (canales al final). Las disposiciones que no coinciden provocan errores silenciosos o problemas de rendimiento."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la forma del resultado al hacer broadcasting de tensores de forma (8, 1, 6, 1) y (7, 1, 5)?",
+      "options": [
+        "(8, 7, 6, 5)",
+        "(8, 1, 6, 5)",
+        "(8, 7, 6, 1)",
+        "El broadcasting falla: las formas son incompatibles"
+      ],
+      "correct": 0,
+      "explanation": "Alinea las formas desde la derecha: (8,1,6,1) y (1,7,1,5). Las dimensiones son compatibles cuando son iguales o una de ellas es 1. El resultado toma el máximo a lo largo de cada eje: (8, 7, 6, 5)."
+    },
+    {
+      "stage": "post",
+      "question": "En la expresión de einsum 'bhtd,bhsd->bhts', ¿qué sucede con el índice 'd'?",
+      "options": [
+        "Se transpone entre los dos tensores de entrada",
+        "Se suma (se contrae) porque aparece en ambas entradas pero no en la salida",
+        "Se hace broadcasting a ambos tensores",
+        "Se mantiene en la salida como un nuevo eje"
+      ],
+      "correct": 1,
+      "explanation": "En einsum, cualquier índice que aparezca en las entradas pero no en la salida se suma. El índice 'd' aparece tanto en 'bhtd' como en 'bhsd', pero no en la salida 'bhts', por lo que se contrae (se multiplica y se suma)."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué falla llamar a .view() en un tensor transpuesto en PyTorch?",
+      "options": [
+        "El tensor no es contiguo en memoria después de la transposición, y view requiere datos contiguos",
+        "Los tensores transpuestos tienen un tipo de dato diferente",
+        "La transposición cambia el número total de elementos",
+        "View solo funciona con tensores 2D"
+      ],
+      "correct": 0,
+      "explanation": "La transposición intercambia los strides sin mover los datos, lo que hace que el tensor no sea contiguo. La operación .view() requiere una disposición de memoria contigua. Usa .reshape() o llama primero a .contiguous()."
+    }
+  ]
+}

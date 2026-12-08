@@ -1,8 +1,8 @@
-title: the hook script
+title: el script del hook
 source: manuals/docker-sandboxes-101/capture/fixtures/hooks/log-hook.sh
 lines: 1-4
 lang: bash
-note: The hook logs the record and answers allow on every call.
+note: El hook registra el registro en el log y responde allow en cada llamada.
 ---
 #!/bin/sh
 input=$(cat)

@@ -16,7 +16,7 @@ related: [multi-agent/three-copies-of-one-model-voted]
 updated: 2026-11-03
 ---
 
-Read the clustering and the plurality aggregator from the consensus lesson. Five agents vote on a percentage from a study. Three agents that share a base model answer `42%`, and two agents answer `4.2%`. Each of the two is more confident than any of the three, but the three still carry more confidence in total. Say what the plurality returns, what the aggregator that weighs each vote by its confidence returns, and what the canonicalization does with the answer `4.2 percent`.
+Lee el clustering y el agregador de pluralidad de la lección de consenso. Cinco agents votan un porcentaje de un estudio. Tres agents que comparten un base model responden `42%`, y dos agents responden `4.2%`. Cada uno de los dos es más confiado que cualquiera de los tres, pero los tres aun así llevan más confianza en total. Di qué regresa el plurality, qué regresa el agregador que pondera cada voto por su confianza, y qué hace la canonicalización con la respuesta `4.2 percent`.
 
 ```python
 @dataclass
@@ -40,51 +40,51 @@ def plurality(votes: list[Vote]) -> tuple[str, dict[str, int]]:
     return rep[winner_key], counts
 ```
 
-## Short answer
+## Respuesta corta
 
-Plurality counts three votes for `42%` and two for `4.2%` and returns the wrong answer, because it counts heads and the wrong cluster has more heads. The confidence-weighted aggregator sums confidence per cluster and compares the top cluster's share with a threshold. The wrong cluster has the larger sum, so with a threshold of 0.5 it also returns `42%`, and with a higher threshold it can return no winner. The canonicalization keeps letters, digits, dots and percent signs, so `4.2 percent` becomes `4.2percent` and lands in a different cluster from `4.2%`, which splits the right answer's votes.
+Plurality cuenta tres votos por `42%` y dos por `4.2%` y regresa la respuesta equivocada, porque cuenta cabezas y el cluster equivocado tiene más cabezas. El agregador ponderado por confianza suma confianza por cluster y compara la porción del cluster top con un umbral. El cluster equivocado tiene la suma más grande, así que con un umbral de 0.5 también regresa `42%`, y con un umbral más alto puede no regresar ganador. La canonicalización conserva letras, dígitos, puntos y signos de porcentaje, así que `4.2 percent` se vuelve `4.2percent` y cae en un cluster distinto de `4.2%`, lo cual divide los votos de la respuesta correcta.
 
-## Full answer
+## Respuesta completa
 
-### What the code does
+### Qué hace el código
 
-`canonical` lowercases the answer, strips the ends, and keeps alphanumerics, the dot and the percent sign. It is the lesson's rough semantic clustering. `plurality` builds a count per canonical key, keeps the first original answer per key as its representative, and returns the key with the most votes.
+`canonical` pasa la respuesta a minúsculas, recorta los extremos, y conserva alfanuméricos, el punto y el signo de porcentaje. Es el clustering semántico aproximado de la lección. `plurality` arma un conteo por llave canónica, conserva la primera respuesta original por llave como su representante, y regresa la llave con más votos.
 
-### The monoculture case
+### El caso de monocultura
 
-| Aggregator | Rule | Result here |
+| Agregador | Regla | Resultado aquí |
 |---|---|---|
-| Plurality | Most votes | Wrong, because three correlated votes beat two |
-| Confidence-weighted | Sum of confidence per cluster, top cluster must pass a threshold share | Wrong, because the three votes carry more total confidence, or none when the share is under the threshold |
-| Geometric-median style | Score each cluster by its size and how tight its confidences are | Wrong, because the cluster of three is larger and its confidences are also tight |
+| Plurality | Más votos | Equivocado, porque tres votos correlacionados le ganan a dos |
+| Ponderado por confianza | Suma de confianza por cluster, el cluster top debe pasar una porción umbral | Equivocado, porque los tres votos llevan más confianza total, o ninguno cuando la porción está bajo el umbral |
+| Estilo mediana geométrica | Pontúa cada cluster por su tamaño y qué tan ajustadas están sus confianzas | Equivocado, porque el cluster de tres es más grande y sus confianzas también están ajustadas |
 
-The lesson's own takeaway is the limit: no aggregator solves a wrong cluster that is both larger and more confident than the right one. That case needs diversity of models or verification, not a better vote.
+El takeaway de la propia lección es el límite: ningún agregador resuelve un cluster equivocado que es a la vez más grande y más confiado que el correcto. Ese caso necesita diversidad de modelos o verificación, no un mejor voto.
 
-### The canonicalization blind spot
+### El punto ciego de la canonicalización
 
-Two agents that mean the same value can land in two clusters. `4.2%` and `4.2 percent` differ after canonicalization, and so would `four point two percent`. Every split in the right cluster helps the wrong one. In production, canonicalize numbers with their units into one form, or cluster by embedding similarity, and keep the canonical key next to the original answer in the log so a reviewer can see when a split happened.
+Dos agents que quieren el mismo valor pueden caer en dos clusters. `4.2%` y `4.2 percent` difieren tras la canonicalización, y `four point two percent` también. Cada división en el cluster correcto ayuda al equivocado. En producción, canonicaliza los números con sus unidades en una forma, o agrupa por similitud de embedding, y deja la llave canónica junto a la respuesta original en el log para que un revisor vea cuándo ocurrió una división.
 
-### Where the two percentages come from
+### De dónde salen los dos porcentajes
 
-The values in the scenario are the memory-poisoning numbers from the shared-memory lesson: a page says 4.2 percent and a retrieval agent writes 42 percent. The consensus lesson reuses them so that the vote is over a claim with a known source, which is also what makes a verifier possible after the vote.
+Los valores del escenario son los números de memory poisoning de la lección de memoria compartida: una página dice 4.2 por ciento y un agent de retrieval escribe 42 por ciento. La lección de consenso los reutiliza para que el voto sea sobre un claim con fuente conocida, que es también lo que hace posible un verifier después del voto.
 
-### What the plurality code cannot see
+### Lo que el código de plurality no puede ver
 
-It has no idea which agents share a base model, no confidence, no source. It returns the answer with the most votes and does not check whether the voters are independent or accurate. Independence makes a right majority more likely but does not guarantee it, and the prompt's three agents share a base model, so their errors are correlated.
+No tiene idea de qué agents comparten un base model, ni confianza, ni fuente. Regresa la respuesta con más votos y no comprueba si los votantes son independientes o exactos. La independencia hace más probable una mayoría correcta pero no la garantiza, y los tres agents del enunciado comparten un base model, así que sus errores están correlacionados.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why does `plurality` keep `rep`? Expected: so that it can return the original answer text for the winning key, since the canonical key is a comparison form and not an answer to show.
-- **Level 3:** No cluster reaches the threshold share in the weighted vote. What is the result? Expected: no winner, with the weights, so the caller retries or escalates instead of accepting a weak majority.
-- **Level 4:** The sycophancy case: two agents copy the first answer they saw with low confidence. Which aggregator catches it and why? Expected: the confidence-weighted one, because the copiers carry little weight, while plurality counts them as full votes.
-- **Level 4:** How would you test a replacement for `canonical`? Expected: a table of answer pairs that must cluster together and pairs that must not, including unit variants and spelled-out numbers, run as a unit test.
+- **Nivel 3:** ¿Por qué `plurality` conserva `rep`? Esperado: para poder regresar el texto de la respuesta original para la llave ganadora, ya que la llave canónica es una forma de comparación y no una respuesta para mostrar.
+- **Nivel 3:** Ningún cluster alcanza la porción umbral en el voto ponderado. ¿Cuál es el resultado? Esperado: ningún ganador, con los pesos, para que quien llama reintenta o escala en vez de aceptar una mayoría débil.
+- **Nivel 4:** El caso de sicofancia: dos agents copian la primera respuesta que vieron con baja confianza. ¿Cuál agregador lo atrapa y por qué? Esperado: el ponderado por confianza, porque los copistas llevan poco peso, mientras que plurality los cuenta como votos completos.
+- **Nivel 4:** ¿Cómo probarías un reemplazo de `canonical`? Esperado: una tabla de pares de respuestas que deben clusterizar juntas y pares que no, incluyendo variantes de unidades y números escritos con letras, corrida como test unitario.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Plurality is fine as long as there are at least five agents." Three agents on one model are a majority at any size as long as they are over half, and the count never sees the correlation.
-- "The canonicalization is good enough because it handles case and spaces." It splits `4.2%` from `4.2 percent`, and every split in the right cluster is a vote for the wrong one.
-- "Higher confidence means a more correct answer, so weight by it and you are done." Weighting helps against low-confidence conformity and does nothing when the wrong cluster is also the confident one.
+- "Plurality está bien mientras haya al menos cinco agents." Tres agents sobre un modelo son una mayoría a cualquier tamaño mientras sean más de la mitad, y el conteo nunca ve la correlación.
+- "La canonicalización es suficiente porque maneja mayúsculas y espacios." Divide `4.2%` de `4.2 percent`, y cada división en el cluster correcto es un voto para el equivocado.
+- "Más confianza significa respuesta más correcta, así que pondera por eso y listo." Ponderar ayuda contra la conformidad de baja confianza y no hace nada cuando el cluster equivocado también es el confiado.
 
-## Taught in
+## Enseñado en
 
-The [consensus and fault tolerance lesson](../../../phases/16-multi-agent-and-swarms/14-consensus-and-bft/) ships these aggregators, and the [shared memory lesson](../../../phases/16-multi-agent-and-swarms/13-shared-memory-blackboard/) is the source of both percentages.
+La [lección de consenso y tolerancia a fallos](../../../phases/16-multi-agent-and-swarms/14-consensus-and-bft/) envía estos agregadores, y la [lección de memoria compartida](../../../phases/16-multi-agent-and-swarms/13-shared-memory-blackboard/) es la fuente de ambos porcentajes.

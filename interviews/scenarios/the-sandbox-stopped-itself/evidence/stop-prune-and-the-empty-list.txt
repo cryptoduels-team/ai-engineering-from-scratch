@@ -1,7 +1,7 @@
-title: an explicit stop, a prune, and the list after it
+title: un stop explícito, un prune y la lista posterior
 source: manuals/docker-sandboxes-101/capture/out/04-prune.txt
 lang: console
-note: The stop message says what is kept and how to come back; the prune removes both stopped sandboxes.
+note: El mensaje de stop dice qué se conserva y cómo volver; el prune elimina ambos sandboxes detenidos.
 ---
 $ sbx stop m101-demo
 Sandbox 'm101-demo' stopped; state preserved. Restart with: sbx run --name m101-demo

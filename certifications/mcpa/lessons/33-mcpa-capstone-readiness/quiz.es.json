@@ -1,0 +1,78 @@
+{
+  "lesson": "33-mcpa-capstone-readiness",
+  "title": "Leer un intercambio MCP de punta a punta",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes de rastrear un incidente a través de un transcripción MCP, ¿qué distinción debes comprobar primero para decidir dónde queda el fallo?",
+      "options": [
+        "Si la llamada pasó solo por stdio, porque Streamable HTTP no puede producir este tipo particular de fallo",
+        "Si el transcripción dura más que un puñado de mensajes, porque solo la longitud predice a qué dominio particular pertenece de verdad un fallo",
+        "Si la conexión mantuvo abierta una sesión negociada, porque una sesión perdida explica casi cada fallo que reporta un servidor",
+        "Si el mensaje es un objeto de error JSON-RPC con un código, o un resultado normal que en su lugar lleva isError true"
+      ],
+      "correct": 3,
+      "explanation": "Un error de protocolo es un objeto de error JSON-RPC con un código numérico, mientras que un error de ejecución de tool es un resultado normal con isError true, y los dos necesitan correcciones distintas del modelo."
+    },
+    {
+      "stage": "check",
+      "question": "Un cliente configurado para la versión de protocolo 2025-11-25 llama a server/discover contra el servidor incident-console de esta lección. ¿Qué pasa a continuación en un intercambio conforme de 2026-07-28?",
+      "options": [
+        "El servidor devuelve UnsupportedProtocolVersionError y el cliente reintenta usando una versión que el propio error nombra",
+        "El servidor baja la versión de cada petición posterior de la conexión para igualar la que el cliente pidió primero",
+        "El servidor abre un handshake initialize heredado para que ambos lados negocien una versión compartida antes de que nada más avance",
+        "El servidor aplica en silencio su propia versión por defecto y registra una advertencia que nadie está garantizado a leer después"
+      ],
+      "correct": 0,
+      "explanation": "Una versión desajustada devuelve el código de error -32022 con data.supported nombrando las versiones que el servidor acepta, y el cliente simplemente reintenta server/discover con una soportada, porque no hay handshake ni sesión que renegociar en su lugar."
+    },
+    {
+      "stage": "check",
+      "question": "bob-readonly envía restart_service con argumentos completos y válidos, pero no declara ninguna capacidad de elicitation en esa petición concreta. ¿Qué devuelve el servidor?",
+      "options": [
+        "Un resultado normal con isError true, explicando que el argumento environment que bob suministró no satisface el schema",
+        "El código de error -32021, MissingRequiredClientCapability, que nombra explícitamente elicitation como la capacidad ausente",
+        "resultType input_required de todos modos, confiando en que bob suministrará un cliente que de alguna manera pueda seguir respondiendo a la elicitation",
+        "El código de error -32602, porque un llamador que le falta una capacidad necesaria se trata igual que una llamada a una tool desconocida"
+      ],
+      "correct": 1,
+      "explanation": "Un servidor nunca debe suponer una capacidad que la petición no declaró, así que responde con -32021, MissingRequiredClientCapability, y nombra exactamente qué capacidad faltó."
+    },
+    {
+      "stage": "check",
+      "question": "El reintento aceptado de restart_service de alice lleva el requestState correcto, pero reutiliza el id JSON-RPC de la petición original. ¿Qué tiene mal este reintento?",
+      "options": [
+        "El reintento debería haber omitido requestState por completo, porque el servidor ya tiene los argumentos originales registrados",
+        "El reintento necesitaba un identificador de sesión compartido en vez de un id para probar que pertenece a la misma conexión",
+        "El reintento debe usar un id JSON-RPC completamente nuevo, porque reutilizar el id original en un reintento rompe la regla MRTR",
+        "Nada; reutilizar el id original es exactamente como un servidor debe emparejar un reintento con su petición"
+      ],
+      "correct": 2,
+      "explanation": "Un reintento MRTR siempre lleva un id JSON-RPC nuevo mientras devuelve requestState eco exacto, así que el id que la lección 14 asignó a la petición original nunca debe reutilizarse en el reintento que le responde."
+    },
+    {
+      "stage": "post",
+      "question": "run_full_diagnostics se envía dos veces con argumentos idénticos, una vez sin declarar io.modelcontextprotocol/tasks y otra declarándolo. ¿Por qué las dos llamadas devuelven un resultType distinto?",
+      "options": [
+        "La primera llamada falló sin decírselo al cliente, que entonces reintentó automáticamente con un conjunto distinto de capacidades",
+        "El servidor alterna entre una task y un resultado síncrono al azar, solo para mostrar al cliente ambos caminos de código",
+        "Una task solo puede crearse después de que el cliente haya sondeado tasks/get una vez para registrar interés en ella",
+        "Las capacidades se declaran por petición y no para toda la conexión, así que solo la petición que se suma recibe una task"
+      ],
+      "correct": 3,
+      "explanation": "Las capacidades de MCP se declaran por petición, no una vez para toda la conexión, así que el servidor solo devuelve resultType task cuando esa petición concreta declara la extensión de tasks y él también anunció soporte para ella."
+    },
+    {
+      "stage": "post",
+      "question": "Tras una ejecución completa, se edita in situ un campo de una entrada temprana del log de auditoría y se llama de nuevo a audit.verify(). ¿Qué reporta?",
+      "options": [
+        "Falso, nombrando el índice exacto de la entrada editada, porque su hash ya no coincide con lo que quedó registrado",
+        "Verdadero, porque verify solo recalcula el hash de la entrada más reciente escrita en el log",
+        "Falso, nombrando el índice de la entrada registrada justo antes de la que se editó de verdad",
+        "Verdadero, porque el campo editado cae por casualidad fuera de lo que la función de hash estaba diseñada a cubrir"
+      ],
+      "correct": 0,
+      "explanation": "El hash de cada entrada cubre la entrada anterior, así que editar una entrada rompe el hash recalculado a partir del propio índice de esa entrada, y verify reporta precisamente ese índice y no la entrada anterior ni un fallo genérico."
+    }
+  ]
+}

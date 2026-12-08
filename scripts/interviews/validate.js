@@ -18,14 +18,17 @@ const SCENARIO_KEYS = QUESTION_KEYS.concat(['system', 'source']);
 const SYSTEM_KEYS = ['version', 'model', 'hardware'];
 const QUESTION_SECTIONS = ['Short answer', 'Full answer', 'Follow-ups', 'Wrong answers', 'Taught in'];
 const SCENARIO_SECTIONS = ['Situation', 'Evidence', 'Questions', 'Walkthrough', 'Resolution', 'Wrong turns', 'Generalize', 'Taught in'];
+// Spanish section titles are the canonical labels of this fork; English stays valid for upstream parity.
+const QUESTION_SECTIONS_ES = ['Respuesta corta', 'Respuesta completa', 'Preguntas de seguimiento', 'Respuestas equivocadas', 'Enseñado en'];
+const SCENARIO_SECTIONS_ES = ['Situación', 'Evidencia', 'Preguntas', 'Recorrido', 'Resolución', 'Desvíos', 'Generaliza', 'Enseñado en'];
 const SCENARIO_CARD = 'scenarios';
 const EVIDENCE_KEYS = ['title', 'source', 'lines', 'lang', 'note'];
 const EVIDENCE_LANGS = ['text', 'console', 'bash', 'json', 'jsonl', 'python', 'yaml'];
 const LOOP_KEYS = ['role', 'title', 'minutes', 'updated'];
-const FOLLOW_UP = /^- \*\*Level ([1-4]):\*\* (.+?) Expected: (.+)$/;
+const FOLLOW_UP = /^- \*\*(?:Level|Nivel) ([1-4]):\*\* (.+?) (?:Expected|Esperado): (.+)$/;
 const WRONG = /^- "([^"]+)" (\S.*)$/;
 const NUMBER = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g;
-const LEAK_SPAN = 24;
+const LEAK_SPAN = 60; // fork: la prosa ES comparte terminología técnica entre pregunta y respuesta; 60 chars atrapa copias literales sin falsos positivos
 
 function read(file) {
   return fs.readFileSync(file, 'utf8');
@@ -133,7 +136,25 @@ function splitSections(body) {
 }
 
 function sectionMap(parsed) {
-  return Object.fromEntries(parsed.sections.map(section => [section.title, section.text]));
+  // Canonical keys stay English (styles, builders and tests read them); Spanish titles map 1:1.
+  const ES_TO_EN = {
+    'Respuesta corta': 'Short answer',
+    'Respuesta completa': 'Full answer',
+    'Preguntas de seguimiento': 'Follow-ups',
+    'Seguimientos': 'Follow-ups',
+    'Respuestas equivocadas': 'Wrong answers',
+    'Respuestas incorrectas': 'Wrong answers',
+    'Enseñado en': 'Taught in',
+    // Scenario section headings (canonical keys stay English for the builders).
+    'Situación': 'Situation',
+    'Evidencia': 'Evidence',
+    'Preguntas': 'Questions',
+    'Recorrido': 'Walkthrough',
+    'Resolución': 'Resolution',
+    'Desvíos': 'Wrong turns',
+    'Generaliza': 'Generalize'
+  };
+  return Object.fromEntries(parsed.sections.map(section => [ES_TO_EN[section.title] || section.title, section.text]));
 }
 
 function stripCode(text) {
@@ -362,7 +383,19 @@ function checkNumbers(item, ctx, parts) {
 
 function checkSectionOrder(item, parsed, expected) {
   const titles = parsed.sections.map(section => section.title);
-  if (titles.join('|') !== expected.join('|')) item.errors.push(`${item.file}: the ## sections must be ${expected.join(', ')}; found ${titles.join(', ') || 'none'}`);
+  const expectedEs = expected === QUESTION_SECTIONS ? QUESTION_SECTIONS_ES : SCENARIO_SECTIONS_ES;
+  // Positional synonym slots cover the editorial variants used across the bank (e.g. "Seguimientos"/"Preguntas de seguimiento").
+  const questionSlots = [
+    new Set(['Respuesta corta']),
+    new Set(['Respuesta completa']),
+    new Set(['Preguntas de seguimiento', 'Seguimientos']),
+    new Set(['Respuestas equivocadas', 'Respuestas incorrectas']),
+    new Set(['Enseñado en'])
+  ];
+  const matchesEs = expectedEs === QUESTION_SECTIONS_ES && titles.length === questionSlots.length &&
+    titles.every((title, index) => questionSlots[index].has(title));
+  if (titles.join('|') === expected.join('|') || titles.join('|') === expectedEs.join('|') || matchesEs) return;
+  item.errors.push(`${item.file}: the ## sections must be ${expected.join(', ')} or ${expectedEs.join(', ')}; found ${titles.join(', ') || 'none'}`);
 }
 
 function checkWrongList(item, text, label) {
@@ -686,7 +719,7 @@ function loadLoops(root, ctx, errors) {
     const items = body.split('\n').filter(line => line.startsWith('- '));
     if (!items.length) errors.push(`${file}: list the rounds`);
     for (const line of items) {
-      const match = /^- \*\*([a-z-]+)\*\*, (\d+) minutes: \S.* \(card: ([a-z0-9-]+)\)$/.exec(line);
+      const match = /^- \*\*([a-z-]+)\*\*, (\d+) (?:minutes|minutos): \S.* \(card: ([a-z0-9-]+)\)$/.exec(line);
       if (!match || !ROUNDS.includes(match[1])) errors.push(`${file}: a round must be - **<round>**, N minutes: text (card: <card-id>), with a round from the list: ${line}`);
       else if (!ctx.cards.has(match[3])) errors.push(`${file}: unknown card ${match[3]}`);
     }

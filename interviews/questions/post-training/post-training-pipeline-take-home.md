@@ -16,65 +16,65 @@ related: [post-training/dpo-or-rlhf, post-training/qlora-on-one-gpu, post-traini
 updated: 2026-11-03
 ---
 
-Take-home. A company wants a support assistant built from an open 8B base model. They have about 50,000 past support conversations with customer ratings, two 24 GB GPUs, and three weeks. Write the post-training plan on one page: the stages, the data for each stage, the settings you start from, what you measure after each stage, and the three failure modes you guard against.
+Take-home. Una empresa quiere un asistente de soporte construido desde un modelo base abierto de 8B. Tienen unas 50,000 conversaciones pasadas de soporte con calificaciones de clientes, dos GPUs de 24 GB, y tres semanas. Escribe el plan de post-entrenamiento en una página: las etapas, los datos de cada etapa, las settings con las que arrancas, qué mides después de cada etapa, y los tres modos de falla contra los que te resguardas.
 
-## Short answer
+## Respuesta corta
 
-Three stages: first, SFT with QLoRA on the top-rated conversations in one chat template with the loss masked to the assistant turns, at a low learning rate for one to three epochs with a few percent of raw text mixed in, measured by held-out instruction loss, raw-text drift and a sample read. Second, DPO against the SFT checkpoint as the frozen reference, on pairs built from high- and low-rated answers to the same prompt with a conservative beta, measured by a blind pairwise eval and the absolute chosen log-probability, not the training margin. Third, a release gate: a fixed prompt set rated blind, a refusal set, and a comparison with the base model on tasks the data never covered. The guards are catastrophic forgetting, length and agreement exploits in the ratings, and over-optimization of the preference proxy.
+Tres etapas: primero, SFT con QLoRA sobre las conversaciones mejor calificadas en un chat template con la pérdida enmascarada a los turnos del asistente, con un learning rate bajo durante una a tres épocas con un pocos por ciento de texto crudo mezclado, medido por pérdida de instrucciones reservada, deriva de texto crudo y una lectura de muestras. Segundo, DPO contra el checkpoint SFT como referencia congelada, sobre pares construidos de respuestas alta y baja calificadas al mismo prompt con un beta conservador, medido por un eval ciego por pares y la log-probabilidad absoluta del chosen, no el margen de entrenamiento. Tercero, una puerta de lanzamiento: un set fijo de prompts evaluado a ciegas, un set de rechazos, y una comparación con el modelo base en tareas que los datos nunca cubrieron. Las guardas son el olvido catastrófico, las explotaciones de longitud y acuerdo en las calificaciones, y la sobreoptimización del proxy de preferencia.
 
-## Full answer
+## Respuesta completa
 
-### Stage 0: data
+### Etapa 0: datos
 
-- Convert every conversation into one chat template, with a fixed system prompt.
-- SFT set: the top-rated answers, filtered for length, vocabulary diversity and a clean instruction-to-answer ratio. Tens of thousands of clean examples are enough; the reference SFT stage in the lesson used about 27,000.
-- Preference set: for prompts with both a high-rated and a low-rated answer, build prompt, chosen and rejected triples. Where the data is thin, sample the rejected side from the SFT model, so that the pairs are in-distribution for the reference. A rater or a judge must confirm that each sampled answer is worse than the chosen one before it becomes a pair, because the SFT model trained on top-rated answers and its samples can be as good. Aim for the 5,000 to 20,000 pairs where DPO works well.
-- A blind eval set of prompts never used in training, plus a forgetting set of tasks outside support, such as short code and arithmetic.
+- Convierte cada conversación a un solo chat template, con un system prompt fijo.
+- Set de SFT: las respuestas mejor calificadas, filtradas por longitud, diversidad de vocabulario y una ratio limpia instrucción-a-respuesta. Decenas de miles de ejemplos limpios bastan; la etapa SFT de referencia en la lección usó unas 27,000.
+- Set de preferencia: para prompts con una respuesta alta calificada y una baja calificada, construye tríos de prompt, chosen y rejected. Donde los datos sean escasos, samplea el lado rejected desde el modelo SFT, para que los pares sean in-distribution para la referencia. Un evaluador o un juez debe confirmar que cada respuesta sampleada es peor que la chosen antes de que sea un par, porque el modelo SFT entrenado con respuestas mejor calificadas y sus samples pueden ser igual de buenos. Apunta a los 5,000 a 20,000 pares donde DPO funciona bien.
+- Un set de eval ciego de prompts nunca usados en entrenamiento, más un set de olvido de tareas fuera de soporte, como código corto y aritmética.
 
-### Stage 1: SFT with QLoRA
+### Etapa 1: SFT con QLoRA
 
-Two 24 GB cards cannot hold a full update of this model; a 7B full update needs about 56 GB with gradients and optimizer states. QLoRA keeps the base in 4-bit and trains adapters of rank 16 on the attention projections in about 6 GB, so each card runs its own experiment.
+Dos tarjetas de 24 GB no sostienen un update completo de este modelo; un update completo de 7B necesita unos 56 GB con gradientes y estados de optimizer. QLoRA mantiene la base en 4-bit y entrena adapters de rank 16 en las proyecciones de atención en unos 6 GB, así que cada tarjeta corre su propio experimento.
 
-Start from: the lesson's SFT learning rate of 2e-5 for a full update, with a higher rate for adapters as the LoRA lesson's trainer shows; one to three epochs; 2 to 5 percent raw pretraining text mixed into the batches.
+Arranca desde: el learning rate de SFT de la lección de 2e-5 para un update completo, con una tasa más alta para adapters como muestra el trainer de la lección de LoRA; una a tres épocas; de 2 a 5 por ciento de texto crudo de preentrenamiento mezclado en los batches.
 
-Measure: held-out instruction loss, raw-text loss before and after with a budget of a 10 to 15 percent rise, exact match on the templated tasks where it applies, and a read of fifty samples.
+Mide: pérdida de instrucciones reservada, pérdida de texto crudo antes y después con un presupuesto de subida de 10 a 15 por ciento, exact match en las tareas templated donde aplica, y una lectura de cincuenta muestras.
 
-### Stage 2: DPO
+### Etapa 2: DPO
 
-Reference: the merged SFT checkpoint, frozen. Policy: a copy with fresh adapters. Beta in the 0.1 to 0.3 range, a few epochs, and the four log-probabilities per pair over the answer tokens only.
+Referencia: el checkpoint SFT fusionado, congelado. Política: una copia con adapters frescos. Beta en el rango de 0.1 a 0.3, unas pocas épocas, y las cuatro log-probabilidades por par solo sobre los tokens de respuesta.
 
-Measure: a blind pairwise eval against the SFT model on the held-out prompts, the implicit reward margin, the absolute chosen log-probability, the response length by checkpoint, and the forgetting set again. Stop on the eval, not on the margin.
+Mide: un eval ciego por pares contra el modelo SFT en los prompts reservados, el margen de reward implícita, la log-probabilidad absoluta del chosen, la longitud de respuesta por checkpoint, y el set de olvido otra vez. Para en el eval, no en el margen.
 
-### Stage 3: release gate
+### Etapa 3: puerta de lanzamiento
 
-- A fixed prompt set rated blind by people, against the SFT checkpoint and the base.
-- A refusal and safety set with the expected behavior written down.
-- The forgetting set.
-- Adapters kept separate for a rollback; a merge only for the shipped artifact.
+- Un set fijo de prompts evaluado a ciegas por personas, contra el checkpoint SFT y la base.
+- Un set de rechazos y seguridad con el comportamiento esperado escrito.
+- El set de olvido.
+- Adapters mantenidos separados para un rollback; un merge solo para el artefacto que se envía.
 
-### The three guards
+### Las tres guardas
 
-1. Catastrophic forgetting: low rate, short training, a pretraining mix, and a raw-text loss budget.
-2. Exploits of the rating signal: raters liked long and agreeable answers, so watch the length and the agreement with the premise, and filter pairs where length alone separates them.
-3. Over-optimization of the proxy: the DPO ratio can be pushed off the data, so stop early on the blind eval and keep beta conservative.
+1. Olvido catastrófico: tasa baja, entrenamiento corto, un mix de preentrenamiento, y un presupuesto de pérdida de texto crudo.
+2. Explotaciones de la señal de calificación: a los evaluadores les gustaban las respuestas largas y complacientes, así que vigila la longitud y el acuerdo con la premisa, y filtra pares donde solo la longitud los separa.
+3. Sobreoptimización del proxy: la razón de DPO puede empujarse fuera de los datos, así que para temprano en el eval ciego y mantén beta conservador.
 
 ### Schedule
 
-Week one: data and SFT. Week two: DPO and the first blind eval. Week three: the gate, a second seed of the best configuration, and the rollback plan.
+Semana uno: datos y SFT. Semana dos: DPO y el primer eval ciego. Semana tres: la puerta, una segunda semilla de la mejor configuración, y el plan de rollback.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why DPO and not a reward model with PPO here? Expected: tens of thousands of pairs, two small GPUs and three weeks fit the DPO regime; a reward model and PPO need three loops and more memory.
-- **Level 4:** The ratings are one to five stars on single answers, not pairs. What changes? Expected: build pairs only where one prompt has answers at both ends of the scale, or use the unpaired loss that works on good and bad labels and keep the pairs for the eval.
-- **Level 4:** How do you prove that the DPO stage did not degrade the SFT behavior? Expected: the blind pairwise eval against the SFT checkpoint, the forgetting set, and the absolute chosen log-probability; a margin that grows while those fall is a stop signal.
-- **Level 4:** What would make you add an RL stage with a verifier? Expected: a part of the task with a checkable answer, such as a correct order number or a passing code snippet, where a binary reward and group-relative advantages give a signal the ratings do not.
+- **Nivel 3:** ¿Por qué DPO y no un reward model con PPO aquí? Esperado: decenas de miles de pares, dos GPUs pequeñas y tres semanas calzan con el régimen de DPO; un reward model y PPO necesitan tres loops y más memoria.
+- **Nivel 4:** Las calificaciones son de una a cinco estrellas sobre respuestas individuales, no pares. ¿Qué cambia? Esperado: construye pares solo donde un prompt tiene respuestas en los dos extremos de la escala, o usa la pérdida sin pares que funciona con etiquetas buenas y malas y conserva los pares para el eval.
+- **Nivel 4:** ¿Cómo pruebas que la etapa de DPO no degradó el comportamiento del SFT? Esperado: el eval ciego por pares contra el checkpoint SFT, el set de olvido, y la log-probabilidad absoluta del chosen; un margen que crece mientras esos caen es una señal de parada.
+- **Nivel 4:** ¿Qué te haría añadir una etapa de RL con un verificador? Esperado: una parte de la tarea con una respuesta verificable, como un número de orden correcto o un fragmento de código que pasa, donde una reward binaria y advantages relativos al grupo dan una señal que las calificaciones no dan.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Skip SFT and run DPO on the base model." DPO needs a reference that already follows instructions; the single-stage loss is a different method, and the base model's pairs are out of distribution.
-- "Fully fine-tune the 8B model across both GPUs." A full update of a model this size needs about 56 GB with the optimizer states; two 24 GB cards hold it only with adapters and a 4-bit base.
-- "Use the star ratings as the reward and run PPO." A regression on absolute scores is the weak label the lessons warn about, and the full stack does not fit the compute or the timeline.
+- "Sáltate SFT y corre DPO sobre el modelo base." DPO necesita una referencia que ya siga instrucciones; la pérdida de etapa única es otro método, y los pares del modelo base están fuera de distribución.
+- "Haz fine-tuning completo del modelo 8B a través de las dos GPUs." Un update completo de un modelo de este tamaño necesita unos 56 GB con los estados de optimizer; dos tarjetas de 24 GB lo sostienen solo con adapters y una base de 4-bit.
+- "Usa las calificaciones de estrellas como reward y corre PPO." Una regresión sobre scores absolutos es la etiqueta débil contra la que advierten las lecciones, y el stack completo no cabe en el compute ni en el timeline.
 
-## Taught in
+## Enseñado en
 
-The [SFT lesson](../../../phases/10-llms-from-scratch/06-instruction-tuning-sft/) sets the SFT data and settings, the [LoRA lesson](../../../phases/11-llm-engineering/08-fine-tuning-lora/) sizes the QLoRA memory, the [DPO lesson](../../../phases/10-llms-from-scratch/08-dpo/) gives the beta range and the eval, and the [reward modeling lesson](../../../phases/09-reinforcement-learning/09-reward-modeling-rlhf/) lists the over-optimization guards.
+La [lección de SFT](../../../phases/10-llms-from-scratch/06-instruction-tuning-sft/) fija los datos y settings de SFT, la [lección de LoRA](../../../phases/11-llm-engineering/08-fine-tuning-lora/) dimensiona la memoria de QLoRA, la [lección de DPO](../../../phases/10-llms-from-scratch/08-dpo/) da el rango de beta y el eval, y la [lección de reward modeling](../../../phases/09-reinforcement-learning/09-reward-modeling-rlhf/) lista las guardas de sobreoptimización.

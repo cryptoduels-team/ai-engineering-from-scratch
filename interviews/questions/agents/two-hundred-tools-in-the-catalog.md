@@ -16,56 +16,56 @@ related: [agents/error-paths-the-model-can-fix]
 updated: 2026-11-03
 ---
 
-Your harness has grown to about two hundred tools across several teams. The model cannot hold all of them in context, two teams once registered the same name and the second silently replaced the first, and the success rate has fallen as the catalog grew. Design the registry and the policy for what the model sees on each turn.
+Tu harness ha crecido a unas doscientas herramientas entre varios equipos. El modelo no puede sostenerlas todas en contexto, dos equipos registraron una vez el mismo nombre y el segundo reemplazó silenciosamente al primero, y la tasa de éxito ha caído a medida que el catálogo creció. Diseña el registry y la política para lo que el modelo ve en cada turno.
 
-## Short answer
+## Respuesta corta
 
-Make the registry the only source of truth for what exists, what shape the arguments take and which handler runs, and surface only ten to forty tools per turn. The registry holds a typed record per tool, rejects a second registration of a name unless the caller asks to override, and validates every call against a small schema subset with pointer-shaped errors. The exposure policy loads tool metadata into context only when the task needs it, and the fewer tools the model sees, the better it calls them.
+Haz del registry la única fuente de verdad de qué existe, qué forma llevan los argumentos y qué handler corre, y muestra solo de diez a cuarenta herramientas por turno. El registry guarda un registro tipado por herramienta, rechaza un segundo registro de un nombre a menos que el caller pida override, y valida cada llamada contra un subset pequeño de schema con errores en forma de pointer. La política de exposición carga metadata de herramientas al contexto solo cuando la tarea lo necesita, y cuanto menos herramientas vea el modelo, mejor las llama.
 
-## Full answer
+## Respuesta completa
 
-### The record
+### El registro
 
-| Field | Purpose |
+| Campo | Propósito |
 |---|---|
-| `name` | Unique, lower-case segments separated by dots |
-| `description` | One line shown to the model |
-| `schema` | A subset of JSON Schema with eight keywords |
-| `handler` | The callable, opaque to the validator |
-| `idempotent` | Lets the dispatcher decide whether a retry is safe |
-| `timeout_ms` | Per-tool override of the dispatcher default |
+| `name` | Único, segmentos en minúsculas separados por puntos |
+| `description` | Una línea mostrada al modelo |
+| `schema` | Un subset de JSON Schema con ocho keywords |
+| `handler` | El callable, opaco para el validador |
+| `idempotent` | Le deja al dispatcher decidir si un reintento es seguro |
+| `timeout_ms` | Override por herramienta del default del dispatcher |
 
-The schema is data and the handler is code. Keep them apart so that validation never ends up inside handlers.
+El schema son datos y el handler es código. Mantenlos separados para que la validación nunca termine dentro de los handlers.
 
-### Three registry rules
+### Tres reglas del registry
 
-1. **No silent overwrite.** `register` raises on a known name unless `override=True`. The incident in the prompt is this rule missing.
-2. **Validate before dispatch.** A pure, recursive walk over the schema returns `Ok` or a list of errors with JSON pointer paths. No coercion, no handler call, no I/O, so the validator can run again over a replay log.
-3. **The registry is shape, not safety.** Timeouts and sandboxing live in the dispatcher. A validated call can still misbehave.
+1. **Sin sobreescritura silenciosa.** `register` lanza en un nombre conocido a menos que `override=True`. El incidente del prompt es esta regla faltante.
+2. **Valida antes de despachar.** Un recorrido puro y recursivo sobre el schema devuelve `Ok` o una lista de errores con paths de JSON pointer. Sin coerción, sin llamada al handler, sin I/O, así que el validador puede correr de nuevo sobre un log de reproducción.
+3. **El registry es forma, no seguridad.** Los timeouts y el sandboxing viven en el dispatcher. Una llamada validada aún puede comportarse mal.
 
-### The exposure policy
+### La política de exposición
 
-A catalog of two hundred tools and a context that fits forty is a routing problem. Surface a subset per turn based on the task, and load the rest just in time. The workbench lesson describes the pattern as skills that are revealed step by step: a function registry whose metadata enters context only when needed. The same lesson reports a team that deleted 80 percent of its agent's tools and saw the success rate go from 80 percent to 100 percent. More tools in view means more wrong choices, longer prompts and more schema to misread.
+Un catálogo de doscientas herramientas y un contexto que caben cuarenta es un problema de routing. Muestra un subset por turno según la tarea, y carga el resto just in time. La lección del workbench describe el patrón como skills que se revelan paso a paso: un function registry cuya metadata entra al contexto solo cuando se necesita. La misma lección reporta un equipo que eliminó el 80 por ciento de las herramientas de su agent y vio la tasa de éxito pasar del 80 al 100 por ciento. Más herramientas a la vista significa más elecciones equivocadas, prompts más largos y más schema que malinterpretar.
 
-Practical selection signals: the active scope contract, the task type on the board, the tools used in the last few turns, and an explicit request from the model for a named family. Log the exposed set per turn so that a failure can be traced to a missing tool rather than a wrong call.
+Señales prácticas de selección: el contrato de scope activo, el tipo de tarea en el tablero, las herramientas usadas en los últimos turnos, y una solicitud explícita del modelo de una familia nombrada. Registra el set expuesto por turno para que una falla pueda trazarse a una herramienta faltante en vez de a una llamada equivocada.
 
-### What grows next
+### Qué crece después
 
-Past about fifty tools, add `$ref` against a local definitions block so that shared argument shapes are written once, and `additionalProperties: false` so that an extra argument is an error rather than a silent drop. Both are small. Both are common.
+Pasadas unas cincuenta herramientas, agrega `$ref` contra un bloque local de definitions para que las formas de argumento compartidas se escriban una vez, y `additionalProperties: false` para que un argumento extra sea un error en vez de un drop silencioso. Ambas son pequeñas. Ambas son comunes.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Two teams want the same tool name for different handlers. What do you do? Expected: refuse the collision, namespace by dotted segment, and let the exposure policy pick the family the task needs.
-- **Level 3:** How do you prove the validator is still correct after a refactor? Expected: run it over a saved replay log of real calls, which works because it has no I/O, no clock and no globals.
-- **Level 4:** What breaks if the exposure policy is itself a model call? Expected: a second nondeterministic step on every turn, so the selection should be rule-based from the contract and the board, with the model allowed only to request a named family.
-- **Level 4:** The dispatcher retries a failed call. Which record field decides whether it may? Expected: `idempotent`, because a retry of a non-idempotent tool can repeat a side effect.
+- **Nivel 3:** Dos equipos quieren el mismo nombre de herramienta para handlers distintos. ¿Qué haces? Expected: rechaza la colisión, usa namespace por segmento con punto, y deja que la política de exposición elija la familia que la tarea necesita.
+- **Nivel 3:** ¿Cómo pruebas que el validador sigue siendo correcto tras un refactor? Expected: córrelo sobre un log de reproducción guardado de llamadas reales, lo que funciona porque no tiene I/O, ni reloj, ni globals.
+- **Nivel 4:** ¿Qué se rompe si la política de exposición es en sí una llamada al modelo? Expected: un segundo paso no determinista en cada turno, así que la selección debería ser por reglas desde el contrato y el tablero, permitiendo al modelo solo solicitar una familia nombrada.
+- **Nivel 4:** El dispatcher reintenta una llamada fallida. ¿Qué campo del registro decide si puede? Expected: `idempotent`, porque un reintento de una herramienta no idempotente puede repetir un efecto secundario.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Give the model the whole catalog and let it choose." The model cannot hold two hundred schemas, and success fell as the catalog grew, so the fix is fewer tools in view.
-- "Put validation in each handler, close to the code it protects." Validation inside handlers drifts per team and turns the dispatcher into a guessing game that ends in a stack trace.
-- "Allow re-registration so that teams can hot-fix a tool." A silent replace is the incident in the prompt, and a fix should pass an explicit override that shows up in review.
+- "Dale al modelo el catálogo entero y deja que elija." El modelo no puede sostener doscientos schemas, y el éxito cayó a medida que el catálogo creció, así que el arreglo es menos herramientas a la vista.
+- "Pon la validación en cada handler, cerca del código que protege." La validación dentro de los handlers se desvía por equipo y convierte al dispatcher en un juego de adivinar que termina en un stack trace.
+- "Permite el re-registro para que los equipos puedan hot-fixear una herramienta." Un replace silencioso es el incidente del prompt, y un arreglo debería pasar un override explícito que aparezca en revisión.
 
-## Taught in
+## Enseñado en
 
-The [tool registry lesson](../../../phases/19-capstone-projects/21-tool-registry-schema-validation/) builds the record and the validator, and the [why capable models still fail lesson](../../../phases/14-agent-engineering/31-agent-workbench-why-models-fail/) places skills and tool catalogs among the harness primitives.
+La [lección del tool registry](../../../phases/19-capstone-projects/21-tool-registry-schema-validation/) construye el registro y el validador, y la [lección de por qué los modelos capaces aún fallan](../../../phases/14-agent-engineering/31-agent-workbench-why-models-fail/) coloca las skills y los catálogos de herramientas entre las primitivas del harness.

@@ -16,49 +16,49 @@ related: [evaluation/judge-calibration-before-trust, evaluation/pairwise-positio
 updated: 2026-11-03
 ---
 
-Two engineers ran the same judge on the same 100 answers with the instruction "rate from 1 to 5 how good the answer is" and got means almost a full point apart. How do you rewrite the rubric so the scores become reproducible, and what else goes into the judge prompt?
+Dos engineers corrieron el mismo judge sobre las mismas 100 respuestas con la instrucción "califica de 1 a 5 qué tan buena es la respuesta" y obtuvieron medias casi un punto entero de diferencia. ¿Cómo reescribe la rúbrica para que los scores se vuelvan reproducibles, y qué más entra en el prompt del judge?
 
-## Short answer
+## Respuesta corta
 
-Anchor every level to behavior a reader can check. A rubric that states what a 5, a 4 and a 3 look like reduces judge variance by 30 to 40 percent compared with an unanchored scale. Score several criteria separately, give the judge the input, the output and the reference, and ask for the reasoning next to the number.
+Ancla cada nivel a un comportamiento que un lector pueda comprobar. Una rúbrica que describe cómo se ven un 5, un 4 y un 3 reduce la varianza del judge en 30 a 40 por ciento comparada con una escala sin anclas. Pontúa varios criterios por separado, dale al judge la entrada, la salida y la referencia, y pide el razonamiento junto al número.
 
-## Full answer
+## Respuesta completa
 
-### From vague to anchored
+### De vaga a anclada
 
-The bad rubric asks how good the answer is. The good rubric describes each level:
+La rúbrica mala pregunta qué tan buena es la respuesta. La rúbrica buena describe cada nivel:
 
-- **5**: factually correct, directly addresses the question, includes specific details, gives actionable information.
-- **4**: correct and on topic, but short on detail or slightly verbose.
-- **3**: mostly correct with a minor inaccuracy, or partially misses the intent.
-- **2**: significant factual errors, or only tangentially related.
-- **1**: wrong, off topic or harmful.
+- **5**: factualmente correcta, responde directamente la pregunta, incluye detalles específicos, da información accionable.
+- **4**: correcta y en el tema, pero corta en detalle o ligeramente verbosa.
+- **3**: mayormente correcta con una imprecisión menor, o falla parcialmente la intención.
+- **2**: errores factuales significativos, o solo tangencialmente relacionada.
+- **1**: equivocada, fuera de tema o dañina.
 
-### One criterion per score
+### Un criterio por score
 
-Score relevance, correctness, helpfulness and safety on separate scales. A single overall score collapses the dimensions, and optimizing it produces terse answers that are technically right and useless.
+Pontúa relevancia, corrección, utilidad y seguridad en escalas separadas. Un solo score global colapsa las dimensiones, y optimizarlo produce respuestas lacónicas que son técnicamente correctas e inútiles.
 
-### What the judge sees
+### Qué ve el judge
 
-The input, the output, the reference answer when one exists, and the anchored rubric for the criterion. Ask for a structured answer with the score and a short reason, so that a reviewer can audit the judge.
+La entrada, la salida, la respuesta de referencia cuando existe, y la rúbrica anclada para el criterio. Pide una respuesta estructurada con el score y una razón corta, para que un revisor pueda auditar al judge.
 
-### Prove it
+### Pruébalo
 
-Run the judge three times on each case and compute an agreement statistic across the runs. Below 0.7 the rubric is still ambiguous. If the judge keeps wavering between two adjacent levels, switch that criterion to a pairwise comparison, which removes the scale.
+Corre el judge tres veces sobre cada caso y computa una estadística de acuerdo entre las corridas. Bajo 0.7 la rúbrica aún es ambigua. Si el judge sigue oscilando entre dos niveles adyacentes, cambia ese criterio a una comparación pareada, que elimina la escala.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why score four criteria instead of one overall score? Expected: one score collapses dimensions; a model can be correct and useless, and the single number hides the trade.
-- **Level 2:** How do you show the new rubric is reproducible? Expected: run the judge several times per case and compute an agreement statistic; below 0.7 rewrite again.
-- **Level 3:** The judge still wavers between 3 and 4 on many cases. What design change removes that? Expected: pairwise comparison, which only asks which output is better.
-- **Level 3:** One criterion has a reference answer and another has none. Does the rubric change? Expected: yes; correctness anchors to the reference, while helpfulness and safety anchor to properties of the output alone.
+- **Nivel 2:** ¿Por qué puntuar cuatro criterios en vez de un score global? Expected: un score colapsa dimensiones; un modelo puede ser correcto e inútil, y el número único esconde el trade.
+- **Nivel 2:** ¿Cómo demuestras que la nueva rúbrica es reproducible? Expected: corre el judge varias veces por caso y computa una estadística de acuerdo; bajo 0.7 reescribe de nuevo.
+- **Nivel 3:** El judge aún oscila entre 3 y 4 en muchos casos. ¿Qué cambio de diseño lo elimina? Expected: comparación pareada, que solo pregunta cuál salida es mejor.
+- **Nivel 3:** Un criterio tiene respuesta de referencia y otro no. ¿Cambia la rúbrica? Expected: sí; la corrección se ancla a la referencia, mientras que la utilidad y la seguridad se anclan a propiedades de la salida sola.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Lower the temperature of the judge." A deterministic judge still applies a vague scale differently across cases; the rubric is the fix.
-- "Average more runs." Averaging noise costs money and leaves a scale that two readers interpret differently.
-- "One overall score is simpler." Simpler to read and wrong to optimize; the lesson warns that single metric optimization produces terse useless answers.
+- "Baja la temperature del judge." Un judge determinista aún aplica una escala vaga de forma distinta entre casos; la rúbrica es la corrección.
+- "Promedia más corridas." Promediar ruido cuesta dinero y deja una escala que dos lectores interpretan distinto.
+- "Un score global es más simple." Más simple de leer y equivocado de optimizar; la lección advierte que optimizar una métrica única produce respuestas lacónicas e inútiles.
 
-## Taught in
+## Enseñado en
 
-The [evaluation and testing lesson](../../../phases/11-llm-engineering/10-evaluation/) gives the anchored rubric, the four criteria and the agreement check.
+La [lección de evaluación y testing](../../../phases/11-llm-engineering/10-evaluation/) da la rúbrica anclada, los cuatro criterios y la comprobación de acuerdo.

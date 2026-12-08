@@ -1,45 +1,45 @@
-Focal loss is cross-entropy with a weight that makes easy examples count less. A detector sees many easy background regions and few objects. With plain cross-entropy, the easy examples give most of the loss. Focal loss multiplies each term by $(1 - p_t)^\gamma$, so the model learns more from the hard examples.
+La focal loss es entropía cruzada con un peso que hace que los ejemplos fáciles cuenten menos. Un detector ve muchas regiones de fondo fáciles y pocos objetos. Con entropía cruzada simple, los ejemplos fáciles dan la mayor parte de la pérdida. La focal loss multiplica cada término por $(1 - p_t)^\gamma$, así que el modelo aprende más de los ejemplos difíciles.
 
-## Task
+## Tarea
 
-Write three functions.
+Escribe tres funciones.
 
-1. `binary_focal_loss(logits, targets, gamma, alpha)` returns the mean binary focal loss.
-2. `binary_focal_grad(logits, targets, gamma, alpha)` returns the gradient of that mean loss with respect to the logits.
-3. `focal_loss(logits, targets, gamma, alpha)` returns the mean multi-class focal loss.
+1. `binary_focal_loss(logits, targets, gamma, alpha)` devuelve la media de la focal loss binaria.
+2. `binary_focal_grad(logits, targets, gamma, alpha)` devuelve el gradiente de esa pérdida media respecto de los logits.
+3. `focal_loss(logits, targets, gamma, alpha)` devuelve la media de la focal loss multiclase.
 
-For one example, $p_t$ is the predicted probability of the true class and
+Para un ejemplo, $p_t$ es la probabilidad predicha de la clase verdadera y
 
 $$\mathrm{FL}(p_t) = -\alpha_t \, (1 - p_t)^\gamma \log p_t.$$
 
-In the binary case, the logit is $x$ and the target is $y \in \{0, 1\}$. Then $p_t = \sigma(x)$ when $y = 1$ and $p_t = 1 - \sigma(x)$ when $y = 0$, with $\sigma(x) = 1 / (1 + e^{-x})$. With a float `alpha`, $\alpha_t = \alpha$ when $y = 1$ and $\alpha_t = 1 - \alpha$ when $y = 0$.
+En el caso binario, el logit es $x$ y el objetivo es $y \in \{0, 1\}$. Entonces $p_t = \sigma(x)$ cuando $y = 1$ y $p_t = 1 - \sigma(x)$ cuando $y = 0$, con $\sigma(x) = 1 / (1 + e^{-x})$. Con un float `alpha`, $\alpha_t = \alpha$ cuando $y = 1$ y $\alpha_t = 1 - \alpha$ cuando $y = 0$.
 
-In the multi-class case, $p_t$ is the softmax probability of the target class over the row of logits. With an array `alpha` of size $C$, $\alpha_t$ is `alpha[target]`.
+En el caso multiclase, $p_t$ es la probabilidad softmax de la clase objetivo sobre la fila de logits. Con un array `alpha` de tamaño $C$, $\alpha_t$ es `alpha[target]`.
 
-When `alpha` is `None`, $\alpha_t = 1$. Each loss is the mean of $\mathrm{FL}$ over the batch. With $\gamma = 0$ and no alpha, both losses are the ordinary cross-entropy.
+Cuando `alpha` es `None`, $\alpha_t = 1$. Cada pérdida es la media de $\mathrm{FL}$ sobre el lote. Con $\gamma = 0$ y sin alpha, ambas pérdidas son la entropía cruzada ordinaria.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `logits` (binary) | float array | `(N,)` | one logit for each example |
-| `targets` (binary) | float array | `(N,)` | 0 or 1 for each example |
-| `logits` (multi-class) | float array | `(N, C)` | one row of logits for each example |
-| `targets` (multi-class) | int array | `(N,)` | the class index of each example, from 0 to `C - 1` |
-| `gamma` | float | | the focusing exponent, 0 or more |
-| `alpha` | float, float array or `None` | `()` or `(C,)` | the class weight: a float in the binary case, an array of size `C` in the multi-class case |
+| `logits` (binaria) | array float | `(N,)` | un logit por ejemplo |
+| `targets` (binaria) | array float | `(N,)` | 0 o 1 por ejemplo |
+| `logits` (multiclase) | array float | `(N, C)` | una fila de logits por ejemplo |
+| `targets` (multiclase) | array int | `(N,)` | el índice de clase de cada ejemplo, de 0 a `C - 1` |
+| `gamma` | float | | el exponente de enfoque, 0 o más |
+| `alpha` | float, array float o `None` | `()` o `(C,)` | el peso de clase: un float en el caso binario, un array de tamaño `C` en el multiclase |
 
-- `binary_focal_loss` and `focal_loss` return a Python float.
-- `binary_focal_grad` returns a float array of shape `(N,)`.
+- `binary_focal_loss` y `focal_loss` devuelven un float de Python.
+- `binary_focal_grad` devuelve un array float de forma `(N,)`.
 
-## Constraints
+## Restricciones
 
-- `1 <= N <= 1000`, `2 <= C <= 100`, `0 <= gamma <= 5` and `0 < alpha < 1` in the binary case.
-- Logits can be as large as 1000 in absolute value. The loss and the gradient must stay finite.
-- Do not change the input arrays.
-- Use numpy only.
+- `1 <= N <= 1000`, `2 <= C <= 100`, `0 <= gamma <= 5` y `0 < alpha < 1` en el caso binario.
+- Los logits pueden llegar a 1000 en valor absoluto. La pérdida y el gradiente deben permanecer finitos.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 logits = np.array([2.0, -1.0, 0.5, -3.0])

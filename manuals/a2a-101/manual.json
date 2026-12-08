@@ -1,13 +1,13 @@
 {
   "id": "a2a-101",
   "title": "A2A 101",
-  "subtitle": "The Agent2Agent protocol, from its purpose to each request and response",
-  "summary": "How one agent gives work to another agent that it cannot see inside. Each request, response, and stream event in this manual comes from a recorded run.",
-  "audience": "You are an engineer who has built an agent that calls tools or a model API. You know HTTP and JSON. You have not read the A2A specification.",
+  "subtitle": "El protocolo Agent2Agent, desde su propósito hasta cada petición y respuesta",
+  "summary": "Cómo un agente le da trabajo a otro agente cuyo interior no puede ver. Cada petición, respuesta y evento de stream de este manual proviene de una ejecución registrada.",
+  "audience": "Eres quien ha construido un agente que llama a herramientas o a una API de modelo. Conoces HTTP y JSON. No has leído la especificación de A2A.",
   "edition": "2026.10",
   "status": "ready",
   "pin": {
-    "subject": "A2A protocol",
+    "subject": "protocolo A2A",
     "version": "1.0.1",
     "source": "https://github.com/a2aproject/A2A",
     "commit": "3303592",
@@ -15,52 +15,52 @@
     "verified": "2026-10-06"
   },
   "outcomes": [
-    "Read an agent card and say what the agent offers, how to reach it, and what it requires before you send anything.",
-    "Predict which state a task is in at any point of a run, and what a client is allowed to do next.",
-    "Choose between a blocking call, polling, streaming, and push notifications for a given job.",
-    "Read any A2A request, response, or stream frame line by line, in either JSON binding.",
-    "Name the errors a client must handle and the rules a server can break without noticing."
+    "Lee una agent card y di qué ofrece el agente, cómo alcanzarlo y qué requiere antes de enviar nada.",
+    "Predice en qué estado está una tarea en cualquier punto de una ejecución, y qué puede hacer un cliente después.",
+    "Elige entre una llamada bloqueante, polling, streaming y notificaciones push para un trabajo dado.",
+    "Lee línea por línea cualquier petición, respuesta o frame de stream A2A, en cualquiera de los dos bindings JSON.",
+    "Nombra los errores que un cliente debe manejar y las reglas que un servidor puede romper sin darse cuenta."
   ],
   "palette": [
     {
       "hue": "violet",
-      "meaning": "the client agent and what it sends"
+      "meaning": "el agente cliente y lo que envía"
     },
     {
       "hue": "blue",
-      "meaning": "remote agents, their cards, and the messages they send back"
+      "meaning": "los agentes remotos, sus cards y los mensajes que devuelven"
     },
     {
       "hue": "green",
-      "meaning": "parts and artifacts: the content a task produces"
+      "meaning": "parts y artifacts: el contenido que produce una tarea"
     },
     {
       "hue": "amber",
-      "meaning": "tasks, task states, and transitions"
+      "meaning": "tareas, estados de tarea y transiciones"
     },
     {
       "hue": "teal",
-      "meaning": "the server's stored task records"
+      "meaning": "los registros de tarea que guarda el servidor"
     },
     {
       "hue": "indigo",
-      "meaning": "streams, subscriptions, and push notifications"
+      "meaning": "streams, suscripciones y notificaciones push"
     },
     {
       "hue": "plum",
-      "meaning": "the model or logic inside an agent, which A2A never shows"
+      "meaning": "el modelo o la lógica dentro de un agente, que A2A nunca muestra"
     },
     {
       "hue": "olive",
-      "meaning": "tools and systems an agent calls on its own: CI, Git, MCP servers"
+      "meaning": "las herramientas y sistemas que un agente llama por su cuenta: CI, Git, servidores MCP"
     },
     {
       "hue": "rose",
-      "meaning": "errors, failure, rejection, and cancellation"
+      "meaning": "errores, fallos, rechazos y cancelaciones"
     },
     {
       "hue": "grey",
-      "meaning": "the operator, the host, and anything outside the protocol"
+      "meaning": "el operador, el host y todo lo que está fuera del protocolo"
     }
   ],
   "sources": [
@@ -121,14 +121,14 @@
   "front": "front.md",
   "plate": {
     "figure": "plate-planner-run",
-    "title": "One planner, three remote agents",
-    "caption": "The planner reads three cards and delegates three tasks: one completes at once, one after a question, and one after an operator approves. Lanes run top to bottom in the order of the planner log, and ids are shortened to 8 characters."
+    "title": "Un planner, tres agentes remotos",
+    "caption": "El planner lee tres agent cards y delega tres tareas: una se completa de inmediato, otra tras una pregunta, y otra tras la aprobación de un operador. Los carriles van de arriba abajo en el orden del log del planner, y los ids se acortan a 8 caracteres."
   },
   "parts": [
     {
       "number": 1,
-      "title": "The Protocol on One Page",
-      "thesis": "A2A standardizes how one agent finds another agent, gives it work, and follows that work, and it leaves the agent itself out of scope.",
+      "title": "El protocolo en una página",
+      "thesis": "A2A estandariza cómo un agente encuentra a otro agente, le da trabajo y sigue ese trabajo, y deja el agente mismo fuera de su alcance.",
       "accent": "blue",
       "sections": [
         {
@@ -144,7 +144,7 @@
     {
       "number": 2,
       "title": "AgentCard",
-      "thesis": "Before a client sends a message, the AgentCard tells it what the agent offers, where to reach it, and what it requires.",
+      "thesis": "Antes de que un cliente envíe un mensaje, el AgentCard le dice qué ofrece el agente, dónde alcanzarlo y qué requiere.",
       "accent": "violet",
       "sections": [
         {
@@ -163,8 +163,8 @@
     },
     {
       "number": 3,
-      "title": "Data Model",
-      "thesis": "Every A2A exchange is built from five objects: Message, Part, Artifact, Task, and the contextId that groups tasks.",
+      "title": "Modelo de datos",
+      "thesis": "Cada intercambio A2A se construye con cinco objetos: Message, Part, Artifact, Task y el contextId que agrupa tareas.",
       "accent": "green",
       "sections": [
         {
@@ -191,8 +191,8 @@
     },
     {
       "number": 4,
-      "title": "Operations",
-      "thesis": "Eleven operations create, read, cancel, and follow tasks, and each one has rules that a client must know before it calls.",
+      "title": "Operaciones",
+      "thesis": "Once operaciones crean, leen, cancelan y siguen tareas, y cada una tiene reglas que un cliente debe conocer antes de llamar.",
       "accent": "amber",
       "sections": [
         {
@@ -224,7 +224,7 @@
     {
       "number": 5,
       "title": "Bindings",
-      "thesis": "The same operations travel over JSON-RPC, HTTP+JSON, and gRPC, with two headers and one error model shared by all three.",
+      "thesis": "Las mismas operaciones viajan sobre JSON-RPC, HTTP+JSON y gRPC, con dos headers y un modelo de errores compartido por las tres.",
       "accent": "indigo",
       "sections": [
         {
@@ -251,8 +251,8 @@
     },
     {
       "number": 6,
-      "title": "Security and Extensions",
-      "thesis": "The card declares how to authenticate and which extensions apply, and the specification lists what each side must check.",
+      "title": "Seguridad y extensiones",
+      "thesis": "La card declara cómo autenticarse y qué extensiones aplican, y la especificación lista qué debe verificar cada lado.",
       "accent": "plum",
       "sections": [
         {
@@ -271,8 +271,8 @@
     },
     {
       "number": 7,
-      "title": "Implementing A2A",
-      "thesis": "A client and a server follow the rules of the earlier parts, and the official test kit checks the server against them.",
+      "title": "Implementar A2A",
+      "thesis": "Un cliente y un servidor siguen las reglas de las partes anteriores, y el kit de pruebas oficial verifica el servidor contra ellas.",
       "accent": "teal",
       "sections": [
         {
@@ -295,10 +295,10 @@
     }
   ],
   "reference": {
-    "title": "Reference",
+    "title": "Referencia",
     "accent": "grey",
-    "thesis": "Lookup tables for every name in the manual.",
-    "summary": "Operations by binding, objects and fields, task states, errors, a glossary, the sources, and the index of figures.",
+    "thesis": "Tablas de consulta para cada nombre del manual.",
+    "summary": "Operaciones por binding, objetos y campos, estados de tarea, errores, un glosario, las fuentes y el índice de figuras.",
     "sections": [
       {
         "id": "R.1",

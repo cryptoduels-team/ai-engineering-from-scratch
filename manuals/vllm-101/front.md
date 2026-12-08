@@ -1,12 +1,12 @@
-# How to read this manual
+# Cómo leer este manual
 
-> This manual helps you serve, size, tune, and debug open models with vLLM, and it gives a measured answer for each decision.
+> Este manual te ayuda a servir, dimensionar, ajustar, y depurar modelos abiertos con vLLM, y da una respuesta medida para cada decisión.
 
-The vLLM documentation tells you what each flag does. This manual tells you which flags matter for your GPU and your traffic, and what happened when we changed them.
+La documentación de vLLM te dice qué hace cada flag. Este manual te dice qué flags importan para tu GPU y tu tráfico, y qué pasó cuando los cambiamos.
 
-## Start here
+## Empieza aquí
 
-These commands give you a server:
+Estos comandos te dan un servidor:
 
 ```bash
 uv venv --python 3.12 --seed
@@ -16,44 +16,44 @@ vllm serve Qwen/Qwen3-0.6B --reasoning-parser qwen3 2>&1 | tee server.log
 curl http://localhost:8000/v1/models
 ```
 
-Run the `curl` command in a second terminal. [Part 1](#s-install-vllm-and-serve-your-first-model) walks through each command and the output you should see.
+Ejecuta el comando `curl` en una segunda terminal. [La parte 1](#s-install-vllm-and-serve-your-first-model) recorre cada comando y la salida que deberías ver.
 
-## What you can do after this manual
+## Lo que puedes hacer después de este manual
 
-- Install vLLM, serve a model, and read the startup lines that decide most answers.
-- Predict how many users fit on your GPU, and fix an out-of-memory failure at startup.
-- Pick the one or two flags that matter for your traffic, and leave the rest at the default.
-- Decide from a measurement when speculative decoding, FP8, or a compile level pays.
-- Debug a slow or broken server from the symptom you see.
+- Instala vLLM, sirve un modelo, y lee las líneas de arranque que deciden la mayoría de las respuestas.
+- Predice cuántos usuarios caben en tu GPU, y arregla un fallo de memoria agotada al arranque.
+- Elige el uno o dos flags que importan para tu tráfico, y deja el resto en el default.
+- Decide desde una medición cuándo vale la pena speculative decoding, FP8, o un nivel de compilación.
+- Depura un servidor lento o roto desde el síntoma que ves.
 
-## Who this manual is for
+## Para quién es este manual
 
-You have called a model through an API, and now you want to serve an open model yourself. You know what a token and a GPU are. You have not read the code of a serving engine, and you do not need to.
+Has llamado a un modelo por una API, y ahora quieres servir tú mismo un modelo abierto. Sabes qué es un token y una GPU. No has leído el código de un engine de serving, y no lo necesitas.
 
-## How the parts are ordered
+## Cómo se ordenan las partes
 
-Parts 1 to 7 follow the order of your work. You start a server, size it, tune it for your traffic, add speed features, measure it, scale it, and run it. Each page answers one question and ends with a check that proves the change worked.
+Las partes 1 a 7 siguen el orden de tu trabajo. Inicias un servidor, lo dimensionas, lo ajustas para tu tráfico, agregas features de velocidad, lo mides, lo escalas, y lo operas. Cada página responde una pregunta y termina con una comprobación que prueba que el cambio funcionó.
 
-Part 8 explains how vLLM works inside. Read it when a default surprises you. The reference pages hold the flag table, the metrics, the incident index, and the lab notes.
+La parte 8 explica cómo funciona vLLM por dentro. Léela cuando un default te sorprenda. Las páginas de referencia guardan la tabla de flags, las métricas, el índice de incidentes, y las notas del lab.
 
 ```parts
 ```
 
-## What we tested on
+## Con qué probamos
 
-We tested on vLLM 0.31.0 with an NVIDIA L4 and a DGX Spark. The L4 served Qwen3-8B, and the DGX Spark served Qwen3-30B-A3B. Each measured number in this manual names its machine. [The lab notes](#s-ref-lab-notes) give the seeds, the clocks, and the full tables.
+Probamos en vLLM 0.31.0 con una NVIDIA L4 y un DGX Spark. La L4 sirvió Qwen3-8B, y el DGX Spark sirvió Qwen3-30B-A3B. Cada número medido en este manual nombra su máquina. [Las notas del lab](#s-ref-lab-notes) dan las seeds, los clocks, y las tablas completas.
 
-### Four L4 sessions {#l4-sessions}
+### Cuatro sesiones de L4 {#l4-sessions}
 
-The L4 did not run at one speed. Its SM clock changed with its temperature and with other work on the node. So the same Qwen3-8B load gave different times in different sessions. Each L4 table in this manual names its session. Compare two numbers only inside one session.
+La L4 no corría a una sola velocidad. Su SM clock cambiaba con su temperatura y con otro trabajo en el nodo. Así que la misma carga de Qwen3-8B dio tiempos diferentes en diferentes sesiones. Cada tabla de L4 en este manual nombra su sesión. Compara dos números solo dentro de una sesión.
 
-| Session | Dates | Median SM clock | 1 user, median TPOT | 32 users, output tok/s |
+| Sesión | Fechas | SM clock mediano | 1 usuario, TPOT mediano | 32 usuarios, output tok/s |
 |---|---|---|---|---|
-| full clock, cooled before each run | 2026-10-17 to 2026-10-21 | 1,000 to 1,560 MHz | 60.4 ms | 273.9 to 275.1 |
-| throttled | 2026-10-22 | 210 MHz at 1 user, 450 MHz at 32 users | 104.1 ms | 186.7 |
-| locked at 900 MHz | 2026-10-22 | 881 to 900 MHz, 210 MHz for the 1-user baseline | 99.0 ms | 208.8 |
-| shared GPU, pool of 2,928 tokens | 2026-10-22 | 368 to 450 MHz | 241.7 ms | not run |
+| clock completo, enfriada antes de cada run | 2026-10-17 a 2026-10-21 | 1,000 a 1,560 MHz | 60.4 ms | 273.9 a 275.1 |
+| throttled | 2026-10-22 | 210 MHz en 1 usuario, 450 MHz en 32 usuarios | 104.1 ms | 186.7 |
+| locked at 900 MHz | 2026-10-22 | 881 a 900 MHz, 210 MHz para la baseline de 1 usuario | 99.0 ms | 208.8 |
+| GPU compartida, pool de 2,928 tokens | 2026-10-22 | 368 a 450 MHz | 241.7 ms | no se corrió |
 
-A throttled GPU runs below its full clock because it is too hot or because it shares power with other work. A lock with `nvidia-smi -lgc` sets the highest clock. It cannot stop a hot GPU from slowing down below the lock.
+Una GPU throttled corre por debajo de su clock completo porque está demasiado caliente o porque comparte poder con otro trabajo. Un lock con `nvidia-smi -lgc` fija el clock más alto. No puede evitar que una GPU caliente se ralentice por debajo del lock.
 
 Sources: vLLM documentation at v0.31.0 (docs/getting_started/quickstart.md, docs/features/reasoning_outputs.md), capture/gpu/summary/l4.json, capture/gpu/summary/l4-gpu1.json, capture/gpu/summary/gb10.json.

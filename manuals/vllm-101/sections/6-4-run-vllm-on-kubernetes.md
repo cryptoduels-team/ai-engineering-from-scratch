@@ -1,14 +1,14 @@
-# Run vLLM on Kubernetes
+# Corre vLLM en Kubernetes
 
-> A layer above vLLM adds routing and scaling, and you pick it by the features you need.
+> Una capa por encima de vLLM agrega enrutamiento y escalado, y la eliges por las funciones que necesitas.
 
-You must run many vLLM servers on a cluster. When you finish this section, you can pick the layer that runs vLLM on Kubernetes.
+Tienes que correr muchos servidores vLLM en un cluster. Al terminar esta sección puedes elegir la capa que corre vLLM en Kubernetes.
 
-## Start with what one Deployment gives you
+## Empieza con lo que te da un Deployment
 
-The vLLM documentation shows a plain Kubernetes setup. It has a volume for the weights, a secret for the Hugging Face token, a Deployment that runs `vllm serve`, and a Service. A small Helm chart in the vLLM repository packages the same pieces. It adds a job that downloads the model and an optional Kubernetes autoscaler.
+La documentación de vLLM muestra una configuración de Kubernetes sencilla. Tiene un volumen para los pesos, un secret para el token de Hugging Face, un Deployment que corre `vllm serve`, y un Service. Un chart Helm pequeño en el repositorio de vLLM empaqueta las mismas piezas. Agrega un job que descarga el modelo y un autoscaler de Kubernetes opcional.
 
-Here is a minimal version in our own form, for one GPU and one model. We did not run it on a cluster. It needs a cluster where the NVIDIA device plugin offers `nvidia.com/gpu`. For a model with restricted access, add a Secret named `hf-token` with a `token` key. Create a Secret named `vllm-api-key` with a `key` key, so that the `/v1` routes need the key.
+Aquí está una versión mínima en nuestra propia forma, para una GPU y un modelo. No la corrimos en un cluster. Necesita un cluster donde el NVIDIA device plugin ofrezca `nvidia.com/gpu`. Para un modelo con acceso restringido, agrega un Secret llamado `hf-token` con una clave `token`. Crea un Secret llamado `vllm-api-key` con una clave `key`, para que las rutas `/v1` necesiten la key.
 
 ```yaml
 apiVersion: apps/v1
@@ -89,40 +89,40 @@ spec:
       targetPort: 8000
 ```
 
-The image starts `vllm serve`, so `args` holds only the model and the flags. The startup probe allows 90 checks 10 seconds apart, which is 15 minutes. Our DGX Spark took about 8 minutes for its first start, so set the limit from your own measured cold start. The probes stop Kubernetes from sending traffic or restarting the pod while the weights load.
+La imagen arranca `vllm serve`, así que `args` solo contiene el modelo y los flags. La startup probe permite 90 comprobaciones separadas 10 segundos, que son 15 minutos. Nuestro DGX Spark tomó unos 8 minutos en su primer arranque, así que fija el límite desde tu propia medición de arranque en frío. Las probes evitan que Kubernetes envíe tráfico o reinicie el pod mientras cargan los pesos.
 
-Replace the `emptyDir` cache with a PersistentVolumeClaim, so a new pod does not download the weights again. The memory volume at `/dev/shm` gives the processes shared memory, as `--ipc=host` does with Docker. The API key does not protect `/health` or `/metrics`, so also limit which pods can reach the Service with a NetworkPolicy.
+Reemplaza la caché `emptyDir` con un PersistentVolumeClaim, para que un pod nuevo no descargue los pesos de nuevo. El volumen de memoria en `/dev/shm` da memoria compartida a los procesos, igual que `--ipc=host` hace con Docker. La API key no protege `/health` ni `/metrics`, así que también limita qué pods pueden llegar al Service con una NetworkPolicy.
 
-This is enough for a few replicas of one model. A plain Service spreads requests at random, so a user's next turn can go to a replica that never cached the earlier turns. An autoscaler on CPU use also scales on the wrong signal, because GPU load is not CPU load.
+Esto basta para unas pocas réplicas de un modelo. Un Service sencillo reparte las peticiones al azar, así que el siguiente turno de un usuario puede ir a una réplica que nunca puso en caché los turnos anteriores. Un autoscaler basado en uso de CPU también escala con la señal equivocada, porque la carga de la GPU no es carga de CPU.
 
-## Pick a layer for the features you need
+## Elige una capa por las funciones que necesitas
 
-| Layer | What it adds | Pick it when |
+| Capa | Qué agrega | Elígela cuando |
 |---|---|---|
-| vLLM production stack | a Helm chart, a router that keeps sessions on one replica, KV cache offloading through LMCache, and Grafana dashboards | you want the reference setup from the vLLM project |
-| llm-d | a router that reads vLLM metrics and KV cache events to pick a replica, prefill and decode split, wide expert parallelism | you run large models or split prefill and decode on a cluster |
-| KServe | a model-serving platform with a vLLM runtime, and an LLM resource built on llm-d | your company already runs KServe for other models |
-| AIBrix | a control plane with routing, LoRA management, and autoscaling on engine metrics | you need many models and adapters with one control plane |
-| Ray Serve LLM | vLLM inside Ray Serve, with multi-model serving | your stack already runs on Ray |
+| vLLM production stack | un chart Helm, un router que mantiene las sesiones en una réplica, offload de caché KV a través de LMCache, y dashboards de Grafana | quieres la configuración de referencia del proyecto vLLM |
+| llm-d | un router que lee métricas de vLLM y eventos de caché KV para elegir una réplica, división de prefill y decode, paralelismo de expertos a gran escala | corres modelos grandes o divides prefill y decode en un cluster |
+| KServe | una plataforma de serving de modelos con un runtime de vLLM, y un recurso LLM construido sobre llm-d | tu empresa ya corre KServe para otros modelos |
+| AIBrix | un panel de control con enrutamiento, manejo de LoRA, y autoscalado con métricas del engine | necesitas muchos modelos y adaptadores con un solo panel de control |
+| Ray Serve LLM | vLLM dentro de Ray Serve, con serving multi-modelo | tu stack ya corre sobre Ray |
 
-llm-d published its version 1.0 on 2026-10-20. It joined the CNCF as a sandbox project in March 2026. Its router follows the Gateway API Inference Extension, a Kubernetes project for routing to model servers.
+llm-d publicó su versión 1.0 el 2026-10-20. Se unió a la CNCF como proyecto sandbox en marzo de 2026. Su router sigue la Gateway API Inference Extension, un proyecto de Kubernetes para enrutamiento a servidores de modelos.
 
-## Know which vLLM features the layers use
+## Sepa qué funciones de vLLM usan las capas
 
-The layers read the same vLLM interfaces. Check that your vLLM version supports the ones your layer needs:
+Las capas leen las mismas interfaces de vLLM. Comprueba que tu versión de vLLM soporte las que necesita tu capa:
 
-- **Metrics.** The routers read `vllm:num_requests_waiting`, `vllm:num_requests_running`, and `vllm:kv_cache_usage_perc` to pick a replica.
-- **KV cache events.** With `--kv-events-config`, vLLM publishes each block it stores and removes. A router uses these events to send a request to the replica that holds its prefix.
-- **KV connectors.** The prefill and decode split and the shared cache use `--kv-transfer-config`.
-- **Health.** `/health` serves the startup, liveness, and readiness probes.
+- **Métricas.** Los routers leen `vllm:num_requests_waiting`, `vllm:num_requests_running`, y `vllm:kv_cache_usage_perc` para elegir una réplica.
+- **Eventos de caché KV.** Con `--kv-events-config`, vLLM publica cada bloque que guarda y elimina. Un router usa estos eventos para mandar una petición a la réplica que contiene su prefijo.
+- **KV connectors.** La división de prefill y decode y la caché compartida usan `--kv-transfer-config`.
+- **Salud.** `/health` sirve las probes de arranque, liveness, y readiness.
 
-Not measured on our hardware. We have no cluster run, and we did not apply the manifest above.
+Sin medir en nuestro hardware. No tenemos ningún run en cluster, y no aplicamos el manifest de arriba.
 
 ```takeaways
-- Start with one Deployment, a GPU limit, and a startup probe longer than your cold start.
-- A plain Deployment works for a few replicas, but it routes at random and scales on the wrong signal.
-- Pick the layer by the feature you need: session routing, the prefill and decode split, or many adapters.
-- Check that your vLLM version supports the metrics, events, and connectors your layer reads.
+- Empieza con un Deployment, un límite de GPU, y una startup probe más larga que tu arranque en frío.
+- Un Deployment sencillo funciona para unas pocas réplicas, pero enruta al azar y escala con la señal equivocada.
+- Elige la capa por la función que necesitas: enrutamiento de sesiones, la división de prefill y decode, o muchos adaptadores.
+- Comprueba que tu versión de vLLM soporte las métricas, los eventos, y los connectors que lee tu capa.
 ```
 
 Sources: vLLM documentation at v0.31.0 (docs/deployment/k8s.md, docs/deployment/frameworks/helm.md, docs/deployment/integrations/), the llm-d v1.0.0 release notes and architecture documents (2026-10-20), the CNCF announcement of llm-d (2026-03-24), the production-stack, AIBrix, and KServe documentation (accessed 2026-10-21), our GB10 start log capture/gpu/out-gb10/server-load-vllm.log (arguments at 10:53:02, server ready at 11:00:59), vLLM source at v0.31.0 vllm/entrypoints/serve/middleware/authenticate.py (the key guards only paths under /v1, /v2, /inference and /cohere).

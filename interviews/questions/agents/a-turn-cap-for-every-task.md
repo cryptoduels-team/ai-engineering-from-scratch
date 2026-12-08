@@ -16,52 +16,52 @@ related: [agents/the-agent-loops-forever, agents/pick-the-permission-mode]
 updated: 2026-11-03
 ---
 
-The product team wants a single maximum number of turns that applies to every run of your agent. The agent handles one-line edits, multi-file refactors, and unattended runs that drive a computer for hours. What number do you give them, and how do you defend it?
+El equipo de producto quiere un único número máximo de turnos que aplique a cada corrida de tu agent. El agent maneja ediciones de una línea, refactors multi-archivo, y corridas sin supervisión que manejan una computadora durante horas. ¿Qué número les das, y cómo lo defiendes?
 
-## Short answer
+## Respuesta corta
 
-There is no single number, and the estimate shows why. Agents run 40 to 400 steps per task, and a computer-use task runs dozens to hundreds of steps as a normal case. A cap that fits a one-line edit stops every refactor, and a cap that fits an unattended run lets a stuck edit spend hundreds of turns. Give one cap per task class, set each from the trace distribution of successful runs in that class, and pair every cap with a wall-clock budget and a cost cap.
+No hay un solo número, y la estimación muestra por qué. Los agents corren de 40 a 400 pasos por tarea, y una tarea de computer-use corre de decenas a cientos de pasos como caso normal. Un cap que le quede a una edición de una línea detiene todo refactor, y un cap que le quede a una corrida sin supervisión deja que una edición atascada gaste cientos de turnos. Da un cap por clase de tarea, ajusta cada uno desde la distribución de traces de las corridas exitosas de esa clase, y empareja cada cap con un presupuesto de tiempo real y un tope de costo.
 
-## Full answer
+## Respuesta completa
 
-### Why one number fails
+### Por qué un número falla
 
-| Task class | Normal length | Effect of one shared cap |
+| Clase de tarea | Longitud normal | Efecto de un cap compartido |
 |---|---|---|
-| One-line edit | A handful of turns | A high cap lets a stuck run burn hundreds of turns before anyone sees it |
-| Multi-file refactor | Tens of turns | A low cap ends the run with half the files changed |
-| Unattended computer use | Dozens to hundreds of steps | A low cap makes the mode unusable |
+| Edición de una línea | Un puñado de turnos | Un cap alto deja que una corrida atascada queme cientos de turnos antes de que alguien lo vea |
+| Refactor multi-archivo | Decenas de turnos | Un cap bajo termina la corrida con la mitad de los archivos cambiados |
+| Computer use sin supervisión | De decenas a cientos de pasos | Un cap bajo hace el modo inutilizable |
 
-The lesson's rule is to pick a cap that fits the task class, not one size for all.
+La regla de la lección es elegir un cap que le quede a la clase de tarea, no uno para todos los tamaños.
 
-### How to set each cap
+### Cómo ajustar cada cap
 
-1. Pull the traces for the class and read the turn counts of the runs that passed the gate.
-2. Set the cap above the longest passing run with a margin, and below the point where the traces show repeated actions.
-3. Treat the cap as a yield, not a kill. When the loop reaches it, the caller sees the partial state and decides whether to extend.
-4. Review the caps when the traces move. A new model or a new tool changes the distribution.
+1. Saca los traces de la clase y lee los conteos de turnos de las corridas que pasaron el gate.
+2. Ajusta el cap por encima de la corrida exitosa más larga con un margen, y por debajo del punto donde los traces muestran acciones repetidas.
+3. Trata el cap como un yield, no como un kill. Cuando el loop lo alcanza, el caller ve el estado parcial y decide si extender.
+4. Revisa los caps cuando los traces se muevan. Un modelo nuevo o una herramienta nueva cambian la distribución.
 
-### The other two budgets
+### Los otros dos presupuestos
 
-A turn cap alone misses two failure shapes. A run can spend few turns and a lot of wall-clock time, waiting on slow tools. A run can spend few turns and a lot of money, with long contexts on an expensive model. The unattended mode in the lesson ships a turn cap, a dollar cap that aborts the session, and action-count limits per tool. A 24-hour unattended run needs all three, plus an allowlist, and each number needs a written reason.
+Un turn cap solo deja fuera dos formas de falla. Una corrida puede gastar pocos turnos y mucho tiempo real, esperando herramientas lentas. Una corrida puede gastar pocos turnos y mucho dinero, con contextos largos en un modelo caro. El modo sin supervisión de la lección trae un turn cap, un tope en dólares que aborta la sesión, y límites de cantidad de acciones por herramienta. Una corrida sin supervisión de 24 horas necesita los tres, más una allowlist, y cada número necesita una razón escrita.
 
-### What to tell the product team
+### Qué decirle al equipo de producto
 
-Give them a table, not a number: one row per task class with the turn cap, the wall-clock budget, the cost cap and the per-tool limits, and the trace data that each row came from. Offer one default for an unclassified task, set low, so that an unknown task yields early and a human decides.
+Dales una tabla, no un número: una fila por clase de tarea con el turn cap, el presupuesto de tiempo real, el tope de costo y los límites por herramienta, y los datos de traces de los que salió cada fila. Ofrece un default para una tarea sin clasificar, ajustado bajo, para que una tarea desconocida haga yield temprano y un humano decida.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** A run reaches the cap with the task almost done. What happens? Expected: the loop yields with a budget reason, the caller inspects the partial state, and the caller extends the budget or closes the session with a handoff.
-- **Level 2:** Why should the fallback cap for a task with no class be small? Expected: an unknown task is the one most likely to loop, and an early yield costs a human decision while a late one costs hours.
-- **Level 3:** How do you tell a long run from a stuck run before the cap? Expected: a repeat detector over the action and observation hashes, so that five near-identical actions in a row pause the run early.
-- **Level 3:** The traces for a class show two clusters of turn counts. What does that tell you? Expected: the class is two classes, and each needs its own cap.
+- **Nivel 2:** Una corrida alcanza el cap con la tarea casi terminada. ¿Qué pasa? Expected: el loop hace yield con un reason de presupuesto, el caller inspecciona el estado parcial, y el caller extiende el presupuesto o cierra la sesión con un handoff.
+- **Nivel 2:** ¿Por qué el cap de fallback para una tarea sin clase debería ser pequeño? Expected: una tarea desconocida es la más propensa a entrar en loop, y un yield temprano cuesta una decisión humana mientras que uno tardío cuesta horas.
+- **Nivel 3:** ¿Cómo distingues una corrida larga de una atascada antes del cap? Expected: un detector de repeticiones sobre los hashes de acciones y observaciones, para que cinco acciones casi idénticas seguidas pausen la corrida temprano.
+- **Nivel 3:** Los traces de una clase muestran dos clusters de conteos de turnos. ¿Qué te dice eso? Expected: la clase son dos clases, y cada una necesita su propio cap.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Set it high so that no legitimate task is cut off." A high cap on a short task class lets a stuck run spend hundreds of turns, and the point of the cap is to catch the stuck run.
-- "Set it low and let users retry." A low cap on a refactor ends every run with half the work, and a retry starts from zero.
-- "The turn cap is enough, because turns are what cost money." Turns are one axis, and a run can be slow in time or expensive in tokens with few turns.
+- "Ajustarlo alto para que ninguna tarea legítima se corte." Un cap alto en una clase de tarea corta deja que una corrida atascada gaste cientos de turnos, y la purpose del cap es atrapar la corrida atascada.
+- "Ajustarlo bajo y deja que los usuarios reintenlen." Un cap bajo en un refactor termina cada corrida con la mitad del trabajo, y un reintento empieza de cero.
+- "El turn cap basta, porque los turnos son lo que cuesta dinero." Los turnos son un eje, y una corrida puede ser lenta en tiempo o cara en tokens con pocos turnos.
 
-## Taught in
+## Enseñado en
 
-The [agent loop lesson](../../../phases/14-agent-engineering/01-the-agent-loop/) sets the cap per task class, and the [permission modes lesson](../../../phases/15-autonomous-systems/10-claude-code-permission-modes/) pairs it with a cost cap and per-tool limits.
+La [lección del agent loop](../../../phases/14-agent-engineering/01-the-agent-loop/) ajusta el cap por clase de tarea, y la [lección de permission modes](../../../phases/15-autonomous-systems/10-claude-code-permission-modes/) lo empareja con un tope de costo y límites por herramienta.

@@ -16,56 +16,56 @@ related: [cost-capacity/warm-pool-or-cold-start, cost-capacity/cold-start-anatom
 updated: 2026-11-03
 ---
 
-You run three tiers on a serverless GPU platform: paid users on a live chat, trial users on the same chat, and a nightly batch pipeline. Design the warm-pool policy per tier, show the arithmetic behind it, and say what you would measure after a month to revisit it.
+Corres tres tiers en una plataforma de GPU serverless: usuarios de pago en un chat en vivo, usuarios de prueba en el mismo chat, y un pipeline batch nocturno. Diseña la política de warm pool por tier, muestra la aritmética detrás, y di qué medirías después de un mes para revisitarla.
 
-## Short answer
+## Respuesta corta
 
-Give the paid chat one or two warm replicas, because its first-token target cannot absorb a cold start of minutes on a large model. Give trial users a smaller margin, or let them ride on the paid pool's spare capacity, and let the batch pipeline scale to zero, because it tolerates a cold start of several minutes. The arithmetic is the hourly GPU price times the idle hours against the requests that would miss the target during a cold start, and after a month you compare the measured utilization, the cold-start count and the missed-target count per tier.
+Dale al chat de pago una o dos réplicas cálidas, porque su objetivo de primer token no puede absorber un cold start de minutos en un modelo grande. Dale a los usuarios de prueba un margen menor, o déjalos montar sobre la capacidad de sobra del pool de pago, y deja que el pipeline batch escale a cero, porque tolera un cold start de varios minutos. La aritmética es el precio horario de la GPU por las horas ociosas contra las requests que perderían el objetivo durante un cold start, y después de un mes comparas la utilización medida, el conteo de cold starts y el conteo de objetivos perdidos por tier.
 
-## Full answer
+## Respuesta completa
 
-### The arithmetic the lesson gives
+### La aritmética que da la lección
 
-A warm replica costs one GPU hour every hour. One replica per product is a full month of GPU hours whether anyone calls, and the lesson's example of five products with one warm replica each comes to 3,600 GPU-hours a month idle. The lesson calls the trade brutal on small models, where you pay 0.85 to 1.50 dollars an hour to avoid a 30 second start, and kind on large ones, where about 4 dollars an hour avoids a 5 minute start. Its threshold for a mandatory warm pool: a first-token target at P99 under 60 seconds on a model of 70B or more.
+Una réplica cálida cuesta una hora GPU cada hora. Una réplica por producto es un mes completo de horas GPU haya quien llame, y el ejemplo de la lección de cinco productos con una réplica cálida cada uno cae en 3,600 horas GPU al mes ociosas. La lección llama al trade brutal en modelos pequeños, donde pagas 0.85 a 1.50 dólares la hora para evitar un arranque de 30 segundos, y amable en los grandes, donde unos 4 dólares la hora evitan un arranque de 5 minutos. Su umbral para un warm pool obligatorio: un objetivo de primer token en P99 bajo 60 segundos en un modelo de 70B o más.
 
-### The policy per tier
+### La política por tier
 
-| Tier | Policy | Why |
+| Tier | Política | Por qué |
 |---|---|---|
-| paid live chat | one to two warm replicas | the lesson's high-value interactive path, where a cold start is an outage |
-| trial chat | zero warm, or overflow into the paid pool at lower priority | the loss is a conversion, which you can measure, against a month of GPU hours |
-| nightly batch | scale to zero | the lesson accepts a cold start of 5 to 10 minutes on background paths |
+| chat de pago en vivo | una a dos réplicas cálidas | la ruta interactiva de alto valor de la lección, donde un cold start es una caída |
+| chat de prueba | cero cálidas, o desborde al pool de pago con menor prioridad | la pérdida es una conversión, que puedes medir, contra un mes de horas GPU |
+| batch nocturno | escala a cero | la lección acepta un cold start de 5 a 10 minutos en rutas de fondo |
 
-The lesson's exercise asks exactly this split and asks for the math. The paid tier is decided by the SLA. The batch tier is decided by its tolerance. The trial tier is the real decision, and it is an experiment: the conversion loss from a cold start on the first session against the price of an idle GPU.
+El ejercicio de la lección pide exactamente esta división y pide las cuentas. El tier de pago lo decide la SLA. El tier batch lo decide su tolerancia. El tier de prueba es la decisión real, y es un experimento: la pérdida de conversión de un cold start en la primera sesión contra el precio de una GPU ociosa.
 
-### Make the policy cheaper by shrinking the start
+### Haz la política más barata achicando el arranque
 
-Every mitigation layer moves a tier toward zero. A pre-seeded node image removes the image pull, model streaming halves the weight load, a GPU memory snapshot restores the loaded state in a fraction of the time, and tiered loading keeps weights in host memory. The lesson's table takes a cold start of 328 seconds to about 15 seconds. With a 15 second start, the trial tier can scale to zero with a small loss, and the paid pool can hold one replica instead of two.
+Cada capa de mitigación mueve un tier hacia cero. Una imagen de nodo pre-sembrada quita el pull de la imagen, el model streaming reduce a la mitad la carga de pesos, un snapshot de memoria GPU restaura el estado cargado en una fracción del tiempo, y la carga escalonada mantiene los pesos en memoria del host. La tabla de la lección lleva un cold start de 328 segundos a unos 15 segundos. Con un arranque de 15 segundos, el tier de prueba puede escalar a cero con una pérdida pequeña, y el pool de pago puede sostener una réplica en vez de dos.
 
-### Match the billing to the tier
+### Casa el billing con el tier
 
-The warm replicas run at high utilization, which is where per-minute billing beats per-token, above about 30 percent sustained utilization in the economics lesson. Trial bursts and the overnight batch sit below that line, so per-token or a batch tier at about half the serverless rate fits them.
+Las réplicas cálidas corren con alta utilización, que es donde el billing por minuto le gana al por token, por encima de ~30 por ciento de utilización sostenida en la lección de economía. Los bursts de prueba y el batch nocturno se sientan por debajo de esa línea, así que el por token o un tier batch a cerca de la mitad de la tarifa serverless les caben.
 
-### What to measure after a month
+### Qué medir después de un mes
 
-- Utilization per tier, hour by hour.
-- Cold starts per day and their duration.
-- Requests that missed the first-token target, and whether they fell inside a cold start.
-- Trial conversions for sessions that hit a cold start against sessions that did not.
-- The break-even request rate per tier from the lesson's simulator, against the measured rate.
+- Utilización por tier, hora por hora.
+- Cold starts por día y su duración.
+- Requests que perdieron el objetivo de primer token, y si cayeron dentro de un cold start.
+- Conversiones de prueba para sesiones que tocaron un cold start contra sesiones que no.
+- La tasa de requests de break-even por tier desde el simulador de la lección, contra la tasa medida.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why not give trial users the same warm pool as paid users? Expected: a warm replica costs a month of GPU hours whether trial traffic arrives or not. The decision is the conversion loss from a cold start against that cost, and the month of measurement answers it.
-- **Level 4:** How does a 15 second cold start change the policy? Expected: tiers that tolerate seconds scale to zero, so the warm pool shrinks to the paths with targets of a second or two.
-- **Level 4:** Which signal says a warm replica count is too low? Expected: the share of requests that miss the first-token target during scale-outs, together with the cold-start count per day.
+- **Nivel 3:** ¿Por qué no darle a los usuarios de prueba el mismo warm pool que a los de pago? Expected: una réplica cálida cuesta un mes de horas GPU llegue o no tráfico de prueba. La decisión es la pérdida de conversión de un cold start contra ese costo, y el mes de medición la responde.
+- **Nivel 4:** ¿Cómo cambia la política un cold start de 15 segundos? Expected: los tiers que toleran segundos escalan a cero, así que el warm pool se achica a las rutas con objetivos de un segundo o dos.
+- **Nivel 4:** ¿Qué señal dice que un conteo de réplicas cálidas es muy bajo? Expected: la porción de requests que pierden el objetivo de primer token durante scale-outs, junto con el conteo de cold starts por día.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Warm replicas for every tier, the cost is small." One replica per product is a month of GPU hours each. Five products idle come to thousands of hours.
-- "Scale trial to zero, those users are free." A cold start of minutes on the first trial session is a lost conversion. Measure it before you decide.
-- "Keep the batch pipeline warm so that it finishes earlier." Batch tolerates minutes. A warm GPU for it is paid idle time for the rest of the day.
+- "Rélicas cálidas para cada tier, el costo es pequeño." Una réplica por producto es un mes de horas GPU cada una. Cinco productos ociosos caen en miles de horas.
+- "Escala la prueba a cero, esos usuarios son gratis." Un cold start de minutos en la primera sesión de prueba es una conversión perdida. Mídelo antes de decidir.
+- "Mantén cálido el pipeline batch para que termine antes." Batch tolera minutos. Una GPU cálida para él es tiempo ocioso pagado por el resto del día.
 
-## Taught in
+## Enseñado en
 
-The [cold start lesson](../../../phases/17-infrastructure-and-production/10-cold-start-mitigation/) gives the warm-pool arithmetic and the tiered policy exercise, and the [inference platform economics lesson](../../../phases/17-infrastructure-and-production/02-inference-platform-economics/) gives the per-minute against per-token crossover.
+La [lección de cold start](../../../phases/17-infrastructure-and-production/10-cold-start-mitigation/) da la aritmética del warm pool y el ejercicio de política por tier, y la [lección de economía de plataformas de inferencia](../../../phases/17-infrastructure-and-production/02-inference-platform-economics/) da el cruce por minuto contra por token.

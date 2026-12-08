@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué mide la 'entropía' en la teoría de la información?",
+      "options": [
+        "La cantidad de bits en un mensaje binario",
+        "La tasa de error de un canal de comunicación",
+        "La energía de un sistema físico",
+        "La sorpresa o incertidumbre promedio en una distribución de probabilidad"
+      ],
+      "correct": 3,
+      "explanation": "La entropía H(P) = -sum(p(x) * log(p(x))) mide la cantidad promedio de sorpresa entre todos los resultados. Una entropía alta significa alta incertidumbre (distribución uniforme). Una entropía baja significa que el resultado es predecible."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Para qué se usa comúnmente la pérdida de entropía cruzada en las redes neuronales?",
+      "options": [
+        "Generar nuevas muestras de datos",
+        "Regularizar los pesos del modelo para evitar el sobreajuste",
+        "Tareas de clasificación, midiendo cuánto se alejan las probabilidades predichas de las etiquetas verdaderas",
+        "Tareas de regresión con salidas continuas"
+      ],
+      "correct": 2,
+      "explanation": "La pérdida de entropía cruzada H(P,Q) = -sum(p(x)*log(q(x))) mide la diferencia entre la distribución verdadera (etiquetas) y la distribución predicha por el modelo. Es LA pérdida estándar para clasificación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué minimizar la entropía cruzada es equivalente a minimizar la divergencia KL durante el entrenamiento?",
+      "options": [
+        "Porque la entropía cruzada y la divergencia KL son la misma fórmula",
+        "Porque la entropía cruzada = entropía + divergencia KL, y la entropía de las etiquetas verdaderas es constante, por lo que minimizar la entropía cruzada minimiza la divergencia KL",
+        "Porque la divergencia KL siempre es cero durante el entrenamiento",
+        "Porque la entropía del modelo es igual a cero al converger"
+      ],
+      "correct": 1,
+      "explanation": "H(P,Q) = H(P) + D_KL(P||Q). Como la distribución verdadera P no cambia durante el entrenamiento, H(P) es constante. Minimizar H(P,Q) es lo mismo que minimizar D_KL(P||Q) -- llevando el modelo hacia la distribución verdadera."
+    },
+    {
+      "stage": "post",
+      "question": "Un modelo de lenguaje tiene una perplejidad de 50 en un conjunto de prueba. ¿Qué significa esto?",
+      "options": [
+        "El modelo tiene 50 capas",
+        "El modelo comete 50 errores por oración",
+        "En promedio, el modelo tiene tanta incertidumbre como si eligiera de forma uniforme entre 50 posibles tokens siguientes en cada paso",
+        "El modelo fue entrenado durante 50 épocas"
+      ],
+      "correct": 2,
+      "explanation": "Perplejidad = e^(entropía cruzada). Una perplejidad de 50 significa que la incertidumbre del modelo en cada token es equivalente a elegir al azar entre 50 opciones igual de probables. Una perplejidad más baja significa mejores predicciones."
+    },
+    {
+      "stage": "post",
+      "question": "¿En qué se diferencia la información mutua de la correlación de Pearson para la selección de características?",
+      "options": [
+        "La información mutua es más rápida de calcular",
+        "Siempre generan el mismo ordenamiento de características",
+        "La correlación de Pearson funciona con cualquier tipo de datos, mientras que la información mutua solo funciona con datos continuos",
+        "La información mutua detecta cualquier dependencia estadística (lineal o no lineal), mientras que la correlación solo detecta relaciones lineales"
+      ],
+      "correct": 3,
+      "explanation": "La información mutua I(X;Y) captura todas las dependencias estadísticas entre variables, incluidas las no lineales y no monótonas. La correlación de Pearson solo mide la asociación lineal, por lo que pasa por alto muchas relaciones importantes."
+    }
+  ]
+}

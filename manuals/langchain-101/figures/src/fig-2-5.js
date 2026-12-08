@@ -33,8 +33,8 @@ const RH = 28;
 
 module.exports = figure('fig-2-5', {
   height: 440,
-  title: 'Where each stream mode is produced in one agent run',
-  desc: `Seven rows, one per stream mode, on a time axis in milliseconds for one create_agent run with Qwen3 4B on the x86 server guest, all modes on and version v2. The axis has three zoomed spans with breaks: the start, the end of the first model step and the tools step around 1.9 s, and the answer from 2.6 s. The supersteps are ${bands.map(b => `${b.name} from ${b.from} to ${b.to} ms`).join(', ')}. Each tick is one item: ${MODES.map(m => `${m} ${counts[m]}`).join(', ')}. messages, custom, and updates items appear while a task runs or as it finishes. A values item comes after the update phase. The checkpoints and debug items of a step appear at the start of the next superstep, together with the tasks start item. The answer tokens arrived from ${firstText.t} ms, about one every 67 ms.`,
+  title: 'Dónde se produce cada stream mode en una run de agent',
+  desc: `Siete filas, una por stream mode, en un eje de tiempo en milisegundos para una run de create_agent con Qwen3 4B en el guest servidor x86, todos los modes activos y versión v2. El eje tiene tres tramos con zoom y cortes: el inicio, el final del primer step del modelo y el step de tools alrededor de 1.9 s, y la respuesta desde 2.6 s. Los supersteps son ${bands.map(b => `${b.name} de ${b.from} a ${b.to} ms`).join(', ')}. Cada tick es un item: ${MODES.map(m => `${m} ${counts[m]}`).join(', ')}. Los items de messages, custom y updates aparecen mientras una task corre o al terminar. Un item de values viene después de la fase de update. Los items de checkpoints y debug de un step aparecen al inicio del siguiente superstep, junto con el item de inicio de tasks. Los tokens de la respuesta llegaron desde ${firstText.t} ms, cerca de uno cada 67 ms.`,
 }, f => {
   f.kicker(20, 30, 'stream mode');
   bands.forEach(b => {
@@ -52,10 +52,10 @@ module.exports = figure('fig-2-5', {
       f.rule(bx - 3, RY + MODES.length * RH - 8, bx + 3, RY + MODES.length * RH - 12, { hue: 'ink-mute' });
     }
   });
-  f.text(X(4), RY - 30, 'start', { size: 11, anchor: 'middle', hue: 'ink-soft' });
-  f.text(X(1893), RY - 30, 'model ends', { size: 11, hue: 'plum' });
+  f.text(X(4), RY - 30, 'inicio', { size: 11, anchor: 'middle', hue: 'ink-soft' });
+  f.text(X(1893), RY - 30, 'termina el modelo', { size: 11, hue: 'plum' });
   f.text(X(1899), RY - 30, 'tools', { size: 11, anchor: 'middle', hue: 'green' });
-  f.text(X(2950), RY - 30, 'model answers', { size: 11, anchor: 'middle', hue: 'plum' });
+  f.text(X(2950), RY - 30, 'el modelo responde', { size: 11, anchor: 'middle', hue: 'plum' });
   MODES.forEach((mode, r) => {
     const y = RY + r * RH;
     f.beat(r + 1);
@@ -97,10 +97,10 @@ module.exports = figure('fig-2-5', {
 
   f.beat(0);
   const notes = [
-    [1, `custom: the tool calls stream_writer at ${cus.t} ms, inside the tools task`],
-    [2, `updates: the tools task finishes at ${upd.t} ms, and its writes go out at once`],
-    [3, `values: after the update phase of the superstep, at ${val.t} ms`],
-    [4, `checkpoints: emitted when the next superstep plans, at ${ck.t} ms`],
+    [1, `custom: la herramienta llama stream_writer en ${cus.t} ms, dentro de la task de tools`],
+    [2, `updates: la task de tools termina en ${upd.t} ms, y sus writes salen de inmediato`],
+    [3, `values: después de la fase de update del superstep, en ${val.t} ms`],
+    [4, `checkpoints: se emiten cuando el siguiente superstep planifica, en ${ck.t} ms`],
   ];
   notes.forEach(([n, line], k) => {
     const y = axisY + 46 + k * 22;

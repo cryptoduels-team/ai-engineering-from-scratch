@@ -16,21 +16,21 @@ related: [deep-learning/stacked-linear-layers-collapse, deep-learning/weight-mat
 updated: 2026-11-03
 ---
 
-A single perceptron learns the AND and OR gates in a few epochs. On the XOR gate it never converges, even after 1000 epochs. Why not, and what is the smallest change to the model that makes XOR learnable?
+Un perceptron único aprende las compuertas AND y OR en unos cuantos epochs. En la compuerta XOR nunca converge, ni siquiera después de 1000 epochs. ¿Por qué no, y cuál es el cambio más pequeño al modelo que hace que XOR sea aprendible?
 
-## Short answer
+## Respuesta corta
 
-A perceptron takes a weighted sum, adds a bias and applies a threshold, so its decision boundary is one straight line. AND and OR put their ones on one side of a line. XOR puts the ones at (0, 1) and (1, 0) and the zeros at (0, 0) and (1, 1), and no single line separates those two pairs. Add a hidden layer: two neurons that compute OR and NAND, and an output neuron that ANDs them, give XOR exactly.
+Un perceptron toma una suma ponderada, suma un sesgo y aplica un umbral, así que su frontera de decisión es una sola línea recta. AND y OR ponen sus unos de un lado de una línea. XOR pone los unos en (0, 1) y (1, 0), y los ceros en (0, 0) y (1, 1), y ninguna línea sola separa esos dos pares. Agrega una capa oculta: dos neuronas que computen OR y NAND, y una neurona de salida que aplica AND sobre ellas, dan XOR exactamente.
 
-## Full answer
+## Respuesta completa
 
-### What one perceptron can draw
+### Lo que un perceptron puede dibujar
 
-The output is 1 when w1 x1 + w2 x2 + b is at least 0 and 0 otherwise. The set of points where the sum equals 0 is a line, and training moves that line. The learning rule is small: when a prediction is wrong, add the learning rate times the error times the input to each weight, and the error to the bias. When the prediction is right, the error is 0 and nothing moves. On a linearly separable dataset this finds a separating line. On XOR there is none, so the weights keep changing forever. The lesson's run with 1000 epochs reports that it did not converge.
+La salida es 1 cuando w1 x1 + w2 x2 + b es al menos 0, y 0 en otro caso. El conjunto de puntos donde la suma iguala 0 es una línea, y el entrenamiento mueve esa línea. La regla de aprendizaje es pequeña: cuando una predicción está mal, suma la learning rate por el error por el input a cada peso, y el error al sesgo. Cuando la predicción está bien, el error es 0 y nada se mueve. Sobre un dataset linealmente separable esto encuentra una línea separadora. En XOR no hay ninguna, así que los pesos siguen cambiando para siempre. El run de la lección con 1000 epochs reporta que no convergió.
 
-### The fix
+### La corrección
 
-XOR equals (x1 OR x2) AND NOT (x1 AND x2). Three perceptrons in two layers compute it:
+XOR iguala (x1 OR x2) AND NOT (x1 AND x2). Tres perceptrones en dos capas lo computan:
 
 ```text
 OR neuron:    weights [1.0, 1.0],   bias -0.5
@@ -38,25 +38,25 @@ NAND neuron:  weights [-1.0, -1.0], bias 1.5
 AND neuron:   weights [1.0, 1.0],   bias -1.5   on the two hidden outputs
 ```
 
-The first layer turns the four input points into new features. In that feature space the two classes are separable, and the output neuron draws a line there.
+La primera capa convierte los cuatro puntos de entrada en nuevas features. En ese espacio de features las dos clases son separables, y la neurona de salida dibuja allí una línea.
 
-### From hand-wired to learned
+### De cableado a mano a aprendido
 
-The step function has no useful gradient, so the hidden weights cannot be learned by backpropagation. Replace it with a sigmoid, which is smooth, and the same 2-2-1 shape learns XOR from random weights. The multi-layer lesson shows the hand-wired sigmoid version, with weights of 20 and -20 and biases of -10, 30 and -30, where the large weights make the sigmoid act like a step. This is the point where a perceptron becomes a neural network.
+La función escalón no tiene un gradiente útil, así que los pesos ocultos no pueden aprenderse por backpropagation. Reemplázala por un sigmoid, que es suave, y la misma forma 2-2-1 aprende XOR desde pesos aleatorios. La lección de multi-capas muestra la versión sigmoid cableada a mano, con pesos de 20 y -20 y sesgos de -10, 30 y -30, donde los pesos grandes hacen que el sigmoid actúe como un escalón. Este es el punto donde un perceptron se vuelve una red neuronal.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** What does the learning rule do when a prediction is right? Expected: the error is 0, so no weight changes.
-- **Level 2:** Why does the step function block learning in the two layer version? Expected: it has no useful gradient, so backpropagation cannot assign blame to the hidden weights; the sigmoid is smooth and has a gradient everywhere.
-- **Level 2:** Why do weights of 20 and -20 work in the sigmoid version? Expected: large weights make the sigmoid act like a step, so each hidden neuron is a crisp OR or NAND.
-- **Level 3:** Is a three input majority function linearly separable? Expected: yes; output 1 when at least two inputs are 1 is a half space, so one perceptron learns it.
+- **Nivel 1:** ¿Qué hace la regla de aprendizaje cuando una predicción está bien? Expected: el error es 0, así que ningún peso cambia.
+- **Nivel 2:** ¿Por qué la función escalón bloquea el aprendizaje en la versión de dos capas? Expected: no tiene un gradiente útil, así que backpropagation no puede repartir culpa a los pesos ocultos; el sigmoid es suave y tiene gradiente en todas partes.
+- **Nivel 2:** ¿Por qué funcionan pesos de 20 y -20 en la versión sigmoid? Expected: los pesos grandes hacen que el sigmoid actúe como un escalón, así que cada neurona oculta es un OR o un NAND nítido.
+- **Nivel 3:** ¿La función mayoría de tres entradas es linealmente separable? Expected: sí; producir 1 cuando al menos dos inputs son 1 es un semiespacio, así que un perceptron lo aprende.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Train longer or raise the learning rate." No line separates the XOR points, so no number of epochs finds one.
-- "Add more inputs or more neurons in the same layer." A wider single layer still draws one line through the same plane.
-- "A hidden layer with no activation fixes it." Two linear layers compose into one linear map, which is one line again. The hidden layer needs a nonlinearity.
+- "Entrena más o sube la learning rate." Ninguna línea separa los puntos de XOR, así que ningún número de epochs encuentra una.
+- "Agrega más inputs o más neuronas en la misma capa." Una capa única más ancha aún dibuja una línea en el mismo plano.
+- "Una capa oculta sin activación lo arregla." Dos capas lineales se componen en un mapa lineal, que es una línea de nuevo. La capa oculta necesita una no linealidad.
 
-## Taught in
+## Enseñado en
 
-The [perceptron lesson](../../../phases/03-deep-learning-core/01-the-perceptron/) shows the XOR failure and the three gate solution, and the [multi-layer networks lesson](../../../phases/03-deep-learning-core/02-multi-layer-networks/) builds the sigmoid version.
+La [lección del perceptron](../../../phases/03-deep-learning-core/01-the-perceptron/) muestra la falla de XOR y la solución de las tres compuertas, y la [lección de redes multi-capas](../../../phases/03-deep-learning-core/02-multi-layer-networks/) construye la versión sigmoid.

@@ -106,7 +106,7 @@
         step.hidden = index >= open;
       });
       controls.hidden = open >= steps.length;
-      next.textContent = 'Show evidence ' + (open + 1) + ' of ' + steps.length;
+      next.textContent = 'Mostrar evidencia ' + (open + 1) + ' de ' + steps.length;
       store(key, String(open));
       if (focus) {
         var heading = steps[open - 1].querySelector('h3');

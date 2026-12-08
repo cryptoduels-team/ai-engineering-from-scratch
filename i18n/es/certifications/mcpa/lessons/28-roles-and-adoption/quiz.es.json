@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un equipo adopta un segundo host de IA para el mismo servidor MCP interno. ¿Qué afirmación es cierta sobre el código del servidor?",
+      "options": [
+        "Debe recompilarse una vez por cada host extra que se sume",
+        "El registry lo re-registra para cada host nuevo",
+        "Necesita una rama nueva de lógica por cada host que atienda",
+        "Responde a cada cliente de cada host con el mismo resultado cada vez"
+      ],
+      "correct": 3,
+      "explanation": "El contrato de capacidades de un servidor lo fija la especificación y no varía por host, así que añadir un host es un coste del lado del cliente, nunca un cambio del servidor."
+    },
+    {
+      "stage": "check",
+      "question": "En un despliegue remoto Streamable HTTP sin ningún gateway por delante, ¿qué rol implementa el OAuth 2.0 Protected Resource Metadata?",
+      "options": [
+        "El autor del servidor, porque el MUST está escrito para el servidor",
+        "La usuaria final, porque los metadatos de consentimiento nombran lo que vio",
+        "El operario de la plataforma o gateway, porque es quien ejecuta el proceso",
+        "La publicadora del registry, porque los metadatos viven junto al listado"
+      ],
+      "correct": 0,
+      "explanation": "La especificación convierte el Protected Resource Metadata en un MUST del servidor, así que, sin un gateway por delante, es la propia implementación del autor del servidor la que debe llevarlo."
+    },
+    {
+      "stage": "check",
+      "question": "Un gateway ahora se pone por delante de ese mismo servidor. ¿Qué rol pasa a ser responsable de validar el encabezado Origin antes de que la petición alcance el propio código del servidor?",
+      "options": [
+        "La responsable de seguridad y gobernanza, quien escribe la política",
+        "El operario del gateway, quien termina primero la conexión",
+        "El autor del servidor, quien sigue siendo dueño de cada comprobación de transporte aquí",
+        "La desarrolladora de host y cliente, quien construye el cliente OAuth"
+      ],
+      "correct": 1,
+      "explanation": "Una vez que un gateway termina la conexión, es el primer código que ve el encabezado Origin, así que el operario de la plataforma o gateway hereda el MUST que el autor del servidor llevaba solo sobre HTTP simple."
+    },
+    {
+      "stage": "check",
+      "question": "Un despliegue stdio necesita una credencial para una llamada a una API interna. Según la orientación de transporte de la especificación, ¿de dónde debe salir esa credencial?",
+      "options": [
+        "Un token de acceso OAuth negociado por el propio canal stdio",
+        "Un bearer token incrustado directamente en el input schema de la tool",
+        "El entorno que el operario configura antes de que el proceso arranque",
+        "Un id de sesión que el servidor asigna en la primera llamada de la conexión"
+      ],
+      "correct": 2,
+      "explanation": "Las implementaciones STDIO no deben seguir el flujo de autorización OAuth y en su lugar obtienen las credenciales del entorno, lo cual es responsabilidad del operario de la plataforma o gateway."
+    },
+    {
+      "stage": "post",
+      "question": "Un catálogo de requisitos curado incluye un MUST cuyo rol por defecto se deja deliberadamente sin fijar porque ninguno de los seis roles lo posee con claridad. ¿Qué debe hacer con él una matriz de responsabilidades construida a partir de ese catálogo?",
+      "options": [
+        "Descartarlo de la matriz, porque un MUST NOT no es un MUST",
+        "Asignarlo por defecto a la publicadora, porque aparece última",
+        "Asignarlo por defecto a la usuaria final, porque es quien da su consentimiento",
+        "Reportarlo como un vacío para que el equipo asigne un responsable explícito"
+      ],
+      "correct": 3,
+      "explanation": "Una matriz de responsabilidades debe mostrar un MUST sin dueño como un vacío en vez de adivinar el responsable, porque un requisito mal asignado en silencio es tan arriesgado como uno sin asignar."
+    },
+    {
+      "stage": "post",
+      "question": "Un equipo de host y cliente necesita un SDK que publique nuevas características del protocolo antes de un release de especificación y resuelva errores críticos en una semana. ¿Qué tier de SDK se compromete con esa vara?",
+      "options": [
+        "El tier 1, porque se compromete con conformidad completa y correcciones rápidas",
+        "Cualquier tier, porque los tiers solo describen calidad de documentación, no velocidad",
+        "El tier 2, porque seis meses está bastante cerca para uso en producción",
+        "El tier 3, porque los SDK experimentales son los más rápidos de los tres"
+      ],
+      "correct": 0,
+      "explanation": "El tier 1 es el único tier que se compromete a publicar nuevas características antes o junto con un release de especificación y a corregir errores críticos en siete días, la vara que este escenario exige."
+    }
+  ]
+}

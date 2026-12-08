@@ -16,47 +16,47 @@ related: [deep-learning/softmax-cross-entropy-gradient, deep-learning/loss-stuck
 updated: 2026-11-03
 ---
 
-A binary classifier trained with mean squared error on a balanced dataset settles on an output near 0.5 for every input. The loss is low and stable, and the optimizer reports no problem. Explain why the optimizer is content and which loss you switch to.
+Un clasificador binario entrenado con error cuadrático medio sobre un dataset balanceado se asienta en una salida cercana a 0.5 para cada input. La loss es baja y estable, y el optimizador no reporta problema. Explica por qué el optimizador está conforme y a qué loss cambias.
 
-## Short answer
+## Respuesta corta
 
-With two classes split evenly, a constant output of 0.5 gives a squared error of 0.25 on every row, which the lesson calls the minimum MSE a model can reach without learning anything, and the sigmoid's flat regions give MSE almost no gradient near a confident wrong answer. Cross-entropy charges minus the log of the predicted probability of the true class: 0.693 for 0.5, 0.01 for 0.99 and 4.6 for 0.01, so it pushes each prediction toward its label. Switch to binary cross-entropy.
+Con dos clases repartidas por igual, una salida constante de 0.5 da un error cuadrático de 0.25 en cada fila, lo que la lección llama el mínimo MSE que un modelo alcanza sin aprender nada, y las regiones planas del sigmoid dan a MSE casi nada de gradiente cerca de una respuesta segura equivocada. Cross-entropy cobra menos el log de la probabilidad predicha de la clase verdadera: 0.693 para 0.5, 0.01 para 0.99 y 4.6 para 0.01, así que empuja cada predicción hacia su etiqueta. Cambia a binary cross-entropy.
 
-## Full answer
+## Respuesta completa
 
-### Why MSE is content
+### Por qué MSE está conforme
 
-MSE averages the squared gap between the prediction and the label. Its gradient with respect to a prediction is linear in the gap. The prediction passes through a sigmoid, whose derivative is p(1 - p) and is near zero when p is near 0 or 1. A confident wrong answer, p near 0 for a positive row, sits exactly where the sigmoid is flat, so the update is tiny. A model can lower the loss a little by moving everything toward the middle and then stop, because the gradient has little left to say.
+MSE promedia la brecha al cuadrado entre la predicción y la etiqueta. Su gradiente con respecto a una predicción es lineal en la brecha. La predicción pasa por un sigmoid, cuya derivada es p(1 - p) y está cerca de cero cuando p está cerca de 0 o 1. Una respuesta segura equivocada, p cerca de 0 para una fila positiva, se sienta exactamente donde el sigmoid es plano, así que el update es diminuto. Un modelo puede bajar la loss un poco moviendo todo hacia el medio y luego detenerse, porque al gradiente poco le queda por decir.
 
-### Why cross-entropy is not
+### Por qué cross-entropy no
 
-Binary cross-entropy is minus y log p minus (1 - y) log (1 - p). Its derivative with respect to p is minus y over p plus (1 - y) over (1 - p). For a positive row with p near 0 that is about minus 1 over p, which grows without bound as p falls. The log undoes the sigmoid: the derivative of the loss with respect to the logit is the prediction minus the target, linear in the error and never flat. The lesson's scale: a right answer at 0.99 costs 0.01, a wrong answer at 0.01 costs 4.6, a ratio of about 460.
+Binary cross-entropy es menos y log p menos (1 - y) log (1 - p). Su derivada con respecto a p es menos y sobre p más (1 - y) sobre (1 - p). Para una fila positiva con p cerca de 0 eso es cerca de menos 1 sobre p, que crece sin cota a medida que p cae. El log deshace el sigmoid: la derivada de la loss con respecto al logit es la predicción menos el objetivo, lineal en el error y nunca plana. La escala de la lección: una respuesta correcta a 0.99 cuesta 0.01, una respuesta equivocada a 0.01 cuesta 4.6, una razón de ~460.
 
-### The multi-class version
+### La versión multi-clase
 
-Categorical cross-entropy on a one-hot target reduces to minus the log of the probability of the true class. A random guess among 10 classes puts probability 0.1 there and costs 2.3; a probability of 0.9 costs 0.105. A loss stuck near 2.3 on a 10 class problem is the multi-class twin of the 0.5 symptom.
+La cross-entropy categórica sobre un objetivo one-hot se reduce a menos el log de la probabilidad de la clase verdadera. Un adivinado aleatorio entre 10 clases pone probabilidad 0.1 ahí y cuesta 2.3; una probabilidad de 0.9 cuesta 0.105. Una loss atascada cerca de 2.3 en un problema de 10 clases es la gemela multi-clase del síntoma del 0.5.
 
-### When the switch does not help
+### Cuándo el cambio no ayuda
 
-The switch helps only when the inputs carry signal about the label. On balanced data with no predictive features, both losses are lowest at a constant 0.5, so cross-entropy settles there too. Check that a simple model beats the constant before you blame the loss.
+El cambio solo ayuda cuando los inputs llevan señal sobre la etiqueta. Sobre datos balanceados sin features predictivas, ambas losses son mínimas en un 0.5 constante, así que cross-entropy se asienta ahí también. Revisa que un modelo simple le gane a la constante antes de culpar a la loss.
 
-### Where MSE belongs
+### Dónde pertenece MSE
 
-Regression on real valued targets, where a linear gradient in the error is what you want. For targets with heavy outliers, MAE or a Huber loss are the lesson's alternatives.
+Regresión sobre objetivos con valores reales, donde un gradiente lineal en el error es lo que quieres. Para objetivos con outliers pesados, MAE o una loss Huber son las alternativas de la lección.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Write the derivative of binary cross-entropy with respect to p. Expected: minus y over p plus (1 - y) over (1 - p), which grows without bound when p is near 0 for a positive row.
-- **Level 2:** Why does a prediction of 0.5 cost 0.693 under cross-entropy? Expected: it is minus the natural log of 0.5.
-- **Level 3:** After the sigmoid, differentiate cross-entropy by the logit. What do you get? Expected: the prediction minus the target; the log cancels the sigmoid's derivative.
-- **Level 3:** When is MSE the right loss? Expected: regression on real valued targets; for heavy outliers, MAE or a Huber loss.
+- **Nivel 2:** Escribe la derivada de binary cross-entropy con respecto a p. Expected: menos y sobre p más (1 - y) sobre (1 - p), que crece sin cota cuando p está cerca de 0 para una fila positiva.
+- **Nivel 2:** ¿Por qué una predicción de 0.5 cuesta 0.693 bajo cross-entropy? Expected: es menos el log natural de 0.5.
+- **Nivel 3:** Después del sigmoid, deriva cross-entropy por el logit. ¿Qué obtienes? Expected: la predicción menos el objetivo; el log cancela la derivada del sigmoid.
+- **Nivel 3:** ¿Cuándo MSE es la loss correcta? Expected: regresión sobre objetivos con valores reales; para outliers pesados, MAE o una loss Huber.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Lower the learning rate so MSE converges properly." The 0.5 output is where MSE is content; a smaller step arrives there more slowly.
-- "MSE and cross-entropy have the same minimizer, so it does not matter." They agree only at a perfect fit. Away from it, MSE's gradient flattens where cross-entropy's grows.
-- "Use accuracy as the loss instead." Accuracy has no useful gradient; the optimizer needs a smooth loss.
+- "Baja la learning rate para que MSE converja bien." La salida 0.5 es donde MSE está conforme; un paso más pequeño llega ahí más lento.
+- "MSE y cross-entropy tienen el mismo minimizador, así que no importa." Coinciden solo en un ajuste perfecto. Lejos de él, el gradiente de MSE se aplana donde el de cross-entropy crece.
+- "Usa la precisión como loss en vez de eso." La precisión no tiene un gradiente útil; el optimizador necesita una loss suave.
 
-## Taught in
+## Enseñado en
 
-The [loss functions lesson](../../../phases/03-deep-learning-core/05-loss-functions/) opens with this failure and derives both gradients.
+La [lección de funciones de loss](../../../phases/03-deep-learning-core/05-loss-functions/) abre con esta falla y deriva ambos gradientes.

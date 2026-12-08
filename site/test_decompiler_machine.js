@@ -2,13 +2,14 @@ const assert = require('node:assert/strict');
 const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
 const dir = path.join(root, 'scripts', 'decompiler-machine');
 const page = path.join(__dirname, 'inside-a-decompiler.html');
-const load = () => import(path.join(dir, 'model.mjs'));
-const fixture = () => import(path.join(dir, 'fixture.mjs'));
+const load = () => import(pathToFileURL(path.join(dir, 'model.mjs')).href);
+const fixture = () => import(pathToFileURL(path.join(dir, 'fixture.mjs')).href);
 const types = (run) => run.events.map((event) => event.type).join(' ');
 const lesson = (name) => path.join(root, 'phases', '13-tools-and-protocols', name);
 
@@ -41,7 +42,7 @@ test('without the symbol table the name and the end become unknowns', async () =
   const run = M.simulate({ symbols: false });
   assert.equal(run.outcome.lines[0], 'int fn_0(int param_1, int param_2)');
   assert.equal(run.totals.unknown, 3);
-  assert.ok(run.ledger.some((entry) => entry.confidence === 'inferred' && /first byte of \.text/.test(entry.claim)));
+  assert.ok(run.ledger.some((entry) => entry.confidence === 'inferred' && /el primer byte de \.text/.test(entry.claim)));
   const swept = M.simulate({ symbols: false, sweep: 'linear' });
   assert.equal(swept.totals.decoded, 84);
   assert.equal(swept.totals.dropped, 17);
@@ -111,8 +112,8 @@ test('the header card and the slots show only facts the fixtures hold', async ()
 });
 
 test('every timed step has a real time and the badge is computed from it', async () => {
-  const M = await import(path.join(dir, 'model.mjs'));
-  const Ck = await import(path.join(dir, 'clock.mjs'));
+  const M = await import(pathToFileURL(path.join(dir, 'model.mjs')).href);
+  const Ck = await import(pathToFileURL(path.join(dir, 'clock.mjs')).href);
   for (const program of M.PROGRAMS)
     for (const symbols of [true, false])
       for (const sweep of M.SWEEPS) {
@@ -176,20 +177,20 @@ test('the published page is the output of the build script', () => {
 
 test('the page carries every control, readout and social tag', () => {
   const html = fs.readFileSync(page, 'utf8');
-  for (const hook of ['data-dm-run', 'data-dm-step', 'data-dm-break', 'data-dm-repair', 'data-dm-explode', 'data-dm-reset', 'id="dm-program"', 'id="dm-symbols"', 'id="dm-sweep"', 'id="dm-opt"', 'data-dm-stage-name', 'data-dm-decoded', 'data-dm-blocks', 'data-dm-names', 'data-dm-unknowns', 'data-dm-evidence', 'data-dm-ledger', 'data-dm-trace', 'aria-live="polite"', 'id="dm-wobble"', 'id="dm-labels"', 'data-dm-pal="mint"', 'data-pills', 'id="dm-hand"', 'The big idea', 'get("labels") === "0"', 'data-dm-steplist', 'data-dm-mode="manual"', 'data-dm-mode="auto"', 'data-dm-restart', 'data-dm-hint', 'data-dm-badge', 'data-dm-cut', 'data-sfx', 'window.seek = seekTime', 'has("render")', 'localStorage.getItem("dm-mode")', 'Self-check at build:']) {
+  for (const hook of ['data-dm-run', 'data-dm-step', 'data-dm-break', 'data-dm-repair', 'data-dm-explode', 'data-dm-reset', 'id="dm-program"', 'id="dm-symbols"', 'id="dm-sweep"', 'id="dm-opt"', 'data-dm-stage-name', 'data-dm-decoded', 'data-dm-blocks', 'data-dm-names', 'data-dm-unknowns', 'data-dm-evidence', 'data-dm-ledger', 'data-dm-trace', 'aria-live="polite"', 'id="dm-wobble"', 'id="dm-labels"', 'data-dm-pal="mint"', 'data-pills', 'id="dm-hand"', 'La gran idea', 'get("labels") === "0"', 'data-dm-steplist', 'data-dm-mode="manual"', 'data-dm-mode="auto"', 'data-dm-restart', 'data-dm-hint', 'data-dm-badge', 'data-dm-cut', 'data-sfx', 'window.seek = seekTime', 'has("render")', 'localStorage.getItem("dm-mode")', 'Autoverificación en el build:']) {
     assert.ok(html.includes(hook), hook);
   }
-  assert.match(html, /This is a simulation\./);
-  assert.match(html, /Linear sweep at <span class="dm-nobr">-O0<\/span>/);
+  assert.match(html, /Esto es una simulación\./);
+  assert.match(html, /Barrido lineal en <span class="dm-nobr">-O0<\/span>/);
   assert.ok(!/overflow-wrap: anywhere/.test(html.slice(html.indexOf('.dm {'))));
   assert.match(html, /<meta property="og:image" content="https:\/\/aiengineeringfromscratch\.com\/og\/page\/inside-a-decompiler\.png">/);
-  assert.match(html, /role="img" aria-label="A decompiler built as a machine/);
+  assert.match(html, /role="img" aria-label="Un descompilador construido como una máquina/);
   for (const name of ['og', 'poster', 'machine', 'machine-dark']) assert.ok(fs.existsSync(path.join(__dirname, 'anatomy', `inside-a-decompiler-${name}.png`)), name);
   assert.match(fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'), /href="inside-a-decompiler\.html"/);
 });
 
 test('the page copy avoids the banned words and outside product names', async () => {
-  const { INFO, SCENARIOS } = await import(path.join(dir, 'content.mjs'));
+  const { INFO, SCENARIOS } = await import(pathToFileURL(path.join(dir, 'content.mjs')).href);
   const html = fs.readFileSync(page, 'utf8');
   const copy = [html.slice(html.indexOf('<main'), html.indexOf('<script>', html.indexOf('<main'))).replace(/<[^>]+>/g, ' '), JSON.stringify(INFO), JSON.stringify(SCENARIOS)].join(' ');
   assert.doesNotMatch(copy, /\b(wire|wires|robust|seamless|crucial|landscape|leverage|delve|journey|unlock)\b/i);
@@ -197,7 +198,7 @@ test('the page copy avoids the banned words and outside product names', async ()
 });
 
 test('every lesson the inspector links to exists', async () => {
-  const { INFO } = await import(path.join(dir, 'content.mjs'));
+  const { INFO } = await import(pathToFileURL(path.join(dir, 'content.mjs')).href);
   for (const [part, info] of Object.entries(INFO)) {
     const target = decodeURIComponent(info.lesson.href.split('path=')[1]);
     assert.ok(fs.existsSync(path.join(root, target, 'docs', 'en.md')), `${part}: ${target}`);

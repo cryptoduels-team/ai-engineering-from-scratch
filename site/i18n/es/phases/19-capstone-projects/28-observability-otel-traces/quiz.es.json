@@ -1,0 +1,78 @@
+{
+  "lesson": "phase-19/28-observability-otel-traces",
+  "title": "Observability: OTel GenAI Spans and Prometheus Metrics",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes de leer la lección: ¿cuál es el beneficio práctico de escribir los spans de tu harness con la forma de atributos de OTel GenAI?",
+      "options": [
+        "Cualquier backend compatible con OTel puede leerlos sin un parser personalizado.",
+        "OTel es un estándar exclusivo de Python, así que el harness obtiene type hints.",
+        "HIPAA lo exige.",
+        "Los spans de OTel se comprimen mejor en disco."
+      ],
+      "correct": 0,
+      "explanation": "Las convenciones son un contrato con el ecosistema más amplio. Honeycomb, Grafana Tempo, Jaeger y Datadog interpretan los atributos gen_ai.* sin configuración adicional."
+    },
+    {
+      "stage": "check",
+      "question": "Se lanza una excepción dentro de un contexto SpanBuilder.span(). ¿Qué registra el builder de la lección?",
+      "options": [
+        "status sigue en UNSET y la excepción se traga en silencio.",
+        "El span se descarta para evitar contaminar el trace.",
+        "status=ERROR, status_message incluye el tipo y el mensaje de la excepción, y se añade un evento 'exception'.",
+        "El span se renombra a 'error'."
+      ],
+      "correct": 2,
+      "explanation": "El status ERROR junto con un evento de excepción coincide con la especificación de OTel. La excepción se vuelve a lanzar para que el código que llama pueda reaccionar."
+    },
+    {
+      "stage": "check",
+      "question": "La exposición de Prometheus para un histograma incluye líneas _bucket, _sum y _count. ¿Por qué los conteos de los buckets son acumulativos (cada bucket le incluye todos los buckets menores)?",
+      "options": [
+        "Los conteos acumulativos reducen el error de punto flotante.",
+        "Los conteos acumulativos permiten que el scraper calcule los conteos por bucket mediante una resta, sin almacenar todas las observaciones.",
+        "Los conteos acumulativos son el único formato que admite Grafana.",
+        "No son acumulativos; la exposición de la lección no es estándar."
+      ],
+      "correct": 1,
+      "explanation": "La decisión de diseño de Prometheus: un backend lee los conteos acumulativos y calcula las diferencias por bucket. Esto permite que la serie de tiempo sea un simple contador monótono por bucket."
+    },
+    {
+      "stage": "check",
+      "question": "El harness envuelve la ejecución de una herramienta en un span. ¿Qué claves de atributo la identifican como una llamada a herramienta según las convenciones de GenAI?",
+      "options": [
+        "operation + tool.name.",
+        "agent.harness.tool + agent.harness.call.",
+        "gen_ai.system + gen_ai.request.model.",
+        "gen_ai.tool.name + gen_ai.tool.call.id."
+      ],
+      "correct": 3,
+      "explanation": "gen_ai.tool.name y gen_ai.tool.call.id son las claves canónicas para las ejecuciones de herramientas en las convenciones de GenAI."
+    },
+    {
+      "stage": "post",
+      "question": "Quieres consultar «¿cuál es la latencia p95 de las llamadas a read_file?». ¿Qué artefacto consultas?",
+      "options": [
+        "El campo status_message del span.",
+        "El contador tools_called_total, dividido por la ventana de tiempo.",
+        "El histograma de Prometheus tool_latency_ms{tool=\"read_file\"} recolectado durante una ventana.",
+        "El duration_ms de cada span en traces.jsonl, procesado por un script."
+      ],
+      "correct": 2,
+      "explanation": "Los histogramas son la herramienta adecuada para los percentiles. El contador solo cuenta; el trace contiene los spans sin procesar, pero no viene preagregado."
+    },
+    {
+      "stage": "post",
+      "question": "Un revisor pregunta por qué la lección implementa todo a mano en lugar de importar opentelemetry-sdk. ¿Cuál respuesta es correcta?",
+      "options": [
+        "Implementarlo a mano enseña el wire format; el SDK puede integrarse después con las mismas claves de atributos.",
+        "Implementarlo a mano es más rápido en tiempo de ejecución.",
+        "El SDK requiere una conexión de red al importarlo.",
+        "El SDK no admite las convenciones de GenAI."
+      ],
+      "correct": 0,
+      "explanation": "Las convenciones son estables entre implementaciones. La versión hecha a mano existe por claridad; en producción se conecta el SDK y se reutilizan las mismas claves gen_ai.*."
+    }
+  ]
+}

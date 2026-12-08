@@ -1,0 +1,78 @@
+{
+  "lesson": "62-vision-language-pretraining",
+  "title": "Vision-Language Pretraining",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué dos capacidades distintas entrena en un solo modelo la combinación de InfoNCE y la pérdida de LM?",
+      "options": [
+        "Ranking (encontrar la imagen adecuada para una descripción) y generación (escribir una descripción para una imagen)",
+        "Compresión y descompresión",
+        "Velocidad y precisión",
+        "Tokenización y detokenización"
+      ],
+      "correct": 0,
+      "explanation": "InfoNCE se encarga del ranking; la pérdida de LM se encarga de la generación. CoCa, BLIP y similares combinan ambas en una sola pasada de entrenamiento."
+    },
+    {
+      "stage": "pre",
+      "question": "En InfoNCE, para un lote de N pares, ¿cuántos pares positivos y cuántos pares negativos se forman?",
+      "options": [
+        "N positivos a lo largo de la diagonal de la matriz de similitud y N*(N-1) negativos fuera de la diagonal",
+        "N positivos y N negativos",
+        "1 positivo y N negativos",
+        "N^2 positivos"
+      ],
+      "correct": 0,
+      "explanation": "Los N pares coincidentes quedan sobre la diagonal; todo lo que está fuera de la diagonal es un negativo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la temperatura contrastiva suele ser un parámetro aprendido?",
+      "options": [
+        "Evita usar Adam",
+        "PyTorch lo requiere",
+        "Un tau aprendido es más rápido en GPU",
+        "Ajustarla a mano es frágil; dejar que tau se aprenda permite que el modelo encuentre la concentración adecuada del softmax a medida que la escala de los embeddings evoluciona durante el entrenamiento"
+      ],
+      "correct": 3,
+      "explanation": "CLIP introdujo un log-tau aprendido para que el softmax contrastivo se mantenga en el régimen útil a medida que crecen las normas de los embeddings."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué submódulos reciben gradiente de la pérdida de LM pero no de la pérdida contrastiva?",
+      "options": [
+        "El proyector MLP",
+        "El codificador de visión",
+        "El codificador del lado del texto",
+        "El decodificador de atención cruzada"
+      ],
+      "correct": 3,
+      "explanation": "La pérdida contrastiva no toca el decodificador; la pérdida de LM no toca el codificador del lado del texto con mean pooling."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué logra ignore_index=PAD_ID en la entropía cruzada del LM?",
+      "options": [
+        "Acelera la pérdida",
+        "Cifra los tokens de relleno",
+        "Excluye del cálculo de la pérdida las posiciones de relleno, para que el modelo no sea penalizado por predecir tokens después de que termina la descripción",
+        "Reordena los tokens"
+      ],
+      "correct": 2,
+      "explanation": "Las posiciones de relleno no aportan señal; ignorarlas evita que la pérdida aprenda a predecir pad."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué una demo de 50 pasos con datos sintéticos basta para dar la lección por completa?",
+      "options": [
+        "El modelo alcanza el estado del arte en 50 pasos",
+        "50 pasos es el máximo admitido",
+        "La demo demuestra que el cableado de gradientes funciona de extremo a extremo; la forma del entrenamiento en producción es idéntica, pero se ejecuta durante millones de pasos con datos reales",
+        "Los datos reales cambiarían la arquitectura"
+      ],
+      "correct": 2,
+      "explanation": "La dinámica demostrada (ambas pérdidas disminuyen, sin NaN, tau estable) es la misma dinámica que mostraría una ejecución con mil millones de imágenes; solo a mayor escala."
+    }
+  ]
+}

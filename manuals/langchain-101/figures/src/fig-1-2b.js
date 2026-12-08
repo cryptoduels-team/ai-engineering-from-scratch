@@ -51,11 +51,11 @@ if (Math.min(...allR) < 0.5 || Math.max(...allR) > 64) throw new Error('fig-1-2b
 
 module.exports = figure('fig-1-2b', {
   height: 428,
-  title: 'Time outside the model, and the prompt tokens of a deep agent',
-  desc: `Two dot charts. Left: the milliseconds outside the model call and the tools in each task, on a log scale, for Qwen3 4B on the 30-task subset with four harnesses and for Claude Haiku 5.5 on 99 tasks with two. Medians: ${LEFT.map(c => `${c.top || ''} ${c.bottom} ${median(c.fw).toFixed(1)} ms`).join(', ')}. The model took a median of ${LEFT[0].model_s.toFixed(1)} s per task on Qwen3 4B and ${LEFT[4].model_s.toFixed(1)} s on Haiku. Right: the prompt tokens of the deep agent divided by those of the plain loop, task by task, for seven models. Over all tasks the deep agent sent ${rLo.toFixed(2)} to ${rHi.toFixed(2)} times the prompt tokens.`,
+  title: 'El tiempo fuera del modelo, y los prompt tokens de un deep agent',
+  desc: `Dos gráficos de puntos. Izquierda: los milisegundos fuera de la llamada al modelo y las herramientas en cada task, en escala log, para Qwen3 4B en el subset de 30 tasks con cuatro harnesses y para Claude Haiku 5.5 en 99 tasks con dos. Medianas: ${LEFT.map(c => `${c.top || ''} ${c.bottom} ${median(c.fw).toFixed(1)} ms`).join(', ')}. El modelo tomó una mediana de ${LEFT[0].model_s.toFixed(1)} s por task en Qwen3 4B y ${LEFT[4].model_s.toFixed(1)} s en Haiku. Derecha: los prompt tokens del deep agent divididos entre los del plain loop, task por task, para siete modelos. En total el deep agent envió de ${rLo.toFixed(2)} a ${rHi.toFixed(2)} veces los prompt tokens.`,
 }, f => {
-  f.kicker(20, 22, 'a. outside the model, each task');
-  f.kicker(372, 22, 'b. deep agent over plain loop');
+  f.kicker(20, 22, 'a. fuera del modelo, cada task');
+  f.kicker(372, 22, 'b. deep agent sobre plain loop');
   const L = chart(f, { x: 62, y: 56, w: 262, h: 270, yScale: 'log10', xDomain: [-0.5, LEFT.length - 0.5], yDomain: [1, 1000], yTicks: [1, 10, 100, 1000], yFormat: v => `${v} ms`, xTicks: [] });
   LEFT.forEach((c, i) => {
     f.beat(1);
@@ -70,7 +70,7 @@ module.exports = figure('fig-1-2b', {
   f.text(L.px(1.5), 362, `Qwen3 4B, ${LEFT[0].n} tasks`, { size: 11, anchor: 'middle', hue: 'plum' });
   f.text(L.px(4.5), 362, `Haiku, ${LEFT[4].n}`, { size: 11, anchor: 'middle', hue: 'plum' });
   f.rule(L.px(3.5), 60, L.px(3.5), 326, { hue: 'ink-mute', dash: 'dashed' });
-  f.text(62, 398, `model time per task: ${LEFT[0].model_s.toFixed(1)} s on Qwen3 4B, ${LEFT[4].model_s.toFixed(1)} s on Haiku`, { size: 11, serif: true, hue: 'plum' });
+  f.text(62, 398, `modelo por task: ${LEFT[0].model_s.toFixed(1)} s en Qwen3 4B, ${LEFT[4].model_s.toFixed(1)} s en Haiku`, { size: 11, serif: true, hue: 'plum' });
 
   const R = chart(f, { x: 400, y: 56, w: 220, h: 270, yScale: 'log2', xDomain: [-0.5, RIGHT.length - 0.5], yDomain: [0.5, 64], yTicks: [0.5, 1, 2, 4, 8, 16, 32, 64], yFormat: v => `${v}x`, xTicks: [] });
   f.rule(R.px(-0.5), R.py(1), R.px(RIGHT.length - 0.5), R.py(1), { hue: 'violet', dash: 'dashed' });
@@ -83,6 +83,6 @@ module.exports = figure('fig-1-2b', {
     f.text(cx, i % 2 ? 358 : 344, c.name.split(' ').pop(), { size: 11, anchor: 'middle', hue: 'plum' });
     f.text(cx, 376, String(c.n), { size: 11, anchor: 'middle', hue: 'ink-soft' });
   });
-  f.text(400, 398, `line: all tasks, ${rLo.toFixed(1)}x to ${rHi.toFixed(1)}x`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(400, 414, 'dashed: equal tokens', { size: 11, serif: true, hue: 'violet' });
+  f.text(400, 398, `línea: todas las tasks, ${rLo.toFixed(1)}x a ${rHi.toFixed(1)}x`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(400, 414, 'punteada: tokens iguales', { size: 11, serif: true, hue: 'violet' });
 });

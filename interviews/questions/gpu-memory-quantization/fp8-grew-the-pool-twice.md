@@ -16,23 +16,23 @@ related: []
 updated: 2026-11-03
 ---
 
-On a GB10 a BF16 server of Qwen/Qwen3-30B-A3B-Instruct-2507 loads 57.75 GB of weights and sizes a KV pool of 227,243 tokens. You move to the FP8 checkpoint and add `--kv-cache-dtype fp8_e4m3` at the same memory fraction. Estimate the new pool, and explain why it is not simply twice the old one.
+En una GB10, un servidor BF16 de Qwen/Qwen3-30B-A3B-Instruct-2507 carga 57.75 GB de pesos y dimensiona un pool de KV de 227,243 tokens. Te pasas al checkpoint FP8 y agregas `--kv-cache-dtype fp8_e4m3` con la misma memory fraction. Estima el nuevo pool, y explica por qué no es simplemente el doble del viejo.
 
-## Short answer
+## Respuesta corta
 
-Two effects multiply. The FP8 weights fell to 29.75 GB and freed 28.00 GB, which the fraction handed to the pool, so the pool grew from 20.80 GB to 49.58 GB in the units of the log; and each token took half the bytes, 49,152 instead of 98,304 for 48 layers with 4 KV heads of size 128. The pool went from 227,243 to 1,083,008 tokens, 4.77 times as many, and the load time fell from 323.61 s to 152.29 s.
+Dos efectos se multiplican. Los pesos FP8 cayeron a 29.75 GB y liberaron 28.00 GB, que la fraction entregó al pool, así que el pool creció de 20.80 GB a 49.58 GB en las unidades del log; y cada token pasó a ocupar la mitad de bytes, 49,152 en vez de 98,304 para 48 capas con 4 KV heads de tamaño 128. El pool pasó de 227,243 a 1,083,008 tokens, 4.77 veces más, y el tiempo de carga bajó de 323.61 s a 152.29 s.
 
-## Full answer
+## Respuesta completa
 
-### The two startup logs
+### Los dos logs de arranque
 
-The BF16 server loaded the weights in 323.61 s with a memory usage of 57.75 GB and allocated a cache of 227,243 tokens, 20.80 GB in the units of the log. The FP8 server logged `Detected fp8 checkpoint`, then `Using FP8 KV cache but no scaling factors provided. Defaulting to scaling factors of 1.0`, loaded in 152.29 s with 29.75 GB, and allocated 1,083,008 tokens, 24.79 GB for the keys and 24.79 GB for the values. Both used `--mem-fraction-static 0.7`, and neither got a `--quantization` flag, because SGLang reads the method from the checkpoint.
+El servidor BF16 cargó los pesos en 323.61 s con un uso de memoria de 57.75 GB y asignó una cache de 227,243 tokens, 20.80 GB en las unidades del log. El servidor FP8 registró `Detected fp8 checkpoint`, luego `Using FP8 KV cache but no scaling factors provided. Defaulting to scaling factors of 1.0`, cargó en 152.29 s con 29.75 GB, y asignó 1,083,008 tokens, 24.79 GB para las keys y 24.79 GB para los values. Ambos usaron `--mem-fraction-static 0.7`, y ninguno recibió un flag `--quantization`, porque SGLang lee el método desde el checkpoint.
 
-### The arithmetic
+### La aritmética
 
-The fraction fixes the share for the weights and the pool together. Smaller weights leave more of that share to the pool: the weights freed 28.00 GB and the pool grew by 28.78 GB. At the same time each token needs half the bytes with an FP8 cache. The two factors multiply, which is how 227,243 tokens became 1,083,008. The GB10 has 121.7 GiB of memory, so the BF16 pool was never short in the closed-loop sweep; on the L4, where the weights took most of the card, the same pair grew the pool from 24,094 to 142,369 tokens, 5.91 times.
+La fraction fija la porción para los pesos y el pool juntos. Pesos más pequeños dejan más de esa porción para el pool: los pesos liberaron 28.00 GB y el pool creció en 28.78 GB. Al mismo tiempo cada token necesita la mitad de bytes con una cache FP8. Los dos factores se multiplican, y así es como 227,243 tokens se volvieron 1,083,008. La GB10 tiene 121.7 GiB de memoria, así que al pool BF16 nunca le faltó espacio en el sweep cerrado; en la L4, donde los pesos ocupaban la mayor parte de la tarjeta, el mismo par creció el pool de 24,094 a 142,369 tokens, 5.91 veces.
 
-### Speed moved too
+### La velocidad también se movió
 
 | Concurrency | BF16 output tok/s | FP8 output tok/s | BF16 median TPOT | FP8 median TPOT |
 |---|---|---|---|---|
@@ -41,25 +41,25 @@ The fraction fixes the share for the weights and the pool together. Smaller weig
 | 32 | 150.66 | 283.19 | 201.91 ms | 104.12 ms |
 | 64 | 235.38 | 440.86 | 254.06 ms | 131.78 ms |
 
-FP8 gave 1.73 to 1.88 times the throughput at every concurrency. Decode on this machine reads the weights from a memory with modest bandwidth, so half the weight bytes gave almost twice the speed. That is a different result from a field report of an FP8 cache alone, which was a few percent slower per token and won on capacity.
+FP8 dio de 1.73 a 1.88 veces el throughput en toda concurrencia. El decode en esta máquina lee los pesos de una memoria con bandwidth modesto, así que la mitad de bytes de pesos dio casi el doble de velocidad. Ese es un resultado distinto al de un reporte de campo de una cache FP8 sola, que era unos cuantos por ciento más lenta por token y ganaba en capacidad.
 
-### The scales
+### Las escalas
 
-The second log line is the warning. No scale file was given, so every KV scale is 1.0. The weight index of this FP8 checkpoint lists weight scales and no KV scales, so weight scales do not imply cache scales. Both servers wrote the same 12 tokens for one greedy prompt, which is not an accuracy check. The GSM8K check on 500 questions, run on the L4 with the 8B model, gave overlapping intervals for every FP8 configuration, and that is the shape of check to run on your own model.
+La segunda línea del log es la advertencia. No se dio ningún archivo de escala, así que toda KV scale es 1.0. El índice de pesos de este checkpoint FP8 lista weight scales y ninguna KV scale, así que las escalas de pesos no implican escalas de cache. Ambos servidores escribieron los mismos 12 tokens para un prompt greedy, lo cual no es una comprobación de precisión. La comprobación GSM8K sobre 500 preguntas, corrida en la L4 con el modelo de 8B, dio intervalos que se solapaban para toda configuración FP8, y esa es la forma de comprobación que hay que correr en tu propio modelo.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why did the pool grow 4.77 times and not 2 times? Expected: halving the bytes per token doubles the tokens in the same memory, and the smaller weights also gave the pool 28.78 GB more memory; the two factors multiply.
-- **Level 3:** Why was the ratio 5.91 on the L4 and 4.77 on the GB10 for the same change? Expected: on the 24 GB card the weights took most of the memory, so halving them more than doubled the pool bytes; on the GB10 the weights were a smaller share, so the freed memory mattered less.
-- **Level 4:** Both servers returned an identical 12-token answer to the first request at temperature 0. Is that an accuracy check? Expected: no, one prompt proves nothing; run a benchmark such as the 500-question GSM8K set and compare the intervals, and read the scale warning, because this checkpoint has weight scales and no KV scales, so the cache ran with a scale of 1.0.
+- **Nivel 3:** ¿Por qué el pool creció 4.77 veces y no 2 veces? Esperado: reducir a la mitad los bytes por token duplica los tokens en la misma memoria, y los pesos más pequeños además le dieron al pool 28.78 GB más de memoria; los dos factores se multiplican.
+- **Nivel 3:** ¿Por qué la ratio fue 5.91 en la L4 y 4.77 en la GB10 para el mismo cambio? Esperado: en la tarjeta de 24 GB los pesos ocupaban la mayor parte de la memoria, así que reducirlos a la mitad más que duplicó los bytes del pool; en la GB10 los pesos eran una porción menor, así que la memoria liberada importó menos.
+- **Nivel 4:** Ambos servidores devolvieron una respuesta idéntica de 12 tokens a la primera request con temperature 0. ¿Eso es una comprobación de precisión? Esperado: no, un prompt no prueba nada; corre un benchmark como el set GSM8K de 500 preguntas y compara los intervalos, y lee la advertencia de escala, porque este checkpoint tiene weight scales y ninguna KV scale, así que la cache corrió con una escala de 1.0.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "FP8 halves the bytes, so the pool doubles." The weights also shrank from 57.75 to 29.75 GB and that memory went to the pool, so the pool grew 4.77 times on the GB10 and 5.91 times on the L4.
-- "The FP8 checkpoint has scales, so the KV cache is calibrated." Its weight index lists weight scales and no KV scales; the server logged that it used a scale of 1.0 for the cache.
-- "Pass --quantization fp8 so that the server knows." SGLang detected the checkpoint by itself, and a flag that does not match the checkpoint raises at startup; pass no flag for a published checkpoint.
-- "The speedup comes from the bigger pool." The BF16 pool on the GB10 was never short; the speed came from half the weight bytes per decode step on a memory with modest bandwidth, 1.73 to 1.88 times at every concurrency.
+- "FP8 reduce los bytes a la mitad, así que el pool se duplica." Los pesos también se encogieron de 57.75 a 29.75 GB y esa memoria fue al pool, así que el pool creció 4.77 veces en la GB10 y 5.91 veces en la L4.
+- "El checkpoint FP8 trae escalas, así que la KV cache está calibrada." Su índice de pesos lista weight scales y ninguna KV scale; el servidor registró que usó una escala de 1.0 para la cache.
+- "Pasa --quantization fp8 para que el servidor lo sepa." SGLang detectó el checkpoint por sí solo, y un flag que no coincide con el checkpoint lanza un error al arranque; para un checkpoint publicado no pases ningún flag.
+- "La velocidad extra viene del pool más grande." Al pool BF16 en la GB10 nunca le faltó espacio; la velocidad vino de la mitad de bytes de pesos por paso de decode en una memoria con bandwidth modesto, de 1.73 a 1.88 veces en toda concurrencia.
 
-## Taught in
+## Enseñado en
 
-[The SGLang quantization section](../../../manuals/sglang-101/sections/4-3-quantization.md) has both startup logs and the sweep.
+[La sección de cuantización de SGLang](../../../manuals/sglang-101/sections/4-3-quantization.md) tiene los dos logs de arranque y el sweep.

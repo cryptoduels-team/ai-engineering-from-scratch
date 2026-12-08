@@ -1,33 +1,33 @@
-# interrupt() and Command(resume): the resume index and interrupt ids
+# interrupt() y Command(resume): el índice de reanudación y los ids de interrupt
 
-> A resume reruns the node from its first line, model calls too, and matches answers by position, so keep model calls out of interrupting nodes and resume by id map.
+> Una reanudación vuelve a ejecutar el nodo desde su primera línea, llamadas al modelo incluidas, y empareja respuestas por posición, así que mantén las llamadas al modelo fuera de los nodos que interrumpen y reanuda por mapa de ids.
 
-Your graph asks two people at once: a traveller in one branch and an approver in another. Each node first asks the model to write its question. Both questions reach your UI. The approver answers first, and your server sends `Command(resume="OK")`. LangGraph raises `RuntimeError`, and nothing resumes. When you send both answers as a map, it works, and your bill shows the model wrote the same questions again.
+Tu grafo pregunta a dos personas a la vez: un viajero en una rama y un aprobador en otra. Cada nodo primero le pide al modelo que escriba su pregunta. Ambas preguntas llegan a tu UI. El aprobador responde primero, y tu servidor envía `Command(resume="OK")`. LangGraph lanza `RuntimeError`, y nada se reanuda. Cuando envías ambas respuestas como un mapa, funciona, y tu factura muestra que el modelo escribió las mismas preguntas de nuevo.
 
-When you finish this section, you can trace a resume through `interrupt()` line by line and predict which answer each call gets. You can also resume two waiting nodes in one call, and count the model calls that a resume repeats.
+Al terminar esta sección puedes trazar una reanudación a través de `interrupt()` línea por línea y predecir qué respuesta recibe cada llamada. También puedes reanudar dos nodos en espera en una sola llamada, y contar las llamadas al modelo que repite una reanudación.
 
-## What interrupt() does on each call
+## Qué hace interrupt() en cada llamada
 
-**Resume list:** the list of answers that one task has received so far, saved as a write on the channel `__resume__`.
+**Lista de resume:** la lista de respuestas que una tarea ha recibido hasta ahora, guardada como escritura en el canal `__resume__`.
 
-`interrupt()` keeps a counter in the scratchpad of its task. On each call it takes the next index and tries three sources in order {{code libs/langgraph/langgraph/types.py:1029-1058}}:
+`interrupt()` mantiene un contador en el scratchpad de su tarea. En cada llamada toma el siguiente índice e intenta tres fuentes en orden {{code libs/langgraph/langgraph/types.py:1029-1058}}:
 
-1. If the resume list of the task has an answer at this index, it returns that answer. This is the replay of an earlier question.
-2. Otherwise, if the resume command carried one answer for the whole graph, it appends that answer to the list, saves the list, and returns it.
-3. Otherwise, it raises `GraphInterrupt` with a new `Interrupt`, and the node stops.
+1. Si la lista de resume de la tarea tiene una respuesta en este índice, devuelve esa respuesta. Esto es el replay de una pregunta anterior.
+2. Si no, y el comando de resume traía una respuesta para todo el grafo, agrega esa respuesta a la lista, guarda la lista y la devuelve.
+3. Si no, lanza `GraphInterrupt` con un `Interrupt` nuevo, y el nodo se detiene.
 
-**Interrupt id:** the id of one question. It is an `xxh3` hash of the task namespace, with `|n` added for the nth unanswered question of that task {{code libs/langgraph/langgraph/types.py:583-589}}.
+**Interrupt id:** el id de una pregunta. Es un hash `xxh3` del namespace de la tarea, con `|n` agregado para la pregunta n-ésima sin responder de esa tarea {{code libs/langgraph/langgraph/types.py:583-589}}.
 
-When a task raises `GraphInterrupt`, the runner saves the question and the resume list as writes of that task {{code libs/langgraph/langgraph/pregel/_runner.py:594-600}}. The id needs no storage. The loop recomputes it from the namespace and the number of answers. The saver stores the question as a write on `__interrupt__` with index -3, and each answer on `__resume__` with index -4 {{code libs/checkpoint/langgraph/checkpoint/base/__init__.py:824}}.
+Cuando una tarea lanza `GraphInterrupt`, el runner guarda la pregunta y la lista de resume como escrituras de esa tarea {{code libs/langgraph/langgraph/pregel/_runner.py:594-600}}. El id no necesita almacenamiento. El bucle lo recalcula a partir del namespace y del número de respuestas. El saver guarda la pregunta como escritura en `__interrupt__` con índice -3, y cada respuesta en `__resume__` con índice -4 {{code libs/checkpoint/langgraph/checkpoint/base/__init__.py:824}}.
 
-## Three calls on one thread, captured
+## Tres llamadas en un thread, capturado
 
-The capture graph runs `ask`, `approve`, and `other` in parallel after `START`, and then `after`. It uses Qwen3 4B on the x86 server guest at temperature 0. `ask` asks the model for a question, calls `interrupt()`, asks the model for a second question, and calls `interrupt()` again. `approve` asks the model for one question and calls `interrupt()` once. `other` calls the weather tool and the model, and never interrupts. Each node logs its first line with its namespace and its resume list, and logs each model call.
+El grafo de captura ejecuta `ask`, `approve` y `other` en paralelo después de `START`, y luego `after`. Usa Qwen3 4B en el guest del servidor x86 con temperature 0. `ask` le pide una pregunta al modelo, llama a `interrupt()`, le pide al modelo una segunda pregunta y llama a `interrupt()` de nuevo. `approve` le pide una pregunta al modelo y llama a `interrupt()` una vez. `other` llama a la herramienta del clima y al modelo, y nunca interrumpe. Cada nodo registra su primera línea con su namespace y su lista de resume, y registra cada llamada al modelo.
 
-The first `invoke` returned two interrupts. `other` ran and finished, and its writes were saved:
+El primer `invoke` devolvió dos interrupts. `other` corrió y terminó, y sus escrituras se guardaron:
 
 ```listing
-title: run 1, two interrupts and the recomputed ids
+title: run 1, dos interrupts y los ids recalculados
 source: capture/lab/internals/04-interrupt/trace.txt
 lang: text
 ---
@@ -38,10 +38,10 @@ lang: text
   recompute id for approve: xxh3_128(task_checkpoint_ns='approve:56f9f439-6fe7-44ef-ec89-762fd2b36cf4') = 11314d20c136... matches=True
 ```
 
-A resume with one plain value raised, and no node and no model call ran. The loop counts the pending interrupts, and with more than one it requires a map from id to answer {{code libs/langgraph/langgraph/pregel/_loop.py:1066-1075}}:
+Una reanudación con un valor simple lanzó, y ningún nodo ni llamada al modelo corrió. El bucle cuenta los interrupts pendientes, y con más de uno exige un mapa de id a respuesta {{code libs/langgraph/langgraph/pregel/_loop.py:1066-1075}}:
 
 ```listing
-title: run 2a, one answer for two questions
+title: run 2a, una respuesta para dos preguntas
 source: capture/lab/internals/04-interrupt/trace.txt
 lang: text
 ---
@@ -49,10 +49,10 @@ lang: text
   raises RuntimeError: When there are multiple pending interrupts, you must specify the interrupt id when resuming. Docs: https://docs.langchain.com/oss/python/lan
 ```
 
-The map form worked. Both nodes ran again from their first line, and both called the model again before they reached `interrupt()`. `approve` got `OK` and finished. `ask` got `A1` for its first question, asked the model for its second, and stopped there with a new id. `other` did not run again. The loop reapplied its saved writes:
+La forma de mapa funcionó. Ambos nodos corrieron de nuevo desde su primera línea, y ambos llamaron al modelo de nuevo antes de llegar a `interrupt()`. `approve` recibió `OK` y terminó. `ask` recibió `A1` para su primera pregunta, le pidió al modelo la segunda, y se detuvo allí con un id nuevo. `other` no corrió de nuevo. El bucle reaplicó sus escrituras guardadas:
 
 ```listing
-title: run 2b, a map of answers by id
+title: run 2b, un mapa de respuestas por id
 source: capture/lab/internals/04-interrupt/trace.txt
 lang: text
 ---
@@ -67,36 +67,36 @@ lang: text
   second interrupt id expected = xxh3_128(ns + '|1') = 177b6fc6979f... matches=True
 ```
 
-The third call, `Command(resume='A2')`, needed no id, because one question was left. `ask` ran a third time. It asked the model for its first question again and replayed `A1` from the list. Then it asked for its second question again and got `A2` from the command. [Figure](#fig-2-4) draws the three calls.
+La tercera llamada, `Command(resume='A2')`, no necesitó id, porque quedaba una pregunta. `ask` corrió una tercera vez. Le pidió al modelo su primera pregunta de nuevo y replicó `A1` desde la lista. Luego pidió su segunda pregunta de nuevo y recibió `A2` del comando. [La figura](#fig-2-4) dibuja las tres llamadas.
 
 ```figure
 id: fig-2-4
 kind: timeline
-title: three calls that answer three questions in two parallel nodes
-claim: Each call reran the waiting nodes and their model calls from the first line, replayed saved answers by index, and never ran the finished node other again.
-caption: Columns are the calls in order, and rows are the four nodes. Amber cells stop at an interrupt, with its id, teal cells finish, and the dashed cell reapplied saved writes. The list in each cell is the resume list the node saw on its first line. The bottom rows count model calls and name the checkpoints each call saved. From capture/lab/internals/04-interrupt/trace.txt.
+title: tres llamadas que responden tres preguntas en dos nodos paralelos
+claim: Cada llamada volvió a ejecutar los nodos en espera y sus llamadas al modelo desde la primera línea, replicó respuestas guardadas por índice, y nunca volvió a ejecutar el nodo terminado other.
+caption: Las columnas son las llamadas en orden, y las filas son los cuatro nodos. Las celdas ámbar se detienen en un interrupt, con su id, las celdas teal terminan, y la celda discontinua reaplicó escrituras guardadas. La lista en cada celda es la lista de resume que el nodo vio en su primera línea. Las filas de abajo cuentan llamadas al modelo y nombran los checkpoints que cada llamada guardó. De capture/lab/internals/04-interrupt/trace.txt.
 ```
 
-## What the replay costs
+## Lo que cuesta el replay
 
-The graph has five model prompts: two in `ask`, one each in `approve`, `other`, and `after`. The three calls made 9 model calls:
+El grafo tiene cinco prompts de modelo: dos en `ask`, uno cada uno en `approve`, `other` y `after`. Las tres llamadas hicieron 9 llamadas al modelo:
 
 ```listing
-title: model calls per call of the graph
+title: llamadas al modelo por llamada al grafo
 source: capture/lab/internals/04-interrupt/trace.txt
 lang: text
 ---
 ## model calls per invocation: {'run 1': 3, 'run 2a': 0, 'run 2b': 3, 'run 3': 3}
 ```
 
-The first question of `ask` went to the model three times, and its second question and the question of `approve` twice each. At temperature 0 the replayed questions came back word for word the same. A model that samples can write a different question on the replay. The answer still goes to the same index, so your user can answer one question and the node then sees another.
+La primera pregunta de `ask` fue al modelo tres veces, y su segunda pregunta y la pregunta de `approve` dos veces cada una. Con temperature 0 las preguntas replicadas volvieron palabra por palabra iguales. Un modelo que muestrea puede escribir una pregunta distinta en el replay. La respuesta va de todas formas al mismo índice, así que tu usuario puede responder una pregunta y el nodo ver entonces otra.
 
-## No new checkpoint inside a superstep
+## Ningún checkpoint nuevo dentro de un superstep
 
-Three calls on the thread made four checkpoints, not six:
+Tres llamadas al thread hicieron cuatro checkpoints, no seis:
 
 ```listing
-title: the checkpoint history after three calls
+title: el historial de checkpoints después de tres llamadas
 source: capture/lab/internals/04-interrupt/trace.txt
 lang: text
 ---
@@ -107,23 +107,23 @@ lang: text
   step=-1 source=input next=('__start__',) id=..88027e62558c
 ```
 
-Run 2b ended with `ask` still waiting, so the superstep of step 1 was not done. The answers and the new question were saved as writes on checkpoint `1ca1bd022200`, next to the writes of `other`. A checkpoint appears only when every task of the superstep has finished. So a time-travel tool that lists checkpoints shows no point between two answers to the same node.
+El run 2b terminó con `ask` aún en espera, así que el superstep del paso 1 no estaba terminado. Las respuestas y la pregunta nueva se guardaron como escrituras en el checkpoint `1ca1bd022200`, junto a las escrituras de `other`. Un checkpoint aparece solo cuando cada tarea del superstep ha terminado. Así que una herramienta de time-travel que lista checkpoints no muestra ningún punto entre dos respuestas al mismo nodo.
 
-## What to do
+## Qué hacer
 
-Read the pending interrupts from `get_state(config).tasks`, and answer with `Command(resume={id: value})`. The loop reads a dict as a map when every key is an `xxh3` hex id, whatever the number of pending interrupts {{code libs/langgraph/langgraph/pregel/_loop.py:1045-1064}}. We did not run the map form with one interrupt. Use it always, so a second branch with a question does not break your server.
+Lee los interrupts pendientes desde `get_state(config).tasks`, y responde con `Command(resume={id: value})`. El bucle lee un dict como mapa cuando cada clave es un id hex `xxh3`, sea cual sea el número de interrupts pendientes {{code libs/langgraph/langgraph/pregel/_loop.py:1045-1064}}. No corrimos la forma de mapa con un interrupt. Úsala siempre, para que una segunda rama con una pregunta no rompa tu servidor.
 
-Move each model call that writes a question into its own node, before the node that calls `interrupt()`. That node finishes, its writes are saved, and a resume does not run it again, as `other` shows. The question then stays the same on every replay, and you pay for it once.
+Mueve cada llamada al modelo que escribe una pregunta a su propio nodo, antes del nodo que llama a `interrupt()`. Ese nodo termina, sus escrituras se guardan, y una reanudación no lo ejecuta de nuevo, como muestra `other`. La pregunta entonces queda igual en cada replay, y pagas por ella una sola vez.
 
-Keep the `interrupt()` calls of a node in the same order on every run, and do not skip one on a condition that can change. The answer goes to an index, not to a question.
+Mantén las llamadas a `interrupt()` de un nodo en el mismo orden en cada run, y no te saltes ninguna por una condición que pueda cambiar. La respuesta va a un índice, no a una pregunta.
 
-The interrupt id is a stable name for a question. It depends only on the task namespace, and [section 2.3](#s-the-checkpoint-write-path-and-durability) measured that namespace across a crash and a new process. Use the id as the key of the question in your UI and your database.
+El interrupt id es un nombre estable para una pregunta. Depende solo del namespace de la tarea, y [la sección 2.3](#s-the-checkpoint-write-path-and-durability) midió ese namespace a través de un crash y un proceso nuevo. Usa el id como la key de la pregunta en tu UI y tu base de datos.
 
 ```takeaways
-- Resume with Command(resume={interrupt_id: value}), even for one question.
-- Put the model call that writes a question in a node before the node that interrupts.
-- Keep interrupt() calls in a fixed order, because answers are matched by index.
-- Store the interrupt id as the key of each question in your own database.
+- Reanuda con Command(resume={interrupt_id: value}), incluso para una sola pregunta.
+- Pon la llamada al modelo que escribe una pregunta en un nodo antes del nodo que interrumpe.
+- Mantén las llamadas a interrupt() en un orden fijo, porque las respuestas se emparejan por índice.
+- Guarda el interrupt id como la key de cada pregunta en tu propia base de datos.
 ```
 
 Sources: capture/lab/internals/04-interrupt/trace.txt, capture/lab/internals/04-interrupt/run.py, capture/lab/internals/04-interrupt/run1.trace.jsonl, capture/lab/internals/04-interrupt/run2b.trace.jsonl, capture/lab/internals/common/real.py; libs/langgraph/langgraph/types.py, libs/langgraph/langgraph/pregel/_loop.py, libs/langgraph/langgraph/pregel/_algo.py, and libs/langgraph/langgraph/pregel/_runner.py at langgraph 1.2.22; libs/checkpoint/langgraph/checkpoint/base/__init__.py at langgraph-checkpoint 4.3.2.

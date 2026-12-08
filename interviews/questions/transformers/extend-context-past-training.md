@@ -16,55 +16,55 @@ related: [transformers/rope-relative-from-absolute, transformers/permutation-bli
 updated: 2026-11-03
 ---
 
-A model was trained with a context of 8K tokens. The product now needs 128K. You have a modest fine-tuning budget and no budget to pretrain again. Lay out the options by the way the model encodes position, and give me the plan you would run.
+Un modelo fue entrenado con un contexto de 8K tokens. El producto ahora necesita 128K. Tienes un presupuesto modesto de fine-tuning y ningún presupuesto para re-entrenar. Despliega las opciones según la forma en que el modelo codifica la posición, y dame el plan que correrías.
 
-## Short answer
+## Respuesta corta
 
-The answer depends on the positional scheme, so read the config first. A learned absolute table has no row past the trained length and cannot be extended without new parameters. With rotary embeddings you scale the base or interpolate the positions, with NTK-aware scaling, YaRN or LongRoPE, and fine-tune on long sequences; the lesson's reference is a model family that went from 8K to 128K this way. Linear-bias attention extrapolates by construction, but you cannot switch a trained model to it for free.
+La respuesta depende del esquema posicional, así que lee la config primero. Una tabla absoluta aprendida no tiene fila más allá de la longitud entrenada y no puede extenderse sin parámetros nuevos. Con rotary embeddings escalas la base o interpolas las posiciones, con NTK-aware scaling, YaRN o LongRoPE, y haces fine-tune sobre secuencias largas; la referencia de la lección es una familia de modelos que pasó de 8K a 128K así. Linear-bias attention extrapola por construcción, pero no puedes cambiar un modelo entrenado a él gratis.
 
-## Full answer
+## Respuesta completa
 
-### Option by scheme
+### Opción por esquema
 
-| Scheme in the checkpoint | Can it reach 128K? | How |
+| Esquema en el checkpoint | ¿Puede alcanzar 128K? | Cómo |
 |---|---|---|
-| Learned absolute table | Not without new rows | Add rows and train them, or retrain |
-| Fixed sinusoid | The formula extends, the model does not | The model never saw those phases; expect poor quality |
-| Rotary | Yes | Scale the base or interpolate positions, then fine-tune |
-| Linear bias | Yes by design | Already extrapolates; a training-time choice |
+| Tabla absoluta aprendida | No sin filas nuevas | Agrega filas y entrénalas, o re-entrena |
+| Sinusoidal fija | La fórmula extiende, el modelo no | El modelo nunca vio esas fases; espera calidad pobre |
+| Rotary | Sí | Escala la base o interpola posiciones, luego fine-tune |
+| Linear bias | Sí por diseño | Ya extrapola; es una elección de tiempo de entrenamiento |
 
-### The rotary toolbox
+### La caja de herramientas rotary
 
-- **Position interpolation plus fine-tuning.** Shrink the positions by the extension factor so the angles stay inside the trained range, then fine-tune for 1 to 5B tokens. Simple and effective.
-- **NTK-aware scaling.** Rescale the base to `base * scale_factor ** (d / (d - 2))` when going from 4K to 16K and beyond, so the high-frequency pairs are not squeezed.
-- **YaRN.** A per-dimension mix of interpolation and extrapolation that preserves the entropy of attention on long contexts; it needs a fine-tuning stage.
-- **LongRoPE.** A search over per-dimension scale factors; used for very long contexts.
+- **Interpolación de posición más fine-tuning.** Encoge las posiciones por el factor de extensión para que los ángulos se queden dentro del rango entrenado, luego haz fine-tune con 1 a 5B tokens. Simple y efectivo.
+- **NTK-aware scaling.** Re-escala la base a `base * scale_factor ** (d / (d - 2))` al ir de 4K a 16K y más allá, para que los pares de alta frecuencia no se aprieten.
+- **YaRN.** Una mezcla por dimensión de interpolación y extrapolación que preserva la entropía de la atención en contextos largos; necesita una etapa de fine-tuning.
+- **LongRoPE.** Una búsqueda sobre factores de escala por dimensión; usada para contextos muy largos.
 
-### The plan
+### El plan
 
-1. Confirm the scheme from the model config and read the current rope scaling block.
-2. Pick YaRN or position interpolation, set the factor for 128K, and build a long-sequence fine-tuning set.
-3. Before training, measure perplexity on sequences longer than the trained length with and without the scaling, the way the lesson's exercise does at lengths 256 and 1024.
-4. Fine-tune, then measure again at the target length and at the original length, so that a win on long inputs does not hide a regression on short ones.
-5. Budget the memory. The cache of keys and values grows linearly with the context, and 128K is sixteen times 8K.
+1. Confirma el esquema desde la config del modelo y lee el bloque de rope scaling corriente.
+2. Escoge YaRN o interpolación de posición, fija el factor para 128K, y construye un conjunto de fine-tuning de secuencias largas.
+3. Antes del entrenamiento, mide perplejidad en secuencias más largas que la longitud entrenada con y sin el scaling, del modo en que el ejercicio de la lección lo hace en longitudes 256 y 1024.
+4. Fine-tunea, luego mide de nuevo en la longitud objetivo y en la longitud original, para que una ganancia en inputs largos no esconda una regresión en los cortos.
+5. Presupuesta la memoria. El cache de keys y values crece linealmente con el contexto, y 128K es dieciséis veces 8K.
 
-### What to tell the product team
+### Qué decirle al equipo de producto
 
-The positional scheme is the gate. A rotary model gives you a clean knob and a short fine-tuning job. A model with a learned table or a sinusoid needs a retrain or a different model.
+El esquema posicional es la puerta. Un modelo rotary te da una perilla limpia y un trabajo corto de fine-tuning. Un modelo con tabla aprendida o sinusoidal necesita un re-entrenamiento o un modelo distinto.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why does a rotary model fail when you just run it at 128K with no change? Expected: the fast-turning coordinate pairs reach angles the model never saw, so the scores at long distance are noise.
-- **Level 3:** What two measurements do you insist on before shipping? Expected: perplexity or task quality at the new length, and the same at the original length to catch a regression.
-- **Level 4:** The team proposes to switch the model to linear-bias attention because it extrapolates well. Your answer? Expected: that is a training-time choice; a checkpoint trained with rotation cannot be swapped to a score bias without retraining.
-- **Level 4:** What breaks on the serving side at 128K even if quality is fine? Expected: memory for each token's keys and values, which grows with the context; the attention stack needs grouped-query or latent attention and a tiled kernel.
+- **Nivel 3:** ¿Por qué falla un modelo rotary cuando simplemente lo corres a 128K sin cambio? Esperado: los pares de giro rápido alcanzan ángulos que el modelo nunca vio, de modo que los scores a larga distancia son ruido.
+- **Nivel 3:** ¿Qué dos mediciones insistes en hacer antes de salir? Esperado: perplejidad o calidad de tarea en la longitud nueva, y la misma en la longitud original para atrapar una regresión.
+- **Nivel 4:** El equipo propone cambiar el modelo a linear-bias attention porque extrapola bien. ¿Tu respuesta? Esperado: eso es una elección de tiempo de entrenamiento; un checkpoint entrenado con rotación no puede intercambiarse a un bias de score sin re-entrenamiento.
+- **Nivel 4:** ¿Qué se rompe en el lado de serving a 128K aun si la calidad está bien? Esperado: la memoria por keys y values de cada token, que crece con el contexto; el stack de atención necesita grouped-query o latent attention y un kernel tileado.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Set the maximum position in the config higher and ship." A learned table has no row for the new positions, and a rotary model needs its base scaled and a fine-tune.
-- "The sinusoid extends to any length, so the model works." The formula extends; the model was never trained to read those phases and its quality drops.
-- "Position interpolation needs no training." The lesson's recipe is to shrink the positions and then fine-tune for 1 to 5B tokens.
+- "Sube la posición máxima en la config y envía." Una tabla aprendida no tiene fila para las posiciones nuevas, y un modelo rotary necesita su base escalada y un fine-tune.
+- "La sinusoidal extiende a cualquier longitud, así que el modelo funciona." La fórmula extiende; el modelo nunca fue entrenado a leer esas fases y su calidad cae.
+- "La interpolación de posición no necesita entrenamiento." La receta de la lección es encoger las posiciones y luego hacer fine-tune con 1 a 5B tokens.
 
-## Taught in
+## Enseñado en
 
-The [positional encoding lesson](../../../phases/07-transformers-deep-dive/04-positional-encoding/) lists the scaling tricks and the extension to 128K, and the [embedding capstone](../../../phases/19-capstone-projects/32-token-positional-embeddings/) explains why a learned table is bounded.
+La [lección de encoding posicional](../../../phases/07-transformers-deep-dive/04-positional-encoding/) lista los trucos de scaling y la extensión a 128K, y el [capstone de embeddings](../../../phases/19-capstone-projects/32-token-positional-embeddings/) explica por qué una tabla aprendida está acotada.

@@ -145,7 +145,7 @@ body[data-am-exporting] .am-stage { pointer-events: none; }
 .am-inspect dd { margin: 2px 0 0; font-size: 0.95rem; line-height: 1.55; }
 .am-lesson { font-family: var(--font-mono); font-size: 0.82rem; color: var(--blueprint); }
 .am-trace { list-style: none; margin: 0 0 14px; padding: 0; max-height: 420px; overflow: auto; border: 1px solid var(--rule-soft); font-family: var(--font-mono); font-size: 0.74rem; }
-.am-trace:empty::before { content: "Press Run. Each step prints here."; display: block; padding: 10px 12px; color: var(--ink-mute); }
+.am-trace:empty::before { content: "Pulsa Ejecutar. Cada paso se imprime aquí."; display: block; padding: 10px 12px; color: var(--ink-mute); }
 .am-trace li { display: grid; grid-template-columns: 22px 68px 1fr auto; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--paper-rule); align-items: baseline; }
 .am-trace li:last-child { background: var(--blueprint-tint); }
 .am-trace .am-n, .am-trace .am-c { color: var(--ink-mute); }

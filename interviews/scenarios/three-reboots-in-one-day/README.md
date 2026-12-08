@@ -26,58 +26,58 @@ source:
   - manuals/miles-101/sections/r-3-lab-notes.md
 ---
 
-## Situation
+## Situación
 
-A research team runs a 48-step GRPO run of `Qwen/Qwen3-0.6B` on a desktop machine with one GB10. On 2026-10-18 the machine reboots three times. The run dies with it each time, and so does every other job on the machine. The boot list shows that the three boots lasted 13, 26 and 74 minutes. The journal has no panic, no out-of-memory kill and no error line before any of the three ends. The team wants a cause and a fix before they start the next two seeds.
+Un equipo de investigación corre una corrida GRPO de 48 pasos de `Qwen/Qwen3-0.6B` en una máquina de escritorio con una GB10. El 2026-10-18 la máquina se reinició tres veces. La corrida muere con ella cada vez, y lo mismo todo otro job en la máquina. La lista de boots muestra que los tres boots duraron 13, 26 y 74 minutos. El journal no tiene panic, ni kill de out-of-memory, ni línea de error antes de ninguno de los tres finales. El equipo quiere una causa y un fix antes de arrancar los próximos dos seeds.
 
-Two proposals are on the table. One says the engine ran out of memory and asks for a lower engine memory fraction. The other says the machine is unfit for RL and asks for a cloud GPU. You have the boot list, a guard script that someone wrote that morning, its log, and the lab notes of the manual.
+Dos propuestas están en la mesa. Una dice que el engine se quedó sin memoria y pide una fracción de memoria de engine más baja. La otra dice que la máquina no es apta para RL y pide una GPU en la nube. Tienes la lista de boots, un script de guard que alguien escribió esa mañana, su log, y las lab notes del manual.
 
-## Evidence
+## Evidencia
 
-- [the boot list of the machine, read four days later](evidence/the-boot-list.txt)
-- [what the manual records about the load of that day and the guard](evidence/what-ran-that-day.txt)
-- [the loop of the heat guard](evidence/the-guard-loop.txt)
-- [the first pauses and the rule change](evidence/the-first-hour-of-the-guard.txt)
-- [the guard four days later](evidence/a-later-afternoon.txt)
-- [the heat guard and the pause count in the lab notes](evidence/the-pause-count.txt)
+- [la lista de boots de la máquina, leída cuatro días después](evidence/the-boot-list.txt)
+- [lo que el manual registra sobre la carga de ese día y el guard](evidence/what-ran-that-day.txt)
+- [el loop del heat guard](evidence/the-guard-loop.txt)
+- [las primeras pausas y el cambio de regla](evidence/the-first-hour-of-the-guard.txt)
+- [el guard cuatro días después](evidence/a-later-afternoon.txt)
+- [el heat guard y el conteo de pausas en las lab notes](evidence/the-pause-count.txt)
 
-## Questions
+## Preguntas
 
-1. Read the boot list. What do the three short boots have in common, and what does the last boot of that day show?
-2. The journal gives no cause. Name the candidate causes for a machine that stops without a log line, and say which ones the evidence rules out.
-3. Read the guard loop. What does it watch, what does it do, and what are its two timers for?
-4. The guard paused the container 1,005 times. What does that do to every measurement from those runs, and which numbers survive?
-5. The chaos lesson asks for a safety plane with a kill switch and blast-radius limits. Where does this guard sit in that design, and what does it lack?
-6. You must state the cause in the postmortem. What can you write, and what must you not write?
+1. Lee la lista de boots. ¿Qué tienen en común los tres boots cortos, y qué muestra el último boot de ese día?
+2. El journal no da causa. Nombra las causas candidatas para una máquina que se para sin una línea de log, y di cuáles descarta la evidencia.
+3. Lee el loop del guard. ¿Qué vigila, qué hace, y para qué son sus dos timers?
+4. El guard pausó el container 1,005 veces. ¿Qué le hace eso a cada medición desde esas corridas, y qué números sobreviven?
+5. La lección de chaos pide un safety plane con kill switch y límites de blast-radius. ¿Dónde se sienta este guard en ese diseño, y qué le falta?
+6. Debes declarar la causa en el postmortem. ¿Qué puedes escribir, y qué no debes escribir?
 
-## Walkthrough
+## Recorrido
 
-1. **Read the boots.** The boots of the two days before ran through the whole working day. On the day of the incident the machine came up at 04:22 and was gone within a quarter of an hour, came up at 04:44 and lasted half an hour, came up at 07:52 and lasted a bit over an hour. The boot that began at 10:44 ran until 03:00 the next morning, and the boot of 2026-10-21 ran into the next day. Every short boot ended without a shutdown record. The guard log begins at 10:57 on that same morning, inside the first boot that lasted.
-2. **Rule out what you can.** Four causes stop a whole machine and can leave the journal silent: a kernel panic, a memory kill, a power event and a thermal shutdown. A panic leaves a trace in the journal, and there is none. A memory kill on this machine is a logged event that stops one process: Ray writes the node memory line and kills a worker, and the machine stays up, as the Ray out-of-memory scenario shows. That rules out the proposal to lower the memory fraction of the engine, because the symptom does not match. Power and heat remain, and the evidence cannot separate them directly, because nobody recorded the GPU temperature at the moment of any stop. What the evidence can show is what happened once the heat was held down.
-3. **Read the guard.** Every 5 s the script reads the GPU temperature. When a Miles container is running and the temperature is at or above 84, it pauses the container and notes the time. While paused, it resumes when the temperature is at or below 74 and at least 45 s have passed, or after 120 s no matter what. If the container is gone, it forgets it, and on exit it resumes whatever it paused, so no run stays frozen. The two timers are a floor and a ceiling: the floor gives the GPU time to cool, and the ceiling bounds the cost of any one pause.
-4. **Read the first hour.** The first rule was 80 and 68. The log shows a pause at 80 C and a resume at 68 C fifteen seconds later, then pause after pause within a minute. The team changed the rule by hand twice that morning, and from 11:27 it ran at 84 and 74. Four days later the pattern is steady: pause at 84 or 85 C, resume at 72 or 73 C after 45 s, about once a minute under load. The lab notes count 1,005 pauses up to 2026-10-22.
-5. **Read what the pauses cost.** Over the 9.3 hours of seeds 2 and 3, the container was paused for about 58 percent of the time. A pause stops the process and does not change its arithmetic, so the manual reads the reward, the answer lengths, the share of cut answers and the log-probability gap as valid, and says that it did not test this with a paused and an unpaused run of the same seed. The rollout times are not valid, and the manual does not report them for those seeds. Every wall-clock number from a guarded run needs the clean-step rule of the lab notes: time only steps that overlap no pause, and compare step numbers.
-6. **Place the guard in the safety plane.** The chaos lesson names a safety plane of kill switch, suppression windows, blast-radius limits and error-budget gates. The guard is a blast-radius limit on one container, with a resume-on-exit that acts as a kill switch for the guard itself. It lacks an alert, a temperature log of its own beyond the pause and resume lines, a bound on the total paused share of a run, and a test that the pause leaves results unchanged. It is a mitigation, not a diagnosis.
-7. **Write the postmortem.** The honest statement is that the machine stopped three times under sustained RL load with no cause in the journal, that a guard which holds the GPU at or under 84 C was running during every later boot, and that no stop recurred under it. That is a correlation with a plausible mechanism. The sentence "thermal shutdown confirmed" needs a temperature reading across a stop or a hardware event log, and neither exists.
+1. **Lee los boots.** Los boots de los dos días antes corrieron a través de todo el día de trabajo. El día del incidente la máquina se levantó a las 04:22 y se fue dentro de un cuarto de hora, se levantó a las 04:44 y duró media hora, se levantó a las 07:52 y duró un poquito más de una hora. El boot que empezó a las 10:44 corrió hasta las 03:00 de la mañana siguiente, y el boot de 2026-10-21 entró al día siguiente. Cada boot corto terminó sin registro de shutdown. El log del guard empieza a las 10:57 de esa misma mañana, dentro del primer boot que duró.
+2. **Descarta lo que puedas.** Cuatro causas paran una máquina entera y pueden dejar el journal en silencio: un kernel panic, un memory kill, un evento de power y un thermal shutdown. Un panic deja una traza en el journal, y no hay ninguna. Un memory kill en esta máquina es un evento loggeado que para un proceso: Ray escribe la línea de memoria del nodo y mata un worker, y la máquina se queda arriba, como muestra el escenario de Ray out-of-memory. Eso descarta la propuesta de bajar la fracción de memoria del engine, porque el síntoma no matchea. Power y calor remain, y la evidencia no puede separarlos directamente, porque nadie registró la temperatura de la GPU en el momento de ningún stop. Lo que la evidencia sí puede mostrar es qué pasó una vez que el calor se mantuvo abajo.
+3. **Lee el guard.** Cada 5 s el script lee la temperatura de la GPU. Cuando un container de Miles está corriendo y la temperatura está en 84 o arriba, pausa el container y anota el tiempo. Mientras está pausado, resume cuando la temperatura está en 74 o abajo y al menos 45 s han pasado, o después de 120 s sin importar nada. Si el container se fue, lo olvida, y en exit resume cualquier cosa que haya pausado, para que ninguna corrida se quede congelada. Los dos timers son un piso y un techo: el piso le da tiempo a la GPU para enfriarse, y el techo acota el costo de cualquier pausa individual.
+4. **Lee la primera hora.** La primera regla fue 80 y 68. El log muestra una pausa a 80 C y un resume a 68 C quince segundos después, luego pausa tras pausa dentro de un minuto. El equipo cambió la regla a mano dos veces esa mañana, y desde las 11:27 corrió a 84 y 74. Cuatro días después el patrón es estable: pausa a 84 o 85 C, resume a 72 o 73 C después de 45 s, como una vez por minuto bajo carga. Las lab notes cuentan 1,005 pausas hasta 2026-10-22.
+5. **Lee lo que costaron las pausas.** Sobre las 9.3 horas de los seeds 2 y 3, el container estuvo pausado por unos 58 percent del tiempo. Una pausa para el proceso y no cambia su aritmética, así que el manual lee el reward, las longitudes de respuesta, la porción de respuestas cortadas y el gap de log-probabilidad como válidos, y dice que no probó esto con una corrida pausada y una no pausada del mismo seed. Los tiempos de rollout no son válidos, y el manual no los reporta para esos seeds. Cada número de wall-clock desde una corrida con guard necesita la regla de paso limpio de las lab notes: timer solo pasos que no overlapen ninguna pausa, y compara números de paso.
+6. **Coloca el guard en el safety plane.** La lección de chaos nombra un safety plane de kill switch, ventanas de supresión, límites de blast-radius y gates de error-budget. El guard es un límite de blast-radius en un container, con un resume-on-exit que actúa como kill switch para el guard mismo. Le falta un alert, un log de temperatura propio más allá de las líneas de pausa y resume, un bound sobre la porción total pausada de una corrida, y un test de que la pausa deja los resultados sin cambios. Es una mitigación, no un diagnóstico.
+7. **Escribe el postmortem.** La sentencia honesta es que la máquina se paró tres veces bajo carga RL sostenida sin causa en el journal, que un guard que mantiene la GPU en 84 C o abajo estuvo corriendo durante cada boot posterior, y que ningún stop recurrió bajo él. Eso es una correlación con un mecanismo plausible. La sentencia "thermal shutdown confirmed" necesita una lectura de temperatura a través de un stop o un log de evento de hardware, y ninguno existe.
 
-## Resolution
+## Resolución
 
-The cause is not recorded, and the postmortem says so. The mitigation is a guard that treats the machine's heat as a budget: pause the container at 84 C, resume at 74 C after at least 45 s, and never hold one pause longer than 120 s. With the guard on, the boot that began at 10:44 on 2026-10-18 ran until 03:00 the next day, the boot of 2026-10-21 ran into 2026-10-22 while the guard logged pauses through the afternoon, and the machine did not stop again across 1,005 pauses. The cost is measured too: 58 percent of the wall-clock time of seeds 2 and 3 was spent paused, so their rollout times are not reported, and every later timing follows the clean-step rule.
+La causa no está registrada, y el postmortem lo dice. La mitigación es un guard que trata el calor de la máquina como un presupuesto: pausa el container a 84 C, resume a 74 C después de al menos 45 s, y nunca sostiene una pausa más larga que 120 s. Con el guard encendido, el boot que empezó a las 10:44 el 2026-10-18 corrió hasta las 03:00 del día siguiente, el boot de 2026-10-21 entró al 2026-10-22 mientras el guard loggeaba pausas a través de la tarde, y la máquina no se paró de nuevo a través de 1,005 pausas. El costo también está medido: 58 percent del tiempo wall-clock de los seeds 2 y 3 se pasó pausado, así que sus tiempos de rollout no se reportan, y cada timing posterior sigue la regla de paso limpio.
 
-The memory proposal is declined, because a memory kill is a logged event that stops a process and leaves the machine up. The cloud proposal is deferred, because the machine held for four days under the guard. The next steps are the ones that would turn the correlation into a cause: record the GPU temperature once a second to a file that survives a reboot, read the hardware event log after any stop, and run the same load once without the guard on a day when a stop costs nothing.
+La propuesta de memoria se declina, porque un memory kill es un evento loggeado que para un proceso y deja la máquina arriba. La propuesta de cloud se difiere, porque la máquina sostuvo cuatro días bajo el guard. Los próximos pasos son los que convertirían la correlación en una causa: registra la temperatura de la GPU una vez por segundo a un archivo que sobreviva a un reboot, lee el log de evento de hardware después de cualquier stop, y corre la misma carga una vez sin el guard un día cuando un stop no cueste nada.
 
-## Wrong turns
+## Desvíos
 
-- "Lower the engine memory fraction, it must be out of memory." A memory kill writes a line and stops a process, and the journal has none while the whole machine stopped. A lower fraction also shrinks the pool for every rollout.
-- "The journal is empty, so it was power, call facilities." Not excluded, and worth a check. But the stops came under sustained load on one day and did not recur once the GPU was held at or under 84 C. Record the correlation and keep both candidates open.
-- "Set the guard to 80 C to be safe." The first rule ran at 80 and 68, and the log shows a pause every minute. The team raised it to 84 and 74 that morning. A tighter limit buys more pauses, and every pause enters a step time.
-- "Keep the guard and trust the step times." Seeds 2 and 3 spent 58 percent of their time paused. Time only steps that overlap no pause, and compare step numbers, as the lab notes do.
-- "Call it a thermal shutdown in the postmortem." No temperature was recorded at the moment of any stop. Write what was seen: three stops without a cause, and no stop since the guard.
+- "Baja la fracción de memoria del engine, debe ser out of memory." Un memory kill escribe una línea y para un proceso, y el journal no tiene ninguna mientras la máquina entera se paró. Una fracción más baja también encoge el pool para cada rollout.
+- "El journal está vacío, así que fue power, llama a facilities." No excluido, y vale un chequeo. Pero los stops vinieron bajo carga sostenida en un día y no recurrieron una vez que la GPU se mantuvo en 84 C o abajo. Registra la correlación y mantén ambos candidatos abiertos.
+- "Setea el guard a 80 C para estar seguro." La primera regla corrió a 80 y 68, y el log muestra una pausa cada minuto. El equipo la subió a 84 y 74 esa mañana. Un límite más apretado compra más pausas, y cada pausa entra en un tiempo de paso.
+- "Mantén el guard y confía en los tiempos de paso." Los seeds 2 y 3 pasaron 58 percent de su tiempo pausados. Timer solo pasos que no overlapen ninguna pausa, y compara números de paso, como hacen las lab notes.
+- "Llámalo thermal shutdown en el postmortem." Ninguna temperatura fue registrada en el momento de ningún stop. Escribe lo que se vio: tres stops sin una causa, y ningún stop desde el guard.
 
-## Generalize
+## Generaliza
 
-When a machine stops without a log line, the honest postmortem names the candidates, the evidence that rules each one out, and the mitigation you applied with its cost. A guard that keeps a resource under a limit is a safety plane for one container: it buys uptime with wall-clock time, so the measurement rules change on the day you turn it on, and the postmortem says "did not recur under the guard", never "cause found".
+Cuando una máquina se para sin una línea de log, el postmortem honesto nombra los candidatos, la evidencia que descarta cada uno, y la mitigación que aplicaste con su costo. Un guard que mantiene un recurso bajo un límite es un safety plane para un container: compra uptime con tiempo wall-clock, así que las reglas de medición cambian el día que lo enciendes, y el postmortem dice "no recurrió bajo el guard", nunca "causa encontrada".
 
-## Taught in
+## Enseñado en
 
-The Miles lab notes give the guard and the clean-step rule in [the heat guard section](../../../manuals/miles-101/sections/r-3-lab-notes.md#the-heat-guard), the SGLang manual records the three shutdowns and the paused share in [the two more seeds part of the rollout engine page](../../../manuals/sglang-101/sections/7-2-sglang-as-an-rl-rollout-engine.md#two-more-seeds), and [the chaos engineering lesson](../../../phases/17-infrastructure-and-production/24-chaos-engineering-llm/docs/en.md#guardrails-are-mandatory) and [the SRE for AI lesson](../../../phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md#runbooks-as-code) give the safety plane and the runbook shape.
+Las lab notes de Miles dan el guard y la regla de paso limpio en [la sección del heat guard](../../../manuals/miles-101/sections/r-3-lab-notes.md#the-heat-guard), el manual de SGLang registra los tres shutdowns y la porción pausada en [la parte de dos seeds más de la página del rollout engine](../../../manuals/sglang-101/sections/7-2-sglang-as-an-rl-rollout-engine.md#two-more-seeds), y [la lección de chaos engineering](../../../phases/17-infrastructure-and-production/24-chaos-engineering-llm/docs/en.md#guardrails-are-mandatory) y [la lección de SRE for AI](../../../phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md#runbooks-as-code) dan el safety plane y la forma del runbook.

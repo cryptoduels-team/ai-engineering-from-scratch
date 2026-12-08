@@ -1,0 +1,90 @@
+{
+  "lesson": "25-multi-agent-debate",
+  "title": "Multi-Agent Debate and Collaboration",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué les pide el protocolo Society of Minds a N instancias de modelo?",
+      "options": [
+        "Proponen respuestas de forma independiente y, a lo largo de R rondas, leen y critican las propuestas de los demás hasta converger",
+        "Entrenan en un conjunto de datos compartido",
+        "Cada una ejecuta un benchmark distinto",
+        "Negocian precios"
+      ],
+      "correct": 0,
+      "explanation": "N proponentes, R rondas, crítica cruzada, convergencia: es el debate canónico de Du et al."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué el debate entre modelos (por ejemplo, ChatGPT + Bard) supera al debate de un solo modelo?",
+      "options": [
+        "Es más barato",
+        "Diferentes proveedores negocian precios",
+        "Los proveedores comparten pesos",
+        "La heterogeneidad reduce los puntos ciegos compartidos, de modo que la crítica cruzada detecta más errores"
+      ],
+      "correct": 3,
+      "explanation": "Mezclar modelos aporta distribuciones de error independientes, lo que eleva el techo del debate."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la principal ventaja en costo de tokens de una topología dispersa frente a una malla completa?",
+      "options": [
+        "Cada participante del debate lee solo un subconjunto de sus pares, así el número de operaciones de crítica baja mientras la precisión suele ser equivalente",
+        "Elimina el LLM",
+        "La topología dispersa duplica las rondas",
+        "La topología dispersa no requiere modelos"
+      ],
+      "correct": 0,
+      "explanation": "Las topologías dispersas (estrella, anillo, radiocentro) reducen las operaciones de crítica sin perder precisión en muchas tareas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de estos casos señala la lección como un caso en el que el debate perjudica?",
+      "options": [
+        "Una consulta factual simple, porque una consulta es más barata que cinco debates",
+        "Razonamiento abierto",
+        "Validez de una jugada de ajedrez",
+        "Generación de biografías"
+      ],
+      "correct": 0,
+      "explanation": "Las consultas triviales sensibles a la latencia y al costo no se benefician del debate de N x R."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es el colapso de convergencia?",
+      "options": [
+        "Caída del proceso",
+        "Fallo en el handshake TLS",
+        "Interrupción de la red",
+        "Todos los agentes convergen en la primera respuesta incorrecta; se mitiga con rondas de desacuerdo obligatorias"
+      ],
+      "correct": 3,
+      "explanation": "El acuerdo temprano en una respuesta incorrecta se mitiga obligando a que las propuestas de la ronda 1 sean distintas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la homogeneización de prompts debilita el debate?",
+      "options": [
+        "Viola la licencia Apache 2.0",
+        "Omite al supervisor",
+        "Los prompts idénticos generan respuestas casi idénticas, lo que elimina la señal de crítica cruzada",
+        "Usa demasiados tokens"
+      ],
+      "correct": 2,
+      "explanation": "Los prompts diversos (e idealmente modelos diversos) mantienen amplia la distribución de propuestas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál patrón de producción es una variante de debate según la lección?",
+      "options": [
+        "RAG puro de una sola pasada",
+        "Indexación vectorial",
+        "Orquestador-trabajadores de Anthropic con un paso de síntesis",
+        "Programación solo con cron"
+      ],
+      "correct": 2,
+      "explanation": "El patrón orquestador-trabajadores con síntesis es un patrón con forma de debate en producción."
+    }
+  ]
+}

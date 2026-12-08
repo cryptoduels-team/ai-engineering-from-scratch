@@ -122,11 +122,11 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
 test('the done button applies what its label says even when another tab changed the stage', async () => {
   const view = page('project', '?id=mini-rag&stage=ingest');
   await settle();
-  assert.equal(view.nodes.pjToggleDone.textContent, 'Mark stage complete');
+  assert.equal(view.nodes.pjToggleDone.textContent, 'Marcar etapa como completada');
   view.storage.set(PROGRESS_KEY, JSON.stringify({ 'mini-rag': { ingest: '2026-11-01' } }));
   view.nodes.pjToggleDone.fire('click');
   assert.ok(JSON.parse(view.storage.get(PROGRESS_KEY))['mini-rag'].ingest);
-  assert.equal(view.nodes.pjToggleDone.textContent, 'Mark as not done');
+  assert.equal(view.nodes.pjToggleDone.textContent, 'Marcar como no completada');
 });
 
 test('a progress change in another tab redraws the rail and the done button', async () => {
@@ -134,7 +134,7 @@ test('a progress change in another tab redraws the rail and the done button', as
   await settle();
   view.storage.set(PROGRESS_KEY, JSON.stringify({ 'mini-rag': { ingest: '2026-11-01' } }));
   view.fire('storage', { key: PROGRESS_KEY });
-  assert.equal(view.nodes.pjToggleDone.textContent, 'Mark as not done');
+  assert.equal(view.nodes.pjToggleDone.textContent, 'Marcar como no completada');
   assert.match(view.nodes.pjProgress.innerHTML, /<strong>1 \/ 2<\/strong>/);
 });
 

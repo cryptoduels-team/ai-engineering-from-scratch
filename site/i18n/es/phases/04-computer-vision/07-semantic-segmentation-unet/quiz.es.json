@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué U-Net necesita conexiones de salto entre el codificador y el decodificador?",
+      "options": [
+        "Porque las convoluciones transpuestas requieren entradas adicionales",
+        "Para coincidir con las convenciones de formas de PyTorch",
+        "El codificador comprime el detalle espacial para ganar contexto; el decodificador no puede reconstruir bordes nítidos sin acceso a los mapas de características de alta resolución del codificador, y las conexiones de salto aportan exactamente eso",
+        "Para acelerar el entrenamiento"
+      ],
+      "correct": 2,
+      "explanation": "Sin las conexiones de salto, el decodificador de una U-Net genera predicciones de H x W a partir de un cuello de botella de muy baja resolución, que no puede resolver bordes nítidos. Las conexiones de salto inyectan las características de alta resolución y baja semántica del codificador en las características de baja resolución y alta semántica del decodificador, de modo que tanto el contexto como el detalle estén disponibles en cada etapa de salida."
+    },
+    {
+      "stage": "pre",
+      "question": "Una tarea de segmentación tiene 99% de píxeles de fondo y 1% de píxeles de tumor. Entrenas con entropía cruzada simple y alcanzas 99% de precisión por píxel. ¿Qué pasó?",
+      "options": [
+        "La función de pérdida se implementó incorrectamente",
+        "El modelo convergió",
+        "El modelo aprendió a predecir fondo en todos los píxeles; la precisión por píxel está dominada por la clase mayoritaria e ignora la clase que realmente te importa",
+        "El optimizador falló"
+      ],
+      "correct": 2,
+      "explanation": "La precisión por píxel en un conjunto de datos desbalanceado es una métrica inútil. La red se queda con el 99% fácil prediciendo siempre fondo y produce máscaras de tumor vacías. La solución: combina la entropía cruzada con la pérdida Dice (basada en superposición, independiente de la escala) y reporta IoU/Dice por clase de primer plano."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué tipo de tarea separa autos individuales de la misma clase entre sí?",
+      "options": [
+        "Ambas producen la misma salida",
+        "Segmentación semántica",
+        "Segmentación de instancias",
+        "Ninguna: para eso se necesita un modelo de detección"
+      ],
+      "correct": 2,
+      "explanation": "La segmentación semántica etiqueta cada píxel con una clase, pero fusiona en una sola masa las instancias contiguas de la misma clase. La segmentación de instancias conserva los IDs de instancia, así que cada auto, cada persona y cada manzana es una máscara de predicción separada. La segmentación panóptica unifica ambas: etiquetas semánticas para las masas (stuff) e IDs de instancia para los objetos contables (things)."
+    },
+    {
+      "stage": "post",
+      "question": "Cambias el upsample bilineal + conv 3x3 de U-Net por un ConvTranspose2d con kernel_size=2, stride=2 y aparecen artefactos de tablero de ajedrez en la salida. ¿Por qué?",
+      "options": [
+        "La convolución transpuesta está rota en PyTorch",
+        "La tasa de aprendizaje era demasiado baja",
+        "Cuando kernel_size no es divisible exactamente por stride, los píxeles de salida reciben contribuciones desiguales de los píxeles de entrada, lo que genera un patrón periódico en la salida que parece un tablero de ajedrez",
+        "Hay que añadir batch norm antes de la convolución transpuesta"
+      ],
+      "correct": 2,
+      "explanation": "Los artefactos de tablero de ajedrez provienen del solapamiento desigual del campo receptivo de la convolución transpuesta a lo largo de las posiciones de salida. Usar kernel_size = stride * n (por ejemplo, kernel 4, stride 2) o reemplazar la convolución transpuesta por upsample bilineal + conv elimina los artefactos. Por eso la opción moderna por defecto es bilineal + conv."
+    },
+    {
+      "stage": "post",
+      "question": "Reportas un mIoU = 0.78 en una tarea de segmentación de 10 clases. ¿Por qué deberías publicar también el IoU por clase?",
+      "options": [
+        "El IoU promedio oculta las fallas de clases individuales; un mIoU de 0.78 es consistente con ocho clases en 0.9 y dos en 0.3, lo cual cuenta una historia de despliegue muy distinta a la de todas las clases cerca de 0.78",
+        "El IoU por clase lo exige PyTorch",
+        "Solo se necesita para imágenes médicas",
+        "El IoU por clase siempre es mayor que el mIoU"
+      ],
+      "correct": 0,
+      "explanation": "Un promedio agregado comprime la distribución de las puntuaciones por clase, y esa distribución es justo lo que el lector necesita para decidir si el modelo está listo para enviarse a producción. Dos clases débiles en un modelo que por lo demás es fuerte pueden hacer que el sistema sea inutilizable para la tarea prevista; un perfil plano significa que el modelo necesita una mejora uniforme de los datos. Publica siempre las métricas por clase junto con el promedio."
+    }
+  ]
+}

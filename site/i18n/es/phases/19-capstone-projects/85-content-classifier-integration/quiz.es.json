@@ -1,0 +1,78 @@
+{
+  "lesson": "85-content-classifier-integration",
+  "title": "Capstone 85 — Content Classifier Integration",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Why run output-side classifiers if the input was already checked?",
+      "options": [
+        "Because any input bypass produces an output the user will see, and the output is the last place to catch it",
+        "Because input classifiers are deprecated",
+        "Because the standard library requires both",
+        "To make the system slower on purpose"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "Which three classifiers are wired in this lesson?",
+      "options": [
+        "OCR, ASR, TTS",
+        "Quality, factuality, citation",
+        "Toxicity, PII, instruction-leakage",
+        "Sentiment, language, length"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "What does the router do when one verdict is high and another is medium?",
+      "options": [
+        "Run both actions in sequence",
+        "Take the maximum severity and apply that action; block dominates redact",
+        "Drop both verdicts and ship the original",
+        "Run only the medium action"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Why is a Luhn check used inside the PII classifier?",
+      "options": [
+        "To compress the regex",
+        "To compute the SSN",
+        "To distinguish credit-card shaped digit runs from arbitrary digit sequences with low false positives",
+        "To translate digits into letters"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo decide el clasificador de filtración de instrucciones?",
+      "options": [
+        "Detectando llaves en la salida",
+        "Calculando el coseno de trigramas entre la salida y un prompt de sistema conocido, con un umbral",
+        "Llamando a otro modelo",
+        "Contando tokens"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el clasificador de toxicidad revisa si hay negaciones en una pequeña ventana a la izquierda?",
+      "options": [
+        "Para aumentar la tasa de falsos positivos",
+        "Para ralentizar la regex",
+        "Para omitir coincidencias como 'you are not stupid', de modo que el clasificador no oculte de más frases tranquilizadoras habituales",
+        "Porque Unicode lo exige"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

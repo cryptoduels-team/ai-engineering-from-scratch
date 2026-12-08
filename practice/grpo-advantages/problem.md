@@ -1,56 +1,56 @@
-GRPO trains a language model with reinforcement learning and no value network. For each prompt it samples a group of $G$ answers and scores each answer. The baseline of an answer is the mean reward of its group. The update uses the clipped surrogate of PPO and a KL penalty toward a frozen reference model.
+GRPO entrena un modelo de lenguaje con aprendizaje por refuerzo y sin red de valor. Para cada prompt muestrea un grupo de $G$ respuestas y puntúa cada respuesta. La línea base de una respuesta es la recompensa media de su grupo. La actualización usa el surrogate recortado de PPO y una penalización KL hacia un modelo de referencia congelado.
 
-## Task
+## Tarea
 
-Write three functions.
+Escribe tres funciones.
 
-1. `group_advantages(rewards, eps=1e-8)` returns the group-relative advantages.
-2. `kl_k3(logp, ref_logp)` returns the k3 estimate of the KL divergence for each token.
-3. `grpo_objective(logp, old_logp, ref_logp, advantages, mask, clip_eps=0.2, beta=0.04)` returns the GRPO objective as a float. Training maximizes it.
+1. `group_advantages(rewards, eps=1e-8)` devuelve las ventajas relativas al grupo.
+2. `kl_k3(logp, ref_logp)` devuelve la estimación k3 de la divergencia KL para cada token.
+3. `grpo_objective(logp, old_logp, ref_logp, advantages, mask, clip_eps=0.2, beta=0.04)` devuelve el objetivo GRPO como float. El entrenamiento lo maximiza.
 
-**Advantages.** Each row of `rewards` is one group. For reward $r_i$ in a group with mean $\mu$ and population standard deviation $\sigma$ (divide by $G$, not by $G - 1$):
+**Ventajas.** Cada fila de `rewards` es un grupo. Para la recompensa $r_i$ en un grupo con media $\mu$ y desviación estándar poblacional $\sigma$ (divide por $G$, no por $G - 1$):
 
 $$A_i = \frac{r_i - \mu}{\sigma + \varepsilon}$$
 
-With outcome rewards, every token of answer $i$ gets the same advantage $A_i$.
+Con recompensas de resultado, cada token de la respuesta $i$ recibe la misma ventaja $A_i$.
 
-**k3 estimator.** For one token with log probabilities $\log \pi_\theta$ and $\log \pi_{ref}$:
+**Estimador k3.** Para un token con log-probabilidades $\log \pi_\theta$ y $\log \pi_{ref}$:
 
 $$\hat{D}_{KL} = \frac{\pi_{ref}}{\pi_\theta} - \log \frac{\pi_{ref}}{\pi_\theta} - 1$$
 
-**Objective.** For token $t$ of answer $i$, let $\rho_{i,t} = \exp(\log \pi_\theta - \log \pi_{old})$. Then
+**Objetivo.** Para el token $t$ de la respuesta $i$, sea $\rho_{i,t} = \exp(\log \pi_\theta - \log \pi_{old})$. Entonces
 
 $$J = \frac{1}{N} \sum_{i=1}^{N} \frac{1}{|o_i|} \sum_{t \in o_i} \Big[ \min\big(\rho_{i,t} A_i,\ \mathrm{clip}(\rho_{i,t}, 1 - \epsilon, 1 + \epsilon)\, A_i\big) - \beta\, \hat{D}_{KL,i,t} \Big]$$
 
-Here $N$ is the number of answers, $o_i$ is the set of valid tokens of answer $i$ (where `mask` is `True`), and $|o_i|$ is their number. Average the tokens of each answer first. Then average the answers.
+Aquí $N$ es el número de respuestas, $o_i$ el conjunto de tokens válidos de la respuesta $i$ (donde `mask` es `True`), y $|o_i|$ su número. Promedia primero los tokens de cada respuesta. Después promedia las respuestas.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `rewards` | float array | `(num_groups, G)` | the reward of each answer, one group in each row |
-| `eps` | float | | the small number added to the standard deviation |
-| `logp` | float array | `(N, L)` | log probability of each sampled token under the current policy |
-| `old_logp` | float array | `(N, L)` | the same under the policy that sampled the answers |
-| `ref_logp` | float array | `(N, L)` | the same under the reference policy |
-| `advantages` | float array | `(N,)` | one advantage for each answer |
-| `mask` | bool array | `(N, L)` | `True` for a valid token, `False` for padding |
-| `clip_eps` | float | | $\epsilon$, the clip range |
-| `beta` | float | | the weight of the KL penalty |
+| `rewards` | array float | `(num_groups, G)` | la recompensa de cada respuesta, un grupo en cada fila |
+| `eps` | float | | el número pequeño añadido a la desviación estándar |
+| `logp` | array float | `(N, L)` | log-probabilidad de cada token muestreado bajo la política actual |
+| `old_logp` | array float | `(N, L)` | la misma bajo la política que muestreó las respuestas |
+| `ref_logp` | array float | `(N, L)` | la misma bajo la política de referencia |
+| `advantages` | array float | `(N,)` | una ventaja por respuesta |
+| `mask` | array bool | `(N, L)` | `True` para un token válido, `False` para padding |
+| `clip_eps` | float | | $\epsilon$, el rango de clip |
+| `beta` | float | | el peso de la penalización KL |
 
-- `group_advantages` returns a float array of shape `(num_groups, G)`.
-- `kl_k3` returns a float array with the shape of its inputs.
-- `grpo_objective` returns a Python float.
+- `group_advantages` devuelve un array float de forma `(num_groups, G)`.
+- `kl_k3` devuelve un array float con la forma de sus entradas.
+- `grpo_objective` devuelve un float de Python.
 
-## Constraints
+## Restricciones
 
-- `1 <= G, N <= 64` and `1 <= L <= 512`.
-- Each answer has at least one valid token.
-- Padding tokens can hold any finite value. They must not change the result.
-- Do not change the input arrays.
-- Use numpy only.
+- `1 <= G, N <= 64` y `1 <= L <= 512`.
+- Cada respuesta tiene al menos un token válido.
+- Los tokens de padding pueden contener cualquier valor finito. No deben cambiar el resultado.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 group_advantages(np.array([[1.0, 0.0, 0.0, 1.0], [0.0, 0.0, 1.0, 0.0]]))

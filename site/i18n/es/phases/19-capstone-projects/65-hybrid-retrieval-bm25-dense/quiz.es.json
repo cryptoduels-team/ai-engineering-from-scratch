@@ -1,0 +1,78 @@
+{
+  "lesson": "65-hybrid-retrieval-bm25-dense",
+  "title": "Hybrid Retrieval with BM25 and Dense Embeddings",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué un endpoint de RAG en producción necesita búsqueda léxica y semántica al mismo tiempo?",
+      "options": [
+        "La búsqueda léxica es obligatoria por ley para cumplir con la normativa",
+        "La recuperación semántica siempre es más precisa",
+        "Reduce el tamaño del índice a la mitad",
+        "La distribución de consultas mezcla consultas con identificadores literales y consultas paráfrasis; una modalidad falla en cada clase"
+      ],
+      "correct": 3,
+      "explanation": "BM25 domina con símbolos literales; la búsqueda densa domina con paráfrasis. Un endpoint real recibe ambas clases de los mismos usuarios."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué es el parámetro b de BM25 con su valor predeterminado de 0.75?",
+      "options": [
+        "El número de campos del documento",
+        "Un exponente aplicado a la similitud coseno en tiempo de consulta",
+        "Un multiplicador del término IDF",
+        "Un parámetro de normalización por longitud: los documentos más largos se penalizan, pero de forma no lineal"
+      ],
+      "correct": 3,
+      "explanation": "b interpola entre ninguna normalización por longitud (0) y normalización completa (1); 0.75 es la recomendación publicada."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué calcula Reciprocal Rank Fusion para cada candidato?",
+      "options": [
+        "El promedio de las puntuaciones de BM25 y densa tras la normalización min-max",
+        "La suma de 1 / (k + rank) en cada lista ordenada que contiene al candidato",
+        "El producto de las similitudes coseno entre modalidades",
+        "La mediana de los rangos entre modalidades"
+      ],
+      "correct": 1,
+      "explanation": "RRF suma las contribuciones de 1 / (k + rank) por cada lista ordenada; k = 60 es el valor predeterminado publicado."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se prefiere la fusión basada en rangos a una interpolación lineal de las puntuaciones de BM25 y coseno?",
+      "options": [
+        "Las puntuaciones coseno no están acotadas",
+        "Las puntuaciones de BM25 no están acotadas y dependen del corpus; el coseno está acotado entre -1 y 1; las escalas de puntuación no son comparables entre corpus",
+        "Las puntuaciones de BM25 no se pueden ordenar",
+        "La interpolación lineal requiere soporte de GPU"
+      ],
+      "correct": 1,
+      "explanation": "La interpolación de puntuaciones se rompe en cada reindexación porque las distribuciones de puntuaciones cambian; los rangos son comparables entre modalidades por construcción."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué ocurre con RRF cuando haces que la constante k sea muy pequeña?",
+      "options": [
+        "La fusión pasa a ser equivalente a una suma lineal de puntuaciones",
+        "La contribución del top-1 domina la fusión; las posiciones profundas aportan casi nada",
+        "Los términos fuera del corpus reciben una puntuación positiva",
+        "La fusión ignora la segunda modalidad"
+      ],
+      "correct": 1,
+      "explanation": "Un k pequeño concentra la contribución del puesto 1; un k grande aplana la curva de contribución y permite que los candidatos profundos voten."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué modo de fallo evita específicamente la ponderación de campos mediante repetición de tokens?",
+      "options": [
+        "Agregar un segundo paso de agregación de puntuaciones en tiempo de consulta; la matemática sigue siendo idéntica y no se necesita una lógica de combinación de puntuaciones por campo",
+        "Embeddings fuera del vocabulario",
+        "El IDF de BM25 colapsando a cero",
+        "La similitud coseno volviéndose negativa"
+      ],
+      "correct": 0,
+      "explanation": "Repetir tokens en el tiempo de indexación multiplica la frecuencia del término, lo que permite que la matemática de puntuación de BM25 se mantenga en una sola suma en lugar de un combinador de puntuaciones por campo aparte."
+    }
+  ]
+}

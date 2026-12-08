@@ -1,17 +1,17 @@
-# serve api and serve chat
+# serve api y serve chat
 
-> `serve api` is the native control plane, with sessions and an SSE run stream on port 8080, and `serve chat` is the OpenAI-compatible subset on port 8083.
+> `serve api` es el plano de control nativo, con sesiones y un stream de run SSE en el puerto 8080, y `serve chat` es el subconjunto compatible con OpenAI en el puerto 8083.
 
-Your agent file answers well in a terminal, and now a web page and a CI job must call it over HTTP. The page wants every event of a turn, and the CI job speaks only the OpenAI chat format.
+Tu agent file responde bien en un terminal, y ahora una página web y un job de CI deben llamarlo por HTTP. La página quiere cada evento de un turno, y el job de CI solo habla el formato de chat de OpenAI.
 
-When you finish this section, you can start both servers on one agent file, run one turn through each, and read the event stream.
+Al terminar esta sección puedes iniciar ambos servidores sobre un solo agent file, correr un turno por cada uno y leer el stream de eventos.
 
-## One agent file, five servers
+## Un agent file, cinco servidores
 
-The `a2a`, `acp`, `api`, and `mcp` commands moved under `serve` in v1.23.4 {{rel-agent v1.23.4}}, and v1.53.0 added `chat` {{rel-agent v1.53.0}}. The help of v1.149.0 lists all five {{help-agent docker-agent serve}}. This part serves one small file all five ways. Its one agent, `root`, answers every message with the word pong:
+Los comandos `a2a`, `acp`, `api` y `mcp` se mudaron bajo `serve` en v1.23.4 {{rel-agent v1.23.4}}, y v1.53.0 agregó `chat` {{rel-agent v1.53.0}}. El help de v1.149.0 lista los cinco {{help-agent docker-agent serve}}. Esta parte sirve un archivo pequeño de las cinco maneras. Su único agente, `root`, responde cada mensaje con la palabra pong:
 
 ```listing
-title: the agent file served in sections 6.1 to 6.3
+title: el agent file servido en las secciones 6.1 a 6.3
 source: capture/fixtures/agents/pong.yaml
 lang: yaml
 ---
@@ -30,17 +30,17 @@ models:
     temperature: 0
 ```
 
-## serve api: a session, then a run
+## serve api: una sesión y luego un run
 
-**serve api:** the command that serves your agents through a REST-style API with Server-Sent Events (SSE) streaming {{docs-agent API Server}}. It listens on `127.0.0.1:8080`, and an empty `--auth-token` means no authentication {{help-agent docker-agent serve api}}. `--max-request-size` rejects a body over 1 MiB with HTTP 413, and `--session-workingdir-root` confines the `working_dir` of new sessions {{help-agent docker-agent serve api}}.
+**serve api:** el comando que sirve tus agentes a través de una API estilo REST con streaming de Server-Sent Events (SSE) {{docs-agent API Server}}. Escucha en `127.0.0.1:8080`, y un `--auth-token` vacío significa sin autenticación {{help-agent docker-agent serve api}}. `--max-request-size` rechaza un body de más de 1 MiB con HTTP 413, y `--session-workingdir-root` confina el `working_dir` de las sesiones nuevas {{help-agent docker-agent serve api}}.
 
-The session database has a different default here. `serve api -s` writes `session.db` in the current directory, while `run`, `serve a2a`, and `serve acp` use `<data-dir>/session.db` {{help-agent docker-agent serve api}} ([conflict C63](#s-ref-sources-and-the-conflicts-register)). The capture passed `-s work/api-session.db` and `--fake work/cassettes/23-api`, so a recorded cassette gave the model answer ([the capture](manuals/docker-sandboxes-101/capture/out/23-serve-api.log)).
+La base de datos de sesiones tiene aquí un defecto diferente. `serve api -s` escribe `session.db` en el directorio actual, mientras que `run`, `serve a2a` y `serve acp` usan `<data-dir>/session.db` {{help-agent docker-agent serve api}} ([el conflicto C63](#s-ref-sources-and-the-conflicts-register)). La captura pasó `-s work/api-session.db` y `--fake work/cassettes/23-api`, así que un cassette grabado dio la respuesta del modelo ([la captura](manuals/docker-sandboxes-101/capture/out/23-serve-api.log)).
 
 ```listing
-title: list the agents, create a session, start a run
+title: lista los agentes, crea una sesión, inicia un run
 source: capture/out/23-api.http
 lang: http
-note: The ping exchange, the final session read, the Host and Date headers, and most fields of the session object are cut.
+note: El intercambio ping, la lectura final de la sesión, los headers Host y Date, y la mayoría de los campos del objeto de sesión se cortan.
 ---
 GET /api/agents HTTP/1.1
 …
@@ -69,15 +69,15 @@ HTTP/1.1 200 OK
 Content-Type: text/event-stream
 ```
 
-The agent identifier in the path is the file name without `.yaml`, so `pong`, while the events name the agent `root` {{docs-agent API Server}}. The run body is a `messages` array with an optional `model` field, which sets a model override for that agent in the session {{docs-agent API Server}}. A new session has `tools_approved: false`. A tool call then raises `tool_call_confirmation`, and the client answers with `POST /api/sessions/:id/resume` {{docs-agent API Server}}.
+El identificador de agente en el path es el nombre del archivo sin `.yaml`, así que `pong`, mientras que los eventos nombran al agente `root` {{docs-agent API Server}}. El body del run es un array `messages` con un campo `model` opcional, que fija un override de modelo para ese agente en la sesión {{docs-agent API Server}}. Una sesión nueva tiene `tools_approved: false`. Una llamada a herramienta entonces eleva `tool_call_confirmation`, y el cliente responde con `POST /api/sessions/:id/resume` {{docs-agent API Server}}.
 
-## The run stream
+## El stream del run
 
 ```listing
-title: the ten frames of one turn
+title: los diez frames de un turno
 source: capture/out/23-api-run.sse
 lang: sse
-note: The usage object of the token_usage frame is cut. The kit dropped the reasoning frames before it wrote the file.
+note: El objeto usage del frame token_usage se corta. El kit descartó los frames de reasoning antes de escribir el archivo.
 ---
 data: {"agent_name": "root", "available_agents": [{"description": "Answers every message with the word pong.", "model": "ai/qwen3:4b", "name": "root", "provider": "dmr"}], "current_agent": "root", "timestamp": "<ts>", "type": "team_info"}
 data: {"agent_name": "root", "available_tools": 0, "loading": false, "timestamp": "<ts>", "type": "toolset_info"}
@@ -91,27 +91,27 @@ data: {"agent_name": "root", "session_id": "<uuid>", "timestamp": "<ts>", "type"
 data: {"agent_name": "root", "finish_reason": "stop", "reason": "normal", "session_id": "<uuid>", "timestamp": "<ts>", "type": "stream_stopped"}
 ```
 
-The docs list eight event types, from `stream_started` to `error` {{docs-agent API Server}}. The capture adds six more: `team_info`, `toolset_info`, `user_message`, `agent_info`, `message_added`, and `token_usage`. The pong agent has no tools, so no `tool_call` frame appears. The last request of the file reads the session back, and the stored assistant message keeps the model's `reasoning_content` beside the answer ([the capture](manuals/docker-sandboxes-101/capture/out/23-api.http)). [Figure](#fig-6-1) draws the whole exchange.
+Las docs listan ocho tipos de evento, de `stream_started` a `error` {{docs-agent API Server}}. La captura agrega seis más: `team_info`, `toolset_info`, `user_message`, `agent_info`, `message_added` y `token_usage`. El agente pong no tiene herramientas, así que no aparece ningún frame `tool_call`. La última petición del archivo lee la sesión de vuelta, y el mensaje asistente almacenado conserva el `reasoning_content` del modelo junto a la respuesta ([la captura](manuals/docker-sandboxes-101/capture/out/23-api.http)). [La figura](#fig-6-1) dibuja todo el intercambio.
 
 ```figure
 id: fig-6-1
 kind: sequence
-title: one serve api session and one streamed run
-claim: A session is created first and stored, and one POST to the agent path returns the whole turn as SSE frames from team_info to stream_stopped.
-caption: Read top to bottom. Solid ink arrows are requests and dashed ink arrows are replies. Dotted indigo arrows are SSE frames, the teal arrow stores the session, and the plum arrow is the model call that the cassette answers. From capture/out/23-api.http and 23-api-run.sse.
+title: una sesión de serve api y un run en streaming
+claim: Una sesión se crea primero y se almacena, y un POST al path del agente devuelve el turno entero como frames SSE de team_info a stream_stopped.
+caption: Lee de arriba hacia abajo. Las flechas ink sólidas son peticiones y las flechas ink discontinuas son respuestas. Las flechas indigo punteadas son frames SSE, la flecha teal almacena la sesión, y la flecha plum es la llamada al modelo que responde el cassette. De capture/out/23-api.http y 23-api-run.sse.
 ```
 
-A run is one request, and the session outlives it. `/steer` injects messages into a running turn, `/followup` queues them with an optional `Idempotency-Key`, and `/fork` copies a session up to a user message {{docs-agent API Server}}. `GET /api/sessions/:id/events` is a session-wide stream that resumes from `Last-Event-ID` or `?since=` {{docs-agent API Server}}. An interactive `docker-agent run --listen ADDR` serves the same control plane, with a fixed 1 MiB body limit and no `--auth-token`. The help does not list that flag, and each such run writes `<data-dir>/runs/<pid>.json` for discovery {{docs-agent API Server}}.
+Un run es una petición, y la sesión sobrevive más que él. `/steer` inyecta mensajes en un turno en marcha, `/followup` los pone en cola con un `Idempotency-Key` opcional, y `/fork` copia una sesión hasta un mensaje de usuario {{docs-agent API Server}}. `GET /api/sessions/:id/events` es un stream de toda la sesión que reanuda desde `Last-Event-ID` o `?since=` {{docs-agent API Server}}. Un `docker-agent run --listen ADDR` interactivo sirve el mismo plano de control, con un límite fijo de body de 1 MiB y sin `--auth-token`. El help no lista esa flag, y cada run así escribe `<data-dir>/runs/<pid>.json` para descubrimiento {{docs-agent API Server}}.
 
-## serve chat: the OpenAI-compatible subset
+## serve chat: el subconjunto compatible con OpenAI
 
-**serve chat:** the command that serves the agent through an OpenAI-compatible API at `/v1/chat/completions` and `/v1/models` {{help-agent docker-agent serve chat}}. The model id is the agent name, so the capture lists `root`, the name inside the file, where `serve api` used `pong`, the file name.
+**serve chat:** el comando que sirve al agente a través de una API compatible con OpenAI en `/v1/chat/completions` y `/v1/models` {{help-agent docker-agent serve chat}}. El id de modelo es el nombre del agente, así que la captura lista `root`, el nombre dentro del archivo, donde `serve api` usó `pong`, el nombre del archivo.
 
 ```listing
-title: the model list, one completion, and a request without the token
+title: la lista de modelos, una completion y una petición sin el token
 source: capture/out/23-chat.http
 lang: http
-note: Headers, ids, timestamps, and the usage object are cut.
+note: Headers, ids, timestamps y el objeto usage se cortan.
 ---
 GET /v1/models HTTP/1.1
 …
@@ -131,22 +131,22 @@ HTTP/1.1 401 Unauthorized
     "message": "missing or invalid bearer token",
 ```
 
-By default the server keeps no conversation, so each request carries the full history. `--conversations-max` caches up to N conversations keyed by `X-Conversation-Id`, and `--conversation-ttl` evicts them after 30 minutes {{help-agent docker-agent serve chat}}. A failed turn leaves a cached conversation unchanged, so a client can retry with the same id {{docs-agent Chat Server}}. With `stream: true` in the body, the reply is an SSE stream of `chat.completion.chunk` deltas {{docs-agent Chat Server}}. `--max-idle-runtimes` keeps four idle runtimes per agent, and `--request-timeout` bounds each request at five minutes, model and tool calls included {{help-agent docker-agent serve chat}}. A listener that is not on loopback needs `--api-key`, `--api-key-env`, or `--insecure-no-auth` {{docs-agent Chat Server}}.
+Por defecto el servidor no guarda conversación alguna, así que cada petición lleva toda la historia. `--conversations-max` cachea hasta N conversaciones con clave `X-Conversation-Id`, y `--conversation-ttl` las desaloja después de 30 minutos {{help-agent docker-agent serve chat}}. Un turno fallido deja la conversación cacheada intacta, así que un cliente puede reintentar con el mismo id {{docs-agent Chat Server}}. Con `stream: true` en el body, la respuesta es un stream SSE de deltas `chat.completion.chunk` {{docs-agent Chat Server}}. `--max-idle-runtimes` mantiene cuatro runtimes inactivos por agente, y `--request-timeout` acota cada petición a cinco minutos, llamadas al modelo y a herramientas incluidas {{help-agent docker-agent serve chat}}. Un listener que no esté en loopback necesita `--api-key`, `--api-key-env` o `--insecure-no-auth` {{docs-agent Chat Server}}.
 
 | | `serve api` | `serve chat` |
 |---|---|---|
-| Default address | `127.0.0.1:8080` | `127.0.0.1:8083` |
-| Token flag | `--auth-token` | `--api-key` or `--api-key-env` |
-| Agent id in the capture | `pong`, the file name | `root`, the agent name |
-| State | sessions in `-s`, default `session.db` | none, or a cache keyed by `X-Conversation-Id` |
-| Tool approval | `tool_call_confirmation`, then `resume` | `--safety`, default `restricted` {{docs-agent Chat Server}} |
-| Cassettes | `--fake` and `--record` | none |
+| Dirección por defecto | `127.0.0.1:8080` | `127.0.0.1:8083` |
+| Flag de token | `--auth-token` | `--api-key` o `--api-key-env` |
+| Id de agente en la captura | `pong`, el nombre del archivo | `root`, el nombre del agente |
+| Estado | sesiones en `-s`, defecto `session.db` | ninguno, o una caché con clave `X-Conversation-Id` |
+| Aprobación de herramientas | `tool_call_confirmation`, luego `resume` | `--safety`, defecto `restricted` {{docs-agent Chat Server}} |
+| Cassettes | `--fake` y `--record` | ninguno |
 
 ```takeaways
-- Use `serve api` when the client must see tool confirmations and every stream event.
-- Use `serve chat` for clients that speak only the OpenAI chat format.
-- Pass `-s` to `serve api`, or it writes `session.db` into the current directory.
-- Set a token before you bind either server to an address that is not loopback.
+- Usa `serve api` cuando el cliente deba ver confirmaciones de herramientas y cada evento del stream.
+- Usa `serve chat` para clientes que solo hablan el formato de chat de OpenAI.
+- Pásale `-s` a `serve api`, o escribirá `session.db` en el directorio actual.
+- Define un token antes de ligar cualquiera de los dos servidores a una dirección que no sea loopback.
 ```
 
 Sources: help-agent docker-agent serve, serve api, serve chat (research/sources/help-docker-agent.md); docs-agent API Server, Chat Server (research/sources/docs-docker-agent.md); rel-agent v1.23.4, v1.53.0 (research/sources/docker-agent-CHANGELOG.md); research/conflicts-register.md row C63; research/plan.md, Part 6; capture/README.md; capture/fixtures/agents/pong.yaml; capture/out/23-serve-api.log, 23-api.http, 23-api-run.sse, 23-chat.http

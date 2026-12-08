@@ -40,20 +40,20 @@ const TOP = 136;
 
 const rows = [
   [0, 1, 'call', 'POST localhost:8000/', null],
-  [1, 2, 'event', 'mTLS CONNECT to port 8444', 'through a kube-apiserver port-forward'],
-  [2, 3, 'call', 'ResumeActor', 'sent for every request'],
-  [3, 4, 'call', 'read the actor row', 'ACTOR_STATE_SUSPENDED'],
-  [3, 4, 'write', 'take the lease, bind a worker', null],
-  [3, 5, 'state', 'atelet restores the golden snapshot', `SUSPENDED to RUNNING, ${restore.toFixed(2)} s in a later resume`],
-  [3, 2, 'reply', `worker ${workerIp}`, 'with its SPIFFE ID'],
-  [2, 5, 'event', 'CONNECT to port 8443', 'then actor port 80'],
-  [1, 0, 'reply', '200, count: 1', `${first.toFixed(3)} s at the client`],
+  [1, 2, 'event', 'mTLS CONNECT to port 8444', 'a través de un kube-apiserver port-forward'],
+  [2, 3, 'call', 'ResumeActor', 'se manda en cada petición'],
+  [3, 4, 'call', 'leer la fila del actor', 'ACTOR_STATE_SUSPENDED'],
+  [3, 4, 'write', 'tomar el lease, bind de un worker', null],
+  [3, 5, 'state', 'atelet restaura el golden snapshot', `SUSPENDED to RUNNING, ${restore.toFixed(2)} s en un resume posterior`],
+  [3, 2, 'reply', `worker ${workerIp}`, 'con su ID SPIFFE'],
+  [2, 5, 'event', 'CONNECT to port 8443', 'luego puerto del actor 80'],
+  [1, 0, 'reply', '200, count: 1', `${first.toFixed(3)} s en el cliente`],
 ];
 
 module.exports = figure('fig-1-2', {
   height: 576,
-  title: 'The first request to my-counter-1',
-  desc: `Six lifelines, each under a small drawing of its party: curl as a terminal, the kubectl ate proxy actor as a small unit with the Kubernetes mark, atenet-router as a gateway with the Envoy mark, ate-api-server as a server with the Agent Substrate mark, Postgres as a cylinder with its mark, and the worker pod as a frame that holds a gVisor sandbox and the actor. Nine numbered exchanges: curl sends POST to 127.0.0.1:8000, the proxy opens an mTLS CONNECT to router port 8444 through a kube-apiserver port-forward, the router calls ResumeActor, ate-api-server reads the actor row and finds it suspended, takes the lease and binds a worker, has atelet restore the golden snapshot so the actor goes from SUSPENDED to RUNNING, and returns worker ${workerIp} to the router. The router opens a CONNECT to worker port 8443, and curl gets 200 with count 1 after ${first.toFixed(3)} seconds. Steps 5 and 6 have amber numbers because they happen only when the actor is suspended. In a later resume of the same actor the restore took ${restore.toFixed(2)} seconds, and a request to the running actor took ${typical.toFixed(3)} seconds.`,
+  title: 'La primera petición a my-counter-1',
+  desc: `Seis líneas de vida, cada una bajo un pequeño dibujo de su parte: curl como un terminal, el kubectl ate proxy actor como una unidad pequeña con la marca de Kubernetes, atenet-router como un gateway con la marca de Envoy, ate-api-server como un servidor con la marca de Agent Substrate, Postgres como un cilindro con su marca, y el worker pod como un frame que contiene un sandbox gVisor y el actor. Nueve intercambios numerados: curl manda POST a 127.0.0.1:8000, el proxy abre un CONNECT mTLS al puerto 8444 del router a través de un kube-apiserver port-forward, el router llama ResumeActor, ate-api-server lee la fila del actor y la encuentra suspendida, toma el lease y bind a un worker, hace que atelet restaure el golden snapshot para que el actor pase de SUSPENDED a RUNNING, y devuelve el worker ${workerIp} al router. El router abre un CONNECT al puerto 8443 del worker, y curl recibe 200 con count 1 tras ${first.toFixed(3)} segundos. Los pasos 5 y 6 tienen números ámbar porque solo ocurren cuando el actor está suspendido. En un resume posterior del mismo actor la restauración tomó ${restore.toFixed(2)} segundos, y una petición al actor en running tomó ${typical.toFixed(3)} segundos.`,
 }, f => {
   lanes.forEach((lane, index) => {
     lane.draw(f, cx(index));
@@ -72,5 +72,5 @@ module.exports = figure('fig-1-2', {
   f.beat(0);
   f.step(16, 560, 5, { hue: 'amber' });
   f.step(38, 560, 6, { hue: 'amber' });
-  f.text(54, 564, `only when the actor is suspended. A running actor skips them and answers in ${typical.toFixed(3)} s.`, { size: 11, serif: true, hue: 'ink-soft', knock: true });
+  f.text(54, 564, `solo cuando el actor está suspendido. Un actor en running los omite y responde en ${typical.toFixed(3)} s.`, { size: 11, serif: true, hue: 'ink-soft', knock: true });
 });

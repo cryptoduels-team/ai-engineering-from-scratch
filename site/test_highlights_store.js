@@ -211,8 +211,9 @@ test('anchor refreshes can update quotes without bumping the edit time and keep 
   assert.equal(saved.updatedAt, item.updatedAt);
   assert.equal(saved.originalExact, 'steepest increase');
   const md = store.exportMarkdown();
-  assert.match(md, /Originally highlighted: steepest increase/);
-  assert.match(md, /Status: re-anchored \(82% match\)/);
+  // ES fork: export labels translated; assertion follows site/highlights-store.js toMarkdown output.
+  assert.match(md, /Texto originalmente destacado: steepest increase/);
+  assert.match(md, /Estado: reanclado \(82% de coincidencia\)/);
 });
 
 test('a sync file round-trips every page with unicode intact', () => {
@@ -298,8 +299,8 @@ test('exports and bulk deletes work on a selection of ids across pages', () => {
   assert.deepEqual(exported.pages[LESSON_PATH].items.map(item => item.id), [b.id]);
   assert.deepEqual(exported.pages[MANUAL_PATH].items.map(item => item.id), [c.id]);
   const md = store.exportMarkdown(selection, { origin: 'https://example.test' });
-  assert.match(md, /Source: https:\/\/example\.test\/manual-a2a-101\.html/);
-  assert.doesNotMatch(md, /Note: a\b/);
+  assert.match(md, /Fuente: https:\/\/example\.test\/manual-a2a-101\.html/);
+  assert.doesNotMatch(md, /Nota: a\b/);
   assert.equal(store.removeMany(selection), 2);
   assert.deepEqual(store.pages().map(page => [page.path, page.items.map(item => item.id)]), [[LESSON_PATH, [a.id]]]);
 });

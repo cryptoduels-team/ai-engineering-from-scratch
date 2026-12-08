@@ -11,12 +11,12 @@ const median = values => { const v = [...values].sort((a, b) => a - b); const n 
 
 module.exports = figure('fig-5-3', {
   height: 340,
-  title: 'A heat pause adds time that is not the work',
-  desc: `Rollout seconds per step for one 12-step run. ${paused.length} steps overlapped a heat-guard pause of about 45 s and took about 100 s. The ${clean.length} clean steps had a median of ${median(clean.map(r => r.rollout_time_s)).toFixed(1)} s, and all 12 steps had a median of ${median(rows.map(r => r.rollout_time_s)).toFixed(1)} s.`,
+  title: 'Una pausa por calor agrega tiempo que no es el trabajo',
+  desc: `Segundos de rollout por paso para un run de 12 pasos. ${paused.length} pasos se solaparon con una pausa del heat guard de unos 45 s y tomaron unos 100 s. Los ${clean.length} pasos limpios tuvieron una mediana de ${median(clean.map(r => r.rollout_time_s)).toFixed(1)} s, y los 12 pasos tuvieron una mediana de ${median(rows.map(r => r.rollout_time_s)).toFixed(1)} s.`,
 }, f => {
-  const c = chart(f, { x: 60, y: 56, w: 560, h: 200, xDomain: [0, 1], yDomain: [0, 120], yTicks: [0, 40, 80, 120], yLabel: 'rollout seconds' });
+  const c = chart(f, { x: 60, y: 56, w: 560, h: 200, xDomain: [0, 1], yDomain: [0, 120], yTicks: [0, 40, 80, 120], yLabel: 'segundos de rollout' });
   c.bars(rows.map(r => ({ name: String(r.step), value: r.rollout_time_s, hue: r.rollout_paused_s ? 'rose' : 'blue', label: String(Math.round(r.rollout_time_s)) })), { width: 30 });
-  f.text(340, 290, 'step', { size: 11.5, anchor: 'middle', serif: true, hue: 'ink-soft' });
-  legend(f, [{ name: 'clean step', hue: 'blue' }, { name: 'overlapped a pause', hue: 'rose' }], 60, 22);
-  f.text(60, 322, `Median of all steps ${median(rows.map(r => r.rollout_time_s)).toFixed(1)} s. Median of clean steps ${median(clean.map(r => r.rollout_time_s)).toFixed(1)} s.`, { size: 12, serif: true });
+  f.text(340, 290, 'paso', { size: 11.5, anchor: 'middle', serif: true, hue: 'ink-soft' });
+  legend(f, [{ name: 'paso limpio', hue: 'blue' }, { name: 'se solapó con una pausa', hue: 'rose' }], 60, 22);
+  f.text(60, 322, `Mediana de todos los pasos ${median(rows.map(r => r.rollout_time_s)).toFixed(1)} s. Mediana de los pasos limpios ${median(clean.map(r => r.rollout_time_s)).toFixed(1)} s.`, { size: 12, serif: true });
 });

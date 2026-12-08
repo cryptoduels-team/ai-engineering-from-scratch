@@ -1,28 +1,28 @@
-# docker-agent run --sandbox, one run end to end
+# docker-agent run --sandbox, un run de punta a punta
 
-> One recorded `docker-agent run --sandbox` shows the kit, the sandbox, and the allowlist, and one `sbx exec` into the same VM shows the model call through the proxy.
+> Un `docker-agent run --sandbox` grabado muestra el kit, la sandbox y la lista de permitidos, y un `sbx exec` dentro de la misma VM muestra la llamada al modelo a través del proxy.
 
-You have an agent file with the `filesystem` and `shell` toolsets, and its model is `ai/qwen3:4b` on Docker Model Runner on your Mac. On the host, `shell` runs with your permissions. `--sandbox` moves the tools into a microVM and leaves the model on the host.
+Tienes un agent file con los toolsets `filesystem` y `shell`, y su modelo es `ai/qwen3:4b` en Docker Model Runner en tu Mac. En el host, `shell` corre con tus permisos. `--sandbox` mueve las herramientas a una microVM y deja el modelo en el host.
 
-This section follows [the recorded run](manuals/docker-sandboxes-101/capture/out), step by step, and [figure](#fig-1-3) draws it. When you finish this section, you can read the launch summary of a sandboxed run and explain the two failures this run met.
+Esta sección sigue [el run grabado](manuals/docker-sandboxes-101/capture/out), paso a paso, y [la figura](#fig-1-3) lo dibuja. Al terminar esta sección puedes leer el resumen de lanzamiento de un run con sandbox y explicar los dos fallos que encontró este run.
 
 ```figure
 id: fig-1-3
 kind: sequence
-title: one docker-agent run --sandbox, step by step
-claim: docker-agent stages a kit, has sbx create the VM, and opens two hosts on the proxy, and the model call from inside then leaves through that proxy.
-caption: Read top to bottom, one numbered row per step, and row 8 is the failure that ends the run. Rows 1 to 8 come from the allow, run, and kit-cache captures. Rows 9 to 15 come from the inside run and the removal captures. The chunk name in row 12 is the stream format of the cassette.
+title: un docker-agent run --sandbox, paso a paso
+claim: docker-agent prepara un kit, hace que sbx create cree la VM y abre dos hosts en el proxy, y la llamada al modelo desde dentro sale luego por ese proxy.
+caption: Lee de arriba a abajo, una fila numerada por paso, y la fila 8 es el fallo que termina el run. Las filas 1 a 8 vienen de las capturas de allow, run y kit-cache. Las filas 9 a 15 vienen del run desde dentro y las capturas de la eliminación. El nombre del chunk en la fila 12 es el formato de stream del cassette.
 ```
 
-## The agent file
+## El agent file
 
-The agent file differs from the host version only in its provider. The `127.0.0.1` of your host cannot be reached from inside the sandbox {{docs-sbx Accessing host services from a sandbox}}, so the provider points at `host.docker.internal`:
+El agent file difiere de la versión del host solo en su provider. El `127.0.0.1` de tu host no es alcanzable desde dentro de la sandbox {{docs-sbx Accessing host services from a sandbox}}, así que el provider apunta a `host.docker.internal`:
 
 ```listing
-title: the provider block of the sandboxed agent file
+title: el bloque provider del agent file con sandbox
 source: capture/fixtures/agents/files-sandbox.yaml
 lang: yaml
-note: Cut to the version, the provider, and the model. The agent, its instruction, and its two toolsets are cut.
+note: Cortado a la versión, el provider y el modelo. El agente, su instrucción y sus dos toolsets se cortan.
 ---
 version: "16"
 
@@ -39,15 +39,15 @@ models:
 …
 ```
 
-## Step 1: allow the model host
+## Paso 1: permitir el host del modelo
 
-**Persistent allowlist:** the hosts that `docker-agent sandbox allow` stores, which docker-agent adds to the allow rules of the sandbox proxy on every later `--sandbox` run {{help-agent docker-agent sandbox allow}}. The help names it the fix for a `Blocked by network policy` 403. The proxy translates `host.docker.internal` to `localhost`, so the capture allows `localhost:12434` before the run:
+**Lista de permitidos persistente:** los hosts que `docker-agent sandbox allow` guarda, y que docker-agent agrega a las reglas de allow del proxy de la sandbox en cada run `--sandbox` posterior {{help-agent docker-agent sandbox allow}}. La ayuda la nombra como la solución para un 403 `Blocked by network policy`. El proxy traduce `host.docker.internal` a `localhost`, así que la captura permite `localhost:12434` antes del run:
 
 ```listing
-title: one host added to the persistent allowlist
+title: un host agregado a la lista de permitidos persistente
 source: capture/out/27-sandbox-allow.txt
 lang: text
-note: The welcome banner and the telemetry notice of the first run are cut, and so is the second command.
+note: El banner de bienvenida y el aviso de telemetría del primer run se cortan, y también el segundo comando.
 ---
 $ docker-agent sandbox allow localhost:12434  (--config-dir, --data-dir, --cache-dir under fixtures/repo-sandbox/.m101, inside the workspace)
 …
@@ -57,28 +57,28 @@ Added 1 host(s) to the persistent sandbox allowlist:
 …
 ```
 
-## Step 2: keep the state directories in the workspace
+## Paso 2: mantener los directorios de estado en el workspace
 
-The capture kit keeps docker-agent out of `~/.cagent` with `--data-dir`, `--cache-dir`, and `--config-dir`. With `--sandbox`, a data directory outside the workspace is refused, and the help gives only the default, `~/.cagent` {{help-agent docker-agent run}}. The capture kit therefore puts all three under `.m101/` in the workspace:
+El kit de captura deja docker-agent fuera de `~/.cagent` con `--data-dir`, `--cache-dir` y `--config-dir`. Con `--sandbox`, se rechaza un directorio de datos fuera del workspace, y la ayuda da solo el default, `~/.cagent` {{help-agent docker-agent run}}. El kit de captura por eso pone los tres bajo `.m101/` en el workspace:
 
 ```listing
-title: a data directory outside the workspace
+title: un directorio de datos fuera del workspace
 source: capture/out/27-data-dir-outside.txt
 lang: text
-note: The command line is cut.
+note: La línea de comando se corta.
 ---
 …
 Error: --data-dir must be inside the sandbox's writable workspace $CAPTURE/fixtures/repo-sandbox
 [exit 1]
 ```
 
-## Step 3: the launch summary
+## Paso 3: el resumen de lanzamiento
 
 ```listing
-title: the launch summary of docker-agent run --sandbox
+title: el resumen de lanzamiento de docker-agent run --sandbox
 source: capture/out/27-sandbox-run.txt
 lang: text
-note: The command line and the image pull progress are cut. The rest of the output follows in step 5.
+note: La línea de comando y el progreso del pull de la imagen se cortan. El resto de la salida sigue en el paso 5.
 ---
 …
 Models gateway: none configured
@@ -99,23 +99,23 @@ memory     32 GiB
 ✓ Created sandbox docker-agent-<hash>
 ```
 
-The run set no `--models-gateway`. It allows `models.dev`, because without that host the first catalog lookup fails with `403 Blocked by network policy` {{docs-agent Auto-Kit}}. The next line repeats the host from step 1.
+El run no fijó `--models-gateway`. Permite `models.dev`, porque sin ese host la primera consulta al catálogo falla con `403 Blocked by network policy` {{docs-agent Auto-Kit}}. La línea siguiente repite el host del paso 1.
 
-**Auto-kit:** a directory that docker-agent stages on the host and mounts read-only into the VM at the same path {{docs-agent Auto-Kit}}. Here it is `.m101/cache/sandbox-kits/<hash>`, and its `manifest.json` holds only `agent_ref` and `built_at` ([the capture](manuals/docker-sandboxes-101/capture/out/27-kit-cache.txt)). The workspace is read-write, and the agent file's directory, the kit, and the config directory are read-only.
+**Auto-kit:** un directorio que docker-agent prepara en el host y monta en solo lectura dentro de la VM en la misma ruta {{docs-agent Auto-Kit}}. Aquí es `.m101/cache/sandbox-kits/<hash>`, y su `manifest.json` solo guarda `agent_ref` y `built_at` ([la captura](manuals/docker-sandboxes-101/capture/out/27-kit-cache.txt)). El workspace es de lectura-escritura, y el directorio del agent file, el kit y el directorio de config son de solo lectura.
 
-## Step 4: an ordinary sandbox
+## Paso 4: una sandbox normal
 
-During the run, `sbx ls` lists `docker-agent-<hash>` with the agent `docker-agent`, the status `running`, and the same four workspaces, three of them `:ro` ([the capture](manuals/docker-sandboxes-101/capture/out/27-sbx-ls.txt)). The sandbox is an ordinary one, and `sbx` lists and removes it like any other.
+Durante el run, `sbx ls` lista `docker-agent-<hash>` con el agente `docker-agent`, el estado `running` y los mismos cuatro workspaces, tres de ellos `:ro` ([la captura](manuals/docker-sandboxes-101/capture/out/27-sbx-ls.txt)). La sandbox es una normal, y `sbx` la lista y la elimina como a cualquier otra.
 
-## Step 5: the session store fails
+## Paso 5: el almacén de sesiones falla
 
-Inside the VM, the run stopped before any model call:
+Dentro de la VM, el run se detuvo antes de cualquier llamada al modelo:
 
 ```listing
-title: the end of the sandboxed run
+title: el final del run con sandbox
 source: capture/out/27-sandbox-run.txt
 lang: text
-note: The two self-update warnings before the error are cut.
+note: Los dos avisos de auto-actualización antes del error se cortan.
 ---
 …
 Error: creating session store: migration failed even after database reset: failed to create migrations table: attempt to write a readonly database (1032)
@@ -123,15 +123,15 @@ Error:
 [exit 1]
 ```
 
-The data directory sits on the `virtiofs` workspace mount, which `mount` lists as `rw`. A Python `sqlite3` write on the same mount fails the same way ([the capture](manuals/docker-sandboxes-101/capture/out/27-sqlite-probe.txt)), so on this host SQLite cannot write through that mount. The run printed no safety mode, so [conflict C62](#s-ref-sources-and-the-conflicts-register) stays open. Docker Agent exits, but it does not stop or remove the sandbox VM {{docs-agent Sandbox Mode}}, and the VM stayed `running`.
+El directorio de datos está en el mount `virtiofs` del workspace, que `mount` lista como `rw`. Una escritura de Python `sqlite3` en el mismo mount falla igual ([la captura](manuals/docker-sandboxes-101/capture/out/27-sqlite-probe.txt)), así que en este host SQLite no puede escribir a través de ese mount. El run no imprimió ningún safety mode, así que [el conflicto C62](#s-ref-sources-and-the-conflicts-register) queda abierto. Docker Agent sale, pero no detiene ni elimina la VM de la sandbox {{docs-agent Sandbox Mode}}, y la VM quedó `running`.
 
-## Step 6: the model call from inside
+## Paso 6: la llamada al modelo desde dentro
 
 ```listing
-title: the agent binary and the proxy settings inside the VM
+title: el binario del agente y la config del proxy dentro de la VM
 source: capture/out/27-inside.txt
 lang: text
-note: Cut to the version, four environment lines, and the in-VM allowlist. The other variables and the self-update warnings are cut.
+note: Cortado a la versión, cuatro líneas de entorno y la lista de permitidos dentro de la VM. Las otras variables y los avisos de auto-actualización se cortan.
 ---
 docker-agent version main
 Commit: 154b78f2d517dae1397866dfb7586c4a302a3151
@@ -146,15 +146,15 @@ OPENAI_API_KEY=proxy-managed
 Persistent sandbox allowlist is empty.
 ```
 
-The template runs `docker-agent version main`, not v1.149.0, although the docs say that `:latest` is built from the most recent `v*` release {{docs-agent Sandbox Mode}}. The provider keys read `proxy-managed`. The in-VM allowlist is empty, because the allowed hosts arrive as proxy rules from the host.
+La plantilla ejecuta `docker-agent version main`, no v1.149.0, aunque las docs dicen que `:latest` se construye de la release `v*` más reciente {{docs-agent Sandbox Mode}}. Las llaves del provider leen `proxy-managed`. La lista de permitidos dentro de la VM está vacía, porque los hosts permitidos llegan como reglas del proxy desde el host.
 
-The capture then starts the same agent file inside the VM by hand, with its state in `/tmp/m101`. This run shows the model path from the VM, not a working `--sandbox` launch:
+La captura luego inicia a mano el mismo agent file dentro de la VM, con su estado en `/tmp/m101`. Este run muestra la ruta del modelo desde la VM, no un lanzamiento `--sandbox` funcional:
 
 ```listing
-title: the model call from inside the VM
+title: la llamada al modelo desde dentro de la VM
 source: capture/out/27-inside-run.txt
 lang: text
-note: The command line is cut after the state flags, and the two self-update warnings are cut.
+note: La línea de comando se corta después de las flags de estado, y los dos avisos de auto-actualización se cortan.
 ---
 $ sbx exec docker-agent-<hash> sh -c 'docker-agent --config-dir /tmp/m101 --data-dir /tmp/m101 --cache-dir /tmp/m101 run --exec --last …
 …
@@ -162,15 +162,15 @@ The working directory contains README.md with 1 line.
 [exit 0]
 ```
 
-The request to `host.docker.internal:12434` leaves through `HTTP_PROXY`, because that host is not in `NO_PROXY`. The sandbox proxy changes `host.docker.internal` to `localhost` before it forwards the request {{docs-sbx Accessing host services from a sandbox}}, and the rule from step 1 admits it. The answer is correct: the capture kit copies the same README into every workspace, and it holds the one line `hello` ([the capture](manuals/docker-sandboxes-101/capture/out/04-workspace.txt)).
+La petición a `host.docker.internal:12434` sale por `HTTP_PROXY`, porque ese host no está en `NO_PROXY`. El proxy de la sandbox cambia `host.docker.internal` por `localhost` antes de reenviar la petición {{docs-sbx Accessing host services from a sandbox}}, y la regla del paso 1 la admite. La respuesta es correcta: el kit de captura copia el mismo README a cada workspace, y contiene la línea `hello` ([la captura](manuals/docker-sandboxes-101/capture/out/04-workspace.txt)).
 
-## Step 7: remove the sandbox
+## Paso 7: eliminar la sandbox
 
 ```listing
-title: the removal
+title: la eliminación
 source: capture/out/27-sbx-rm.txt
 lang: text
-note: Nothing is cut.
+note: No se corta nada.
 ---
 $ sbx rm --force docker-agent-<hash>
 Deleting sandbox docker-agent-<hash>...
@@ -178,13 +178,13 @@ Sandbox 'docker-agent-<hash>' removed
 [exit 0]
 ```
 
-A later run from the same workspace reuses the VM, and creates a new one only when the set of mounts has changed {{docs-agent Sandbox Mode}}.
+Un run posterior desde el mismo workspace reutiliza la VM, y crea una nueva solo cuando el conjunto de mounts cambió {{docs-agent Sandbox Mode}}.
 
 ```takeaways
-- Allow each host service with `docker-agent sandbox allow localhost:PORT` before the first sandboxed run.
-- Expect `--sandbox` to refuse a `--data-dir` outside the workspace, and test that SQLite can write inside it first.
-- Read the launch summary for each mount mode, the image, and every allowed host.
-- Remove the sandbox with `sbx rm` when you no longer need it, because docker-agent leaves it running.
+- Permite cada servicio del host con `docker-agent sandbox allow localhost:PORT` antes del primer run con sandbox.
+- Espera que `--sandbox` rechace un `--data-dir` fuera del workspace, y comprueba primero que SQLite pueda escribir dentro.
+- Lee el resumen de lanzamiento: cada modo de mount, la imagen y cada host permitido.
+- Elimina la sandbox con `sbx rm` cuando ya no la necesites, porque docker-agent la deja corriendo.
 ```
 
 Sources: help-agent docker-agent run, docker-agent sandbox allow (research/sources/help-docker-agent.md); docs-agent Sandbox Mode, Auto-Kit (research/sources/docs-docker-agent.md); docs-sbx Accessing host services from a sandbox (research/sources/docs-sandboxes.md); research/conflicts-register.md rows C61, C62; capture/README.md; capture/fixtures/agents/files-sandbox.yaml; capture/out/27-sandbox-allow.txt, 27-data-dir-outside.txt, 27-sandbox-run.txt, 27-kit-cache.txt, 27-sbx-ls.txt, 27-sqlite-probe.txt, 27-inside.txt, 27-inside-run.txt, 27-sbx-rm.txt, 04-workspace.txt; capture/cassettes/18-files.yaml.gz

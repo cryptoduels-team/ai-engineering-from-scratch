@@ -1,18 +1,18 @@
-# The Evidence record
+# El registro Evidence
 
-> Every successful rea observation is one strict record of sixteen fields, and its id is a SHA-256 over the semantic content with the file path left outside.
+> Toda observación exitosa de rea es un registro estricto de dieciséis campos, y su id hashea el contenido semántico con el path del archivo fuera.
 
-An agent tells you that `_percent_change` returns 0 when `before` is 0. You want to know what rea observed, which engine said it, and whether the same claim from another machine would carry the same id. The capture holds the answer in [one Evidence record](manuals/reverse-engineering-101/capture/out/10-mcp-09-analyze-function-percent-change-O1.json). When you finish this section, you can read all sixteen fields of an Evidence record and say which three carry the trust decision. You can also recompute an `ev_` id from a captured record.
+Un agent te dice que `_percent_change` devuelve 0 cuando `before` es 0. Quieres saber qué observó rea, qué motor lo dijo, y si la misma afirmación desde otra máquina llevaría el mismo id. La captura guarda la respuesta en [un registro Evidence](manuals/reverse-engineering-101/capture/out/10-mcp-09-analyze-function-percent-change-O1.json). Al terminar puedes leer los dieciséis campos de un registro Evidence y decir cuáles tres llevan la decisión. También puedes recalcular un id `ev_` desde un registro capturado.
 
-## One record for every successful observation
+## Un registro por cada observación exitosa
 
-**Evidence record:** the one record type that rea returns for a successful observation. The schema is one strict object with sixteen fields. A record with an extra field is rejected, and so is a record that omits a field. An operation without caller or callee sets still writes `relationship_coverage`, with the value `null`. The MCP server returns the full canonical record twice, as `structuredContent` and as a text copy {{mcp Tool results}}.
+**Evidence record:** el único tipo de registro que rea devuelve por una observación exitosa. El schema es un objeto estricto con dieciséis campos. Se rechaza un registro con un campo extra, y también uno que omite un campo. Una operación sin conjuntos de caller o callee aún escribe `relationship_coverage`, con el valor `null`. El servidor MCP devuelve el registro canónico completo dos veces, como `structuredContent` y como una copia de texto {{mcp Tool results}}.
 
 ```listing
-title: the sixteen fields of the _percent_change dossier record
+title: los dieciséis campos del registro del dossier de _percent_change
 source: capture/out/10-mcp-09-analyze-function-percent-change-O1.json
 lang: json
-note: The profile parameters, the raw result, the normalized result, nine of the ten limitations, and the coverage diagnostics are cut. The kit replaced the text copy of the record with a marker.
+note: Los parámetros del profile, el resultado crudo, el resultado normalizado, nueve de las diez limitations y los diagnósticos de coverage están cortados. El kit reemplazó la copia de texto del registro con un marcador.
 ---
 "evidence_id": "ev_b492c85eb9570bd5f8e866f94523122c8600ea0106603d90e9ea5445cf757b2a",
 "subject": {
@@ -59,58 +59,58 @@ note: The profile parameters, the raw result, the normalized result, nine of the
 "evidence_links": []
 ```
 
-| Field | In this record | What it holds |
+| Campo | En este registro | Qué guarda |
 |---|---|---|
-| `evidence_id` | `ev_b492c85eb957` and 52 more hex digits | `ev_` and a SHA-256 |
-| `subject` | `ledger-arm64-O1`, sha256 `01b5d08b08fb`, `mach-o`, `arm64`, a path | the analysed file, or `null` |
-| `provider` | `ghidra`, Ghidra, `12.1.4` | the engine that produced the fact |
-| `analysis_profile` | digest `3fc72c9b4b7` | the committed engine settings, or `null` |
-| `predicate_type` | `rea.analysis` | the kind of claim |
-| `operation` | `analyze_function` | the tool that produced the record |
-| `parameters` | `{"procedure": "_percent_change"}` | the caller input, as given |
-| `raw_result` | the Ghidra report | the provider form, or `null` |
-| `normalized_result` | the dossier, 16 keys | the canonical result the agent reads |
-| `confidence` | `observed` | `observed`, `derived`, or `inferred` |
-| `authority` | `shipped-artifact` | one of five source kinds |
-| `environment` | `null` | platform and isolation of a run, or `null` |
-| `limitations` | 10 strings | what the fact does not cover |
-| `relationship_coverage` | `complete` | whether the caller and callee sets are complete, partial, or unknown, or `null` for other operations |
-| `locations` | `[]` | addresses, ranges, paths, or file offsets |
-| `evidence_links` | `[]` | the `ev_` ids this record derives from |
+| `evidence_id` | `ev_b492c85eb957` y 52 dígitos hex más | `ev_` y un SHA-256 |
+| `subject` | `ledger-arm64-O1`, sha256 `01b5d08b08fb`, `mach-o`, `arm64`, un path | el archivo analizado, o `null` |
+| `provider` | `ghidra`, Ghidra, `12.1.4` | el motor que produjo el hecho |
+| `analysis_profile` | digest `3fc72c9b4b7` | las configuraciones fijadas del motor, o `null` |
+| `predicate_type` | `rea.analysis` | la clase de afirmación |
+| `operation` | `analyze_function` | la herramienta que produjo el registro |
+| `parameters` | `{"procedure": "_percent_change"}` | la entrada del llamante, como se dio |
+| `raw_result` | el reporte de Ghidra | la forma del proveedor, o `null` |
+| `normalized_result` | el dossier, 16 claves | el resultado canónico que lee el agent |
+| `confidence` | `observed` | `observed`, `derived` o `inferred` |
+| `authority` | `shipped-artifact` | uno de cinco tipos de fuente |
+| `environment` | `null` | plataforma y aislamiento de una corrida, o `null` |
+| `limitations` | 10 cadenas | lo que el hecho no cubre |
+| `relationship_coverage` | `complete` | si los conjuntos de caller y callee están completos, parciales o desconocidos, o `null` para otras operaciones |
+| `locations` | `[]` | direcciones, rangos, paths u offsets de archivo |
+| `evidence_links` | `[]` | los ids `ev_` de los que este registro deriva |
 
-The subject `format` is one of 28 container names, from `mach-o` and `elf` to `javascript` and `directory`. The architecture is one of ten families: `x86`, `x86_64`, `arm`, `arm64`, `mips`, `6502`, `riscv`, `powerpc`, `m68k`, and `hexagon`. Only the `raw-binary` format can have the architecture `6502` or `m68k`. A location has one of five shapes: `address`, `address-range`, `artifact-path`, `file-offset`, or `file-offset-range`.
+El `format` del subject es uno de 28 nombres de contenedor, desde `mach-o` y `elf` hasta `javascript` y `directory`. La arquitectura es una de diez familias: `x86`, `x86_64`, `arm`, `arm64`, `mips`, `6502`, `riscv`, `powerpc`, `m68k` y `hexagon`. Solo el formato `raw-binary` puede tener la arquitectura `6502` o `m68k`. Una ubicación tiene una de cinco formas: `address`, `address-range`, `artifact-path`, `file-offset` o `file-offset-range`.
 
-The MCP handler can run a preflight check before the engine starts. It builds the record after the engine answers. It calls `createEvidence` with the active target, the provider, and the operation. The same call passes the parameters, the result, the profile, the raw result, the limitations, the locations, and the links.
+El handler MCP puede correr un chequeo previo antes de que arranque el motor. Construye el registro después de que el motor responde. Llama `createEvidence` con el objetivo activo, el proveedor y la operación. La misma llamada pasa los parámetros, el resultado, el profile, el resultado crudo, las limitations, las ubicaciones y los links.
 
-Some tools give a reduced parameter set to the record. The handler records any source records first, then this record, then returns it. Inside a Ghidra session, the binary session makes the same call.
+Algunas herramientas dan un set de parámetros reducido al registro. El handler registra primero cualquier registro fuente, luego este registro, y luego lo devuelve. Dentro de una sesión de Ghidra, la sesión binaria hace la misma llamada.
 
-Three defaults fill in what a producer leaves out. When the producer names no confidence or authority, the record gets `observed` and `shipped-artifact`. The subject name is the last segment of the path. When there is no target at all, the record gets the limitation "Artifact identity is unavailable for this observation.".
+Tres valores por defecto llenan lo que un productor deja fuera. Cuando el productor no nombra confidence ni authority, el registro recibe `observed` y `shipped-artifact`. El nombre del subject es el último segmento del path. Cuando no hay ningún objetivo, el registro recibe la limitation "Artifact identity is unavailable for this observation.".
 
-## Confidence and authority
+## Confidence y authority
 
-**Confidence:** one of three words, `observed`, `derived`, or `inferred`. It is a category, never a number. **Authority:** the kind of source behind the fact, one of `shipped-artifact`, `controlled-replay`, `historical-reference`, `external-service`, or `analyst-inference`. The two fields are set by the producer, and the captures show four producers.
+**Confidence:** una de tres palabras, `observed`, `derived` o `inferred`. Es una categoría, nunca un número. **Authority:** el tipo de fuente detrás del hecho, uno de `shipped-artifact`, `controlled-replay`, `historical-reference`, `external-service` o `analyst-inference`. Los dos campos los fija el productor, y las capturas muestran cuatro productores.
 
-| Producer | `confidence` | `authority` | Record |
+| Productor | `confidence` | `authority` | Registro |
 |---|---|---|---|
-| `analyze_function`, provider `ghidra` | `observed` | `shipped-artifact` | `10-mcp-09-analyze-function-percent-change-O1.json` |
-| `binary_overview`, provider `rea-workflow` | `derived` | `shipped-artifact` | `05-analyze-arm64-O1.json` |
-| `compare_functions`, provider `rea-function-comparison` | `derived` | `analyst-inference` | `10-mcp-20-compare-functions-percent-change.json` |
-| `inspect_analysis_view`, provider `rea-analysis-view` | `derived` | `shipped-artifact` | `15-js-app-view-summary.json` |
-| `record_unknown`, provider `rea-unknown-registry` | `derived` | `analyst-inference` | none in the capture |
+| `analyze_function`, proveedor `ghidra` | `observed` | `shipped-artifact` | `10-mcp-09-analyze-function-percent-change-O1.json` |
+| `binary_overview`, proveedor `rea-workflow` | `derived` | `shipped-artifact` | `05-analyze-arm64-O1.json` |
+| `compare_functions`, proveedor `rea-function-comparison` | `derived` | `analyst-inference` | `10-mcp-20-compare-functions-percent-change.json` |
+| `inspect_analysis_view`, proveedor `rea-analysis-view` | `derived` | `shipped-artifact` | `15-js-app-view-summary.json` |
+| `record_unknown`, proveedor `rea-unknown-registry` | `derived` | `analyst-inference` | ninguno en la captura |
 
-Read `observed` with care. In the dossier it means that rea recorded what Ghidra returned, with the bytes on disk as the authority. It does not mean that the pseudocode is the program's source. The provider documentation says so. The assembly is the full Ghidra Listing text, and the pseudocode is what the Ghidra decompiler produced {{ghidra Admitted function-analysis semantics}}.
+Lee `observed` con cuidado. En el dossier significa que rea registró lo que devolvió Ghidra, con los bytes en disco como autoridad. No significa que el pseudocódigo sea la fuente del programa. La documentación del proveedor lo dice. El assembly es el texto Listing completo de Ghidra, y el pseudocódigo es lo que produjo el descompilador de Ghidra {{ghidra Admitted function-analysis semantics}}.
 
-The `binary_overview` record is `derived`, because a rea workflow computed it from provider calls. Its first limitation says so: "Derived by an REA composed workflow." The other eight are the Ghidra limitations it inherits. Each one starts with the provider, its version, and the operation, for example "Ghidra (ghidra 12.1.4) read_binary_inventory_summary:" (`05-analyze-arm64-O1.json`). [Lesson 35](phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns) builds a ledger in plain Python with the same three words and the same five authorities.
+El registro `binary_overview` es `derived`, porque un workflow de rea lo computó desde llamadas al proveedor. Su primera limitation lo dice: "Derived by an REA composed workflow." Las otras ocho son las limitations de Ghidra que hereda. Cada una empieza con el proveedor, su versión y la operación, por ejemplo "Ghidra (ghidra 12.1.4) read_binary_inventory_summary:" (`05-analyze-arm64-O1.json`). [La lección 35](phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns) construye un ledger en Python puro con las mismas tres palabras y las mismas cinco autoridades.
 
-## Limitations, locations, and links
+## Limitations, locations y links
 
-`limitations` is an array of plain strings, and a producer appends its own to the ones it inherits. The comparison record shows both kinds. Its first entry is the automatic one for a record without a subject. The next 26 are the dossier limitations of both sides, each prefixed with `Left:` or `Right:`.
+`limitations` es un array de cadenas planas, y un productor agrega las suyas a las que hereda. El registro de comparación muestra ambos tipos. Su primera entrada es la automática para un registro sin subject. Las siguientes 26 son las limitations del dossier de ambos lados, cada una lleva el prefijo `Left:` o `Right:`.
 
 ```listing
-title: the trust fields of the compare_functions record
+title: los campos de confianza del registro compare_functions
 source: capture/out/10-mcp-20-compare-functions-percent-change.json
 lang: json
-note: Of the 27 limitations, the first two are shown.
+note: De las 27 limitations, se muestran las dos primeras.
 ---
 "confidence": "derived",
 "authority": "analyst-inference",
@@ -127,19 +127,19 @@ note: Of the 27 limitations, the first two are shown.
 ]
 ```
 
-`evidence_links` names the records a derived record was computed from. The comparison links the two dossiers it compared, and a view links its parent record. `locations` says where in the artifact the fact was seen. The JavaScript record in `15-js-app.json` carries one `artifact-path` location, `artifact-root`. The Ghidra dossier carries none, because its addresses live inside `normalized_result`.
+`evidence_links` nombra los registros desde los cuales se computó un registro derivado. La comparación linkea los dos dossiers que comparó, y una vista linkea su registro padre. `locations` dice dónde en el artifact se vio el hecho. El registro JavaScript en `15-js-app.json` lleva una ubicación `artifact-path`, `artifact-root`. El dossier de Ghidra no lleva ninguna, porque sus direcciones viven dentro de `normalized_result`.
 
-`analysis_profile` is part of the identity even when it is empty. The field is always present, as a profile object or as `null`, and both values count toward the identity of the record {{mcp Tool results}}.
+`analysis_profile` es parte de la identidad incluso cuando está vacío. El campo está siempre presente, como objeto de profile o como `null`, y ambos valores cuentan hacia la identidad del registro {{mcp Tool results}}.
 
-A profile whose provider differs from the record's `provider` is rejected with "Analysis profile provider does not match Evidence provider". The profile digest is a SHA-256 over the canonical JSON of its provider and parameters. [The snapshot cache](#s-snapshots-and-the-answer-cache) uses the same digest as part of its key.
+Se rechaza con "Analysis profile provider does not match Evidence provider" un profile cuyo proveedor difiere del `provider` del registro. El digest del profile es un SHA-256 sobre el JSON canónico de su proveedor y parámetros. [La cache de snapshots](#s-snapshots-and-the-answer-cache) usa el mismo digest como parte de su clave.
 
-## The id is a hash of the semantic content
+## El id es un hash del contenido semántico
 
-**Semantic projection:** the view of the record that the id hashes. It keeps `subject.digest`, `subject.format`, and `subject.architecture`, and it drops `subject.name` and `subject.local_path`. Every other field enters as it is, `relationship_coverage` too when its value is `null`. Release 6.5.0 left a `null` coverage field out of the hash. Release 6.7.0 therefore refuses the id of such a record in a 6.5.0 bundle ([export and import](#s-evidence-bundles-export-and-import)).
+**Semantic projection:** la vista del registro que hashea el id. Conserva `subject.digest`, `subject.format` y `subject.architecture`, y deja fuera `subject.name` y `subject.local_path`. Todo otro campo entra como está, `relationship_coverage` también cuando su valor es `null`. La release 6.5.0 dejó fuera un campo de coverage `null` del hash. La release 6.7.0 por tanto rechaza el id de tal registro en un bundle 6.5.0 ([export e import](#s-evidence-bundles-export-and-import)).
 
-The id is `ev_` followed by the SHA-256 of that projection in canonical JSON. Object keys are sorted as RFC 8785 requires. `parseEvidence` recomputes the hash on every record it reads and rejects a mismatch with "Evidence semantic identifier does not match its record".
+El id es `ev_` seguido del SHA-256 de esa proyección en JSON canónico. Las claves de los objetos se ordenan como exige RFC 8785. `parseEvidence` recalcula el hash en cada registro que lee y rechaza una discrepancia con "Evidence semantic identifier does not match its record".
 
-You can do the same check with a few lines of Node. The script below sorts keys, serializes without spaces, drops the two display fields, and hashes. Give it a bundle file and a record index to check one record of a bundle.
+Puedes hacer la misma comprobación con unas cuantas líneas de Node. El script de abajo ordena claves, serializa sin espacios, deja fuera los dos campos de display, y hashea. Dale un archivo de bundle y un índice de registro para comprobar un registro de un bundle.
 
 ```javascript
 import { createHash } from "node:crypto";
@@ -167,25 +167,25 @@ const digest = createHash("sha256").update(canonical(projection)).digest("hex");
 console.log(evidence_id, evidence_id === `ev_${digest}` ? "match" : "mismatch");
 ```
 
-Run on `05-analyze-arm64-O1.json`, it prints `ev_91bddcdbd53ddd56996c6009458495bbd91fdc8c885238b33432e67691cf1f06 match`, the id on line 2 of that file. Run on `10-mcp-09-analyze-function-percent-change-O1.json`, it matches `ev_b492c85eb9570bd5f8e866f94523122c8600ea0106603d90e9ea5445cf757b2a`. It also matches the comparison record in `10-mcp-20` and, with the index 0, the first record inside `11-bundle-O1.json`. The masked `$CAPTURE` path in `subject.local_path` changes nothing, because that field is outside the hash.
+Corrido en `05-analyze-arm64-O1.json`, imprime `ev_91bddcdbd53ddd56996c6009458495bbd91fdc8c885238b33432e67691cf1f06 match`, el id en la línea 2 de ese archivo. Corrido en `10-mcp-09-analyze-function-percent-change-O1.json`, coincide con `ev_b492c85eb9570bd5f8e866f94523122c8600ea0106603d90e9ea5445cf757b2a`. También coincide con el registro de comparación en `10-mcp-20` y, con el índice 0, con el primer registro dentro de `11-bundle-O1.json`. El path `$CAPTURE` enmascarado en `subject.local_path` no cambia nada, porque ese campo está fuera del hash.
 
-Two files in the capture do not match, and both teach the same rule. `15-js-app.json` fails because the kit cut `graph` and `semantic_graph` out of `normalized_result` with `--filter-output`. `15-js-app-view-summary.json` fails because the kit masked the capture directory as `$CAPTURE` inside `normalized_result.summary.input_path` and inside `locations`. A path in `subject` is outside the hash. A path anywhere else is inside it, and a record that carries one gets a different id on every machine.
+Dos archivos de la captura no coinciden, y ambos enseñan la misma regla. `15-js-app.json` falla porque el kit cortó `graph` y `semantic_graph` de `normalized_result` con `--filter-output`. `15-js-app-view-summary.json` falla porque el kit enmascaró el directorio de captura como `$CAPTURE` dentro de `normalized_result.summary.input_path` y dentro de `locations`. Un path en `subject` está fuera del hash. Un path en cualquier otro lugar está dentro, y un registro que lleva uno recibe un id diferente en cada máquina.
 
 ```figure
 id: fig-5-1
 kind: structure
-title: the sixteen fields of one Evidence record
-claim: The id hashes every field of the record except subject.name and subject.local_path, so the same observation of the same bytes gets the same id anywhere.
-caption: Read top to bottom. Solid rows enter the hash and dashed rows are display fields. Values are from the function capture, digests shown by their first hex digits.
+title: los dieciséis campos de un registro Evidence
+claim: El id hashea los campos del registro excepto subject.name y subject.local_path, así que observar los mismos bytes da el mismo id en cualquier parte.
+caption: Lee de arriba abajo. Las filas sólidas entran al hash y las filas discontinuas son campos de display. Los valores son de la captura de la función, con digests mostrados por sus primeros dígitos hex.
 ```
 
-The [Inside a Decompiler](https://aiengineeringfromscratch.com/inside-a-decompiler?symbols=off) machine files each stage of one decompilation in an evidence ledger. The ledger uses the same three confidence words and adds a tray for unknowns. This link opens the run with the symbol table switched off, so you can watch which facts move from observed to unknown.
+La máquina [Inside a Decompiler](https://aiengineeringfromscratch.com/inside-a-decompiler?symbols=off) archiva cada etapa de una descompilación en un ledger de evidencia. El ledger usa las mismas tres palabras de confianza y agrega una bandeja para los desconocidos. Este link abre la corrida con la tabla de símbolos apagada, para que puedas ver qué hechos se mueven de observed a unknown.
 
 ```takeaways
-- Read `confidence`, `authority`, and `limitations` before `normalized_result`, and copy all three into your notes.
-- Treat `observed` as "rea recorded the engine output", never as "the source was recovered".
-- Recompute the `ev_` id of every record you receive from another machine.
-- Keep paths out of `normalized_result` and `locations` in your own records, or the id changes per machine.
+- Lee `confidence`, `authority` y `limitations` antes que `normalized_result`, y copia los tres a tus notas.
+- Trata `observed` como "rea registró la salida del motor", nunca como "la fuente fue recuperada".
+- Recalcula el id `ev_` de cada registro que recibas de otra máquina.
+- Mantén los paths fuera de `normalized_result` y `locations` en tus propios registros, o el id cambia por máquina.
 ```
 
 Sources: capture/out/10-mcp-09-analyze-function-percent-change-O1.json, capture/out/10-mcp-20-compare-functions-percent-change.json, capture/out/05-analyze-arm64-O1.json, capture/out/15-js-app.json, capture/out/15-js-app-view-summary.json, capture/out/11-bundle-O1.json; phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns; rea 6.7.0 at 27dc42d: src/domain/evidence.ts, src/domain/relationshipCoverage.ts, src/domain/canonicalDigest.ts, src/domain/analysisProfile.ts, src/domain/binaryTargetTypes.ts, src/server/registerEvidenceTools.ts, src/application/binary/BinarySession.ts, src/application/investigation/UnknownEvidence.ts; rea docs/mcp-contracts.md, rea docs/ghidra-provider.md; the Inside a Decompiler machine: scripts/decompiler-machine/model.mjs

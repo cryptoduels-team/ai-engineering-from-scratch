@@ -16,46 +16,46 @@ related: [deep-learning/stacked-linear-layers-collapse, deep-learning/half-the-r
 updated: 2026-11-03
 ---
 
-A network has ten hidden layers, each with a sigmoid activation. Estimate the largest factor that the sigmoid derivatives alone let a gradient keep on the way from the loss to the first layer, and say what that number means for training.
+Una red tiene diez capas ocultas, cada una con activación sigmoid. Estima el factor más grande que las derivadas del sigmoid sola permiten que conserve un gradiente en el camino desde la loss hasta la primera capa, y di qué significa ese número para el entrenamiento.
 
-## Short answer
+## Respuesta corta
 
-The sigmoid derivative is s times (1 - s), which peaks at 0.25 when the output is 0.5. Backpropagation multiplies by that derivative once per layer, so after ten layers the activation factors multiply to at most 0.25 to the tenth power, about one millionth. Each layer also multiplies by its transposed weight matrix, and weights with a norm above 1 can enlarge the gradient, so the figure bounds only the activation part. With the small initial weights of the lesson, the first layers receive almost no signal and stay near their initialization while the last layers learn, which is the vanishing gradient problem.
+La derivada del sigmoid es s por (1 - s), que hace pico en 0.25 cuando la salida es 0.5. Backpropagation multiplica por esa derivada una vez por capa, así que después de diez capas los factores de activación se multiplican a lo más en 0.25 a la décima potencia, cerca de una millonésima parte. Cada capa también multiplica por su matriz de pesos transpuesta, y pesos con norma por encima de 1 pueden agrandar el gradiente, así que la cifra acota solo la parte de activación. Con los pesos iniciales pequeños de la lección, las primeras capas reciben casi ninguna señal y se quedan cerca de su inicialización mientras las últimas capas aprenden, que es el problema del gradiente que se desvanece.
 
-## Full answer
+## Respuesta completa
 
-### The chain through the layers
+### La cadena a través de las capas
 
-At each layer the backward pass computes the gradient of the loss with respect to the pre-activation as the incoming gradient times the activation's derivative at that point. With a sigmoid that derivative is a(1 - a) for an output a. Its maximum is 0.25, at a equal to 0.5. Three layers deep the product is at most 0.25 cubed, which is 0.0156. Ten layers deep it is 0.25 to the tenth, which the lessons write as 0.000001 and as 0.000000953674.
+En cada capa el backward pass computa el gradiente de la loss con respecto a la pre-activación como el gradiente entrante por la derivada de la activación en ese punto. Con un sigmoid esa derivada es a(1 - a) para una salida a. Su máximo es 0.25, en a igual a 0.5. Tres capas de profundidad el producto es como máximo 0.25 al cubo, que es 0.0156. Diez capas de profundidad es 0.25 a la décima, que las lecciones escriben como 0.000001 y como 0.000000953674.
 
-### Why the bound is optimistic
+### Por qué la cota es optimista
 
-The 0.25 holds only for a unit whose output is exactly 0.5. A unit near 0 or near 1 is saturated and has a derivative near 0. Real networks have many saturated units, so the activation part shrinks more than one millionth. The bound also leaves out the weight matrices. Backpropagation multiplies by each layer's transposed weights, and weights with a norm above 1 can enlarge the gradient, while small weights shrink it more. A second cost: sigmoid outputs are always positive, so the gradients on a layer's weights share a sign and descent zigzags.
+El 0.25 se sostiene solo para una unidad cuya salida es exactamente 0.5. Una unidad cerca de 0 o cerca de 1 está saturada y tiene una derivada cerca de 0. Las redes reales tienen muchas unidades saturadas, así que la parte de activación se encoge más de una millonésima parte. La cota también deja fuera las matrices de pesos. Backpropagation multiplica por los pesos transpuestos de cada capa, y pesos con norma por encima de 1 pueden agrandar el gradiente, mientras que pesos pequeños lo encogen más. Un segundo costo: las salidas del sigmoid son siempre positivas, así que los gradientes sobre los pesos de una capa comparten signo y el descenso zigzaguea.
 
-### What changes the arithmetic
+### Qué cambia la aritmética
 
-- Tanh has a derivative that peaks at 1.0, four times the sigmoid's, but it still falls toward 0 for large inputs, so deep tanh stacks vanish too, only more slowly.
-- ReLU has a derivative of exactly 1 for positive inputs. The gradient passes through unchanged and the product does not shrink. This is the change that made deep networks trainable.
-- GELU keeps a smooth gradient and avoids the dead unit failure of ReLU, which is why transformers use it.
-- The lesson's own network scales its initial weights by the square root of 2 over the input count, to keep early sigmoid units out of saturation.
+- Tanh tiene una derivada que hace pico en 1.0, cuatro veces la del sigmoid, pero aún cae hacia 0 para inputs grandes, así que los stacks profundos de tanh también se desvanecen, solo más lento.
+- ReLU tiene una derivada de exactamente 1 para inputs positivos. El gradiente pasa sin cambio y el producto no se encoge. Este es el cambio que hizo entrenables a las redes profundas.
+- GELU mantiene un gradiente suave y evita la falla de unidad muerta de ReLU, que es por eso que los transformers lo usan.
+- La red propia de la lección escala sus pesos iniciales por la raíz cuadrada de 2 sobre el conteo de entradas, para mantener las unidades sigmoid tempranas fuera de saturación.
 
-### How to see it in a run
+### Cómo verlo en un run
 
-Log the mean absolute gradient per layer. In a healthy network the layers sit within a small factor of each other. In a vanishing network the first layer is orders of magnitude below the last.
+Registra el gradiente absoluto medio por capa. En una red sana las capas se sientan dentro de un pequeño factor una de la otra. En una red con gradiente que se desvanece la primera capa está órdenes de magnitud por debajo de la última.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why is 0.25 an upper bound and not the typical value? Expected: the derivative is 0.25 only at an output of 0.5; saturated units near 0 or 1 have derivatives near 0, so the real shrink is worse.
-- **Level 2:** How does tanh compare? Expected: its derivative peaks at 1.0, four times better, but it still falls toward 0 for large inputs, so deep tanh stacks vanish as well.
-- **Level 3:** What does ReLU change in the calculation? Expected: the derivative is exactly 1 for positive inputs, so the gradient passes through unchanged and the product does not shrink.
-- **Level 3:** How do you observe the problem without the formula? Expected: log the mean absolute gradient per layer; the first layers show values orders of magnitude below the last.
+- **Nivel 2:** ¿Por qué 0.25 es una cota superior y no el valor típico? Expected: la derivada es 0.25 solo con una salida de 0.5; las unidades saturadas cerca de 0 o 1 tienen derivadas cerca de 0, así que el encogimiento real es peor.
+- **Nivel 2:** ¿Cómo se compara tanh? Expected: su derivada hace pico en 1.0, cuatro veces mejor, pero aún cae hacia 0 para inputs grandes, así que los stacks profundos de tanh también se desvanecen.
+- **Nivel 3:** ¿Qué cambia ReLU en el cálculo? Expected: la derivada es exactamente 1 para inputs positivos, así que el gradiente pasa sin cambio y el producto no se encoge.
+- **Nivel 3:** ¿Cómo observas el problema sin la fórmula? Expected: registra el gradiente absoluto medio por capa; las primeras capas muestran valores órdenes de magnitud por debajo de la última.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The gradient vanishes because the learning rate is too small." A larger learning rate scales every layer; the ratio between the first and the last layers stays near one millionth.
-- "Sigmoid outputs are between 0 and 1, so the gradient is between 0 and 1 and that is fine." The derivative, not the output, multiplies through the layers, and its maximum is 0.25.
-- "Backpropagation is broken for deep networks." Backpropagation computes the exact gradient; the gradient itself is tiny because of what it passes through.
+- "El gradiente se desvanece porque la learning rate es demasiado pequeña." Una learning rate más grande escala todas las capas; la razón entre la primera y la última capa se queda cerca de una millonésima parte.
+- "Las salidas del sigmoid están entre 0 y 1, así que el gradiente está entre 0 y 1 y eso está bien." La derivada, no la salida, multiplica a través de las capas, y su máximo es 0.25.
+- "Backpropagation está roto para redes profundas." Backpropagation computa el gradiente exacto; el gradiente mismo es diminuto por lo que atraviesa.
 
-## Taught in
+## Enseñado en
 
-The [backpropagation lesson](../../../phases/03-deep-learning-core/03-backpropagation/) computes the product through the layers, and the [activation functions lesson](../../../phases/03-deep-learning-core/04-activation-functions/) compares the derivatives of sigmoid, tanh, ReLU and GELU.
+La [lección de backpropagation](../../../phases/03-deep-learning-core/03-backpropagation/) computa el producto a través de las capas, y la [lección de funciones de activación](../../../phases/03-deep-learning-core/04-activation-functions/) compara las derivadas de sigmoid, tanh, ReLU y GELU.

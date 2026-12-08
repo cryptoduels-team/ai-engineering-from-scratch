@@ -36,11 +36,11 @@ const x = mb => X0 + mb * PER_MB;
 
 module.exports = figure('fig-6-6', {
   height: 344,
-  title: 'Idle memory of each dataplane, container by container',
-  desc: `Two stacked bars on an axis from 0 to 100 MB. The Envoy dataplane has ${sides[0].items.length} containers that hold ${Math.round(sides[0].total)} MB in total: atenet-router and envoy in the pod atenet-router, and envoy, ext-proc, and sdsmint in the pod atenet-egress. Only sdsmint holds the CA key. The agentgateway dataplane has ${sides[1].items.length} containers that hold ${Math.round(sides[1].total)} MB in total: one agentgateway container in each pod. The agentgateway container in atenet-egress holds the CA key.`,
+  title: 'Memoria en idle de cada dataplane, container por container',
+  desc: `Dos barras apiladas en un eje de 0 a 100 MB. El dataplane Envoy tiene ${sides[0].items.length} containers que retienen ${Math.round(sides[0].total)} MB en total: atenet-router y envoy en el pod atenet-router, y envoy, ext-proc, y sdsmint en el pod atenet-egress. Solo sdsmint retiene la CA key. El dataplane agentgateway tiene ${sides[1].items.length} containers que retienen ${Math.round(sides[1].total)} MB en total: un container agentgateway en cada pod. El container agentgateway en atenet-egress retiene la CA key.`,
 }, f => {
   for (let mb = 20; mb <= 100; mb += 20) f.rule(x(mb), 40, x(mb), AXIS, { hue: 'ink-mute', opacity: 0.2 });
-  f.text(X0, 24, 'Each bracket is a pod, and each box is a container.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(X0, 24, 'Cada corchete es un pod, y cada caja es un container.', { size: 11, serif: true, hue: 'ink-soft' });
   for (const side of sides) {
     f.text(16, side.y + 20, side.label, { size: 12, weight: 700 });
     f.text(16, side.y + 36, `${side.items.length} containers`, { size: 11, serif: true, hue: 'ink-soft' });
@@ -64,7 +64,7 @@ module.exports = figure('fig-6-6', {
           f.text(cx, side.y + 35, item.mb.toFixed(1), { size: 11, anchor: 'middle', serif: true, hue: 'ink-soft' });
         }
         if (key) {
-          const note = w > 50 ? 'holds the CA key' : `${item.name}, ${item.mb.toFixed(1)} MB, holds the CA key`;
+          const note = w > 50 ? 'retiene la CA key' : `${item.name}, ${item.mb.toFixed(1)} MB, retiene la CA key`;
           f.leader([cx, side.y + BAR + 18], [cx, side.y + BAR + 2], { hue: 'indigo' });
           f.text(w > 50 ? cx + 8 : left + w, side.y + BAR + 26, note, { size: 11, hue: 'indigo', anchor: w > 50 ? 'start' : 'end', knock: true });
         }
@@ -79,5 +79,5 @@ module.exports = figure('fig-6-6', {
     f.rule(x(mb), AXIS, x(mb), AXIS + 5, { hue: 'ink' });
     f.text(x(mb), AXIS + 18, String(mb), { size: 11, anchor: 'middle', hue: 'ink-soft' });
   }
-  f.text(x(50), AXIS + 36, 'MB of memory at idle, one sample for each container', { size: 11.5, serif: true, hue: 'ink-soft', anchor: 'middle' });
+  f.text(x(50), AXIS + 36, 'MB de memoria en idle, una muestra por container', { size: 11.5, serif: true, hue: 'ink-soft', anchor: 'middle' });
 });

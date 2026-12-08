@@ -16,53 +16,53 @@ related: [behavioral/two-users-two-workflows]
 updated: 2026-11-03
 ---
 
-A customer lead spends an hour describing how their support team handles a refund request. You now have to decide what the first version of an assistant does. Tell me how you treat that hour of description, and what you do next.
+Un lead de cliente pasa una hora describiendo cómo su equipo de soporte maneja una solicitud de reembolso. Ahora tienes que decidir qué hace la primera versión de un asistente. Cuéntame cómo tratas esa hora de descripción y qué haces después.
 
-## Short answer
+## Respuesta corta
 
-An interview is reported behavior, which is the third rung of a four-rung ladder. I label every claim from the hour by its rung, then look for direct evidence for the claims that matter most: a trace, a recording, a ticket or a completed form. The steps that stay unproven remain visible as open claims instead of turning into requirements.
+Una entrevista es comportamiento reportado, que es el tercer peldaño de una escalera de cuatro. Etiqueta cada afirmación de esa hora por su peldaño, y luego busca evidencia directa para las afirmaciones que más importan: un trace, una grabación, un ticket o un formulario completado. Los pasos que queden sin prueba permanecen visibles como afirmaciones abiertas en vez de convertirse en requisitos.
 
-## Full answer
+## Respuesta completa
 
-### The ladder
+### La escalera
 
-1. Direct behavior: an observation, a trace, a recording or a system event.
-2. An artifact: a ticket, a runbook, a log, a form or a finished output.
-3. Reported behavior: a person describes what they do.
-4. Inference: the team concludes what probably happens.
+1. Comportamiento directo: una observación, un trace, una grabación o un evento del sistema.
+2. Un artefacto: un ticket, un runbook, un log, un formulario o una salida terminada.
+3. Comportamiento reportado: una persona describe lo que hace.
+4. Inferencia: el equipo concluye lo que probablemente pasa.
 
-All four help. Only the first two prove current behavior. When I write the workflow down, each step carries its rung, so confidence does not grow on its own.
+Las cuatro ayudan. Solo las dos primeras prueban el comportamiento actual. Cuando escribo el workflow, cada paso lleva su peldaño, así que la confianza no crece por sí sola.
 
-### What I reconstruct
+### Lo que reconstruyo
 
-I do not begin with feature wishes. I rebuild what happens now, step by step, with the actor, the trigger, the action, the input, the output, the friction, who holds authority for a consequential change, and the evidence. The workflow is larger than the screen. It includes waiting, copy and paste, side channels, approvals, error recovery and steps people have stopped noticing.
+No empiezo con deseos de features. Reconstruyo lo que pasa ahora, paso por paso, con el actor, el trigger, la acción, la entrada, la salida, la fricción, quién tiene autoridad para un cambio consecuente, y la evidencia. El workflow es más grande que la pantalla. Incluye espera, copiar y pegar, canales laterales, aprobaciones, recuperación de errores y pasos que la gente dejó de notar.
 
-### Four things I search for
+### Cuatro cosas que busco
 
-- Friction: repeated effort, delay, re-entry or recovery.
-- Hidden state: facts carried in memory, chat or personal notes.
-- Authority: the person or system allowed to make the consequential change.
-- Exceptions: the case where the normal path stops being normal.
+- Fricción: esfuerzo repetido, demora, re-ingreso o recuperación.
+- Estado oculto: hechos que viven en la memoria, el chat o notas personales.
+- Autoridad: la persona o sistema con permiso para hacer el cambio consecuente.
+- Excepciones: el caso donde el camino normal deja de ser normal.
 
-Assistants fail most often at handoffs and exceptions, because only the happy path was shaped. So the first thing I ask for after the interview is one real trace of an exception.
+Los asistentes fallan más seguido en los handoffs y las excepciones, porque solo se moldeó el happy path. Así que lo primero que pido después de la entrevista es un trace real de una excepción.
 
-### How this changes the first version
+### Cómo esto cambia la primera versión
 
-A step with direct evidence can become a requirement. A step with only reported evidence becomes an assumption to test. The description from the hour tells me where to look, not what to build.
+Un paso con evidencia directa puede volverse un requisito. Un paso con solo evidencia reportada se vuelve una suposición por probar. La descripción de la hora me dice dónde mirar, no qué construir.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** The lead says "we always check the order history first." How do you confirm that? Expected: ask for a recording or a log of three real cases and mark the claim as reported until one of them shows it.
-- **Level 2:** What is the direct-evidence ratio and why track it? Expected: the share of workflow steps backed by observation or an artifact; a low ratio means the model of the workflow is mostly belief.
-- **Level 3:** You can only observe the happy path. What is the risk? Expected: the exception path, where most failures live, stays unshaped, so the assistant breaks at the handoff that matters.
-- **Level 3:** A proposed feature removes a visible step. What do you check before you accept it? Expected: whether hidden work behind that step still exists, so the feature only moves the effort somewhere invisible.
+- **Nivel 2:** El lead dice "siempre revisamos primero el historial de pedidos". ¿Cómo lo confirmas? Expected: pide una grabación o un log de tres casos reales y marca la afirmación como reportada hasta que uno de ellos la muestre.
+- **Nivel 2:** ¿Qué es la proporción de evidencia directa y por qué la rastreas? Expected: la porción de pasos del workflow respaldada por observación o un artefacto; una proporción baja significa que el modelo del workflow es en su mayoría creencia.
+- **Nivel 3:** Solo puedes observar el happy path. ¿Cuál es el riesgo? Expected: el camino de excepción, donde vive la mayoría de las fallas, queda sin moldear, así que el asistente se rompe en el handoff que importa.
+- **Nivel 3:** Una feature propuesta elimina un paso visible. ¿Qué compruebas antes de aceptarla? Expected: si el trabajo oculto detrás de ese paso sigue existiendo, para que la feature solo mueva el esfuerzo a un lugar invisible.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The customer knows their process, so the interview is the requirement." A description is reported behavior; it is useful but it does not prove what happens.
-- "Average the descriptions from several people into one workflow." An averaged workflow can describe nobody; the variants must stay separate until their cause is known.
-- "Infer the missing steps from similar teams." Inference is the weakest rung and must stay labeled as a guess.
+- "El cliente conoce su proceso, así que la entrevista es el requisito." Una descripción es comportamiento reportado; es útil pero no prueba lo que pasa.
+- "Promedia las descripciones de varias personas en un solo workflow." Un workflow promediado puede no describir a nadie; las variantes deben permanecer separadas hasta conocer su causa.
+- "Infiere los pasos faltantes a partir de equipos similares." La inferencia es el peldaño más débil y debe quedar etiquetada como conjetura.
 
-## Taught in
+## Enseñado en
 
-The [workflow discovery lesson](../../../phases/14-agent-engineering/48-discover-the-real-workflow/) gives the evidence ladder and the step record.
+La [lección de workflow discovery](../../../phases/14-agent-engineering/48-discover-the-real-workflow/) da la escalera de evidencia y el registro de pasos.

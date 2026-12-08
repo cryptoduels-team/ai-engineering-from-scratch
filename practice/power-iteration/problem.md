@@ -1,48 +1,48 @@
-Power iteration finds the top eigenvector of a matrix with only matrix products. Multiply a vector by the matrix again and again, and the vector turns toward the eigenvector with the largest absolute eigenvalue. The SVD lesson uses it on $A^T A$ to find each singular value. PCA uses it to find the first principal component.
+La iteración de potencia encuentra el autovector principal de una matriz con solo productos de matrices. Multiplica un vector por la matriz una y otra vez, y el vector gira hacia el autovector con el mayor autovalor en valor absoluto. La lección de SVD lo usa sobre $A^T A$ para hallar cada valor singular. PCA lo usa para hallar la primera componente principal.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `fix_sign(v)` returns a copy of `v` with a fixed sign. Find the index of the entry with the largest absolute value. In a tie, use the first such index. When that entry is negative, return `-v`. Otherwise return a copy of `v`.
-2. `power_iteration(M, v0, num_iters=200, tol=1e-10)` returns `(eigenvalue, vector, iters)` for the eigenvalue of `M` with the largest absolute value.
+1. `fix_sign(v)` devuelve una copia de `v` con signo fijo. Encuentra el índice de la entrada de mayor valor absoluto. En un empate, usa el primero de esos índices. Cuando esa entrada es negativa, devuelve `-v`. Si no, devuelve una copia de `v`.
+2. `power_iteration(M, v0, num_iters=200, tol=1e-10)` devuelve `(eigenvalue, vector, iters)` para el autovalor de `M` de mayor valor absoluto.
 
-Do these steps in `power_iteration`.
+Haz estos pasos en `power_iteration`.
 
-1. Set $v = v_0 / \|v_0\|$.
-2. Repeat for $k = 1, 2, \ldots,$ `num_iters`:
-    - Compute $w = M v$.
-    - When $\|w\| <$ `tol`, stop and return `(0.0, fix_sign(v), k)`.
-    - Set $v_{new} = w / \|w\|$.
-    - When $|v_{new} \cdot v| > 1 -$ `tol`, set $v = v_{new}$ and stop.
-    - Otherwise set $v = v_{new}$.
-3. `iters` is the value of $k$ at the stop. When no stop occurs, `iters` is `num_iters`.
-4. The eigenvalue is the Rayleigh quotient $v^T M v$ of the final $v$.
-5. Return `(eigenvalue, fix_sign(v), iters)`.
+1. Fija $v = v_0 / \|v_0\|$.
+2. Repite para $k = 1, 2, \ldots,$ `num_iters`:
+    - Calcula $w = M v$.
+    - Cuando $\|w\| <$ `tol`, para y devuelve `(0.0, fix_sign(v), k)`.
+    - Fija $v_{new} = w / \|w\|$.
+    - Cuando $|v_{new} \cdot v| > 1 -$ `tol`, fija $v = v_{new}$ y para.
+    - Si no, fija $v = v_{new}$.
+3. `iters` es el valor de $k$ en la parada. Cuando no se produce parada, `iters` es `num_iters`.
+4. El autovalor es el cociente de Rayleigh $v^T M v$ del $v$ final.
+5. Devuelve `(eigenvalue, fix_sign(v), iters)`.
 
-The test uses the absolute value of the dot product. A negative top eigenvalue flips the sign of $v$ at each step, and the test must still stop.
+El test usa el valor absoluto del producto punto. Un mayor autovalor negativo invierte el signo de $v$ en cada paso, y el test aun así debe parar.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `v` | float array | `(n,)` | the vector for `fix_sign` |
-| `M` | float array | `(n, n)` | a symmetric matrix |
-| `v0` | float array | `(n,)` | the start vector, not all zero |
-| `num_iters` | int | scalar | the largest number of iterations |
-| `tol` | float | scalar | the tolerance for the two stop tests |
+| `v` | array float | `(n,)` | el vector para `fix_sign` |
+| `M` | array float | `(n, n)` | una matriz simétrica |
+| `v0` | array float | `(n,)` | el vector de arranque, no todo ceros |
+| `num_iters` | int | escalar | el máximo número de iteraciones |
+| `tol` | float | escalar | la tolerancia para las dos pruebas de parada |
 
-- `fix_sign` returns a float array of shape `(n,)`.
-- `power_iteration` returns a tuple: a Python `float`, a float array of shape `(n,)` with length 1, and an `int`.
+- `fix_sign` devuelve un array float de forma `(n,)`.
+- `power_iteration` devuelve una tupla: un `float` de Python, un array float de forma `(n,)` de longitud 1, y un `int`.
 
-## Constraints
+## Restricciones
 
-- `1 <= n <= 50` and `1 <= num_iters <= 5000`.
-- `M` is symmetric. Its top eigenvalue by absolute value has a gap to the next one.
-- Do not change the input arrays.
-- Use numpy only. Do not call `np.linalg.eig` or `np.linalg.eigh`.
+- `1 <= n <= 50` y `1 <= num_iters <= 5000`.
+- `M` es simétrica. Su mayor autovalor en valor absoluto tiene un hueco con el siguiente.
+- No cambies los arrays de entrada.
+- Usa solo numpy. No llames a `np.linalg.eig` ni a `np.linalg.eigh`.
 
-## Examples
+## Ejemplos
 
 ```python
 fix_sign(np.array([0.1, -0.9, 0.3]))
@@ -69,4 +69,4 @@ power_iteration(M, np.array([1.0, 1.0, 1.0]), num_iters=3)
 (4.71702331523475, array([0.73272722, 0.62549884, 0.26807093]), 3)
 ```
 
-The start vector in the second example is negative. The sign rule makes the largest entry of the result positive.
+El vector de arranque del segundo ejemplo es negativo. La regla de signo vuelve positiva la entrada mayor, así que los dos resultados usan el mismo signo de autovector.

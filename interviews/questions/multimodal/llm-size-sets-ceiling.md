@@ -16,50 +16,50 @@ related: [multimodal/qformer-or-mlp]
 updated: 2026-11-03
 ---
 
-Your 7B vision-language model trails a competitor on a multimodal reasoning benchmark by several points. The team's plan is a new connector design. Argue for or against, using what the ablation literature says about where the score comes from.
+Tu modelo vision-language de 7B queda varios puntos por detrás de un competidor en un benchmark de razonamiento multimodal. El plan del equipo es un nuevo diseño de connector. Argumenta a favor o en contra, usando lo que la literatura de ablación dice sobre de dónde viene el score.
 
-## Short answer
+## Respuesta corta
 
-Against. Across the controlled studies, swapping the connector moved a reasoning benchmark by less than a point at a fixed token count, while swapping the encoder moved it by three or more, and doubling the language model from 7B to 13B added two to four points. The reasoning ceiling of such a model is the text reasoning ceiling of its language model; the visual side can only feed it. Spend the effort on the language model size, the encoder, the token count and the data before the connector.
+En contra. A través de los estudios controlados, cambiar el connector movió un benchmark de razonamiento menos de un punto a un conteo de tokens fijo, mientras que cambiar el encoder lo movió en tres o más, y duplicar el language model de 7B a 13B añadió dos a cuatro puntos. El techo de razonamiento de un modelo así es el techo de razonamiento de texto de su language model; el lado visual solo puede alimentarlo. Gasta el esfuerzo en el tamaño del language model, el encoder, el conteo de tokens y los datos antes que en el connector.
 
-## Full answer
+## Respuesta completa
 
-### The decomposition
+### La descomposición
 
-The one study that held every axis fixed but one found that the per-image visual-token count explained about 60 percent of the variance in scores, the encoder about 20 percent, the connector about 5 percent, and everything else about 15 percent.
+El único estudio que mantuvo todos los ejes fijos salvo uno encontró que el conteo de tokens visuales por imagen explicaba cerca del 60 por ciento de la varianza en los scores, el encoder cerca del 20 por ciento, el connector cerca del 5 por ciento, y todo lo demás cerca del 15 por ciento.
 
-### The language model sets the ceiling
+### El language model fija el techo
 
-Going from a 7B to a 13B language model reliably added 2 to 4 points on the flagship reasoning benchmark across the papers in the lesson, and at 70B most benchmarks saturate. The reason is structural: the encoder produces features and the connector translates them, but the reasoning happens in the language model. A 7B model cannot stand in for a 70B model through a cleverer connector.
+Ir de un language model de 7B a uno de 13B añadía de forma confiable 2 a 4 puntos en el benchmark insignia de razonamiento a través de los papers de la lección, y a 70B la mayoría de los benchmarks saturan. La razón es estructural: el encoder produce features y el connector las traduce, pero el razonamiento ocurre en el language model. Un modelo de 7B no puede suplantar a uno de 70B con un connector más ingenioso.
 
-### The encoder is the second lever
+### El encoder es la segunda palanca
 
-Swapping the common contrastive encoder for a stronger one added 3 or more points on the reasoning benchmark in one study, and self-supervised encoders led a vision-centric benchmark by about 5 to 7 points over the common contrastive one. The 2026 default pairs a strong contrastive encoder with a self-supervised one for dense features when grounding matters.
+Cambiar el encoder contrastivo común por uno más fuerte añadió 3 o más puntos al benchmark de razonamiento en un estudio, y los encoders auto-supervisados lideraban un benchmark centrado en visión por unos 5 a 7 puntos sobre el contrastivo común. El default de 2026 empareja un encoder contrastivo fuerte con uno auto-supervisado para features densas cuando el grounding importa.
 
-### The connector is a wash
+### El connector es un empate
 
-At a fixed token count, an MLP, a query bridge and a resampler landed within about 1 point of each other in several independent studies. The connector is a cost question about tokens, not a quality question.
+A un conteo de tokens fijo, un MLP, un query bridge y un resampler cayeron dentro de aproximadamente 1 punto entre sí en varios estudios independientes. El connector es una cuestión de costo sobre tokens, no de calidad.
 
-### What to do instead
+### Qué hacer en cambio
 
-1. Check the token count per image; more visual tokens up to the sweet spot helps more than any connector.
-2. Check the encoder and the resolution schedule.
-3. Check the data: detailed human captions beat distilled synthetic captions at the same token count.
-4. If the gap is in reasoning, the honest fix is a larger language model, and the budget question follows.
+1. Revisa el conteo de tokens por imagen; más tokens visuales hasta el punto óptimo ayuda más que cualquier connector.
+2. Revisa el encoder y el schedule de resolución.
+3. Revisa los datos: los captions densos escritos por humanos superan a los captions sintéticos destilados al mismo conteo de tokens.
+4. Si la brecha está en razonamiento, el arreglo honesto es un language model más grande, y la cuestión de presupuesto sigue.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does a bigger language model help a visual task? Expected: the benchmark asks for reasoning over what the encoder saw, and the reasoning happens in the language model; the visual side sets what it knows, not how well it thinks.
-- **Level 2:** When would a connector change still be the right move? Expected: when the token budget binds, because then the connector decides how many tokens you can afford, which is the axis that matters most.
-- **Level 3:** Which benchmarks move with the encoder and which do not? Expected: vision-centric benchmarks, counting and grounding, move with a self-supervised encoder, by about 5 to 7 points in one study; the reasoning benchmark also moves, by 3 or more points for a stronger contrastive encoder, so the encoder matters for both kinds.
-- **Level 3:** Design the smallest ablation that settles this for your model. Expected: hold the data, the encoder, the token count, the resolution schedule and the training schedule fixed, swap the language model size in one run and the connector in another, and compare both with the baseline on the same eval.
+- **Nivel 2:** ¿Por qué ayuda un language model más grande a una tarea visual? Esperado: el benchmark pide razonar sobre lo que el encoder vio, y el razonamiento ocurre en el language model; el lado visual fija lo que sabe, no qué tan bien piensa.
+- **Nivel 2:** ¿Cuándo un cambio de connector seguiría siendo la jugada correcta? Esperado: cuando el presupuesto de tokens aprieta, porque entonces el connector decide cuántos tokens puedes pagar, que es el eje que más importa.
+- **Nivel 3:** ¿Qué benchmarks se mueven con el encoder y cuáles no? Esperado: los benchmarks centrados en visión, conteo y grounding, se mueven con un encoder auto-supervisado, en unos 5 a 7 puntos en un estudio; el benchmark de razonamiento también se mueve, en 3 o más puntos con un encoder contrastivo más fuerte, así que el encoder importa para ambos tipos.
+- **Nivel 3:** Diseña la ablación más pequeña que resuelve esto para tu modelo. Esperado: mantén fijos los datos, el encoder, el conteo de tokens, el schedule de resolución y el schedule de entrenamiento, cambia el tamaño del language model en un run y el connector en otro, y compara ambos con el baseline en el mismo eval.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The connector is where the modalities meet, so it must matter most." Its measured share is about 5 percent of the variance; the token count and the encoder dominate.
-- "A better connector lets a small language model reason like a large one." The reasoning ceiling is the language model's; no bridge adds reasoning the language model does not have.
-- "More visual tokens always help." They help up to the sweet spot and then give diminishing returns at a growing compute cost; the gain is in the token count, not in the architecture that emits them.
+- "El connector es donde se encuentran las modalidades, así que debe importar más." Su participación medida es de cerca del 5 por ciento de la varianza; el conteo de tokens y el encoder dominan.
+- "Un connector mejor permite que un language model pequeño razone como uno grande." El techo de razonamiento es del language model; ningún bridge añade razonamiento que el language model no tenga.
+- "Más tokens visuales siempre ayudan." Ayudan hasta el punto óptimo y luego dan retornos decrecientes a un costo de compute creciente; la ganancia está en el conteo de tokens, no en la arquitectura que los emite.
 
-## Taught in
+## Enseñado en
 
-The [open-weight recipes lesson](../../../phases/12-multimodal-ai/07-open-weight-vlm-recipes/) decomposes the variance across the five design axes, and the [vision-language models lesson](../../../phases/04-computer-vision/25-vision-language-models/) lays out the pattern the axes belong to.
+La [lección de recetas open-weight](../../../phases/12-multimodal-ai/07-open-weight-vlm-recipes/) descompone la varianza a través de los cinco ejes de diseño, y la [lección de vision-language models](../../../phases/04-computer-vision/25-vision-language-models/) expone el patrón al que pertenecen los ejes.

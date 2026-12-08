@@ -25,57 +25,57 @@ source:
   - manuals/sglang-101/sections/6-3-prefill-decode-disaggregation.md
 ---
 
-## Situation
+## Situación
 
-A team wants to stop long prompts from pausing other users' streams, so they split `Qwen/Qwen3-8B` into a prefill server on the first L4 and a decode server on the second L4, behind the router. The two cards have no RDMA, so the KV cache moves over TCP. The second card also runs another team's pods.
+Un equipo quiere evitar que los prompts largos pausen los streams de otros usuarios, así que parte `Qwen/Qwen3-8B` en un servidor de prefill en la primera L4 y un servidor de decode en la segunda L4, detrás del router. Las dos tarjetas no tienen RDMA, así que la cache KV se mueve por TCP. La segunda tarjeta también ejecuta los pods de otro equipo.
 
-They run the fixed-rate sweep through the router. At a fixed rate of 8 per second, the summary prints 240 successful requests of 240 and output throughput of 751.85 tokens per second, higher than the 728.61 of their best single server at the same rate. The slide is ready. A reviewer reads the summary once more and stops at one line: the mean time to first token is 0.00 ms.
+Ejecutan el sweep de fixed rate a través del router. A un fixed rate de 8 por segundo, el summary imprime 240 requests exitosas de 240 y throughput de salida de 751.85 tokens por segundo, más alto que los 728.61 de su mejor servidor simple a la misma rate. El slide está listo. Un reviewer lee el summary una vez más y se detiene en una línea: el tiempo medio al primer token es 0.00 ms.
 
-## Evidence
+## Evidencia
 
-- [the transfer backend and the two KV pools at startup](evidence/two-pools.txt)
-- [the decode server waits, the transfer queue fills, the session dies](evidence/queue-fills.txt)
-- [the count of failed transfers and the benchmark summary at 8 requests per second](evidence/the-summary-that-lied.txt)
-- [the summary lines of the sweep with prefill on the full card and decode on the shared card](evidence/sweep-summary-lines.txt)
-- [the same sweep with the roles swapped](evidence/the-swap.txt)
+- [el backend de transferencia y los dos pools KV al arrancar](evidence/two-pools.txt)
+- [el servidor de decode espera, la cola de transferencia se llena, la sesión muere](evidence/queue-fills.txt)
+- [el conteo de transferencias fallidas y el summary del benchmark a 8 requests por segundo](evidence/the-summary-that-lied.txt)
+- [las líneas de summary del sweep con prefill en la tarjeta completa y decode en la compartida](evidence/sweep-summary-lines.txt)
+- [el mismo sweep con los roles intercambiados](evidence/the-swap.txt)
 
-## Questions
+## Preguntas
 
-1. Read the two pool lines. What asymmetry do they describe, and what does it do to a request that prefills on one card and decodes on the other?
-2. The decode line shows 2 running requests and 19 pre-allocated. What is the decode server waiting for, and what piles up on the prefill side while it waits?
-3. After the session failed, every later request still counted as a success. How can a router return a 200 with no text, and which two summary numbers expose it?
-4. The swapped split worked up to 8 users and lost text from 16. What does that say about where the small pool hurts?
-5. Write the rule that your benchmark kit applies before it prints a throughput number.
-6. When is a prefill-decode split worth its new failure modes, and what measurement must exist before you keep one?
+1. Lee las dos líneas de pool. ¿Qué asimetría describen, y qué le hacen a un request que prefillea en una tarjeta y decodifica en la otra?
+2. La línea de decode muestra 2 requests corriendo y 19 pre-asignados. ¿Qué espera el servidor de decode, y qué se acumula del lado de prefill mientras espera?
+3. Después de que la sesión falló, cada request posterior aún contó como éxito. ¿Cómo puede un router devolver un 200 sin texto, y cuáles dos números del summary lo delatan?
+4. El split intercambiado funcionó hasta 8 usuarios y perdió texto desde 16. ¿Qué dice eso sobre dónde aprieta el pool pequeño?
+5. Escribe la regla que tu kit de benchmark aplica antes de imprimir un número de throughput.
+6. ¿Cuándo vale la pena un split prefill-decode con sus nuevos modos de fallo, y qué medición debe existir antes de mantener uno?
 
-## Walkthrough
+## Recorrido
 
-Start with the pools. The prefill server allocated a KV cache of 24,094 tokens, and the decode server, on the shared card, allocated 2,925 tokens. A request prefills on the large pool and must then find room on the small one. The decode pool holds about four requests of our size at once, so almost every request that the prefill side finishes has to wait for decode memory.
+Empieza por los pools. El servidor de prefill asignó una cache KV de 24,094 tokens, y el servidor de decode, en la tarjeta compartida, asignó 2,925 tokens. Un request prefillea en el pool grande y luego debe encontrar espacio en el pequeño. El pool de decode sostiene unos cuatro requests de nuestro tamaño a la vez, así que casi cada request que el lado de prefill termina tiene que esperar memoria de decode.
 
-The second listing shows the wait. The decode server ran 2 requests, with 19 more pre-allocated and waiting for memory. Prefill kept producing KV caches for them, and the TCP transfer lane to decode filled: the log counts 4,096 queue-full rejections. About three minutes into the sweep the transfer session failed. Every transfer after that failed too, from both sides: prefill could not send its KV chunk, and decode could not get the cache from a prefill instance that it thought was dead. The session never came back.
+El segundo listado muestra la espera. El servidor de decode corría 2 requests, con 19 más pre-asignados esperando memoria. Prefill seguía produciendo caches KV para ellos, y el lane de transferencia TCP hacia decode se llenó: el log cuenta 4,096 rechazos por cola llena. Unos tres minutos dentro del sweep la sesión de transferencia falló. Cada transferencia después de eso también falló, desde ambos lados: prefill no podía enviar su chunk KV, y decode no podía obtener la cache de una instancia de prefill que creía muerta. La sesión nunca volvió.
 
-The third listing is the dangerous part. The prefill log holds 2,902 transfer failures, and the benchmark still counts every one of its 240 requests as a success at that rate, with 30,720 generated tokens. Two numbers give it away. The retokenized token count is 0, so no text came back for the client to count. The mean TTFT is 0.00 ms, because no first token ever arrived. The router returned 200 for a request whose decode never ran, and the client counted the requested output length as generated. That is how a throughput of 751.85 came from a server that wrote nothing.
+El tercer listado es la parte peligrosa. El log de prefill contiene 2,902 fallos de transferencia, y el benchmark aún cuenta cada uno de sus 240 requests como éxito a esa rate, con 30,720 tokens generados. Dos números lo delatan. El conteo de tokens retokenized es 0, así que no volvió texto para que el client contara. El TTFT medio es 0.00 ms, porque nunca llegó ningún primer token. El router devolvió 200 por un request cuyo decode nunca corrió, y el client contó la longitud de salida solicitada como generada. Así es como un throughput de 751.85 salió de un servidor que no escribió nada.
 
-The sweep summary lines show that the split failed early at every load. At 2 users only 512 of 2,048 generated tokens came back as text, and at 4 users none did, while the printed throughput jumped to 2,516.97. The fixed-rate sweep lost most of its text from 0.5 requests per second. The swapped split, with decode on the full card and prefill on the shared one, worked from 1 to 8 users with every token retokenized. At 16 users 2,048 of 8,192 tokens came back as text, and at 32 users none did, while the printed throughput still read 333.41. So the small pool breaks the split on whichever side it sits, only later when it sits on the prefill side.
+Las líneas de summary del sweep muestran que el split falló temprano en cada carga. Con 2 usuarios solo 512 de 2,048 tokens generados volvieron como texto, y con 4 usuarios ninguno, mientras el throughput impreso saltó a 2,516.97. El sweep de fixed rate perdió la mayor parte de su texto desde 0.5 requests por segundo. El split intercambiado, con decode en la tarjeta completa y prefill en la compartida, funcionó de 1 a 8 usuarios con cada token retokenized. Con 16 usuarios 2,048 de 8,192 tokens volvieron como texto, y con 32 usuarios ninguno, mientras el throughput impreso aún leía 333.41. Así que el pool pequeño rompe el split en el lado en que esté, solo más tarde cuando está del lado de prefill.
 
-## Resolution
+## Resolución
 
-There is no measured result for the split under load on this pair of cards, and the team must not claim one. The transfer session between the two servers failed under the asymmetric pools and did not recover, and the router then counted empty responses as successes.
+No hay resultado medido para el split bajo carga en esta pareja de tarjetas, y el equipo no debe afirmar uno. La sesión de transferencia entre los dos servidores falló bajo los pools asimétricos y no se recuperó, y el router luego contó respuestas vacías como éxitos.
 
-Three fixes follow. First, the benchmark kit refuses any run in which every request has a time to first token of 0, and reports `Total generated tokens (retokenized)` next to the generated count on every summary. Second, a split needs two pools of a size that matches the traffic, which the shared card could not give, and the metrics `sglang:num_transfer_failed_reqs_total` and `sglang:num_bootstrap_failed_reqs_total` must stay flat during the run. Third, the team goes back to one server, measures the inter-token latency when long prompts arrive, and splits only if that measurement shows prefill interference that data-parallel copies behind the gateway cannot remove.
+Siguen tres arreglos. Primero, el kit de benchmark rechaza cualquier corrida en la que cada request tenga un tiempo al primer token de 0, y reporta `Total generated tokens (retokenized)` junto al conteo generado en cada summary. Segundo, un split necesita dos pools de un tamaño que matchee el tráfico, lo que la tarjeta compartida no podía dar, y las métricas `sglang:num_transfer_failed_reqs_total` y `sglang:num_bootstrap_failed_reqs_total` deben mantenerse planas durante la corrida. Tercero, el equipo vuelve a un servidor, mide la latencia inter-token cuando llegan prompts largos, y solo parte si esa medición muestra interferencia de prefill que las copias data-parallel detrás del gateway no pueden quitar.
 
-## Wrong turns
+## Desvíos
 
-- "The split gave 751.85 tokens per second, more than the single server." The retokenized token count was 0. The throughput counted tokens that the client asked for, not tokens that arrived.
-- "240 successful requests of 240 means the router and both servers are healthy." The router returned 200 for requests whose transfer had failed. Only the retokenized count and the first-token time show that the text was empty.
-- "Raise the transfer queue size so the lane does not reject." The lane filled because decode could hold two requests in a 2,925-token pool. A larger queue delays the same failure.
-- "Give decode the full card, then the split works." The swapped split lost text from 16 users and everything at 32. The small pool breaks the split on either side, only at a different load.
-- "Add a fifth check later, the slide is due." A throughput number from a run with no text is not late, it is wrong. The acceptance rule belongs in the kit before the first slide.
+- "El split dio 751.85 tokens por segundo, más que el servidor simple." El conteo de tokens retokenized era 0. El throughput contó tokens que el client pidió, no tokens que llegaron.
+- "240 requests exitosas de 240 significa que el router y ambos servidores están saludables." El router devolvió 200 por requests cuya transferencia había fallado. Solo el conteo retokenized y el tiempo al primer token muestran que el texto estaba vacío.
+- "Sube el tamaño de la cola de transferencia para que el lane no rechace." El lane se llenó porque decode solo podía sostener dos requests en un pool de 2,925 tokens. Una cola más grande atrasa el mismo fallo.
+- "Dale la tarjeta completa a decode, entonces el split funciona." El split intercambiado perdió texto desde 16 usuarios y todo a 32. El pool pequeño rompe el split en cualquier lado, solo a una carga diferente.
+- "Añade un quinto chequeo después, el slide vence." Un número de throughput de una corrida sin texto no es tardío, es errado. La regla de aceptación va en el kit antes del primer slide.
 
-## Generalize
+## Generaliza
 
-A pipeline of two services can report success at the boundary while the work never happened, because the component that answers the client is not the component that failed. Every benchmark summary needs a check that the output exists, not only that the request returned, and every split architecture needs a single-server baseline and a transfer-failure counter before its number means anything.
+Un pipeline de dos servicios puede reportar éxito en la frontera mientras el trabajo nunca ocurrió, porque el componente que responde al client no es el componente que falló. Cada summary de benchmark necesita un chequeo de que la salida existe, no solo de que el request volvió, y cada arquitectura de split necesita un baseline de servidor simple y un contador de fallos de transferencia antes de que su número signifique algo.
 
-## Taught in
+## Enseñado en
 
-The SGLang manual records both splits in [the disaggregation page](../../../manuals/sglang-101/sections/6-3-prefill-decode-disaggregation.md), gives the benchmark client in [the benchmark page](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md) and the router in [the gateway page](../../../manuals/sglang-101/sections/6-4-sgl-model-gateway.md), the vLLM manual covers the same split in [its prefill and decode page](../../../manuals/vllm-101/sections/6-3-split-prefill-and-decode.md), and [the load testing lesson](../../../phases/17-infrastructure-and-production/22-load-testing-llm-apis/docs/en.md) explains why a client can lie.
+El manual de SGLang registra ambos splits en [la página de disaggregation](../../../manuals/sglang-101/sections/6-3-prefill-decode-disaggregation.md), da el client de benchmark en [la página de benchmark](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md) y el router en [la página del gateway](../../../manuals/sglang-101/sections/6-4-sgl-model-gateway.md), el manual de vLLM cubre el mismo split en [su página de prefill and decode](../../../manuals/vllm-101/sections/6-3-split-prefill-and-decode.md), y [la lección de load testing](../../../phases/17-infrastructure-and-production/22-load-testing-llm-apis/docs/en.md) explica por qué un client puede mentir.

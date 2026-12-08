@@ -16,52 +16,52 @@ related: [sandboxes/deny-wins-and-the-two-scopes]
 updated: 2026-11-03
 ---
 
-Security wants one allowlist across every developer laptop, a record of each host an agent reached, and proof that no developer can widen the list. Compare local policy on each laptop with an organization policy from the governance product. What changes on a laptop the moment a policy becomes active, and what does one audit record hold?
+Seguridad quiere una sola lista de allow en todas las laptops de desarrollo, un registro de cada host que alcanzó un agente, y prueba de que ningún desarrollador puede ensanchar la lista. Compara la política local en cada laptop con una política de organización del producto de governance. ¿Qué cambia en una laptop en el momento en que una política se vuelve activa, y qué guarda un registro de auditoría?
 
-## Short answer
+## Respuesta corta
 
-Local policy gives each laptop its own preset and rules, a per-host `policy log`, and a developer who can add a global allow at will, so it fails the third requirement. An organization policy is written centrally, reaches the daemon within 5 minutes, and from then on only organization allow rules grant access: local and kit allow rules go inactive, local and kit deny rules still apply, and a local deny even beats an organization approval requirement. The daemon then writes one JSONL audit record per decision, holding metadata such as the decision, the resource, the deny reason, the action type and the agent, and never prompt content, agent output or parameter values; the cost is a paid subscription, and the coverage is local sandboxes only.
+La política local da a cada laptop su propio preset y reglas, un `policy log` por host, y un desarrollador que puede agregar un allow global a voluntad, así que falla el tercer requisito. Una política de organización se escribe de forma centralizada, llega al daemon en menos de 5 minutos, y de ahí en adelante solo las reglas de allow de organización otorgan acceso: las reglas de allow locales y de kit quedan inactivas, las reglas de deny locales y de kit siguen aplicando, y un deny local incluso gana a un requisito de aprobación de organización. El daemon luego escribe un registro de auditoría JSONL por decisión, guardando metadatos como la decisión, el recurso, la razón del deny, el tipo de acción y el agente, y nunca contenido del prompt, salida del agente ni valores de parámetros; el costo es una suscripción paga, y la cobertura es solo sandboxes locales.
 
-## Full answer
+## Respuesta completa
 
-### What the organization can write
+### Qué puede escribir la organización
 
-Three policy kinds exist: network access, filesystem access and MCP access. A network rule is HTTP, one destination with methods and path patterns, or all traffic over TCP, UDP or both, with allow or deny, and it can require approval so that each allowed destination waits once for the developer's confirmation. An MCP policy is Cedar in the `MCP` namespace, default deny, where a `forbid` beats every `permit`. An organization holds at most 100 policies of 250 rules and 400 KB each. Network rules apply to the next request, filesystem rules only when a sandbox is created, and MCP registration rules at the next `sbx mcp add`.
+Existen tres clases de política: acceso de red, acceso de filesystem y acceso MCP. Una regla de red es HTTP, un destino con métodos y patrones de ruta, o todo el tráfico sobre TCP, UDP o ambos, con allow o deny, y puede exigir aprobación para que cada destino permitido espere una vez la confirmación del desarrollador. Una política MCP es Cedar en el namespace `MCP`, deny por defecto, donde un `forbid` gana sobre todo `permit`. Una organización retiene como máximo 100 políticas de 250 reglas y 400 KB cada una. Las reglas de red aplican a la siguiente petición, las reglas de filesystem solo cuando se crea un sandbox, y las reglas de registro MCP en el siguiente `sbx mcp add`.
 
-### What the laptop loses and keeps
+### Qué pierde y qué mantiene la laptop
 
-| Rule | Evaluated under governance |
+| Regla | Evaluada bajo governance |
 |---|---|
-| organization allow | yes |
-| organization deny | yes |
-| local allow | no |
-| local deny | yes |
-| kit allow | no |
-| kit deny | yes |
+| allow de organización | sí |
+| deny de organización | sí |
+| allow local | no |
+| deny local | sí |
+| allow de kit | no |
+| deny de kit | sí |
 
-`sbx policy reset` forces the pull at the price of every local rule and recorded approval. The test for an active policy is the `Governance: Managed by <org>` line in `sbx policy ls`, and `check network` reports `"governance": {"active": false}` on an unmanaged machine, which is what the recorded capture showed. Sign-in enforcement lists `allowedOrgs` in a managed profile, and `sbx login` then revokes a credential from any other account.
+`sbx policy reset` fuerza el pull al precio de toda regla local y aprobación grabada. La prueba de una política activa es la línea `Governance: Managed by <org>` en `sbx policy ls`, y `check network` reporta `"governance": {"active": false}` en una máquina no administrada, que es lo que mostró la captura grabada. La ejecución de sign-in lista `allowedOrgs` en un perfil administrado, y `sbx login` luego revoca una credencial de cualquier otra cuenta.
 
-### The audit record
+### El registro de auditoría
 
-The daemon writes records only for a signed-in user with a governance license under an enforced policy; the CLI never writes one. Files are named `audit-<utc-timestamp>-<process-uuid>-<seq>.jsonl`, finalized from `.tmp` every 5 minutes, 1000 events or 50 MiB, and never deleted. `category` is management, evaluation or execution; `decision` has five values from allow to approval-deny; `action_type` names the payload, such as `network_egress`, `http_request` with method, host, port and path, or `tool_invocation`. The sample record's `deny_reason` carries the same string that a local `policy log` prints: `no applicable policies for op(action=net:connect:tcp, resource=net:domain:example.com:443)`. Cloud delivery keeps events searchable for 90 days and forwards to SIEMs.
+El daemon escribe registros solo para un usuario con sign-in y licencia de governance bajo una política ejecutada; la CLI nunca escribe uno. Los archivos se nombran `audit-<utc-timestamp>-<process-uuid>-<seq>.jsonl`, se finalizan desde `.tmp` cada 5 minutos, 1000 eventos o 50 MiB, y nunca se eliminan. `category` es management, evaluation o execution; `decision` tiene cinco valores de allow hasta approval-deny; `action_type` nombra el payload, como `network_egress`, `http_request` con método, host, puerto y ruta, o `tool_invocation`. El `deny_reason` del registro de muestra lleva la misma cadena que imprime un `policy log` local: `no applicable policies for op(action=net:connect:tcp, resource=net:domain:example.com:443)`. La entrega a la nube mantiene los eventos buscables por 90 días y los reenvía a SIEMs.
 
-### Where governance stops
+### Dónde se detiene governance
 
-It covers local sandboxes only; a cloud sandbox uses its own account and policy store. A server registered on the host with `--command` runs as the host user outside the proxy. And a rule that allows a host still allows any request to it unless an HTTP rule narrows it.
+Cubre solo sandboxes locales; un sandbox cloud usa su propia cuenta y almacén de políticas. Un servidor registrado en el host con `--command` corre como el usuario del host fuera del proxy. Y una regla que permite un host aún permite cualquier petición a él salvo que una regla HTTP la reduzca.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** A developer adds a global allow for a new host under governance. Does the agent reach it? Expected: no; local allow rules are inactive while a policy is active, and only the organization's allows grant.
-- **Level 3:** The organization tightens a filesystem rule. Which sandboxes see it? Expected: new ones; filesystem rules apply at creation, so remove and recreate the running ones.
-- **Level 4:** What must a SIEM pipeline not expect from these records? Expected: prompt text, output or parameter values; map fields by `schema_version` and collect only finalized `.jsonl` files.
-- **Level 4:** Where would an attacker who controls a laptop still widen egress? Expected: nowhere through policy; a host-side `--command` MCP server or a cloud sandbox under another account sits outside the governed proxy.
+- **Nivel 3:** Un desarrollador agrega un allow global para un host nuevo bajo governance. ¿El agente lo alcanza? Esperado: no; las reglas de allow locales están inactivas mientras una política está activa, y solo los allows de la organización otorgan.
+- **Nivel 3:** La organización endurece una regla de filesystem. ¿Qué sandboxes la ven? Esperado: los nuevos; las reglas de filesystem aplican en la creación, así que elimina y recrea las que están corriendo.
+- **Nivel 4:** ¿Qué no debe esperar una pipeline SIEM de estos registros? Esperado: texto de prompt, salida o valores de parámetros; mapea los campos por `schema_version` y colecta solo archivos `.jsonl` finalizados.
+- **Nivel 4:** ¿Dónde ensancharía aún el egress un atacante que controla una laptop? Esperado: en ninguna parte a través de la política; un servidor MCP `--command` del lado del host o un sandbox cloud bajo otra cuenta queda fuera del proxy gobernado.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "An organization policy adds to the local allowlist." It replaces it; local and kit allows stop granting while it is active.
-- "Every laptop has the audit log." Only a licensed, signed-in user under an enforced policy produces records; the recorded capture produced none.
-- "A local deny under governance prompts for approval." It blocks with no prompt; a deny beats the approval requirement.
+- "Una política de organización se suma a la lista de allow local." La reemplaza; los allows locales y de kit dejan de otorgar mientras esté activa.
+- "Todas las laptops tienen el log de auditoría." Solo un usuario con licencia y sign-in bajo una política ejecutada produce registros; la captura grabada no produjo ninguno.
+- "Un deny local bajo governance pide aprobación." Bloquea sin prompt; un deny gana al requisito de aprobación.
 
-## Taught in
+## Enseñado en
 
-The [governance section](../../../manuals/docker-sandboxes-101/sections/7-2-org-policies-profiles-and-the-audit-log.md) prints the precedence table and the sample record, and the [policy section](../../../manuals/docker-sandboxes-101/sections/3-3-sbx-policy-init-allow-deny-and-check-network.md) shows the governance flag in `check network`.
+La [sección de governance](../../../manuals/docker-sandboxes-101/sections/7-2-org-policies-profiles-and-the-audit-log.md) imprime la tabla de precedencia y el registro de muestra, y la [sección de política](../../../manuals/docker-sandboxes-101/sections/3-3-sbx-policy-init-allow-deny-and-check-network.md) muestra la bandera de governance en `check network`.

@@ -1,8 +1,8 @@
-title: what the manual says about the driver line and what it could not match
+title: qué dice el manual sobre la línea del driver y qué no pudo emparejar
 source: manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md
 lines: 125-138
 lang: text
-note: Read the paragraph after the listing, then the position at the end.
+note: Lee el párrafo después del listado, luego la posición al final.
 ---
 The NVIDIA driver also reports memory errors at startup. The kernel log of the GB10 holds bursts of this line:
 

@@ -1,8 +1,8 @@
-title: GSM8K accuracy of the four configs on both engines
+title: precisión de GSM8K de las cuatro configs en ambos motores
 source: manuals/vllm-101/capture/gpu/out-l4/gsm8k-fp8-accuracy.txt
 lines: 5-19
 lang: text
-note: Read the sentence about the scales before the table, then the width of each interval.
+note: Lee la frase sobre los scales antes de la tabla, luego la amplitud de cada intervalo.
 ---
 Eval: the first 500 GSM8K test questions, 8-shot, greedy, one run per config. The prefix cache was flushed before each run.
 Neither checkpoint carries KV scales, so the FP8 KV runs used a scale of 1.0.

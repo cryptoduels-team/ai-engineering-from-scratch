@@ -1,21 +1,21 @@
-# Checkpointers and threads: short-term memory
+# Checkpointers y threads: memoria de corto plazo
 
-> A checkpointer saves the state of a thread after each step, so the next turn on the same `thread_id` starts from the last checkpoint, also after a restart.
+> Un checkpointer guarda el estado de un thread después de cada paso, así que el siguiente turno en el mismo `thread_id` empieza desde el último checkpoint, también después de un reinicio.
 
-You build a chat on `create_agent`, and the user asks "What did I ask you?". The agent has no idea, because each `invoke` started from an empty state. The model is not the cause. The agent keeps nothing between runs unless something saves the state.
+Construyes un chat sobre `create_agent`, y el usuario pregunta "¿Qué te pregunté?". El agente no tiene idea, porque cada `invoke` empezó desde un estado vacío. El modelo no es la causa. El agente no conserva nada entre runs a menos que algo guarde el estado.
 
-When you finish this section, you can give an agent short-term memory, read a checkpoint, and size a Postgres saver for many threads.
+Al terminar esta sección puedes darle a un agente memoria de corto plazo, leer un checkpoint y dimensionar un saver de Postgres para muchos threads.
 
-## A thread across two turns
+## Un thread a través de dos turnos
 
-**Checkpointer:** an object that saves the graph state after each step and loads the latest checkpoint when the next run starts. `InMemorySaver`, `SqliteSaver`, and `PostgresSaver` are checkpointers.
+**Checkpointer:** un objeto que guarda el estado del grafo después de cada paso y carga el último checkpoint cuando empieza el siguiente run. `InMemorySaver`, `SqliteSaver` y `PostgresSaver` son checkpointers.
 
-**Thread:** the series of checkpoints saved under one `thread_id`. A thread is the conversation, and each `invoke` on it is one turn.
+**Thread:** la serie de checkpoints guardados bajo un `thread_id`. Un thread es la conversación, y cada `invoke` sobre él es un turno.
 
-The kit runs two turns on the thread `memory-thread`:
+El kit corre dos turnos en el thread `memory-thread`:
 
 ```listing
-title: two turns on one thread
+title: dos turnos en un thread
 source: capture/s_persist.py
 lang: python
 ---
@@ -27,10 +27,10 @@ def two_turns(cap, checkpointer, name):
     out = agent.invoke(ask("What did I ask you?"), cfg)
 ```
 
-The second turn passed one new message. The model got the whole first turn before it:
+El segundo turno pasó un mensaje nuevo. El modelo recibió todo el primer turno antes que él:
 
 ```listing
-title: what the model received on turn 2
+title: lo que recibió el modelo en el turno 2
 source: capture/out/28-checkpoint-memory.txt
 lang: json
 ---
@@ -44,33 +44,33 @@ what the model received on turn 2:
 ]
 ```
 
-Qwen3 4B answered `You asked what 2 + 3 is, and I calculated that it equals 5.`.
+Qwen3 4B respondió `You asked what 2 + 3 is, and I calculated that it equals 5.`.
 
-So short-term memory is the message list in the checkpoint. The `add_messages` reducer appends the new human message to it, and every model call gets all of it. The cost of a long thread is in [section 5.5](#s-context-engineering-and-summarization).
+Así que la memoria de corto plazo es la lista de mensajes en el checkpoint. El reducer `add_messages` le agrega el mensaje human nuevo, y cada llamada al modelo recibe todo. El costo de un thread largo está en [la sección 5.5](#s-context-engineering-and-summarization).
 
-A run on a checkpointer needs a `thread_id`. Without one, the agent raises before it runs:
+Un run sobre un checkpointer necesita un `thread_id`. Sin uno, el agente lanza antes de correr:
 
 ```listing
-title: a checkpointer with no thread_id
+title: un checkpointer sin thread_id
 source: capture/out/28-checkpoint-memory.txt
 lang: text
 ---
 raised builtins.ValueError: Checkpointer requires one or more of the following 'configurable' keys: thread_id, checkpoint_ns, checkpoint_id
 ```
 
-A new `thread_id` starts empty. In the kit, a second agent on the same saver with the thread `other-thread` saw only its own question. Asked `What did I ask you?`, the model said that this was their first exchange. `delete_thread("memory-thread")` removed all 8 checkpoints of the first thread.
+Un `thread_id` nuevo empieza vacío. En el kit, un segundo agente en el mismo saver con el thread `other-thread` vio solo su propia pregunta. Preguntado `What did I ask you?`, el modelo dijo que este era su primer intercambio. `delete_thread("memory-thread")` removió los 8 checkpoints del primer thread.
 
-You do not create a thread first. The first checkpoint creates it. The checkpointers page says that a thread must be created before a run, and that rule belongs to the Agent Server API {{docs oss/python/langgraph/checkpointers}}. This manual records it as conflict D118.
+No creas un thread primero. El primer checkpoint lo crea. La página de checkpointers dice que un thread debe crearse antes de un run, y esa regla pertenece a la Agent Server API {{docs oss/python/langgraph/checkpointers}}. Este manual la registra como conflicto D118.
 
-## What a checkpoint holds
+## Qué contiene un checkpoint
 
-**Checkpoint tuple:** what a checkpointer returns for one checkpoint: its `config`, its `metadata`, the `checkpoint` itself, the config of its parent, and its pending writes.
+**Checkpoint tuple:** lo que un checkpointer devuelve para un checkpoint: su `config`, su `metadata`, el `checkpoint` mismo, la config de su padre y sus pending writes.
 
 ```listing
-title: the latest checkpoint of the thread
+title: el último checkpoint del thread
 source: capture/out/28-checkpoint-memory.txt
 lang: json
-note: The channel versions are cut.
+note: Las versiones de los canales están cortadas.
 ---
 {
   "config": {
@@ -104,14 +104,14 @@ note: The channel versions are cut.
 }
 ```
 
-`channel_values` holds the state: here the `messages` list. `channel_versions` and `versions_seen` tell the loop which nodes have new input, so a resume runs the right node next. `checkpoint_ns` is empty for the top graph and names the parent node inside a subgraph.
+`channel_values` contiene el estado: aquí la lista `messages`. `channel_versions` y `versions_seen` le dicen al bucle qué nodos tienen entrada nueva, así que una reanudación ejecuta el nodo correcto después. `checkpoint_ns` está vacío para el grafo top y nombra el nodo padre dentro de un subgrafo.
 
-## SqliteSaver across a restart
+## SqliteSaver a través de un reinicio
 
-`InMemorySaver` keeps its checkpoints in the process. The persistence page says that they are gone when the process restarts {{docs oss/python/langgraph/persistence}}. Use it for tests. A file or a database keeps a thread across a restart. The kit runs two turns on `SqliteSaver`, closes the connection, then opens the file again with a new agent:
+`InMemorySaver` mantiene sus checkpoints en el proceso. La página de persistence dice que se pierden cuando el proceso se reinicia {{docs oss/python/langgraph/persistence}}. Úsalo para pruebas. Un archivo o una base de datos conserva un thread a través de un reinicio. El kit corre dos turnos en `SqliteSaver`, cierra la conexión, luego abre el archivo de nuevo con un agente nuevo:
 
 ```listing
-title: open the file again and continue the thread
+title: abre el archivo de nuevo y continúa el thread
 source: capture/s_persist.py
 lang: python
 ---
@@ -120,10 +120,10 @@ lang: python
         out = agent.invoke(ask("Remind me what my first question was."), thread("sqlite-thread"))
 ```
 
-The third turn got all six earlier messages, and the model answered `Your first question was, "What is 2 + 3?"`. The file has two tables, `checkpoints` and `writes`:
+El tercer turno recibió los seis mensajes anteriores, y el modelo respondió `Your first question was, "What is 2 + 3?"`. El archivo tiene dos tablas, `checkpoints` y `writes`:
 
 ```listing
-title: the two tables after three turns
+title: las dos tablas después de tres turnos
 source: capture/out/29-checkpoint-sqlite.txt
 lang: text
 ---
@@ -132,46 +132,46 @@ checkpoints: 11 rows, columns ['thread_id', 'checkpoint_ns', 'checkpoint_id', 'p
 writes: 13 rows, columns ['thread_id', 'checkpoint_ns', 'checkpoint_id', 'task_id', 'task_path', 'idx', 'channel', 'type', 'value']
 ```
 
-**Pending write:** a value that a task wrote during a step, saved in the `writes` table under the checkpoint that the step started from. On a resume, LangGraph applies the pending writes of the last checkpoint and does not run those tasks again.
+**Pending write:** un valor que una tarea escribió durante un paso, guardado en la tabla `writes` bajo el checkpoint desde el que empezó el paso. En una reanudación, LangGraph aplica los pending writes del último checkpoint y no ejecuta esas tareas de nuevo.
 
-The loop saves each pending write in the background, as the task finishes, and it does not wait for that call {{code libs/langgraph/langgraph/pregel/_loop.py:523-551}}. So a pending write can reach the saver after the checkpoint of its own step. A trace in [section 2.3](#s-the-checkpoint-write-path-and-durability) shows a model write saved after that checkpoint, on `SqliteSaver` with `durability="sync"`. That order is harmless, because the checkpoint already holds the value. The window that matters comes earlier in a step, and [section 5.3](#s-durability-modes-and-a-crash-between-two-steps) measures it.
+El bucle guarda cada pending write en background, a medida que la tarea termina, y no espera esa llamada {{code libs/langgraph/langgraph/pregel/_loop.py:523-551}}. Así que un pending write puede llegar al saver después del checkpoint de su propio paso. Una traza en [la sección 2.3](#s-the-checkpoint-write-path-and-durability) muestra una escritura del modelo guardada después de ese checkpoint, en `SqliteSaver` con `durability="sync"`. Ese orden es inocuo, porque el checkpoint ya contiene el valor. La ventana que importa viene antes en un paso, y [la sección 5.3](#s-durability-modes-and-a-crash-between-two-steps) la mide.
 
-Each turn starts with a checkpoint whose `source` is `input`, and the step count goes on across turns. [Figure](#fig-5-2) draws the 11 rows.
+Cada turno empieza con un checkpoint cuyo `source` es `input`, y el conteo de pasos sigue a través de los turnos. [La figura](#fig-5-2) dibuja las 11 filas.
 
 ```figure
 id: fig-5-2
 kind: timeline
-title: three turns of one thread in the SQLite file
-claim: Each turn adds an input checkpoint and then one loop checkpoint per step, and the step numbers keep counting across the turns and the restart.
-caption: Read left to right along the step axis. Each mark is one row of the checkpoints table. Amber marks are input checkpoints, teal marks are loop checkpoints. From capture/out/29-checkpoint-sqlite.txt.
+title: tres turnos de un thread en el archivo SQLite
+claim: Cada turno agrega un checkpoint de input y luego un checkpoint de loop por paso, y los números de paso siguen contando a través de los turnos y el reinicio.
+caption: Lee de izquierda a derecha a lo largo del eje de pasos. Cada marca es una fila de la tabla checkpoints. Las marcas ámbar son checkpoints de input, las marcas teal son checkpoints de loop. De capture/out/29-checkpoint-sqlite.txt.
 ```
 
-Every row has the `type` `msgpack`. That is the serializer of the checkpoint, and [section 5.6](#s-serialization-of-state-and-what-does-not-round-trip) shows what it keeps.
+Cada fila tiene el `type` `msgpack`. Ese es el serializer del checkpoint, y [la sección 5.6](#s-serialization-of-state-and-what-does-not-round-trip) muestra qué conserva.
 
-## Many threads on one Postgres saver
+## Muchos threads en un saver de Postgres
 
-A server runs many threads at once on one checkpointer. The question is how many connections it needs.
+Un servidor ejecuta muchos threads a la vez en un checkpointer. La pregunta es cuántas conexiones necesita.
 
-**We measured** this on the x86 server guest, 32 vCPU and 48 GiB, with `AsyncPostgresSaver` on PostgreSQL 16.15 and Qwen3 4B on Ollama on CPU. One asyncio process ran 1, 4, 16, and 64 threads at once, two runs per cell, with one connection and with a pool of 20. Each thread ran two agent runs of two model calls and one tool call. All 680 runs answered right, with 0 errors. The model set the pace, at 0.42 to 0.44 model calls per second in every cell from 4 threads up. So 64 threads of two runs took 587 to 589 s, with one connection and with the pool.
+**Medimos** esto en el guest del servidor x86, 32 vCPU y 48 GiB, con `AsyncPostgresSaver` en PostgreSQL 16.15 y Qwen3 4B en Ollama en CPU. Un proceso asyncio corrió 1, 4, 16 y 64 threads a la vez, dos runs por celda, con una conexión y con un pool de 20. Cada thread corrió dos runs de agente con dos llamadas al modelo y una llamada a herramienta. Los 680 runs respondieron correcto, con 0 errores. El modelo marcó el paso, a 0.42 a 0.44 llamadas al modelo por segundo en cada celda desde 4 threads hacia arriba. Así que 64 threads de dos runs tomaron 587 a 589 s, con una conexión y con el pool.
 
-The saver stayed fast at the median. `aput` took 2.8 to 4.5 ms and `aput_writes` 3.7 to 5.8 ms in every cell. At 64 threads, the p99 of `aput` was 318 and 450 ms with one connection, and 254 and 273 ms with the pool. The client measured these times, so they include the wait of the event loop. Keep them as client p99 values, and do not read the gap between the two setups as an effect of the pool. The pool opened up to 21 connections and had at most 3 active at a sample.
+El saver se mantuvo rápido en la mediana. `aput` tomó 2.8 a 4.5 ms y `aput_writes` 3.7 a 5.8 ms en cada celda. Con 64 threads, el p99 de `aput` fue 318 y 450 ms con una conexión, y 254 y 273 ms con el pool. El cliente midió estos tiempos, así que incluyen la espera del event loop. Consérvalos como valores p99 de cliente, y no leas la brecha entre los dos setups como un efecto del pool. El pool abrió hasta 21 conexiones y tuvo como máximo 3 activas en una muestra.
 
 ```figure
 id: fig-5-2b
 kind: chart
-title: runs per second and checkpoint write p99 on one AsyncPostgresSaver, by threads
-claim: One connection and a pool of 20 both give 0.22 runs per second at 64 threads with Qwen3 4B, and the aput p99 does not separate them.
-caption: Each dot is one run, two runs per point. Each line joins the means of one connection setup. The left chart gives runs per second, and the right chart gives the p99 of aput in ms on a log scale. The x axis is the number of threads at once, on a log scale. From capture/lab/summary/concurrency-x86-real.json.
+title: runs por segundo y p99 de escritura de checkpoint en un AsyncPostgresSaver, por threads
+claim: Una conexión y un pool de 20 dan ambos 0.22 runs por segundo con 64 threads y Qwen3 4B, y el p99 de aput no los separa.
+caption: Cada punto es un run, dos runs por punto. Cada línea une los promedios de un setup de conexión. El gráfico de la izquierda da runs por segundo, y el de la derecha da el p99 de aput en ms en escala log. El eje x es el número de threads a la vez, en escala log. De capture/lab/summary/concurrency-x86-real.json.
 ```
 
-With a model on CPU, the model limits throughput long before the saver does. Size the pool to the threads that run at once. Our p99 values do not show that the pool lowers the tail of checkpoint writes. A second run on a thread that is still running is a different problem, double texting, and [section 8.1](#s-agent-server-langgraph-dev-up-and-deploy) covers it on Agent Server.
+Con un modelo en CPU, el modelo limita el throughput mucho antes que el saver. Dimensiona el pool a los threads que corren a la vez. Nuestros valores p99 no muestran que el pool baje la cola de las escrituras de checkpoint. Un segundo run sobre un thread que aún está corriendo es un problema distinto, el double texting, y [la sección 8.1](#s-agent-server-langgraph-dev-up-and-deploy) lo cubre en Agent Server.
 
 ```takeaways
-- Pass a checkpointer and the same thread_id on every turn of a conversation.
-- Use InMemorySaver in tests only, because a restart loses its threads.
-- Start a new thread with a new thread_id, and remove one with delete_thread.
-- Read channel_values for the state and metadata step and source for the position in the thread.
-- Use a connection pool for AsyncPostgresSaver, and expect the model, not the saver, to limit throughput.
+- Pasa un checkpointer y el mismo thread_id en cada turno de una conversación.
+- Usa InMemorySaver solo en pruebas, porque un reinicio pierde sus threads.
+- Arranca un thread nuevo con un thread_id nuevo, y remueve uno con delete_thread.
+- Lee channel_values para el estado y metadata step y source para la posición en el thread.
+- Usa un pool de conexiones para AsyncPostgresSaver, y espera que el modelo, no el saver, limite el throughput.
 ```
 
 Sources: capture/s_persist.py, capture/common.py, capture/out/28-checkpoint-memory.txt, capture/out/29-checkpoint-sqlite.txt; capture/lab/summary/concurrency-x86-real.json, capture/lab/T16-concurrency-x86-real/01-levels.jsonl, capture/lab/T16-concurrency-x86-real/t16r_conc.py, capture/lab/internals/03-checkpoint/trace.txt; libs/langgraph/langgraph/pregel/_loop.py at langgraph 1.2.22; libs/checkpoint/langgraph/checkpoint/base/__init__.py, libs/checkpoint/langgraph/checkpoint/memory/__init__.py, and libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py at langgraph 1.2.22; docs.langchain.com at docs commit 04d4d4a (oss/python/langgraph/persistence, oss/python/langgraph/checkpointers, oss/python/langchain/short-term-memory).

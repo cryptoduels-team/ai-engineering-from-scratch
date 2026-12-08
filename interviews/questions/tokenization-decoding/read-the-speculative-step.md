@@ -16,7 +16,7 @@ related: []
 updated: 2026-11-03
 ---
 
-Read this toy speculative step from the lesson. `q_model` is the verifier and `p_model` is the draft; each returns a probability vector for the next token given a prefix.
+Lee este paso especulativo de juguete de la lección. `q_model` es el verifier y `p_model` es el draft; cada uno devuelve un vector de probabilidad para el siguiente token dado un prefijo.
 
 ```python
 def spec_step(prefix, q_model, p_model, N, rng):
@@ -42,51 +42,51 @@ def spec_step(prefix, q_model, p_model, N, rng):
     return prefix + [sample(q_dists[N], rng)]
 ```
 
-Why does `q_dists` hold N plus 1 entries, what happens when the first draft token fails the test, and why does the residual use `p_model(prefix)` rather than `p_probs[i]`?
+¿Por qué `q_dists` sostiene N más 1 entradas, qué pasa cuando el primer token draft falla el test, y por qué el residual usa `p_model(prefix)` en vez de `p_probs[i]`?
 
-## Short answer
+## Respuesta corta
 
-The verifier gives a distribution at every drafted position and one more, N plus 1 in total, because when every draft is accepted the extra distribution supplies a bonus token at no extra verifier cost. At the first rejection at position i the code samples from the residual, the positive part of the verifier's distribution minus the draft's, renormalized, appends that token and returns, so every later draft is discarded. The residual needs the draft's whole distribution at that position, a vector, and `p_probs[i]` kept only the scalar probability of the token that was drafted.
+El verifier da una distribución en cada posición draftada y una más, N más 1 en total, porque cuando todos los drafts son aceptados la distribución extra suministra un token bonus sin costo extra del verifier. En el primer rechazo en la posición i el código samplea del residual, la parte positiva de la distribución del verifier menos la del draft, renormalizada, agrega ese token y regresa, así que todo draft posterior se descarta. El residual necesita la distribución completa del draft en esa posición, un vector, y `p_probs[i]` guardó solo la probabilidad escalar del token que fue draftado.
 
-## Full answer
+## Respuesta completa
 
-### Why the rule is exact
+### Por qué la regla es exacta
 
-Accepting a drafted token with probability `min(1, q(d) / p(d))` and otherwise sampling from `(q - p)` clamped at zero and renormalized gives samples distributed exactly as q. The theorem holds however poor p is: a bad draft rejects more often, and the output distribution does not move. That is the only reason the method is allowed in production. It is a latency optimization with no quality trade.
+Aceptar un token draftado con probabilidad `min(1, q(d) / p(d))` y de otro modo samplear de `(q - p)` acotada en cero y renormalizada da muestras distribuidas exactamente como q. El teorema se sostiene por mala que sea p: un draft malo se rechaza más seguido, y la distribución de salida no se mueve. Esa es la única razón por la que el método está permitido en producción. Es una optimización de latencia sin trade de calidad.
 
-### Why N plus 1 verifier distributions
+### Por qué N más 1 distribuciones del verifier
 
-The verifier is queried on the prefix plus the first i drafts for i from zero to N. The first N distributions judge the drafts. The last one is the verifier's own next-token distribution after all N drafts; if everything was accepted it is free, and the step emits N plus 1 tokens from one verifier pass. In the toy the N plus 1 calls stand for a single batched forward pass over the prefix plus the drafts.
+El verifier se consulta sobre el prefijo más los primeros i drafts para i de cero a N. Las primeras N distribuciones juzgan los drafts. La última es la distribución de siguiente token propia del verifier después de los N drafts; si todo fue aceptado es gratis, y el paso emite N más 1 tokens desde una pasada del verifier. En el juguete las N más 1 llamadas representan una sola pasada forward batcheada sobre el prefijo más los drafts.
 
-### The rejection branch
+### La rama de rechazo
 
-Return after the first rejection. Positions after it were drafted on a context that is now known to be wrong, so their verifier distributions are not for the sequence that is being generated. The step always produces at least one token, the residual sample, and at most N plus 1.
+Regresa después del primer rechazo. Las posiciones después de él fueron draftadas sobre un contexto que ahora se sabe que está mal, así que sus distribuciones del verifier no son para la secuencia que se está generando. El paso siempre produce al menos un token, la muestra del residual, y a lo más N más 1.
 
-### The residual needs a vector
+### El residual necesita un vector
 
-`residual_dist(q, p)` subtracts the two distributions element by element, clamps negatives to zero and renormalizes. `p_probs[i]` is one number, the draft's probability of the drafted token, enough for the acceptance test and not for the residual. The call `p_model(prefix)` recomputes the draft's full distribution at the position being corrected; in a real implementation the draft's distributions are kept from the drafting loop instead of being recomputed.
+`residual_dist(q, p)` resta las dos distribuciones elemento por elemento, acota los negativos a cero y renormaliza. `p_probs[i]` es un número, la probabilidad del draft del token draftado, suficiente para el test de aceptación y no para el residual. La llamada `p_model(prefix)` recomputa la distribución completa del draft en la posición que se corrige; en una implementación real las distribuciones del draft se conservan del loop de drafting en vez de recomputarse.
 
-### The greedy case
+### El caso codicioso
 
-At temperature zero the rule collapses to a comparison: accept if the drafted token equals the verifier's argmax, otherwise emit the argmax and stop.
+A temperatura cero la regla colapsa a una comparación: acepta si el token draftado es igual al argmax del verifier, si no emite el argmax y para.
 
-### How you would test it
+### Cómo lo testearías
 
-Run the step 10,000 times and compare the histogram of produced tokens with direct samples from q; a chi-square test passes within sampling error. Then perturb p away from q and watch the acceptance rate fall while the histogram stays put.
+Corre el paso 10,000 veces y compara el histograma de los tokens producidos con muestras directas de q; un test chi-cuadrado pasa dentro del error de muestreo. Luego perturba p lejos de q y observa que la tasa de aceptación cae mientras el histograma se queda donde está.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** `p_probs[i]` is zero and the code divides by it. Can that happen? Expected: no, the token was sampled from p so its probability is positive; the production version still guards the division and accepts when p is zero.
-- **Level 3:** When does `residual_dist` divide by zero, and what should it return? Expected: when q is nowhere larger than p, which means the two are equal; return q itself.
-- **Level 4:** What does the single batched verifier pass do to the verifier's stored keys and values? Expected: it extends them by N entries, and a rejection at position j must roll the logical length back to the accepted prefix plus the correction.
-- **Level 4:** How many tokens does one step emit at minimum and at maximum? Expected: one, the residual sample at an immediate rejection; N plus 1 when every draft is accepted and the bonus token is sampled.
+- **Nivel 3:** `p_probs[i]` es cero y el código divide por él. ¿Puede pasar? Esperado: no, el token fue sampleado de p así que su probabilidad es positiva; la versión de producción aún protege la división y acepta cuando p es cero.
+- **Nivel 3:** ¿Cuándo divide por cero `residual_dist`, y qué debería regresar? Esperado: cuando q en ninguna parte es mayor que p, lo que significa que las dos son iguales; regresa q misma.
+- **Nivel 4:** ¿Qué le hace la pasada batcheada única del verifier a las keys y values almacenadas del verifier? Esperado: las extiende por N entradas, y un rechazo en la posición j debe rodar la longitud lógica de vuelta al prefijo aceptado más la corrección.
+- **Nivel 4:** ¿Cuántos tokens emite un paso como mínimo y como máximo? Esperado: uno, la muestra del residual en un rechazo inmediato; N más 1 cuando todos los drafts son aceptados y se samplea el token bonus.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Accept a draft whenever the verifier gives it a probability above a threshold." A threshold changes the output distribution; the ratio test with the residual is what keeps it exact.
-- "On a rejection, resample from the verifier's distribution at that position." That over-weights tokens the draft already favored; the residual removes exactly that mass.
-- "Drop the bonus token to be safe." It is a sample from the verifier's own distribution and costs nothing; dropping it wastes a token per step.
+- "Acepta un draft siempre que el verifier le dé una probabilidad arriba de un umbral." Un umbral cambia la distribución de salida; el test con la razón más el residual es lo que la mantiene exacta.
+- "En un rechazo, muestrea de nuevo desde la distribución del verifier en esa posición." Eso sobrepesa los tokens que el draft ya favorecía; el residual remueve exactamente esa masa.
+- "Suelta el token bonus por seguridad." Es una muestra de la distribución propia del verifier y no cuesta nada; soltarlo desperdicia un token por paso.
 
-## Taught in
+## Enseñado en
 
-The [speculative decoding lesson](../../../phases/07-transformers-deep-dive/16-speculative-decoding/) gives this step and the distribution check, and the [Phase 10 speculative decoding lesson](../../../phases/10-llms-from-scratch/25-speculative-decoding/) states the greedy case and the rejection rule.
+La [lección de speculative decoding](../../../phases/07-transformers-deep-dive/16-speculative-decoding/) da este paso y el chequeo de distribución, y la [lección de speculative decoding de la Fase 10](../../../phases/10-llms-from-scratch/25-speculative-decoding/) enuncia el caso codicioso y la regla de rechazo.

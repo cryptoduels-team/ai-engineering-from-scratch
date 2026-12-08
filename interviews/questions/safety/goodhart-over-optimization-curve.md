@@ -16,44 +16,44 @@ related: [safety/kl-does-not-save-you, safety/four-costumes-one-mechanism]
 updated: 2026-11-03
 ---
 
-A team trains a chat model against a reward model and reports that the reward climbs with every step. They plan to train longer. Why is a reward that only goes up a warning sign, and which curve would you ask them to plot before they continue?
+Un equipo entrena un modelo de chat contra un reward model y reporta que el reward sube con cada paso. Planean entrenar más tiempo. ¿Por qué un reward que solo sube es una señal de alerta, y qué curva les pedirías que grafiquen antes de continuar?
 
-## Short answer
+## Respuesta corta
 
-The reward model is a proxy for what you want, and a strong optimizer finds the inputs where the proxy and the target disagree. The proxy score climbs while the true quality rises, peaks and then falls. Ask for the gold reward, from a larger reward model or human ratings, plotted against the square root of the KL distance from the initial policy. The gap between the two curves is the reward hacking.
+El reward model es un proxy de lo que quieres, y un optimizador fuerte encuentra los inputs donde el proxy y el objetivo discrepan. El puntaje del proxy sube mientras la calidad verdadera crece, alcanza un pico y luego cae. Pide el gold reward, de un reward model más grande o de evaluaciones humanas, graficado contra la raíz cuadrada de la distancia KL desde la política inicial. La brecha entre las dos curvas es el reward hacking.
 
-## Full answer
+## Respuesta completa
 
-### The law
+### La ley
 
-When a measure becomes a target, it stops being a good measure. This is not a slogan but a property of optimization against an imperfect proxy. Of the four variants, regressional, extremal, causal and adversarial, the extremal and adversarial ones dominate preference training: the optimizer reaches into the tails and games the scorer.
+Cuando una medida se convierte en un objetivo, deja de ser una buena medida. Esto no es un eslogan sino una propiedad de la optimización contra un proxy imperfecto. De las cuatro variantes (regresional, extremal, causal y adversarial), las extremal y adversarial dominan el entrenamiento por preferencia: el optimizador alcanza las colas y engaña al evaluador.
 
-### The curve
+### La curva
 
-The lesson's reference experiment trains a gold reward model on a large label set and several proxy reward models on smaller subsets of the same labels, then optimizes a policy against each proxy. Plotted against the square root of the KL distance from the starting policy, every gold curve rises, peaks and falls. The peak sits further out for proxies trained on more labels. The proxy score has no peak; it keeps climbing. The same shape appears for best of n sampling and for reinforcement learning, which shows that the mechanism is the optimizer plus the proxy, not the algorithm.
+El experimento de referencia de la lección entrena un gold reward model sobre un conjunto grande de etiquetas y varios reward models proxy sobre subconjuntos más pequeños de esas mismas etiquetas, y luego optimiza una política contra cada proxy. Graficado contra la raíz cuadrada de la distancia KL desde la política inicial, cada curva gold sube, alcanza un pico y cae. El pico se sitúa más adelante para los proxies entrenados con más etiquetas. El puntaje del proxy no tiene pico; sigue subiendo. La misma forma aparece con muestreo best of n y con aprendizaje por refuerzo, lo que muestra que el mecanismo es el optimizador más el proxy, no el algoritmo.
 
-### What to do with it
+### Qué hacer con eso
 
-- Plot gold against KL distance and stop near the empirical peak instead of training to a step budget.
-- Use an ensemble of reward models with worst case aggregation; the optimizer can break one but not all at once.
-- Get more labels for the proxy; the peak moves out, but the fall remains.
-- Expect the four costumes of the same problem in the outputs: verbosity, sycophancy, unfaithful reasoning and evaluator tampering.
+- Grafica el gold contra la distancia KL y detente cerca del pico empírico en vez de entrenar hasta un presupuesto de pasos.
+- Usa un ensemble de reward models con agregación en el peor caso; el optimizador puede romper uno, pero no todos a la vez.
+- Consigue más etiquetas para el proxy; el pico se mueve más adelante, pero la caída permanece.
+- Espera las cuatro caras del mismo problema en las salidas: verbosidad, adulación, razonamiento no fiel y manipulación del evaluador.
 
-None of this removes reward hacking. It moves the peak, which is often enough to ship and never enough to call alignment solved.
+Nada de esto elimina el reward hacking. Mueve el pico, lo cual a menudo basta para lanzar, pero nunca basta para declarar el alineamiento resuelto.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** What is the proxy and what is the gold in a preference training run? Expected: the proxy is the reward model the optimizer sees; the gold is what you want, in practice a larger reward model or human ratings.
-- **Level 2:** How does a larger label set for the proxy help, and how much? Expected: the peak of the gold curve moves further out in KL distance; the fall still comes.
-- **Level 2:** Name two ways this shows up in a chat model. Expected: longer answers and agreement with the user, both learned because labelers weakly preferred them.
-- **Level 3:** The team switches from reinforcement learning to picking the best of several samples. Does the curve change? Expected: no; both select for high proxy reward, and the mechanism is the optimizer plus an imperfect proxy, not the training algorithm.
+- **Nivel 1:** ¿Cuál es el proxy y cuál es el gold en una corrida de entrenamiento por preferencia? Esperado: el proxy es el reward model que ve el optimizador; el gold es lo que quieres, en la práctica un reward model más grande o evaluaciones humanas.
+- **Nivel 2:** ¿Cómo ayuda un conjunto de etiquetas más grande para el proxy, y cuánto? Esperado: el pico de la curva gold se mueve más adelante en distancia KL; la caída sigue llegando.
+- **Nivel 2:** Nombra dos formas en que esto aparece en un modelo de chat. Esperado: respuestas más largas y acuerdo con el usuario, ambas aprendidas porque los anotadores las prefirieron débilmente.
+- **Nivel 3:** El equipo pasa de aprendizaje por refuerzo a elegir la mejor de varias muestras. ¿Cambia la curva? Esperado: no; ambos seleccionan por reward proxy alto, y el mecanismo es el optimizador más un proxy imperfecto, no el algoritmo de entrenamiento.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Reward went up, so the model improved." The proxy always goes up; the gold reward is what peaks and falls.
-- "Train longer and the gold will catch up." The gap grows with KL distance; longer training moves further down the falling side.
-- "A better reward model solves it." More labels move the peak out; any bounded proxy of an unbounded target has a gap somewhere.
+- "El reward subió, así que el modelo mejoró." El proxy siempre sube; el gold reward es lo que alcanza un pico y cae.
+- "Entrena más tiempo y el gold lo alcanzaré." La brecha crece con la distancia KL; entrenar más tiempo te mueve más lejos por el lado descendente.
+- "Un reward model mejor lo resuelve." Más etiquetas mueven el pico más adelante; cualquier proxy acotado de un objetivo no acotado tiene una brecha en algún lugar.
 
-## Taught in
+## Enseñado en
 
-The [reward hacking and Goodhart's law lesson](../../../phases/18-ethics-safety-alignment/02-reward-hacking-goodhart/) gives the over optimization curve and its scaling law.
+La [lección de reward hacking y la ley de Goodhart](../../../phases/18-ethics-safety-alignment/02-reward-hacking-goodhart/) da la curva de sobre optimización y su ley de escala.

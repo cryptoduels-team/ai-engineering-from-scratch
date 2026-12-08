@@ -16,44 +16,44 @@ related: [evaluation/perplexity-padding-and-shift]
 updated: 2026-11-03
 ---
 
-A colleague reports that the new checkpoint reaches a perplexity of 10 on the held out text, better than last week, and wants to ship it as the stronger model. What does the number mean, and what does it not tell you?
+Un colega reporta que el checkpoint nuevo alcanza una perplexity de 10 en el texto held-out, mejor que la semana pasada, y lo quiere lanzar como el modelo más fuerte. ¿Qué significa el número, y qué no te dice?
 
-## Short answer
+## Respuesta corta
 
-Perplexity is the exponential of the mean negative log likelihood per token. A value of 10 means that at each position the model is as uncertain as a uniform choice among 10 options. Lower is better only while the test set and the tokenizer stay fixed. It says nothing about instruction following, reasoning or factual accuracy, so treat it as a sanity check and run the task evals before you ship.
+La perplexity es la exponencial de la log-verosimilitud negativa media por token. Un valor de 10 significa que en cada posición el modelo está tan incierto como una elección uniforme entre 10 opciones. Más bajo es mejor solo mientras el set de test y el tokenizer se mantengan fijos. No dice nada sobre seguimiento de instrucciones, razonamiento o precisión factual, así que trátala como un chequeo de cordura y corre los evals de tarea antes de lanzar.
 
-## Full answer
+## Respuesta completa
 
-### The definition
+### La definición
 
 ```text
 PPL = exp( -(1/N) * sum_i log P(token_i | context) )
 ```
 
-A perplexity of one means the model assigns probability one to every real token. A perplexity equal to the vocabulary size means the model is uniform and learnt nothing. A strong base model on a standard corpus sits around eight to twelve; a bad one on the same text sits at fifty plus.
+Una perplexity de uno significa que el modelo asigna probabilidad uno a cada token real. Una perplexity igual al tamaño del vocabulario significa que el modelo es uniforme y no aprendió nada. Un base model fuerte sobre un corpus estándar se sienta alrededor de ocho a doce; uno malo sobre el mismo texto se sienta en cincuenta y más.
 
-### What it misses
+### Qué se le escapa
 
-A model can reach low perplexity by predicting common patterns well while it is bad at rare but important ones. The number also ignores everything a chat model is for: following instructions, reasoning and being right. Use it to catch a broken checkpoint or a tokenizer mismatch, not to pick a winner.
+Un modelo puede alcanzar perplexity baja prediciendo bien los patrones comunes mientras es malo en los raros pero importantes. El número también ignora todo para lo que sirve un modelo de chat: seguir instrucciones, razonar y tener razón. Úsala para atrapar un checkpoint roto o un desajuste de tokenizer, no para elegir un ganador.
 
-### Two checks before you trust it
+### Dos chequeos antes de confiar en ella
 
-1. **Same text, same tokenizer.** The number depends on both. Two models measured on different held out sets cannot be compared.
-2. **Honest counting.** Sum the loss over real token positions and divide once at the end. Pad positions must not be in the denominator, and the logits at one position predict the next token. A value below one is impossible. It means the summed negative log likelihood came out negative, and the usual cause is an adapter that returned log p instead of negative log p.
+1. **Mismo texto, mismo tokenizer.** El número depende de ambos. Dos modelos medidos en sets held-out distintos no se pueden comparar.
+2. **Conteo honesto.** Suma la loss sobre las posiciones de tokens reales y divide una vez al final. Las posiciones pad no deben estar en el denominador, y los logits en una posición predicen el token siguiente. Un valor por debajo de uno es imposible. Significa que la log-verosimilitud negativa sumada salió negativa, y la causa usual es un adapter que retornó log p en vez de negativa log p.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** Which perplexity value means the model is never surprised? Expected: one, because every real token then has probability one.
-- **Level 2:** Two models were measured on different test sets. Can you compare their perplexities? Expected: no; the number depends on the text and the tokenizer, so measure both on the same set.
-- **Level 2:** The adapter reports a perplexity of 0.8. What happened? Expected: the summed loss is negative, most likely because the adapter returned log p instead of negative log p; a perplexity below one is impossible, so the contract was violated.
-- **Level 3:** Why does the eval sum the loss over non pad positions and divide at the end instead of averaging per batch perplexities? Expected: averaging per batch gives each token of a short batch more weight than each token of a long batch, and pad positions shrink the loss; the sum over real tokens matches the definition.
+- **Nivel 1:** ¿Qué valor de perplexity significa que el modelo nunca se sorprende? Expected: uno, porque entonces cada token real tiene probabilidad uno.
+- **Nivel 2:** Dos modelos fueron medidos en sets de test distintos. ¿Puedes comparar sus perplexities? Expected: no; el número depende del texto y del tokenizer, así que mide ambos sobre el mismo set.
+- **Nivel 2:** El adapter reporta una perplexity de 0.8. ¿Qué pasó? Expected: la loss sumada es negativa, lo más probable porque el adapter retornó log p en vez de negativa log p; una perplexity por debajo de uno es imposible, así que se violó el contrato.
+- **Nivel 3:** ¿Por qué el eval suma la loss sobre posiciones no pad y divide al final en vez de promediar perplexities por batch? Expected: promediar por batch le da a cada token de un batch corto más peso que a cada token de un batch largo, y las posiciones pad encogen la loss; la suma sobre tokens reales coincide con la definición.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Lower perplexity means a better assistant." It measures fit to the text distribution, not instruction following or correctness.
-- "Perplexities from two papers are comparable." They depend on the test set and the tokenizer, so only same set comparisons hold.
-- "Aim for a perplexity near one." The held out text is not the model's own output; a value near one would suggest the test text was in the training data.
+- "Menor perplexity significa un mejor asistente." Mide el encaje con la distribución del texto, no el seguimiento de instrucciones ni la corrección.
+- "Las perplexities de dos papers son comparables." Dependen del set de test y del tokenizer, así que solo se sostienen las comparaciones en el mismo set.
+- "Apunta a una perplexity cerca de uno." El texto held-out no es la salida propia del modelo; un valor cerca de uno sugeriría que el texto de test estaba en los datos de entrenamiento.
 
-## Taught in
+## Enseñado en
 
-The [evaluation lesson](../../../phases/10-llms-from-scratch/10-evaluation/) presents perplexity as a quick health check, and the [perplexity and calibration capstone](../../../phases/19-capstone-projects/73-perplexity-calibration/) gives the corpus level computation and its contract.
+La [lección de evaluación](../../../phases/10-llms-from-scratch/10-evaluation/) presenta la perplexity como un chequeo de salud rápido, y el [capstone de perplexity y calibración](../../../phases/19-capstone-projects/73-perplexity-calibration/) da la computación a nivel de corpus y su contrato.

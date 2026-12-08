@@ -1,112 +1,112 @@
-# Reading other people's SGLang benchmarks
+# Leer los benchmarks de SGLang de otras personas
 
-> A published SGLang result depends on its version, workload, memory budget, graph ceiling, and kernels, so you read those five before you read the number.
+> Un resultado publicado de SGLang depende de su versión, carga de trabajo, presupuesto de memoria, techo de graphs, y kernels, así que lees esas cinco cosas antes de leer el número.
 
-The most repeated SGLang number on the web is "29 percent faster than vLLM": 16,215 tokens per second against 12,553. It comes from one offline test by the analyst firm AIMultiple, updated 2026-01-25 {{field AIMultiple 2026-01}}. That page lists SGLang as "v0.2.3" next to vLLM 0.11.0, a gap of about two years of releases. At least five later posts repeat the pair, some under the names of other companies. None of them reran the test.
+El número de SGLang más repetido en la web es "29 por ciento más rápido que vLLM": 16,215 tokens por segundo contra 12,553. Viene de una prueba offline de la firma analítica AIMultiple, actualizada el 2026-01-25 {{field AIMultiple 2026-01}}. Esa página lista SGLang como "v0.2.3" junto a vLLM 0.11.0, una brecha de unos dos años de lanzamientos. Al menos cinco posts posteriores repiten el par, algunos bajo nombres de otras empresas. Ninguno repitió la prueba.
 
-When you finish this section, you can take a published SGLang benchmark apart into its five inputs. You can decide whether it applies to you and name the mechanism behind it. You can also say where the independent tests agree, which is a shorter list than the headlines suggest.
+Al terminar esta sección puedes desarmar un benchmark publicado de SGLang en sus cinco entradas. Puedes decidir si te aplica y nombrar el mecanismo detrás de él. También puedes decir dónde coinciden las pruebas independientes, que es una lista más corta de lo que sugieren los titulares.
 
-## The five inputs behind every result
+## Las cinco entradas detrás de cada resultado
 
-A benchmark result is a function of five inputs. Most disagreements between published reports trace back to one of them.
+Un resultado de benchmark es una función de cinco entradas. La mayoría de los desacuerdos entre reportes publicados se remonta a una de ellas.
 
-1. **Workload shape.** Input length, output length, concurrency, and the share of the prompt that repeats. The radix cache helps only when prefixes repeat. Long inputs stress prefill. High concurrency stresses the scheduler and the KV pool.
-2. **Memory budget.** SGLang computes `--mem-fraction-static` from the GPU when you leave it unset. vLLM uses `--gpu-memory-utilization 0.9`. A test that sets one and not the other compares two different KV pools.
-3. **CUDA graph ceiling.** The decode step replays a captured CUDA graph only up to a batch size limit. Above it, decode runs eager, one kernel launch at a time. [Section 4.1](#s-forwardmode-and-cuda-graphs) explains the mechanism.
-4. **Kernel path.** The attention backend, the MoE kernel, and the quantization format. Several reports below were decided by a kernel that did or did not exist for one GPU.
-5. **Version and date.** One analyst measured the same model on the same AMD GPU at 20.4 and then 2,256 tokens per second per GPU, 26 days apart.
+1. **Forma de la carga de trabajo.** Longitud de entrada, longitud de salida, concurrencia, y la parte del prompt que se repite. La radix cache solo ayuda cuando los prefijos se repiten. Las entradas largas estresan el prefill. La alta concurrencia estresa al scheduler y al pool KV.
+2. **Presupuesto de memoria.** SGLang computa `--mem-fraction-static` desde la GPU cuando lo dejas sin fijar. vLLM usa `--gpu-memory-utilization 0.9`. Una prueba que fija uno y no el otro compara dos pools KV distintos.
+3. **Techo de CUDA graph.** El paso de decode reproduce un CUDA graph capturado solo hasta un límite de tamaño de batch. Por encima, el decode corre eager, un lanzamiento de kernel a la vez. [La sección 4.1](#s-forwardmode-and-cuda-graphs) explica el mecanismo.
+4. **Ruta de kernel.** El backend de atención, el kernel MoE, y el formato de cuantización. Varios reportes de abajo quedaron decididos por un kernel que sí o no existía para una GPU.
+5. **Versión y fecha.** Un analista midió el mismo modelo en la misma GPU AMD a 20.4 y luego 2,256 tokens por segundo por GPU, 26 días separados.
 
-**The code** sets the third input from GPU memory at startup. Take an 80 GB H100 with tensor parallel size below 4. The default decode graph limit is 256, and the chunked prefill size is 8,192. On a 32 GB card the limit is 48, raised from 24 on 2026-09-04. The code comment on that change says the old cap made throughput at high concurrency fall far behind vLLM {{code}}.
+**El código** fija la tercera entrada desde la memoria de GPU al arrancar. Toma un H100 de 80 GB con tensor parallel size por debajo de 4. El límite por defecto del graph de decode es 256, y el tamaño de chunked prefill es 8,192. En una tarjeta de 32 GB el límite es 48, elevado desde 24 el 2026-09-04. El comentario de código en ese cambio dice que el tope viejo hacía que el rendimiento con alta concurrencia se quedara muy atrás de vLLM {{code}}.
 
-## Six questions before you trust a number
+## Seis preguntas antes de confiar en un número
 
 ```figure
 id: fig-5-3
 kind: decision
-title: six questions to ask a published SGLang benchmark
-claim: A result that fails the version or workload question tells you nothing about your server, however large its number is.
-caption: Read top to bottom. Each question either passes to the next or ends in what the result can still tell you, in rose. From the field reports cited in this section.
+title: seis preguntas para hacerle a un benchmark publicado de SGLang
+claim: Un resultado que falla la pregunta de versión o de carga de trabajo no te dice nada sobre tu servidor, por grande que sea su número.
+caption: Lee de arriba abajo. Cada pregunta pasa a la siguiente o termina en lo que el resultado aun puede decirte, en rosa. De los reportes de campo citados en esta sección.
 ```
 
-1. **Is the SGLang version stated?** Without it, the result describes an unknown build.
-2. **Does the workload match yours?** Unique prompts say nothing about a chat server with a long shared system prompt.
-3. **Were the memory budgets matched across engines?**
-4. **Did the concurrency pass the decode graph limit?** If yes, the test measured eager decode.
-5. **Are the flags mapped correctly?** The same idea has different flag names in each engine.
-6. **Who paid for the test?** A GPU cloud, a hardware vendor, a competitor, or the SGLang team each has a reason to like one answer.
+1. **¿Está declarada la versión de SGLang?** Sin ella, el resultado describe una compilación desconocida.
+2. **¿Casa la carga de trabajo con la tuya?** Los prompts únicos no dicen nada sobre un servidor de chat con un system prompt compartido largo.
+3. **¿Se igualaron los presupuestos de memoria entre motores?**
+4. **¿La concurrencia pasó el límite del graph de decode?** Si sí, la prueba midió decode eager.
+5. **¿Están los flags mapeados correctamente?** La misma idea tiene nombres de flag distintos en cada motor.
+6. **¿Quién pagó la prueba?** Una nube de GPU, un proveedor de hardware, un competidor, o el equipo de SGLang tienen cada uno una razón para favorecer una respuesta.
 
-## Where independent tests agree
+## Dónde coinciden las pruebas independientes
 
-These reports come from people outside the SGLang team. Each row names the mechanism from earlier sections that explains it.
+Estos reportes vienen de personas fuera del equipo de SGLang. Cada fila nombra el mecanismo de secciones anteriores que lo explica.
 
-| Finding | Field reports | Mechanism |
+| Hallazgo | Reportes de campo | Mecanismo |
 |---|---|---|
-| Dense models with unique prompts: a tie | Spheron, SGLang 0.5.9, Llama 3.3 70B FP8 on one H100: 1,920 against 1,850 tok/s at 50 users. Modal: about 17 queries per second for both on 8 H100s. Varad More: 7B to 9B models within 3 percent on an A10G | both engines now use the same kernel families, paged KV, and continuous batching |
-| Repeated prefixes: SGLang wins, by less than the folklore | Steve Rawlinson, SGLang 0.5.6 on 2 H100s: first token 583 ms against 2,141 ms at one user. RunPod: 35.0 against 32.8 tok/s per stream on a cached 7k context. Varad More: SGLang ahead on 10 of 16 models by 20 to 40 ms | the radix cache, see [section 3.3](#s-radixcache) |
-| Long prompts: slower first token, faster tokens after it | Jarvislabs, 16k-token prompts on one H100 at 60 users: first token 10,802 ms against 1,874 ms, time per token 63 to 81 ms against 97 to 120 ms | chunked prefill at 8,192 tokens splits a long prompt and protects running decodes |
-| Very high load with defaults: decode latency collapses | Jarvislabs, no concurrency cap: mean ITL 100.92 ms against 28.84 ms | probably decode past the graph limit of 256. This is our hypothesis, not theirs |
-| DeepSeek-class MoE on many GPUs: SGLang is the reference | SemiAnalysis InferenceMAX chose SGLang as the default engine for DeepSeek R1. Crusoe's audited MLPerf v6.1 result used SGLang 0.5.15.post1 on 512 MI355X GPUs | attention data parallel and expert parallel, see [section 6.2](#s-moe-serving-deepep-and-eplb) |
-| Speculative decoding: helps large GPUs, hurts small ones | InferenceX, GLM-5 with MTP on B200 at 4 users: time per token 18.43 ms down to 9.92 ms. Varad More on an A10G: 7 to 28 percent slower | draft cost against acceptance, see [section 4.4](#s-speculative-decoding) |
+| Modelos densos con prompts únicos: un empate | Spheron, SGLang 0.5.9, Llama 3.3 70B FP8 en un H100: 1,920 contra 1,850 tok/s con 50 usuarios. Modal: unos 17 queries por segundo para ambos en 8 H100. Varad More: modelos de 7B a 9B dentro del 3 por ciento en una A10G | ambos motores ya usan las mismas familias de kernels, KV paginada, y continuous batching |
+| Prefijos repetidos: SGLang gana, por menos de lo que dice la tradición | Steve Rawlinson, SGLang 0.5.6 en 2 H100: primer token 583 ms contra 2,141 ms con un usuario. RunPod: 35.0 contra 32.8 tok/s por stream en un contexto de 7k en caché. Varad More: SGLang adelante en 10 de 16 modelos por 20 a 40 ms | la radix cache, ver [la sección 3.3](#s-radixcache) |
+| Prompts largos: primer token más lento, tokens posteriores más rápidos | Jarvislabs, prompts de 16k tokens en un H100 con 60 usuarios: primer token 10,802 ms contra 1,874 ms, tiempo por token 63 a 81 ms contra 97 a 120 ms | el chunked prefill a 8,192 tokens parte un prompt largo y protege los decodes en marcha |
+| Carga muy alta con valores por defecto: la latencia de decode se desploma | Jarvislabs, sin tope de concurrencia: ITL medio 100.92 ms contra 28.84 ms | probablemente decode más allá del límite de graph de 256. Esta es nuestra hipótesis, no la suya |
+| MoE clase DeepSeek en muchas GPUs: SGLang es la referencia | SemiAnalysis InferenceMAX eligió SGLang como motor por defecto para DeepSeek R1. El resultado MLPerf v6.1 auditado de Crusoe usó SGLang 0.5.15.post1 en 512 GPUs MI355X | atención data parallel y expert parallel, ver [la sección 6.2](#s-moe-serving-deepep-and-eplb) |
+| Speculative decoding: ayuda a las GPUs grandes, daña a las pequeñas | InferenceX, GLM-5 con MTP en B200 con 4 usuarios: tiempo por token 18.43 ms baja a 9.92 ms. Varad More en una A10G: 7 a 28 por ciento más lento | costo del draft contra aceptación, ver [la sección 4.4](#s-speculative-decoding) |
 
 The links: [Spheron](https://www.spheron.network/blog/vllm-vs-tensorrt-llm-vs-sglang-benchmarks/) {{field Spheron 2026}}, [Modal](https://modal.com/llm-almanac/summary) {{field Modal 2025-06}}, [Varad More](https://github.com/varad-more/inference-engine-benchmark-system) {{field Varad-More 2026-04}}, [Steve Rawlinson](https://rawlinson.ca/articles/vllm-vs-sglang-performance-benchmark-h100) {{field Rawlinson 2025-12}}, [RunPod](https://runpod.ghost.io/when-to-choose-sglang-over-vllm-multi-turn-conversations-and-kv-cache-reuse/) {{field RunPod 2025-06}}, [Jarvislabs](https://jarvislabs.ai/blog/vllm-sglang-trtllm-comparison) {{field Jarvislabs 2026-05}}, [SemiAnalysis](https://newsletter.semianalysis.com/p/inferencemax-open-source-inference) {{field SemiAnalysis 2025-10}}, [Crusoe](https://www.crusoe.ai/resources/blog/serving-5-75-million-tokens-per-second-crusoes-mlperf-inference-v6-1-results-on-amd-mi355x) {{field Crusoe 2026-09}}, and [InferenceX](https://inferencex.semianalysis.com/blog/mi355x-glm5-fp8-sglang-40-cheaper-than-b200) {{field InferenceX 2026-05}}.
 
-Read the caveats with the numbers. Rawlinson left SGLang memory at its default and vLLM at 0.9, so the two KV pools differed. Jarvislabs did not record either engine version. Spheron, RunPod, Modal, and Jarvislabs sell GPU time, which is a reason to run tests and no reason to favor one engine. The Crusoe result is the only one here that passed an external audit. Its p99 time per token was 79.98 ms against a limit of 80.
+Lee las advertencias junto con los números. Rawlinson dejó la memoria de SGLang en su valor por defecto y vLLM en 0.9, así que los dos pools KV diferían. Jarvislabs no registró la versión de ningún motor. Spheron, RunPod, Modal, y Jarvislabs venden tiempo de GPU, que es una razón para correr pruebas y ninguna razón para favorecer un motor. El resultado de Crusoe es el único aquí que pasó una auditoría externa. Su p99 de tiempo por token fue 79.98 ms contra un límite de 80.
 
 ```figure
 id: fig-5-3b
 kind: structure
-title: six findings and the mechanism behind each
-claim: Every independent result in this section traces to one mechanism you can test on your own server.
-caption: Read each row left to right, from the workload to the reported result to the SGLang mechanism. Olive is the client side, violet the kernels, green the cache. From the field reports cited in this section.
+title: seis hallazgos y el mecanismo detrás de cada uno
+claim: Cada resultado independiente de esta sección se remonta a un mecanismo que puedes probar en tu propio servidor.
+caption: Lee cada fila de izquierda a derecha, desde la carga de trabajo hasta el resultado reportado hasta el mecanismo de SGLang. El oliva es el lado del cliente, el violeta los kernels, el verde la caché. De los reportes de campo citados en esta sección.
 ```
 
-## Fragile on new hardware
+## Frágil en hardware nuevo
 
-The same reports show one more pattern. A Blackwell workstation card ran SGLang only with `--disable-cuda-graph`, according to [joshua8.ai](https://joshua8.ai/llm-inference-benchmark/) {{field joshua8 2026-01}}. A mixed cluster crashed when an older card joined, because the FP4 path required compute capability 10.0. [Pivot News](https://pivotnews.ai/build/benchmarking-vllm-vs-sglang-vs-llama-cpp-on-a-mixed-blackwel) summarized that community post {{field Pivot-News 2026-05}}. The fast paths are written per GPU generation, and the paths for other GPUs are fewer. On new hardware, expect the first SGLang release to be slow or broken, and measure again every week.
+Los mismos reportes muestran un patrón más. Una tarjeta de estación de trabajo Blackwell corrió SGLang solo con `--disable-cuda-graph`, según [joshua8.ai](https://joshua8.ai/llm-inference-benchmark/) {{field joshua8 2026-01}}. Un cluster mixto se cayó cuando se unió una tarjeta más vieja, porque la ruta FP4 requería capacidad de cómputo 10.0. [Pivot News](https://pivotnews.ai/build/benchmarking-vllm-vs-sglang-vs-llama-cpp-on-a-mixed-blackwel) resumió ese post de la comunidad {{field Pivot-News 2026-05}}. Las rutas rápidas están escritas por generación de GPU, y las rutas para otras GPUs son más escasas. En hardware nuevo, espera que el primer lanzamiento de SGLang sea lento o esté roto, y mide de nuevo cada semana.
 
-## What our own machines showed
+## Lo que mostraron nuestras propias máquinas
 
-Field reports tell you which mechanism to test. We tested them on a DGX Spark with a GB10 and on a machine with two 24 GB L4s. Each row below links to the section with the listings, the seeds, and the chart.
+Los reportes de campo te dicen qué mecanismo probar. Los probamos en un DGX Spark con un GB10 y en una máquina con dos L4 de 24 GB. Cada fila de abajo enlaza a la sección con los listings, las seeds, y la gráfica.
 
-| Where | What we ran | Result | Mechanism |
+| Dónde | Qué corrimos | Resultado | Mecanismo |
 |---|---|---|---|
-| L4 | 4,096-token shared prompt, cache on and off | median TTFT 479 ms against 14,706 ms, 4.3 times the throughput, with the cache-off run at 930 MHz, under our clock floor, [section 3.3](#s-radixcache) | the radix cache |
-| L4 | FP8 weights and KV against BF16 at 64 users | 736 against 251 tok/s, a pool of 142,369 tokens against 24,094, [section 4.3](#s-quantization) | more KV per GB |
-| GB10 | EAGLE-3 on Qwen3-30B-A3B | time per token 1.56 to 1.89 times shorter, largest at 16 to 64 users, [section 4.4](#s-speculative-decoding) | MoE verify reuses the expert weights it read |
-| L4 | EAGLE-3 on dense Qwen3-8B | 2.37 times the throughput at one user, with the default at a 19 percent lower clock, and 1.00 at 32, [section 4.4](#s-speculative-decoding) | the draft took 59 percent of the pool |
-| L4 pair | `--dp-size 2` with one shared card | 42 against 251 tok/s at 64 users, with the pair at 675 MHz, under our clock floor, [section 6.1](#s-tp-size-dp-size-and-attn-dp-size) | round robin fed a copy with an eighth of the pool |
-| L4 | SGLang 0.5.22 against vLLM 0.31.0, same pool, 64 users | 257 against 241 tok/s, P99 ITL 114 against 1,363 ms, median TTFT 18,356 against 10,953 ms, [below](#s-reading-other-peoples-benchmarks) | two different admission choices at a full pool |
-| L4 | the same pair on a 4,096-token shared prompt | 88.4 against 86.8 tok/s, median TTFT 474 against 375 ms, [below](#s-reading-other-peoples-benchmarks) | two prefix caches that both hit |
-| L4 | the same pair at 4 requests per second, Poisson arrivals | 257.5 against 286.6 tok/s, P99 TPOT 127 against 187 ms, [below](#s-reading-other-peoples-benchmarks) | the same admission choice under a fixed rate |
-| L4 | the same pair with mixed prompt lengths at 16 users | 159.6 against 169.6 tok/s, P99 ITL 363 against 191 ms, [below](#s-reading-other-peoples-benchmarks) | how each engine mixes prefill into the stream |
-| L4 pair | `--tp-size 2` with one shared card | refused at startup, [section 6.1](#s-tp-size-dp-size-and-attn-dp-size) | the memory balance check |
-| L4 pair | prefill and decode split over TCP | every request after minute three came back empty with HTTP 200, [section 6.3](#s-prefill-decode-disaggregation) | the transfer session failed and did not recover |
+| L4 | prompt compartido de 4,096 tokens, caché encendida y apagada | TTFT mediano 479 ms contra 14,706 ms, 4.3 veces el rendimiento, con el run sin caché a 930 MHz, por debajo de nuestro piso de reloj, [sección 3.3](#s-radixcache) | la radix cache |
+| L4 | pesos y KV FP8 contra BF16 con 64 usuarios | 736 contra 251 tok/s, un pool de 142,369 tokens contra 24,094, [sección 4.3](#s-quantization) | más KV por GB |
+| GB10 | EAGLE-3 en Qwen3-30B-A3B | tiempo por token 1.56 a 1.89 veces más corto, mayor con 16 a 64 usuarios, [sección 4.4](#s-speculative-decoding) | el verify MoE reusa los pesos de experto que leyó |
+| L4 | EAGLE-3 en el Qwen3-8B denso | 2.37 veces el rendimiento con un usuario, con el valor por defecto a un reloj 19 por ciento más bajo, y 1.00 a 32, [sección 4.4](#s-speculative-decoding) | el draft tomó el 59 por ciento del pool |
+| Par de L4 | `--dp-size 2` con una tarjeta compartida | 42 contra 251 tok/s con 64 usuarios, con el par a 675 MHz, por debajo de nuestro piso de reloj, [sección 6.1](#s-tp-size-dp-size-and-attn-dp-size) | el round robin alimentó una copia con un octavo del pool |
+| L4 | SGLang 0.5.22 contra vLLM 0.31.0, mismo pool, 64 usuarios | 257 contra 241 tok/s, P99 ITL 114 contra 1,363 ms, TTFT mediano 18,356 contra 10,953 ms, [abajo](#s-reading-other-peoples-benchmarks) | dos elecciones de admisión distintas con un pool lleno |
+| L4 | el mismo par con un prompt compartido de 4,096 tokens | 88.4 contra 86.8 tok/s, TTFT mediano 474 contra 375 ms, [abajo](#s-reading-other-peoples-benchmarks) | dos cachés de prefijos que ambas aciertan |
+| L4 | el mismo par a 4 peticiones por segundo, llegadas Poisson | 257.5 contra 286.6 tok/s, P99 TPOT 127 contra 187 ms, [abajo](#s-reading-other-peoples-benchmarks) | la misma elección de admisión bajo una rate fija |
+| L4 | el mismo par con longitudes de prompt mixtas con 16 usuarios | 159.6 contra 169.6 tok/s, P99 ITL 363 contra 191 ms, [abajo](#s-reading-other-peoples-benchmarks) | cómo cada motor mezcla el prefill en el stream |
+| Par de L4 | `--tp-size 2` con una tarjeta compartida | rechazado al arrancar, [sección 6.1](#s-tp-size-dp-size-and-attn-dp-size) | la comprobación de balance de memoria |
+| Par de L4 | prefill y decode divididos sobre TCP | cada petición después del minuto tres volvió vacía con HTTP 200, [sección 6.3](#s-prefill-decode-disaggregation) | la sesión de transferencia falló y no se recuperó |
 
-Most rows follow one pattern. A mechanism wins by a large factor when it removes repeated work, in either engine. Examples are the prefill of a shared prompt and the bytes of each cached token. It loses when a feature spends memory that the batch needs, or when two parts of a deployment are not the same size. None of the losses at runtime printed an error that a dashboard would show. Two of them looked like success in the benchmark summary.
+La mayoría de las filas siguen un patrón. Un mecanismo gana por un factor grande cuando elimina trabajo repetido, en cualquier motor. Ejemplos son el prefill de un prompt compartido y los bytes de cada token en caché. Pierde cuando una función gasta memoria que el batch necesita, o cuando dos partes de un despliegue no son del mismo tamaño. Ninguna de las pérdidas en runtime imprimió un error que un dashboard mostrara. Dos de ellas parecían éxito en el resumen del benchmark.
 
-## SGLang against vLLM on the same L4
+## SGLang contra vLLM en la misma L4
 
-Every field report above compares two engines that someone else configured. We ran our own pair on one L4 with `Qwen/Qwen3-8B` and the closed-loop sweep of [section 5.1](#s-sglang-benchmark-serving). We made three choices so that only the engine differed.
+Cada reporte de campo de arriba compara dos motores que configuró otra persona. Corrimos nuestro propio par en una L4 con `Qwen/Qwen3-8B` y el barrido de lazo cerrado de [la sección 5.1](#s-sglang-benchmark-serving). Hicimos tres elecciones para que solo el motor diferiera.
 
-- **The same KV pool.** The vLLM server got `--num-gpu-blocks-override 1506`, which is 1,506 blocks of 16 tokens. SGLang sized 24,094 tokens for itself on the same card.
-- **The same card state.** Both engines ran in one session on one GPU, and every run started at 72 C or below. A run with a median SM clock under 1,000 MHz was set aside and repeated, up to three times.
-- **No accidental handicap.** The vLLM server got `--max-model-len 8192`, which every request fits, and `VLLM_USE_FLASHINFER_SAMPLER=0`, because its FlashInfer sampler did not compile in our install. The benchmark is greedy, so the sampler does not change the output.
+- **El mismo pool KV.** El servidor vLLM recibió `--num-gpu-blocks-override 1506`, que son 1,506 bloques de 16 tokens. SGLang dimensionó 24,094 tokens para sí mismo en la misma tarjeta.
+- **El mismo estado de la tarjeta.** Ambos motores corrieron en una sesión en una GPU, y cada run arrancó a 72 C o menos. Un run con un reloj SM mediano por debajo de 1,000 MHz se dejó de lado y se repitió, hasta tres veces.
+- **Ningún handicap accidental.** El servidor vLLM recibió `--max-model-len 8192`, que cada petición cabe, y `VLLM_USE_FLASHINFER_SAMPLER=0`, porque su muestreador FlashInfer no compiló en nuestra instalación. El benchmark es greedy, así que el muestreador no cambia la salida.
 
 ```listing
-title: two pools of the same size
+title: dos pools del mismo tamaño
 source: capture/gpu/out-l4/server-h2h-sglang.log
 lang: text
-note: The SGLang pool at startup, and one decode line at a cap of 64.
+note: El pool de SGLang al arrancar, y una línea de decode con un tope de 64.
 ---
 [2026-10-17 18:27:40] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 24094, K size: 1.65 GB, V size: 1.65 GB
 [2026-10-17 20:12:04] Decode batch, #running-req: 37, #token: 22162, token usage: 0.92, cuda graph: True, gen throughput (token/s): 432.55, #queue-req: 27
 ```
 
 ```listing
-title: the vLLM pool, and vLLM at a cap of 64
+title: el pool de vLLM, y vLLM con un tope de 64
 source: capture/gpu/out-l4/server-h2h-vllm.log
 lang: text
-note: The vLLM pool at startup, and one stats line at a cap of 64.
+note: El pool de vLLM al arrancar, y una línea de stats con un tope de 64.
 ---
 INFO 10-17 20:13:17 [kv_cache_utils.py:2464] GPU KV cache size: 24,096 tokens, Maximum concurrency for 8,192 tokens per request: 2.94x
 INFO 10-17 22:35:43 [loggers.py:320] Engine 000: Avg prompt throughput: 460.3 tokens/s, Avg generation throughput: 323.6 tokens/s, Running: 40 reqs, Waiting: 11 reqs, GPU KV cache usage: 99.5%, Prefix cache hit rate: 8.7%
@@ -123,36 +123,36 @@ INFO 10-17 22:35:43 [loggers.py:320] Engine 000: Avg prompt throughput: 460.3 to
 ```figure
 id: fig-5-3c
 kind: chart
-title: Same throughput, two different choices at a full pool
-claim: At 64 users on the L4, vLLM gave the first token 1.7 times sooner and SGLang kept the P99 inter-token latency 12 times lower.
-caption: Solid lines are median TTFT and dashed lines are P99 inter-token latency, three seeds per point, on a log scale. Blue is SGLang and amber is vLLM. From capture/gpu/summary/l4.json.
+title: Mismo rendimiento, dos elecciones distintas con un pool lleno
+claim: Con 64 usuarios en la L4, vLLM dio el primer token 1.7 veces antes y SGLang mantuvo la latencia inter-token P99 12 veces más baja.
+caption: Las líneas sólidas son TTFT mediano y las discontinuas son latencia inter-token P99, tres seeds por punto, en escala logarítmica. El azul es SGLang y el ámbar es vLLM. De capture/gpu/summary/l4.json.
 ```
 
-**We measured** a tie in throughput. Up to 32 users, the two engines were within 3 percent of each other, and time per token was within 6 percent. At 64 users the median time per token was 106 ms on SGLang and 129 ms on vLLM. Below the point where the pool fills, SGLang gave the first token sooner, 170 against 253 ms at 8 users.
+**Medimos** un empate en rendimiento. Hasta 32 usuarios, los dos motores estuvieron dentro del 3 por ciento uno del otro, y el tiempo por token dentro del 6 por ciento. Con 64 usuarios el tiempo mediano por token fue 106 ms en SGLang y 129 ms en vLLM. Por debajo del punto donde el pool se llena, SGLang dio el primer token antes, 170 contra 253 ms con 8 usuarios.
 
-Above that point, the engines made different choices, and the stats lines show both. SGLang ran 37 requests and kept 27 waiting, with the pool 92 percent full. The vLLM server ran 40 requests and kept 11 waiting. It filled 99.5 percent of its pool while it prefilled new prompts at 460 tokens per second.
+Más allá de ese punto, los motores hicieron elecciones distintas, y las líneas de stats muestran ambas. SGLang corrió 37 peticiones y mantuvo 27 esperando, con el pool 92 por ciento lleno. El servidor vLLM corrió 40 peticiones y mantuvo 11 esperando. Llenó el 99.5 por ciento de su pool mientras hacía prefill de prompts nuevos a 460 tokens por segundo.
 
-The vLLM server started more requests, so their first token came sooner. Each new prefill then shared the step with the running decodes, so the streams stalled. At 64 users the P99 inter-token gap was 1,363 ms on vLLM and 114 ms on SGLang.
+El servidor vLLM arrancó más peticiones, así que su primer token llegó antes. Cada prefill nuevo luego compartió el paso con los decodes en marcha, así que los streams se pausaron. Con 64 usuarios el hueco inter-token P99 fue 1,363 ms en vLLM y 114 ms en SGLang.
 
-The clock caveat belongs with the last row. Even after three tries, the vLLM runs at 64 users had a median clock of 1,013 MHz against 1,215 MHz for SGLang. So part of the throughput gap at 64 can be the card. The 12-times gap in inter-token latency is too large for a 17 percent clock difference.
+La advertencia del reloj pertenece a la última fila. Aun después de tres intentos, los runs de vLLM con 64 usuarios tenían un reloj mediano de 1,013 MHz contra 1,215 MHz para SGLang. Así que parte de la brecha de rendimiento a 64 puede ser la tarjeta. La brecha de 12 veces en latencia inter-token es demasiado grande para una diferencia de reloj del 17 por ciento.
 
 ### The same pair on shared prompts
 
-We then ran the prefix sweep of [section 3.3](#s-radixcache) on the same pair, with the same pools and the same cool-down rule. Each run sent 64 prompts in 4 groups of 16, at 8 users. The prompts in a group shared a system prompt of 0 to 4,096 tokens, then had a 128-token question and 64 tokens of output. SGLang used its radix cache. The vLLM server used its prefix caching, which is on by default at 0.31.0.
+Luego corrimos el barrido de prefijos de [la sección 3.3](#s-radixcache) en el mismo par, con los mismos pools y la misma regla de enfriamiento. Cada run envió 64 prompts en 4 grupos de 16, con 8 usuarios. Los prompts de un grupo compartían un system prompt de 0 a 4,096 tokens, luego tenían una pregunta de 128 tokens y 64 tokens de salida. SGLang usó su radix cache. El servidor vLLM usó su prefix caching, que está encendido por defecto en 0.31.0.
 
 ```listing
-title: both caches hit
+title: ambas cachés aciertan
 source: capture/gpu/out-l4/server-h2h-prefix-vllm.log
 lang: text
-note: The vLLM pool at startup, and one stats line at 4,096 shared tokens.
+note: El pool de vLLM al arrancar, y una línea de stats con 4,096 tokens compartidos.
 ---
 INFO 10-17 23:37:11 [kv_cache_utils.py:2464] GPU KV cache size: 24,096 tokens, Maximum concurrency for 8,192 tokens per request: 2.94x
 INFO 10-18 00:43:16 [loggers.py:320] Engine 000: Avg prompt throughput: 231.0 tokens/s, Avg generation throughput: 93.6 tokens/s, Running: 8 reqs, Waiting: 0 reqs, GPU KV cache usage: 77.2%, Prefix cache hit rate: 87.2%
 ```
 
-The SGLang log shows the same thing in its own words. In one prefill batch at 4,096 shared tokens, 12,952 tokens came from the cache and 406 were new.
+El log de SGLang muestra lo mismo en sus propias palabras. En un batch de prefill con 4,096 tokens compartidos, 12,952 tokens vinieron de la caché y 406 eran nuevos.
 
-| Shared prompt tokens | Output tok/s, SGLang / vLLM | Median TTFT, SGLang / vLLM | P99 TTFT, SGLang / vLLM |
+| Tokens del prompt compartido | Salida tok/s, SGLang / vLLM | TTFT mediano, SGLang / vLLM | TTFT P99, SGLang / vLLM |
 |---|---|---|---|
 | 0 | 113.5 / 113.8 | 354 / 408 ms | 483 / 485 ms |
 | 256 | 110.9 / 111.5 | 470 / 488 ms | 856 / 616 ms |
@@ -163,64 +163,64 @@ The SGLang log shows the same thing in its own words. In one prefill batch at 4,
 ```figure
 id: fig-5-3d
 kind: chart
-title: Two prefix caches, one result
-claim: On the L4, both prefix caches kept the median TTFT under 500 ms at every shared length, and the cache-off run reached 14,706 ms.
-caption: Median TTFT against shared prompt length at 8 users, three seeds per point, on a log scale. Blue is SGLang with the radix cache, and amber is vLLM with prefix caching. Dashed rose is SGLang with the cache off, from the earlier run in section 3.3. From capture/gpu/summary/l4.json.
+title: Dos cachés de prefijos, un resultado
+claim: En la L4, ambas cachés de prefijos mantuvieron el TTFT mediano por debajo de 500 ms en cada longitud compartida, y el run sin caché alcanzó 14,706 ms.
+caption: TTFT mediano contra longitud del prompt compartido con 8 usuarios, tres seeds por punto, en escala logarítmica. El azul es SGLang con la radix cache, y el ámbar es vLLM con prefix caching. El rosa discontinuo es SGLang con la caché apagada, del run anterior en la sección 3.3. De capture/gpu/summary/l4.json.
 ```
 
-**We measured** a tie on throughput, within 2 percent at every shared length. The median TTFT of both engines stayed between 354 and 488 ms. At 0 and 256 shared tokens, SGLang gave the first token sooner, outside the seed spread: 354 against 408 ms and 470 against 488 ms. From 1,024 tokens up, the seed ranges overlapped.
+**Medimos** un empate en rendimiento, dentro del 2 por ciento en cada longitud compartida. El TTFT mediano de ambos motores se mantuvo entre 354 y 488 ms. A 0 y 256 tokens compartidos, SGLang dio el primer token antes, fuera de la dispersión de las seeds: 354 contra 408 ms y 470 contra 488 ms. Desde 1,024 tokens hacia arriba, los rangos de las seeds se solaparon.
 
-vLLM leaned ahead on the tail. Its P99 TTFT was lower from 256 shared tokens up, 1,303 against 1,887 ms at 1,024. SGLang had the shorter time per token at 4,096, 75.6 against 80.8 ms. The median SM clock of every run was 1,395 MHz or higher.
+vLLM se inclinó adelante en la cola. Su TTFT P99 fue más bajo desde 256 tokens compartidos hacia arriba, 1,303 contra 1,887 ms a 1,024. SGLang tuvo el tiempo por token más corto a 4,096, 75.6 contra 80.8 ms. El reloj SM mediano de cada run fue 1,395 MHz o más.
 
-The size of the result is in the third line. With the cache off, a separate SGLang run needed 14,706 ms for the median first token at 4,096 shared tokens. That card ran under our clock floor. Both cached runs stayed under 500 ms. The difference between the two caches was about 100 ms.
+El tamaño del resultado está en la tercera línea. Con la caché apagada, un run aparte de SGLang necesitó 14,706 ms para el primer token mediano a 4,096 tokens compartidos. Esa tarjeta corrió por debajo de nuestro piso de reloj. Ambos runs en caché se mantuvieron por debajo de 500 ms. La diferencia entre las dos cachés fue de unos 100 ms.
 
-We then ran the vLLM server with `--no-enable-prefix-caching`, with the same pool and the same sweep. Its log shows the cache off and every prompt token prefilled again.
+Luego corrimos el servidor vLLM con `--no-enable-prefix-caching`, con el mismo pool y el mismo barrido. Su log muestra la caché apagada y cada token del prompt hecho prefill de nuevo.
 
 ```listing
-title: vLLM with prefix caching off
+title: vLLM con prefix caching apagado
 source: capture/gpu/out-l4/server-h2h-prefix-vllm-no-cache.log
 lang: text
-note: The pool at startup, and one stats line at 4,096 shared tokens. The prompt throughput is high because nothing is reused.
+note: El pool al arrancar, y una línea de stats con 4,096 tokens compartidos. El rendimiento de prompt es alto porque nada se reusa.
 ---
 INFO 10-21 06:20:24 [kv_cache_utils.py:2464] GPU KV cache size: 24,096 tokens, Maximum concurrency for 8,192 tokens per request: 2.94x
 INFO 10-21 08:07:49 [loggers.py:320] Engine 000: Avg prompt throughput: 1607.0 tokens/s, Avg generation throughput: 6.4 tokens/s, Running: 8 reqs, Waiting: 0 reqs, GPU KV cache usage: 76.7%
 ```
 
-| Shared prompt tokens | Median TTFT, cache on / off, SGLang | Median TTFT, cache on / off, vLLM | Output tok/s, cache off, SGLang / vLLM |
+| Tokens del prompt compartido | TTFT mediano, caché encendida / apagada, SGLang | TTFT mediano, caché encendida / apagada, vLLM | Salida tok/s, caché apagada, SGLang / vLLM |
 |---|---|---|---|
 | 256 | 470 / 985 ms | 488 / 753 ms | 99.4 / 99.1 |
 | 1,024 | 466 / 2,202 ms | 396 / 1,213 ms | 70.2 / 70.9 |
 | 4,096 | 474 / 14,706 ms | 375 / 13,353 ms | 20.8 / 19.6 |
 
-**We measured** the same size of gain in both engines. At 4,096 shared tokens, the cache cut the median first token about 31 times on SGLang and 36 times on vLLM. It gave 4.2 times the output on SGLang and 4.4 times on vLLM. Without a cache, the two engines tied on throughput within 7 percent.
+**Medimos** el mismo tamaño de ganancia en ambos motores. A 4,096 tokens compartidos, la caché recortó el primer token mediano unas 31 veces en SGLang y 36 veces en vLLM. Dio 4.2 veces la salida en SGLang y 4.4 veces en vLLM. Sin caché, los dos motores empataron en rendimiento dentro del 7 por ciento.
 
-Without a cache, the vLLM server gave the first token sooner at 256 to 2,048 shared tokens. Its SGLang counterpart ran on another day. The vLLM run with the cache off was on 2026-10-21, four days after the vLLM run with the cache on. The runs at 4,096 shared tokens stayed under our clock floor after three tries, at 930 and 675 MHz. Read that row for its size, not its exact value.
+Sin caché, el servidor vLLM dio el primer token antes con 256 a 2,048 tokens compartidos. Su equivalente de SGLang corrió en otro día. El run de vLLM con la caché apagada fue el 2026-10-21, cuatro días después del run de vLLM con la caché encendida. Los runs a 4,096 tokens compartidos se quedaron por debajo de nuestro piso de reloj después de tres intentos, a 930 y 675 MHz. Lee esa fila por su tamaño, no por su valor exacto.
 
 ### The same pair at a fixed arrival rate
 
 A closed loop sends a new request only when one comes back, so the engine sets the pace. Production traffic does not wait for the engine. We ran the rate sweep of [section 5.1](#s-sglang-benchmark-serving) on the same pair, with the same pools and the same rules for heat and clock. Requests arrived at a Poisson rate from 0.5 to 16 per second, with 512 input and 128 output tokens. Each run sent at least 32 prompts, or 30 seconds of arrivals.
 
 ```listing
-title: the same admission choice under a fixed rate
+title: la misma elección de admisión bajo una rate fija
 source: capture/gpu/out-l4/server-h2h-rate-sglang.log
 lang: text
-note: The SGLang pool at startup, and one decode line with requests waiting.
+note: El pool de SGLang al arrancar, y una línea de decode con peticiones esperando.
 ---
 [2026-10-18 00:43:57] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 24094, K size: 1.65 GB, V size: 1.65 GB
 [2026-10-18 03:13:55] Decode batch, #running-req: 37, #token: 22424, token usage: 0.93, cuda graph: True, gen throughput (token/s): 370.33, #queue-req: 71
 ```
 
 ```listing
-title: vLLM admits more at the same rate
+title: vLLM admite más con la misma rate
 source: capture/gpu/out-l4/server-h2h-rate-vllm.log
 lang: text
-note: The vLLM pool at startup, and one stats line with requests waiting.
+note: El pool de vLLM al arrancar, y una línea de stats con peticiones esperando.
 ---
 INFO 10-18 03:15:35 [kv_cache_utils.py:2464] GPU KV cache size: 24,096 tokens, Maximum concurrency for 8,192 tokens per request: 2.94x
 INFO 10-18 06:10:22 [loggers.py:320] Engine 000: Avg prompt throughput: 1326.7 tokens/s, Avg generation throughput: 158.4 tokens/s, Running: 43 reqs, Waiting: 30 reqs, GPU KV cache usage: 99.7%, Prefix cache hit rate: 0.6%
 ```
 
-| Requests per second | Output tok/s, SGLang / vLLM | Median TTFT, SGLang / vLLM | Median TPOT, SGLang / vLLM | P99 TPOT, SGLang / vLLM | Median SM clock, SGLang / vLLM |
+| Peticiones por segundo | Salida tok/s, SGLang / vLLM | TTFT mediano, SGLang / vLLM | TPOT mediano, SGLang / vLLM | TPOT P99, SGLang / vLLM | Reloj SM mediano, SGLang / vLLM |
 |---|---|---|---|---|---|
 | 0.5 | 70.6 / 70.6 | 284 / 317 ms | 74.7 / 72.7 ms | 81 / 78 ms | 1,485 / 1,485 MHz |
 | 1 | 123.3 / 123.6 | 166 / 180 ms | 74.0 / 68.2 ms | 76 / 69 ms | 1,500 / 1,485 MHz |
@@ -232,9 +232,9 @@ INFO 10-18 06:10:22 [loggers.py:320] Engine 000: Avg prompt throughput: 1326.7 t
 ```figure
 id: fig-5-3e
 kind: chart
-title: The same choice at a fixed arrival rate
-claim: At 4 requests per second on the L4, vLLM gave 11 percent more output and SGLang kept the P99 time per token 32 percent lower.
-caption: Solid lines are median TTFT and dashed lines are P99 time per output token, three seeds per point, on a log scale. Blue is SGLang and amber is vLLM. From capture/gpu/summary/l4.json.
+title: La misma elección con una rate de llegada fija
+claim: A 4 peticiones por segundo en la L4, vLLM dio 11 por ciento más salida y SGLang mantuvo el tiempo por token P99 32 por ciento más bajo.
+caption: Las líneas sólidas son TTFT mediano y las discontinuas son tiempo por token de salida P99, tres seeds por punto, en escala logarítmica. El azul es SGLang y el ámbar es vLLM. De capture/gpu/summary/l4.json.
 ```
 
 **We measured** a tie up to 2 requests per second. Both engines kept up with the arrivals, so throughput was within 1 percent. SGLang gave the first token sooner at 0.5 and 1 per second, outside the seed spread. The medians were 284 against 317 ms and 166 against 180 ms. vLLM had the shorter time per token. It was 68 against 74 ms at 1 per second, outside the spread, and 89 against 100 ms at 2.
@@ -249,23 +249,23 @@ The clock does not explain the gap at 4. The vLLM runs had the lower median cloc
 
 ### The same pair on waves
 
-The last workload is the one from [section 5.1](#s-sglang-benchmark-serving) that makes requests arrive in waves. Each run sent 64 prompts of 512 tokens with 128 tokens of output, at a cap of 16 users. Only `--random-range-ratio` changed. At 1.0 every prompt has the same length, so requests finish together and their replacements arrive together. At 0.5 and 0.0 the lengths are mixed, so requests arrive one by one.
+La última carga de trabajo es la de [la sección 5.1](#s-sglang-benchmark-serving) que hace que las peticiones lleguen en olas. Cada run envió 64 prompts de 512 tokens con 128 tokens de salida, con un tope de 16 usuarios. Solo cambió `--random-range-ratio`. En 1.0 cada prompt tiene la misma longitud, así que las peticiones terminan juntas y sus reemplazos llegan juntos. En 0.5 y 0.0 las longitudes están mixtas, así que las peticiones llegan una por una.
 
 ```listing
-title: vLLM in the middle of a wave
+title: vLLM en medio de una ola
 source: capture/gpu/out-l4/server-h2h-waves-vllm.log
 lang: text
-note: The vLLM pool at startup, and one stats line with 16 requests running.
+note: El pool de vLLM al arrancar, y una línea de stats con 16 peticiones corriendo.
 ---
 INFO 10-18 18:38:07 [kv_cache_utils.py:2464] GPU KV cache size: 24,096 tokens, Maximum concurrency for 8,192 tokens per request: 2.94x
 INFO 10-18 19:14:22 [loggers.py:320] Engine 000: Avg prompt throughput: 960.0 tokens/s, Avg generation throughput: 187.3 tokens/s, Running: 16 reqs, Waiting: 0 reqs, GPU KV cache usage: 22.6%, Prefix cache hit rate: 8.5%
 ```
 
-| Length ratio | Output tok/s, SGLang / vLLM | Median TTFT, SGLang / vLLM | Median TPOT, SGLang / vLLM | P99 ITL, SGLang / vLLM |
+| Ratio de longitud | Salida tok/s, SGLang / vLLM | TTFT mediano, SGLang / vLLM | TPOT mediano, SGLang / vLLM | P99 ITL, SGLang / vLLM |
 |---|---|---|---|---|
-| 1.0, fixed lengths | 182.3 / 181.7 | 1,775 / 1,499 ms | 74.7 / 76.8 ms | 81 / 502 ms |
-| 0.5, mixed | 159.6 / 169.6 | 325 / 353 ms | 87.8 / 81.4 ms | 363 / 191 ms |
-| 0.0, mixed | 158.2 / 174.4 | 283 / 284 ms | 86.7 / 75.0 ms | 302 / 202 ms |
+| 1.0, longitudes fijas | 182.3 / 181.7 | 1,775 / 1,499 ms | 74.7 / 76.8 ms | 81 / 502 ms |
+| 0.5, mixtas | 159.6 / 169.6 | 325 / 353 ms | 87.8 / 81.4 ms | 363 / 191 ms |
+| 0.0, mixtas | 158.2 / 174.4 | 283 / 284 ms | 86.7 / 75.0 ms | 302 / 202 ms |
 
 **We measured** a different winner for each traffic shape. With fixed lengths, the two engines tied on throughput. They made the same trade as at a full pool. The vLLM server gave the first token sooner, 1,499 against 1,775 ms, outside the seed spread. SGLang kept the stream smooth, with a P99 ITL of 81 against 502 ms.
 
@@ -273,13 +273,13 @@ With mixed lengths, vLLM led. At a ratio of 0.5 it gave 169.6 against 159.6 tok/
 
 Our reading: when new prompts arrive one by one, each prefill shares a step with the running decodes. The vLLM server split that work so that the stream stalled less.
 
-To test that reading, we ran SGLang again with `--enable-mixed-chunk` on 2026-10-21, with the same sweep and the same pool. This flag puts the running decodes into the prefill batch, so a new prompt does not stop the stream. The log shows one prefill of 514 tokens with 15 requests running in the same batch.
+Para probar esa lectura, corrimos SGLang de nuevo con `--enable-mixed-chunk` el 2026-10-21, con el mismo barrido y el mismo pool. Este flag pone los decodes en marcha dentro del batch de prefill, así que un prompt nuevo no detiene el stream. El log muestra un prefill de 514 tokens con 15 peticiones corriendo en el mismo batch.
 
 ```listing
-title: SGLang with the mixed chunk in the middle of a wave
+title: SGLang con el mixed chunk en medio de una ola
 source: capture/gpu/out-l4/server-waves-mixed-chunk.log
 lang: text
-note: The pool at startup, one decode step with 16 users, and one prefill that ran together with 15 decodes.
+note: El pool al arrancar, un paso de decode con 16 usuarios, y un prefill que corrió junto con 15 decodes.
 ---
 [2026-10-21 08:34:19] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 24094, K size: 1.65 GB, V size: 1.65 GB
 [2026-10-21 08:39:51] Decode batch, #running-req: 16, #token: 8889, token usage: 0.37, cuda graph: True, gen throughput (token/s): 231.46, #queue-req: 0
@@ -296,46 +296,46 @@ note: The pool at startup, one decode step with 16 users, and one prefill that r
 
 The flag had a cost with fixed lengths. The median P99 ITL rose from 81 to 203 ms, and the three seeds spread from 83 to 349 ms. When a whole wave arrives together, the prefills now share steps with the decodes, so the stream loses the clean gaps that it had before. The vLLM server stayed worse there, at 502 ms.
 
-The GB10 with Qwen3-30B-A3B, against a default run on the same day, moved in the same direction, but every change was inside the seed spread. With mixed lengths, the median P99 ITL went from 198 to 164 ms at 0.5 and from 214 to 202 ms at 0.0. With fixed lengths, it went from 159 to 210 ms. The flag also raised the median TTFT at 0.0 from 324 to 442 ms, outside the spread. Read the GB10 as a weak second sign, not a second proof.
+El GB10 con Qwen3-30B-A3B, contra un run por defecto del mismo día, se movió en la misma dirección, pero cada cambio estuvo dentro de la dispersión de las seeds. Con longitudes mixtas, el P99 ITL mediano fue de 198 a 164 ms con 0.5 y de 214 a 202 ms con 0.0. Con longitudes fijas, fue de 159 a 210 ms. El flag también subió el TTFT mediano con 0.0 de 324 a 442 ms, fuera de la dispersión. Lee el GB10 como una segunda señal débil, no como una segunda prueba.
 
-One caveat applies. The SGLang default run on the L4 was from 2026-10-18, three days before the mixed-chunk run. The median clocks were 1,425 to 1,508 MHz with the flag and 1,440 to 1,485 MHz without it. The clock does not explain the gap.
+Aplica una advertencia. El run por defecto de SGLang en la L4 era del 2026-10-18, tres días antes del run con mixed chunk. Los relojes medianos fueron de 1,425 a 1,508 MHz con el flag y de 1,440 a 1,485 MHz sin él. El reloj no explica la brecha.
 
-This is one model, one GPU, and four workloads. It agrees with the field reports on the main point. On a dense model with unique prompts, the engines were within 3 percent on throughput in the closed loop up to 32 users. Under load they were up to 11 percent apart. 
+Este es un modelo, una GPU, y cuatro cargas de trabajo. Concuerda con los reportes de campo en el punto principal. En un modelo denso con prompts únicos, los motores estuvieron dentro del 3 por ciento en rendimiento en el lazo cerrado hasta 32 usuarios. Bajo carga estuvieron hasta 11 por ciento separados. 
 
-The sweep adds the part that a throughput chart hides. When the pool is full, you choose between a fast first token and a smooth stream, and the two engines chose differently by default. With mixed prompt lengths, vLLM was ahead by default on throughput and stream smoothness. SGLang still gave the first token at the same time or sooner. One SGLang flag, `--enable-mixed-chunk`, removed that lead.
+El barrido agrega la parte que una gráfica de rendimiento esconde. Cuando el pool está lleno, eliges entre un primer token rápido y un stream suave, y los dos motores eligieron distinto por defecto. Con longitudes de prompt mixtas, vLLM iba adelante por defecto en rendimiento y suavidad del stream. SGLang aun dio el primer token al mismo tiempo o antes. Un flag de SGLang, `--enable-mixed-chunk`, eliminó esa ventaja.
 
-To see why one GPU number differs from another, run the [Inside an LLM Serving GPU](https://aiengineeringfromscratch.com/inside-an-llm-serving-gpu) machine. It reads its pool sizes, step times and throughputs from the same summaries as this section, for the L4 and the GB10. It says when a setting was not measured.
+Para ver por qué un número de GPU difiere de otro, corre la máquina [Inside an LLM Serving GPU](https://aiengineeringfromscratch.com/inside-an-llm-serving-gpu). Lee sus tamaños de pool, tiempos de paso, y rendimientos de los mismos resúmenes que esta sección, para la L4 y el GB10. Dice cuándo un ajuste no se midió.
 
-## Our position
+## Nuestra posición
 
-On our L4 with Qwen3-8B and unique prompts, the choice of engine was mostly not a throughput decision. It was a latency decision, and the shape of the traffic picked the winner. When requests arrived together, at a full pool or in waves, SGLang protected the stream and vLLM the first token. When prompts of mixed lengths arrive one by one, vLLM led by default on throughput and stream smoothness. With the mixed chunk on, SGLang tied it.
+En nuestra L4 con Qwen3-8B y prompts únicos, la elección de motor fue mayormente no una decisión de rendimiento. Fue una decisión de latencia, y la forma del tráfico eligió al ganador. Cuando las peticiones llegaron juntas, con un pool lleno o en olas, SGLang protegió el stream y vLLM el primer token. Cuando llegan prompts de longitudes mixtas una por una, vLLM iba adelante por defecto en rendimiento y suavidad del stream. Con el mixed chunk encendido, SGLang empató.
 
-At 4 requests per second, past the full pool, vLLM also gave 11 percent more output on our L4. At 8 per second the seed ranges overlapped. Decide on model support, startup time, and the hardware you have, then measure your own length mix.
+A 4 peticiones por segundo, más allá del pool lleno, vLLM también dio 11 por ciento más salida en nuestra L4. A 8 por segundo los rangos de las seeds se solaparon. Decide por soporte de modelos, tiempo de arranque, y el hardware que tienes, luego mide tu propia mezcla de longitudes.
 
-For repeated prefixes, check that the prefix cache is on, then measure. On our L4, with prefixes that fit the pool, the two caches tied under 500 ms. With the cache off, SGLang took 14,706 ms and vLLM 13,353 ms. The cache is the result, not the engine. For DeepSeek-class MoE models on many GPUs, start from SGLang, because that is where the field runs them.
+Para prefijos repetidos, comprueba que la caché de prefijos esté encendida, luego mide. En nuestra L4, con prefijos que caben en el pool, las dos cachés empataron por debajo de 500 ms. Con la caché apagada, SGLang tomó 14,706 ms y vLLM 13,353 ms. La caché es el resultado, no el motor. Para modelos MoE clase DeepSeek en muchas GPUs, empieza por SGLang, porque ahí es donde los hacen correr en el campo.
 
-Above all, do not import a result. Run the sweep from [section 5.1](#s-sglang-benchmark-serving) on your own workload. A published number tells you which mechanism to test, and nothing more.
+Sobre todo, no importes un resultado. Corre el barrido de [la sección 5.1](#s-sglang-benchmark-serving) en tu propia carga de trabajo. Un número publicado te dice qué mecanismo probar, y nada más.
 
-## The incidents
+## Los incidentes
 
-**A memory result that was a flag error.** In [vLLM discussion #17221](https://github.com/vllm-project/vllm/discussions/17221), a user first saw SGLang use 7 GB against vLLM's 21 GB on one A10 {{field vLLM-discussion 2025-04}}. Then the user found that the flag that matches vLLM's `--max-model-len` is `--context-length`, not `--max-total-tokens`. With the right flag, memory use was about the same.
+**Un resultado de memoria que fue un error de flag.** En [la discusión #17221 de vLLM](https://github.com/vllm-project/vllm/discussions/17221), un usuario vio primero que SGLang usaba 7 GB contra los 21 GB de vLLM en una A10 {{field vLLM-discussion 2025-04}}. Luego el usuario encontró que el flag que casa con `--max-model-len` de vLLM es `--context-length`, no `--max-total-tokens`. Con el flag correcto, el uso de memoria fue casi el mismo.
 
-**Advice that no longer parses.** Field reports from 2026 advise raising the decode graph limit with `--cuda-graph-max-bs`. At v0.5.22 that flag is split into `--cuda-graph-max-bs-decode` and `--cuda-graph-max-bs-prefill`. **The code** rejects the old spelling. The argument parser of `sglang serve` stops with `ambiguous option: --cuda-graph-max-bs could match --cuda-graph-max-bs-decode, --cuda-graph-max-bs-prefill`. A tuning recipe is tied to its version as tightly as a benchmark is.
+**Un consejo que ya no se parsea.** Reportes de campo de 2026 aconsejan subir el límite del graph de decode con `--cuda-graph-max-bs`. En v0.5.22 ese flag se divide en `--cuda-graph-max-bs-decode` y `--cuda-graph-max-bs-prefill`. **El código** rechaza la ortografía vieja. El parser de argumentos de `sglang serve` se detiene con `ambiguous option: --cuda-graph-max-bs could match --cuda-graph-max-bs-decode, --cuda-graph-max-bs-prefill`. Una receta de tuning está ligada a su versión tan estrechamente como un benchmark.
 
-**The recycled number.** The 29 percent pair from the start of this section was criticized by DeepInfra on 2026-08-04 for its version gap {{field DeepInfra 2026-08}}. The author answered on 2026-10-14 that the result does not carry over to long context {{field AIMultiple 2026-10}}. The SGLang team made a larger claim in 2024: up to 3.1 times the throughput on Llama-70B {{team 2024-07}}. No independent report found in this research reproduced a gap of that size on a dense model with unique prompts.
+**El número reciclado.** El par del 29 por ciento del inicio de esta sección fue criticado por DeepInfra el 2026-08-04 por su brecha de versiones {{field DeepInfra 2026-08}}. El autor respondió el 2026-10-14 a que el resultado no transfiere a contexto largo {{field AIMultiple 2026-10}}. El equipo de SGLang hizo una afirmación más grande en 2024: hasta 3.1 veces el rendimiento en Llama-70B {{team 2024-07}}. Ningún reporte independiente encontrado en esta investigación reprodujo una brecha de ese tamaño en un modelo denso con prompts únicos.
 
 ```takeaways
-- Compare engines at matched KV pools and matched GPU clocks, or not at all.
-- Read P99 ITL next to TTFT, because a full pool trades one for the other.
-- Find the SGLang version and date before you read any number.
-- Match the workload shape to yours, including the share of repeated prefix.
-- Check that prefix caching is on in both engines before you compare them on repeated prompts.
-- Test a fixed arrival rate too, because a closed loop never falls behind.
-- Check that both engines ran with matched memory budgets and context flags.
-- Compare the test concurrency with the decode graph limit for that GPU.
-- Turn on --enable-mixed-chunk in SGLang before you compare it on mixed prompt lengths, and test fixed lengths too.
-- Label each source as independent, GPU cloud, vendor, competitor, or SGLang team.
-- Use `--cuda-graph-max-bs-decode` at v0.5.22, because the old flag is ambiguous.
+- Compara motores con pools KV igualados y relojes de GPU igualados, o nada.
+- Lee el P99 ITL junto al TTFT, porque un pool lleno cambia uno por el otro.
+- Encuentra la versión y la fecha de SGLang antes de leer cualquier número.
+- Casa la forma de la carga de trabajo con la tuya, incluida la parte de prefijo repetido.
+- Comprueba que el prefix caching esté encendido en ambos motores antes de compararlos con prompts repetidos.
+- Prueba también una rate de llegada fija, porque un lazo cerrado nunca se queda atrás.
+- Comprueba que ambos motores corrieron con presupuestos de memoria y flags de contexto igualados.
+- Compara la concurrencia de la prueba con el límite del graph de decode para esa GPU.
+- Enciende --enable-mixed-chunk en SGLang antes de compararlo con longitudes de prompt mixtas, y prueba también longitudes fijas.
+- Etiqueta cada fuente como independiente, nube de GPU, proveedor, competidor, o equipo de SGLang.
+- Usa `--cuda-graph-max-bs-decode` en v0.5.22, porque el flag viejo es ambiguo.
 ```
 
 Sources: python/sglang/srt/arg_groups/memory_hook.py (GPU memory tiers), python/sglang/srt/arg_groups/fields/exec_.py (cuda_graph_max_bs_decode), python/sglang/srt/arg_groups/fields/schedule.py, all at v0.5.22 (baa9befa); the field reports linked in the text, fetched 2026-10-16; aimultiple.com/inference-engines; deepinfra.com/blog/vllm-vs-sglang; lmsys.org/blog/2024-07-25-sglang-llama3; inferencex.semianalysis.com/blog/mi355x-deepseek-v4-pro-sglang-110x-in-26-days. capture/gpu/out-l4/server-h2h-sglang.log, capture/gpu/out-l4/server-h2h-vllm.log, capture/gpu/out-l4/server-h2h-prefix-sglang.log, capture/gpu/out-l4/server-h2h-prefix-vllm.log, capture/gpu/out-l4/server-h2h-rate-sglang.log, capture/gpu/out-l4/server-h2h-rate-vllm.log, capture/gpu/out-l4/server-h2h-waves-vllm.log, capture/gpu/summary/l4.json, capture/gpu/sweep.py (vllm and sglang-h2h configs), capture/gpu/incidents/l4-vllm-flashinfer-jit.txt; capture/gpu/out-l4/server-h2h-prefix-vllm-no-cache.log, capture/gpu/summary/l4.json (prefix.vllm-no-prefix-cache); capture/gpu/out-l4/server-waves-mixed-chunk.log, capture/gpu/summary/l4.json (waves.mixed-chunk), capture/gpu/summary/gb10.json (waves.mixed-chunk, waves.graphs-on-b).

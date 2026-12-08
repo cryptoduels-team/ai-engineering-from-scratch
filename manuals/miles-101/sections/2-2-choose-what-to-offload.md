@@ -1,63 +1,63 @@
-# Choose what to offload between phases
+# Elige qué se hace offload entre fases
 
-> On one GPU the trainer and the engine take turns, and the offload settings decide what each side gives back.
+> En una GPU, el entrenador y el motor se turnan, y las configuraciones de offload deciden qué devuelve cada lado.
 
-When you finish this section, you can decide which memory each side gives back while the other side runs. You can also check an offload change without the heat pauses fooling you.
+Al terminar esta sección puedes decidir qué memoria devuelve cada lado mientras corre el otro. También puedes verificar un cambio de offload sin que las pausas de calor te engañen.
 
-**Our result:** keeping the engine loaded saved 0.6 to 1.8 s of a rollout of about a minute. An earlier pair showed 12 percent, but shorter answers caused that gap.
+**Nuestro resultado:** mantener el motor cargado ahorró 0.6 a 1.8 s en un rollout de alrededor de un minuto. Un par anterior mostró 12 por ciento, pero respuestas más cortas causaron esa brecha.
 
-## Know the two switches
+## Conoce los dos interruptores
 
-`--colocate` turns on offload for both sides. Two flags turn each side off:
+`--colocate` activa el offload en los dos lados. Dos flags desactivan cada lado:
 
-- `--no-offload-rollout` keeps the engine weights and its KV cache on the GPU while the trainer works. The engine starts without its memory saver.
-- `--no-offload-train` keeps the trainer weights and its optimizer state on the GPU while the engine works.
+- `--no-offload-rollout` mantiene los pesos del motor y su caché KV en la GPU mientras trabaja el entrenador. El motor inicia sin su ahorrador de memoria.
+- `--no-offload-train` mantiene los pesos del entrenador y su estado del optimizer en la GPU mientras trabaja el motor.
 
-`--offload-rollout-level kv_cache` gives back the KV cache and the CUDA graph memory, and keeps the engine weights.
+`--offload-rollout-level kv_cache` devuelve la caché KV y la memoria de los CUDA graphs, y conserva los pesos del motor.
 
-Add a switch to the run of [section 1.1](#s-run-grpo-on-one-gpu) with `MILES_EXTRA_ARGS`:
+Agrega un interruptor al run de [la sección 1.1](#s-run-grpo-on-one-gpu) con `MILES_EXTRA_ARGS`:
 
 ```bash
 -e MILES_EXTRA_ARGS="--no-offload-rollout --sglang-mem-fraction-static 0.25"
 ```
 
-The trainer side has its own timers. `perf/sleep_time` is the time the trainer takes to move its state to host memory after training, and Miles logs it with the next step. `perf/wake_up_time` is the time it takes to move the state back before the log probabilities. The engine release before training has no timer. The engine resume after the weight update is in `perf/finalize_and_resume_engines_time`.
+El lado del entrenador tiene sus propios timers. `perf/sleep_time` es el tiempo que tarda el entrenador en mover su estado a la memoria del host después de entrenar, y Miles lo registra con el siguiente paso. `perf/wake_up_time` es el tiempo que tarda en mover el estado de vuelta antes de las log probabilidades. La liberación del motor antes del entrenamiento no tiene timer. La reanudación del motor después de la actualización de pesos está en `perf/finalize_and_resume_engines_time`.
 
-## Compare one change at a time, on the same steps
+## Compara un cambio a la vez, sobre los mismos pasos
 
-We ran a same-day pair: seed 1, 12 steps, the engine memory fraction at 0.25 in both runs. The only difference was `--no-offload-rollout`.
+Ejecutamos un par del mismo día: semilla 1, 12 pasos, con la fracción de memoria del motor en 0.25 en ambos runs. La única diferencia fue `--no-offload-rollout`.
 
 | Setting | Clean rollout steps | Clean rollout median | Trainer offload, all steps | Trainer onload, all steps | Weight update, all steps |
 |---|---|---|---|---|---|
 | default offload | 4 of 12 | 60.7 s | 0.73 s | 0.76 s | 0.62 s |
 | engine kept loaded | 3 of 12 | 56.7 s | 0.75 s | 0.82 s | 0.64 s |
 
-The table counts clean steps, as [the front matter](#s-front-how-we-tested-it) defines them.
+La tabla cuenta pasos limpios, como los define [cómo lo probamos](#s-front-how-we-tested-it).
 
-The two medians cover different steps, and the rollout time follows the answer length. Early steps write answers of about 800 tokens and later steps about 690. So compare the steps that were clean in both runs:
+Las dos medianas cubren pasos distintos, y el tiempo de rollout sigue la longitud de respuesta. Los pasos tempranos escriben respuestas de unos 800 tokens y los posteriores, de unos 690. Así que compara los pasos que fueron limpios en ambos runs:
 
 ```figure
 id: fig-2-2
 kind: chart
-title: Keeping the engine loaded saves one or two seconds
-claim: On the steps that were clean in both runs, the engine kept loaded saved 0.6 to 1.8 s of each rollout.
-caption: Each pair of bars is one step of the same-day pair, with nearly the same answer length in both runs.
+title: Mantener el motor cargado ahorra uno o dos segundos
+claim: En los pasos limpios de ambos runs, mantener el motor cargado ahorró 0.6 a 1.8 s por rollout.
+caption: Cada par de barras es un paso del par del mismo día, con longitud de respuesta casi igual en los dos runs.
 ```
 
-**We measured** a small gain on steps 0, 1, and 8: 69.4 against 68.0 s, 58.5 against 56.7 s, and 55.8 against 55.2 s. The gain is 1 to 3 percent. No training phase escaped a pause in either run, so the training phase has no clean comparison. Its medians over all 12 steps were 240.3 and 239.1 s, with the pauses inside them.
+**Medimos** una ganancia pequeña en los pasos 0, 1 y 8: 69.4 contra 68.0 s, 58.5 contra 56.7 s y 55.8 contra 55.2 s. La ganancia es de 1 a 3 por ciento. Ninguna fase de entrenamiento escapó una pausa en ninguno de los dos runs, así que la fase de entrenamiento no tiene comparación limpia. Sus medianas sobre los 12 pasos fueron 240.3 y 239.1 s, con las pausas incluidas.
 
-Our first pair of runs showed a larger gain, 52.0 s against 59.1 s. That pair also changed the memory fraction, and its clean steps were different steps. [The lab notes](#s-ref-lab-notes-results-from-one-run) explain why it does not hold.
+Nuestro primer par de runs mostró una ganancia mayor, 52.0 s contra 59.1 s. Ese par también cambió la fracción de memoria, y sus pasos limpios fueron pasos distintos. [Las notas de laboratorio](#s-ref-lab-notes-results-from-one-run) explican por qué no se sostiene.
 
-One seed is not enough to rank the two settings. A gain of one or two seconds is inside the step-to-step noise of our GB10 under heat pauses.
+Una sola semilla no basta para clasificar las dos configuraciones. Una ganancia de uno o dos segundos cabe dentro del ruido entre pasos de nuestro GB10 bajo pausas de calor.
 
 ## Decide
 
-Keep the default offload settings. Turn the engine offload off only when you have memory to spare. With the fraction at 0.25, the engine keeps about a quarter of the GPU memory while the trainer runs. On a GB10, the trainer needs that same memory. [Section 2.1](#s-pick-a-model-size) shows how little room a 4B model leaves.
+Conserva las configuraciones de offload por defecto. Apaga el offload del motor solo si tienes memoria de sobra. Con la fracción en 0.25, el motor conserva cerca de un cuarto de la memoria de la GPU mientras el entrenador corre. En un GB10, el entrenador necesita esa misma memoria. [La sección 2.1](#s-pick-a-model-size) muestra qué poco espacio deja un modelo 4B.
 
 ```takeaways
-- Keep the default offload settings until you have measured a reason to change them.
-- Compare offload settings on the same step numbers, because the rollout time follows the answer length.
-- Keep the memory fraction the same when you test an offload flag.
+- Conserva las configuraciones de offload por defecto hasta medir una razón para cambiarlas.
+- Compara configuraciones de offload sobre los mismos números de paso, porque el tiempo de rollout sigue la longitud de respuesta.
+- Mantén la fracción de memoria igual al probar una flag de offload.
 ```
 
 Sources: capture/gpu/summary/miles-gb10-lab.json (runs.e3e-base-frac025, runs.e3f-no-offload-rollout-frac025, runs.e6a-base, runs.e3c-no-offload-rollout, runs.e3b-offload-kv, runs.e3d-no-offload-train); capture/gpu/summarize_miles.py; Miles torch_native actor sleep and wake_up at main 08752a12.

@@ -1,83 +1,83 @@
-# Count the memory before you pick a GPU
+# Cuenta la memoria antes de elegir una GPU
 
-> The KV cache, not the weights, decides how many users fit, and you can count it from four numbers in the model config.
+> La caché KV, no los pesos, decide cuántos usuarios caben, y puedes contarla desde cuatro números de la config del modelo.
 
-You chose a GPU and the server holds fewer users than you planned. When you finish this section, you can predict the KV pool and the number of users for a model and a context length.
+Elegiste una GPU y el servidor aguanta menos usuarios de los que planeabas. Al terminar esta sección puedes calcular el pool KV y cuántos usuarios caben para un modelo y una longitud de contexto dados.
 
-**Our result:** on our L4 with Qwen3-8B, the 24,096-token pool fit 37 users with 640 tokens each, although the startup line printed 2.94.
+**Nuestro resultado:** en nuestra L4 con Qwen3-8B, el pool de 24,096 tokens cupo 37 usuarios con 640 tokens cada uno, aunque la línea de arranque imprimió 2.94.
 
-## Count the bytes for one token
+## Cuenta los bytes de un token
 
-Every token in a running request keeps its keys and values in GPU memory until the request ends. Four numbers in the model config give the size:
+Cada token de una petición activa guarda sus claves y sus valores en memoria de GPU hasta que la petición termina. Cuatro números de la config del modelo dan el tamaño:
 
 ```text
 KV bytes per token = layers x KV heads x head size x 2 x bytes per value
 ```
 
-The factor 2 counts the key and the value. Read the first three numbers from `config.json` as `num_hidden_layers`, `num_key_value_heads`, and `head_dim`. In BF16, a value takes 2 bytes. With an FP8 KV cache, it takes 1 byte.
+El factor 2 cuenta la clave y el valor. Lee los tres primeros números de `config.json` como `num_hidden_layers`, `num_key_value_heads`, y `head_dim`. En BF16, un valor toma 2 bytes. Con una caché KV FP8, toma 1 byte.
 
-| Model | Layers | KV heads | Head size | KV per token in BF16 |
+| Modelo | Capas | KV heads | Tamaño de head | KV por token en BF16 |
 |---|---|---|---|---|
 | `Qwen/Qwen3-8B` | 36 | 8 | 128 | 144 KiB |
 | `Qwen/Qwen3-30B-A3B-Instruct-2507` | 48 | 4 | 128 | 96 KiB |
 
-The mixture-of-experts model has almost four times the weights of the dense model, but it keeps fewer bytes for each token. The KV heads decide this number, not the parameter count.
+El modelo mixture-of-experts tiene casi cuatro veces los pesos del modelo denso, pero guarda menos bytes por cada token. Los KV heads deciden este número, no el número de parámetros.
 
 ```figure
 id: fig-2-1
 kind: structure
-title: the bytes for one token
-claim: Qwen3-8B holds 144 KiB of KV cache for every token, and Qwen3-30B-A3B holds 96 KiB, because it has fewer KV heads.
-caption: Multiply the five numbers in each row. The last factor is two bytes for BF16. From the model configs on the Hugging Face Hub.
+title: los bytes de un token
+claim: Qwen3-8B guarda 144 KiB de caché KV por cada token, y Qwen3-30B-A3B guarda 96 KiB, porque tiene menos KV heads.
+caption: Multiplica los cinco números de cada fila. El último factor son dos bytes en BF16. De las configs de modelo del Hugging Face Hub.
 ```
 
-## Turn bytes into users
+## Convierte bytes en usuarios
 
-vLLM gives the KV cache what is left after the weights and the startup profile. Divide that memory by the bytes per token to get the pool in tokens. Then divide the pool by the context that one user holds:
+vLLM entrega a la caché KV lo que sobra después de los pesos y del profile de arranque. Divide esa memoria entre los bytes por token para obtener el pool en tokens. Luego divide el pool entre el contexto que ocupa cada usuario:
 
 ```text
 users that fit = KV pool in tokens / (prompt tokens + output tokens per user)
 ```
 
-A request that needs more blocks than are free waits in the queue. If a running request needs a new block and none is free, vLLM stops it and computes it again later.
+Una petición que necesita más bloques de los libres espera en la cola. Si una petición activa necesita un bloque nuevo y no hay ninguno libre, vLLM la detiene y la vuelve a calcular más tarde.
 
-## Check the count against the startup log
+## Contrasta el conteo con el log de arranque
 
-Read two lines after every start. On our DGX Spark, with `Qwen/Qwen3-30B-A3B-Instruct-2507` and `--gpu-memory-utilization 0.75`, the log said:
+Lee dos líneas tras cada arranque. En nuestro DGX Spark, con `Qwen/Qwen3-30B-A3B-Instruct-2507` y `--gpu-memory-utilization 0.75`, el log decía:
 
 ```listing
-title: the memory lines from a GB10 start
+title: las líneas de memoria de un arranque en GB10
 source: capture/gpu/out-gb10/server-load-vllm.log
 lang: text
-note: The weights took 56.93 GiB, and 31.32 GiB was left for the KV cache.
+note: Los pesos tomaron 56.93 GiB, y quedaron 31.32 GiB para la caché KV.
 ---
 (EngineCore pid=143) INFO 10-21 10:58:45 [model_runner.py:407] Model loading took 56.93 GiB memory and 330.542793 seconds
 (EngineCore pid=143) INFO 10-21 10:59:46 [gpu_worker.py:692] Available KV cache memory: 31.32 GiB
 ```
 
-At 96 KiB per token, 31.32 GiB holds about 342,000 tokens.
+A 96 KiB por token, 31.32 GiB contienen unos 342,000 tokens.
 
-**Fixed pool:** in our sweeps, we set the pool size by hand with `--num-gpu-blocks-override`, which sets the number of 16-token blocks. We gave vLLM the same pool as the SGLang server on the same machine, so that the two engines had the same room. On the DGX Spark the pool was 234,960 tokens, and on the L4 it was 24,096 tokens. Your server sizes the pool from free memory, so it uses the full number.
+**Pool fijo:** en nuestras barridas fijamos el tamaño del pool a mano con `--num-gpu-blocks-override`, que fija el número de bloques de 16 tokens. Le dimos a vLLM el mismo pool que al servidor SGLang en la misma máquina, para que los dos engines tuvieran el mismo espacio. En el DGX Spark el pool eran 234,960 tokens, y en la L4 eran 24,096 tokens. Tu servidor dimensiona el pool desde la memoria libre, así que usa el número completo.
 
-The next line gives the pool in tokens and the users that fit at the full context length:
+La línea siguiente da el pool en tokens y los usuarios que caben a la longitud de contexto completa:
 
 ```listing
-title: the pool line from the L4 comparison run
+title: la línea del pool del run de comparación en la L4
 source: capture/gpu/out-l4/server-h2h-vllm.log
 lang: text
-note: 24,096 tokens at 144 KiB each is 3.31 GiB of KV cache.
+note: 24,096 tokens a 144 KiB cada uno son 3.31 GiB de caché KV.
 ---
 INFO 10-17 20:13:17 [kv_cache_utils.py:2464] GPU KV cache size: 24,096 tokens, Maximum concurrency for 8,192 tokens per request: 2.94x
 ```
 
-The `Maximum concurrency` number assumes that every user fills the full `--max-model-len`. Real users hold less, so more of them fit. With 512 prompt tokens and 128 output tokens, the 24,096-token pool holds 37 users at their full length. During our load sweep, the log showed 40 running requests with the cache 99.5 percent full, because users early in their answer hold fewer tokens.
+El número de `Maximum concurrency` asume que cada usuario llena el `--max-model-len` completo. Los usuarios reales ocupan menos, así que caben más. Con 512 tokens de prompt y 128 tokens de salida, el pool de 24,096 tokens contiene 37 usuarios a su longitud completa. Durante nuestra barrida de carga, el log mostró 40 peticiones activas con la caché llena al 99.5 por ciento, porque los usuarios que van al inicio de su respuesta ocupan menos tokens.
 
 ```figure
 id: fig-2-1b
 kind: comparison
-title: the pool decides the users
-claim: The same 24,096-token pool fits 2.94 users at the full context length, but 37 users who each hold 640 tokens.
-caption: Each blue block is one user. The dashed part is pool that no full-length user fills. From capture/gpu/out-l4/server-h2h-vllm.log.
+title: el pool decide a los usuarios
+claim: El mismo pool de 24,096 tokens contiene 2.94 usuarios a la longitud de contexto completa, pero 37 usuarios que ocupan 640 tokens cada uno.
+caption: Cada bloque azul es un usuario. La parte punteada es pool que ningún usuario de longitud completa llena. De capture/gpu/out-l4/server-h2h-vllm.log.
 ```
 
 ## Decide what to change
@@ -90,9 +90,9 @@ If the count is too small for your traffic, you have four choices. They are in o
 4. Use a GPU with more memory, or split the model across GPUs. [The parallelism page](#s-choose-tensor-pipeline-or-data-parallelism) covers this.
 
 ```takeaways
-- Count KV bytes per token from four config numbers before you buy or rent a GPU.
-- Divide the KV pool by the context per user, not by the maximum model length.
-- Compare your count with the memory and pool lines after every start.
+- Cuenta los bytes KV por token desde cuatro números de la config antes de comprar o rentar una GPU.
+- Divide el pool KV entre el contexto por usuario, no entre la longitud máxima del modelo.
+- Compara tu conteo con las líneas de memoria y del pool tras cada arranque.
 ```
 
 Sources: vLLM documentation at v0.31.0 (docs/configuration/optimization.md, docs/design/prefix_caching.md), the model configs of Qwen/Qwen3-8B and Qwen/Qwen3-30B-A3B-Instruct-2507, capture/gpu/out-gb10/server-load-vllm.log, capture/gpu/out-l4/server-h2h-vllm.log, capture/gpu/summary/l4.json, capture/gpu/summary/gb10.json.

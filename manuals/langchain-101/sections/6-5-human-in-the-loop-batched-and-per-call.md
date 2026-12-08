@@ -1,51 +1,51 @@
-# Human in the loop: HumanInTheLoopMiddleware, batched and per call
+# Human in the loop: HumanInTheLoopMiddleware, batched y per call
 
-> `HumanInTheLoopMiddleware` pauses tool calls for review, and `per_call` mode is the safe choice, because batched mode lets an edit switch tools and a jumping middleware skip review.
+> `HumanInTheLoopMiddleware` pausa llamadas a herramientas para revisión, y el modo `per_call` es la elección segura, porque el modo batched deja que una edición cambie de herramienta y un middleware que salta se salte la revisión.
 
-Your agent can send email and delete files, and a person must approve each of those calls before it runs. You add one middleware with a list of tool names. The reviewer edits one call to point at a different tool, and in one mode that tool runs. In the other mode the same edit raises an error.
+Tu agente puede enviar correo y borrar archivos, y una persona debe aprobar cada una de esas llamadas antes de que corra. Agregas un middleware con una lista de nombres de herramientas. El revisor edita una llamada para que apunte a una herramienta distinta, y en un modo esa herramienta corre. En el otro modo la misma edición lanza un error.
 
-When you finish this section, you can pause chosen tool calls for review and answer each pause with one of four decisions. You can also choose the settings that keep the review in force.
+Al terminar esta sección puedes pausar llamadas a herramientas elegidas para revisión y responder cada pausa con una de cuatro decisiones. También puedes elegir los ajustes que mantienen la revisión en su lugar.
 
-## Which calls pause
+## Qué llamadas pausan
 
-**HumanInTheLoopMiddleware:** the middleware that pauses an agent when the model asks for a tool in its `interrupt_on` map. It waits for a decision on each such call.
+**HumanInTheLoopMiddleware:** el middleware que pausa un agente cuando el modelo pide una herramienta en su mapa `interrupt_on`. Espera una decisión por cada una de esas llamadas.
 
-The `interrupt_on` map takes a tool name and `True`, which allows all four decisions, or a config with `allowed_decisions`. The kit gives `add` every decision and `lookup_order` two:
+El mapa `interrupt_on` toma un nombre de herramienta y `True`, que permite las cuatro decisiones, o una config con `allowed_decisions`. El kit le da a `add` todas las decisiones y a `lookup_order` dos:
 
 ```listing
-title: an agent with two tools under review, batched mode
+title: un agente con dos herramientas bajo revisión, modo batched
 source: capture/s_middleware.py
 lang: python
 ---
     agent = create_agent(m, tools=[add, lookup_order], middleware=[HumanInTheLoopMiddleware(interrupt_on={"add": True, "lookup_order": {"allowed_decisions": ["approve", "reject"]}})], checkpointer=checkpointer)
 ```
 
-A tool that is not in the map runs with no pause. The middleware pauses with `interrupt`, so the agent needs a checkpointer, as [section 6.4](#s-interrupt-and-resume) showed. The human-in-the-loop page names `AsyncPostgresSaver` for production {{docs oss/python/langchain/human-in-the-loop}}.
+Una herramienta que no está en el mapa corre sin pausa. El middleware pausa con `interrupt`, así que el agente necesita un checkpointer, como mostró [la sección 6.4](#s-interrupt-and-resume). La página de human in the loop nombra `AsyncPostgresSaver` para producción {{docs oss/python/langchain/human-in-the-loop}}.
 
-## The four decisions
+## Las cuatro decisiones
 
-**Decision:** the answer to one paused tool call. Its `type` is `approve`, `edit`, `reject`, or `respond`.
+**Decisión:** la respuesta a una llamada a herramienta pausada. Su `type` es `approve`, `edit`, `reject` o `respond`.
 
-| Decision | The reviewer sends | Does the tool run | The ToolMessage the model gets |
+| Decisión | Lo que envía el revisor | ¿Corre la herramienta? | El ToolMessage que recibe el modelo |
 |---|---|---|---|
-| `approve` | `{"type": "approve"}` | yes, with the arguments of the model | the tool result, status `success` |
-| `edit` | `edited_action` with a `name` and `args` | yes, with the edited arguments | a notice, then the tool result |
-| `reject` | an optional `message` | no | the reason, status `error` |
-| `respond` | a `message` | no | the message, status `success` |
+| `approve` | `{"type": "approve"}` | sí, con los argumentos del modelo | el resultado de la herramienta, status `success` |
+| `edit` | un `edited_action` con un `name` y `args` | sí, con los argumentos editados | un aviso, y luego el resultado de la herramienta |
+| `reject` | un `message` opcional | no | el motivo, status `error` |
+| `respond` | un `message` | no | el mensaje, status `success` |
 
-`respond` is for a tool whose real answer comes from the person. The model reads its message as a successful result. The docs say not to use `respond` to refuse a tool with side effects {{docs oss/python/langchain/human-in-the-loop}}. The kit shows why: the model cannot tell the answer from a tool result. Use `reject` to refuse.
+`respond` es para una herramienta cuya respuesta real viene de la persona. El modelo lee su mensaje como un resultado exitoso. Las docs dicen que no uses `respond` para rechazar una herramienta con efectos secundarios {{docs oss/python/langchain/human-in-the-loop}}. El kit muestra por qué: el modelo no puede distinguir la respuesta de un resultado de herramienta. Usa `reject` para rechazar.
 
-## Batched mode
+## El modo batched
 
-**Batched mode:** the default `interrupt_mode`. One interrupt holds every paused call of one model message, and one resume answers all of them in order.
+**Modo batched:** el `interrupt_mode` por defecto. Un interrupt sostiene todas las llamadas pausadas de un mensaje del modelo, y una reanudación responde todas en orden.
 
-The kit asked Qwen3 4B to call `add` and `lookup_order` in one reply, and it did. The run paused with one interrupt. Its value lists the calls and the decisions that each one allows:
+El kit le pidió a Qwen3 4B que llamara `add` y `lookup_order` en una sola respuesta, y lo hizo. El run pausó con un interrupt. Su valor lista las llamadas y las decisiones que cada una permite:
 
 ```listing
-title: one interrupt for two calls
+title: un interrupt para dos llamadas
 source: capture/out/15-mw-hitl-batched.txt
 lang: json
-note: The descriptions and the arguments of lookup_order are cut.
+note: Las descripciones y los argumentos de lookup_order están cortados.
 ---
 interrupts:
 [
@@ -82,13 +82,13 @@ interrupts:
       ]
 ```
 
-While the run waits, `next` is `HumanInTheLoopMiddleware.after_model`. The resume sends a list of decisions, one for each call, in the order of `action_requests`. The kit edited `add` to 20 and 30, and rejected `lookup_order`:
+Mientras el run espera, `next` es `HumanInTheLoopMiddleware.after_model`. La reanudación envía una lista de decisiones, una por cada llamada, en el orden de `action_requests`. El kit editó `add` a 20 y 30, y rechazó `lookup_order`:
 
 ```listing
-title: the resume for two calls in batched mode
+title: la reanudación para dos llamadas en modo batched
 source: capture/s_middleware.py
 lang: python
-note: The kit builds the list from the interrupt, so it holds one decision for each call that the model made.
+note: El kit construye la lista desde el interrupt, así que sostiene una decisión por cada llamada que hizo el modelo.
 ---
     decisions = []
     for request in gated(result):
@@ -99,13 +99,13 @@ note: The kit builds the list from the interrupt, so it holds one decision for e
     result = agent.invoke(Command(resume={"decisions": decisions}), cfg, version="v2")
 ```
 
-The model got two `ToolMessage` objects. The rejected call came first. The edited call ran with the new arguments, and its result starts with a notice that tells the model what ran:
+El modelo recibió dos objetos `ToolMessage`. La llamada rechazada vino primero. La llamada editada corrió con los nuevos argumentos, y su resultado empieza con un aviso que le dice al modelo qué corrió:
 
 ```listing
-title: the two ToolMessages after the resume
+title: los dos ToolMessage después de la reanudación
 source: capture/out/15-mw-hitl-batched.txt
 lang: json
-note: The names and the ids are cut.
+note: Los nombres y los ids están cortados.
 ---
     "type": "ToolMessage",
     "content": "User rejected the tool call for `lookup_order` with reason: Do not look up orders.",
@@ -120,27 +120,27 @@ note: The names and the ids are cut.
     "status": "success"
 ```
 
-The model then answered `The result of the addition is 50.`. The `AIMessage` in the state still holds the original call with 2 and 3. A list with one decision for two calls raised `ValueError: Number of human decisions (1) does not match number of hanging tool calls (2).`, and nothing ran.
+El modelo luego respondió `The result of the addition is 50.`. El `AIMessage` en el estado aún sostiene la llamada original con 2 y 3. Una lista con una decisión para dos llamadas lanzó `ValueError: Number of human decisions (1) does not match number of hanging tool calls (2).`, y nada corrió.
 
-## Per-call mode
+## El modo per-call
 
-**Per-call mode:** `interrupt_mode="per_call"`. Each paused call gets its own interrupt with a `response_schema`, and a resume answers any of them by interrupt id.
+**Modo per-call:** `interrupt_mode="per_call"`. Cada llamada pausada recibe su propio interrupt con un `response_schema`, y una reanudación responde cualquiera de ellos por su interrupt id.
 
 ```listing
-title: an agent in per-call mode
+title: un agente en modo per-call
 source: capture/s_middleware.py
 lang: python
 ---
     agent = create_agent(m, tools=[add], middleware=[HumanInTheLoopMiddleware(interrupt_on={"add": True}, interrupt_mode="per_call")], checkpointer=InMemorySaver())
 ```
 
-The model asked for `add` twice in one reply, for 2 and 3 and for 4 and 5. The run paused with two interrupts, and `next` was `["tools", "tools"]`. Each interrupt names one call:
+El modelo pidió `add` dos veces en una respuesta, para 2 y 3, y para 4 y 5. El run pausó con dos interrupts, y `next` fue `["tools", "tools"]`. Cada interrupt nombra una llamada:
 
 ```listing
-title: the interrupt for the first call
+title: el interrupt para la primera llamada
 source: capture/out/16-mw-hitl-per-call.txt
 lang: json
-note: The description is cut.
+note: La descripción está cortada.
 ---
 interrupt for add(2, 3):
 {
@@ -155,13 +155,13 @@ interrupt for add(2, 3):
     },
 ```
 
-The `response_schema` of each interrupt allows the four decisions. In its `EditedAction`, the tool name is a constant, so an edit cannot name a different tool:
+El `response_schema` de cada interrupt permite las cuatro decisiones. En su `EditedAction`, el nombre de la herramienta es una constante, así que una edición no puede nombrar una herramienta distinta:
 
 ```listing
-title: the edited action in the response schema
+title: la acción editada en el response schema
 source: capture/out/16-mw-hitl-per-call.txt
 lang: json
-note: One definition from the schema of the first interrupt.
+note: Una definición del schema del primer interrupt.
 ---
     "EditedAction": {
       "properties": {
@@ -172,91 +172,91 @@ note: One definition from the schema of the first interrupt.
         },
 ```
 
-The kit resumed with a map from each interrupt id to its decision: approve the first call, reject the second. The first `add` returned `5`, and the second got the reason with status `error`. The model did not report the 5. It answered `I see that the tool call was rejected.` and offered to try again. An answer that the schema rejects raises, and the run keeps waiting. The kit allowed only `approve` on one tool and sent `reject`:
+El kit reanudó con un mapa de cada interrupt id a su decisión: aprobar la primera llamada, rechazar la segunda. El primer `add` devolvió `5`, y el segundo recibió el motivo con status `error`. El modelo no reportó el 5. Respondió `I see that the tool call was rejected.` y ofreció intentarlo de nuevo. Una respuesta que el schema rechaza lanza, y el run sigue esperando. El kit permitió solo `approve` en una herramienta y envió `reject`:
 
 ```listing
-title: a decision outside the allowed decisions
+title: una decisión fuera de las decisiones permitidas
 source: capture/out/16-mw-hitl-per-call.txt
 lang: text
-note: The help line of pydantic is cut.
+note: La línea de ayuda de pydantic está cortada.
 ---
 raised pydantic_core._pydantic_core.ValidationError: 1 validation error for ApproveDecision
 type
   Input should be 'approve' [type=literal_error, input_value='reject', input_type=str]
 ```
 
-After the error, `next` was still `["tools"]`. Per-call mode needs `langchain` 1.4.6 or later. The docs suggest it for new agents and plan to make it the default in the next major release {{docs oss/python/langchain/human-in-the-loop}}. [Figure](#fig-6-5) sets the two modes side by side.
+Después del error, `next` seguía siendo `["tools"]`. El modo per-call necesita `langchain` 1.4.6 o posterior. Las docs lo sugieren para agentes nuevos y planean hacerlo el defecto en el próximo major release {{docs oss/python/langchain/human-in-the-loop}}. [La figura](#fig-6-5) pone los dos modos lado a lado.
 
 ```figure
 id: fig-6-5
 kind: comparison
-title: batched mode and per-call mode
-claim: Batched mode answers one list for all calls of a message, and per-call mode answers each call by its interrupt id against a schema.
-caption: Read each row across the two columns. The rows are the pause, the resume, an edit to another tool, and a middleware that jumps to tools. Rose cells are where a review did not hold. From capture/out/15-mw-hitl-batched.txt, capture/out/16-mw-hitl-per-call.txt, and capture/lab/summary/approvals-x86.json.
+title: el modo batched y el modo per-call
+claim: El modo batched responde una lista para todas las llamadas de un mensaje, y el modo per-call responde cada llamada por su interrupt id contra un schema.
+caption: Lee cada fila a través de las dos columnas. Las filas son la pausa, la reanudación, una edición a otra herramienta, y un middleware que salta a tools. Las celdas rosa son donde una revisión no se sostuvo. De capture/out/15-mw-hitl-batched.txt, capture/out/16-mw-hitl-per-call.txt, y capture/lab/summary/approvals-x86.json.
 ```
 
-## What the lab found
+## Lo que encontró el lab
 
-**We measured** the middleware on the x86 server guest in 25 model cases, 3 runs of each. The model was Qwen3 4B on Ollama (temperature 0, seed 42). The graph cases G1 and G2 have no model and come from the Mac. The tools were `send_email` and `delete_file`, both under review.
+**Medimos** el middleware en el guest del servidor x86 en 25 casos de modelo, 3 runs de cada uno. El modelo fue Qwen3 4B en Ollama (temperature 0, seed 42). Los casos de grafo G1 y G2 no tienen modelo y vienen del Mac. Las herramientas eran `send_email` y `delete_file`, ambas bajo revisión.
 
-Each start and each resume ran in a new process against `SqliteSaver`, so every resume was a restart. All 3 runs of each case gave the same tool runs. [Figure](#fig-6-5b) shows each run.
+Cada inicio y cada reanudación corrió en un proceso nuevo contra `SqliteSaver`, así que cada reanudación fue un reinicio. Los 3 runs de cada caso dieron los mismos runs de herramientas. [La figura](#fig-6-5b) muestra cada run.
 
 ```figure
 id: fig-6-5b
 kind: chart
-title: tool runs in each approval case
-claim: Each case gave the same tool runs in 3 of 3 runs, and only batched cases ran a tool that no approval allowed.
-caption: Read one column for each of the 22 middleware cases. The graph and strict resume cases G1 to G3, S1, and S2 are not drawn. Each dot is one run on the x86 server guest. A dot on the line is a run whose tools matched the decisions, and a rose dot ran a tool that no approval allowed. From capture/lab/summary/approvals-x86.json.
+title: runs de herramientas en cada caso de aprobación
+claim: Cada caso dio los mismos runs de herramientas en 3 de 3 runs, y solo los casos batched corrieron una herramienta que ninguna aprobación permitía.
+caption: Lee una columna por cada uno de los 22 casos de middleware. Los casos de grafo y de reanudación estricta G1 a G3, S1 y S2 no están dibujados. Cada punto es un run en el guest del servidor x86. Un punto en la línea es un run cuyas herramientas coincidieron con las decisiones, y un punto rosa corrió una herramienta que ninguna aprobación permitía. De capture/lab/summary/approvals-x86.json.
 ```
 
-The grey line of the figure is the number of tool runs that the reviewer allowed in each case. The figure code holds these counts as constants. They come from the decisions in the table below and from the case scripts in `capture/lab/T07-approvals-x86/`. The cases have short codes. `B` is batched, `P` is per call, `J` adds a middleware that jumps to `tools`, and `G` is a plain graph.
+La línea gris de la figura es el número de runs de herramientas que el revisor permitió en cada caso. El código de la figura sostiene estos conteos como constantes. Vienen de las decisiones en la tabla de abajo y de los scripts de casos en `capture/lab/T07-approvals-x86/`. Los casos tienen códigos cortos. `B` es batched, `P` es per call, `J` agrega un middleware que salta a `tools`, y `G` es un grafo plano.
 
-| Case | What the reviewer did | Result, in 3 of 3 runs |
+| Caso | Lo que hizo el revisor | Resultado, en 3 de 3 runs |
 |---|---|---|
-| B2, P2 | edit the arguments of `send_email` | only the edited call ran |
-| B3 | edit `send_email` into a call of `delete_file` | `delete_file` ran |
-| P3 | the same edit in per-call mode | `ValidationError`, nothing ran |
-| B4, P4 | reject | nothing ran, status `error` |
-| B5, P5 | respond | nothing ran, status `success` |
-| P7 | answer two calls one at a time | each call ran once |
-| P8 | a plain value for two waiting calls | `RuntimeError`, nothing ran |
-| J1, J3 | batched, the jumping middleware after the review middleware in the list | `send_email` ran at the start, before any decision |
-| J2 | batched, the jumping middleware first, reject | `send_email` ran, and the state held two ToolMessages for one call |
-| J4, J5 | per call, either order, reject | nothing ran |
-| G1, G2 | two parallel interrupts in a graph and a subgraph, answered one at a time | each branch ran its side effect once |
+| B2, P2 | editar los argumentos de `send_email` | solo corrió la llamada editada |
+| B3 | editar `send_email` en una llamada de `delete_file` | corrió `delete_file` |
+| P3 | la misma edición en modo per-call | `ValidationError`, nada corrió |
+| B4, P4 | rechazar | nada corrió, status `error` |
+| B5, P5 | respond | nada corrió, status `success` |
+| P7 | responder dos llamadas una por una | cada llamada corrió una vez |
+| P8 | un valor plano para dos llamadas en espera | `RuntimeError`, nada corrió |
+| J1, J3 | batched, el middleware que salta después del middleware de revisión en la lista | `send_email` corrió al inicio, antes de cualquier decisión |
+| J2 | batched, el middleware que salta primero, rechazar | `send_email` corrió, y el estado sostuvo dos ToolMessages para una llamada |
+| J4, J5 | per call, cualquiera de los dos órdenes, rechazar | nada corrió |
+| G1, G2 | dos interrupts paralelos en un grafo y un subgrafo, respondidos uno por uno | cada rama corrió su efecto secundario una vez |
 
-In 10 two-action requests, Qwen3 4B and Qwen3 8B each made two or more calls in 9. So a batched review of several calls is the common case.
+En 10 peticiones de dos acciones, Qwen3 4B y Qwen3 8B hicieron dos o más llamadas en 9 de ellas, cada uno. Así que una revisión batched de varias llamadas es el caso común.
 
-The B3 row settles conflict D102. One batched example in the docs edits a call to a new tool name, and the per-call text keeps the name. The changelog for 1.4.6 says that an edit cannot switch tools {{docs oss/python/releases/changelog}}. At the pin, batched mode still allows the switch, and per-call mode refuses it.
+La fila B3 dirime el conflicto D102. Un ejemplo batched en las docs edita una llamada a un nombre de herramienta nuevo, y el texto per-call mantiene el nombre. El changelog de 1.4.6 dice que una edición no puede cambiar de herramienta {{docs oss/python/releases/changelog}}. En el pin, el modo batched aún permite el cambio, y el modo per-call lo rechaza.
 
-The J rows reproduce issue langchain#40492 in batched mode {{issue langchain#40492}}. The jumping middleware returns `jump_to="tools"` from `after_model`. `after_model` hooks run in the reverse order of the middleware list. So in J1 and J3 its hook ran before the review hook and skipped it.
+Las filas J reproducen el issue langchain#40492 en modo batched {{issue langchain#40492}}. El middleware que salta devuelve `jump_to="tools"` desde `after_model`. Los hooks `after_model` corren en el orden inverso de la lista de middleware. Así que en J1 y J3 su hook corrió antes que el hook de revisión y lo saltó.
 
-In J2 the review ran, the call was rejected, and the jump still ran the tool. The two ToolMessages for one call in J2 break the rule of [section 3.4](#s-tools-toolruntime-and-tool-errors): one answer for each tool call. Per-call mode puts its pause in the tool call itself, and the jump did not skip it.
+En J2 la revisión corrió, la llamada fue rechazada, y el jump aún corrió la herramienta. Los dos ToolMessages para una llamada en J2 rompen la regla de [la sección 3.4](#s-tools-toolruntime-and-tool-errors): una respuesta por cada llamada a herramienta. El modo per-call pone su pausa en la llamada a herramienta misma, y el jump no se la saltó.
 
-Two older issues did not reproduce. Issue langchain#33787 said that an edit could still run the original call {{issue langchain#33787}}. In B2 and P2 only the edited call ran. Issue langgraph#9106 said that a resume ran a finished parallel branch again {{issue langgraph#9106}}. In G1 and G2 the finished branch did not run again. The branch still waiting ran its node up to `interrupt` on each resume, which is the rule of section 6.4.
+Dos issues más viejos no se reprodujeron. El issue langchain#33787 dijo que una edición aún podía correr la llamada original {{issue langchain#33787}}. En B2 y P2 solo corrió la llamada editada. El issue langgraph#9106 dijo que una reanudación corría de nuevo una rama paralela que ya había terminado {{issue langgraph#9106}}. En G1 y G2 la rama terminada no corrió de nuevo. La rama que aún esperaba corrió su nodo hasta `interrupt` en cada reanudación, que es la regla de la sección 6.4.
 
-## The safe configuration
+## La configuración segura
 
-These settings kept every review in force in the lab runs:
+Estos ajustes mantuvieron cada revisión en su lugar en los runs del lab:
 
-1. Set `interrupt_mode="per_call"`, so an edit stays on its tool and a jump to `tools` does not skip the review.
-2. Use a checkpointer that survives a restart, such as `SqliteSaver` or `PostgresSaver`.
-3. Allow only the decisions you need for each tool. Leave out `respond` and `edit` for a tool with side effects, and refuse with `reject`.
-4. Answer each interrupt by its id, and check `next` with `get_state` before you resume.
-5. Put no middleware that jumps to `tools` in an agent with review, unless you test it in your mode.
-6. List `HumanInTheLoopMiddleware` before tool retry and error middleware, as the docs say {{docs oss/python/langchain/human-in-the-loop}}.
+1. Fija `interrupt_mode="per_call"`, así una edición se queda en su herramienta y un jump a `tools` no se salta la revisión.
+2. Usa un checkpointer que sobreviva un reinicio, como `SqliteSaver` o `PostgresSaver`.
+3. Permite solo las decisiones que necesitas para cada herramienta. Deja fuera `respond` y `edit` para una herramienta con efectos secundarios, y rechaza con `reject`.
+4. Responde cada interrupt por su id, y comprueba `next` con `get_state` antes de reanudar.
+5. No pongas ningún middleware que salte a `tools` en un agente con revisión, a menos que lo pruebes en tu modo.
+6. Lista `HumanInTheLoopMiddleware` antes que los middlewares de retry y error de herramientas, como dicen las docs {{docs oss/python/langchain/human-in-the-loop}}.
 
-Agent Chat UI answers batched approvals only, and a typed message closes a pending approval as a success. See [the chat UI section](#s-agent-chat-ui-in-front-of-langgraph-dev).
+Agent Chat UI responde solo aprobaciones batched, y un mensaje escrito cierra una aprobación pendiente como un éxito. Mira [la sección del chat UI](#s-agent-chat-ui-in-front-of-langgraph-dev).
 
-The docs also warn about one invalid answer among several sent together. The tools of the valid answers can run while their interrupts still look pending, and a second answer runs them twice {{docs oss/python/langchain/human-in-the-loop}}. So answer one interrupt at a time, and make the side effects idempotent. After a failed combined resume, check what the tools did before you send the answer again. The lab did not run that case, or any case with `PostgresSaver`. Both come in the next edition, with the other open items of [section 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
+Las docs también advierten sobre una respuesta inválida entre varias enviadas juntas. Las herramientas de las respuestas válidas pueden correr mientras sus interrupts aún se ven pendientes, y una segunda respuesta las corre dos veces {{docs oss/python/langchain/human-in-the-loop}}. Así que responde un interrupt a la vez, y haz que los efectos secundarios sean idempotentes. Después de una reanudación combinada fallida, comprueba qué hicieron las herramientas antes de enviar la respuesta de nuevo. El lab no corrió ese caso, ni ningún caso con `PostgresSaver`. Ambos vienen en la próxima edición, con los otros ítems abiertos de [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
 
 ```takeaways
-- Set interrupt_mode="per_call" on every new agent with review.
-- Refuse a call with reject, never with respond.
-- Remove edit from allowed_decisions when a reviewer must not change the call.
-- Answer each per-call interrupt by its id after you check get_state().next.
-- Keep middleware that jumps to tools out of an agent with review.
-- Use a checkpointer that survives a restart, because the reviewer can answer hours later.
+- Fija interrupt_mode="per_call" en todo agente nuevo con revisión.
+- Rechaza una llamada con reject, nunca con respond.
+- Quita edit de allowed_decisions cuando un revisor no deba cambiar la llamada.
+- Responde cada interrupt per-call por su id después de comprobar get_state().next.
+- Mantén fuera de un agente con revisión a los middlewares que saltan a tools.
+- Usa un checkpointer que sobreviva un reinicio, porque el revisor puede responder horas después.
 ```
 
 Sources: capture/s_middleware.py, capture/out/15-mw-hitl-batched.txt, capture/out/16-mw-hitl-per-call.txt; capture/lab/summary/approvals-x86.json, capture/lab/T07-approvals-x86/00-survey.jsonl, capture/lab/T07-approvals-x86/01-cases.jsonl, capture/lab/T07-approvals-x86/02-g3-rerun.jsonl, capture/lab/T07-approvals-x86/t07_child_real.py; capture/lab/summary/approvals-mac.json, capture/lab/T07-approvals-mac/01-cases.jsonl; libs/langchain_v1/langchain/agents/middleware/human_in_the_loop.py at langchain==1.5.0; docs.langchain.com at docs commit 04d4d4a (oss/python/langchain/human-in-the-loop, oss/python/releases/changelog); issues langchain-ai/langchain#40492, #33787, and langchain-ai/langgraph#9106, read 2026-11-14.

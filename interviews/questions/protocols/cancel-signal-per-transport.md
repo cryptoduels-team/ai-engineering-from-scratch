@@ -16,53 +16,53 @@ related: [protocols/retry-is-not-idempotency]
 updated: 2026-11-03
 ---
 
-A client library exposes one `cancel(request)` method that behaves the same on stdio and on Streamable HTTP: it writes or POSTs a `notifications/cancelled` notification for the request id. Over HTTP, servers keep running the work and sometimes send a response after the cancel. A second method, `cancelTask`, returns success, the UI shows "stopped", and the worker keeps going. What is wrong with both methods?
+Una librería de cliente expone un método `cancel(request)` que se comporta igual en stdio y en Streamable HTTP: escribe o POSTea una notificación `notifications/cancelled` para el request id. Sobre HTTP, los servidores siguen corriendo el trabajo y a veces envían una respuesta después del cancel. Un segundo método, `cancelTask`, devuelve éxito, la UI muestra "stopped", y el worker sigue. ¿Qué tiene de malo ambos métodos?
 
-## Short answer
+## Respuesta corta
 
-Cancellation is transport-specific, and a durable task is a third thing. On stdio the client sends `notifications/cancelled` with the request id and receives no response. On Streamable HTTP the signal is closing that request's response stream, and a POSTed cancellation notification is the wrong signal. `tasks/cancel` acknowledges intent for a durable task that may stay `working` until a worker checkpoint observes the flag, so the UI must poll until a terminal status.
+La cancelación es específica del transporte, y un task durable es una tercera cosa. En stdio el cliente envía `notifications/cancelled` con el request id y no recibe respuesta. En Streamable HTTP la señal es cerrar el stream de respuesta de esa request, y una notificación de cancelación POSTeada es la señal equivocada. `tasks/cancel` acusa recibo de la intención para un task durable que puede quedarse `working` hasta que un checkpoint del worker observe el flag, así que la UI debe hacer poll hasta un status terminal.
 
-## Full answer
+## Respuesta completa
 
-### Three mechanisms
+### Tres mecanismos
 
-| Mechanism | Target | Signal | What success means |
+| Mecanismo | Objetivo | Señal | Qué significa éxito |
 |---|---|---|---|
-| request cancellation on stdio | one in-flight RPC | `notifications/cancelled` | the client abandoned the request; the server should stop if practical |
-| request cancellation on HTTP | one in-flight response stream | close the stream | the same |
-| `tasks/cancel` | one durable Task | an ordinary MCP request | the server acknowledged the intent |
+| cancelación de request en stdio | un RPC in-flight | `notifications/cancelled` | el cliente abandonó la request; el servidor debería parar si es práctico |
+| cancelación de request en HTTP | un stream de respuesta in-flight | cerrar el stream | lo mismo |
+| `tasks/cancel` | un Task durable | una request MCP ordinary | el servidor acusó recibo de la intención |
 
-The intent is the same on both transports: the client no longer needs the result. The wire signal differs because stdio shares one channel for everything, while each HTTP request owns its own response or SSE stream.
+La intención es la misma en ambos transportes: el cliente ya no necesita el resultado. La señal en el wire difiere porque stdio comparte un canal para todo, mientras que cada request HTTP posee su propio stream de respuesta o SSE.
 
-### Cancellation is a race
+### La cancelación es una carrera
 
-Two orders are both valid. If the cancellation arrives first, the server marks the request cancelled and suppresses the response when the worker finishes. If the worker commits first, the server sends the response and ignores the late notification, and the client ignores a late response for a request it abandoned. Neither side can prove which event the other saw first. Malformed, unknown and already-completed cancellations are ignored, because turning those races into errors would create more races.
+Dos órdenes son ambos válidos. Si la cancelación llega primero, el servidor marca la request cancelada y suprime la respuesta cuando el worker termina. Si el worker comete primero, el servidor envía la respuesta e ignora la notificación tardía, y el cliente ignora una respuesta tardía para una request que abandonó. Ningún lado puede probar qué evento vio el otro primero. Las cancelaciones mal formadas, desconocidas y ya completadas se ignoran, porque convertir esas carreras en errores crearía más carreras.
 
-### What a server may send
+### Qué puede enviar un servidor
 
-A server does not use `notifications/cancelled` to cancel arbitrary client calls. On stdio, server-sent cancellation is reserved for terminating a `subscriptions/listen` request. Progress notifications must increase and stop after completion or cancellation.
+Un servidor no usa `notifications/cancelled` para cancelar llamadas de cliente arbitrarias. En stdio, la cancelación enviada por el servidor está reservada para terminar una request `subscriptions/listen`. Las notificaciones de progreso deben aumentar y parar tras la finalización o la cancelación.
 
-### Why the task outlives the connection
+### Por qué el task sobrevive a la conexión
 
-The reason to create a Task is that its lifecycle outlives one request and one connection. Do not erase task state when the HTTP connection closes, and do not treat a `tasks/cancel` result as proof the worker stopped. Poll the Task until a terminal status.
+La razón para crear un Task es que su lifecycle sobrevive a una request y a una conexión. No borres el estado del task cuando la conexión HTTP se cierra, y no trates un resultado de `tasks/cancel` como prueba de que el worker paró. Hazle poll al Task hasta un status terminal.
 
-### Two timeouts, not one
+### Dos timeouts, no uno
 
-A cancel often comes from a timeout. Use an idle timeout that progress may reset and a maximum timeout from request start that nothing resets. A keepalive comment on the stream is not progress.
+Un cancel a menudo viene de un timeout. Usa un idle timeout que el progreso pueda resetear y un timeout máximo desde el inicio de la request que nada resetea. Un comentario de keepalive en el stream no es progreso.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** The server receives a cancellation for a request that already finished. Does it return an error? Expected: no, it ignores the notification; a notification receives no response in any case.
-- **Level 3:** The worker commits a mutation just before the cancel reaches the server. What does each side do? Expected: the server has sent the response and ignores the late notification; the client ignores the late response, and the idempotency contract decides whether a retry is safe.
-- **Level 3:** When may a server itself send `notifications/cancelled`? Expected: on stdio only, to terminate a `subscriptions/listen` request; never for ordinary client calls.
-- **Level 4:** A `subscriptions/listen` stream drops mid-task. Does the Task behind it change state? Expected: no; the client opens a new listen request with a new id and refetches the Task, and durable state is untouched by the dropped stream.
+- **Nivel 2:** El servidor recibe una cancelación para una request que ya terminó. ¿Devuelve un error? Esperado: no, ignora la notificación; una notificación no recibe respuesta en ningún caso.
+- **Nivel 3:** El worker comete una mutación justo antes de que el cancel llegue al servidor. ¿Qué hace cada lado? Esperado: el servidor ya envió la respuesta e ignora la notificación tardía; el cliente ignora la respuesta tardía, y el contrato de idempotencia decide si un retry es seguro.
+- **Nivel 3:** ¿Cuándo puede un servidor mismo enviar `notifications/cancelled`? Esperado: solo en stdio, para terminar una request `subscriptions/listen`; nunca para llamadas de cliente ordinarias.
+- **Nivel 4:** Un stream `subscriptions/listen` se cae a mitad del task. ¿Cambia el estado el Task detrás de él? Esperado: no; el cliente abre una nueva request de listen con un id nuevo y refetch-ea el Task, y el estado durable no es tocado por el stream caído.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "POST `notifications/cancelled` over HTTP too, for symmetry." Each HTTP request owns its response stream, and closing it is the signal that matches the request lifetime.
-- "A successful `tasks/cancel` means the worker stopped." It acknowledges the request. The task can stay `working` until a checkpoint, and the work can finish first.
-- "Return an error for a cancellation of an unknown request id." Unknown, malformed and completed cancellations are ignored by design.
+- "POSTea `notifications/cancelled` sobre HTTP también, por simetría." Cada request HTTP posee su stream de respuesta, y cerrarlo es la señal que matchea el lifetime de la request.
+- "Un `tasks/cancel` exitoso significa que el worker paró." Acusa recibo de la request. El task puede quedarse `working` hasta un checkpoint, y el trabajo puede terminar primero.
+- "Devuelve un error por una cancelación de un request id desconocido." Las cancelaciones desconocidas, mal formadas y completadas se ignoran por diseño.
 
-## Taught in
+## Enseñado en
 
-The [reliability lesson](../../../phases/13-tools-and-protocols/29-mcp-reliability-cancellation-and-flow-control/) gives the three mechanisms and both orders of the race.
+La [lección de reliability](../../../phases/13-tools-and-protocols/29-mcp-reliability-cancellation-and-flow-control/) da los tres mecanismos y ambos órdenes de la carrera.

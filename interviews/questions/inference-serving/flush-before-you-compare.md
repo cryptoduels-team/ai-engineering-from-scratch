@@ -16,19 +16,19 @@ related: []
 updated: 2026-11-03
 ---
 
-Your first concurrency sweep on an L4 shows a first-token median of 0.3 s up to 16 users and 1.8 s at 32, so you set the production limit at 20 users per replica. A second sweep with a reset before each run puts the first token at 1.6 s already at 16 users. Which sweep do you trust, and why do the two disagree?
+Tu primer sweep de concurrencia en una L4 muestra un primer token mediano de 0.3 s hasta 16 usuarios y 1.8 s a 32, así que fijas el límite de producción en 20 usuarios por réplica. Un segundo sweep con un reset antes de cada corrida pone el primer token en 1.6 s ya a 16 usuarios. ¿A cuál sweep le confías, y por qué discrepan los dos?
 
-## Short answer
+## Respuesta corta
 
-Trust the sweep with the reset. The first sweep kept one server for all the user counts and sent the same first prompts at every count with a fixed seed, so below 32 users many requests found their prompt in the prefix cache and skipped the prefill. With the reset the median first token rose at every step, about 0.65 s at 4 users, 1.0 s at 8 and 1.6 s at 16, and the P99 ITL jumped from about 70 ms at 8 users to 522 ms at 16, so the knee on this card sits between 8 and 16 users, not between 16 and 32.
+Confía en el sweep con el reset. El primer sweep mantuvo un servidor para todos los conteos de usuarios y envió los mismos prompts primeros en cada conteo con una seed fija, de modo que por debajo de 32 usuarios muchos requests encontraron su prompt en el prefix cache y se saltaron el prefill. Con el reset el primer token mediano subió en cada paso, unos 0.65 s a 4 usuarios, 1.0 s a 8 y 1.6 s a 16, y el P99 ITL saltó de unos 70 ms a 8 usuarios a 522 ms a 16, así que la rodilla en esta tarjeta está entre 8 y 16 usuarios, no entre 16 y 32.
 
-## Full answer
+## Respuesta completa
 
-### How the cache inflated the first sweep
+### Cómo la caché infló el primer sweep
 
-The random dataset with a fixed seed sends the same prompts in every run. The first sweep ran all the user counts against one server, so each run found the prompts of the earlier runs in the cache. This was the table it produced, Qwen/Qwen3-8B on vLLM 0.31.0, three seeds per point:
+El dataset aleatorio con una seed fija envía los mismos prompts en cada corrida. El primer sweep corrió todos los conteos de usuarios contra un servidor, así que cada corrida encontró los prompts de las corridas anteriores en la caché. Esta fue la tabla que produjo, Qwen/Qwen3-8B en vLLM 0.31.0, tres seeds por punto:
 
-| Users | Output tok/s | Median TTFT | Median TPOT | P99 ITL |
+| Usuarios | Output tok/s | TTFT mediano | TPOT mediano | P99 ITL |
 |---|---|---|---|---|
 | 1 | 13.5 | 191 ms | 60.4 ms | 105 ms |
 | 8 | 112.8 | 253 ms | 65.8 ms | 67 ms |
@@ -36,50 +36,50 @@ The random dataset with a fixed seed sends the same prompts in every run. The fi
 | 32 | 275.1 | 1,800 ms | 101.8 ms | 613 ms |
 | 64 | 242.3 | 11,181 ms | 129.2 ms | 1,233 ms |
 
-The jump between 16 and 32 users looked like the knee. It was the throughput peak. A cached prompt skips its prefill, so its first token comes fast, and most requests below 32 users had that advantage.
+El salto entre 16 y 32 usuarios parecía la rodilla. Era el pico de throughput. Un prompt cacheado se salta su prefill, así que su primer token llega rápido, y la mayoría de los requests por debajo de 32 usuarios tenía esa ventaja.
 
-### The flushed comparison
+### La comparación con flush
 
-The same sweep at 900 MHz, the cache reset ahead of every run, against an unflushed run of the same session:
+El mismo sweep a 900 MHz, con la caché reseteada antes de cada corrida, contra una corrida sin flush de la misma sesión:
 
-| Users | vLLM, flushed against unflushed | SGLang, flushed against unflushed |
+| Usuarios | vLLM, con flush contra sin flush | SGLang, con flush contra sin flush |
 |---|---|---|
-| 4 | 650 / 145 ms | 532 to 645 / 141 ms |
-| 8 | 951 to 978 / 264 to 274 ms | 1,174 to 1,273 / 173 to 178 ms |
-| 16 | 1,550 to 1,587 / 294 to 295 ms | 1,804 to 1,944 / 218 ms |
-| 32 | 1,982 to 2,084 / 2,012 to 3,091 ms | 3,216 to 3,228 / 2,710 to 2,917 ms |
+| 4 | 650 / 145 ms | 532 a 645 / 141 ms |
+| 8 | 951 a 978 / 264 a 274 ms | 1,174 a 1,273 / 173 a 178 ms |
+| 16 | 1,550 a 1,587 / 294 a 295 ms | 1,804 a 1,944 / 218 ms |
+| 32 | 1,982 a 2,084 / 2,012 a 3,091 ms | 3,216 a 3,228 / 2,710 a 2,917 ms |
 
-From 32 users the queue dominated and the reset changed little. Below it, the cache made most of the fast first tokens.
+Desde 32 usuarios la cola dominaba y el reset cambiaba poco. Por debajo de ella, la caché hacía la mayor parte de los primeros tokens rápidos.
 
-### The size of the effect on one load
+### El tamaño del efecto en una carga
 
-The same 64 prompts at 16 users, four times in a row, median TTFT in ms: vLLM read 925 fresh, 148 on a repeat without a flush, 1,163 on a repeat after a flush, and 184 on another repeat without one. SGLang read 394, 82.5, 289 and 77. The repeat without a flush read a first token about 6 times lower on vLLM and 4.8 times lower on SGLang. The time per token changed by less than 15 percent, because a hit removes prefill work and leaves the decode work the same.
+Los mismos 64 prompts a 16 usuarios, cuatro veces seguidas, TTFT mediano en ms: vLLM leyó 925 fresco, 148 en una repetición sin flush, 1,163 en una repetición tras un flush, y 184 en otra repetición sin uno. SGLang leyó 394, 82.5, 289 y 77. La repetición sin flush leyó un primer token unas 6 veces más bajo en vLLM y 4.8 veces más bajo en SGLang. El tiempo por token cambió menos de 15 por ciento, porque un hit quita trabajo de prefill y deja el trabajo de decode igual.
 
-On the GB10 the effect reversed a sweep. A single kit run read 677.61 ms as the median time to first token with a cap of 8 and 390.38 ms with a cap of 32: more load, a faster first token. The prefill lines showed why. At a cap of 8, 16 of the 64 prompts were in the cache before the run started; at 32, 64 of 128; at 64, 128 of 256. Three seeds with fresh servers put the first token back in order, 209.98 ms at 8 and 416.37 at 32.
+En la GB10 el efecto invirtió un sweep. Una sola corrida del kit leyó 677.61 ms como el tiempo mediano al primer token con un tope de 8 y 390.38 ms con un tope de 32: más carga, un primer token más rápido. Las líneas de prefill mostraron por qué. Con un tope de 8, 16 de los 64 prompts estaban en la caché antes de que empezara la corrida; a 32, 64 de 128; a 64, 128 de 256. Tres seeds con servidores frescos pusieron el primer token en orden otra vez, 209.98 ms a 8 y 416.37 a 32.
 
-### The protocol
+### El protocolo
 
-1. Start each run with an empty cache. Restart the server, or call the reset route: `POST /reset_prefix_cache` on vLLM, which exists only with `VLLM_SERVER_DEV_MODE=1` and must never be exposed, or `--flush-cache` on the SGLang client, which calls `/flush_cache` after the warm-up. SGLang flushes only when no request runs or waits; otherwise the route answers HTTP 400 and the log says so.
-2. Use a new seed for each run, so that the random dataset sends new prompts.
-3. Record the cached tokens. Read the prefix cache counters before and after the run, or turn on the per-response count, `--enable-prompt-tokens-details` on vLLM and `--enable-cache-report` on SGLang.
-4. Write the cache setting and the cached tokens next to the result.
+1. Arranca cada corrida con la caché vacía. Reinicia el servidor, o llama la ruta de reset: `POST /reset_prefix_cache` en vLLM, que solo existe con `VLLM_SERVER_DEV_MODE=1` y nunca debe exponerse, o `--flush-cache` en el cliente de SGLang, que llama `/flush_cache` tras el warm-up. SGLang hace flush solo cuando ningún request corre o espera; de lo contrario la ruta responde HTTP 400 y el log lo dice.
+2. Usa una seed nueva para cada corrida, para que el dataset aleatorio envíe prompts nuevos.
+3. Registra los tokens cacheados. Lee los contadores del prefix cache antes y después de la corrida, o enciende el conteo por respuesta, `--enable-prompt-tokens-details` en vLLM y `--enable-cache-report` en SGLang.
+4. Escribe el setting de caché y los tokens cacheados junto al resultado.
 
-The vLLM sweep tool resets the server caches between its runs for you.
+La herramienta de sweep de vLLM resetea las cachés del servidor entre sus corridas por ti.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why did the time per token barely move between the flushed and the unflushed runs? Expected: a cache hit removes prefill work and leaves the decode work the same, so TTFT falls and TPOT moves by less than 15 percent.
-- **Level 3:** On the GB10 a single run read a faster first token at a cap of 32 than at a cap of 8. How is that possible? Expected: the runs shared one server and one seed, so the run at 32 found 64 of its 128 prompts in the cache from the earlier runs and half of its requests skipped prefill; three seeds on fresh servers put the first token back in order.
-- **Level 3:** The flush route on SGLang answered HTTP 400. What happened? Expected: the server flushes only when no request runs or waits; a request was still pending, so the flush did not run and the log says so, and the run must wait or restart the server.
-- **Level 4:** How would you make the warm-cache effect part of a benchmark on purpose? Expected: measure it as its own axis; record the cached tokens per run from the counters or the per-response field, and report a warm-cache row next to a cold row, each with its hit rate, instead of letting an unknown mix of the two set the knee.
+- **Nivel 2:** ¿Por qué el tiempo por token apenas se movió entre las corridas con y sin flush? Esperado: un hit de caché quita trabajo de prefill y deja el trabajo de decode igual, así que el TTFT cae y el TPOT se mueve menos de 15 por ciento.
+- **Nivel 3:** En la GB10 una sola corrida leyó un primer token más rápido con un tope de 32 que con un tope de 8. ¿Cómo es eso posible? Esperado: las corridas compartían un servidor y una seed, así que la corrida a 32 encontró 64 de sus 128 prompts en la caché de las corridas anteriores y la mitad de sus requests se saltaron el prefill; tres seeds en servidores frescos pusieron el primer token en orden otra vez.
+- **Nivel 3:** La ruta de flush en SGLang respondió HTTP 400. ¿Qué pasó? Esperado: el servidor hace flush solo cuando ningún request corre o espera; aún había un request pendiente, así que el flush no corrió y el log lo dice, y la corrida debe esperar o reiniciar el servidor.
+- **Nivel 4:** ¿Cómo harías del efecto de caché caliente parte de un benchmark a propósito? Esperado: mídelo como su propio eje; registra los tokens cacheados por corrida desde los contadores o el campo por respuesta, y reporta una fila de caché caliente junto a una fila fría, cada una con su tasa de hit, en vez de dejar que una mezcla desconocida de las dos fije la rodilla.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The jump from 0.3 to 1.8 s between 16 and 32 users is the knee." That sweep ran without a reset, so most requests below 32 users skipped their prefill; with a reset the P99 ITL jumped from about 70 to 522 ms between 8 and 16 users, and that is the knee.
-- "Turn the prefix cache off for benchmarks." Production runs with it on; reset it between runs, use a new seed per run and record the cached tokens instead.
-- "The time per token is inflated too, so throw the whole sweep away." A hit removes prefill work only; the time per token changed by less than 15 percent between flushed and unflushed runs, so the TPOT column stands and the TTFT column does not.
-- "The random dataset gives new prompts every run." With the same seed the client sends the same prompts; the dataset is random only across seeds, so use a new seed per run.
+- "El salto de 0.3 a 1.8 s entre 16 y 32 usuarios es la rodilla." Ese sweep corrió sin un reset, así que la mayoría de los requests por debajo de 32 usuarios se saltó su prefill; con un reset el P99 ITL saltó de unos 70 a 522 ms entre 8 y 16 usuarios, y esa es la rodilla.
+- "Apaga el prefix cache para los benchmarks." Producción corre con él encendido; resétealo entre corridas, usa una seed nueva por corrida y registra los tokens cacheados en su lugar.
+- "El tiempo por token también está inflado, así que tira el sweep entero." Un hit quita solo trabajo de prefill; el tiempo por token cambió menos de 15 por ciento entre corridas con y sin flush, así que la columna TPOT se sostiene y la columna TTFT no.
+- "El dataset aleatorio da prompts nuevos en cada corrida." Con la misma seed el cliente envía los mismos prompts; el dataset es aleatorio solo a través de seeds, así que usa una seed nueva por corrida.
 
-## Taught in
+## Enseñado en
 
-[Benchmark your server in 15 minutes](../../../manuals/vllm-101/sections/5-1-benchmark-your-server-in-15-minutes.md) and [the SGLang benchmark section](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md) show the flushed and unflushed runs and the reset protocol.
+[Benchmark your server in 15 minutes](../../../manuals/vllm-101/sections/5-1-benchmark-your-server-in-15-minutes.md) y [la sección de benchmark de SGLang](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md) muestran las corridas con y sin flush y el protocolo de reset.

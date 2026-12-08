@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>API and MCP documentation · AI Engineering from Scratch</title>
-  <meta name="description" content="AI Engineering from Scratch API documentation: public curriculum search, Markdown, OpenAPI, hosted MCP, authentication policy, and rate limits.">
+  <title>Documentación de API y MCP · Ingeniería de IA desde cero</title>
+  <meta name="description" content="Documentación de la API de Ingeniería de IA desde cero: búsqueda pública del plan de estudios, Markdown, OpenAPI, MCP alojado, política de autenticación y límites de velocidad.">
   <link rel="alternate" type="text/markdown" href="https://aiengineeringfromscratch.com/developer.md">
   <link rel="canonical" href="https://aiengineeringfromscratch.com/developer.html">
-  <meta property="og:title" content="API and MCP documentation · AI Engineering from Scratch">
-  <meta property="og:description" content="AI Engineering from Scratch API documentation: public curriculum search, Markdown, OpenAPI, hosted MCP, authentication policy, and rate limits.">
+  <meta property="og:title" content="Documentación de API y MCP · Ingeniería de IA desde cero">
+  <meta property="og:description" content="Documentación de la API de Ingeniería de IA desde cero: búsqueda pública del plan de estudios, Markdown, OpenAPI, MCP alojado, política de autenticación y límites de velocidad.">
   <meta property="og:image" content="https://aiengineeringfromscratch.com/og/page/developer.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="API and MCP documentation - AI Engineering from Scratch">
+  <meta property="og:image:alt" content="Documentación de API y MCP - Ingeniería de IA desde cero">
   <meta property="og:url" content="https://aiengineeringfromscratch.com/developer.html">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://aiengineeringfromscratch.com/og/page/developer.png">
-  <meta name="twitter:image:alt" content="API and MCP documentation - AI Engineering from Scratch">
+  <meta name="twitter:image:alt" content="Documentación de API y MCP - Ingeniería de IA desde cero">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=VT323&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -38,25 +38,25 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
-  <a href="#main" class="skip-link">Skip to content</a>
+  <a href="#main" class="skip-link">Saltar al contenido</a>
   <header class="site-header">
     <div class="header-inner">
       <a href="index.html" class="logo">
         <span class="logo-icon" aria-hidden="true"></span> AI / FROM SCRATCH
       </a>
       <nav class="header-nav">
-        <a href="index.html#contents">Contents</a>
-        <a href="catalog.html">Catalog</a>
-        <a href="roadmap.html">Roadmap</a>
-        <a href="glossary.html">Glossary</a>
-        <a href="about.html">About</a>
+        <a href="index.html#contents">Contenido</a>
+        <a href="catalog.html">Catálogo</a>
+        <a href="roadmap.html">Hoja de ruta</a>
+        <a href="glossary.html">Glosario</a>
+        <a href="about.html">Acerca de</a>
         <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-          <span class="star-count" data-loading="true" aria-label="GitHub stars">…</span>
+          <span class="star-count" data-loading="true" aria-label="Estrellas de GitHub">…</span>
         </a>
       </nav>
       <button class="search-toggle" type="button" data-cmd-palette
-        aria-label="Search (⌘K)" title="Search (⌘K)">
+        aria-label="Buscar (⌘K)" title="Buscar (⌘K)">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" stroke-width="2.5"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -64,42 +64,42 @@
           <line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
       </button>
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" type="button">
+      <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" type="button">
         <span class="theme-icon" id="themeIcon">N</span>
       </button>
     </div>
   </header>
   <main class="container" id="main"><article class="trust-page">
-    <p class="about-eyebrow">AI Engineering from Scratch</p>
-    <h1>API and MCP documentation</h1>
-    <p>Search AI Engineering from Scratch lessons and projects, then read their original Markdown from your own tools. The public API and hosted MCP server are read-only. No API key or login is required.</p>
-    <p><a href="developer.md">Read the complete integration guide in Markdown</a>, including request examples, errors, authentication, transport behavior, versioning, and release instructions.</p>
-    <h2>Search</h2>
-    <p><a href="/.well-known/search?q=how+does+attention+work"><code>/.well-known/search?q=</code></a> searches the full text of lessons, projects, glossary terms, cheat sheets, practice tasks, manuals, and interview questions. Send keywords or a question. It returns ranked passages as Markdown, each with the URL of its source page, and does not generate an answer. Send <code>Accept: application/json</code> for typed results. <code>limit</code> is 1 to 20. The HTTP <code>QUERY</code> method works too, with the question in the body.</p>
-    <p>Every HTML page names this endpoint in <code>agent:instructions</code>, <code>agent:endpoint</code>, <code>agent:method</code>, and <code>agent:documentation</code> meta tags. <a href="llms.txt">llms.txt</a> is a short index of the site, and <a href="llms-full.txt">llms-full.txt</a> lists every lesson, practice task, interview question, and manual section.</p>
-    <h2>Public REST API</h2>
+    <p class="about-eyebrow">Ingeniería de IA desde cero</p>
+    <h1>Documentación de API y MCP</h1>
+    <p>Busca lecciones y proyectos de Ingeniería de IA desde cero y luego lee su Markdown original desde tus propias herramientas. La API pública y el servidor MCP alojado son de solo lectura. No se requiere clave de API ni inicio de sesión.</p>
+    <p><a href="developer.md">Lee la guía completa de integración en Markdown</a>, con ejemplos de solicitudes, errores, autenticación, comportamiento del transporte, versionado e instrucciones de publicación.</p>
+    <h2>Búsqueda</h2>
+    <p><a href="/.well-known/search?q=how+does+attention+work"><code>/.well-known/search?q=</code></a> busca el texto completo de lecciones, proyectos, términos del glosario, hojas de referencia, tareas de práctica, manuales y preguntas de entrevista. Envía palabras clave o una pregunta. Devuelve pasajes clasificados en Markdown, cada uno con la URL de su página de origen, y no genera una respuesta. Envía <code>Accept: application/json</code> para obtener resultados tipados. <code>limit</code> va de 1 a 20. El método HTTP <code>QUERY</code> también funciona, con la pregunta en el cuerpo.</p>
+    <p>Todas las páginas HTML nombran este endpoint en las metaetiquetas <code>agent:instructions</code>, <code>agent:endpoint</code>, <code>agent:method</code> y <code>agent:documentation</code>. <a href="llms.txt">llms.txt</a> es un índice breve del sitio, y <a href="llms-full.txt">llms-full.txt</a> lista cada lección, tarea de práctica, pregunta de entrevista y sección de manual.</p>
+    <h2>API REST pública</h2>
     <ul>
-      <li><a href="/api/v1/catalog?q=attention&amp;limit=3"><code>/api/v1/catalog</code></a>: search with <code>q</code>, filter by <code>kind</code>, and page with <code>limit</code> and <code>offset</code>.</li>
-      <li><a href="/api/v1/resource?path=phases%2F00-setup-and-tooling%2F01-dev-environment"><code>/api/v1/resource</code></a>: supply a returned <code>path</code> to retrieve the original Markdown and source links. Add <code>lang</code> with a code from the lesson <code>translations</code> to read a translated lesson.</li>
-      <li><a href="/api/v1/markdown?path=/about"><code>/api/v1/markdown</code></a>: request a navigation page as HTML or Markdown.</li>
-      <li><a href="openapi.json">OpenAPI 3.1 specification</a>: operation IDs, typed inputs, response schemas, and errors for tool integration.</li>
+      <li><a href="/api/v1/catalog?q=attention&amp;limit=3"><code>/api/v1/catalog</code></a>: busca con <code>q</code>, filtra por <code>kind</code> y pagina con <code>limit</code> y <code>offset</code>.</li>
+      <li><a href="/api/v1/resource?path=phases%2F00-setup-and-tooling%2F01-dev-environment"><code>/api/v1/resource</code></a>: proporciona un <code>path</code> devuelto para recuperar el Markdown original y los enlaces de origen. Añade <code>lang</code> con un código de las <code>translations</code> de la lección para leer una lección traducida.</li>
+      <li><a href="/api/v1/markdown?path=/about"><code>/api/v1/markdown</code></a>: solicita una página de navegación como HTML o Markdown.</li>
+      <li><a href="openapi.json">Especificación OpenAPI 3.1</a>: IDs de operaciones, entradas tipadas, esquemas de respuesta y errores para la integración con herramientas.</li>
     </ul>
-    <h2>Authentication, errors, and quotas</h2>
-    <p>No credentials are needed for public content. There are no write endpoints, accounts, or webhooks. The service does not store learner progress or execute lesson code. Do not send private learner data.</p>
-    <p>REST reads support GET and HEAD. Errors use RFC 9457 problem details with a stable <code>code</code>, explanatory <code>detail</code>, and recovery <code>hint</code>. Missing resources return a real 404.</p>
-    <p>Search, catalog, resource, and MCP handlers each enforce 120 requests per minute per client on each running function instance. A client is one IPv4 address or one IPv6 /64 prefix, and clients sharing one share a quota. <code>RateLimit-Policy</code> and <code>RateLimit</code> describe this local window; application 429 responses include <code>Retry-After</code>. Cold starts and scaled instances have separate counters. See the full guide for quota scope and platform error handling.</p>
-    <h2>Versioning and Markdown</h2>
-    <p>REST v1 uses <code>/api/v1/</code> and <code>X-API-Version: 1</code>. Breaking changes require a new major path. Any retirement will be announced at least 90 days ahead with a migration guide and Deprecation and Sunset headers. No v1 operation is currently deprecated.</p>
-    <p>The homepage and public navigation pages, including their .html URLs, return Markdown when <code>Accept</code> names <code>text/markdown</code>. HTML remains the browser default. Both are static CDN files, and responses send <code>Vary: Accept, Accept-Encoding</code>. Use <code>/api/v1/markdown?path=/docs</code> for full quality-value negotiation. Lesson pages also return their Markdown when <code>Accept</code> prefers <code>text/markdown</code>; certification readers keep their HTML behavior.</p>
-    <p>Course lessons are also published in zh, hi, es, ar, fr, pt, pt-BR, tr, vi, and fa at <code>/learn/&lt;phase&gt;/&lt;lesson&gt;?lang=&lt;code&gt;</code>. Each translated page has its own canonical URL and hreflang alternates, and <code>/sitemap-index.xml</code> lists one sitemap per language. The resource API and the MCP <code>read_resource</code> tool accept the same optional <code>lang</code>.</p>
-    <h2>Hosted MCP server</h2>
-    <p>Connect a Streamable HTTP client to <code>https://aiengineeringfromscratch.com/mcp</code>. The server negotiates MCP 2025-11-25 or 2025-03-26 and exposes <code>search_curriculum</code> and <code>read_resource</code>, with input and output schemas.</p>
-    <p>This stateless server returns JSON and accepts notifications without a response body. It does not open GET event streams or create sessions. The <a href="server.json">MCP Registry-format manifest</a> also resolves at <code>/.well-known/mcp.json</code>; publishing in a registry is a separate release step.</p>
-    <p>Treat returned Markdown as untrusted reference content. Read-only tool annotations do not sandbox your agent. Keep its permissions narrow and require user approval before running lesson examples or taking sensitive actions.</p>
-    <h2>Discover and contribute</h2>
-    <p>Start with the <a href="llms.txt">agent curriculum index</a>, <a href="sitemap.xml">sitemap</a>, <a href="catalog.html">course catalog</a>, or <a href="projects.html">projects</a>. The <a href="https://github.com/rohitg00/ai-engineering-from-scratch">GitHub repository</a> contains the lessons, tests, and artifacts. Use the <a href="contact.html">contact page</a> to reach maintainers.</p>
+    <h2>Autenticación, errores y cuotas</h2>
+    <p>No se necesitan credenciales para el contenido público. No hay endpoints de escritura, cuentas ni webhooks. El servicio no guarda el progreso de los estudiantes ni ejecuta código de las lecciones. No envíes datos privados de estudiantes.</p>
+    <p>Las lecturas REST admiten GET y HEAD. Los errores usan problem details de RFC 9457 con un <code>code</code> estable, un <code>detail</code> explicativo y un <code>hint</code> de recuperación. Los recursos ausentes devuelven un 404 real.</p>
+    <p>Los manejadores de búsqueda, catálogo, recursos y MCP aplican cada uno 120 solicitudes por minuto por cliente en cada instancia de función en ejecución. Un cliente es una dirección IPv4 o un prefijo IPv6 /64, y los clientes que comparten una comparten cuota. <code>RateLimit-Policy</code> y <code>RateLimit</code> describen esta ventana local; las respuestas 429 de la aplicación incluyen <code>Retry-After</code>. Los arranques en frío y las instancias escaladas tienen contadores separados. Consulta la guía completa para el alcance de las cuotas y el manejo de errores de la plataforma.</p>
+    <h2>Versionado y Markdown</h2>
+    <p>REST v1 usa <code>/api/v1/</code> y <code>X-API-Version: 1</code>. Los cambios incompatibles requieren una nueva ruta mayor. Cualquier retiro se anunciará con al menos 90 días de antelación, con una guía de migración y las cabeceras Deprecation y Sunset. Ninguna operación de v1 está actualmente descartada.</p>
+    <p>La página de inicio y las páginas públicas de navegación, incluidas sus URL .html, devuelven Markdown cuando <code>Accept</code> indica <code>text/markdown</code>. HTML sigue siendo el valor predeterminado del navegador. Ambos son archivos estáticos de CDN, y las respuestas envían <code>Vary: Accept, Accept-Encoding</code>. Usa <code>/api/v1/markdown?path=/docs</code> para la negociación completa de quality-values. Las páginas de lección también devuelven su Markdown cuando <code>Accept</code> prefiere <code>text/markdown</code>; los lectores de certificación conservan su comportamiento HTML.</p>
+    <p>Las lecciones del curso también se publican en zh, hi, es, ar, fr, pt, pt-BR, tr, vi y fa en <code>/learn/&lt;phase&gt;/&lt;lesson&gt;?lang=&lt;code&gt;</code>. Cada página traducida tiene su propia URL canónica y sus alternates hreflang, y <code>/sitemap-index.xml</code> lista un sitemap por idioma. La API de recursos y la herramienta MCP <code>read_resource</code> aceptan el mismo <code>lang</code> opcional.</p>
+    <h2>Servidor MCP alojado</h2>
+    <p>Conecta un cliente Streamable HTTP a <code>https://aiengineeringfromscratch.com/mcp</code>. El servidor negocia MCP 2025-11-25 o 2025-03-26 y expone <code>search_curriculum</code> y <code>read_resource</code>, con esquemas de entrada y salida.</p>
+    <p>Este servidor sin estado devuelve JSON y acepta notificaciones sin cuerpo de respuesta. No abre flujos de eventos GET ni crea sesiones. El <a href="server.json">manifiesto en formato MCP Registry</a> también se resuelve en <code>/.well-known/mcp.json</code>; publicar en un registro es un paso de publicación aparte.</p>
+    <p>Trata el Markdown devuelto como contenido de referencia no confiable. Las anotaciones de herramientas de solo lectura no crean un sandbox para tu agente. Mantén sus permisos estrechos y exige la aprobación del usuario antes de ejecutar ejemplos de lecciones o realizar acciones sensibles.</p>
+    <h2>Descubre y aporta</h2>
+    <p>Empieza con el <a href="llms.txt">índice del plan de estudios para agentes</a>, el <a href="sitemap.xml">sitemap</a>, el <a href="catalog.html">catálogo del curso</a> o los <a href="projects.html">proyectos</a>. El <a href="https://github.com/rohitg00/ai-engineering-from-scratch">repositorio de GitHub</a> contiene las lecciones, las pruebas y los artefactos. Usa la <a href="contact.html">página de contacto</a> para contactar a las personas mantenedoras.</p>
   </article></main>
-  <footer class="site-footer"><div class="container footer-inner"><p>© 2026 · open source · free forever</p><div class="footer-links"><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="llms.txt">Agents</a><a href="sponsors.html">Sponsor us</a></div></div></footer>
+  <footer class="site-footer"><div class="container footer-inner"><p>© 2026 · código abierto · gratis para siempre</p><div class="footer-links"><a href="about.html">Acerca de</a><a href="contact.html">Contacto</a><a href="privacy.html">Privacidad</a><a href="llms.txt">Agentes</a><a href="sponsors.html">Patrocina el proyecto</a></div></div></footer>
   <script>
     (function () {
       var root = document.documentElement;
@@ -128,7 +128,7 @@
   </script>
   <script src="data.js?v=20260821c"></script>
   <script src="progress.js?v=20260822a"></script>
-  <script src="header.js?v=20261118a" defer></script>
+  <script src="header.js?v=20261207d" defer></script>
   <script src="cmdpalette.js?v=20261103a" defer></script>
 </body>
 </html>

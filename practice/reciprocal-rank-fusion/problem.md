@@ -1,39 +1,39 @@
-Reciprocal rank fusion (RRF) merges ranked lists from different retrievers into one list. It uses only the rank of each document, not the raw score. A BM25 score and a cosine similarity have different scales, but their ranks are comparable. Hybrid search uses RRF to merge keyword and vector results.
+La fusión de rango recíproco (RRF) fusiona listas ordenadas de distintos recuperadores en una sola lista. Usa solo el rango de cada documento, no la puntuación cruda. Una puntuación BM25 y una similitud coseno tienen escalas distintas, pero sus rangos son comparables. La búsqueda híbrida usa RRF para fusionar resultados de keywords y vectores.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `rrf_scores(rankings, k=60, weights=None)` returns the fused score of each document.
-2. `fuse(rankings, k=60, weights=None)` returns the documents sorted by fused score.
+1. `rrf_scores(rankings, k=60, weights=None)` devuelve la puntuación fusionada de cada documento.
+2. `fuse(rankings, k=60, weights=None)` devuelve los documentos ordenados por puntuación fusionada.
 
-Each ranking is a list of document ids, best first. The first document of a list has rank 1. The fused score of document $d$ is
+Cada ranking es una lista de ids de documentos, del mejor al peor. El primer documento de una lista tiene rango 1. La puntuación fusionada del documento $d$ is
 
 $$\mathrm{RRF}(d) = \sum_{i} \frac{w_i}{k + \mathrm{rank}_i(d)}$$
 
-The sum runs over the lists that contain $d$. A list that does not contain $d$ adds nothing. When `weights` is `None`, every $w_i$ is 1.
+La suma corre sobre las listas que contienen $d$. Una lista que no contiene $d$ no añade nada a esa lista. Cuando `weights` es `None`, cada $w_i$ es 1.
 
-If `weights` is not `None` and its length is not the number of lists, raise `ValueError`.
+Si `weights` no es `None` y su longitud no es el número de listas, lanza `ValueError`.
 
-Tie rule: `fuse` sorts from the highest score to the lowest. When two documents have the same score, the lower doc id comes first.
+Regla de desempate: `fuse` ordena de la mayor puntuación a la menor. Cuando dos documentos tienen la misma puntuación, el id de documento menor va primero.
 
 ## Input and output
 
 | Name | Type | Shape | Meaning |
 |---|---|---|---|
-| `rankings` | list of lists of int | `L` lists | each list holds distinct doc ids, best first |
+| `rankings` | lista de listas de int | `L` listas | cada lista contiene ids de documento distintos, del mejor al peor |
 | `k` | int | scalar | the RRF constant, default `60` |
-| `weights` | list of float or `None` | `L` values | the weight of each list |
+| `weights` | lista de float o `None` | `L` valores | el peso de cada lista |
 
-- `rrf_scores` returns a `dict` that maps each doc id in any list to its fused score as a `float`.
-- `fuse` returns a `list` of `(doc_id, score)` tuples, best first. It holds every document of `rrf_scores`.
+- `rrf_scores` devuelve un `dict` que mapea cada id de documento de cualquier lista a su puntuación fusionada como `float`.
+- `fuse` devuelve una `list` de tuplas `(doc_id, score)`, del mejor al peor. Contiene todos los documentos de `rrf_scores`.
 
 ## Constraints
 
-- `0 <= L <= 10` and each list has at most 1000 ids. A list can be empty.
+- `0 <= L <= 10` y cada lista tiene como mucho 1000 ids. Una lista puede estar vacía.
 - Doc ids are non negative ints. An id occurs at most once in one list.
-- `k >= 1` and each weight is positive.
-- Do not change the input lists.
+- `k >= 1` y cada peso es positivo.
+- No cambies las listas de entrada.
 - Use Python and numpy only.
 
 ## Examples
@@ -48,7 +48,7 @@ fuse([bm25, dense])
 [(1, 0.03252247488101534), (3, 0.032266458495966696), (5, 0.016129032258064516), (4, 0.015873015873015872)]
 ```
 
-Document 1 has ranks 2 and 1, so its score is $1/62 + 1/61$. Document 3 has ranks 1 and 3, so its score is $1/61 + 1/63$. Document 1 comes first.
+El documento 1 tiene rangos 2 y 1, así que su puntuación es $1/62 + 1/61$. El documento 3 tiene rangos 1 y 3, así que su puntuación es $1/61 + 1/63$. El documento 1 va primero.
 
 ```python
 fuse([bm25, dense], weights=[2.0, 1.0])

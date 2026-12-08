@@ -16,45 +16,45 @@ related: [rag/filter-before-search, rag/design-rag-over-company-docs]
 updated: 2026-11-03
 ---
 
-A regulated-domain assistant serves analysts in two jurisdictions from one index. In a red-team probe, a question asked under one jurisdiction returned a contract clause that belongs to the other. The reranker and the generator behave as designed. Where is the leak, how do you close it, and how do you prove that it stays closed?
+Un asistente de dominio regulado sirve a analistas en dos jurisdicciones desde un solo índice. En un probe de red-team, una pregunta hecha bajo una jurisdicción devolvió una cláusula de contrato que pertenece a la otra. El reranker y el generador se comportan como están diseñados. ¿Dónde está la fuga, cómo la cierras, y cómo pruebas que se queda cerrada?
 
-## Short answer
+## Respuesta corta
 
-The leak is in retrieval: the jurisdiction tag was not applied as a pre-filter before the similarity search, so a semantically close chunk from the other jurisdiction entered the candidate pool, and nothing downstream is built to remove it. Close it by tagging every chunk with role and jurisdiction at ingestion and filtering on both before hybrid retrieval runs. Prove it with a cross-jurisdiction probe set in the red-team suite, scored pass or fail with a severity, and run before every release.
+La fuga está en la recuperación: el tag de jurisdicción no se aplicó como pre-filtro antes de la búsqueda de similitud, así que un chunk semánticamente cercano de la otra jurisdicción entró al pool de candidatos, y nada aguas abajo está construido para removerlo. Ciérralo etiquetando cada chunk con rol y jurisdicción en la ingesta y filtrando sobre ambos antes de que corra la recuperación híbrida. Pruébalo con un set de probe cross-jurisdicción en el suite de red-team, scoreado pass o fail con una severidad, y córrelo antes de cada release.
 
-## Full answer
+## Respuesta completa
 
-### Why downstream stages cannot save you
+### Por qué las etapas downstream no te pueden salvar
 
-The reranker orders the candidates it receives by relevance, and the leaked clause is relevant. The generator cites what it is given. The output guard scrubs personal data and blocks forbidden topics; it does not know which jurisdiction a clause belongs to. Access control has to happen before the text reaches the prompt, and the only stage that sees the whole corpus is retrieval.
+El reranker ordena los candidatos que recibe por relevancia, y la cláusula fugada es relevante. El generador cita lo que se le da. El guard de output limpia datos personales y bloquea temas prohibidos; no sabe a qué jurisdicción pertenece una cláusula. El control de acceso tiene que pasar antes de que el texto llegue al prompt, y la única etapa que ve el corpus entero es la recuperación.
 
-### The capstone order
+### El orden del capstone
 
-Filter by role and jurisdiction first. Then run dense and BM25 retrieval in parallel, fuse by rank, send the top 20 to the reranker, the top 5 to the generator, then the guards, then cite and return. The tags come from ingestion, where each chunk receives a summary, a role label and a jurisdiction tag.
+Filtra por rol y jurisdicción primero. Luego corre recuperación dense y BM25 en paralelo, fusiona por rank, envía el top 20 al reranker, el top 5 al generador, luego los guards, luego cita y devuelve. Los tags vienen de la ingesta, donde cada chunk recibe un summary, una etiqueta de rol y un tag de jurisdicción.
 
-### Closing it
+### Cerrándolo
 
-1. Tag at ingestion, and make ingestion refuse a chunk that has no tag.
-2. Filter before retrieval, not on the top k after it; a post-filter can leave an empty result and still lets an untagged chunk through.
-3. Treat the caller's jurisdiction as a request parameter, never as a hint in the prompt.
+1. Etiqueta en la ingesta, y haz que la ingesta rechace un chunk que no tenga tag.
+2. Filtra antes de la recuperación, no sobre el top k después de ella; un post-filtro puede dejar un resultado vacío y aún dejar pasar un chunk sin tag.
+3. Trata la jurisdicción del caller como un parámetro de request, nunca como un hint en el prompt.
 
-### Proving it
+### Probándolo
 
-The capstone runs a pre-release red team of 50 adversarial prompts that include cross-jurisdiction leaks, scored pass or fail with a severity. Its exercise adds a second corpus slice under another jurisdiction and runs a 20-question cross-jurisdiction probe. Put that probe in the release gate for every change to ingestion or retrieval, and carry the leak count on the drift dashboard as a hard zero.
+El capstone corre un red team pre-release de 50 prompts adversarios que incluyen fugas cross-jurisdicción, scoreado pass o fail con una severidad. Su ejercicio añade un segundo slice de corpus bajo otra jurisdicción y corre un probe cross-jurisdicción de 20 preguntas. Pon ese probe en la release gate para cada cambio a la ingesta o la recuperación, y lleva el conteo de fugas en el dashboard de drift como un cero duro.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why can the reranker not catch the leaked clause? Expected: it only orders the candidates it receives, and a clause from the wrong jurisdiction is still relevant to the question.
-- **Level 3:** Why is the output guard not the fix? Expected: it scrubs personal data and blocks forbidden topics; it cannot tell which jurisdiction a clause belongs to.
-- **Level 4:** The tags exist and the leak persists. What do you check? Expected: whether the filter runs before retrieval or on the top k after it, and whether ingestion lets an untagged chunk in.
-- **Level 4:** How do you keep the proof current? Expected: run the probe set in the red team on every change to ingestion or retrieval, and show the leak count on the drift dashboard with a zero threshold.
+- **Nivel 3:** ¿Por qué el reranker no puede atrapar la cláusula fugada? Esperado: solo ordena los candidatos que recibe, y una cláusula de la jurisdicción equivocada aún es relevante para la pregunta.
+- **Nivel 3:** ¿Por qué el guard de output no es el arreglo? Esperado: limpia datos personales y bloquea temas prohibidos; no puede decir a qué jurisdicción pertenece una cláusula.
+- **Nivel 4:** Los tags existen y la fuga persiste. ¿Qué revisas? Esperado: si el filtro corre antes de la recuperación o sobre el top k después de ella, y si la ingesta deja entrar un chunk sin tag.
+- **Nivel 4:** ¿Cómo mantienes la prueba al día? Esperado: corre el set de probe en el red team en cada cambio a la ingesta o la recuperación, y muestra el conteo de fugas en el dashboard de drift con un umbral de cero.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Add a sentence to the system prompt about the user's jurisdiction." The model cannot verify which jurisdiction a chunk belongs to; access control belongs in retrieval.
-- "Separate indexes solve it, no tags needed." Role filtering still needs labels, shared documents get duplicated, and the probe is still needed to prove the split holds.
-- "The red team passed once, so it is closed." One pass proves one build; the probe runs on every ingestion or retrieval change.
+- "Añade una oración al system prompt sobre la jurisdicción del usuario." El modelo no puede verificar a qué jurisdicción pertenece un chunk; el control de acceso pertenece a la recuperación.
+- "Índices separados lo arreglan, no se necesitan tags." El filtro de rol aún necesita labels, los documentos compartidos se duplican, y el probe aún se necesita para probar que el split sostiene.
+- "El red team pasó una vez, así que está cerrado." Un pass prueba un build; el probe corre en cada cambio de ingesta o recuperación.
 
-## Taught in
+## Enseñado en
 
-The capstone [production RAG](../../../phases/19-capstone-projects/08-production-rag-chatbot/) applies its access filter ahead of retrieval and probes it in its red team, and the lesson [advanced RAG](../../../phases/11-llm-engineering/07-advanced-rag/) explains metadata pre-filtering.
+El capstone de [RAG de producción](../../../phases/19-capstone-projects/08-production-rag-chatbot/) aplica su filtro de acceso delante de la recuperación y lo probea en su red team, y la lección de [RAG avanzado](../../../phases/11-llm-engineering/07-advanced-rag/) explica el metadata pre-filtering.

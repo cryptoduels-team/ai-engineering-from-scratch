@@ -16,7 +16,7 @@ related: [coding/softmax-shift-max, coding/causal-mask-off-by-one]
 updated: 2026-11-03
 ---
 
-Here is an attention function from a take-home submission:
+Aquí hay una función de atención de una entrega take-home:
 
 ```python
 def attention(Q, K, V):
@@ -24,15 +24,15 @@ def attention(Q, K, V):
     return softmax(scores) @ V
 ```
 
-The tests for shape pass and the tests for the attention weights fail. Find the bug and explain what the correct factor protects against.
+Los tests de forma pasan y los tests de los pesos de atención fallan. Encuentra el bug y explica contra qué protege el factor correcto.
 
-## Short answer
+## Respuesta corta
 
-The scores are divided by the key dimension instead of its square root. Dot products of random vectors grow with the dimension, so without the square root the softmax input is either too large, which saturates it and kills the gradient, or too small, which flattens every row toward uniform. The correct line divides by the square root of the last dimension of the keys.
+Los scores se dividen por la dimensión de la key en vez de por su raíz cuadrada. Los productos punto de vectores aleatorios crecen con la dimensión, así que sin la raíz cuadrada la entrada del softmax es demasiado grande, lo que lo satura y mata el gradiente, o demasiado pequeña, lo que aplasta cada fila hacia lo uniforme. La línea correcta divide por la raíz cuadrada de la última dimensión de las keys.
 
-## Full answer
+## Respuesta completa
 
-### The fix
+### La corrección
 
 ```python
 def attention(Q, K, V):
@@ -41,31 +41,31 @@ def attention(Q, K, V):
     return softmax(scores) @ V
 ```
 
-### Why the square root
+### Por qué la raíz cuadrada
 
-When the entries of a query and a key have unit variance, their dot product has a variance equal to the dimension. Its typical size is therefore the square root of the dimension. Dividing by that size brings the scores back to unit scale, where the softmax has useful gradients. Dividing by the dimension itself over-corrects and makes every row close to uniform, so the output is almost the mean of the values regardless of the query.
+Cuando las entradas de un query y una key tienen varianza unitaria, su producto punto tiene una varianza igual a la dimensión. Su tamaño típico es por tanto la raíz cuadrada de la dimensión. Dividir por ese tamaño trae los scores de vuelta a escala unitaria, donde el softmax tiene gradientes útiles. Dividir por la dimensión misma corrige de más y hace que cada fila quede cerca de lo uniforme, así que la salida es casi la media de los values sin importar el query.
 
-### Two neighbors of this bug
+### Dos vecinos de este bug
 
-- No scale at all: at a head size of 64 the raw scores reach the tens and the softmax saturates to one hot rows.
-- `K.T` on a batched tensor: `.T` reverses every axis, so a shape of batch by tokens by features becomes features by tokens by batch. With distinct sizes the matmul raises a shape error, and when the sizes happen to line up it mixes batches without an error. Swap only the last two axes.
+- Ningún scale: con un tamaño de head de 64 los scores crudos llegan a las decenas y el softmax satura a filas one hot.
+- `K.T` sobre un tensor en batch: `.T` invierte todos los ejes, así que una forma batch por tokens por features se vuelve features por tokens por batch. Con tamaños distintos el matmul lanza un error de forma, y cuando los tamaños resultan coincidir, mezcla batches sin error. Intercambia solo los dos últimos ejes.
 
-### How the practice checks it
+### Cómo lo revisa la práctica
 
-The practice task compares the weights, not only the output shape. A wrong scale changes every weight, so a reference weight matrix catches it at once.
+La tarea de práctica compara los pesos, no solo la forma de la salida. Un scale incorrecto cambia cada peso, así que una matriz de pesos de referencia lo atrapa al instante.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** What is the shape of the scores for one sequence? Expected: tokens by tokens, one row per query over all keys.
-- **Level 2:** Why do shape tests pass with the wrong factor? Expected: scaling does not change shapes; only the values move.
-- **Level 2:** How do you transpose the keys for a batched input? Expected: swap the last two axes only, for example with `swapaxes(-1, -2)`.
+- **Nivel 1:** ¿Cuál es la forma de los scores para una secuencia? Expected: tokens por tokens, una fila por query sobre todas las keys.
+- **Nivel 2:** ¿Por qué pasan los tests de forma con el factor incorrecto? Expected: el scaling no cambia las formas; solo se mueven los valores.
+- **Nivel 2:** ¿Cómo transpones las keys para un input en batch? Expected: intercambia solo los dos últimos ejes, por ejemplo con `swapaxes(-1, -2)`.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Any constant works, the model learns around it." The learned projections can compensate in training, but the practice checks a fixed reference, and in a trained model the wrong factor changes every head.
-- "Divide by the sequence length." The growth comes from the feature dimension, not from the number of tokens.
-- "Scaling is only for numerical overflow." The max shift inside softmax handles overflow; the scale keeps the softmax out of its saturated and flat regions.
+- "Cualquier constante sirve, el modelo aprende a rodearla." Las proyecciones aprendidas pueden compensar en entrenamiento, pero la práctica revisa una referencia fija, y en un modelo entrenado el factor incorrecto cambia cada head.
+- "Divide por la longitud de la secuencia." El crecimiento viene de la dimensión de features, no del número de tokens.
+- "El scaling es solo para desborde numérico." El max shift dentro del softmax maneja el desborde; el scale mantiene al softmax fuera de sus regiones saturada y plana.
 
-## Taught in
+## Enseñado en
 
-The [self-attention lesson](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) explains the square-root scale factor, and the [attention practice](../../../practice/scaled-dot-product-attention/) checks the weights against a reference.
+La [lección de self-attention](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) explica el factor de escala de raíz cuadrada, y la [práctica de atención](../../../practice/scaled-dot-product-attention/) revisa los pesos contra una referencia.

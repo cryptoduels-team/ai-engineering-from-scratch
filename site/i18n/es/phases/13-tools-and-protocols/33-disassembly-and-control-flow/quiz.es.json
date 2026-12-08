@@ -1,0 +1,78 @@
+{
+  "lesson": "33-disassembly-and-control-flow",
+  "title": "Disassembly and Control Flow: From Bytes to a Graph You Can Check",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un listado de desensamblado de llvm-objdump muestra cada byte de una función decodificado en mnemónicos reales. ¿Qué demuestra eso?",
+      "options": [
+        "Que la función no tiene saltos indirectos",
+        "Que cada instrucción del listado se ejecuta",
+        "Que el grafo de flujo de control está completo",
+        "Solo que un barrido lineal encontró un límite de instrucción para cada byte, lo que puede seguir siendo erróneo donde hay datos dentro del código"
+      ],
+      "correct": 3,
+      "explanation": "Un barrido decodifica datos como código y se resincroniza a los pocos bytes, así que un listado plausible no es prueba de los límites de las instrucciones ni de la alcanzabilidad."
+    },
+    {
+      "stage": "check",
+      "question": "Los bytes 48 8d 0d 00 00 00 00 se decodifican como leaq (%rip), %rcx y .rela.text contiene R_X86_64_PC32 .rodata-0x4 en el campo de desplazamiento. ¿A dónde apunta el operando después del enlazado?",
+      "options": [
+        ".rodata+0x0, porque el procesador suma el campo a la dirección de la siguiente instrucción, que queda 4 bytes después del campo",
+        ".rodata-0x4",
+        "La dirección de la propia instrucción lea",
+        ".rodata+0x4"
+      ],
+      "correct": 0,
+      "explanation": "R_X86_64_PC32 almacena S + A - P. El campo son los últimos 4 bytes de la instrucción, así que el destino final es S + A + 4 = .rodata + 0."
+    },
+    {
+      "stage": "check",
+      "question": "En el fixture de trampa los bytes de la tabla son 31 c0 90 48 y la siguiente instrucción real es 83 c0 01 (addl $1, %eax). ¿Qué imprime un barrido lineal en el destino del salto 0x14?",
+      "options": [
+        "Un nop en 0x14",
+        "Un error de opcode inválido en 0x13",
+        "addl $0x1, %eax en 0x14",
+        "Nada empieza en 0x14. El 48 en 0x13 se convierte en un prefijo REX y el barrido imprime addq $0x1, %rax que abarca de 0x13 a 0x17"
+      ],
+      "correct": 3,
+      "explanation": "El byte REX se une a los tres bytes del add real, por lo que el listado muestra un add de 64 bits un byte antes y ninguna instrucción en el destino del salto."
+    },
+    {
+      "stage": "check",
+      "question": "El descenso recursivo sobre grade con -O0 se detiene en jmpq *%rax y reporta tres bloques. ¿Qué evidencia le permite continuar hacia los cuatro bloques de casos?",
+      "options": [
+        "Los bytes de la tabla en .rodata, que en el archivo objeto son todos cero",
+        "El tamaño de la función en la tabla de símbolos",
+        "La reubicación del lea que nombra la tabla, el cmp o sub más el ja que acota el índice, y las cinco entradas R_X86_64_PC32 en .rela.rodata que dan target = addend - 4k",
+        "El orden de los bloques en el listado"
+      ],
+      "correct": 2,
+      "explanation": "En un objeto reubicable la tabla contiene marcadores de posición. Las reubicaciones en las entradas de la tabla son la única fuente de los destinos, y la verificación de límites da la cantidad de entradas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el algoritmo iterativo de dominadores de Cooper, Harvey y Kennedy procesa los bloques en postorden inverso?",
+      "options": [
+        "Porque el bloque de entrada debe procesarse al final",
+        "Para que la mayoría de los predecesores de un bloque ya tengan un dominador inmediato cuando se visita el bloque, lo que permite que el punto fijo converja en pocas pasadas",
+        "Porque elimina la necesidad del paso de intersección",
+        "Porque el postorden inverso es el orden de las direcciones en memoria"
+      ],
+      "correct": 1,
+      "explanation": "El postorden inverso visita un bloque después de sus predecesores hacia adelante, así que cada pasada propaga dominadores a lo largo de las aristas hacia adelante y solo las aristas de retroceso necesitan otra pasada."
+    },
+    {
+      "stage": "post",
+      "question": "Con -O1, clang compila grade a cmpl $4, %ecx; ja; leaq (%rip), %rcx con una reubicación a .rodata; movl (%rcx,%rax,4), %eax; retq. ¿Qué debería informar el análisis?",
+      "options": [
+        "Una llamada a través de la tabla",
+        "Una tabla de valores en .rodata+0x14 que contiene 1, 2, 3, 4, 4, tres bloques básicos y ninguna transferencia indirecta",
+        "Un salto indirecto sin resolver",
+        "Una tabla de saltos con cinco destinos de código"
+      ],
+      "correct": 1,
+      "explanation": "La carga es un movl sencillo y la función retorna justo después de ella. El optimizador reemplazó los bloques de casos por una tabla de valores de retorno, lo que modifica una carga y no el flujo de control."
+    }
+  ]
+}

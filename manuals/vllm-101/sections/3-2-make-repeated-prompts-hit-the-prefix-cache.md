@@ -1,14 +1,14 @@
-# Make repeated prompts hit the prefix cache
+# Haz que los prompts repetidos acierten en la caché de prefijos
 
-> Prefix caching is on by default, and it pays only when the shared part of the prompt comes first.
+> La caché de prefijos viene encendida por defecto, y solo paga cuando la parte compartida del prompt viene primero.
 
-Every request repeats the same long system prompt. When you finish this section, you can order a prompt so that the cache hits, and prove the hit from a metric.
+Cada petición repite el mismo system prompt largo. Al terminar esta sección puedes ordenar un prompt para que la caché acierte, y probar el acierto con una métrica.
 
-**Our result:** on our L4, the cache kept the first token near 400 ms at every prefix length. Without it, the first token took 1,213 ms at 1,024 shared tokens.
+**Nuestro resultado:** en nuestra L4, la caché mantuvo el primer token cerca de 400 ms en cada longitud de prefijo. Sin ella, el primer token tomó 1,213 ms con 1,024 tokens compartidos.
 
-## See what the cache saves
+## Ve lo que ahorra la caché
 
-Prefix caching is on by default in vLLM 0.31.0. We ran the same workload with it on and off on the L4 with `Qwen/Qwen3-8B`. Each run sent 4 groups of 16 prompts at 8 users. The prompts in a group shared a system prompt of the length in the table. Each prompt then added a 128-token question and asked for 64 tokens back.
+La caché de prefijos viene encendida por defecto en vLLM 0.31.0. Corrimos la misma carga con ella encendida y apagada en la L4 con `Qwen/Qwen3-8B`. Cada run envió 4 grupos de 16 prompts a 8 usuarios. Los prompts de un grupo compartían un system prompt de la longitud de la tabla. Cada prompt agregaba después una pregunta de 128 tokens y pedía 64 tokens de vuelta.
 
 | Shared prompt tokens, L4 full-clock session | Median TTFT, cache on | Median TTFT, cache off | Output tok/s, on / off |
 |---|---|---|---|
@@ -22,13 +22,13 @@ With the cache on, the first token took about 400 ms at every prefix length. Wit
 
 Read the last two rows with care. Without the cache, the GPU throttled. The median clock fell to 1,035 MHz at 2,048 tokens and to 675 MHz at 4,096 tokens. The cleanest comparison is the 1,024-token row, where both runs held 1,410 MHz or more. There the cache cut the first token about 3 times and gave 50 percent more output. The runs with the cache on were on 2026-10-17 and 2026-10-18, and the runs with it off on 2026-10-21.
 
-The server log reports the hit rate every few seconds:
+El log del servidor reporta la tasa de aciertos cada pocos segundos:
 
 ```listing
-title: the prefix cache in the middle of a shared-prefix run
+title: la caché de prefijos en medio de un run con prefijo compartido
 source: capture/gpu/out-l4/server-h2h-prefix-vllm.log
 lang: text
-note: 87 percent of the prompt tokens came from the cache.
+note: El 87 por ciento de los tokens del prompt vino de la caché.
 ---
 INFO 10-18 00:43:16 [loggers.py:320] Engine 000: Avg prompt throughput: 231.0 tokens/s, Avg generation throughput: 93.6 tokens/s, Running: 8 reqs, Waiting: 0 reqs, GPU KV cache usage: 77.2%, Prefix cache hit rate: 87.2%
 ```
@@ -36,52 +36,52 @@ INFO 10-18 00:43:16 [loggers.py:320] Engine 000: Avg prompt throughput: 231.0 to
 ```figure
 id: fig-3-2b
 kind: chart
-title: the cache on and off
-claim: With the prefix cache on, the first token stayed near 400 ms at every shared length on our L4.
-caption: Read the log scale with care: each grid line is about three times the one below. Bands span three runs. From capture/gpu/summary/l4.json.
+title: la caché encendida y apagada
+claim: Con la caché de prefijos encendida, el primer token se mantuvo cerca de 400 ms en cada longitud compartida en nuestra L4.
+caption: Lee la escala log con cuidado: cada línea de la cuadrícula es unas tres veces la de abajo. Las bandas abarcan tres runs. De capture/gpu/summary/l4.json.
 ```
 
-## Put the shared part first
+## Pon la parte compartida primero
 
-The cache matches a prompt from its first token, one 16-token block at a time. It stops at the first block that differs. So a cache hit needs the same tokens at the start of the prompt, in the same order.
+La caché compara un prompt desde su primer token, un bloque de 16 tokens a la vez. Se detiene en el primer bloque que difiere. Así que un acierto de caché necesita los mismos tokens al inicio del prompt, en el mismo orden.
 
-1. Put the parts that never change first: the system prompt, the tool definitions, and the fixed instructions.
-2. Put the parts that change rarely next, such as the documents of one session.
-3. Put the parts that change on every request last: the user question, the time, and the request ID.
+1. Pon primero las partes que nunca cambian: el system prompt, las definiciones de las herramientas, y las instrucciones fijas.
+2. Pon después las partes que cambian poco, como los documentos de una sesión.
+3. Pon al final las partes que cambian en cada petición: la pregunta del usuario, la hora, y el ID de la petición.
 
-A timestamp or an ID near the start of the prompt changes the first block, and every later block then misses. Check your chat template too. Some templates put the date into the system prompt.
+Un timestamp o un ID cerca del inicio del prompt cambia el primer bloque, y todos los bloques posteriores fallan. Revisa también tu plantilla de chat. Algunas plantillas ponen la fecha en el system prompt.
 
-vLLM caches only full blocks. A shared part of 20 tokens gives one cached block of 16, and the last 4 tokens are always computed.
+vLLM guarda en caché solo bloques completos. Una parte compartida de 20 tokens da un bloque en caché de 16, y los últimos 4 tokens siempre se calculan.
 
 ```figure
 id: fig-3-2
 kind: structure
-title: a prefix hit
-claim: A new request reuses cached blocks from the start of its prompt and stops at the first block that differs.
-caption: Read the top row first, then the bottom row. Dashed blocks are computed again. From the vLLM source at v0.31.0.
+title: un acierto de prefijo
+claim: Una petición nueva reusa bloques en caché desde el inicio de su prompt y se detiene en el primer bloque que difiere.
+caption: Lee primero la fila de arriba, luego la fila de abajo. Los bloques punteados se calculan de nuevo. Del código fuente de vLLM en 0.31.0.
 ```
 
-## Keep tenants apart
+## Mantén separados a los inquilinos
 
-Two users with the same prompt prefix share cached blocks. That saves compute, and it also lets one user's timing reveal what another user sent. To keep tenants apart, send a `cache_salt` field with each request. Requests with different salts never share blocks. The LoRA adapter is part of the block key too, so two adapters never share blocks.
+Dos usuarios con el mismo prefijo de prompt comparten bloques en caché. Eso ahorra cómputo, y también deja que el timing de un usuario revele qué envió otro. Para mantener separados a los inquilinos, envía un campo `cache_salt` con cada petición. Las peticiones con salts diferentes nunca comparten bloques. El adaptador LoRA también es parte de la clave del bloque, así que dos adaptadores nunca comparten bloques.
 
-## Prove the hit
+## Prueba el acierto
 
-Read two counters from `/metrics`:
+Lee dos contadores de `/metrics`:
 
 ```bash
 curl -s localhost:8000/metrics | grep -E "^vllm:prefix_cache_(queries|hits)"
 ```
 
-The hits divided by the queries is your hit rate. For one prompt, send the same long prompt twice and compare the second time to first token with the first.
+Los hits divididos entre las queries es tu tasa de aciertos. Para un prompt, envía el mismo prompt largo dos veces y compara el segundo primer token con el primero.
 
-If the hit rate is low, the cause is almost always the prompt order. A full pool is the next cause, because the cache keeps old blocks only until a running request needs the memory.
+Si la tasa de aciertos es baja, la causa es casi siempre el orden del prompt. Un pool lleno es la siguiente causa, porque la caché conserva los bloques viejos solo hasta que una petición activa necesita la memoria.
 
 ```takeaways
-- On our L4, the default prefix cache kept the first token near 400 ms at every prefix length.
-- Put the shared part of the prompt first and the changing part last.
-- Use cache_salt to keep tenants apart.
-- Prove the hit with the prefix cache counters, not with a guess.
+- En nuestra L4, la caché de prefijos por defecto mantuvo el primer token cerca de 400 ms en cada longitud de prefijo.
+- Pon la parte compartida del prompt primero y la parte que cambia al final.
+- Usa cache_salt para mantener separados a los inquilinos.
+- Prueba el acierto con los contadores de la caché de prefijos, no con una suposición.
 ```
 
 Sources: capture/gpu/summary/l4.json (prefix.vllm, prefix.vllm-no-prefix-cache), capture/gpu/out-l4/server-h2h-prefix-vllm.log, capture/gpu/out-l4/server-h2h-prefix-vllm-no-cache.log, vLLM documentation at v0.31.0 (docs/design/prefix_caching.md), the vLLM source at v0.31.0 (vllm/v1/core/kv_cache_utils.py, vllm/config/cache.py).

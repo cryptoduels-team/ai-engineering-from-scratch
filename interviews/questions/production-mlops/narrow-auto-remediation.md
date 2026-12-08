@@ -16,51 +16,51 @@ related: [production-mlops/two-models-disagree, production-mlops/prediction-with
 updated: 2026-11-03
 ---
 
-A vendor demo shows an operations agent that repairs incidents on its own. Your director asks which actions you would let such an agent take on the model service without a person in the loop. Draw the line and defend it.
+Una demo de proveedor muestra un agente de operaciones que repara incidentes por su cuenta. Tu director pregunta qué acciones le dejarías tomar a tal agente sobre el servicio de modelos sin una persona en el loop. Traza la línea y defiéndela.
 
-## Short answer
+## Respuesta corta
 
-Allow a narrow set that was approved in advance: restart a pod, revert one named deployment, scale a pool inside approved bounds, and flip an approved feature flag. Keep everything that changes the shape of the system behind a person: topology, resource limits, new code, access rights and databases. The agent proposes, a person approves the judgment calls, and the safe set grows only as the agent builds a record.
+Permite un conjunto estrecho aprobado de antemano: reinicia un pod, revierte un deployment con nombre, escala un pool dentro de límites aprobados, y voltea un feature flag aprobado. Mantén detrás de una persona todo lo que cambia la shape del sistema: topología, límites de recursos, código nuevo, derechos de acceso y bases de datos. El agente propone, una persona aprueba las decisiones de juicio, y el conjunto seguro crece solo a medida que el agente construye un registro.
 
-## Full answer
+## Respuesta completa
 
-### The two sets
+### Los dos conjuntos
 
-| Safe, automated | Not safe, human only |
+| Seguro, automatizado | No seguro, solo humano |
 |---|---|
-| restart a pod | change the service topology |
-| revert one specific deployment | modify resource limits |
-| scale a pool within pre-approved bounds | deploy new code |
-| enable a pre-approved feature flag | change access rights |
-| | alter a database |
+| reiniciar un pod | cambiar la topología del servicio |
+| revertir un deployment específico | modificar límites de recursos |
+| escalar un pool dentro de límites pre-aprobados | deployar código nuevo |
+| activar un feature flag pre-aprobado | cambiar derechos de acceso |
+| | alterar una base de datos |
 
-### What makes an action safe
+### Qué hace segura a una acción
 
-It is reversible, its blast radius is bounded in advance, and it matches a step in a runbook that a person wrote. The lesson's example incident is a KV cache spike that pushed a serving engine out of memory. A pod restart clears it, and a restart is on the safe list. Raising the memory limit might also clear it, and that change alters how every pod runs from then on, so it stays with a person.
+Es reversible, su blast radius está acotado de antemano, y calza con un paso en un runbook que escribió una persona. El incidente de ejemplo de la lección es un pico del KV cache que empujó un serving engine fuera de memoria. Un reinicio de pod lo despeja, y un reinicio está en la lista segura. Subir el límite de memoria también podría despejarlo, y ese cambio altera cómo corre cada pod de ahí en adelante, así que se queda con una persona.
 
-### How an action earns automation
+### Cómo una acción gana la automatización
 
-1. Write the runbook in structured form: symptom, hypothesis, verify, act.
-2. Give the action a success criterion and a verify step that runs after it.
-3. Record every proposal and every human decision.
-4. Promote the action from proposed to automatic after a run of incidents where the proposal matched what the person chose.
+1. Escribe el runbook en forma estructurada: síntoma, hipótesis, verificar, actuar.
+2. Dale a la acción un criterio de éxito y un paso de verify que corre después de ella.
+3. Registra cada propuesta y cada decisión humana.
+4. Promueve la acción de propuesta a automática tras una racha de incidentes donde la propuesta coincidió con lo que la persona escogió.
 
-### The approval gate stays
+### La puerta de aprobación se queda
 
-The architecture is a supervisor over log, metric and runbook agents, a hypothesis with evidence, a human approval, and then an action from the narrow set. Even when two independent models agree on the cause, the approval stays for anything outside the safe set. The lesson is direct about vendors who sell a system that needs no supervision: they are overselling.
+La arquitectura es un supervisor sobre agentes de log, métrica y runbook, una hipótesis con evidencia, una aprobación humana, y luego una acción del conjunto estrecho. Incluso cuando dos modelos independientes coinciden en la causa, la aprobación se queda para cualquier cosa fuera del conjunto seguro. La lección es directa sobre los proveedores que venden un sistema que no necesita supervisión: están vendiendo humo.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why is a scale-up inside bounds safe while a resource limit change is not? Expected: the bounds were approved in advance and the action reverses cleanly. A limit change alters how every pod runs and can trigger the next incident.
-- **Level 3:** What has to be true before the agent may run an action unsupervised? Expected: a structured runbook, a verify step with a success criterion, an audit record, and a record of proposals that matched the human decision.
-- **Level 4:** The agent restarted the busiest pod during a load spike because a probe failed. Was that inside the rules? Expected: the action was allowed and the trigger was wrong. A restart under load drops the running requests, so the rule needs a condition on load and on the probe type, not only on the action.
+- **Nivel 3:** ¿Por qué un scale-up dentro de límites es seguro mientras que un cambio de límite de recursos no? Esperado: los límites fueron aprobados de antemano y la acción revierte limpiamente. Un cambio de límite altera cómo corre cada pod y puede disparar el siguiente incidente.
+- **Nivel 3:** ¿Qué tiene que ser cierto antes de que el agente pueda correr una acción sin supervisión? Esperado: un runbook estructurado, un paso de verify con un criterio de éxito, un registro de auditoría, y un registro de propuestas que coincidieron con la decisión humana.
+- **Nivel 4:** El agente reinició el pod más ocupado durante un pico de carga porque una sonda falló. ¿Estuvo dentro de las reglas? Esperado: la acción estaba permitida y el trigger fue equivocado. Un reinicio bajo carga suelta las requests en curso, así que la regla necesita una condición sobre la carga y sobre el tipo de sonda, no solo sobre la acción.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "If the agent is accurate enough, let it do everything." Accuracy on past incidents does not bound the damage of one wrong broad action.
-- "No automation until the agent is perfect." A restart and a revert are safe today, and they remove the first part of most investigations.
-- "An approval step makes the agent useless at night." The agent still does the investigation. The person approves one proposed action instead of starting from the dashboards.
+- "Si el agente es lo bastante preciso, déjale hacer todo." La precisión en incidentes pasados no acota el daño de una acción amplia equivocada.
+- "Nada de automatización hasta que el agente sea perfecto." Un reinicio y un revert son seguros hoy, y remueven la primera parte de la mayoría de las investigaciones.
+- "Un paso de aprobación vuelve inútil al agente de noche." El agente aún hace la investigación. La persona aprueba una acción propuesta en vez de empezar desde los dashboards.
 
-## Taught in
+## Enseñado en
 
-The [SRE for AI lesson](../../../phases/17-infrastructure-and-production/23-sre-for-ai/) draws the line between narrow and broad remediation and keeps the human approval gate.
+La [lección de SRE for AI](../../../phases/17-infrastructure-and-production/23-sre-for-ai/) traza la línea entre la remediación estrecha y la amplia y mantiene la puerta de aprobación humana.

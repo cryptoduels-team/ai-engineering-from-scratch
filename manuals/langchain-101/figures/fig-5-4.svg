@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 388" role="img" aria-labelledby="fig-5-4-title fig-5-4-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-5-4-title">The namespaces of the kit store</title>
-  <desc id="fig-5-4-desc">A tree of the namespace labels that list_namespaces returned: users, then ada and grace, then memories under ada, settings under ada, memories under grace. Under each namespace are its items with their key and value: m1 &quot;prefers short answers&quot; in users/ada/memories, m2 &quot;works in Pune&quot; in users/ada/memories, theme &quot;dark&quot; in users/ada/settings, m1 &quot;prefers long answers&quot; in users/grace/memories. A shaded area covers ada and its two namespaces: search with the prefix users, ada returned those 3 items. A dashed line under the second row shows where list_namespaces with max_depth 2 stops, at 2 namespaces. A note says that a partial label such as ali matched nothing in 3 store backends in the lab.</desc>
+  <title id="fig-5-4-title">Los namespaces del store del kit</title>
+  <desc id="fig-5-4-desc">Un árbol de las etiquetas de namespace que devolvió list_namespaces: users, luego ada y grace, luego memories bajo ada, settings bajo ada, memories bajo grace. Bajo cada namespace están sus items con su key y value: m1 &quot;prefers short answers&quot; en users/ada/memories, m2 &quot;works in Pune&quot; en users/ada/memories, theme &quot;dark&quot; en users/ada/settings, m1 &quot;prefers long answers&quot; en users/grace/memories. Un área sombreada cubre ada y sus dos namespaces: search con el prefijo users, ada devolvió esos 3 items. Una línea punteada bajo la segunda fila muestra dónde se detiene list_namespaces con max_depth 2, en 2 namespaces. Una nota dice que una etiqueta parcial como ali no coincidió con nada en 3 backends de store en el lab.</desc>
   <rect x="12" y="82" width="394" height="252" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)" stroke-dasharray="5 4"/>
   <text x="22" y="324" font-size="11.5" font-weight="700" fill="var(--m-teal-ink, #18696a)">search((&#39;users&#39;, &#39;ada&#39;)): 3 items</text>
   <rect x="260" y="12" width="120" height="30" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
@@ -37,6 +37,6 @@
   <rect x="428" y="216" width="184" height="30" fill="var(--m-paper, #fafaf5)" stroke="var(--m-teal-ink, #18696a)"/>
   <text x="436" y="229" font-size="11" font-weight="700" fill="var(--m-teal-ink, #18696a)">key m1</text>
   <text x="436" y="242" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">prefers long answers</text>
-  <text x="20" y="362" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">The namespace is a tuple of full labels. A search for (&#39;users&#39;, &#39;ali&#39;) returned nothing</text>
-  <text x="20" y="378" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">in each of the 3 backends of the lab, because a label never matches part of another.</text>
+  <text x="20" y="362" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">El namespace es una tuple de etiquetas completas. Un search por (&#39;users&#39;, &#39;ali&#39;) no devolvió nada</text>
+  <text x="20" y="378" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">en ninguno de los 3 backends del lab, porque una etiqueta nunca coincide con parte de otra.</text>
 </svg>

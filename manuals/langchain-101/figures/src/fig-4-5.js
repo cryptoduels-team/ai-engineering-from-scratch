@@ -36,14 +36,14 @@ const X0 = 104;
 const PITCH = (618 - X0) / events.length;
 const px = i => X0 + (i + 0.5) * PITCH;
 const LANES = [92, 128, 164, 200];
-const LANE_NAMES = ['A', 'B', 'C', 'model, tool'];
+const LANE_NAMES = ['A', 'B', 'C', 'modelo, tool'];
 
 module.exports = figure('fig-4-5', {
   height: 452,
-  title: 'The order of hooks from three middlewares',
-  desc: `A trace of the ${events.length} hook calls that middleware=[A, B, C] logged in one tool round trip, read from left to right. Three lanes, A, B and C, and a fourth lane for the model and the tool. Each dot is one node hook. Each bar is one wrap hook, from its enter to its exit. ${phases.length} numbered phases run along the top: before_agent A B C, before_model A B C, wrap_model_call entered A B C with the model inside and left C B A, after_model C B A, wrap_tool_call entered A B C around the add tool and left C B A, the same model pass again, and after_agent C B A. The bars of A are the longest, so A is the outer layer. Under the trace, the graph edges read from the compiled agent: ${chain.join(' to ')}.`,
+  title: 'El orden de los hooks de tres middlewares',
+  desc: `Un trace de las ${events.length} llamadas a hook que middleware=[A, B, C] registró en un round trip de herramienta, leído de izquierda a derecha. Tres carriles, A, B y C, y un cuarto carril para el modelo y la herramienta. Cada punto es un nodo hook. Cada barra es un wrap hook, desde su enter hasta su exit. ${phases.length} fases numeradas corren arriba: before_agent A B C, before_model A B C, wrap_model_call entró A B C con el modelo adentro y salió C B A, after_model C B A, wrap_tool_call entró A B C alrededor de la tool add y salió C B A, el mismo pase del modelo otra vez, y after_agent C B A. Las barras de A son las más largas, así que A es la capa externa. Debajo del trace, las aristas del grafo leídas del agent compilado: ${chain.join(' a ')}.`,
 }, f => {
-  f.kicker(20, 18, `${events.length} hook calls in the order they ran`);
+  f.kicker(20, 18, `${events.length} llamadas a hook en el orden en que corrieron`);
   phases.forEach((phase, n) => {
     const x1 = px(phase.start) - PITCH * 0.4;
     const x2 = px(phase.end) + PITCH * 0.4;
@@ -89,19 +89,19 @@ module.exports = figure('fig-4-5', {
 
   const legendY = 330;
   f.emit(`<circle cx="26" cy="${legendY - 4}" r="4" fill="${color('indigo-ink')}" stroke="${color('indigo-ink')}" stroke-width="1.4"/>`);
-  f.text(36, legendY, 'before_ node hook', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(36, legendY, 'nodo hook before_', { size: 11, serif: true, hue: 'ink-soft' });
   f.emit(`<circle cx="176" cy="${legendY - 4}" r="4" fill="${color('panel')}" stroke="${color('indigo-ink')}" stroke-width="1.4"/>`);
-  f.text(186, legendY, 'after_ node hook', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(186, legendY, 'nodo hook after_', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(316, legendY - 10, 22, 12, { hue: 'blue' });
   f.text(344, legendY, 'wrap_model_call', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(470, legendY - 10, 22, 12, { hue: 'green' });
   f.text(498, legendY, 'wrap_tool_call', { size: 11, serif: true, hue: 'ink-soft' });
 
-  f.kicker(20, 372, 'graph edges around the model node');
+  f.kicker(20, 372, 'aristas del grafo alrededor del nodo model');
   chain.forEach((node, i) => {
     const x = 20 + i * 122;
     f.box({ x, y: 386, w: 100, h: 26, hue: node === 'model' ? 'indigo' : 'blue', title: node, titleSize: 11, pad: 2 });
     if (i < chain.length - 1) f.arrow([x + 100, 399], [x + 121, 399], { style: 'call' });
   });
-  f.text(20, 436, 'Each after_model hook is its own node, and the edges run in the reverse of the list order.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 436, 'Cada hook after_model es su propio nodo, y las aristas corren en reversa del orden de la lista.', { size: 11, serif: true, hue: 'ink-soft' });
 });

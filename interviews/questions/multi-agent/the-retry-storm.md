@@ -16,15 +16,15 @@ related: [multi-agent/a-worker-died-mid-run]
 updated: 2026-11-03
 ---
 
-A payment service starts failing about 10 percent of its requests. Within minutes the inventory service, which never failed, is down, and the order agents that call both are stalled. The payment service itself recovered on its own. Explain the chain, name the failure family, and say what you add so that it cannot repeat.
+Un servicio de pagos empieza a fallar cerca del 10 por ciento de sus requests. En minutos el servicio de inventario, que nunca había fallado, cae, y los order agents que llaman a ambos se estancan. El servicio de pagos mismo se recuperó solo. Explica la cadena, nombra la familia del fallo, y di qué agregas para que no pueda repetirse.
 
-## Short answer
+## Respuesta corta
 
-This is a retry storm, a cascading reliability failure. The order agent retried each failed payment, each retry ran a fresh inventory check, inventory saw twice its normal load and began to time out, every order then retried the inventory check as well, and inventory saw ten times its load and fell over. The fix is classical: a circuit breaker on every outbound call that opens when the downstream error rate passes a threshold and serves a cached or default result, plus a capped retry budget per request.
+Esto es una tormenta de retries, un fallo de confiabilidad en cascada. El order agent reintentó cada pago fallido, cada retry corrió un chequeo nuevo de inventario, inventario vio el doble de su carga normal y empezó a hacer timeout, cada order luego reintenta también el chequeo de inventario, e inventario vio diez veces su carga y se cayó. El arreglo es clásico: un circuit breaker en cada llamada saliente que abre cuando la tasa de error downstream pasa un umbral y sirve un resultado cacheado o default, más un presupuesto de retry con tope por request.
 
-## Full answer
+## Respuesta completa
 
-### The chain
+### La cadena
 
 ```text
 payment fails about 10 percent of requests
@@ -37,43 +37,43 @@ payment fails about 10 percent of requests
   -> the cluster goes down
 ```
 
-Nothing in the chain is a model error. It is a coordination failure between components whose retry logic was written one component at a time.
+Nada en la cadena es un error del modelo. Es un fallo de coordinación entre componentes cuya lógica de retry se escribió componente por componente.
 
-### The family
+### La familia
 
-The lesson's taxonomy puts this under cascading reliability failures, one of the five patterns where agents amplify each other's errors. It sits beside monoculture, conformity, a missing model of each other's beliefs, and compromise drift. Of all the mitigations in the taxonomy, the circuit breaker is one of the few you take from distributed systems without changing it.
+La taxonomía de la lección coloca esto bajo fallos de confiabilidad en cascada, uno de los cinco patrones donde los agents amplifican los errores de otros. Va junto a la monocultura, la conformidad, la falta de un modelo de las creencias de los otros, y el compromise drift. De todas las mitigaciones de la taxonomía, el circuit breaker es de las pocas que se toman de los sistemas distribuidos sin cambiarla.
 
-### The breaker
+### El breaker
 
-| State | Behavior |
+| Estado | Comportamiento |
 |---|---|
-| Closed | Calls pass, and the breaker records each outcome over a window |
-| Open | Calls are refused and a cached or default result is served, until a cooldown passes |
-| Half-open | One probe call passes; a success closes the breaker and a failure reopens it |
+| Closed | Las llamadas pasan, y el breaker registra cada resultado en una ventana |
+| Open | Las llamadas se rechazan y se sirve un resultado cacheado o default, hasta que pase un cooldown |
+| Half-open | Una llamada sonda pasa; un éxito cierra el breaker y un fallo lo reabre |
 
-The lesson's shipping default is to open at an error rate of 5 to 10 percent. In the lesson's simulation the breaker caps the amplification: the success count may fall, and the downstream survives.
+El default de envío de la lección es abrir a una tasa de error de 5 a 10 por ciento. En la simulación de la lección el breaker acota la amplificación: el conteo de éxitos puede bajar, y el downstream sobrevive.
 
-### The retry budget
+### El presupuesto de retries
 
-A breaker protects the callee. A retry budget per request protects the system from the caller: a fixed number of attempts, after which the request fails and the failure is recorded. Retries without a cap are the storm.
+Un breaker protege al callee. Un presupuesto de retries por request protege al sistema del caller: un número fijo de intentos, tras el cual la request falla y el fallo se registra. Los retries sin tope son la tormenta.
 
-### Detect it earlier
+### Detectalo antes
 
-Retry rate is one of the slow-failure proxies the lesson lists, with agreement rate, output-length distribution and the edit distance between agent versions. A detection agent that watches for a retry spike names the pattern before inventory falls over.
+La tasa de retry es uno de los proxies de fallo lento que lista la lección, junto con la tasa de acuerdo, la distribución de longitudes de salida y la distancia de edición entre versiones de agents. Un agent de detección que vigila un spike de retries nombra el patrón antes de que inventario se caiga.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why does the inventory service fail when payment is the one with errors? Expected: the order agent's retry loop re-runs the inventory check on every payment retry, so inventory's load tracks payment's failures.
-- **Level 3:** What does the breaker serve while it is open? Expected: a cached or default result that the order agent can act on in a degraded mode, so the user gets a slower answer instead of none.
-- **Level 4:** Where does the breaker threshold belong, and who owns it? Expected: in the caller's configuration per downstream service, owned by the team that runs the caller, and reviewed when the dependency's normal error rate changes.
-- **Level 4:** How do you test the fix without a production incident? Expected: a simulator that injects a 10 percent failure rate downstream and measures total calls with and without the breaker, as the lesson does.
+- **Nivel 3:** ¿Por qué falla el servicio de inventario cuando el que tiene errores es pagos? Esperado: el loop de retry del order agent re-ejecuta el chequeo de inventario en cada retry de pago, así que la carga de inventario rastrea los fallos de pagos.
+- **Nivel 3:** ¿Qué sirve el breaker mientras está abierto? Esperado: un resultado cacheado o default sobre el que el order agent puede actuar en modo degradado, así que el usuario recibe una respuesta más lenta en vez de ninguna.
+- **Nivel 4:** ¿Dónde pertenece el umbral del breaker, y quién es su dueño? Esperado: en la configuración del caller por servicio downstream, propiedad del equipo que corre al caller, y revisado cuando cambia la tasa de error normal de la dependencia.
+- **Nivel 4:** ¿Cómo pruebas el arreglo sin un incidente en producción? Esperado: un simulador que inyecta una tasa de fallo del 10 por ciento downstream y mide las llamadas totales con y sin el breaker, como hace la lección.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Add exponential backoff to the payment retries." Backoff slows the storm and does not cap it, and the inventory check still runs on every retry.
-- "Scale the inventory service to absorb the peak." The peak is ten times normal and made of wasted retries, and scaling pays for the storm instead of stopping it.
-- "This is a model problem, so improve the agent's prompt." No model decision is in the chain, and a prompt cannot see the error rate of a downstream service.
+- "Agrega backoff exponencial a los retries de pagos." El backoff ralentiza la tormenta y no la acota, y el chequeo de inventario aun corre en cada retry.
+- "Escala el servicio de inventario para absorber el pico." El pico es diez veces lo normal y está hecho de retries desperdiciados, y escalar paga la tormenta en vez de detenerla.
+- "Esto es un problema del modelo, así que mejora el prompt del agent." Ninguna decisión del modelo está en la cadena, y un prompt no puede ver la tasa de error de un servicio downstream.
 
-## Taught in
+## Enseñado en
 
-The [failure modes lesson](../../../phases/16-multi-agent-and-swarms/23-failure-modes-mast-groupthink/) simulates the retry storm with and without the circuit breaker.
+La [lección de failure modes](../../../phases/16-multi-agent-and-swarms/23-failure-modes-mast-groupthink/) simula la tormenta de retries con y sin el circuit breaker.

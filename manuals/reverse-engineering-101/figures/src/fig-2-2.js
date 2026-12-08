@@ -10,16 +10,16 @@ const checks = [
   ['ghidra-installation', ['application.properties', 'ok true, healthy']],
   ['ghidra-version', ['12.1.4', 'policy: 12.1.x, JDK 21']],
   ['ghidra-headless', ['support/analyzeHeadless', 'ok true, healthy']],
-  ['ghidra-native_decompiler', ['os/mac_arm_64/decompile', 'mach-o arm64 matches']],
-  ['ghidra-java', ['21.0.12.1, 64-bit JDK', 'ok true, healthy']],
+  ['ghidra-native_decompiler', ['os/mac_arm_64/decompile', 'coincide con mach-o arm64']],
+  ['ghidra-java', ['21.0.12.1, JDK de 64-bit', 'ok true, healthy']],
 ];
 
 module.exports = figure('fig-2-2', {
   height: 360,
-  title: 'The nine checks of rea doctor for the Ghidra scope',
-  desc: 'Nine boxes in three rows, read left to right then down, each with the detail the capture Mac returned: node 22.22.0, ghidra with GHIDRA_INSTALL_DIR at ghidra/12.1.4/libexec, ghidra-platform darwin, ghidra-architecture arm64, ghidra-installation application.properties, ghidra-version 12.1.4 against the policy 12.1.x with JDK 21, ghidra-headless support/analyzeHeadless, ghidra-native_decompiler os/mac_arm_64/decompile which reports mach-o arm64 and matches, and ghidra-java 21.0.12.1 as a 64-bit JDK. Arrows connect the checks in order. Two result boxes at the bottom read healthy true for the explicit scope with providers ghidra and exit 0, and environment_healthy false for the audit-wide set that the capture filtered out.',
+  title: 'Las nueve comprobaciones de rea doctor para el alcance de Ghidra',
+  desc: 'Nueve cajas en tres filas, leídas de izquierda a derecha y luego hacia abajo, cada una con el detalle que devolvió el Mac de la captura: node 22.22.0, ghidra con GHIDRA_INSTALL_DIR en ghidra/12.1.4/libexec, ghidra-platform darwin, ghidra-architecture arm64, ghidra-installation application.properties, ghidra-version 12.1.4 contra la policy 12.1.x con JDK 21, ghidra-headless support/analyzeHeadless, ghidra-native_decompiler os/mac_arm_64/decompile que reporta mach-o arm64 y coincide, y ghidra-java 21.0.12.1 como un JDK de 64-bit. Las flechas conectan las comprobaciones en orden. Dos cajas de resultado abajo leen healthy true para el alcance explícito con providers ghidra y exit 0, y environment_healthy false para el conjunto global del audit que la captura filtró.',
 }, f => {
-  f.kicker(20, 18, 'rea doctor --provider ghidra · in order');
+  f.kicker(20, 18, 'rea doctor --provider ghidra · en orden');
   const boxes = checks.map(([title, sub], index) => {
     const col = index % 3;
     const row = Math.floor(index / 3);
@@ -33,6 +33,6 @@ module.exports = figure('fig-2-2', {
   });
   f.path('M525 262 V276 H165 V289', { style: 'state' });
   f.path('M525 262 V276 H475 V289', { style: 'reply' });
-  f.box({ x: 20, y: 290, w: 290, h: 56, hue: 'amber', title: 'healthy: true', sub: ['scope explicit, providers [ghidra]', 'exit 0, under one second'], titleSize: 12 });
-  f.box({ x: 330, y: 290, w: 290, h: 56, hue: 'grey', title: 'environment_healthy: false', sub: ['the audit-wide set, outside this scope', 'filtered out of the capture'], titleSize: 12 });
+  f.box({ x: 20, y: 290, w: 290, h: 56, hue: 'amber', title: 'healthy: true', sub: ['alcance explícito, providers [ghidra]', 'exit 0, en menos de un segundo'], titleSize: 12 });
+  f.box({ x: 330, y: 290, w: 290, h: 56, hue: 'grey', title: 'environment_healthy: false', sub: ['conjunto global del audit, fuera', 'del alcance: filtrado de la captura'], titleSize: 12 });
 });

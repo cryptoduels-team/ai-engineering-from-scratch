@@ -16,43 +16,43 @@ related: [evidence-reverse-engineering/byte-match-is-not-source, evidence-revers
 updated: 2026-11-03
 ---
 
-Design the input grid that runs an original and a rebuild of `percent_change(int before, int after)` and `grade(int score)` side by side, so that every hazard the listing shows has at least one cell. Estimate how many cells you need and in which classes, and how many cells a rebuild that kept the decompiler's `long` will fail.
+Diseña la grid de inputs que corre un original y un rebuild de `percent_change(int before, int after)` y `grade(int score)` lado a lado, de modo que cada hazard que muestra el listing tenga al menos una celda. Estima cuántas celdas necesitas y en cuáles clases, y cuántas celdas falla un rebuild que conservó el `long` del decompilador.
 
-## Short answer
+## Respuesta corta
 
-Read the hazards off the listing: a zero guard from `TEST EDI, EDI`, truncation toward zero for negative operands, multiply-before-divide order for rounding, a 32-bit wrap from `IMUL EAX`, a divide trap when the wrapped product is `INT_MIN` and the divisor is -1, and for `grade` both sides of every band edge plus scores beyond the switch. Ten `before` values crossed with seven `after` values give 70 cells, 22 scores add the rest, 92 in all: 32 overflow, 17 negative, 14 boundary, 12 plain, 7 zero guard, 5 negative truncation, 2 beyond the switch, 2 rounding, 1 trap. The `long` rebuild fails the overflow cells with `|before| > 1`, 26 of them, and a threshold rebuild of `grade` fails the two cells beyond the switch, so the plausible pair fails 28 of 92 while all ten naive cases pass.
+Lee los hazards del listing: un guard de cero desde `TEST EDI, EDI`, truncamiento hacia cero para operandos negativos, orden multiplica-antes-de-dividir para el redondeo, un wrap de 32 bits desde `IMUL EAX`, una divide trap cuando el producto envuelto es `INT_MIN` y el divisor es -1, y para `grade` ambos lados de cada borde de banda más scores más allá del switch. Diez valores de `before` cruzados con siete valores de `after` dan 70 celdas, 22 scores agregan el resto, 92 en total: 32 de overflow, 17 negativos, 14 de frontera, 12 planos, 7 de guard de cero, 5 de truncamiento negativo, 2 más allá del switch, 2 de redondeo, 1 de trap. El rebuild con `long` falla las celdas de overflow con `|before| > 1`, 26 de ellas, y un rebuild de umbrales de `grade` falla las dos celdas más allá del switch, así que el par plausible falla 28 de 92 mientras los diez casos ingenuos pasan todos.
 
-## Full answer
+## Respuesta completa
 
-### One class per hazard
+### Una clase por hazard
 
-Differential testing needs two comparable systems fed mechanically generated cases, and the hard part is evaluating the result. Here the original is the oracle, so the only question is where the two can disagree, and each class answers one such question. The zero guard cells take the early return. Negative cells check that `-9 / 10` is 0 and `-10 / 10` is -1. Rounding cells check that `(105 - 100) * 100 / 100` is 5 and not 0. Overflow cells make `(after - before) * 100` exceed 32 bits. The one trap cell makes the wrapped product equal `INT_MIN` with `before` equal to -1: the difference is 536870912, which wraps to -2147483648, and the divisor is -1.
+El differential testing necesita dos sistemas comparables alimentados con casos generados mecánicamente, y la parte difícil es evaluar el resultado. Aquí el original es el oráculo, así que la única pregunta es dónde pueden discrepar los dos, y cada clase responde una de esas preguntas. Las celdas de guard de cero toman el early return. Las celdas negativas comprueban que `-9 / 10` es 0 y `-10 / 10` es -1. Las celdas de redondeo comprueban que `(105 - 100) * 100 / 100` es 5 y no 0. Las celdas de overflow hacen que `(after - before) * 100` exceda los 32 bits. La celda de trap hace que el producto envuelto sea igual a `INT_MIN` con `before` igual a -1: la diferencia es 536870912, que se envuelve a -2147483648, y el divisor es -1.
 
-### Why overflow is in scope
+### Por qué el overflow está en scope
 
-Signed overflow is undefined in C, and a program generator that avoids undefined behaviour does so because an oracle disagreement there is noise. This oracle is a compiled object with one fixed behaviour, so the overflow cells are in scope; the lesson is to know which cells rest on the standard and which on the compiled bytes. The listing settles it: the multiply keeps the low 32 bits, and the rebuild must too.
+El overflow con signo es indefinido en C, y un generador de programas que evita el comportamiento indefinido lo hace porque una discrepancia de oráculo ahí es ruido. Este oráculo es un objeto compilado con un solo comportamiento fijo, así que las celdas de overflow están en scope; la lección es saber qué celdas descansan en el estándar y cuáles en los bytes compilados. El listing lo zanja: la multiplicación conserva los 32 bits bajos, y el rebuild debe hacerlo también.
 
-### The host is part of the result
+### El host es parte del resultado
 
-On x86-64 the trap cell raises the divide error exception, because the quotient does not fit in 32 bits, and the driver turns `SIGFPE` into the value `trap`. On AArch64 `sdiv` has no trap and returns -2147483648. The recorded run on an arm64 host shows that value with `match: true`, and a run of the same grid on x86-64 records the string `trap`. The report names the architecture beside every row, and a proof without the host name is incomplete.
+En x86-64 la celda de trap levanta la excepción divide error, porque el cociente no cabe en 32 bits, y el driver convierte `SIGFPE` en el valor `trap`. En AArch64 `sdiv` no tiene trap y regresa -2147483648. La corrida grabada en un host arm64 muestra ese valor con `match: true`, y una corrida de la misma grid en x86-64 registra el string `trap`. El reporte nombra la arquitectura junto a cada fila, y una prueba sin el nombre del host está incompleta.
 
-### Model and run stay apart
+### El modelo y la corrida se mantienen aparte
 
-A Python model of the listing, with a 32-bit wrap and a C-style division, predicts each cell; the run observes it. Zero disagreements means the model and the binary agree on every cell. The model is derived evidence and the run is observed evidence, and the report keeps them in separate fields rather than rounding one into the other.
+Un modelo en Python del listing, con un wrap de 32 bits y una división estilo C, predice cada celda; la corrida la observa. Cero discrepancias significa que el modelo y el binario coinciden en toda celda. El modelo es evidencia derivada y la corrida es evidencia observada, y el reporte las mantiene en campos separados en vez de redondear una hacia la otra.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why include cells whose behaviour is undefined in C? Expected: the oracle is a compiled object with one behaviour, and the listing shows the width, so the rebuild is held to the bytes and not to the standard.
-- **Level 3:** Of the 32 overflow cells, how many does the `long` rebuild pass, and why? Expected: six, those with `before` of 1 or -1, because the 64-bit quotient truncates back to the wrapped value by accident.
-- **Level 4:** The grid passes on an arm64 host. What stays unproven for x86-64? Expected: the trap cell, whose original result differs by architecture; rerun on x86-64 or mark it with the host.
-- **Level 4:** Extend the grid to `total(const int *values, int count)`. Which classes appear? Expected: count 0, a negative count, one element, and sums that wrap at 32 bits, each with the listing instruction that motivates it.
+- **Nivel 3:** ¿Por qué incluir celdas cuyo comportamiento es indefinido en C? Esperado: el oráculo es un objeto compilado con un comportamiento, y el listing muestra el ancho, así que el rebuild se mide contra los bytes y no contra el estándar.
+- **Nivel 3:** De las 32 celdas de overflow, ¿cuántas pasa el rebuild con `long`, y por qué? Esperado: seis, las que tienen `before` de 1 o -1, porque el cociente de 64 bits se trunca de vuelta al valor envuelto por accidente.
+- **Nivel 4:** La grid pasa en un host arm64. ¿Qué queda sin probar para x86-64? Esperado: la celda de trap, cuyo resultado original difiere por arquitectura; re-córrela en x86-64 o márcala con el host.
+- **Nivel 4:** Extiende la grid a `total(const int *values, int count)`. ¿Qué clases aparecen? Esperado: count 0, un count negativo, un elemento, y sumas que se envuelven en 32 bits, cada una con la instrucción del listing que la motiva.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Ten hand-written tests cover it." They passed on both wrong rebuilds; none crossed the width or the switch bound.
-- "Fuzz it instead of a grid." Random inputs find divergence but do not name the hazard; a class per instruction tells you what a failure means and what a pass covers.
-- "Skip the divide-by-minus-one cell; nobody does that." It is the one cell whose result depends on the architecture, and the report must name the host.
+- "Diez tests escritos a mano lo cubren." Pasaron en ambos rebuilds equivocados; ninguno cruzaba el ancho ni el límite del switch.
+- "Hazle fuzz en vez de una grid." Los inputs aleatorios encuentran divergencia pero no nombran el hazard; una clase por instrucción te dice qué significa un fallo y qué cubre un pass.
+- "Sáltate la celda de divide-by-minus-one; nadie hace eso." Es la única celda cuyo resultado depende de la arquitectura, y el reporte debe nombrar el host.
 
-## Taught in
+## Enseñado en
 
-The [rebuild lesson](../../../phases/13-tools-and-protocols/36-rebuild-and-prove-equal/) builds the grid and the driver, and the [proof harness section](../../../manuals/reverse-engineering-101/sections/7-2-a-proof-harness-outside-rea.md) records the 92 cells, the 28 mismatches and the trap row on an arm64 host.
+La [lección de rebuild](../../../phases/13-tools-and-protocols/36-rebuild-and-prove-equal/) construye la grid y el driver, y la [sección del proof harness](../../../manuals/reverse-engineering-101/sections/7-2-a-proof-harness-outside-rea.md) registra las 92 celdas, los 28 mismatches y la fila de trap en un host arm64.

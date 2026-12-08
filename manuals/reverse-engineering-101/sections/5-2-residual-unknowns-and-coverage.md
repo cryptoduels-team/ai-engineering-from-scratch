@@ -1,39 +1,39 @@
-# ResidualUnknown, record_unknown, and coverage
+# ResidualUnknown, record_unknown y coverage
 
-> An unknown is a durable record with its own id and revision chain, and an empty list in any result tells you to check coverage.
+> Un unknown es un registro durable con su propio id y cadena de revisiones, y una lista vacía en cualquier resultado te dice que compruebes la coverage.
 
-The `_percent_change` [dossier](manuals/reverse-engineering-101/capture/out/10-mcp-09-analyze-function-percent-change-O1.json) lists `"callees": []`. An agent reads that line and writes that the function calls nothing. The record supports less than that. It says which calls Ghidra resolved, and rea has a record type for what is still open. When you finish this section, you can read the fields of a ResidualUnknown, open one with `record_unknown`, and say what an empty list proves.
+El [dossier](manuals/reverse-engineering-101/capture/out/10-mcp-09-analyze-function-percent-change-O1.json) de `_percent_change` lista `"callees": []`. Un agent lee esa línea y escribe que la función no llama a nada. El registro apoya menos que eso. Dice qué llamadas resolvió Ghidra, y rea tiene un tipo de registro para lo que sigue abierto. Al terminar esta sección puedes leer los campos de un ResidualUnknown, abrir uno con `record_unknown`, y decir qué prueba una lista vacía.
 
 ## What an empty list proves
 
-The dossier has an empty `callees` array and, 840 lines later, a limitation about it. Callees hold resolved targets only. The record says that this set is complete: `relationship_coverage.status` is `complete`, and `unresolved_calls` is empty. Complete means that Ghidra returned every resolved call reference. It does not mean that Ghidra found every call the program can make at run time.
+El dossier tiene un array `callees` vacío y, 840 líneas después, una limitation sobre él. Los callees guardan solo objetivos resueltos. El registro dice que este conjunto es completo: `relationship_coverage.status` es `complete`, y `unresolved_calls` está vacío. Completo significa que Ghidra devolvió cada referencia de llamada resuelta. No significa que Ghidra encontró cada llamada que el programa puede hacer en runtime.
 
 ```listing
-title: an empty list and the limitation that qualifies it
+title: una lista vacía y la limitation que la matiza
 source: capture/out/10-mcp-09-analyze-function-percent-change-O1.json
 lang: json
-note: Line 1052 and line 1894 of the file. Everything between them is cut.
+note: La línea 1052 y la línea 1894 del archivo. Todo lo que hay entre medio está cortado.
 ---
 "callees": [],
 …
 "Resolved reference metadata identifies computed, indirect, external, call, jump, and data edges; unresolved targetless flows remain unknown, and function classifications distinguish thunks and externals.",
 ```
 
-The provider documentation states the same limit: the caller and callee lists hold only functions that Ghidra resolved {{ghidra Admitted function-analysis semantics}}.
+La documentación del proveedor dice el mismo límite: las listas de callers y callees guardan solo funciones que Ghidra resolvió {{ghidra Admitted function-analysis semantics}}.
 
-The design rule behind every rea tool is shorter still: missing coverage means unknown, not absent {{design Define the contract}}.
+La regla de diseño detrás de toda herramienta de rea es todavía más corta: una coverage faltante significa unknown, no ausencia {{design Define the contract}}.
 
-**Relationship coverage:** the field `relationship_coverage` of an Evidence record, which states how complete the caller and callee sets are. Its status is `complete`, `partial`, or `unknown`. A `partial` value lists its limitations and can name the limited direction. An `unknown` value gives a reason. When a provider reports no coverage for `procedure_callers` or `procedure_callees`, rea writes `unknown`. A record of any other operation that reports no coverage has `null`.
+**Relationship coverage:** el campo `relationship_coverage` de un registro Evidence, que dice qué tan completos están los conjuntos de callers y callees. Su status es `complete`, `partial` o `unknown`. Un valor `partial` lista sus limitations y puede nombrar la dirección limitada. Un valor `unknown` da una razón. Cuando un proveedor no reporta coverage para `procedure_callers` o `procedure_callees`, rea escribe `unknown`. Un registro de cualquier otra operación que no reporta coverage tiene `null`.
 
-Provider caveats stay in `limitations` and do not make the coverage partial. The same contract sets the limit of `complete`. It means that rea returned the set without a known read limit. It does not claim every edge that could occur at runtime {{design Define the contract}}.
+Las advertencias del proveedor se quedan en `limitations` y no vuelven la coverage partial. El mismo contrato fija el límite de `complete`. Significa que rea devolvió el conjunto sin un límite de lectura conocido. No afirma cada arista que podría ocurrir en runtime {{design Define the contract}}.
 
-One part of the dossier does declare its coverage in numbers. The value flow reports whether it was truncated and how many operations, inputs, and edges it omitted. `inspect-evidence-bundle` repeats those numbers for every dossier in a bundle.
+Una parte del dossier sí declara su coverage en números. El value flow reporta si fue truncado y cuántas operaciones, entradas y aristas omitió. `inspect-evidence-bundle` repite esos números por cada dossier de un bundle.
 
 ```listing
-title: the coverage numbers of one dossier in the bundle summary
+title: los números de coverage de un dossier en el summary del bundle
 source: capture/out/11-inspect-evidence-bundle-O1.json
 lang: json
-note: One of the eight records. The fields before native_dossier are cut.
+note: Uno de los ocho registros. Los campos antes de native_dossier están cortados.
 ---
 "native_dossier": {
   "available": true,
@@ -49,78 +49,78 @@ note: One of the eight records. The fields before native_dossier are cut.
 }
 ```
 
-A zero here is a count that rea stands behind. An empty array elsewhere is a count with no such statement. The contract says what those fields are for: `native_dossier.value_flow` reports truncation, unavailable metadata, and unknown metadata on its own {{mcp Tool results}}.
+Un cero aquí es un conteo que rea respalda. Un array vacío en otra parte es un conteo sin tal afirmación. El contrato dice para qué sirven esos campos: `native_dossier.value_flow` reporta truncamiento, metadata no disponible y metadata desconocida por sí solo {{mcp Tool results}}.
 
-Two other empty lists in the capture carry the same lesson. `rea compare` in `14-compare-bundles.json` lists ten records that are in one bundle only. It classifies every one as `unknown` with the conclusion kind `unresolved_branch`, because a bundle has no marker that says it is complete ([compare](#s-compare-and-compare-functions)). The JavaScript summary view in `15-js-app-view-summary.json` reports `"semantic_unknowns": 118` for a six-file application. It marks the semantic coverage `unknown` ([the application graph](#s-analyze-javascript-application)). [Figure](#fig-5-3) puts the three lists side by side.
+Dos listas vacías más en la captura llevan la misma lección. `rea compare` en `14-compare-bundles.json` lista diez registros que están en un bundle solo. Clasifica cada uno como `unknown` con el conclusion kind `unresolved_branch`, porque un bundle no tiene un marcador que diga que es completo ([compare](#s-compare-and-compare-functions)). La vista de summary de JavaScript en `15-js-app-view-summary.json` reporta `"semantic_unknowns": 118` para una aplicación de seis archivos. Marca la coverage semántica `unknown` ([el graph de la aplicación](#s-analyze-javascript-application)). [La figura](#fig-5-3) pone las tres listas lado a lado.
 
 ```figure
 id: fig-5-3
 kind: comparison
-title: three empty lists and what each one proves
-claim: An empty callees array with complete coverage, a zero unknown count, and a one-sided bundle record each prove that nothing was observed, never that nothing exists.
-caption: Read each column top to bottom, from the captured value to the record's own words to what you can say. From capture/out/10-mcp-09-analyze-function-percent-change-O1.json, 10-mcp-14-export-evidence-bundle-O1.json, and 14-compare-bundles.json.
+title: tres listas vacías y qué prueba cada una
+claim: Un array callees vacío con coverage completa, un conteo de unknown en cero, y un registro de un solo lado de un bundle prueban cada uno que nada fue observado, nunca que nada existe.
+caption: Lee cada columna de arriba abajo, desde el valor capturado hasta las palabras del propio registro hasta lo que puedes decir. De capture/out/10-mcp-09-analyze-function-percent-change-O1.json, 10-mcp-14-export-evidence-bundle-O1.json y 14-compare-bundles.json.
 ```
 
-## The ResidualUnknown record
+## El registro ResidualUnknown
 
-**Residual unknown:** a question that the evidence does not yet settle. It is kept as a record with an `unk_` id, a revision chain, a status, and the evidence that would close it. A residual unknown has these fields.
+**Residual unknown:** una pregunta que la evidencia aún no resuelve. Se guarda como un registro con un id `unk_`, una cadena de revisiones, un status, y la evidencia que la cerraría. Un residual unknown tiene estos campos.
 
-| Field | Values |
+| Campo | Valores |
 | --- | --- |
-| `unknown_id` | `unk_` and a SHA-256 of `domain`, `question`, `scope_digest`, and `comparison_conclusion_scope` when present |
-| `revision` | an integer from 1 |
-| `previous_revision_digest` | the digest of the revision before, or `null` for revision 1 |
-| `revision_digest` | SHA-256 of the record without this field |
-| `scope_digest` | the SHA-256 of the subject artifact, or `null` |
-| `question` | non-empty text, whitespace collapsed |
-| `status` | `open`, `investigating`, `blocked`, `contradicted`, or `resolved` |
-| `severity` | `low`, `medium`, `high`, or `critical` |
-| `domain` | free text, `function-comparison` for rea's own comparisons |
-| `comparison_conclusion_scope` | optional: the comparison `ev_` id and the dimensions that the unknown is about, only in the `function-comparison` domain |
-| `supporting_evidence_ids`, `contradicting_evidence_ids` | `ev_` ids, with no id in both lists |
-| `required_authority`, `required_confidence`, `required_environment` | what evidence would settle the question |
-| `recommended_probes` | `operation` and `rationale` pairs |
-| `relationships` | `depends-on`, `related-to`, or `contradicts` another `unk_` id |
-| `resolution` | `null`, or `verified` with at least one `ev_` id, or `withdrawn`, or `out-of-scope` |
-| `mutation_evidence_ids` | the `ev_` ids of the records that changed this unknown, at least one |
+| `unknown_id` | `unk_` y un SHA-256 de `domain`, `question`, `scope_digest` y `comparison_conclusion_scope` cuando estén presentes |
+| `revision` | un entero desde 1 |
+| `previous_revision_digest` | el digest de la revisión anterior, o `null` para la revisión 1 |
+| `revision_digest` | SHA-256 del registro sin este campo |
+| `scope_digest` | el SHA-256 del artifact del subject, o `null` |
+| `question` | texto no vacío, con espacios colapsados |
+| `status` | `open`, `investigating`, `blocked`, `contradicted` o `resolved` |
+| `severity` | `low`, `medium`, `high` o `critical` |
+| `domain` | texto libre, `function-comparison` para las comparaciones propias de rea |
+| `comparison_conclusion_scope` | opcional: el id `ev_` de la comparación y las dimensiones de las que trata el unknown, solo en el dominio `function-comparison` |
+| `supporting_evidence_ids`, `contradicting_evidence_ids` | ids `ev_`, sin ningún id en ambas listas |
+| `required_authority`, `required_confidence`, `required_environment` | qué evidencia resolvería la pregunta |
+| `recommended_probes` | pares de `operation` y `rationale` |
+| `relationships` | `depends-on`, `related-to` o `contradicts` a otro id `unk_` |
+| `resolution` | `null`, o `verified` con al menos un id `ev_`, o `withdrawn`, o `out-of-scope` |
+| `mutation_evidence_ids` | los ids `ev_` de los registros que cambiaron este unknown, al menos uno |
 
-The schema refuses a record that breaks one of eleven rules. Four of them keep the identity and the revision chain sound. The unknown id must match the hash of its own fields. The revision digest must match. Only revision 1 has no predecessor. Only a resolved unknown carries a resolution.
+El schema rechaza un registro que rompa una de las once reglas. Cuatro de ellas mantienen la identidad y la cadena de revisiones sanas. El id del unknown debe coincidir con el hash de sus propios campos. El revision digest debe coincidir. Solo la revisión 1 no tiene predecesora. Solo un unknown resuelto lleva una resolution.
 
-The other seven check the evidence and the links. A contradicted unknown needs contradicting evidence. An unknown cannot relate to itself, and no relationship can appear twice. No evidence id can appear twice in one list, and no id can both support and contradict the unknown. A comparison scope must name a comparison that supports or contradicts the unknown. It is allowed only in the `function-comparison` domain.
+Las otras siete comprueban la evidencia y los links. Un unknown contradicted necesita evidencia que contradiga. Un unknown no puede relacionarse consigo mismo, y ninguna relación puede aparecer dos veces. Ningún id de evidencia puede aparecer dos veces en una lista, y ningún id puede apoyar y contradecir el unknown a la vez. Un comparison scope debe nombrar una comparación que apoye o contradiga el unknown. Se permite solo en el dominio `function-comparison`.
 
-The id makes the question the identity. `createResidualUnknown` collapses whitespace in the question, then hashes canonical JSON of `domain`, `question`, `scope_digest`, and the comparison scope when the unknown has one. The same question in the same domain about the same target always has the same `unk_` id. A second `record_unknown` with that question therefore answers `already-exists`. The first status is `contradicted` when the input names contradicting evidence, and `open` otherwise.
+El id hace que la pregunta sea la identidad. `createResidualUnknown` colapsa los espacios en la pregunta, luego hashea el JSON canónico de `domain`, `question`, `scope_digest` y el comparison scope cuando el unknown lo tiene. La misma pregunta en el mismo dominio sobre el mismo objetivo siempre tiene el mismo id `unk_`. Un segundo `record_unknown` con esa pregunta responde por tanto `already-exists`. El primer status es `contradicted` cuando la entrada nombra evidencia que contradice, y `open` en otro caso.
 
-A change is a new revision, never an edit. `update_unknown` takes `expected_revision` and the complete new state. The ledger answers `not-found` for an unknown id and `revision-conflict` when the expected revision is stale. The new revision has `revision` plus one and the old `revision_digest` as its `previous_revision_digest`.
+Un cambio es una revisión nueva, nunca una edición. `update_unknown` toma `expected_revision` y el estado nuevo completo. El ledger responde `not-found` para un id de unknown y `revision-conflict` cuando la revisión esperada está vieja. La revisión nueva tiene `revision` más uno y el viejo `revision_digest` como su `previous_revision_digest`.
 
-`list_unknowns` filters by `status`, `severity`, and `domain`, and returns the current heads in id order. It returns all of them by default. Give `offset` and `limit` to get one page. The result gives `total` and `next_offset`, which is `null` on the last page.
+`list_unknowns` filtra por `status`, `severity` y `domain`, y devuelve las cabezas actuales en orden de id. Por defecto las devuelve todas. Dale `offset` y `limit` para obtener una página. El resultado da `total` y `next_offset`, que es `null` en la última página.
 
-Every mutation is itself an Evidence record. Its provider is `rea-unknown-registry` version `1` and its predicate type is `rea.residual-unknown-mutation`. Its confidence is `derived` and its authority is `analyst-inference`. It carries one limitation: "Registry mutation evidence records analyst intent, not proof of the answer." The unknown's `mutation_evidence_ids` name those records, so the two ledgers share one hash-linked history.
+Cada mutación es en sí misma un registro Evidence. Su proveedor es `rea-unknown-registry` versión `1` y su predicate type es `rea.residual-unknown-mutation`. Su confidence es `derived` y su authority es `analyst-inference`. Lleva una limitation: "Registry mutation evidence records analyst intent, not proof of the answer." Los `mutation_evidence_ids` del unknown nombran esos registros, así que los dos ledgers comparten una historia ligada por hash.
 
 ```figure
 id: fig-5-2
 kind: structure
-title: a ResidualUnknown and its revision chain
-claim: An unknown keeps its id across revisions, each revision names the digest of the one before, and each change writes its own Evidence record.
-caption: Read left to right. Revision 1 is the unknown that registerFunctionComparisonTool.ts records for the _total comparison in the comparison capture. The right column shows the fields that an update_unknown call changes.
+title: un ResidualUnknown y su cadena de revisiones
+claim: Un unknown conserva su id entre revisiones, cada revisión nombra el digest de la anterior, y cada cambio escribe su propio registro Evidence.
+caption: Lee de izquierda a derecha. La revisión 1 es el unknown que registerFunctionComparisonTool.ts registra para la comparación de _total en la captura de comparación. La columna derecha muestra los campos que una llamada a update_unknown cambia.
 ```
 
-## Unknowns that rea opens itself
+## Unknowns que rea abre solo
 
-Agents open unknowns with `record_unknown`, and rea opens some on its own. `compare_functions` records one whenever its status is not `unchanged`. The domain is `function-comparison`. A `changed` comparison gets severity `medium`. Its supporting evidence is the left dossier and the comparison record, and its contradicting evidence is the right dossier, so its first status is `contradicted`.
+Los agents abren unknowns con `record_unknown`, y rea abre algunos solo. `compare_functions` registra uno cada vez que su status no es `unchanged`. El dominio es `function-comparison`. Una comparación `changed` recibe severity `medium`. Su evidencia de apoyo es el dossier izquierdo y el registro de comparación, y su evidencia que contradice es el dossier derecho, así que su primer status es `contradicted`.
 
-An `unknown` comparison gets severity `high`, and all three records support it. Each unknown names the comparison in `comparison_conclusion_scope`. A `changed` comparison names its changed dimensions there. An `unknown` comparison names its unknown dimensions and adds the dimension `overall`. Both ask for `shipped-artifact` authority and `observed` confidence, and both recommend one probe: `analyze_function`, with the rationale "Capture complete dossiers for both functions under the same target context."
+Una comparación `unknown` recibe severity `high`, y los tres registros la apoyan. Cada unknown nombra la comparación en `comparison_conclusion_scope`. Una comparación `changed` nombra ahí sus dimensiones cambiadas. Una comparación `unknown` nombra sus dimensiones unknown y agrega la dimensión `overall`. Ambos piden authority `shipped-artifact` y confidence `observed`, y ambos recomiendan una probe: `analyze_function`, con la rationale "Capture complete dossiers for both functions under the same target context."
 
-The capture ran into this rule twice. The `_total` comparison in `10-mcp-21-compare-functions-total.json` was `changed`, so it opened a `medium` unknown with status `contradicted`. The `_percent_change` comparison in `10-mcp-20-compare-functions-percent-change.json` was `unknown` on its references dimension. It opened a `high` unknown with status `open`, scoped to `overall` and `references`.
+La captura tocó esta regla dos veces. La comparación de `_total` en `10-mcp-21-compare-functions-total.json` fue `changed`, así que abrió un unknown `medium` con status `contradicted`. La comparación de `_percent_change` en `10-mcp-20-compare-functions-percent-change.json` fue `unknown` en su dimensión de referencias. Abrió un unknown `high` con status `open`, acotado a `overall` y `references`.
 
-No file shows either record, because both bundle exports ran before any comparison. Every count in the capture therefore reads `"unknowns": 0` or `"unknown_revisions": 0`. The `rea compare` summary keeps separate counters for unknown history, `unknowns_added`, `unknowns_advanced`, and `unknowns_diverged` (`14-compare-bundles.json`), and all of them are zero for the same reason.
+Ningún archivo muestra ninguno de los dos registros, porque ambas exportaciones de bundle corrieron antes que cualquier comparación. Cada conteo en la captura lee por tanto `"unknowns": 0` o `"unknown_revisions": 0`. El summary de `rea compare` lleva contadores separados para la historia de unknowns, `unknowns_added`, `unknowns_advanced` y `unknowns_diverged` (`14-compare-bundles.json`), y todos están en cero por la misma razón.
 
-Workflow tools do the same when they cannot finish. The user-visible error catalog at the tag lists the question each one records, for example "Does the reconstruction satisfy every declared claim?" for reconstruction verification. [Lesson 35](phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns) builds the same ledger in Python, with the question as the identity and the required authority as the closing condition.
+Las herramientas de workflow hacen lo mismo cuando no pueden terminar. El catálogo de errores visibles para el usuario en el tag lista la pregunta que cada una registra, por ejemplo "Does the reconstruction satisfy every declared claim?" para la verificación de reconstrucción. [La lección 35](phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns) construye el mismo ledger en Python, con la pregunta como identidad y la authority requerida como condición de cierre.
 
 ```takeaways
-- Read `relationship_coverage` and `limitations` before you call an empty list "none".
-- Record an open question with `record_unknown`, and name the authority that would close it.
-- Pass `expected_revision` to `update_unknown`, and reread the unknown after a `revision-conflict`.
-- Close an unknown only with `evidence_ids` of observed records, never with a sentence.
+- Lee `relationship_coverage` y `limitations` antes de llamar "ninguno" a una lista vacía.
+- Registra una pregunta abierta con `record_unknown`, y nombra la authority que la cerraría.
+- Pasa `expected_revision` a `update_unknown`, y relee el unknown después de un `revision-conflict`.
+- Cierra un unknown solo con `evidence_ids` de registros observados, nunca con una frase.
 ```
 
 Sources: capture/out/10-mcp-09-analyze-function-percent-change-O1.json, capture/out/11-inspect-evidence-bundle-O1.json, capture/out/10-mcp-14-export-evidence-bundle-O1.json, capture/out/10-mcp-20-compare-functions-percent-change.json, capture/out/10-mcp-21-compare-functions-total.json, capture/out/14-compare-bundles.json, capture/out/15-js-app-view-summary.json; phases/13-tools-and-protocols/35-evidence-confidence-and-unknowns; rea 6.7.0 at 27dc42d: src/domain/residualUnknown.ts, src/domain/relationshipCoverage.ts, src/domain/evidence.ts, src/application/binary/BinarySession.ts, src/application/investigation/EvidenceLedger.ts, src/application/investigation/UnknownEvidence.ts, src/server/registerSessionRecordTools.ts, src/server/registerFunctionComparisonTool.ts, src/server/recordDerivedEvidence.ts, docs/user-visible-errors.csv; rea docs/ghidra-provider.md, rea docs/tool-design.md, rea docs/mcp-contracts.md

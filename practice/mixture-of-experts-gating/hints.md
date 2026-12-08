@@ -1,15 +1,15 @@
 ## Hint 1
 
-Negate the logits and sort them with `np.argsort`. Use `kind="stable"` so that equal logits keep the order of their indices.
+Niega los logits y ordénalos con `np.argsort`. Usa `kind="stable"` para que los logits iguales conserven el orden de sus índices.
 
 ## Hint 2
 
-`np.take_along_axis(logits, top_idx, axis=-1)` gives the logits of the chosen experts with shape `(T, k)`. Apply a softmax over the last axis of that array.
+`np.take_along_axis(logits, top_idx, axis=-1)` da los logits de los experts elegidos con forma `(T, k)`. Aplica un softmax sobre el último eje de ese array.
 
 ## Hint 3
 
-Subtract the row maximum before `np.exp`. The gates do not change, and `np.exp` cannot overflow.
+Resta el máximo de cada fila antes de `np.exp`. Los gates no cambian, y `np.exp` no puede desbordar.
 
 ## Hint 4
 
-For $f$, count each expert in the flattened `top_idx` with `np.bincount` and `minlength=E`. Divide the counts by $T k$. For $P$, take the mean over tokens of the full softmax. The loss is $E$ times the dot product of $f$ and $P$.
+Para $f$, cuenta cada expert en el `top_idx` aplanado con `np.bincount` y `minlength=E`. Divide los conteos entre $T k$. Para $P$, toma la media sobre los tokens del softmax completo. La pérdida es $E$ veces el producto punto de $f$ y $P$.

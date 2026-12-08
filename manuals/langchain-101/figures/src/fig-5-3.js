@@ -21,10 +21,10 @@ const trial = (f, x, y, t, cell, r) => {
 
 module.exports = figure('fig-5-3', {
   height: 340,
-  title: 'Crash trials that charged the order twice',
-  desc: `A grid of dots, one dot per trial, for six rows of saver and durability mode and five kill points, in two panels. The left panel is the graph on the Mac with no model, five trials per cell: ${mac.graph.twice} of ${mac.graph.trials} ran the effect twice. The right panel is the Qwen3 4B agent on the x86 server guest with no key, one bar of twenty trials per cell with the count that charged twice: ${none.twice} of ${none.killed} killed trials charged twice. Every kill inside the tool charged twice, and sync with a kill after the step charged once.`,
+  title: 'Intentos de crash que cobraron la orden dos veces',
+  desc: `Una cuadrícula de puntos, un punto por intento, para seis filas de saver y modo de durabilidad y cinco puntos de kill, en dos paneles. El panel izquierdo es el grafo en el Mac sin modelo, cinco intentos por celda: ${mac.graph.twice} de ${mac.graph.trials} corrieron el efecto dos veces. El panel derecho es el agent Qwen3 4B en el guest servidor x86 sin key, una barra de veinte intentos por celda con el conteo que cobró dos veces: ${none.twice} de ${none.killed} intentos matados cobraron dos veces. Cada kill dentro de la tool cobró dos veces, y sync con un kill después del step cobró una vez.`,
 }, f => {
-  const panels = [{ x: 140, title: 'graph, the Mac, no model' }, { x: 390, title: 'agent, x86, Qwen3 4B' }];
+  const panels = [{ x: 140, title: 'grafo, el Mac, sin modelo' }, { x: 390, title: 'agent, x86, Qwen3 4B' }];
   panels.forEach(panel => {
     f.kicker(panel.x, 20, panel.title);
     points.forEach((_, k) => f.text(panel.x + k * colW + colW / 2, 42, String(k + 1), { size: 11, anchor: 'middle', weight: 700 }));
@@ -48,11 +48,11 @@ module.exports = figure('fig-5-3', {
   f.rule(20, 141, 620, 141, { hue: 'ink-mute', dash: 'dashed' });
   f.text(20, 264, '1 before_tool   2 inside_tool   3 before_put_writes   4 before_put   5 after_tool', { size: 11, hue: 'ink-soft' });
   f.dot(26, 290, { hue: 'rose', r: 3.2 });
-  f.text(36, 294, 'charged twice', { size: 11, serif: true, hue: 'rose' });
+  f.text(36, 294, 'cobró dos veces', { size: 11, serif: true, hue: 'rose' });
   f.dot(140, 290, { hue: 'teal', r: 3.2 });
-  f.text(150, 294, 'charged once', { size: 11, serif: true, hue: 'teal' });
+  f.text(150, 294, 'cobró una vez', { size: 11, serif: true, hue: 'teal' });
   hollow(f, 250, 290, 2.8);
-  f.text(260, 294, 'not killed, exit mode never reached it', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 318, `Totals: graph ${mac.graph.twice} of ${mac.graph.trials}, agent ${none.twice} of ${none.killed} killed with no key.`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 334, `Keyed on the thread and order id: graph ${mac.graph_idempotent.twice} of ${mac.graph_idempotent.trials}, agent ${order.twice} of ${order.killed} killed.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(260, 294, 'sin matar, modo exit nunca lo alcanzó', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 318, `Totales: grafo ${mac.graph.twice} de ${mac.graph.trials}, agent ${none.twice} de ${none.killed} matados sin key.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 334, `Con key en thread y order id: grafo ${mac.graph_idempotent.twice} de ${mac.graph_idempotent.trials}, agent ${order.twice} de ${order.killed} matados.`, { size: 11, serif: true, hue: 'ink-soft' });
 });

@@ -16,49 +16,49 @@ related: [prompting-structured-output/json-mode-is-not-a-schema]
 updated: 2026-11-03
 ---
 
-Walk me through the three parts of a chat API call and what each one is for. Then tell me how you would get a model to return a JSON object with no preamble, without a structured output API.
+Recuérrreme las tres partes de una llamada a una API de chat y para qué sirve cada una. Luego dime cómo conseguirías que un modelo devuelva un objeto JSON sin preámbulo, sin una API de salida estructurada.
 
-## Short answer
+## Respuesta corta
 
-The system message sets identity, rules and output constraints and persists across turns. The user message carries the task and changes every turn. The assistant prefill starts the model's reply for it, so a prefill of an opening brace makes the model continue as JSON with no preamble, on the providers that accept a partial assistant turn.
+El mensaje de sistema fija identidad, reglas y restricciones de salida, y persiste entre turnos. El mensaje de usuario lleva la tarea y cambia cada turno. El assistant prefill arranca la respuesta del modelo por él, así que un prefill de una llave de apertura hace que el modelo continúe como JSON sin preámbulo, en los proveedores que aceptan un turno parcial de assistant.
 
-## Full answer
+## Respuesta completa
 
-### The three parts
+### Las tres partes
 
-| Part | Role | Lifetime |
+| Parte | Rol | Vida |
 |---|---|---|
-| System message | identity, behavioral rules, output rules; the model treats it as the highest-priority context | persists across turns |
-| User message | the task or the question | changes every turn |
-| Assistant prefill | the first characters of the reply, written by you | one turn |
+| Mensaje de sistema | identidad, reglas de comportamiento, reglas de salida; el modelo lo trata como el contexto de mayor prioridad | persiste entre turnos |
+| Mensaje de usuario | la tarea o la pregunta | cambia cada turno |
+| Assistant prefill | los primeros caracteres de la respuesta, escritos por ti | un turno |
 
-Without a system message, the user message is under-constrained and the model fills the gaps with guesses.
+Sin un mensaje de sistema, el mensaje de usuario está under-constrained y el modelo llena los huecos con suposiciones.
 
-### The prefill
+### El prefill
 
-Send a final message with the assistant role and the content `{`. The model continues from there, so the reply is the rest of the object, and your code puts the brace back in front. No preamble, no code fence. Where the provider does not accept a partial assistant turn, use its structured output mode instead.
+Envía un mensaje final con el rol de assistant y el contenido `{`. El modelo continúa desde ahí, así que la respuesta es el resto del objeto, y tu código pone la llave de vuelta al frente. Sin preámbulo, sin code fence. Donde el proveedor no acepta un turno parcial de assistant, usa su modo de salida estructurada en su lugar.
 
-### Write the instruction, not the wish
+### Escribe la instrucción, no el deseo
 
-The lesson's rules for a clear instruction: name the format, the length, the audience, what to include and what to exclude, and give one example of the output. Three kinds of constraint work: negative ones that remove regions of the output space, positive ones that guarantee a structure in every reply, and conditional ones that handle edge cases.
+Las reglas de la lección para una instrucción clara: nombra el formato, la longitud, la audiencia, qué incluir y qué excluir, y da un ejemplo de la salida. Tres tipos de restricción funcionan: las negativas que remueven regiones del espacio de salida, las positivas que garantizan una estructura en cada respuesta, y las condicionales que manejan casos borde.
 
-### Do not over-constrain
+### No sobre-constrainas
 
-A system prompt of 2,000 words of rules leaves the model less room for the task. The lesson keeps most system prompts under 500 tokens, and checks them for contradictions, because when two rules conflict the model picks one at random.
+Un system prompt de 2,000 palabras de reglas le deja menos espacio al modelo para la tarea. La lección mantiene la mayoría de los system prompts bajo 500 tokens, y los revisa por contradicciones, porque cuando dos reglas entran en conflicto el modelo escoge una al azar.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** Why does the system message come first? Expected: the model gives it the highest priority, and it stays constant while user turns change.
-- **Level 2:** What does the prefill save compared with an instruction to respond in JSON? Expected: the preamble and the code fence; the reply starts inside the object, so the parser sees JSON from the first character.
-- **Level 2:** Your system prompt has grown to 2,000 words of rules. What does the lesson say? Expected: over-constraining; the model spends its capacity on the rules instead of the task, and most tasks want a system prompt under 500 tokens.
-- **Level 3:** How do you write one prompt that behaves the same on several providers? Expected: plain English, an explicit format, XML style delimiters, the instructions at the start and the end, temperature zero while testing, and two or three examples.
+- **Nivel 1:** ¿Por qué el mensaje de sistema viene primero? Esperado: el modelo le da la mayor prioridad, y se queda constante mientras los turnos de usuario cambian.
+- **Nivel 2:** ¿Qué ahorra el prefill comparado con una instrucción de responder en JSON? Esperado: el preámbulo y el code fence; la respuesta empieza dentro del objeto, así que el parser ve JSON desde el primer carácter.
+- **Nivel 2:** Tu system prompt ha crecido a 2,000 palabras de reglas. ¿Qué dice la lección? Esperado: sobre-constraining; el modelo gasta su capacidad en las reglas en vez de la tarea, y la mayoría de las tareas quiere un system prompt bajo 500 tokens.
+- **Nivel 3:** ¿Cómo escribes un prompt que se comporte igual en varios proveedores? Esperado: inglés simple, un formato explícito, delimitadores estilo XML, las instrucciones al inicio y al final, temperatura cero mientras testeas, y dos o tres ejemplos.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The system message is just the first user message." It is processed with a higher priority and persists while user turns change.
-- "A prefill works on every provider." Only some accept a partial assistant turn; elsewhere use the structured output mode.
-- "More rules in the system prompt means more control." Past a point the model spends its capacity on the rules; the lesson keeps most system prompts under 500 tokens.
+- "El mensaje de sistema es solo el primer mensaje de usuario." Se procesa con una prioridad más alta y persiste mientras los turnos de usuario cambian.
+- "Un prefill funciona en cada proveedor." Solo algunos aceptan un turno parcial de assistant; en los demás usa el modo de salida estructurada.
+- "Más reglas en el system prompt significan más control." Pasado un punto el modelo gasta su capacidad en las reglas; la lección mantiene la mayoría de los system prompts bajo 500 tokens.
 
-## Taught in
+## Enseñado en
 
-The lesson [prompt engineering](../../../phases/11-llm-engineering/01-prompt-engineering/) gives the anatomy of a call, the prefill and the rules for clear instructions.
+La lección de [prompt engineering](../../../phases/11-llm-engineering/01-prompt-engineering/) da la anatomía de una llamada, el prefill y las reglas para instrucciones claras.

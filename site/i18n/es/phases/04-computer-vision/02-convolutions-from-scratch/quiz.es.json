@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Le das una imagen RGB de 224x224 a una conv con kernel_size=3, stride=1, padding=0. ¿Cuál es el tamaño espacial de la salida?",
+      "options": [
+        "222x222",
+        "224x224",
+        "74x74",
+        "112x112"
+      ],
+      "correct": 0,
+      "explanation": "Tamaño de salida = (H - K + 2P) / S + 1 = (224 - 3 + 0) / 1 + 1 = 222. Sin padding, cada convolución 3x3 reduce el mapa de características en 2 píxeles por eje: un píxel en cada borde."
+    },
+    {
+      "stage": "pre",
+      "question": "Una capa conv tiene in_channels=3, out_channels=64, kernel_size=3, con bias. ¿Cuántos parámetros aprendibles tiene?",
+      "options": [
+        "576",
+        "1,792",
+        "1,728",
+        "192"
+      ],
+      "correct": 1,
+      "explanation": "C_out * C_in * K * K + C_out = 64 * 3 * 3 * 3 + 64 = 1,728 + 64 = 1,792. El +C_out corresponde a un bias por canal de salida. Compáralo con una capa densa sobre la misma entrada (224*224*3 -> 64 = unos 9.6M de parámetros) y verás por qué la convolución es el prior adecuado para imágenes."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué las CNN modernas prefieren pilas de convoluciones 3x3 en lugar de una única conv 5x5 o 7x7?",
+      "options": [
+        "3x3 es el único tamaño de kernel que admite padding",
+        "Los kernels grandes desbordan los registros de la GPU",
+        "Las convoluciones 3x3 están aceleradas por hardware; las más grandes, no",
+        "Dos convs 3x3 cubren el mismo campo receptivo 5x5 con menos parámetros (2 * 9 vs 25) y añaden una no linealidad extra entre ellas"
+      ],
+      "correct": 3,
+      "explanation": "Apilar convs 3x3 da el mismo campo receptivo que una conv grande, pero con menos parámetros y más no linealidades, lo que aumenta el poder expresivo. VGG lo demostró empíricamente y todas las familias modernas (ResNet, ConvNeXt) heredaron ese diseño."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué hace realmente la transformación im2col?",
+      "options": [
+        "Concatena todas las imágenes de un batch en una sola matriz 2D",
+        "Extrae del input cada ventana receptiva del tamaño del kernel y las apila como columnas, de modo que la convolución se convierte en una sola multiplicación de matrices",
+        "Convierte píxeles float32 a int8 para una aritmética más rápida",
+        "Comprime la imagen para que quepa en la cache de la GPU"
+      ],
+      "correct": 1,
+      "explanation": "im2col reorganiza el input de modo que cada columna sea un campo receptivo aplanado. Aplanar el kernel en una fila reduce la convolución a cols @ w_flat.T, una sola llamada GEMM que las GPUs ejecutan miles de veces más rápido que un bucle Python de cuatro niveles anidados. Toda biblioteca de convoluciones en producción es alguna variante de esto."
+    },
+    {
+      "stage": "post",
+      "question": "Apilas cuatro convoluciones 3x3 (todas con stride 1, sin pooling). ¿Cuál es el campo receptivo de una neurona en la última capa?",
+      "options": [
+        "3x3 — cada conv es 3x3",
+        "5x5 — dos convs dan 5x5 y la profundidad no ayuda",
+        "9x9 — cada conv suma 2 a cada lado: 1 + 4*(3-1) = 9",
+        "15x15 — cada conv triplica el campo receptivo"
+      ],
+      "correct": 2,
+      "explanation": "Para L convs K x K apiladas con stride 1, el campo receptivo = 1 + L * (K - 1). Con L=4 y K=3, eso es 1 + 4*2 = 9. La misma fórmula se generaliza con stride: el campo receptivo crece de forma multiplicativa a través de capas con stride, y por eso una red profunda con downsampling puede cubrir la imagen completa en diez o quince bloques."
+    }
+  ]
+}

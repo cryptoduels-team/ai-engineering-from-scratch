@@ -16,53 +16,53 @@ related: []
 updated: 2026-11-03
 ---
 
-A teammate serves a model that uses latent attention (MLA) on eight GPUs with `--tp-size 8` and asks why the server holds so few KV tokens on 640 GB of memory. Explain how a tensor-parallel split treats that cache, what the attention-group mode changes, and what it changes without a flag of its own.
+Un compañero sirve un modelo que usa latent attention (MLA) en ocho GPUs con `--tp-size 8` y pregunta por qué el servidor sostiene tan pocos tokens de KV con 640 GB de memoria. Explica cómo un split tensor-parallel trata esa cache, qué cambia el modo de grupos de attention, y qué cambia sin tener un flag propio.
 
-## Short answer
+## Respuesta corta
 
-Latent attention stores one compressed latent per token and layer, about 68.6 KiB for the 61-layer model, and tensor parallelism cannot split one head across GPUs, so every one of the 8 ranks stores the full cache for every token: eight copies and no more tokens. Attention data parallelism runs the attention layers data parallel inside the tensor group, each group with its own scheduler, requests and KV cache, while the expert layers stay split across all GPUs, so the KV capacity grows with the number of groups; `--attn-dp-size 8` with `--tp-size 8` is the layout for these models. It also divides the chunked prefill size by the group count and multiplies the schedule conservativeness by 0.3, so a chunk tuned on one GPU becomes smaller and admission grows bolder.
+Latent attention guarda un latent comprimido por token y capa, unos 68.6 KiB para el modelo de 61 capas, y el paralelismo de tensor no puede dividir una head entre GPUs, así que cada uno de los 8 ranks guarda la cache completa de cada token: ocho copias y no más tokens. Attention data parallelism ejecuta las capas de attention en paralelo de datos dentro del grupo de tensor, con cada grupo tiene su propio scheduler, sus requests y su KV cache, mientras las capas de expertos siguen divididas entre todas las GPUs, así que la capacidad de KV crece con el número de grupos; `--attn-dp-size 8` con `--tp-size 8` es el layout para estos modelos. También divide el tamaño del chunked prefill entre el conteo de grupos y multiplica la conservatividad del schedule por 0.3, así que un chunk afinado en una GPU se vuelve más pequeño y la admisión se vuelve más audaz.
 
-## Full answer
+## Respuesta completa
 
-### One world, many ways to split it
+### Un mundo, muchas formas de dividirlo
 
-The model world is the set of GPUs that hold one copy of the model, and SGLang builds it from two numbers only: the world size must equal `--tp-size` times `--pp-size`. Attention data parallelism, expert parallelism and context parallelism do not add GPUs. They regroup the GPUs of the tensor group differently for different layers. Every one of these flags defaults to 1.
+El mundo del modelo es el conjunto de GPUs que sostienen una copia del modelo, y SGLang lo construye con solo dos números: el world size debe ser igual a `--tp-size` por `--pp-size`. Attention data parallelism, expert parallelism y context parallelism no agregan GPUs. Reagrupan de otra forma las GPUs del grupo de tensor para distintas capas. Cada uno de estos flags vale 1 por defecto.
 
-### Two meanings of data parallel
+### Dos significados de data parallel
 
-Data parallelism with `--dp-size` means several complete copies of the model, each with its own requests and KV cache, behind a controller that sends each request to one copy, round robin by default. Attention data parallelism with `--attn-dp-size` means that inside one tensor group the attention layers run data parallel while the feed-forward or expert layers stay split across all GPUs; `--attn-dp-size 4` with `--tp-size 8` gives four attention groups of two GPUs each.
+El paralelismo de datos con `--dp-size` significa varias copias completas del modelo, cada una con sus requests y su KV cache, detrás de un controlador que manda cada request a una copia, round robin por defecto. Attention data parallelism con `--attn-dp-size` significa que dentro de un solo grupo de tensor las capas de attention corren en paralelo de datos mientras las capas feed-forward o de expertos siguen divididas entre todas las GPUs; `--attn-dp-size 4` con `--tp-size 8` da cuatro grupos de attention de dos GPUs cada uno.
 
-Before v0.5.22 one flag carried both meanings: `--dp-size` counted copies unless `--enable-dp-attention` was set, when it counted attention groups. The change merged on 2026-09-30 gave the reason in one sentence: the flag meant two different things and every reader had to look at both flags to know which. At the pinned version `--dp-size 8 --enable-dp-attention` is rewritten to `--attn-dp-size 8 --dp-size 1` with a deprecation warning, `--dp-size 2 --attn-dp-size 4` raises an error because copies combined with attention groups are not supported, and a code comment says to remove the old flag after 2026-12-31. Many recipes on the web still use the old spelling.
+Antes de v0.5.22 un flag cargaba con ambos significados: `--dp-size` contaba copias salvo que estuviera `--enable-dp-attention`, cuando contaba grupos de attention. El cambio mergeado el 2026-09-30 dio la razón en una frase: el flag significaba dos cosas distintas y todo lector tenía que mirar ambos flags para saber cuál. En la versión fijada `--dp-size 8 --enable-dp-attention` se reescribe a `--attn-dp-size 8 --dp-size 1` con un aviso de deprecación, `--dp-size 2 --attn-dp-size 4` lanza un error porque copias combinadas con grupos de attention no están soportadas, y un comentario de código dice quitar el flag viejo después del 2026-12-31. Muchas recetas en la web aún usan la escritura vieja.
 
-### Why attention gets its own mode
+### Por qué attention tiene su propio modo
 
-Latent attention stores one compressed latent per token and layer, one KV head in effect. Tensor parallelism cannot split one head across GPUs, so with `--tp-size 8` every GPU stores the full latent cache for every token, and eight GPUs hold eight copies. With attention data parallelism each group keeps only its own requests, so the KV capacity grows with the groups. The team that added the mode reported up to 1.9 times more decode throughput for these models, which is their claim. For a dense model with grouped-query attention the reason does not hold: it has several KV heads, and tensor parallelism splits its cache without copies while the tensor size is at most the number of KV heads. Above that count, each KV head is copied to more than one rank.
+Latent attention guarda un latent comprimido por token y capa, en efecto una KV head. El paralelismo de tensor no puede dividir una head entre GPUs, así que con `--tp-size 8` cada GPU guarda la latent cache completa de cada token, y ocho GPUs sostienen ocho copias. Con attention data parallelism cada grupo guarda solo sus propias requests, así que la capacidad de KV crece con los grupos. El equipo que agregó el modo reportó hasta 1.9 veces más throughput de decode para estos modelos, que es su afirmación. Para un modelo denso con grouped-query attention la razón no aplica: tiene varias KV heads, y el paralelismo de tensor divide su cache sin copias mientras el tamaño de tensor sea a lo más el número de KV heads. Por encima de ese conteo, cada KV head se copia a más de un rank.
 
-### Two side effects
+### Dos efectos secundarios
 
-Turning on attention data parallelism changes two other settings. The chunked prefill size is divided by the group count, so a chunk of 8192 tuned on one GPU becomes 1024 with eight groups, and the log prints the old and the new value; long prompts then take more scheduler steps. The schedule conservativeness is multiplied by 0.3, so the scheduler admits new requests with a smaller reservation for their future tokens.
+Encender attention data parallelism cambia otras dos configuraciones. El tamaño del chunked prefill se divide entre el conteo de grupos, así que un chunk de 8192 afinado en una GPU pasa a 1024 con ocho grupos, y el log imprime el valor viejo y el nuevo; los prompts largos entonces toman más pasos de scheduler. La conservatividad del schedule se multiplica por 0.3, así que el scheduler admite requests nuevas con una reserva menor para sus tokens futuros.
 
-### Field data points
+### Puntos de datos de campo
 
-A student team tuning a latent-attention model for a competition got about 5.9k tokens per second offline with plain 16-way tensor parallelism, and 17,417 tokens per second with a layout of tensor 4, data 4, pipeline 2 and attention data parallelism on one node; read it as one data point, because their write-up explains the memory fraction incorrectly. A production deployment of the same model family runs decode on two nodes with 16 attention groups and 16-way expert parallelism. Watch `sglang:dp_attention_token_imbalance_ratio`, the busiest group's tokens over the average, where 1.0 means balanced.
+Un equipo estudiantil que afinaba un modelo de latent attention para una competencia obtuvo unos 5.9k tokens por segundo offline con paralelismo de tensor de 16 vías simple, y 17,417 tokens por segundo con un layout de tensor 4, data 4, pipeline 2 y attention data parallelism encendido en un nodo; léelo como un punto de datos, porque su explicación de la memory fraction es incorrecta. Un despliegue en producción de la misma familia de modelos corre decode en dos nodos con 16 grupos de attention y expert parallelism de 16 vías. Vigila `sglang:dp_attention_token_imbalance_ratio`, los tokens del grupo más ocupado sobre el promedio, donde 1.0 significa balanceado.
 
-### The position
+### La posición
 
-Use tensor parallelism to make the model fit and nothing more. Add capacity with copies, inside one server or behind a gateway, with equal pools. Set the attention group count equal to the tensor size for latent-attention expert models, and leave it at 1 for dense grouped-query models.
+Usa paralelismo de tensor para que el modelo quepa y nada más. Agrega capacidad con copias, dentro de un servidor o detrás de un gateway, con pools iguales. Fija el conteo de grupos de attention igual al tamaño de tensor para modelos expertos de latent attention, y déjalo en 1 para modelos densos de grouped-query.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why does the same server with a grouped-query dense model not need the attention groups? Expected: that model has several KV heads, so tensor parallelism splits the cache across ranks without copies, as long as there are at least as many KV heads as ranks; the copy problem exists only when the attention keeps one latent that cannot be split.
-- **Level 4:** A recipe from last year passes the old copy flag together with the attention flag. What happens at the pinned version, and what do you write instead? Expected: the server rewrites it to --attn-dp-size with --dp-size 1 and prints a deprecation warning, with the old flag due for removal after the end of 2026; write --attn-dp-size, and know that copies combined with attention groups raise an error.
-- **Level 4:** A team tuned the first token with a chunk of 8192 and then turned on eight attention groups. Why did long prompts get slower? Expected: the chunk size is divided by the group count, so each group now prefills in chunks of 1024 and a long prompt takes more scheduler steps; the log prints the old and new values, and the admission ratio was also multiplied by 0.3.
+- **Nivel 3:** ¿Por qué el mismo servidor con un modelo denso de grouped-query no necesita los grupos de attention? Esperado: ese modelo tiene varias KV heads, así que el paralelismo de tensor divide la cache entre ranks sin copias, siempre que haya al menos tantas KV heads como ranks; el problema de las copias solo existe cuando la attention guarda un latent que no se puede dividir.
+- **Nivel 4:** Una receta del año pasado pasa el flag viejo de copias junto con el flag de attention. ¿Qué pasa en la versión fijada y qué escribes en su lugar? Esperado: el servidor lo reescribe a --attn-dp-size con --dp-size 1 e imprime un aviso de deprecación, con el flag viejo cuyo retiro vence después de fin de 2026; escribe --attn-dp-size, y sabe que copias combinadas con grupos de attention lanzan un error.
+- **Nivel 4:** Un equipo afinó el primer token con un chunk de 8192 y luego encendió ocho grupos de attention. ¿Por qué los prompts largos se volvieron más lentos? Esperado: el tamaño del chunk se divide entre el conteo de grupos, así que cada grupo ahora hace prefill en chunks de 1024 y un prompt largo toma más pasos de scheduler; el log imprime los valores viejo y nuevo, y la ratio de admisión también se multiplicó por 0.3.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Eight GPUs give eight times the KV capacity." Under tensor parallelism with latent attention every rank stores the full cache, so eight GPUs hold eight copies and the capacity of one; attention data parallelism is what grows it with the groups.
-- "--dp-size 8 means eight attention groups." At the pinned version --dp-size counts model copies; attention groups are --attn-dp-size, and the old spelling with the extra flag is rewritten with a warning until it is removed.
-- "Attention data parallelism only changes the attention layers." It also divides the chunked prefill size by the group count and multiplies the schedule conservativeness by 0.3, so the first token and admission both change.
-- "Use it on every model for more capacity." For a dense grouped-query model tensor parallelism already splits the cache without copies; the manual's position is attention groups equal to the tensor size for latent-attention expert models only.
+- "Ocho GPUs dan ocho veces la capacidad de KV." Bajo paralelismo de tensor con latent attention cada rank guarda la cache completa, así que ocho GPUs sostienen ocho copias y la capacidad de una; attention data parallelism es lo que la hace crecer con los grupos.
+- "--dp-size 8 significa ocho grupos de attention." En la versión fijada --dp-size cuenta copias del modelo; los grupos de attention son --attn-dp-size, y la escritura vieja con el flag extra se reescribe con un aviso hasta que sea retirada.
+- "Attention data parallelism solo cambia las capas de attention." También divide el tamaño del chunked prefill entre el conteo de grupos y multiplica la conservatividad del schedule por 0.3, así que cambian tanto el primer token como la admisión.
+- "Úsalo en todo modelo para más capacidad." Para un modelo denso de grouped-query el paralelismo de tensor ya divide la cache sin copias; la posición del manual es grupos de attention iguales al tamaño de tensor solo para modelos expertos de latent attention.
 
-## Taught in
+## Enseñado en
 
-[The SGLang parallelism section](../../../manuals/sglang-101/sections/6-1-tp-size-dp-size-and-attn-dp-size.md) explains both kinds of data parallelism, and [The KV pool and bytes per token](../../../manuals/sglang-101/sections/3-1-kv-bytes-per-token-and-the-kv-pool.md) works through the latent size.
+[La sección de paralelismo de SGLang](../../../manuals/sglang-101/sections/6-1-tp-size-dp-size-and-attn-dp-size.md) explica ambos tipos de data parallelism, y [The KV pool and bytes per token](../../../manuals/sglang-101/sections/3-1-kv-bytes-per-token-and-the-kv-pool.md) trabaja el tamaño del latent.

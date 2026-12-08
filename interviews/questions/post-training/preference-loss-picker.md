@@ -16,55 +16,55 @@ related: [post-training/dpo-chosen-logprob-falls]
 updated: 2026-11-03
 ---
 
-Four teams bring you four datasets. One has thumbs-up and thumbs-down clicks on single answers. One has paired comparisons whose preferred answers are mostly twice the length of the rejected ones. One has no SFT checkpoint and wants a single training stage from the base model. One has pairs where some preferences are near coin flips and others are unanimous. Which preference loss do you recommend to each team, and why?
+Cuatro equipos te traen cuatro datasets. Uno tiene clics de me gusta y no me gusta sobre respuestas individuales. Uno tiene comparaciones emparejadas cuyas respuestas preferidas son en su mayoría el doble de largas que las rechazadas. Uno no tiene checkpoint SFT y quiere una sola etapa de entrenamiento desde el modelo base. Uno tiene pares donde algunas preferencias son casi moneda al aire y otras son unánimes. ¿Qué pérdida de preferencia le recomiendas a cada equipo, y por qué?
 
-## Short answer
+## Respuesta corta
 
-The clicks team gets the prospect-theory loss that works on single labels. The length-skewed team gets the reference-free loss that normalizes by length and adds a margin, so a longer winner does not win by its token count. The team without an SFT stage gets the odds-ratio loss, which adds a preference term to the SFT likelihood and trains from the base in one pass; the team with mixed preference strengths gets the identity-mapping loss, whose margin is bounded. Each one repairs one assumption that plain DPO makes.
+El equipo de clics recibe la pérdida de teoría de prospectos que funciona con etiquetas individuales. El equipo con sesgo de longitud recibe la pérdida sin referencia que normaliza por longitud y añade un margen, de modo que un ganador más largo no gane por su conteo de tokens. El equipo sin etapa SFT recibe la pérdida de odds-ratio, que añade un término de preferencia a la verosimilitud SFT y entrena desde la base en un pase; el equipo con fuerzas de preferencia mixtas recibe la pérdida de identity-mapping, cuyo margen está acotado. Cada una repara un supuesto que DPO simple hace.
 
-## Full answer
+## Respuesta completa
 
-### Start from what DPO assumes
+### Empieza por lo que supone DPO
 
-The DPO derivation assumes paired data, an SFT reference that is the true anchor, in-distribution pairs, and a preference that maps to an unbounded log-odds. Each member of the family drops or repairs one of these.
+La derivación de DPO supone datos emparejados, una referencia SFT que es el ancla verdadera, pares in-distribution, y una preferencia que mapea a un log-odds ilimitado. Cada miembro de la familia suelta o repara uno de estos.
 
-| Data or constraint | Loss | What it changes |
+| Datos o restricción | Pérdida | Qué cambia |
 |---|---|---|
-| Single answers with good or bad labels | KTO | prospect-theory utility on one label; losses weigh more than gains; no pairs needed |
-| Winners much longer than losers | SimPO | average log-probability per token plus a margin; no reference model |
-| No SFT checkpoint, one stage | ORPO | SFT negative log-likelihood plus an odds-ratio preference term; the SFT term is the regularizer |
-| Preference strength varies widely | IPO | squared error on a target of one over two beta; the gap is bounded |
-| Chosen log-probability falls in the DPO logs | BPO | DPO plus a penalty on downward moves of the chosen answer |
-| A large clean paired set | DPO | a conservative beta |
+| Respuestas individuales con etiquetas buenas o malas | KTO | utilidad de teoría de prospectos sobre una etiqueta; las pérdidas pesan más que las ganancias; no se necesitan pares |
+| Ganadores mucho más largos que perdedores | SimPO | log-probabilidad promedio por token más un margen; sin modelo de referencia |
+| Sin checkpoint SFT, una etapa | ORPO | log-verosimilitud negativa SFT más un término de preferencia de odds-ratio; el término SFT es el regularizador |
+| La fuerza de preferencia varía mucho | IPO | error cuadrático sobre un objetivo de uno sobre dos beta; la brecha está acotada |
+| La log-probabilidad del chosen cae en los logs de DPO | BPO | DPO más una penalización sobre movimientos a la baja de la respuesta chosen |
+| Un set grande, limpio y emparejado | DPO | un beta conservador |
 
-### The reasoning for each team
+### El razonamiento para cada equipo
 
-1. Clicks are plentiful and unpaired. Forcing them into pairs throws away most of the data; the unpaired loss uses every label.
-2. In plain DPO a long winner has a more negative log-probability by construction, so the gap grows for the wrong reason and the policy learns length. Normalizing by length removes the incentive. Without a reference, drift needs a guard of its own.
-3. The single-stage loss trains the base model to follow instructions and to prefer the chosen answer at once; the likelihood term keeps it anchored where DPO used the reference.
-4. In DPO a near coin-flip pair and a unanimous pair both push toward an unbounded gap. The bounded loss keeps the gap proportional to the preference strength.
+1. Los clics son abundantes y sin pares. Forzarlos en pares tira a la basura la mayor parte de los datos; la pérdida sin pares usa cada etiqueta.
+2. En DPO simple un ganador largo tiene por construcción una log-probabilidad más negativa, así que la brecha crece por la razón equivocada y la política aprende longitud. Normalizar por longitud remueve el incentivo. Sin referencia, la deriva necesita su propia guarda.
+3. La pérdida de etapa única entrena el modelo base a seguir instrucciones y a preferir la respuesta chosen a la vez; el término de verosimilitud lo mantiene anclado donde DPO usaba la referencia.
+4. En DPO un par casi moneda al aire y un par unánime empujan ambos hacia una brecha ilimitada. La pérdida acotada mantiene la brecha proporcional a la fuerza de la preferencia.
 
-### What every team keeps
+### Lo que cada equipo conserva
 
-A held-out eval with generation, early stopping, and a check on the absolute chosen log-probability. None of these losses escapes over-optimization; they move where it bites.
+Un eval reservado con generación, early stopping, y una verificación de la log-probabilidad absoluta del chosen. Ninguna de estas pérdidas escapa de la sobreoptimización; mueven dónde muerde.
 
-### How to decide in practice
+### Cómo decidir en la práctica
 
-Run the candidates on one battery and pick per task. The lesson's point is that the best loss for math reasoning has no reason to be the best loss for safety.
+Corre los candidatos en una batería y elige por tarea. El punto de la lección es que la mejor pérdida para razonamiento matemático no tiene por qué ser la mejor pérdida para seguridad.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** The clicks team also has a small paired set. Combine them? Expected: yes; train with the unpaired loss on the clicks and validate on the pairs, or weight the two losses; the pairs are the cleaner signal for the eval.
-- **Level 3:** Why does removing the reference save memory, and what does it cost? Expected: one model in memory instead of two; the cost is no anchor, so the policy can drift, and the margin term and early stopping carry that job.
-- **Level 4:** A team runs DPO and watches the probability of its chosen answers drop while the margin grows. Which row applies, and why is it not a tuning problem? Expected: the chosen-preserving variant; the gradient of plain DPO cares only about the difference, so no beta fixes the direction.
-- **Level 4:** How do you argue to a skeptic that these losses still over-optimize? Expected: the published curves of gold reward against KL for direct methods show the same peak and collapse as reward-model pipelines; the implicit reward queries out-of-distribution samples, and KL regularization does not stabilize it.
+- **Nivel 3:** El equipo de clics también tiene un set pequeño emparejado. ¿Los combinas? Esperado: sí; entrena con la pérdida sin pares sobre los clics y valida sobre los pares, o pondera las dos pérdidas; los pares son la señal más limpia para el eval.
+- **Nivel 3:** ¿Por qué remover la referencia ahorra memoria, y qué cuesta? Esperado: un modelo en memoria en vez de dos; el costo es sin ancla, así que la política puede derivar, y el término de margen y el early stopping hacen ese trabajo.
+- **Nivel 4:** Un equipo corre DPO y ve caer la probabilidad de sus respuestas chosen mientras el margen crece. ¿Qué fila aplica, y por qué no es un problema de ajuste? Esperado: la variante que preserva el chosen; el gradiente de DPO simple solo le importa la diferencia, así que ningún beta arregla la dirección.
+- **Nivel 4:** ¿Cómo le argumentas a un escéptico que estas pérdidas aún sobreoptimizan? Esperado: las curvas publicadas de reward gold contra KL para métodos directos muestran el mismo pico y colapso que los pipelines con reward model; la reward implícita consulta samples fuera de distribución, y la regularización KL no lo estabiliza.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Convert the clicks into pairs by matching a good and a bad answer for the same prompt." It keeps only prompts with both labels and invents comparisons the raters never made; the unpaired loss uses the labels as they are.
-- "Truncate the long winners so that the pairs are balanced." That destroys the answers people preferred; the fix is in the loss normalization, not in the data.
-- "Use DPO everywhere and tune beta per team." Beta cannot create pairs, remove a reference, bound a gap or supply an SFT stage; each of those is a different loss.
+- "Convierte los clics en pares emparejando una respuesta buena y una mala para el mismo prompt." Conserva solo prompts con ambas etiquetas e inventa comparaciones que los evaluadores nunca hicieron; la pérdida sin pares usa las etiquetas tal cual.
+- "Trunca los ganadores largos para que los pares queden balanceados." Eso destruye las respuestas que la gente prefirió; el arreglo está en la normalización de la pérdida, no en los datos.
+- "Usa DPO en todas partes y ajusta beta por equipo." Beta no puede crear pares, remover una referencia, acotar una brecha ni suministrar una etapa SFT; cada una de esas es una pérdida distinta.
 
-## Taught in
+## Enseñado en
 
-The [DPO family lesson](../../../phases/18-ethics-safety-alignment/03-direct-preference-optimization-family/) gives each loss and the failure mode it fixes, and the [DPO lesson](../../../phases/10-llms-from-scratch/08-dpo/) tabulates the models, pairs and reference that each method needs.
+La [lección de la familia DPO](../../../phases/18-ethics-safety-alignment/03-direct-preference-optimization-family/) da cada pérdida y el modo de falla que arregla, y la [lección de DPO](../../../phases/10-llms-from-scratch/08-dpo/) tabula los modelos, pares y referencia que cada método necesita.

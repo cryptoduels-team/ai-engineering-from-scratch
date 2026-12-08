@@ -10,17 +10,17 @@ const arrivals = cell.ledger_rows[0];
 if (!cell.ledger_rows.every(n => n === arrivals) || !cell.tool_executions.every(n => n === arrivals)) throw new Error('fig-4-7: runs differ');
 
 const lanes = [
-  { title: 'tools node', sub: 'tool call', hue: 'indigo' },
+  { title: 'nodo tools', sub: 'tool call', hue: 'indigo' },
   { title: 'ToolRetry', sub: 'Middleware()', hue: 'blue' },
-  { title: 'remote_action', sub: 'the tool', hue: 'green' },
+  { title: 'remote_action', sub: 'la herramienta', hue: 'green' },
   { title: 'PostgreSQL ledger', sub: 'INSERT, pg_sleep(3)', hue: 'olive' },
 ];
 const cx = index => 80 + index * 160;
 
 module.exports = figure('fig-4-7', {
   height: 500,
-  title: 'A tool call that times out three times',
-  desc: `A sequence with four lifelines: the tools node, ToolRetryMiddleware, the remote_action tool, and a ledger table in PostgreSQL. The tool inserts a row, then runs pg_sleep(3) under a statement timeout of 1 s. Each of ${arrivals} attempts writes its row, and each ends with QueryCanceled. The middleware waits 1 s, then 2 s, between attempts. After the last attempt it returns an error ToolMessage, and the ledger holds ${arrivals} rows, in each of ${cell.ledger_rows.length} runs with Qwen3 4B on the x86 server guest.`,
+  title: 'Una tool call que falla por timeout tres veces',
+  desc: `Una secuencia con cuatro líneas de vida: el nodo tools, ToolRetryMiddleware, la herramienta remote_action, y una tabla ledger en PostgreSQL. La herramienta inserta una fila, luego corre pg_sleep(3) bajo un statement timeout de 1 s. Cada uno de los ${arrivals} intentos escribe su fila, y cada uno termina con QueryCanceled. El middleware espera 1 s, luego 2 s, entre intentos. Después del último intento devuelve un ToolMessage de error, y el ledger guarda ${arrivals} filas, en cada una de las ${cell.ledger_rows.length} runs con Qwen3 4B en el guest servidor x86.`,
 }, f => {
   lanes.forEach((lane, i) => {
     f.box({ x: cx(i), y: 8, w: 140, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 11.5, anchor: 'middle', pad: 4 });
@@ -35,14 +35,14 @@ module.exports = figure('fig-4-7', {
   };
   row(0, 1, 'call', 'remote_action(item)');
   for (let a = 1; a <= arrivals; a += 1) {
-    row(1, 2, 'call', `attempt ${a}`);
+    row(1, 2, 'call', `intento ${a}`);
     row(2, 3, 'effect', `INSERT ${a}`);
-    row(2, 1, 'fail', 'QueryCanceled after 1 s');
+    row(2, 1, 'fail', 'QueryCanceled tras 1 s');
     if (a < arrivals) {
-      f.text(cx(1) - 8, y - 10, `wait ${a === 1 ? 1 : 2} s`, { size: 11, hue: 'amber', anchor: 'end', knock: true });
+      f.text(cx(1) - 8, y - 10, `espera ${a === 1 ? 1 : 2} s`, { size: 11, hue: 'amber', anchor: 'end', knock: true });
       y += 6;
     }
   }
-  row(1, 0, 'reply', 'error ToolMessage');
-  f.text(cx(3), y - 4, `${arrivals} ledger rows`, { size: 12, anchor: 'middle', hue: 'rose', weight: 700, knock: true });
+  row(1, 0, 'reply', 'ToolMessage de error');
+  f.text(cx(3), y - 4, `${arrivals} filas del ledger`, { size: 12, anchor: 'middle', hue: 'rose', weight: 700, knock: true });
 });

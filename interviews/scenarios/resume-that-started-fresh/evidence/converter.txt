@@ -1,8 +1,8 @@
-title: the files that the checkpoint converter wrote
+title: los archivos que escribió el convertidor de checkpoints
 source: manuals/miles-101/capture/gpu/out-gb10/live-check-summary.txt
 lines: 5-6
 lang: text
-note: The converter turned the step 2 checkpoint into a model folder that a serving engine can load.
+note: El convertidor transformó el checkpoint del step 2 en una carpeta de modelo que un motor de serving puede cargar.
 ---
 ## FSDP to Hugging Face (tools/convert_fsdp_to_hf.py, iter_0000002)
 config.json generation_config.json LICENSE merges.txt model.safetensors README.md tokenizer_config.json tokenizer.json vocab.json 

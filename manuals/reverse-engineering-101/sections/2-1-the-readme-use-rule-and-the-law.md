@@ -1,73 +1,77 @@
-# The README use rule and the law
+# La regla de uso del README y la ley
 
-> You analyze a program only when you have the right to, and in this manual that right comes from writing every target yourself.
+> Analizas un programa solo cuando tienes derecho a hacerlo, y en este manual ese derecho viene de escribir tú mismo cada objetivo.
 
-A vendor sent you a binary, and an agent at your side can decompile it in eight seconds. Before the first command, two questions stand. Who owns the program, and what does the law allow you to do with a copy you did not write? rea asks neither question. Its `DISCLAIMER.md` puts the answer on you, and the statutes and decisions below say what the answer has to contain.
+Un vendor te envió un binario, y un agent a tu lado puede descompilarlo en ocho segundos. Antes del primer comando se plantean dos preguntas. La primera: quién posee el programa. La segunda: ¿qué permite la ley hacer con una copia que no escribiste? rea no pregunta ninguna de las dos. Su `DISCLAIMER.md` pone la respuesta sobre ti, y los estatutos y decisiones de abajo dicen lo que la respuesta tiene que contener.
 
-When you finish this section, you can say which rule lets you analyze a program, and why every target in this manual passes that test. This section reads primary sources and gives no legal advice.
+Al terminar esta sección puedes decir qué regla te permite analizar un programa, y por qué cada objetivo de este manual pasa esa prueba. Esta sección lee fuentes primarias y no da consejo legal.
 
-## The use rule at the tag
+## La regla de uso en el tag
 
 ```rule
-label: the use rule
+label: la regla de uso
 source: readme DISCLAIMER.md, Responsible use
 ---
 You must get any permission that you need, and you must follow the law, the license agreement, and the terms of service. Your jurisdiction or the license of the software can limit reverse engineering.
 ```
 
-The rule is a paragraph under the heading `Responsible use` in `DISCLAIMER.md` at the tag. The README has a `Disclaimer` heading that sends you to that file. It limits REA to lawful research, education, interoperability, software preservation, and the analysis of software that you own or have permission to examine {{readme Disclaimer}}. It adds that this position covers all REA versions and distribution channels.
+La regla es un párrafo bajo el heading `Responsible use` en `DISCLAIMER.md` en el tag. El README tiene un heading `Disclaimer` que te envía a ese archivo. Limita REA a la investigación lícita, la educación, la interoperabilidad y la preservación de software. Cubre también el análisis de software que posees o tienes permiso para examinar {{readme Disclaimer}}. Agrega que esta postura cubre todas las versiones y canales de distribución de REA.
 
-`DISCLAIMER.md` also lists the uses that the project does not support. The first item is the circumvention of DRM, licence checks, anti-cheat systems, and other protection measures. Then come game cheats, the bypass of authentication or access controls, and copies of proprietary software. The last two items are the evasion of AI provider usage policies and the resale or sharing of AI accounts.
+`DISCLAIMER.md` también lista los usos que el proyecto no soporta. El primer ítem es la evasión de DRM, chequeos de licencia, sistemas anti-cheat y otras medidas de protección. Luego vienen los cheats de juegos, el bypass de autenticación o controles de acceso, y copias de software propietario. Los dos últimos ítems son evadir políticas de uso de proveedores de AI y revender o compartir cuentas de AI.
 
-## United States: 17 U.S.C. 1201
+## Estados Unidos: 17 U.S.C. 1201
 
-**Circumvention:** under 1201(a)(3)(A), the act of getting around a technological protection measure without the permission of the copyright owner. Descrambling, decrypting, bypassing, removing, deactivating, and impairing the measure all count {{law 17 U.S.C. 1201(a)(3)(A)}}. Section 1201(a)(1)(A) forbids it.
+**Circumvention:** bajo 1201(a)(3)(A), el acto de rodear una medida tecnológica de protección sin el permiso del dueño del copyright. Descramblar, descifrar, saltar, quitar, desactivar y debilitar la medida cuentan todos {{law 17 U.S.C. 1201(a)(3)(A)}}. La sección 1201(a)(1)(A) lo prohíbe.
 
-Section 1201(f) is the reverse engineering exception, and it stacks four limits. The person must have a lawful right to use the copy of the program. The circumvention must have one purpose only. That purpose is to find and analyze the parts of the program that an independently created program needs to interoperate with other programs. Those parts must not have been readily available to the person before. The acts must not infringe copyright under the same title {{law 17 U.S.C. 1201(f)(1)}}.
+La sección 1201(f) es la excepción de reverse engineering, y apila cuatro límites. La persona debe tener un derecho lícito de usar la copia del programa. La evasión debe tener un solo propósito. Ese propósito es encontrar y analizar las partes del programa que un programa creado de forma independiente necesita para interoperar con otros programas. Esas partes no deben haber estado fácilmente disponibles para la persona antes. Los actos no deben infringir copyright bajo el mismo título {{law 17 U.S.C. 1201(f)(1)}}.
 
-Section 1201(f)(4) defines the key word. Interoperability is the ability of programs to exchange information and to use the information that they exchanged {{law 17 U.S.C. 1201(f)(4)}}. Section 1201(j) covers security testing. It defines security testing as access to a computer, a system, or a network for one purpose only. That purpose is to test, investigate, or correct a security flaw in good faith. The owner or operator must give permission {{law 17 U.S.C. 1201(j)(1)}}.
+La sección 1201(f)(4) define la palabra clave. Interoperabilidad es la capacidad de los programas de intercambiar información y usar la información que intercambiaron {{law 17 U.S.C. 1201(f)(4)}}. La sección 1201(j) cubre el security testing. Define security testing como el acceso a una computadora, un sistema o una red para un solo propósito. Ese propósito es probar, investigar o corregir una falla de seguridad de buena fe. El dueño u operador debe dar permiso {{law 17 U.S.C. 1201(j)(1)}}.
 
-Section 1201(f) is an exception to the anti-circumvention rule only. It does not decide whether the copies you make while analyzing infringe copyright. Section 1201(c)(1) leaves that question to copyright law. It states that section 1201 does not change the rights, remedies, limits, or defenses of copyright infringement. Fair use is one of those defenses {{law 17 U.S.C. 1201(c)(1)}}. The two decisions below answer it.
+La sección 1201(f) es una excepción a la regla anti-evasión solo. No decide si las copias que haces mientras analizas infringen copyright. La sección 1201(c)(1) deja esa pregunta a la ley de copyright. Establece que la sección 1201 no cambia los derechos, remedies, límites o defensas de la infracción de copyright. El fair use es una de esas defensas {{law 17 U.S.C. 1201(c)(1)}}. Las dos decisiones de abajo la responden.
 
-## European Union: Directive 2009/24/EC
+## Unión Europea: Directiva 2009/24/EC
 
-Article 1(2) sets the ground. The Directive gives no copyright protection to the ideas and principles behind any part of a program. That includes the ideas behind its interfaces {{law Directive 2009/24/EC Article 1(2)}}. Two articles then give a lawful user two rights.
+El artículo 1(2) fija la base. La Directiva no da protección de copyright a las ideas y principios detrás de cualquier parte de un programa. Eso incluye las ideas detrás de sus interfaces {{law Directive 2009/24/EC Article 1(2)}}. Dos artículos dan entonces dos derechos a un usuario lícito.
 
-Article 5(3) is the right to study a running program. A person with a right to use a copy can observe, study, or test how the program works, without permission from the rightholder. The goal must be to find the ideas and principles behind a part of the program. The condition is that the person does this while doing what the license already allows: loading, displaying, running, transmitting, or storing the program {{law Directive 2009/24/EC Article 5(3)}}. The Court of Justice applied it in C-406/10. There a licensee studied the SAS System to reproduce its functionality in a second program, without decompilation, and did not infringe.
+El artículo 5(3) es el derecho a estudiar un programa en ejecución. Una persona con derecho a usar una copia puede observar, estudiar o probar cómo funciona el programa, sin permiso del titular del derecho. La meta debe ser encontrar las ideas y principios detrás de una parte del programa. La condición es que la persona lo haga dentro de lo que la licencia ya permite. Eso es cargar, mostrar, ejecutar, transmitir o almacenar el programa {{law Directive 2009/24/EC Article 5(3)}}.
 
-Article 6(1) is the decompilation right. It needs no permission when copying the code and translating its form are necessary to get some information. That information is what an independently created program needs to interoperate with other programs {{law Directive 2009/24/EC Article 6(1)}}.
+La Corte de Justicia lo aplicó en C-406/10. Allí un licenciatario estudió el SAS System para reproducir su funcionalidad en un segundo programa, sin descompilación, y no infringió.
 
-Three conditions follow. First, a person with a right to use a copy does the acts. Second, the information for interoperability was not readily available before {{law Directive 2009/24/EC Article 6(1)(b)}}. Third, the acts stay inside the parts of the program that interoperability needs {{law Directive 2009/24/EC Article 6(1)(c)}}.
+El artículo 6(1) es el derecho de descompilación. No necesita permiso cuando copiar el código y traducir su forma son necesarios para obtener alguna información. Esa información es la que un programa creado de forma independiente necesita para interoperar con otros programas {{law Directive 2009/24/EC Article 6(1)}}.
 
-Article 6(2)(c) then forbids using the result to develop, produce, or market a program whose expression is substantially similar {{law Directive 2009/24/EC Article 6(2)(c)}}. A contract cannot take these rights away. Under Article 8, a contract term that goes against Article 6 or against the exceptions in Article 5(2) and 5(3) is void {{law Directive 2009/24/EC Article 8}}. In C-13/20 the Court added a third route. A lawful purchaser can decompile to correct errors under Article 5(1), without the Article 6 conditions. The decompilation must not go further than the correction needs {{law C-13/20 ruling 2}}.
+Siguen tres condiciones. Primera, una persona con derecho a usar una copia hace los actos. Segunda, la información para la interoperabilidad no estaba fácilmente disponible antes {{law Directive 2009/24/EC Article 6(1)(b)}}. Tercera, los actos se quedan dentro de las partes del programa que la interoperabilidad necesita {{law Directive 2009/24/EC Article 6(1)(c)}}.
 
-## Two decisions: Sega v. Accolade and Sony v. Connectix
+El artículo 6(2)(c) prohíbe usar el resultado para desarrollar, producir o comercializar un programa de expresión sustancialmente similar {{law Directive 2009/24/EC Article 6(2)(c)}}. Un contrato no puede quitar estos derechos. Bajo el artículo 8, un término contractual es nulo. Lo es si contradice al artículo 6 o a las excepciones de los artículos 5(2) y 5(3) {{law Directive 2009/24/EC Article 8}}.
 
-In Sega Enterprises Ltd. v. Accolade, Inc., 977 F.2d 1510 (9th Cir. 1992), Accolade bought a Genesis console and cartridges, disassembled the object code, wrote a manual of interface requirements, and then wrote its own games.
+En C-13/20 la Corte agregó una tercera ruta. Un comprador lícito puede descompilar para corregir errores bajo el artículo 5(1), sin las condiciones del artículo 6. La descompilación no debe ir más allá de lo que la corrección necesita {{law C-13/20 ruling 2}}.
 
-The court held that disassembly is fair use as a matter of law when two conditions hold. Disassembly is the only way to reach the ideas and functional elements of a copyrighted program. There is a legitimate reason to reach them {{law Sega v. Accolade, 977 F.2d at 1527-1528}}. The only code Accolade kept was a header of 20 to 25 bytes that the console required.
+## Dos decisiones: Sega v. Accolade y Sony v. Connectix
 
-In Sony Computer Entertainment, Inc. v. Connectix Corp., 203 F.3d 596 (9th Cir. 2000), Connectix copied the PlayStation BIOS into memory many times while it built an emulator that contained none of Sony's code. The court held that the intermediate copies Connectix made while it reverse engineered the Sony BIOS were fair use. Those copies were necessary to make its own non-infringing Virtual Game Station run PlayStation games {{law Sony v. Connectix, 203 F.3d 596}}.
+En Sega Enterprises Ltd. v. Accolade, Inc., 977 F.2d 1510 (9th Cir. 1992), Accolade compró una consola Genesis y cartridges. Desensabló el código objeto, escribió un manual de requisitos de interfaz, y luego escribió sus propios juegos.
 
-The court listed four ways to reach the functional elements of a program. Two of them are the static examination of the instructions and the dynamic examination of a running program, and it called both disassembly. Both decisions protect the intermediate copies and say nothing about copied code in the finished product.
+La corte decidió que el desensamblado es fair use como cuestión de ley cuando se cumplen dos condiciones. El desensamblado es la única forma de alcanzar las ideas y los elementos funcionales de un programa con copyright. Hay una razón legítima para alcanzarlos {{law Sega v. Accolade, 977 F.2d at 1527-1528}}. El único código que Accolade conservó fue una cabecera de 20 a 25 bytes que la consola requería.
+
+En Sony Computer Entertainment, Inc. v. Connectix Corp., 203 F.3d 596 (9th Cir. 2000), Connectix copió la BIOS de PlayStation en memoria muchas veces mientras construía un emulator que no contenía código de Sony. La corte decidió que las copias intermedias que Connectix hizo mientras hacía reverse engineering de la BIOS de Sony fueron fair use. Esas copias eran necesarias para que su propio Virtual Game Station, que no infringe, corriiera juegos de PlayStation {{law Sony v. Connectix, 203 F.3d 596}}.
+
+La corte listó cuatro formas de alcanzar los elementos funcionales de un programa. Dos son el examen estático de las instrucciones y el examen dinámico de un programa en ejecución, y llamó a ambas desensamblado. Las dos decisiones protegen las copias intermedias y no dicen nada sobre el código copiado en el producto terminado.
 
 ```figure
 id: fig-2-1
 kind: decision
-title: five questions before the first command
-claim: Five questions from 17 USC 1201(f), Directive 2009/24/EC, Sega, and Connectix stand before the first command, and the fixtures of this manual answer all five by construction.
-caption: Read the five questions from the top down, and follow a dashed rose arrow at the first no. The references are the statutes and decisions that the sources reference lists.
+title: cinco preguntas antes del primer comando
+claim: Cinco preguntas de 17 USC 1201(f), la Directiva 2009/24/EC, Sega y Connectix preceden al primer comando, y los fixtures del manual responden las cinco.
+caption: Lee las cinco preguntas de arriba abajo, y sigue una flecha rose discontinua en el primer no. Las referencias son los estatutos y decisiones que referencia la lista de fuentes.
 ```
 
-## The rule of this manual
+## La regla de este manual
 
-Every target in this manual is a program written for it. `ledger.c` and `ledger-main.c` are the C sources, `js-app/` is a six-file application, and `wasm/ledger.wat` is a hand-written module. The capture kit records their hashes and sizes:
+Cada objetivo de este manual es un programa escrito para él. `ledger.c` y `ledger-main.c` son las fuentes C, `js-app/` es una aplicación de seis archivos, y `wasm/ledger.wat` es un módulo escrito a mano. El kit de captura registra sus hashes y tamaños:
 
 ```listing
-title: the fixtures and their hashes
+title: los fixtures y sus hashes
 source: capture/out/00-fixtures.txt
 lang: text
-note: Cut to the two C sources, the two arm64 executables, the module, and its text. The object files, the JavaScript files, and the smoke-test program are cut.
+note: Cortado a las dos fuentes C, los dos ejecutables arm64, el módulo y su texto. Los archivos objeto, los archivos JavaScript y el programa de smoke-test están cortados.
 ---
 01b5d08b…   33872  fixtures/ledger-arm64-O1
 …
@@ -81,19 +85,19 @@ note: Cut to the two C sources, the two arm64 executables, the module, and its t
 2e0b5792…    1841  fixtures/wasm/ledger.wat
 ```
 
-For these files the five questions in [figure](#fig-2-1) answer themselves. You hold the copy because you compiled it. The purpose is study. No other way is needed because the source is beside the binary, and the comparison of the two is the point. The whole program is yours, so the parts and the expression are yours.
+Para estos archivos las cinco preguntas de [la figura](#fig-2-1) se responden solas. Tú tienes la copia porque la compilaste. El propósito es el estudio. No se necesita otra forma porque la fuente está al lado del binario, y la comparación de los dos es el punto. El programa entero es tuyo, así que las partes y la expresión son tuyas.
 
-This manual never analyzes a protection, a licence check, an anti-tamper scheme, a game, or a program you do not own. It never instruments a running program other than its own fixtures.
+Este manual nunca analiza una protección, un chequeo de licencia, un esquema anti-tamper, un juego, ni un programa que no poseas. Nunca instrumenta un programa en ejecución que no sean sus propios fixtures.
 
-For any other program, answer the five questions first and write the answers down. Start from a copy you obtained lawfully. Name the purpose the law names. The law names interoperability under 1201(f) and Article 6, study under Article 5(3), and error correction under Article 5(1). It also names security testing with the owner's authorization under 1201(j).
+Para cualquier otro programa, responde primero las cinco preguntas y escribe las respuestas. Empieza desde una copia que obtuviste lícitamente. Nombra el propósito que nombra la ley. La ley nombra la interoperabilidad bajo 1201(f) y el artículo 6. Nombra el estudio bajo el artículo 5(3) y la corrección de errores bajo el artículo 5(1). También nombra el security testing con la autorización del dueño bajo 1201(j).
 
-Check that the facts are not already published. Confine the work to the parts you need, and make the final product your own expression. Where a licence or a contract says more, read it. Section 1201(f) does not override contract law, and Article 8 voids only terms contrary to Articles 5(2), 5(3), and 6.
+Comprueba que los hechos no estén ya publicados. Confina el trabajo a las partes que necesitas, y convierte el producto final en tu propia expresión. Donde una licencia o un contrato dice más, léelo. La sección 1201(f) no deroga el derecho contractual. El artículo 8 anula solo los términos contrarios a los artículos 5(2), 5(3) y 6.
 
 ```takeaways
-- Read `DISCLAIMER.md` once. Getting authorization is your task, and rea does not check it.
-- Write down the lawful copy, the named purpose, and the missing facts before the first command.
-- Analyze only programs you wrote or are authorized to examine, as every section of this manual does.
-- Keep intermediate copies for analysis, and keep copied code out of anything you release.
+- Lee `DISCLAIMER.md` una vez. Obtener la autorización es tu tarea, y rea no la comprueba.
+- Escribe la copia lícita, el propósito nombrado y los hechos faltantes antes del primer comando.
+- Analiza solo programas que escribiste o estás autorizado a examinar, como hace cada sección de este manual.
+- Conserva las copias intermedias para el análisis, y deja el código copiado fuera de todo lo que publiques.
 ```
 
 Sources: readme Disclaimer (rea README.md); rea DISCLAIMER.md, Responsible use, at 27dc42d; law: 17 U.S.C. 1201(a)(1)(A), (a)(3)(A), (c)(1), (f)(1), (f)(4), (j)(1), Directive 2009/24/EC Articles 1(2), 5(1), 5(3), 6(1), 6(2)(c), 8, CJEU C-406/10 and C-13/20, Sega v. Accolade, 977 F.2d 1510, Sony v. Connectix, 203 F.3d 596; capture/out/00-fixtures.txt

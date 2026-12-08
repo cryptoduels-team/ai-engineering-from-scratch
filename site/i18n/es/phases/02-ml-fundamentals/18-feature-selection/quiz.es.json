@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "featsel-pre-1",
+      "stage": "pre",
+      "question": "¿Por qué agregar más características puede en realidad hacer que un modelo funcione peor?",
+      "options": [
+        "Los modelos tienen un límite estricto en la cantidad de características que pueden aceptar",
+        "Más características siempre mejoran la precisión del modelo",
+        "Más características hacen que el modelo se quede sin memoria",
+        "Las características irrelevantes agregan ruido, aumentan el riesgo de sobreajuste y diluyen la señal de las características útiles"
+      ],
+      "correct": 3,
+      "explanation": "Las características irrelevantes le dan al modelo oportunidades de sobreajustarse al ruido de los datos de entrenamiento. Aumentan la dimensionalidad, haciendo que los datos sean más dispersos y que las distancias sean menos significativas (maldición de la dimensionalidad)."
+    },
+    {
+      "id": "featsel-pre-2",
+      "stage": "pre",
+      "question": "¿Cuál es la diferencia clave entre los métodos de filtro y de envoltura (wrapper) para la selección de características?",
+      "options": [
+        "Los métodos de filtro puntúan las características usando estadísticas sin un modelo; los métodos de envoltura entrenan un modelo para evaluar subconjuntos de características",
+        "Los métodos de filtro siempre son más precisos que los métodos de envoltura",
+        "Los métodos de envoltura solo pueden seleccionar una característica a la vez",
+        "Los métodos de filtro usan un modelo para evaluar las características; los métodos de envoltura usan estadísticas"
+      ],
+      "correct": 0,
+      "explanation": "Los métodos de filtro (umbral de varianza, información mutua, correlación) puntúan las características con medidas estadísticas. Los métodos de envoltura (RFE, selección hacia adelante) entrenan modelos repetidamente para evaluar diferentes subconjuntos de características."
+    },
+    {
+      "id": "featsel-post-1",
+      "stage": "post",
+      "question": "La información mutua puede detectar relaciones que la correlación de Pearson no puede detectar. ¿De qué tipo?",
+      "options": [
+        "Relaciones que requieren más de 1000 puntos de datos",
+        "Relaciones no lineales, como dependencias cuadráticas o periódicas",
+        "Relaciones lineales entre características continuas",
+        "Solo relaciones entre características categóricas"
+      ],
+      "correct": 1,
+      "explanation": "La correlación de Pearson solo mide la asociación lineal. Una relación cuadrática (y = x^2) tiene correlación cero pero una información mutua alta. La información mutua (MI) captura cualquier dependencia estadística entre variables."
+    },
+    {
+      "id": "featsel-post-2",
+      "stage": "post",
+      "question": "La regularización L1 (Lasso) realiza la selección de características como parte del entrenamiento. ¿Cómo?",
+      "options": [
+        "Elimina las características con baja varianza antes de que comience el entrenamiento",
+        "Clasifica las características por su correlación con la variable objetivo",
+        "Lleva los pesos de las características irrelevantes exactamente a cero, eliminándolas efectivamente del modelo",
+        "Entrena modelos separados para cada característica"
+      ],
+      "correct": 2,
+      "explanation": "La regularización L1 agrega una penalización |w| a la pérdida. La geometría de la restricción L1 (forma de diamante) hace que algunas soluciones de los pesos caigan exactamente en cero, produciendo modelos dispersos que seleccionan características automáticamente."
+    },
+    {
+      "id": "featsel-post-3",
+      "stage": "post",
+      "question": "RFE elimina la característica menos importante y vuelve a entrenar. ¿Por qué es esto mejor que simplemente eliminar todas las características de baja importancia de una sola vez?",
+      "options": [
+        "No es mejor -- eliminar todas de una sola vez siempre es preferible",
+        "La importancia de las características cambia a medida que se eliminan, por lo que la eliminación iterativa tiene en cuenta las interacciones entre las características",
+        "Eliminar de una en una solo es necesario para las redes neuronales",
+        "RFE usa una métrica de importancia diferente a la de la eliminación en un solo paso"
+      ],
+      "correct": 1,
+      "explanation": "La importancia de las características es relativa. Cuando se elimina una característica correlacionada, la importancia de su contraparte puede aumentar. La eliminación iterativa permite que el modelo reevalúe las importancias en cada paso, capturando estas interacciones."
+    }
+  ]
+}

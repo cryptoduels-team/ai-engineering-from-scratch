@@ -1,90 +1,90 @@
-# sgl-model-gateway and cache-aware routing
+# sgl-model-gateway y enrutamiento consciente de la caché
 
-> With several servers, the router decides your cache hit rate, so send each conversation back to the server that already holds its prefix.
+> Con varios servidores, el router decide tu tasa de acierto de caché, así que envía cada conversación de vuelta al servidor que ya contiene su prefijo.
 
-You start a second server to double capacity. Throughput rises, but time to first token gets worse for long conversations. Each server has its own KV cache, and turn 5 of a chat goes to the server that never saw turns 1 to 4. That server prefills the whole history again. [Section 3.4](#s-prefix-friendly-prompts) measured what a prefix miss costs on one server. A router that ignores prefixes makes the same miss on purpose.
+Arrancas un segundo servidor para duplicar capacidad. El rendimiento sube, pero el tiempo hasta el primer token empeora en conversaciones largas. Cada servidor tiene su propia caché KV, y el turno 5 de un chat llega al servidor que nunca vio los turnos 1 a 4. Ese servidor hace prefill de toda la historia de nuevo. [La sección 3.4](#s-prefix-friendly-prompts) midió lo que cuesta un fallo de prefijo en un servidor. Un router que ignora prefijos causa el mismo fallo a propósito.
 
-When you finish this section, you can explain how `sgl-model-gateway` picks a server for each request. You can also choose a routing policy for your traffic and check that the gateway keeps your hit rate.
+Al terminar esta sección puedes explicar cómo `sgl-model-gateway` elige un servidor para cada petición. También puedes elegir una política de enrutamiento para tu tráfico y comprobar que el gateway mantiene tu tasa de acierto.
 
-## Two places where requests get routed
+## Dos lugares donde las peticiones se enrutan
 
-SGLang routes requests in two places, with different defaults.
+SGLang enruta peticiones en dos lugares, con valores por defecto distintos.
 
-**Inside one server:** with `--dp-size` above 1, a data parallel controller gives requests to the copies. Its default method, `auto`, resolves to `round_robin` outside disaggregation {{code}}. Round robin ignores prefixes, as [figure 6.1b](#fig-6-1b) shows.
+**Dentro de un servidor:** con `--dp-size` por encima de 1, un controlador de data parallel reparte las peticiones entre las copias. Su método por defecto, `auto`, resuelve a `round_robin` fuera de la disagregación {{code}}. El round robin ignora los prefijos, como muestra [la figura 6.1b](#fig-6-1b).
 
-**In front of servers:** `sgl-model-gateway` is a separate Rust program that routes to many SGLang servers. It was named `sgl-router` until pull request [#14312](https://github.com/sgl-project/sglang/pull/14312) renamed it on 2025-12-05, for "less confusion". Its default policy is `cache_aware` {{code}}.
+**Delante de los servidores:** `sgl-model-gateway` es un programa Rust aparte que enruta a muchos servidores SGLang. Se llamaba `sgl-router` hasta que el pull request [#14312](https://github.com/sgl-project/sglang/pull/14312) lo renombró el 2025-12-05, por "menos confusión". Su política por defecto es `cache_aware` {{code}}.
 
-A field report shows the difference. Jarvislabs found that the default routing sends each request to the next GPU in turn. It does not look at where the cache of a conversation is {{field Jarvislabs 2026-08}}.
+Un reporte de campo muestra la diferencia. Jarvislabs encontró que el enrutamiento por defecto envía cada petición a la siguiente GPU por turno. No mira dónde está la caché de una conversación {{field Jarvislabs 2026-08}}.
 
-On their traffic, 23 percent of input tokens were computed again. One request header that pinned each conversation to one GPU raised their cache hit rate from 64.7 to 92.1 percent and halved median TTFT. Their [post](https://jarvislabs.ai/blog/managed-endpoints) does not name the component that did the round robin. The in-server default matches their description.
+En su tráfico, el 23 por ciento de los tokens de entrada se computaron de nuevo. Un encabezado de petición que fijaba cada conversación a una GPU subió su tasa de acierto de caché de 64.7 a 92.1 por ciento y redujo a la mitad el TTFT mediano. Su [post](https://jarvislabs.ai/blog/managed-endpoints) no nombra el componente que hacía el round robin. El valor por defecto dentro del servidor coincide con su descripción.
 
-## How cache_aware picks a server
+## Cómo cache_aware elige un servidor
 
-The gateway keeps one approximate radix tree per model. Each tree node records which servers have seen that prefix. The tree stores characters of the request text, not tokens, so the gateway never runs a tokenizer to route {{code}}.
+El gateway mantiene un árbol radix aproximado por modelo. Cada nodo del árbol registra qué servidores han visto ese prefijo. El árbol guarda caracteres del texto de la petición, no tokens, así que el gateway nunca corre un tokenizador para enrutar {{code}}.
 
-**Match rate:** the number of characters of a new request that match the tree, divided by the request length.
+**Tasa de match:** el número de caracteres de una petición nueva que casan con el árbol, dividido entre la longitud de la petición.
 
 ```figure
 id: fig-6-4
 kind: decision
-title: how cache_aware picks a server
-claim: The gateway checks load balance first, then sends a request to the server with the longest match only when more than 30 percent of its text matches.
-caption: Read top to bottom. Amber boxes are tests, blue boxes are outcomes, and both outcomes insert the request text into the tree. Defaults from the gateway command line at v0.5.22.
+title: cómo cache_aware elige un servidor
+claim: El gateway comprueba primero el balance de carga, luego envía una petición al servidor con el match más largo solo cuando más del 30 por ciento de su texto casa.
+caption: Lee de arriba abajo. Las cajas ámbar son pruebas, las azules son resultados, y ambos resultados insertan el texto de la petición en el árbol. Valores por defecto de la línea de comandos del gateway en v0.5.22.
 ```
 
-For each request, `select_worker` does three things {{code}}:
+Para cada petición, `select_worker` hace tres cosas {{code}}:
 
-1. It checks balance. The system is imbalanced when two tests pass. The busiest server's load is more than 64 above the lightest, and more than 1.5 times the lightest. Then the request goes to the least-loaded server.
-2. Otherwise it computes the match rate. Above 0.3, the request goes to the server with the longest match.
-3. Below 0.3, the request goes to the least-loaded server, with a random choice among ties.
+1. Comprueba el balance. El sistema está desbalanceado cuando pasan dos pruebas. La carga del servidor más ocupado excede en más de 64 a la menos cargada, y es más de 1.5 veces la menos cargada. Entonces la petición va al servidor menos cargado.
+2. Si no, computa la tasa de match. Por encima de 0.3, la petición va al servidor con el match más largo.
+3. Por debajo de 0.3, la petición va al servidor menos cargado, con una elección aleatoria entre empates.
 
-The gateway then inserts the request text under the chosen server. Every 120 seconds, a background task removes least recently used leaves until each tree is at most 67,108,864 nodes {{code}}.
+El gateway luego inserta el texto de la petición bajo el servidor elegido. Cada 120 segundos, una tarea en segundo plano elimina las hojas menos usadas recientemente hasta que cada árbol tenga como máximo 67,108,864 nodos {{code}}.
 
-A comment at the top of the policy file says that a low match goes to "the worker with smallest tree size". The code sends it to the least-loaded worker. The code wins, and this manual describes the code.
+Un comentario al inicio del archivo de política dice que un match bajo va a "the worker with smallest tree size". El código lo envía al worker menos cargado. El código gana, y este manual describe el código.
 
-## The tree is a guess
+## El árbol es una conjetura
 
-The gateway never asks a server what it caches. Its tree records where it sent text, and a server can evict that prefix later. So the gateway can send a request to a server that no longer holds its prefix. That request then prefills like any other miss. Check the hit rate on the servers, with `sglang:cache_hit_rate` from [section 5.2](#s-the-metrics-endpoint), and not only the routing decisions.
+El gateway nunca le pregunta a un servidor qué cachea. Su árbol registra a dónde envió texto, y un servidor puede desalojar ese prefijo más tarde. Así que el gateway puede enviar una petición a un servidor que ya no contiene su prefijo. Esa petición luego hace prefill como cualquier otro fallo. Comprueba la tasa de acierto en los servidores, con `sglang:cache_hit_rate` desde [la sección 5.2](#s-the-metrics-endpoint), y no solo las decisiones de enrutamiento.
 
-## Settings that matter
+## Ajustes que importan
 
-| Flag | Default | Effect |
+| Flag | Por defecto | Efecto |
 |---|---|---|
-| `--policy` | `cache_aware` | also `random`, `round_robin`, `power_of_two`, `prefix_hash`, `manual` |
-| `--cache-threshold` | 0.3 | the match rate above which prefix affinity wins |
-| `--balance-abs-threshold` | 64 | the load gap that marks the system as imbalanced |
-| `--balance-rel-threshold` | 1.5 | the load ratio that marks the system as imbalanced |
-| `--eviction-interval` | 120 | seconds between tree cleanups |
-| `--max-tree-size` | 67108864 | tree nodes kept per model |
-| `--prometheus-port` | 29000 | the gateway's own metrics |
-| `--request-timeout-secs` | 1800 | the longest request the gateway waits for |
+| `--policy` | `cache_aware` | también `random`, `round_robin`, `power_of_two`, `prefix_hash`, `manual` |
+| `--cache-threshold` | 0.3 | la tasa de match por encima de la cual gana la afinidad de prefijo |
+| `--balance-abs-threshold` | 64 | la brecha de carga que marca el sistema como desbalanceado |
+| `--balance-rel-threshold` | 1.5 | la razón de carga que marca el sistema como desbalanceado |
+| `--eviction-interval` | 120 | segundos entre limpiezas del árbol |
+| `--max-tree-size` | 67108864 | nodos del árbol conservados por modelo |
+| `--prometheus-port` | 29000 | las métricas propias del gateway |
+| `--request-timeout-secs` | 1800 | la petición más larga que el gateway espera |
 
-All defaults come from the gateway source in the v0.5.22 release {{code}}. That source says version 0.3.2. The newest gateway tag in the repository, `gateway-v0.3.1`, points at a commit from 2026-01-08. Pin the gateway by the commit you run, not by that tag.
+Todos los valores por defecto vienen del código fuente del gateway en el lanzamiento v0.5.22 {{code}}. Ese fuente dice versión 0.3.2. La etiqueta de gateway más nueva en el repositorio, `gateway-v0.3.1`, apunta a un commit del 2026-01-08. Fija el gateway por el commit que corres, no por esa etiqueta.
 
-The source also has `bucket` and `consistent_hashing` policies. The command line does not accept them at v0.5.22. For two plain servers, the start command is `python -m sglang_router.launch_router --worker-urls http://127.0.0.1:30000 http://127.0.0.1:30001 --policy cache_aware`.
+El fuente también tiene políticas `bucket` y `consistent_hashing`. La línea de comandos no las acepta en v0.5.22. Para dos servidores simples, el comando de arranque es `python -m sglang_router.launch_router --worker-urls http://127.0.0.1:30000 http://127.0.0.1:30001 --policy cache_aware`.
 
-## Our position
+## Nuestra posición
 
-Use `cache_aware` for chat and agent traffic, where turns share long prefixes. Use `power_of_two` or `round_robin` for batch traffic with unique prompts, because a match rate under 0.3 gives no affinity anyway. Do not put multi-turn traffic behind in-server `--dp-size` with its round robin default. Run separate servers behind the gateway, or set a different `--load-balance-method`.
+Usa `cache_aware` para tráfico de chat y de agentes, donde los turnos comparten prefijos largos. Usa `power_of_two` o `round_robin` para tráfico por lote con prompts únicos, porque una tasa de match bajo 0.3 no da afinidad de todos modos. No pongas tráfico multi-turna detrás de `--dp-size` dentro del servidor con su round robin por defecto. Corre servidores separados detrás del gateway, o fija un `--load-balance-method` distinto.
 
-The SGLang team introduced the cache-aware router in v0.4 {{team 2024-12}}. They reported up to 1.9 times more throughput and a 3.8 times better hit rate. Those are their numbers on their workload. Measure your own hit rate before and after.
+El equipo de SGLang introdujo el router consciente de la caché en v0.4 {{team 2024-12}}. Reportaron hasta 1.9 veces más rendimiento y una tasa de acierto 3.8 veces mejor. Esos son sus números en su carga de trabajo. Mide tu propia tasa de acierto antes y después.
 
-## Pin the router with the engine
+## Fija el router junto con el motor
 
-A user reported a two times throughput regression in SGLang on GB200 NVL72 with DeepSeek-R1 ([issue #22095](https://github.com/sgl-project/sglang/issues/22095)). The regression was in the router outside SGLang. With the same SGLang build, Dynamo router 0.8.1 gave 132,140 tokens per second and Dynamo router 1.0.0 gave 69,767. Benchmark the router and the engine as one system, and pin both versions.
+Un usuario reportó una regresión de rendimiento de dos veces en SGLang en GB200 NVL72 con DeepSeek-R1 ([issue #22095](https://github.com/sgl-project/sglang/issues/22095)). La regresión estaba en el router fuera de SGLang. Con la misma compilación de SGLang, Dynamo router 0.8.1 dio 132,140 tokens por segundo y Dynamo router 1.0.0 dio 69,767. Haz benchmark del router y del motor como un solo sistema, y fija ambas versiones.
 
-A second incident shows that routing and service discovery interact. With disaggregation and Kubernetes service discovery, `cache_aware` failed with "Failed to select prefill/decode worker", and users switched to round robin ([issue #10608](https://github.com/sgl-project/sglang/issues/10608)). The issue was closed, and we could not find the fix that closed it. Test your exact deployment mode before you depend on a policy.
+Un segundo incidente muestra que el enrutamiento y el descubrimiento de servicios interactúan. Con disagregación y descubrimiento de servicios de Kubernetes, `cache_aware` falló con "Failed to select prefill/decode worker", y los usuarios cambiaron a round robin ([issue #10608](https://github.com/sgl-project/sglang/issues/10608)). El issue se cerró, y no pudimos encontrar el arreglo que lo cerró. Prueba tu modo de despliegue exacto antes de depender de una política.
 
-## What to measure
+## Qué medir
 
-Compare `sglang:cache_hit_rate` on every server before and after you change the policy. Watch the gateway's metrics on port 29000 for retries and open circuits. The gateway retries a failed request up to 5 times by default, and it opens a server's circuit after 10 failures {{code}}. A rising TTFT with a falling hit rate means that requests no longer reach the server that holds their prefix. For a broader view of gateways in production, see the lesson on [AI gateways](phases/17-infrastructure-and-production/19-ai-gateways).
+Compara `sglang:cache_hit_rate` en cada servidor antes y después de cambiar la política. Vigila las métricas del gateway en el puerto 29000 por reintentos y circuitos abiertos. El gateway reintenta una petición fallida hasta 5 veces por defecto, y abre el circuito de un servidor después de 10 fallos {{code}}. Un TTFT que sube con una tasa de acierto que cae significa que las peticiones ya no llegan al servidor que contiene su prefijo. Para una vista más amplia de gateways en producción, mira la lección sobre [AI gateways](phases/17-infrastructure-and-production/19-ai-gateways).
 
 ```takeaways
-- Put several SGLang servers behind sgl-model-gateway with the cache_aware policy for chat traffic.
-- Avoid in-server round robin data parallelism for multi-turn conversations.
-- Use power_of_two or round_robin when prompts share no long prefix.
-- Check sglang:cache_hit_rate on the servers, because the gateway tree is a guess.
-- Benchmark and pin the router and the engine together.
+- Pon varios servidores SGLang detrás de sgl-model-gateway con la política cache_aware para tráfico de chat.
+- Evita el data parallelism con round robin dentro del servidor para conversaciones multi-turna.
+- Usa power_of_two o round_robin cuando los prompts no compartan ningún prefijo largo.
+- Comprueba sglang:cache_hit_rate en los servidores, porque el árbol del gateway es una conjetura.
+- Haz benchmark y fija el router y el motor juntos.
 ```
 
 Sources: sgl-model-gateway/src/main.rs, sgl-model-gateway/src/policies/cache_aware.rs, sgl-model-gateway/Cargo.toml, python/sglang/srt/arg_groups/serving_hook.py (handle_load_balance_method), and python/sglang/srt/managers/data_parallel_controller.py, all at v0.5.22. Pull request #14312, issues #22095 and #10608. Jarvislabs, "Managed Endpoints", 2026-08-26. LMSYS, "SGLang v0.4", 2024-12-04.

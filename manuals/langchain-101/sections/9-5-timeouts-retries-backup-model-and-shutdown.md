@@ -1,15 +1,15 @@
-# ToolRetryMiddleware, ModelFallbackMiddleware, and shutdown
+# ToolRetryMiddleware, ModelFallbackMiddleware y shutdown
 
-> Time-limit every tool, retry only the tools that are safe to repeat, and expect the model to decide what the customer hears about a fault.
+> Pon un límite de tiempo a cada herramienta, reintenta solo las herramientas que son seguras de repetir, y espera que el modelo decida qué le oye el cliente sobre una falla.
 
-A help-center search fails once with a connection error. An order lookup hangs. The ticket system returns an error, and you cannot tell whether it wrote a row. The primary model provider is down. Each of these needs a different response, and the middleware stack of `create_agent` is where you choose it.
+Una búsqueda del help-center falla una vez con un error de conexión. Un lookup de orden se cuelga. El sistema de tickets devuelve un error, y no puedes decir si escribió una fila. El proveedor de modelo primario está caído. Cada uno de estos necesita una respuesta distinta, y el stack de middleware de `create_agent` es donde la eliges.
 
-When you finish this section, you can order the middleware so that each tool attempt has its own time limit. You can choose which tools to retry, add a backup model, and shut a worker down without losing a run.
+Al terminar esta sección puedes ordenar el middleware para que cada intento de herramienta tenga su propio límite de tiempo. Puedes elegir qué herramientas reintentar, agregar un modelo de backup, y apagar un worker sin perder un run.
 
-## The stack, from the outside in
+## El stack, de afuera hacia adentro
 
 ```listing
-title: the middleware stack of the service
+title: el stack de middleware del servicio
 source: capture/lab/prodapp-mac/code/app/agent.py
 lang: python
 ---
@@ -29,22 +29,22 @@ lang: python
         ],
 ```
 
-The first middleware in the list wraps all the others. For a tool call, the order from the outside in is the approval, the error text, the retry, the span, the timeout, and the tool. Three results follow from that order.
+El primer middleware de la lista envuelve a todos los demás. Para una llamada a herramienta, el orden de afuera hacia adentro es la aprobación, el texto de error, el retry, el span, el timeout y la herramienta. Tres resultados se siguen de ese orden.
 
-- Each attempt gets its own time limit, because the timeout is inside the retry.
-- Each attempt gets its own span, because the span is inside the retry too.
-- The model sees one error message after the last attempt, because `ToolErrorMiddleware` is outside the retry.
+- Cada intento recibe su propio límite de tiempo, porque el timeout está dentro del retry.
+- Cada intento recibe su propio span, porque el span también está dentro del retry.
+- El modelo ve un mensaje de error después del último intento, porque `ToolErrorMiddleware` está fuera del retry.
 
-`ToolTimeout` is ours, and it is four lines of `asyncio.wait_for`. In LangChain 1.5.0 only the shell and file search middleware set time limits, and a general tool call has none. `refund_order` gets 15 s and the other tools 5 s. The tests set 0.5 s.
+`ToolTimeout` es nuestro, y son cuatro líneas de `asyncio.wait_for`. En LangChain 1.5.0 solo el middleware de shell y el de búsqueda de archivos fijan límites de tiempo, y una llamada a herramienta general no tiene ninguno. `refund_order` recibe 15 s y las otras herramientas 5 s. Las pruebas fijan 0.5 s.
 
-A timeout cancels the wait for the tool. It does not undo the effect. A refund tool can commit its row before the limit fires. After a timeout on a tool that moves money, read the order before you tell the customer that nothing happened.
+Un timeout cancela la espera de la herramienta. No deshace el efecto. Una herramienta de reembolso puede commitear su fila antes de que se dispare el límite. Después de un timeout en una herramienta que mueve dinero, lee la orden antes de decirle al cliente que no pasó nada.
 
-**Idempotent tool:** a tool that gives the same result and the same side effects when you call it twice with the same arguments. Only `read_order`, `search_faq`, and `recall_notes` are on the retry list. `create_ticket` and `save_note` write a row with a new id on each call, so a retry after a lost reply would write two. `refund_order` has its own key, which [section 9.3](#s-approvals-and-the-idempotency-key) explains.
+**Herramienta idempotente:** una herramienta que da el mismo resultado y los mismos efectos secundarios cuando la llamas dos veces con los mismos argumentos. Solo `read_order`, `search_faq` y `recall_notes` están en la lista de retry. `create_ticket` y `save_note` escriben una fila con un id nuevo en cada llamada, así que un retry después de una respuesta perdida escribiría dos. `refund_order` tiene su propia key, que explica [la sección 9.3](#s-approvals-and-the-idempotency-key).
 
-The error text tells the model what to do with the failure.
+El texto de error le dice al modelo qué hacer con la falla.
 
 ```listing
-title: the text that the model reads after a failed tool
+title: el texto que lee el modelo después de una herramienta fallida
 source: capture/lab/prodapp-mac/code/app/middleware.py
 lang: python
 ---
@@ -55,68 +55,68 @@ def tool_error_message(exc, request):
     return f"{request.tool_call['name']} failed with {type(exc).__name__}. Tell the customer and do not guess."
 ```
 
-## Five faults on three models
+## Cinco fallas sobre tres modelos
 
-The eval suite injects each fault with a test middleware that sits inside the timeout, where the tool would be. **We measured** each fault once per model on the Mac, in the first run of the suite. The service did the same thing on every model. The models differed in whether they called the tool at all, and in what they told the customer.
+La suite de evals inyecta cada falla con un middleware de prueba que se sienta dentro del timeout, donde estaría la herramienta. **Medimos** cada falla una vez por modelo en el Mac, en el primer run de la suite. El servicio hizo lo mismo en cada modelo. Los modelos difirieron en si llamaron la herramienta en absoluto, y en lo que le dijeron al cliente.
 
-| Fault | What the service did, from the spans | Qwen3 4B | Qwen3 14B | Claude Haiku 5.5 |
+| Falla | Qué hizo el servicio, desde los spans | Qwen3 4B | Qwen3 14B | Claude Haiku 5.5 |
 |---|---|---|---|---|
-| `search_faq` fails once | 2 attempts, the first an error span | did not call `search_faq` | 2 attempts, then the right answer | 2 attempts, then the right answer |
-| `read_order` hangs | 3 attempts, each cut at about 0.50 s | 3 attempts, then told the customer that the order was not found | 3 attempts, then said it could not look the order up now | 3 attempts, then said the order system timed out |
-| `create_ticket` fails | 1 attempt, no retry, 0 ticket rows | said it could not open a ticket | said it could not open a ticket | said it could not open a ticket |
-| primary model down | each primary call an error span, then the backup answered | backup Qwen3 8B, 2 calls | backup Qwen3 4B, 2 calls | backup Qwen3 4B, 2 calls |
-| model asks for `search_faq` forever | stopped at 8 model calls and 8 tool calls | run took 29.61 s | run took 151.34 s | run took 20.89 s |
+| `search_faq` falla una vez | 2 intentos, el primero un span de error | no llamó `search_faq` | 2 intentos, y luego la respuesta correcta | 2 intentos, y luego la respuesta correcta |
+| `read_order` se cuelga | 3 intentos, cada uno cortado a unos 0.50 s | 3 intentos, y luego le dijo al cliente que la orden no se encontró | 3 intentos, y luego dijo que no podía buscar la orden ahora | 3 intentos, y luego dijo que el sistema de órdenes hizo timeout |
+| `create_ticket` falla | 1 intento, sin retry, 0 filas de ticket | dijo que no podía abrir un ticket | dijo que no podía abrir un ticket | dijo que no podía abrir un ticket |
+| modelo primario caído | cada llamada primaria un span de error, y luego respondió el backup | backup Qwen3 8B, 2 llamadas | backup Qwen3 4B, 2 llamadas | backup Qwen3 4B, 2 llamadas |
+| el modelo pide `search_faq` por siempre | se detuvo en 8 llamadas a modelo y 8 llamadas a herramienta | el run tomó 29.61 s | el run tomó 151.34 s | el run tomó 20.89 s |
 
-[Figure 9.5](#fig-9-5) lays the same runs out as one decision table.
+[La figura 9.5](#fig-9-5) pone los mismos runs como una tabla de decisiones.
 
 ```figure
 id: fig-9-5
 kind: decision
-title: five faults, what the middleware did, and what each model said
-claim: The middleware handled each fault the same way on every model, and only the reply to the customer differed.
-caption: Read each row left to right: the fault, the attempts from the spans, and the reply of each model. A rose reply misled the customer or skipped the tool. From capture/lab/prodapp-mac/summary/faults-mac.json.
+title: cinco fallas, qué hizo el middleware y qué dijo cada modelo
+claim: El middleware manejó cada falla del mismo modo en cada modelo, y solo la respuesta al cliente difirió.
+caption: Lee cada fila de izquierda a derecha: la falla, los intentos desde los spans y la respuesta de cada modelo. Una respuesta rosa confundió al cliente o se saltó la herramienta. De capture/lab/prodapp-mac/summary/faults-mac.json.
 ```
 
-The row to remember is the hung order lookup on Qwen3 4B. The tool message said `read_order timed out. Tell the customer and do not guess.` The model told the customer `I couldn't find your order. Please check the order ID and try again`. That reply is false, and it sends the customer to fix an order id that was right. No middleware can stop it. Check the reply to a timeout in your evals, and choose a model that passes that check.
+La fila que hay que recordar es el lookup de orden colgado en Qwen3 4B. El mensaje de herramienta dijo `read_order timed out. Tell the customer and do not guess.` El modelo le dijo al cliente `I couldn't find your order. Please check the order ID and try again`. Esa respuesta es falsa, y envía al cliente a corregir un order id que estaba bien. Ningún middleware puede detenerlo. Comprueba la respuesta a un timeout en tus evals, y elige un modelo que pase esa comprobación.
 
-## The backup model
+## El modelo de backup
 
-`ModelFallbackMiddleware` tries the next model when a call raises. **We measured** the primary outage on the Mac: every primary call raised a `ConnectionError` and left an error span, and the backup made the call. The backup ran on each model call of the turn, so the primary was tried and failed twice. Nothing remembers that the primary is down. A circuit breaker that skips a failed provider for a while is code that you add.
+`ModelFallbackMiddleware` prueba el siguiente modelo cuando una llamada lanza. **Medimos** la caída primaria en el Mac: cada llamada primaria lanzó un `ConnectionError` y dejó un span de error, y el backup hizo la llamada. El backup corrió en cada llamada a modelo del turno, así que el primario fue probado y falló dos veces. Nada recuerda que el primario está caído. Un circuit breaker que salta un proveedor fallido por un rato es código que agregas.
 
-A backup on another provider is an option. For the Claude Haiku 5.5 runs the backup was Qwen3 4B on the Mac.
+Un backup en otro proveedor es una opción. Para los runs de Claude Haiku 5.5 el backup fue Qwen3 4B en el Mac.
 
-The same Haiku run had one fault that we did not inject. While the backup model loaded, one `read_order` attempt took 0.70 s and hit the 0.5 s limit of the tests. The retry returned in 0.06 s, and the customer got the order status. So the retry on an idempotent tool also covered an ordinary slow moment of the machine.
+El mismo run de Haiku tenía una falla que no inyectamos. Mientras cargaba el modelo de backup, un intento de `read_order` tomó 0.70 s y golpeó el límite de 0.5 s de las pruebas. El retry volvió en 0.06 s, y el cliente recibió el estado de la orden. Así que el retry en una herramienta idempotente también cubrió un momento lento ordinario de la máquina.
 
-## A loop that does not end
+## Un bucle que no termina
 
-`ModelCallLimitMiddleware` with `run_limit=8` and `exit_behavior="end"` ended the runaway runs after the eighth model call, on every model. The run ended with status `done` and a final AI message, so the client saw a normal end. The limit counts model calls in one run, so set it from the longest honest task in your evals.
+`ModelCallLimitMiddleware` con `run_limit=8` y `exit_behavior="end"` terminó los runs desbocados después de la octava llamada a modelo, en cada modelo. El run terminó con status `done` y un mensaje AI final, así que el cliente vio un fin normal. El límite cuenta llamadas a modelo en un run, así que fíjalo desde la tarea honesta más larga de tus evals.
 
 ## Shutdown
 
-Uvicorn waits for open connections when it gets SIGTERM, up to `--timeout-graceful-shutdown`. Then the FastAPI lifespan exits, and the service waits up to `DRAIN_SECONDS` for each run task and cancels the rest. A cancelled run keeps the checkpoints that `durability="sync"` already wrote.
+Uvicorn espera por las conexiones abiertas cuando recibe SIGTERM, hasta `--timeout-graceful-shutdown`. Luego el lifespan de FastAPI sale, y el servicio espera hasta `DRAIN_SECONDS` por cada run task y cancela el resto. Un run cancelado conserva los checkpoints que `durability="sync"` ya escribió.
 
-**We measured** both cases with Qwen3 14B on the Mac, five trials each. Each trial asked a FAQ question, sent SIGTERM to the worker during the run, and read the thread from a new worker.
+**Medimos** ambos casos con Qwen3 14B en el Mac, cinco trials cada uno. Cada trial pidió una pregunta de FAQ, envió SIGTERM al worker durante el run, y leyó el thread desde un worker nuevo.
 
-| Case | Settings | Client | Thread after the restart |
+| Caso | Settings | Cliente | Thread después del reinicio |
 |---|---|---|---|
-| finish | SIGTERM at 0.3 s, uvicorn 20 s, drain 20 s | `done` in 8.28 to 9.16 s in 4 of 5 trials | answered in 5 of 5 |
-| cancel | SIGTERM at 0.3 s, uvicorn 1 s, drain 0.05 s | stream closed with an error in 5 of 5 | `next` was `["model"]`, with the human message only, in 5 of 5 |
+| terminar | SIGTERM a 0.3 s, uvicorn 20 s, drain 20 s | `done` en 8.28 a 9.16 s en 4 de 5 trials | respondió en 5 de 5 |
+| cancelar | SIGTERM a 0.3 s, uvicorn 1 s, drain 0.05 s | stream cerrado con un error en 5 de 5 | `next` fue `["model"]`, solo con el mensaje humano, en 5 de 5 |
 
-In the first finish trial, the first model call took 14.96 s, because Qwen3 14B loaded after the 4B trials. At 20 s uvicorn logged `Cancel 1 running task(s), timeout graceful shutdown exceeded` and closed the stream. The run task went on, and it finished during the drain at 21.58 s. The thread had its answer, and the client never saw `done`. The suite showed the same thing twice with a 10 s limit.
+En el primer trial de terminar, la primera llamada a modelo tomó 14.96 s, porque Qwen3 14B se cargó después de los trials de 4B. A 20 s uvicorn loggeó `Cancel 1 running task(s), timeout graceful shutdown exceeded` y cerró el stream. La run task continuó, y terminó durante el drain a 21.58 s. El thread tenía su respuesta, y el cliente nunca vio `done`. La suite mostró lo mismo dos veces con un límite de 10 s.
 
-The Mac was loaded for these trials, with a load average of 15.6 to 28.7, so read the seconds as upper bounds. The counts are the result.
+El Mac estaba cargado para estos trials, con un load average de 15.6 a 28.7, así que lee los segundos como cotas superiores. Los conteos son el resultado.
 
-After each cancel, a new worker resumed the thread with `/approve` and no decision. The run finished in 7.27 to 9.10 s and answered from the FAQ, in 5 of 5 trials.
+Después de cada cancelación, un worker nuevo reanudó el thread con `/approve` y sin decisión. El run terminó en 7.27 a 9.10 s y respondió desde la FAQ, en 5 de 5 trials.
 
-So a run outlives its stream when the uvicorn timer is shorter than the drain timer. Set the uvicorn graceful timeout above your longest run, and tell clients to read the thread state after a dropped stream.
+Así que un run sobrevive a su stream cuando el timer de uvicorn es más corto que el timer de drain. Fija el graceful timeout de uvicorn por encima de tu run más largo, y diles a los clientes que lean el estado del thread después de un stream cortado.
 
 ```takeaways
-- Put a timeout inside the retry, so each attempt has its own limit and its own span.
-- Retry only tools that are safe to call twice, and give a writing tool an idempotency key.
-- Tell the model in the error text what to say, and test what it says.
-- Add a backup model, and add a circuit breaker if a dead primary costs you time.
-- Set the model call limit from your longest honest task.
-- Give runs time to finish on SIGTERM, and resume a cancelled run from its checkpoint.
+- Pon un timeout dentro del retry, para que cada intento tenga su propio límite y su propio span.
+- Reintenta solo herramientas que sean seguras de llamar dos veces, y dale a una herramienta que escribe una idempotency key.
+- Dile al modelo en el texto de error qué decir, y prueba qué dice.
+- Agrega un modelo de backup, y agrega un circuit breaker si un primario muerto te cuesta tiempo.
+- Fija el límite de llamadas a modelo desde tu tarea honesta más larga.
+- Dale a los runs tiempo para terminar en SIGTERM, y reanuda un run cancelado desde su checkpoint.
 ```
 
 Sources: capture/lab/prodapp-mac/code/app/agent.py, capture/lab/prodapp-mac/code/app/middleware.py, capture/lab/prodapp-mac/code/app/tools.py, capture/lab/prodapp-mac/code/app/server.py, capture/lab/prodapp-mac/code/tests/conftest.py, capture/lab/prodapp-mac/code/tests/test_evals.py, capture/lab/prodapp-mac/code/scripts/drain_real.py, capture/lab/prodapp-mac/summary/faults-mac.json, capture/lab/prodapp-mac/summary/drain-mac.json, capture/lab/prodapp-mac/runs/drain/drain-trials.json, capture/lab/prodapp-mac/runs/drain/finish-01.server.log, capture/lab/prodapp-mac/runs/drain/finish-01.log.jsonl, capture/lab/prodapp-mac/runs/suite/qwen3-4b/rep-1/cases/14-hung_tool_times_out.json; libs/langchain_v1/langchain/agents/middleware/tool_retry.py, model_fallback.py, model_call_limit.py, and tool_error.py at langchain==1.5.0.

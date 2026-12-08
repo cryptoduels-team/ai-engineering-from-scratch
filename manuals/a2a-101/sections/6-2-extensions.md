@@ -1,25 +1,25 @@
-# Extensions
+# Extensiones
 
-> An extension is a URI that a card declares, a client activates per request with `A2A-Extensions`, and both sides carry as metadata keyed by that URI.
+> Una extensión es una URI que declara una card, que un cliente activa por petición con `A2A-Extensions`, y que ambas partes llevan como metadata claveada por esa URI.
 
-The three cards in `01-agent-cards.http` declare no extension, so the planner sends plain requests. A reviewer that returned a citation with each finding would need data the core protocol lacks, and an extension adds it under a URI. When you finish this section, you can read an extension declaration, activate one on a request, and handle a missing required one.
+Las tres cards de `01-agent-cards.http` no declaran ninguna extensión, así que el planner envía peticiones simples. Un revisor que devolviera una cita con cada hallazgo necesitaría datos que el protocolo core no tiene, y una extensión los añade bajo una URI. Al terminar esta sección puedes leer una declaración de extensión, activar una en una petición, y manejar la que falte y sea requerida.
 
-## AgentExtension in the card
+## AgentExtension en la card
 
-**Extension:** an addition to the protocol, identified by a URI and defined by its own specification {{docs extensions}}. An agent declares each one as an `AgentExtension` in `capabilities.extensions` {{proto AgentCapabilities}}, with four optional fields {{proto AgentExtension}}.
+**Extensión:** una adición al protocolo, identificada por una URI y definida por su propia especificación {{docs extensions}}. Un agente declara cada una como un `AgentExtension` en `capabilities.extensions` {{proto AgentCapabilities}}, con cuatro campos opcionales {{proto AgentExtension}}.
 
-- `uri`, the unique URI of the extension {{proto AgentExtension}}.
-- `description`, how this agent uses it.
-- `required`, true when the client must understand the extension and follow its rules {{proto AgentExtension}}.
-- `params`, the configuration parameters of the extension {{proto AgentExtension}}, as a JSON object.
+- `uri`, la URI única de la extensión {{proto AgentExtension}}.
+- `description`, cómo la usa este agente.
+- `required`, true cuando el cliente debe entender la extensión y seguir sus reglas {{proto AgentExtension}}.
+- `params`, los parámetros de configuración de la extensión {{proto AgentExtension}}, como objeto JSON.
 
-Section 4.6.1 puts the array on the `AgentCard` itself {{spec §4.6.1}}, and the migration guide reads `agentCard.extensions` {{docs whats-new-v1}}. The proto puts it under `capabilities`, so read `capabilities.extensions`.
+La sección 4.6.1 pone el array en la `AgentCard` misma {{spec §4.6.1}}, y la guía de migración lee `agentCard.extensions` {{docs whats-new-v1}}. El proto lo pone bajo `capabilities`, así que lee `capabilities.extensions`.
 
 ```listing
-title: two optional extensions on the §4.6.1 sample card
+title: dos extensiones opcionales en la card de muestra de §4.6.1
 source: research/sources/specification.md
 lang: json
-note: The sample card, cut to its capabilities. The same sample sends protocolVersion 0.3 and has a trailing comma ([conflict D24](#s-ref-sources)).
+note: La card de muestra, recortada a sus capabilities. La misma muestra envía protocolVersion 0.3 y tiene una coma final ([conflicto D24](#s-ref-sources)).
 ---
   "capabilities": {
     "streaming": false,
@@ -39,17 +39,17 @@ note: The sample card, cut to its capabilities. The same sample sends protocolVe
   },
 ```
 
-## Activating an extension on a request
+## Activar una extensión en una petición
 
-The client lists the URIs it wants in the `A2A-Extensions` service parameter {{spec §3.2.6}}. [A2A-Version and A2A-Extensions](#s-version-and-extension-headers) says how that parameter travels in each binding.
+El cliente lista en el parámetro de servicio `A2A-Extensions` las URIs que quiere {{spec §3.2.6}}. [A2A-Version y A2A-Extensions](#s-version-and-extension-headers) dice cómo viaja ese parámetro en cada binding.
 
-`Message.extensions` lists the URIs of the extensions that are present in the message or that added to it {{proto Message}}. The payload sits in `metadata` under the same URI as key. The specification shows that keying by example only {{spec §4.6.2}}. `Artifact.extensions` works the same way {{proto Artifact}}.
+`Message.extensions` lista las URIs de las extensiones que están presentes en el mensaje o que le añadieron algo {{proto Message}}. El payload queda en `metadata` bajo la misma URI como clave. La especificación muestra ese claveado solo por ejemplo {{spec §4.6.2}}. `Artifact.extensions` funciona igual {{proto Artifact}}.
 
 ```listing
-title: the §4.6.1 request: the header names the extension, and metadata carries its data
+title: la petición de §4.6.1: el header nombra la extensión, y metadata lleva sus datos
 source: research/sources/specification.md
 lang: http
-note: The HTTP sample under the card in §4.6.1. It omits the REQUIRED messageId ([conflict D23](#s-ref-sources)).
+note: La muestra HTTP bajo la card de §4.6.1. Omite el messageId REQUIRED ([conflicto D23](#s-ref-sources)).
 ---
 POST /message:send HTTP/1.1
 Host: agent.example.com
@@ -72,35 +72,35 @@ A2A-Extensions: https://example.com/extensions/geolocation/v1,https://standards.
 }
 ```
 
-The guide adds a third step: the response should carry the `A2A-Extensions` header with every extension that the server activated for that request {{docs extensions}}. The specification has no such rule, and the SDKs differ. The a2a-js server echoes the header on all three bindings {{sdk-js src/server/express/json_rpc_handler.ts at v1.3.0}}. The a2a-go and a2a-java servers echo it only as gRPC response metadata {{sdk-go a2agrpc/v1/handler.go at v2.6.0}} {{sdk-java reference/grpc/src/main/java/org/a2aproject/sdk/server/grpc/quarkus/A2AExtensionsInterceptor.java at v1.4.0.Final}}. The a2a-python, a2a-dotnet, and a2a-rs servers never write it {{sdk src/a2a/extensions/common.py}} {{sdk-dotnet src/A2A/Models/AgentExtension.cs at v1.0.0-preview2}} {{sdk-rust a2a/src/lib.rs at a2a-server-lf-v0.5.1}}. [Figure](#fig-extension-activation) shows the exchange.
+La guía añade un tercer paso: la respuesta debería llevar el header `A2A-Extensions` con cada extensión que el servidor activó para esa petición {{docs extensions}}. La especificación no tiene tal regla, y los SDK discrepan. El servidor a2a-js refleja el header en los tres bindings {{sdk-js src/server/express/json_rpc_handler.ts at v1.3.0}}. Los servidores a2a-go y a2a-java lo reflejan solo como metadata de respuesta gRPC {{sdk-go a2agrpc/v1/handler.go at v2.6.0}} {{sdk-java reference/grpc/src/main/java/org/a2aproject/sdk/server/grpc/quarkus/A2AExtensionsInterceptor.java at v1.4.0.Final}}. Los servidores a2a-python, a2a-dotnet, y a2a-rs nunca lo escriben {{sdk src/a2a/extensions/common.py}} {{sdk-dotnet src/A2A/Models/AgentExtension.cs at v1.0.0-preview2}} {{sdk-rust a2a/src/lib.rs at a2a-server-lf-v0.5.1}}. [La figura](#fig-extension-activation) muestra el intercambio.
 
 ```figure
 id: fig-extension-activation
 kind: sequence
-title: activating an extension, and the error when a required one is missing
-claim: The card lists the extension, the request names it in `A2A-Extensions` and keys its data by the URI, and a missing required extension answers -32008.
-caption: Read top to bottom. Steps 1 to 4 follow the §4.6.1 sample card and request, and the activation steps of the extensions guide. Steps 5 and 6 show the §3.3.4 rule for a card that marks an extension required, which the sample does not. The kit declares no extension, so no capture is shown. URIs are shortened to their last two path segments.
+title: activar una extensión, y el error cuando falta una requerida
+claim: La card lista la extensión, la petición la nombra en `A2A-Extensions` y clavea sus datos por la URI, y una extensión requerida que falte responde -32008.
+caption: Lee de arriba abajo. Los pasos 1 a 4 siguen la card y la petición de muestra de §4.6.1, y los pasos de activación de la guía de extensiones. Los pasos 5 y 6 muestran la regla de §3.3.4 para una card que marca una extensión como requerida, cosa que la muestra no hace. El kit no declara ninguna extensión, así que no se muestra captura alguna. Las URIs se acortan a sus dos últimos segmentos de ruta.
 ```
 
-## Required extensions and versions
+## Extensiones requeridas y versiones
 
-A card can mark an extension `required: true`. When the client does not declare that extension, the agent must return `ExtensionSupportRequiredError` {{spec §3.3.4}}: `-32008`, HTTP 400, or gRPC `FAILED_PRECONDITION` {{spec §5.4}}, as [errors](#s-errors) tables. Only a2a-java has the check built in {{sdk-java server-common/src/main/java/org/a2aproject/sdk/server/extensions/A2AExtensions.java at v1.4.0.Final}}. The reference SDK only exposes the requested URIs as `requested_extensions` {{sdk src/a2a/server/routes/common.py}} and never raises the error {{sdk src/a2a/utils/errors.py}}.
+Una card puede marcar una extensión `required: true`. Cuando el cliente no declara esa extensión, el agente debe devolver `ExtensionSupportRequiredError` {{spec §3.3.4}}: `-32008`, HTTP 400, o gRPC `FAILED_PRECONDITION` {{spec §5.4}}, como tabela [errores](#s-errors). Solo a2a-java tiene la revisión incorporada {{sdk-java server-common/src/main/java/org/a2aproject/sdk/server/extensions/A2AExtensions.java at v1.4.0.Final}}. El SDK de referencia solo expone las URIs pedidas como `requested_extensions` {{sdk src/a2a/server/routes/common.py}} y nunca lanza el error {{sdk src/a2a/utils/errors.py}}.
 
-An extension should put its version in its URI {{spec §4.6.3}}, and a breaking change must get a new URI {{spec §4.6.3}}. An agent ignores an unknown version of an optional extension and returns an error for a required one. It must not switch to an older version of the extension by itself {{spec §4.6.3}}.
+Una extensión debería poner su versión en su URI {{spec §4.6.3}}, y un cambio incompatible debe recibir una URI nueva {{spec §4.6.3}}. Un agente ignora una versión desconocida de una extensión opcional y devuelve un error por una requerida. No debe cambiar por su cuenta a una versión más antigua de la extensión {{spec §4.6.3}}.
 
-## Kinds, governance, and what exists
+## Clases, gobernanza, y qué existe
 
-The extensions guide names four kinds {{docs extensions}}. Data-only extensions add structured data to the card. Profile extensions narrow the values that core messages carry. Method extensions add RPC methods. State machine extensions add states, which [task and task state](#s-task-and-task-state) rejects ([conflict D29](#s-ref-sources)).
+La guía de extensiones nombra cuatro clases {{docs extensions}}. Las extensiones de solo datos añaden datos estructurados a la card. Las extensiones de perfil estrechan los valores que llevan los mensajes core. Las extensiones de método añaden métodos RPC. Las extensiones de state machine añaden estados, cosa que [task y task state](#s-task-and-task-state) rechaza ([conflicto D29](#s-ref-sources)).
 
-Two tiers govern extensions in the `a2aproject` organization {{docs extension-and-binding-governance}}: official ones in `ext-{name}` repositories under the URI prefix `https://a2a-protocol.org/extensions/`, and experimental ones in `experimental-ext-{name}`. For SDKs, extensions must be off by default and need an explicit opt-in {{docs extension-and-binding-governance}}. A conformant implementation does not have to support extensions {{docs extension-and-binding-governance}}.
+Dos niveles gobiernan las extensiones en la organización `a2aproject` {{docs extension-and-binding-governance}}: las oficiales en repositorios `ext-{name}` bajo el prefijo de URI `https://a2a-protocol.org/extensions/`, y las experimentales en `experimental-ext-{name}`. Para los SDK, las extensiones deben estar apagadas por defecto y necesitan un opt-in explícito {{docs extension-and-binding-governance}}. Una implementación conforme no tiene por qué soportar extensiones {{docs extension-and-binding-governance}}.
 
-On 2026-10-06 the organization had no `ext-` repository, so no official extension exists. One experimental extension exists: [experimental-ext-oid4vp-auth](https://github.com/a2aproject/experimental-ext-oid4vp-auth/tree/e86356d4a330ede795eb5b458fd2a838ffea0064), for in-task authorization with OpenID for Verifiable Presentations. Its agent moves the task to `TASK_STATE_AUTH_REQUIRED` and puts an authorization request in `metadata` under the extension URI, for a wallet to answer. It builds on [in-task authorization](#s-security-schemes-and-in-task-authorization), and its README allows breaking changes. The four example extensions that the guide lists are samples in a2a-samples, outside the tiers: [timestamp](https://github.com/a2aproject/a2a-samples/tree/6603ba3f2c31a7ef33e70b9d8b5b5f8be42ac9a3/extensions/timestamp), [traceability](https://github.com/a2aproject/a2a-samples/tree/6603ba3f2c31a7ef33e70b9d8b5b5f8be42ac9a3/extensions/traceability), [secure-passport](https://github.com/a2aproject/a2a-samples/tree/6603ba3f2c31a7ef33e70b9d8b5b5f8be42ac9a3/extensions/secure-passport), and [agp](https://github.com/a2aproject/a2a-samples/tree/6603ba3f2c31a7ef33e70b9d8b5b5f8be42ac9a3/extensions/agp).
+El 2026-10-06 la organización no tenía repositorio `ext-`, así que no existe ninguna extensión oficial. Existe una extensión experimental: [experimental-ext-oid4vp-auth](https://github.com/a2aproject/experimental-ext-oid4vp-auth/tree/e86356d4a330ede795eb5b458fd2a838ffea0064), para autorización dentro de la tarea con OpenID for Verifiable Presentations. Su agente mueve la tarea a `TASK_STATE_AUTH_REQUIRED` y pone una petición de autorización en `metadata` bajo la URI de la extensión, para que la responda una wallet. Se construye sobre [autorización dentro de la tarea](#s-security-schemes-and-in-task-authorization), y su README permite cambios incompatibles. Las cuatro extensiones de ejemplo que lista la guía son muestras en a2a-samples, fuera de los niveles: [timestamp](https://github.com/a2aproject/a2a-samples/tree/6603ba3f2c31a7ef33e70b9d8b5b5f8be42ac9a3/extensions/timestamp), [traceability](https://github.com/a2aproject/a2a-samples/tree/6603ba3f2c31a7ef33e70b9d8b5b5f8be42ac9a3/extensions/traceability), [secure-passport](https://github.com/a2aproject/a2a-samples/tree/6603ba3f2c31a7ef33e70b9d8b5b5f8be42ac9a3/extensions/secure-passport), y [agp](https://github.com/a2aproject/a2a-samples/tree/6603ba3f2c31a7ef33e70b9d8b5b5f8be42ac9a3/extensions/agp).
 
 ```takeaways
-- Read `capabilities.extensions` before you call an agent, and support every extension it marks required.
-- Send `A2A-Extensions` with the URIs you want, and key each payload in `metadata` by its URI.
-- Treat `-32008` as a card problem, and read the card again before you retry.
-- Create a new URI for a breaking change.
+- Lee `capabilities.extensions` antes de llamar a un agente, y soporta toda extensión que marque como requerida.
+- Envía `A2A-Extensions` con las URIs que quieras, y clavea cada payload en `metadata` por su URI.
+- Trata `-32008` como un problema de la card, y lee la card de nuevo antes de reintentar.
+- Crea una URI nueva para un cambio incompatible.
 ```
 
 Sources: spec §3.2.6, §3.3.2, §3.3.4, §4.6, §4.6.1, §4.6.2, §4.6.3, §5.4 (research/sources/specification.md); proto AgentCapabilities, AgentExtension, Message, Artifact (research/sources/a2a.proto); docs extensions, whats-new-v1, extension-and-binding-governance (research/sources/docs.md); sdk src/a2a/extensions/common.py, src/a2a/server/routes/common.py, src/a2a/utils/errors.py at a2a-python 1.2.2; sdk-js src/server/express/json_rpc_handler.ts at v1.3.0; sdk-go a2agrpc/v1/handler.go at v2.6.0; sdk-java reference/grpc/src/main/java/org/a2aproject/sdk/server/grpc/quarkus/A2AExtensionsInterceptor.java, server-common/src/main/java/org/a2aproject/sdk/server/extensions/A2AExtensions.java at v1.4.0.Final; sdk-dotnet src/A2A/Models/AgentExtension.cs at v1.0.0-preview2; sdk-rust a2a/src/lib.rs at a2a-server-lf-v0.5.1; a2aproject/experimental-ext-oid4vp-auth at e86356d; a2aproject/a2a-samples at 6603ba3; capture/out/01-agent-cards.http

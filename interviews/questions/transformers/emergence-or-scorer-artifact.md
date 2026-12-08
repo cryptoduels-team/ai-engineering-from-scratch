@@ -16,48 +16,48 @@ related: [transformers/compute-split-params-tokens]
 updated: 2026-11-03
 ---
 
-Between two model sizes a benchmark accuracy goes from near zero to high. The team calls it an emergent ability and asks for a larger budget to find the next jump. How do you evaluate the claim before you sign?
+Entre dos tamaños de modelo una precisión de benchmark pasa de cercano a cero a alta. El equipo lo llama una habilidad emergente y pide un presupuesto más grande para encontrar el siguiente salto. ¿Cómo evalúas el claim antes de firmar?
 
-## Short answer
+## Respuesta corta
 
-Ask what the scorer is. Exact match and thresholded accuracy are discontinuous: a model that gets most digits right scores zero until it gets all of them right, so a smooth gain in the underlying probabilities shows up as a cliff. Re-score the same checkpoints with a continuous metric such as the cross-entropy of the target answers; if that curve is smooth, the jump belongs to the scorer and not to the model. Plan the budget against the continuous curve, which the scaling law predicts reliably.
+Pregunta qué es el scorer. El exact match y la precisión con umbral son discontinuos: un modelo que acierta la mayoría de los dígitos puntúa cero hasta que acierta todos, así que una ganancia suave en las probabilidades subyacentes aparece como un acantilado. Re-puntúa los mismos checkpoints con una métrica continua como la cross-entropy de las respuestas objetivo; si esa curva es suave, el salto pertenece al scorer y no al modelo. Planifica el presupuesto contra la curva continua, que la scaling law predice de manera confiable.
 
-## Full answer
+## Respuesta completa
 
-### The argument
+### El argumento
 
-The 2023 analysis of emergence showed that the abilities usually cited, arithmetic and multi-step reasoning among them, were measured with discontinuous scoring. Under a continuous metric the same models improve smoothly with scale. By 2026 the working consensus is: predictions from continuous loss are reliable, and benchmark jumps are often artifacts of the scorer.
+El análisis de 2023 sobre la emergencia mostró que las habilidades usualmente citadas, aritmética y razonamiento multi-paso entre ellas, se medían con scoring discontinuo. Bajo una métrica continua los mismos modelos mejoran suavemente con la escala. En 2026 el consenso de trabajo es: las predicciones desde la pérdida continua son confiables, y los saltos de benchmark a menudo son artefactos del scorer.
 
-### What to do with the checkpoints you have
+### Qué hacer con los checkpoints que tienes
 
-1. Keep the prompts and the targets fixed.
-2. For each checkpoint, log the per-token probability of the correct answer and the cross-entropy over the answer tokens.
-3. Plot both against the parameter count and against the training compute.
-4. Add a partial-credit scorer, such as the share of correct digits, to see where the cliff disappears.
+1. Mantén los prompts y los targets fijos.
+2. Para cada checkpoint, registra la probabilidad por token de la respuesta correcta y la cross-entropy sobre los tokens de la respuesta.
+3. Plotéa ambas contra el conteo de parámetros y contra el cómputo de entrenamiento.
+4. Agrega un scorer de crédito parcial, como la parte de dígitos correctos, para ver dónde desaparece el acantilado.
 
-If the probability curve is smooth, the model was getting closer all along and the benchmark hid it.
+Si la curva de probabilidad es suave, el modelo se estuvo acercando todo el tiempo y el benchmark lo escondió.
 
-### What it means for the budget
+### Qué significa para el presupuesto
 
-Fit the loss on the checkpoints and read where the next size lands on the continuous curve. Then calibrate the discontinuous benchmark against that curve: at which loss does accuracy cross the product threshold? Sample more sizes near that point instead of betting on a surprise. A product threshold can be real for the user and still be predictable for the planner.
+Ajusta la pérdida en los checkpoints y lee dónde aterriza el siguiente tamaño en la curva continua. Luego calibra el benchmark discontinuo contra esa curva: ¿a qué pérdida la precisión cruza el umbral del producto? Samplea más tamaños cerca de ese punto en vez de apostar a una sorpresa. Un umbral de producto puede ser real para el usuario y aun así ser predecible para el planificador.
 
-### Where real changes of regime do show up
+### Dónde sí aparecen cambios reales de régimen
 
-In-context learning, following a few examples with no fine-tuning, is usually described as appearing around the 6B to 13B range. The lesson's position is still to measure it with a continuous metric before you call it a discontinuity, because the same scorer problem applies.
+El in-context learning, seguir unos pocos ejemplos sin fine-tuning, usualmente se describe como apareciendo alrededor del rango de 6B a 13B. La posición de la lección sigue siendo medirlo con una métrica continua antes de llamarlo una discontinuidad, porque el mismo problema del scorer aplica.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Give an example of a discontinuous scorer and its continuous counterpart. Expected: exact match on a multi-digit answer against the log-probability or the digit-level accuracy of the same answer.
-- **Level 4:** How does this change the way you plan a training budget? Expected: predict the loss from the law, calibrate the benchmark against the loss, and place runs near the threshold instead of hoping for a jump.
-- **Level 4:** The product threshold really is binary for the user. Does the artifact argument still matter? Expected: yes; the threshold is real for the product, but its position is predictable from the smooth curve, which is what you need to budget.
-- **Level 4:** What would convince you that a jump is not a scorer artifact? Expected: the continuous metric also shows a kink at the same scale, replicated across seeds and data orderings.
+- **Nivel 3:** Da un ejemplo de un scorer discontinuo y su contraparte continua. Esperado: exact match sobre una respuesta multi-dígito contra la log-probabilidad o la precisión a nivel de dígito de la misma respuesta.
+- **Nivel 4:** ¿Cómo cambia esto la forma de planificar un presupuesto de entrenamiento? Esperado: predice la pérdida desde la ley, calibra el benchmark contra la pérdida, y coloca corridas cerca del umbral en vez de esperar un salto.
+- **Nivel 4:** El umbral del producto realmente es binario para el usuario. ¿Aún importa el argumento del artefacto? Esperado: sí; el umbral es real para el producto, pero su posición es predecible desde la curva suave, que es lo que necesitas para el presupuesto.
+- **Nivel 4:** ¿Qué te convencería de que un salto no es un artefacto del scorer? Esperado: la métrica continua también muestra un quiebre en la misma escala, replicado a través de seeds y ordenamientos de datos.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Accuracy is the ground truth and loss is a proxy." Accuracy with a hard threshold throws away the information that shows the trend; the loss is what the model optimizes and what the law predicts.
-- "Emergence means the scaling law broke." The law describes the continuous loss, which keeps its shape while the thresholded score jumps.
-- "Train the bigger model and see." That is the expensive experiment the analysis lets you avoid; re-score what you already have first.
+- "La precisión es la verdad fundamental y la pérdida es un proxy." La precisión con umbral duro tira la información que muestra la tendencia; la pérdida es lo que el modelo optimiza y lo que la ley predice.
+- "Emergencia significa que la scaling law se rompió." La ley describe la pérdida continua, que mantiene su forma mientras el puntaje con umbral salta.
+- "Entrena el modelo más grande y mira." Ese es el experimento caro que el análisis te permite evitar; re-puntúa primero lo que ya tienes.
 
-## Taught in
+## Enseñado en
 
-The [scaling laws lesson](../../../phases/07-transformers-deep-dive/13-scaling-laws/) covers emergence against smooth loss, and the [causal language modeling lesson](../../../phases/07-transformers-deep-dive/07-gpt-causal-language-modeling/) places in-context learning on the scale axis.
+La [lección de scaling laws](../../../phases/07-transformers-deep-dive/13-scaling-laws/) cubre la emergencia contra la pérdida suave, y la [lección de modelado causal de lenguaje](../../../phases/07-transformers-deep-dive/07-gpt-causal-language-modeling/) sitúa el in-context learning en el eje de escala.

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" role="img" aria-labelledby="fig-4-5-title fig-4-5-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-4-5-title">BF16 against FP8 KV cache on Kimi K2.6</title>
-  <desc id="fig-4-5-desc">Paired bars of output tokens per second at concurrency 1, 8, 16, 32, and 64, as Cloudflare reported. BF16 against FP8: 137 and 125, 731 and 689, 1106 and 1028, 1558 and 1489. At concurrency 64 the BF16 cache ran out of memory and the FP8 cache produced 2192 tokens per second.</desc>
-  <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">OUTPUT TOK/S BY CONCURRENCY</text>
+  <title id="fig-4-5-title">BF16 contra KV cache FP8 en Kimi K2.6</title>
+  <desc id="fig-4-5-desc">Barras pareadas de tokens de salida por segundo en concurrencia 1, 8, 16, 32 y 64, como reportó Cloudflare. BF16 contra FP8: 137 y 125, 731 y 689, 1106 y 1028, 1558 y 1489. En concurrencia 64 la cache BF16 se quedó sin memoria y la cache FP8 produjo 2192 tokens por segundo.</desc>
+  <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">SALIDA TOK/S POR CONCURRENCIA</text>
   <line x1="40" y1="270" x2="620" y2="270" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
   <rect x="60" y="257.5" width="34" height="12.5" fill="var(--m-green-fill, #e5f0e4)" stroke="var(--m-green-ink, #336b40)" stroke-dasharray="5 4"/>
   <text x="77" y="251.5" font-size="11" text-anchor="middle">137</text>

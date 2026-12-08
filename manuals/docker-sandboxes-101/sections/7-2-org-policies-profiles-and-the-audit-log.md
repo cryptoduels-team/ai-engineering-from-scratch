@@ -1,46 +1,46 @@
-# sbx policy ls --source org, --profile, and the audit JSONL
+# sbx policy ls --source org, --profile y el audit JSONL
 
-> An organization writes policies in Docker Home, the daemon pulls them within five minutes, local rules can only narrow, and every decision is written to a rotating JSONL file.
+> Una organización escribe políticas en Docker Home, el daemon las trae en menos de cinco minutos, las reglas locales solo pueden estrechar, y cada decisión se escribe en un archivo JSONL rotativo.
 
-Your security team asks which hosts the agents reached last week, who allowed each one, and whether a developer could have widened the list. On one laptop the answer is `sbx policy log`, and across a company it is an organization policy with an audit log behind it. When you finish this section, you can say what an organization policy changes on a developer machine and read one audit record.
+Tu equipo de seguridad pregunta a qué hosts llegaron los agentes la semana pasada, quién permitió cada uno y si un desarrollador pudo haber ampliado la lista. En una sola laptop la respuesta es `sbx policy log`, y en toda una empresa es una política de organización con un log de auditoría detrás. Al terminar esta sección puedes decir qué cambia una política de organización en una máquina de desarrollador y leer un registro de auditoría.
 
-## What an organization can set
+## Lo que puede fijar una organización
 
-**Organization policy:** a named set of rules written in Docker Home, applied to every local sandbox of the organization or of chosen teams {{docs-sbx Organization policies}}. Three kinds exist: Network access, Filesystem access, and MCP access. A network rule is HTTP, one destination with methods and path patterns, or All traffic over TCP, UDP, or both, with Allow or Deny {{docs-sbx Organization policies}}. A network policy can require approval, so each destination it allows waits once for the developer's confirmation. An MCP policy is Cedar in the `MCP` namespace, default deny, where a `forbid` beats every `permit` {{docs-sbx Policy concepts}}. An organization holds at most 100 policies of 250 rules and 400 KB each {{docs-sbx Policy concepts}}.
+**Política de organización:** un conjunto nombrado de reglas escrito en Docker Home, aplicado a toda sandbox local de la organización o de equipos elegidos {{docs-sbx Organization policies}}. Existen tres tipos: Network access, Filesystem access y MCP access. Una regla de red es HTTP, un destino con métodos y patrones de path, o All traffic sobre TCP, UDP o ambos, con Allow o Deny {{docs-sbx Organization policies}}. Una política de red puede requerir aprobación, así que cada destino que permite espera una vez la confirmación del desarrollador. Una política MCP es Cedar en el namespace `MCP`, deny por defecto, donde un `forbid` gana sobre todo `permit` {{docs-sbx Policy concepts}}. Una organización guarda como máximo 100 políticas de 250 reglas y 400 KB cada una {{docs-sbx Policy concepts}}.
 
-A change reaches developer machines within 5 minutes, and `sbx policy reset` forces the pull at the price of every local rule and recorded approval {{docs-sbx Organization policies}}. Network rules apply to the next request, filesystem rules only when a sandbox is created, and MCP registration rules at the next `sbx mcp add`. Sign-in enforcement lists `allowedOrgs` in a managed `com.docker.sbx` profile on macOS, the key `HKLM\SOFTWARE\Policies\Docker\SBX` on Windows, or `/etc/docker-sbx/config.json` on Linux {{docs-sbx Sign-in enforcement}}. `sbx login` then revokes a credential from any other account. All of this is a separate paid subscription, Docker AI Governance, and local use stays free {{docs-sbx FAQ}}.
+Un cambio llega a las máquinas de los desarrolladores en menos de 5 minutos, y `sbx policy reset` fuerza la trae al precio de toda regla local y toda aprobación grabada {{docs-sbx Organization policies}}. Las reglas de red aplican a la siguiente petición, las reglas de filesystem solo cuando se crea una sandbox, y las reglas de registro MCP en el siguiente `sbx mcp add`. La aplicación del inicio de sesión lista `allowedOrgs` en un perfil `com.docker.sbx` administrado en macOS, la clave `HKLM\SOFTWARE\Policies\Docker\SBX` en Windows, o `/etc/docker-sbx/config.json` en Linux {{docs-sbx Sign-in enforcement}}. `sbx login` entonces revoca una credencial de cualquier otra cuenta. Todo esto es una suscripción de pago aparte, Docker AI Governance, y el uso local sigue siendo gratuito {{docs-sbx FAQ}}.
 
-## What an organization cannot do
+## Lo que no puede hacer una organización
 
-Governance narrows and never widens. When a policy is active, only organization allow rules grant access, and deny rules from every source still apply {{docs-sbx Policy concepts}}. Local and kit allow rules are inactive. The help text for `--deny-network` says the same:
+La gobernanza estrecha y nunca amplía. Cuando una política está activa, solo las reglas allow de la organización conceden acceso, y las reglas deny de cualquier fuente siguen aplicando {{docs-sbx Policy concepts}}. Las reglas allow locales y del kit están inactivas. El help text de `--deny-network` dice lo mismo:
 
 ```rule
-label: the narrowing rule
+label: la regla de estrechar
 source: help-sbx sbx create --deny-network
 ---
 A local deny is safe under central governance, because it can only make egress narrower, never wider.
 ```
 
-A local deny even beats an organization approval requirement, so the request is blocked and no prompt appears {{docs-sbx Policy concepts}}.
+Un deny local incluso gana sobre un requisito de aprobación de la organización, así que la petición se bloquea y no aparece ningún prompt {{docs-sbx Policy concepts}}.
 
-| Rule | Evaluated under organization governance |
+| Regla | ¿Se evalúa bajo gobernanza de organización? |
 |---|---|
-| Organization allow | yes |
-| Organization deny | yes |
-| Local allow | no |
-| Local deny | yes |
-| Kit-defined allow | no |
-| Kit-defined deny | yes |
+| Allow de organización | sí |
+| Deny de organización | sí |
+| Allow local | no |
+| Deny local | sí |
+| Allow definido por el kit | no |
+| Deny definido por el kit | sí |
 
-Governance covers local sandboxes only, and a cloud sandbox uses its own account and sandbox policy, as [the cloud section](#s-sbx-cloud-run-move-and-ttl) describes {{docs-sbx Governance}}. Audit records hold metadata and never prompt content, agent output, or parameter values {{docs-sbx AI Governance Audit Logs}}.
+La gobernanza cubre solo sandboxes locales, y una sandbox en la nube usa su propia cuenta y su propia política de sandbox, como describe [la sección de nube](#s-sbx-cloud-run-move-and-ttl) {{docs-sbx Governance}}. Los registros de auditoría guardan metadata y nunca contenido del prompt, salida del agente o valores de parámetros {{docs-sbx AI Governance Audit Logs}}.
 
-## This capture has no organization
+## Esta captura no tiene organización
 
 ```listing
-title: the organization filters on a machine without governance
+title: los filtros de organización en una máquina sin gobernanza
 source: capture/out/03-policy-org.txt
 lang: text
-note: Both commands as recorded. The second shows the one local policy and no STATUS column, because nothing is inactive.
+note: Ambos comandos como fueron grabados. El segundo muestra la única política local y sin columna STATUS, porque nada está inactivo.
 ---
 $ sbx policy ls --source org
 No policies match the selected filters.
@@ -53,10 +53,10 @@ local-policy   local    all          network: 194 allow; filesystem read: 1 allo
 ```
 
 ```listing
-title: no profiles from remote governance
+title: ningún perfil de la gobernanza remota
 source: capture/out/03-policy-profile-ls.txt
 lang: json
-note: The JSON form only. The text form prints "No policy profiles found".
+note: Solo la forma JSON. La forma de texto imprime "No policy profiles found".
 ---
 {
   "profiles": [],
@@ -64,17 +64,17 @@ note: The JSON form only. The text form prints "No policy profiles found".
 }
 ```
 
-No `Governance: Managed by <org>` line appears, and the docs name that line as the test for an active policy {{docs-sbx Local audit logs}}. Every `policy check` in this capture reports `"governance": {"active": false}` ([the capture](manuals/docker-sandboxes-101/capture/out/09-check-verbose.json)). **Profile:** a named group of organization policies that a developer assigns with `--profile` at creation, listed by `sbx policy profile ls` {{help-sbx sbx policy profile ls}}. When no rule matches and no organization governs the machine, the proxy asks for approval. Its 403 body names `sbx policy approval ls` ([the capture](manuals/docker-sandboxes-101/capture/out/09-blocked.txt)), a command the v0.47.0 help tree does not list ([conflict C16](#s-ref-sources-and-the-conflicts-register)).
+No aparece ninguna línea `Governance: Managed by <org>`, y las docs nombran esa línea como la prueba de una política activa {{docs-sbx Local audit logs}}. Cada `policy check` de esta captura reporta `"governance": {"active": false}` ([la captura](manuals/docker-sandboxes-101/capture/out/09-check-verbose.json)). **Perfil:** un grupo nombrado de políticas de organización que un desarrollador asigna con `--profile` en la creación, listado por `sbx policy profile ls` {{help-sbx sbx policy profile ls}}. Cuando ninguna regla coincide y ninguna organización gobierna la máquina, el proxy pide aprobación. Su body 403 nombra `sbx policy approval ls` ([la captura](manuals/docker-sandboxes-101/capture/out/09-blocked.txt)), un comando que el árbol de help de v0.47.0 no lista ([el conflicto C16](#s-ref-sources-and-the-conflicts-register)).
 
-## The audit record
+## El registro de auditoría
 
-**Audit record:** one JSON object per policy decision or daemon session event, written by the daemon and never by the CLI {{docs-sbx Local audit logs}}. Records exist since v0.32.0 {{rel-sbx v0.32.0}}. The daemon writes them only for a signed-in user with an AI Governance license under an enforced organization policy. This capture therefore produced none, and the directory listing planned as capture K32 was not recorded ([conflict C37](#s-ref-sources-and-the-conflicts-register)). The sample record in the docs carries the same reason string that `sbx policy log` printed for `m101-policy`:
+**Registro de auditoría:** un objeto JSON por cada decisión de política o evento de sesión del daemon, escrito por el daemon y nunca por la CLI {{docs-sbx Local audit logs}}. Los registros existen desde v0.32.0 {{rel-sbx v0.32.0}}. El daemon los escribe solo para un usuario con inicio de sesión y una licencia de AI Governance bajo una política de organización impuesta. Esta captura por lo tanto no produjo ninguno, y el listado de directorio planeado como captura K32 no se registró ([el conflicto C37](#s-ref-sources-and-the-conflicts-register)). El registro de muestra en las docs lleva la misma cadena de razón que `sbx policy log` imprimió para `m101-policy`:
 
 ```listing
-title: the reason string in the policy log
+title: la cadena de razón en el log de política
 source: capture/out/09-policy-log.json
 lang: json
-note: The one blocked_hosts entry, cut after its reason.
+note: La única entrada blocked_hosts, cortada después de su reason.
 ---
   "blocked_hosts": [
     {
@@ -87,10 +87,10 @@ note: The one blocked_hosts entry, cut after its reason.
 ```
 
 ```listing
-title: a denied connection in the docs' sample audit record
+title: una conexión denegada en el registro de auditoría de muestra de las docs
 source: research/sources/docs-sandboxes.md
 lang: json
-note: The sample record from the Local audit logs page, cut to the fields the text names. The user, organization, and session fields are cut.
+note: El registro de muestra de la página Local audit logs, cortado a los campos que nombra el texto. Los campos de usuario, organización y sesión se cortan.
 ---
 {
   "audit_event_id": "95e7257f-93c9-4f29-bde7-88830e2dae80",
@@ -113,23 +113,23 @@ note: The sample record from the Local audit logs page, cut to the fields the te
 }
 ```
 
-On macOS the files are `audit-<utc-timestamp>-<process-uuid>-<seq>.jsonl` under `~/Library/Logs/com.docker.sandboxes/sandboxes/auditkit/` {{docs-sbx Local audit logs}}. The daemon finalizes a `.tmp` file into `.jsonl` every 5 minutes, 1000 events, or 50 MiB, and never deletes one. `category` is management, evaluation, or execution, and `decision` is one of five values from `AUDIT_DECISION_ALLOW` to `AUDIT_DECISION_APPROVAL_DENY` {{docs-sbx Audit record reference}}. `action_type` names the payload, such as `network_egress`, `http_request` with method, host, port, and path, or `tool_invocation`.
+En macOS los archivos son `audit-<utc-timestamp>-<process-uuid>-<seq>.jsonl` bajo `~/Library/Logs/com.docker.sandboxes/sandboxes/auditkit/` {{docs-sbx Local audit logs}}. El daemon finaliza un archivo `.tmp` en `.jsonl` cada 5 minutos, 1000 eventos o 50 MiB, y nunca borra uno. `category` es management, evaluation o execution, y `decision` es uno de cinco valores desde `AUDIT_DECISION_ALLOW` hasta `AUDIT_DECISION_APPROVAL_DENY` {{docs-sbx Audit record reference}}. `action_type` nombra el payload, como `network_egress`, `http_request` con método, host, puerto y path, o `tool_invocation`.
 
-`client_name` is `sbx` and `hostname` names the machine, which is how a GitHub Actions run with `runtime: docker-sbx` appears {{blog 2026-08-21}}. Docker Cloud delivery is on by default and keeps events searchable for 90 days, with CSV export up to 1 000 000 rows {{docs-sbx View and export audit events}}. From 0.39.0 on it also forwards to Splunk Cloud, Dynatrace, Datadog, or Sumo Logic {{docs-sbx SIEM forwarding}}.
+`client_name` es `sbx` y `hostname` nombra la máquina, que es como aparece un run de GitHub Actions con `runtime: docker-sbx` {{blog 2026-08-21}}. La entrega a Docker Cloud está activada por defecto y mantiene los eventos buscables por 90 días, con exportación CSV hasta 1 000 000 filas {{docs-sbx View and export audit events}}. Desde 0.39.0 también reenvía a Splunk Cloud, Dynatrace, Datadog o Sumo Logic {{docs-sbx SIEM forwarding}}.
 
 ```figure
 id: fig-7-2
 kind: flow
-title: from Docker Home to a SIEM
-claim: One policy decision becomes one JSONL record on the developer machine, and only an enforced organization policy makes the daemon write it.
-caption: Read top to bottom. The daemon pulls the organization policy, merges it with the local deny rules, and decides each request at the proxy. The record goes to the auditkit directory, where rotation finalizes it and cloud delivery forwards it. From research/sources/docs-sandboxes.md (Local audit logs, Audit record reference) and capture/out/09-policy-log.json.
+title: de Docker Home a un SIEM
+claim: Una decisión de política se convierte en un registro JSONL en la máquina del desarrollador, y solo una política de organización impuesta hace que el daemon la escriba.
+caption: Lee de arriba hacia abajo. El daemon trae la política de organización, la fusiona con las reglas deny locales y decide cada petición en el proxy. El registro va al directorio auditkit, donde la rotación lo finaliza y la entrega en la nube lo reenvía. De research/sources/docs-sandboxes.md (Local audit logs, Audit record reference) y capture/out/09-policy-log.json.
 ```
 
 ```takeaways
-- Run `sbx policy ls` and look for the `Governance:` line before you debug a blocked host.
-- Add local deny rules when you need less than the organization allows, and never expect a local allow to work.
-- Collect only `.jsonl` files from the auditkit directory, and pin SIEM field mappings to `schema_version`.
-- Remove and recreate a sandbox after a filesystem policy change.
+- Ejecuta `sbx policy ls` y busca la línea `Governance:` antes de depurar un host bloqueado.
+- Agrega reglas deny locales cuando necesites menos de lo que permite la organización, y nunca esperes que un allow local funcione.
+- Recolecta solo archivos `.jsonl` del directorio auditkit, y fija los mapeos de campos del SIEM a `schema_version`.
+- Elimina y vuelve a crear una sandbox después de un cambio de política de filesystem.
 ```
 
 Sources: docs-sbx Governance, Organization policies, Policy concepts, Local policy, Monitoring policies, AI Governance Audit Logs, Local audit logs, Audit record reference, Configure audit delivery, SIEM forwarding, View and export audit events, Sign-in enforcement, FAQ (research/sources/docs-sandboxes.md); help-sbx sbx create, sbx policy ls, sbx policy profile ls (research/sources/help-sbx.md); rel-sbx v0.32.0, v0.39.0 (research/sources/sbx-releases.md); blog 2026-08-21 and research/conflicts-register.md rows C16, C28, C37, C41; capture/out/03-policy-org.txt, 03-policy-profile-ls.txt, 09-check-verbose.json, 09-policy-log.json, 09-blocked.txt

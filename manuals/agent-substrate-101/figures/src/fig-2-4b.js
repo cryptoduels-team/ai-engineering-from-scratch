@@ -12,14 +12,14 @@ const of = prefix => {
   if (!found.length) throw new Error(`fig-2-4b: no pod ate-system/${prefix}`);
   return found;
 };
-const describe = (prefix, kind) => {
-  const found = of(prefix);
-  const containers = Number(found[0].ready.split('/')[1]);
-  if (found[0].status === 'Completed') return 'Job, Completed';
-  const each = containers === 1 ? '' : `, ${containers} containers${found.length > 1 ? ' each' : ''}`;
-  if (kind) return containers === 1 ? `${kind}, 1 pod` : `${kind}${each}`;
-  return `${found.length} ${found.length === 1 ? 'pod' : 'pods'}${each}`;
-};
+  const describe = (prefix, kind) => {
+    const found = of(prefix);
+    const containers = Number(found[0].ready.split('/')[1]);
+    if (found[0].status === 'Completed') return 'Job, Completed';
+    const each = containers === 1 ? '' : `, ${containers} containers${found.length > 1 ? ' c/u' : ''}`;
+    if (kind) return containers === 1 ? `${kind}, 1 pod` : `${kind}${each}`;
+    return `${found.length} ${found.length === 1 ? 'pod' : 'pods'}${each}`;
+  };
 const running = pods.filter(pod => pod.status === 'Running').length;
 const finished = pods.filter(pod => pod.status === 'Completed').length;
 
@@ -36,8 +36,7 @@ const columns = [
   },
   {
     back: { name: 'postgres-0', prefix: 'postgres-0', hue: 'teal', form: 'cylinder', kind: 'StatefulSet' },
-    front: { name: 'rustfs', prefix: 'rustfs-5', hue: 'teal', form: 'bucket', kind: 'object store' },
-  },
+    front: { name: 'rustfs', prefix: 'rustfs-5', hue: 'teal', form: 'bucket', kind: 'object store' },  },
   {
     back: { name: 'atenet-router', prefix: 'atenet-router', hue: 'indigo', form: 'gateway', mark: ENVOY },
     front: { name: 'atenet-egress', prefix: 'atenet-egress', hue: 'indigo', form: 'gateway', mark: ENVOY },
@@ -50,8 +49,8 @@ const columns = [
 
 module.exports = figure('fig-2-4b', {
   height: 448,
-  title: 'The pods of ate-system on kind-control-plane',
-  desc: `An isometric drawing of the namespace ate-system as one floor tile on the node kind-control-plane, which carries the Kubernetes mark. The tile holds ${running} running pods and ${finished} finished Job, one object for each pod. Two ate-api-server towers and two ate-idp-server towers stand side by side, and one ate-controller tower stands alone, all with the Agent Substrate mark. postgres-0 is a cylinder and rustfs is a bucket. atenet-router and atenet-egress are gateway units with the Envoy mark. atelet and k8s-credential-provider are small units, and the finished Job rustfs-bucket-init is a dashed outline.`,
+  title: 'Los pods de ate-system en kind-control-plane',
+  desc: `Un dibujo isométrico del namespace ate-system como una loseta de piso en el node kind-control-plane, que lleva la marca de Kubernetes. La loseta contiene ${running} pods en running y ${finished} Job terminado, un objeto por cada pod. Dos torres ate-api-server y dos torres ate-idp-server están lado a lado, y una torre ate-controller está sola, todas con la marca de Agent Substrate. postgres-0 es un cilindro y rustfs es un bucket. atenet-router y atenet-egress son unidades gateway con la marca de Envoy. atelet y k8s-credential-provider son unidades pequeñas, y el Job terminado rustfs-bucket-init es un contorno discontinuo.`,
 }, f => {
   const V = forms.isoView(f, { ox: 170, oy: 104, angle: 'true' });
   const tag = (x, y, title, sub, hue, anchor = 'start') => {
@@ -95,6 +94,6 @@ module.exports = figure('fig-2-4b', {
   }
   f.text(20, 58, 'namespace ate-system', { size: 11, serif: true, hue: 'ink-mute' });
   f.leader([50, 64], V.P(-14, 96, 0), { hue: 'ink-mute' });
-  f.text(620, 424, 'node', { size: 11, serif: true, hue: 'ink-mute', anchor: 'end' });
   f.text(620, 440, 'kind-control-plane', { size: 12, weight: 700, hue: 'grey', anchor: 'end' });
+  f.text(620, 424, 'node', { size: 11, serif: true, hue: 'ink-mute', anchor: 'end' });
 });

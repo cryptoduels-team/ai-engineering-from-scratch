@@ -9,9 +9,9 @@ const M = S.main;
 const Q4 = 'qwen3:4b-instruct-2507-q4_K_M';
 const MODELS = [['claude-haiku-5-5', 'Haiku 5.5'], ['qwen3:8b', 'Qwen3 8B'], [Q4, 'Qwen3 4B']];
 const HARN = [
-  ['plain', 'plain loop', 'violet'],
+  ['plain', 'loop plain', 'violet'],
   ['deep_agent', 'deep, default', 'blue'],
-  ['deep_agent_fs', 'deep, on disk', 'blue'],
+  ['deep_agent_fs', 'deep, en disco', 'blue'],
 ];
 const WRITERS = new Set(['write_file', 'edit_file', 'delete']);
 const files = M.order.filter(t => M.family[t] === 'files');
@@ -32,11 +32,11 @@ const SEP = 12;
 
 module.exports = figure('fig-7-4c', {
   height: Y0 + 9 * RH + 2 * SEP + 70,
-  title: 'The 20 file tasks: plain loop, deep agent, and deep agent on the disk',
-  desc: `A grid of the 20 file tasks for three models and three harnesses. A filled square is a pass, a rose square a fail. A green dot under a square marks a run where the model wrote with a Deep Agents file tool, and a grey dot a run where it only read with one. With the default backend those tools write to the agent state, and the checker reads the disk. Qwen3 4B passed ${pass(Q4, 'plain')} plain, ${pass(Q4, 'deep_agent')} as a default deep agent, and ${pass(Q4, 'deep_agent_fs')} with FilesystemBackend. Qwen3 8B passed ${pass('qwen3:8b', 'plain')}, ${pass('qwen3:8b', 'deep_agent')} and ${pass('qwen3:8b', 'deep_agent_fs')}. Claude Haiku 5.5 passed ${pass('claude-haiku-5-5', 'plain')}, ${pass('claude-haiku-5-5', 'deep_agent')} and ${pass('claude-haiku-5-5', 'deep_agent_fs')}.`,
+  title: 'Las 20 tasks de files: loop plain, deep agent, y deep agent en el disco',
+  desc: `Una cuadrícula de las 20 tasks de files para tres modelos y tres harnesses. Un cuadrado lleno es un pass, un cuadrado rosa un fail. Un punto verde bajo un cuadrado marca una run donde el modelo escribió con una tool de archivos de Deep Agents, y un punto gris una run donde solo leyó con una. Con el backend default esas tools escriben en el state del agent, y el checker lee el disco. Qwen3 4B pasó ${pass(Q4, 'plain')} plain, ${pass(Q4, 'deep_agent')} como deep agent default, y ${pass(Q4, 'deep_agent_fs')} con FilesystemBackend. Qwen3 8B pasó ${pass('qwen3:8b', 'plain')}, ${pass('qwen3:8b', 'deep_agent')} y ${pass('qwen3:8b', 'deep_agent_fs')}. Claude Haiku 5.5 pasó ${pass('claude-haiku-5-5', 'plain')}, ${pass('claude-haiku-5-5', 'deep_agent')} y ${pass('claude-haiku-5-5', 'deep_agent_fs')}.`,
 }, f => {
-  f.kicker(20, 22, 'model, harness');
-  f.kicker(X0, 22, 'files01 to files20');
+  f.kicker(20, 22, 'modelo, harness');
+  f.kicker(X0, 22, 'files01 a files20');
   f.kicker(620, 22, 'pass', { anchor: 'end' });
   f.kicker(566, 22, 'built-in', { anchor: 'end' });
   let y = Y0;
@@ -62,9 +62,9 @@ module.exports = figure('fig-7-4c', {
   f.beat(0);
   const ly = y + 18;
   f.dot(24, ly - 4, { hue: 'green', r: 2.6 });
-  f.text(34, ly, 'wrote with write_file, edit_file, or delete', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(34, ly, 'escribió con write_file, edit_file o delete', { size: 11, serif: true, hue: 'ink-soft' });
   f.dot(344, ly - 4, { hue: 'ink-mute', r: 2 });
-  f.text(354, ly, 'read only: ls, glob, read_file', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, ly + 22, 'default: StateBackend, files live in the agent state. on disk: FilesystemBackend on the task folder.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, ly + 40, 'Every row also had the five task tools that write the folder. The checker reads the folder.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(354, ly, 'solo lectura: ls, glob, read_file', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, ly + 22, 'default: StateBackend, los archivos viven en el state. en disco: FilesystemBackend en la carpeta.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, ly + 40, 'Cada fila también tenía las cinco tools de task que escriben la carpeta. El checker lee la carpeta.', { size: 11, serif: true, hue: 'ink-soft' });
 });

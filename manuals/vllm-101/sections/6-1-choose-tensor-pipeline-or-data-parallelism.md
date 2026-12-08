@@ -1,53 +1,53 @@
-# Choose tensor, pipeline, or data parallelism
+# Elige paralelismo de tensores, de pipeline, o de datos
 
-> Tensor parallelism splits a model that does not fit, and data parallelism copies a model that does.
+> El paralelismo de tensores divide un modelo que no cabe, y el paralelismo de datos copia un modelo que sí cabe.
 
-One GPU is not enough. When you finish this section, you can pick the parallel layout from a short decision tree.
+Una GPU no basta. Al terminar esta sección puedes elegir el layout de paralelismo a partir de un árbol de decisiones corto.
 
-## Answer three questions
+## Responde tres preguntas
 
-| Question | If yes | If no |
+| Pregunta | Si sí | Si no |
 |---|---|---|
-| Does the model fit on one GPU, with room for the KV cache you need? | Use data parallelism: one full copy for each GPU, `--data-parallel-size N`. The output grows with the copy count. | Split the model across GPUs. The next question decides where. |
-| Does the split model fit inside one machine? | Keep the split inside the machine. The next question picks the layout. | Add pipeline parallelism across machines, as the list below the table says. |
-| Do the GPUs have NVLink, and does the GPU count divide the model evenly? | Use tensor parallelism, `--tensor-parallel-size N`. | Use pipeline parallelism inside the machine, `--pipeline-parallel-size N`. |
+| ¿El modelo cabe en una GPU, con espacio para la caché KV que necesitas? | Usa paralelismo de datos: una copia completa por cada GPU, `--data-parallel-size N`. La salida crece con el conteo de copias. | Divide el modelo entre GPUs. La siguiente pregunta decide dónde. |
+| ¿El modelo dividido cabe dentro de una máquina? | Mantén la división dentro de la máquina. La siguiente pregunta elige el layout. | Agrega paralelismo de pipeline entre máquinas, como dice la lista debajo de la tabla. |
+| ¿Las GPUs tienen NVLink, y el conteo de GPUs divide el modelo de forma pareja? | Usa paralelismo de tensores, `--tensor-parallel-size N`. | Usa paralelismo de pipeline dentro de la máquina, `--pipeline-parallel-size N`. |
 
-When the model needs more than one machine:
+Cuando el modelo necesita más de una máquina:
 
-- Set `--pipeline-parallel-size` to the number of machines, and `--tensor-parallel-size` to the GPUs in each machine.
-- The tensor-parallel size must divide the attention-head count of the model.
-- If the GPUs in each machine do not divide it, use `--tensor-parallel-size 1` and set the pipeline size to the total GPU count.
+- Fija `--pipeline-parallel-size` al número de máquinas, y `--tensor-parallel-size` a las GPUs de cada máquina.
+- El tamaño de paralelismo de tensores debe dividir el conteo de cabezas de atención del modelo.
+- Si las GPUs de cada máquina no lo dividen, usa `--tensor-parallel-size 1` y fija el tamaño de pipeline al conteo total de GPUs.
 
 ```figure
 id: fig-6-1
 kind: decision
-title: three questions
-claim: Three questions pick the layout, and inside one machine the link between GPUs and the split pick tensor or pipeline parallelism.
-caption: Start at the top and follow the answer. From the vLLM documentation at v0.31.0.
+title: tres preguntas
+claim: Tres preguntas eligen el layout, y dentro de una máquina el enlace entre GPUs y la división eligen paralelismo de tensores o de pipeline.
+caption: Empieza arriba y sigue la respuesta. De la documentación de vLLM en v0.31.0.
 ```
 
-## Know what each layout costs
+## Sepa cuánto cuesta cada layout
 
-| Layout | What it splits | Communication | Best for |
+| Layout | Qué divide | Comunicación | Mejor para |
 |---|---|---|---|
-| Tensor | each layer across GPUs | after every layer, so it needs a fast link such as NVLink | a model too big for one GPU, inside one machine |
-| Pipeline | the layers into stages on different GPUs | once for each stage boundary | a model too big for one machine, or GPUs in one machine without NVLink |
-| Data | nothing, each GPU holds a full copy | none between copies | more output from a model that fits |
-| Expert | the experts of a mixture-of-experts model | before and after the expert layers | large MoE models, covered on [the MoE page](#s-serve-moe-models-with-expert-parallelism) |
+| Tensores | cada capa entre GPUs | después de cada capa, así que necesita un enlace rápido como NVLink | un modelo demasiado grande para una GPU, dentro de una máquina |
+| Pipeline | las capas en etapas en distintas GPUs | una vez por cada frontera de etapa | un modelo demasiado grande para una máquina, o GPUs en una máquina sin NVLink |
+| Datos | nada, cada GPU guarda una copia completa | ninguna entre copias | más salida de un modelo que cabe |
+| Expertos | los expertos de un modelo mixture-of-experts | antes y después de las capas de expertos | modelos MoE grandes, cubierto en [la página de MoE](#s-serve-moe-models-with-expert-parallelism) |
 
-Tensor parallelism also splits the weights and the KV cache, so each GPU has more room for the cache. When the weights fill most of one GPU, two GPUs can hold several times the KV pool of one.
+El paralelismo de tensores también divide los pesos y la caché KV, así que cada GPU tiene más espacio para la caché. Cuando los pesos llenan la mayor parte de una GPU, dos GPUs pueden contener varias veces el pool KV de una.
 
-## Check the link between GPUs
+## Comprueba el enlace entre GPUs
 
-Tensor parallelism sends data after every layer. On GPUs joined only by PCIe, such as two L4s in one host, that traffic can cost more than the split saves. The vLLM documentation suggests pipeline parallelism on such a machine, because it sends data only at stage boundaries. Pipeline parallelism also accepts a GPU count that does not divide the model evenly. Measure the layouts against each other on such a machine before you pick.
+El paralelismo de tensores envía datos después de cada capa. En GPUs unidas solo por PCIe, como dos L4 en un host, ese tráfico puede costar más de lo que la división ahorra. La documentación de vLLM sugiere paralelismo de pipeline en una máquina así, porque solo envía datos en las fronteras de etapa. El paralelismo de pipeline también acepta un conteo de GPUs que no divide el modelo de forma pareja. Mide los layouts entre sí en una máquina así antes de elegir.
 
-Not measured on our hardware. We have not run vLLM on two L4s with tensor parallelism or data parallelism.
+Sin medir en nuestro hardware. No hemos corrido vLLM en dos L4 con paralelismo de tensores ni de datos.
 
-## Start a second machine
+## Arranca una segunda máquina
 
-vLLM runs one server across machines with Ray, the default for more than one machine, or with its own multiprocess launcher. We did not run either. The steps below come from the vLLM 0.31.0 documentation, for two machines with 8 GPUs each.
+vLLM corre un servidor a través de máquinas con Ray, el valor por defecto para más de una máquina, o con su propio lanzador multiproceso. No corrimos ninguno de los dos. Los pasos siguientes vienen de la documentación de vLLM 0.31.0, para dos máquinas con 8 GPUs cada una.
 
-First, check that the GPUs can talk to each other. The vLLM troubleshooting guide has a short test script that runs NCCL and Gloo all-reduce calls. Save it as `test.py` on each machine. Run it on both machines at once, with `NODE_RANK=0` on the first machine and `NODE_RANK=1` on the second:
+Primero, comprueba que las GPUs puedan hablar entre sí. La guía de troubleshooting de vLLM tiene un script de prueba corto que corre llamadas all-reduce de NCCL y Gloo. Guárdalo como `test.py` en cada máquina. Ejecútalo en ambas máquinas a la vez, con `NODE_RANK=0` en la primera máquina y `NODE_RANK=1` en la segunda:
 
 ```bash
 NCCL_DEBUG=TRACE torchrun --nnodes 2 --nproc-per-node 8 \
@@ -55,27 +55,27 @@ NCCL_DEBUG=TRACE torchrun --nnodes 2 --nproc-per-node 8 \
   --node-rank $NODE_RANK test.py
 ```
 
- When the network and the drivers work, each process prints four success lines, the first of them `PyTorch NCCL is successful!`. The guide text names a different line, so trust the lines that the script prints.
+ Cuando la red y los drivers funcionan, cada proceso imprime cuatro líneas de éxito, la primera de ellas `PyTorch NCCL is successful!`. El texto de la guía nombra una línea diferente, así que confía en las líneas que imprime el script.
 
-**With Ray.** The vLLM repository has a `run_cluster.sh` script that starts the vLLM image and a Ray node on each machine. Give each machine its own `VLLM_HOST_IP`, on a private network. On the first machine, run:
+**Con Ray.** El repositorio de vLLM tiene un script `run_cluster.sh` que arranca la imagen de vLLM y un nodo Ray en cada máquina. Dale a cada máquina su propio `VLLM_HOST_IP`, en una red privada. En la primera máquina, corre:
 
 ```bash
 bash run_cluster.sh vllm/vllm-openai:v0.31.0 <head-ip> --head ~/.cache/huggingface -e VLLM_HOST_IP=<head-ip>
 ```
 
-On the second machine, run:
+En la segunda máquina, corre:
 
 ```bash
 bash run_cluster.sh vllm/vllm-openai:v0.31.0 <head-ip> --worker ~/.cache/huggingface -e VLLM_HOST_IP=<worker-ip>
 ```
 
-Keep both shells open, because closing one stops the cluster. Then, inside a container, check that Ray sees every node and GPU:
+Mantén ambas shells abiertas, porque cerrar una detiene el cluster. Luego, dentro de un contenedor, comprueba que Ray vea cada nodo y cada GPU:
 
 ```bash
 ray status
 ```
 
-Start the server on one machine only. It uses the GPUs of every machine:
+Arranca el servidor en una sola máquina. Usa las GPUs de todas las máquinas:
 
 ```bash
 vllm serve Qwen/Qwen3-30B-A3B-Instruct-2507 \
@@ -83,23 +83,23 @@ vllm serve Qwen/Qwen3-30B-A3B-Instruct-2507 \
   --distributed-executor-backend ray
 ```
 
-**Without Ray.** Run `vllm serve` on both machines with the same model and sizes. Add `--nnodes 2 --node-rank 0 --master-addr <head-ip>` on the first machine. Add `--nnodes 2 --node-rank 1 --master-addr <head-ip> --headless` on the second machine, which then runs workers and no API server.
+**Sin Ray.** Corre `vllm serve` en ambas máquinas con el mismo modelo y los mismos tamaños. Agrega `--nnodes 2 --node-rank 0 --master-addr <head-ip>` en la primera máquina. Agrega `--nnodes 2 --node-rank 1 --master-addr <head-ip> --headless` en la segunda máquina, que entonces corre workers y ningún API server.
 
-The traffic between the machines is not encrypted, and it can run code on the other side. Keep it on a private network that untrusted machines cannot reach.
+El tráfico entre las máquinas no está cifrado, y puede correr código en el otro lado. Mantenlo en una red privada a la que las máquinas no confiables no puedan llegar.
 
-## Count the processes
+## Cuenta los procesos
 
-With data parallelism, vLLM starts one engine core for each copy, and one coordinator that keeps them in step. With tensor parallelism, it starts one worker for each GPU under one engine core. [The process page](#s-why-vllm-runs-three-kinds-of-process) gives the count.
+Con paralelismo de datos, vLLM arranca un engine core por cada copia, y un coordinador que los mantiene al día. Con paralelismo de tensores, arranca un worker por cada GPU bajo un solo engine core. [La página de procesos](#s-why-vllm-runs-three-kinds-of-process) da el conteo.
 
-## Use context parallelism for very long prompts
+## Usa paralelismo de contexto para prompts muy largos
 
-For prompts of hundreds of thousands of tokens, vLLM can split one sequence across GPUs with prefill and decode context parallelism. Use it only when one long request is the problem, not when many short ones are.
+Para prompts de cientos de miles de tokens, vLLM puede dividir una secuencia entre GPUs con paralelismo de contexto de prefill y de decode. Úsalo solo cuando una petición larga sea el problema, no cuando muchas sean cortas.
 
 ```takeaways
-- Use data parallelism when the model fits, and tensor parallelism when it does not.
-- Add pipeline parallelism to go past one machine, and run the NCCL test first.
-- Inside one machine, use pipeline parallelism when the GPUs lack NVLink.
-- On GPUs without a fast link, measure tensor parallelism against data parallelism.
+- Usa paralelismo de datos cuando el modelo cabe, y paralelismo de tensores cuando no cabe.
+- Agrega paralelismo de pipeline para pasar de una máquina, y corre la prueba de NCCL primero.
+- Dentro de una máquina, usa paralelismo de pipeline cuando las GPUs no tengan NVLink.
+- En GPUs sin un enlace rápido, mide paralelismo de tensores contra paralelismo de datos.
 ```
 
 Sources: the vLLM source at v0.31.0 (vllm/config/parallel.py, vllm/engine/arg_utils.py, examples/ray_serving/run_cluster.sh), vLLM documentation at v0.31.0 (docs/serving/parallelism_scaling.md, docs/usage/troubleshooting.md, docs/serving/distributed_troubleshooting.md, docs/serving/data_parallel_deployment.md, docs/serving/context_parallel_deployment.md).

@@ -1,0 +1,78 @@
+{
+  "lesson": "27-finops-llms",
+  "title": "FinOps for LLMs — Unit Economics and Multi-Tenant Attribution",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué falla el FinOps tradicional con el gasto en LLM?",
+      "options": [
+        "Los LLM no cuestan dinero",
+        "Los proveedores de nube se niegan a detallar el gasto",
+        "Las facturas de LLM siempre son gratis",
+        "Los costos son transacciones por tokens, no tiempo de actividad de recursos; las etiquetas no se propagan automáticamente desde las llamadas a la API y debes marcar usuario/tarea/tenant en el sitio de la llamada"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles tres dimensiones de atribución exige la lección instrumentar desde el primer día?",
+      "options": [
+        "Proveedor, modelo, versión de la API",
+        "Región, AZ, centro de datos",
+        "Por usuario (user_id), por tarea (task_id + route), por tenant (tenant_id)",
+        "GPU, CPU, RAM"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles cuatro capas de tokens deben desglosarse en la atribución de costos?",
+      "options": [
+        "GPU, CPU, RAM, almacenamiento",
+        "Cache, modelo, gateway, observabilidad",
+        "Entrada, salida, red, disco",
+        "Prompt, herramienta, memoria, respuesta"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el disparador del corte de emergencia en la escalera de medidas?",
+      "options": [
+        "Gasto superior a $1 en un minuto",
+        "Cualquier respuesta 5xx",
+        "Z-score del gasto del tenant > 4 respecto de la línea base; pausa automática del tenant y aviso al de guardia",
+        "Latencia P50 > 2 s"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué métrica unitaria recomienda la lección en lugar de $/M tokens?",
+      "options": [
+        "Costo por segundo",
+        "Costo por hora GPU",
+        "Costo por resultado de producto (por ejemplo, costo por ticket de soporte resuelto, costo por artículo generado, costo por tarea de agente completada con éxito)",
+        "Costo por gateway"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué patrón de atribución señala la lección como el de mayor precisión entre los que usan los equipos maduros?",
+      "options": [
+        "Solo etiquetado y agregación",
+        "Asignación basada en modelos",
+        "Cruce de telemetría — unir las trazas con la facturación mediante trace IDs",
+        "Muestreo y extrapolación"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

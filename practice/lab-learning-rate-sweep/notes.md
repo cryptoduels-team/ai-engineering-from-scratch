@@ -1,15 +1,15 @@
-## What the sweep shows
+## Qué muestra el barrido
 
-The final loss falls as the rate grows, from 1.29 at 0.001 to 0.0104 at 0.2. At 0.3 every run blows up. The theory bound is 0.2277, so the best rate on the grid is the largest rate below the bound. This is a common result: the best constant rate is close to the edge of stability.
+La pérdida final cae a medida que crece la tasa, de 1.29 en 0.001 a 0.0104 en 0.2. En 0.3 todas las ejecuciones explotan. El límite de la teoría es 0.2277, así que la mejor tasa en la cuadrícula es la tasa más grande por debajo del límite. Este es un resultado común: la mejor tasa constante está cerca del borde de la estabilidad.
 
-## Why the bound is exact here
+## Por qué el límite es exacto aquí
 
-The loss is a quadratic in $w$. Gradient descent moves the error along each eigenvector of the Hessian by a factor of $1 - \eta \lambda_i$ per step. When $\eta > 2 / \lambda_{max}$, that factor has a magnitude above 1 for the largest eigenvalue, and the error grows each step. The feature with scale 2 gives the largest eigenvalue, so it sets the bound for all the weights.
+La pérdida es una cuadrática en $w$. El descenso de gradiente mueve el error a lo largo de cada autovector de la hessiana por un factor de $1 - \eta \lambda_i$ por paso. Cuando $\eta > 2 / \lambda_{max}$, ese factor tiene una magnitud superior a 1 para el autovalor más grande, y el error crece en cada paso. La característica con escala 2 da el autovalor más grande, así que fija el límite para todos los pesos.
 
-## The trap
+## La trampa
 
-A sweep that stores `nan` for a diverged run and then calls `np.argmin` reports the diverged rate as the best one. Mark the diverged runs first. A finite loss that ends above its start is also a divergence.
+Un barrido que guarda `nan` para una ejecución divergente y luego llama a `np.argmin` reporta la tasa divergente como la mejor. Marca primero las ejecuciones divergentes. Una pérdida finita que termina por encima de su inicio también es una divergencia.
 
-## Where this goes next
+## Hacia dónde va esto
 
-A neural network has no single fixed Hessian, so the bound moves during training. That is one reason for warmup and decay in the learning rate schedule lesson, and the reason that the LR range test sweeps rates during one run.
+Una red neuronal no tiene una hessiana fija única, así que el límite se mueve durante el entrenamiento. Esa es una razón para el warmup y el decay en la lección de la programación de la tasa de aprendizaje, y la razón por la que el LR range test barre tasas durante una sola ejecución.

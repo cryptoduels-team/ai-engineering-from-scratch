@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 370" role="img" aria-labelledby="fig-5-3e-title fig-5-3e-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-5-3e-title">The same choice at a fixed arrival rate</title>
-  <desc id="fig-5-3e-desc">Median time to first token and P99 time per output token against a Poisson arrival rate from 0.5 to 16 requests per second for SGLang 0.5.22 and vLLM 0.31.0 with Qwen3-8B on one NVIDIA L4, with KV pools of 24,094 and 24,096 tokens, 512 input and 128 output tokens, and three seeds per point, on a log scale. Up to 2 requests per second all four lines stay under 1,000 ms. From 4 requests per second the first-token lines rise to many seconds, vLLM lower, and the vLLM P99 time per token rises above the SGLang line, 187 against 127 ms at 4.</desc>
+  <title id="fig-5-3e-title">La misma elección con una tasa de llegada fija</title>
+  <desc id="fig-5-3e-desc">Tiempo mediano al primer token y P99 tiempo por token de salida contra una tasa de llegada Poisson de 0.5 a 16 peticiones por segundo para SGLang 0.5.22 y vLLM 0.31.0 con Qwen3-8B en una NVIDIA L4, con KV pools de 24,094 y 24,096 tokens, 512 tokens de entrada y 128 de salida, y tres seeds por punto, en escala log. Hasta 2 peticiones por segundo las cuatro líneas quedan bajo 1,000 ms. Desde 4 peticiones por segundo las líneas del primer token suben a muchos segundos, vLLM más baja, y el P99 tiempo por token de vLLM sube por encima de la línea de SGLang, 187 contra 127 ms en 4.</desc>
   <line x1="70" y1="306" x2="606" y2="306" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
   <text x="64" y="310" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">50</text>
   <line x1="70" y1="288.31" x2="606" y2="288.31" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.25"/>
@@ -27,8 +27,8 @@
   <text x="498.8" y="323" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">8</text>
   <line x1="606" y1="306" x2="606" y2="310" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="606" y="323" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">16</text>
-  <text x="338" y="340" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">offered request rate, requests per second (Poisson)</text>
-  <text x="70" y="72" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">ms (log scale)</text>
+  <text x="338" y="340" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">tasa de petición ofrecida, peticiones por segundo (Poisson)</text>
+  <text x="70" y="72" font-size="11.5" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">ms (escala log)</text>
   <path d="M70.0 261.6 L177.2 274.1 L284.4 266.4 L391.6 171.2 L498.8 137.2 L606.0 112.0 L606.0 113.4 L498.8 138.4 L391.6 175.2 L284.4 269.2 L177.2 276.1 L70.0 262.3 Z" fill="var(--m-blue-ink, #2f5d9a)" fill-opacity="0.1" stroke="none"/>
   <path d="M70.0 261.7 L177.2 275.4 L284.4 268.1 L391.6 171.9 L498.8 137.3 L606.0 112.7" fill="none" stroke="var(--m-blue-ink, #2f5d9a)" stroke-width="1.8" stroke-linejoin="round"/>
   <circle cx="70" cy="261.67" r="2.8" fill="var(--m-blue-ink, #2f5d9a)"/>

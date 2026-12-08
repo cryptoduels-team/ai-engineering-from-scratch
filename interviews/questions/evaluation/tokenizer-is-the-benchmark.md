@@ -16,44 +16,44 @@ related: [evaluation/exact-match-vs-token-f1]
 updated: 2026-11-03
 ---
 
-Two papers report BLEU on the same test set. One says 28.3 and the other says 0.283. A third team reports a ROUGE-L score ten points below yours on the same outputs. Your manager asks which number is right. How do you answer?
+Dos papers reportan BLEU sobre el mismo set de test. Uno dice 28.3 y el otro dice 0.283. Un tercer equipo reporta un score de ROUGE-L diez puntos por debajo del tuyo sobre las mismas salidas. Tu manager pregunta cuál número está bien. ¿Cómo respondes?
 
-## Short answer
+## Respuesta corta
 
-All of them can be right for different metric setups. BLEU is a fraction, and one paper multiplies it by a hundred. ROUGE-L moves by ten points when one library lowercases and the other does not, or when the two tokenize differently. Read the metric setup before you compare, and in your own harness fix one tokenizer and one smoothing rule and pin them with tests.
+Todos pueden estar bien para configuraciones de métrica distintas. BLEU es una fracción, y un paper la multiplica por cien. ROUGE-L se mueve diez puntos cuando una biblioteca pone el texto en minúsculas y la otra no, o cuando las dos tokenizan distinto. Lee la configuración de la métrica antes de comparar, y en tu propio harness fija un tokenizer y una regla de smoothing y fíjalos con tests.
 
-## Full answer
+## Respuesta completa
 
-### The scale
+### La escala
 
-The two BLEU numbers are the same score on two scales. Nothing to debug; write the scale next to every number you publish.
+Los dos números de BLEU son el mismo score en dos escalas. Nada que depurar; escribe la escala junto a cada número que publiques.
 
-### The tokenizer
+### El tokenizer
 
-The capstone uses one tokenizer for every metric: lowercase the text and keep runs of word characters. Every metric reads the same tokens. Swap the tokenizer and you run a different benchmark. The ten point ROUGE-L gap is what that swap looks like when one side keeps case and the other drops it.
+El capstone usa un tokenizer para cada métrica: pasa el texto a minúsculas y conserva corridas de caracteres de palabra. Cada métrica lee los mismos tokens. Cambia el tokenizer y corres un benchmark distinto. La brecha de diez puntos en ROUGE-L es lo que se ve ese cambio cuando un lado conserva mayúsculas y el otro las descarta.
 
-### What else is inside the number
+### Qué más hay dentro del número
 
-- **BLEU-4** counts modified n-gram precision for n from 1 to 4. The count of each candidate n-gram is clipped at its maximum count in any reference, so a candidate cannot win by repeating one phrase. The brevity penalty lowers the score of a candidate shorter than the reference. Add one smoothing on the counts avoids a log of zero when no 4-gram matches, and stays close to the unsmoothed value on long candidates.
-- **ROUGE-L** finds the longest common subsequence. Recall is the subsequence length over the reference length, precision is the same over the candidate length, and the score is their F1.
+- **BLEU-4** cuenta la precisión de n-gramas modificada para n de 1 a 4. El conteo de cada n-grama candidato se recorta a su conteo máximo en cualquier referencia, para que un candidato no gane repitiendo una frase. La penalización de brevedad baja el score de un candidato más corto que la referencia. Agregar un smoothing sobre los conteos evita un log de cero cuando ningún 4-grama hace match, y se mantiene cerca del valor sin smoothing en candidatos largos.
+- **ROUGE-L** encuentra la subsecuencia común más larga. El recall es la longitud de la subsecuencia sobre la longitud de la referencia, la precisión es la misma sobre la longitud del candidato, y el score es su F1.
 
-### What to do in your harness
+### Qué hacer en tu harness
 
-Write the metrics yourself so a colleague can audit them. Pin them with reference vectors from worked examples, not from a third party library. Test the edge cases: empty prediction, empty reference, no shared tokens, an exact match and a repeated phrase.
+Escribe las métricas tú mismo para que un colega pueda auditarlas. Fíjalas con vectores de referencia de ejemplos resueltos, no de una biblioteca de terceros. Testea los edge cases: predicción vacía, referencia vacía, sin tokens compartidos, un match exacto y una frase repetida.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does clipping matter in BLEU? Expected: a candidate that repeats one matching phrase would inflate n-gram precision; clipping caps the count at the reference count.
-- **Level 2:** What does the brevity penalty do? Expected: it lowers the score of a candidate shorter than the reference, so a short output cannot win on precision alone.
-- **Level 3:** Why add one to the n-gram counts? Expected: a pair with no matching 4-gram would give a log of zero and a score of zero; smoothing keeps the geometric mean finite and barely moves long candidates.
-- **Level 3:** How do you keep your metric numbers comparable across a year of runs? Expected: pin the tokenizer and the smoothing in code, keep reference vectors in tests, and record the metric version with every leaderboard.
+- **Nivel 2:** ¿Por qué importa el clipping en BLEU? Expected: un candidato que repite una frase coincidente inflaría la precisión de n-gramas; el clipping topa el conteo en el conteo de la referencia.
+- **Nivel 2:** ¿Qué hace la penalización de brevedad? Expected: baja el score de un candidato más corto que la referencia, para que una salida corta no pueda ganar solo por precisión.
+- **Nivel 3:** ¿Por qué se suma uno a los conteos de n-gramas? Expected: un par sin 4-gramas coincidentes daría un log de cero y un score de cero; el smoothing mantiene la media geométrica finita y apenas mueve a los candidatos largos.
+- **Nivel 3:** ¿Cómo mantienes tus números de métrica comparables a lo largo de un año de runs? Expected: fija el tokenizer y el smoothing en el código, mantén vectores de referencia en los tests, y registra la versión de la métrica con cada leaderboard.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Use the library everyone uses." Two libraries differ by ten points on the same outputs; you still need to know which tokenizer and casing each applied.
-- "BLEU is old, drop it." It still backs most published numbers; learn to read it, then layer model based metrics on top.
-- "Lowercasing cannot move a score by ten points." The capstone reports that it does for ROUGE-L across two libraries; casing changes which tokens match.
+- "Usa la biblioteca que todos usan." Dos bibliotecas difieren diez puntos sobre las mismas salidas; aún necesitas saber qué tokenizer y casing aplicó cada una.
+- "BLEU es viejo, déjalo." Aún respalda la mayoría de los números publicados; aprende a leerlo, luego apila encima métricas basadas en modelos.
+- "Poner en minúsculas no puede mover un score diez puntos." El capstone reporta que sí lo hace para ROUGE-L entre dos bibliotecas; el casing cambia qué tokens hacen match.
 
-## Taught in
+## Enseñado en
 
-The [classical metrics capstone](../../../phases/19-capstone-projects/71-classical-metrics/) explains why the tokenizer is a contract and how BLEU and ROUGE-L are computed.
+El [capstone de métricas clásicas](../../../phases/19-capstone-projects/71-classical-metrics/) explica por qué el tokenizer es un contrato y cómo se computan BLEU y ROUGE-L.

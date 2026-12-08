@@ -1,108 +1,108 @@
-# Substrate on GKE
+# Substrate en GKE
 
-> Agent Substrate on GKE is an installer and its documentation for a system that you operate in your own GKE Standard cluster, and Google does not run its control plane.
+> Agent Substrate on GKE es un instalador y su documentación para un sistema que operas en tu propio cluster GKE Standard, y Google no ejecuta su control plane.
 
-Your team runs GKE, and you read that Agent Substrate is generally available there. You open the cluster page and look for a checkbox. You find none, and `gcloud` has no command for it. This edition does not run Substrate on GKE. This section comes from the Google documentation and the installer code, both read on 2026-11-12, and it says so where that matters. A measured GKE run is the first item planned for the next edition, listed in [Coming in the next edition](#s-next-edition).
+Tu equipo ejecuta GKE, y lees que Agent Substrate está disponible de forma general ahí. Abres la página del cluster y buscas una casilla. No encuentras ninguna, y `gcloud` no tiene comando para ello. Esta edición no ejecuta Substrate en GKE. Esta sección viene de la documentación de Google y del código del instalador, ambos leídos el 2026-11-12, y lo dice donde importa. Un run medido en GKE es el primer artículo planeado para la próxima edición, listado en [Lo que viene en la próxima edición](#s-next-edition).
 
-When you finish this section, you can say what the GKE installer creates and what it leaves for you to operate. You can also check a cluster against the requirements and find the quota that limits your resume rate.
+Al terminar esta sección puedes decir qué crea el instalador de GKE y qué te deja operar a ti. También puedes comprobar un cluster contra los requisitos y encontrar la cuota que limita tu tasa de resume.
 
-## What "on GKE" means
+## Qué significa "en GKE"
 
-Agent Substrate on GKE is open source software that you deploy onto your own GKE Standard cluster {{docs}}. Google gives you an installer, the documentation, and dashboards. Google does not operate the control plane or the database. Both run as pods in your cluster, and your team is on call for them.
+Agent Substrate on GKE es software de código abierto que despliegas en tu propio cluster GKE Standard {{docs}}. Google te da un instalador, la documentación, y dashboards. Google no opera el control plane ni la base de datos. Ambos corren como pods en tu cluster, y tu equipo está de guardia por ellos.
 
-| Google gives you | You operate |
+| Google te da | Tú operas |
 |---|---|
-| the installer, in the repository `ai-on-gke/substrate-gke` | `ate-api-server`, `ate-controller`, and `ate-idp-server` |
-| the documentation and the sizing guidance | the PostgreSQL instance and its disk |
-| Cloud Monitoring dashboards | the dataplane and `atelet` on every node |
-| the Kubernetes control plane of the GKE cluster | suspend, scaling, upgrades, and every WorkerPool |
+| el instalador, en el repositorio `ai-on-gke/substrate-gke` | `ate-api-server`, `ate-controller`, y `ate-idp-server` |
+| la documentación y la guía de dimensionamiento | la instancia de PostgreSQL y su disco |
+| dashboards de Cloud Monitoring | el dataplane y `atelet` en cada nodo |
+| el control plane de Kubernetes del cluster GKE | suspend, scaling, upgrades, y cada WorkerPool |
 
-The product has no extra charge. You pay the normal GKE price for the cluster, the disks, the buckets, and the image repository that the installer creates {{docs}}.
+El producto no tiene cargo extra. Pagas el precio normal de GKE por el cluster, los discos, los buckets, y el repositorio de imágenes que crea el instalador {{docs}}.
 
-So a statement that Substrate is a managed capability of Google Cloud goes further than the documentation does. The control plane failure modes in [When a dependency is down](#s-when-a-dependency-is-down) are yours on GKE too.
+Así que una afirmación de que Substrate es una capacidad gestionada de Google Cloud va más allá de lo que dice la documentación. Los modos de fallo del control plane en [Cuándo una dependencia está caída](#s-when-a-dependency-is-down) también son tuyos en GKE.
 
-## What the installer creates
+## Qué crea el instalador
 
-The installer is an interactive program that runs on your machine. It needs `git`, Go, `make`, `kubectl`, the `gcloud` CLI, and `gke-gcloud-auth-plugin`. It also needs Docker with the buildx plugin, because it builds the Substrate images from source and pushes them to your project. It cannot run in Cloud Shell, because the disk there is too small {{docs}}.
+El instalador es un programa interactivo que corre en tu máquina. Necesita `git`, Go, `make`, `kubectl`, el CLI de `gcloud`, y `gke-gcloud-auth-plugin`. También necesita Docker con el plugin buildx, porque construye las imágenes de Substrate desde el código y las sube a tu proyecto. No puede correr en Cloud Shell, porque el disco ahí es demasiado pequeño {{docs}}.
 
 ```figure
 id: fig-7-3
 kind: tree
-title: what the GKE installer creates
-claim: The installer creates cloud resources in your project and installs the same control plane in your cluster that ate-setup installs on kind.
-caption: Read top to bottom. The left column is what the setup-gcp tool creates. The right column is what the ate-setup tool installs, and you operate all of it. From the Google Cloud documentation for Agent Substrate on GKE and the installer repository at v1.0.0-gke.0.
+title: qué crea el instalador de GKE
+claim: El instalador crea recursos cloud en tu proyecto e instala en tu cluster el mismo control plane que ate-setup instala en kind.
+caption: Lee de arriba abajo. La columna izquierda es lo que crea la herramienta setup-gcp. La columna derecha es lo que instala la herramienta ate-setup, y tú operas todo eso. De la documentación de Google Cloud para Agent Substrate on GKE y el repositorio del instalador en v1.0.0-gke.0.
 ```
 
-The installer asks for the image source, the project, the cluster, a bucket name, and the ingress clients. Then it runs two tools. The tool `setup-gcp` creates the cloud resources. The tool `ate-setup` installs the cluster components, and it is the same tool that [Install with ate-setup](#s-install-with-ate-setup) uses on kind.
+El instalador pide la fuente de las imágenes, el proyecto, el cluster, un nombre de bucket, y los clientes de ingress. Después ejecuta dos herramientas. La herramienta `setup-gcp` crea los recursos cloud. La herramienta `ate-setup` instala los componentes del cluster, y es la misma herramienta que [Instalación con ate-setup](#s-install-with-ate-setup) usa en kind.
 
-Four details of the install will cost you time if you miss them.
+Cuatro detalles de la instalación te costarán tiempo si los pasas por alto.
 
-- **Pass an explicit version.** One page of the documentation says that the installer builds the latest version, and a later paragraph says v1.0.0. Enter the tag `v1.0.0`.
-- **Name your ingress clients.** The installer asks for the SPIFFE IDs of the clients that can call the router. The port-forward steps of the Counter demo do not work on such a cluster, because your laptop is not one of those clients.
-- **Expect a control plane update on an existing cluster.** The installer enables the `podcertificaterequests` and `clustertrustbundles` APIs. The documentation gives about 10 minutes for that update.
-- **Delete the database disk yourself.** The cleanup command does not remove the 500 GiB disk of PostgreSQL. You pay for it until you delete it.
+- **Pasa una versión explícita.** Una página de la documentación dice que el instalador construye la última versión, y un párrafo posterior dice v1.0.0. Escribe el tag `v1.0.0`.
+- **Nombra tus clientes de ingress.** El instalador pide los SPIFFE IDs de los clientes que pueden llamar al router. Los pasos de port-forward de la demo Counter no funcionan en un cluster así, porque tu laptop no es uno de esos clientes.
+- **Espera una actualización del control plane en un cluster existente.** El instalador habilita las APIs `podcertificaterequests` y `clustertrustbundles`. La documentación da unos 10 minutos para esa actualización.
+- **Borra tú el disco de la base de datos.** El comando de limpieza no remueve el disco de 500 GiB de PostgreSQL. Pagas por él hasta que lo borres.
 
-## Requirements
+## Requisitos
 
-| Subject | Requirement |
+| Tema | Requisito |
 |---|---|
-| Cluster mode | GKE Standard. Autopilot is not supported. |
-| Version | Control plane and all node pools at 1.37 or later. The Extended release channel is not supported. |
-| Cluster features | Dataplane V2, Workload Identity Federation for GKE, and Managed OpenTelemetry. The installer turns them on in a cluster that it creates. An existing cluster must already use Dataplane V2. |
-| Worker nodes | x86 only, `c3-standard-4` or larger. E2 machine types are not supported. |
-| GKE Sandbox | Must be off on the node pools that hold workers. |
-| microVM class | Nested virtualization, or an x86 metal machine type. You can set nested virtualization only when you create the node pool. |
-| Accelerators | No GPU and no TPU inside an actor. |
-| More than about 800 sandboxes on a node | Raise the inotify limits and the neighbour table limits of the kernel. The installer does that only for clusters that it creates. |
-| Your account | Seven IAM roles, from Service Usage Admin to Monitoring Editor. |
+| Modo de cluster | GKE Standard. Autopilot no está soportado. |
+| Versión | Control plane y todos los node pools en 1.37 o posterior. El canal de release Extended no está soportado. |
+| Características del cluster | Dataplane V2, Workload Identity Federation for GKE, y Managed OpenTelemetry. El instalador las activa en un cluster que él crea. Un cluster existente ya debe usar Dataplane V2. |
+| Nodos worker | Solo x86, `c3-standard-4` o más grande. Los tipos de máquina E2 no están soportados. |
+| GKE Sandbox | Debe estar apagado en los node pools que sostienen workers. |
+| Clase microVM | Virtualización anidada, o un tipo de máquina x86 metal. Solo puedes fijar la virtualización anidada cuando creas el node pool. |
+| Aceleradores | Sin GPU y sin TPU dentro de un actor. |
+| Más de unas 800 sandboxes en un nodo | Sube los límites inotify y los límites de la tabla de vecinos del kernel. El instalador hace eso solo para clusters que él crea. |
+| Tu cuenta | Siete roles de IAM, de Service Usage Admin a Monitoring Editor. |
 
-Two rows deserve a comment. The x86 rule comes from the GKE documentation. An older Google post names Arm machines, and that text does not agree with the documentation, so we follow the documentation. On our Apple silicon laptop the upstream release images ran on arm64, but that run says nothing about GKE.
+Dos filas merecen un comentario. La regla de x86 viene de la documentación de GKE. Un post antiguo de Google nombra máquinas Arm, y ese texto no concuerda con la documentación, así que seguimos la documentación. En nuestra laptop Apple silicon las imágenes de release upstream corrieron en arm64, pero ese run no dice nada sobre GKE.
 
-The GPU row is a limit of Substrate, and GKE cannot remove it. [Limits at v1.0.0](#s-limits-at-v1-0-0) has the detail.
+La fila de GPU es un límite de Substrate, y GKE no puede removerlo. [Límites en v1.0.0](#s-limits-at-v1-0-0) tiene el detalle.
 
-## The quotas and limits that bound your scale
+## Las cuotas y los límites que acotan tu escala
 
-The documentation names these numbers {{docs}}. The planned GKE run will test them.
+La documentación nombra estos números {{docs}}. El run de GKE planeado los probará.
 
-| Limit | Value | Why you care |
+| Límite | Valor | Por qué te importa |
 |---|---|---|
-| Security Token Service, token exchange | 6,000 requests each minute for a project, by default | Each actor needs a token for its snapshot. Plan for 60 times your peak resumes each second. |
-| Actors on one worker | 1,000 by default, the `--max-actors` flag | The real number is lower when CPU or memory fills first. |
-| PostgreSQL | one instance | It grows only when you give that instance a larger machine. |
-| Boot disk of a node | 100 GiB, 3,600 IOPS, 290 MiB each second | Node copies of snapshots use this disk unless you mount another. |
-| Snapshot upload delay, node copy | 5 minutes, 30 minutes | The same defaults that we measured on kind. |
+| Security Token Service, intercambio de tokens | 6,000 peticiones por minuto por proyecto, por defecto | Cada actor necesita un token para su snapshot. Planea 60 veces tus resumes pico por segundo. |
+| Actores en un worker | 1,000 por defecto, el flag `--max-actors` | El número real es menor cuando la CPU o la memoria se llenan primero. |
+| PostgreSQL | una instancia | Crece solo cuando le das a esa instancia una máquina más grande. |
+| Disco de arranque de un nodo | 100 GiB, 3,600 IOPS, 290 MiB por segundo | Las copias de nodo de los snapshots usan este disco a menos que montes otro. |
+| Retraso de subida de snapshot, copia de nodo | 5 minutos, 30 minutos | Los mismos valores por defecto que medimos en kind. |
 
-The token quota is easy to miss. It is shared with every other workload in the project that uses Workload Identity Federation. At 200 resumes each second you need 12,000 requests each minute for Substrate alone, which is twice the default. Add the peak of the other workloads. Ask for more quota before the load test.
+La cuota de tokens es fácil de pasar por alto. Se comparte con cada otro workload del proyecto que usa Workload Identity Federation. Con 200 resumes por segundo necesitas 12,000 peticiones por minuto solo para Substrate, que es el doble del valor por defecto. Suma el pico de los otros workloads. Pide más cuota antes de la prueba de carga.
 
-A pool of microVM workers has one more limit. A microVM worker pod requests the resource `ate.dev/kvm`, and node auto-provisioning cannot see that resource on a pool with zero nodes. Such a pool does not grow from zero. The documentation gives three patterns that keep a node or a buffer ready.
+Un pool de workers microVM tiene un límite más. Un pod worker microVM solicita el recurso `ate.dev/kvm`, y el auto-provisionamiento de nodos no puede ver ese recurso en un pool con cero nodos. Un pool así no crece desde cero. La documentación da tres patrones que mantienen un nodo o un buffer listo.
 
-The GKE documentation also says that Substrate does not suspend an idle actor by itself. That agrees with our run on kind, where an idle actor stayed `ACTOR_STATE_RUNNING` for 900 s.
+La documentación de GKE también dice que Substrate no suspende por sí solo a un actor inactivo. Eso concuerda con nuestro run en kind, donde un actor inactivo se quedó en `ACTOR_STATE_RUNNING` por 900 s.
 
-## The dates
+## Las fechas
 
-| Date | Event |
+| Fecha | Evento |
 |---|---|
-| 2026-05-20 | Google announces Agent Substrate. |
-| 2026-09-11 | GKE release note: available for evaluation and non-production use. Production needs an allowlist. |
+| 2026-05-20 | Google anuncia Agent Substrate. |
+| 2026-09-11 | GKE release note: disponible para evaluación y uso no de producción. Producción necesita una allowlist. |
 | 2026-11-05 | Agent Substrate v1.0.0. |
-| 2026-11-06 | The GKE installer has its only release, v1.0.0-gke.0. |
-| 2026-11-09 | GKE release note: generally available for GKE Standard clusters at 1.37 or later. |
+| 2026-11-06 | El instalador de GKE tiene su único release, v1.0.0-gke.0. |
+| 2026-11-09 | GKE release note: disponible de forma general para clusters GKE Standard en 1.37 o posterior. |
 
-Text from September 2026 that calls Substrate on GKE a non-production feature is out of date. A Google post dated 2026-11-05 said generally available four days before the release note did. Use the release note date.
+Un texto de septiembre 2026 que llama a Substrate on GKE una característica no de producción está desactualizado. Un post de Google con fecha 2026-11-05 dijo disponible de forma general cuatro días antes de que lo hiciera la release note. Usa la fecha de la release note.
 
-## What our runs say about GKE, and what they do not
+## Lo que dicen nuestros runs sobre GKE, y lo que no
 
-The control plane on GKE is the same software that we ran on kind. Three of our results are properties of that software, so expect them on GKE. Substrate does not suspend an idle actor. A snapshot is durable only after the upload. PostgreSQL is on every request path.
+El control plane en GKE es el mismo software que ejecutamos en kind. Tres de nuestros resultados son propiedades de ese software, así que espéralos en GKE. Substrate no suspende a un actor inactivo. Un snapshot es durable solo después de la subida. PostgreSQL está en cada ruta de petición.
 
-Our times do not transfer. Our object store was in the cluster, on the same disk as the node. A Cloud Storage bucket is remote, so a resume from the object store on GKE needs a measurement of its own. Run the resume test from [SuspendActor and ResumeActor](#s-suspendactor-and-resumeactor) on your cluster before you promise a number.
+Nuestros tiempos no se transfieren. Nuestro object store estaba en el cluster, en el mismo disco que el nodo. Un bucket de Cloud Storage es remoto, así que un resume desde el object store en GKE necesita una medición propia. Ejecuta la prueba de resume de [SuspendActor y ResumeActor](#s-suspendactor-and-resumeactor) en tu cluster antes de prometer un número.
 
 ```takeaways
-- Plan staff for the control plane and PostgreSQL, because Google does not operate them.
-- Check the cluster against the requirements table before you run the installer.
-- Enter the tag v1.0.0 when the installer asks for a version.
-- Raise the token exchange quota to 60 times your peak resumes each second, plus the use of other workloads.
-- Delete the PostgreSQL disk yourself after a cleanup.
-- Measure resume time on your own cluster, with your own bucket.
+- Planea personal para el control plane y PostgreSQL, porque Google no los opera.
+- Comprueba el cluster contra la tabla de requisitos antes de ejecutar el instalador.
+- Escribe el tag v1.0.0 cuando el instalador pida una versión.
+- Sube la cuota de intercambio de tokens a 60 veces tus resumes pico por segundo, más el uso de otros workloads.
+- Borra tú el disco de PostgreSQL después de una limpieza.
+- Mide el tiempo de resume en tu propio cluster, con tu propio bucket.
 ```
 
 Sources: Google Cloud documentation, read 2026-11-12: "About Agent Substrate on GKE", "Install Agent Substrate on GKE", "Plan and design Agent Substrate on GKE", "Plan an architecture for AI agent workloads on GKE", and the GKE release notes of 2026-09-11 and 2026-11-09; the repository ai-on-gke/substrate-gke at v1.0.0-gke.0 (README and install.sh); Google Cloud blog posts of 2026-05-20, 2026-09-15 and 2026-11-05; Agent Substrate v1.0.0 release notes; capture/lab/B-lifecycle/10-trace.tsv, capture/lab/M-mac-arm64/80-local.tsv.

@@ -16,48 +16,48 @@ related: [math-classical-ml/reverse-mode-one-pass]
 updated: 2026-11-03
 ---
 
-You minimize the Rosenbrock function from the point (-1, 1). Plain gradient descent creeps along the curved valley and needs thousands of steps. The same run with momentum arrives much sooner. Explain what the valley does to plain descent and what momentum changes.
+Minimizas la función de Rosenbrock desde el punto (-1, 1). El gradient descent plano se arrastra por el valle curvo y necesita miles de pasos. La misma corrida con momentum llega mucho antes. Explica qué le hace el valle al descenso plano y qué cambia el momentum.
 
-## Short answer
+## Respuesta corta
 
-In a narrow valley the gradient points across the valley, not along it, so each plain step jumps from one wall to the other and makes little progress toward the minimum. Momentum keeps a velocity that sums past gradients. The across components flip sign and cancel, the along component keeps its sign and builds up, so the path is smooth and fast.
+En un valle estrecho el gradiente apunta a través del valle, no a lo largo de él, así que cada paso plano salta de una pared a la otra y hace poco progreso hacia el mínimo. El momentum mantiene una velocidad que suma gradientes pasados. Las componentes a través del valle cambian de signo y se cancelan, la componente a lo largo del valle mantiene su signo y se acumula, así que el camino es suave y rápido.
 
-## Full answer
+## Respuesta completa
 
-### The function
+### La función
 
-The function is (1 - x)^2 + 100 (y - x^2)^2. Its minimum is at (1, 1), at the bottom of a curved valley. The factor 100 makes the valley walls steep and the floor almost flat, so the gradient is large across the valley and small along it.
+La función es (1 - x)^2 + 100 (y - x^2)^2. Su mínimo está en (1, 1), al fondo de un valle curvo. El factor 100 hace que las paredes del valle sean empinadas y el piso casi plano, así que el gradiente es grande a través del valle y pequeño a lo largo de él.
 
-### Plain descent
+### El descenso plano
 
-The update is w = w - lr times gradient. The step size is set by the learning rate alone. A learning rate large enough to move along the floor overshoots across the walls, and a learning rate small enough to stay inside the walls crawls along the floor. The lesson runs this with a learning rate of 0.0005 for 5000 steps and still sees slow progress.
+El update es w = w - lr por gradiente. El tamaño del paso lo fija la learning rate sola. Una learning rate lo bastante grande para moverse a lo largo del piso sobrepasa las paredes, y una learning rate lo bastante pequeña para quedarse dentro de las paredes se arrastra por el piso. La lección corre esto con una learning rate de 0.0005 durante 5000 pasos y aun ve progreso lento.
 
-### Momentum
+### El momentum
 
 ```text
 v = beta * v + gradient
 w = w - lr * v
 ```
 
-The velocity is an exponential sum of past gradients. Components that flip sign at each step cancel inside the sum. Components with a stable sign add up and the ball rolls faster along the floor. The lesson uses beta equal to 0.9, which keeps about the last ten gradients in play. A larger beta gives more smoothing and a slower response when the valley turns.
+La velocidad es una suma exponencial de gradientes pasados. Las componentes que cambian de signo en cada paso se cancelan dentro de la suma. Las componentes con signo estable se suman y la bola rueda más rápido a lo largo del piso. La lección usa beta igual a 0.9, que mantiene en juego unos diez gradientes hacia atrás. Un beta más grande da más suavizado y una respuesta más lenta cuando el valle gira.
 
-### Where this leads
+### A dónde lleva esto
 
-Adam goes one step further and also divides each weight's step by the running size of its gradients, so each weight gets its own step size. On the Rosenbrock run in the lesson, Adam with a learning rate of 0.01 converges fastest, momentum follows a smoother path, and plain descent trails.
+Adam va un paso más allá y también divide el paso de cada peso entre el tamaño en corrida de sus gradientes, así que cada peso recibe su propio tamaño de paso. En la corrida de Rosenbrock de la lección, Adam con una learning rate de 0.01 converge más rápido, momentum sigue un camino más suave, y el descenso plano va atrás.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** What does beta control? Expected: how much of the past velocity survives each step; 0.9 keeps roughly the last ten gradients.
-- **Level 3:** Momentum overshoots the minimum and comes back. Why? Expected: the velocity carries the point past the bottom when the gradient has already changed sign; a smaller beta or a decaying learning rate damps it.
-- **Level 3:** How does this zigzag show up in a real training run? Expected: the loss drops fast and then plateaus while the weights oscillate; a smaller learning rate or momentum smooths it.
-- **Level 4:** Why does Adam help on the same valley beyond what momentum does? Expected: it scales each weight's step by the inverse of its running gradient size, so the steep direction takes small steps and the flat direction takes large ones.
+- **Nivel 2:** ¿Qué controla beta? Esperado: cuánto de la velocidad pasada sobrevive cada paso; 0.9 conserva aproximadamente los últimos diez gradientes.
+- **Nivel 3:** El momentum sobrepasa el mínimo y regresa. ¿Por qué? Esperado: la velocidad lleva el punto pasado el fondo cuando el gradiente ya cambió de signo; un beta más pequeño o una learning rate decaiciente lo amortigua.
+- **Nivel 3:** ¿Cómo se ve este zigzag en una corrida de entrenamiento real? Esperado: la loss cae rápido y luego se aplana mientras los pesos oscilan; una learning rate más pequeña o el momentum lo suaviza.
+- **Nivel 4:** ¿Por qué Adam ayuda en el mismo valle más allá de lo que hace el momentum? Esperado: escala el paso de cada peso por el inverso del tamaño en corrida de su gradiente, así que la dirección empinada toma pasos pequeños y la dirección plana toma pasos grandes.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Raise the learning rate until plain descent moves faster." A larger step jumps further across the valley and diverges before it speeds up the along direction.
-- "Momentum is a bigger learning rate." The velocity grows only where gradients keep their sign and cancels where they flip, which a scalar learning rate cannot do.
-- "The valley is a local minimum, so the optimizer is stuck." The gradient is not zero on the valley floor. The point moves at every step, slowly.
+- "Sube la learning rate hasta que el descenso plano se mueva más rápido." Un paso más grande salta más lejos a través del valle y diverge antes de acelerar la dirección a lo largo.
+- "El momentum es una learning rate más grande." La velocidad solo crece donde los gradientes mantienen su signo y se cancela donde cambian, lo cual una learning rate escalar no puede hacer.
+- "El valle es un mínimo local, así que el optimizador está atascado." El gradiente no es cero en el piso del valle. El punto se mueve en cada paso, lentamente.
 
-## Taught in
+## Enseñado en
 
-The [optimization lesson](../../../phases/01-math-foundations/08-optimization/) builds plain descent, momentum and Adam and runs them on the Rosenbrock function.
+La [lección de optimización](../../../phases/01-math-foundations/08-optimization/) construye el descenso plano, el momentum y Adam, y los corre sobre la función de Rosenbrock.

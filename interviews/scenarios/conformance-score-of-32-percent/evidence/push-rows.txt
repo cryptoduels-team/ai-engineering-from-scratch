@@ -1,8 +1,8 @@
-title: the push requirements after the fix, verdict per binding
+title: los requisitos push tras el fix, veredicto por binding
 source: manuals/a2a-101/research/tck-summary.txt
 lines: 107-116
 lang: text
-note: Each line: id, level, verdict per transport, then the verdict the TCK records for the requirement.
+note: Cada línea: id, level, veredicto por transporte, luego el veredicto que registra el TCK para el requisito.
 ---
 PUSH-CREATE-001 MUST grpc=SKIPPED,http_json=PASS,jsonrpc=FAIL FAIL
 PUSH-CREATE-002 MUST grpc=SKIPPED,http_json=PASS,jsonrpc=FAIL FAIL

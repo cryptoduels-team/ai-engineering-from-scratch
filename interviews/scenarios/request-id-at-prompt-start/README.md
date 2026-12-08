@@ -25,55 +25,55 @@ source:
   - manuals/sglang-101/sections/3-4-prefix-friendly-prompts.md
 ---
 
-## Situation
+## Situación
 
-An agent product sends every request through a relay. For tracing, the relay puts a new first line in the system prompt, in the form `Request id <hex>.`, with a new value on each call. The system prompt itself is 2,999 tokens long and never changes. The team serves `Qwen/Qwen3-8B` with SGLang on an L4, with `--enable-cache-report` on.
+Un producto de agent envía cada request a través de un relay. Para tracing, el relay pone una nueva primera línea en el system prompt, en la forma `Request id <hex>.`, con un valor nuevo en cada llamada. El system prompt mismo mide 2,999 tokens y nunca cambia. El equipo sirve `Qwen/Qwen3-8B` con SGLang en una L4, con `--enable-cache-report` encendido.
 
-Users report that the first token takes about two seconds on every turn, even when they repeat a question. The team doubles the memory fraction, tries a different eviction policy and turns on hierarchical caching. The wait does not move. The metrics endpoint reports a cache hit rate near zero.
+Los usuarios reportan que el primer token toma unos dos segundos en cada turno, incluso cuando repiten una pregunta. El equipo duplica la fracción de memoria, intenta una política de eviction diferente y enciende hierarchical caching. La espera no se mueve. El endpoint de métricas reporta un cache hit rate cerca de cero.
 
-## Evidence
+## Evidencia
 
-- [five requests whose system prompt starts with a request id](evidence/id-at-start.txt)
-- [the same five requests with a stable system prompt](evidence/stable-prompt.txt)
-- [the same request id moved to the end of the system prompt](evidence/id-at-end.txt)
-- [the scheduler log while the three forms went through](evidence/scheduler-view.txt)
-- [the summary of the same experiment on a GB10 with a larger model](evidence/second-machine.txt)
+- [cinco requests cuyo system prompt empieza con un request id](evidence/id-at-start.txt)
+- [los mismos cinco requests con un system prompt estable](evidence/stable-prompt.txt)
+- [el mismo request id movido al final del system prompt](evidence/id-at-end.txt)
+- [el log del scheduler mientras las tres formas pasaron](evidence/scheduler-view.txt)
+- [el summary del mismo experimento en una GB10 con un modelo más grande](evidence/second-machine.txt)
 
-## Questions
+## Preguntas
 
-1. The first listing shows five requests. What does the cached token count tell you about where the match stopped?
-2. How does the radix tree match a prompt, and why can nothing after the first difference match?
-3. In the third listing the id comes last in the prompt. Predict the cached token count before you read it, then explain the difference.
-4. Which three places can confirm a hit or a miss on a running server, from the closest to the request to the most general?
-5. The team tuned the cache tiers and the eviction policy first. Why did none of those settings help, and in which order do you change prompts and server flags?
+1. El primer listado muestra cinco requests. ¿Qué te dice el conteo de tokens en cache sobre dónde se detuvo el match?
+2. ¿Cómo matchea el árbol radix un prompt, y por qué nada después de la primera diferencia puede matchear?
+3. En el tercer listado el id viene al final del prompt. Predice el conteo de tokens en cache antes de leerlo, luego explica la diferencia.
+4. ¿Qué tres lugares pueden confirmar un hit o un miss en un servidor en corrida, desde el más cercano al request hasta el más general?
+5. El equipo ajustó los tiers de cache y la política de eviction primero. ¿Por qué ninguna de esas configuraciones ayudó, y en qué orden cambias prompts y flags del servidor?
 
-## Walkthrough
+## Recorrido
 
-Read the first listing one field at a time. Each request sends about 3,030 prompt tokens and the server reports `cached_tokens` of 3 or 6. The first token takes 2,159.2 to 2,171.2 ms on every round. So each request pays the full prefill of the system prompt, and the only tokens that the cache found are the few that come before the random hex digits.
+Lee el primer listado campo por campo. Cada request envía unos 3,030 tokens de prompt y el servidor reporta `cached_tokens` de 3 o 6. El primer token toma 2,159.2 a 2,171.2 ms en cada ronda. Así que cada request paga el prefill completo del system prompt, y los únicos tokens que la cache encontró son los pocos que vienen antes de los dígitos hex random.
 
-The second listing is the control. The same question after a stable system prompt reports 2,998 cached tokens of 2,999 from the second round on, and the first token arrives in 80.7 to 85.1 ms. The first round shows 3 cached tokens and 2,143.9 ms, because it filled the cache. So the server and the model can serve this prompt about twenty-five times faster when the prompt matches.
+El segundo listado es el control. La misma pregunta después de un system prompt estable reporta 2,998 tokens en cache de 2,999 desde la segunda ronda en adelante, y el primer token llega en 80.7 a 85.1 ms. La primera ronda muestra 3 tokens en cache y 2,143.9 ms, porque llenó la cache. Así que el servidor y el modelo pueden servir este prompt unas veinticinco veces más rápido cuando el prompt matchea.
 
-The third listing moves the same random id to the end of the system prompt. The count rises to 2,983 to 2,987 cached tokens. The first token takes 93.1 to 99.7 ms. The tokens are almost the same in all three forms. Only their order differs. The radix tree compares tokens from the first one and stops at the first difference. Nothing after a difference can match, because the attention values of every later token depend on every earlier token. A cache that reused the later tokens would return wrong answers.
+El tercer listado mueve el mismo id random al final del system prompt. El conteo sube a 2,983 a 2,987 tokens en cache. El primer token toma 93.1 a 99.7 ms. Los tokens son casi los mismos en las tres formas. Solo su orden difiere. El árbol radix compara tokens desde el primero y se detiene en la primera diferencia. Nada después de una diferencia puede matchear, porque los valores de attention de cada token posterior dependen de cada token anterior. Una cache que reusara los tokens posteriores devolvería respuestas erróneas.
 
-The scheduler log shows the same story from the server side. The stable rounds log `#cached-token: 2998` with one new token. Then five prefill batches log about 3,025 to 3,029 new tokens with 3 or 6 cached. Then the id-at-end rounds log 45 to 50 new tokens with 2,983 to 2,987 cached. The last listing repeats the experiment on a GB10 with a mixture-of-experts model. The times are different, 632.2 ms against 44.75 ms, and the cached token counts are the same: 6 against 2,998.
+El log del scheduler muestra la misma historia desde el lado del servidor. Las rondas estables loggean `#cached-token: 2998` con un token nuevo. Luego cinco batches de prefill loggean unos 3,025 a 3,029 tokens nuevos con 3 o 6 en cache. Luego las rondas id-at-end loggean 45 a 50 tokens nuevos con 2,983 a 2,987 en cache. El último listado repite el experimento en una GB10 con un modelo mixture-of-experts. Los tiempos son diferentes, 632.2 ms contra 44.75 ms, y los conteos de tokens en cache son los mismos: 6 contra 2,998.
 
-## Resolution
+## Resolución
 
-The relay put a changing value at the start of the only part of the prompt that every request shares. One edit fixed it. Move the trace id out of the system prompt and send it as request metadata, or put it at the end. In our measurement on the L4 the median first token fell from 2,161.4 ms with the id at the start to 98.2 ms with the id at the end, and the median cached token count rose from 6 to 2,986 of about 3,030.
+El relay puso un valor cambiante al inicio de la única parte del prompt que todo request comparte. Una edición lo arregló. Mueve el trace id fuera del system prompt y envíalo como metadata del request, o ponlo al final. En nuestra medición en la L4 el primer token mediano cayó de 2,161.4 ms con el id al inicio a 98.2 ms con el id al final, y el conteo mediano de tokens en cache subió de 6 a 2,986 de unos 3,030.
 
-Prove the fix from three places. Start the server with `--enable-cache-report` and read `cached_tokens` in the usage block of each response. Read `#cached-token` on each `Prefill batch` line of the scheduler log. Read `sglang:cache_hit_rate` from `/metrics`. On vLLM, read `vllm:prefix_cache_hits_total` and `vllm:prefix_cache_queries_total`. The cache settings that the team changed first were not the problem, because no eviction policy or host tier can match tokens that differ from the start.
+Prueba el fix desde tres lugares. Arranca el servidor con `--enable-cache-report` y lee `cached_tokens` en el bloque de usage de cada respuesta. Lee `#cached-token` en cada línea `Prefill batch` del log del scheduler. Lee `sglang:cache_hit_rate` desde `/metrics`. En vLLM, lee `vllm:prefix_cache_hits_total` y `vllm:prefix_cache_queries_total`. Las configuraciones de cache que el equipo cambió primero no eran el problema, porque ninguna política de eviction ni tier de host puede matchear tokens que difieren desde el inicio.
 
-## Wrong turns
+## Desvíos
 
-- "Raise the memory fraction so the cache holds more." The pool was not full. The misses came from the prompt order, so a larger pool holds more blocks that nothing matches.
-- "Turn on hierarchical caching." A host tier keeps evicted prefixes, and nothing was evicted. The prefix never matched in the first place.
-- "The hit rate is low because the questions differ." The question is about 30 tokens at the end of a prompt of 2,999 tokens. A changing question costs about 30 tokens of prefill, not 2,999.
-- "Hash the system prompt and route by it." Routing matters when several servers split the traffic, but this was one server, and the prompt differed on every request before routing could help.
+- "Sube la fracción de memoria para que la cache contenga más." El pool no estaba lleno. Los misses venían del orden del prompt, así que un pool más grande contiene más blocks que nada matchea.
+- "Enciende hierarchical caching." Un tier de host mantiene prefijos evicted, y nada fue evicted. El prefijo nunca matcheó en primera instancia.
+- "El hit rate es bajo porque las preguntas difieren." La pregunta son unos 30 tokens al final de un prompt de 2,999 tokens. Una pregunta cambiante cuesta unos 30 tokens de prefill, no 2,999.
+- "Hashea el system prompt y rutea por él." El routing importa cuando varios servidores parten el tráfico, pero este era un servidor, y el prompt difería en cada request antes de que el routing pudiera ayudar.
 
-## Generalize
+## Generaliza
 
-Treat the prompt layout as part of the serving system. Put the content that never changes first, the content that changes per session next, and the content that changes per request last. Keep ids, timestamps, hashes and random seeds out of the system prompt, and keep tool definitions and JSON keys in a fixed order. Before you change any cache flag, read the cached token count on your real requests. A prompt fix can recover a hit rate that no server flag can.
+Trata el layout del prompt como parte del sistema de serving. Pon primero el contenido que nunca cambia, luego el contenido que cambia por sesión, y al final el contenido que cambia por request. Mantén ids, timestamps, hashes y semillas randoms fuera del system prompt, y mantén las definiciones de tools y las keys JSON en un orden fijo. Antes de cambiar cualquier flag de cache, lee el conteo de tokens en cache en tus requests reales. Un fix de prompt puede recuperar un hit rate que ninguna flag de servidor puede.
 
-## Taught in
+## Enseñado en
 
-The SGLang manual measures the three prompt forms in [the prefix-friendly prompts page](../../../manuals/sglang-101/sections/3-4-prefix-friendly-prompts.md) and explains the tree in [the RadixCache page](../../../manuals/sglang-101/sections/3-3-radixcache.md), the vLLM manual gives the same rule in [its prefix cache page](../../../manuals/vllm-101/sections/3-2-make-repeated-prompts-hit-the-prefix-cache.md), and [the RadixAttention lesson](../../../phases/17-infrastructure-and-production/06-sglang-radixattention/docs/en.md) builds the mechanism from scratch.
+El manual de SGLang mide las tres formas de prompt en [la página de prefix-friendly prompts](../../../manuals/sglang-101/sections/3-4-prefix-friendly-prompts.md) y explica el árbol en [la página de RadixCache](../../../manuals/sglang-101/sections/3-3-radixcache.md), el manual de vLLM da la misma regla en [su página de prefix cache](../../../manuals/vllm-101/sections/3-2-make-repeated-prompts-hit-the-prefix-cache.md), y [la lección de RadixAttention](../../../phases/17-infrastructure-and-production/06-sglang-radixattention/docs/en.md) construye el mecanismo desde cero.

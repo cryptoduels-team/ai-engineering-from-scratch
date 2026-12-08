@@ -7,7 +7,7 @@ const { chart, load } = require('../../../_shared/chart.js');
 const data = load(path.join(__dirname, '../../capture/lab/prodapp-mac/summary/stream-mac.json'));
 const requests = data.events.filter(e => e.kind === 'request');
 const runs = data.spans.filter(s => s.name === 'agent.run').sort((a, b) => a.start - b.start);
-const TITLES = { 1: 'POST /runs: where is my order', 2: 'POST /runs: refund 8900 cents', 3: 'POST /approve: approve' };
+const TITLES = { 1: 'POST /runs: ¿dónde está mi orden?', 2: 'POST /runs: reembolso de 8900 cents', 3: 'POST /approve: aprueba' };
 const turns = requests.map(req => {
   const run = runs.find(r => r.start >= req.wall - 0.05 && r.start <= req.wall + 5);
   const inside = data.spans.filter(s => s.trace_id === run.trace_id && (s.name === 'model.call' || s.name.startsWith('tool.')));
@@ -20,17 +20,17 @@ const PANEL = 124;
 
 module.exports = figure('fig-9-1', {
   height: 52 + turns.length * PANEL + 50,
-  title: 'Three requests to the service, the spans of each run, and the SSE events',
-  desc: `One conversation with Qwen3 4B on the Mac. ${turns.map(t => `Request ${t.turn} took ${Math.max(...t.events.map(e => e.t_ms)).toFixed(0)} ms, with ${t.inside.filter(s => s.name === 'model.call').length} model calls and events ${[...new Set(t.events.map(e => e.kind))].join(', ')}`).join('. ')}.`,
+  title: 'Tres requests al servicio, los spans de cada run, y los eventos SSE',
+  desc: `Una conversación con Qwen3 4B en el Mac. ${turns.map(t => `La request ${t.turn} tomó ${Math.max(...t.events.map(e => e.t_ms)).toFixed(0)} ms, con ${t.inside.filter(s => s.name === 'model.call').length} model calls y events ${[...new Set(t.events.map(e => e.kind))].join(', ')}`).join('. ')}.`,
 }, f => {
   f.rect(16, 12, 14, 10, { hue: 'plum' });
   f.text(36, 21, 'model.call', { size: 11 });
   f.rect(126, 12, 14, 10, { hue: 'green' });
-  f.text(146, 21, 'tool span', { size: 11 });
+  f.text(146, 21, 'span de tool', { size: 11 });
   f.dot(236, 17, { hue: 'indigo', r: 3.5 });
-  f.text(246, 21, 'SSE event at the client', { size: 11 });
+  f.text(246, 21, 'evento SSE en el client', { size: 11 });
   f.rect(420, 12, 14, 10, { hue: 'violet' });
-  f.text(440, 21, 'token events', { size: 11 });
+  f.text(440, 21, 'events de token', { size: 11 });
   turns.forEach((t, i) => {
     const y0 = 44 + i * PANEL;
     f.text(16, y0 + 12, `${t.turn}. ${TITLES[t.turn] || ''}`, { size: 11.5, weight: 700 });
@@ -43,8 +43,8 @@ module.exports = figure('fig-9-1', {
       }
       f.rule(c.px(0), c.py(0) + 30, c.px(span), c.py(0) + 30, { hue: 'ink' });
     }
-    f.text(16, c.py(1.5) + 4, 'server task', { size: 11, hue: 'ink-soft' });
-    f.text(16, c.py(0.5) + 4, 'client stream', { size: 11, hue: 'ink-soft' });
+    f.text(16, c.py(1.5) + 4, 'task del server', { size: 11, hue: 'ink-soft' });
+    f.text(16, c.py(0.5) + 4, 'stream del client', { size: 11, hue: 'ink-soft' });
     for (const s of t.inside) {
       const x1 = c.px(Math.max(0, (s.start - t.wall) * 1000));
       const x2 = c.px(Math.min(span, (s.end - t.wall) * 1000));
@@ -69,5 +69,5 @@ module.exports = figure('fig-9-1', {
       ends[line] = left + w;
     }
   });
-  f.text(150 + 235, 52 + turns.length * PANEL + 40, 'milliseconds after the request was sent', { size: 11.5, anchor: 'middle', serif: true, hue: 'ink-soft' });
+  f.text(150 + 235, 52 + turns.length * PANEL + 40, 'milisegundos después de que se envió la request', { size: 11.5, anchor: 'middle', serif: true, hue: 'ink-soft' });
 });

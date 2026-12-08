@@ -1,20 +1,20 @@
-# A stateful agent actor
+# Un actor agente con estado
 
-> An agent that writes each turn to a durable directory keeps its conversation under both snapshot fidelities, and the fidelity decides what else it keeps and how fast it returns.
+> Un agente que escribe cada turno en un directorio durable conserva su conversación bajo ambas fidelidades de snapshot, y la fidelidad decide qué más conserva y qué tan rápido regresa.
 
-You have an agent that talks to a model and keeps a conversation. You want to run one copy for each user, and you do not want to pay for a pod while the user reads the answer. The question that decides your design is simple. What does the agent still know after a suspend?
+Tienes un agente que habla con un modelo y conserva una conversación. Quieres ejecutar una copia para cada usuario, y no quieres pagar por un pod mientras el usuario lee la respuesta. La pregunta que decide tu diseño es simple. ¿Qué sigue sabiendo el agente después de un suspend?
 
-When you finish this section, you can build an agent actor that keeps its conversation across a suspend. You can also choose a snapshot fidelity from a measured cost, and give the agent a model key that it never holds.
+Al terminar esta sección puedes construir un actor agente que conserva su conversación a través de un suspend. También puedes elegir una fidelidad de snapshot desde un costo medido, y darle al agente una clave de modelo que nunca sostiene.
 
-## The agent
+## El agente
 
-The demo agent is one Python file of 100 lines with no dependencies. It serves three paths, and it handles one chat turn at a time.
+El agente de la demo es un archivo Python de 100 líneas sin dependencias. Sirve tres rutas, y maneja un turno de chat a la vez.
 
-- `POST /chat` adds your message to the conversation, calls the model, and stores both messages.
-- `POST /note` keeps a text in a Python variable and in a file under `/tmp`. Nothing durable holds it.
-- `GET /history` returns the conversation and five facts about the state of the process.
+- `POST /chat` agrega tu mensaje a la conversación, llama al modelo, y guarda ambos mensajes.
+- `POST /note` guarda un texto en una variable Python y en un archivo bajo `/tmp`. Nada durable lo sostiene.
+- `GET /history` devuelve la conversación y cinco hechos sobre el estado del proceso.
 
-The agent keeps the conversation in two places. One is a list in process memory. The other is a SQLite file in `/data`, which the template mounts as a durable directory. When the process starts, it loads the list from the file.
+El agente conserva la conversación en dos lugares. Uno es una lista en la memoria del proceso. El otro es un archivo SQLite en `/data`, que el template monta como un directorio durable. Cuando el proceso inicia, carga la lista desde el archivo.
 
 ```python
 def stored_turns():
@@ -27,25 +27,25 @@ memory = stored_turns()
 rehydrated = len(memory)
 ```
 
-That one load at the start is the whole design. A process that restarts with an empty memory reads its past from the durable directory. The full file is in [the stateful agent folder](manuals/agent-substrate-101/capture/demos/stateful-agent).
+Esa única carga al inicio es todo el diseño. Un proceso que se reinicia con la memoria vacía lee su pasado desde el directorio durable. El archivo completo está en [la carpeta del agente con estado](manuals/agent-substrate-101/capture/demos/stateful-agent).
 
 ```figure
 id: fig-9-2
 kind: comparison
-title: what the agent holds after a suspend, under each fidelity
-claim: The conversation returned under both fidelities, and the note, the file under /tmp, and the process itself returned only under memory fidelity.
-caption: Read the two columns as the same agent after its first suspend. Green rows came back and rose rows did not. The values are from the two recorded sessions. From capture/lab/N-demos/stateful-agent/session-memory.tsv and session-volumes.tsv.
+title: qué sostiene el agente después de un suspend, bajo cada fidelidad
+claim: La conversación regresó bajo ambas fidelidades, y la nota, el archivo bajo /tmp, y el proceso mismo regresaron solo bajo fidelidad de memoria.
+caption: Lee las dos columnas como el mismo agente después de su primer suspend. Las filas verdes regresaron y las filas rosas no. Los valores son de las dos sesiones grabadas. De capture/lab/N-demos/stateful-agent/session-memory.tsv y session-volumes.tsv.
 ```
 
-## The model key
+## La clave del modelo
 
-The agent sends the text `Bearer placeholder` in its `Authorization` header. It has no other key. The real key is a Kubernetes Secret in a namespace that the actor cannot read. The egress gateway replaces the header on the way out.
+El agente envía el texto `Bearer placeholder` en su header `Authorization`. No tiene otra clave. La clave real es un Secret de Kubernetes en un namespace que el actor no puede leer. El egress gateway reemplaza el header en la salida.
 
 ```listing
-title: the egress policy of the agent actor, as the API stores it
+title: la política de egress del actor agente, como la API la guarda
 source: capture/lab/N-demos/stateful-agent/egress-policy-memory-live.yaml
 lang: yaml
-note: The rules. The metadata lines above them are cut.
+note: Las reglas. Las líneas de metadata arriba de ellas están recortadas.
 ---
 …
 rules:
@@ -62,17 +62,17 @@ rules:
       - 80
 ```
 
-The model in this demo is a mock server in the cluster, not a real model. It answers from the messages that it receives, and it reports which key arrived. In every one of the 16 model calls of our two sessions it reported the real key. [Credential injection](#s-credential-injection) explains the mechanism and its limits.
+El modelo en esta demo es un servidor mock en el cluster, no un modelo real. Responde desde los mensajes que recibe, y reporta qué clave llegó. En cada una de las 16 llamadas de modelo de nuestras dos sesiones reportó la clave real. [Inyección de credenciales](#s-credential-injection) explica el mecanismo y sus límites.
 
-## Two sessions, one for each fidelity
+## Dos sesiones, una para cada fidelidad
 
-We made the same template two times. One copy asks for `SNAPSHOT_FIDELITY_MEMORY` and the other for `SNAPSHOT_FIDELITY_VOLUMES`. Each session has two turns and a note, then three rounds of suspend, one turn, and one more turn.
+Hicimos el mismo template dos veces. Una copia pide `SNAPSHOT_FIDELITY_MEMORY` y la otra `SNAPSHOT_FIDELITY_VOLUMES`. Cada sesión tiene dos turnos y una nota, luego tres rondas de suspend, un turno, y un turno más.
 
 ```listing
-title: the session under memory fidelity
+title: la sesión bajo fidelidad de memoria
 source: capture/lab/N-demos/stateful-agent/session-memory.tsv
 lang: text
-note: The header, the first three steps, and the two turns after the first suspend. The reply text is cut at the mark.
+note: El encabezado, los primeros tres pasos, y los dos turnos después del primer suspend. El texto de respuesta está cortado en la marca.
 ---
 step	http	seconds	reply
 turn 1, new actor	200	0.584397	{"reply": "turn 1: you said 'my name is Ada'. Your first message was 'my name is Ada'. Gateway sent the real key.", "memory_turns": 2, "db_turns": 2, "rehydrated_from_db": 0, "note": null, "scratch_file": false, "proces …
@@ -82,13 +82,13 @@ turn 3, after suspend 1	200	0.297402	{"reply": "turn 3: you said 'message after 
 turn 3b, warm	200	0.101483	{"reply": "turn 4: you said 'warm message 1'. Your first message was 'my name is Ada'. Gateway sent the real key.", "memory_turns": 8, "db_turns": 8, "rehydrated_from_db": 0, "note": "remember the number 42", "scratch_file" …
 ```
 
-Under memory fidelity the agent is the same process after the suspend. The note is there, the file under `/tmp` is there, and `process_age_s` keeps growing. The agent loaded nothing from SQLite, because it never started again.
+Bajo fidelidad de memoria el agente es el mismo proceso después del suspend. La nota está, el archivo bajo `/tmp` está, y `process_age_s` sigue creciendo. El agente no cargó nada desde SQLite, porque nunca volvió a iniciar.
 
 ```listing
-title: the session under volumes fidelity
+title: la sesión bajo fidelidad de volumes
 source: capture/lab/N-demos/stateful-agent/session-volumes.tsv
 lang: text
-note: The header, the first three steps, and the two turns after the first suspend. The reply text is cut at the mark.
+note: El encabezado, los primeros tres pasos, y los dos turnos después del primer suspend. El texto de respuesta está cortado en la marca.
 ---
 step	http	seconds	reply
 turn 1, new actor	200	5.083124	{"reply": "turn 1: you said 'my name is Ada'. Your first message was 'my name is Ada'. Gateway sent the real key.", "memory_turns": 2, "db_turns": 2, "rehydrated_from_db": 0, "note": null, "scratch_file": false, "proces …
@@ -98,48 +98,48 @@ turn 3, after suspend 1	200	5.059144	{"reply": "turn 3: you said 'message after 
 turn 3b, warm	200	0.093130	{"reply": "turn 4: you said 'warm message 1'. Your first message was 'my name is Ada'. Gateway sent the real key.", "memory_turns": 8, "db_turns": 8, "rehydrated_from_db": 4, "note": null, "scratch_file": false, "process_ag …
 ```
 
-Under volumes fidelity the agent is a new process after each suspend. Its age is 0.3 seconds when it answers. The note and the file are gone. The conversation is complete, because the new process loaded four turns from SQLite. The model still received the first message of the session in each call.
+Bajo fidelidad de volumes el agente es un proceso nuevo después de cada suspend. Su edad es 0.3 segundos cuando responde. La nota y el archivo desaparecieron. La conversación está completa, porque el proceso nuevo cargó cuatro turnos desde SQLite. El modelo aún recibió el primer mensaje de la sesión en cada llamada.
 
-## What each fidelity costs
+## Qué cuesta cada fidelidad
 
-**We measured** the time of each turn at the client, on a second x86 server guest (16 vCPU, 31 GB), through `kubectl ate proxy`. Each session has three turns that follow a suspend and four turns on a running actor. The mock model answers at once, so these times hold no model time.
+**Medimos** el tiempo de cada turno en el cliente, en un segundo guest de servidor x86 (16 vCPU, 31 GB), a través de `kubectl ate proxy`. Cada sesión tiene tres turnos que siguen a un suspend y cuatro turnos en un actor en ejecución. El modelo mock responde al instante, así que estos tiempos no tienen tiempo de modelo.
 
 ```figure
 id: fig-9-2b
 kind: chart
-title: the time of one turn, by fidelity and by the state of the actor
-claim: A turn that resumed the actor took 0.30 seconds under memory fidelity and 4.5 to 5.1 seconds under volumes fidelity.
-caption: Each dot is one turn. The left group is a turn on a running actor, and the right group is a turn that had to resume the actor first. From capture/lab/summary/demos-x86.json.
+title: el tiempo de un turno, por fidelidad y por el estado del actor
+claim: Un turno que restauró al actor tomó 0.30 segundos bajo fidelidad de memoria y 4.5 a 5.1 segundos bajo fidelidad de volumes.
+caption: Cada punto es un turno. El grupo de izquierda es un turno en un actor en ejecución, y el grupo de derecha es un turno que tuvo que restaurar al actor primero. De capture/lab/summary/demos-x86.json.
 ```
 
-| Turn | Memory fidelity | Volumes fidelity |
+| Turno | Fidelidad de memoria | Fidelidad de volumes |
 |---|---|---|
-| on a running actor | 0.09 to 0.11 s | 0.09 to 0.10 s |
-| after a suspend | 0.30 to 0.32 s | 4.49 to 5.06 s |
-| first turn of a new actor | 0.58 s | 5.08 s |
+| en un actor en ejecución | 0.09 a 0.11 s | 0.09 a 0.10 s |
+| después de un suspend | 0.30 a 0.32 s | 4.49 a 5.06 s |
+| primer turno de un actor nuevo | 0.58 s | 5.08 s |
 
-The lifecycle log of the actor shows where the time goes. Under memory fidelity the restore took 0.15 to 0.17 seconds. Under volumes fidelity it took 4.3 to 4.8 seconds, because the sandbox boots the image and starts Python each time. We did not measure which part of that boot is the largest.
+El log de lifecycle del actor muestra adónde va el tiempo. Bajo fidelidad de memoria la restauración tomó 0.15 a 0.17 segundos. Bajo fidelidad de volumes tomó 4.3 a 4.8 segundos, porque la sandbox inicia la imagen y arranca Python cada vez. No medimos qué parte de ese arranque es la más grande.
 
-This result differs from the kagent run in [kagent 1.0 on Substrate](#s-kagent-on-substrate), where a resume under volumes fidelity took 0.38 seconds. The kagent harness is a compiled program in another image. Your own image decides this number, so measure it before you choose.
+Este resultado difiere del run con kagent en [kagent 1.0 en Substrate](#s-kagent-on-substrate), donde un resume bajo fidelidad de volumes tomó 0.38 segundos. El harness de kagent es un programa compilado en otra imagen. Tu propia imagen decide este número, así que mídelo antes de elegir.
 
-## Limits of the demo
+## Límites de la demo
 
-- The model is a mock. A real model adds its own time to each turn.
-- One actor ran in each session. We did not measure many agents that resume at the same time. [Sizing a pool](#s-sizing-a-pool) has bursts of up to 300 counter actors.
-- SQLite holds each turn after the model answers. A crash between the answer and the write loses that turn.
-- The agent has no authentication. Each caller that can reach the router can read the conversation.
+- El modelo es un mock. Un modelo real agrega su propio tiempo a cada turno.
+- Un actor corrió en cada sesión. No medimos muchos agentes que restauran al mismo tiempo. [Dimensionar un pool](#s-sizing-a-pool) tiene ráfagas de hasta 300 actores contador.
+- SQLite sostiene cada turno después de que el modelo responde. Un crash entre la respuesta y la escritura pierde ese turno.
+- El agente no tiene autenticación. Cada llamador que puede llegar al router puede leer la conversación.
 
-## What to change for production
+## Qué cambiar para producción
 
-Keep the write to the durable directory even when you choose memory fidelity. A crashed actor returns to its last durable snapshot, and a revert can drop the newest memory. The durable directory is part of that snapshot, so the file goes back with it. A turn is safe only after the next synchronous suspend, or in a store outside the actor.
+Conserva la escritura al directorio durable incluso cuando elijas fidelidad de memoria. Un actor crashed regresa a su último snapshot durable, y un revert puede soltar la memoria más nueva. El directorio durable es parte de ese snapshot, así que el archivo regresa con él. Un turno es seguro solo después del siguiente suspend síncrono, o en un store fuera del actor.
 
-Choose memory fidelity when a user waits for the first answer after a pause, and your agent holds little memory. Choose volumes fidelity when the agent holds much memory or when you want a clean process after each suspend. For a clean process on every turn, the harness must suspend the actor between turns. Then make the image start fast.
+Elige fidelidad de memoria cuando un usuario espera la primera respuesta después de una pausa, y tu agente sostiene poca memoria. Elige fidelidad de volumes cuando el agente sostiene mucha memoria o cuando quieres un proceso limpio después de cada suspend. Para un proceso limpio en cada turno, el harness debe suspender al actor entre turnos. Luego haz que la imagen inicie rápido.
 
 ```takeaways
-- Write each turn to a durable directory, and load it when the process starts.
-- Give the agent a placeholder key, and let the egress policy insert the real one.
-- Measure a resume with your own image under both fidelities before you choose one.
-- Treat process memory and files under /tmp as lost when you use volumes fidelity.
+- Escribe cada turno en un directorio durable, y cárgalo cuando el proceso inicia.
+- Dale al agente una clave placeholder, y deja que la política de egress inserte la real.
+- Mide un resume con tu propia imagen bajo ambas fidelidades antes de elegir una.
+- Trata la memoria del proceso y los archivos bajo /tmp como perdidos cuando uses fidelidad de volumes.
 ```
 
 Sources: capture/lab/N-demos/stateful-agent/session-memory.tsv, capture/lab/N-demos/stateful-agent/session-volumes.tsv, capture/lab/N-demos/stateful-agent/egress-policy-memory-live.yaml, capture/lab/N-demos/stateful-agent/lifecycle-memory.log, capture/lab/N-demos/stateful-agent/lifecycle-volumes.log, capture/lab/N-demos/stateful-agent/mock-llm.log, capture/lab/summary/demos-x86.json, capture/demos/stateful-agent/agent.py, capture/demos/stateful-agent/template.yaml

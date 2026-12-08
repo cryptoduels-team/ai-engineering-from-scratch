@@ -1,7 +1,7 @@
-title: the GET request after a deny rule replaced the allow
+title: el request GET después de que una regla deny reemplazó a la allow
 source: manuals/docker-sandboxes-101/capture/out/09-blocked-by-rule.txt
 lang: console
-note: Compare the body with the approval body of the first listing.
+note: Compara el body con el body de aprobación del primer listado.
 ---
 $ sbx exec m101-policy sh -c 'curl -sS --max-time 10 https://example.com; echo; echo exit=$?'
 Blocked by local rule for example.com:443

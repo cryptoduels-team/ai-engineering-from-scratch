@@ -1,55 +1,55 @@
-A model can miss the truth in two ways. It can be too simple and miss on every training set: that is bias. It can be too flexible and change a lot from one training set to the next: that is variance. In this lab you fit polynomials of degree 1 to 12 to many resampled training sets and measure both parts of the error.
+Un modelo puede escaparse de la verdad de dos maneras. Puede ser demasiado simple y fallar en todos los conjuntos de entrenamiento: eso es el sesgo. Puede ser demasiado flexible y cambiar mucho de un conjunto de entrenamiento al siguiente: eso es la varianza. En este laboratorio ajustas polinomios de grado 1 a 12 sobre muchos conjuntos de entrenamiento remuestreados y mides ambas partes del error.
 
-`support.py` gives the true function $f(x) = \sin(1.5x) + 0.5x$, the data generator, a least squares polynomial fit and the test points `X_TEST`, 100 points from $-2.5$ to $2.5$. `generate_data(n_samples, noise_std, seed)` draws $x$ uniform in $[-3, 3]$ and $y = f(x) + \epsilon$ with $\epsilon \sim N(0, \sigma^2)$.
+`support.py` da la función verdadera $f(x) = \sin(1.5x) + 0.5x$, el generador de datos, un ajuste polinómico por mínimos cuadrados y los puntos de test `X_TEST`, 100 puntos de $-2.5$ a $2.5$. `generate_data(n_samples, noise_std, seed)` saca $x$ uniforme en $[-3, 3]$ y $y = f(x) + \epsilon$ con $\epsilon \sim N(0, \sigma^2)$.
 
-## Task
+## Tarea
 
-Write five helper functions and `answers()`. Let `predictions` have one row for each training round $b = 1 \dots B$ and one column for each test point $t = 1 \dots T$. Let $\bar p_t$ be the mean of column $t$.
+Escribe cinco funciones auxiliares y `answers()`. Sea `predictions` con una fila por ronda de entrenamiento $b = 1 \dots B$ y una columna por punto de test $t = 1 \dots T$. Sea $\bar p_t$ la media de la columna $t$.
 
-1. `decompose(predictions, y_true)` returns the tuple `(bias_sq, variance)`.
+1. `decompose(predictions, y_true)` devuelve la tupla `(bias_sq, variance)`.
    - $\text{bias}^2 = \frac{1}{T} \sum_t (\bar p_t - f_t)^2$.
-   - $\text{variance} = \frac{1}{T} \sum_t \frac{1}{B} \sum_b (p_{bt} - \bar p_t)^2$. Divide by $B$, not by $B - 1$.
-2. `expected_test_error(predictions, y_true, noise_std)` returns $\frac{1}{BT} \sum_{b,t} (p_{bt} - f_t)^2 + \sigma^2$.
-3. `sweep_degrees(degrees, n_rounds, n_train, noise_std, seed=0)` returns a dict. Each key is a degree. Each value is a dict with the keys `"bias_sq"`, `"variance"` and `"test_error"`. For each degree and each round `b` from `0` to `n_rounds - 1`:
-   1. Draw a training set with `generate_data(n_train, noise_std, seed=seed + b)`. Every degree uses the same training sets.
-   2. Fit it with `fit_polynomial` and predict `X_TEST` with `predict_polynomial`.
-   3. Compare the predictions with `true_function(X_TEST)`.
-4. `best_degree(results)` returns the degree with the lowest `test_error`. If two degrees tie, return the lower degree.
-5. `crossover_degree(results)` returns the lowest degree whose `variance` is greater than or equal to its `bias_sq`. If no degree meets this rule, return `None`.
+   - $\text{variance} = \frac{1}{T} \sum_t \frac{1}{B} \sum_b (p_{bt} - \bar p_t)^2$. Divide por $B$, no por $B - 1$.
+2. `expected_test_error(predictions, y_true, noise_std)` devuelve $\frac{1}{BT} \sum_{b,t} (p_{bt} - f_t)^2 + \sigma^2$.
+3. `sweep_degrees(degrees, n_rounds, n_train, noise_std, seed=0)` devuelve un dict. Cada clave es un grado. Cada valor es un dict con las claves `"bias_sq"`, `"variance"` y `"test_error"`. Para cada grado y cada ronda `b` de `0` a `n_rounds - 1`:
+      1. Saca un conjunto de entrenamiento con `generate_data(n_train, noise_std, seed=seed + b)`. Todos los grados usan los mismos conjuntos de entrenamiento.
+      2. Ajústalo con `fit_polynomial` y predice `X_TEST` con `predict_polynomial`.
+      3. Compara las predicciones con `true_function(X_TEST)`.
+4. `best_degree(results)` devuelve el grado con el menor `test_error`. Si dos grados empatan, devuelve el grado menor.
+5. `crossover_degree(results)` devuelve el grado menor cuya `variance` es mayor o igual que su `bias_sq`. Si ningún grado cumple la regla, devuelve `None`.
 
-Then do the experiment in `answers()`.
+Haz después el experimento en `answers()`.
 
-1. Change the degree over `DEGREES`, from 1 to 12. Use `N_ROUNDS`, `N_TRAIN`, `NOISE_STD` and `seed=0`.
-2. Measure the bias squared, the variance and the test error at each degree.
-3. Report `best_degree` and its test error as `best_test_error`.
-4. Report `crossover_degree`.
-5. Report the bias squared at degree 1 as `bias_sq_degree_1` and the variance at degree 12 as `variance_degree_12`.
+1. Barre el grado sobre `DEGREES`, de 1 a 12. Usa `N_ROUNDS`, `N_TRAIN`, `NOISE_STD` y `seed=0`.
+2. Mide el sesgo al cuadrado, la varianza y el error de test en cada grado.
+3. Informa `best_degree` y su error de test como `best_test_error`.
+4. Informa `crossover_degree`.
+5. Informa el sesgo al cuadrado en el grado 1 como `bias_sq_degree_1` y la varianza en el grado 12 como `variance_degree_12`.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `predictions` | float array | `(B, T)` | one row of test predictions for each training round |
-| `y_true` | float array | `(T,)` | the true function at the test points, without noise |
-| `noise_std` | float | scalar | the noise standard deviation $\sigma$ |
-| `degrees` | list of ints | `(k,)` | the polynomial degrees to fit |
-| `n_rounds` | int | scalar | the number of training sets $B$ |
-| `n_train` | int | scalar | the number of points in each training set |
-| `results` | dict | `k` keys | the output of `sweep_degrees` |
+| `predictions` | array float | `(B, T)` | una fila de predicciones de test por ronda de entrenamiento |
+| `y_true` | array float | `(T,)` | la función verdadera en los puntos de test, sin ruido |
+| `noise_std` | float | escalar | la desviación estándar del ruido $\sigma$ |
+| `degrees` | lista de ints | `(k,)` | los grados polinómicos a ajustar |
+| `n_rounds` | int | escalar | el número de conjuntos de entrenamiento $B$ |
+| `n_train` | int | escalar | el número de puntos en cada conjunto de entrenamiento |
+| `results` | dict | `k` keys | la salida de `sweep_degrees` |
 
-- `decompose` returns a tuple of two floats.
-- `expected_test_error` returns a float.
-- `best_degree` and `crossover_degree` return an int from the keys of `results`. `crossover_degree` can return `None`.
-- `answers()` returns a dict with the five keys above. Each value is a Python `float`.
+- `decompose` devuelve una tupla de dos floats.
+- `expected_test_error` devuelve un float.
+- `best_degree` y `crossover_degree` devuelven un int de las claves de `results`. `crossover_degree` puede devolver `None`.
+- `answers()` devuelve un dict con las cinco claves anteriores. Cada valor es un `float` de Python.
 
-## Constraints
+## Restricciones
 
 - `1 <= B <= 200` and `1 <= T <= 200`.
-- Do not change the input arrays.
-- Do not round the answers. The checks accept a relative difference of `1e-6` from the reference run.
-- Use numpy and the standard library only.
+- No cambies los arrays de entrada.
+- No redondees las respuestas. Las comprobaciones aceptan una diferencia relativa de `1e-6` respecto de la ejecución de referencia.
+- Usa solo numpy y la biblioteca estándar.
 
-## Examples
+## Ejemplos
 
 ```python
 P = np.array([[1.0, 2.0, 3.0], [3.0, 2.0, 1.0]])
@@ -69,7 +69,7 @@ expected_test_error(P, Y, 0.5)
 1.0
 ```
 
-The error is the sum $0.0833 + 0.6667 + 0.25$.
+El error es la suma $0.0833 + 0.6667 + 0.25$.
 
 ```python
 result = sweep_degrees([1, 3], n_rounds=5, n_train=20)

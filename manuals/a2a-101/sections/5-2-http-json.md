@@ -1,22 +1,22 @@
 # HTTP+JSON
 
-> HTTP+JSON names each operation with a verb and a path from the proto's `google.api.http` annotations, and sends the request and response messages as plain JSON bodies.
+> HTTP+JSON nombra cada operación con un verbo y una ruta de las anotaciones `google.api.http` del proto, y envía los mensajes de petición y respuesta como cuerpos JSON simples.
 
-The planner repeats its first test run over the second interface of `test-runner`, `http://localhost:41241/a2a/rest` with the binding `HTTP+JSON`. The same agent and task store answer, in `16-rest-binding.http`, and only the envelope differs from `03-blocking-task.http`.
+El planner repite su primera ejecución de pruebas sobre la segunda interface de `test-runner`, `http://localhost:41241/a2a/rest` con el binding `HTTP+JSON`. Responden el mismo agente y el mismo almacén de tareas, en `16-rest-binding.http`, y solo el envelope difiere de `03-blocking-task.http`.
 
-When you finish this section, you can map any operation to its route, set its content type, and send a `tenant` when the card asks.
+Al terminar esta sección puedes mapear cualquier operación a su ruta, fijar su content type, y enviar un `tenant` cuando la card lo pida.
 
-## Routes from the proto
+## Rutas desde el proto
 
-Every rpc of `A2AService` carries an `option (google.api.http)` with a verb and a path template {{proto A2AService}}, and §11.3 lists the same routes {{spec §11.3}}. An operation with a request body is a `POST` with `body: "*"`: `/message:send`, `/message:stream`, `/tasks/{id}:cancel`, and `/tasks/{task_id}/pushNotificationConfigs`. Reads are `GET`, and the configuration delete is `DELETE`. [Operations by binding](#s-ref-operations-by-binding) gives all eleven routes with their messages.
+Cada rpc de `A2AService` lleva un `option (google.api.http)` con un verbo y una plantilla de ruta {{proto A2AService}}, y §11.3 lista las mismas rutas {{spec §11.3}}. Una operación con cuerpo de petición es un `POST` con `body: "*"`: `/message:send`, `/message:stream`, `/tasks/{id}:cancel`, y `/tasks/{task_id}/pushNotificationConfigs`. Las lecturas son `GET`, y el borrado de configuración es `DELETE`. [Operaciones por binding](#s-ref-operations-by-binding) da las once rutas con sus mensajes.
 
-For subscribe the proto says `get: "/tasks/{id=*}:subscribe"` {{proto A2AService}}, and §5.3 and §11.3.2 say `POST /tasks/{id}:subscribe` {{spec §5.3}} {{spec §11.3.2}} ([conflict D1](#s-ref-sources)). The reference SDK's server accepts both verbs, and its client sends `POST` {{sdk src/a2a/server/routes/rest_routes.py}} {{sdk src/a2a/client/transports/rest.py}}. The Java and .NET servers accept only `POST` {{sdk-java reference/rest/src/main/java/org/a2aproject/sdk/server/rest/quarkus/A2AServerRoutes.java at v1.4.0.Final}} {{sdk-dotnet src/A2A.AspNetCore/A2AEndpointRouteBuilderExtensions.cs at v1.0.0-preview2}}. So accept both on a server, and send `POST` from a client.
+Para subscribe el proto dice `get: "/tasks/{id=*}:subscribe"` {{proto A2AService}}, y §5.3 y §11.3.2 dicen `POST /tasks/{id}:subscribe` {{spec §5.3}} {{spec §11.3.2}} ([conflicto D1](#s-ref-sources)). El servidor del SDK de referencia acepta ambos verbos, y su cliente envía `POST` {{sdk src/a2a/server/routes/rest_routes.py}} {{sdk src/a2a/client/transports/rest.py}}. Los servidores Java y .NET aceptan solo `POST` {{sdk-java reference/rest/src/main/java/org/a2aproject/sdk/server/rest/quarkus/A2AServerRoutes.java at v1.4.0.Final}} {{sdk-dotnet src/A2A.AspNetCore/A2AEndpointRouteBuilderExtensions.cs at v1.0.0-preview2}}. Así que acepta ambos en un servidor, y envía `POST` desde un cliente.
 
 ```listing
-title: SendMessage over HTTP+JSON, with no envelope
+title: SendMessage sobre HTTP+JSON, sin envelope
 source: capture/out/16-rest-binding.http
 lang: http
-note: Host and the rest of both bodies are cut. Over JSON-RPC the same reply sits under result, in 03-blocking-task.http.
+note: Host y el resto de ambos cuerpos están recortados. Sobre JSON-RPC la misma respuesta queda bajo result, en 03-blocking-task.http.
 ---
 POST /a2a/rest/message:send HTTP/1.1
 A2A-Version: 1.0
@@ -37,41 +37,41 @@ Content-Type: application/a2a+json
 …
 ```
 
-## Query parameters and content types
+## Parámetros de query y content types
 
-`GET` and `DELETE` carry no body, so their request fields travel as path parameters or query parameters {{spec §11.5}}, in camelCase. `GetTask` puts the task `id` in the path and `historyLength` in the query. `ListTasks` takes `contextId`, `status`, `pageSize`, `pageToken`, `historyLength`, `statusTimestampAfter`, and `includeArtifacts` {{proto ListTasksRequest}} {{spec §11.5}}. A nested object cannot go in a query string, so that request must be a `POST` {{spec §11.5}}. [Figure](#fig-two-json-bindings) sets both operations beside their JSON-RPC form.
+`GET` y `DELETE` no llevan cuerpo, así que sus campos de petición viajan como parámetros de ruta o de query {{spec §11.5}}, en camelCase. `GetTask` pone el `id` de la tarea en la ruta y `historyLength` en la query. `ListTasks` toma `contextId`, `status`, `pageSize`, `pageToken`, `historyLength`, `statusTimestampAfter`, e `includeArtifacts` {{proto ListTasksRequest}} {{spec §11.5}}. Un objeto anidado no puede ir en una query string, así que esa petición debe ser un `POST` {{spec §11.5}}. [La figura](#fig-two-json-bindings) pone ambas operaciones junto a su forma JSON-RPC.
 
 ```figure
 id: fig-two-json-bindings
 kind: comparison
-title: SendMessage and GetTask in two JSON bindings
-claim: JSON-RPC posts every operation to one URL and names it in the body, HTTP+JSON names it with a verb and a path, and gRPC calls an rpc.
-caption: Each row is one operation, headed by its rpc line from a2a.proto. Bold marks where each binding names the operation, and italic type names stand for the message that fills that place. Left, the blocking-task and polling captures. Right, the HTTP+JSON capture. Ids shortened to 8 characters.
+title: SendMessage y GetTask en dos bindings JSON
+claim: JSON-RPC hace POST de cada operación a una URL y la nombra en el cuerpo, HTTP+JSON la nombra con un verbo y una ruta, y gRPC llama un rpc.
+caption: Cada fila es una operación, encabezada por su línea rpc de a2a.proto. Las negritas marcan dónde nombra cada binding la operación, y la tipografía en cursiva nombra el mensaje que llena ese lugar. A la izquierda, las capturas blocking-task y polling. A la derecha, la captura HTTP+JSON. Ids acortados a 8 caracteres.
 ```
 
-Requests and responses should use `application/a2a+json` {{spec §11.1}}, and the kit sends it on every body. The reference SDK sends its errors as `application/json` {{sdk src/a2a/utils/error_handlers.py}}, and the Java and Go servers send every body that way {{sdk-java transport/rest/src/main/java/org/a2aproject/sdk/transport/rest/handler/RestHandler.java at v1.4.0.Final}} {{sdk-go a2asrv/rest.go at v2.6.0}}. So send `application/a2a+json`, and accept both types when you read.
+Las peticiones y respuestas deberían usar `application/a2a+json` {{spec §11.1}}, y el kit lo envía en cada cuerpo. El SDK de referencia envía sus errores como `application/json` {{sdk src/a2a/utils/error_handlers.py}}, y los servidores Java y Go envían cada cuerpo así {{sdk-java transport/rest/src/main/java/org/a2aproject/sdk/transport/rest/handler/RestHandler.java at v1.4.0.Final}} {{sdk-go a2asrv/rest.go at v2.6.0}}. Así que envía `application/a2a+json`, y acepta ambos tipos cuando leas.
 
-## Streams and errors
+## Streams y errores
 
-A stream is the same `text/event-stream` response as in JSON-RPC {{spec §11.7}}. Each `data:` line holds the `StreamResponse` alone, with no envelope. No capture records a stream in this binding, so [streaming and subscribing](#s-streaming-and-subscribe-to-task) shows the JSON-RPC frames.
+Un stream es la misma respuesta `text/event-stream` que en JSON-RPC {{spec §11.7}}. Cada línea `data:` guarda el `StreamResponse` solo, sin envelope. Ninguna captura registra un stream en este binding, así que [streaming y suscripción](#s-streaming-and-subscribe-to-task) muestra los frames de JSON-RPC.
 
-An error uses the HTTP status code and the JSON form of `google.rpc.Status` in an `error` object {{spec §11.6}}. Exchanges 3 and 4 of the record show two, and [Errors](#s-errors) reads that body.
+Un error usa el código de status HTTP y la forma JSON de `google.rpc.Status` en un objeto `error` {{spec §11.6}}. Los intercambios 3 y 4 del registro muestran dos, y [Errores](#s-errors) lee ese cuerpo.
 
-## The tenant field
+## El campo tenant
 
-**Tenant:** an optional opaque string on an interface that routes requests to one agent {{proto AgentInterface}}, or to one tenant when several agents share one endpoint. The same `tenant` field sits on all ten request messages, from `SendMessageRequest` to `GetExtendedAgentCardRequest` {{proto SendMessageRequest}} {{proto GetExtendedAgentCardRequest}}. A client copies the card's value into every request, and must leave the field out when the entry sets no `tenant` {{spec §8.3.2}}. The protocol gives the value no format, and no kit card sets one.
+**Tenant:** una cadena opaca opcional en una interface que rutea las peticiones a un agente {{proto AgentInterface}}, o a un tenant cuando varios agentes comparten un endpoint. El mismo campo `tenant` está en los diez mensajes de petición, desde `SendMessageRequest` hasta `GetExtendedAgentCardRequest` {{proto SendMessageRequest}} {{proto GetExtendedAgentCardRequest}}. Un cliente copia el valor de la card en cada petición, y debe dejar el campo fuera cuando la entrada no fija `tenant` {{spec §8.3.2}}. El protocolo no le da formato al valor, y ninguna card del kit fija uno.
 
-Here the value can also travel in the path. Every rpc has a second `google.api.http` form with a `/{tenant}` prefix, such as `post: "/{tenant}/message:send"` {{proto A2AService}}. Only the proto lists these routes, and §5.3, §11.3, and §11.5 show the plain ones {{spec §11.3}}. In JSON-RPC the value is `params.tenant`, and in gRPC it is the message field. The migration guide describes this as tenant scoping built into gRPC requests {{docs whats-new-v1}}, which understates it.
+Aquí el valor también puede viajar en la ruta. Cada rpc tiene una segunda forma `google.api.http` con un prefijo `/{tenant}`, como `post: "/{tenant}/message:send"` {{proto A2AService}}. Solo el proto lista estas rutas, y §5.3, §11.3, y §11.5 muestran las simples {{spec §11.3}}. En JSON-RPC el valor es `params.tenant`, y en gRPC es el campo del mensaje. La guía de migración describe esto como tenant scoping integrado en las peticiones gRPC {{docs whats-new-v1}}, lo cual lo subestima.
 
-The project's guide names three routing keys for several agents on one host: a URL prefix, the credential, and the `tenant` field {{docs multi-tenancy}}. A deployment can use more than one of them {{docs multi-tenancy}}.
+La guía del proyecto nombra tres claves de ruteo para varios agentes en un host: un prefijo de URL, la credencial, y el campo `tenant` {{docs multi-tenancy}}. Un despliegue puede usar más de una de ellas {{docs multi-tenancy}}.
 
-The reference SDK's client wraps the transport in a `TenantTransportDecorator` when the chosen interface sets a tenant {{sdk src/a2a/client/client_factory.py}} {{sdk src/a2a/client/transports/tenant_decorator.py}}. Its HTTP+JSON transport puts the value in the path prefix {{sdk src/a2a/client/transports/rest.py}}. Its server mounts every route again under `/{tenant}`, copies the value into the call context, and never compares it with the card {{sdk src/a2a/server/routes/rest_routes.py}} {{sdk src/a2a/server/routes/rest_dispatcher.py}}. The agent reads `RequestContext.tenant` and decides what it means {{sdk src/a2a/server/agent_execution/context.py}}.
+El cliente del SDK de referencia envuelve el transporte en un `TenantTransportDecorator` cuando la interface escogida fija un tenant {{sdk src/a2a/client/client_factory.py}} {{sdk src/a2a/client/transports/tenant_decorator.py}}. Su transporte HTTP+JSON pone el valor en el prefijo de la ruta {{sdk src/a2a/client/transports/rest.py}}. Su servidor monta cada ruta de nuevo bajo `/{tenant}`, copia el valor al contexto de la llamada, y nunca lo compara con la card {{sdk src/a2a/server/routes/rest_routes.py}} {{sdk src/a2a/server/routes/rest_dispatcher.py}}. El agente lee `RequestContext.tenant` y decide qué significa {{sdk src/a2a/server/agent_execution/context.py}}.
 
 ```takeaways
-- Build each route from the proto's `google.api.http` annotation, and accept `GET` and `POST` on `:subscribe`.
-- Send `application/a2a+json`, and accept `application/json` as well when you read.
-- Put the fields of a `GET` or `DELETE` in the path or the query string, in camelCase.
-- Copy the interface's `tenant` into every request, and omit it when the card sets none.
+- Construye cada ruta desde la anotación `google.api.http` del proto, y acepta `GET` y `POST` en `:subscribe`.
+- Envía `application/a2a+json`, y acepta `application/json` también cuando leas.
+- Pon los campos de un `GET` o `DELETE` en la ruta o la query string, en camelCase.
+- Copia el `tenant` de la interface en cada petición, y omítelo cuando la card no fije uno.
 ```
 
 Sources: spec §5.3, §8.3.2, §11.1, §11.3, §11.3.2, §11.5, §11.6, §11.7 (research/sources/specification.md); proto A2AService, AgentInterface, SendMessageRequest, GetTaskRequest, ListTasksRequest, GetExtendedAgentCardRequest (research/sources/a2a.proto); docs multi-tenancy, whats-new-v1 (research/sources/docs.md); sdk src/a2a/server/routes/rest_routes.py, src/a2a/server/routes/rest_dispatcher.py, src/a2a/server/agent_execution/context.py, src/a2a/client/client_factory.py, src/a2a/client/transports/tenant_decorator.py, src/a2a/client/transports/rest.py, src/a2a/utils/error_handlers.py (a2a-python 1.2.2); sdk-java reference/rest/src/main/java/org/a2aproject/sdk/server/rest/quarkus/A2AServerRoutes.java, transport/rest/src/main/java/org/a2aproject/sdk/transport/rest/handler/RestHandler.java at v1.4.0.Final; sdk-dotnet src/A2A.AspNetCore/A2AEndpointRouteBuilderExtensions.cs at v1.0.0-preview2; sdk-go a2asrv/rest.go at v2.6.0; capture/out/16-rest-binding.http, 03-blocking-task.http, 04-polling.http; capture/a2a_ref.py

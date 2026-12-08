@@ -30,56 +30,56 @@ source:
   - manuals/reverse-engineering-101/sections/r-3-errors.md
 ---
 
-## Situation
+## Situación
 
-A team keeps Evidence bundles of a shipped binary in version control. A nightly job analyses the current build with rea, exports a bundle, runs `rea compare` against the bundle of the night before, and posts "no change" to the team channel when the command exits 0. It has posted "no change" every night for three weeks. Then a release went out with a different optimization level, and the job still posted "no change". A reviewer opened the two bundles by hand and found that not one record was shared between them.
+Un equipo guarda Evidence bundles de un binary shipped en version control. Un job nocturno analiza el build actual con rea, exporta un bundle, corre `rea compare` contra el bundle de la noche anterior, y publica "no change" en el canal del equipo cuando el comando sale con 0. Ha publicado "no change" cada noche durante tres semanas. Luego un release salió con un nivel de optimización diferente, y el job aún publicó "no change". Un reviewer abrió los dos bundles a mano y encontró que no un solo record era compartido entre ellos.
 
-Two more things went wrong in the same week. The job also keeps a digest of each bundle file to detect edits, and a colleague's export of the same records produced a different digest. And after the upgrade from the 6.5.0 release, an archived bundle that nobody had touched was refused at import. You are asked to say what the job measured for three weeks and to redesign it.
+Dos cosas más salieron mal en la misma semana. El job también guarda un digest de cada archivo de bundle para detectar ediciones, y la exportación de un compañero de los mismos records produjo un digest diferente. Y después del upgrade desde el release 6.5.0, un bundle archivado que nadie había tocado fue rechazado en la importación. Te piden que digas qué midió el job durante tres semanas y que lo rediseñes.
 
-## Evidence
+## Evidencia
 
-- [the import and compare commands with their exit codes](evidence/the-three-commands.txt)
-- [the head of the compare result](evidence/compare-status-and-summary.txt)
-- [the first of the ten changes](evidence/one-unresolved-record.txt)
-- [the limitation at the end of the result](evidence/the-closing-limitation.txt)
-- [the MCP export and the CLI export of the same records](evidence/two-exports-one-content.txt)
-- [the import counts of the bundle that this release wrote](evidence/import-of-the-current-bundle.txt)
-- [the import of the bundle that the old release wrote](evidence/old-bundle-refused.txt)
+- [los comandos de importación y comparación con sus exit codes](evidence/the-three-commands.txt)
+- [la cabecera del resultado de compare](evidence/compare-status-and-summary.txt)
+- [el primero de los diez cambios](evidence/one-unresolved-record.txt)
+- [la limitación al final del resultado](evidence/the-closing-limitation.txt)
+- [la exportación MCP y la exportación CLI de los mismos records](evidence/two-exports-one-content.txt)
+- [los conteos de importación del bundle que escribió este release](evidence/import-of-the-current-bundle.txt)
+- [la importación del bundle que escribió el release viejo](evidence/old-bundle-refused.txt)
 
-## Questions
+## Preguntas
 
-1. The compare command exited 0 on two bundles with no record in common. What did the job read, and what should it have read?
-2. Every change is classified `unknown` with the kind `unresolved_branch`, and `records_removed` is 0. Why does rea not call a record that is on one side only a removal?
-3. Two exports of the same eight records have different digests and byte counts. Which digest belongs in the archive, and how do you check that two files hold the same evidence?
-4. The old bundle was refused with `retryable: false`. Which record failed, why that one, and what does the team do with evidence it saved under the old release?
-5. Write the aggregation rule for the nightly job, and say which tool answers the question it was trying to ask.
+1. El comando de comparación salió con 0 sobre dos bundles sin ningún record en común. ¿Qué leyó el job, y qué debería haber leído?
+2. Cada cambio está clasificado `unknown` con el kind `unresolved_branch`, y `records_removed` es 0. ¿Por qué rea no llama removal a un record que está solo de un lado?
+3. Dos exportaciones de los mismos ocho records tienen digests y conteos de bytes diferentes. ¿Qué digest corresponde guardar en el archivo, y cómo chequeas que dos archivos contienen la misma evidencia?
+4. El bundle viejo fue rechazado con `retryable: false`. ¿Qué record falló, por qué ese, y qué hace el equipo con la evidencia que guardó bajo el release viejo?
+5. Escribe la regla de agregación para el job nocturno, y di qué herramienta responde la pregunta que intentaba hacer.
 
-## Walkthrough
+## Recorrido
 
-1. **Read the exit codes against the results.** The command record shows `rea compare` with exit 0. The import of the current bundle also exits 0. Only the import of the old bundle exits 1. A zero exit from `rea compare` means that the comparison ran, not that it found two equal sets. The job treated the process status as the verdict and never parsed the output.
-2. **Read the status and the summary.** The result says `status: "unknown"`. Every `records_` counter is 0, and `unresolved` is 10. So the two bundles share no record, nothing was classified as unchanged, and nothing was classified as changed either. The job's "no change" message described a comparison that compared nothing.
-3. **Read one change.** The first change has a right-side id and an empty left side. Its classification is `unknown` and its conclusion kind is `unresolved_branch`. The limitation on the change says that a bundle has no inventory completeness marker, so one-sided membership may reflect incomplete capture. rea cannot tell a record that was removed from a record that was never captured on that side, because the bundle format does not say whether a capture was complete.
-4. **Read the closing limitation.** The same sentence closes the whole result: one-sided membership remains unknown. The two bundles were made from two builds. No `evidence_id` can match across them, because the id is a hash of the record's semantic content and the content describes a different file. `rea compare` answers "what changed in this evidence set" for two bundles of one build. For two builds the question goes to `compare_functions`, one function at a time.
-5. **Read the two exports.** The MCP export and the CLI export hold the same JSON content and different bytes: 178398 against 178397 bytes. The one byte is the newline that the capture kit added to its copy. The canonical digest is the one from `rea evidence-export`, and the compare result names that digest as its left bundle digest. A job that compares file digests must canonicalize both files first, or compare the JSON content.
-6. **Read the two imports.** The import of the current bundle reports 8 imported of 8. The import of the old bundle stops with `evidence_integrity_mismatch` at `records.3.evidence_id` and `retryable: false`. The bytes are the bytes that the old release wrote. The hash rule changed: the current release includes a `null` `relationship_coverage` in the identity of a record, and the old release left it out. Records 0 to 2 are dossiers with a coverage object, so their ids still verify. Record 3 is the first record without coverage, so it is the first id that fails.
+1. **Lee los exit codes contra los resultados.** El registro del comando muestra `rea compare` con exit 0. La importación del bundle actual también sale con 0. Solo la importación del bundle viejo sale con 1. Un exit cero de `rea compare` significa que la comparación corrió, no que encontró dos sets iguales. El job trató el status del proceso como el veredicto y nunca parseó la salida.
+2. **Lee el status y el summary.** El resultado dice `status: "unknown"`. Cada contador `records_` es 0, y `unresolved` es 10. Así que los dos bundles no comparten ningún record, nada fue clasificado como unchanged, y nada fue clasificado como changed tampoco. El mensaje "no change" del job describía una comparación que no comparó nada.
+3. **Lee un cambio.** El primer cambio tiene un id del lado derecho y un lado izquierdo vacío. Su clasificación es `unknown` y su kind de conclusión es `unresolved_branch`. La limitación sobre el cambio dice que un bundle no tiene marcador de completitud de inventario, así que la membresía de un solo lado puede reflejar un capture incompleto. rea no puede distinguir un record que fue removido de un record que nunca fue capturado en ese lado, porque el formato del bundle no dice si un capture fue completo.
+4. **Lee la limitación de cierre.** La misma sentencia cierra todo el resultado: la membresía de un solo lado permanece unknown. Los dos bundles fueron hechos desde dos builds. Ningún `evidence_id` puede matchear a través de ellos, porque el id es un hash del contenido semántico del record y el contenido describe un archivo diferente. `rea compare` responde "qué cambió en este set de evidencia" para dos bundles de un build. Para dos builds la pregunta va a `compare_functions`, una función a la vez.
+5. **Lee las dos exportaciones.** La exportación MCP y la exportación CLI contienen el mismo contenido JSON y bytes diferentes: 178398 contra 178397 bytes. El byte único es el newline que el capture kit añadió a su copia. El digest canónico es el de `rea evidence-export`, y el resultado de compare nombra ese digest como su digest del bundle izquierdo. Un job que compara digests de archivo debe canonicalizar ambos archivos primero, o comparar el contenido JSON.
+6. **Lee las dos importaciones.** La importación del bundle actual reporta 8 importados de 8. La importación del bundle viejo se detiene con `evidence_integrity_mismatch` en `records.3.evidence_id` y `retryable: false`. Los bytes son los bytes que escribió el release viejo. La regla de hash cambió: el release actual incluye un `relationship_coverage` `null` en la identidad de un record, y el release viejo lo dejaba fuera. Los records 0 a 2 son dossiers con un objeto de coverage, así que sus ids aún verifican. El record 3 es el primer record sin coverage, así que es el primer id que falla.
 
-## Resolution
+## Resolución
 
-For three weeks the job measured whether `rea compare` could start. It never read the status. The redesign reads the JSON and applies one rule: a result with status `unknown`, or with `unresolved` above 0, is not a pass, and the message names the count. A `pass` requires status `unchanged` with every record classified. The job compares bundles of one build only. When the build changes, it opens both builds and calls `compare_functions` for each function of interest, and it reads the eight dimensions of each record, as the manual shows for `_percent_change` and `_total`.
+Durante tres semanas el job midió si `rea compare` podía arrancar. Nunca leyó el status. El rediseño lee el JSON y aplica una regla: un resultado con status `unknown`, o con `unresolved` arriba de 0, no es un pass, y el mensaje nombra el conteo. Un `pass` requiere status `unchanged` con cada record clasificado. El job compara bundles de un build solo. Cuando el build cambia, abre ambos builds y llama `compare_functions` para cada función de interés, y lee las ocho dimensiones de cada record, como el manual muestra para `_percent_change` y `_total`.
 
-The archive stores the canonical digest from `rea evidence-export` next to each bundle, and the rea version that wrote it. The team does not migrate saved evidence. For the old bundles it keeps the old release available to read them, and it regenerates the evidence it still needs with the current release. The first nightly run after the change posted a result with `unresolved: 10` and a red mark, which is what the two builds deserved.
+El archivo guarda el digest canónico de `rea evidence-export` junto a cada bundle, y la versión de rea que lo escribió. El equipo no migra evidencia guardada. Para los bundles viejos mantiene el release viejo disponible para leerlos, y regenera la evidencia que aún necesita con el release actual. La primera corrida nocturna después del cambio publicó un resultado con `unresolved: 10` y una marca roja, que es lo que los dos builds merecían.
 
-## Wrong turns
+## Desvíos
 
-- "Exit 0 means the comparison passed." The exit code says that the command completed. The verdict is in `status`, and here it was `unknown`.
-- "Ten unresolved records on the right and none on the left means ten records were added." A bundle carries no completeness marker, so rea cannot say whether the left side was captured completely. It says unknown, and so must you.
-- "Fix the old bundle by recomputing the ids and importing it." The refusal is not retryable, and rea does not migrate evidence. An id you compute yourself is no longer evidence that the tool wrote.
-- "Compare the file digests to detect a change." Two valid exports of the same records differed by one trailing newline. Compare canonical digests or JSON content.
+- "Exit 0 significa que la comparación pasó." El exit code dice que el comando completó. El veredicto está en `status`, y aquí era `unknown`.
+- "Diez records unresolved del derecho y ninguno del izquierdo significa que diez records fueron añadidos." Un bundle no lleva marcador de completitud, así que rea no puede decir si el lado izquierdo fue capturado completamente. Dice unknown, y tú también debes.
+- "Arregla el bundle viejo recomputando los ids e importándolo." El rechazo no es retryable, y rea no migra evidencia. Un id que computes tú mismo ya no es evidencia que la herramienta escribió.
+- "Compara los digests de archivo para detectar un cambio." Dos exportaciones válidas de los mismos records diferían en un newline final. Compara digests canónicos o contenido JSON.
 
-## Generalize
+## Generaliza
 
-A tool that can say "I do not know" needs a reader that can hear it. Any pipeline that turns a result into a pass or fail must read the field that carries the verdict and treat every value other than pass as not a pass, including unknown, unresolved and skipped. Record the version of the tool next to every artifact it wrote, because the identity rules of a format can change between releases, and compare canonical forms, never raw files.
+Una herramienta que puede decir "no sé" necesita un lector que pueda oírla. Cualquier pipeline que convierte un resultado en pass o fail debe leer el campo que lleva el veredicto y tratar todo valor distinto de pass como no-pass, incluido unknown, unresolved y skipped. Registra la versión de la herramienta junto a cada artifact que escribió, porque las reglas de identidad de un formato pueden cambiar entre releases, y compara formas canónicas, nunca archivos crudos.
 
-## Taught in
+## Enseñado en
 
-The [compare page of Reverse Engineering 101](../../../manuals/reverse-engineering-101/sections/5-5-compare-and-compare-functions.md#rea-compare-on-two-bundles) reads this result, the [bundles page](../../../manuals/reverse-engineering-101/sections/5-4-evidence-bundles-export-and-import.md#a-bundle-from-an-earlier-release) explains the two exports and the refused import, the [errors reference](../../../manuals/reverse-engineering-101/sections/r-3-errors.md#codes-that-are-not-errors) lists the results that refuse a conclusion and exit 0, and the [failure modes lesson](../../../phases/14-agent-engineering/26-failure-modes-agentic/) shows why a pipeline that tags only crashes misses most failures.
+La [página de compare de Reverse Engineering 101](../../../manuals/reverse-engineering-101/sections/5-5-compare-and-compare-functions.md#rea-compare-on-two-bundles) lee este resultado, la [página de bundles](../../../manuals/reverse-engineering-101/sections/5-4-evidence-bundles-export-and-import.md#a-bundle-from-an-earlier-release) explica las dos exportaciones y la importación rechazada, la [referencia de errores](../../../manuals/reverse-engineering-101/sections/r-3-errors.md#codes-that-are-not-errors) lista los resultados que rechazan una conclusión y salen con 0, y la [lección de failure modes](../../../phases/14-agent-engineering/26-failure-modes-agentic/) muestra por qué un pipeline que solo etiqueta crashes pierde la mayoría de los fallos.

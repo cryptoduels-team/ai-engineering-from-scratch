@@ -24,52 +24,52 @@ source:
   - manuals/vllm-101/sections/2-2-fix-out-of-memory-at-startup.md
 ---
 
-## Situation
+## Situación
 
-An on-call engineer deploys `Qwen/Qwen3-8B` with vLLM on the second L4 of a node. Another team runs its pods on that GPU and holds part of its memory. The server stops before it prints the KV cache size line, and the log ends with a `ValueError` that names a maximum of 40,960 tokens.
+Un engineer on-call despliega `Qwen/Qwen3-8B` con vLLM en la segunda L4 de un nodo. Otro equipo corre sus pods en esa GPU y sostiene parte de su memoria. El servidor se para antes de imprimir la línea del tamaño de cache KV, y el log termina con un `ValueError` que nombra un máximo de 40,960 tokens.
 
-A colleague has seen the error before and sets two flags: `--gpu-memory-utilization 0.83`, to stay under the memory that the other team uses, and `--max-model-len 2928`, which matches the pool of 2,928 tokens that they want for a test. The server fails again, with almost the same message. The engineer now wants to raise the memory fraction to 0.95 and try once more.
+Un compañero ha visto el error antes y setea dos flags: `--gpu-memory-utilization 0.83`, para quedarse bajo la memoria que usa el otro equipo, y `--max-model-len 2928`, que matchea el pool de 2,928 tokens que quieren para un test. El servidor falla de nuevo, con casi el mismo mensaje. El engineer ahora quiere subir la fracción de memoria a 0.95 e intentarlo una vez más.
 
-## Evidence
+## Evidencia
 
-- [the first start, with the default maximum model length](evidence/default-length-fails.txt)
-- [the second start, with the maximum length set to the pool size](evidence/tight-length-fails.txt)
-- [a start on the same shared GPU that reached the pool line](evidence/a-start-that-works.txt)
-- [the three startup failures and the flag for each](evidence/three-cases.txt)
+- [el primer arranque, con la longitud máxima de modelo default](evidence/default-length-fails.txt)
+- [el segundo arranque, con la longitud máxima seteada al tamaño del pool](evidence/tight-length-fails.txt)
+- [un arranque en la misma GPU compartida que alcanzó la línea del pool](evidence/a-start-that-works.txt)
+- [los tres fallos de arranque y la flag para cada uno](evidence/three-cases.txt)
 
-## Questions
+## Preguntas
 
-1. The error names 40,960 tokens. Where does that number come from, and why does one request at that length decide whether the server starts?
-2. The second attempt set the maximum length to the pool size and missed by 16 tokens. Explain the arithmetic that the error line shows.
-3. On a shared GPU, what does the memory fraction describe, and why is raising it the wrong first move?
-4. Which startup line proves that a fix worked, and what do you compare it with?
-5. Put the three flags in the order you would change them, and name the log text that points to each.
+1. El error nombra 40,960 tokens. ¿De dónde viene ese número, y por qué un request a esa longitud decide si el servidor arranca?
+2. El segundo intento seteo la longitud máxima al tamaño del pool y falló por 16 tokens. Explica la aritmética que muestra la línea del error.
+3. En una GPU compartida, ¿qué describe la fracción de memoria, y por qué subirla es el primer movimiento equivocado?
+4. ¿Qué línea de arranque prueba que un fix funcionó, y con qué la comparas?
+5. Pon las tres flags en el orden en que las cambiarías, y nombra el texto del log que apunta a cada una.
 
-## Walkthrough
+## Recorrido
 
-Read the first error from the end. vLLM must be able to serve at least one request at the model's maximum sequence length. For this model that length is 40,960 tokens, taken from the model config when nobody sets `--max-model-len`. One request of that length needs 5.62 GiB of KV cache, and after the weights and the startup profile only 1.01 GiB was free on this shared card. The message even computes the answer: the estimated maximum model length is 7,360 tokens. The server did not fail because the GPU is too small for the model. It failed because the default length is far longer than any request the service will send.
+Lee el primer error desde el final. vLLM debe poder servir al menos un request a la longitud de secuencia máxima del modelo. Para este modelo esa longitud es 40,960 tokens, tomada de la config del modelo cuando nadie setea `--max-model-len`. Un request de esa longitud necesita 5.62 GiB de cache KV, y después de los pesos y el perfil de arranque solo 1.01 GiB estaba libre en esta tarjeta compartida. El mensaje incluso computa la respuesta: la longitud máxima de modelo estimada es 7,360 tokens. El servidor no falló porque la GPU sea demasiado pequeña para el modelo. Falló porque la longitud default es mucho más larga que cualquier request que el servicio enviará.
 
-The second error is the same check with a different margin. The settings line shows `max_model_len` at 2,928, the fraction at 0.83 and a block override of 183 blocks of 16 tokens, which is 2,928 tokens. The check compares one request of the maximum length with the KV cache memory that the profile left, and that memory holds only 2,912 tokens. Both sides print as 0.4 GiB, so the check failed by a hair. A length equal to the pool that you want does not help when the profile leaves less memory than that pool.
+El segundo error es el mismo chequeo con un margen diferente. La línea de settings muestra `max_model_len` en 2,928, la fracción en 0.83 y un block override de 183 blocks de 16 tokens, que son 2,928 tokens. El chequeo compara un request de la longitud máxima con la memoria de cache KV que el perfil dejó, y esa memoria sostiene solo 2,912 tokens. Ambos lados se imprimen como 0.4 GiB, así que el chequeo falló por un pelo. Una longitud igual al pool que quieres no ayuda cuando el perfil deja menos memoria que ese pool.
 
-The third listing is what success looks like on the same card. A smaller model started with a fraction of 0.5, loaded 1.12 GiB of weights, and printed the two lines that matter: `Available KV cache memory: 9.02 GiB` and `GPU KV cache size: 84,480 tokens`, with the maximum concurrency for the default length at 2.06 times. Those two lines are the proof that a start reached the pool. The last listing maps the three errors to three flags. An error about the maximum sequence length points at `--max-model-len`. An error that the free memory is below the desired utilization points at `--gpu-memory-utilization`, or at the other process. A CUDA out of memory during the profile or the graph capture points at the batch limits or the graph capture size.
+El tercer listado es cómo luce el éxito en la misma tarjeta. Un modelo más pequeño arrancó con una fracción de 0.5, cargó 1.12 GiB de pesos, e imprimió las dos líneas que importan: `Available KV cache memory: 9.02 GiB` y `GPU KV cache size: 84,480 tokens`, con la concurrencia máxima para la longitud default en 2.06 veces. Esas dos líneas son la prueba de que un arranque alcanzó el pool. El último listado mapea los tres errores a tres flags. Un error sobre la longitud de secuencia máxima apunta a `--max-model-len`. Un error de que la memoria libre está abajo de la utilidad deseada apunta a `--gpu-memory-utilization`, o al otro proceso. Un CUDA out of memory durante el perfil o la captura de graphs apunta a los límites de batch o al tamaño de captura de graph.
 
-## Resolution
+## Resolución
 
-The fix was one flag, read from the error. We set `--max-model-len 2048`, which covers our 640-token requests, and the server started. Later we raised it to 2,304 tokens so that tests with 2,048-token prefixes fit. On a shared GPU the fraction and the maximum length work together, and the maximum length is the one to lower first, down to the longest request that the service really sends.
+El fix fue una flag, leída del error. Seteamos `--max-model-len 2048`, que cubre nuestros requests de 640 tokens, y el servidor arrancó. Luego lo subimos a 2,304 tokens para que los tests con prefijos de 2,048 tokens cayeran. En una GPU compartida la fracción y la longitud máxima trabajan juntas, y la longitud máxima es la que se baja primero, hasta el request más largo que el servicio realmente envía.
 
-Raising the fraction to 0.95 would have been wrong twice over. The fraction is a limit for one vLLM instance on the whole GPU memory, not a share of what is free when the server starts, so a higher fraction on a shared card claims memory that another tenant already holds. And the first error asked for 5.62 GiB for a length that no request needs. When two instances must share one GPU with a known pool each, set the cache in bytes with `--kv-cache-memory-bytes` instead. After every change, start the server with `tee` on the log and grep for `GPU KV cache size`, then compare the pool with the count from the memory page.
+Subir la fracción a 0.95 habría estado mal dos veces. La fracción es un límite para una instancia vLLM sobre toda la memoria de la GPU, no una porción de lo que está libre cuando el servidor arranca, así que una fracción más alta en una tarjeta compartida reclama memoria que otro tenant ya sostiene. Y el primer error pidió 5.62 GiB para una longitud que ningún request necesita. Cuando dos instancias deben compartir una GPU con un pool conocido cada una, setea la cache en bytes con `--kv-cache-memory-bytes` en vez de eso. Después de cada cambio, arranca el servidor con `tee` en el log y hace grep de `GPU KV cache size`, luego compara el pool con el conteo desde la página de memoria.
 
-## Wrong turns
+## Desvíos
 
-- "Raise the memory fraction until it starts." The fraction is a share of the whole GPU, not of the free memory. On a shared card a higher fraction claims memory that another process holds, and the start can fail later in the profile or the other team's job can fail instead.
-- "The GPU is too small for an 8B model." The weights loaded. The check that failed was for one request of 40,960 tokens, and the message said that 7,360 tokens would fit.
-- "Set the maximum length equal to the pool." The second start did that and missed by 16 tokens. The pool is counted in blocks of 16, and the length check needs a little margin.
-- "Use the blocks override in production to force the pool." The override does not check that the memory exists. It is a test flag, and on a shared card it fails at the first request that needs the memory.
+- "Sube la fracción de memoria hasta que arranque." La fracción es una porción de toda la GPU, no de la memoria libre. En una tarjeta compartida una fracción más alta reclama memoria que otro proceso sostiene, y el arranque puede fallar después en el perfil o el job del otro equipo puede fallar en vez de eso.
+- "La GPU es demasiado pequeña para un modelo 8B." Los pesos cargaron. El chequeo que falló era para un request de 40,960 tokens, y el mensaje dijo que 7,360 tokens cabrían.
+- "Setea la longitud máxima igual al pool." El segundo arranque hizo eso y falló por 16 tokens. El pool se cuenta en blocks de 16, y el chequeo de longitud necesita un poco de margen.
+- "Usa el blocks override en producción para forzar el pool." El override no chequea que la memoria exista. Es una flag de test, y en una tarjeta compartida falla en el primer request que necesita la memoria.
 
-## Generalize
+## Generaliza
 
-A startup check that fails on a limit is a question about your traffic, not about your hardware. Read the number in the error, ask which setting put it there and what the real requests need, and change that setting first. On any shared machine, a fraction of total memory is a promise that the other tenants did not make, so prefer limits that name the exact bytes you want.
+Un chequeo de arranque que falla en un límite es una pregunta sobre tu tráfico, no sobre tu hardware. Lee el número en el error, pregunta qué setting lo puso ahí y qué necesitan los requests reales, y cambia ese setting primero. En cualquier máquina compartida, una fracción de la memoria total es una promesa que los otros tenants no hicieron, así que prefiere límites que nombren los bytes exactos que quieres.
 
-## Taught in
+## Enseñado en
 
-The vLLM manual matches each startup error to one flag in [the startup out of memory page](../../../manuals/vllm-101/sections/2-2-fix-out-of-memory-at-startup.md), counts the pool in [the memory page](../../../manuals/vllm-101/sections/2-1-count-the-memory-before-you-pick-a-gpu.md) and reads the startup lines in [the health page](../../../manuals/vllm-101/sections/1-2-check-that-the-server-is-healthy.md), and the SGLang manual shows the same startup sizing in [its memory fraction page](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md).
+El manual de vLLM matchea cada error de arranque con una flag en [la página de out of memory en el arranque](../../../manuals/vllm-101/sections/2-2-fix-out-of-memory-at-startup.md), cuenta el pool en [la página de memoria](../../../manuals/vllm-101/sections/2-1-count-the-memory-before-you-pick-a-gpu.md) y lee las líneas de arranque en [la página de health](../../../manuals/vllm-101/sections/1-2-check-that-the-server-is-healthy.md), y el manual de SGLang muestra el mismo sizing de arranque en [su página de fracción de memoria](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md).

@@ -1,15 +1,15 @@
-## Why the score depends on the gap only
+## Por qué el score depende solo de la diferencia
 
-Each pair is a point in a plane. RoPE turns the query pair by $m\theta_i$ and the key pair by $n\theta_i$. The dot product of two points in a plane depends on their lengths and on the angle between them. The angle between the turned points changes by $(m - n)\theta_i$. So the score sees only the gap $m - n$. The model gets relative positions, but each token needs only its own absolute position.
+Cada par es un punto en un plano. RoPE gira el par de la query por $m\theta_i$ y el par de la key por $n\theta_i$. El producto punto de dos puntos en un plano depende de sus longitudes y del ángulo entre ellos. El ángulo entre los puntos girados cambia en $(m - n)\theta_i$. Así que el score solo ve la diferencia $m - n$. El modelo obtiene posiciones relativas, pero cada token solo necesita su propia posición absoluta.
 
-## Why the norm stays the same
+## Por qué la norma se mantiene igual
 
-A rotation matrix is orthogonal. It keeps the length of every pair. So RoPE does not change the size of the scores. It changes only their direction.
+Una matriz de rotación es ortogonal. Conserva la longitud de cada par. Así que RoPE no cambia el tamaño de los scores. Solo cambia su dirección.
 
-## The pairing convention
+## La convención de emparejamiento
 
-This lesson pairs adjacent coordinates `(2i, 2i+1)`. Some libraries pair coordinate `i` with `i + d/2`. Both conventions give the relative property. But the weights of a trained model expect one convention. If you load weights with the other convention, the model gives wrong outputs and no error appears.
+Esta lección empareja coordenadas adyacentes `(2i, 2i+1)`. Algunas librerías emparejan la coordenada `i` con `i + d/2`. Ambas convenciones dan la propiedad relativa. Pero los pesos de un modelo entrenado esperan una convención. Si cargas pesos con la otra convención, el modelo da salidas incorrectas y no aparece ningún error.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The full transformer lesson applies RoPE to the queries and keys of each head before the attention scores. Long context methods change the base or scale the positions, so that the slow pairs do not wrap past a full turn.
+La lección completa del transformer aplica RoPE a las queries y keys de cada cabeza antes de los scores de atención. Los métodos de contexto largo cambian la base o escalan las posiciones, para que los pares lentos no den la vuelta completa.

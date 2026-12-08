@@ -16,44 +16,44 @@ related: [sandboxes/hypervisor-is-the-boundary]
 updated: 2026-11-03
 ---
 
-You publish `18081:8080` with `sbx ports`. A client on the host that connects to `[::1]:18081` gets a refused connection, while `127.0.0.1:18081` answers 200. Explain the default, write the spec that fixes it, and name the two other `sbx` verbs whose rules differ from their `docker` counterparts.
+Publicas `18081:8080` con `sbx ports`. Un cliente en el host que se conecta a `[::1]:18081` recibe una conexión rechazada, mientras `127.0.0.1:18081` responde 200. Explica el default, escribe la spec que lo arregla, y nombra los otros dos verbos de `sbx` cuyas reglas difieren de sus contrapartes de `docker`.
 
-## Short answer
+## Respuesta corta
 
-Without a protocol in the spec, the publish command uses `tcp4`, so the host binding is `127.0.0.1` alone; that changed in v0.42.0, and the recorded `curl` to `::1` failed with exit 7. Publish `8080/tcp` to bind both loopbacks, each on an ephemeral host port, and unpublish without a protocol removes either form. The other two verbs are `sbx exec`, which runs as the `agent` user, starts a stopped sandbox and has no detached mode, and `sbx cp`, which needs one side written as `SANDBOX:PATH` and refuses a copy between two sandboxes.
+Sin un protocolo en la spec, el comando de publish usa `tcp4`, así que el binding del host es `127.0.0.1` solo; eso cambió en v0.42.0, y el `curl` grabado a `::1` falló con exit 7. Publica `8080/tcp` para bindear ambos loopbacks, cada uno en un puerto de host efímero, y unpublish sin protocolo quita cualquiera de las dos formas. Los otros dos verbos son `sbx exec`, que corre como el usuario `agent`, arranca un sandbox detenido y no tiene modo detached, y `sbx cp`, que necesita un lado escrito como `SANDBOX:PATH` y rechaza una copia entre dos sandboxes.
 
-## Full answer
+## Respuesta completa
 
-### The address family table
+### La tabla de familias de direcciones
 
-| `PROTOCOL` | Host binding when `HOST_IP` is omitted |
+| `PROTOCOL` | Binding del host cuando se omite `HOST_IP` |
 |---|---|
-| none | `127.0.0.1` as `tcp4`, or `tcp6` on `::1` when `HOST_IP` is an IPv6 address |
-| `tcp`, `udp` | `127.0.0.1` and `::1`, or `127.0.0.1` alone when the sandbox is IPv4-only |
+| ninguno | `127.0.0.1` como `tcp4`, o `tcp6` en `::1` cuando `HOST_IP` es una dirección IPv6 |
+| `tcp`, `udp` | `127.0.0.1` y `::1`, o `127.0.0.1` solo cuando el sandbox es solo IPv4 |
 | `tcp4`, `udp4` | `127.0.0.1` |
 | `tcp6`, `udp6` | `::1` |
 
-`sbx ports SANDBOX --json` lists every binding as `host_ip`, `host_port`, `sandbox_port` and `protocol`, and `sbx ls` prints them in its `PORTS` column. `-p` on `sbx run` applies at creation only and is ignored on re-attach, so later changes go through `sbx ports`. Publishing starts a stopped sandbox first. In the cloud a published port gets a public URL and UDP is refused.
+`sbx ports SANDBOX --json` lista cada binding como `host_ip`, `host_port`, `sandbox_port` y `protocol`, y `sbx ls` los imprime en su columna `PORTS`. `-p` en `sbx run` aplica solo en la creación y se ignora en re-attach, así que los cambios posteriores pasan por `sbx ports`. Publicar arranca primero un sandbox detenido. En el cloud un puerto publicado recibe una URL pública y UDP se rechaza.
 
-### exec and cp
+### exec y cp
 
-`sbx exec` runs the command as uid 1000 in the `sudo` and `docker` groups, in the workspace directory, and `-u root` is how the help installs packages. `-d` appears in the help only to say that detached exec is not supported, and with `--cloud` the flags `-d`, `--user` and `--privileged` are rejected rather than ignored. Inside, `SANDBOX_NAME` and `SANDBOX_ID` name the sandbox and `WORKSPACE_DIR` names the mount.
+`sbx exec` corre el comando como uid 1000 en los grupos `sudo` y `docker`, en el directorio de workspace, y `-u root` es como la ayuda instala paquetes. `-d` aparece en la ayuda solo para decir que el exec detached no está soportado, y con `--cloud` las banderas `-d`, `--user` y `--privileged` se rechazan en vez de ignorarse. Adentro, `SANDBOX_NAME` y `SANDBOX_ID` nombran el sandbox y `WORKSPACE_DIR` nombra el mount.
 
-`sbx cp SRC DST` takes one sandbox side as `SANDBOX:PATH` and one host side. The recorded copy from one sandbox to another exited 1 with `copying between sandboxes is not supported`, so such a copy goes through the host in two steps. A sandbox path is a container path, so a file under `/tmp` sits outside the workspace mount and disappears with the sandbox. Copy-out had a security history: release v0.38.0 fixed CVE-2026-17106, a flaw that let a copy-out escape its destination.
+`sbx cp SRC DST` toma un lado sandbox como `SANDBOX:PATH` y un lado host. La copia grabada de un sandbox a otro salió con 1 y `copying between sandboxes is not supported`, así que tal copia pasa por el host en dos pasos. Una ruta de sandbox es una ruta de contenedor, así que un archivo bajo `/tmp` queda fuera del mount de workspace y desaparece con el sandbox. Copy-out tenía historial de seguridad: la versión v0.38.0 corrigió CVE-2026-17106, una falla que dejaba escapar un copy-out de su destino.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** You re-attach with `-p 18081:8080` on a sandbox created without it, and nothing is published. Why? Expected: `-p` applies at creation only; use `sbx ports --publish` on the existing sandbox.
-- **Level 3:** `sbx cp a:/tmp/x b:/tmp/x` fails. How do you move the file? Expected: two copies through a host path, because sandbox-to-sandbox copy is not supported.
-- **Level 3:** Why does `--cloud` reject `--privileged` rather than ignore it? Expected: a silently ignored flag would let a script believe it ran privileged; refusal keeps the local and cloud behavior honest.
-- **Level 4:** You bound `8080/tcp` and later unpublish `8080` with no protocol. What remains? Expected: nothing; unpublish without a protocol removes the default form and the dual-stack form alike.
+- **Nivel 2:** Haces re-attach con `-p 18081:8080` en un sandbox creado sin él, y no se publica nada. ¿Por qué? Esperado: `-p` aplica solo en la creación; usa `sbx ports --publish` en el sandbox existente.
+- **Nivel 3:** `sbx cp a:/tmp/x b:/tmp/x` falla. ¿Cómo mueves el archivo? Esperado: dos copias a través de una ruta del host, porque la copia sandbox-a-sandbox no está soportada.
+- **Nivel 3:** ¿Por qué `--cloud` rechaza `--privileged` en vez de ignorarlo? Esperado: una bandera ignorada en silencio dejaría que un script crea que corrió con privilegios; el rechazo mantiene honesto el comportamiento local y cloud.
+- **Nivel 4:** Bindeaste `8080/tcp` y luego hiciste unpublish de `8080` sin protocolo. ¿Qué queda? Esperado: nada; unpublish sin protocolo quita tanto la forma default como la forma dual-stack.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "IPv6 is turned off inside the VM." The binding family is a host-side choice made by the protocol in the spec.
-- "Unpublish must repeat the protocol you published with." It removes the mapping in both cases without one.
-- "`sbx exec -d` runs the command in the background." Detached exec is not supported; the flag exists in the help to say so.
+- "IPv6 está apagado dentro de la VM." La familia del binding es una elección del lado del host hecha por el protocolo en la spec.
+- "Unpublish debe repetir el protocolo con el que publicaste." Quita el mapeo en ambos casos sin él.
+- "`sbx exec -d` corre el comando en background." El exec detached no está soportado; la bandera existe en la ayuda para decirlo.
 
-## Taught in
+## Enseñado en
 
-The [exec, cp and ports section](../../../manuals/docker-sandboxes-101/sections/2-2-sbx-exec-cp-and-ports.md) records the `tcp4` binding, the two `curl` results and the refused copy.
+La [sección de exec, cp y ports](../../../manuals/docker-sandboxes-101/sections/2-2-sbx-exec-cp-and-ports.md) registra el binding `tcp4`, los dos resultados de `curl` y la copia rechazada.

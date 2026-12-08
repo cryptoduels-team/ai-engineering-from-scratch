@@ -176,7 +176,7 @@ function disasm() {
   }
   chip.push(box(x - CHIP.half, CHIP.y0, CHIP.z0, x + CHIP.half, CHIP.y1, CHIP.z1, { tone: "lo", material: "chip" }, { r: 0.8, bevel: 0.3 }));
   chip.push(box(x - CHIP.half - 0.01, -36, CHIP.z0 + 1.2, x - CHIP.half + 0.4, -30, CHIP.z1 - 1, { tone: "lo", material: "board" }, { r: 0, steps: 1 }));
-  chip.push(topText(x, CHIP.y1 - 3.2, CHIP.z1, "DECODE · 16 BYTES", 2.2));
+  chip.push(topText(x, CHIP.y1 - 3.2, CHIP.z1, "DECOD · 16 BYTES", 2.2));
   chip.push(silhouetteSvg([[x - CHIP.half, CHIP.y0, CHIP.z0], [x + CHIP.half, CHIP.y0, CHIP.z0], [x - CHIP.half, CHIP.y1, CHIP.z0], [x + CHIP.half, CHIP.y1, CHIP.z0], [x - CHIP.half, CHIP.y0, CHIP.z1], [x + CHIP.half, CHIP.y0, CHIP.z1], [x - CHIP.half, CHIP.y1, CHIP.z1], [x + CHIP.half, CHIP.y1, CHIP.z1]]));
   put("chip", "disasm", [x, -33, CHIP.z1], `<g class="on-dark">${chip.join("")}</g>`, { bias: 4 });
   const strip = box(x - 18.4, -35.5, 3.4, x - CHIP.half, -30.5, 3.9, { tone: "hi" }, { r: 0, steps: 1 })
@@ -269,7 +269,7 @@ function ledger() {
     out.push(box(tx - 3.8, TRAYS.y0 - 1, 18, tx + 3.8, TRAYS.y1 + 1, TRAYS.z, { tone: "lo" }, { r: 0.4 }));
     out.push(box(tx - 3.8, TRAYS.y0 - 1, TRAYS.z, tx + 3.8, TRAYS.y0, TRAYS.z + 2.4, { tone: "mid" }, { r: 0.2 }));
   }
-  ["OBSERVED", "DERIVED", "INFERRED", "UNKNOWN"].forEach((word, i) => out.push(frontText(trayX(i), -14, 9.4, word.slice(0, 3), 3)));
+  ["OBSERVADO", "DERIVADO", "INFERIDO", "DESCONOCIDO"].forEach((word, i) => out.push(frontText(trayX(i), -14, 9.4, word.slice(0, 3), 3)));
   out.push(bodyInk("ledger"));
   put("ledger", "ledger", [x, -38, 10], out.join(""));
   for (let i = 0; i < 4; i++) {

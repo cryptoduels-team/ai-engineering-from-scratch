@@ -1,15 +1,30 @@
 {
   "id": "lab-sglang-l4-serving",
-  "title": "Read an SGLang sweep on an L4",
+  "title": "Lee un barrido de SGLang en una L4",
   "kind": "lab",
-  "summary": "Use real SGLang runs on an NVIDIA L4 to find the saturation point, the SLO limit, the FP8 gain and the effect of a smaller prefill chunk.",
+  "summary": "Usa ejecuciones reales de SGLang en una NVIDIA L4 para encontrar el punto de saturación, el límite del SLO, la ganancia de FP8 y el efecto de un chunk de prefill más pequeño.",
   "difficulty": "medium",
-  "tags": ["inference", "serving", "goodput", "benchmarking"],
+  "tags": [
+    "inference",
+    "serving",
+    "goodput",
+    "benchmarking"
+  ],
   "lesson": "phases/17-infrastructure-and-production/08-inference-metrics-goodput",
   "cheatsheet": "sglang-serving",
   "minutes": 30,
-  "entry": ["gains", "saturation_point", "largest_within", "pct_change", "ranges_overlap", "answers"],
-  "collections": ["experiment-labs", "llm-inference"],
+  "entry": [
+    "gains",
+    "saturation_point",
+    "largest_within",
+    "pct_change",
+    "ranges_overlap",
+    "answers"
+  ],
+  "collections": [
+    "experiment-labs",
+    "llm-inference"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "absolute_gain": "Compares the absolute difference of throughput with min_gain, not the relative gain.",

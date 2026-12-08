@@ -1,26 +1,26 @@
-# The system prompt
+# El system prompt
 
-> `create_agent` puts the system prompt first in every model request and never stores it in the state, so a new prompt applies to the next call of every thread.
+> `create_agent` pone el system prompt primero en cada request al modelo y nunca lo guarda en el estado, así que un prompt nuevo se aplica a la siguiente llamada de cada thread.
 
-You save a conversation with a checkpointer, change the system prompt in your code, and resume the thread. The model follows the new prompt. You look for the old prompt in the saved state, and it is not there.
+Guardas una conversación con un checkpointer, cambias el system prompt en tu código y reanudas el thread. El modelo sigue el prompt nuevo. Buscas el prompt viejo en el estado guardado, y no está allí.
 
-When you finish this section, you can say where the system prompt lives during a run and set it from runtime context. You can also find the prompt hub at the pin.
+Al terminar esta sección puedes decir dónde vive el system prompt durante un run y fijarlo desde el runtime context. También puedes encontrar el prompt hub en el pin.
 
-## A string or a SystemMessage
+## Un string o un SystemMessage
 
-**System prompt:** the instructions that go first in every model request of an agent.
+**System prompt:** las instrucciones que van primero en cada request al modelo de un agente.
 
-The agents page says that the parameter takes a string or a `SystemMessage`, and that a prompt built at run time needs middleware {{docs oss/python/langchain/agents}}. `create_agent` turns a string into a `SystemMessage` once, when it builds the graph {{code libs/langchain_v1/langchain/agents/factory.py}}.
+La página de agents dice que el parámetro toma un string o un `SystemMessage`, y que un prompt construido en tiempo de ejecución necesita middleware {{docs oss/python/langchain/agents}}. `create_agent` convierte un string en un `SystemMessage` una sola vez, cuando construye el grafo {{code libs/langchain_v1/langchain/agents/factory.py}}.
 
-## Not in the state
+## Fuera del estado
 
-The model node adds the system message to the request on each call. It does not write it to `messages`. [Section 1.3](#s-one-create-agent-run) showed both halves of this. The model got `system: You add numbers.` first on both calls, and the final state held four messages with no `SystemMessage`:
+El nodo del modelo agrega el system message al request en cada llamada. No lo escribe en `messages`. [La sección 1.3](#s-one-create-agent-run) mostró ambas mitades de esto. El modelo recibió `system: You add numbers.` primero en ambas llamadas, y el estado final contuvo cuatro mensajes sin `SystemMessage`:
 
 ```listing
-title: what the model received on the second call
+title: lo que recibió el modelo en la segunda llamada
 source: capture/out/06-agent-run.txt
 lang: json
-note: Cut to the message list of call 2.
+note: Cortado a la lista de mensajes de la llamada 2.
 ---
     "call": 2,
     "messages": [
@@ -31,31 +31,31 @@ note: Cut to the message list of call 2.
     ],
 ```
 
-[Figure](#fig-3-5) draws the request that the model node builds. Three things follow from it.
+[La figura](#fig-3-5) dibuja el request que construye el nodo del modelo. Tres cosas se siguen de ello.
 
 ```figure
 id: fig-3-5
 kind: flow
-title: how the model node builds each request
-claim: Each model request is the system prompt from the agent plus the messages from the state, and only the model reply goes back into the state.
-caption: Read each row from left to right, one row for each model call. The dashed violet line is the system prompt, sent first and never saved. The teal lines are the saved state. The plum arrow is the model call, and the teal arrow appends only its reply. From capture/out/06-agent-run.txt and capture/out/18-mw-selection-emulation.txt.
+title: cómo el nodo del modelo construye cada request
+claim: Cada request al modelo es el system prompt del agente más los mensajes del estado, y solo la respuesta del modelo vuelve al estado.
+caption: Lee cada fila de izquierda a derecha, una fila por cada llamada al modelo. La línea violeta discontinua es el system prompt, enviado primero y nunca guardado. Las líneas teal son el estado guardado. La flecha plum es la llamada al modelo, y la flecha teal agrega solo su respuesta. De capture/out/06-agent-run.txt y capture/out/18-mw-selection-emulation.txt.
 ```
 
-- A checkpoint holds no prompt. A thread resumed by new code uses the new prompt from its next model call.
-- Two agents can share one thread with two prompts. Each one sends its own prompt with the shared messages.
-- The prompt costs input tokens on every call, because it is sent every time. Long prompts multiply with the number of steps.
+- Un checkpoint no contiene ningún prompt. Un thread reanudado por código nuevo usa el prompt nuevo desde su siguiente llamada al modelo.
+- Dos agentes pueden compartir un thread con dos prompts. Cada uno envía su propio prompt con los mensajes compartidos.
+- El prompt cuesta input tokens en cada llamada, porque se envía cada vez. Los prompts largos se multiplican con el número de pasos.
 
-A `SystemMessage` that you put in the input messages is different. It is a message, so `add_messages` stores it in the state, and every later call sends it again.
+Un `SystemMessage` que pongas en los mensajes de entrada es distinto. Es un mensaje, así que `add_messages` lo guarda en el estado, y cada llamada posterior lo envía de nuevo.
 
-## A prompt from runtime context
+## Un prompt desde el runtime context
 
-The `dynamic_prompt` decorator turns a function of the model request into middleware that sets the system prompt for each call. The kit reads the user name from the runtime context:
+El decorador `dynamic_prompt` convierte una función del request al modelo en middleware que fija el system prompt para cada llamada. El kit lee el nombre del usuario desde el runtime context:
 
 ```listing
-title: a dynamic prompt
+title: un prompt dinámico
 source: capture/s_middleware.py
 lang: python
-note: Cut from the scenario. The model is Qwen3 4B on Ollama.
+note: Cortado del escenario. El modelo es Qwen3 4B en Ollama.
 ---
     @dynamic_prompt
     def by_user(request):
@@ -64,13 +64,13 @@ note: Cut from the scenario. The model is Qwen3 4B on Ollama.
     out = create_agent(m, middleware=[by_user]).invoke(ask("hi, who are you helping?"), context={"user": "Ada"})
 ```
 
-The model got the prompt with the name filled in:
+El modelo recibió el prompt con el nombre completado:
 
 ```listing
-title: the request with a dynamic prompt
+title: el request con un prompt dinámico
 source: capture/out/18-mw-selection-emulation.txt
 lang: json
-note: The last section of the file, cut to the messages.
+note: La última sección del archivo, cortada a los mensajes.
 ---
     "messages": [
       "system: You are helping Ada.",
@@ -78,20 +78,20 @@ note: The last section of the file, cut to the messages.
     ]
 ```
 
-The model did not use the name. It answered `Hi! I'm here to help you with any questions or tasks you might have.` and more. A prompt sets what the model reads, not what it says.
+El modelo no usó el nombre. Respondió `Hi! I'm here to help you with any questions or tasks you might have.` y más. Un prompt fija lo que el modelo lee, no lo que dice.
 
-For more control, a `wrap_model_call` middleware can read and replace the prompt of each request. The custom middleware page says to read and change the prompt through the `system_message` field of `ModelRequest` {{docs oss/python/langchain/middleware/custom}}. Part 4 explains the middleware hooks and their order.
+Para más control, un middleware `wrap_model_call` puede leer y reemplazar el prompt de cada request. La página de middleware custom dice leer y cambiar el prompt a través del campo `system_message` de `ModelRequest` {{docs oss/python/langchain/middleware/custom}}. La Parte 4 explica los hooks de middleware y su orden.
 
-## The prompt hub
+## El prompt hub
 
-The LangChain docs at commit `04d4d4a` have no page on prompt templates for Python agents. The prompt hub moved to LangSmith. Its page says that the hub used to be the `langchainhub` package, which is now deprecated {{docs langsmith/manage-prompts-programmatically}}. The same page still shows `from langchain_classic import hub`, which is the legacy path that [section 3.1](#s-install-and-the-package-map) lists. Use the `langsmith` client to push and pull prompts, and pass the text to `create_agent` as a string.
+La documentación de LangChain en el commit `04d4d4a` no tiene ninguna página sobre plantillas de prompt para agentes de Python. El prompt hub se mudó a LangSmith. Su página dice que el hub solía ser el paquete `langchainhub`, que ahora está deprecado {{docs langsmith/manage-prompts-programmatically}}. La misma página todavía muestra `from langchain_classic import hub`, que es el path legacy que [la sección 3.1](#s-install-and-the-package-map) lista. Usa el cliente `langsmith` para empujar y jalar prompts, y pasa el texto a `create_agent` como string.
 
 ```takeaways
-- Pass the system prompt to create_agent, not as a message in the input.
-- Expect a resumed thread to use the prompt of the code that resumes it.
-- Count the prompt tokens once for each model call of a run.
-- Use dynamic_prompt to build the prompt from runtime context.
-- Pull shared prompts with the langsmith client, not with the legacy hub module.
+- Pasa el system prompt a create_agent, no como mensaje en la entrada.
+- Espera que un thread reanudado use el prompt del código que lo reanuda.
+- Cuenta los prompt tokens una vez por cada llamada al modelo de un run.
+- Usa dynamic_prompt para construir el prompt desde el runtime context.
+- Jala prompts compartidos con el cliente langsmith, no con el módulo legacy del hub.
 ```
 
 Sources: capture/out/06-agent-run.txt, capture/out/18-mw-selection-emulation.txt, capture/s_middleware.py; docs.langchain.com at docs commit 04d4d4a (oss/python/langchain/agents, oss/python/langchain/middleware/custom, langsmith/manage-prompts-programmatically); libs/langchain_v1/langchain/agents/factory.py at langchain==1.5.0.

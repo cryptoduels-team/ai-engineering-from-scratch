@@ -11,17 +11,17 @@ const lanes = [
 
 const rows = [
   [0, 1, 'call', 'POST /generate', null],
-  [1, 2, 'call', 'request + bootstrap_room', 'one random 63-bit number'],
-  [1, 3, 'call', 'same request, same room', 'sent at the same time'],
-  [3, 2, 'call', '/route, then slot addresses', 'decode reserves KV slots first'],
-  [2, 3, 'write', 'KV pages by RDMA write', 'after the prefill forward pass'],
-  [3, 0, 'event', 'token stream', 'decode serves the client'],
+  [1, 2, 'call', 'request + bootstrap_room', 'un número aleatorio de 63 bits'],
+  [1, 3, 'call', 'misma petición, misma room', 'mandada al mismo tiempo'],
+  [3, 2, 'call', '/route, luego direcciones de slots', 'decode reserva los slots de KV primero'],
+  [2, 3, 'write', 'páginas de KV por RDMA write', 'tras el forward pass de prefill'],
+  [3, 0, 'event', 'stream de tokens', 'decode sirve al cliente'],
 ];
 
 module.exports = figure('fig-6-3', {
   height: 380,
-  title: 'One disaggregated request',
-  desc: 'Four lifelines: client, gateway, prefill server with its bootstrap server on port 8998, and decode server. The client posts a request to the gateway. The gateway sends it with a bootstrap room to prefill and to decode at the same time. Decode looks up the prefill rank and sends the addresses of reserved KV slots. Prefill runs its forward pass and writes the KV pages into those slots by RDMA. Decode streams tokens to the client.',
+  title: 'Una petición disagregada',
+  desc: 'Cuatro líneas de vida: client, gateway, servidor de prefill con su bootstrap server en el puerto 8998, y servidor de decode. El cliente envía una petición al gateway. El gateway la manda con un bootstrap room a prefill y a decode al mismo tiempo. Decode busca el rank de prefill y manda las direcciones de los slots de KV reservados. Prefill corre su forward pass y escribe las páginas de KV en esos slots por RDMA. Decode manda los tokens en stream al cliente.',
 }, f => {
   for (const lane of lanes) {
     f.box({ x: lane.x, y: 10, w: 132, h: lane.sub ? 44 : 30, hue: lane.hue, title: lane.name, sub: lane.sub ? [lane.sub] : undefined, anchor: 'middle' });

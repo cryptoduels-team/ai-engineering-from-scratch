@@ -16,49 +16,49 @@ related: []
 updated: 2026-11-03
 ---
 
-From a relocatable object: the symbol `grade` has `st_value 0x10`, `st_size 46`, section `.text`; `.text` has `sh_offset 0x40` and `sh_addr 0`. The relocation table holds one record at offset `0x36`, type `R_X86_64_PC32`, symbol `.rodata`, addend `0x10`, and the instruction at `0x33` is `leaq (%rip), %rcx` whose last four bytes are zero. Answer three questions: which file bytes are `grade`, what the zero bytes become, and why the addend is `0x10` when the table of return values starts at `.rodata+0x14`.
+Desde un objeto relocatable: el símbolo `grade` tiene `st_value 0x10`, `st_size 46`, sección `.text`; `.text` tiene `sh_offset 0x40` y `sh_addr 0`. La tabla de relocations contiene un registro en el offset `0x36`, tipo `R_X86_64_PC32`, símbolo `.rodata`, addend `0x10`, y la instrucción en `0x33` es `leaq (%rip), %rcx` cuyos últimos cuatro bytes son cero. Responde tres preguntas: qué bytes del archivo son `grade`, en qué se convierten los bytes cero, y por qué el addend es `0x10` cuando la tabla de valores de retorno empieza en `.rodata+0x14`.
 
-## Short answer
+## Respuesta corta
 
-The file offset of a function is `sh_offset + st_value - sh_addr`, here `0x40 + 0x10`, so `grade` is the 46 bytes at file offset `0x50`, and `st_value` alone is an offset inside the section, not a place in the file. The zero bytes are the displacement field of a RIP-relative operand; the link editor writes `S + A - P` into them, the symbol value plus the addend minus the address of the field. The processor adds that field to the address of the next instruction, `0x3a`, which is four bytes past the field, so the final target is `.rodata + 0x10 + 4 = .rodata + 0x14`; the addend carries the target offset minus the four bytes between the field and the end of the instruction.
+El file offset de una función es `sh_offset + st_value - sh_addr`, aquí `0x40 + 0x10`, así que `grade` son los 46 bytes en el file offset `0x50`, y `st_value` solo es un offset dentro de la sección, no un lugar del archivo. Los bytes cero son el campo de desplazamiento de un operando RIP-relative; el link editor escribe `S + A - P` en ellos, el valor del símbolo más el addend menos la dirección del campo. El procesador suma ese campo a la dirección de la siguiente instrucción, `0x3a`, que está cuatro bytes más allá del campo, así que el objetivo final es `.rodata + 0x10 + 4 = .rodata + 0x14`; el addend lleva el offset del objetivo menos los cuatro bytes entre el campo y el final de la instrucción.
 
-## Full answer
+## Respuesta completa
 
-### Tables that point at tables
+### Tablas que apuntan a tablas
 
-Only the ELF header has a fixed position in the file. Every other structure is found by an offset stored in another structure: `e_shoff` names the section header table, `sh_offset` names a section's bytes, `st_value` is an offset inside the section named by `st_shndx` while `sh_addr` is zero in an object. Sizes matter as much as starts: `grade` ends at `.text` offset `0x3e`, and the two bytes `66 90` after it are a `nop` the compiler added so the next function starts on a 16-byte boundary. They belong to no symbol, a disassembler stops at `st_size`, and a byte comparison masks them.
+Solo el header ELF tiene una posición fija en el archivo. Toda otra estructura se encuentra por un offset guardado en otra estructura: `e_shoff` nombra la section header table, `sh_offset` nombra los bytes de una sección, `st_value` es un offset dentro de la sección nombrada por `st_shndx` mientras `sh_addr` vale cero en un objeto. Los tamaños importan tanto como los inicios: `grade` termina en el offset `0x3e` de `.text`, y los dos bytes `66 90` después de él son un `nop` que el compilador agregó para que la siguiente función empiece en una frontera de 16 bytes. No pertenecen a ningún símbolo, un desensamblador se detiene en `st_size`, y una comparación de bytes los enmascara.
 
-### Three relocation outcomes
+### Tres resultados de relocation
 
-| Type | Formula | What the link editor does |
+| Tipo | Fórmula | Qué hace el link editor |
 |---|---|---|
-| `R_X86_64_PC32` to a defined symbol | `S + A - P` | writes the distance and the record is gone |
-| `R_X86_64_PLT32` to an undefined function | `L + A - P` | makes a PLT entry and a GOT slot when the symbol stays preemptible; when the link binds the symbol, writes the direct distance |
-| `R_X86_64_64` in a position-independent image | `S + A` | keeps a relative record for the loader |
+| `R_X86_64_PC32` a un símbolo definido | `S + A - P` | escribe la distancia y el registro desaparece |
+| `R_X86_64_PLT32` a una función no definida | `L + A - P` | hace una entrada PLT y un slot GOT cuando el símbolo sigue siendo preemptible; cuando el link liga el símbolo, escribe la distancia directa |
+| `R_X86_64_64` en una imagen position-independent | `S + A` | conserva un registro relativo para el loader |
 
-The same compensation appears on every RIP-relative operand in the fixtures: a call to `grade` carries `grade-0x4` for the same reason. The five words at `.rodata+0x14` read `1, 2, 3, 4, 4`, which is how the compiler turned the `switch` into a table of return values at `-O1`.
+La misma compensación aparece en todo operando RIP-relative de los fixtures: una call a `grade` lleva `grade-0x4` por la misma razón. Las cinco palabras en `.rodata+0x14` leen `1, 2, 3, 4, 4`, que es cómo el compilador convirtió el `switch` en una tabla de valores de retorno con `-O1`.
 
-### The jump table at -O0 uses the same arithmetic
+### La jump table en -O0 usa la misma aritmética
 
-In the unoptimized object every table byte is zero and the targets exist only as five records in `.rela.rodata`. Apply `S + A - P` to entry `k` at offset `4k`: the stored value is `.text + A - (.rodata + 4k)`, the code adds `.rodata` back, so the target is `.text + A - 4k`. Entry 0 is `0x91`, entry 1 is `0x8c - 4 = 0x88`, entry 2 is `0x7f`, entries 3 and 4 are both `0x76`, the shared case.
+En el objeto sin optimizar cada byte de la tabla es cero y los objetivos existen solo como cinco registros en `.rela.rodata`. Aplica `S + A - P` a la entrada `k` en el offset `4k`: el valor guardado es `.text + A - (.rodata + 4k)`, el código suma `.rodata` de vuelta, así que el objetivo es `.text + A - 4k`. La entrada 0 es `0x91`, la entrada 1 es `0x8c - 4 = 0x88`, la entrada 2 es `0x7f`, las entradas 3 y 4 son ambas `0x76`, el caso compartido.
 
-### When the section headers are gone
+### Cuando los section headers desaparecen
 
-A linker can remove the section header table and `e_shoff` becomes zero; a tool that walks sections sees nothing. The loader never looked at them: `PT_LOAD` maps an address to a file offset with `p_offset + (address - p_vaddr)`. A linked address is not a runtime address either, since a position-independent executable loads at a base the kernel chooses, and the file offset is the stable coordinate.
+Un linker puede quitar la section header table y `e_shoff` se vuelve cero; una herramienta que recorre secciones no ve nada. El loader nunca las miró: `PT_LOAD` mapea una dirección a un file offset con `p_offset + (address - p_vaddr)`. Una dirección linkeada tampoco es una dirección de runtime, ya que un ejecutable position-independent carga en una base que elige el kernel, y el file offset es la coordenada estable.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** What are the two bytes right after `grade`, and whose are they? Expected: alignment padding, a `nop`, owned by no symbol; `st_size` is the stop condition.
-- **Level 3:** In the `-O0` object the jump table bytes are all zero. Where are the targets? Expected: in the five relocation records; target equals the addend minus `4k`, and the code adds the table base back.
-- **Level 3:** The executable is stripped of section headers. How do you find the bytes behind an address? Expected: through the `PT_LOAD` program header, `p_offset + (address - p_vaddr)`.
-- **Level 4:** A decompiler shows the table under a `DAT_` name at an absolute address. Reconcile it with `.rodata+0x14`. Expected: it placed the object at its own base and applied the relocation; subtract the base it gave `.rodata` and the offset is `0x14`.
+- **Nivel 2:** ¿Qué son los dos bytes justo después de `grade`, y de quién son? Esperado: padding de alineación, un `nop`, de ningún símbolo; `st_size` es la condición de parada.
+- **Nivel 3:** En el objeto `-O0` los bytes de la jump table son todos cero. ¿Dónde están los objetivos? Esperado: en los cinco registros de relocation; el objetivo es igual al addend menos `4k`, y el código suma de vuelta la base de la tabla.
+- **Nivel 3:** El ejecutable fue stripped de sus section headers. ¿Cómo encuentras los bytes detrás de una dirección? Esperado: a través del program header `PT_LOAD`, `p_offset + (address - p_vaddr)`.
+- **Nivel 4:** Un decompilador muestra la tabla bajo un nombre `DAT_` en una dirección absoluta. Reconcíliala con `.rodata+0x14`. Esperado: colocó el objeto en su propia base y aplicó la relocation; resta la base que le dio a `.rodata` y el offset es `0x14`.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "`grade` is at file offset `0x10`." That is `st_value`, an offset inside `.text`; the file offset adds `sh_offset`.
-- "The table starts at `0x10` because the addend says so." The addend compensates for the four bytes to the end of the instruction; the target is `0x14`.
-- "The instruction is `lea 0(%rip)`." The zeros are a placeholder the link editor fills; the relocation record names the operand.
+- "`grade` está en el file offset `0x10`." Eso es `st_value`, un offset dentro de `.text`; el file offset suma `sh_offset`.
+- "La tabla empieza en `0x10` porque lo dice el addend." El addend compensa los cuatro bytes hasta el final de la instrucción; el objetivo es `0x14`.
+- "La instrucción es `lea 0(%rip)`." Los ceros son un placeholder que el link editor llena; el registro de relocation nombra el operando.
 
-## Taught in
+## Enseñado en
 
-The [ELF reader lesson](../../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/) derives the file offset and the addend by hand, and the [disassembly lesson](../../../phases/13-tools-and-protocols/33-disassembly-and-control-flow/) applies the same formula to the jump table.
+La [lección del lector ELF](../../../phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/) deriva a mano el file offset y el addend, y la [lección de desensamblado](../../../phases/13-tools-and-protocols/33-disassembly-and-control-flow/) aplica la misma fórmula a la jump table.

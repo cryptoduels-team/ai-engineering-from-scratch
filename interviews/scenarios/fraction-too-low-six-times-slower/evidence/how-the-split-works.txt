@@ -1,8 +1,8 @@
-title: how the engine turns the fraction into a pool
+title: cómo convierte el motor la fracción en un pool
 source: manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md
 lines: 55-59
 lang: text
-note: The fraction covers the weights and the KV pool together, and the pool gets what is left after the weights load.
+note: La fracción cubre los pesos y el pool de KV juntos, y el pool recibe lo que sobra tras cargar los pesos.
 ---
 **--mem-fraction-static:** the share of memory that SGLang gives to the model weights plus the KV pool. Everything outside that share is for activations, CUDA graphs, and other programs. The flag defaults to `None`, and SGLang computes a value at startup {{code}}.
 

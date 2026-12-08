@@ -16,64 +16,64 @@ related: [rag/design-rag-over-company-docs, rag/hyde-invents-a-symbol]
 updated: 2026-11-03
 ---
 
-Design a code search service that answers questions such as "how is the upload retry budget enforced" across 10 repositories with about 2M lines of code, and that stays fresh on every push. What is different from document retrieval, and where does it break?
+Diseña un servicio de búsqueda de código que responda preguntas como "cómo se enforcement el presupuesto de retry de upload" a través de 10 repositorios con unos 2M líneas de código, y que se mantenga fresco en cada push. ¿Qué es diferente de la recuperación de documentos, y dónde se rompe?
 
-## Short answer
+## Respuesta corta
 
-Chunk at syntax tree nodes, functions and classes, not at fixed windows, and give each chunk three retrievable forms: a dense code embedding, BM25 terms with the symbol name weighted above the body, and a one-sentence natural-language summary. Retrieve hybrid, rerank with a cross-encoder, and synthesize with mandatory file and line citations that a post-filter enforces. Freshness is the hard part: a push triggers a symbol-level diff so that only changed chunks re-embed and only affected cross-file edges recompute.
+Chunkea en nodos del árbol de sintaxis, funciones y clases, no en ventanas fijas, y dale a cada chunk tres formas recuperables: un dense embedding de código, términos BM25 con el nombre del símbolo pineado sobre el body, y un summary de una oración en lenguaje natural. Recupera híbrido, rerankea con un cross-encoder, y sintetiza con citaciones obligatorias de archivo y línea que un post-filter enforcement. La frescura es la parte difícil: un push dispara un diff a nivel de símbolo para que solo los chunks cambiados re-embedeen y solo los edges cross-file afectados recomputen.
 
-## Full answer
+## Respuesta completa
 
-### Why fixed windows fail on code
+### Por qué las ventanas fijas fallan en código
 
-A fixed window cuts an identifier in half and separates a function body from its signature. The capstone parses each file with a syntax tree parser, extracts function and class nodes, and emits one chunk per node with its repository, path, start line, end line, symbol and body. The chunk boundary is the unit the user wants cited.
+Una ventana fija corta un identificador a la mitad y separa el body de una función de su firma. El capstone parsea cada archivo con un parser de árbol de sintaxis, extrae nodos de función y clase, y emite un chunk por nodo con su repositorio, path, línea de inicio, línea de fin, símbolo y body. La frontera del chunk es la unidad que el usuario quiere citada.
 
-### Three representations per chunk
+### Tres representaciones por chunk
 
-| Form | Catches |
+| Forma | Atrapa |
 |---|---|
-| Dense embedding of the code | paraphrased questions about behavior |
-| BM25 with field weights, symbol name 4, summary 2, body 1 | literal symbol names and "find the function named X" |
-| A one-sentence summary from a small cached model | a user who says "authorized" when the code says `check_permission` |
+| Dense embedding del código | preguntas parafraseadas sobre comportamiento |
+| BM25 con pesos de campo, nombre de símbolo 4, summary 2, body 1 | nombres de símbolos literales y "find the function named X" |
+| Un summary de una oración desde un modelo pequeño cacheado | un usuario que dice "authorized" cuando el código dice `check_permission` |
 
-Users ask in English about code that uses other words. The summary adds the modality that neither the code embedding nor the lexical index covers.
+Los usuarios preguntan en inglés sobre código que usa otras palabras. El summary añade la modalidad que ni el embedding de código ni el índice léxico cubren.
 
-### The symbol graph
+### El symbol graph
 
-Record edges for imports, calls and inheritance across files and repositories. At query time, expand retrieval along the edges so that a question which crosses four repositories still finds the chain from the caller to the budget configuration.
+Registra edges de imports, llamadas e herencia a través de archivos y repositorios. En tiempo de query, expande la recuperación a lo largo de los edges para que una pregunta que cruza cuatro repositorios aún encuentre la cadena del caller a la configuración del presupuesto.
 
-### The query path
+### El path de la query
 
-Retrieve dense and BM25 in parallel, de-duplicate by repository, path and symbol, rerank the top 50 and keep the top 10, synthesize with a cached system prompt, and require a repository, path and line range anchor on every claim. A claim without an anchor is flagged for a re-ask or dropped.
+Recupera dense y BM25 en paralelo, deduplica por repositorio, path y símbolo, rerankea el top 50 y conserva el top 10, sintetiza con un system prompt cacheado, y exige un anchor de repositorio, path y rango de línea en cada claim. Un claim sin anchor se marca para re-preguntar o se suelta.
 
-### Incremental freshness
+### Frescura incremental
 
-A push triggers a diff of changed files and changed symbols. Only chunks whose text changed re-embed. The cross-file edges of the changed chunks recompute, which covers imports, calls and inheritance, so a changed call or base class does not leave a stale edge. A deleted file or symbol removes its chunks from the dense and lexical indexes and its edges from the graph, so search cannot return it after the push. The capstone's target is a 50-file push searchable in under 60 seconds on the 2M line fleet.
+Un push dispara un diff de archivos cambiados y símbolos cambiados. Solo los chunks cuyo texto cambió re-embedean. Los edges cross-file de los chunks cambiados recomputan, lo que cubre imports, llamadas e herencia, así que una llamada o clase base cambiada no deja un edge stale. Un archivo o símbolo borrado remueve sus chunks de los índices dense y léxicos y sus edges del graph, para que la búsqueda no lo pueda devolver después del push. El objetivo del capstone es un push de 50 archivos searchable en menos de 60 segundos en la flota de 2M líneas.
 
-### Evaluation
+### Evaluación
 
-Label 100 cross-repository questions with gold file and line answers. Measure MRR at 10, nDCG at 10, citation faithfulness as the fraction of claims with a verifiable anchor, and p50 and p99 latency. Re-run the set weekly and alert on an MRR at 10 drop above 5 percent.
+Etiqueta 100 preguntas cross-repositorio con respuestas gold de archivo y línea. Mide MRR at 10, nDCG at 10, citation faithfulness como la fracción de claims con un anchor verificable, y latencia p50 y p99. Re-corre el set semanalmente y alerta sobre una caída de MRR at 10 arriba de 5 por ciento.
 
-### Where it breaks
+### Dónde se rompe
 
-- **Generated code.** Boilerplate from code generators poisons retrieval with near duplicates; flag generated chunks in the payload and down-weight them. The capstone injects 20 percent generated code to show the effect.
-- **Monorepo duplication.** Repeated utility code spreads the lexical signal over copies; de-duplicate by symbol.
-- **The long tail.** Rarely imported symbols have weak embeddings; the lexical side and the summary carry them.
-- **A big push.** A commit that retouches half the files is where the incremental path is tested; measure the push-to-searchable time, not only the average.
+- **Código generado.** El boilerplate de generadores de código envenena la recuperación con near duplicates; marca los chunks generados en el payload y baja su peso. El capstone inyecta 20 por ciento de código generado para mostrar el efecto.
+- **Duplicación en monorepo.** El código de utility repetido reparte la señal léxica sobre copias; deduplica por símbolo.
+- **La cola larga.** Los símbolos raramente importados tienen embeddings débiles; el lado léxico y el summary los cargan.
+- **Un push grande.** Un commit que retoca la mitad de los archivos es donde se testea el path incremental; mide el tiempo push-to-searchable, no solo el promedio.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why three forms per chunk and not one good embedding? Expected: users ask how something is authorized while the code says `check_permission`; the summary bridges a vocabulary gap that neither the code embedding nor BM25 covers.
-- **Level 3:** What does the symbol graph buy at query time? Expected: expansion across repository boundaries, from a function to its callers and imports, so a question that spans several repositories finds the whole chain.
-- **Level 4:** Generated boilerplate enters the corpus. What happens and what do you do? Expected: near-duplicate code poisons retrieval; flag generated chunks in the payload and down-weight them.
-- **Level 4:** What is the freshness target and how do you hold it? Expected: a 50-file push searchable in under 60 seconds on the 2M line fleet, by re-embedding only changed chunks and recomputing only affected edges.
+- **Nivel 3:** ¿Por qué tres formas por chunk y no un buen embedding? Esperado: los usuarios preguntan cómo algo está autorizado mientras el código dice `check_permission`; el summary puentea una brecha de vocabulario que ni el embedding de código ni BM25 cubren.
+- **Nivel 3:** ¿Qué compra el symbol graph en tiempo de query? Esperado: expansión a través de las fronteras de repositorio, desde una función a sus callers e imports, para que una pregunta que abarca varios repositorios encuentre la cadena completa.
+- **Nivel 4:** Boilerplate generado entra al corpus. ¿Qué pasa y qué haces? Esperado: el código near-duplicate envenena la recuperación; marca los chunks generados en el payload y baja su peso.
+- **Nivel 4:** ¿Cuál es el objetivo de frescura y cómo lo sostienes? Esperado: un push de 50 archivos searchable en menos de 60 segundos en la flota de 2M líneas, re-embedeando solo los chunks cambiados y recomputando solo los edges afectados.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Chunk code every 512 tokens like prose." Fixed windows cut identifiers in half and separate a function from its signature; cut at syntax tree nodes.
-- "Re-index the whole fleet on every push." Two million lines per commit never catches up; diff at the symbol level.
-- "Citations are optional for code answers." The capstone rejects any claim without a file and line anchor; the post-filter drops or re-asks.
+- "Chunké el código cada 512 tokens como la prosa." Las ventanas fijas cortan identificadores a la mitad y separan una función de su firma; corta en nodos del árbol de sintaxis.
+- "Re-indexa toda la flota en cada push." Dos millones de líneas por commit nunca alcanza; haz diff a nivel de símbolo.
+- "Las citaciones son opcionales para respuestas de código." El capstone rechaza cualquier claim sin un anchor de archivo y línea; el post-filter lo suelta o re-pregunta.
 
-## Taught in
+## Enseñado en
 
-The capstone [codebase RAG](../../../phases/19-capstone-projects/02-rag-over-codebase/) sets the syntax-aware chunks, the three forms, the symbol graph, the incremental re-index and the eval, and the lesson [advanced RAG](../../../phases/11-llm-engineering/07-advanced-rag/) supplies hybrid search and reranking.
+El capstone de [RAG sobre codebase](../../../phases/19-capstone-projects/02-rag-over-codebase/) fija los chunks syntax-aware, las tres formas, el symbol graph, el re-index incremental y el eval, y la lección de [RAG avanzado](../../../phases/11-llm-engineering/07-advanced-rag/) suministra la búsqueda híbrida y el reranking.

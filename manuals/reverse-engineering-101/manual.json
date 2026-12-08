@@ -1,9 +1,9 @@
 {
   "id": "reverse-engineering-101",
   "title": "Reverse Engineering 101",
-  "subtitle": "Reading a compiled program you built, from file bytes to evidence-backed pseudocode, with rea and Ghidra",
-  "summary": "How to read a compiled program without its source and prove what you found. Every listing comes from a recorded run of rea 6.7.0 and Ghidra 12.1.4 on programs written for this manual.",
-  "audience": "You are an engineer who writes C, Python, or JavaScript and uses a coding agent. You have never read machine code with a decompiler. You want to understand what a compiled program does and to check what an agent tells you about it.",
+  "subtitle": "Leer un programa compilado que construiste, desde los bytes del archivo hasta pseudocódigo respaldado por evidencia, con rea y Ghidra",
+  "summary": "Cómo leer un programa compilado sin su fuente y probar lo que encuentras. Cada listado proviene de una ejecución registrada de rea 6.7.0 y Ghidra 12.1.4 sobre programas escritos para este manual.",
+  "audience": "Eres un ingeniero que escribe C, Python o JavaScript y usa un agente de código. Quieres leer un binario que compilaste tú, encontrar qué hace y demostrar que tu lectura es correcta.",
   "edition": "2026.10",
   "status": "ready",
   "pin": {
@@ -15,11 +15,11 @@
     "verified": "2026-10-18"
   },
   "outcomes": [
-    "Read the file header, sections, symbols, and relocations of a compiled program, and map an address to a file offset.",
-    "Run rea with the Ghidra provider on a program you built, and read its Evidence record: confidence, authority, limitations, and unknowns.",
-    "Find a function, read its assembly and pseudocode, follow its references, and say where the decompiler output is incomplete.",
-    "Prove a rebuilt function equal to the original by running both over an input grid and by comparing bytes after masking relocations.",
-    "Drive rea from an agent over MCP, and keep an evidence ledger that separates what was observed from what was inferred."
+    "Lee el header, las secciones, los símbolos y las reubicaciones de un objeto compilado, y explica cada campo con evidencia del archivo",
+    "Monta un proveedor de Ghidra y ejecuta descompilación con tus propios fixtures, no con suposiciones",
+    "Denomina cada afirmación que hagas sobre el binario con la evidencia exacta que la respalda",
+    "Ejecuta análisis con scripts sobre funciones seleccionadas y exportalo a un reporte verificable",
+    "Reconstruye el fuente desde el pseudocódigo y prueba la compilación diff contra el binario original"
   ],
   "palette": [
     {
@@ -130,15 +130,15 @@
   "front": "front.md",
   "plate": {
     "figure": "plate-rea-investigation",
-    "title": "One function, four views",
-    "caption": "The C you wrote, the six instructions clang made, the pseudocode Ghidra returned, and the Evidence record rea wrote for them, from capture/out/06-function-percent-change.json."
+    "title": "Una función, cuatro vistas",
+    "caption": "El C que escribiste, las seis instrucciones que generó clang, el pseudocódigo que devolvió Ghidra, y el registro Evidence que escribió rea para ellos, de capture/out/06-function-percent-change.json."
   },
   "parts": [
     {
       "number": 1,
-      "title": "rea on One Page",
-      "thesis": "rea asks an analysis engine about a program and returns each answer as an Evidence record that says how it knows.",
-      "summary": "What rea standardizes, what it leaves to Ghidra, and one complete investigation of a function.",
+      "title": "rea en una página",
+      "thesis": "rea pregunta a un motor de análisis sobre un programa, y devuelve cada respuesta como un registro Evidence que dice cómo lo sabe.",
+      "summary": "Qué estandariza rea, qué le deja a Ghidra, y una investigación completa de una función.",
       "accent": "blue",
       "sections": [
         {
@@ -153,9 +153,9 @@
     },
     {
       "number": 2,
-      "title": "Authority and Setup",
-      "thesis": "You analyze a program only when you have the right to, and only after rea doctor reports the provider healthy.",
-      "summary": "The law and rea's responsible use rules, the Ghidra provider install, and the capabilities each command declares.",
+      "title": "Autoridad y configuración",
+      "thesis": "Analizas un programa solo cuando tienes derecho a hacerlo, y solo después de que rea doctor reporte al proveedor sano.",
+      "summary": "La ley y las reglas de uso responsable de rea, la instalación del proveedor de Ghidra, y las capacidades que declara cada comando.",
       "accent": "grey",
       "sections": [
         {
@@ -174,9 +174,9 @@
     },
     {
       "number": 3,
-      "title": "The Artifact",
-      "thesis": "Before any engine runs, rea reads the file itself: its format, its load image, and where each address lives on disk.",
-      "summary": "inspect-artifact, the binary layout and Mach-O load image, address-to-file-offset, and the analyze overview.",
+      "title": "El artefacto",
+      "thesis": "Antes de que corra un motor, rea lee el propio archivo: su formato, su imagen de carga, y dónde vive cada dirección en el disco.",
+      "summary": "inspect-artifact, la disposición del binario y la imagen de carga Mach-O, address-to-file-offset, y el análisis general.",
       "accent": "green",
       "sections": [
         {
@@ -199,9 +199,9 @@
     },
     {
       "number": 4,
-      "title": "The Ghidra Provider",
-      "thesis": "Each question rea asks Ghidra becomes one bridge call into a fresh headless project, and the answer carries the limits of that engine.",
-      "summary": "open_binary and the bridge, procedures, assembly, references and the jump table, strings, and pseudocode.",
+      "title": "El proveedor de Ghidra",
+      "thesis": "Cada pregunta que rea le hace a Ghidra se convierte en una llamada al bridge dentro de un proyecto headless nuevo, y la respuesta carga con los límites de ese motor.",
+      "summary": "open_binary y el bridge, procedures, assembly, referencias y la jump table, y strings, y pseudocódigo.",
       "accent": "violet",
       "sections": [
         {
@@ -232,9 +232,9 @@
     },
     {
       "number": 5,
-      "title": "Evidence",
-      "thesis": "An Evidence record names its subject, its engine, its confidence, and its limits, and its id changes when any of them changes.",
-      "summary": "The Evidence record, residual unknowns, snapshots, bundles, and comparing two builds.",
+      "title": "Evidencia",
+      "thesis": "Un registro Evidence nombra a su subject, a su engine, a su confianza y a sus límites, y su id cambia si cambia cualquiera de ellos.",
+      "summary": "El registro Evidence, los residual unknowns, snapshots, bundles, y la comparación de dos builds.",
       "accent": "teal",
       "sections": [
         {
@@ -261,9 +261,9 @@
     },
     {
       "number": 6,
-      "title": "Scripted and Managed Code",
-      "thesis": "For JavaScript, rea reads the files without running them and returns a graph of modules and their relationships.",
-      "summary": "analyze-javascript-application and the application graph, and inspect-wasm-artifact with the WABT provider.",
+      "title": "Código con scripts y gestionado",
+      "thesis": "Con JavaScript, rea lee los archivos sin ejecutarlos y devuelve un grafo de módulos y sus relaciones.",
+      "summary": "analyze-javascript-application y el grafo de la aplicación, e inspect-wasm-artifact con el proveedor WABT.",
       "accent": "olive",
       "sections": [
         {
@@ -278,9 +278,9 @@
     },
     {
       "number": 7,
-      "title": "Rebuild and Prove",
-      "thesis": "rea records whether declared claims passed, so the proof that a rebuilt function is equal must come from your own tests.",
-      "summary": "verify_reconstruction and its limits, and a harness that proves a rebuild equal by execution and by bytes.",
+      "title": "Reconstruir y demostrar",
+      "thesis": "rea registra si los claims declarados pasaron, así que la prueba de que una función reconstruida es igual debe salir de tus propios tests.",
+      "summary": "verify_reconstruction y sus límites, y un harness que demuestra un rebuild igual por ejecución y por bytes.",
       "accent": "rose",
       "sections": [
         {
@@ -295,9 +295,9 @@
     },
     {
       "number": 8,
-      "title": "Agents over MCP",
-      "thesis": "An agent reaches rea through one MCP server with 207 tools, and its findings are only as good as the evidence it keeps.",
-      "summary": "The MCP server, its tools and deadlines, and one agent investigation from question to evidence.",
+      "title": "Agentes sobre MCP",
+      "thesis": "Un agente llega a rea a través de un servidor MCP con 207 herramientas, y sus hallazgos solo son tan buenos como la evidencia que guarda.",
+      "summary": "El servidor MCP, sus herramientas y sus deadlines, y una investigación de agente de pregunta a evidencia.",
       "accent": "indigo",
       "sections": [
         {

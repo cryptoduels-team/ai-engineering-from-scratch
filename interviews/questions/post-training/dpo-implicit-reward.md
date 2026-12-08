@@ -16,15 +16,15 @@ related: [post-training/kl-penalty-purpose]
 updated: 2026-11-03
 ---
 
-DPO is often described as RLHF without a reward model. Walk me through where the reward went. Start from the RLHF objective with its KL term and end at the loss you would implement.
+DPO a menudo se describe como RLHF sin reward model. Recórreme por dónde se fue la reward. Empieza desde el objetivo de RLHF con su término KL y termina en la pérdida que implementarías.
 
-## Short answer
+## Respuesta corta
 
-The penalized objective has a closed-form optimum: the optimal policy equals the reference policy times the exponential of reward over beta, normalized per prompt. Invert it and the reward equals beta times the log ratio of policy to reference, plus a term that depends on the prompt alone. Put that reward into the Bradley-Terry preference probability and the prompt-only term cancels, because both answers share the prompt. What is left is a loss in the policy's own log-probabilities: minus the log sigmoid of beta times the difference of the two log ratios.
+El objetivo penalizado tiene un óptimo en forma cerrada: la política óptima es igual a la política de referencia por la exponencial de la reward sobre beta, normalizada por prompt. Inviértelo y la reward es igual a beta por el log ratio de la política sobre la referencia, más un término que depende solo del prompt. Pon esa reward en la probabilidad de preferencia Bradley-Terry y el término de solo prompt se cancela, porque ambas respuestas comparten el prompt. Lo que queda es una pérdida en las log-probabilidades propias de la política: menos el log sigmoid de beta por la diferencia de los dos log ratios.
 
-## Full answer
+## Respuesta completa
 
-### The derivation in four lines
+### La derivación en cuatro líneas
 
 ```text
 optimum:  pi*(y|x) = pi_ref(y|x) * exp( r(x,y) / beta ) / Z(x)
@@ -33,37 +33,37 @@ BT:       P(y_w > y_l | x) = sigmoid( r(x,y_w) - r(x,y_l) )
 loss:     -log sigmoid( beta * [ log pi(y_w|x)/pi_ref(y_w|x) - log pi(y_l|x)/pi_ref(y_l|x) ] )
 ```
 
-The log Z term depends on the prompt alone, so it is the same for the chosen and the rejected answer and drops out of the difference.
+El término de log Z depende solo del prompt, así que es el mismo para la respuesta chosen y para la rejected, y sale de la diferencia.
 
-### What you compute per pair
+### Qué computas por par
 
-Four sequence log-probabilities: the policy and the reference on the chosen answer, and both on the rejected answer. Each is the sum of next-token log-probabilities over the answer tokens only, with the prompt positions masked. The reference runs under no gradient.
+Cuatro log-probabilidades de secuencia: la política y la referencia sobre la respuesta chosen, y ambas sobre la respuesta rejected. Cada una es la suma de log-probabilidades next-token solo sobre los tokens de la respuesta, con las posiciones del prompt enmascaradas. La referencia corre sin gradiente.
 
-### The implicit reward
+### La reward implícita
 
-`beta * (log pi(y|x) - log pi_ref(y|x))` is the reward that DPO assigns to an answer. Log the margin between the chosen and the rejected implicit rewards; it should grow during training. The gradient on the chosen log-probability is `-beta * (1 - sigmoid(z))`, negative for every z, so training pushes the chosen answer up and the rejected answer down.
+`beta * (log pi(y|x) - log pi_ref(y|x))` es la reward que DPO asigna a una respuesta. Registra el margen entre las rewards implícitas del chosen y del rejected; debería crecer durante el entrenamiento. El gradiente sobre la log-probabilidad del chosen es `-beta * (1 - sigmoid(z))`, negativo para todo z, así que el entrenamiento empuja arriba la respuesta chosen y abajo la rejected.
 
-### Where the KL went
+### A dónde se fue el KL
 
-No KL term appears in the loss. The constraint is structural: a large move from the reference makes the log ratio large, the sigmoid saturates, and the gradient fades. Beta sets how far the policy may move. The DPO lesson gives 0.1 to 0.5 as the range and 0.1 to 0.3 as the usual sweet spot. A small beta allows large moves and risks degenerate answers; a value near 1.0 pins the policy to the reference.
+Ningún término KL aparece en la pérdida. La restricción es estructural: un movimiento grande desde la referencia hace grande el log ratio, la sigmoid satura, y el gradiente se apaga. Beta fija qué tan lejos puede moverse la política. La lección de DPO da 0.1 a 0.5 como rango y 0.1 a 0.3 como punto dulce usual. Un beta pequeño permite movimientos grandes y arriesga respuestas degeneradas; un valor cerca de 1.0 fija la política a la referencia.
 
-### What it saves
+### Qué ahorra
 
-Two models in memory instead of three or four, and one supervised loop instead of PPO. For a 70B model each copy takes 140GB in FP16, so the reward model you never load is a large saving.
+Dos modelos en memoria en vez de tres o cuatro, y un loop supervisado en vez de PPO. Para un modelo de 70B cada copia toma 140GB en FP16, así que el reward model que nunca cargas es un ahorro grande.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why must the policy start as a copy of the reference? Expected: the derivation treats the optimum as the reference plus a learned shift, and a copy makes every implicit reward start at zero.
-- **Level 2:** What does a positive log ratio mean? Expected: the policy now gives that answer a higher probability than the reference does.
-- **Level 3:** Why does the derivation need both answers to share one prompt? Expected: the partition term depends on the prompt only; with different prompts it would not cancel, and the implicit rewards would not be comparable.
-- **Level 4:** Which assumptions of the derivation fail in practice? Expected: that the optimum is reachable, that the pairs are in-distribution for the reference, and that the reference is the true anchor; each later method in the family repairs one of them.
+- **Nivel 2:** ¿Por qué la política debe empezar como una copia de la referencia? Esperado: la derivación trata el óptimo como la referencia más un desplazamiento aprendido, y una copia hace que cada reward implícita empiece en cero.
+- **Nivel 2:** ¿Qué significa un log ratio positivo? Esperado: la política ahora da a esa respuesta una probabilidad más alta que la referencia.
+- **Nivel 3:** ¿Por qué la derivación necesita que ambas respuestas compartan un prompt? Esperado: el término de partición depende solo del prompt; con prompts distintos no se cancelaría, y las rewards implícitas no serían comparables.
+- **Nivel 4:** ¿Qué supuestos de la derivación fallan en la práctica? Esperado: que el óptimo es alcanzable, que los pares son in-distribution para la referencia, y que la referencia es el ancla verdadera; cada método posterior de la familia repara uno de ellos.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "DPO has no reference model, that is the point." It removes the reward model and PPO; the frozen reference stays in the loss, and the methods that drop it are a later variant.
-- "DPO maximizes the probability of the chosen answer." It maximizes the margin of two log ratios; the chosen absolute probability can fall as long as the rejected falls faster.
-- "Beta is a learning rate." Beta scales the implicit reward and sets how far the policy may move from the reference; the optimizer step size is a separate setting.
+- "DPO no tiene modelo de referencia, esa es la idea." Remueve el reward model y PPO; la referencia congelada se queda en la pérdida, y los métodos que la eliminan son una variante posterior.
+- "DPO maximiza la probabilidad de la respuesta chosen." Maximiza el margen de dos log ratios; la probabilidad absoluta del chosen puede caer mientras la rejected cae más rápido.
+- "Beta es un learning rate." Beta escala la reward implícita y fija qué tan lejos puede moverse la política de la referencia; el tamaño de paso del optimizer es una setting aparte.
 
-## Taught in
+## Enseñado en
 
-The [DPO lesson](../../../phases/10-llms-from-scratch/08-dpo/) derives the loss and sweeps beta, the [DPO capstone](../../../phases/19-capstone-projects/40-dpo-from-scratch/) checks the gradient sign and the reference invariance, and the [DPO family lesson](../../../phases/18-ethics-safety-alignment/03-direct-preference-optimization-family/) names the assumptions.
+La [lección de DPO](../../../phases/10-llms-from-scratch/08-dpo/) deriva la pérdida y barre beta, el [capstone de DPO](../../../phases/19-capstone-projects/40-dpo-from-scratch/) revisa el signo del gradiente y la invariancia de la referencia, y la [lección de la familia DPO](../../../phases/18-ethics-safety-alignment/03-direct-preference-optimization-family/) nombra los supuestos.

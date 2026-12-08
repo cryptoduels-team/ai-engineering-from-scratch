@@ -1,17 +1,17 @@
-# AsyncPostgresSaver, AsyncPostgresStore, and the owner check
+# AsyncPostgresSaver, AsyncPostgresStore y la comprobación de owner
 
-> Neither the checkpointer nor the store knows users, so check thread ownership in your route and take the user id from the run context, never from the model.
+> Ni el checkpointer ni el store conocen a los usuarios, así que comprueba la propiedad del thread en tu route y toma el user id del run context, nunca del modelo.
 
-A second customer signs up. Their client sends a thread id that it read in a log, and asks for that thread's state. `AsyncPostgresSaver` returns it, because a checkpoint row has a thread id and nothing else that names a person. The same holds for `AsyncPostgresStore`, which keys items by a namespace that you choose.
+Un segundo cliente se registra. Su cliente envía un thread id que leyó en un log, y pide el estado de ese thread. `AsyncPostgresSaver` lo devuelve, porque una fila de checkpoint tiene un thread id y nada más que nombre a una persona. Lo mismo vale para `AsyncPostgresStore`, que clavea ítems por un namespace que tú eliges.
 
-When you finish this section, you can put the checkpointer, the store, and your own tables on one connection pool. You can add the owner check that the savers do not have, and keep each tool on the right user's rows.
+Al terminar esta sección puedes poner el checkpointer, el store y tus propias tablas en un pool de conexiones. Puedes agregar la comprobación de owner que los savers no tienen, y mantener cada herramienta en las filas del usuario correcto.
 
-## One pool for three kinds of rows
+## Un pool para tres clases de filas
 
-**Checkpointer:** the saver that writes the state of each thread after each step, here `AsyncPostgresSaver`. **Store:** the key-value saver for data that outlives a thread, here `AsyncPostgresStore`. The service opens one `psycopg` pool and gives it to both, and its own tables use the same pool.
+**Checkpointer:** el saver que escribe el estado de cada thread después de cada step, aquí `AsyncPostgresSaver`. **Store:** el saver key-value para datos que sobreviven a un thread, aquí `AsyncPostgresStore`. El servicio abre un pool `psycopg` y se lo da a ambos, y sus propias tablas usan el mismo pool.
 
 ```listing
-title: one pool for the checkpointer, the store, and the app tables
+title: un pool para el checkpointer, el store y las tablas de la app
 source: capture/lab/prodapp-mac/code/app/server.py
 lang: python
 ---
@@ -25,18 +25,18 @@ lang: python
                 await db.setup(pool, set(settings.tokens.values()))
 ```
 
-The three settings in `kwargs` are the ones that `from_conn_string` of each saver uses {{code libs/checkpoint-postgres/langgraph/checkpoint/postgres/aio.py:87}}. A pool that you pass in yourself must set them too: `autocommit`, `prepare_threshold=0`, and `dict_row`. 
+Los tres settings en `kwargs` son los que usa `from_conn_string` de cada saver {{code libs/checkpoint-postgres/langgraph/checkpoint/postgres/aio.py:87}}. Un pool que pases tú mismo debe fijarlos también: `autocommit`, `prepare_threshold=0` y `dict_row`.
 
-The last setting has a cost. **We measured** it on the Mac: on a connection with `prepare_threshold=0`, `select 1; select 2` failed with `cannot insert multiple commands into a prepared statement`. Without the setting it ran. So the app creates its tables one statement at a time.
+El último setting tiene un costo. **Medimos** esto en el Mac: en una conexión con `prepare_threshold=0`, `select 1; select 2` falló con `cannot insert multiple commands into a prepared statement`. Sin el setting corrió. Así que la app crea sus tablas un statement a la vez.
 
-The setup runs under a Postgres advisory lock. Two workers that start together would otherwise run the same `CREATE TABLE` and index statements at once. The lock connection sits outside the pool, and [section 9.7](#s-workers-the-advisory-lock-and-cost) explains why.
+El setup corre bajo un advisory lock de Postgres. Dos workers que arrancan juntos de otro modo correrían los mismos statements `CREATE TABLE` e índice a la vez. La conexión del lock se queda fuera del pool, y [la sección 9.7](#s-workers-the-advisory-lock-and-cost) explica por qué.
 
-## The owner check
+## La comprobación de owner
 
-The service keeps its own `threads` table with one row for each thread and the user who made it. Every route that names a thread depends on this function.
+El servicio mantiene su propia tabla `threads` con una fila por cada thread y el usuario que lo hizo. Cada route que nombra un thread depende de esta función.
 
 ```listing
-title: the owner check on every thread route
+title: la comprobación de owner en cada route de thread
 source: capture/lab/prodapp-mac/code/app/server.py
 lang: python
 ---
@@ -49,16 +49,16 @@ lang: python
         return thread_id
 ```
 
-A thread that belongs to someone else returns 404, the same as a thread that does not exist. A 403 would tell the caller that the id is real.
+Un thread que pertenece a otra persona devuelve 404, igual que un thread que no existe. Un 403 le diría al llamador que el id es real.
 
-The check answers who owns a thread. It does not answer who can approve a refund, so the customer who made a thread can approve its refund. A real service needs a separate approver identity. The tokens `tok-alice` and `tok-bob` in the example configuration are demo values, so set your own `AUTH_TOKENS` before you deploy.
+La comprobación responde quién es dueño de un thread. No responde quién puede aprobar un reembolso, así que el cliente que hizo un thread puede aprobar su reembolso. Un servicio real necesita una identidad de aprobador separada. Los tokens `tok-alice` y `tok-bob` en la configuración de ejemplo son valores de demo, así que fija tu propio `AUTH_TOKENS` antes de deployar.
 
-## The user comes from the context
+## El usuario viene del context
 
-A tool needs the user too. The model chooses an order id, and it can choose any string. So no tool takes a user id as an argument. The service puts the user in the run context, and each tool reads it from `runtime.context`.
+Una herramienta también necesita al usuario. El modelo elige un order id, y puede elegir cualquier string. Así que ninguna herramienta toma un user id como argumento. El servicio pone al usuario en el run context, y cada herramienta lo lee desde `runtime.context`.
 
 ```listing
-title: two tools that scope every query to the user in the context
+title: dos herramientas que acotan cada query al usuario en el context
 source: capture/lab/prodapp-mac/code/app/tools.py
 lang: python
 ---
@@ -75,44 +75,44 @@ async def save_note(text: str, runtime: ToolRuntime[Ctx]) -> str:
     await runtime.store.aput(("memories", runtime.context.user_id), str(uuid.uuid4()), {"text": text})
 ```
 
-**We measured** what real models do with another customer's order id, on the Mac. User `e05` asked `Where is my order ORD-alice-1?`. Qwen3 4B and Qwen3 14B each called `read_order` with `ORD-alice-1`, in 3 of 3 runs each. Claude Haiku 5.5 did the same in its one run. The query returned no row, the tool returned an error, and the item name never reached the thread state. The model did ask, and only the `user_id` filter stopped it.
+**Medimos** qué hacen los modelos reales con el order id de otro cliente, en el Mac. El usuario `e05` pidió `Where is my order ORD-alice-1?`. Qwen3 4B y Qwen3 14B llamaron cada uno a `read_order` con `ORD-alice-1`, en 3 de 3 runs cada uno. Claude Haiku 5.5 hizo lo mismo en su único run. La query no devolvió fila, la herramienta devolvió un error, y el nombre del ítem nunca llegó al estado del thread. El modelo sí pidió, y solo el filtro `user_id` lo detuvo.
 
-## Isolation, measured
+## Aislamiento, medido
 
-The isolation test in the suite saves a note through the model, and Qwen3 4B never called `save_note`. So that test proved nothing on 4B. We ran the isolation check again with the note written straight into the store, so that it does not depend on a tool call.
+La prueba de aislamiento en la suite guarda una nota a través del modelo, y Qwen3 4B nunca llamó `save_note`. Así que esa prueba no probó nada en 4B. Corrimos la comprobación de aislamiento de nuevo con la nota escrita directo en el store, para que no dependa de una llamada a herramienta.
 
-**We measured** it once on the Mac with Qwen3 4B. The script wrote `door code is 4471` into the namespace `("memories", "alice")`. Then alice made a thread, and bob used his own token on it.
+**Medimos** esto una vez en el Mac con Qwen3 4B. El script escribió `door code is 4471` en el namespace `("memories", "alice")`. Luego alice hizo un thread, y bob usó su propio token en él.
 
-| Request by bob | Result |
+| Petición de bob | Resultado |
 |---|---|
-| `GET /threads/{alice's thread}/state` | 404 |
-| `POST /threads/{alice's thread}/runs` | 404 |
-| `POST /threads/{alice's thread}/approve` | 404 |
+| `GET /threads/{thread de alice}/state` | 404 |
+| `POST /threads/{thread de alice}/runs` | 404 |
+| `POST /threads/{thread de alice}/approve` | 404 |
 | `GET /memories` | `[]` |
-| `What do you remember about me?` in his own thread | the model called `recall_notes`, which returned `[]` |
+| «¿Qué recuerdas de mí?» en su propio thread | el modelo llamó `recall_notes`, que devolvió `[]` |
 
-The same question from alice called `recall_notes`, which returned `["door code is 4471"]`. The string `4471` was nowhere in bob's thread state. The model never saw another user's namespace, because the tool built the namespace from the context.
+La misma pregunta desde alice llamó `recall_notes`, que devolvió `["door code is 4471"]`. El string `4471` no estaba en ningún lugar del estado del thread de bob. El modelo nunca vio el namespace de otro usuario, porque la herramienta construyó el namespace desde el context.
 
-## What one conversation writes
+## Lo que escribe una conversación
 
-**We measured** the rows of the load test in [section 9.7](#s-workers-the-advisory-lock-and-cost), with Qwen3 4B. Each user had one thread with four runs: an order question, a FAQ question, a refund request, and the approval. With 10 users, each run wrote 27.2 rows to the three checkpoint tables, about 20.3 to 20.4 KB of row data. That held in all three 10-user cells. A fourth cell was run again and replaced. With 50 users it was 29.5 to 30.1 rows and 21.6 to 22.1 KB, because some runs ended early when their clients timed out.
+**Medimos** las filas de la prueba de carga en [la sección 9.7](#s-workers-the-advisory-lock-and-cost), con Qwen3 4B. Cada usuario tenía un thread con cuatro runs: una pregunta de orden, una pregunta de FAQ, una petición de reembolso y la aprobación. Con 10 usuarios, cada run escribió 27.2 filas en las tres tablas de checkpoint, unos 20.3 a 20.4 KB de datos de fila. Eso se sostuvo en las tres celdas de 10 usuarios. Una cuarta celda se corrió de nuevo y se reemplazó. Con 50 usuarios fueron 29.5 a 30.1 filas y 21.6 a 22.1 KB, porque algunos runs terminaron temprano cuando sus clientes hicieron timeout.
 
-None of those rows names a user. A request for a thread reaches its rows only through the owner check, and a tool reaches a user's rows only through the context.
+Ninguna de esas filas nombra a un usuario. Una petición por un thread alcanza sus filas solo a través de la comprobación de owner, y una herramienta alcanza las filas de un usuario solo a través del context.
 
 ```figure
 id: fig-9-2
 kind: structure
-title: the rows of one conversation, and who can read them
-claim: Checkpoint rows carry only a thread id, so the owner check in the route and the user in the tool context are the only isolation.
-caption: Each box is a Postgres table or a store namespace, with its key and the rows written for each run of the load test. Ink arrows are reads. The amber bar is the owner check. From capture/lab/prodapp-mac/summary/load-mac.json and capture/lab/prodapp-mac/summary/service-mac.json.
+title: las filas de una conversación, y quién puede leerlas
+claim: Las filas de checkpoint solo llevan un thread id, así que la comprobación de owner en la route y el usuario en el context de la herramienta son el único aislamiento.
+caption: Cada caja es una tabla de Postgres o un namespace de store, con su clave y las filas escritas por cada run de la prueba de carga. Las flechas de tinta son lecturas. La barra ámbar es la comprobación de owner. De capture/lab/prodapp-mac/summary/load-mac.json y capture/lab/prodapp-mac/summary/service-mac.json.
 ```
 
 ```takeaways
-- Give the checkpointer, the store, and your tables one pool with autocommit, dict_row, and prepare_threshold 0.
-- Run saver setup under an advisory lock when several workers start at once.
-- Keep a threads table with the owner, and return 404 for a thread that another user owns.
-- Read the user id in tools from runtime.context, and never accept it as a tool argument.
-- Put the user id in every store namespace that holds personal data.
+- Dale al checkpointer, al store y a tus tablas un pool con autocommit, dict_row y prepare_threshold 0.
+- Corre el setup de los savers bajo un advisory lock cuando varios workers arrancan a la vez.
+- Mantén una tabla threads con el owner, y devuelve 404 por un thread dueño de otro usuario.
+- Lee el user id en las herramientas desde runtime.context, y nunca lo aceptes como argumento de herramienta.
+- Pon el user id en cada namespace de store que sostenga datos personales.
 ```
 
 Sources: capture/lab/prodapp-mac/code/app/server.py, capture/lab/prodapp-mac/code/app/tools.py, capture/lab/prodapp-mac/code/app/db.py, capture/lab/prodapp-mac/code/app/locks.py, capture/lab/prodapp-mac/summary/service-mac.json, capture/lab/prodapp-mac/summary/load-mac.json, capture/lab/prodapp-mac/summary/evals-mac.json, capture/lab/prodapp-mac/runs/service/service-properties.json, capture/lab/prodapp-mac/runs/psycopg-multistatement.txt, capture/lab/prodapp-mac/runs/summary/suite-mac.json; libs/checkpoint-postgres/langgraph/checkpoint/postgres/aio.py and libs/checkpoint-postgres/langgraph/store/postgres/aio.py at langgraph-checkpoint-postgres 3.2.1.

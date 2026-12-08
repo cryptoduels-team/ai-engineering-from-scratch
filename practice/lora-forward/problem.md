@@ -1,46 +1,46 @@
-LoRA fine-tunes a large model without a change to its weights. It keeps the weight $W$ of a linear layer frozen and adds a small trainable path through two low rank matrices $A$ and $B$. After training, you can merge the path into $W$, so inference costs the same as the base model.
+LoRA hace fine-tuning de un modelo grande sin cambiar sus pesos. Mantiene congelado el peso $W$ de una capa lineal y añade un pequeño camino entrenable por dos matrices de bajo rango $A$ y $B$. Tras el entrenamiento, puedes fusionar el camino en $W$, así la inferencia cuesta lo mismo que el modelo base.
 
-## Task
+## Tarea
 
-Write three functions.
+Escribe tres funciones.
 
-1. `lora_forward(x, W, b, A, B, alpha)` returns the output of the layer with the adapter.
-2. `merge_lora(W, A, B, alpha)` returns the merged weight.
-3. `count_trainable(in_features, out_features, rank)` returns the number of trainable values in $A$ and $B$.
+1. `lora_forward(x, W, b, A, B, alpha)` devuelve la salida de la capa con el adaptador.
+2. `merge_lora(W, A, B, alpha)` devuelve el peso fusionado.
+3. `count_trainable(in_features, out_features, rank)` devuelve el número de valores entrenables en $A$ y $B$.
 
-The rank $r$ is the number of rows of $A$. The output of the layer is
+El rango $r$ es el número de filas de $A$. La salida de la capa es
 
 $$y = x W^T + b + \frac{\alpha}{r} \, x A^T B^T.$$
 
-The merged weight is $W' = W + \frac{\alpha}{r} B A$. With the merged weight, $x W'^T + b$ equals the output of `lora_forward`.
+El peso fusionado es $W' = W + \frac{\alpha}{r} B A$. Con el peso fusionado, $x W'^T + b$ iguala la salida de `lora_forward`.
 
-Only $A$ and $B$ train. $W$ and $b$ are frozen and do not count.
+Solo entrenan $A$ y $B$. $W$ y $b$ están congelados y no cuentan.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `x` | float array | `(N, in_features)` | one input row for each of the `N` examples |
-| `W` | float array | `(out_features, in_features)` | the frozen weight |
-| `b` | float array | `(out_features,)` | the frozen bias |
-| `A` | float array | `(r, in_features)` | the down projection of the adapter |
-| `B` | float array | `(out_features, r)` | the up projection of the adapter |
-| `alpha` | float | scalar | the LoRA scale numerator |
-| `in_features`, `out_features`, `rank` | int | scalar | the layer sizes and the rank |
+| `x` | array float | `(N, in_features)` | una fila de entrada por cada uno de los `N` ejemplos |
+| `W` | array float | `(out_features, in_features)` | el peso congelado |
+| `b` | array float | `(out_features,)` | el sesgo congelado |
+| `A` | array float | `(r, in_features)` | la proyección descendente del adaptador |
+| `B` | array float | `(out_features, r)` | la proyección ascendente del adaptador |
+| `alpha` | float | escalar | el numerador de la escala LoRA |
+| `in_features`, `out_features`, `rank` | int | escalar | los tamaños de la capa y el rango |
 
-- `lora_forward` returns a float array of shape `(N, out_features)`.
-- `merge_lora` returns a new float array of shape `(out_features, in_features)`.
-- `count_trainable` returns a Python `int`.
+- `lora_forward` devuelve un array float de forma `(N, out_features)`.
+- `merge_lora` devuelve un array float nuevo de forma `(out_features, in_features)`.
+- `count_trainable` devuelve un `int` de Python.
 
-## Constraints
+## Restricciones
 
-- `1 <= N <= 64`, `1 <= in_features, out_features <= 4096` and `1 <= r <= 64`.
-- The rank can be larger than `in_features` or `out_features`.
+- `1 <= N <= 64`, `1 <= in_features, out_features <= 4096` y `1 <= r <= 64`.
+- El rango puede ser mayor que `in_features` o `out_features`.
 - `alpha > 0`.
-- Do not change the input arrays.
-- Use numpy only.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 x = np.array([[1.0, 2.0, 0.0], [0.0, -1.0, 1.0]])
@@ -56,7 +56,7 @@ lora_forward(x, W, b, A, B, 4.0)
  [ 2.6 -2.2]]
 ```
 
-With `B = np.zeros((2, 2))`, the same call returns the base output `[[-0.4, 0.8], [1.6, -0.2]]`.
+Con `B = np.zeros((2, 2))`, la misma llamada devuelve la salida base `[[-0.4, 0.8], [1.6, -0.2]]`.
 
 ```python
 merge_lora(W, A, B, 4.0)

@@ -1,8 +1,8 @@
-title: what the deployer itself says to an authenticated caller
+title: qué dice el deployer en sí a un caller autenticado
 source: manuals/a2a-101/capture/out/18-extended-card.http
 lines: 40-48
 lang: text
-note: Compare this description with the one the planner acted on.
+note: Compara esta descripción con la sobre la que actuó el planner.
 ---
 HTTP/1.1 200 OK
 Content-Type: application/json

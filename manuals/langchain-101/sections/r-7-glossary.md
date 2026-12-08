@@ -1,139 +1,139 @@
-# Glossary
+# Glosario
 
-> Each term below has one meaning in this manual, and a term that two sections use in two senses lists both, each with its own context.
+> Cada término de abajo tiene un significado en este manual, y un término que dos secciones usan en dos sentidos lista ambos, cada uno con su propio contexto.
 
-The meanings come from the code at the pin, the documentation at docs commit `04d4d4a`, and the definitions in the sections. Terms in code font are literal names that you type or read in output.
+Los significados vienen del código en el pin, de la documentación en el commit de docs `04d4d4a` y de las definiciones en las secciones. Los términos en fuente de código son nombres literales que escribes o lees en el output.
 
-| Term | Meaning in this manual | Explained in |
+| Término | Significado en este manual | Explicado en |
 |---|---|---|
-| Advisory lock | A Postgres lock on a number that your code chooses, held by a session and freed when the session ends. | [9.7](#s-workers-the-advisory-lock-and-cost) |
-| `add_messages` | The reducer for a list of messages. It appends a message with a new id, replaces a message with the same id, and deletes the message that a `RemoveMessage` names. | [6.1](#s-stategraph-state-and-reducers) |
-| Agent Server | The LangSmith server that runs a compiled graph behind an HTTP API of assistants, threads, and runs. Its package is `langgraph-api`. | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) |
-| `AgentState` | The state type of every agent, with the keys `messages`, `jump_to`, and `structured_response`. | [4.1](#s-create-agent-and-the-graph-it-builds) |
-| `AutoModeMiddleware` | A middleware that asks a decision model if a call to a listed tool is risky, and blocks the call at a probability of 0.5 or more. | [4.8](#s-guardrails-pii-and-the-decision-middleware-beta) |
-| Batched mode | The default `interrupt_mode`. One interrupt holds every paused call of one model message, and one resume answers all of them in order. | [6.5](#s-human-in-the-loop-batched-and-per-call) |
-| Built-in middleware | A middleware class that `langchain` exports from `langchain.agents.middleware`. There are 19 at the pin. | [4.6](#s-the-built-in-middleware) |
-| Capture kit | The program in `capture/` that drives the stack in one Python process, offline, and writes what it sees to `capture/out/`. | [How to read this manual](#s-front) |
-| Channel version | A number that the loop stores for each channel in the checkpoint. A channel that changes in a superstep gets a new version. | [2.1](#s-the-superstep-loop-plan-execute-update) |
-| Checker | The function of the bench that decides a pass from what the tools changed, such as the lookups that ran, the database, the files, and the notes store. | [The bench method](#s-ref-the-bench-method) |
-| Checkpoint | The saved state of one thread after one step, with the step number, the next nodes, and the id of the checkpoint before it. | [1.3](#s-one-create-agent-run) |
-| Checkpoint tuple | What a checkpointer returns for one checkpoint: its `config`, its `metadata`, the checkpoint, the config of its parent, and its pending writes. | [5.2](#s-checkpointers-and-threads) |
-| Checkpointer | An object that saves the graph state after each step and loads the latest checkpoint when the next run starts. | [5.2](#s-checkpointers-and-threads) |
-| Chunk, of a message | A part of a message that a model streams, such as an `AIMessageChunk`. Chunks add with `+` into one message. | [3.3](#s-messages-and-content-blocks) |
-| Chunk, of a stream | One item that `stream` yields. Its shape depends on the stream mode, the number of modes, and the stream version. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
-| `Command` | A value that a node returns to update the state and name the next node in one step, with the fields `update`, `goto`, `graph`, and `resume`. | [6.2](#s-edges-send-and-command) |
-| Conditional edge | An edge with a routing function, which reads the state after the source node and returns the next node, a list of nodes, or `END`. | [6.2](#s-edges-send-and-command) |
-| Content block | One typed part of a message, a dict with a `type` such as `text`, `reasoning`, `image`, `file`, or `tool_call`. | [3.3](#s-messages-and-content-blocks) |
-| Context engineering | The choice of what the model receives on each call: which messages, which tools, and which instructions. | [5.5](#s-context-engineering-and-summarization) |
-| Context window | The most tokens that a model accepts in one call, input and output together. | [5.5](#s-context-engineering-and-summarization) |
-| `create_agent` | The function in `langchain.agents` that turns a model, tools, a prompt, and middleware into a `CompiledStateGraph`. | [4.1](#s-create-agent-and-the-graph-it-builds) |
-| Decision | The answer to one paused tool call, with a `type` of `approve`, `edit`, `reject`, or `respond`. | [6.5](#s-human-in-the-loop-batched-and-per-call) |
-| Decision model | A `BaseDecisionModel` from `langchain_core.decisions`, new in `langchain-core` 1.8.0, that answers typed questions. | [4.8](#s-guardrails-pii-and-the-decision-middleware-beta) |
-| Deep agent | An agent from `create_deep_agent` in `deepagents`. It is a `create_agent` graph with a fixed stack of middleware around your own. | [7.4](#s-deep-agents-0-7) |
-| Deep Agents | The harness project, in the package `deepagents`, that adds file tools, subagents, and summarization to an agent. | [1.1](#s-langchain-langgraph-langsmith-and-deep-agents) |
-| `default_retry_on` | The default `retry_on` of both retry middlewares. It retries every `Exception` except a `ModelError` whose `is_retryable` is false. | [4.7](#s-retries-backup-models-rate-limits-and-caching) |
-| Delivery delay | The time from the moment the model server sends a token to the moment your loop sees it, on one clock. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
-| `DeltaChannel` | A beta channel type in `langgraph.channels.delta` that saves only the new writes of each step. It saves a full snapshot after `snapshot_frequency` updates, 100 by default, or after 5,000 steps. | [5.5](#s-context-engineering-and-summarization) |
-| Distractor tool | A tool that a task does not need, with a plausible name and description. The bench has 95 of them. | [4.4](#s-many-tools-and-the-tool-selector) |
-| Distribution | A package as `pip` names it, such as `langchain-core`. Its import name has `_` in place of `-`. | [3.1](#s-install-and-the-package-map) |
-| Double texting | A second run on a thread while a first run on that thread is still running. | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) |
-| Durability mode | The `durability` argument of `invoke` and `stream`: `sync`, `async`, or `exit`. It decides when the checkpoints of a run are written. | [5.3](#s-durability-modes-and-a-crash-between-two-steps) |
-| Embedding model | An object with `embed_query` and `embed_documents` that turns text into a vector of numbers. | [7.1](#s-embeddings-splitters-vector-stores-and-retrievers) |
-| Entrypoint | A function decorated with `@entrypoint`, which LangGraph runs as a graph with one node. | [6.3](#s-the-functional-api-entrypoint-and-task) |
-| `entrypoint.final` | A return value of an entrypoint that splits what the caller gets from what the thread saves. | [6.3](#s-the-functional-api-entrypoint-and-task) |
-| Error handler | A function that runs after the last failed attempt of a node. It gets the state and a `NodeError`, and returns an update or a `Command`. | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) |
-| Eval | One scripted conversation against the running service, followed by assertions on the tool calls, the rows, and the thread state. | [9.6](#s-evals-that-check-state) |
-| Evaluator | A function that scores one row of an experiment and returns a dict with a `key` and a `score`. | [7.7](#s-evaluation-with-langsmith) |
-| Example | One input with its reference output, as a `langsmith.schemas.Example`. | [7.7](#s-evaluation-with-langsmith) |
-| Experiment | One call of `evaluate` over a set of examples. | [7.7](#s-evaluation-with-langsmith) |
-| Extraction call | One call of `with_structured_output` after the agent run, which reads the question and the final reply and returns the schema. | [4.3](#s-structured-output-which-strategy-on-which-provider) |
-| Failure category | The first matching reason for a failed bench task, such as `wrong_tool`, `wrong_args`, or `wrong_final_state`. | [The bench method](#s-ref-the-bench-method) |
-| Failure drill | A script that causes each known failure on purpose, on a machine you can lose, and prints what you would see. | [8.7](#s-a-failure-drill) |
-| `FilesystemBackend` | A backend that maps the file tools of a deep agent to a folder on disk, in place of the agent state. | [7.4](#s-deep-agents-0-7) |
-| Fork | A new checkpoint whose parent is a past checkpoint. Runs from it form a branch beside the old one. | [6.6](#s-time-travel-replay-update-state-and-forks) |
-| Framework time | The wall time of a task minus the time inside the model calls and the tool functions. | [1.2](#s-do-you-need-langchain), [2.6](#s-checkpoint-growth-and-the-cost-of-a-superstep) |
-| `GraphRunStream` | The object that `stream_events(..., version="v3")` returns, with raw events and typed views such as `messages`. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
-| Guardrail | A check inside the agent that changes, blocks, or stops a request, a reply, or a tool call. | [4.8](#s-guardrails-pii-and-the-decision-middleware-beta) |
-| `handle_errors` | The `ToolStrategy` parameter that sets the retry after a parse error. `True`, the default, retries on every parse error. | [4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy) |
-| `HumanInTheLoopMiddleware` | The middleware that pauses an agent when the model asks for a tool in its `interrupt_on` map, and waits for a decision. | [6.5](#s-human-in-the-loop-batched-and-per-call) |
-| Idempotency key | A value that names one side effect, so that the effect can check if it already happened and skip itself. | [5.3](#s-durability-modes-and-a-crash-between-two-steps) |
-| Idempotent tool | A tool that gives the same result and the same side effects when you call it twice with the same arguments. | [9.5](#s-timeouts-retries-backup-model-and-shutdown) |
-| Interrupt | A call of `interrupt(value)` inside a node. It stops the run, saves a checkpoint, and gives `value` to the caller. | [6.4](#s-interrupt-and-resume) |
-| Item | One value in a store, with its namespace, its key, and the times it was created and updated. | [5.4](#s-stores-and-long-term-memory) |
-| Jobs per worker | The number of runs that one queue worker of Agent Server executes at the same time. | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) |
-| `jump_to` | A key that a node hook returns to move the run to `model`, `tools`, or `end`. | [4.5](#s-middleware-hooks-and-their-order) |
-| Lab recording | A run against a real model or a real database on one of our machines, kept as raw files in `capture/lab/`. | [How this manual was made](#s-ref-how-this-manual-was-made) |
-| LangChain | The agent framework, in the packages `langchain` and `langchain-core`. | [1.1](#s-langchain-langgraph-langsmith-and-deep-agents) |
-| LangGraph | The runtime that runs an agent as a graph of nodes, in the package `langgraph`. | [1.1](#s-langchain-langgraph-langsmith-and-deep-agents) |
-| LangSmith | The hosted platform for traces, evaluations, prompts, and deployments, and its client package `langsmith`. | [1.1](#s-langchain-langgraph-langsmith-and-deep-agents) |
-| `max_concurrency` | The key of the run config that caps how many tasks of one step run at the same time. | [4.1](#s-create-agent-and-the-graph-it-builds) |
-| MCP adapter | The class `MCPAdapter` in `langchain.mcp`. It connects to an MCP server through FastMCP and returns its tools as LangChain tools. | [7.3](#s-mcp-with-langchain-mcp) |
-| MCP tool error | A tool result with `isError` set to true. A FastMCP server sends one when the tool raises. | [7.3](#s-mcp-with-langchain-mcp) |
-| Message | One entry in the conversation, with a type, a `content`, and an optional `id`. | [3.3](#s-messages-and-content-blocks) |
-| Middleware | An object of a subclass of `AgentMiddleware` that `create_agent` runs at fixed points of the agent loop. | [4.5](#s-middleware-hooks-and-their-order) |
-| Model profile | A dict on `model.profile` with the limits and features of one model. | [3.2](#s-init-chat-model-and-model-profiles) |
-| Model string | The text form of a model, such as `openai:gpt-4.1`, that `init_chat_model` and `create_agent` accept. | [3.2](#s-init-chat-model-and-model-profiles) |
-| `ModelFallbackMiddleware` | The middleware that calls the next model in its list when a model call raises. | [4.7](#s-retries-backup-models-rate-limits-and-caching) |
-| Namespace, of a store | A tuple of strings, such as `("users", "ada", "memories")`, that groups the items of a store. Each string is a label. | [5.4](#s-stores-and-long-term-memory) |
-| Namespace, of a subgraph | The path of a subgraph run inside its parent, such as `inner:<task id>`. Stream chunks, checkpoints, and state carry it. | [6.7](#s-subgraphs-and-multi-agent-patterns) |
-| Node hook | A middleware hook that `create_agent` turns into a graph node. It takes the state and the runtime. | [4.5](#s-middleware-hooks-and-their-order) |
-| Node timeout | The `timeout` of `add_node`, in seconds, for each attempt of an async node. | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) |
-| Pending write | A value that a task wrote during a step, saved under the checkpoint that the step started from. It can reach the saver after the checkpoint of its own step. A resume applies it and does not run that task again. | [5.2](#s-checkpointers-and-threads), [2.3](#s-the-checkpoint-write-path-and-durability) |
-| Per-call mode | `interrupt_mode="per_call"`. Each paused call gets its own interrupt, and a resume answers any of them by interrupt id. | [6.5](#s-human-in-the-loop-batched-and-per-call) |
-| `PIIMiddleware` | A middleware that finds one type of personal data in messages and applies one strategy to each match. | [4.8](#s-guardrails-pii-and-the-decision-middleware-beta) |
-| Plain edge | An edge that LangGraph follows every time its source node finishes. | [6.2](#s-edges-send-and-command) |
-| Projection | A typed view of one v3 message, such as `message.text`, that yields its own deltas. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
-| Python floor | The oldest Python version that a package declares in `requires-python`. | [3.1](#s-install-and-the-package-map) |
-| Recursion limit | The number of steps after which a run raises `GraphRecursionError`. Each step counts once, whatever number of nodes run in it. | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) |
-| Reducer | A function of the old value and an update that returns the new value of one state key. | [6.1](#s-stategraph-state-and-reducers) |
-| `RemainingSteps` | A managed value in the state that holds the number of steps left before the limit. | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) |
-| Replay | An `invoke(None, config)` where `config` names a past checkpoint. The nodes in its `next` run again. | [6.6](#s-time-travel-replay-update-state-and-forks) |
-| Resume | An `invoke` or `stream` call with `Command(resume=value)` on the thread of the pause. The `interrupt` call then returns `value`. | [6.4](#s-interrupt-and-resume) |
-| Resume list | The list of answers that one task has received so far, saved as a write on the channel `__resume__`. | [2.4](#s-interrupt-and-resume-in-the-code) |
-| Retriever | An object with `invoke(query)` that returns a list of `Document` objects, with the base class `BaseRetriever`. | [7.1](#s-embeddings-splitters-vector-stores-and-retrievers) |
-| Resume map | A `Command(resume=...)` whose value is a dict keyed by interrupt ids. At the pin it goes into the run config only. | [9.3](#s-approvals-and-the-idempotency-key) |
-| Retry layer | One piece of code that calls the model or the tool again after a failure, such as the client of a provider package or `ModelRetryMiddleware`. | [3.2](#s-init-chat-model-and-model-profiles), [4.7](#s-retries-backup-models-rate-limits-and-caching) |
-| `RetryPolicy` | The settings for running a failed node again: `max_attempts`, the wait between attempts, and `retry_on`. | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) |
-| Round trip | A value written into a checkpoint and read back. It round-trips when it comes back with the same type and an equal value. | [5.6](#s-serialization-of-state-and-what-does-not-round-trip) |
-| Run | One call of `invoke` or `stream`. | [How to read this manual](#s-front) |
-| Run task | The `asyncio` task that iterates `agent.astream` for one run and puts each event on a queue that the response reads. | [9.1](#s-the-run-endpoint-and-its-stream) |
-| Run tree | The in-memory object of one traced run, `RunTree` in `langsmith`. | [7.6](#s-langsmith-tracing) |
-| `Send` | A value that names a node and the input of one run of it. A list of them from a routing function starts one task for each. | [6.2](#s-edges-send-and-command) |
-| Serializer | The object that turns state values into bytes for a checkpointer and back. The default is `JsonPlusSerializer`. | [5.6](#s-serialization-of-state-and-what-does-not-round-trip) |
-| Side effect | A change that a node or tool makes outside the graph state, such as a charge or an email. A checkpoint cannot undo it. | [5.3](#s-durability-modes-and-a-crash-between-two-steps) |
-| State | The shared data of one graph run, declared as a schema whose keys the nodes read and write. | [6.1](#s-stategraph-state-and-reducers) |
-| State history | The list of checkpoints of one thread, newest first, from `get_state_history(config)`. | [6.6](#s-time-travel-replay-update-state-and-forks) |
-| Step | One superstep of the LangGraph loop, in which every node that is ready runs once. | [How to read this manual](#s-front) |
-| Span | One timed operation of OpenTelemetry, with a name, attributes, a status, and a parent. | [9.4](#s-opentelemetry-spans-with-langsmith-off) |
-| Superstep | One turn of the LangGraph loop. It plans the tasks that are ready, runs them, and then applies all of their writes at once. | [2.1](#s-the-superstep-loop-plan-execute-update) |
-| Store | An object that saves JSON items by namespace and key, shared by all threads of a graph. | [5.4](#s-stores-and-long-term-memory) |
-| Stratified subset | The 30 bench tasks numbered 01, 04, 07, 10, 13, and 16 in each family, which the models that did not run the full suite ran. | [The bench method](#s-ref-the-bench-method) |
-| Stream mode | The name that you pass as `stream_mode`, which decides what `stream` yields at each step. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
-| `StreamPart` | The dict that `stream(..., version="v2")` yields, with the keys `type`, `ns`, and `data`. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
-| Strict pass | A bench pass where the answer also came through the `submit_answer` tool. | [1.2](#s-do-you-need-langchain) |
-| Structured output strategy | The way `create_agent` gets an object of your schema from the model, into `structured_response`. | [4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy) |
-| Subagent | An agent that another agent calls as a tool. The caller sees only its last message. | [6.7](#s-subgraphs-and-multi-agent-patterns) |
-| Subgraph | A compiled graph used as a node of another graph. Shared keys of the two schemas pass between them. | [6.7](#s-subgraphs-and-multi-agent-patterns) |
-| Summary evaluator | A function that scores all the rows of an experiment at once, such as an accuracy. | [7.7](#s-evaluation-with-langsmith) |
-| Summary message | The human message that `SummarizationMiddleware` writes in place of old messages. | [5.5](#s-context-engineering-and-summarization) |
-| System prompt | The instructions that go first in every model request of an agent. | [3.5](#s-the-system-prompt) |
-| Target, of an evaluation | The function that `evaluate` calls with the inputs of each example. | [7.7](#s-evaluation-with-langsmith) |
-| Target, of an MCP adapter | The first argument of `MCPAdapter`: an `http` or `https` URL, a `Path`, a transport, a server, or a config. | [7.3](#s-mcp-with-langchain-mcp) |
-| Task | A function decorated with `@task`. A call returns a future, and LangGraph saves its result when it finishes. | [6.3](#s-the-functional-api-entrypoint-and-task) |
-| Task suite | The 99 tasks of the bench kit, in five families, each checked by what its tools changed. | [1.2](#s-do-you-need-langchain) |
-| Text splitter | An object that cuts a document into chunks of at most `chunk_size` characters, with `chunk_overlap` characters repeated. | [7.1](#s-embeddings-splitters-vector-stores-and-retrievers) |
-| Thread | The series of checkpoints saved under one `thread_id`. A thread is the conversation. | [5.2](#s-checkpointers-and-threads) |
-| Tool | A function wrapped by `@tool`, with a name, a description, and a JSON schema for its arguments. | [3.4](#s-tools-toolruntime-and-tool-errors) |
-| Tool call | An entry in `AIMessage.tool_calls` with a `name`, parsed `args`, and an `id`. | [3.3](#s-messages-and-content-blocks) |
-| Tool call id | The id that the model gives each tool call, which the `ToolMessage` of that call carries back in `tool_call_id`. | [3.4](#s-tools-toolruntime-and-tool-errors) |
-| Tool error | A failure while the agent runs a tool call. Its kind decides if the run raises or goes on. | [3.4](#s-tools-toolruntime-and-tool-errors) |
-| Tool event | A chunk of the `tools` stream mode: `tool-started`, `tool-output-delta`, `tool-finished`, or `tool-error`. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
-| `ToolRuntime` | A parameter type that gives a tool the state, the context, the store, the stream writer, and the id of the current tool call. | [3.4](#s-tools-toolruntime-and-tool-errors) |
-| Trace | A tree of runs for one top-level call, each with a name, a run type, inputs, outputs, an error, and its child runs. | [7.6](#s-langsmith-tracing) |
-| `trim_messages` | A function in `langchain_core.messages` that keeps the first or the last messages of a list up to a token budget. | [5.5](#s-context-engineering-and-summarization) |
-| Turn | One human message and everything up to the reply. | [How to read this manual](#s-front) |
-| Vector store retriever | The retriever that `as_retriever()` returns. It runs one search on the store with the `search_kwargs` you gave it. | [7.1](#s-embeddings-splitters-vector-stores-and-retrievers) |
-| Virtual filesystem | The `files` channel in the state of a deep agent. With the default backend, the file tools never touch the disk. | [7.4](#s-deep-agents-0-7) |
-| Wrap hook | A middleware hook that takes a request and a `handler`, and calls the handler to run the model or the tool. | [4.5](#s-middleware-hooks-and-their-order) |
+| Advisory lock | Un lock de Postgres sobre un número que elige tu código, sostenido por una session y liberado cuando la session termina. | [9.7](#s-workers-the-advisory-lock-and-cost) |
+| `add_messages` | El reducer para una lista de mensajes. Agrega un mensaje con un id nuevo, reemplaza un mensaje con el mismo id, y borra el mensaje que nombra un `RemoveMessage`. | [6.1](#s-stategraph-state-and-reducers) |
+| Agent Server | El servidor de LangSmith que corre un grafo compilado detrás de una API HTTP de assistants, threads y runs. Su paquete es `langgraph-api`. | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) |
+| `AgentState` | El tipo de estado de cada agente, con las claves `messages`, `jump_to` y `structured_response`. | [4.1](#s-create-agent-and-the-graph-it-builds) |
+| `AutoModeMiddleware` | Un middleware que le pregunta a un modelo de decisión si una llamada a una herramienta listada es arriesgada, y bloquea la llamada con una probabilidad de 0.5 o más. | [4.8](#s-guardrails-pii-and-the-decision-middleware-beta) |
+| Modo batched | El `interrupt_mode` por defecto. Un interrupt sostiene cada llamada pausada de un mensaje de modelo, y una reanudación responde todas en orden. | [6.5](#s-human-in-the-loop-batched-and-per-call) |
+| Middleware integrado | Una clase de middleware que `langchain` exporta desde `langchain.agents.middleware`. Hay 19 en el pin. | [4.6](#s-the-built-in-middleware) |
+| Capture kit | El programa en `capture/` que maneja el stack en un proceso Python, offline, y escribe lo que ve en `capture/out/`. | [Cómo leer este manual](#s-front) |
+| Versión de canal | Un número que el bucle guarda por cada canal en el checkpoint. Un canal que cambia en un superstep recibe una versión nueva. | [2.1](#s-the-superstep-loop-plan-execute-update) |
+| Checker | La función del bench que decide una pasada desde lo que las herramientas cambiaron, como los lookups que corrieron, la base de datos, los archivos y el store de notas. | [El método del bench](#s-ref-the-bench-method) |
+| Checkpoint | El estado guardado de un thread después de un step, con el número de step, los next nodes y el id del checkpoint anterior. | [1.3](#s-one-create-agent-run) |
+| Checkpoint tuple | Lo que un checkpointer devuelve por un checkpoint: su `config`, su `metadata`, el checkpoint, el config de su padre y sus escrituras pendientes. | [5.2](#s-checkpointers-and-threads) |
+| Checkpointer | Un objeto que guarda el estado del grafo después de cada step y carga el checkpoint más reciente cuando arranca el siguiente run. | [5.2](#s-checkpointers-and-threads) |
+| Chunk, de un mensaje | Una parte de un mensaje que un modelo hace stream, como un `AIMessageChunk`. Los chunks se suman con `+` en un mensaje. | [3.3](#s-messages-and-content-blocks) |
+| Chunk, de un stream | Un ítem que `stream` devuelve. Su forma depende del stream mode, del número de modes y de la versión del stream. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
+| `Command` | Un valor que devuelve un nodo para actualizar el estado y nombrar el next node en un step, con los campos `update`, `goto`, `graph` y `resume`. | [6.2](#s-edges-send-and-command) |
+| Arista condicional | Una arista con una función de routing, que lee el estado después del nodo fuente y devuelve el next node, una lista de nodos o `END`. | [6.2](#s-edges-send-and-command) |
+| Content block | Una parte tipada de un mensaje, un dict con un `type` como `text`, `reasoning`, `image`, `file` o `tool_call`. | [3.3](#s-messages-and-content-blocks) |
+| Context engineering | La elección de lo que el modelo recibe en cada llamada: qué mensajes, qué herramientas y qué instrucciones. | [5.5](#s-context-engineering-and-summarization) |
+| Context window | La cantidad máxima de tokens que un modelo acepta en una llamada, input y output juntos. | [5.5](#s-context-engineering-and-summarization) |
+| `create_agent` | La función en `langchain.agents` que convierte un modelo, herramientas, un prompt y middleware en un `CompiledStateGraph`. | [4.1](#s-create-agent-and-the-graph-it-builds) |
+| Decisión | La respuesta a una llamada a herramienta pausada, con un `type` de `approve`, `edit`, `reject` o `respond`. | [6.5](#s-human-in-the-loop-batched-and-per-call) |
+| Modelo de decisión | Un `BaseDecisionModel` de `langchain_core.decisions`, nuevo en `langchain-core` 1.8.0, que responde preguntas tipadas. | [4.8](#s-guardrails-pii-and-the-decision-middleware-beta) |
+| Deep agent | Un agente de `create_deep_agent` en `deepagents`. Es un grafo `create_agent` con un stack fijo de middleware alrededor del tuyo. | [7.4](#s-deep-agents-0-7) |
+| Deep Agents | El proyecto de harness, en el paquete `deepagents`, que agrega herramientas de archivos, subagentes y summarization a un agente. | [1.1](#s-langchain-langgraph-langsmith-and-deep-agents) |
+| `default_retry_on` | El `retry_on` por defecto de ambos middlewares de retry. Reintenta cada `Exception` excepto un `ModelError` cuyo `is_retryable` sea false. | [4.7](#s-retries-backup-models-rate-limits-and-caching) |
+| Retraso de entrega | El tiempo desde el momento en que el servidor de modelo envía un token hasta el momento en que tu bucle lo ve, en un solo reloj. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
+| `DeltaChannel` | Un tipo de canal beta en `langgraph.channels.delta` que guarda solo las escrituras nuevas de cada step. Guarda un snapshot completo después de `snapshot_frequency` updates, 100 por defecto, o después de 5,000 steps. | [5.5](#s-context-engineering-and-summarization) |
+| Herramienta distractora | Una herramienta que una tarea no necesita, con un nombre y una descripción plausibles. El bench tiene 95 de ellas. | [4.4](#s-many-tools-and-the-tool-selector) |
+| Distribution | Un paquete como lo nombra `pip`, como `langchain-core`. Su nombre de import tiene `_` en lugar de `-`. | [3.1](#s-install-and-the-package-map) |
+| Double texting | Un segundo run en un thread mientras un primer run de ese thread aún está corriendo. | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) |
+| Modo de durability | El argumento `durability` de `invoke` y `stream`: `sync`, `async` o `exit`. Decide cuándo se escriben los checkpoints de un run. | [5.3](#s-durability-modes-and-a-crash-between-two-steps) |
+| Modelo de embeddings | Un objeto con `embed_query` y `embed_documents` que convierte texto en un vector de números. | [7.1](#s-embeddings-splitters-vector-stores-and-retrievers) |
+| Entrypoint | Una función decorada con `@entrypoint`, que LangGraph corre como un grafo con un nodo. | [6.3](#s-the-functional-api-entrypoint-and-task) |
+| `entrypoint.final` | Un valor de retorno de un entrypoint que separa lo que recibe el llamador de lo que guarda el thread. | [6.3](#s-the-functional-api-entrypoint-and-task) |
+| Error handler | Una función que corre después del último intento fallido de un nodo. Recibe el estado y un `NodeError`, y devuelve un update o un `Command`. | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) |
+| Eval | Una conversación scriptada contra el servicio corriendo, seguida de assertions sobre las llamadas a herramienta, las filas y el estado del thread. | [9.6](#s-evals-that-check-state) |
+| Evaluador | Una función que puntúa una fila de un experimento y devuelve un dict con un `key` y un `score`. | [7.7](#s-evaluation-with-langsmith) |
+| Example | Una entrada con su output de referencia, como un `langsmith.schemas.Example`. | [7.7](#s-evaluation-with-langsmith) |
+| Experimento | Una llamada de `evaluate` sobre un conjunto de ejemplos. | [7.7](#s-evaluation-with-langsmith) |
+| Llamada de extracción | Una llamada de `with_structured_output` después del run del agente, que lee la pregunta y la respuesta final y devuelve el schema. | [4.3](#s-structured-output-which-strategy-on-which-provider) |
+| Categoría de fallo | La primera razón que matchea para una tarea de bench fallida, como `wrong_tool`, `wrong_args` o `wrong_final_state`. | [El método del bench](#s-ref-the-bench-method) |
+| Failure drill | Un script que causa cada fallo conocido a propósito, en una máquina que puedes perder, e imprime lo que verías. | [8.7](#s-a-failure-drill) |
+| `FilesystemBackend` | Un backend que mapea las herramientas de archivos de un deep agent a una carpeta en disco, en lugar del estado del agente. | [7.4](#s-deep-agents-0-7) |
+| Fork | Un checkpoint nuevo cuyo padre es un checkpoint pasado. Los runs desde él forman una rama al lado de la vieja. | [6.6](#s-time-travel-replay-update-state-and-forks) |
+| Tiempo de framework | El wall time de una tarea menos el tiempo dentro de las llamadas a modelo y las funciones de herramienta. | [1.2](#s-do-you-need-langchain), [2.6](#s-checkpoint-growth-and-the-cost-of-a-superstep) |
+| `GraphRunStream` | El objeto que devuelve `stream_events(..., version="v3")`, con eventos raw y vistas tipadas como `messages`. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
+| Guardrail | Una comprobación dentro del agente que cambia, bloquea o detiene una petición, una respuesta o una llamada a herramienta. | [4.8](#s-guardrails-pii-and-the-decision-middleware-beta) |
+| `handle_errors` | El parámetro de `ToolStrategy` que fija el retry después de un error de parseo. `True`, el defecto, reintenta en cada error de parseo. | [4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy) |
+| `HumanInTheLoopMiddleware` | El middleware que pausa un agente cuando el modelo pide una herramienta en su mapa `interrupt_on`, y espera una decisión. | [6.5](#s-human-in-the-loop-batched-and-per-call) |
+| Idempotency key | Un valor que nombra un efecto secundario, para que el efecto pueda comprobar si ya pasó y saltarse a sí mismo. | [5.3](#s-durability-modes-and-a-crash-between-two-steps) |
+| Herramienta idempotente | Una herramienta que da el mismo resultado y los mismos efectos secundarios cuando la llamas dos veces con los mismos argumentos. | [9.5](#s-timeouts-retries-backup-model-and-shutdown) |
+| Interrupt | Una llamada de `interrupt(value)` dentro de un nodo. Detiene el run, guarda un checkpoint y le da `value` al llamador. | [6.4](#s-interrupt-and-resume) |
+| Ítem | Un valor en un store, con su namespace, su clave y las veces en que fue creado y actualizado. | [5.4](#s-stores-and-long-term-memory) |
+| Jobs por worker | El número de runs que un queue worker de Agent Server ejecuta al mismo tiempo. | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) |
+| `jump_to` | Una clave que devuelve un hook de nodo para mover el run a `model`, `tools` o `end`. | [4.5](#s-middleware-hooks-and-their-order) |
+| Grabación del lab | Un run contra un modelo real o una base de datos real en una de nuestras máquinas, conservado como archivos raw en `capture/lab/`. | [Cómo se hizo este manual](#s-ref-how-this-manual-was-made) |
+| LangChain | El framework de agentes, en los paquetes `langchain` y `langchain-core`. | [1.1](#s-langchain-langgraph-langsmith-and-deep-agents) |
+| LangGraph | El runtime que corre un agente como un grafo de nodos, en el paquete `langgraph`. | [1.1](#s-langchain-langgraph-langsmith-and-deep-agents) |
+| LangSmith | La plataforma hospedada para traces, evaluaciones, prompts y deployments, y su paquete cliente `langsmith`. | [1.1](#s-langchain-langgraph-langsmith-and-deep-agents) |
+| `max_concurrency` | La clave del config del run que topea cuántas tareas de un step corren al mismo tiempo. | [4.1](#s-create-agent-and-the-graph-it-builds) |
+| Adaptador MCP | La clase `MCPAdapter` en `langchain.mcp`. Conecta a un servidor MCP a través de FastMCP y devuelve sus herramientas como herramientas de LangChain. | [7.3](#s-mcp-with-langchain-mcp) |
+| Error de herramienta MCP | Un resultado de herramienta con `isError` en true. Un servidor FastMCP envía uno cuando la herramienta lanza. | [7.3](#s-mcp-with-langchain-mcp) |
+| Mensaje | Una entrada en la conversación, con un tipo, un `content` y un `id` opcional. | [3.3](#s-messages-and-content-blocks) |
+| Middleware | Un objeto de una subclase de `AgentMiddleware` que `create_agent` corre en puntos fijos del bucle del agente. | [4.5](#s-middleware-hooks-and-their-order) |
+| Model profile | Un dict en `model.profile` con los límites y features de un modelo. | [3.2](#s-init-chat-model-and-model-profiles) |
+| String de modelo | La forma de texto de un modelo, como `openai:gpt-4.1`, que aceptan `init_chat_model` y `create_agent`. | [3.2](#s-init-chat-model-and-model-profiles) |
+| `ModelFallbackMiddleware` | El middleware que llama al siguiente modelo de su lista cuando una llamada a modelo lanza. | [4.7](#s-retries-backup-models-rate-limits-and-caching) |
+| Namespace, de un store | Una tuple de strings, como `("users", "ada", "memories")`, que agrupa los ítems de un store. Cada string es una label. | [5.4](#s-stores-and-long-term-memory) |
+| Namespace, de un subgrafo | El path de un run de subgrafo dentro de su padre, como `inner:<task id>`. Los chunks de stream, los checkpoints y el estado lo llevan. | [6.7](#s-subgraphs-and-multi-agent-patterns) |
+| Hook de nodo | Un hook de middleware que `create_agent` convierte en un nodo del grafo. Toma el estado y el runtime. | [4.5](#s-middleware-hooks-and-their-order) |
+| Timeout de nodo | El `timeout` de `add_node`, en segundos, para cada intento de un nodo async. | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) |
+| Escritura pendiente | Un valor que una tarea escribió durante un step, guardado bajo el checkpoint desde el que empezó el step. Puede llegar al saver después del checkpoint de su propio step. Una reanudación lo aplica y no corre esa tarea de nuevo. | [5.2](#s-checkpointers-and-threads), [2.3](#s-the-checkpoint-write-path-and-durability) |
+| Modo per-call | `interrupt_mode="per_call"`. Cada llamada pausada recibe su propio interrupt, y una reanudación responde cualquiera de ellos por interrupt id. | [6.5](#s-human-in-the-loop-batched-and-per-call) |
+| `PIIMiddleware` | Un middleware que encuentra un tipo de dato personal en mensajes y aplica una strategy a cada match. | [4.8](#s-guardrails-pii-and-the-decision-middleware-beta) |
+| Arista plana | Una arista que LangGraph sigue cada vez que termina su nodo fuente. | [6.2](#s-edges-send-and-command) |
+| Proyección | Una vista tipada de un mensaje v3, como `message.text`, que devuelve sus propios deltas. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
+| Piso de Python | La versión de Python más vieja que un paquete declara en `requires-python`. | [3.1](#s-install-and-the-package-map) |
+| Límite de recursión | El número de steps después del cual un run lanza `GraphRecursionError`. Cada step cuenta una vez, cualquiera que sea el número de nodos que corran en él. | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) |
+| Reducer | Una función del valor viejo y un update que devuelve el valor nuevo de una clave de estado. | [6.1](#s-stategraph-state-and-reducers) |
+| `RemainingSteps` | Un valor administrado en el estado que sostiene el número de steps que quedan antes del límite. | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) |
+| Replay | Un `invoke(None, config)` donde `config` nombra un checkpoint pasado. Los nodos en su `next` corren de nuevo. | [6.6](#s-time-travel-replay-update-state-and-forks) |
+| Reanudación | Una llamada `invoke` o `stream` con `Command(resume=value)` en el thread de la pausa. La llamada `interrupt` devuelve entonces `value`. | [6.4](#s-interrupt-and-resume) |
+| Lista de reanudación | La lista de respuestas que una tarea ha recibido hasta ahora, guardada como una escritura en el canal `__resume__`. | [2.4](#s-interrupt-and-resume-in-the-code) |
+| Retriever | Un objeto con `invoke(query)` que devuelve una lista de objetos `Document`, con la clase base `BaseRetriever`. | [7.1](#s-embeddings-splitters-vector-stores-and-retrievers) |
+| Resume map | Un `Command(resume=...)` cuyo valor es un dict claveado por interrupt ids. En el pin entra solo en el config del run. | [9.3](#s-approvals-and-the-idempotency-key) |
+| Capa de retry | Una pieza de código que vuelve a llamar al modelo o a la herramienta después de una falla, como el cliente de un paquete de proveedor o `ModelRetryMiddleware`. | [3.2](#s-init-chat-model-and-model-profiles), [4.7](#s-retries-backup-models-rate-limits-and-caching) |
+| `RetryPolicy` | Los settings para correr un nodo fallido de nuevo: `max_attempts`, la espera entre intentos y `retry_on`. | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit) |
+| Round trip | Un valor escrito en un checkpoint y leído de vuelta. Hace round trip cuando vuelve con el mismo tipo y un valor igual. | [5.6](#s-serialization-of-state-and-what-does-not-round-trip) |
+| Run | Una llamada de `invoke` o `stream`. | [Cómo leer este manual](#s-front) |
+| Run task | La tarea `asyncio` que itera `agent.astream` para un run y pone cada evento en una queue que lee la respuesta. | [9.1](#s-the-run-endpoint-and-its-stream) |
+| Run tree | El objeto en memoria de un run tracado, `RunTree` en `langsmith`. | [7.6](#s-langsmith-tracing) |
+| `Send` | Un valor que nombra un nodo y la entrada de un run de él. Una lista de ellos desde una función de routing arranca una tarea por cada uno. | [6.2](#s-edges-send-and-command) |
+| Serializador | El objeto que convierte valores de estado en bytes para un checkpointer y de vuelta. El defecto es `JsonPlusSerializer`. | [5.6](#s-serialization-of-state-and-what-does-not-round-trip) |
+| Efecto secundario | Un cambio que un nodo o herramienta hace fuera del estado del grafo, como un cobro o un correo. Un checkpoint no lo deshace. | [5.3](#s-durability-modes-and-a-crash-between-two-steps) |
+| Estado | Los datos compartidos de un run de grafo, declarados como un schema cuyas claves leen y escriben los nodos. | [6.1](#s-stategraph-state-and-reducers) |
+| Historial de estado | La lista de checkpoints de un thread, del más nuevo primero, de `get_state_history(config)`. | [6.6](#s-time-travel-replay-update-state-and-forks) |
+| Step | Un superstep del bucle de LangGraph, en el que cada nodo que está listo corre una vez. | [Cómo leer este manual](#s-front) |
+| Span | Una operación cronometrada de OpenTelemetry, con un nombre, attributes, un status y un padre. | [9.4](#s-opentelemetry-spans-with-langsmith-off) |
+| Superstep | Un turno del bucle de LangGraph. Planifica las tareas que están listas, las corre, y luego aplica todas sus escrituras a la vez. | [2.1](#s-the-superstep-loop-plan-execute-update) |
+| Store | Un objeto que guarda ítems JSON por namespace y clave, compartido por todos los threads de un grafo. | [5.4](#s-stores-and-long-term-memory) |
+| Subconjunto estratificado | Las 30 tareas de bench numeradas 01, 04, 07, 10, 13 y 16 en cada familia, que corrieron los modelos que no corrieron la suite completa. | [El método del bench](#s-ref-the-bench-method) |
+| Stream mode | El nombre que pasas como `stream_mode`, que decide qué devuelve `stream` en cada step. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
+| `StreamPart` | El dict que devuelve `stream(..., version="v2")`, con las claves `type`, `ns` y `data`. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
+| Pasada estricta | Una pasada de bench donde la respuesta también vino a través de la herramienta `submit_answer`. | [1.2](#s-do-you-need-langchain) |
+| Strategy de salida estructurada | La forma en que `create_agent` obtiene un objeto de tu schema del modelo, hacia `structured_response`. | [4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy) |
+| Subagente | Un agente que otro agente llama como una herramienta. El llamador ve solo su último mensaje. | [6.7](#s-subgraphs-and-multi-agent-patterns) |
+| Subgrafo | Un grafo compilado usado como un nodo de otro grafo. Las claves compartidas de los dos schemas pasan entre ellos. | [6.7](#s-subgraphs-and-multi-agent-patterns) |
+| Summary evaluator | Una función que puntúa todas las filas de un experimento a la vez, como una accuracy. | [7.7](#s-evaluation-with-langsmith) |
+| Mensaje de resumen | El mensaje humano que `SummarizationMiddleware` escribe en lugar de los mensajes viejos. | [5.5](#s-context-engineering-and-summarization) |
+| System prompt | Las instrucciones que van primero en cada petición de modelo de un agente. | [3.5](#s-the-system-prompt) |
+| Target, de una evaluación | La función que `evaluate` llama con las entradas de cada ejemplo. | [7.7](#s-evaluation-with-langsmith) |
+| Target, de un adaptador MCP | El primer argumento de `MCPAdapter`: una URL `http` o `https`, un `Path`, un transport, un servidor o un config. | [7.3](#s-mcp-with-langchain-mcp) |
+| Tarea | Una función decorada con `@task`. Una llamada devuelve un future, y LangGraph guarda su resultado cuando termina. | [6.3](#s-the-functional-api-entrypoint-and-task) |
+| Suite de tareas | Las 99 tareas del capture kit, en cinco familias, cada una comprobada por lo que sus herramientas cambiaron. | [1.2](#s-do-you-need-langchain) |
+| Splitter de texto | Un objeto que corta un documento en chunks de a lo más `chunk_size` caracteres, con `chunk_overlap` caracteres repetidos. | [7.1](#s-embeddings-splitters-vector-stores-and-retrievers) |
+| Thread | La serie de checkpoints guardados bajo un `thread_id`. Un thread es la conversación. | [5.2](#s-checkpointers-and-threads) |
+| Herramienta | Una función envuelta por `@tool`, con un nombre, una descripción y un JSON schema para sus argumentos. | [3.4](#s-tools-toolruntime-and-tool-errors) |
+| Llamada a herramienta | Una entrada en `AIMessage.tool_calls` con un `name`, `args` parseados y un `id`. | [3.3](#s-messages-and-content-blocks) |
+| Tool call id | El id que el modelo le da a cada llamada a herramienta, que el `ToolMessage` de esa llamada lleva de vuelta en `tool_call_id`. | [3.4](#s-tools-toolruntime-and-tool-errors) |
+| Error de herramienta | Una falla mientras el agente corre una llamada a herramienta. Su clase decide si el run lanza o continúa. | [3.4](#s-tools-toolruntime-and-tool-errors) |
+| Evento de herramienta | Un chunk del stream mode `tools`: `tool-started`, `tool-output-delta`, `tool-finished` o `tool-error`. | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) |
+| `ToolRuntime` | Un tipo de parámetro que le da a una herramienta el estado, el context, el store, el stream writer y el id de la llamada a herramienta actual. | [3.4](#s-tools-toolruntime-and-tool-errors) |
+| Trace | Un árbol de runs para una llamada de primer nivel, cada uno con un nombre, un run type, inputs, outputs, un error y sus runs hijos. | [7.6](#s-langsmith-tracing) |
+| `trim_messages` | Una función en `langchain_core.messages` que conserva los primeros o los últimos mensajes de una lista hasta un budget de tokens. | [5.5](#s-context-engineering-and-summarization) |
+| Turno | Un mensaje humano y todo hasta la respuesta. | [Cómo leer este manual](#s-front) |
+| Retriever de vector store | El retriever que devuelve `as_retriever()`. Corre una búsqueda en el store con los `search_kwargs` que le diste. | [7.1](#s-embeddings-splitters-vector-stores-and-retrievers) |
+| Filesystem virtual | El canal `files` en el estado de un deep agent. Con el backend por defecto, las herramientas de archivos nunca tocan el disco. | [7.4](#s-deep-agents-0-7) |
+| Hook wrap | Un hook de middleware que toma un request y un `handler`, y llama al handler para correr el modelo o la herramienta. | [4.5](#s-middleware-hooks-and-their-order) |
 
 Sources: the definitions in front.md and in every file under sections/; libs/langchain_v1/langchain/agents/factory.py and libs/langchain_v1/langchain/agents/middleware/types.py at langchain==1.5.0; libs/langgraph/langgraph/types.py at langgraph 1.2.22.

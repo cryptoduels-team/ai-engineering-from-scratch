@@ -16,7 +16,7 @@ related: [multimodal/perceiver-fixed-tokens]
 updated: 2026-11-03
 ---
 
-A teammate's vision-language decoder trains well, but at inference the captions are wrong from the second token on, and a test with an image of 197 tokens crashes with a shape error. Read the block and the decode loop and find the problems.
+El decoder vision-language de un compañero entrena bien, pero en inferencia los captions son incorrectos desde el segundo token, y un test con una imagen de 197 tokens falla con un error de shape. Lee el bloque y el decode loop y encuentra los problemas.
 
 ```python
 def causal_mask(n):
@@ -41,34 +41,34 @@ def generate(model, image, prompt_ids, steps):
     return ids
 ```
 
-## Short answer
+## Respuesta corta
 
-The masks are swapped. Self-attention over the text runs with no mask, so every position sees the future during training, and the model learns to copy the next token instead of predicting it, which breaks as soon as it must generate. Cross-attention gets the causal text mask, which is square over the text length and cannot apply to scores that span text by image, hence the shape error with 197 image tokens. The decode loop also re-encodes the image on every step; encode once, cache the image keys and values, and reuse them.
+Las máscaras están intercambiadas. La self-attention sobre el texto corre sin máscara, así que cada posición ve el futuro durante el entrenamiento, y el modelo aprende a copiar el siguiente token en vez de predecirlo, lo que se rompe en cuanto debe generar. La cross-attention recibe la máscara causal del texto, que es cuadrada sobre la longitud del texto y no puede aplicarse a scores que van de texto a imagen, de ahí el error de shape con 197 tokens de imagen. El decode loop además re-encodea la imagen en cada paso; encodea una vez, cachea las keys y values de la imagen, y reutilízalas.
 
-## Full answer
+## Respuesta completa
 
-### The mask discipline
+### La disciplina de las máscaras
 
-| Attention | Query | Key | Mask |
+| Atención | Query | Key | Máscara |
 |---|---|---|---|
-| Self-attention over text | text, length Nt | text, length Nt | causal, lower-triangular Nt by Nt |
-| Cross-attention into the image | text, length Nt | image, length Nv | none |
+| Self-attention sobre texto | texto, longitud Nt | texto, longitud Nt | causal, triangular inferior Nt por Nt |
+| Cross-attention hacia la imagen | texto, longitud Nt | imagen, longitud Nv | ninguna |
 
-Text may not look ahead during autoregression. The image is fully observed before any text exists, and its patches have no order, so every text position may attend to every patch.
+El texto no puede mirar hacia adelante durante la autorregresión. La imagen está completamente observada antes de que exista texto alguno, y sus parches no tienen orden, así que cada posición de texto puede atender a cada parche.
 
-### Bug 1: no mask on self-attention
+### Bug 1: sin máscara en la self-attention
 
-With `mask=None`, position i attends to the positions after it. Under teacher forcing the target of position i is the token at i plus one, which is now visible, so the loss falls fast and the model learns to look it up. At inference the future does not exist, and from the second token the captions fall apart. That is the symptom in the report.
+Con `mask=None`, la posición i atiende a las posiciones posteriores a ella. Bajo teacher forcing, el objetivo de la posición i es el token en i más uno, que ahora es visible, así que la pérdida cae rápido y el modelo aprende a buscarlo en la entrada. En inferencia el futuro no existe, y desde el segundo token los captions se desmoronan. Ese es el síntoma del reporte.
 
-### Bug 2: the causal mask on cross-attention
+### Bug 2: la máscara causal en la cross-attention
 
-The scores of cross-attention have the shape Nt by Nv. A causal mask of shape Nt by Nt fits only when Nv equals Nt, and then it silently hides part of the image from the early text tokens. With a 197-token image memory and a shorter text, the shapes do not broadcast and the forward pass raises. The capstone adds one shape-validation function, so that this mistake raises a clear error instead of corrupting a loss curve.
+Los scores de la cross-attention tienen shape Nt por Nv. Una máscara causal de shape Nt por Nt solo encaja cuando Nv es igual a Nt, y entonces oculta silenciosamente parte de la imagen de los primeros tokens de texto. Con una memoria de imagen de 197 tokens y un texto más corto, los shapes no hacen broadcast y el forward falla. El capstone añade una función de validación de shapes, para que este error lance un error claro en vez de corromper una curva de pérdida.
 
-### Observation 3: no key and value cache
+### Observación 3: sin cache de keys y values
 
-The image does not change during decoding. Encoding it on every step and projecting its keys and values again multiplies the cost of the heavy encoder by the number of generated tokens. Encode once, project once, store the keys and values, and pass them to every step. The capstone tests that the cached and the uncached paths give identical logits.
+La imagen no cambia durante el decoding. Encodearla en cada paso y proyectar sus keys y values de nuevo multiplica el costo del encoder pesado por la cantidad de tokens generados. Encodea una vez, proyecta una vez, guarda las keys y values, y pásalas a cada paso. El capstone testea que las rutas con cache y sin cache dan logits idénticos.
 
-### The fixed block
+### El bloque corregido
 
 ```python
 def forward(self, text, image_kv, text_mask):
@@ -78,19 +78,19 @@ def forward(self, text, image_kv, text_mask):
     return text
 ```
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does the training loss look fine with the first bug? Expected: teacher forcing puts the target token in the input one position later, and an unmasked attention can read it; the loss measures a lookup, not a prediction.
-- **Level 2:** When does cross-attention need a mask? Expected: with several images and text segments interleaved, where a segment may see only the images before it; for one image and one caption, none.
-- **Level 3:** What does the gate from the Flamingo design add to this block, and why? Expected: a learned scalar through a hyperbolic tangent on the cross-attention residual, starting at zero, so that a frozen language model keeps its text behavior at initialization and mixes the image in gradually.
-- **Level 3:** How do you test the cache path? Expected: run the same prompt with and without the cache and assert that the logits match to float tolerance; the capstone ships that test.
+- **Nivel 2:** ¿Por qué la pérdida de entrenamiento parece bien con el primer bug? Esperado: teacher forcing pone el token objetivo en la entrada una posición después, y una atención sin máscara puede leerlo; la pérdida mide una búsqueda, no una predicción.
+- **Nivel 2:** ¿Cuándo necesita máscara la cross-attention? Esperado: con varias imágenes y segmentos de texto intercalados, donde un segmento solo puede ver las imágenes anteriores a él; para una imagen y un caption, ninguna.
+- **Nivel 3:** ¿Qué añade el gate del diseño de Flamingo a este bloque, y por qué? Esperado: un escalar aprendido mediante una tangente hiperbólica sobre el residual de la cross-attention, que arranca en cero, para que un language model congelado conserve su comportamiento de texto en la inicialización y mezcle la imagen gradualmente.
+- **Nivel 3:** ¿Cómo testearías la ruta con cache? Esperado: corre el mismo prompt con y sin cache y afirma que los logits coinciden dentro de la tolerancia de float; el capstone incluye ese test.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Use the causal mask on both attentions to be safe." Cross-attention scores are text by image, so a square text mask either raises or hides part of the image; the image needs no mask.
-- "The captions are wrong because the image encoder is weak." A model that is right on the first token and wrong from the second leaked the future in training; the mask is the cause.
-- "Recomputing the image each step is fine, the encoder is small." The encoder is the heaviest part per call, and the image never changes; the cache is what makes captioning fast.
+- "Usa la máscara causal en ambas atenciones por seguridad." Los scores de cross-attention son texto por imagen, así que una máscara cuadrada de texto o bien falla o bien oculta parte de la imagen; la imagen no necesita máscara.
+- "Los captions son incorrectos porque el encoder de imagen es débil." Un modelo que acierta en el primer token y falla desde el segundo filtró el futuro en el entrenamiento; la máscara es la causa.
+- "Recomputar la imagen en cada paso está bien, el encoder es pequeño." El encoder es la parte más pesada por llamada, y la imagen nunca cambia; el cache es lo que hace rápido el captioning.
 
-## Taught in
+## Enseñado en
 
-The [cross-attention fusion capstone](../../../phases/19-capstone-projects/61-cross-attention-fusion/) sets the mask shapes and the key and value cache, and the [Flamingo lesson](../../../phases/12-multimodal-ai/04-flamingo-gated-cross-attention/) adds the gate and the interleaved mask.
+El [capstone de fusión por cross-attention](../../../phases/19-capstone-projects/61-cross-attention-fusion/) fija las shapes de las máscaras y el cache de keys y values, y la [lección de Flamingo](../../../phases/12-multimodal-ai/04-flamingo-gated-cross-attention/) añade el gate y la máscara intercalada.

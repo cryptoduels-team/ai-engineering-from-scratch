@@ -29,56 +29,56 @@ source:
   - manuals/docker-sandboxes-101/sections/6-5-dmr-compose-models-and-the-mcp-gateway-service.md
 ---
 
-## Situation
+## Situación
 
-A nightly job scores the files agent against two saved eval sessions, with a local model as the judge. Last night the job printed `Errors: 2/2 evaluations failed` and a total cost of zero, and it blocked a pull request. The author of the pull request was told that the agent regressed. The author replied that the change was one word in the instruction and asked for the sessions, and there were none.
+Un job nocturno puntúa el files agent contra dos sesiones de eval guardadas, con un modelo local como judge. Anoche el job imprimió `Errors: 2/2 evaluations failed` y un costo total de cero, y bloqueó un pull request. Al autor del pull request se le dijo que el agent retrocedió. El autor respondió que el cambio era una palabra en la instrucción y pidió las sesiones, y no había ninguna.
 
-The on-call engineer tried again with the models gateway flag on the command, pointed at the address that containers use for the model runner. That attempt exited 1 before it ran anything, with an HTTP 403 in the last line. A third attempt, with the same address set in the environment of the eval containers, ran both evals. You review the three runs and the two scores that came out of the third one.
+El engineer on-call lo intentó de nuevo con la flag del models gateway en el comando, apuntando a la dirección que los contenedores usan para el model runner. Ese intento salió con 1 antes de correr nada, con un HTTP 403 en la última línea. Un tercer intento, con la misma dirección setada en el environment de los contenedores de eval, corrió ambos evals. Revisas las tres corridas y los dos scores que salieron de la tercera.
 
-## Evidence
+## Evidencia
 
-- [the eval run that blocked the pull request](evidence/the-first-run.txt)
-- [the summary block of the first run](evidence/the-first-run-summary.txt)
-- [the second attempt, with the models gateway on the command](evidence/the-gateway-flag.txt)
-- [the third attempt, with the gateway passed to the containers](evidence/the-container-variable.txt)
-- [the expected tool calls of the list-files eval](evidence/the-expected-tool-calls.txt)
-- [the second tool call the agent made in the list-files eval](evidence/the-extra-call.txt)
-- [the base URL of the model runner for each caller](evidence/five-base-urls.txt)
+- [la corrida de eval que bloqueó el pull request](evidence/the-first-run.txt)
+- [el bloque de summary de la primera corrida](evidence/the-first-run-summary.txt)
+- [el segundo intento, con el models gateway en el comando](evidence/the-gateway-flag.txt)
+- [el tercer intento, con el gateway pasado a los contenedores](evidence/the-container-variable.txt)
+- [las llamadas de tool esperadas del eval de list-files](evidence/the-expected-tool-calls.txt)
+- [la segunda llamada de tool que hizo el agent en el eval de list-files](evidence/the-extra-call.txt)
+- [la base URL del model runner para cada caller](evidence/five-base-urls.txt)
 
-## Questions
+## Preguntas
 
-1. The first run says that two evaluations failed. What in its output tells you whether any evaluation ran?
-2. Why did the second attempt stop before the first eval, and what does the 403 name?
-3. The third attempt turned a flag into an environment variable. Who reads the variable, and who does not?
-4. Which number in the third run is a finding about the agent, and what did the agent do to earn it?
-5. Rewrite the gate so that an eval that did not run cannot block a pull request as a regression.
+1. La primera corrida dice que dos evaluaciones fallaron. ¿Qué en su salida te dice si alguna evaluación corrió?
+2. ¿Por qué el segundo intento se detuvo antes del primer eval, y qué nombra el 403?
+3. El tercer intento convirtió una flag en una variable de environment. ¿Quién lee la variable, y quién no?
+4. ¿Qué número en la tercera corrida es un hallazgo sobre el agent, y qué hizo el agent para ganarlo?
+5. Reescribe el gate para que un eval que no corrió no pueda bloquear un pull request como una regresión.
 
-## Walkthrough
+## Recorrido
 
-1. **Read the line under each verdict.** Both evals carry the same reason: the agent container failed with exit status 1, and its stderr says that it could not get models because the `docker` executable was not found in the path. The agent inside the eval image looks for the model runner through the docker command line, and the pinned release image has no docker command line. The agent never answered a prompt. Nothing was scored.
-2. **Read the summary block.** `failed_evals` is 2, and every other count is 0: `total_cost`, `sizes_total`, `tools_count`, `relevance_total`. `sessions` is null. A failed verdict with zero totals and no sessions is an eval that never started, not an agent that did badly.
-3. **Read the gateway attempt.** The flag moved the model address for the whole command. The judge is validated first, and the judge runs on the host, not in a container. The host cannot reach the container-only name, so the judge check failed with HTTP 403, and the command exited 1 before it built a container. The 403 names the judge request, not the agent.
-4. **Read the container-variable attempt.** `-e DOCKER_AGENT_MODELS_GATEWAY=...` sets the variable inside the eval containers only. The judge kept its host address. Both evals ran. Sizes passed 2 of 2, relevance passed 2 of 2, and tool calls averaged an F1 of 83.3 percent. One eval still failed, on `tool calls score 0.67`.
-5. **Read the expected calls and the extra call.** The list-files eval expects one assistant turn with one `list_directory` call. The agent made that call, and then a second call to `shell` with `wc -l README.md`. One expected call, two actual calls, F1 of 0.67. This is the only number in the three runs that says something about the agent: it did one step more than the saved session.
-6. **Read the base URL table.** One model runner, and a different base URL for each caller: a host process uses `localhost:12434`, a container uses `model-runner.docker.internal`, and a sandboxed agent goes through the sandbox proxy. The judge and the subject ran in two places, so they needed two addresses.
+1. **Lee la línea debajo de cada veredicto.** Ambos evals llevan la misma razón: el contenedor del agent falló con exit status 1, y su stderr dice que no pudo obtener models porque el ejecutable `docker` no se encontró en el path. El agent dentro de la imagen de eval busca el model runner a través de la línea de comandos de docker, y la imagen de release pineada no tiene línea de comandos de docker. El agent nunca respondió un prompt. Nada fue puntuado.
+2. **Lee el bloque de summary.** `failed_evals` es 2, y cada otro conteo es 0: `total_cost`, `sizes_total`, `tools_count`, `relevance_total`. `sessions` es null. Un veredicto fallido con totales en cero y sin sesiones es un eval que nunca arrancó, no un agent que lo hizo mal.
+3. **Lee el intento del gateway.** La flag movió la dirección del modelo para todo el comando. El judge se valida primero, y el judge corre en el host, no en un contenedor. El host no puede alcanzar el nombre solo-de-contenedor, así que el chequeo del judge falló con HTTP 403, y el comando salió con 1 antes de construir un contenedor. El 403 nombra la petición del judge, no la del agent.
+4. **Lee el intento de la variable de contenedor.** `-e DOCKER_AGENT_MODELS_GATEWAY=...` setea la variable solo dentro de los contenedores de eval. El judge mantuvo su dirección de host. Ambos evals corrieron. Sizes pasó 2 de 2, relevance pasó 2 de 2, y las tool calls promediaron un F1 de 83.3 por ciento. Un eval aún falló, en `tool calls score 0.67`.
+5. **Lee las llamadas esperadas y la llamada extra.** El eval de list-files espera un turno de assistant con una llamada `list_directory`. El agent hizo esa llamada, y luego una segunda llamada a `shell` con `wc -l README.md`. Una llamada esperada, dos llamadas reales, F1 de 0.67. Este es el único número en las tres corridas que dice algo sobre el agent: hizo un paso más que la sesión guardada.
+6. **Lee la tabla de base URL.** Un model runner, y una base URL diferente para cada caller: un proceso del host usa `localhost:12434`, un contenedor usa `model-runner.docker.internal`, y un agent en sandbox pasa por el proxy del sandbox. El judge y el sujeto corrieron en dos lugares, así que necesitaban dos direcciones.
 
-## Resolution
+## Resolución
 
-The blocked pull request was an infrastructure failure. The eval containers had no way to find the model runner, and the first run scored nothing. The fix is the third command: pass the gateway to the containers with `-e`, and leave the judge on the host with its own address. The proof is in that run: two evals ran, sizes 2 of 2, relevance 2 of 2, tool calls at an F1 of 83.3 percent, with cost still zero because a local model has no price. On a local runner the cost cannot tell a run from a non-run, so read the totals and the sessions.
+El pull request bloqueado fue un fallo de infraestructura. Los contenedores de eval no tenían forma de encontrar el model runner, y la primera corrida no puntuó nada. El fix es el tercer comando: pasa el gateway a los contenedores con `-e`, y deja el judge en el host con su propia dirección. La prueba está en esa corrida: dos evals corrieron, sizes 2 de 2, relevance 2 de 2, tool calls en un F1 de 83.3 por ciento, con costo aún cero porque un modelo local no tiene precio. En un runner local el costo no puede distinguir una corrida de una no-corrida, así que lee los totales y las sesiones.
 
-The gate changes in two ways. It fails the job as broken when the error count is above 0, and it reports a regression only from evals that ran. And the remaining 0.67 becomes a decision for a person: the agent added a line count with `shell` after the directory listing. If that extra call is wanted, the saved session gains a second expected call. If it is not, the instruction changes. Either way the eval did its job, which is to catch a call that the saved session did not ask for.
+El gate cambia de dos maneras. Falla el job como roto cuando el conteo de errores está arriba de 0, y reporta una regresión solo desde evals que corrieron. Y el 0.67 restante se vuelve una decisión para una persona: el agent añadió un conteo de líneas con `shell` después del listado del directorio. Si esa llamada extra se quiere, la sesión guardada gana una segunda llamada esperada. Si no, la instrucción cambia. En cualquier caso el eval hizo su trabajo, que es atrapar una llamada que la sesión guardada no pidió.
 
-## Wrong turns
+## Desvíos
 
-- "The agent regressed, revert the pull request." No eval ran. Both failures are container errors, every total in the summary is 0, and `sessions` is null.
-- "Put the gateway flag on the command so the containers find the runner." The flag also moves the judge, which runs on the host and cannot reach a container-only name. The run fails with 403 before any eval starts.
-- "Rebuild the eval image with the docker command line inside." The release image is pinned, and the containers lacked an address, not a binary. The eval command has `-e` to hand them that address.
-- "Add the `shell` call to the expected list and move on." First decide whether the extra call is wanted. The eval exists to catch a call the saved session did not ask for.
+- "El agent retrocedió, revierte el pull request." Ningún eval corrió. Ambos fallos son errores de contenedor, cada total en el summary es 0, y `sessions` es null.
+- "Pon la flag del gateway en el comando para que los contenedores encuentren el runner." La flag también mueve al judge, que corre en el host y no puede alcanzar un nombre solo-de-contenedor. La corrida falla con 403 antes de que cualquier eval arranque.
+- "Reconstruye la imagen de eval con la línea de comandos de docker dentro." La imagen de release está pineada, y a los contenedores les faltaba una dirección, no un binary. El comando de eval tiene `-e` para entregarles esa dirección.
+- "Añade la llamada `shell` a la lista esperada y sigue." Primero decide si la llamada extra se quiere. El eval existe para atrapar una llamada que la sesión guardada no pidió.
 
-## Generalize
+## Generaliza
 
-An eval result has two layers: whether the eval ran, and what it scored. Zero totals and no sessions say the first layer failed, so read the error under the verdict before the verdict. Separate errors from failures in the gate. And remember that a judge and a subject can run in different places, with different addresses for the same service.
+Un resultado de eval tiene dos capas: si el eval corrió, y qué puntuó. Totales en cero y sin sesiones dicen que la primera capa falló, así que lee el error debajo del veredicto antes que el veredicto. Separa errores de fallos en el gate. Y recuerda que un judge y un sujeto pueden correr en lugares diferentes, con direcciones diferentes para el mismo servicio.
 
-## Taught in
+## Enseñado en
 
-[The eval section](../../../manuals/docker-sandboxes-101/sections/5-6-session-db-sessions-diff-and-eval.md#eval) records the three attempts, and [the model runner section](../../../manuals/docker-sandboxes-101/sections/6-5-dmr-compose-models-and-the-mcp-gateway-service.md#docker-model-runner-on-port-12434) maps the base URL of each caller.
+[La sección de eval](../../../manuals/docker-sandboxes-101/sections/5-6-session-db-sessions-diff-and-eval.md#eval) registra los tres intentos, y [la sección del model runner](../../../manuals/docker-sandboxes-101/sections/6-5-dmr-compose-models-and-the-mcp-gateway-service.md#docker-model-runner-on-port-12434) mapea la base URL de cada caller.

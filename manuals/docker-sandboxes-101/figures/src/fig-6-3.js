@@ -17,7 +17,7 @@ const rows = [
   null,
   [1, 0, 'reply', 'result.task, artifact text pong', null],
   [0, 1, 'call', 'POST /invoke GetTask, id <uuid>', null],
-  [1, 0, 'reply', 'the same task, with history', null],
+  [1, 0, 'reply', 'la misma tarea, con history', null],
 ];
 const top = 76;
 const gap = 44;
@@ -25,8 +25,8 @@ const height = top + rows.length * gap;
 
 module.exports = figure('fig-6-3', {
   height,
-  title: 'One A2A card, one SendMessage, one GetTask',
-  desc: 'Three lifelines: curl on the host, docker-agent serve a2a on 127.0.0.1:8082 serving pong.yaml, and Docker Model Runner on localhost:12434. curl reads the agent card at /.well-known/agent-card.json, which names one JSON-RPC interface at /invoke with protocol version 1.0. curl posts SendMessage with A2A-Version 1.0 and a ROLE_USER message ping. The server makes one live chat completion on ai/qwen3:4b, which answers pong, moves the task to TASK_STATE_COMPLETED, and returns result.task with the answer in an artifact. GetTask with the task id returns the same task with its history.',
+  title: 'Una card A2A, un SendMessage, un GetTask',
+  desc: 'Tres líneas de vida: curl en el host, docker-agent serve a2a en 127.0.0.1:8082 sirviendo pong.yaml, y Docker Model Runner en localhost:12434. curl lee la agent card en /.well-known/agent-card.json, que nombra una interfaz JSON-RPC en /invoke con protocolo versión 1.0. curl poste a SendMessage con A2A-Version 1.0 y un mensaje ROLE_USER ping. El servidor hace una chat completion en vivo sobre ai/qwen3:4b, que responde pong, mueve la tarea a TASK_STATE_COMPLETED y devuelve result.task con la respuesta en un artifact. GetTask con el id de la tarea devuelve la misma tarea con su history.',
 }, f => {
   for (const lane of lanes) {
     f.box({ x: lane.x, y: 10, w: 150, h: 30, hue: lane.hue, title: lane.name, titleSize: 11 });

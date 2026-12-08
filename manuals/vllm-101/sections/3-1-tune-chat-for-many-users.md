@@ -1,20 +1,20 @@
-# Tune chat for many users
+# Ajusta el chat para muchos usuarios
 
-> For chat, the worst gap between tokens matters more than throughput, so watch P99 ITL as users grow.
+> En el chat, la peor brecha entre tokens importa más que el rendimiento, así que vigila el P99 ITL a medida que crecen los usuarios.
 
-Your chat service streams smoothly for a few users and has long gaps between tokens for many. When you finish this section, you can keep the stream steady as the number of users grows.
+Tu servicio de chat transmite sin problemas con pocos usuarios, y tiene brechas largas entre tokens con muchos. Al terminar esta sección puedes mantener el stream estable a medida que crece el número de usuarios.
 
-**Our result:** on our L4, about two in three requests met our latency target at 16 users, and none at 32. Capping the batch did not fix it.
+**Nuestro resultado:** en nuestra L4, unas dos de cada tres peticiones cumplieron nuestra meta de latencia a 16 usuarios, y ninguna a 32. Poner un tope al lote no lo arregló.
 
-## Know what a chat user feels
+## Conoce lo que siente un usuario de chat
 
-A chat user feels two numbers. The first is the time to the first token (TTFT). The second is the gap between tokens while the answer streams (ITL). Throughput is what you pay for, but users do not see it.
+Un usuario de chat siente dos números. El primero es el tiempo hasta el primer token (TTFT). El segundo es la brecha entre tokens mientras la respuesta se transmite (ITL). El rendimiento es lo que pagas, pero los usuarios no lo ven.
 
-Watch the P99 ITL, the worst gap in 100. One long pause in a stream feels worse than a slightly slower stream. Set a target for both numbers. Our target was a first token within 1 second and 100 ms or less per token.
+Vigila el P99 ITL, la peor brecha de cada 100. Una pausa larga en un stream se siente peor que un stream apenas más lento. Fija una meta para los dos números. Nuestra meta era un primer token en menos de 1 segundo y 100 ms o menos por token.
 
-## See where the stream breaks
+## Ve dónde se rompe el stream
 
-**We measured** users at once from 1 to 64 on our L4 with `Qwen/Qwen3-8B` on 2026-10-21, in [the full-clock session](#l4-sessions). Each request sent 512 prompt tokens and asked for 128 tokens, with three seeds per point.
+**Medimos** de 1 a 64 usuarios a la vez en nuestra L4 con `Qwen/Qwen3-8B` el 2026-10-21, en [la sesión a clock completo](#l4-sessions). Cada petición enviaba 512 tokens de prompt y pedía 128 tokens, con tres semillas por punto.
 
 | Users, L4 full-clock session | Output tok/s | Median TTFT | P99 ITL | Share of requests that met the target | Median SM clock |
 |---|---|---|---|---|---|
@@ -23,17 +23,17 @@ Watch the P99 ITL, the worst gap in 100. One long pause in a stream feels worse 
 | 32 | 275.1 | 1.80 s | 613 ms | 0% | 1,275 MHz |
 | 64 | 242.3 | 11.18 s | 1,233 ms | 0% | 1,005 MHz |
 
-Up to 16 users, each new user added output, and the stream stayed steady. But at 16 users, one request in three already got its first token too late. At 32 users, the output still rose, but the P99 ITL grew seven times and no request met the target. The server was busy, and the users waited.
+Hasta 16 usuarios, cada usuario nuevo sumaba salida, y el stream se mantenía estable. Pero a 16 usuarios, una petición de cada tres ya recibía su primer token demasiado tarde. A 32 usuarios, la salida aún subía, pero el P99 ITL creció siete veces y ninguna petición cumplió la meta. El servidor estaba ocupado, y los usuarios esperaron.
 
-### Treat results below 32 users as affected by prefix-cache reuse
+### Trata los resultados por debajo de 32 usuarios como afectados por la reutilización de la caché de prefijos
 
-This sweep kept one server for all the user counts, and it did not reset the prefix cache between them. Each seed sent the same first prompts at every count, so many requests found their prompt in the cache and skipped the prefill. On 2026-10-23 we ran the sweep again on the same L4, with a reset before each run and the clock locked at 900 MHz. We compared it with an unflushed run of that same session:
+Esta barrida mantuvo un solo servidor para todos los conteos de usuarios, y no reinició la caché de prefijos entre ellos. Cada semilla enviaba los mismos prompts primeras en cada conteo, así que muchas peticiones encontraron su prompt en la caché y se saltaron el prefill. El 2026-10-23 corrimos la barrida de nuevo en la misma L4, con un reinicio antes de cada run y el clock fijado en 900 MHz. La comparamos con un run sin flush de esa misma sesión:
 
 ```listing
-title: median TTFT with and without a cache flush, Qwen3-8B on our L4 at 900 MHz
+title: TTFT mediano con y sin flush de caché, Qwen3-8B en nuestra L4 a 900 MHz
 source: capture/gpu/out-l4/load-flushed-vs-unflushed.txt
 lang: text
-note: The median TTFT rows. The share that met the target and the P99 ITL lines are cut.
+note: Las filas de TTFT mediano. Las líneas de la proporción que cumplió la meta y del P99 ITL están cortadas.
 ---
 median TTFT, flushed against unflushed
 users   vLLM                                   SGLang
@@ -44,20 +44,20 @@ users   vLLM                                   SGLang
 …
 ```
 
-With the reset, 50 percent of the requests met our target at 8 users, against 75 to 81 percent without it. At 16 users the share fell from about 65 percent to 25 percent. The P99 ITL at 16 users was 522 ms with the reset, against 82 to 84 ms in the unflushed run of the same session. From 32 users the queue dominated, and the reset changed little. So the stream breaks between 8 and 16 users on this card, not between 16 and 32. The table above stays as a record of the full-clock session.
+Con el reinicio, el 50 por ciento de las peticiones cumplió nuestra meta a 8 usuarios, contra 75 a 81 por ciento sin él. A 16 usuarios la proporción cayó de unos 65 por ciento a 25 por ciento. El P99 ITL a 16 usuarios fue de 522 ms con el reinicio, contra 82 a 84 ms en el run sin flush de la misma sesión. A partir de 32 usuarios la cola dominaba, y el reinicio cambiaba poco. Así que el stream se rompe entre 8 y 16 usuarios en esta tarjeta, no entre 16 y 32. La tabla de arriba se queda como registro de la sesión a clock completo.
 
-Each step has a budget of 2,048 tokens on this GPU. When new prompts arrive, their chunks share the step with the running streams, so the running streams pause. [The token budget page](#s-why-one-token-budget-replaces-a-prefill-phase) explains the order.
+Cada paso tiene un presupuesto de 2,048 tokens en esta GPU. Cuando llegan prompts nuevos, sus chunks comparten el paso con los streams activos, así que los streams activos se pausan. [La página del token budget](#s-why-one-token-budget-replaces-a-prefill-phase) explica el orden.
 
-## Know what a cap on sequences does
+## Conoce lo que hace un tope de secuencias
 
-`--max-num-seqs` sets how many requests run at once. On the L4 the default is 256, and [the token budget page](#s-keep-long-prompts-from-stalling-short-ones) gives the rule for other GPUs. We set it to 16 and ran the same sweep:
+`--max-num-seqs` fija cuántas peticiones corren a la vez. En la L4 el valor por defecto es 256, y [la página del token budget](#s-keep-long-prompts-from-stalling-short-ones) da la regla para otras GPUs. Lo fijamos en 16 y corrimos la misma barrida:
 
 ```figure
 id: fig-3-1
 kind: chart
-title: a cap of 16 sequences as users grow
-claim: A cap of 16 sequences matched the default up to 16 users, and at 32 users it cut output from 275 to 172 tokens per second.
-caption: Each point is the median of three seeds, and the bands span them. The time to the first token uses a log scale. From capture/gpu/summary/l4.json.
+title: un tope de 16 secuencias a medida que crecen los usuarios
+claim: Un tope de 16 secuencias igualó el valor por defecto hasta 16 usuarios, y a 32 usuarios recortó la salida de 275 a 172 tokens por segundo.
+caption: Cada punto es la mediana de tres semillas, y las bandas las abarcan. El tiempo hasta el primer token usa escala log. De capture/gpu/summary/l4.json.
 ```
 
 | Users, L4 full-clock session | Config | Output tok/s | Median TTFT | Median ITL | P99 ITL | Median SM clock |
@@ -65,19 +65,19 @@ caption: Each point is the median of three seeds, and the bands span them. The t
 | 32 | default | 275.1 | 1.8 s | 80.5 ms | 613 ms | 1,275 MHz |
 | 32 | `--max-num-seqs 16` | 171.8 | 12.3 s | 69.8 ms | 595 ms | 1,365 MHz |
 
-The cap made each stream a little smoother. But half the users waited in the queue for their first token, and output fell by 38 percent. The cap run had the higher clock, so the clock does not explain the loss. At 64 users, the cap run fell to 630 MHz, so we do not compare that row.
+El tope hizo cada stream un poco más suave. Pero la mitad de los usuarios esperó en la cola su primer token, y la salida cayó un 38 por ciento. El run con tope tenía el clock más alto, así que el clock no explica la pérdida. A 64 usuarios, el run con tope cayó a 630 MHz, así que no comparamos esa fila.
 
-A cap does not make room for more users. It only chooses who waits.
+Un tope no abre espacio para más usuarios. Solo elige quién espera.
 
-### Try a cap at 64 users
+### Prueba un tope a 64 usuarios
 
-At 64 users, the P99 ITL of vLLM on our L4 was more than a second, against about 150 ms for SGLang. On 2026-10-23 we tried to close that gap with a cap. The clock was locked at 900 MHz, and each run had two seeds and a cache reset. `--max-num-active-seqs` is a second cap at 0.31.0, on the requests that run in one step.
+A 64 usuarios, el P99 ITL de vLLM en nuestra L4 era de más de un segundo, contra unos 150 ms de SGLang. El 2026-10-23 intentamos cerrar esa brecha con un tope. El clock estaba fijado en 900 MHz, y cada run tenía dos semillas y un reinicio de caché. `--max-num-active-seqs` es un segundo tope en 0.31.0, sobre las peticiones que corren en un paso.
 
 ```listing
-title: caps at 64 users on our L4, vLLM 0.31.0 against SGLang 0.5.22
+title: topes a 64 usuarios en nuestra L4, vLLM 0.31.0 contra SGLang 0.5.22
 source: capture/gpu/out-l4/admission-cap-64-users.txt
 lang: text
-note: Rows from the evidence file. The rows that ran far below the lock are cut.
+note: Filas del archivo de evidencia. Las filas que corrieron muy por debajo del lock están cortadas.
 ---
 config                        median SM clock (s1/s2)   median TTFT       P99 ITL               output tok/s
 SGLang default                900 / 900                 19.4 s            143 to 153 ms         225 to 231
@@ -91,37 +91,37 @@ vLLM default, earlier run     900                       11.8 s            1,359 
 --max-num-active-seqs 16      795 / 683                 44.8 to 48.8 s    1,133 to 1,139 ms     129 to 136
 ```
 
-No cap that we tried brought the P99 ITL of vLLM near the SGLang value. At 16 or 32 running requests, the P99 ITL stayed above 1.1 s, and the first token waited 17 to 65 s. Many runs in this block ran below the lock, and the file lists them all. So on this card, a cap does not fix the long gaps at 64 users. Fewer users per replica does.
+Ningún tope que probamos acercó el P99 ITL de vLLM al valor de SGLang. Con 16 o 32 peticiones activas, el P99 ITL se quedó por encima de 1.1 s, y el primer token esperó de 17 a 65 s. Muchos runs de este bloque corrieron por debajo del lock, y el archivo los lista todos. Así que en esta tarjeta, un tope no arregla las brechas largas a 64 usuarios. Sí lo arregla menos usuarios por réplica.
 
-## See what a small pool does
+## Ve lo que hace un pool pequeño
 
-The KV pool limits the users too. **We measured** a pool of 6,560 tokens, with `--num-gpu-blocks-override 410` and `--max-model-len 4096`, against our pool of 24,096 tokens. Both ran on our L4 on 2026-10-22 in [the session locked at 900 MHz](#l4-sessions), at 32 users and two seeds each.
+El pool KV también limita a los usuarios. **Medimos** un pool de 6,560 tokens, con `--num-gpu-blocks-override 410` y `--max-model-len 4096`, contra nuestro pool de 24,096 tokens. Ambos corrieron en nuestra L4 el 2026-10-22 en [la sesión con el clock fijado a 900 MHz](#l4-sessions), a 32 usuarios y dos semillas cada uno.
 
-| Pool, L4 locked session | Median TTFT | P99 TTFT | Median SM clock |
+| Pool, sesión L4 con clock fijo | TTFT mediano | P99 TTFT | Clock SM mediano |
 |---|---|---|---|
 | 24,096 tokens | 3.1 s | 7.1 s | 881 MHz |
 | 6,560 tokens | 31.6 s | 48.0 s | 248 MHz |
 
-A request of 640 tokens needs 640 tokens of pool by its end. So only about 10 requests fit in 6,560 tokens at once. The other 22 waited for a running request to finish.
+Una petición de 640 tokens necesita 640 tokens de pool al final. Así que solo caben unas 10 peticiones a la vez en 6,560 tokens. Las otras 22 esperaron a que terminara una petición activa.
 
-vLLM starts a new request only when its blocks fit in the pool. A running request that needs a new block can push another one out, which vLLM counts as a preemption. So most of the 32 requests waited in the queue before they started.
+vLLM inicia una petición nueva solo cuando sus bloques caben en el pool. Una petición activa que necesita un bloque nuevo puede expulsar a otra, lo que vLLM cuenta como una preemption. Así que la mayoría de las 32 peticiones esperaron en la cola antes de empezar.
 
-The small-pool run fell to about 250 MHz, below the lock. A clock 3.6 times lower can make a step up to 3.6 times slower. The first token came 10 times later, so the queue caused most of the wait. Do not compare the throughput or the time per token of these two runs.
+El run con el pool pequeño cayó a unos 250 MHz, por debajo del lock. Un clock 3.6 veces más bajo puede hacer un paso hasta 3.6 veces más lento. El primer token llegó 10 veces más tarde, así que la cola causó la mayor parte de la espera. No compares el rendimiento ni el tiempo por token de estos dos runs.
 
-## Tune it
+## Ajústalo
 
-1. Set your targets for the first token and the time per token.
-2. Run your own load at more and more users, and find the last count that meets both.
-3. If the KV cache usage is near 100 percent and requests wait, the pool is too small. Add room with [an FP8 KV cache](#s-fit-more-users-with-an-fp8-kv-cache), or [FP8 weights](#s-fit-a-bigger-model-with-fp8-weights). A shorter maximum length does not help here, because the pool stays the same size.
-4. If the pool has room but the P99 ITL is too high, the GPU is full. Add a GPU or a replica. A cap on sequences moves the wait to the first token.
+1. Fija tus metas para el primer token y el tiempo por token.
+2. Corre tu propia carga con cada vez más usuarios, y encuentra el último conteo que cumple las dos.
+3. Si el uso de la caché KV está cerca de 100 por ciento y las peticiones esperan, el pool es demasiado pequeño. Agrega espacio con [una caché KV FP8](#s-fit-more-users-with-an-fp8-kv-cache), o con [pesos FP8](#s-fit-a-bigger-model-with-fp8-weights). Una longitud máxima más corta no ayuda aquí, porque el pool se queda del mismo tamaño.
+4. Si el pool tiene espacio pero el P99 ITL es demasiado alto, la GPU está llena. Agrega una GPU o una réplica. Un tope de secuencias mueve la espera al primer token.
 
-On our DGX Spark, vLLM and SGLang gave the same output at 32 and 64 users. But the P99 ITL of vLLM was about twice as high, 478 against 220 ms at 32 users. So also compare the P99 ITL when you choose an engine for chat.
+En nuestro DGX Spark, vLLM y SGLang dieron la misma salida a 32 y 64 usuarios. Pero el P99 ITL de vLLM era unas dos veces más alto, 478 contra 220 ms a 32 usuarios. Así que compara también el P99 ITL cuando elijas un engine para chat.
 
 ```takeaways
-- Watch the P99 ITL and the first token, not only throughput, for chat.
-- On our L4, the stream broke between 16 and 32 users, while the output still rose.
-- A cap on sequences moves the wait to the first token and costs output.
-- A small KV pool makes requests queue, so the first token comes late.
+- Vigila el P99 ITL y el primer token, no solo el rendimiento, en el chat.
+- En nuestra L4, el stream se rompió entre 16 y 32 usuarios, mientras la salida aún subía.
+- Un tope de secuencias mueve la espera al primer token y cuesta salida.
+- Un pool KV pequeño hace encolar las peticiones, así que el primer token llega tarde.
 ```
 
 Sources: capture/gpu/summary/l4.json (load.vllm-b, load.vllm-seqs-16, load.vllm-lock-b, load.vllm-lock-small-pool), capture/gpu/summary/gb10.json (load.vllm, load.sglang), the vLLM source at v0.31.0 (vllm/engine/arg_utils.py, vllm/v1/core/sched/scheduler.py, vllm/v1/metrics/loggers.py), capture/gpu/out-l4/load-flushed-vs-unflushed.txt, capture/gpu/out-l4/admission-cap-64-users.txt.

@@ -8,20 +8,20 @@ const CHUNKS = [375, 440, 455, 470, 485, 500];
 const tracks = [
   {
     y: 64,
-    kicker: 'A · blocking',
-    label: 'SendMessage with no configuration, task 3d8f7801',
+    kicker: 'A · bloqueante',
+    label: 'SendMessage sin configuración, tarea 3d8f7801',
     marks: [
-      { x: TICKS.submitted, seen: false, text: 'not seen', beat: 1 },
-      { x: TICKS.working, seen: false, text: 'not seen', beat: 1 },
+      { x: TICKS.submitted, seen: false, text: 'no se ve', beat: 1 },
+      { x: TICKS.working, seen: false, text: 'no se ve', beat: 1 },
       { x: TICKS.completed, seen: true, text: '09:00:00.750', beat: 2 },
     ],
     chunks: [{ at: CHUNKS, beat: 1 }],
-    requests: [{ x1: 50, x2: TICKS.completed, step: 1, text: 'one request, held open until the reply', beat: 1 }],
+    requests: [{ x1: 50, x2: TICKS.completed, step: 1, text: 'una petición, abierta hasta la respuesta', beat: 1 }],
   },
   {
     y: 164,
-    kicker: 'B · at once',
-    label: 'returnImmediately, then GetTask twice, task d0c28826',
+    kicker: 'B · al instante',
+    label: 'returnImmediately, luego GetTask dos veces, tarea d0c28826',
     marks: [
       { x: TICKS.submitted, seen: true, text: '09:00:01.000', beat: 3 },
       { x: TICKS.working, seen: true, text: '09:00:01.250', beat: 4 },
@@ -37,16 +37,16 @@ const tracks = [
 ];
 
 const key = [
-  [1, 'SendMessage, blocking: one reply, the completed task with test-log.txt and summary.json'],
-  [2, 'SendMessage with returnImmediately: the reply holds TASK_STATE_SUBMITTED'],
-  [3, 'GetTask, historyLength 0: TASK_STATE_WORKING and the first of five log parts'],
-  [4, 'GetTask, historyLength 0: TASK_STATE_COMPLETED, five log parts, and summary.json'],
+  [1, 'SendMessage, bloqueante: una respuesta, la tarea completada con test-log.txt y summary.json'],
+  [2, 'SendMessage con returnImmediately: la respuesta retiene TASK_STATE_SUBMITTED'],
+  [3, 'GetTask, historyLength 0: TASK_STATE_WORKING y el primero de cinco log parts'],
+  [4, 'GetTask, historyLength 0: TASK_STATE_COMPLETED, cinco log parts y summary.json'],
 ];
 
 module.exports = figure('fig-blocking-and-return', {
   height: 334,
-  title: 'A blocking call and a call that returns at once',
-  desc: 'Two timelines aligned at the request, on the kit clock. Track A: one blocking SendMessage for task 3d8f7801 stays open while the task passes TASK_STATE_SUBMITTED and TASK_STATE_WORKING, which the client never sees, and six artifact chunks arrive. The reply comes at TASK_STATE_COMPLETED, 09:00:00.750. Track B: SendMessage with returnImmediately for task d0c28826 returns at TASK_STATE_SUBMITTED, 09:00:01.000. A first GetTask sees TASK_STATE_WORKING at 09:00:01.250 with one log part, and a second GetTask sees TASK_STATE_COMPLETED at 09:00:01.500 with all artifacts.',
+  title: 'Una llamada bloqueante y una llamada que retorna al instante',
+  desc: 'Dos líneas de tiempo alineadas en la petición, en el reloj del kit. Pista A: un SendMessage bloqueante para la tarea 3d8f7801 queda abierto mientras la tarea pasa por TASK_STATE_SUBMITTED y TASK_STATE_WORKING, que el cliente nunca ve, y llegan seis chunks de artifact. La respuesta viene en TASK_STATE_COMPLETED, 09:00:00.750. Pista B: un SendMessage con returnImmediately para la tarea d0c28826 retorna en TASK_STATE_SUBMITTED, 09:00:01.000. Un primer GetTask ve TASK_STATE_WORKING en 09:00:01.250 con un log part, y un segundo GetTask ve TASK_STATE_COMPLETED en 09:00:01.500 con todos los artifacts.',
 }, f => {
   for (const track of tracks) {
     f.kicker(20, track.y - 46, track.kicker);
@@ -58,7 +58,7 @@ module.exports = figure('fig-blocking-and-return', {
     f.rule(x, 208, x, 216, { hue: 'ink' });
     f.text(x, 230, name, { size: 11, anchor: 'middle', hue: 'amber' });
   }
-  f.kicker(20, 230, 'kit clock');
+  f.kicker(20, 230, 'reloj del kit');
   key.forEach(([step, text], index) => {
     const y = 258 + index * 20;
     f.step(30, y - 4, step, { hue: 'violet' });

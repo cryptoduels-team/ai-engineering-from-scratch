@@ -6,16 +6,16 @@ const { chart, legend, load } = require('../../../_shared/chart.js');
 
 const runs = load(path.join(__dirname, '../../capture/gpu/summary/l4.json')).prefix;
 const series = [
-  { key: 'default', name: 'radix cache on', hue: 'green' },
+  { key: 'default', name: 'radix cache encendida', hue: 'green' },
   { key: 'no-radix-cache', name: '--disable-radix-cache', hue: 'rose' },
 ];
 
 module.exports = figure('fig-3-3c', {
   height: 340,
-  title: 'The longer the shared prompt, the more the tree saves',
-  desc: 'Median time to first token against the length of a shared system prompt on one NVIDIA L4 with Qwen3-8B, three seeds per point, on a log scale. With the radix cache the median stays between 349 and 479 ms. Without it the median grows from 379 ms with no shared prompt to 14,706 ms with 4,096 shared tokens.',
+  title: 'Mientras más largo el prompt compartido, más ahorra el árbol',
+  desc: 'Tiempo mediano al primer token contra la longitud de un system prompt compartido en una NVIDIA L4 con Qwen3-8B, tres seeds por punto, en escala log. Con la radix cache la mediana se mantiene entre 349 y 479 ms. Sin ella la mediana crece de 379 ms sin prompt compartido a 14,706 ms con 4,096 tokens compartidos.',
 }, f => {
-  const c = chart(f, { x: 70, y: 64, w: 536, h: 222, xDomain: [0, 4096], yScale: 'log10', yDomain: [100, 30000], xTicks: [0, 1024, 2048, 3072, 4096], yTicks: [100, 300, 1000, 3000, 10000, 30000], xLabel: 'shared system prompt, tokens', yLabel: 'median TTFT, ms (log scale)' });
+  const c = chart(f, { x: 70, y: 64, w: 536, h: 222, xDomain: [0, 4096], yScale: 'log10', yDomain: [100, 30000], xTicks: [0, 1024, 2048, 3072, 4096], yTicks: [100, 300, 1000, 3000, 10000, 30000], xLabel: 'system prompt compartido, tokens', yLabel: 'TTFT mediano, ms (escala log)' });
   for (const s of series) {
     const points = runs[s.key].points;
     c.band(points.map(p => [p.x, p.median_ttft_ms.min]), points.map(p => [p.x, p.median_ttft_ms.max]), { hue: s.hue });

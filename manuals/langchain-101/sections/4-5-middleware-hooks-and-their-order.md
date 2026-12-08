@@ -1,37 +1,37 @@
-# Middleware: hooks and their order
+# Middleware: hooks y su orden
 
-> A middleware has six hooks, the four node hooks become graph nodes, and `before_*` hooks run in list order while `after_*` hooks run in reverse.
+> Un middleware tiene seis hooks, los cuatro hooks de nodo se vuelven nodos del grafo, y los hooks `before_*` corren en orden de lista mientras que los hooks `after_*` corren en reversa.
 
-You add a logging middleware and a redaction middleware to an agent. The log shows the redacted text on the way in and the raw text on the way out. The order of the `middleware` list did that, and it works in two directions.
+Agregas un middleware de logging y un middleware de redacción a un agente. El log muestra el texto redactado en la entrada y el texto crudo en la salida. El orden de la lista `middleware` hizo eso, y funciona en dos direcciones.
 
-When you finish this section, you can write a middleware and say where each of its hooks runs. You can also predict the order of hooks from several middlewares. You can also say what a change of order breaks.
+Al terminar esta sección puedes escribir un middleware y decir dónde corre cada uno de sus hooks. También puedes predecir el orden de hooks de varios middlewares. También puedes decir qué rompe un cambio de orden.
 
-## The six hooks
+## Los seis hooks
 
-**Middleware:** an object of a subclass of `AgentMiddleware` that `create_agent` runs at fixed points of the agent loop.
+**Middleware:** un objeto de una subclase de `AgentMiddleware` que `create_agent` ejecuta en puntos fijos del bucle del agente.
 
-**Node hook:** a hook that `create_agent` turns into a graph node. It takes the state and the runtime, and returns a state update or `None`.
+**Hook de nodo:** un hook que `create_agent` convierte en un nodo del grafo. Toma el estado y el runtime, y devuelve una update de estado o `None`.
 
-**Wrap hook:** a hook that takes a request and a `handler`, and calls the handler to run the model or the tool. It can change the request, call the handler again, or return without a call.
+**Hook wrap:** un hook que toma un request y un `handler`, y llama al handler para ejecutar el modelo o la herramienta. Puede cambiar el request, llamar al handler de nuevo, o devolver sin llamada.
 
-| Hook | Kind | When it runs | It returns |
+| Hook | Tipo | Cuándo corre | Devuelve |
 |---|---|---|---|
-| `before_agent` | node | once, at the start of each run | a state update or `None` |
-| `before_model` | node | before each model call | a state update or `None` |
-| `wrap_model_call` | wrap | around each model call, inside the `model` node | a `ModelResponse`, an `AIMessage`, or an `ExtendedModelResponse` |
-| `after_model` | node | after each model call | a state update or `None` |
-| `wrap_tool_call` | wrap | around each tool call, inside the `tools` node | a `ToolMessage` or a `Command` |
-| `after_agent` | node | once, at the end of each run | a state update or `None` |
+| `before_agent` | nodo | una vez, al inicio de cada run | una update de estado o `None` |
+| `before_model` | nodo | antes de cada llamada al modelo | una update de estado o `None` |
+| `wrap_model_call` | wrap | alrededor de cada llamada al modelo, dentro del nodo `model` | un `ModelResponse`, un `AIMessage` o un `ExtendedModelResponse` |
+| `after_model` | nodo | después de cada llamada al modelo | una update de estado o `None` |
+| `wrap_tool_call` | wrap | alrededor de cada llamada a herramienta, dentro del nodo `tools` | un `ToolMessage` o un `Command` |
+| `after_agent` | nodo | una vez, al final de cada run | una update de estado o `None` |
 
-Each hook has an async twin with an `a` in front, such as `abefore_model`. A middleware with only a sync `wrap_model_call` raises `NotImplementedError` when the agent runs under `ainvoke` {{code libs/langchain_v1/langchain/agents/middleware/types.py}}. A middleware can also declare `tools` and a `state_schema`, and `create_agent` adds both to the agent.
+Cada hook tiene un gemelo async con una `a` delante, como `abefore_model`. Un middleware con solo un `wrap_model_call` sync lanza `NotImplementedError` cuando el agente corre bajo `ainvoke` {{code libs/langchain_v1/langchain/agents/middleware/types.py}}. Un middleware también puede declarar `tools` y un `state_schema`, y `create_agent` agrega ambos al agente.
 
-The kit middleware `Traced` writes one line for each hook it runs. Its model wrapper shows the shape of every wrap hook:
+El middleware del kit `Traced` escribe una línea por cada hook que corre. Su wrapper de modelo muestra la forma de cada hook wrap:
 
 ```listing
-title: a wrap_model_call hook
+title: un hook wrap_model_call
 source: capture/s_agents.py
 lang: python
-note: One method of the Traced middleware. The other hooks append one line each.
+note: Un método del middleware Traced. Los otros hooks agregan una línea cada uno.
 ---
     def wrap_model_call(self, request, handler):
         self.log.append(f"{self.label}.wrap_model_call enter")
@@ -40,17 +40,17 @@ note: One method of the Traced middleware. The other hooks append one line each.
         return response
 ```
 
-For a hook or two, the decorators `before_model`, `after_model`, `before_agent`, `after_agent`, `wrap_model_call`, `wrap_tool_call`, and `dynamic_prompt` turn one function into a middleware.
+Para uno o dos hooks, los decoradores `before_model`, `after_model`, `before_agent`, `after_agent`, `wrap_model_call`, `wrap_tool_call` y `dynamic_prompt` convierten una función en un middleware.
 
-## Hooks become nodes
+## Los hooks se vuelven nodos
 
-The kit builds an agent with `middleware=[A, B, C]`, three `Traced` instances. Each node hook is a node named `<middleware name>.<hook>`. The edges chain them in the list order on the way in:
+El kit construye un agente con `middleware=[A, B, C]`, tres instancias de `Traced`. Cada hook de nodo es un nodo nombrado `<nombre del middleware>.<hook>`. Las aristas los encadenan en orden de lista en la entrada:
 
 ```listing
-title: the edges into the model node
+title: las aristas hacia el nodo del modelo
 source: capture/out/09-middleware-order.txt
 lang: json
-note: Cut to the edges from __start__ to model.
+note: Cortado a las aristas desde __start__ hasta model.
 ---
   "A.before_agent -> B.before_agent",
   "A.before_model -> B.before_model",
@@ -64,13 +64,13 @@ note: Cut to the edges from __start__ to model.
   "__start__ -> A.before_agent",
 ```
 
-On the way out, the edge from `model` goes to the last middleware first:
+En la salida, la arista desde `model` va primero al último middleware:
 
 ```listing
-title: the edges out of the model node
+title: las aristas hacia afuera del nodo del modelo
 source: capture/out/09-middleware-order.txt
 lang: json
-note: Cut to the after_model edges.
+note: Cortado a las aristas after_model.
 ---
   "A.after_model -> A.before_model",
   "A.after_model -> C.after_agent",
@@ -83,27 +83,27 @@ note: Cut to the after_model edges.
   "model -> C.after_model",
 ```
 
-`A.after_model` is the last node hook after the model. Its three edges go to `tools`, to the end through `C.after_agent`, or back to `A.before_model` for a jump. After `tools`, the loop goes back to `A.before_model`, so `before_agent` hooks run once for each run.
+`A.after_model` es el último hook de nodo después del modelo. Sus tres aristas van a `tools`, al final a través de `C.after_agent`, o de vuelta a `A.before_model` para un jump. Después de `tools`, el bucle vuelve a `A.before_model`, así que los hooks `before_agent` corren una vez por cada run.
 
-[Figure](#fig-4-5b) draws the same graph from its Mermaid text. The before hooks run down to `model`, and the after hooks run down to the end in reverse order.
+[La figura](#fig-4-5b) dibuja el mismo grafo a partir de su texto de Mermaid. Los hooks before corren hacia abajo hasta `model`, y los hooks after corren hacia abajo hasta el final en orden inverso.
 
 ```figure
 id: fig-4-5b
 kind: structure
-title: the graph of middleware A, B, and C
-claim: The before hooks chain in list order into model, the after_model hooks chain in reverse, and A.after_model chooses between tools, the end, and A.before_model.
-caption: Read from __start__ at the top. Blue boxes are hook nodes. The dashed amber lanes at the sides go back up to A.before_model. From capture/out/49-draw-middleware.txt.
+title: el grafo de los middlewares A, B y C
+claim: Los hooks before se encadenan en orden de lista hacia model, los hooks after_model se encadenan en reversa, y A.after_model elige entre tools, el final y A.before_model.
+caption: Lee desde __start__ arriba. Las cajas azules son nodos de hook. Los carriles ámbar discontinuos a los lados suben de vuelta a A.before_model. De capture/out/49-draw-middleware.txt.
 ```
 
-## The order of one tool round trip
+## El orden de un round trip de herramienta
 
-The kit ran one question with one tool call and recorded every hook:
+El kit corrió una pregunta con una llamada a herramienta y registró cada hook:
 
 ```listing
-title: the hook order for one tool round trip
+title: el orden de hooks para un round trip de herramienta
 source: capture/out/09-middleware-order.txt
 lang: json
-note: Cut to the first model call and the tool call. The second model call repeats the model part, and the three after_agent hooks end the run.
+note: Cortado a la primera llamada al modelo y la llamada a herramienta. La segunda llamada al modelo repite la parte del modelo, y los tres hooks after_agent terminan el run.
 ---
   "A.before_agent",
   "B.before_agent",
@@ -133,36 +133,36 @@ note: Cut to the first model call and the tool call. The second model call repea
   "A.after_agent"
 ```
 
-Three rules give this order, and [figure](#fig-4-5) draws them:
+Tres reglas dan este orden, y [la figura](#fig-4-5) las dibuja:
 
-1. `before_agent` and `before_model` hooks run in list order, A then B then C.
-2. `after_model` and `after_agent` hooks run in reverse list order, C then B then A.
-3. Wrap hooks nest. The first middleware in the list is the outermost layer, so A enters first and exits last.
+1. Los hooks `before_agent` y `before_model` corren en orden de lista, A luego B luego C.
+2. Los hooks `after_model` y `after_agent` corren en orden de lista inverso, C luego B luego A.
+3. Los hooks wrap se anidan. El primer middleware de la lista es la capa más externa, así que A entra primero y sale al final.
 
 ```figure
 id: fig-4-5
 kind: flow
-title: the order of hooks from three middlewares
-claim: Node hooks run A, B, C before the model and C, B, A after it, and wrap hooks nest with A as the outer layer.
-caption: Read the trace from left to right. Each dot is one node hook in lane A, B, or C, and each bar is one wrap hook from enter to exit. The numbered phases are keyed under the trace, and the bottom row is the edges around the model node. From capture/out/09-middleware-order.txt.
+title: el orden de hooks de tres middlewares
+claim: Los hooks de nodo corren A, B, C antes del modelo y C, B, A después de él, y los hooks wrap se anidan con A como la capa externa.
+caption: Lee la traza de izquierda a derecha. Cada punto es un hook de nodo en el carril A, B o C, y cada barra es un hook wrap desde enter hasta exit. Las fases numeradas tienen su clave debajo de la traza, y la fila de abajo son las aristas alrededor del nodo del modelo. De capture/out/09-middleware-order.txt.
 ```
 
-The custom middleware page states the same three rules {{docs oss/python/langchain/middleware/custom}}. Our capture agrees with it at the pin.
+La página de middleware custom enuncia las mismas tres reglas {{docs oss/python/langchain/middleware/custom}}. Nuestra captura concuerda con ella en el pin.
 
-## What the order changes
+## Lo que cambia el orden
 
-Put a middleware first when it must see the raw request and the final response. A wrap hook in front sees everything the later ones do. A node hook in front runs first before the model and last after it.
+Pon un middleware primero cuando deba ver el request crudo y la respuesta final. Un hook wrap delante ve todo lo que ven los posteriores. Un hook de nodo delante corre primero antes del modelo y al final después de él.
 
-The reverse order of `after_model` has a cost. A middleware that sets `jump_to` from `after_model` runs before the `after_model` hooks of every middleware in front of it. If one of those is `HumanInTheLoopMiddleware`, the jump can skip the review. The other order failed too in batched mode: a rejected call still ran. [Section 6.5](#s-human-in-the-loop-batched-and-per-call) shows both cases, as issue langchain#40492 reports, and per-call mode was safe in both orders {{issue langchain#40492}}. The human in the loop page says to list `HumanInTheLoopMiddleware` before retry and error middleware {{docs oss/python/langchain/human-in-the-loop}}.
+El orden inverso de `after_model` tiene un costo. Un middleware que fija `jump_to` desde `after_model` corre antes que los hooks `after_model` de cada middleware delante de él. Si uno de ellos es `HumanInTheLoopMiddleware`, el jump puede saltarse la revisión. El otro orden también falló en modo batched: una llamada rechazada corrió de todos modos. [La sección 6.5](#s-human-in-the-loop-batched-and-per-call) muestra ambos casos, como reporta el issue langchain#40492, y el modo per-call fue seguro en ambos órdenes {{issue langchain#40492}}. La página de human in the loop dice listar `HumanInTheLoopMiddleware` antes que los middlewares de retry y error {{docs oss/python/langchain/human-in-the-loop}}.
 
-**jump_to:** a key that a node hook returns to move the run to `model`, `tools`, or `end`. A hook can use it only when it declares the targets with `hook_config(can_jump_to=...)` or the `can_jump_to` option of a decorator.
+**jump_to:** una clave que un hook de nodo devuelve para mover el run a `model`, `tools` o `end`. Un hook puede usarla solo cuando declara los destinos con `hook_config(can_jump_to=...)` o la opción `can_jump_to` de un decorador.
 
-## Names must be unique
+## Los nombres deben ser únicos
 
-`create_agent` names a middleware by its `name` property, which is the class name by default. Two instances of one class have the same name, and the agent refuses them:
+`create_agent` nombra un middleware por su propiedad `name`, que es el nombre de la clase por defecto. Dos instancias de una clase tienen el mismo nombre, y el agente las rechaza:
 
 ```listing
-title: two middleware with the same name
+title: dos middlewares con el mismo nombre
 source: capture/out/09-middleware-order.txt
 lang: text
 ---
@@ -171,10 +171,10 @@ create_agent(middleware=[A, A]):
 raised builtins.AssertionError: Please remove duplicate middleware instances.
 ```
 
-To use two instances of one class, give each its own `name`. The kit `Traced` middleware returns its label as the name:
+Para usar dos instancias de una clase, dale a cada una su propio `name`. El middleware `Traced` del kit devuelve su label como el nombre:
 
 ```listing
-title: a name property
+title: una propiedad name
 source: capture/s_agents.py
 lang: python
 ---
@@ -183,14 +183,14 @@ lang: python
         return self.label
 ```
 
-[Section 8.3](#s-cost-the-framework-against-a-plain-sdk-loop) gives the measured cost of each hook.
+[La sección 8.3](#s-cost-the-framework-against-a-plain-sdk-loop) da el costo medido de cada hook.
 
 ```takeaways
-- Put a middleware first when it must see the raw request and the final response.
-- Expect after_model hooks to run in reverse list order.
-- Use per-call review when another middleware sets jump_to from after_model.
-- Give each middleware instance a unique name.
-- Write the async twin of every wrap hook when the agent runs under ainvoke.
+- Pon un middleware primero cuando deba ver el request crudo y la respuesta final.
+- Espera que los hooks after_model corran en orden de lista inverso.
+- Usa la revisión per-call cuando otro middleware fije jump_to desde after_model.
+- Dale a cada instancia de middleware un nombre único.
+- Escribe el gemelo async de cada hook wrap cuando el agente corra bajo ainvoke.
 ```
 
 Sources: capture/s_agents.py, capture/out/09-middleware-order.txt, capture/out/49-draw-middleware.txt; docs.langchain.com at docs commit 04d4d4a (oss/python/langchain/middleware/custom, oss/python/langchain/human-in-the-loop); issue langchain#40492; libs/langchain_v1/langchain/agents/middleware/types.py and libs/langchain_v1/langchain/agents/factory.py at langchain==1.5.0.

@@ -1,30 +1,30 @@
-# A server
+# Un servidor
 
-> A server is a card, one handler per binding, three checks before any work, an executor, an owner-scoped task store, and one event queue that feeds streams and webhooks.
+> Un servidor es una card, un handler por binding, tres revisiones antes de cualquier trabajo, un executor, un almacén de tareas acotado por dueño, y una cola de eventos que alimenta streams y webhooks.
 
-The three agents in the kit come from [one file](manuals/a2a-101/capture/a2a_ref.py) of 675 lines, written with the Python standard library only. Each agent serves a card, answers both JSON bindings, runs its own logic in a thread, and keeps its tasks in a dictionary. When you finish this section, you can name each part a server must build, and find it in that file and in the reference SDK.
+Los tres agentes del kit vienen de [un archivo](manuals/a2a-101/capture/a2a_ref.py) de 675 líneas, escrito solo con la biblioteca estándar de Python. Cada agente sirve una card, responde los dos bindings JSON, corre su propia lógica en un hilo, y guarda sus tareas en un diccionario. Al terminar esta sección puedes nombrar cada parte que debe construir un servidor, y encontrarla en ese archivo y en el SDK de referencia.
 
-[Figure](#fig-server-parts) follows one `SendStreamingMessage` through those parts, from the HTTP request to the stream frames and the webhook POST.
+[La figura](#fig-server-parts) sigue un `SendStreamingMessage` por esas partes, desde la petición HTTP hasta los frames del stream y el POST del webhook.
 
 ```figure
 id: fig-server-parts
 kind: structure
-title: the parts of a server, in the order a request meets them
-claim: A request passes authentication, the version check, and the capability check before Agent.send stores a task, and every event then leaves through one broadcast.
-caption: Read the left column top to bottom. Each box is a method of the kit's server. Rose boxes on the right are the errors each check returns, with their JSON-RPC codes from the error capture. From capture/a2a_ref.py.
+title: las partes de un servidor, en el orden en que las encuentra una petición
+claim: Una petición pasa autenticación, la revisión de versión, y la revisión de capacidad antes de que Agent.send almacene una tarea, y luego cada evento sale por un solo broadcast.
+caption: Lee la columna izquierda de arriba abajo. Cada caja es un método del servidor del kit. Las cajas rosadas de la derecha son los errores que devuelve cada revisión, con sus códigos JSON-RPC de la captura de errores. From capture/a2a_ref.py.
 ```
 
-## The card and one handler per binding
+## La card y un handler por binding
 
-**Card route:** the `GET` on `/.well-known/agent-card.json` that returns the card {{spec §8.2}}. The kit's `Handler.do_GET` answers it from `published_card`. The SDK's `create_agent_card_routes` serves the same path, named by `AGENT_CARD_WELL_KNOWN_PATH` {{sdk src/a2a/server/routes/agent_card_routes.py}} {{sdk src/a2a/utils/constants.py}}.
+**Ruta de la card:** el `GET` en `/.well-known/agent-card.json` que devuelve la card {{spec §8.2}}. El `Handler.do_GET` del kit la responde desde `published_card`. El `create_agent_card_routes` del SDK sirve la misma ruta, nombrada por `AGENT_CARD_WELL_KNOWN_PATH` {{sdk src/a2a/server/routes/agent_card_routes.py}} {{sdk src/a2a/utils/constants.py}}.
 
-**Binding handler:** one entry point per binding, which parses the request, runs the checks, and calls the same agent methods. The kit has `Handler.jsonrpc` at `/a2a/jsonrpc` and `Handler.rest` under `/a2a/rest/`, and no gRPC, as [gRPC](#s-grpc) explains. The SDK has `create_jsonrpc_routes`, `create_rest_routes`, and `GrpcHandler` {{sdk src/a2a/server/routes/jsonrpc_routes.py}} {{sdk src/a2a/server/routes/rest_routes.py}} {{sdk src/a2a/server/request_handlers/grpc_handler.py}}. All three call one `DefaultRequestHandler`, which is `DefaultRequestHandlerV2` {{sdk src/a2a/server/request_handlers/__init__.py}}.
+**Handler de binding:** un punto de entrada por binding, que parsea la petición, corre las revisiones, y llama a los mismos métodos del agente. El kit tiene `Handler.jsonrpc` en `/a2a/jsonrpc` y `Handler.rest` bajo `/a2a/rest/`, y ningún gRPC, como explica [gRPC](#s-grpc). El SDK tiene `create_jsonrpc_routes`, `create_rest_routes`, y `GrpcHandler` {{sdk src/a2a/server/routes/jsonrpc_routes.py}} {{sdk src/a2a/server/routes/rest_routes.py}} {{sdk src/a2a/server/request_handlers/grpc_handler.py}}. Los tres llaman a un `DefaultRequestHandler`, que es `DefaultRequestHandlerV2` {{sdk src/a2a/server/request_handlers/__init__.py}}.
 
 ```listing
-title: the JSON-RPC handler, from the token to the first two methods
+title: el handler JSON-RPC, del token a los dos primeros métodos
 source: capture/a2a_ref.py
 lang: python
-note: The head of the jsonrpc method and its error branch. The other nine method branches are cut.
+note: La cabecera del método jsonrpc y su rama de error. Las otras nueve ramas de método están recortadas.
 ---
     def jsonrpc(self, raw):
         request_id = None
@@ -56,41 +56,41 @@ note: The head of the jsonrpc method and its error branch. The other nine method
             return self.write_json(200, {"jsonrpc": "2.0", "id": request_id, "error": error.jsonrpc()}, "application/json")
 ```
 
-## Three checks before any work
+## Tres revisiones antes de cualquier trabajo
 
-Authentication runs first. The kit's `authenticate` answers HTTP 401 with a `WWW-Authenticate` challenge before any method, on the deployer only. The SDK checks no credential itself: `ServerCallContext.user` comes from the web framework's middleware {{sdk src/a2a/server/routes/common.py}}. [Security schemes](#s-security-schemes-and-in-task-authorization) says what to check.
+La autenticación corre primero. El `authenticate` del kit responde HTTP 401 con un desafío `WWW-Authenticate` antes de cualquier método, solo en el deployer. El SDK no revisa credencial él mismo: `ServerCallContext.user` viene del middleware del framework web {{sdk src/a2a/server/routes/common.py}}. [Esquemas de seguridad](#s-security-schemes-and-in-task-authorization) dice qué revisar.
 
-The version check runs second. `check_version` accepts exactly `1.0` and raises `VersionNotSupportedError` for anything else, because an agent must read an empty value as version 0.3 {{spec §3.6.2}}. The SDK's `validate_version` decorator wraps every JSON-RPC and REST dispatcher method and compares the major version {{sdk src/a2a/utils/version_validator.py}}. It does not wrap the gRPC servicer. [The version header](#s-version-and-extension-headers) gives the rules and each SDK's behavior.
+La revisión de versión corre segunda. `check_version` acepta exactamente `1.0` y lanza `VersionNotSupportedError` para cualquier otra cosa, porque un agente debe leer un valor vacío como versión 0.3 {{spec §3.6.2}}. El decorador `validate_version` del SDK envuelve cada método del dispatcher JSON-RPC y REST y compara la versión major {{sdk src/a2a/utils/version_validator.py}}. No envuelve el servicer gRPC. [El header de versión](#s-version-and-extension-headers) da las reglas y el comportamiento de cada SDK.
 
-The capability check runs third. Before a stream or a push operation, the kit reads `card["capabilities"]` and raises `UnsupportedOperationError` or `PushNotificationNotSupportedError` {{spec §3.3.4}}. The SDK does the same with a `validate` decorator on `on_message_send_stream` and on the push methods {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}.
+La revisión de capacidad corre tercera. Antes de un stream o una operación de push, el kit lee `card["capabilities"]` y lanza `UnsupportedOperationError` o `PushNotificationNotSupportedError` {{spec §3.3.4}}. El SDK hace lo mismo con un decorador `validate` en `on_message_send_stream` y en los métodos de push {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}.
 
-## The executor and the task store
+## El executor y el almacén de tareas
 
-**Executor:** the code that runs the agent for one request and emits its events. The kit's `Agent.send` validates the message, creates the task in `TASK_STATE_SUBMITTED`, and starts `Agent.work` in a thread. `work` calls `behavior`, the agent's own logic, and applies each event it yields. The SDK's `AgentExecutor.execute` receives a `RequestContext` and an `EventQueue`, and returns when the work is done or the task enters an interrupted state {{sdk src/a2a/server/agent_execution/agent_executor.py}} {{sdk src/a2a/server/agent_execution/context.py}}.
+**Executor:** el código que corre el agente para una petición y emite sus eventos. El `Agent.send` del kit valida el mensaje, crea la tarea en `TASK_STATE_SUBMITTED`, y arranca `Agent.work` en un hilo. `work` llama a `behavior`, la lógica propia del agente, y aplica cada evento que yields. El `AgentExecutor.execute` del SDK recibe un `RequestContext` y un `EventQueue`, y regresa cuando el trabajo termina o la tarea entra en un estado interrumpido {{sdk src/a2a/server/agent_execution/agent_executor.py}} {{sdk src/a2a/server/agent_execution/context.py}}.
 
-What the executor calls stays hidden from the client. [Figure](#fig-a2a-and-tools) draws that line for the three kit agents.
+Lo que llama el executor se mantiene oculto del cliente. [La figura](#fig-a2a-and-tools) dibuja esa línea para los tres agentes del kit.
 
 ```figure
 id: fig-a2a-and-tools
 kind: layers
-title: A2A between agents, tools inside each one
-claim: The planner sees only each agent's card and endpoint, while each agent calls its own logic and tools below a line that A2A never crosses.
-caption: Read top to bottom. Above the dashed line is what the planner sees over A2A. Below it is what each agent runs on its own, which the kit simulates in Python. From capture/agents.py and capture/out/01-agent-cards.http.
+title: A2A entre agentes, tools dentro de cada uno
+claim: El planner solo ve la card y el endpoint de cada agente, mientras cada agente llama su propia lógica y tools por debajo de una línea que A2A nunca cruza.
+caption: Lee de arriba abajo. Sobre la línea discontinua está lo que el planner ve por A2A. Debajo está lo que cada agente corre por su cuenta, que el kit simula en Python. From capture/agents.py and capture/out/01-agent-cards.http.
 ```
 
-**Task store:** the record of every task, read by `GetTask`, `ListTasks`, and each follow-up message. The kit's `Agent.tasks` is one dictionary with no owner, and the deployer's bearer token is its only guard. The SDK's `TaskStore` has `save`, `get`, `list`, and `delete`, each given the `ServerCallContext` {{sdk src/a2a/server/tasks/task_store.py}}. `InMemoryTaskStore` keys tasks by owner, and the default `OwnerResolver` returns `context.user.user_name` {{sdk src/a2a/server/owner_resolver.py}} {{sdk src/a2a/server/tasks/inmemory_task_store.py}}. Another caller's task is then `TaskNotFoundError`, but every caller without a user name shares one scope. A server must check authorization on every A2A operation request {{spec §13.1}}, so the integrator adds the middleware, as [security schemes](#s-security-schemes-and-in-task-authorization) shows for each SDK.
+**Almacén de tareas:** el registro de cada tarea, leído por `GetTask`, `ListTasks`, y cada mensaje de seguimiento. El `Agent.tasks` del kit es un diccionario sin dueño, y el bearer token del deployer es su única guarda. El `TaskStore` del SDK tiene `save`, `get`, `list`, y `delete`, cada uno dado el `ServerCallContext` {{sdk src/a2a/server/tasks/task_store.py}}. `InMemoryTaskStore` clavea las tareas por dueño, y el `OwnerResolver` por defecto devuelve `context.user.user_name` {{sdk src/a2a/server/owner_resolver.py}} {{sdk src/a2a/server/tasks/inmemory_task_store.py}}. La tarea de otro llamante es entonces `TaskNotFoundError`, pero todo llamante sin nombre de usuario comparte un alcance. Un servidor debe revisar la autorización en cada petición de operación A2A {{spec §13.1}}, así que el integrador añade el middleware, como muestra [esquemas de seguridad](#s-security-schemes-and-in-task-authorization) para cada SDK.
 
-## One event queue for streams and webhooks
+## Una cola de eventos para streams y webhooks
 
-The kit's `Agent.apply` updates the task record. `Agent.broadcast` then puts a copy of the event on each subscriber queue and calls `deliver` for each push config. `Handler.pump` reads one subscriber queue and writes each event as a `data:` frame. `broadcast` closes the stream at a terminal state or `TASK_STATE_INPUT_REQUIRED`, and `deliver` POSTs the event to the webhook URL with `X-A2A-Notification-Token`.
+El `Agent.apply` del kit actualiza el registro de la tarea. El `Agent.broadcast` luego pone una copia del evento en cada cola de suscriptores y llama a `deliver` por cada configuración de push. `Handler.pump` lee una cola de suscriptores y escribe cada evento como un frame `data:`. `broadcast` cierra el stream en un estado terminal o `TASK_STATE_INPUT_REQUIRED`, y `deliver` hace POST del evento a la URL del webhook con `X-A2A-Notification-Token`.
 
-The SDK's `ActiveTask` does the same with two queues. The executor writes to `_event_queue_agent`. A consumer reads it, saves the task, forwards each event to `_event_queue_subscribers`, and calls `PushNotificationSender.send_notification` {{sdk src/a2a/server/agent_execution/active_task.py}} {{sdk src/a2a/server/tasks/push_notification_sender.py}}. [Streaming](#s-streaming-and-subscribe-to-task) and [push notification configs](#s-push-notification-configs) show both paths frame by frame.
+El `ActiveTask` del SDK hace lo mismo con dos colas. El executor escribe en `_event_queue_agent`. Un consumidor la lee, guarda la tarea, reenvía cada evento a `_event_queue_subscribers`, y llama a `PushNotificationSender.send_notification` {{sdk src/a2a/server/agent_execution/active_task.py}} {{sdk src/a2a/server/tasks/push_notification_sender.py}}. [Streaming](#s-streaming-and-subscribe-to-task) y [configuraciones de notificaciones push](#s-push-notification-configs) muestran ambas rutas frame por frame.
 
 ```takeaways
-- Serve the card at `/.well-known/agent-card.json`, and route every binding through the same checks.
-- Check the credential, the `A2A-Version` header, and the capability flags before the executor starts.
-- Key the task store by owner, and answer `TaskNotFoundError` outside that scope.
-- Write every event to one queue that feeds the open streams and the webhook POSTs.
+- Sirve la card en `/.well-known/agent-card.json`, y rutea cada binding por las mismas revisiones.
+- Revisa la credencial, el header `A2A-Version`, y los flags de capacidad antes de que arranque el executor.
+- Clavea el almacén de tareas por dueño, y responde `TaskNotFoundError` fuera de ese alcance.
+- Escribe cada evento a una cola que alimente los streams abiertos y los POST de webhook.
 ```
 
 Sources: spec §3.3.4, §3.6.2, §8.2, §13.1 (research/sources/specification.md); sdk src/a2a/server/routes/agent_card_routes.py, src/a2a/utils/constants.py, src/a2a/server/routes/jsonrpc_routes.py, src/a2a/server/routes/rest_routes.py, src/a2a/server/routes/common.py, src/a2a/server/request_handlers/grpc_handler.py, src/a2a/server/request_handlers/__init__.py, src/a2a/server/request_handlers/default_request_handler_v2.py, src/a2a/utils/version_validator.py, src/a2a/server/agent_execution/agent_executor.py, src/a2a/server/agent_execution/context.py, src/a2a/server/agent_execution/active_task.py, src/a2a/server/tasks/task_store.py, src/a2a/server/tasks/inmemory_task_store.py, src/a2a/server/owner_resolver.py, src/a2a/server/tasks/push_notification_sender.py at a2a-python 1.2.2; capture/a2a_ref.py, capture/agents.py, capture/README.md; capture/out/01-agent-cards.http, 11-errors.http

@@ -13,8 +13,8 @@ const count = (key, outcome) => data.cells[key].outcomes.filter(o => o === outco
 
 module.exports = figure('fig-4-2b', {
   height: 400,
-  title: 'The outcome of each structured output run',
-  desc: `A dot matrix of 400 runs on the Mac with four Qwen3 models on Ollama. Rows are the flat, nested, union, and enum schemas under ToolStrategy and ProviderStrategy, and columns are the 0.6B, 1.7B, 4B, and 8B models. Blue dots are valid on the first call, amber dots are valid after a retry, and rose dots raised. ProviderStrategy raised on every union run at build time and on ${count('qwen3:4b-instruct-2507-q4_K_M enum provider', 'raised')} enum runs on the 4B model, and was valid otherwise. ToolStrategy raised on ${count('qwen3:0.6b nested tool', 'raised')} of 20 nested runs on 0.6B and ${count('qwen3:8b nested tool', 'raised')} of 10 on 8B. The summary holds ${data.runs} runs, and the rest use AutoStrategy.`,
+  title: 'El resultado de cada run de structured output',
+  desc: `Una matriz de puntos de 400 runs en el Mac con cuatro modelos Qwen3 en Ollama. Las filas son los schemas flat, nested, union y enum bajo ToolStrategy y ProviderStrategy, y las columnas son los modelos 0.6B, 1.7B, 4B y 8B. Los puntos azules son válidos en la primera call, los puntos ámbar son válidos después de un retry, y los puntos rosas lanzaron. ProviderStrategy lanzó en cada run de union en tiempo de build y en ${count('qwen3:4b-instruct-2507-q4_K_M enum provider', 'raised')} runs de enum en el modelo 4B, y fue válido en lo demás. ToolStrategy lanzó en ${count('qwen3:0.6b nested tool', 'raised')} de 20 runs nested en 0.6B y ${count('qwen3:8b nested tool', 'raised')} de 10 en 8B. El resumen guarda ${data.runs} runs, y el resto usa AutoStrategy.`,
 }, f => {
   const x0 = 170;
   const colW = 112;
@@ -38,12 +38,12 @@ module.exports = figure('fig-4-2b', {
     });
     y += 4;
   });
-  const legend = [['valid on the first call', 'blue'], ['valid after a retry', 'amber'], ['raised', 'rose']];
+  const legend = [['válido en la primera call', 'blue'], ['válido tras un retry', 'amber'], ['lanzaron', 'rose']];
   let lx = 20;
   legend.forEach(([label, hue]) => {
     f.dot(lx + 4, y + 16, { hue, r: 3.8 });
     const box = f.text(lx + 14, y + 20, label, { size: 11.5, hue });
     lx = box.right + 24;
   });
-  f.text(20, y + 42, 'Each dot is one run on the Mac. Every ProviderStrategy union run raised in create_agent.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, y + 42, 'Cada punto es una run en el Mac. Cada run de union con ProviderStrategy lanzó en create_agent.', { size: 11, serif: true, hue: 'ink-soft' });
 });

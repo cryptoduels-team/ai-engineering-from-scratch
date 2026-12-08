@@ -13,11 +13,11 @@ const plan = gl.layout(graph, { top: 44, hue });
 
 module.exports = figure('fig-1-3c', {
   height: plan.bottom + 44,
-  title: 'The graph of the agent in this run',
-  desc: `The compiled graph of create_agent with one tool, drawn from its draw_mermaid output. It has ${s.nodes} nodes: ${s.names.join(', ')}. One plain edge goes from __start__ to model. Three conditional edges go from model to tools, from model to __end__, and from tools back to model. The tools node lists the tool add.`,
+  title: 'El grafo del agent en esta run',
+  desc: `El grafo compilado de create_agent con una herramienta, dibujado desde su salida draw_mermaid. Tiene ${s.nodes} nodos: ${s.names.join(', ')}. Una arista plain va de __start__ a model. Tres aristas conditional van de model a tools, de model a __end__, y de tools de vuelta a model. El nodo tools lista la herramienta add.`,
 }, f => {
-  f.kicker(20, 20, 'the compiled graph');
-  f.text(620, 20, `${s.nodes} nodes, ${s.plain} plain edge, ${s.conditional} conditional`, { size: 11, anchor: 'end', hue: 'ink-soft' });
+  f.kicker(20, 20, 'el grafo compilado');
+  f.text(620, 20, `${s.nodes} nodos, ${s.plain} arista plain, ${s.conditional} conditional`, { size: 11, anchor: 'end', hue: 'ink-soft' });
   gl.draw(f, plan);
-  gl.legend(f, plan.bottom + 30);
+  gl.legend(f, plan.bottom + 30, { plain: 'arista plain', conditional: 'conditional, elegida en tiempo de run' });
 });

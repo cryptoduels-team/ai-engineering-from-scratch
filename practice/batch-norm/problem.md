@@ -1,55 +1,55 @@
-Batch normalization normalizes each feature over the examples of a mini-batch. Then it scales and shifts each feature with two learned vectors. In training, it uses the statistics of the batch and updates running averages. In inference, it uses only the running averages. You write the forward pass for both modes and the backward pass for training mode.
+La normalización por lotes normaliza cada atributo sobre los ejemplos de un mini-lote. Después escala y desplaza cada atributo con dos vectores aprendidos. En entrenamiento usa las estadísticas del lote y actualiza las medias en ejecución. En inferencia usa solo las medias en ejecución. Escribes la pasada hacia adelante para ambos modos y la hacia atrás para modo entrenamiento.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `batchnorm_forward(x, gamma, beta, running_mean, running_var, momentum=0.1, eps=1e-5, training=True)` returns `(out, cache, new_running_mean, new_running_var)`.
-2. `batchnorm_backward(grad_output, cache)` returns `(dx, dgamma, dbeta)`.
+1. `batchnorm_forward(x, gamma, beta, running_mean, running_var, momentum=0.1, eps=1e-5, training=True)` devuelve `(out, cache, new_running_mean, new_running_var)`.
+2. `batchnorm_backward(grad_output, cache)` devuelve `(dx, dgamma, dbeta)`.
 
-In training mode, compute for each feature column $j$ over the batch of $N$ rows:
+En modo entrenamiento, calcula para cada columna de atributo $j$ sobre el lote de $N$ filas:
 
 $$\mu_j = \frac{1}{N} \sum_i x_{ij}, \quad \sigma^2_j = \frac{1}{N} \sum_i (x_{ij} - \mu_j)^2$$
 
 $$\hat{x}_{ij} = \frac{x_{ij} - \mu_j}{\sqrt{\sigma^2_j + \epsilon}}, \quad \text{out}_{ij} = \gamma_j \hat{x}_{ij} + \beta_j$$
 
-The variance is the biased variance. It divides by $N$, not by $N - 1$. The running statistics also use this biased variance:
+La varianza es la varianza sesgada. Divide por $N$, no por $N - 1$. Las estadísticas en ejecución también usan esta varianza sesgada:
 
 $$\text{new mean} = (1 - m) \cdot \text{running mean} + m \cdot \mu, \quad \text{new var} = (1 - m) \cdot \text{running var} + m \cdot \sigma^2$$
 
-Here $m$ is `momentum`.
+Aquí $m$ es `momentum`.
 
-In inference mode (`training=False`), use `running_mean` and `running_var` in place of $\mu$ and $\sigma^2$. Return copies of the running statistics without a change. The cache in inference mode can be `None`.
+En modo inferencia (`training=False`), usa `running_mean` y `running_var` en lugar de $\mu$ y $\sigma^2$. Devuelve copias de las estadísticas en ejecución sin cambios. La cache en modo inferencia puede ser `None`.
 
-`batchnorm_backward` gets the gradient of the loss with respect to `out` and the cache from a training mode call. It returns the gradients of the loss with respect to `x`, `gamma` and `beta`. The gradient `dx` must include the effect of `x` on $\mu$ and on $\sigma^2$.
+`batchnorm_backward` recibe el gradiente de la pérdida respecto de `out` y la cache de una llamada en modo entrenamiento. Devuelve los gradientes de la pérdida respecto de `x`, `gamma` y `beta`. El gradiente `dx` debe incluir el efecto de `x` sobre $\mu$ y sobre $\sigma^2$.
 
-The cache is your own choice. The checks pass the cache from your forward pass to your backward pass and do not read it.
+La cache queda a tu elección. Las comprobaciones pasan la cache de tu pasada hacia adelante a tu hacia atrás y no la leen.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `x` | float array | `(N, D)` | the batch, one row for each example, one column for each feature |
-| `gamma` | float array | `(D,)` | the scale of each feature |
-| `beta` | float array | `(D,)` | the shift of each feature |
-| `running_mean` | float array | `(D,)` | the running mean before this call |
-| `running_var` | float array | `(D,)` | the running variance before this call |
-| `momentum` | float | | the weight of the batch statistics, from 0 to 1 |
-| `eps` | float | | the small number added to the variance inside the square root |
-| `training` | bool | | `True` for training mode, `False` for inference mode |
-| `grad_output` | float array | `(N, D)` | the gradient of the loss with respect to `out` |
+| `x` | array float | `(N, D)` | el lote, una fila por ejemplo, una columna por atributo |
+| `gamma` | array float | `(D,)` | la escala de cada atributo |
+| `beta` | array float | `(D,)` | el desplazamiento de cada atributo |
+| `running_mean` | array float | `(D,)` | la media en ejecución antes de esta llamada |
+| `running_var` | array float | `(D,)` | la varianza en ejecución antes de esta llamada |
+| `momentum` | float | | el peso de las estadísticas del lote, de 0 a 1 |
+| `eps` | float | | el número pequeño añadido a la varianza dentro de la raíz cuadrada |
+| `training` | bool | | `True` para modo entrenamiento, `False` para modo inferencia |
+| `grad_output` | array float | `(N, D)` | el gradiente de la pérdida respecto de `out` |
 
-- `batchnorm_forward` returns a tuple `(out, cache, new_running_mean, new_running_var)`. `out` has shape `(N, D)`. The two running arrays have shape `(D,)`.
-- `batchnorm_backward` returns a tuple `(dx, dgamma, dbeta)` with shapes `(N, D)`, `(D,)` and `(D,)`.
+- `batchnorm_forward` devuelve una tupla `(out, cache, new_running_mean, new_running_var)`. `out` tiene forma `(N, D)`. Los dos arrays en ejecución tienen forma `(D,)`.
+- `batchnorm_backward` devuelve una tupla `(dx, dgamma, dbeta)` con formas `(N, D)`, `(D,)` y `(D,)`.
 
-## Constraints
+## Restricciones
 
-- `1 <= N <= 64` and `1 <= D <= 32`.
-- A column can be constant. Its variance is then 0.
-- Do not change any input array. Return new arrays for the running statistics.
-- Use numpy only.
+- `1 <= N <= 64` y `1 <= D <= 32`.
+- Una columna puede ser constante. Su varianza es entonces 0.
+- No cambies ningún array de entrada. Devuelve arrays nuevos para las estadísticas en ejecución.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 x = np.array([[1.0, 2.0], [3.0, 6.0], [5.0, 10.0]])

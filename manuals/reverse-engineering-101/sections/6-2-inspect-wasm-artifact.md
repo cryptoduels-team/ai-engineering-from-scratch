@@ -1,18 +1,18 @@
-# inspect-wasm-artifact and the WABT provider
+# inspect-wasm-artifact y el proveedor WABT
 
-> rea 6.7.0 runs three WABT 1.0.42 programs on a private copy of the module and returns one observed Evidence record with sections, a typed interface, and decoded WAT.
+> rea 6.7.0 corre tres programas WABT 1.0.42 sobre una copia privada del módulo y devuelve un registro Evidence observado con secciones, una interfaz tipada y WAT decodificado.
 
-You wrote `capture/fixtures/wasm/ledger.wat` by hand, with the same four functions as `ledger.c`, and assembled it to `ledger.wasm` with `wat2wasm`. You ask rea 6.7.0 to inspect the module, on the CLI and over MCP, and both entry points return the same Evidence record. When you finish this section, you can set up the WABT provider and read the record. You can also say what the record does not prove.
+Escribiste a mano `capture/fixtures/wasm/ledger.wat`, con las mismas cuatro funciones que `ledger.c`, y lo ensamblaste a `ledger.wasm` con `wat2wasm`. Le pides a rea 6.7.0 inspeccionarlo en el CLI y sobre MCP, y ambos puntos de entrada devuelven el mismo registro Evidence. Al terminar esta sección puedes configurar el proveedor WABT y leer el registro. También puedes decir qué no prueba el registro.
 
-## Setup
+## Configuración
 
-WebAssembly is not a native target. `open_binary` on a module returns `target_unavailable` with the constraint `wasm_requires_static_inspection`, and the error names the `inspect_wasm_artifact` call to make. The tool needs three WABT programs that you install yourself. Set `REA_WABT_BIN_DIRECTORY` to the absolute directory that holds `wasm-validate`, `wasm-objdump`, and `wasm2wat`. The tool is available only when that variable is absolute, and `binary_session` reports that availability.
+WebAssembly no es un objetivo nativo. `open_binary` sobre un módulo devuelve `target_unavailable` con la restricción `wasm_requires_static_inspection`, y el error nombra la llamada `inspect_wasm_artifact` que hay que hacer. La herramienta necesita tres programas WABT que instalas tú mismo. Fija `REA_WABT_BIN_DIRECTORY` al directorio absoluto que guarda `wasm-validate`, `wasm-objdump` y `wasm2wat`. La herramienta está disponible solo cuando esa variable es absoluta, y `binary_session` reporta esa disponibilidad.
 
 ```listing
-title: the WABT block of the version record
+title: el bloque WABT del registro de versiones
 source: capture/out/00-versions.txt
 lang: text
-note: The fourth program, wat2wasm, built the fixture. rea does not run it.
+note: El cuarto programa, wat2wasm, construyó el fixture. rea no lo corre.
 ---
 REA_WABT_BIN_DIRECTORY=/opt/homebrew/bin
 $ /opt/homebrew/bin/wasm-validate --version
@@ -26,25 +26,25 @@ $ /opt/homebrew/bin/wasm2wat --version
 [exit 0]
 ```
 
-## The command and the record
+## El comando y el registro
 
-The CLI command is `rea inspect-wasm-artifact PATH`. In the capture it exited 0 after about two seconds and printed one Evidence record.
+El comando CLI es `rea inspect-wasm-artifact PATH`. En la captura salió con 0 después de cerca de dos segundos e imprimió un registro Evidence.
 
 ```listing
-title: the CLI call
+title: la llamada CLI
 source: capture/out/00-commands.txt
 lang: text
-note: The time is cut, because it changes with every recording.
+note: El tiempo está cortado, porque cambia con cada grabación.
 ---
 $ rea inspect-wasm-artifact fixtures/wasm/ledger.wasm --format json
-[exit 0] (… s) -> 16-inspect-wasm-artifact.json
+[exit 0] (…) -> 16-inspect-wasm-artifact.json
 ```
 
 ```listing
-title: the head of the inspect_wasm_artifact record
+title: la cabeza del registro inspect_wasm_artifact
 source: capture/out/16-inspect-wasm-artifact.json
 lang: json
-note: The ids and digests are cut to eight characters. The normalized_result follows.
+note: Los ids y digests están cortados a ocho caracteres. Sigue el normalized_result.
 ---
 {
   "evidence_id": "ev_3a09e4b0…",
@@ -72,17 +72,17 @@ note: The ids and digests are cut to eight characters. The normalized_result fol
   },
 ```
 
-The subject format is `file` and the architecture is `null`, because no native format applies. The provider version names the WABT release. The record is `observed`, with `shipped-artifact` as its authority, because the bytes on disk are the source. The two empty arrays are optional inputs. `glue_paths` names JavaScript files whose `.wasm` string literals rea links to candidate modules, and `candidate_paths` names those modules.
+El format del subject es `file` y la architecture es `null`, porque no aplica ningún formato nativo. La versión del proveedor nombra la release de WABT. El registro es `observed`, con `shipped-artifact` como su authority, porque los bytes en disco son la fuente. Los dos arrays vacíos son entradas opcionales. `glue_paths` nombra archivos JavaScript cuyos literales string `.wasm` rea linkea a módulos candidatos, y `candidate_paths` nombra esos módulos.
 
-## What rea ran
+## Lo que corrió rea
 
-rea copies the module into a private workspace as a read-only `module.wasm`. It then runs three programs from the directory that `REA_WABT_BIN_DIRECTORY` names. Each program must print exactly `1.0.42` as its version. If one does not, rea does not run it. The `tool_profile` records what ran.
+rea copia el módulo a un workspace privado como `module.wasm` de solo lectura. Luego corre tres programas desde el directorio que nombra `REA_WABT_BIN_DIRECTORY`. Cada programa debe imprimir exactamente `1.0.42` como su versión. Si uno no lo hace, rea no lo corre. El `tool_profile` registra lo que corrió.
 
 ```listing
-title: the tool profile, first command
+title: el tool profile, primer comando
 source: capture/out/16-inspect-wasm-artifact.json
 lang: json
-note: The source commit, the digests, and the wasm-objdump and wasm2wat entries are cut. They have the arguments -h -x and --enable-all.
+note: El commit fuente, los digests y las entradas de wasm-objdump y wasm2wat están cortados. Tienen los argumentos -h -x y --enable-all.
 ---
 "tool_profile": {
   "source": "https://github.com/WebAssembly/wabt",
@@ -106,19 +106,19 @@ note: The source commit, the digests, and the wasm-objdump and wasm2wat entries 
 },
 ```
 
-The limits are 8 MiB of input, 30 s for each program, and 32 MiB of output.
+Los límites son 8 MiB de entrada, 30 s por cada programa, y 32 MiB de salida.
 
-rea checks the digest of the copy before and after each program. It also checks the digest of each program again after the command. A digest identifies the bytes of a program. It does not prove who published the program.
+rea comprueba el digest de la copia antes y después de cada programa. También comprueba de nuevo el digest de cada programa después del comando. Un digest identifica los bytes de un programa. No prueba quién publicó el programa.
 
-## Sections
+## Secciones
 
-The `sections` array holds the seven sections with their byte ranges and the count of entries in each.
+El array `sections` guarda las siete secciones con sus rangos de bytes y el conteo de entradas en cada una.
 
 ```listing
-title: the seven sections of ledger.wasm
+title: las siete secciones de ledger.wasm
 source: capture/out/16-inspect-wasm-artifact.json
 lang: json
-note: The Function, Memory, Export, and Code entries are cut. They start at 41, 48, 53, and 113.
+note: Las entradas Function, Memory, Export y Code están cortadas. Empiezan en 41, 48, 53 y 113.
 ---
 "artifact": {
   "path": "$CAPTURE/fixtures/wasm/ledger.wasm",
@@ -152,17 +152,17 @@ note: The Function, Memory, Export, and Code entries are cut. They start at 41, 
 ],
 ```
 
-The file is 290 bytes. Eight bytes of magic and version come first. Each section starts with a one-byte id and a length, and the payload follows. The Type payload therefore starts at offset `0x0a`, which is 10. The data segment holds the five grade labels at address 1024, two bytes apart.
+El archivo tiene 290 bytes. Ocho bytes de magic y versión vienen primero. Cada sección empieza con un id de un byte y una longitud, y sigue el payload. El payload de Type por tanto empieza en el offset `0x0a`, que es 10. El segmento de datos guarda las cinco etiquetas de grade en la dirección 1024, dos bytes separadas.
 
-## The typed interface
+## La interfaz tipada
 
-The record holds the imports and exports two times. The `imports` and `exports` arrays keep the exact WAT forms. The `interface` entries add the direction, the index, and a resolved signature for each one.
+El registro guarda los imports y exports dos veces. Los arrays `imports` y `exports` conservan las formas WAT exactas. Las entradas de `interface` agregan la dirección, el índice y una firma resuelta para cada uno.
 
 ```listing
-title: two interface entries
+title: dos entradas de interface
 source: capture/out/16-inspect-wasm-artifact.json
 lang: json
-note: The memory export and three function exports are cut.
+note: La export de memoria y tres function exports están cortados.
 ---
 "interface": {
   "state": "complete",
@@ -206,17 +206,17 @@ note: The memory export and three function exports are cut.
     …
 ```
 
-`percent_change` takes two `i32` values and returns one, the same shape as the C function. The import `env.log` is function 0, so the four functions of the module are 1 to 4. A second tool, `compare_wasm_interfaces`, reads two of these records and reports each import and export as added, removed, changed, or unchanged. It reads no files and runs no WABT program.
+`percent_change` toma dos valores `i32` y devuelve uno, la misma forma que la función C. El import `env.log` es la función 0, así que las cuatro funciones del módulo son 1 a 4. Una segunda herramienta, `compare_wasm_interfaces`, lee dos de estos registros y reporta cada import y export como agregado, removido, cambiado o sin cambio. No lee archivos y no corre ningún programa WABT.
 
-## The WAT
+## El WAT
 
-The `wat` field holds the text that `wasm2wat` printed, its SHA-256 `37eab56a…`, and the representation `decoded-wat`. The body of `percent_change` is the C function in stack form. It tests the first parameter for zero. It then pushes 0, or it computes the subtraction, the multiplication by 100, and the signed division.
+El campo `wat` guarda el texto que imprimió `wasm2wat`, su SHA-256 `37eab56a…`, y la representación `decoded-wat`. El cuerpo de `percent_change` es la función C en forma de stack. Prueba el primer parámetro en cero. Luego empuja 0, o computa la sustracción, la multiplicación por 100 y la división con signo.
 
 ```listing
-title: percent_change in the text form
+title: percent_change en la forma de texto
 source: capture/out/16-inspect-wasm-artifact.json
 lang: text
-note: Cut from normalized_result.wat.text. The other three function bodies are cut.
+note: Cortado de normalized_result.wat.text. Los otros tres cuerpos de función están cortados.
 ---
   (func (;1;) (type 1) (param i32 i32) (result i32)
     local.get 0
@@ -234,17 +234,17 @@ note: Cut from normalized_result.wat.text. The other three function bodies are c
     end)
 ```
 
-Two things in the text form echo Part 4. The `grade` body is a `br_table` with twelve targets, the WebAssembly form of the jump table that clang built for the same `switch` in `ledger-x86_64-O1.o`. The `grade_label` body calls function 2, then function 0, which is the imported `env.log`. It then adds twice the grade to 1024, the address of the data segment, two bytes per label. You can read that from the WAT without a decompiler, because the module has no stripped symbols and no relocations.
+Dos cosas en la forma de texto reflejan la Parte 4. El cuerpo de `grade` es un `br_table` con doce objetivos, la jump table WebAssembly que clang construyó para el `switch` de `ledger-x86_64-O1.o`. El cuerpo de `grade_label` llama la función 2, luego la función 0, que es el `env.log` importado. Luego suma dos veces el grade a 1024, la dirección del segmento de datos, dos bytes por etiqueta. Puedes leer eso del WAT sin un descompilador, porque el módulo no tiene símbolos stripped ni reubicaciones.
 
-## Limitations
+## Limitaciones
 
-The record has everything [Part 5](#s-the-evidence-record) described: an `evidence_id`, a `confidence`, an `authority`, and five `limitations`. The record does not decompile the functions. It gives the WAT text, and the reading of that text is your work.
+El registro tiene todo lo que describió [la Parte 5](#s-the-evidence-record): un `evidence_id`, una `confidence`, una `authority`, y cinco `limitations`. El registro no descompila las funciones. Da el texto WAT, y la lectura de ese texto es tu trabajo.
 
 ```listing
-title: the five limitations of the record
+title: las cinco limitations del registro
 source: capture/out/16-inspect-wasm-artifact.json
 lang: json
-note: Nothing is cut.
+note: Nada está cortado.
 ---
 "limitations": [
   "WAT is a decoded representation, not original source or proof of runtime behavior. Custom annotations may retain payloads, but WAT does not establish original binary layout or round-trip byte identity. Original bytes and objdump output remain authoritative.",
@@ -255,17 +255,17 @@ note: Nothing is cut.
 ],
 ```
 
-The first limitation says that the WAT is a decoded representation. The WAT does not show the original source, and it does not prove runtime behaviour. The record is `observed` for the bytes and the tool output only. The fields `runtime_execution` and `network_fetch` both read `not-performed`, because rea never runs the module.
+La primera limitation dice que el WAT es una representación decodificada. El WAT no muestra la fuente original, y no prueba el comportamiento en runtime. El registro es `observed` solo para los bytes y la salida de la herramienta. Los campos `runtime_execution` y `network_fetch` leen ambos `not-performed`, porque rea nunca corre el módulo.
 
-## Over MCP
+## Sobre MCP
 
-Over MCP the tool is `inspect_wasm_artifact` with the same `path`. Step 24 of the session returned `ok` after 404 ms. The reply is a tool result. Its `structuredContent` is the same Evidence record, with the same id `ev_3a09e4b0…`. Its `_meta` carries the untrusted-content marker of [Section 8.1](#s-the-rea-mcp-server).
+Sobre MCP la herramienta es `inspect_wasm_artifact` con el mismo `path`. El paso 24 de la sesión devolvió `ok` después de 404 ms. La respuesta es un tool result. Su `structuredContent` es el mismo registro Evidence, con el mismo id `ev_3a09e4b0…`. Su `_meta` lleva el marcador de contenido no confiable de [la sección 8.1](#s-the-rea-mcp-server).
 
 ```listing
-title: the head of the MCP result
+title: la cabeza del resultado MCP
 source: capture/out/10-mcp-24-inspect-wasm-artifact.json
 lang: json
-note: The text copy and the rest of the record are cut.
+note: La copia de texto y el resto del registro están cortados.
 ---
 "result": {
   "_meta": {
@@ -279,25 +279,25 @@ note: The text copy and the rest of the record are cut.
     "evidence_id": "ev_3a09e4b0…",
 ```
 
-The session retains the record, so `export_evidence_bundle` writes it to a bundle with the other records. For a large module, pass `detail: "summary"` on the first call. rea then keeps the complete record. It returns counts, the validation result, and the WAT identity, without the WAT text. You read pages of the full record with `inspect_analysis_view`.
+La sesión retiene el registro, así que `export_evidence_bundle` lo escribe a un bundle con los otros registros. Para un módulo grande, pasa `detail: "summary"` en la primera llamada. rea entonces conserva el registro completo. Devuelve conteos, el resultado de la validación y la identidad del WAT, sin el texto WAT. Lees páginas del registro completo con `inspect_analysis_view`.
 
-## A cross-check with wabt
+## Una comprobación cruzada con wabt
 
-The capture also ran `wasm-objdump -h -x` on the module without rea, in `16-wabt.txt`. The section table there has the same seven rows as the `headers` text in the record. Type starts at `0x0000000a`, and Data ends at `0x00000122`, which is 290. The offsets agree with `sections`. [Figure](#fig-6-2) draws the path from the two entry points to the one record.
+La captura también corrió `wasm-objdump -h -x` sobre el módulo sin rea, en `16-wabt.txt`. La tabla de secciones de ahí tiene las mismas siete filas que el texto `headers` del registro. Type empieza en `0x0000000a`, y Data termina en `0x00000122`, que es 290. Los offsets coinciden con `sections`. [La figura](#fig-6-2) dibuja el path desde los dos puntos de entrada hasta el único registro.
 
 ```figure
 id: fig-6-2
 kind: flow
-title: inspect_wasm_artifact on ledger.wasm
-claim: rea copies the module, runs three WABT programs with checked versions, and returns one observed record that the CLI and MCP share.
-caption: Read top to bottom. Solid arrows are calls, and dashed arrows are the program outputs that rea parses. Grey boxes are the WABT programs outside rea. From capture/out/16-inspect-wasm-artifact.json and 10-mcp-24-inspect-wasm-artifact.json.
+title: inspect_wasm_artifact sobre ledger.wasm
+claim: rea copia el módulo, corre tres programas WABT con versiones verificadas, y devuelve un registro observado que comparten el CLI y MCP.
+caption: Lee de arriba abajo. Las flechas sólidas son llamadas, y las flechas discontinuas son las salidas de los programas que rea parsea. Las cajas grey son los programas WABT fuera de rea. De capture/out/16-inspect-wasm-artifact.json y 10-mcp-24-inspect-wasm-artifact.json.
 ```
 
 ```takeaways
-- Set `REA_WABT_BIN_DIRECTORY` to an absolute directory with WABT 1.0.42 before you call the tool.
-- Run `rea inspect-wasm-artifact PATH --format json`, or call `inspect_wasm_artifact` over MCP.
-- Read `sections`, then `interface`, then one function body in `wat.text`.
-- Read the five limitations before you report anything from the WAT.
+- Fija `REA_WABT_BIN_DIRECTORY` a un directorio absoluto con WABT 1.0.42 antes de llamar la herramienta.
+- Corre `rea inspect-wasm-artifact PATH --format json`, o llama `inspect_wasm_artifact` sobre MCP.
+- Lee `sections`, luego `interface`, luego un cuerpo de función en `wat.text`.
+- Lee las cinco limitations antes de reportar algo desde el WAT.
 ```
 
 Sources: src/cliCommandNames.ts, src/contracts/wasm/wasmToolContracts.ts, src/wasm/WabtArtifactProvider.ts, src/wasm/WabtRelease.ts, src/server/createServer.ts, src/application/BinaryTargetResolver.ts at rea-agents-6.7.0 (27dc42d); rea docs/wasm-artifacts.md (Offline WebAssembly artifacts, Compare core-module interfaces); capture/fixtures/wasm/ledger.wat, capture/fixtures/ledger.c; capture/out/16-inspect-wasm-artifact.json, 10-mcp-24-inspect-wasm-artifact.json, 10-mcp-session.txt, 16-wabt.txt, 00-commands.txt, 00-fixtures.txt, 00-versions.txt

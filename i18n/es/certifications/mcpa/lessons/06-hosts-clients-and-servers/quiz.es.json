@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Una aplicación host necesita datos de tres servidores MCP diferentes en una sola sesión. ¿Cuántas instancias de cliente MCP crea el host para hacerlo?",
+      "options": [
+        "Dos clientes, ya que un cliente puede servir a dos servidores a la vez con seguridad",
+        "Tres clientes, cada uno con una conexión dedicada a un servidor",
+        "Un solo cliente que abre tres conexiones separadas por turnos",
+        "Cero, porque el proceso del host habla directamente con los servidores sin capa de cliente"
+      ],
+      "correct": 1,
+      "explanation": "El host incorpora exactamente un cliente por conexión de servidor, por lo que tres servidores conectados requieren tres instancias de cliente separadas, cada una ligada a exactamente un servidor."
+    },
+    {
+      "stage": "check",
+      "question": "Un servidor de filesystem arranca como subproceso local por stdio, mientras un servidor de facturación se ejecuta en la infraestructura de otra empresa y se alcanza por Streamable HTTP. ¿Qué se desprende de esa diferencia?",
+      "options": [
+        "Los servidores Streamable HTTP solo pueden exponer resources y prompts, nunca tools",
+        "El servidor stdio debe usar OAuth mientras el servidor HTTP lee credenciales del entorno",
+        "El servidor local cruza una frontera de proceso, el remoto una frontera de red",
+        "Nada cambia: las formas de mensaje de MCP se mantienen idénticas sin importar qué transporte las lleva"
+      ],
+      "correct": 2,
+      "explanation": "Los servidores stdio locales son procesos separados en la misma máquina, mientras los servidores Streamable HTTP remotos cruzan una frontera de red, y las consideraciones de confianza de un servidor siguen la frontera que realmente cruce."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué pareja empareja correctamente una primitiva de servidor MCP con quién decide cuándo se usa?",
+      "options": [
+        "Tools las controla el usuario, resources las controla el modelo, prompts las dirige la aplicación",
+        "Resources las controla el modelo, prompts las dirige la aplicación, tools las controla el usuario",
+        "Las tres primitivas las selecciona el operador del servidor antes de abrir la conexión",
+        "Tools las controla el modelo, resources las dirige la aplicación, prompts las controla el usuario"
+      ],
+      "correct": 3,
+      "explanation": "El modelo decide cuándo llamar a una tool, la aplicación host decide qué resources entran en el contexto y el usuario selecciona explícitamente qué prompt ejecutar."
+    },
+    {
+      "stage": "check",
+      "question": "Un servidor necesita una completion de modelo de lenguaje bajo demanda, enrutada a través del propio acceso al modelo del cliente, sin incorporar un SDK de modelo él mismo. ¿Qué función del cliente existe para eso y cuál es su estado en 2026-07-28?",
+      "options": [
+        "Sampling, que está deprecado con migración a llamar a las APIs de proveedores de LLM directamente",
+        "Elicitation, y es el mecanismo actual y activamente recomendado para esto",
+        "Logging, que está deprecado con migración a stderr o OpenTelemetry",
+        "Roots, que está deprecado con migración a pasar rutas como argumentos de tool"
+      ],
+      "correct": 0,
+      "explanation": "Sampling permite que un servidor pida al cliente que ejecute una completion de modelo en su nombre, pero está deprecado en 2026-07-28 y las nuevas implementaciones deberían llamar directamente a las APIs de proveedores de LLM."
+    },
+    {
+      "stage": "post",
+      "question": "Dos servidores escritos de forma independiente se autoinforman ambos con serverInfo.name \"primary\" durante server/discover, pero un host que agrega ambos debe seguir enrutando las llamadas de herramienta al correcto. ¿En qué clave apoya el host su enrutamiento?",
+      "options": [
+        "La cadena de versión de protocolo que el servidor declara en sus capacidades",
+        "El identificador de conexión que el propio host asignó al conectarse",
+        "El servidor que por casualidad responda primero a la petición de descubrimiento",
+        "El valor autoinformado de serverInfo.name devuelto por el discover result de ese servidor"
+      ],
+      "correct": 1,
+      "explanation": "serverInfo es autoinformado y nunca está garantizado único entre servidores escritos de forma independiente, por lo que un host debe enrutar por el identificador de conexión que él mismo asignó, no por el nombre que el servidor afirma."
+    },
+    {
+      "stage": "post",
+      "question": "Un host se conecta a un servidor de archivos y a un servidor de notas. Ambos declaran una tool llamada literalmente search. Después de que el host construye su registro agregado, ¿cómo expone la segunda?",
+      "options": [
+        "Fusiona ambas en una única tool search combinada que consulta a los dos servidores a la vez",
+        "Sobrescribe en silencio la primera entrada para que solo quede la search más reciente",
+        "Mantiene la primera search como canónica y antepone a la segunda el id del servidor",
+        "Descarta por completo la segunda tool search para que el modelo nunca la vea"
+      ],
+      "correct": 2,
+      "explanation": "Un agregador seguro ante colisiones mantiene el nombre canónico de la primera tool y expone una colisión posterior con un nombre antepuesto por servidor, como notes/search, de modo que el modelo pueda seguir alcanzar ambas tools por nombres distintos."
+    }
+  ]
+}

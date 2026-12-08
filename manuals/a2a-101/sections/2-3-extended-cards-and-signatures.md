@@ -1,34 +1,34 @@
-# Extended cards and signatures
+# Cards extendidas y firmas
 
-> `GetExtendedAgentCard` returns a fuller card to an authenticated caller, and `signatures` lets any caller check that a card is the one its publisher signed.
+> `GetExtendedAgentCard` devuelve una card más completa a quien llama autenticado, y `signatures` permite a cualquier llamante comprobar que una card es la que firmó su publicador.
 
-The planner holds a bearer token and reads the public card of `deployer`. That card carries a signature, and its `extendedAgentCard` flag says that an authenticated caller sees more.
+El planner tiene un token bearer y lee la card pública de `deployer`. Esa card lleva una firma, y su flag `extendedAgentCard` dice que un llamante autenticado ve más.
 
-When you finish this section, you can fetch an extended card, and sign and verify a card as the spec prescribes.
+Al terminar esta sección puedes obtener una card extendida, y firmar y verificar una card como prescribe la spec.
 
 ## GetExtendedAgentCard
 
-**Extended card:** the fuller card an agent returns to an authenticated caller through `GetExtendedAgentCard`, with more details or skills than the public card has {{spec §3.1.11}}.
+**Card extendida:** la card más completa que un agente devuelve a un llamante autenticado mediante `GetExtendedAgentCard`, con más detalles o skills de los que tiene la card pública {{spec §3.1.11}}.
 
-The call needs credentials. The client must authenticate the request with one of the schemes that the public card declares in `AgentCard.securitySchemes` and `AgentCard.security` {{spec §3.1.11}}. That rule still names `security`, which 1.0 replaced with `securityRequirements` {{proto AgentCard}} ([conflict D6](#s-ref-sources)). [PR #2046](https://github.com/a2aproject/A2A/pull/2046) fixed the §8.5 sample on main, and the §3.1.11 prose still says `security`.
+La llamada necesita credenciales. El cliente debe autenticar la petición con uno de los esquemas que la card pública declara en `AgentCard.securitySchemes` y `AgentCard.security` {{spec §3.1.11}}. Esa regla todavía nombra `security`, que 1.0 reemplazó con `securityRequirements` {{proto AgentCard}} ([conflicto D6](#s-ref-sources)). [PR #2046](https://github.com/a2aproject/A2A/pull/2046) arregló la muestra de §8.5 en main, y la prosa de §3.1.11 todavía dice `security`.
 
-Appendix A.2.2 calls the 0.3 flag `supportsExtendedAgentCard`, and the migration guide says `supportsAuthenticatedExtendedCard` {{spec §A.2.2}} {{docs whats-new-v1}} ([conflict D40](#s-ref-sources)). It gives the new flag field 5, and the proto uses 4 {{spec §1.4}} {{proto AgentCapabilities}} ([conflict D7](#s-ref-sources)).
+El apéndice A.2.2 llama al flag 0.3 `supportsExtendedAgentCard`, y la guía de migración dice `supportsAuthenticatedExtendedCard` {{spec §A.2.2}} {{docs whats-new-v1}} ([conflicto D40](#s-ref-sources)). Le da al flag nuevo el campo 5, y el proto usa el 4 {{spec §1.4}} {{proto AgentCapabilities}} ([conflicto D7](#s-ref-sources)).
 
-[Figure](#fig-extended-card) shows `deployer` refusing the call without a token, then returning the public card plus a second skill, without `signatures`.
+[La figura](#fig-extended-card) muestra a `deployer` rechazando la llamada sin token, y luego devolviendo la card pública más una segunda skill, sin `signatures`.
 
 ```figure
 id: fig-extended-card
 kind: sequence
-title: earning the extended card
-claim: The same `GetExtendedAgentCard` call fails with HTTP 401 before any A2A method runs, then returns a card with a second skill once a token is attached.
-caption: Time runs down. Steps 1 and 2 come from the captured agent cards. Steps 3 and 4 are exchange 1 of the extended-card capture, and steps 6 and 7 are exchange 2. The token comes from the platform team, outside A2A.
+title: ganarse la card extendida
+claim: La misma llamada `GetExtendedAgentCard` falla con HTTP 401 antes de que corra ningún método A2A, y luego devuelve una card con una segunda skill en cuanto se adjunta un token.
+caption: El tiempo corre hacia abajo. Los pasos 1 y 2 provienen de las agent cards capturadas. Los pasos 3 y 4 son el intercambio 1 de la captura de card extendida, y los pasos 6 y 7 son el intercambio 2. El token viene del equipo de plataforma, fuera de A2A.
 ```
 
 ```listing
-title: GetExtendedAgentCard with a token, and the skill it adds
+title: GetExtendedAgentCard con un token, y la skill que añade
 source: capture/out/18-extended-card.http
 lang: http
-note: Exchange 2, cut to the token and the second skill. The rest of the card equals the public card, without its signatures.
+note: Intercambio 2, recortado al token y a la segunda skill. El resto de la card equivale a la card pública, sin sus signatures.
 ---
 ### 2 · GetExtendedAgentCard: with a token
 …
@@ -47,22 +47,22 @@ HTTP/1.1 200 OK
       }
 ```
 
-A client should use the extended card in place of its cached public card. That holds for the rest of the authenticated session, or until the `version` of the card changes {{spec §3.1.11}}. Such a card should not hold sensitive information that an attacker could use after a leak {{spec §13.3}}. A declared flag with no card behind it answers `ExtendedAgentCardNotConfiguredError`, `-32007` {{spec §3.3.4}} {{spec §5.4}}.
+Un cliente debería usar la card extendida en lugar de su card pública en caché. Eso vale por el resto de la sesión autenticada, o hasta que cambie la `version` de la card {{spec §3.1.11}}. Dicha card no debería guardar información sensible que un atacante pueda usar tras una filtración {{spec §13.3}}. Un flag declarado sin card detrás responde `ExtendedAgentCardNotConfiguredError`, `-32007` {{spec §3.3.4}} {{spec §5.4}}.
 
-The official SDKs leave the credential check to the host, and the table says who receives the card when the host adds nothing.
+Los SDK oficiales dejan la revisión de credenciales al host, y la tabla dice quién recibe la card cuando el host no añade nada.
 
-| SDK | Who receives the extended card without a host check |
+| SDK | Quién recibe la card extendida sin una revisión del host |
 |---|---|
-| Python 1.2.2 | Any caller. The `extended_card_modifier` hook receives the call context and can vary the card {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}. |
-| Go v2.6.0 | Any caller. A `CallInterceptor` or the card producer can reject the call {{sdk-go a2asrv/handler.go at v2.6.0}}. |
-| Java v1.4.0.Final | Any caller in the core handlers, by design. The Quarkus reference servers mark the route `@Authenticated` {{sdk-java SECURITY.md at v1.4.0.Final}} {{sdk-java reference/jsonrpc/src/main/java/org/a2aproject/sdk/server/apps/quarkus/A2AServerRoutes.java at v1.4.0.Final}}. |
-| JS v1.3.0 | An authenticated user when the card is a static object, and anyone else gets the public card with no error. A provider function decides itself {{sdk-js src/server/request_handler/default_request_handler.ts at v1.3.0}}. |
-| .NET v1.0.0-preview2 | Nobody by default, because the method throws `ExtendedAgentCardNotConfiguredError`. An application overrides it and adds its own check {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}}. |
-| Rust a2a-server-lf-v0.5.1 | Any caller. A resolver sees the request headers and can vary the card {{sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1}}. |
+| Python 1.2.2 | Cualquier llamante. El hook `extended_card_modifier` recibe el contexto de la llamada y puede variar la card {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}. |
+| Go v2.6.0 | Cualquier llamante. Un `CallInterceptor` o el productor de la card pueden rechazar la llamada {{sdk-go a2asrv/handler.go at v2.6.0}}. |
+| Java v1.4.0.Final | Cualquier llamante en los handlers del core, por diseño. Los servidores de referencia de Quarkus marcan la ruta `@Authenticated` {{sdk-java SECURITY.md at v1.4.0.Final}} {{sdk-java reference/jsonrpc/src/main/java/org/a2aproject/sdk/server/apps/quarkus/A2AServerRoutes.java at v1.4.0.Final}}. |
+| JS v1.3.0 | Un usuario autenticado cuando la card es un objeto estático, y cualquiera más recibe la card pública sin error. Una función provider lo decide por sí misma {{sdk-js src/server/request_handler/default_request_handler.ts at v1.3.0}}. |
+| .NET v1.0.0-preview2 | Nadie por defecto, porque el método lanza `ExtendedAgentCardNotConfiguredError`. Una aplicación lo sobrescribe y añade su propia revisión {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}}. |
+| Rust a2a-server-lf-v0.5.1 | Cualquier llamante. Un resolver ve los headers de la petición y puede variar la card {{sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1}}. |
 
-## Signing a card
+## Firmar una card
 
-**Card signature:** an optional entry in `signatures` that holds a JSON Web Signature, as RFC 7515 defines it, over the card {{spec §8.4}}.
+**Firma de card:** una entrada opcional en `signatures` que guarda una JSON Web Signature, según la define la RFC 7515, sobre la card {{spec §8.4}}.
 
 Each entry holds a base64url `protected` header and `signature` {{proto AgentCardSignature}}, and a verifier rebuilds the signed bytes from the received card under three rules {{spec §8.4.1}}:
 
@@ -70,15 +70,15 @@ Each entry holds a base64url `protected` header and `signature` {{proto AgentCar
 2. **RFC 8785.** The JSON Canonicalization Scheme sorts object keys, fixes one form for each value, and removes whitespace {{spec §8.4.1}}.
 3. **No signatures.** The `signatures` field must be left out of the signed content, because a signature cannot cover itself {{spec §8.4.1}}.
 
-The protected header holds `alg`, `typ`, and `kid` {{spec §8.4.2}}, and the line for `typ` says SHOULD under a MUST heading ([conflict D20](#s-ref-sources)). An optional `jku` points to a JSON Web Key Set with the public key {{spec §8.4.2}}.
+El header protegido guarda `alg`, `typ` y `kid` {{spec §8.4.2}}, y la línea de `typ` dice SHOULD bajo un encabezado MUST ([conflicto D20](#s-ref-sources)). Un `jku` opcional apunta a un JSON Web Key Set con la clave pública {{spec §8.4.2}}.
 
-To sign, join the base64url header and canonical payload with a period, and sign that input with the key that `kid` names {{spec §8.4.2}}.
+Para firmar, une el header en base64url y el payload canónico con un punto, y firma esa entrada con la clave que nombra `kid` {{spec §8.4.2}}.
 
 ```listing
-title: the deployer card, canonicalized, signed, and checked
+title: la card de deployer, canónica, firmada y verificada
 source: capture/out/17-signed-card.txt
 lang: text
-note: The payload and the signing input are cut inside their lines. Step 2 prints the header with spaces, and the encoded bytes have none.
+note: El payload y la entrada de firma están recortados dentro de sus líneas. El paso 2 imprime el header con espacios, y los bytes codificados no tienen ninguno.
 ---
 # 1. canonical payload (RFC 8785): the card without signatures, keys sorted, no spaces
 {"capabilities":{"extendedAgentCard":true,"streaming":true},…"version":"1.4.1"}
@@ -99,30 +99,30 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpPU0UiLCJraWQiOiJkZXBsb3llci1rZXktMSJ9.eyJjYXBhYml
 # 6. verify after changing the description to name production: False
 ```
 
-The kit signs with `HS256`, as [the kit README](manuals/a2a-101/capture/README.md) lists. Real cards use `ES256` or `RS256` {{spec §8.4.2}}, because an HMAC verifier holds the signing key.
+El kit firma con `HS256`, como lista [el README del kit](manuals/a2a-101/capture/README.md). Las cards reales usan `ES256` o `RS256` {{spec §8.4.2}}, porque un verificador HMAC guarda la clave de firma.
 
-## Verifying a card
+## Verificar una card
 
-Verification has six MUST steps {{spec §8.4.3}}. They take a signature, fetch the public key by `kid` and `jku` or from a trusted store, and check it against the rebuilt payload.
+La verificación tiene seis pasos MUST {{spec §8.4.3}}. Toman una firma, obtienen la clave pública por `kid` y `jku` o desde un almacén confiable, y la comparan contra el payload reconstruido.
 
-Apply rule 1 when you rebuild. The signing and verifying steps both say to remove properties that have default values {{spec §8.4.2}} {{spec §8.4.3}} ([conflict D21](#s-ref-sources), open as [issue #2249](https://github.com/a2aproject/A2A/issues/2249)).
+Aplica la regla 1 cuando reconstruyas. Los pasos de firma y de verificación dicen ambos quitar las propiedades que tienen valores default {{spec §8.4.2}} {{spec §8.4.3}} ([conflicto D21](#s-ref-sources), abierto como [issue #2249](https://github.com/a2aproject/A2A/issues/2249)).
 
-The kit's check passes on the published card and fails on a copy whose description names production, because the canonical bytes change. [Figure](#fig-card-signature) shows both checks.
+La revisión del kit pasa en la card publicada y falla en una copia cuya descripción nombra producción, porque cambian los bytes canónicos. [La figura](#fig-card-signature) muestra ambas revisiones.
 
 ```figure
 id: fig-card-signature
 kind: flow
-title: signing and verifying the deployer card
-claim: The signature covers the RFC 8785 bytes of the card without `signatures`, so an edit to the description changes those bytes and verification fails.
-caption: Read the top half left to right and down, then the bottom half left to right. Steps 5 and 6 are the last two lines of the signed-card capture. Values are shortened to 8 characters.
+title: firmar y verificar la card de deployer
+claim: La firma cubre los bytes RFC 8785 de la card sin `signatures`, así que una edición a la descripción cambia esos bytes y la verificación falla.
+caption: Lee la mitad superior de izquierda a derecha y hacia abajo, luego la mitad inferior de izquierda a derecha. Los pasos 5 y 6 son las últimas dos líneas de la captura de la card firmada. Los valores se acortan a 8 caracteres.
 ```
 
 A client should verify at least one signature before it trusts an Agent Card {{spec §8.4.3}}, and never with an expired or revoked key. Give your verifier an explicit list of allowed algorithms, as the reference SDK does, to prevent algorithm confusion attacks {{sdk src/a2a/utils/signing.py}}. [Security requirements](#s-security-requirements) covers card spoofing.
 
 ```takeaways
-- Send a declared credential with `GetExtendedAgentCard`, and put an authentication check in front of it on your server.
-- Sign the RFC 8785 bytes of the card without `signatures`, with `ES256` or `RS256` and a published public key.
-- Verify at least one signature, with an explicit list of allowed algorithms, before you trust a card.
+- Envía una credencial declarada con `GetExtendedAgentCard`, y pon una revisión de autenticación delante en tu servidor.
+- Firma los bytes RFC 8785 de la card sin `signatures`, con `ES256` o `RS256` y una clave pública publicada.
+- Verifica al menos una firma, con una lista explícita de algoritmos permitidos, antes de confiar en una card.
 ```
 
 Sources: spec §1.4, §3.1.11, §3.3.4, §5.4, §8.4, §8.4.1, §8.4.2, §8.4.3, §13.3, §A.2.2 (research/sources/specification.md); proto AgentCard, AgentCapabilities, AgentCardSignature (research/sources/a2a.proto); docs/whats-new-v1.md at v1.0.1; sdk src/a2a/server/request_handlers/default_request_handler_v2.py, src/a2a/utils/signing.py; sdk-go a2asrv/handler.go at v2.6.0; sdk-java SECURITY.md, reference/jsonrpc/src/main/java/org/a2aproject/sdk/server/apps/quarkus/A2AServerRoutes.java at v1.4.0.Final; sdk-js src/server/request_handler/default_request_handler.ts at v1.3.0; sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2; sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1; capture/README.md, capture/run.py; capture/out/01-agent-cards.http, 17-signed-card.txt, 18-extended-card.http

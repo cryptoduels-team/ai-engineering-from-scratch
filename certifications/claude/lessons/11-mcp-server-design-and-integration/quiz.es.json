@@ -1,0 +1,78 @@
+{
+  "lesson": "11-mcp-server-design-and-integration",
+  "title": "MCP separa la capacidad del host",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "En MCP, ¿qué componente posee la experiencia de usuario, la interacción con el modelo, la política de consentimiento y uno o más clientes de protocolo?",
+      "options": [
+        "El servidor que ejecuta las capacidades y elige cómo las presenta el host",
+        "La aplicación host que coordina el modelo, el usuario y los clientes de servidores",
+        "El proveedor de recursos que resuelve URI y almacena el estado de la conversación",
+        "El handler de herramientas que selecciona un modelo para cada invocación"
+      ],
+      "correct": 1,
+      "explanation": "El host posee la experiencia y la política de la aplicación de IA. Un cliente se comunica con un servidor, y el servidor ejecuta sus capacidades anunciadas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué metadatos debe incluir en cada solicitud un cliente de MCP 2026-07-28 actual?",
+      "options": [
+        "Solo clientInfo porque el servidor infiere la versión desde la conexión",
+        "Un flag initialized y un encabezado Last-Event-ID",
+        "La versión del protocolo y las capacidades de cliente en params._meta",
+        "Un ID de sesión del protocolo y las capacidades del servidor negociadas durante initialize"
+      ],
+      "correct": 2,
+      "explanation": "Cada solicitud lleva io.modelcontextprotocol/protocolVersion e io.modelcontextprotocol/clientCapabilities. clientInfo también debería enviarse, pero es opcional y autodeclarado."
+    },
+    {
+      "stage": "check",
+      "question": "Un tools/call necesita entradas de roots, sampling y elicitation. ¿Cuál es el patrón de cable actual?",
+      "options": [
+        "El servidor crea una sesión de MCP, almacena callbacks pendientes y espera a notifications/initialized",
+        "El cliente precarga en cada argumento inicial de herramienta todas las raíces, respuestas de aprobación y salidas de modelo posibles",
+        "El servidor envía tres solicitudes JSON-RPC independientes sobre la conexión abierta",
+        "Devolver input_required y luego reintentar el método original con inputResponses, el requestState exacto y un nuevo ID"
+      ],
+      "correct": 3,
+      "explanation": "MRTR incrusta la entrada de cliente solicitada en un resultado input_required. El cliente reúne las respuestas y reintenta la solicitud original con un nuevo ID, inputResponses y el requestState exacto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debe incluir la respuesta de server/discover para describir el soporte actual del protocolo?",
+      "options": [
+        "Un resultType y el campo exacto supportedVersions, más las capacidades anunciadas",
+        "Un campo negotiatedVersion y la expiración de la sesión del protocolo",
+        "Una solicitud roots/list iniciada por el servidor seguida de una respuesta de capacidades ligada a la conexión",
+        "Solo un array tools porque los clientes infieren todas las demás capacidades"
+      ],
+      "correct": 0,
+      "explanation": "Los servidores actuales deben implementar server/discover. Su resultado completo reporta supportedVersions y capabilities, y debería incluir serverInfo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué no puede confiar en un valor requestState de MRTR de MCP solo porque el servidor lo creó originalmente?",
+      "options": [
+        "JSON-RPC convierte siempre los strings opacos en instrucciones ejecutables",
+        "Cruzó el límite del cliente y pudo haber sido modificado",
+        "El protocolo exige a los clientes decodificar, normalizar y editar requestState antes de cada reintento",
+        "Cada balanceador de carga reemplaza requestState con su propia cookie de sesión"
+      ],
+      "correct": 1,
+      "explanation": "requestState viaja a través del cliente y está bajo control del atacante en el regreso. Protege el estado sensible a la seguridad con HMAC o AEAD y vincúlalo a identidad, expiración, método y argumentos importantes."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué descripción de despliegue coincide con el Streamable HTTP actual de MCP 2026-07-28?",
+      "options": [
+        "Un POST initialize que devuelve Mcp-Session-Id y exige un DELETE en el cierre",
+        "Una sesión WebSocket propiedad del servidor que lleva solicitudes de sampling directas",
+        "Un único endpoint POST, respuestas JSON o SSE por solicitud y sin sesión de protocolo",
+        "Un endpoint POST para solicitudes y un stream GET permanente reanudado con Last-Event-ID"
+      ],
+      "correct": 2,
+      "explanation": "El Streamable HTTP actual usa un único endpoint POST y solicitudes auto descritivas. Elimina el stream GET, las sesiones de protocolo, la eliminación de sesión y la reanudación con Last-Event-ID."
+    }
+  ]
+}

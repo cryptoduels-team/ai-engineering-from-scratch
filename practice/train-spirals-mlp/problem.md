@@ -1,40 +1,40 @@
-Two spirals that wind around each other are a hard test for a small classifier. No straight line and no simple curve splits them. In this task you train a network with two tanh hidden layers on mini-batches with Adam. The checks then measure it on new points that your code never sees.
+Dos espirales que se enroscan una alrededor de la otra son una prueba dura para un clasificador pequeño. Ni una línea recta ni una curva simple las separan. En esta tarea entrenas una red con dos capas ocultas tanh por mini-lotes con Adam. Las comprobaciones luego la miden en puntos nuevos que tu código nunca ve.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `train(X, y, rng)` trains a network and returns the trained model.
-2. `predict(model, X)` returns the label 0 or 1 for each row of `X`.
+1. `train(X, y, rng)` entrena una red y devuelve el modelo entrenado.
+2. `predict(model, X)` devuelve la etiqueta 0 o 1 para cada fila de `X`.
 
-The data comes from `make_spirals(n, rng)` in `support.py`. Arm $k \in \{0, 1\}$ is the curve $r(t) = 3t / (4\pi)$ at the angle $t + k\pi$, for $t$ from 0 to $4\pi$, so each arm makes two turns. Each point has Gaussian noise with standard deviation 0.08. The first half of the rows has label 0 and the second half has label 1.
+Los datos vienen de `make_spirals(n, rng)` de `support.py`. El brazo $k \in \{0, 1\}$ es la curva $r(t) = 3t / (4\pi)$ en el ángulo $t + k\pi$, para $t$ de 0 a $4\pi$, así que cada brazo da dos vueltas. Cada punto tiene ruido gaussiano de desviación estándar 0.08. La primera mitad de las filas tiene etiqueta 0 y la segunda mitad etiqueta 1.
 
-Use the layers of the lesson: `Linear(2, 24)`, `Tanh`, `Linear(24, 24)`, `Tanh`, `Linear(24, 1)` and a sigmoid output with the binary cross-entropy loss. Train with mini-batches and Adam. The rows of `X` are sorted by label, so take each mini-batch from a shuffled order of the rows. The label is 1 when the output probability is at least 0.5.
+Usa las capas de la lección: `Linear(2, 24)`, `Tanh`, `Linear(24, 24)`, `Tanh`, `Linear(24, 1)` y una salida sigmoid con la pérdida de entropía cruzada binaria. Entrena con mini-lotes y Adam. Las filas de `X` están ordenadas por etiqueta, así que toma cada mini-lote de un orden barajado de las filas. La etiqueta es 1 cuando la probabilidad de salida es al menos 0.5.
 
-During training, call `report(step, loss)` from `practice_check` once for each update step. The first step is 0. The page draws these values as a live loss curve, and the checks count them.
+Durante el entrenamiento, llama `report(step, loss)` de `practice_check` una vez por cada paso de actualización. El primer paso es 0. La página dibuja estos valores como una curva de pérdida en vivo, y las comprobaciones los cuentan.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `X` | float array | `(N, 2)` | the training points |
-| `y` | int array | `(N,)` | the label of each point, 0 or 1 |
-| `rng` | `np.random.Generator` | | the only source of random numbers |
-| `model` | any | | the value that `train` returns |
+| `X` | array float | `(N, 2)` | los puntos de entrenamiento |
+| `y` | array int | `(N,)` | la etiqueta de cada punto, 0 o 1 |
+| `rng` | `np.random.Generator` | | la única fuente de números aleatorios |
+| `model` | cualquiera | | el valor que devuelve `train` |
 
-- `train` returns the model. The model can be any Python value, for example a list of weight arrays.
-- `predict` returns an int array of shape `(M,)` for an input of shape `(M, 2)`.
+- `train` devuelve el modelo. El modelo puede ser cualquier valor de Python, por ejemplo una lista de arrays de pesos.
+- `predict` devuelve un array int de forma `(M,)` para una entrada de forma `(M, 2)`.
 
-## Constraints
+## Restricciones
 
 - Budget: at most 1500 update steps, so at most 1500 calls to `report`.
-- Target: accuracy of at least 0.95 on a held-out set of 2000 points made with a seed that this page does not give.
-- Take every random number from `rng`, also the shuffle order. The same seed must give the same model.
+- Objetivo: precisión de al menos 0.95 sobre un conjunto reservado de 2000 puntos creado con una semilla que esta página no da.
+- Toma cada número aleatorio de `rng`, también el orden de barajado. La misma semilla debe dar el mismo modelo.
 - Do not change `X` or `y`.
 - `predict` must work for one point, shape `(1, 2)`.
-- Use numpy only. One full submit has a limit of 25 seconds.
+- Usa solo numpy. One full submit has a limit of 25 seconds.
 
-## Examples
+## Ejemplos
 
 ```python
 X, y = make_spirals(400, np.random.default_rng(0))
@@ -46,4 +46,4 @@ predict(model, np.array([[0.75, 0.0], [-0.75, 0.0]]))
 [1 0]
 ```
 
-At radius 0.75 the parameter is $t = \pi$. Arm 0 is at the angle $\pi$ and arm 1 is at the angle $2\pi$, so the point $(0.75, 0)$ is on arm 1. The reference uses mini-batches of 64 and the Adam learning rate 0.01. It reaches a training accuracy of 1.0 on these 400 points. Its first reported loss is 0.7103 and its last is 0.0163, after 1500 steps.
+En el radio 0.75 el parámetro es $t = \pi$. El brazo 0 está en el ángulo $\pi` y el brazo 1 en $2\pi$, así que el punto $(0.75, 0)$ está en el brazo 1. La referencia usa mini-lotes de 64 y la tasa de aprendizaje de Adam 0.01. Alcanza una precisión de entrenamiento de 1.0 sobre estos 400 puntos. Su primera pérdida informada es 0.7103 y su última es 0.0163, tras 1500 pasos.

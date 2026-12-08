@@ -16,68 +16,68 @@ related: [multi-agent/the-retry-storm, multi-agent/a-number-that-never-existed]
 updated: 2026-11-03
 ---
 
-A multi-agent product has been in production for two quarters. Failures arrive as a stream of unrelated tickets and nothing gets fixed systematically. Design the audit that turns the stream into a ranked list of fixes, and say which failure class you would weight most heavily even if it is not the most frequent.
+Un producto multi-agent lleva dos trimestres en producción. Los fallos llegan como un stream de tickets sin relación y nada se arregla sistemáticamente. Diseña la auditoría que convierte el stream en una lista rankeada de arreglos, y di qué clase de fallo ponderarías más pesadamente aunque no sea la más frecuente.
 
-## Short answer
+## Respuesta corta
 
-Sample about 1000 real execution traces each quarter, categorize every failure into the three root categories of the published taxonomy and the five groupthink patterns, compute the failure rate per category, rank the mitigations by how many failures each would remove, and commit to two or three for the quarter. Weight verification gaps most heavily even though they were the smallest category by count, because they are silent: a plausible wrong output produces no exception, no alert and no ticket until a human notices.
+Muestrea unos 1000 execution traces reales cada trimestre, categoriza cada fallo en las tres categorías raíz de la taxonomía publicada y los cinco patrones de groupthink, computa la tasa de fallo por categoría, rankea las mitigaciones por cuántos fallos removería cada una, y comprométete con dos o tres para el trimestre. Pondera más pesadamente los verification gaps aunque fueran la categoría más pequeña por conteo, porque son silenciosos: una salida equivocada plausible no produce excepción, ni alerta, ni ticket hasta que un humano lo nota.
 
-## Full answer
+## Respuesta completa
 
-### The baseline you are measured against
+### La línea base contra la que te miden
 
-The reference taxonomy was built from 1642 execution traces across 7 open-source multi-agent systems and found failure rates between 41 percent and 86.7 percent. Three root categories:
+La taxonomía de referencia se construyó con 1642 execution traces a través de 7 sistemas multi-agent de código abierto y encontró tasas de fallo entre 41 y 86.7 por ciento. Tres categorías raíz:
 
-| Category | Share | What it looks like |
+| Categoría | Porción | Cómo se ve |
 |---|---|---|
-| Specification problems | 41.77 percent | Role ambiguity, an underspecified task, implicit success criteria |
-| Coordination failures | 36.94 percent | Unsynchronized writes to shared state, lost messages, state drift |
-| Verification gaps | 21.30 percent | One agent claims success and nobody checks, each agent trusts the one before |
+| Problemas de especificación | 41.77 por ciento | Ambigüedad de rol, una tarea sub-especificada, criterios de éxito implícitos |
+| Fallos de coordinación | 36.94 por ciento | Escrituras no sincronizadas a estado compartido, mensajes perdidos, drift de estado |
+| Verification gaps | 21.30 por ciento | Un agent reclama éxito y nadie revisa, cada agent confía en el anterior |
 
-Beside them sit the five groupthink patterns: monoculture, conformity, a missing model of each other's beliefs, compromise drift and cascading failures.
+Junto a ellas están los cinco patrones de groupthink: monocultura, conformidad, falta de un modelo de las creencias de los otros, compromise drift y fallos en cascada.
 
-### The audit, step by step
+### La auditoría, paso a paso
 
-1. **Sample.** Pull about 1000 real traces, stratified by task type, not the ones that produced tickets.
-2. **Categorize.** Map each failure to a root category and any groupthink pattern. Two reviewers per trace until the categories are stable.
-3. **Compute.** Failure rate per category for your system. The published shares are a prior, not your number.
-4. **Rank.** For each candidate mitigation, count the failures it would have removed.
-5. **Commit.** Two or three mitigations for the quarter, each with an owner and a re-audit date.
+1. **Muestrea.** Saca unos 1000 traces reales, estratificados por tipo de tarea, no los que produjeron tickets.
+2. **Categoriza.** Mapea cada fallo a una categoría raíz y a cualquier patrón de groupthink. Dos revisores por trace hasta que las categorías se estabilicen.
+3. **Computa.** Tasa de fallo por categoría para tu sistema. Las porciones publicadas son un prior, no tu número.
+4. **Rankea.** Para cada mitigación candidata, cuenta los fallos que habría removido.
+5. **Compromete.** Dos o tres mitigaciones para el trimestre, cada una con un dueño y una fecha de re-auditoría.
 
-The discipline matters more than the choices. Without the audit, failures blend into noise.
+La disciplina importa más que las elecciones. Sin la auditoría, los fallos se funden en el ruido.
 
-### The mitigation menu
+### El menú de mitigaciones
 
-- Specification: explicit role contracts that say what an agent does and does not do, acceptance tests written before dispatch, a pre-flight check of the task definition.
-- Coordination: versioned shared state with optimistic concurrency, acknowledgments for critical messages, periodic state-sync checkpoints.
-- Verification: an independent read-only verifier with its own source access, handoff contracts that require a check before the next agent starts, outcome logging.
-- Cascades: circuit breakers on every outbound call with a default open threshold at 5 to 10 percent error rate, and capped retry budgets.
+- Especificación: contratos de rol explícitos que digan qué hace y qué no hace un agent, tests de aceptación escritos antes del dispatch, una comprobación pre-flight de la definición de la tarea.
+- Coordinación: estado compartido versionado con concurrencia optimista, acuses de recibo para mensajes críticos, checkpoints de sincronización de estado periódicos.
+- Verificación: un verifier independiente de solo-lectura con su propio acceso a fuentes, contratos de handoff que requieran una revisión antes de que empiece el siguiente agent, logging de resultados.
+- Cascadas: circuit breakers en cada call saliente con un umbral default abierto en 5 a 10 por ciento de tasa de error, y presupuestos de retry con tope.
 
-### Why verification gaps weigh more
+### Por qué los verification gaps pesan más
 
-A loud failure, a crash or a timeout, is cheap to detect. A silent correctness failure cannot be found in exception logs. That is why verification gaps are the most expensive category per failure. Invest in sample-based human review, a small hand-audited golden dataset run weekly, and cross-checks between agents on important outputs.
+Un fallo ruidoso, un crash o un timeout, es barato de detectar. Un fallo de correctitud silencioso no se encuentra en logs de excepciones. Por eso los verification gaps son la categoría más cara por fallo. Invierte en revisión humana por muestreo, un golden dataset pequeño auditado a mano corrido semanalmente, y cross-checks entre agents en salidas importantes.
 
-### Catch slow failures before the audit
+### Atrapa fallos lentos antes de la auditoría
 
-Instrument proxies for drift: the agreement rate across parallel agents, the retry rate, the distribution of output lengths, and the edit distance between successive agent versions. The lesson also describes a trio of specialized agents, detection, diagnosis and validation, that improved mitigation success by 1.5 times; start with detection only and add diagnosis when the symptoms are noisy.
+Instrumenta proxies de drift: la tasa de acuerdo entre agents en paralelo, la tasa de retry, la distribución de longitudes de salida, y la distancia de edición entre versiones sucesivas de un agent. La lección también describe un trío de agents especializados, detección, diagnóstico y validación, que mejoró el éxito de mitigación en 1.5 veces; empieza solo con detección y agrega diagnóstico cuando los síntomas son ruidosos.
 
-### Make it binding
+### Hazla vinculante
 
-Set a failure budget per category, an explicit objective for the rate. When a category exceeds its budget, the next release waits.
+Fija un presupuesto de fallos por categoría, un objetivo explícito para la tasa. Cuando una categoría excede su presupuesto, la siguiente release espera.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why sample traces instead of auditing tickets? Expected: tickets are the loud failures, and the silent ones never produce a ticket, so a stratified sample is the only way to see them.
-- **Level 3:** Which single proxy would you instrument first? Expected: agreement rate across parallel agents, because a sharp rise signals conformity and a sharp fall signals drift, and both precede visible errors.
-- **Level 4:** The audit finds that specification problems dominate. What is the cheapest fix? Expected: a pre-flight check of the task definition by a separate agent before dispatch, with role contracts that include what each agent does not do.
-- **Level 4:** How do you keep the audit from becoming a report nobody acts on? Expected: the failure budget with a stop-shipping rule, owners per mitigation, and the re-audit date on the calendar before the quarter starts.
+- **Nivel 3:** ¿Por qué muestrear traces en vez de auditar tickets? Esperado: los tickets son los fallos ruidosos, y los silenciosos nunca producen un ticket, así que una muestra estratificada es la única forma de verlos.
+- **Nivel 3:** ¿Qué proxy instrumentarías primero? Esperado: la tasa de acuerdo entre agents en paralelo, porque una subida aguda señala conformidad y una caída aguda señala drift, y ambas preceden a errores visibles.
+- **Nivel 4:** La auditoría encuentra que los problemas de especificación dominan. ¿Cuál es el arreglo más barato? Esperado: una comprobación pre-flight de la definición de la tarea por un agent separado antes del dispatch, con contratos de rol que incluyan qué no hace cada agent.
+- **Nivel 4:** ¿Cómo evitas que la auditoría se vuelva un reporte sobre el que nadie actúa? Esperado: el presupuesto de fallos con una regla de stop-shipping, dueños por mitigación, y la fecha de re-auditoría en el calendario antes de que empiece el trimestre.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Fix the most frequent category first." Frequency is not cost, and the silent verification gaps cost more per failure than the loud specification problems.
-- "Audit once a year, when the system is stable." Categories shift as the system grows, and a year of unranked failures is the stream you started with.
-- "Add more agents to check each other." Agents that share a model share their blind spots, and the check that matters is an independent verifier with its own source access.
+- "Arregla primero la categoría más frecuente." La frecuencia no es costo, y los verification gaps silenciosos cuestan más por fallo que los problemas de especificación ruidosos.
+- "Audita una vez al año, cuando el sistema esté estable." Las categorías se mueven a medida que el sistema crece, y un año de fallos sin rankear es el stream con el que empezaste.
+- "Agrega más agents para que se revisen entre sí." Los agents que comparten un modelo comparten sus puntos ciegos, y la revisión que importa es un verifier independiente con su propio acceso a fuentes.
 
-## Taught in
+## Enseñado en
 
-The [failure modes lesson](../../../phases/16-multi-agent-and-swarms/23-failure-modes-mast-groupthink/) gives the taxonomy, the audit steps and the slow-failure proxies.
+La [lección de failure modes](../../../phases/16-multi-agent-and-swarms/23-failure-modes-mast-groupthink/) da la taxonomía, los pasos de la auditoría y los proxies de fallos lentos.

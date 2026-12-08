@@ -1,30 +1,30 @@
-# Context engineering and summarization
+# Context engineering y resumición
 
-> A thread grows on every turn, so each model call gets longer and each checkpoint larger, until you trim or summarize the messages and store them as deltas.
+> Un thread crece en cada turno, así que cada llamada al modelo se alarga y cada checkpoint crece, hasta que recortas o resume los mensajes y los guardas como deltas.
 
-Your assistant feels quick in the first hour. After a few dozen turns on one thread, every answer takes longer, the provider bill grows, and the database grows faster than the bill. Nothing failed. The agent sends the whole thread to the model on every call, and the checkpointer saves the whole thread on every step.
+Tu asistente se siente rápido en la primera hora. Después de unas cuantas docenas de turnos en un thread, cada respuesta tarda más, la factura del proveedor crece, y la base de datos crece más rápido que la factura. Nada falló. El agente envía todo el thread al modelo en cada llamada, y el checkpointer guarda todo el thread en cada paso.
 
-When you finish this section, you can choose what the model receives, set a summarization trigger, and predict how a long thread grows.
+Al terminar esta sección puedes elegir qué recibe el modelo, fijar un trigger de resumición y predecir cómo crece un thread largo.
 
-## What the model receives
+## Qué recibe el modelo
 
-**Context engineering:** the choice of what the model receives on each call: which messages, which tools, and which instructions.
+**Context engineering:** la elección de lo que el modelo recibe en cada llamada: qué mensajes, qué herramientas y qué instrucciones.
 
-**Context window:** the most tokens that a model accepts in one call, input and output together.
+**Ventana de contexto:** la mayor cantidad de tokens que un modelo acepta en una llamada, entrada y salida juntas.
 
-[Section 5.2](#s-checkpointers-and-threads) showed that each call gets every message of the thread. The short-term memory page names three ways to keep the list short: trim it, delete messages, and summarize it {{docs oss/python/langchain/short-term-memory}}. Each one must keep the rule of [section 3.4](#s-tools-toolruntime-and-tool-errors): one `ToolMessage` answers each tool call, and no `ToolMessage` stands alone.
+[La sección 5.2](#s-checkpointers-and-threads) mostró que cada llamada recibe todos los mensajes del thread. La página de memoria de corto plazo nombra tres maneras de mantener la lista corta: recortarla, borrar mensajes y resumirla {{docs oss/python/langchain/short-term-memory}}. Cada una debe mantener la regla de [la sección 3.4](#s-tools-toolruntime-and-tool-errors): un `ToolMessage` responde cada llamada a herramienta, y ningún `ToolMessage` se sostiene solo.
 
 ## trim_messages
 
-**trim_messages:** a function in `langchain_core.messages` that keeps the first or the last messages of a list up to a token budget. It changes the list that you pass to a model, and it leaves the state as it was.
+**trim_messages:** una función en `langchain_core.messages` que conserva los primeros o los últimos mensajes de una lista hasta un presupuesto de tokens. Cambia la lista que pasas a un modelo, y deja el estado como estaba.
 
-The kit trims the five messages of [section 3.3](#s-messages-and-content-blocks) to a budget of three. The token counter is `len`, so each message counts as one token:
+El kit recorta los cinco mensajes de [la sección 3.3](#s-messages-and-content-blocks) a un presupuesto de tres. El contador de tokens es `len`, así que cada mensaje cuenta como un token:
 
 ```listing
-title: trim_messages keeps the last three messages
+title: trim_messages conserva los tres últimos mensajes
 source: capture/out/02-messages.txt
 lang: json
-note: The usage numbers are cut.
+note: Los números de usage están cortados.
 ---
 max_tokens=3, token_counter=len:
 [
@@ -46,19 +46,19 @@ max_tokens=3, token_counter=len:
 ]
 ```
 
-The result keeps the `ToolMessage` of `call_1` and drops the AI message that made the call. Most providers reject such a request. With `start_on="human"`, the trim drops messages until it finds a human message. The last two messages hold none, so only the system message was left. Trim on whole turns, and check the first message after the system message.
+El resultado conserva el `ToolMessage` de `call_1` y descarta el mensaje AI que hizo la llamada. La mayoría de los proveedores rechaza un request así. Con `start_on="human"`, el recorte descarta mensajes hasta encontrar un mensaje human. Los dos últimos mensajes no contienen ninguno, así que solo quedó el mensaje de sistema. Recorta en turnos completos, y comprueba el primer mensaje después del mensaje de sistema.
 
 ## SummarizationMiddleware
 
-**Summary message:** a human message that `SummarizationMiddleware` writes in place of old messages. It starts with `Here is a summary of the conversation to date:` and carries `lc_source` `summarization`.
+**Mensaje de resumen:** un mensaje human que `SummarizationMiddleware` escribe en lugar de los mensajes viejos. Empieza con `Here is a summary of the conversation to date:` y lleva `lc_source` `summarization`.
 
-`SummarizationMiddleware` calls a second model to summarize the old messages when a trigger fires, and keeps the newest ones. The kit sets `trigger=("messages", 6)` and `keep=("messages", 2)`, and sends seven messages:
+`SummarizationMiddleware` llama a un segundo modelo para resumir los mensajes viejos cuando se dispara un trigger, y conserva los más nuevos. El kit fija `trigger=("messages", 6)` y `keep=("messages", 2)`, y envía siete mensajes:
 
 ```listing
-title: the state after the summary
+title: el estado después del resumen
 source: capture/out/10-mw-summarization.txt
 lang: json
-note: The summary is cut after its first section. The ids of the last two messages are cut.
+note: El resumen está cortado después de su primera sección. Los ids de los dos últimos mensajes están cortados.
 ---
   {
     "type": "HumanMessage",
@@ -77,55 +77,55 @@ note: The summary is cut after its first section. The ids of the last two messag
     "content": "Now 1 + 1?",
 ```
 
-The agent model then got three messages: the summary, the last answer, and the new question. It called `add` with 1 and 1, and answered `The sum is 2.`.
+El modelo del agente luego recibió tres mensajes: el resumen, la última respuesta y la pregunta nueva. Llamó a `add` con 1 y 1, y respondió `The sum is 2.`.
 
-The summary is a model output, so it can be wrong. The summarizer saw only the five old messages. It wrote that 4 + 5 got no answer, and listed an `add` call for it that never ran. The answer `The sum is 9.` was in the two kept messages, out of its sight. The middleware replaced the messages in the state, so later turns start from the summary.
+El resumen es una salida del modelo, así que puede estar equivocado. El resumidor vio solo los cinco mensajes viejos. Escribió que 4 + 5 no recibió respuesta, y listó una llamada `add` para ella que nunca corrió. La respuesta `The sum is 9.` estaba en los dos mensajes conservados, fuera de su vista. El middleware reemplazó los mensajes en el estado, así que los turnos posteriores empiezan desde el resumen.
 
-With no `trigger`, the middleware never summarizes. The built-in middleware page says the same {{docs oss/python/langchain/middleware/built-in}}. In the kit, the model got all seven messages. Set the trigger. The default `keep` is `("messages", 20)`. Part 4 covers `ContextEditingMiddleware`, which clears old tool results in place of a summary.
+Sin `trigger`, el middleware nunca resume. La página de middleware integrado dice lo mismo {{docs oss/python/langchain/middleware/built-in}}. En el kit, el modelo recibió los siete mensajes. Fija el trigger. El `keep` por defecto es `("messages", 20)`. La Parte 4 cubre `ContextEditingMiddleware`, que limpia resultados de herramienta viejos en lugar de un resumen.
 
-## A long thread on a real model
+## Un thread largo en un modelo real
 
-**We measured** long threads on the x86 server guest, 32 vCPU and 48 GiB, with `create_agent`, `PostgresSaver` on PostgreSQL 16.15, and default durability. The model was Qwen3 4B on Ollama on CPU, temperature 0, seed 42, with a context of 8192 tokens. The summary model was the same model.
+**Medimos** threads largos en el guest del servidor x86, 32 vCPU y 48 GiB, con `create_agent`, `PostgresSaver` en PostgreSQL 16.15 y durabilidad por defecto. El modelo fue Qwen3 4B en Ollama en CPU, temperature 0, seed 42, con un contexto de 8192 tokens. El modelo de resumen fue el mismo modelo.
 
-Each variant was one run of 200 turns on one thread. Turns 1 to 5 gave five facts, and the rest cycled through a plain answer, one add call, and two parallel add calls. Every 25 turns, five recall questions about the facts ran on a fork of the thread, so they never entered it. The script gave each variant about 70 minutes.
+Cada variante fue un run de 200 turnos en un thread. Los turnos 1 a 5 dieron cinco hechos, y el resto cicló entre una respuesta simple, una llamada add y dos llamadas add paralelas. Cada 25 turnos, cinco preguntas de recall sobre los hechos corrieron en un fork del thread, para que nunca entraran en él. El script dio a cada variante unos 70 minutos.
 
-| Variant | Summaries | Turn p50 without / with a summary call | Largest prompt | Add turns right | Recall of the 5 facts | Thread size |
+| Variante | Resúmenes | Turno p50 sin / con una llamada de resumen | Prompt más grande | Turnos add correctos | Recall de los 5 hechos | Tamaño del thread |
 |---|---|---|---|---|---|---|
-| no summarization | 0 | 7.4 s, and 308 to 621 s from turn 88 | 8,191 tokens, the full context | 59 of 59 | 5 of 5 to turn 75, then 0 of 4 after turn 94, and the fifth got HTTP 400 | 20.52 MB at turn 90 |
-| `("messages", 60)`, keep 7 | 13 | 5.5 s / 55.2 s | 2,146 tokens | 126 of 130 | 5 of 5 at all 8 probes | 12.42 MB at turn 200 |
-| `("tokens", 6000)`, keep 1,500 tokens | 4 | 7.5 s / 108.4 s | 5,985 tokens | 130 of 130 | 5 of 5 to turn 50, 0 of 5 from turn 75 | 38.00 MB at turn 200 |
-| `("messages", 20)`, keep 1 | 39 | 5.4 s / 57.3 s | 1,219 tokens | 103 of 130: the sums were right in 129, and the tool was skipped in 26 | 5 of 5 to turn 75, then 4 of 5 without the code word | 6.40 MB at turn 200 |
+| sin resumición | 0 | 7.4 s, y 308 a 621 s desde el turno 88 | 8,191 tokens, el contexto completo | 59 de 59 | 5 de 5 hasta el turno 75, luego 0 de 4 después del turno 94, y el quinto recibió HTTP 400 | 20.52 MB en el turno 90 |
+| `("messages", 60)`, keep 7 | 13 | 5.5 s / 55.2 s | 2,146 tokens | 126 de 130 | 5 de 5 en los 8 probes | 12.42 MB en el turno 200 |
+| `("tokens", 6000)`, keep 1,500 tokens | 4 | 7.5 s / 108.4 s | 5,985 tokens | 130 de 130 | 5 de 5 hasta el turno 50, 0 de 5 desde el turno 75 | 38.00 MB en el turno 200 |
+| `("messages", 20)`, keep 1 | 39 | 5.4 s / 57.3 s | 1,219 tokens | 103 de 130: las sumas estaban correctas en 129, y la herramienta se saltó en 26 | 5 de 5 hasta el turno 75, luego 4 de 5 sin la palabra clave | 6.40 MB en el turno 200 |
 
-[Figure](#fig-5-5) shows the median of each block of 25 turns. Without summarization, the median turn grew from 4.7 s in turns 1 to 25 to 11.2 s in turns 51 to 75. At turn 88 the prompt reached the context of 8,192 tokens. From then on, each model call took about 300 s on this CPU, nearly all of it to read the prompt. The turns took 308 to 621 s, and the run stopped at its time limit after turn 94.
+[La figura](#fig-5-5) muestra la mediana de cada bloque de 25 turnos. Sin resumición, el turno mediano creció de 4.7 s en los turnos 1 a 25 a 11.2 s en los turnos 51 a 75. En el turno 88 el prompt alcanzó el contexto de 8,192 tokens. Desde entonces, cada llamada al modelo tomó unos 300 s en esta CPU, casi todo leyendo el prompt. Los turnos tomaron 308 a 621 s, y el run se detuvo en su límite de tiempo después del turno 94.
 
-Ollama cut the oldest part of the prompt without an error. The answers stayed right. But four recall questions on the last checkpoint all said that the model did not know. The fifth failed with HTTP 400, `request (8192 tokens) exceeds the available context size (8192 tokens)`.
+Ollama cortó la parte más vieja del prompt sin un error. Las respuestas se mantuvieron correctas. Pero cuatro preguntas de recall en el último checkpoint dijeron todas que el modelo no sabía. La quinta falló con HTTP 400, `request (8192 tokens) exceeds the available context size (8192 tokens)`.
 
-With a trigger, the median turn stayed between 5.4 and 7.5 s. The median turn with a summary call took 55 to 108 s, because the summary is one more model call over the old messages. The summary call alone took 44 to 85 s at the median. LangChain, LangGraph, and Postgres took 18.9 to 24.7 ms of a turn at the median.
+Con un trigger, el turno mediano se mantuvo entre 5.4 y 7.5 s. El turno mediano con una llamada de resumen tomó 55 a 108 s, porque el resumen es una llamada al modelo más sobre los mensajes viejos. La llamada de resumen sola tomó 44 a 85 s en la mediana. LangChain, LangGraph y Postgres tomaron 18.9 a 24.7 ms de un turno en la mediana.
 
-A summary can lose facts. The 6,000-token trigger summarized first at turn 65. From turn 75 on, the model knew none of the five facts, in 6 of 6 probes. The 20-message trigger lost the code word from turn 100 on. The 60-message trigger kept all five in all 8 probes. Check what your summary keeps before you trust a trigger.
+Un resumen puede perder hechos. El trigger de 6,000 tokens resumió primero en el turno 65. Desde el turno 75 en adelante, el modelo no conocía ninguno de los cinco hechos, en 6 de 6 probes. El trigger de 20 mensajes perdió la palabra clave desde el turno 100 en adelante. El trigger de 60 mensajes conservó los cinco en los 8 probes. Comprueba qué conserva tu resumen antes de confiar en un trigger.
 
-The tool messages stayed paired in every case. 0 of 1,143 model requests had a `ToolMessage` without its tool call (Qwen3 4B, x86 server guest). Issue #38352 reports such orphans after a summary, and they did not happen in our runs.
+Los mensajes de herramienta se mantuvieron emparejados en cada caso. 0 de 1,143 requests al modelo tuvieron un `ToolMessage` sin su llamada a herramienta (Qwen3 4B, guest del servidor x86). El issue #38352 reporta tales huérfanos después de un resumen, y no ocurrieron en nuestros runs.
 
 ```figure
 id: fig-5-5
 kind: chart
-title: turn time over 200 turns on Qwen3 4B, with and without summarization
-claim: Without summarization a turn takes 5 to 10 minutes once the context fills at turn 88, and with a trigger block medians stay at 4.4 to 9.2 s.
-caption: Each dot is the median turn time of 25 turns in one run, one run per variant. Each open ring is one turn of the run without summarization after its prompt filled the context. The shaded band spans the 10th to the 90th percentile of the same 25 turns. The y axis is on a log scale. From capture/lab/summary/long-threads-x86-real.json.
+title: tiempo de turno a través de 200 turnos en Qwen3 4B, con y sin resumición
+claim: Sin resumición un turno toma 5 a 10 minutos una vez que el contexto se llena en el turno 88, y con un trigger las medianas por bloque se mantienen en 4.4 a 9.2 s.
+caption: Cada punto es el tiempo mediano de turno de 25 turnos en un run, un run por variante. Cada anillo abierto es un turno del run sin resumición después de que su prompt llenó el contexto. La banda sombreada abarca del percentil 10 al 90 de los mismos 25 turnos. El eje y está en escala log. De capture/lab/summary/long-threads-x86-real.json.
 ```
 
-The thread still grew with a summary. Every old checkpoint stays in Postgres, so storage grew in a straight line. With the 60-message trigger, it grew from 5.98 MB at turn 100 to 12.42 MB at turn 200. With the 6,000-token trigger, it grew from 17.58 MB to 38.00 MB. A summary limits what the model gets. It does not limit what the checkpointer keeps.
+El thread aún creció con un resumen. Cada checkpoint viejo se queda en Postgres, así que el almacenamiento creció en línea recta. Con el trigger de 60 mensajes, creció de 5.98 MB en el turno 100 a 12.42 MB en el turno 200. Con el trigger de 6,000 tokens, creció de 17.58 MB a 38.00 MB. Un resumen limita lo que recibe el modelo. No limita lo que conserva el checkpointer.
 
-## Checkpoint growth, and DeltaChannel
+## El crecimiento del checkpoint, y DeltaChannel
 
-A plain message channel saves the whole list in every checkpoint. A thread of n steps then stores about n squared over two messages.
+Un canal de mensajes simple guarda la lista entera en cada checkpoint. Un thread de n pasos entonces almacena alrededor de n al cuadrado sobre dos mensajes.
 
-**DeltaChannel:** a channel type in `langgraph.channels.delta` that saves only the new writes of each step, plus a full snapshot. The snapshot comes after `snapshot_frequency` updates to the channel, 100 by default, or after 5,000 steps, whichever is first {{code libs/langgraph/langgraph/channels/delta.py:50-64}}. It is beta at the pin.
+**DeltaChannel:** un tipo de canal en `langgraph.channels.delta` que guarda solo las escrituras nuevas de cada paso, más una captura completa. La captura viene después de `snapshot_frequency` updates al canal, 100 por defecto, o después de 5,000 pasos, lo que ocurra primero {{code libs/langgraph/langgraph/channels/delta.py:50-64}}. Está en beta en el pin.
 
-The lab graph declares its message channel in three ways:
+El grafo del lab declara su canal de mensajes de tres maneras:
 
 ```listing
-title: a plain channel and two DeltaChannel settings
+title: un canal simple y dos settings de DeltaChannel
 source: capture/lab/T03-checkpoint-cost-x86/t03_ckpt.py
 lang: python
 ---
@@ -141,34 +141,34 @@ lang: python
         n: int
 ```
 
-`_messages_delta_reducer` is the delta form of `add_messages` in `langgraph.graph.message`. Its name starts with `_`, so it is private at the pin.
+`_messages_delta_reducer` es la forma delta de `add_messages` en `langgraph.graph.message`. Su nombre empieza con `_`, así que es privado en el pin.
 
-**We measured** checkpoint cost on the x86 server guest with `durability="sync"`, one 400-character message per step, and one thread per run. We ran 3 runs at 10, 100, and 1,000 steps and 1 run at 5,000, for `InMemorySaver`, `SqliteSaver`, and `PostgresSaver`. On Postgres, a plain thread held 0.05 MB at 10 steps and 3.08 MB at 100. It held 292.58 MB at 1,000 steps and 7,289.37 MB at 5,000.
+**Medimos** el costo del checkpoint en el guest del servidor x86 con `durability="sync"`, un mensaje de 400 caracteres por paso, y un thread por run. Corrimos 3 runs a 10, 100 y 1,000 pasos y 1 run a 5,000, para `InMemorySaver`, `SqliteSaver` y `PostgresSaver`. En Postgres, un thread simple contuvo 0.05 MB a 10 pasos y 3.08 MB a 100. Contuvo 292.58 MB a 1,000 pasos y 7,289.37 MB a 5,000.
 
-With `DeltaChannel` and a snapshot every 100 steps, the 5,000-step thread held 81.2 MB. With a snapshot every 1,000, it held 15.7 MB. From 1,000 steps on, the plain thread had the same size on the three savers, within 0.05 percent. [Figure](#fig-5-5b) plots every run.
+Con `DeltaChannel` y una captura cada 100 pasos, el thread de 5,000 pasos contuvo 81.2 MB. Con una captura cada 1,000, contuvo 15.7 MB. Desde 1,000 pasos en adelante, el thread simple tuvo el mismo tamaño en los tres savers, dentro de 0.05 por ciento. [La figura](#fig-5-5b) plotea cada run.
 
 ```figure
 id: fig-5-5b
 kind: chart
-title: storage of one thread by steps, plain and DeltaChannel
-claim: A plain message channel stores 7,289 MB after 5,000 steps, and DeltaChannel stores 81 MB with snapshots every 100 steps and 16 MB every 1,000.
-caption: Both axes are on a log scale. Each dot is one run on PostgresSaver, three runs at 10 to 1,000 steps and one at 5,000. From capture/lab/summary/checkpoint-cost-x86.json.
+title: almacenamiento de un thread por pasos, simple y DeltaChannel
+claim: Un canal de mensajes simple almacena 7,289 MB después de 5,000 pasos, y DeltaChannel almacena 81 MB con capturas cada 100 pasos y 16 MB cada 1,000.
+caption: Ambos ejes están en escala log. Cada punto es un run en PostgresSaver, tres runs a 10 a 1,000 pasos y uno a 5,000. De capture/lab/summary/checkpoint-cost-x86.json.
 ```
 
-Write time grew with the plain thread too. The median `put` of the last 10 steps on Postgres went from 2.88 ms at 10 steps to 148.65 ms at 5,000. With either `DeltaChannel` setting it stayed between 1.02 and 1.18 ms.
+El tiempo de escritura creció con el thread simple también. El `put` mediano de los últimos 10 pasos en Postgres fue de 2.88 ms a 10 pasos a 148.65 ms a 5,000. Con cualquiera de los dos settings de `DeltaChannel` se mantuvo entre 1.02 y 1.18 ms.
 
-Reads went the other way. At 1,000 steps on Postgres, `get_state` took 29.28 to 31.8 ms on the plain thread. With `DeltaChannel` it took 43.24 to 65.61 ms, best of three reads in each run. A delta channel rebuilds the list from its writes since the last snapshot. [Section 2.6](#s-checkpoint-growth-and-the-cost-of-a-superstep) found the same direction on a real agent on `SqliteSaver`, at a smaller scale. After 100 round trips, a read took 2.76 ms with `DeltaChannel` against 2.59 ms plain.
+Las lecturas fueron al revés. A 1,000 pasos en Postgres, `get_state` tomó 29.28 a 31.8 ms en el thread simple. Con `DeltaChannel` tomó 43.24 a 65.61 ms, lo mejor de tres lecturas en cada run. Un canal delta reconstruye la lista a partir de sus escrituras desde la última captura. [La sección 2.6](#s-checkpoint-growth-and-the-cost-of-a-superstep) encontró la misma dirección en un agente real en `SqliteSaver`, a una escala menor. Después de 100 round trips, una lectura tomó 2.76 ms con `DeltaChannel` contra 2.59 ms simple.
 
-The pregel page lists two rules for `DeltaChannel` {{docs oss/python/langgraph/pregel}}. Do not change a persisted channel between delta and plain, because the two encode checkpoints in different ways. Do not move a thread that used `DeltaChannel` back to a LangGraph older than 1.2, because it cannot read the delta format. Issue #7714 measured a token cost of checkpoints, and a maintainer closed it, because checkpoints are not sent to the model {{issue 7714}}. Our numbers agree: the cost of a checkpoint is storage and time, and the cost of the context is tokens.
+La página de pregel lista dos reglas para `DeltaChannel` {{docs oss/python/langgraph/pregel}}. No cambies un canal persistido entre delta y simple, porque los dos codifican checkpoints de maneras distintas. No muevas un thread que usó `DeltaChannel` a un LangGraph anterior a 1.2, porque no puede leer el formato delta. El issue #7714 midió un costo de tokens de los checkpoints, y un maintainer lo cerró, porque los checkpoints no se envían al modelo {{issue 7714}}. Nuestros números concuerdan: el costo de un checkpoint es almacenamiento y tiempo, y el costo del contexto es tokens.
 
 ```takeaways
-- Set a trigger on SummarizationMiddleware, because the default never summarizes.
-- Trim on whole turns, and check that no ToolMessage starts the list.
-- Expect turn time to grow with the thread when nothing limits the context.
-- Size the trigger below the context of the model, because a full context is cut silently and then refused.
-- Test what a summary keeps with recall questions, because a summary can drop facts.
-- Use DeltaChannel for a long message channel, and keep its type for the life of the thread.
-- Prune old checkpoints yourself, because a summary does not shrink the checkpointer. With DeltaChannel, keep the snapshot and the writes after it, or save a full snapshot first.
+- Fija un trigger en SummarizationMiddleware, porque el defecto nunca resume.
+- Recorta en turnos completos, y comprueba que ningún ToolMessage empiece la lista.
+- Espera que el tiempo de turno crezca con el thread cuando nada limite el contexto.
+- Dimensiona el trigger por debajo del contexto del modelo, porque un contexto lleno se corta en silencio y luego se rechaza.
+- Prueba qué conserva un resumen con preguntas de recall, porque un resumen puede soltar hechos.
+- Usa DeltaChannel para un canal de mensajes largo, y mantén su tipo por toda la vida del thread.
+- Poda los checkpoints viejos tú mismo, porque un resumen no encoge el checkpointer. Con DeltaChannel, conserva la captura y las escrituras posteriores a ella, o guarda una captura completa primero.
 ```
 
 Sources: capture/s_start.py, capture/s_middleware.py, capture/out/02-messages.txt, capture/out/10-mw-summarization.txt; capture/lab/summary/long-threads-x86-real.json, capture/lab/summary/checkpoint-cost-x86.json, capture/lab/summary/checkpoint-reads-x86.json, capture/lab/T10-long-threads-x86-real/01-turns-none.jsonl, capture/lab/T10-long-threads-x86-real/01-turns-msgs60_keep7.jsonl, capture/lab/T10-long-threads-x86-real/01-turns-tok6000_keep1500.jsonl, capture/lab/T10-long-threads-x86-real/01-turns-msgs20_keep1.jsonl, capture/lab/T10-long-threads-x86-real/02-none-probe-after-deadline.log, capture/lab/T10-long-threads-x86-real/t10r_long.py, capture/lab/T03-checkpoint-cost-x86/01-steps.jsonl, capture/lab/T03-checkpoint-cost-x86/02-steps-5000.jsonl, capture/lab/T03-checkpoint-cost-x86/t03_ckpt.py; libs/langchain_v1/langchain/agents/middleware/summarization.py and libs/core/langchain_core/messages/utils.py at langchain==1.5.0; libs/langgraph/langgraph/channels/delta.py and libs/langgraph/langgraph/graph/message.py at langgraph 1.2.22; docs.langchain.com at docs commit 04d4d4a (oss/python/langchain/short-term-memory, oss/python/langchain/middleware/built-in, oss/python/langgraph/pregel); GitHub issues langchain-ai/langchain#38352 and langchain-ai/langgraph#7714.

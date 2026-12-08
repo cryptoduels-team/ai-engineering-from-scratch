@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Cuál es la mayor brecha entre una demo de un LLM y una aplicación LLM en producción?",
+      "options": [
+        "La calidad del modelo",
+        "Infraestructura: manejo de errores, streaming, seguimiento de costos, limitación de solicitudes, mecanismos de respaldo, observabilidad y degradación controlada bajo carga",
+        "La elección del proveedor de la API",
+        "La calidad del prompt"
+      ],
+      "correct": 1,
+      "explanation": "Una demo llama a una API e imprime la respuesta. Producción debe manejar timeouts, caídas del proveedor, usuarios concurrentes, presupuestos de costos, entrega por streaming, logging y degradación controlada. El modelo es la parte fácil.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Por qué es importante la entrega de tokens por streaming en aplicaciones LLM en producción?",
+      "options": [
+        "Mejora la precisión del modelo",
+        "Usa menos memoria",
+        "Los usuarios perciben que la respuesta es más rápida cuando el primer token llega pronto, aunque el tiempo total de generación sea el mismo: reduce la latencia percibida de segundos a milisegundos",
+        "Reduce el costo"
+      ],
+      "correct": 2,
+      "explanation": "Sin streaming, los usuarios esperan de 3 a 10 segundos sin ver nada hasta que aparece la respuesta completa. Con streaming, el primer token llega en ~200 ms y el texto fluye de forma continua, lo que hace que la experiencia se sienta receptiva.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué debería pasar cuando tu proveedor de API de LLM sufre una caída?",
+      "options": [
+        "Reintentar indefinidamente hasta que el proveedor se recupere",
+        "Mostrar a los usuarios una página de error",
+        "La aplicación debería recurrir automáticamente a un proveedor alternativo o devolver una respuesta degradada controlada",
+        "Cambiar a un modelo local"
+      ],
+      "correct": 2,
+      "explanation": "Los sistemas en producción necesitan estrategias de respaldo: intenta con el Proveedor B si el Proveedor A falla, sirve respuestas en cache para consultas frecuentes o devuelve un mensaje útil de 'no disponible temporalmente'. Nunca dejes que la caída de un proveedor tumbe tu aplicación.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué métricas de observabilidad debería rastrear una aplicación LLM en producción?",
+      "options": [
+        "Solo el conteo de errores",
+        "Solo la precisión del modelo",
+        "Latencia de las solicitudes (P50/P95/P99), costo por solicitud, tasas de error, uso de tokens, tasas de aciertos de cache y puntuaciones de calidad de evaluaciones automatizadas",
+        "Solo el costo mensual"
+      ],
+      "correct": 2,
+      "explanation": "Una observabilidad integral cubre: percentiles de latencia (para cumplir con el SLA), seguimiento de costos (para la gestión del presupuesto), tasas de error (para la confiabilidad), uso de tokens (para la optimización) y métricas de calidad (para detectar regresiones).",
+      "stage": "post"
+    },
+    {
+      "question": "¿Por qué deberías implementar rate limiting en tu aplicación LLM?",
+      "options": [
+        "Para que la aplicación parezca exclusiva",
+        "Para evitar que usuarios individuales agoten tu presupuesto de API, protegerte contra el abuso y garantizar un acceso justo durante el tráfico elevado",
+        "Para reducir la precisión del modelo",
+        "El rate limiting solo es necesario en los niveles gratuitos"
+      ],
+      "correct": 1,
+      "explanation": "Sin rate limiting, un solo usuario (o bot) puede agotar tu presupuesto diario de API en minutos. El rate limiting protege tus costos, previene el abuso y garantiza que todos los usuarios obtengan tiempos de respuesta razonables durante la carga máxima.",
+      "stage": "post"
+    }
+  ]
+}

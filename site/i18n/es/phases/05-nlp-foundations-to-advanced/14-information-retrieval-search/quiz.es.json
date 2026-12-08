@@ -1,0 +1,102 @@
+{
+  "lesson": "14-information-retrieval-search",
+  "title": "Information Retrieval and Search",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Sobre qué criterios puntúa BM25 un documento?",
+      "options": [
+        "Frecuencia de términos, IDF y presencia de los términos de la consulta normalizada por la longitud del documento",
+        "Distancia de edición respecto a la consulta",
+        "Coseno del embedding respecto a la consulta",
+        "PageRank sobre el corpus"
+      ],
+      "correct": 0,
+      "explanation": "BM25 pondera la saturación de TF, el IDF y la normalización por longitud para puntuar coincidencias léxicas."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la principal debilidad de la recuperación puramente densa que BM25 cubre?",
+      "options": [
+        "Consultas multilingües",
+        "Latencia",
+        "Coincidencias exactas de palabras clave e identificadores (códigos de producto, cadenas de error, entidades nombradas) que los embeddings semánticos pueden pasar por alto",
+        "Documentos largos"
+      ],
+      "correct": 2,
+      "explanation": "Los embeddings densos pueden difuminar identificadores y cadenas exactas; BM25 las acierta con precisión."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué Reciprocal Rank Fusion (RRF) ignora las puntuaciones crudas de cada recuperador?",
+      "options": [
+        "Las puntuaciones de BM25 y las densas viven en escalas distintas; usar solo las posiciones de ranking hace que la fusión sea robusta frente a la calibración",
+        "Acelera la ordenación",
+        "RRF requiere probabilidades",
+        "Es ilegal usar las puntuaciones crudas"
+      ],
+      "correct": 0,
+      "explanation": "RRF usa 1/(k + rank), por lo que las escalas de los dos sistemas de puntuación no tienen que coincidir."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se ejecuta un reranker de cross-encoder solo en el top-30 de resultados fusionados?",
+      "options": [
+        "Los cross-encoders son lentos por par; amortizarlos en un pool pequeño de candidatos ofrece alta precisión con una latencia aceptable",
+        "Los rerankers reducen el recall",
+        "Los cross-encoders son obligatorios en cada paso",
+        "FAISS exige el top-30"
+      ],
+      "correct": 0,
+      "explanation": "Los cross-encoders puntúan consulta+documento de forma conjunta; ejecutarlos solo en el pequeño pool de candidatos fusionados mantiene la latencia manejable."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué métrica es la más importante para optimizar en los recuperadores de RAG?",
+      "options": [
+        "Rendimiento",
+        "Recall@k, ya que el lector no puede responder si el fragmento correcto no está entre los top-k",
+        "BLEU",
+        "Latencia"
+      ],
+      "correct": 1,
+      "explanation": "Si el fragmento correcto no está en el top-k recuperado, el lector fallará con certeza."
+    },
+    {
+      "stage": "post",
+      "question": "¿De dónde provienen la mayoría de los fallos de RAG en producción, según la experiencia del sector en 2026?",
+      "options": [
+        "De la ingesta y el chunking, no del modelo; un mal contexto arruina a buenos lectores",
+        "Verbosidad del prompt",
+        "Ajuste del reranker",
+        "La elección del LLM"
+      ],
+      "correct": 0,
+      "explanation": "Aproximadamente el 80% de los fallos de RAG se deben a la calidad del chunking y de la ingesta, no al modelo generativo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es el patrón de recuperación 'parent-doc'?",
+      "options": [
+        "Elegir el documento más largo",
+        "Usar solo los embeddings del documento padre",
+        "Recuperar fragmentos hijos pequeños para ganar precisión y luego expandir al bloque padre cuando aparecen varios hijos del mismo padre, preservando el contexto",
+        "Generar embeddings solo de los documentos padre"
+      ],
+      "correct": 2,
+      "explanation": "La recuperación a nivel de hijo es precisa; expandir al padre conserva el contexto circundante que el lector necesita."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo conviene lanzar a producción una recuperación de tres vías (BM25 + denso + SPLADE)?",
+      "options": [
+        "Siempre",
+        "Cuando la infraestructura admite índices learned-sparse y las consultas combinan nombres propios con intención semántica",
+        "Solo en corpus de menos de 1000 documentos",
+        "Solo para corpus exclusivamente en inglés"
+      ],
+      "correct": 1,
+      "explanation": "En los benchmarks de 2026, la recuperación de tres vías supera a la de dos vías en consultas léxico-semánticas mixtas, siempre que se cuente con infraestructura SPLADE."
+    }
+  ]
+}

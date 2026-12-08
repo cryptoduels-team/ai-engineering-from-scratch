@@ -1,8 +1,8 @@
-title: the base URL of the model runner for each caller
+title: la base URL del model runner para cada caller
 source: manuals/docker-sandboxes-101/sections/6-5-dmr-compose-models-and-the-mcp-gateway-service.md
 lines: 34-40
 lang: text
-note: The host and a container do not share a base URL.
+note: El host y un contenedor no comparten una base URL.
 ---
 | Caller | Base URL | Evidence |
 |---|---|---|

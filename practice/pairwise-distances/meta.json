@@ -1,15 +1,26 @@
 {
   "id": "pairwise-distances",
-  "title": "Vectorized pairwise distances",
+  "title": "Distancias por pares vectorizadas",
   "kind": "implement",
-  "summary": "Euclidean distance and cosine similarity matrices from one matrix product, with a clip at 0 and a zero-vector rule.",
+  "summary": "Matrices de distancia euclídea y similitud coseno a partir de un producto de matrices, con clip a 0 y regla de vector cero.",
   "difficulty": "medium",
-  "tags": ["distances", "vectorization", "cosine-similarity", "numerical-stability"],
+  "tags": [
+    "distances",
+    "vectorization",
+    "cosine-similarity",
+    "numerical-stability"
+  ],
   "lesson": "phases/01-math-foundations/14-norms-and-distances",
   "cheatsheet": "math-for-ml",
   "minutes": 20,
-  "entry": ["pairwise_sq_distances", "pairwise_distances", "cosine_similarity_matrix"],
-  "collections": ["math-foundations"],
+  "entry": [
+    "pairwise_sq_distances",
+    "pairwise_distances",
+    "cosine_similarity_matrix"
+  ],
+  "collections": [
+    "math-foundations"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "cosine_norm_axis0": "Takes the norms of B over axis 0, so it divides by column norms and not row norms.",

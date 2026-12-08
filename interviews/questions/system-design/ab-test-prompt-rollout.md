@@ -16,51 +16,51 @@ related: [system-design/streaming-and-fallback, system-design/design-doc-blockin
 updated: 2026-11-03
 ---
 
-A new version of a chat prompt looks better in a notebook. Design how it reaches users: the stages, how users are assigned, what you measure at each stage, and when it rolls back automatically.
+Una nueva versión de un prompt de chat se ve mejor en un notebook. Diseña cómo llega a los usuarios: las etapas, cómo se asignan los usuarios, qué mides en cada etapa, y cuándo hace rollback automático.
 
-## Short answer
+## Respuesta corta
 
-Run it in shadow first, on all traffic, logging its answers without showing them, and compare quality metrics with the current prompt. Then route a small share of users to it, 10% in the lesson, and widen in steps to 25%, 50% and 100% while the metrics hold. Assign by a deterministic hash of the user id so each user sees one version, and roll back automatically when the new version's error rate reaches twice the old one over a window of requests.
+Corre en shadow primero, sobre todo el tráfico, registrando sus respuestas sin mostrarlas, y compara las métricas de calidad con el prompt actual. Luego rutea una pequeña parte de usuarios hacia él, 10% en la lección, y amplía en pasos a 25%, 50% y 100% mientras las métricas se sostengan. Asigna por un hash determinista del id de usuario para que cada usuario vea una sola versión, y haz rollback automático cuando la tasa de error de la nueva versión alcance el doble de la antigua sobre una ventana de solicitudes.
 
-## Full answer
+## Respuesta completa
 
-### Shadow mode
+### Modo shadow
 
-The new prompt runs on 100% of traffic but only its logs are kept. Nobody sees its output. This gives a full comparison of latency, cost per request, guardrail block rate and quality scores against the current version, and users never see a shadow answer. Shadow calls can share the provider quota with live calls, so give them a separate quota or key; otherwise a quota limit can slow or fail live requests. It is the same first stage that the ML design lesson calls shadow deployment for a model.
+El prompt nuevo corre en el 100% del tráfico pero solo se conservan sus logs. Nadie ve su salida. Esto da una comparación completa de latencia, costo por solicitud, tasa de bloqueo de guardrails y puntajes de calidad contra la versión actual, y los usuarios nunca ven una respuesta shadow. Las llamadas shadow pueden compartir la cuota del provider con las llamadas live, así dales una cuota o key separada; si no, un límite de cuota puede ralentizar o fallar solicitudes live. Es la misma primera etapa que la lección de diseño ML llama shadow deployment para un modelo.
 
-### Percentage rollout
+### Rollout por porcentaje
 
-Route 10% of traffic to the new version. If quality holds, raise it to 25%, then 50%, then 100%. If quality drops, switch back at once. Both versions stay deployed and the switch is configuration, so a rollback takes minutes, which is the lesson's rule for every stage.
+Rutea 10% del tráfico a la nueva versión. Si la calidad se sostiene, súbelo a 25%, luego 50%, luego 100%. Si la calidad cae, cambia de vuelta al instante. Ambas versiones quedan desplegadas y el cambio es configuración, así que un rollback toma minutos, que es la regla de la lección para toda etapa.
 
-### Deterministic assignment
+### Asignación determinista
 
-Hash the user id combined with the name of the experiment and take it modulo 100. Buckets below the traffic share get the variant, the rest get the control. A user then sees the same version across requests inside one experiment, and the assignment can be recomputed later from the log. Random assignment per request mixes versions inside one conversation and makes the comparison noisy.
+Hashea el id de usuario combinado con el nombre del experimento y tómalo módulo 100. Los buckets por debajo de la parte de tráfico reciben la variante, el resto recibe el control. Un usuario entonces ve la misma versión entre solicitudes dentro de un experimento, y la asignación puede recomputarse después desde el log. La asignación aleatoria por solicitud mezcla versiones dentro de una conversación y hace ruidosa la comparación.
 
-### What to measure
+### Qué medir
 
-Per prompt version: latency percentiles, user ratings where they exist, error rate, guardrail block rate and cost per request. The eval logger records the template name and version with every request, so the metrics split by version without extra plumbing.
+Por versión de prompt: percentiles de latencia, calificaciones de usuarios donde existan, tasa de error, tasa de bloqueo de guardrails y costo por solicitud. El eval logger registra el nombre y versión de la plantilla con cada solicitud, así que las métricas se separan por versión sin plomería extra.
 
-### Automatic rollback
+### Rollback automático
 
-The lesson's exercise sets the rule: when a new version shows 2x the error rate of the previous version over 100 requests, revert automatically. The window matters; a handful of requests is noise, and waiting for thousands lets a bad prompt run too long.
+El ejercicio de la lección fija la regla: cuando una nueva versión muestra 2x la tasa de error de la versión anterior sobre 100 solicitudes, revierte automáticamente. La ventana importa; un puñado de solicitudes es ruido, y esperar miles deja que un prompt malo corra demasiado tiempo.
 
-### A note on the business metric
+### Una nota sobre la métrica de negocio
 
-Shadow and canary protect the user. Whether the new prompt improves the outcome that matters, such as task completion, needs a randomized split with enough traffic and time, which is the A/B stage from the ML design lesson.
+Shadow y canary protegen al usuario. Si el prompt nuevo mejora el resultado que importa, como la finalización de la tarea, necesita un split aleatorizado con suficiente tráfico y tiempo, que es la etapa A/B de la lección de diseño ML.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why hash the user id and not pick randomly per request? Expected: a user then gets one consistent version across a session and the assignment is reproducible from the log.
-- **Level 2:** What does shadow mode not tell you? Expected: how users react to the new answers; it only compares logged outputs and system metrics.
-- **Level 3:** The new prompt costs more per request but scores higher. Who decides? Expected: a guardrail on cost per request decides whether it can ship at all; the quality gain against the cost is then a product decision with both numbers on the table.
-- **Level 3:** How do you keep the control and the variant from sharing a cache entry? Expected: include the prompt version in the cache key, otherwise a hit returns the other version's answer and the comparison is corrupted.
+- **Nivel 2:** ¿Por qué hashear el id de usuario en vez de elegir al azar por solicitud? Esperado: un usuario recibe entonces una versión consistente a través de una sesión y la asignación es reproducible desde el log.
+- **Nivel 2:** ¿Qué no te dice el modo shadow? Esperado: cómo reaccionan los usuarios a las respuestas nuevas; solo compara salidas registradas y métricas de sistema.
+- **Nivel 3:** El prompt nuevo cuesta más por solicitud pero puntúa más alto. ¿Quién decide? Esperado: una barandilla sobre el costo por solicitud decide si puede lanzarse en absoluto; la ganancia de calidad contra el costo es luego una decisión de producto con ambos números sobre la mesa.
+- **Nivel 3:** ¿Cómo evitas que el control y la variante compartan una entrada de cache? Esperado: incluye la versión del prompt en la cache key, si no un hit devuelve la respuesta de la otra versión y la comparación queda corrupta.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Ship to everyone and watch the dashboard." A regression then hits every user before the dashboard moves.
-- "Assign per request at random for a cleaner statistic." Users see both versions in one conversation and the logged metrics mix them.
-- "Shadow mode is enough; skip the canary." Shadow mode never shows the output to a user, so it cannot measure user reaction.
+- "Lánzalo a todos y mira el dashboard." Una regresión golpea entonces a cada usuario antes de que el dashboard se mueva.
+- "Asigna por solicitud al azar para una estadística más limpia." Los usuarios ven ambas versiones en una conversación y las métricas registradas las mezclan.
+- "El modo shadow basta; sáltate el canary." El modo shadow nunca muestra la salida a un usuario, así que no puede medir la reacción del usuario.
 
-## Taught in
+## Enseñado en
 
-The [production LLM application lesson](../../../phases/11-llm-engineering/13-production-app/) describes shadow mode, percentage rollout and hashed assignment for prompts, and the [ML system design lesson](../../../phases/02-ml-fundamentals/19-ml-system-design/) gives the same three stages with the rollback rule for models.
+La [lección de aplicación LLM en producción](../../../phases/11-llm-engineering/13-production-app/) describe el modo shadow, el rollout por porcentaje y la asignación hasheada para prompts, y la [lección de diseño de sistemas ML](../../../phases/02-ml-fundamentals/19-ml-system-design/) da las mismas tres etapas con la regla de rollback para modelos.

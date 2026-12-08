@@ -18,8 +18,8 @@ const FREE = [5, 11, 12, 22, 29, 36, 39];
 
 module.exports = figure('plate-vllm-request', {
   height: 676,
-  title: 'One block pool on one L4',
-  desc: `The vLLM 0.31.0 API server and EngineCore run on the host CPU and talk over ZMQ. The Scheduler inside EngineCore builds one step under a token budget of ${BUDGET.toLocaleString('en-US')} tokens: requests A and B decode one token each, and request C adds a prefill chunk. The block table of the KVCacheManager maps each request to blocks that are not all next to each other. Below is one NVIDIA L4 with its SM array of 58 SMs and 24 GB of GDDR6, where the KV cache is a grid of ${BLOCK}-token blocks: ${(pool / BLOCK).toLocaleString('en-US')} blocks hold ${pool.toLocaleString('en-US')} tokens, and the grid shows ${COLS * ROWS} of them: the blocks of A and B, some of the blocks of C, and free blocks.`,
+  title: 'Un block pool en una L4',
+  desc: `El API server y EngineCore de vLLM 0.31.0 corren en la CPU del host y hablan por ZMQ. El Scheduler dentro de EngineCore construye un paso bajo un presupuesto de tokens de ${BUDGET.toLocaleString('en-US')}: las peticiones A y B decodean un token cada una, y la petición C agrega un chunk de prefill. La block table del KVCacheManager mapea cada petición a bloques que no están todos juntos. Abajo hay una NVIDIA L4 con su array de 58 SMs y 24 GB de GDDR6, donde la KV cache es una grilla de bloques de ${BLOCK} tokens: ${(pool / BLOCK).toLocaleString('en-US')} bloques sostienen ${pool.toLocaleString('en-US')} tokens, y la grilla muestra ${COLS * ROWS} de ellos: los bloques de A y B, algunos de los bloques de C y bloques libres.`,
 }, f => {
   const host = f.isoView({ ox: 0, oy: 150, angle: 'true' });
   const step = f.isoView({ ox: 0, oy: 326, angle: 'true' });
@@ -33,12 +33,12 @@ module.exports = figure('plate-vllm-request', {
   const flat = (part, u, v, w, d, hue, opacity) => face(part, [[u, v, part.box.h], [u + w, v, part.box.h], [u + w, v + d, part.box.h], [u, v + d, part.box.h]], hue, opacity);
   const owner = index => REQUESTS.find(r => r.blocks.includes(index));
 
-  f.kicker(20, 18, 'host CPU · vLLM 0.31.0 processes');
+  f.kicker(20, 18, 'CPU del host · procesos de vLLM 0.31.0');
   f.box({ x: 20, y: 30, w: 150, h: 52, hue: 'blue', title: 'API server', sub: ['HTTP, tokenizer'] });
   f.box({ x: 200, y: 30, w: 180, h: 66, hue: 'blue', title: 'EngineCore', sub: ['Scheduler', 'KVCacheManager'] });
   f.rect(410, 30, 210, 84, { hue: 'paper', stroke: color('ink-mute') });
   f.text(420, 48, 'block table', { size: 12, weight: 700 });
-  REQUESTS.forEach((r, i) => f.text(420, 68 + i * 16, `${r.id} · ${r.blocks.join(', ')}${r.stage === 'decode' ? '' : ', more'}`, { size: 11, hue: r.hue, weight: 700 }));
+  REQUESTS.forEach((r, i) => f.text(420, 68 + i * 16, `${r.id} · ${r.blocks.join(', ')}${r.stage === 'decode' ? '' : ', más'}`, { size: 11, hue: r.hue, weight: 700 }));
 
   f.isoBeam(host, { sx0: 14, sx1: 626, c: 50, back: 100, h: 6, hue: 'paper', inkHue: 'ink-mute', ink: 1, shadow: false });
   const api = unit(host, 95, 0, 42, 26, 'blue');
@@ -70,8 +70,8 @@ module.exports = figure('plate-vllm-request', {
   f.rule(20, 216, 620, 216, { dash: 'dashed' });
 
   f.beat(3);
-  f.kicker(20, 236, 'one scheduler step');
-  f.text(620, 236, `budget ${BUDGET.toLocaleString('en-US')} tokens`, { size: 12, weight: 700, anchor: 'end' });
+  f.kicker(20, 236, 'un paso del scheduler');
+  f.text(620, 236, `presupuesto ${BUDGET.toLocaleString('en-US')} tokens`, { size: 12, weight: 700, anchor: 'end' });
   f.isoBeam(step, { sx0: 20, sx1: 620, c: 8, back: 50, h: 34, hue: 'paper', inkHue: 'ink-mute', ink: 1.2, dash: 'dashed', shadow: false });
   const parts = [[24, 34], [36, 46], [48, 616]];
   REQUESTS.forEach((r, i) => {
@@ -79,17 +79,17 @@ module.exports = figure('plate-vllm-request', {
     f.isoBeam(step, { sx0: parts[i][0], sx1: parts[i][1], c: 4, back: 42, h: 28, hue: r.hue, shadow: false });
   });
   f.beat(3);
-  f.text(20, 258, 'A decode, 1 token', { size: 11.5, weight: 700, hue: REQUESTS[0].hue });
-  f.text(186, 258, 'B decode, 1 token', { size: 11.5, weight: 700, hue: REQUESTS[1].hue });
+  f.text(20, 258, 'A decodea, 1 token', { size: 11.5, weight: 700, hue: REQUESTS[0].hue });
+  f.text(186, 258, 'B decodea, 1 token', { size: 11.5, weight: 700, hue: REQUESTS[1].hue });
   f.leader([29, 262], step.P(...step.at(29, -20), 28), { hue: REQUESTS[0].hue });
   f.leader([190, 262], step.P(...step.at(41, -30), 28), { hue: REQUESTS[1].hue });
   f.beat(5);
-  f.text(332, 312, `C prefill chunk, ${(BUDGET - 2).toLocaleString('en-US')} tokens`, { size: 12.5, weight: 700, hue: REQUESTS[2].hue, anchor: 'middle' });
+  f.text(332, 312, `C chunk de prefill, ${(BUDGET - 2).toLocaleString('en-US')} tokens`, { size: 12.5, weight: 700, hue: REQUESTS[2].hue, anchor: 'middle' });
   f.beat(3);
-  f.text(20, 350, 'The decode slivers are drawn wider. Decodes go first, then a prompt chunk fills the rest.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 350, 'Franjas de decode más anchas. Decodes primero; un chunk del prompt llena el resto.', { size: 11, serif: true, hue: 'ink-soft' });
 
   f.beat(0);
-  f.kicker(20, 370, 'NVIDIA L4 · GPU memory');
+  f.kicker(20, 370, 'NVIDIA L4 · memoria de GPU');
   f.isoBeam(card, { sx0: 14, sx1: 626, c: 110, back: 250, h: 8, hue: 'grey' });
   const [dx, dy] = card.at(100, -15);
   const die = f.isoBlock(card, { x: dx - 38, y: dy - 38, z: 8, w: 76, d: 76, h: 10, hue: 'grey', shadow: false });
@@ -136,16 +136,16 @@ module.exports = figure('plate-vllm-request', {
   f.text(20, 398, 'SM array', { size: 12, weight: 700, hue: 'violet' });
   f.text(20, 414, '58 SMs, Ada', { size: 11, serif: true, hue: 'ink-soft' });
   f.leader([100, 420], die.top, { hue: 'violet' });
-  f.text(620, 398, `KV cache · ${BLOCK}-token blocks`, { size: 12, weight: 700, hue: 'green', anchor: 'end' });
-  f.text(620, 414, `${(pool / BLOCK).toLocaleString('en-US')} blocks, ${pool.toLocaleString('en-US')} tokens`, { size: 11, hue: 'green', anchor: 'end' });
+  f.text(620, 398, `KV cache · bloques de ${BLOCK} tokens`, { size: 12, weight: 700, hue: 'green', anchor: 'end' });
+  f.text(620, 414, `${(pool / BLOCK).toLocaleString('en-US')} bloques, ${pool.toLocaleString('en-US')} tokens`, { size: 11, hue: 'green', anchor: 'end' });
   f.leader([560, 420], cell(6)[3], { hue: 'green' });
   const gddr = card.P(...card.at(240, slab.c), 12);
   f.leader([196, 606], gddr, { hue: 'ink-mute' });
-  f.text(20, 610, '24 GB GDDR6, six packages', { size: 11, hue: 'ink-soft' });
+  f.text(20, 610, '24 GB GDDR6, seis paquetes', { size: 11, hue: 'ink-soft' });
   f.polygon([[330, 600], [342, 600], [342, 612], [330, 612]], { fill: color('green-fill'), stroke: color('green-ink'), strokeWidth: 0.8 });
-  f.text(348, 610, 'in use', { size: 11, hue: 'ink-soft' });
+  f.text(348, 610, 'en uso', { size: 11, hue: 'ink-soft' });
   f.polygon([[420, 600], [432, 600], [432, 612], [420, 612]], { fill: color('paper'), stroke: color('ink-mute'), strokeWidth: 0.8, dash: 'dashed' });
-  f.text(438, 610, `free · ${COLS * ROWS} of ${(pool / BLOCK).toLocaleString('en-US')} shown`, { size: 11, hue: 'ink-soft' });
-  f.text(20, 642, 'With 8 users the log read: GPU KV cache usage 77.2%, prefix cache hit rate 87.2%.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 662, 'Block ids show the mapping only. Pool, block size, and budget are from our L4 runs.', { size: 11, serif: true, hue: 'ink-mute' });
+  f.text(438, 610, `libre · ${COLS * ROWS} de ${(pool / BLOCK).toLocaleString('en-US')} mostrados`, { size: 11, hue: 'ink-soft' });
+  f.text(20, 642, 'Con 8 usuarios el log decía: GPU KV cache usage 77.2%, prefix cache hit rate 87.2%.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 662, 'Ids de bloque: solo el mapeo. Pool y presupuesto: de nuestros runs en la L4.', { size: 11, serif: true, hue: 'ink-mute' });
 });

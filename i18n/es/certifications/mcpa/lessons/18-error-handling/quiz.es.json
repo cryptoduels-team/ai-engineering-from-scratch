@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Una petición tools/call nombra una tool que este servidor nunca ha registrado. ¿Qué respuesta es la correcta para MCP 2026-07-28?",
+      "options": [
+        "Un error JSON-RPC con código -32601, el código de método no encontrado",
+        "Un error JSON-RPC con código -32602, el código de parámetros inválidos",
+        "Un resultado normal con isError true y una explicación breve",
+        "Un error JSON-RPC con código -32002, el antiguo código de resource"
+      ],
+      "correct": 1,
+      "explanation": "Una tool desconocida es un error de protocolo reportado como -32602 Invalid params; -32601 significa que el método en sí no fue encontrado, y -32002 se retiró antes de 2026-07-28."
+    },
+    {
+      "stage": "check",
+      "question": "Un cliente omite io.modelcontextprotocol/clientCapabilities del _meta de una petición. ¿Qué debe hacer el servidor?",
+      "options": [
+        "Rechazar la petición con el código de error -32021, Missing capability",
+        "Esperar a que la siguiente petición de la conexión lo suministre",
+        "Rechazar la petición con el código de error -32602, Invalid params",
+        "Asumir un conjunto de capacidades vacío y continuar procesando la petición"
+      ],
+      "correct": 2,
+      "explanation": "Una petición a la que le falta un campo de _meta obligatorio, incluido clientCapabilities, está malformada y el servidor debe rechazarla con -32602 en vez de asumir un valor por defecto o esperar a una petición posterior que nunca llegará."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué par de códigos de error JSON-RPC una implementación de 2026-07-28 nunca debe emitir?",
+      "options": [
+        "-32601 y -32603, ambos códigos estándar de JSON-RPC",
+        "-32700 y -32600, ambos códigos estándar de JSON-RPC",
+        "-32020 y -32021, ambos definidos por esta revisión",
+        "-32002 y -32042, ambos retirados antes de esta revisión"
+      ],
+      "correct": 3,
+      "explanation": "La especificación retira -32002, el código de resource-not-found previo a 2026-07-28, y -32042, el código de URL-elicitation de 2025-11-25, mientras que -32020 a -32022 son vigentes y los códigos estándar siguen en uso."
+    },
+    {
+      "stage": "check",
+      "question": "Los argumentos de una tool fallan su input schema declarado, por ejemplo un campo obligatorio ausente. ¿Cómo debe reportarlo un servidor conforme?",
+      "options": [
+        "Como resultado normal con isError true y el motivo",
+        "Como error JSON-RPC con código -32602, Invalid params",
+        "Cerrando la conexión para que el cliente tenga que reconectar",
+        "Como error JSON-RPC con código -32600, Invalid Request"
+      ],
+      "correct": 0,
+      "explanation": "SEP-1303 movió los fallos de validación de entrada a errores de ejecución de la tool, un resultado normal con isError true, para que el modelo lea el motivo y pueda reintentar con argumentos corregidos."
+    },
+    {
+      "stage": "post",
+      "question": "Un servidor Streamable HTTP rechaza una petición porque el encabezado MCP-Protocol-Version no coincide con la versión de protocolo del cuerpo. ¿Qué par de estado HTTP y código es el correcto?",
+      "options": [
+        "401 Unauthorized con código -32021",
+        "400 Bad Request con código -32020",
+        "403 Forbidden con código -32022",
+        "404 Not Found con código -32601"
+      ],
+      "correct": 1,
+      "explanation": "Un encabezado que no se ajusta al cuerpo es un HeaderMismatch, código -32020, y el servidor debe responder con 400 Bad Request en vez de un error de método, autorización o versión."
+    },
+    {
+      "stage": "post",
+      "question": "Un servidor necesita que el cliente haya declarado la capacidad de elicitation antes de poder completar una petición, pero los clientCapabilities de esa petición no la incluyen. ¿Qué debe devolver el servidor?",
+      "options": [
+        "Código de error -32602 con data.uri nombrando el resource ausente",
+        "Un resultado input_required con un mapa inputRequests vacío",
+        "Código de error -32021 con data.requiredCapabilities nombrando lo que falta",
+        "Un resultado normal con isError true y ningún dato adicional"
+      ],
+      "correct": 2,
+      "explanation": "Un servidor no debe apoyarse en una capacidad que el cliente no declaró en esa petición; responde con MissingRequiredClientCapabilityError, código -32021, listando la capacidad ausente en data.requiredCapabilities."
+    }
+  ]
+}

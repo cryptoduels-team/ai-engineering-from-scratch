@@ -1,18 +1,18 @@
-# compare_functions and rea compare
+# compare_functions y rea compare
 
-> compare_functions diffs two dossiers on eight dimensions and reports each as unchanged, changed, or unknown, and its assembly dimension is a text diff without relocation normalization.
+> compare_functions compara dos dossiers en ocho dimensiones y reporta cada una como unchanged, changed o unknown, y su dimensión de assembly es un diff de texto sin normalización de reubicaciones.
 
-You rebuilt `ledger.c` at `-O2` and want to know which functions the compiler changed before you trust a claim about the `-O1` build. The capture asked rea that question for `_percent_change` and for `_total`, with the two builds open in turn. When you finish this section, you can read a comparison record and say what each of its eight dimensions compares. You can also name the limit that keeps a byte-level proof outside rea.
+Reconstruiste `ledger.c` en `-O2` y quieres saber qué funciones cambió el compilador antes de confiar en una afirmación sobre el build `-O1`. La captura le hizo esa pregunta a rea sobre `_percent_change` y sobre `_total`, con los dos builds abiertos por turnos. Al terminar esta sección puedes leer un registro de comparación y decir qué compara cada una de sus ocho dimensiones. También puedes nombrar el límite que deja una prueba a nivel de byte fuera de rea.
 
-## Two dossiers in, one derived record out
+## Dos dossiers entran, un registro derivado sale
 
-`compare_functions` takes two complete Evidence records as `left` and `right`. Each is parsed with `parseEvidence`, so a record with a tampered id is refused. Each must be an `analyze_function` record with predicate type `rea.analysis`, or the tool answers "Expected analyze_function Evidence". The capture passed the dossiers it had received a few calls earlier.
+`compare_functions` toma dos registros Evidence completos como `left` y `right`. Cada uno se parsea con `parseEvidence`, así que un registro con un id alterado se rechaza. Cada uno debe ser un registro `analyze_function` con predicate type `rea.analysis`, o la herramienta responde "Expected analyze_function Evidence". La captura pasó los dossiers que había recibido unas llamadas antes.
 
 ```listing
-title: the request for _percent_change across the two builds
+title: la petición para _percent_change entre los dos builds
 source: capture/out/10-mcp-20-compare-functions-percent-change.json
 lang: json
-note: The kit kept each evidence_id and replaced the complete dossier with a marker that names the file holding it.
+note: El kit conservó cada evidence_id y reemplazó el dossier completo con un marcador que nombra el archivo que lo tiene.
 ---
 "name": "compare_functions",
 "arguments": {
@@ -27,13 +27,13 @@ note: The kit kept each evidence_id and replaced the complete dossier with a mar
 }
 ```
 
-The answer is a new Evidence record from provider `rea-function-comparison` version `1`. Its predicate type is `rea.function-comparison`, its confidence `derived`, and its authority `analyst-inference`. Both input ids appear as parameters and as `evidence_links`. The record has no subject, so it carries the automatic limitation about artifact identity ([the Evidence record](#s-the-evidence-record)). Before it is recorded, both inputs are recorded in the session ledger, which is why [import](#s-evidence-bundles-export-and-import) later found two O1 records already present.
+La respuesta es un nuevo registro Evidence del proveedor `rea-function-comparison` versión `1`. Su predicate type es `rea.function-comparison`, su confidence `derived` y su authority `analyst-inference`. Ambos ids de entrada aparecen como parámetros y como `evidence_links`. El registro no tiene subject, así que lleva la limitation automática sobre la identidad del artifact ([el registro Evidence](#s-the-evidence-record)). Antes de que se registre, ambas entradas se registran en el ledger de la sesión, y por eso [la importación](#s-evidence-bundles-export-and-import) después encontró dos records de O1 ya presentes.
 
 ```listing
-title: the head of the _percent_change comparison
+title: la cabeza de la comparación de _percent_change
 source: capture/out/10-mcp-20-compare-functions-percent-change.json
 lang: json
-note: The dimensions, the changes, and the limitations are cut.
+note: Las dimensiones, los cambios y las limitations están cortados.
 ---
 "normalized_result": {
   "status": "unknown",
@@ -52,34 +52,34 @@ note: The dimensions, the changes, and the limitations are cut.
   },
 ```
 
-**Function match:** how rea decided that the two dossiers describe the same function. `matched` by `symbol` means the two procedure names are equal. A `mismatched` or `ambiguous` match is reported with method `explicit`, and an ambiguous match makes the whole comparison `unknown`.
+**Function match:** cómo rea decidió que los dos dossiers describen la misma función. `matched` por `symbol` significa que los dos nombres de procedimiento son iguales. Un match `mismatched` o `ambiguous` se reporta con method `explicit`, y un match ambiguo vuelve la comparación entera `unknown`.
 
-## The eight dimensions
+## Las ocho dimensiones
 
-`compareDimensions` runs eight comparisons in a fixed order: `identity`, `pseudocode`, `assembly`, `comments`, `calls`, `references`, `strings_names`, and `cfg`. Each dimension has a status of `unchanged`, `changed`, or `unknown`, and a left and right digest. It also has a left and right count, a `text_delta` for the two text dimensions, and a `conclusion_kind`. The overall status is `unknown` if any dimension is unknown, else `changed` if any dimension changed, else `unchanged`.
+`compareDimensions` corre ocho comparaciones en un orden fijo: `identity`, `pseudocode`, `assembly`, `comments`, `calls`, `references`, `strings_names` y `cfg`. Cada dimensión tiene un status de `unchanged`, `changed` o `unknown`, y un digest izquierdo y derecho. También tiene un conteo izquierdo y derecho, un `text_delta` para las dos dimensiones de texto, y un `conclusion_kind`. El status overall es `unknown` si alguna dimensión es unknown, si no `changed` si alguna dimensión cambió, si no `unchanged`.
 
-A dimension is also `unknown`, with null counts, when either dossier declares a needed facet unavailable in `facet_availability`. An empty facet with no declaration has the same effect. The call dimension also reads `relationship_coverage`.
+Una dimensión también es `unknown`, con conteos nulos, cuando cualquiera de los dos dossiers declara una faceta necesaria no disponible en `facet_availability`. Una faceta vacía sin declaración tiene el mismo efecto. La dimensión de llamadas también lee `relationship_coverage`.
 
-| Dimension | What is compared | `_percent_change` | `_total` |
+| Dimensión | Qué se compara | `_percent_change` | `_total` |
 |---|---|---|---|
-| `identity` | the normalized identity of the procedure | unchanged | unchanged |
-| `pseudocode` | the decompiler text, as lines | unchanged, 272 and 272 code points | changed, 300 to 2904 code points |
-| `assembly` | the listing text, as lines | unchanged, 161 and 161 | changed, 336 to 1866 |
-| `comments` | comment text at normalized offsets | unchanged, 0 and 0 | unchanged, 0 and 0 |
-| `calls` | the resolved callees | unchanged, 1 and 1 | unchanged, 1 and 1 |
-| `references` | reference endpoints and kinds | unknown, 3 and 3 | changed, 4 to 13 |
-| `strings_names` | referenced strings and names | unchanged, 1 and 1 | changed, 2 to 11 |
-| `cfg` | the basic blocks and edges, address-normalized | unchanged, 3 and 3 | changed, 5 to 16 |
+| `identity` | la identidad normalizada del procedimiento | unchanged | unchanged |
+| `pseudocode` | el texto del descompilador, como líneas | unchanged, 272 y 272 code points | changed, de 300 a 2904 code points |
+| `assembly` | el texto del listing, como líneas | unchanged, 161 y 161 | changed, de 336 a 1866 |
+| `comments` | texto de comentarios en offsets normalizados | unchanged, 0 y 0 | unchanged, 0 y 0 |
+| `calls` | los callees resueltos | unchanged, 1 y 1 | unchanged, 1 y 1 |
+| `references` | endpoints y clases de referencia | unknown, 3 y 3 | changed, de 4 a 13 |
+| `strings_names` | strings y nombres referenciados | unchanged, 1 y 1 | changed, de 2 a 11 |
+| `cfg` | los bloques básicos y las aristas, normalizados por dirección | unchanged, 3 y 3 | changed, de 5 a 16 |
 
-## One unknown dimension
+## Una dimensión unknown
 
-The `_percent_change` comparison has seven `unchanged` dimensions and one `unknown`, so the whole record is `unknown`. The unknown dimension is `references`. Both sides have three references and the same named endpoints. One incoming reference of each dossier is a `DATA` reference with no source procedure, so that endpoint has no name.
+La comparación de `_percent_change` tiene siete dimensiones `unchanged` y una `unknown`, así que el registro entero es `unknown`. La dimensión unknown es `references`. Ambos lados tienen tres referencias y los mismos endpoints con nombre. Una referencia entrante de cada dossier es una referencia `DATA` sin procedimiento fuente, así que ese endpoint no tiene nombre.
 
 ```listing
-title: the references dimension of the _percent_change comparison
+title: la dimensión de referencias de la comparación de _percent_change
 source: capture/out/10-mcp-20-compare-functions-percent-change.json
 lang: json
-note: Nothing inside the dimension is cut.
+note: Nada dentro de la dimensión está cortado.
 ---
 {
   "dimension": "references",
@@ -100,35 +100,35 @@ note: Nothing inside the dimension is cut.
 },
 ```
 
-The rule applies only when the two dossiers come from different files. Inside one file an address is a stable identity. The `-O1` and `-O2` builds are different files. So rea cannot say that the unnamed endpoint on the left is the one on the right. Edge kinds that differ still count as a change, and that is why the `_total` references dimension reads `changed`.
+La regla aplica solo cuando los dos dossiers vienen de archivos diferentes. Dentro de un archivo una dirección es una identidad estable. Los builds `-O1` y `-O2` son archivos diferentes. Así que rea no puede decir que el endpoint sin nombre a la izquierda es el de la derecha. Las clases de arista que difieren sí cuentan como un cambio, y por eso la dimensión de referencias de `_total` lee `changed`.
 
-Read the summary before the overall status. One unknown dimension makes the whole record `unknown`, and it opens a residual unknown of severity `high` ([residual unknowns](#s-residual-unknowns-and-coverage)). The seven other dimensions keep their own status. A claim about the pseudocode or the assembly of `_percent_change` still passes ([verification](#s-verify-reconstruction)). A claim about `references` or `overall` does not.
+Lee el summary antes del status overall. Una dimensión unknown vuelve el registro entero `unknown`, y abre un residual unknown de severity `high` ([residual unknowns](#s-residual-unknowns-and-coverage)). Las otras siete dimensiones conservan su propio status. Una afirmación sobre el pseudocódigo o el assembly de `_percent_change` sí pasa ([verificación](#s-verify-reconstruction)). Una afirmación sobre `references` o `overall` no.
 
-The `calls` dimension of both comparisons carries two limitations, one for each side. Each says that only resolved Ghidra call references are returned. They qualify the `unchanged` status and do not change it.
+La dimensión `calls` de ambas comparaciones lleva dos limitations, una por cada lado. Cada una dice que solo se devuelven referencias de llamadas resueltas por Ghidra. Matizan el status `unchanged` y no lo cambian.
 
-## The text dimensions
+## Las dimensiones de texto
 
-The two text dimensions are line diffs with a budget: 100 ms and 10,000 edits. A diff that runs out of budget makes the dimension `unknown` with the limitation "Bounded line diff exceeded its time or edit-distance limit.". The counts are code points of the text. The `text_delta` reports added lines, removed lines, and hunks. Both text dimensions carry the limitation "Exact provider text is compared without address or generated-name normalization; layout-only differences do not establish a behavior change."
+Las dos dimensiones de texto son diffs de líneas con un presupuesto: 100 ms y 10,000 edits. Un diff que se queda sin presupuesto vuelve la dimensión `unknown` con la limitation "Bounded line diff exceeded its time or edit-distance limit.". Los conteos son code points del texto. El `text_delta` reporta líneas agregadas, líneas eliminadas y hunks. Las dos dimensiones de texto llevan la limitation "Exact provider text is compared without address or generated-name normalization; layout-only differences do not establish a behavior change."
 
-For `_total`, the pseudocode grew by 109 lines and lost 11 in 11 hunks (`10-mcp-21-compare-functions-total.json`). The assembly grew by 61 lines and lost 12 in 2 hunks. The `-O2` build of `_total` has 16 basic blocks where the `-O1` build has 5, and 13 references where it had 4. Those are the facts rea states, and the record stops there. Why the compiler made that change is your question to answer with the two assembly listings.
+Para `_total`, el pseudocódigo creció en 109 líneas y perdió 11 en 11 hunks (`10-mcp-21-compare-functions-total.json`). El assembly creció en 61 líneas y perdió 12 en 2 hunks. El build `-O2` de `_total` tiene 16 bloques básicos donde el build `-O1` tiene 5, y 13 referencias donde tenía 4. Esos son los hechos que rea afirma, y el registro se detiene ahí. Por qué el compilador hizo ese cambio es tu pregunta para responder con los dos listings de assembly.
 
 ```figure
 id: fig-5-6
 kind: comparison
-title: compare_functions on two functions across the -O1 and -O2 builds
-claim: The compiler left _percent_change the same on seven dimensions with references unknown, changed _total on five, and rea reports counts without saying why.
-caption: Read each table top to bottom. Amber rows are changed dimensions, and the dashed row is unknown. From capture/out/10-mcp-20-compare-functions-percent-change.json and 10-mcp-21-compare-functions-total.json.
+title: compare_functions sobre dos funciones entre los builds -O1 y -O2
+claim: El compilador dejó _percent_change igual en siete dimensiones con references unknown, cambió _total en cinco, y rea reporta conteos sin decir por qué.
+caption: Lee cada tabla de arriba abajo. Las filas ámbar son dimensiones changed, y la fila punteada es unknown. De capture/out/10-mcp-20-compare-functions-percent-change.json y 10-mcp-21-compare-functions-total.json.
 ```
 
-## The assembly limit
+## El límite del assembly
 
-Every assembly dimension carries two limitations, whether its status is `unchanged` or `changed`.
+Cada dimensión de assembly lleva dos limitations, sea su status `unchanged` o `changed`.
 
 ```listing
-title: the assembly dimension of the _total comparison
+title: la dimensión de assembly de la comparación de _total
 source: capture/out/10-mcp-21-compare-functions-total.json
 lang: json
-note: Nothing inside the dimension is cut.
+note: Nada dentro de la dimensión está cortado.
 ---
 {
   "dimension": "assembly",
@@ -154,19 +154,19 @@ note: Nothing inside the dimension is cut.
 },
 ```
 
-rea attaches these strings before any diff runs. The dossier's assembly is Ghidra's listing text, with the addresses and the resolved operands inside the text. The tool compares that text line by line. It does not decode the instructions, it does not know which operand bytes a linker will patch, and it cannot mask them. Two copies of the same code at different addresses diff as `changed`, and a relocatable object compared with its linked image diffs as `changed`. The same holds across engines: when the two dossiers come from different providers, both text dimensions become `unknown` with "Exact text comparison requires one provider identity.".
+rea adjunta estas cadenas antes de que corra cualquier diff. El assembly del dossier es el texto del listing de Ghidra, con las direcciones y los operandos resueltos dentro del texto. La herramienta compara ese texto línea por línea. No decodifica las instrucciones, no sabe qué bytes de operando va a parchear un linker, y no puede enmascararlos. Dos copias del mismo código en direcciones diferentes dan diff como `changed`, y un objeto relocatable comparado con su imagen linkeada también. Lo mismo vale entre motores: cuando los dos dossiers vienen de providers diferentes, las dos dimensiones de texto se vuelven `unknown` con "Exact text comparison requires one provider identity.".
 
-An `unchanged` assembly dimension therefore means equal text from one engine, and a `changed` one means different text. Neither is a statement about bytes. The byte-level proof zeroes the relocation fields and compares the referenced table as well. [Lesson 36](phases/13-tools-and-protocols/36-rebuild-and-prove-equal) builds that proof, and Part 7 runs it against the same fixture. The references dimension has a limit of its own, because it compares the endpoints and not the kinds: "Reference endpoints differ independently of provider reference-kind metadata.".
+Una dimensión de assembly `unchanged` significa entonces texto igual de un mismo motor, y una `changed` significa texto diferente. Ninguna es una afirmación sobre bytes. La prueba a nivel de byte pone en cero los campos de reubicación y compara la tabla referenciada también. [La lección 36](phases/13-tools-and-protocols/36-rebuild-and-prove-equal) construye esa prueba, y la Parte 7 la corre contra el mismo fixture. La dimensión de referencias tiene un límite propio, porque compara los endpoints y no las clases: "Reference endpoints differ independently of provider reference-kind metadata.".
 
 ## rea compare on two bundles
 
-`rea compare LEFT RIGHT`, also spelled `rea compare-bundles`, compares two bundle files without a session. It works by `evidence_id`: a record in both bundles is compared, and a record in one bundle only is an unresolved branch. The overall status is `unknown` as soon as one change is unresolved.
+`rea compare LEFT RIGHT`, también escrito `rea compare-bundles`, compara dos archivos de bundle sin una sesión. Funciona por `evidence_id`: un registro en ambos bundles se compara, y un registro en un bundle solo es una rama sin resolver. El status overall es `unknown` en cuanto un cambio queda sin resolver.
 
 ```listing
-title: rea compare on the O1 and O2 bundles
+title: rea compare sobre los bundles O1 y O2
 source: capture/out/14-compare-bundles.json
 lang: json
-note: Nine of the ten changes are cut, and so are the closing limitations.
+note: Nueve de los diez cambios están cortados, y también las limitations del cierre.
 ---
 {
   "status": "unknown",
@@ -202,15 +202,15 @@ note: Nine of the ten changes are cut, and so are the closing limitations.
     },
 ```
 
-Ten unresolved, none unchanged, none removed. The two bundles come from two different files, `ledger-arm64-O1` and `ledger-arm64-O2`. No `evidence_id` is in both, and every one of the ten records is one-sided. The tool does not call a one-sided record `removed`, because a bundle has no marker of completeness.
+Diez sin resolver, ninguno unchanged, ninguno removido. Los dos bundles vienen de dos archivos diferentes, `ledger-arm64-O1` y `ledger-arm64-O2`. Ningún `evidence_id` está en ambos, y cada uno de los diez registros es de un solo lado. La herramienta no llama `removed` a un registro de un solo lado, porque un bundle no tiene marcador de completitud.
 
-The digests it reports are digests of the canonical bytes. `47160c2d` is the digest of bundle O1 without the kit's trailing newline ([export and import](#s-evidence-bundles-export-and-import)). `rea compare` answers the question "what changed in this evidence set" for two bundles of one build. For two builds, `compare_functions` is the tool, one function at a time.
+Los digests que reporta son digests de los bytes canónicos. `47160c2d` es el digest del bundle O1 sin la newline final del kit ([export e import](#s-evidence-bundles-export-and-import)). `rea compare` responde la pregunta "qué cambió en este conjunto de evidencia" para dos bundles de un build. Para dos builds, la herramienta es `compare_functions`, una función a la vez.
 
 ```takeaways
-- Pass complete `analyze_function` records to `compare_functions`, never summaries or views.
-- Read `summary.unknown` first, then the unknown and changed dimensions, then `limitations`.
-- Treat an unchanged assembly dimension as equal text from one engine, never as equal bytes.
-- Run `rea compare` on bundles of one build, or expect every record to be unresolved.
+- Pasa registros `analyze_function` completos a `compare_functions`, nunca summaries ni vistas.
+- Lee `summary.unknown` primero, luego las dimensiones unknown y changed, y luego `limitations`.
+- Trata una dimensión de assembly unchanged como texto igual de un mismo motor, nunca como bytes iguales.
+- Corre `rea compare` sobre bundles de un build, o espera que cada registro quede sin resolver.
 ```
 
 Sources: capture/out/10-mcp-20-compare-functions-percent-change.json, capture/out/10-mcp-21-compare-functions-total.json, capture/out/14-compare-bundles.json, capture/out/12-evidence-export.txt; phases/13-tools-and-protocols/36-rebuild-and-prove-equal; rea 6.7.0 at 27dc42d: src/domain/functionComparisonSchemas.ts, src/domain/functionComparisonDimensions.ts, src/domain/functionComparisonNormalization.ts, src/domain/functionComparisonResults.ts, src/domain/bundleComparison.ts, src/server/registerFunctionComparisonTool.ts, src/cliEvidenceCommands.ts, src/application/EvidenceBundleCommands.ts; rea docs/mcp-contracts.md

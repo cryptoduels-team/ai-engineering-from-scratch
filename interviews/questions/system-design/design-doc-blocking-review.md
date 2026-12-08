@@ -16,60 +16,60 @@ related: [system-design/when-not-ml, system-design/ab-test-prompt-rollout, syste
 updated: 2026-11-03
 ---
 
-You are the reviewer for ML design documents before any training starts. A team hands you a document for a payment fraud check that proposes batch scoring, where one job takes an hour, with a three-minute staleness limit, reports an offline AUC, lists a majority-class baseline, and has no rollout section. Walk me through your review: the sections you expect, which gaps block, how you score it, and what you tell the team.
+Eres el revisor de documentos de diseño ML antes de que empiece cualquier entrenamiento. Un equipo te entrega un documento para un chequeo de fraude de pagos que propone scoring batch, donde un job toma una hora, con un límite de staleness de tres minutos, reporta un AUC offline, lista una línea base de clase mayoritaria, y no tiene sección de rollout. Recórreme tu revisión: las secciones que esperas, qué brechas bloquean, cómo lo puntúas, y qué le dices al equipo.
 
-## Short answer
+## Respuesta corta
 
-The document needs nine sections, and six items block a review because each one makes the system unsafe or useless: the decision that uses the prediction, a business metric, a heuristic or current-system baseline, confirmation that every feature exists at prediction time, a shadow or canary stage with a rollback, and a default action for every failure. This document fails at least three of them: the only baseline is trivial, there is no rollout and no rollback, and the serving choice fails the fit check because batch cannot meet a limit of three minutes when one job takes an hour. I send it back with the blocking list first, and I ask for precision at the decision threshold instead of AUC.
+El documento necesita nueve secciones, y seis puntos bloquean una revisión porque cada uno hace al sistema inseguro o inútil: la decisión que usa la predicción, una métrica de negocio, una línea base heurística o del sistema actual, la confirmación de que cada feature existe en tiempo de predicción, una etapa shadow o canary con rollback, y una acción por defecto para cada falla. Este documento falla al menos tres de ellos: la única línea base es trivial, no hay rollout ni rollback, y la elección de serving falla el chequeo de ajuste porque batch no puede cumplir un límite de tres minutos cuando un job toma una hora. Lo devuelvo con la lista de bloqueos primero, y pido precisión en el umbral de decisión en vez de AUC.
 
-## Full answer
+## Respuesta completa
 
-### The nine sections
+### Las nueve secciones
 
-| Section | Question it answers | Blocking item |
+| Sección | Pregunta que responde | Punto bloqueante |
 |---|---|---|
-| Problem | What is predicted, which decision uses it, why rules are not enough | The decision |
-| Metrics | Offline, online, business and guardrail metrics | The business metric |
-| Baselines | Trivial, heuristic and current-system baselines | A heuristic or current baseline |
-| Data | Label source, delay, feature availability at prediction time | No leakage |
-| Budgets and serving | Latency, peak QPS, cost, staleness, and the mode that fits | None |
-| Rollout | Shadow, canary, A/B and the rollback | Shadow or canary plus rollback |
-| Feedback loops | How the model's decisions alter its later training data | None |
-| Failure modes | The default action for each failure | A default for every failure |
-| Monitoring | What is watched after launch | None |
+| Problema | Qué se predice, qué decisión lo usa, por qué las reglas no bastan | La decisión |
+| Métricas | Métricas offline, online, de negocio y de guardrail | La métrica de negocio |
+| Líneas base | Líneas base trivial, heurística y del sistema actual | Una heurística o línea base actual |
+| Datos | Fuente de etiquetas, retraso, disponibilidad de features en tiempo de predicción | Sin filtración |
+| Presupuestos y serving | Latencia, QPS de pico, costo, staleness, y el modo que encaja | Ninguno |
+| Rollout | Shadow, canary, A/B y el rollback | Shadow o canary más rollback |
+| Loops de feedback | Cómo las decisiones del modelo alteran sus futuros datos de entrenamiento | Ninguno |
+| Modos de falla | La acción por defecto para cada falla | Un default para cada falla |
+| Monitoreo | Qué se vigila después del lanzamiento | Ninguno |
 
-### Scoring
+### Puntuación
 
-Each checklist item has a weight, a blocking flag and a check. Blocking items weigh 2. The score is the sum of passed weights over the total, and the verdict is ready for review only when the score reaches 0.85 and no blocking item fails. A document can score high on the non-blocking items and still be sent back on one blocker; that is the point of the flag.
+Cada punto del checklist tiene un peso, una bandera de bloqueo y un chequeo. Los puntos bloqueantes pesan 2. El puntaje es la suma de los pesos aprobados sobre el total, y el veredicto es listo para revisión solo cuando el puntaje alcanza 0.85 y ningún punto bloqueante falla. Un documento puede puntuar alto en los puntos no bloqueantes y aun así ser devuelto por un solo bloqueo; ese es el punto de la bandera.
 
-### The serving fit check
+### El chequeo de ajuste de serving
 
-This check reuses the cost model. It reads the workload numbers from the document, prices the chosen mode, and fails when that mode misses the staleness limit, the latency budget or the daily cost budget. A batch job that takes an hour cannot meet a limit of three minutes at any price, so a document that says batch with that limit fails the check. For a payment decision made at request time the fit is online, and the document must state the peak QPS and the p99 budget that size it.
+Este chequeo reutiliza el modelo de costos. Lee los números de carga del documento, precia el modo elegido, y falla cuando ese modo incumple el límite de staleness, el presupuesto de latencia o el presupuesto de costo diario. Un job batch que toma una hora no puede cumplir un límite de tres minutos a ningún precio, así que un documento que dice batch con ese límite falla el chequeo. Para una decisión de pagos hecha en tiempo de solicitud el ajuste es online, y el documento debe enunciar el QPS de pico y el presupuesto p99 que lo dimensionan.
 
-### What I tell the team
+### Qué le digo al equipo
 
-1. Blockers first: name the action that each score starts; add the rule the fraud team uses today as the heuristic baseline and set the minimum lift; add shadow and canary stages with a configuration rollback; write a default for a timeout, a missing feature, a new card and a sudden score shift.
-2. Then the serving section: switch to online, give the budgets, price it.
-3. Then the metric: AUC averages thresholds nobody uses; report precision and recall at the approve, review and block thresholds, and name the business metric and the guardrails.
-4. Last the feedback loop and the monitoring, which are not blocking but will decide the second quarter.
+1. Bloqueos primero: nombra la acción que inicia cada puntaje; agrega la regla que usa hoy el equipo de fraude como línea base heurística y fija el lift mínimo; agrega etapas shadow y canary con un rollback de configuración; escribe un default para un timeout, un feature faltante, una tarjeta nueva y un cambio súbito de puntaje.
+2. Luego la sección de serving: cambia a online, da los presupuestos, precialo.
+3. Luego la métrica: el AUC promedia umbrales que nadie usa; reporta precisión y recall en los umbrales de aprobar, revisar y bloquear, y nombra la métrica de negocio y los guardrails.
+4. Al final el loop de feedback y el monitoreo, que no bloquean pero decidirán el segundo trimestre.
 
-### Why the review happens before training
+### Por qué la revisión ocurre antes del entrenamiento
 
-Every failure in the churn story at the start of the design lesson happened before training: no decision, stale cadence, a leaked feature, no comparison with the existing rule. A one-page document asks about each, and the review costs a day where the failures cost a quarter.
+Cada falla en la historia de churn al inicio de la lección de diseño ocurrió antes del entrenamiento: sin decisión, cadencia vieja, un feature filtrado, sin comparación con la regla existente. Un documento de una página pregunta por cada uno, y la revisión cuesta un día donde las fallas cuestan un trimestre.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** The team says the majority baseline is enough since it scores zero on F1. Why is that the wrong baseline? Expected: it is the trivial one and usually weak; the heuristic or current system is the real competitor and the one the lift is measured against.
-- **Level 4:** Why does the serving fit check belong in a document review rather than in load testing? Expected: it is arithmetic on stated budgets and prices, so it catches an infeasible design before a line of serving code exists.
-- **Level 4:** The document proposes a hybrid serving mode. What does the checker do and what do you do? Expected: the lesson's cost model has no hybrid plan, so the check fails until a hybrid plan is added; ask the team to price the batch and the online parts and add the plan.
-- **Level 4:** What is the one non-blocking section you would still refuse to skip for a fraud system? Expected: feedback loops, because blocked payments never get a label and the model drifts toward its own decisions without a clean sample.
+- **Nivel 3:** El equipo dice que la línea base de la mayoría basta porque puntúa cero en F1. ¿Por qué es la línea base equivocada? Esperado: es la trivial y usualmente débil; la heurística o el sistema actual es el competidor real y contra el que se mide el lift.
+- **Nivel 4:** ¿Por qué el chequeo de ajuste de serving pertenece a una revisión de documento y no a pruebas de carga? Esperado: es aritmética sobre presupuestos y precios enunciados, así que atrapa un diseño inviable antes de que exista una línea de código de serving.
+- **Nivel 4:** El documento propone un modo de serving híbrido. ¿Qué hace el verificador y qué haces tú? Esperado: el modelo de costos de la lección no tiene plan híbrido, así que el chequeo falla hasta que se agregue un plan híbrido; pídele al equipo que precie las partes batch y online y agregue el plan.
+- **Nivel 4:** ¿Cuál es la única sección no bloqueante que aun te negarías a saltar para un sistema de fraude? Esperado: los loops de feedback, porque los pagos bloqueados nunca reciben etiqueta y el modelo deriva hacia sus propias decisiones sin una muestra limpia.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "A strong offline metric compensates for a missing rollout." A model with no shadow stage and no rollback reaches users with no way back; that is why rollout blocks.
-- "Score the document and pass it at a high enough total." One failed blocker fails the review regardless of the total.
-- "Serving mode is an implementation detail for later." The fit check shows batch cannot meet the limit at all, which changes the architecture and the cost.
+- "Una métrica offline fuerte compensa un rollout faltante." Un modelo sin etapa shadow ni rollback llega a los usuarios sin camino de vuelta; por eso rollout bloquea.
+- "Puntúa el documento y apruébalo con un total lo suficientemente alto." Un bloqueo fallido falla la revisión sin importar el total.
+- "El modo de serving es un detalle de implementación para después." El chequeo de ajuste muestra que batch no puede cumplir el límite en absoluto, lo cual cambia la arquitectura y el costo.
 
-## Taught in
+## Enseñado en
 
-The [ML system design lesson](../../../phases/02-ml-fundamentals/19-ml-system-design/) defines the design document, its six blocking items, the score threshold and the serving fit check.
+La [lección de diseño de sistemas ML](../../../phases/02-ml-fundamentals/19-ml-system-design/) define el documento de diseño, sus seis puntos bloqueantes, el umbral de puntaje y el chequeo de ajuste de serving.

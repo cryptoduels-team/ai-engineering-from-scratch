@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 604" role="img" aria-labelledby="fig-1-2-title fig-1-2-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-1-2-title">One rea function run, step by step</title>
-  <desc id="fig-1-2-desc">Six lifelines: you, the rea 6.7.0 one-shot CLI, the BinarySession, the GhidraClient, the headless Ghidra JVM behind bridge.sock, and the artifact ledger-arm64-O1. Twelve numbered rows: rea function _percent_change with --provider ghidra --format json, runDirectAnalysis for analyze_function with the procedure _percent_change, the session parses the Mach-O header and hashes the file in 64 KiB chunks, ghidra is bound with selection source request and profile digest 3fc72c9b4b78498f, the client launches java AnalyzeHeadless with -import, -readOnly and -deleteProject under a 330 second deadline, the file is copied as target-01b5d08b08fb.bin into a private runtime root, the ping handshake returns analysis_complete true after the run_id and token are checked, one JSON line asks analyze_function, the reply carries ok true with the procedure, the pseudocode and 6 instructions, the client returns Evidence ev_b492c85e with confidence observed and 10 limitations, shutdown deletes the project within 10 seconds, and the JSON reaches stdout with exit 0 after 7 to 9 seconds.</desc>
+  <title id="fig-1-2-title">Una ejecución de rea function, paso a paso</title>
+  <desc id="fig-1-2-desc">Seis líneas de vida: tú, la CLI one-shot rea 6.7.0, la BinarySession, el GhidraClient, la JVM headless de Ghidra detrás de bridge.sock y el artifact ledger-arm64-O1. Doce filas numeradas: rea function _percent_change con --provider ghidra --format json, runDirectAnalysis para analyze_function con el procedimiento _percent_change, la sesión parsea la cabecera Mach-O y hashea el archivo en bloques de 64 KiB, ghidra queda ligado con selection source request y el digest de perfil 3fc72c9b4b78498f, el client lanza java AnalyzeHeadless con -import, -readOnly y -deleteProject bajo un plazo de 330 segundos, el archivo se copia como target-01b5d08b08fb.bin a una raíz privada de runtime, el handshake ping devuelve analysis_complete true tras verificar el run_id y el token, una línea JSON pide analyze_function, la respuesta trae ok true con el procedimiento, el pseudocódigo y 6 instrucciones, el client devuelve el Evidence ev_b492c85e con confianza observed y 10 limitaciones, shutdown elimina el proyecto en 10 segundos, y el JSON llega a stdout con exit 0 tras 7 a 9 segundos.</desc>
   <defs><marker id="fig-1-2-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="fig-1-2-head-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-amber-ink, #85590c)"/></marker><marker id="fig-1-2-head-olive" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-olive-ink, #515f26)"/></marker></defs>
   <rect x="10" y="8" width="100" height="40" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
-  <text x="60" y="22.8" font-size="11" text-anchor="middle" font-weight="700">you</text>
-  <text x="60" y="39.8" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">the reader</text>
+  <text x="60" y="22.8" font-size="11" text-anchor="middle" font-weight="700">tú</text>
+  <text x="60" y="39.8" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">el lector</text>
   <line x1="60" y1="48" x2="60" y2="596" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
   <rect x="114" y="8" width="100" height="40" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="164" y="22.8" font-size="11" text-anchor="middle" font-weight="700">rea 6.7.0</text>
-  <text x="164" y="39.8" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">one-shot CLI</text>
+  <text x="164" y="39.8" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">CLI one-shot</text>
   <line x1="164" y1="48" x2="164" y2="596" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
   <rect x="218" y="8" width="100" height="40" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="268" y="22.8" font-size="11" text-anchor="middle" font-weight="700">session</text>
@@ -19,7 +19,7 @@
   <text x="372" y="39.8" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">GhidraClient</text>
   <line x1="372" y1="48" x2="372" y2="596" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
   <rect x="426" y="8" width="100" height="40" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
-  <text x="476" y="22.8" font-size="11" text-anchor="middle" font-weight="700">Ghidra JVM</text>
+  <text x="476" y="22.8" font-size="11" text-anchor="middle" font-weight="700">JVM de Ghidra</text>
   <text x="476" y="39.8" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">bridge.sock</text>
   <line x1="476" y1="48" x2="476" y2="596" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
   <rect x="530" y="8" width="100" height="40" fill="var(--m-green-fill, #e5f0e4)" stroke="var(--m-green-ink, #336b40)"/>
@@ -51,20 +51,20 @@
   <text x="16" y="176" font-size="11" text-anchor="middle">3</text>
   <line x1="268" y1="172" x2="579" y2="172" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-1-2-head-ink)"/>
   <circle class="m-packet" r="3.5" fill="var(--m-ink, #1a1a1a)" opacity="0"><animateMotion path="M268 172 L579 172" keyPoints="0;0;1;1" keyTimes="0;0.6;0.875;1" calcMode="linear" dur="2s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6;0.64;0.875;1" dur="2s" begin="indefinite" fill="freeze"/></circle>
-  <rect class="m-knock" x="348.05" y="155.03" width="150.9" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="423.5" y="166" font-size="11.5" text-anchor="middle">parse header, SHA-256</text>
-  <rect class="m-knock" x="340.31" y="176.42" width="166.38" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="423.5" y="187" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">mach-o magic, 64 KiB chunks</text>
+  <rect class="m-knock" x="337.7" y="155.03" width="171.6" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="423.5" y="166" font-size="11.5" text-anchor="middle">parsea cabecera, SHA-256</text>
+  <rect class="m-knock" x="328.43" y="176.42" width="190.14" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="423.5" y="187" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">magia mach-o, bloques de 64 KiB</text>
   </g>
   <g data-beat="4"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.8;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.25s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.8;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.25s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="216" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="16" y="220" font-size="11" text-anchor="middle">4</text>
   <line x1="268" y1="216" x2="371" y2="216" stroke="var(--m-amber-ink, #85590c)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-1-2-head-amber)"/>
   <circle class="m-packet" r="3.5" fill="var(--m-amber-ink, #85590c)" opacity="0"><animateMotion path="M268 216 L371 216" keyPoints="0;0;1;1" keyTimes="0;0.692;0.904;1" calcMode="linear" dur="2.6s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.692;0.723;0.904;1" dur="2.6s" begin="indefinite" fill="freeze"/></circle>
-  <rect class="m-knock" x="209.55" y="199.03" width="219.9" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="319.5" y="210" font-size="11.5" text-anchor="middle" fill="var(--m-amber-ink, #85590c)">ghidra bound, selection request</text>
-  <rect class="m-knock" x="248.19" y="220.42" width="142.62" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="319.5" y="231" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">profile digest 3fc72c9b</text>
+  <rect class="m-knock" x="188.85" y="199.03" width="261.3" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="319.5" y="210" font-size="11.5" text-anchor="middle" fill="var(--m-amber-ink, #85590c)">ghidra ligado, solicitud de selección</text>
+  <rect class="m-knock" x="242.25" y="220.42" width="154.5" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="319.5" y="231" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">digest de perfil 3fc72c9b</text>
   </g>
   <g data-beat="5"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.842;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.85s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.842;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.85s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="260" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -74,17 +74,17 @@
   <rect class="m-knock" x="323.9" y="243.03" width="199.2" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="423.5" y="254" font-size="11.5" text-anchor="middle" fill="var(--m-olive-ink, #515f26)">java AnalyzeHeadless -import</text>
   <rect class="m-knock" x="301.7" y="264.42" width="243.6" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="423.5" y="275" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">-readOnly -deleteProject, 330 s deadline</text>
+  <text x="423.5" y="275" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">-readOnly -deleteProject, plazo de 330 s</text>
   </g>
   <g data-beat="6"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.87;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="3.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.87;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="3.45s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="304" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="16" y="308" font-size="11" text-anchor="middle">6</text>
   <line x1="372" y1="304" x2="579" y2="304" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-1-2-head-ink)"/>
   <circle class="m-packet" r="3.5" fill="var(--m-ink, #1a1a1a)" opacity="0"><animateMotion path="M372 304 L579 304" keyPoints="0;0;1;1" keyTimes="0;0.789;0.934;1" calcMode="linear" dur="3.8s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.789;0.811;0.934;1" dur="3.8s" begin="indefinite" fill="freeze"/></circle>
-  <rect class="m-knock" x="365.55" y="287.03" width="219.9" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="475.5" y="298" font-size="11.5" text-anchor="middle">copy as target-01b5d08b08fb.bin</text>
-  <rect class="m-knock" x="374.49" y="308.42" width="202.02" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="475.5" y="319" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">private runtime root rea-ghidra-*</text>
+  <rect class="m-knock" x="355.2" y="287.03" width="240.6" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="475.5" y="298" font-size="11.5" text-anchor="middle">copia como target-01b5d08b08fb.bin</text>
+  <rect class="m-knock" x="365.58" y="308.42" width="219.84" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="475.5" y="319" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">raíz privada de runtime rea-ghidra-*</text>
   </g>
   <g data-beat="7"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.889;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="4.05s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.889;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="4.05s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="348" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -93,8 +93,8 @@
   <circle class="m-packet" r="3.5" fill="var(--m-amber-ink, #85590c)" opacity="0"><animateMotion path="M476 348 L373 348" keyPoints="0;0;1;1" keyTimes="0;0.818;0.943;1" calcMode="linear" dur="4.4s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.818;0.836;0.943;1" dur="4.4s" begin="indefinite" fill="freeze"/></circle>
   <rect class="m-knock" x="342.15" y="331.03" width="164.7" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="424.5" y="342" font-size="11.5" text-anchor="middle" fill="var(--m-amber-ink, #85590c)">analysis_complete: true</text>
-  <rect class="m-knock" x="302.7" y="352.42" width="243.6" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="424.5" y="363" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">ping handshake, run_id and token checked</text>
+  <rect class="m-knock" x="296.76" y="352.42" width="255.48" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="424.5" y="363" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">handshake ping, run_id y token verificados</text>
   </g>
   <g data-beat="8"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.903;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="4.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.903;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="4.65s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="392" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -103,8 +103,8 @@
   <circle class="m-packet" r="3.5" fill="var(--m-ink, #1a1a1a)" opacity="0"><animateMotion path="M372 392 L475 392" keyPoints="0;0;1;1" keyTimes="0;0.84;0.95;1" calcMode="linear" dur="5s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.84;0.856;0.95;1" dur="5s" begin="indefinite" fill="freeze"/></circle>
   <rect class="m-knock" x="365.3" y="375.03" width="116.4" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="423.5" y="386" font-size="11.5" text-anchor="middle">analyze_function</text>
-  <rect class="m-knock" x="337.34" y="396.42" width="172.32" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="423.5" y="407" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">one JSON line on bridge.sock</text>
+  <rect class="m-knock" x="334.37" y="396.42" width="178.26" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="423.5" y="407" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una línea JSON en bridge.sock</text>
   </g>
   <g data-beat="9"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.914;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="5.25s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.914;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="5.25s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="436" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -113,8 +113,8 @@
   <circle class="m-packet" r="3.5" fill="var(--m-ink, #1a1a1a)" opacity="0"><animateMotion path="M476 436 L373 436" keyPoints="0;0;1;1" keyTimes="0;0.857;0.955;1" calcMode="linear" dur="5.6s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.857;0.871;0.955;1" dur="5.6s" begin="indefinite" fill="freeze"/></circle>
   <rect class="m-knock" x="366.3" y="419.03" width="116.4" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="424.5" y="430" font-size="11.5" text-anchor="middle">ok: true, result</text>
-  <rect class="m-knock" x="311.61" y="440.42" width="225.78" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="424.5" y="451" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">procedure, pseudocode, 6 instructions</text>
+  <rect class="m-knock" x="290.82" y="440.42" width="267.36" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="424.5" y="451" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">procedimiento, pseudocódigo, 6 instrucciones</text>
   </g>
   <g data-beat="10"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.923;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="5.85s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.923;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="5.85s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="480" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -124,7 +124,7 @@
   <rect class="m-knock" x="248.5" y="463.03" width="144" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="320.5" y="474" font-size="11.5" text-anchor="middle">Evidence ev_b492c85e</text>
   <rect class="m-knock" x="213.55" y="484.42" width="213.9" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="320.5" y="495" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">confidence observed, 10 limitations</text>
+  <text x="320.5" y="495" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">confianza observed, 10 limitaciones</text>
   </g>
   <g data-beat="11"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.93;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="6.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.93;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="6.45s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="524" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -133,8 +133,8 @@
   <circle class="m-packet" r="3.5" fill="var(--m-ink, #1a1a1a)" opacity="0"><animateMotion path="M372 524 L475 524" keyPoints="0;0;1;1" keyTimes="0;0.882;0.963;1" calcMode="linear" dur="6.8s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.882;0.894;0.963;1" dur="6.8s" begin="indefinite" fill="freeze"/></circle>
   <rect class="m-knock" x="392.9" y="507.03" width="61.2" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
   <text x="423.5" y="518" font-size="11.5" text-anchor="middle">shutdown</text>
-  <rect class="m-knock" x="331.4" y="528.42" width="184.2" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="423.5" y="539" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">project deleted, 10 s deadline</text>
+  <rect class="m-knock" x="322.49" y="528.42" width="202.02" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="423.5" y="539" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">proyecto eliminado, plazo de 10 s</text>
   </g>
   <g data-beat="12"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.936;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="7.05s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.936;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="7.05s" begin="indefinite" fill="freeze"/>
   <circle cx="16" cy="568" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -142,8 +142,8 @@
   <line x1="164" y1="568" x2="61" y2="568" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-1-2-head-ink)"/>
   <circle class="m-packet" r="3.5" fill="var(--m-ink, #1a1a1a)" opacity="0"><animateMotion path="M164 568 L61 568" keyPoints="0;0;1;1" keyTimes="0;0.892;0.966;1" calcMode="linear" dur="7.4s" begin="indefinite" fill="freeze"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.892;0.903;0.966;1" dur="7.4s" begin="indefinite" fill="freeze"/></circle>
   <rect class="m-knock" x="46.1" y="551.03" width="157.8" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="125" y="562" font-size="11.5" text-anchor="middle">JSON on stdout, exit 0</text>
-  <rect class="m-knock" x="41.81" y="572.42" width="166.38" height="15" fill="var(--m-panel, #f3f1e8)"/>
-  <text x="125" y="583" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">7 to 9 s on the capture Mac</text>
+  <text x="125" y="562" font-size="11.5" text-anchor="middle">JSON en stdout, exit 0</text>
+  <rect class="m-knock" x="21.02" y="572.42" width="207.96" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="125" y="583" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">de 7 a 9 s en el Mac de la captura</text>
   </g>
 </svg>

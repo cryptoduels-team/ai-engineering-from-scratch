@@ -1,15 +1,26 @@
 {
   "id": "int8-quantization",
-  "title": "Symmetric int8 quantization",
+  "title": "Cuantización int8 simétrica",
   "kind": "implement",
-  "summary": "Absmax int8 quantization with one scale per tensor and one scale per row, with dequantization and a zero-row rule.",
+  "summary": "Cuantización int8 absmax con una escala por tensor y una por fila, con desquantización y regla de fila cero.",
   "difficulty": "medium",
-  "tags": ["quantization", "int8", "inference"],
+  "tags": [
+    "quantization",
+    "int8",
+    "inference"
+  ],
   "lesson": "phases/10-llms-from-scratch/11-quantization",
   "cheatsheet": "quantization",
   "minutes": 20,
-  "entry": ["quantize_symmetric", "dequantize_symmetric", "quantize_per_channel", "dequantize_per_channel"],
-  "collections": ["llm-inference"],
+  "entry": [
+    "quantize_symmetric",
+    "dequantize_symmetric",
+    "quantize_per_channel",
+    "dequantize_per_channel"
+  ],
+  "collections": [
+    "llm-inference"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "columns_not_rows": "Takes the maximum over axis 0, so it gives one scale for each column, not for each row.",

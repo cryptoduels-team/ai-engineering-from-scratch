@@ -16,52 +16,52 @@ related: [prompting-structured-output/json-mode-is-not-a-schema, prompting-struc
 updated: 2026-11-03
 ---
 
-An extraction pipeline with strict schema enforcement has reported zero validation errors for a month. A finance review finds that a share of the extracted invoice totals do not match the source documents, and that a status field often holds a value that is allowed by the enum and wrong for the document. The engineers say the schema guarantees correctness. What do you tell them, and what do you build?
+Un pipeline de extracción con enforcement estricto de schema ha reportado cero errores de validación durante un mes. Una revisión de finanzas encuentra que una porción de los totales de factura extraídos no matchean los documentos fuente, y que un campo de estado a menudo sostiene un valor que es permitido por el enum y equivocado para el documento. Los ingenieros dicen que el schema garantiza la corrección. ¿Qué les dices, y qué construyes?
 
-## Short answer
+## Respuesta corta
 
-Schema enforcement guarantees shape, not truth. A total with the right type and the wrong number passes every format check, and an enum member can be allowed and still be the wrong one. Build a semantic eval: a labeled set of documents with gold records, exact match and field-level accuracy per field, plus a confidence signal from repeated extraction or token probabilities that sends low-confidence fields to human review.
+El enforcement de schema garantiza la shape, no la verdad. Un total con el tipo correcto y el número equivocado pasa cada verificación de formato, y un miembro del enum puede ser permitido y aún ser el equivocado. Construye un eval semántico: un set etiquetado de documentos con registros gold, exact match y precisión por campo, más una señal de confianza de extracción repetida o probabilidades de tokens que envíe los campos de baja confianza a revisión humana.
 
-## Full answer
+## Respuesta completa
 
-### The failures a schema cannot see
+### Las fallas que un schema no puede ver
 
-The structured outputs lesson lists them even with enforcement on:
+La lección de salidas estructuradas las lista incluso con el enforcement encendido:
 
-| Failure | Example | Why the schema passes it |
+| Falla | Ejemplo | Por qué el schema la pasa |
 |---|---|---|
-| Invented value | the text says one amount and the record holds another | right type, wrong content |
-| Enum confusion | the model picks an allowed member that does not fit the document | the member is in the set |
-| Array length | too many or too few line items | not every provider enforces the item bounds at decode time |
-| Optional omission | a field left out when it was inconvenient | optional means allowed to be absent |
+| Valor inventado | el texto dice un monto y el registro sostiene otro | tipo correcto, contenido equivocado |
+| Confusión de enum | el modelo escoge un miembro permitido que no calza con el documento | el miembro está en el set |
+| Longitud de array | demasiadas o muy pocas líneas de detalle | no todos los proveedores enforcement los límites de items en tiempo de decode |
+| Omisión opcional | un campo dejado fuera cuando era incómodo | opcional significa permitido estar ausente |
 
-The constrained decoding lesson adds two causes that make the values worse: a grammar too strict for missing data, which pushes the model to invent, and a decision field placed before the reasoning.
+La lección de decoding restringido añade dos causas que empeoran los valores: una gramática demasiado estricta para datos faltantes, que empuja al modelo a inventar, y un campo de decisión colocado antes del razonamiento.
 
-### What to build
+### Qué construir
 
-1. **A labeled set.** The lesson's exercise uses 50 documents with hand-labeled records. Label real invoices, including the hard cases.
-2. **Field-level metrics.** Exact match on the record, accuracy per field, and type compliance as a sanity row that should sit near 100 percent.
-3. **A confidence per field.** Run the extraction three times and measure agreement, or read the token probabilities, and flag the fields that disagree.
-4. **A review queue.** Low-confidence records go to a human before they reach accounting.
-5. **Schema repairs.** Put a reasoning field ahead of the status, give enum members descriptions that make their meaning explicit, and add a null or an "other" member if the source has cases that none of the members fit.
+1. **Un set etiquetado.** El ejercicio de la lección usa 50 documentos con registros etiquetados a mano. Etiqueta facturas reales, incluidos los casos difíciles.
+2. **Métricas por campo.** Exact match sobre el registro, precisión por campo, y type compliance como una fila de sanity que debería sentarse cerca de 100 por ciento.
+3. **Una confianza por campo.** Corre la extracción tres veces y mide la acordación, o lee las probabilidades de tokens, y marca los campos que discrepan.
+4. **Una cola de revisión.** Los registros de baja confianza van a un humano antes de llegar a contabilidad.
+5. **Reparaciones del schema.** Pon un campo de razonamiento antes del estado, da a los miembros del enum descripciones que hagan explícito su significado, y añade un null o un miembro "other" si la fuente tiene casos que ningún miembro calza.
 
-### Why size does not fix it
+### Por qué el tamaño no lo arregla
 
-The structured output lesson notes that grammar enforcement lets a small model beat a much larger one on structured tasks, because the format is decoupled from the model size. The values are not. Only a labeled eval tells you how often they are right.
+La lección de salida estructurada nota que el enforcement de gramática deja a un modelo pequeño ganarle a uno mucho más grande en tareas estructuradas, porque el formato está desacoplado del tamaño del modelo. Los valores no. Solo un eval etiquetado te dice con qué frecuencia están bien.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Which failure can a schema never see? Expected: a value with the right type and the wrong content, such as a total copied from the wrong line.
-- **Level 3:** How do you get a confidence per field without a new model? Expected: run the extraction three times and measure agreement, or read token probabilities, and flag fields that disagree for review.
-- **Level 4:** The status enum has a member the model keeps picking wrongly. What are the candidate fixes? Expected: describe the members so their meaning is explicit, put a reasoning field before the status, and check whether the source has cases no member fits, which calls for a null or an "other" member.
-- **Level 4:** What does the finished eval report look like? Expected: schema compliance near 100 percent as a sanity row, then exact match and field-level accuracy per field on the labeled set, with the hardest fields named.
+- **Nivel 3:** ¿Qué falla nunca puede ver un schema? Esperado: un valor con el tipo correcto y el contenido equivocado, como un total copiado de la línea equivocada.
+- **Nivel 3:** ¿Cómo consigues una confianza por campo sin un modelo nuevo? Esperado: corre la extracción tres veces y mide la acordación, o lee las probabilidades de tokens, y marca los campos que discrepan para revisión.
+- **Nivel 4:** El enum de estado tiene un miembro que el modelo sigue escogiendo mal. ¿Cuáles son las arreglos candidatos? Esperado: describe los miembros para que su significado sea explícito, pon un campo de razonamiento antes del estado, y revisa si la fuente tiene casos que ningún miembro calza, lo que llama por un null o un miembro "other".
+- **Nivel 4:** ¿Cómo se ve el reporte final del eval? Esperado: schema compliance cerca de 100 por ciento como fila de sanity, luego exact match y precisión por campo en el set etiquetado, con los campos más difíciles nombrados.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Zero validation errors means zero extraction errors." Validation checks shape; the review found value errors that no shape check can see.
-- "Switch to a bigger model and the values will be right." Size changes the error rate, not the blind spot; without a labeled eval you cannot tell by how much.
-- "Add a tighter pattern to the total field." A tighter grammar does not make the number true; a grammar too strict even pushes the model to invent one.
+- "Cero errores de validación significa cero errores de extracción." La validación revisa la shape; la revisión encontró errores de valor que ninguna verificación de shape puede ver.
+- "Cámbiate a un modelo más grande y los valores estarán bien." El tamaño cambia el rate de error, no el punto ciego; sin un eval etiquetado no puedes decir en cuánto.
+- "Añade un patrón más tenso al campo del total." Una gramática más tensa no hace verdadero el número; una gramática demasiado estricta incluso empuja al modelo a inventar uno.
 
-## Taught in
+## Enseñado en
 
-The lesson [structured outputs](../../../phases/11-llm-engineering/03-structured-outputs/) lists the failures that survive a schema and sets the labeled extraction eval, the lesson [constrained decoding](../../../phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding/) covers the strict grammar and field order causes, and the lesson [structured output](../../../phases/13-tools-and-protocols/04-structured-output/) separates format reliability from model size.
+La lección de [salidas estructuradas](../../../phases/11-llm-engineering/03-structured-outputs/) lista las fallas que sobreviven a un schema y fija el eval de extracción etiquetado, la lección de [decoding restringido](../../../phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding/) cubre las causas de gramática estricta y orden de campos, y la lección de [salida estructurada](../../../phases/13-tools-and-protocols/04-structured-output/) separa la confiabilidad del formato del tamaño del modelo.

@@ -12,10 +12,10 @@ const series = [
 
 module.exports = figure('fig-5-3b', {
   height: 330,
-  title: 'On the GB10 the worst token gap of vLLM doubled from 32 users',
-  desc: 'The 99th percentile inter-token latency against users at the same time on a DGX Spark with Qwen3-30B-A3B, three seeds per point. The engines match up to 8 users. At 32 users vLLM shows 478 ms and SGLang 220 ms, and at 64 users 528 ms and 271 ms.',
+  title: 'En el GB10 la peor brecha de tokens de vLLM se duplicó desde 32 usuarios',
+  desc: 'Latencia inter-token del percentil 99 contra usuarios al mismo tiempo en un DGX Spark con Qwen3-30B-A3B, tres seeds por punto. Los motores empatan hasta 8 usuarios. A 32 usuarios vLLM muestra 478 ms y SGLang 220 ms, y a 64 usuarios 528 ms y 271 ms.',
 }, f => {
-  const c = chart(f, { x: 66, y: 60, w: 540, h: 210, xScale: 'log2', xDomain: [1, 64], yDomain: [0, 600], xTicks: [1, 2, 4, 8, 16, 32, 64], yTicks: [0, 200, 400, 600], xLabel: 'users at the same time', yLabel: 'P99 inter-token latency, ms' });
+  const c = chart(f, { x: 66, y: 60, w: 540, h: 210, xScale: 'log2', xDomain: [1, 64], yDomain: [0, 600], xTicks: [1, 2, 4, 8, 16, 32, 64], yTicks: [0, 200, 400, 600], xLabel: 'usuarios al mismo tiempo', yLabel: 'latencia P99 inter-token, ms' });
   for (const s of series) {
     const pts = runs[s.key].points;
     c.band(pts.map(p => [p.x, p.p99_itl_ms.min]), pts.map(p => [p.x, p.p99_itl_ms.max]), { hue: s.hue });

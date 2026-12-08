@@ -16,47 +16,47 @@ related: [multimodal/train-only-the-projector, multimodal/image-tokens-per-image
 updated: 2026-11-03
 ---
 
-Draw the standard architecture of a vision-language model that answers questions about an image. Name its three parts, say what each one contributes, and say which part you would expect to train when a team fine-tunes on a few thousand labelled images.
+Dibuja la arquitectura estándar de un modelo vision-language que responde preguntas sobre una imagen. Nombra sus tres partes, di qué aporta cada una, y di qué parte esperarías que se entrene cuando un equipo hace fine-tuning con unos pocos miles de imágenes etiquetadas.
 
-## Short answer
+## Respuesta corta
 
-A vision encoder, a projector and a language model. The encoder, a pretrained vision transformer, turns the image into patch tokens. The projector, a small two- to four-layer MLP or a query-based bridge, maps those tokens into the language model's embedding space, where they replace a placeholder token in the prompt. The decoder language model reads image tokens and text tokens as one sequence and writes the answer; in most fine-tunes the encoder and the language model stay frozen or get adapters, and the projector is where the training happens.
+Un vision encoder, un projector y un language model. El encoder, un vision transformer preentrenado, convierte la imagen en tokens de parche. El projector, un MLP pequeño de dos a cuatro capas o un bridge basado en queries, mapea esos tokens al espacio de embeddings del language model, donde reemplazan un token placeholder en el prompt. El language model decoder lee tokens de imagen y tokens de texto como una sola secuencia y escribe la respuesta; en la mayoría de los fine-tunes el encoder y el language model se quedan congelados o reciben adapters, y el projector es donde ocurre el entrenamiento.
 
-## Full answer
+## Respuesta completa
 
-### The three parts
+### Las tres partes
 
-1. Vision encoder. A pretrained vision transformer, contrastively trained or self-supervised, produces one token per patch. With a 336-pixel input and a 14-pixel patch, the reference model gets 576 tokens of width 1024.
-2. Projector. A two-layer MLP with a GELU between the layers, from the encoder width to the language model width, 1024 to 4096 to 4096 in the reference model. The capstone's toy head, 768 to 1024 to 512, has about 1.3M parameters.
-3. Language model. A decoder-only model that receives the projected image tokens in place of an image placeholder and the text tokens after them, then generates text.
+1. Vision encoder. Un vision transformer preentrenado, entrenado de forma contrastiva o auto-supervisada, produce un token por parche. Con una entrada de 336 píxeles y un parche de 14 píxeles, el modelo de referencia obtiene 576 tokens de ancho 1024.
+2. Projector. Un MLP de dos capas con un GELU entre las capas, del ancho del encoder al ancho del language model, de 1024 a 4096 a 4096 en el modelo de referencia. La cabeza de juguete del capstone, de 768 a 1024 a 512, tiene unos 1.3M de parámetros.
+3. Language model. Un modelo decoder-only que recibe los tokens de imagen proyectados en lugar de un placeholder de imagen y los tokens de texto después de ellos, y luego genera texto.
 
-### How the pieces meet
+### Cómo se encuentran las piezas
 
-The prompt holds a placeholder image token. Before the forward pass, the embeddings at those positions are overwritten with the projected vision tokens, and the batch is padded so that every sample has the same count. The language model sees one sequence; nothing else about it changes.
+El prompt sostiene un token placeholder de imagen. Antes del forward pass, los embeddings en esas posiciones se sobrescriben con los tokens de visión proyectados, y el batch se rellena para que cada muestra tenga el mismo conteo. El language model ve una sola secuencia; nada más de él cambia.
 
-### Who trains
+### Quién entrena
 
-- Stage one, alignment: freeze the encoder and the language model, and train the projector on image and caption pairs with the language-modeling loss on the caption. The capstone's version uses a cosine alignment loss between a pooled image vector and a caption vector, and that loss falls from about 1.07 to about 0.80 in 200 steps with only the projector moving.
-- Stage two, instruction tuning: unfreeze the language model, often through adapters, keep the projector trainable, and train on image, question and answer triples.
-- Large pretraining on interleaved image and text data sits between them in frontier recipes and is out of reach for a small team.
+- Etapa uno, alineación: congela el encoder y el language model, y entrena el projector con pares de imagen y caption con la pérdida de language-modeling sobre el caption. La versión del capstone usa una pérdida de alineación coseno entre un vector de imagen agrupado y un vector de caption, y esa pérdida cae de cerca de 1.07 a cerca de 0.80 en 200 pasos con solo el projector moviéndose.
+- Etapa dos, instruction tuning: descongela el language model, a menudo mediante adapters, mantiene el projector entrenable, y entrena con tríos de imagen, pregunta y respuesta.
+- Un gran preentrenamiento sobre datos intercalados de imagen y texto se sitúa entre ambas en las recetas frontier y está fuera del alcance de un equipo pequeño.
 
-### Why the projector is enough
+### Por qué el projector basta
 
-The encoder already represents the image, and the language model already reasons in words. The projector's job is to express one in the vocabulary of the other, which a small bend of the space can do. The capstone's encoder has 86M parameters and its projector about 1.3M; training only the projector means a few hundred steps on one GPU.
+El encoder ya representa la imagen, y el language model ya razona en palabras. El trabajo del projector es expresar una en el vocabulario de la otra, lo que un pequeño pliegue del espacio puede hacer. El encoder del capstone tiene 86M de parámetros y su projector unos 1.3M; entrenar solo el projector significa unos cientos de pasos en una GPU.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** Why does the projector need two layers and not one? Expected: one linear layer rotates and scales; the non-linearity between two layers lets the map bend, which is enough to align contrastive vision features to a language model's embeddings.
-- **Level 2:** What does the language model see where the image was? Expected: a run of embeddings, one per projected patch token, in place of the placeholder; the model treats them as tokens with no special handling.
-- **Level 2:** What does a bridge with a fixed set of learned queries change? Expected: it compresses the patch tokens to a fixed count, which saves context at the cost of a bottleneck; the MLP keeps every patch.
-- **Level 3:** Which part sets the ceiling on reasoning quality? Expected: the language model; the encoder can only feed it, so a larger language model lifts the benchmarks more than a cleverer bridge.
+- **Nivel 1:** ¿Por qué el projector necesita dos capas y no una? Esperado: una capa lineal rota y escala; la no-linealidad entre dos capas permite que el mapa se pliegue, lo que basta para alinear las features de visión contrastiva con los embeddings de un language model.
+- **Nivel 2:** ¿Qué ve el language model donde estaba la imagen? Esperado: una racha de embeddings, uno por token de parche proyectado, en lugar del placeholder; el modelo los trata como tokens sin manejo especial.
+- **Nivel 2:** ¿Qué cambia un bridge con un conjunto fijo de queries aprendidos? Esperado: comprime los tokens de parche a un conteo fijo, lo que ahorra context al costo de un cuello de botella; el MLP conserva cada parche.
+- **Nivel 3:** ¿Qué parte fija el techo de la calidad de razonamiento? Esperado: el language model; el encoder solo puede alimentarlo, así que un language model más grande eleva los benchmarks más que un bridge más ingenioso.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The language model looks at pixels through cross-attention into the image." In this pattern the image enters as tokens in the input sequence; cross-attention bridges are a different family.
-- "Fine-tune the vision encoder first; it is the part that sees." The encoder is pretrained and frozen in stage one; the projector is where a small team's training budget goes.
-- "The projector must be a large network to carry the image." It is a two-layer MLP far smaller than the encoder in the capstone, and it trains in minutes.
+- "El language model mira píxeles mediante cross-attention hacia la imagen." En este patrón la imagen entra como tokens en la secuencia de entrada; los bridges de cross-attention son otra familia.
+- "Haz fine-tuning del vision encoder primero; es la parte que ve." El encoder está preentrenado y congelado en la etapa uno; el projector es adónde va el presupuesto de entrenamiento de un equipo pequeño.
+- "El projector debe ser una red grande para llevar la imagen." Es un MLP de dos capas mucho más pequeño que el encoder en el capstone, y entrena en minutos.
 
-## Taught in
+## Enseñado en
 
-The [vision-language models lesson](../../../phases/04-computer-vision/25-vision-language-models/) lays out the pattern and its three training stages, the [projection capstone](../../../phases/19-capstone-projects/60-projection-layer-modality-align/) trains the bridge alone, and the [LLaVA lesson](../../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/) gives the reference recipe.
+La [lección de vision-language models](../../../phases/04-computer-vision/25-vision-language-models/) expone el patrón y sus tres etapas de entrenamiento, el [capstone de proyección](../../../phases/19-capstone-projects/60-projection-layer-modality-align/) entrena el bridge solo, y la [lección de LLaVA](../../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/) da la receta de referencia.

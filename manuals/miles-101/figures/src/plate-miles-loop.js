@@ -12,23 +12,23 @@ const gradient = (diffs[diffs.length / 2 - 1] + diffs[diffs.length / 2]) / 2;
 const step = m.step_time_s.median;
 const steps = m.step_time_s.steps;
 const TURNS = [
-  { hue: 'violet', time: m.rollout_time_s.median, line: 'rollout, SGLang engine' },
-  { hue: 'blue', time: m.log_probs_time_s.median, line: 'log probabilities, trainer' },
-  { hue: 'blue', time: gradient, line: 'GRPO update, Adam' },
-  { hue: 'amber', time: m.update_weights_time_s.median, digits: 2, line: 'weight update to the engine' },
+  { hue: 'violet', time: m.rollout_time_s.median, line: 'rollout, motor SGLang' },
+  { hue: 'blue', time: m.log_probs_time_s.median, line: 'log probabilities, entrenador' },
+  { hue: 'blue', time: gradient, line: 'actualización GRPO, Adam' },
+  { hue: 'amber', time: m.update_weights_time_s.median, digits: 2, line: 'update de pesos al motor' },
 ];
 const untimed = step - TURNS.reduce((sum, turn) => sum + turn.time, 0);
 const ACTORS = [
   { hue: 'grey', title: 'Ray head' },
   { hue: 'amber', title: 'TrainerController' },
   { hue: 'violet', title: 'RolloutExecutor' },
-  { hue: 'green', title: 'math reward' },
+  { hue: 'green', title: 'recompensa mat.' },
 ];
 
 module.exports = figure('plate-miles-loop', {
   height: 716,
-  title: 'One GRPO step on one GB10',
-  desc: `One DGX Spark GB10 package drawn in iso: a Grace CPU die with 20 Arm cores and a Blackwell GPU die, both joined to one 128 GB slab of unified LPDDR5X memory at the center. An NVLink-C2C link joins the two dies. On the Grace die run the Ray head, the TrainerController and RolloutExecutor Ray actors, and the math reward. On the Blackwell die the FSDP trainer is active and the SGLang engine waits. Inside the shared slab the trainer state is the active footprint and the engine state is parked. The trainer onloads its state from the slab in ${sec(m.wake_up_time_s.median, 2)}, and the weight update from the trainer to the parked engine state takes ${sec(m.update_weights_time_s.median, 2)}. Below, one median step of ${sec(step)} to scale: rollout ${sec(m.rollout_time_s.median)}, log probabilities ${sec(m.log_probs_time_s.median)}, GRPO update ${sec(gradient)}, weight update ${sec(m.update_weights_time_s.median, 2)}, and ${sec(untimed)} that the phase medians do not cover. Medians of ${steps} steps of a run made before we added the heat guard.`,
+  title: 'Un paso GRPO en un GB10',
+  desc: `Un paquete DGX Spark GB10 dibujado en iso: un die de CPU Grace con 20 núcleos Arm y un die de GPU Blackwell, ambos unidos a una sola losa de 128 GB de memoria unificada LPDDR5X en el centro. Un enlace NVLink-C2C une los dos dies. En el die Grace corren el Ray head y los actores Ray TrainerController y RolloutExecutor, y la recompensa matemática. En el die Blackwell el entrenador FSDP está activo y el motor SGLang espera. Dentro de la losa compartida, el estado del entrenador es la huella activa y el estado del motor está estacionado. El entrenador carga su estado desde la losa en ${sec(m.wake_up_time_s.median, 2)}, y la actualización de pesos del entrenador al estado estacionado del motor toma ${sec(m.update_weights_time_s.median, 2)}. Abajo, un paso mediano de ${sec(step)} a escala: rollout ${sec(m.rollout_time_s.median)}, log probabilities ${sec(m.log_probs_time_s.median)}, GRPO update ${sec(gradient)}, update de pesos ${sec(m.update_weights_time_s.median, 2)}, y ${sec(untimed)} que las medianas de fase no cubren. Medianas de ${steps} pasos de una corrida hecha antes de agregar el heat guard.`,
 }, f => {
   const chip = f.isoView({ ox: 300, oy: 118, angle: 'true' });
   const face = (part, points, hue, opacity) => f.polygon(points.map(([u, v, k]) => part.P(u, v, k)), { fill: color(hue), fillOpacity: opacity });
@@ -36,7 +36,7 @@ module.exports = figure('plate-miles-loop', {
   const front = (part, u0, u1, k0, k1, hue, opacity) => face(part, [[u0, part.box.d, k0], [u1, part.box.d, k0], [u1, part.box.d, k1], [u0, part.box.d, k1]], hue, opacity);
   const on = (part, u, v, w, d, h, hue, extra = {}) => f.isoBlock(chip, { x: part.box.x + u, y: part.box.y + v, z: part.box.z + part.box.h, w, d, h, hue, shadow: false, ...extra });
 
-  f.kicker(20, 18, 'one NVIDIA DGX Spark · GB10 superchip');
+  f.kicker(20, 18, 'un NVIDIA DGX Spark · superchip GB10');
   f.text(620, 18, 'Qwen3-0.6B', { size: 11, anchor: 'end', hue: 'ink-soft' });
 
   const pkg = f.isoBlock(chip, { x: 0, y: 0, w: 340, d: 320, h: 8, hue: 'grey' });
@@ -79,9 +79,9 @@ module.exports = figure('plate-miles-loop', {
   f.leader([NL[0], NL[1] - 28], NL, { hue: 'teal' });
 
   const RIGHT = [
-    { title: 'FSDP trainer', sub: 'FSDPTrainRayActor, active', hue: 'blue', to: trainer.top },
-    { title: 'Blackwell GPU', sub: 'one die, shares the pool', hue: undefined, to: gpu.P(0, 0, 12) },
-    { title: 'SGLang engine', sub: 'waits for new weights', hue: 'violet', to: engine.top },
+    { title: 'entrenador FSDP', sub: 'FSDPTrainRayActor, activo', hue: 'blue', to: trainer.top },
+    { title: 'Blackwell GPU', sub: 'un die, comparte el pool', hue: undefined, to: gpu.P(0, 0, 12) },
+    { title: 'motor SGLang', sub: 'espera nuevos pesos', hue: 'violet', to: engine.top },
   ];
   RIGHT.forEach((label, i) => {
     const y = 50 + i * 40;
@@ -91,15 +91,15 @@ module.exports = figure('plate-miles-loop', {
   });
 
   f.text(20, 380, 'Grace CPU', { size: 12, weight: 700 });
-  f.text(20, 394, '20 Arm cores', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 394, '20 núcleos Arm', { size: 11, serif: true, hue: 'ink-soft' });
   f.leader([60, 368], grace.P(56, 136, 6), { hue: 'ink-mute' });
-  f.text(20, 432, 'trainer state', { size: 12, weight: 700, hue: 'blue' });
-  f.text(20, 446, 'active footprint', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 432, 'estado del entrenador', { size: 12, weight: 700, hue: 'blue' });
+  f.text(20, 446, 'huella activa', { size: 11, serif: true, hue: 'ink-soft' });
   f.leader([128, 428], active.P(0, 140, 7), { hue: 'blue' });
-  f.text(620, 400, 'engine state', { size: 12, weight: 700, hue: 'violet', anchor: 'end' });
-  f.text(620, 414, 'parked in the pool', { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
+  f.text(620, 400, 'estado del motor', { size: 12, weight: 700, hue: 'violet', anchor: 'end' });
+  f.text(620, 414, 'estacionado en el pool', { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
   f.leader([520, 404], parked.P(66, 70, 5), { hue: 'violet' });
-  f.text(300, 506, 'LPDDR5X · 128 GB unified, one pool for both dies', { size: 12, weight: 700, anchor: 'middle' });
+  f.text(300, 506, 'LPDDR5X · 128 GB unificada, un pool para ambos dies', { size: 12, weight: 700, anchor: 'middle' });
   f.leader([300, 494], slab.P(98, 168, 4), { hue: 'ink-mute' });
 
   const seg = (a, b) => `M${a[0]} ${a[1]} L${b[0]} ${b[1]}`;
@@ -113,11 +113,11 @@ module.exports = figure('plate-miles-loop', {
   const w0 = trainer.P(40, 36, 8);
   const w2 = parked.P(30, 34, 5);
   f.path(seg(w0, w2), { style: 'state' });
-  f.text((w0[0] + w2[0]) / 2 - 8, (w0[1] + w2[1]) / 2 + 10, `weight update ${sec(m.update_weights_time_s.median, 2)}`, { size: 11, anchor: 'end', hue: 'amber', knock: true });
+  f.text((w0[0] + w2[0]) / 2 - 8, (w0[1] + w2[1]) / 2 + 10, `update de pesos ${sec(m.update_weights_time_s.median, 2)}`, { size: 11, anchor: 'end', hue: 'amber', knock: true });
 
   f.beat(0);
   const line = f.isoView({ ox: 0, oy: 590, angle: 'true' });
-  f.kicker(20, 534, `one step to scale · ${sec(step)}, median of ${steps}`);
+  f.kicker(20, 534, `un paso a escala · ${sec(step)}, mediana de ${steps}`);
   const x0 = 20;
   const span = 600;
   const edges = [x0];
@@ -138,6 +138,6 @@ module.exports = figure('plate-miles-loop', {
     f.step(x + 9, y - 4, index + 1, { hue: turn.hue });
     f.text(x + 26, y, turn.line, { size: 11.5, serif: true, hue: 'ink-soft' });
   });
-  f.text(20, 676, `dashed end: median step minus the phase medians, ${sec(untimed)}. Trainer offload ${sec(m.sleep_time_s.median, 2)}.`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 700, 'Medians from the run made before the heat guard.', { size: 11, serif: true, hue: 'ink-mute' });
+  f.text(20, 676, `extremo punteado: paso mediano menos las medianas de fase, ${sec(untimed)}. Offload del entrenador ${sec(m.sleep_time_s.median, 2)}.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 700, 'Medianas de la corrida hecha antes del heat guard.', { size: 11, serif: true, hue: 'ink-mute' });
 });

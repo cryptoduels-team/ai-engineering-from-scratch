@@ -1,8 +1,8 @@
-title: the third start: the compiler and the headers do not match
+title: el tercer arranque: el compilador y los headers no coinciden
 source: manuals/sglang-101/capture/gpu/incidents/l4-toolchain-failures.txt
 lines: 9-13
 lang: text
-note: The Ninja build of the FlashInfer kernels stops on one preprocessor check in a bundled header.
+note: El build de Ninja de los kernels FlashInfer se detiene en una verificación del preprocesador en un header incluido.
 ---
 === attempt: out-l4-jitmismatch/server-default.log
 [2026-10-16 14:23:40] RuntimeError: Ninja build failed. Ninja output:

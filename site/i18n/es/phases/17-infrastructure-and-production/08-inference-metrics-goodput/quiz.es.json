@@ -1,0 +1,78 @@
+{
+  "lesson": "08-inference-metrics-goodput",
+  "title": "Inference Metrics — TTFT, TPOT, ITL, Goodput, P99",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué componentes dominan el TTFT (tiempo hasta el primer token)?",
+      "options": [
+        "E/S de disco para los pesos",
+        "Tiempo en cola, tiempo de solicitud de red y tiempo de prefill",
+        "Sobrecarga del GIL del tokenizer",
+        "Tiempo de forward solo de decode"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué métrica llama la lección la que realmente importa para el producto?",
+      "options": [
+        "Goodput: la fracción de solicitudes que cumplen al mismo tiempo todas las restricciones de SLO",
+        "Rendimiento agregado en tokens por segundo",
+        "ITL promedio",
+        "Ciclo de trabajo de la GPU"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la media es la estadística equivocada para reportar la latencia de los LLM?",
+      "options": [
+        "Las distribuciones de latencia de los LLM son asimétricas a la derecha; los usuarios suelen caer en valores atípicos del P99 que la media oculta",
+        "La media nunca se puede calcular en respuestas en streaming",
+        "La media solo funciona para el prefill, no para el decode",
+        "GenAI-Perf no admite la media"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué GenAI-Perf y LLMPerf no coinciden en el TPOT para la misma ejecución?",
+      "options": [
+        "Muestrean solicitudes distintas",
+        "GenAI-Perf solo se ejecuta en Blackwell",
+        "LLMPerf usa microsegundos y GenAI-Perf usa milisegundos",
+        "GenAI-Perf excluye el TTFT del cálculo del ITL; LLMPerf lo incluye, así que la elección de la herramienta cambia el número"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Para solicitudes con salidas largas (>500 tokens), ¿qué métrica domina la latencia de extremo a extremo?",
+      "options": [
+        "Tiempo de respuesta de la red",
+        "TPOT multiplicado por la longitud de la salida",
+        "TTFT",
+        "Tiempo de arranque en frío"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué conjunto refleja mejor el SLO razonable de cara al usuario final para un modelo de chat de 70B en 2026, según la lección?",
+      "options": [
+        "Solo P50, sin percentiles superiores",
+        "TTFT P99 800 ms, TPOT P99 25 ms, E2E P99 3 s para salidas de <300 tokens, goodput >= 99%",
+        "TTFT P99 8s, TPOT P99 200ms, goodput 50%",
+        "TTFT medio 10 ms, TPOT medio 1 ms"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

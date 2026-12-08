@@ -1,107 +1,107 @@
-# Sources
+# Fuentes
 
-> The manual ranks its sources by authority, with our own recorded runs first, and this page lists each kind and what the sections take from it.
+> El manual ordena sus fuentes por autoridad, con nuestros propios runs grabados primero, y esta página lista cada clase y qué toman de ella las secciones.
 
-The ranks match [how this manual was made](#s-ref-how-this-manual-was-made). When two sources disagree, the higher one wins and the section says so. Every source was read or recorded on 2026-11-12, one week after the release of Agent Substrate v1.0.0.
+Los rangos coinciden con [cómo se hizo este manual](#s-ref-how-this-manual-was-made). Cuando dos fuentes discrepan, gana la de mayor rango y la sección lo dice. Cada fuente fue leída o grabada el 2026-11-12, una semana después del release de Agent Substrate v1.0.0.
 
-## The ranked sources
+## Las fuentes ordenadas
 
-| Rank | Source | What the manual takes from it |
+| Rango | Fuente | Qué toma de ella el manual |
 |---|---|---|
-| 1 | our recorded runs on six clusters on four machines: five with Agent Substrate v1.0.0 and one with the Substrate distribution of kagent v1.0.0. Two of the six ran agentgateway v1.7.0 | every listing, and every number in a paragraph that starts with "We measured" |
-| 2 | the Agent Substrate source code at the release tag v1.0.0 | every default, state, flag, and mechanism, and the reference tables |
-| 3 | the Agent Substrate documentation at the same tag | install steps, the upgrade order, and documented behaviour that we did not run |
-| 4 | Agent Substrate issues and pull requests on GitHub | known failures, limits, and the history of a feature |
-| 5 | the kagent source code at its tag v1.0.0 | how a session becomes an actor, and the egress policy that kagent writes |
-| 6 | the agentgateway source code at its tag v1.7.0 | the Substrate policies of the agentgateway dataplane |
-| 7 | the Agent Executor code and documentation at one commit, built and run with no model and then with a small open model on CPU | how a task becomes an actor in [7.5](#s-agent-executor) |
+| 1 | nuestros runs grabados en seis clusters en cuatro máquinas: cinco con Agent Substrate v1.0.0 y uno con la distribución Substrate de kagent v1.0.0. Dos de los seis corrieron agentgateway v1.7.0 | cada listing, y cada número en un párrafo que empieza con "Medimos" |
+| 2 | el código fuente de Agent Substrate en el tag de release v1.0.0 | cada valor por defecto, estado, flag, y mecanismo, y las tablas de referencia |
+| 3 | la documentación de Agent Substrate en el mismo tag | pasos de instalación, el orden de upgrade, y comportamiento documentado que no ejecutamos |
+| 4 | issues y pull requests de Agent Substrate en GitHub | fallos conocidos, límites, y la historia de una característica |
+| 5 | el código fuente de kagent en su tag v1.0.0 | cómo una sesión se convierte en actor, y la política de egress que kagent escribe |
+| 6 | el código fuente de agentgateway en su tag v1.7.0 | las políticas de Substrate del dataplane de agentgateway |
+| 7 | el código y la documentación de Agent Executor en un commit, construido y ejecutado sin modelo y luego con un modelo open pequeño en CPU | cómo una tarea se convierte en actor en [7.5](#s-agent-executor) |
 
-Our runs rank above the code on purpose. The code says what the system is built to do. A run says what it did on a real cluster, with the timers, the images, and the installer of the release. Where a run contradicts the documentation, the section reports both.
+Nuestros runs están encima del código a propósito. El código dice para qué está construido el sistema. Un run dice qué hizo en un cluster real, con los timers, las imágenes, y el instalador del release. Donde un run contradice la documentación, la sección reporta ambos.
 
-## Rank 1: our recorded runs
+## Rango 1: nuestros runs grabados
 
-Twenty-four experiments, each with its scripts and raw output in [the capture folder](manuals/agent-substrate-101/capture/lab). [How this manual was made](#s-ref-how-this-manual-was-made) describes the machines and the method.
+Veinticuatro experimentos, cada uno con sus scripts y su salida cruda en [la carpeta de capture](manuals/agent-substrate-101/capture/lab). [Cómo se hizo este manual](#s-ref-how-this-manual-was-made) describe las máquinas y el método.
 
-| Experiment | What it recorded | Used in |
+| Experimento | Qué grabó | Usado en |
 |---|---|---|
-| A, the quickstart from source | each install step with its seconds, and the buildx failure | Part 2, [8.3](#s-symptom-cause-fix) |
-| B, the lifecycle | 900 s with no request, then suspend, resume, crash, and revert | Part 1, Part 3 |
-| C, resume against memory | resume and suspend times for actors that hold 0 to 1,000 MiB, from the node and from the bucket, and the disk use | Part 3, [8.1](#s-postgres-and-the-object-store) |
-| D, durability | the snapshot timers, a lost node copy, an `atelet` restart, and a node restart | Part 3, [8.2](#s-when-a-dependency-is-down) |
-| E, dependency loss | one request each second while Postgres, `ate-api-server`, and the Kubernetes API server were away | [1.2](#s-one-request-from-client-to-actor), [8.2](#s-when-a-dependency-is-down) |
-| F, egress | default deny, allowed hosts, interception, pass-through, and credential injection on both dataplanes | Part 6 |
-| G, the dataplanes | the install from release images, and the same inventory for Envoy and for agentgateway | Part 2, Part 6, [7.2](#s-agentgateway) |
-| I, capacity | a full pool, and the request parking demo | Part 4 |
-| J, death in a sandbox | a process that exits, and one that the kernel kills for memory | [3.5](#s-crashed-and-revertactor), [8.3](#s-symptom-cause-fix) |
-| K, kagent | the documented kagent install, 98 turns, parallel turns, and what a files-only snapshot keeps | [7.1](#s-kagent-on-substrate) |
-| L, the gaps | the microVM class on the first guest, node stops on a cluster with two worker nodes on the second guest (16 vCPU, 23 GB), and worker recovery after a node restart | [4.2](#s-sandbox-classes), [4.3](#s-placement), [3.5](#s-crashed-and-revertactor), [8.2](#s-when-a-dependency-is-down) |
-| M, Apple silicon | the install from release images and three actor sizes on a laptop | Part 2, Part 3 |
-| N, the demos | an idle suspender, a stateful agent, a tool sandbox, and a failure drill, on their own install on the second guest with 16 vCPU and 31 GB | Part 9 |
-| P, a node that stops | 13 cases on the cluster with two worker nodes: reverts during and after the outage, a rescue from a tag, an async-suspended actor, a running actor, and the return of the node | [3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives), [3.5](#s-crashed-and-revertactor), [4.3](#s-placement), [8.2](#s-when-a-dependency-is-down) |
-| Q, network checks | eight checks on the second guest (16 vCPU, 23 GB): dependency loss on agentgateway, a reused connection after a rule removal, a model gateway behind egress over TLS, the egress log level, a suspend as a cut-off, a changed Secret, the router ports, and the CPU limit | [4.1](#s-workerpool), Part 6, [7.2](#s-agentgateway), [8.2](#s-when-a-dependency-is-down) |
-| R, Agent Executor | the install of its head commit on Agent Substrate v1.0.0, what each of its objects becomes, lifecycle times, and where its documents and the run disagree | [7.5](#s-agent-executor) |
-| S, a real model | a small open model on CPU, kagent turns with it, and five Agent Executor follow-ups: a model call, the example agent image, a clone that succeeds, worker loss under a task, and release v0.3.1 | [7.1](#s-kagent-on-substrate), [7.5](#s-agent-executor) |
-| T, a drain and a bucket outside the cluster | five drains of one worker node, a node stop with the other node full, and a bucket outside the cluster with added delay and with an outage, on the second guest (16 vCPU, 23 GB) | [4.3](#s-placement), [8.1](#s-postgres-and-the-object-store), [8.2](#s-when-a-dependency-is-down) |
-| U, Postgres, upgrade, and scale | an install with a Postgres outside the cluster and its outage, one upgrade from v1.0.0-rc.3 to v1.0.0, and bursts of resumes on one node with up to 10,750 actor rows, on the first guest | [1.1](#s-what-substrate-does-and-what-it-leaves-to-you), [4.5](#s-sizing-a-pool), [8.1](#s-postgres-and-the-object-store), [8.4](#s-upgrade-and-stale-advice) |
-| X, a bucket and a Postgres on another machine | bucket cycles with TLS, with a rate limit, and with added delay, two bucket outages with actors that hold data, an install with Postgres on a second guest, and two outages of that database, on the second guest (16 vCPU, 23 GB) | [4.4](#s-request-parking), [8.1](#s-postgres-and-the-object-store), [8.2](#s-when-a-dependency-is-down), [8.3](#s-symptom-cause-fix) |
-| W, bounds and open commands | two settings that bound a kagent turn, and Agent Executor again: a worker loss with a command open, the skills and MCP servers of a workspace, the example with its own prompt and repository, and second runs of the clone and of the agent image | [7.1](#s-kagent-on-substrate), [7.5](#s-agent-executor) |
-| Y, second runs, a rollback, and v0.6.0 | three outages of the bundled Postgres and one each of `ate-api-server` and the Kubernetes API server, a second upgrade from v1.0.0-rc.3 to v1.0.0 and a rollback, and an install of v0.6.0 with a direct upgrade, a reinstall, and Agent Executor v0.3.1, on the first guest | [4.3](#s-placement), [7.5](#s-agent-executor), [8.2](#s-when-a-dependency-is-down), [8.4](#s-upgrade-and-stale-advice) |
-| Z, bursts on one node | a pool grown to 300 workers in steps of 50, bursts of 150, 200, and 300 resumes, the restore time inside each worker, the CPU of each component, and 1 to 4 replicas of `ate-api-server` and of the router, on the first guest | [1.1](#s-what-substrate-does-and-what-it-leaves-to-you), [4.5](#s-sizing-a-pool), [8.2](#s-when-a-dependency-is-down), [8.3](#s-symptom-cause-fix) |
-| V, validation | twelve checks on the first guest: memory that holds no data, a Python runtime, resumes at the same instant, fidelity, templates, access policies, actor JWTs, a preview feature, a process exit, and a suspend during a request | Part 3, [4.4](#s-request-parking), [4.5](#s-sizing-a-pool), Part 5, [8.5](#s-limits-at-v1-0-0) |
+| A, el quickstart desde fuente | cada paso de instalación con sus segundos, y el fallo de buildx | Parte 2, [8.3](#s-symptom-cause-fix) |
+| B, el lifecycle | 900 s sin petición, luego suspend, resume, crash, y revert | Parte 1, Parte 3 |
+| C, resume contra memoria | tiempos de resume y suspend para actores que sostienen 0 a 1,000 MiB, desde el nodo y desde el bucket, y el uso de disco | Parte 3, [8.1](#s-postgres-and-the-object-store) |
+| D, durabilidad | los timers de snapshot, una copia de nodo perdida, un reinicio de `atelet`, y un reinicio de nodo | Parte 3, [8.2](#s-when-a-dependency-is-down) |
+| E, pérdida de dependencia | una petición por segundo mientras Postgres, `ate-api-server`, y el API server de Kubernetes estaban fuera | [1.2](#s-one-request-from-client-to-actor), [8.2](#s-when-a-dependency-is-down) |
+| F, egress | default deny, hosts permitidos, interceptación, pass-through, y inyección de credenciales en ambos dataplanes | Parte 6 |
+| G, los dataplanes | la instalación desde imágenes de release, y el mismo inventario para Envoy y para agentgateway | Parte 2, Parte 6, [7.2](#s-agentgateway) |
+| I, capacidad | un pool lleno, y la demo de request parking | Parte 4 |
+| J, muerte en una sandbox | un proceso que sale, y uno que el kernel mata por memoria | [3.5](#s-crashed-and-revertactor), [8.3](#s-symptom-cause-fix) |
+| K, kagent | la instalación de kagent documentada, 98 turnos, turnos paralelos, y qué conserva un snapshot de solo archivos | [7.1](#s-kagent-on-substrate) |
+| L, los huecos | la clase microVM en el primer guest, paros de nodo en un cluster con dos nodos worker en el segundo guest (16 vCPU, 23 GB), y recuperación de workers después de un reinicio de nodo | [4.2](#s-sandbox-classes), [4.3](#s-placement), [3.5](#s-crashed-and-revertactor), [8.2](#s-when-a-dependency-is-down) |
+| M, Apple silicon | la instalación desde imágenes de release y tres tamaños de actor en una laptop | Parte 2, Parte 3 |
+| N, las demos | un suspendedor por inactividad, un agente con estado, una sandbox de herramientas, y un drill de fallos, en su propia instalación en el segundo guest con 16 vCPU y 31 GB | Parte 9 |
+| P, un nodo que se detiene | 13 casos en el cluster con dos nodos worker: reverts durante y después de la caída, un rescate desde un tag, un actor suspendido en async, un actor en ejecución, y el regreso del nodo | [3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives), [3.5](#s-crashed-and-revertactor), [4.3](#s-placement), [8.2](#s-when-a-dependency-is-down) |
+| Q, comprobaciones de red | ocho comprobaciones en el segundo guest (16 vCPU, 23 GB): pérdida de dependencia en agentgateway, una conexión reusada después de remover una regla, un model gateway detrás de egress sobre TLS, el nivel de log de egress, un suspend como corte, un Secret cambiado, los puertos del router, y el límite de CPU | [4.1](#s-workerpool), Parte 6, [7.2](#s-agentgateway), [8.2](#s-when-a-dependency-is-down) |
+| R, Agent Executor | la instalación de su head commit en Agent Substrate v1.0.0, en qué se convierte cada uno de sus objetos, tiempos de lifecycle, y dónde discrepan sus documentos y el run | [7.5](#s-agent-executor) |
+| S, un modelo real | un modelo open pequeño en CPU, turnos de kagent con él, y cinco seguimientos de Agent Executor: una llamada de modelo, la imagen del agente de ejemplo, un clon que tiene éxito, pérdida de worker bajo una tarea, y el release v0.3.1 | [7.1](#s-kagent-on-substrate), [7.5](#s-agent-executor) |
+| T, un drain y un bucket fuera del cluster | cinco drains de un nodo worker, un paro de nodo con el otro nodo lleno, y un bucket fuera del cluster con retraso agregado y con una caída, en el segundo guest (16 vCPU, 23 GB) | [4.3](#s-placement), [8.1](#s-postgres-and-the-object-store), [8.2](#s-when-a-dependency-is-down) |
+| U, Postgres, upgrade, y scale | una instalación con un Postgres fuera del cluster y su caída, un upgrade de v1.0.0-rc.3 a v1.0.0, y ráfagas de resumes en un nodo con hasta 10,750 filas de actor, en el primer guest | [1.1](#s-what-substrate-does-and-what-it-leaves-to-you), [4.5](#s-sizing-a-pool), [8.1](#s-postgres-and-the-object-store), [8.4](#s-upgrade-and-stale-advice) |
+| X, un bucket y un Postgres en otra máquina | ciclos de bucket con TLS, con un rate limit, y con retraso agregado, dos caídas de bucket con actores que sostienen datos, una instalación con Postgres en un segundo guest, y dos caídas de esa base de datos, en el segundo guest (16 vCPU, 23 GB) | [4.4](#s-request-parking), [8.1](#s-postgres-and-the-object-store), [8.2](#s-when-a-dependency-is-down), [8.3](#s-symptom-cause-fix) |
+| W, límites y comandos abiertos | dos ajustes que acotan un turno de kagent, y Agent Executor de nuevo: una pérdida de worker con un comando abierto, las skills y los servidores MCP de un workspace, el ejemplo con su propio prompt y repositorio, y second runs del clon y de la imagen del agente | [7.1](#s-kagent-on-substrate), [7.5](#s-agent-executor) |
+| Y, second runs, un rollback, y v0.6.0 | tres caídas del Postgres incluido y una cada una de `ate-api-server` y del API server de Kubernetes, un segundo upgrade de v1.0.0-rc.3 a v1.0.0 y un rollback, y una instalación de v0.6.0 con un upgrade directo, una reinstalación, y Agent Executor v0.3.1, en el primer guest | [4.3](#s-placement), [7.5](#s-agent-executor), [8.2](#s-when-a-dependency-is-down), [8.4](#s-upgrade-and-stale-advice) |
+| Z, ráfagas en un nodo | un pool crecido a 300 workers en pasos de 50, ráfagas de 150, 200, y 300 resumes, el tiempo de restore dentro de cada worker, la CPU de cada componente, y 1 a 4 réplicas de `ate-api-server` y del router, en el primer guest | [1.1](#s-what-substrate-does-and-what-it-leaves-to-you), [4.5](#s-sizing-a-pool), [8.2](#s-when-a-dependency-is-down), [8.3](#s-symptom-cause-fix) |
+| V, validation | doce comprobaciones en el primer guest: memoria que no sostiene datos, un runtime Python, resumes al mismo instante, fidelidad, templates, políticas de acceso, JWTs de actor, una característica preview, una salida de proceso, y un suspend durante una petición | Parte 3, [4.4](#s-request-parking), [4.5](#s-sizing-a-pool), Parte 5, [8.5](#s-limits-at-v1-0-0) |
 
-## Rank 2: the code
+## Rango 2: el código
 
-| Source | Used in |
+| Fuente | Usado en |
 |---|---|
-| Agent Substrate, tag `v1.0.0`, commit `b34fbee742906494b5eb4f1f36987176bf8770a4`, released 2026-11-05, [github.com/agent-substrate/substrate](https://github.com/agent-substrate/substrate) | every section |
-| The same repository at tag `v0.1.0`, for the comparison of old and new instructions | [8.4](#s-upgrade-and-stale-advice) |
-| kagent, tag `v1.0.0`, released 2026-11-09, [github.com/kagent-dev/kagent](https://github.com/kagent-dev/kagent) | [7.1](#s-kagent-on-substrate), [8.1](#s-postgres-and-the-object-store) |
+| Agent Substrate, tag `v1.0.0`, commit `b34fbee742906494b5eb4f1f36987176bf8770a4`, lanzado el 2026-11-05, [github.com/agent-substrate/substrate](https://github.com/agent-substrate/substrate) | cada sección |
+| El mismo repositorio en el tag `v0.1.0`, para la comparación de instrucciones viejas y nuevas | [8.4](#s-upgrade-and-stale-advice) |
+| kagent, tag `v1.0.0`, lanzado el 2026-11-09, [github.com/kagent-dev/kagent](https://github.com/kagent-dev/kagent) | [7.1](#s-kagent-on-substrate), [8.1](#s-postgres-and-the-object-store) |
 | agentgateway, tag `v1.7.0`, [github.com/agentgateway/agentgateway](https://github.com/agentgateway/agentgateway) | [6.6](#s-the-dataplane-choice), [7.2](#s-agentgateway) |
 
-The manual reads seven parts of the Substrate code most. They are the API definition, the lifecycle workflows of the API server, the snapshot tracker of `atelet`, and the request parking code of the router. The others are the database migration, the install manifests, and the command-line plugin. The manual source records the files that each section used, and the audit checks that record.
+El manual lee más siete partes del código de Substrate. Son la definición de API, los workflows de lifecycle del API server, el snapshot tracker de `atelet`, y el código de request parking del router. Las otras son la migración de base de datos, los manifests de instalación, y el plugin de línea de comandos. La fuente del manual registra los archivos que usó cada sección, y la auditoría comprueba ese registro.
 
-## Rank 3: documentation at the tag
+## Rango 3: documentación en el tag
 
-These pages of the Agent Substrate documentation are cited by their titles. We checked each statement that we repeat against the code, and against a run where we had one.
+Estas páginas de la documentación de Agent Substrate se citan por sus títulos. Comprobamos cada afirmación que repetimos contra el código, y contra un run donde tuvimos uno.
 
-The project site, ate.dev, serves the same pages at version 1.0. We read all 48 pages of the site on 2026-11-12 and compared the 38 that have a file at the tag with that file. We found differences in rendering only, such as link text and placeholders, and no difference in content. The first page of the site is a source of its own, because it states results with no conditions. [What Substrate does, and what it leaves to you](#s-what-substrate-does-and-what-it-leaves-to-you) sets each of those statements beside our runs.
+El sitio del proyecto, ate.dev, sirve las mismas páginas en la versión 1.0. Leímos las 48 páginas del sitio el 2026-11-12 y comparamos las 38 que tienen un archivo en el tag con ese archivo. Encontramos diferencias solo de renderizado, como texto de enlace y placeholders, y ninguna diferencia de contenido. La primera página del sitio es una fuente por sí misma, porque enuncia resultados sin condiciones. [Qué hace Substrate, y qué te deja a ti](#s-what-substrate-does-and-what-it-leaves-to-you) pone cada una de esas afirmaciones al lado de nuestros runs.
 
-| Page | Used in |
+| Página | Usado en |
 |---|---|
-| the quickstart | Part 2, [8.4](#s-upgrade-and-stale-advice) |
-| the architecture page | Part 1 |
-| the API guide | Part 3, Part 4, [8.1](#s-postgres-and-the-object-store) |
-| the resource model and the glossary | Part 3, [the glossary](#s-ref-glossary) |
-| the request parking page | [4.4](#s-request-parking) |
-| the sandbox classes page | [4.2](#s-sandbox-classes) |
-| the guides for authentication, authorization, and actor JWTs | Part 5 |
-| the guides for network egress, the trust bundle, and credential injection | Part 6 |
-| the PostgreSQL guide and the node storage guide | [8.1](#s-postgres-and-the-object-store) |
-| the upgrade runbook and the version skew policy | [8.4](#s-upgrade-and-stale-advice) |
-| the page on preview features | [8.5](#s-limits-at-v1-0-0), [the flags reference](#s-ref-flags-and-gates) |
-| the key rotation guide for actor JWTs | [8.5](#s-limits-at-v1-0-0) |
-| the installer command reference and the operator install guide | Part 2, [the flags reference](#s-ref-flags-and-gates) |
-| the `kubectl ate` reference | [2.2](#s-kubectl-ate), [the command reference](#s-ref-kubectl-ate) |
+| el quickstart | Parte 2, [8.4](#s-upgrade-and-stale-advice) |
+| la página de arquitectura | Parte 1 |
+| la guía de API | Parte 3, Parte 4, [8.1](#s-postgres-and-the-object-store) |
+| el modelo de recursos y el glosario | Parte 3, [el glosario](#s-ref-glossary) |
+| la página de request parking | [4.4](#s-request-parking) |
+| la página de sandbox classes | [4.2](#s-sandbox-classes) |
+| las guías de autenticación, autorización, y JWTs de actor | Parte 5 |
+| las guías de egress de red, el trust bundle, y inyección de credenciales | Parte 6 |
+| la guía de PostgreSQL y la guía de storage de nodo | [8.1](#s-postgres-and-the-object-store) |
+| el runbook de upgrade y la política de version skew | [8.4](#s-upgrade-and-stale-advice) |
+| la página de características preview | [8.5](#s-limits-at-v1-0-0), [la referencia de flags](#s-ref-flags-and-gates) |
+| la guía de rotación de claves para JWTs de actor | [8.5](#s-limits-at-v1-0-0) |
+| la referencia de comandos del instalador y la guía de instalación para operadores | Parte 2, [la referencia de flags](#s-ref-flags-and-gates) |
+| la referencia de `kubectl ate` | [2.2](#s-kubectl-ate), [la referencia de comandos](#s-ref-kubectl-ate) |
 
-Three statements in these pages do not match the release. The quickstart says that Substrate suspends an idle actor, and our run and the code show that it does not. The upgrade runbook gives an example version that does not exist. The help text of one installer flag says that a credential provider requires Envoy, and the provider worked with agentgateway.
+Tres afirmaciones en estas páginas no coinciden con el release. El quickstart dice que Substrate suspende a un actor inactivo, y nuestro run y el código muestran que no lo hace. El runbook de upgrade da una versión de ejemplo que no existe. El texto de ayuda de un flag del instalador dice que un credential provider requiere Envoy, y el provider funcionó con agentgateway.
 
-## Rank 4: issues
+## Rango 4: issues
 
-The issues are reports by users and maintainers. We name an issue where it explains a limit that we did not run, and we say so in the text.
+Los issues son reportes de usuarios y mantenedores. Nombramos un issue donde explica un límite que no ejecutamos, y lo decimos en el texto.
 
-| Issue | What it reports | Used in |
+| Issue | Qué reporta | Usado en |
 |---|---|---|
-| [#3101](https://github.com/agent-substrate/substrate/issues/3101) | node-local snapshots filled a node disk, and the kubelet evicted the workers | [8.1](#s-postgres-and-the-object-store) |
-| [#3775](https://github.com/agent-substrate/substrate/issues/3775), [#2972](https://github.com/agent-substrate/substrate/issues/2972) | the design for detecting a dead process inside a living sandbox | [8.5](#s-limits-at-v1-0-0) |
-| [#3441](https://github.com/agent-substrate/substrate/issues/3441) | a proposal to reserve less than the declared limit for each actor | [8.5](#s-limits-at-v1-0-0) |
-| [#3589](https://github.com/agent-substrate/substrate/issues/3589) | ingress authorization is the same for every atespace | [8.5](#s-limits-at-v1-0-0) |
-| [#3203](https://github.com/agent-substrate/substrate/issues/3203) | a proposal for other storage backends, which the maintainers declined before the release | [8.5](#s-limits-at-v1-0-0) |
-| [#3602](https://github.com/agent-substrate/substrate/issues/3602) | a durable directory has no size limit | [8.5](#s-limits-at-v1-0-0) |
-| [#3347](https://github.com/agent-substrate/substrate/issues/3347) | the reuse of a name is not safe | [8.5](#s-limits-at-v1-0-0) |
-| [#3285](https://github.com/agent-substrate/substrate/issues/3285) | a change of egress policy does not close open connections, which our run confirmed | [6.6](#s-the-dataplane-choice), [8.5](#s-limits-at-v1-0-0) |
+| [#3101](https://github.com/agent-substrate/substrate/issues/3101) | los snapshots node-local llenaron el disco de un nodo, y el kubelet expulsó a los workers | [8.1](#s-postgres-and-the-object-store) |
+| [#3775](https://github.com/agent-substrate/substrate/issues/3775), [#2972](https://github.com/agent-substrate/substrate/issues/2972) | el diseño para detectar un proceso muerto dentro de una sandbox viva | [8.5](#s-limits-at-v1-0-0) |
+| [#3441](https://github.com/agent-substrate/substrate/issues/3441) | una propuesta de reservar menos que el límite declarado para cada actor | [8.5](#s-limits-at-v1-0-0) |
+| [#3589](https://github.com/agent-substrate/substrate/issues/3589) | la autorización de ingress es la misma para cada atespace | [8.5](#s-limits-at-v1-0-0) |
+| [#3203](https://github.com/agent-substrate/substrate/issues/3203) | una propuesta para otros backends de storage, que los mantenedores rechazaron antes del release | [8.5](#s-limits-at-v1-0-0) |
+| [#3602](https://github.com/agent-substrate/substrate/issues/3602) | un directorio durable no tiene límite de tamaño | [8.5](#s-limits-at-v1-0-0) |
+| [#3347](https://github.com/agent-substrate/substrate/issues/3347) | la reutilización de un nombre no es segura | [8.5](#s-limits-at-v1-0-0) |
+| [#3285](https://github.com/agent-substrate/substrate/issues/3285) | un cambio de política de egress no cierra conexiones abiertas, lo cual nuestro run confirmó | [6.6](#s-the-dataplane-choice), [8.5](#s-limits-at-v1-0-0) |
 
-Other sections cite more issues, and each names them in its own text.
+Otras secciones citan más issues, y cada una los nombra en su propio texto.
 
-The project marks in the figures belong to their owners, and we use them only to identify the projects.
+Las marcas del proyecto en las figuras pertenecen a sus dueños, y las usamos solo para identificar los proyectos.
 
 Sources: front.md; manual.json (sources and pin); the Sources line and the citations of every file under sections/; capture/README.md.

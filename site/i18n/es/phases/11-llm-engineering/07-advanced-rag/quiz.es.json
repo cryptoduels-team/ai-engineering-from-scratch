@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Cuál es la limitación de la búsqueda semántica básica top-k en RAG?",
+      "options": [
+        "Requiere GPU",
+        "Recupera fragmentos semánticamente similares a la consulta, pero que pueden no contener la respuesta real, sobre todo en preguntas ambiguas o multi-salto",
+        "Es demasiado lenta",
+        "No puede manejar documentos grandes"
+      ],
+      "correct": 1,
+      "explanation": "La búsqueda semántica básica coincide con el significado superficial. «¿Cuáles fueron los ingresos del último trimestre?» recupera fragmentos sobre «estrategia de ingresos» (semánticamente similar) en lugar del fragmento que dice «$47.2M en el Q3 de 2025» (que usa «beneficios»).",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué es la búsqueda híbrida en el contexto de RAG?",
+      "options": [
+        "Combinar el emparejamiento de palabras clave con BM25 y la búsqueda vectorial semántica para capturar tanto los términos exactos como la relevancia basada en el significado",
+        "Usar CPU y GPU para la búsqueda",
+        "Buscar en varias bases de datos",
+        "Usar dos LLM distintos"
+      ],
+      "correct": 0,
+      "explanation": "BM25 detecta coincidencias exactas de palabras clave (por ejemplo, «$47.2M» o «Q3»). La búsqueda semántica detecta coincidencias de significado. Combinarlas con un reranker da lo mejor de ambos mundos: precisión en términos específicos más recall en variantes semánticas.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué hace un reranker cross-encoder en un pipeline de RAG avanzado?",
+      "options": [
+        "Codifica los documentos en vectores",
+        "Genera la respuesta final",
+        "Divide los documentos en fragmentos",
+        "Toma pares (consulta, documento) y puntúa su relevancia con mayor precisión que la similitud de embeddings, reordenando los resultados de la recuperación inicial"
+      ],
+      "correct": 3,
+      "explanation": "La similitud bi-encoder (usada en la recuperación inicial) es rápida pero aproximada. Un cross-encoder procesa el par consulta-documento completo junto con cross-attention, lo que produce puntuaciones de relevancia mucho más precisas para reordenar los mejores candidatos.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué es la técnica de transformación de consultas HyDE (Hypothetical Document Embedding)?",
+      "options": [
+        "Cifrar la consulta por privacidad",
+        "Usar el LLM para generar una respuesta hipotética y luego usar el embedding de esa respuesta como consulta de búsqueda en lugar de la pregunta original",
+        "Expandir las abreviaturas de la consulta",
+        "Ocultar la consulta al modelo"
+      ],
+      "correct": 1,
+      "explanation": "La consulta original «¿Cuáles fueron los ingresos del Q3?» puede no generar un embedding cercano al fragmento con la respuesta. HyDE le pide al LLM que genere una respuesta hipotética («Los ingresos del Q3 fueron aproximadamente...») y luego la usa como consulta de búsqueda, la cual genera un embedding más cercano a los fragmentos que realmente contienen la respuesta.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Por qué el chunking padre-hijo mejora RAG frente al chunking plano?",
+      "options": [
+        "Es más rápido de indexar",
+        "Los chunks hijos pequeños se usan para una recuperación precisa, pero se devuelve el chunk padre más grande para aportar contexto, lo que evita el problema del 'contexto perdido'",
+        "Reduce la cantidad de chunks",
+        "Elimina la necesidad de embeddings"
+      ],
+      "correct": 1,
+      "explanation": "Los chunks pequeños (200 tokens) generan embeddings precisos, pero carecen de contexto. Los chunks grandes (2000 tokens) tienen contexto, pero generan embeddings imprecisos. El enfoque padre-hijo usa chunks pequeños para la precisión de la búsqueda, pero devuelve el chunk padre para el contexto de la generación.",
+      "stage": "post"
+    }
+  ]
+}

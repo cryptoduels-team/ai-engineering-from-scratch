@@ -1,8 +1,8 @@
-title: the first two starts: a missing Python header, then no CUDA compiler
+title: los dos primeros arranques: un header de Python que falta, luego ningún compilador de CUDA
 source: manuals/sglang-101/capture/gpu/incidents/l4-toolchain-failures.txt
 lines: 1-8
 lang: text
-note: Read the first error line under each attempt header. The progress bar line repeats the first error.
+note: Lee la primera línea de error bajo el encabezado de cada intento. La línea de la barra de progreso repite el primer error.
 ---
 === attempt: out-l4-nopyheaders/server-default.log
 <site-packages>/triton/backends/nvidia/driver.c:9:10: fatal error: Python.h: No such file or directory

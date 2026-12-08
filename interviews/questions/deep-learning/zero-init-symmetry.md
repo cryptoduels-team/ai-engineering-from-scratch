@@ -16,43 +16,43 @@ related: [deep-learning/kaiming-factor-of-two, deep-learning/half-the-relus-are-
 updated: 2026-11-03
 ---
 
-A network with a hidden layer of 512 units is initialized with every weight and every bias at zero. Training runs for thousands of epochs and the loss barely moves. Learning rate and data both check out. What is wrong, and why does a small random perturbation of each weight fix it?
+Una red con una capa oculta de 512 unidades se inicializa con cada peso y cada sesgo en cero. El entrenamiento corre durante miles de epochs y la loss apenas se mueve. La learning rate y los datos están bien. ¿Qué está mal, y por qué una pequeña perturbación aleatoria de cada peso lo arregla?
 
-## Short answer
+## Respuesta corta
 
-Every neuron in the layer starts identical, so each computes the same output, receives the same gradient and takes the same update. They stay identical for the whole run: the layer holds the parameters of 512 neurons and the function of one. Random initialization gives each neuron its own starting point, so the gradients differ and the neurons learn different features. The scale of that randomness then decides whether the signal survives the depth.
+Cada neurona de la capa arranca idéntica, así que cada una computa la misma salida, recibe el mismo gradiente y toma el mismo update. Se quedan idénticas durante todo el run: la capa sostiene los parámetros de 512 neuronas y la función de una. La inicialización aleatoria le da a cada neurona su propio punto de partida, así que los gradientes difieren y las neuronas aprenden features distintas. La escala de esa aleatoriedad decide entonces si la señal sobrevive la profundidad.
 
-## Full answer
+## Respuesta completa
 
-### The symmetry
+### La simetría
 
-All neurons in a layer have the same structure: a weighted sum of the same inputs, a bias, an activation. Whatever makes them different must come from the weights. If the weights are equal, the outputs are equal. Backpropagation then hands each neuron the same gradient, because each contributed the same amount to the loss. The update is the same, and the weights are equal again. Nothing in gradient descent can split them. The lesson's demo builds four zero-initialized neurons, feeds one input, prints four identical outputs, and counts one effective parameter instead of the eight that were allocated.
+Todas las neuronas de una capa tienen la misma estructura: una suma ponderada de los mismos inputs, un sesgo, una activación. Lo que las haga distintas debe venir de los pesos. Si los pesos son iguales, las salidas son iguales. Backpropagation luego entrega a cada neurona el mismo gradiente, porque cada una contribuyó la misma cantidad a la loss. El update es el mismo, y los pesos vuelven a ser iguales. Nada en el gradient descent puede separarlos. La demo de la lección construye cuatro neuronas inicializadas en cero, alimenta un input, imprime cuatro salidas idénticas, y cuenta un parámetro efectivo en vez de los ocho que se asignaron.
 
-### Why zero is only the extreme case
+### Por qué cero es solo el caso extremo
 
-Any constant initialization has the same flaw. Setting every weight to 0.5 produces 512 copies of one neuron just as zero does. Random values are the brute force way to break the tie, and they are also why two runs with different seeds learn different features.
+Cualquier inicialización constante tiene la misma falla. Fijar cada peso en 0.5 produce 512 copias de una neurona igual que cero lo hace. Los valores aleatorios son la manera brusca de romper el empate, y son también por lo que dos runs con semillas distintas aprenden features distintas.
 
-### Biases can stay at zero
+### Los sesgos pueden quedarse en cero
 
-The lesson's layers draw random weights and set the biases to 0.0. That is fine: the weights already differ across neurons, so the biases do not need to.
+Las capas de la lección dibujan pesos aleatorios y fijan los sesgos en 0.0. Eso está bien: los pesos ya difieren entre neuronas, así que los sesgos no necesitan hacerlo.
 
-### After the symmetry is gone
+### Después de que se va la simetría
 
-Random is not enough on its own. The variance of the draw must match the activation: Xavier for sigmoid and tanh, Kaiming for ReLU and GELU. Too small a scale and the signal vanishes through the layers; too large and it explodes. A quick check is to push random inputs through the untrained network and log the activation magnitude at each layer.
+Lo aleatorio no basta por sí solo. La varianza del draw debe coincidir con la activación: Xavier para sigmoid y tanh, Kaiming para ReLU y GELU. Una escala demasiado pequeña y la señal se desvanece a través de las capas; demasiado grande y explota. Una comprobación rápida es empujar inputs aleatorios por la red sin entrenar y registrar la magnitud de activación en cada capa.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Is it fine to set the biases to zero? Expected: yes, when the weights are random; the lesson's layers do so.
-- **Level 2:** Would a nonzero constant for every weight fix it? Expected: no; the neurons are still identical and move in lockstep.
-- **Level 3:** After the fix, the loss moves but a deeper version trains badly. What do you check next? Expected: the scale of the random draw against the activation; Xavier for sigmoid and tanh, Kaiming for ReLU, verified by activation magnitudes per layer.
-- **Level 3:** How does the lesson show the symmetry in a few lines? Expected: four zero-initialized neurons on one input give four identical outputs, and it counts one effective parameter instead of eight.
+- **Nivel 2:** ¿Está bien fijar los sesgos en cero? Expected: sí, cuando los pesos son aleatorios; las capas de la lección lo hacen.
+- **Nivel 2:** ¿Arreglaría una constante no cero para cada peso? Expected: no; las neuronas siguen idénticas y se mueven al mismo paso.
+- **Nivel 3:** Después de la corrección, la loss se mueve pero una versión más profunda entrena mal. ¿Qué revisas ahora? Expected: la escala del draw aleatorio contra la activación; Xavier para sigmoid y tanh, Kaiming para ReLU, verificada por magnitudes de activación por capa.
+- **Nivel 3:** ¿Cómo muestra la lección la simetría en unas cuantas líneas? Expected: cuatro neuronas inicializadas en cero con un input dan cuatro salidas idénticas, y cuenta un parámetro efectivo en vez de ocho.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The learning rate is too low." Each neuron moves, but all move together; no learning rate separates identical gradients.
-- "Add more neurons." They are all the same neuron; width adds nothing without symmetry breaking.
-- "Zero init is fine for the first layer because the inputs differ." The neurons in one layer share the same inputs; what differs across neurons has to be the weights.
+- "La learning rate es demasiado baja." Cada neurona se mueve, pero todas se mueven juntas; ninguna learning rate separa gradientes idénticos.
+- "Agrega más neuronas." Todas son la misma neurona; el ancho no agrega nada sin romper la simetría.
+- "La inicialización en cero está bien para la primera capa porque los inputs difieren." Las neuronas de una capa comparten los mismos inputs; lo que difiere entre neuronas tienen que ser los pesos.
 
-## Taught in
+## Enseñado en
 
-The [weight initialization lesson](../../../phases/03-deep-learning-core/08-weight-initialization/) opens with the symmetry problem and demonstrates it with a tiny layer.
+La [lección de inicialización de pesos](../../../phases/03-deep-learning-core/08-weight-initialization/) abre con el problema de la simetría y lo demuestra con una capa diminuta.

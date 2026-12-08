@@ -16,46 +16,46 @@ related: [math-classical-ml/grad-accumulate-plus-equals]
 updated: 2026-11-03
 ---
 
-Automatic differentiation can push derivatives forward from the inputs or pull them backward from the output. Training frameworks pick the backward direction. Why, and in which situation would the forward direction be the better choice?
+La diferenciación automática puede empujar derivadas hacia adelante desde los inputs o jalarlas hacia atrás desde la salida. Los frameworks de entrenamiento eligen la dirección hacia atrás. ¿Por qué, y en qué situación sería la dirección hacia adelante la mejor elección?
 
-## Short answer
+## Respuesta corta
 
-A network has millions of parameters and one scalar loss. Reverse mode seeds the output with a gradient of 1 and gets the gradient of every parameter in one backward sweep. Forward mode needs one sweep for each input variable, so it wins only when the inputs are few and the outputs are many.
+Una red tiene millones de parámetros y una loss escalar. El modo reverse siembra la salida con un gradiente de 1 y obtiene el gradiente de cada parámetro en una sola pasada hacia atrás. El modo forward necesita una pasada por cada variable de input, así que gana solo cuando los inputs son pocos y los outputs son muchos.
 
-## Full answer
+## Respuesta completa
 
-### The two modes
+### Los dos modos
 
-Both modes apply the chain rule at every node of the computation graph. They differ in where the seed goes.
+Ambos modos aplican la regla de la cadena en cada nodo del grafo de cómputo. Difieren en dónde va la siembra.
 
-| Mode | Seed | Direction | Best when |
+| Modo | Siembra | Dirección | Mejor cuando |
 |---|---|---|---|
-| Forward | the derivative of one input with respect to itself, set to 1 | input to output | few inputs, many outputs |
-| Reverse | the derivative of the output with respect to itself, set to 1 | output to input | many inputs, few outputs |
+| Forward | la derivada de un input con respecto a sí mismo, fijada en 1 | de input a output | pocos inputs, muchos outputs |
+| Reverse | la derivada de la salida con respecto a sí misma, fijada en 1 | de output a input | muchos inputs, pocos outputs |
 
-Forward mode carries one derivative through the graph. To get the gradient of a loss with respect to a million weights, you would run it a million times. Reverse mode carries the gradient of the single loss back to every node, and each node multiplies by its local derivative and passes the result to its children.
+El modo forward lleva una derivada a través del grafo. Para obtener el gradiente de una loss con respecto a un millón de pesos, lo correrías un millón de veces. El modo reverse lleva el gradiente de la loss única de vuelta a cada nodo, y cada nodo multiplica por su derivada local y pasa el resultado a sus hijos.
 
-### What reverse mode costs
+### Lo que cuesta el modo reverse
 
-The backward sweep visits each node once, so the time is proportional to one forward pass. The engine must order the nodes first. A topological sort guarantees that a node has received the gradient from every consumer before it passes gradient on. When a value feeds several operations, the contributions add.
+La pasada hacia atrás visita cada nodo una sola vez, así que el tiempo es proporcional a un forward pass. El motor debe ordenar los nodos primero. Una ordenación topológica garantiza que un nodo haya recibido el gradiente de cada consumidor antes de pasar gradiente adelante. Cuando un valor alimenta varias operaciones, las contribuciones se suman.
 
-### When forward mode is the right choice
+### Cuándo el modo forward es la elección correcta
 
-Forward mode fits a function with one or two inputs and a large output, because one sweep gives the derivative of the whole output along one input direction. Dual numbers implement it with almost no code: a pair of value and derivative, with the rule that the square of the derivative part is zero, so the product rule falls out of the arithmetic.
+El modo forward le calza a una función con uno o dos inputs y una salida grande, porque una sola pasada da la derivada de toda la salida a lo largo de una dirección de input. Los números duales lo implementan con casi ningún código: un par de valor y derivada, con la regla de que el cuadrado de la parte de derivada es cero, así que la regla del producto sale de la aritmética.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why does the backward sweep need a topological order? Expected: a node must receive the full gradient from every consumer before it passes gradient to its children.
-- **Level 3:** How many forward-mode sweeps does a model with one million weights need for one gradient? Expected: one million, one per input variable, which is why nobody trains that way.
-- **Level 3:** What is a dual number and how does it carry a derivative? Expected: a pair of a value and a derivative, where the derivative part squares to zero, so each arithmetic rule carries the derivative along.
-- **Level 4:** Name a case in an ML system where you would pick forward mode. Expected: a function with one or two inputs and a large vector output, where one sweep gives the derivative of the whole output along one input direction.
+- **Nivel 2:** ¿Por qué la pasada hacia atrás necesita un orden topológico? Esperado: un nodo debe recibir el gradiente completo de cada consumidor antes de pasar gradiente a sus hijos.
+- **Nivel 3:** ¿Cuántas pasadas de modo forward necesita un modelo con un millón de pesos para un gradiente? Esperado: un millón, una por variable de input, y por eso nadie entrena así.
+- **Nivel 3:** ¿Qué es un número dual y cómo lleva una derivada? Esperado: un par de un valor y una derivada, donde la parte de derivada se eleva al cuadrado a cero, así que cada regla aritmética lleva la derivada consigo.
+- **Nivel 4:** Nombra un caso en un sistema ML donde elegirías el modo forward. Esperado: una función con uno o dos inputs y una salida vectorial grande, donde una sola pasada da la derivada de toda la salida a lo largo de una dirección de input.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Reverse mode is more accurate than forward mode." Both are exact up to floating point rounding. The difference is the cost, not the result.
-- "Forward mode cannot handle a composition of functions." Both modes apply the chain rule through every link. Forward mode pushes the derivative from the input side.
-- "Backpropagation is a different algorithm from reverse-mode autodiff." Backpropagation is reverse-mode autodiff applied to the network graph, with the loss as the single output.
+- "El modo reverse es más exacto que el modo forward." Ambos son exactos salvo el redondeo de punto flotante. La diferencia es el costo, no el resultado.
+- "El modo forward no puede manejar una composición de funciones." Ambos modos aplican la regla de la cadena a través de cada enlace. El modo forward empuja la derivada desde el lado del input.
+- "Backpropagation es un algoritmo distinto del autodiff modo reverse." Backpropagation es autodiff modo reverse aplicado al grafo de la red, con la loss como la salida única.
 
-## Taught in
+## Enseñado en
 
-The [chain rule and autodiff lesson](../../../phases/01-math-foundations/05-chain-rule-and-autodiff/) compares the two modes and builds a reverse-mode engine.
+La [lección de regla de la cadena y autodiff](../../../phases/01-math-foundations/05-chain-rule-and-autodiff/) compara los dos modos y construye un motor modo reverse.

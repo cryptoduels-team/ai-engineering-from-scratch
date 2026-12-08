@@ -16,50 +16,50 @@ related: [production-mlops/canary-gates-above-noise]
 updated: 2026-11-03
 ---
 
-Your service handles 1,000 requests per minute. The canary opens at one percent, and the gate runs every five minutes. About how many data points does one gate check see, and which gates can you trust at this step?
+Tu servicio maneja 1,000 requests por minuto. El canary abre al uno por ciento, y la puerta corre cada cinco minutos. ¿A cuántos puntos de datos ve una revisión de puerta aproximadamente, y a qué puertas puedes confiar en este paso?
 
-## Short answer
+## Respuesta corta
 
-One percent of the 1,000 per minute is 10 requests per minute to the canary, so a five-minute window holds about 50 points and a fifteen-minute window about 150. That is enough to read latency and error rates, and far too few to read user feedback. Gate the first step on latency, cost, errors and output length, and apply the feedback gate at a later step.
+El uno por ciento de los 1,000 por minuto son 10 requests por minuto al canary, así que una ventana de cinco minutos sostiene unos 50 puntos y una de quince, unos 150. Eso basta para leer tasas de latencia y de error, y demasiado poco para leer feedback de usuarios. Haz puerta en el primer paso sobre latencia, costo, errores y longitud de salida, y aplica la puerta de feedback en un paso posterior.
 
-## Full answer
+## Respuesta completa
 
-### The arithmetic
+### La aritmética
 
-The lesson's cadence is a gate check every 5 to 15 minutes, depending on volume. At 1 percent of a 1,000 per minute load, the canary receives 10 requests per minute, which gives 50 to 150 data points per window.
+La cadencia de la lección es una revisión de puerta cada 5 a 15 minutos, dependiendo del volumen. Al 1 por ciento de una carga de 1,000 por minuto, el canary recibe 10 requests por minuto, lo que da 50 a 150 puntos de datos por ventana.
 
-### What each gate needs from those points
+### Qué necesita cada puerta de esos puntos
 
-| Gate | At about 50 points |
+| Puerta | Con unos 50 puntos |
 |---|---|
-| Latency P50 and P95 | readable, with a wide band |
-| Latency P99 | one or two samples decide it, so hold more than one window |
-| Cost per request | every request reports its tokens, so a large shift shows |
-| Error and refusal rate | a baseline of a few percent gives a handful of events, so it is noisy |
-| Output length distribution | rough, but a large shift shows |
-| User feedback | only some users rate an answer, so a window holds a few ratings at most |
+| Latencia P50 y P95 | legible, con una banda ancha |
+| Latencia P99 | una o dos muestras la deciden, así que mantén más de una ventana |
+| Costo por request | cada request reporta sus tokens, así que un gran desplazamiento se ve |
+| Tasa de error y de rechazo | un baseline de unos pocos por ciento da un puñado de eventos, así que es ruidosa |
+| Distribución de longitud de salida | gruesa, pero un gran desplazamiento se ve |
+| Feedback de usuarios | solo algunos usuarios califican una respuesta, así que una ventana sostiene unas pocas calificaciones como máximo |
 
-### The next step changes the picture
+### El siguiente paso cambia el panorama
 
-At 10 percent the canary sees about ten times more points per window. The feedback gate becomes usable there. This is why the progression pauses at each step: the pause is not a formality, it is the time the gate needs to collect its samples.
+Al 10 por ciento el canary ve unas diez veces más puntos por ventana. La puerta de feedback se vuelve usable ahí. Por eso la progresión pausa en cada paso: la pausa no es una formalidad, es el tiempo que la puerta necesita para recolectar sus samples.
 
-### Write the dwell rule down
+### Escribe la regla de permanencia
 
-For each step, state the number of windows that must pass with every gate green before the share rises. A gate that needs two windows to confirm a breach doubles the exposure of a real regression, so write that trade-off next to the rule.
+Para cada paso, enuncia el número de ventanas que deben pasar con todas las puertas en verde antes de que suba la porción. Una puerta que necesita dos ventanas para confirmar una brecha duplica la exposición de una regresión real, así que escribe ese trade-off al lado de la regla.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** At which step does the user feedback gate become usable? Expected: at 10 percent, where the canary sees about ten times more points per window.
-- **Level 2:** Why does a longer window not fix the first step? Expected: a longer window adds points slowly, and a regression runs for the whole window before the gate can fire.
-- **Level 3:** Traffic falls to a tenth at night. How does the plan change? Expected: the same share gives about one request per minute, so lengthen the dwell, start at a higher share, or run the ramp during the day.
-- **Level 3:** A breach must hold for two windows before the gate fires. What does that cost? Expected: a real regression keeps running through both windows until the halt, so the rule trades fewer false alarms for a longer exposure.
+- **Nivel 2:** ¿En qué paso se vuelve usable la puerta de feedback de usuarios? Esperado: al 10 por ciento, donde el canary ve unas diez veces más puntos por ventana.
+- **Nivel 2:** ¿Por qué una ventana más larga no arregla el primer paso? Esperado: una ventana más larga añade puntos lento, y una regresión corre toda la ventana antes de que la puerta pueda disparar.
+- **Nivel 3:** El tráfico cae a una décima parte de noche. ¿Cómo cambia el plan? Esperado: la misma porción da cerca de un request por minuto, así que alarga la permanencia, empieza en una porción más alta, o corre la rampa durante el día.
+- **Nivel 3:** Una brecha debe sostenerse dos ventanas antes de que la puerta dispare. ¿Qué cuesta eso? Esperado: una regresión real sigue corriendo a través de las dos ventanas hasta la parada, así que la regla troca menos falsas alarmas por una exposición más larga.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "One percent is safe, so the gates work at one percent." The share is safe for users, and most gates are blind at that sample size.
-- "Check every minute for faster detection." A one-minute window at this step holds about ten points, which cannot give a percentile.
-- "Start at 25 percent for better statistics." A quarter of the users see the new model before any gate has fired once.
+- "Uno por ciento es seguro, así que las puertas funcionan al uno por ciento." La porción es segura para los usuarios, y la mayoría de las puertas son ciegas a ese tamaño de muestra.
+- "Revisa cada minuto para detección más rápida." Una ventana de un minuto en este paso sostiene unos diez puntos, que no pueden dar un percentil.
+- "Empieza al 25 por ciento para mejores estadísticas." Un cuarto de los usuarios ve el modelo nuevo antes de que ninguna puerta haya disparado una vez.
 
-## Taught in
+## Enseñado en
 
-The [progressive delivery lesson](../../../phases/17-infrastructure-and-production/20-shadow-canary-progressive/) gives the metrics cadence and the sample counts per window.
+La [lección de progressive delivery](../../../phases/17-infrastructure-and-production/20-shadow-canary-progressive/) da la cadencia de métricas y los conteos de muestras por ventana.

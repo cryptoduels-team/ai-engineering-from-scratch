@@ -16,51 +16,51 @@ related: [behavioral/outcome-before-output, behavioral/smallest-slice-that-decid
 updated: 2026-11-03
 ---
 
-You join a team with a quarter-long roadmap for an assistant that recommends a next action to on-call engineers. The roadmap lists features in priority order. Tell me how you decide what to work on in week one, and why it may not be the first roadmap item.
+Te unes a un equipo con un roadmap de un trimestre para un asistente que recomienda el siguiente paso a engineers on-call. El roadmap lista features en orden de prioridad. Cuéntame cómo decides qué trabajar en la semana uno, y por qué puede no ser el primer ítem del roadmap.
 
-## Short answer
+## Respuesta corta
 
-A roadmap hides uncertainty inside features. I rewrite the features as falsifiable assumptions about value, usability, feasibility, viability and safety, then score each one on impact, uncertainty and irreversibility. Week one goes to the cheapest decisive test of the highest open risk, which is often not the top roadmap item.
+Un roadmap esconde la incertidumbre dentro de las features. Reescribo las features como suposiciones falsables sobre valor, usabilidad, factibilidad, viabilidad y seguridad, luego puntúo cada una en impacto, incertidumbre e irreversibilidad. La semana uno va al test decisivo más barato del riesgo abierto más alto, que usualmente no es el primer ítem del roadmap.
 
-## Full answer
+## Respuesta completa
 
-### Features are bets
+### Las features son apuestas
 
-The assistant only pays off if several conditions hold: alert context contains enough information to name a service, engineers trust a recommendation they did not derive, the response time matters operationally, the data is reachable without unsafe authority, and the workflow happens often enough to justify maintenance. None of these is an implementation task. They are conditions for the build to be worth doing.
+El asistente solo rinde si se cumplen varias condiciones: el contexto de la alerta contiene suficiente información para nombrar un servicio, los engineers confían en una recomendación que ellos no derivaron, el tiempo de respuesta importa operacionalmente, los datos son alcanzables sin autoridad insegura, y el workflow ocurre con suficiente frecuencia para justificar el mantenimiento. Ninguna de estas es una tarea de implementación. Son condiciones para que el build valga la pena.
 
-### Five classes
+### Cinco clases
 
-| Class | Question |
+| Clase | Pregunta |
 |---|---|
-| Value | Will the outcome matter enough? |
-| Usability | Can the user understand and act on it? |
-| Feasibility | Can the system produce it with the available data and limits? |
-| Viability | Can the organization sustain the cost, the ownership and the operation? |
-| Safety | Can it fail without an unacceptable consequence? |
+| Valor | ¿El resultado importará lo suficiente? |
+| Usabilidad | ¿El usuario puede entenderlo y actuar sobre él? |
+| Factibilidad | ¿El sistema puede producirlo con los datos y límites disponibles? |
+| Viabilidad | ¿La organización puede sostener el costo, el ownership y la operación? |
+| Seguridad | ¿Puede fallar sin una consecuencia inaceptable? |
 
-An assumption has to be written so that it can be false. "The feature is useful" cannot be tested. "Eight of ten on-call engineers name the correct service faster with the read-only result" can.
+Una suposición debe escribirse de forma que pueda ser falsa. "La feature es útil" no se puede testear. "Ocho de cada diez engineers on-call nombran el servicio correcto más rápido con el resultado de solo lectura" sí.
 
-### Risk is three numbers, not one
+### El riesgo son tres números, no uno
 
-The lesson scores impact, uncertainty and irreversibility separately, each from one to five, multiplies impact by uncertainty and adds irreversibility. The formula is not sacred. Its job is to force the team to say why one unknown must be resolved before another. Irreversible, high-consequence choices need earlier evidence: a read-only replay can precede a production integration, and a human-approved recommendation can precede automatic action.
+La lección puntúa impacto, incertidumbre e irreversibilidad por separado, cada uno de uno a cinco, multiplica impacto por incertidumbre y suma irreversibilidad. La fórmula no es sagrada. Su trabajo es forzar al equipo a decir por qué un desconocido debe resolverse antes que otro. Las elecciones irreversibles y de alta consecuencia necesitan evidencia antes: un replay de solo lectura puede preceder a una integración en producción, y una recomendación aprobada por humanos puede preceder a la acción automática.
 
-### An experiment, not a confirmation ritual
+### Un experimento, no un ritual de confirmación
 
-A useful test has a claim that could be false, a realistic sample, an observable result, a threshold decided before the result, and a next decision for pass, fail and ambiguous evidence. A demo that only shows the team can build the idea is not a test.
+Un test útil tiene una afirmación que podría ser falsa, una muestra realista, un resultado observable, un umbral decidido antes del resultado, y una siguiente decisión para evidencia de pass, fail y ambiguous. Una demo que solo muestra que el equipo puede construir la idea no es un test.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** The highest-risk assumption is tested and holds. What changes? Expected: it moves from open to tested with its evidence attached, and the next experiment targets the next highest open risk.
-- **Level 2:** Which assumption class do feature lists most often omit? Expected: safety, the question of whether the feature can fail without unacceptable consequence.
-- **Level 3:** The roadmap owner says the ranking already reflects risk. How do you check? Expected: compare the risk ranking with the roadmap order and explain each mismatch; where they differ, one of them is wrong about the evidence.
-- **Level 3:** Write a threshold that would stop the build. Expected: for example, fewer than a stated share of engineers in the replay trust the read-only recommendation enough to act on it.
+- **Nivel 2:** La suposición de mayor riesgo se testea y se sostiene. ¿Qué cambia? Expected: pasa de abierta a testeada con su evidencia adjunta, y el siguiente experimento apunta al siguiente riesgo abierto más alto.
+- **Nivel 2:** ¿Qué clase de suposición omiten más seguido las listas de features? Expected: la seguridad, la pregunta de si la feature puede fallar sin una consecuencia inaceptable.
+- **Nivel 3:** El dueño del roadmap dice que el ranking ya refleja el riesgo. ¿Cómo lo compruebas? Expected: compara el ranking de riesgo con el orden del roadmap y explica cada discrepancia; donde difieran, uno de los dos está equivocado sobre la evidencia.
+- **Nivel 3:** Escribe un umbral que detendría el build. Expected: por ejemplo, menos de una proporción enunciada de engineers en el replay confían lo suficiente en la recomendación de solo lectura como para actuar sobre ella.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Build the first roadmap item; the order was agreed." Agreement on order is not evidence that the riskiest assumption holds.
-- "Ship something small and see what happens." A small build without a claim, a threshold and a next decision learns nothing.
-- "Risk is just how likely it is to fail." Impact and irreversibility change the order even when the probability is the same.
+- "Construye el primer ítem del roadmap; el orden se acordó." El acuerdo sobre el orden no es evidencia de que la suposición más riesgosa se sostenga.
+- "Lanza algo pequeño y mira qué pasa." Un build pequeño sin afirmación, umbral y siguiente decisión no aprende nada.
+- "El riesgo es solo qué tan probable es que falle." El impacto y la irreversibilidad cambian el orden incluso cuando la probabilidad es la misma.
 
-## Taught in
+## Enseñado en
 
-The [assumption map lesson](../../../phases/14-agent-engineering/49-map-assumptions-and-risk/) gives the five classes, the three risk dimensions and the shape of a decisive experiment.
+La [lección del mapa de suposiciones](../../../phases/14-agent-engineering/49-map-assumptions-and-risk/) da las cinco clases, las tres dimensiones de riesgo y la forma de un experimento decisivo.

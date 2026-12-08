@@ -57,7 +57,7 @@ test('the agent copy of the skills folder matches the canonical one', () => {
 test('every skill has frontmatter with its own name, a version and a description', () => {
   for (const name of Object.keys(loadSkills())) {
     const text = fs.readFileSync(path.join(skillsDir, name, 'SKILL.md'), 'utf8');
-    const head = /^---\n([\s\S]*?)\n---/.exec(text)[1];
+    const head = /^---\n([\s\S]*?)\n---/.exec(text.replace(/\r\n/g, '\n'))[1];
     assert.match(head, new RegExp(`^name: ${name}$`, 'm'), name);
     assert.match(head, /^description:/m, name);
   }

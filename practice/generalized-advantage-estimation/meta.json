@@ -1,15 +1,25 @@
 {
   "id": "generalized-advantage-estimation",
-  "title": "Generalized advantage estimation",
+  "title": "Estimación de ventaja generalizada",
   "kind": "implement",
-  "summary": "TD errors and GAE advantages with gamma, lambda, done flags and a bootstrap value, plus the critic targets.",
+  "summary": "Errores TD y ventajas GAE con gamma, lambda, flags done y un valor de bootstrap, más los objetivos del critic.",
   "difficulty": "medium",
-  "tags": ["reinforcement-learning", "advantages", "actor-critic", "ppo"],
+  "tags": [
+    "reinforcement-learning",
+    "advantages",
+    "actor-critic",
+    "ppo"
+  ],
   "lesson": "phases/09-reinforcement-learning/07-actor-critic-a2c-a3c",
   "cheatsheet": "reinforcement-learning",
   "minutes": 25,
-  "entry": ["td_errors", "gae"],
-  "collections": ["rl-basics"],
+  "entry": [
+    "td_errors",
+    "gae"
+  ],
+  "collections": [
+    "rl-basics"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "bootstrap_through_done": "Uses values[t + 1] as the next value also at a done step, so the next episode leaks into the TD error.",

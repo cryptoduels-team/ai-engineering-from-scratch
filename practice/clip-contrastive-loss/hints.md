@@ -1,15 +1,15 @@
 ## Hint 1
 
-`np.linalg.norm(x, axis=-1, keepdims=True)` gives the length of each row with shape `(N, 1)`. Divide by it to get unit rows.
+`np.linalg.norm(x, axis=-1, keepdims=True)` da la longitud de cada fila con forma `(N, 1)`. Divide por eso para obtener filas unitarias.
 
 ## Hint 2
 
-The text loss is the image loss applied to the transpose of the logits. Each column of $S$ becomes a row of $S^\top$.
+La pérdida de texto es la pérdida de imagen aplicada a la transpuesta de los logits. Cada columna de $S$ se convierte en una fila de $S^\top$.
 
 ## Hint 3
 
-Write a log-softmax over the last axis that subtracts the row maximum first. The diagonal of the log-softmax gives the log probability of each correct match.
+Escribe un log-softmax sobre el último eje que reste primero el máximo de la fila. La diagonal del log-softmax da la log-probabilidad de cada match correcto.
 
 ## Hint 4
 
-The gradient of the image term is $(R - I_N) / N$. The gradient of the text term is $(C - I_N) / N$, where $C$ is the transpose of the row softmax of $S^\top$. The loss is the mean of the two terms, so add them and divide by 2.
+El gradiente del término de imagen es $(R - I_N) / N$. El gradiente del término de texto es $(C - I_N) / N$, donde $C$ es la transpuesta del softmax por fila de $S^\top$. La pérdida es la media de los dos términos, así que sumarlos y dividir entre 2.

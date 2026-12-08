@@ -1,8 +1,8 @@
-title: GSM8K accuracy on 500 questions for the four SGLang configs
+title: precisión de GSM8K en 500 preguntas para las cuatro configs de SGLang
 source: manuals/sglang-101/capture/gpu/out-l4/gsm8k-fp8-accuracy.txt
 lines: 6-13
 lang: text
-note: Read the sentence about scales first, then the width of each interval.
+note: Lee primero la frase sobre los scales, luego la amplitud de cada intervalo.
 ---
 Neither checkpoint carries KV scales, so the FP8 KV runs used a scale of 1.0.
 vLLM FP8 KV runs used --attention-backend TRITON_ATTN, because the FlashInfer FP8 prefill kernel does not build on this host.

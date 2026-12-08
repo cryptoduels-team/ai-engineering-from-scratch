@@ -1,48 +1,48 @@
-Speculative decoding makes a large model generate text faster with no change to its output. A small draft model proposes a few tokens. The large target model checks all of them in one forward pass. A rejection rule keeps the output distribution exactly equal to the distribution of the target model.
+La decodificación especulativa hace que un modelo grande genere texto más rápido sin cambiar su salida. Un modelo borrador pequeño propone unos tokens. El modelo objetivo grande los comprueba todos en una pasada hacia adelante. Una regla de rechazo mantiene la distribución de salida exactamente igual a la del modelo objetivo.
 
-## Task
+## Tarea
 
-Write four functions. In this problem, $p$ is a distribution of the **target** model and $q$ is a distribution of the **draft** model, over a vocabulary of $V$ tokens.
+Escribe cuatro funciones. En este problema, $p$ es una distribución del modelo **objetivo** y $q$ una del modelo **borrador**, sobre un vocabulario de $V$ tokens.
 
-1. `acceptance_rate(target, draft)` returns $\alpha = \sum_x \min(p(x), q(x))$. This is the probability that the rule accepts one draft token.
-2. `residual_distribution(target, draft)` returns $\mathrm{norm}(\max(0, p - q))$: the elementwise maximum of 0 and $p - q$, divided by its sum. When that sum is 0, return a copy of `target` as a float array.
-3. `speculative_step(target_probs, draft_probs, draft_tokens, rng)` runs the verify step for $\gamma$ draft tokens and returns the output tokens.
-4. `expected_tokens(alpha, gamma)` returns the expected number of tokens of one step, $(1 - \alpha^{\gamma + 1}) / (1 - \alpha)$. For $\alpha = 1$ it returns $\gamma + 1$.
+1. `acceptance_rate(target, draft)` devuelve $\alpha = \sum_x \min(p(x), q(x))$. Es la probabilidad de que la regla acepte un token borrador.
+2. `residual_distribution(target, draft)` devuelve $\mathrm{norm}(\max(0, p - q))`: el máximo elemento a elemento de 0 y $p - q$, dividido por su suma. Cuando esa suma es 0, devuelve una copia de `target` como array float.
+3. `speculative_step(target_probs, draft_probs, draft_tokens, rng)` ejecuta el paso de verificación para $\gamma$ tokens borrador y devuelve los tokens de salida.
+4. `expected_tokens(alpha, gamma)` devuelve el número esperado de tokens de un paso, $(1 - \alpha^{\gamma + 1}) / (1 - \alpha)$. Para $\alpha = 1$ devuelve $\gamma + 1$.
 
-`speculative_step` does these steps. The order of the random draws is part of the task.
+`speculative_step` hace estos pasos. El orden de las tiradas aleatorias forma parte de la tarea.
 
-1. For each draft token $x_i$, with $i$ from 0 to $\gamma - 1$, let $p_i$ be row $i$ of `target_probs` and $q_i$ be row $i$ of `draft_probs`.
-2. Draw $u$ = `rng.random()`. When $u < \min(1, p_i(x_i) / q_i(x_i))$, accept $x_i$, add it to the output, and go to the next draft token.
-3. Otherwise, draw one token with `rng.choice(V, p=r)`, where $r$ is the residual distribution of $p_i$ and $q_i$. Add it to the output and return the output.
-4. When all $\gamma$ draft tokens are accepted, draw one bonus token with `rng.choice(V, p=p_gamma)` from the last row of `target_probs`. Add it and return the output.
+1. Para cada token borrador $x_i$, con $i$ de 0 a $\gamma - 1$, sea $p_i$ la fila $i$ de `target_probs` y $q_i$ la fila $i$ de `draft_probs`.
+2. Saca $u$ = `rng.random()`. Cuando $u < \min(1, p_i(x_i) / q_i(x_i))$, acepta $x_i$, añádelo a la salida y pasa al siguiente token borrador.
+3. Si no, saca un token con `rng.choice(V, p=r)`, donde $r$ es la distribución residual de $p_i$ y $q_i$. Añádelo a la salida y devuelve la salida.
+4. Cuando se aceptan todos los $\gamma$ tokens borrador, saca un token bonus con `rng.choice(V, p=p_gamma)` de la última fila de `target_probs`. Añádelo y devuelve la salida.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `target` | float array | `(V,)` | a target distribution $p$ |
-| `draft` | float array | `(V,)` | a draft distribution $q$ |
-| `target_probs` | float array | `(gamma + 1, V)` | the target distributions at each draft position and one more |
-| `draft_probs` | float array | `(gamma, V)` | the draft distributions at each draft position |
-| `draft_tokens` | list of int | length `gamma` | the tokens that the draft model sampled |
-| `rng` | `np.random.Generator` | | the source of all random draws |
-| `alpha` | float | | an acceptance rate from 0 to 1 |
-| `gamma` | int | | the number of draft tokens |
+| `target` | array float | `(V,)` | a target distribution $p$ |
+| `draft` | array float | `(V,)` | a draft distribution $q$ |
+| `target_probs` | array float | `(gamma + 1, V)` | las distribuciones objetivo en cada posición borrador y una más |
+| `draft_probs` | array float | `(gamma, V)` | las distribuciones borrador en cada posición borrador |
+| `draft_tokens` | lista de int | longitud `gamma` | los tokens que muestreó el modelo borrador |
+| `rng` | `np.random.Generator` | | la fuente de todas las tiradas aleatorias |
+| `alpha` | float | | una tasa de aceptación de 0 a 1 |
+| `gamma` | int | | el número de tokens borrador |
 
-- `acceptance_rate` returns a Python float.
-- `residual_distribution` returns a float array of shape `(V,)` that sums to 1.
-- `speculative_step` returns a list of Python ints of length from 1 to `gamma + 1`.
+- `acceptance_rate` devuelve un float de Python.
+- `residual_distribution` devuelve un array float de forma `(V,)` que suma 1.
+- `speculative_step` devuelve una lista de ints de Python de longitud de 1 a `gamma + 1`.
 - `expected_tokens` returns a Python float.
 
-## Constraints
+## Restricciones
 
-- `2 <= V <= 64` and `0 <= gamma <= 8`. Each row of probabilities sums to 1.
-- Each draft token has $q_i(x_i) > 0$, because the draft model sampled it. The target probability $p_i(x_i)$ can be 0.
-- Use only `rng.random()` and `rng.choice(V, p=...)`, in the order above. Make no other draws.
-- Do not change the input arrays or the list of draft tokens.
-- Use numpy only.
+- `2 <= V <= 64` y `0 <= gamma <= 8`. Cada fila de probabilidades suma 1.
+- Cada token borrador tiene $q_i(x_i) > 0$, porque el modelo borrador lo muestreó. La probabilidad objetivo $p_i(x_i)$ puede ser 0.
+- Usa solo `rng.random()` y `rng.choice(V, p=...)`, en el orden dado. No hagas otras tiradas.
+- No cambies los arrays de entrada ni la lista de tokens borrador.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 target = np.array([0.5, 0.3, 0.2, 0.0])

@@ -1,51 +1,51 @@
-# ForwardMode and CUDA graphs
+# ForwardMode y CUDA graphs
 
-> A decode step is too small to keep a GPU busy, so SGLang records its kernel launches once as a CUDA graph and replays the record on every step.
+> Un paso de decode es demasiado pequeño para mantener una GPU ocupada, así que SGLang graba sus lanzamientos de kernel una vez como un CUDA graph y reproduce la grabación en cada paso.
 
-You serve a small model to one user on an H100 and watch tokens arrive. The GPU is fast, yet a profiler shows gaps between kernels. A field report from Hazy Research {{field Hazy Research 2025-09}} measured that SGLang and vLLM used about half of the H100 memory bandwidth for Llama-1B at batch 1. The GPU waits for the CPU to tell it what to do next.
+Sirves un modelo pequeño a un usuario en un H100 y ves llegar los tokens. La GPU es rápida, aun así un profiler muestra huecos entre kernels. Un reporte de campo de Hazy Research {{field Hazy Research 2025-09}} midió que SGLang y vLLM usaban cerca de la mitad del ancho de banda de memoria del H100 para Llama-1B con batch 1. La GPU espera a que el CPU le diga qué hacer después.
 
-When you finish this section, you can name the mode of any forward pass and explain what a CUDA graph saves. You can also read the batch sizes SGLang captures and keep busy decode inside a graph.
+Al terminar esta sección puedes nombrar el modo de cualquier forward pass y explicar qué ahorra un CUDA graph. También puedes leer los tamaños de batch que SGLang captura y mantener el decode ocupado dentro de un graph.
 
-## Every forward pass has a mode
+## Cada forward pass tiene un modo
 
-**ForwardMode:** the label on a batch that tells the model runner what kind of pass to run. The scheduler sets it, and the model runner, the attention backend, and the graph runners all read it.
+**ForwardMode:** la etiqueta de un batch que le dice al model runner qué tipo de pass ejecutar. El scheduler la fija, y el model runner, el backend de atención, y los graph runners la leen todos.
 
-| Mode | What the pass does |
+| Modo | Qué hace el pass |
 |---|---|
-| `EXTEND` | Prefill. It writes KV entries for many new tokens. Part of the prompt can already be in the cache. |
-| `DECODE` | One new token for each running request. |
-| `MIXED` | A chunk of prefill and the decode tokens in one batch. Off unless you pass `--enable-mixed-chunk`. |
-| `IDLE` | No tokens. A data-parallel attention rank with no work runs it so that collective calls still match. |
-| `TARGET_VERIFY` | Speculative decoding: the target model scores the draft tokens. |
-| `DRAFT_EXTEND_V2` | Speculative decoding: the draft model reads the accepted tokens. |
-| `PREBUILT` | A decode worker in prefill-decode disaggregation. The KV cache arrived from another server. |
-| `SPLIT_PREFILL` | A prefill that runs a few layers at a time, for prefill-decode multiplexing. |
+| `EXTEND` | Prefill. Escribe entradas KV para muchos tokens nuevos. Parte del prompt puede ya estar en la caché. |
+| `DECODE` | Un token nuevo por cada petición en marcha. |
+| `MIXED` | Un chunk de prefill y los tokens de decode en un solo batch. Apagado salvo que pases `--enable-mixed-chunk`. |
+| `IDLE` | Ningún token. Un rank de atención en paralelismo de datos sin trabajo lo ejecuta para que las llamadas colectivas sigan casando. |
+| `TARGET_VERIFY` | Speculative decoding: el modelo target puntúa los tokens del draft. |
+| `DRAFT_EXTEND_V2` | Speculative decoding: el modelo draft lee los tokens aceptados. |
+| `PREBUILT` | Un worker de decode en desagregación prefill-decode. La caché KV llegó desde otro servidor. |
+| `SPLIT_PREFILL` | Un prefill que ejecuta unas pocas capas a la vez, para multiplexación prefill-decode. |
 
-SGLang calls any pass that writes many KV entries per request "extend". That is why `TARGET_VERIFY` counts as extend in the code. The target model runs over several draft positions per request, like a small prefill with a tree mask.
+SGLang llama "extend" a cualquier pass que escriba muchas entradas KV por petición. Por eso `TARGET_VERIFY` cuenta como extend en el código. El modelo target corre sobre varias posiciones de draft por petición, como un prefill pequeño con una máscara de árbol.
 
-## The cost: one decode step is a long list of small launches
+## El costo: un paso de decode es una lista larga de lanzamientos pequeños
 
-A transformer layer is a sequence of kernels: a norm, the QKV projection, attention, the output projection, a second norm, and the MLP. A 28-layer model launches hundreds of kernels to produce one token. During prefill each kernel works on thousands of tokens, so launch time is small next to compute time. During decode each kernel works on one token per request.
+Una capa de transformer es una secuencia de kernels: una normalización, la proyección QKV, la atención, la proyección de salida, una segunda normalización, y el MLP. Un modelo de 28 capas lanza cientos de kernels para producir un token. Durante el prefill cada kernel trabaja sobre miles de tokens, así que el tiempo de lanzamiento es pequeño junto al tiempo de cómputo. Durante el decode cada kernel trabaja sobre un token por petición.
 
-At batch 1 the GPU often finishes a kernel before the Python process has sent the next one. The obvious fix is a faster launch path, such as fewer Python calls. That helps a little, but each kernel still needs its own CPU launch, and the count does not change.
+Con batch 1 la GPU a menudo termina un kernel antes de que el proceso Python haya enviado el siguiente. La solución obvia es una ruta de lanzamiento más rápida, como menos llamadas de Python. Eso ayuda un poco, pero cada kernel aun necesita su propio lanzamiento de CPU, y el conteo no cambia.
 
-**CUDA graph:** a record of kernel launches with fixed tensor shapes and addresses, which the GPU can replay with one CPU call.
+**CUDA graph:** una grabación de lanzamientos de kernel con formas y direcciones de tensor fijas, que la GPU puede reproducir con una sola llamada de CPU.
 
 ```figure
 id: fig-4-1
 kind: comparison
-title: one decode step, launched and replayed
-claim: In eager mode the CPU launches each kernel of every layer, and in graph mode one replay call runs the whole recorded decode step.
-caption: Read each column top to bottom. Kernel names are the ops of one Llama-style layer. The right column runs only when the batch fits a captured size. From the v0.5.22 decode CUDA graph runner.
+title: un paso de decode, lanzado y reproducido
+claim: En modo eager el CPU lanza cada kernel de cada capa, y en modo graph una sola llamada de reproducción ejecuta todo el paso de decode grabado.
+caption: Lee cada columna de arriba abajo. Los nombres de kernel son las ops de una capa estilo Llama. La columna derecha corre solo cuando el batch cabe en un tamaño capturado. Del decode CUDA graph runner de v0.5.22.
 ```
 
-The record has a price. Every captured shape uses GPU memory, and a batch must match a captured shape exactly. SGLang pays that price for decode and pads each batch up to the next captured size.
+La grabación tiene un precio. Cada forma capturada usa memoria de GPU, y un batch debe casar exactamente con una forma capturada. SGLang paga ese precio por el decode y rellena cada batch hasta el siguiente tamaño capturado.
 
 ## What SGLang captures, and when it gives up
 
-**Capture bucket:** one batch size that SGLang records a decode graph for at startup. Without speculative decoding, v0.5.22 captures sizes 1, 2, 4, 8, and 12, then every eighth size from 16 to 256. Above 256 it captures every sixteenth size to 511, then every thirty-second size up to the largest. A batch of 13 requests replays the graph for 16 and wastes three slots.
+**Capture bucket:** un tamaño de batch para el que SGLang graba un graph de decode al arrancar. Sin speculative decoding, v0.5.22 captura los tamaños 1, 2, 4, 8, y 12, luego cada octavo tamaño de 16 a 256. Por encima de 256 captura cada decimosexto tamaño hasta 511, luego cada trigésimo segundo tamaño hasta el mayor. Un batch de 13 peticiones reproduce el graph de 16 y desperdicia tres ranuras.
 
-The largest bucket, `max_bs`, depends on GPU memory and tensor parallel size. The startup code picks it when you do not set `--cuda-graph-max-bs-decode`.
+El bucket más grande, `max_bs`, depende de la memoria de GPU y del tamaño de paralelismo tensorial. El código de arranque lo elige cuando no fijas `--cuda-graph-max-bs-decode`.
 
 | GPU memory | Example GPUs | Decode `max_bs` at TP below 4 | At TP 4 or more | `chunked_prefill_size` |
 |---|---|---|---|---|
@@ -56,41 +56,41 @@ The largest bucket, `max_bs`, depends on GPU memory and tensor parallel size. Th
 | 90 to 160 GB | H200 | 256 | 512 | 8192 |
 | 160 GB and more | B200, MI300X | 512 | 512 | 16384 |
 
-When a decode batch is larger than `max_bs`, the graph runner cannot replay. The step runs eager, with one launch per kernel. Nothing fails and no warning appears. The scheduler log line for that batch says `cuda graph: False`, and latency per token rises.
+Cuando un batch de decode es más grande que `max_bs`, el graph runner no puede reproducir. El paso corre eager, con un lanzamiento por kernel. Nada falla y no aparece ninguna advertencia. La línea del log del scheduler para ese batch dice `cuda graph: False`, y la latencia por token sube.
 
 ```figure
 id: fig-4-2
 kind: decision
-title: which decode batches replay a graph
-claim: A decode batch replays the next captured graph when it fits under max_bs, and runs eager with one launch per kernel when it does not.
-caption: Read left to right. The bucket list is the v0.5.22 default without speculative decoding on an 80 GB GPU at TP 1. A batch of 300 runs eager.
+title: qué batches de decode reproducen un graph
+claim: Un batch de decode reproduce el siguiente graph capturado cuando cabe bajo max_bs, y corre eager con un lanzamiento por kernel cuando no.
+caption: Lee de izquierda a derecha. La lista de buckets es el valor por defecto de v0.5.22 sin speculative decoding en una GPU de 80 GB con TP 1. Un batch de 300 corre eager.
 ```
 
-The code does not change your shapes for prefill the same way. Since PR #29458 (2026-07-01), CUDA builds use a breakable graph for prefill. **Breakable graph:** a capture that ends a segment at each op marked to run eager, runs that op eagerly, and starts the next segment. A model with one op that a graph cannot hold still gets graphs for every other op. On other platforms prefill graphs are off, and our Mac capture logs both facts.
+El código no cambia tus formas para el prefill de la misma manera. Desde el PR #29458 (2026-07-01), las compilaciones CUDA usan un graph quebrable para el prefill. **Breakable graph:** una captura que termina un segmento en cada op marcada para correr eager, ejecuta esa op eager, y arranca el siguiente segmento. Un modelo con una sola op que un graph no puede contener aun recibe graphs para cada otra op. En otras plataformas los graphs de prefill están apagados, y nuestra captura del Mac registra ambos hechos.
 
 ```listing
-title: graph status in the startup log and the first batches
+title: estado de los graphs en el log de arranque y en los primeros batches
 source: capture/out/server-default.log
 lang: text
-note: Two lines from the default server log. Timestamps and the end of the batch line are cut.
+note: Dos líneas del log del servidor por defecto. Los timestamps y el final de la línea del batch están recortados.
 ---
 … Disable prefill CUDA graph because cuda_graph_config resolved prefill.backend='disabled' (e.g. via --cuda-graph-backend-prefill=disabled or auto-disable rules).
 … Prefill batch, #new-seq: 1, #new-token: 6, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, …
 ```
 
-Every scheduler batch line ends with `cuda graph:`. On a CUDA server, watch that field on your decode batches.
+Cada línea de batch del scheduler termina con `cuda graph:`. En un servidor CUDA, observa ese campo en tus batches de decode.
 
-The older torch.compile path for prefill graphs is being removed in PRs #42285 to #42287. A blog post that says "piecewise CUDA graphs use torch.compile" describes that older path.
+La ruta más vieja de torch.compile para graphs de prefill se está eliminando en los PRs #42285 a #42287. Un post que dice "piecewise CUDA graphs use torch.compile" describe esa ruta más vieja.
 
-## The cliff in field reports
+## El cliff en los reportes de campo
 
-A field report from Jarvislabs {{field Jarvislabs 2026-05}} ran Qwen2.5-7B on one H100 with default SGLang flags. At concurrency 300, mean inter-token latency was 17.72 ms against 12.28 ms for vLLM. With no concurrency cap it was 100.92 ms against 28.84 ms. The post does not record the SGLang version or the server logs.
+Un reporte de campo de Jarvislabs {{field Jarvislabs 2026-05}} corrió Qwen2.5-7B en un H100 con los flags por defecto de SGLang. Con concurrencia 300, la latencia inter-token media fue 17.72 ms contra 12.28 ms de vLLM. Sin tope de concurrencia fue 100.92 ms contra 28.84 ms. El post no registra la versión de SGLang ni los logs del servidor.
 
-Our reading is a hypothesis, labeled as one. The default decode `max_bs` on that GPU is 256, and the latency break sits just above it. The maintainers saw the same shape on smaller cards. The code comment on the 20 to 35 GB tier explains why. The old cap made every decode batch of 32 or more run eager, and throughput at high concurrency fell far behind vLLM {{code}}. PR #37898 raised that cap from 24 to 48 on 2026-09-04.
+Nuestra lectura es una hipótesis, etiquetada como tal. El `max_bs` por defecto de decode en esa GPU es 256, y la quiebra de latencia queda justo por encima. Los maintainers vieron la misma forma en tarjetas más pequeñas. El comentario del código en el escalón de 20 a 35 GB explica por qué. El tope viejo hacía que cada batch de decode de 32 o más corriera eager, y el rendimiento con alta concurrencia quedó muy detrás de vLLM {{code}}. El PR #37898 subió ese tope de 24 a 48 el 2026-09-04.
 
 ## What we measured on a GB10
 
-The cost above assumes a fast GPU and a small model. We tested a different case: `Qwen/Qwen3-30B-A3B-Instruct-2507`, a mixture-of-experts model, on one NVIDIA GB10. The GB10 has one memory for the CPU and the GPU, with less bandwidth than the HBM of a data-center GPU.
+El costo de arriba asume una GPU rápida y un modelo pequeño. Probamos un caso distinto: `Qwen/Qwen3-30B-A3B-Instruct-2507`, un modelo mixture-of-experts, en un solo NVIDIA GB10. El GB10 tiene una sola memoria para la CPU y la GPU, con menos ancho de banda que el HBM de una GPU de centro de datos.
 
 **We measured** two servers with three seeds at each concurrency from 1 to 64. The default server replayed a decode graph on every decode batch, and its log says `cuda graph: True`. The server with both graph backends set to `disabled` logged `cuda graph: False`. The results were almost the same:
 
@@ -106,15 +106,15 @@ Our reading of this result: one decode step of this model takes about 32 ms at b
 
 ## What we measured on an L4
 
-Our first sweep on an L4, with the dense `Qwen/Qwen3-8B`, was wrong. The card ran at 87 C with a thermal slowdown, at an SM clock of 360 MHz out of 2,040. A throttled GPU is slow on every step, so the launch saving disappears in the noise. We removed those numbers. Record GPU clocks and temperature with every benchmark, as [section 5.1](#s-sglang-benchmark-serving) shows.
+Nuestro primer barrido en una L4, con el `Qwen/Qwen3-8B` denso, estuvo mal. La tarjeta corrió a 87 C con un frenado térmico, con un reloj SM de 360 MHz de 2,040. Una GPU con throttling es lenta en cada paso, así que el ahorro de lanzamiento desaparece en el ruido. Quitamos esos números. Registra los relojes de GPU y la temperatura con cada benchmark, como muestra [la sección 5.1](#s-sglang-benchmark-serving).
 
-We then ran the same pair on a cooled L4. Every run of the same-day pair started at 72 C or below. A run with a median SM clock under 1,000 MHz was repeated, up to three times. The first pair ran on two days, 2026-10-16 and 2026-10-18. We ran both servers again on 2026-10-21, one after the other, with the same pool of 24,094 tokens. The table shows the same-day pair.
+Luego corrimos el mismo par en una L4 enfriada. Cada run del par mismo día arrancó a 72 C o menos. Un run con reloj SM mediano por debajo de 1,000 MHz se repitió, hasta tres veces. El primer par corrió en dos días, 2026-10-16 y 2026-10-18. Volvimos a correr ambos servidores el 2026-10-21, uno después del otro, con el mismo pool de 24,094 tokens. La tabla muestra el par mismo día.
 
 ```listing
-title: the same batch, with and without a graph
+title: el mismo batch, con y sin un graph
 source: capture/gpu/out-l4/server-load-graphs-on-off.log
 lang: text
-note: One decode line from each server of the first pair, on two days, at 33 running requests. The first replayed a graph, the second ran eager.
+note: Una línea de decode de cada servidor del primer par, en dos días, con 33 peticiones en marcha. El primero reprodujo un graph, el segundo corrió eager.
 ---
 [2026-10-16 20:32:22] Decode batch, #running-req: 33, #token: 19597, token usage: 0.81, cuda graph: True, gen throughput (token/s): 319.70, #queue-req: 0
 [2026-10-18 18:01:00] Decode batch, #running-req: 33, #token: 20422, token usage: 0.85, cuda graph: False, gen throughput (token/s): 350.78, #queue-req: 0
@@ -130,15 +130,15 @@ note: One decode line from each server of the first pair, on two days, at 33 run
 
 The L4 servers captured decode graphs only up to 48 running requests. At 64 users, batches above 48 ran eager on both servers, so the last row does not measure graphs.
 
-**We measured** a small difference on the L4 as well. Up to 16 users, the graphs saved 0.5 to 0.7 ms of a 60 to 70 ms step, about 1 percent. Throughput was within 1.2 percent from 2 users up, and 5 percent apart at 1 user.
+**Medimos** una diferencia pequeña en la L4 también. Hasta 16 usuarios, los graphs ahorraron 0.5 a 0.7 ms de un paso de 60 a 70 ms, cerca de 1 por ciento. El rendimiento estuvo dentro del 1.2 por ciento desde 2 usuarios hacia arriba, y a 5 por ciento de distancia con 1 usuario.
 
-At 16 and 32 users, the server without graphs had the lower P99 ITL, with no seed overlap. It was 73 against 80 ms, and 87 against 103 ms. Both servers replayed graphs at those batch sizes. We do not have a mechanism for the gap yet, so we report it and do not explain it.
+Con 16 y 32 usuarios, el servidor sin graphs tuvo el P99 ITL más bajo, sin solapamiento de seeds. Fue 73 contra 80 ms, y 87 contra 103 ms. Ambos servidores reproducían graphs en esos tamaños de batch. Aún no tenemos un mecanismo para la brecha, así que la reportamos y no la explicamos.
 
-The GB10 gave no such gap on the same day. Its P99 ITL with and without graphs stayed within 7 percent at every concurrency, and the median TPOT within 2 percent.
+El GB10 no dio tal brecha el mismo día. Su P99 ITL con y sin graphs se mantuvo dentro del 7 por ciento en toda concurrencia, y el TPOT mediano dentro del 2 por ciento.
 
-Our reading: a step of an 8B model at batch 1 reads about 16 GB of weights from memory. The launch time that a graph removes is small next to that read.
+Nuestra lectura: un paso de un modelo 8B con batch 1 lee unos 16 GB de pesos desde la memoria. El tiempo de lanzamiento que un graph elimina es pequeño junto a esa lectura.
 
-The [Inside an LLM Serving GPU](https://aiengineeringfromscratch.com/inside-an-llm-serving-gpu?graphs=off&users=1) machine shows one decode step on the L4 as a weight read and the work after it. This link opens the run without graphs at one user. Launch commands cross PCIe for every kernel, and in our first pair the step grew by 0.47 ms to 60.63 ms.
+La máquina [Inside an LLM Serving GPU](https://aiengineeringfromscratch.com/inside-an-llm-serving-gpu?graphs=off&users=1) muestra un paso de decode en la L4 como una lectura de pesos y el trabajo después de ella. Este enlace abre el run sin graphs con un usuario. Los comandos de lanzamiento cruzan PCIe por cada kernel, y en nuestro primer par el paso creció 0.47 ms hasta 60.63 ms.
 
 ## Our position
 
@@ -148,33 +148,33 @@ Do not expect graphs to make a slow decode fast on every machine. On the GB10, o
 
 Do not turn graphs off to fix memory. If capture runs out of memory, lower `--cuda-graph-max-bs-decode` or `--mem-fraction-static`. A server without decode graphs pays launch time on every token for every user.
 
-Two flag names changed in v0.5.22, and old recipes break on them. `--disable-cuda-graph` still works, and the help text marks it as deprecated.
+Dos nombres de flag cambiaron en v0.5.22, y las recipes viejas se rompen en ellos. `--disable-cuda-graph` aun funciona, y el texto de ayuda lo marca como obsoleto.
 
 ```listing
-title: the deprecated graph flag in sglang serve --help
+title: el graph obsoleto en sglang serve --help
 source: capture/out/serve-help.txt
 lang: text
-note: Two lines from the deprecated flags at the end of the help text.
+note: Dos líneas de los flags obsoletos al final del texto de ayuda.
 ---
   --disable-cuda-graph  Deprecated. Use --cuda-graph-
                         backend-{decode,prefill}=disabled instead.
 ```
- The flag `--cuda-graph-max-bs` no longer exists. We passed it to the v0.5.22 argument parser and it exited with `ambiguous option: --cuda-graph-max-bs could match --cuda-graph-max-bs-decode, --cuda-graph-max-bs-prefill`.
+El flag `--cuda-graph-max-bs` ya no existe. Le pasamos eso al parser de argumentos de v0.5.22 y salió con `ambiguous option: --cuda-graph-max-bs could match --cuda-graph-max-bs-decode, --cuda-graph-max-bs-prefill`.
 
 ## Incidents
 
-**Capture runs out of memory with data-parallel attention.** Issue #23769 (2026-04-26): DeepSeek-V4-Pro-FP8 on two nodes of eight H200 exited during graph capture. With data-parallel attention, the graph batch size counts per rank, so the captured graphs were larger than the traffic needed. The fix was a smaller graph batch size or a lower `--mem-fraction-static`.
+**La captura se queda sin memoria con atención en paralelismo de datos.** Issue #23769 (2026-04-26): DeepSeek-V4-Pro-FP8 en dos nodos de ocho H200 salió durante la captura de graphs. Con atención en paralelismo de datos, el tamaño de batch del graph cuenta por rank, así que los graphs capturados eran más grandes de lo que el tráfico necesitaba. La solución fue un tamaño de batch de graph más pequeño, o un `--mem-fraction-static` más bajo.
 
-**A renamed field broke the Python API.** Issue #36478 (2026-08-26): `sgl.Engine(..., disable_piecewise_cuda_graph=True)` raised `TypeError`, while the command-line flag still worked. PR #23906 folded the field into the per-phase graph config and kept only the command-line alias. The fix is `cuda_graph_backend_prefill="disabled"`.
+**Un campo renombrado rompió la API de Python.** Issue #36478 (2026-08-26): `sgl.Engine(..., disable_piecewise_cuda_graph=True)` lanzó `TypeError`, mientras el flag de línea de comandos aun funcionaba. El PR #23906 integró el campo en la config de graph por fase y conservó solo el alias de línea de comandos. La solución es `cuda_graph_backend_prefill="disabled"`.
 
-**A new GPU needed eager mode.** A field report from joshua8.ai {{field joshua8 2026-01}} ran SGLang on an RTX PRO 6000 Blackwell (SM120). It needed `--disable-cuda-graph` to run at all. On new architectures, check that capture works before you compare engines.
+**Una GPU nueva necesitó modo eager.** Un reporte de campo de joshua8.ai {{field joshua8 2026-01}} corrió SGLang en una RTX PRO 6000 Blackwell (SM120). Necesitó `--disable-cuda-graph` para correr siquiera. En arquitecturas nuevas, comprueba que la captura funciona antes de comparar motores.
 
 ```takeaways
-- Read the scheduler log field cuda graph for every decode batch you care about.
-- Set --cuda-graph-max-bs-decode and --max-running-requests to your peak concurrency before benchmarking.
-- Fix capture memory with a smaller graph batch size, and keep graphs on.
-- Measure decode with and without graphs on your GPU and model before you tune them.
-- Replace --cuda-graph-max-bs and --disable-cuda-graph in old recipes with the v0.5.22 per-phase flags.
+- Lee el campo cuda graph del log del scheduler en cada batch de decode que te importe.
+- Fija --cuda-graph-max-bs-decode y --max-running-requests a tu concurrencia pico antes de hacer benchmarks.
+- Arregla la memoria de captura con un tamaño de batch de graph más pequeño, y mantén los graphs encendidos.
+- Mide el decode con y sin graphs en tu GPU y tu modelo antes de ajustarlos.
+- Reemplaza --cuda-graph-max-bs y --disable-cuda-graph en recipes viejas con los flags por fase de v0.5.22.
 ```
 
 Sources: capture/out/server-default.log, capture/out/serve-help.txt, capture/gpu/out-gb10/server-default.log, capture/gpu/out-gb10/server-no-cuda-graph.log, capture/gpu/summary/gb10.json, capture/gpu/incidents/l4-thermal-throttle.txt, capture/gpu/out-l4/server-load-graphs-on-off.log, capture/gpu/summary/l4.json (load.default, load.no-cuda-graph, load.graphs-on-b, load.graphs-off-b), python/sglang/srt/model_executor/forward_batch_info.py (ForwardMode), model_executor/model_runner.py (_forward_raw), model_executor/cuda_graph_config.py (default_prefill_backend), model_executor/runner/decode_cuda_graph_runner.py (can_run_graph), arg_groups/memory_hook.py (_handle_gpu_memory_settings), arg_groups/cuda_graph_hook.py (generate_decode_cuda_graph_batch_sizes), and server_args.py (deprecated flags) at v0.5.22; the argument parser of the installed v0.5.22 package; PRs #23906, #29458, #37898, #42285; issues #23769 and #36478; field reports by Hazy Research (2025-09-28), Jarvislabs (2026-05-18), joshua8.ai (2026-01-10), and SemiAnalysis InferenceX (2026-05-26), capture/gpu/out-l4/graphs-sameday-starts.log, capture/gpu/out-gb10/cuda-graph-max-bs-ambiguous.txt

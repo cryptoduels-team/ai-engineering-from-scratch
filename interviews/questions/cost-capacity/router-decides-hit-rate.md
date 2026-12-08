@@ -16,57 +16,57 @@ related: [cost-capacity/hit-rate-gauge-lies, inference-serving/prefix-cache-orde
 updated: 2026-11-03
 ---
 
-You add a second serving replica to double capacity. Throughput rises, but the first-token time of long chat sessions gets worse, and the cache hit rate on both servers falls. Explain the cause, and design the routing so that the second replica stops undoing the cache.
+Agregas una segunda réplica de serving para duplicar capacidad. El throughput sube, pero el tiempo de primer token de las sesiones de chat largas empeora, y la tasa de hits de la cache cae en ambos servidores. Explica la causa, y diseña el routing para que la segunda réplica deje de deshacer la cache.
 
-## Short answer
+## Respuesta corta
 
-Each replica has its own KV cache, and a router that spreads requests at random or in turn sends turn five of a chat to the replica that never saw turns one to four. That replica prefills the whole history again, which is the prefix miss the cache exists to avoid. Route each conversation back to the replica that holds its prefix with a cache-aware policy that remembers which server saw which text, with a load-balance check in front of it. Then read the hit rate on the servers themselves, because the router's record is a guess.
+Cada réplica tiene su propia KV cache, y un router que reparte requests al azar o por turno manda el turno cinco de un chat a la réplica que nunca vio los turnos uno a cuatro. Esa réplica prefildea toda la historia de nuevo, que es el miss de prefijo que la cache existe para evitar. Enruta cada conversación de vuelta a la réplica que sostiene su prefijo con una política cache-aware que recuerda qué servidor vio qué texto, con una comprobación de balance de carga delante. Luego lee la tasa de hits en los servidores mismos, porque el registro del router es una conjetura.
 
-## Full answer
+## Respuesta completa
 
-### The mechanism
+### El mecanismo
 
-A plain Kubernetes Service spreads requests at random. The in-server data parallel controller of SGLang defaults to round robin, which ignores prefixes. Either way, a conversation's turns land on different replicas, and each replica computes the history that the other one already holds. A field report in the SGLang manual measured the damage: with turn-by-turn routing, 23 percent of input tokens were computed again. One request header that pinned each conversation to one GPU raised the cache hit rate from 64.7 to 92.1 percent and halved the median time to first token.
+Un Service simple de Kubernetes reparte requests al azar. El controlador de paralelismo de datos in-server de SGLang usa round robin por defecto, que ignora los prefijos. De cualquier forma, los turnos de una conversación aterrizan en réplicas distintas, y cada réplica computa la historia que la otra ya sostiene. Un reporte de campo en el manual de SGLang midió el daño: con routing turno por turno, 23 por ciento de los tokens de entrada se computaban de nuevo. Un header de request que fijaba cada conversación a una GPU subió la tasa de hits de la cache de 64.7 a 92.1 por ciento y redujo a la mitad el tiempo mediano de primer token.
 
-### How a cache-aware router picks a server
+### Cómo un router cache-aware elige servidor
 
-The SGLang gateway keeps one approximate radix tree per model, over the characters of the request text, so it never tokenizes to route. For each request it does three things in order:
+El gateway de SGLang mantiene un árbol radix aproximado por modelo, sobre los caracteres del texto del request, así que nunca tokeniza para enrutar. Para cada request hace tres cosas en orden:
 
-1. It checks balance. When the busiest server's load is more than 64 above the lightest and more than 1.5 times the lightest, the request goes to the least-loaded server.
-2. Otherwise it computes the match rate, the share of the request text that matches the tree. Above 0.3, the request goes to the server with the longest match.
-3. Below 0.3, it goes to the least-loaded server.
+1. Revisa el balance. Cuando la carga del servidor más ocupado excede en 64 a la más liviana y es más de 1.5 veces la más liviana, el request va al servidor menos cargado.
+2. De lo contrario calcula la tasa de match, la porción del texto del request que hace match con el árbol. Por encima de 0.3, el request va al servidor con el match más largo.
+3. Por debajo de 0.3, va al servidor menos cargado.
 
-Every 120 seconds a background task trims each tree to at most 67,108,864 nodes. The balance check comes first on purpose: a prefix-first policy would pile every long conversation onto one hot server.
+Cada 120 segundos una tarea de fondo recorta cada árbol a lo más 67,108,864 nodos. La comprobación de balance viene primero a propósito: una política prefijo-primero apilaría toda conversación larga en un servidor caliente.
 
-### The tree is a guess
+### El árbol es una conjetura
 
-The gateway records where it sent text. It never asks a server what it still holds, and a server can evict the prefix later. So a request can arrive at the server the tree names and still prefill. Check the hit rate on the servers themselves, from their counters over a window, and not only the routing decisions.
+El gateway registra a dónde envió el texto. Nunca le pregunta a un servidor qué sostiene todavía, y un servidor puede evictar el prefijo más tarde. Así que un request puede llegar al servidor que nombra el árbol y aun así prefildear. Revisa la tasa de hits en los servidores mismos, desde sus contadores sobre una ventana, y no solo las decisiones de routing.
 
-### Pick the policy by traffic
+### Elige la política por tráfico
 
-Cache-aware routing for chat and agent traffic, where turns share long prefixes. A power-of-two or round-robin policy for batch traffic with unique prompts, because a match rate under the threshold gives no affinity anyway. Do not put multi-turn traffic behind in-server data parallelism with its round-robin default.
+Routing cache-aware para tráfico de chat y agent, donde los turnos comparten prefijos largos. Una política power-of-two o round-robin para tráfico batch con prompts únicos, porque una tasa de match bajo el umbral no da afinidad de todas formas. No pongas tráfico multi-turno detrás de paralelismo de datos in-server con su defecto round-robin.
 
-### The same idea in the vLLM layers
+### La misma idea en las capas de vLLM
 
-The vLLM manual lists routers that read the engine's metrics to pick a replica, and one that also reads the KV cache events the engine publishes with `--kv-events-config`, so that a request goes to the replica that holds its prefix. The production stack's router keeps a session on one replica. In the gateway lesson's vocabulary, this is provider routing one level down: the AI gateway routes across providers, and the engine router routes across replicas.
+El manual de vLLM lista routers que leen las métricas del motor para elegir una réplica, y uno que además lee los eventos de KV cache que el motor publica con `--kv-events-config`, para que un request vaya a la réplica que sostiene su prefijo. El router del stack de producción mantiene una sesión en una réplica. En el vocabulario de la lección de gateways, esto es provider routing un nivel abajo: el AI gateway enruta entre proveedores, y el router del motor enruta entre réplicas.
 
-### Pin the router with the engine
+### Fija el router con el motor
 
-The SGLang manual records an incident where the same engine build gave 132,140 tokens per second with one router version and 69,767 with the next. Benchmark the router and the engine as one system, and pin both versions.
+El manual de SGLang registra un incidente donde la misma build de motor dio 132,140 tokens por segundo con una versión de router y 69,767 con la siguiente. Haz benchmark del router y el motor como un sistema, y fija ambas versiones.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why does the router check load balance before the prefix match? Expected: a prefix-first policy would send every long conversation to one hot server. The imbalance test sends the request to the least-loaded server when the gap is large.
-- **Level 3:** Which traffic should not use the cache-aware policy? Expected: batch traffic with unique prompts. A match rate under the threshold gives no affinity, so a load-based policy does the same work with less state.
-- **Level 4:** One server's hit rate stays low although the gateway routes its conversations there. Why? Expected: the gateway's tree records where it sent text, not what the server still holds. The server evicted the prefix, so the request prefills. Read the server's own counters.
-- **Level 4:** You upgrade the router without touching the engine. What do you measure? Expected: throughput and hit rate of the router and the engine as one system, because a router change alone halved throughput in a reported incident.
+- **Nivel 3:** ¿Por qué el router revisa el balance de carga antes que el match de prefijo? Expected: una política prefijo-primero mandaría toda conversación larga a un servidor caliente. El test de desbalance manda el request al servidor menos cargado cuando la brecha es grande.
+- **Nivel 3:** ¿Qué tráfico no debería usar la política cache-aware? Expected: tráfico batch con prompts únicos. Una tasa de match bajo el umbral no da afinidad, así que una política basada en carga hace el mismo trabajo con menos estado.
+- **Nivel 4:** La tasa de hits de un servidor se queda baja aunque el gateway enruta sus conversaciones ahí. ¿Por qué? Expected: el árbol del gateway registra a dónde envió texto, no lo que el servidor aún sostiene. El servidor evictó el prefijo, así que el request prefildea. Lee los contadores propios del servidor.
+- **Nivel 4:** Actualizas el router sin tocar el motor. ¿Qué mides? Expected: throughput y tasa de hits del router y el motor como un sistema, porque un cambio de router solo redujo a la mitad el throughput en un incidente reportado.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Add a replica and each server's hit rate stays the same." Each replica has its own cache, and random routing splits every conversation across both.
-- "Hash the user id to a server and be done." It keeps a user on one server and ignores load. The manual's gateway balances first, so a hot user cannot saturate one replica with no relief.
-- "Turn on in-server data parallelism instead of a gateway." Its default method is round robin, which ignores prefixes, which is the problem you are solving.
+- "Agrega una réplica y la tasa de hits de cada servidor se queda igual." Cada réplica tiene su propia cache, y el routing aleatorio divide cada conversación entre ambas.
+- "Hashea el id de usuario a un servidor y listo." Mantiene a un usuario en un servidor e ignora la carga. El gateway del manual balancea primero, así que un usuario caliente no puede saturar una réplica sin alivio.
+- "Enciende el paralelismo de datos in-server en vez de un gateway." Su método por defecto es round robin, que ignora los prefijos, que es el problema que estás resolviendo.
 
-## Taught in
+## Enseñado en
 
-The [model gateway section of SGLang 101](../../../manuals/sglang-101/sections/6-4-sgl-model-gateway.md) explains cache-aware routing and the field report, the [Kubernetes section of vLLM 101](../../../manuals/vllm-101/sections/6-4-run-vllm-on-kubernetes.md) names the routers that read engine metrics and cache events, and the [AI gateways lesson](../../../phases/17-infrastructure-and-production/19-ai-gateways/) places routing among the gateway features.
+La [sección de model gateway de SGLang 101](../../../manuals/sglang-101/sections/6-4-sgl-model-gateway.md) explica el routing cache-aware y el reporte de campo, la [sección de Kubernetes de vLLM 101](../../../manuals/vllm-101/sections/6-4-run-vllm-on-kubernetes.md) nombra los routers que leen métricas del motor y eventos de cache, y la [lección de AI gateways](../../../phases/17-infrastructure-and-production/19-ai-gateways/) coloca el routing entre las features del gateway.

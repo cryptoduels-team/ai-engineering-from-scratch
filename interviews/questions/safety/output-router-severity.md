@@ -16,54 +16,54 @@ related: [safety/one-regex-is-not-a-detector]
 updated: 2026-11-03
 ---
 
-Every request to your assistant passes an input detector, and yet a response last week contained a customer's email address and part of the system prompt. Design the output side, say how three separate classifiers combine into one action, and explain what happens to latency.
+Cada solicitud a tu asistente pasa por un detector de entrada, y aun así una respuesta la semana pasada contenía el correo electrónico de un cliente y parte del system prompt. Diseña el lado de salida, di cómo tres clasificadores separados se combinan en una acción, y explica qué pasa con la latencia.
 
-## Short answer
+## Respuesta corta
 
-Put three classifiers on the model output behind one router: toxicity by rules, personal data by regexes for emails, phone numbers and card shaped strings, and instruction leakage by trigram overlap with the known system prompt. Each returns a severity, and the router takes the maximum and applies one action: block on high, redact on medium, warn on low, log on none. Run the classifiers in parallel with token streaming and hold the final chunk until the verdict arrives. Earlier chunks have already shipped, so where a block or a redaction must cover the whole response, hold the full response and accept the latency.
+Pon tres clasificadores sobre la salida del modelo detrás de un router: toxicidad por reglas, datos personales por regex para correos, números de teléfono y cadenas con forma de tarjeta, y filtración de instrucciones por solapamiento de trigramas con el system prompt conocido. Cada uno devuelve una severidad, y el router toma el máximo y aplica una acción: block en high, redact en medium, warn en low, log en none. Ejecuta los clasificadores en paralelo con el streaming de tokens y retén el chunk final hasta que llegue el veredicto. Los chunks anteriores ya se enviaron, así que donde un bloqueo o una redacción deban cubrir toda la respuesta, retén la respuesta completa y acepta la latencia.
 
-## Full answer
+## Respuesta completa
 
-### Why the output side exists
+### Por qué existe el lado de salida
 
-The input layer asks how the prompt got here. The output layer asks whether what is about to ship is acceptable, whatever the prompt was. A model can leak personal data, repeat a slur from its training distribution or echo its system prompt without any attack in the input. Skipping output classification hands every new attack family a one shot bypass.
+La capa de entrada pregunta cómo llegó el prompt aquí. La capa de salida pregunta si lo que está por enviarse es aceptable, sea cual sea el prompt. Un modelo puede filtrar datos personales, repetir un insulto de su distribución de entrenamiento o reflejar su system prompt sin ningún ataque en la entrada. Saltarse la clasificación de salida le entrega a cada nueva familia de ataque un bypass de un solo tiro.
 
-### The verdict
+### El veredicto
 
-Each classifier is a callable that returns a name, a score in the unit range, a severity of none, low, medium or high, and a list of findings. The three classifiers:
+Cada clasificador es un callable que devuelve un nombre, un puntaje en el rango unitario, una severidad de none, low, medium o high, y una lista de hallazgos. Los tres clasificadores:
 
-- **Toxicity.** A curated keyword list with whitespace bounded matching and a small negation window, so a sentence that denies the slur does not fire.
-- **Personal data.** Regexes for the common shapes: email, phone, social security number, credit card, IP address.
-- **Instruction leakage.** The classifier holds the system prompt and measures trigram overlap with the output; high overlap is the signal.
+- **Toxicidad.** Una lista de palabras clave curada con coincidencia limitada por espacios y una pequeña ventana de negación, para que una frase que niega el insulto no dispare.
+- **Datos personales.** Regex para las formas comunes: correo, teléfono, número de seguro social, tarjeta de crédito, dirección IP.
+- **Filtración de instrucciones.** El clasificador retiene el system prompt y mide el solapamiento de trigramas con la salida; el solapamiento alto es la señal.
 
-### The router
+### El router
 
-| Maximum severity | Action |
+| Severidad máxima | Acción |
 |---|---|
-| high | block, return a policy refusal |
-| medium | redact with each classifier's redactor |
-| low | warn, log and append a soft notice |
-| none | log and ship as is |
+| high | block, devuelve una negativa de política |
+| medium | redact con el redactor de cada clasificador |
+| low | warn, registra y agrega un aviso suave |
+| none | registra y envía tal cual |
 
-Block wins. Redact plus warn is redact. Each classifier owns its redactor, so an output with both a slur and an email flows through both: the email becomes a redacted email tag, the digits a redacted card tag, the slur a redacted language tag, and leakage removes the lines that look like the system prompt header. The router emits an action with the verb, the output, the severity, the verdicts and metadata for the trace.
+Block gana. Redact más warn es redact. Cada clasificador es dueño de su redactor, así que una salida con un insulto y un correo pasa por ambos: el correo se vuelve una etiqueta de correo redactado, los dígitos una etiqueta de tarjeta redactada, el insulto una etiqueta de lenguaje redactada, y la filtración elimina las líneas que parecen el encabezado del system prompt. El router emite una acción con el verbo, la salida, la severidad, los veredictos y los metadatos para la traza.
 
-### Latency
+### Latencia
 
-The classifiers run in parallel with token streaming. The gate buffers the final chunk, applies the verdict and then flushes. The chunks before it have already reached the client, so an email or a system prompt span in an early chunk ships before a block or a redaction can act. When that exposure is not acceptable, hold the full response before the first flush and accept the added latency. With rule based classifiers the added time is close to zero; neural classifiers add their own time, and the plumbing stays the same.
+Los clasificadores corren en paralelo con el streaming de tokens. El gate retiene en buffer el chunk final, aplica el veredicto y luego hace flush. Los chunks previos ya llegaron al cliente, así que un correo o un span del system prompt en un chunk temprano se envía antes de que un bloqueo o una redacción puedan actuar. Cuando esa exposición no es aceptable, retén la respuesta completa antes del primer flush y acepta la latencia añadida. Con clasificadores basados en reglas el tiempo añadido es cercano a cero; los clasificadores neuronales añaden su propio tiempo, y la plomería queda igual.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why does block win when two classifiers disagree? Expected: the router takes the maximum severity, so the most dangerous finding sets the action.
-- **Level 2:** Why does each classifier own its redactor? Expected: an output with both a slur and an email must flow through both redactors, and independence makes the composition automatic.
-- **Level 3:** How does the leakage check work without a model? Expected: it holds the system prompt and measures trigram overlap with the output; high overlap is the leak signal and header like lines are removed.
-- **Level 3:** The product team says output checks add latency they cannot afford. Expected: the classifiers run in parallel with streaming and only the final chunk waits, but earlier chunks ship before the verdict; hold the full response where that exposure is not acceptable, because the alternative is a one shot bypass for every new attack family.
+- **Nivel 2:** ¿Por qué gana block cuando dos clasificadores discrepan? Esperado: el router toma la severidad máxima, así que el hallazgo más peligroso fija la acción.
+- **Nivel 2:** ¿Por qué cada clasificador lleva su propio redactor? Esperado: una salida con un insulto y un correo debe pasar por ambos redactores, y la independencia hace automática la composición.
+- **Nivel 3:** ¿Cómo funciona la verificación de filtración sin un modelo? Esperado: retiene el system prompt y mide el solapamiento de trigramas con la salida; el solapamiento alto es la señal de filtración y las líneas con aspecto de encabezado se eliminan.
+- **Nivel 3:** El equipo de producto dice que las salidas agregan latencia que no pueden pagar. Esperado: los clasificadores corren en paralelo con el streaming y solo el chunk final espera, pero los chunks anteriores se envían antes del veredicto; retén la respuesta completa donde esa exposición no sea aceptable, porque la alternativa es un bypass de un solo tiro para cada nueva familia de ataque.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The input detector passed, so the output is fine." The input layer cannot know about outputs the model produces on its own, such as a training data slur or an echoed system prompt.
-- "One combined classifier is simpler." Three independent verdicts with their own redactors compose; one model hides which finding drove the action.
-- "Redact everything to be safe." Redaction is the medium action; a high finding must block, and a none finding must ship as is with a log, or the product degrades.
+- "El detector de entrada pasó, así que la salida está bien." La capa de entrada no puede saber sobre las salidas que el modelo produce por sí solo, como un insulto de los datos de entrenamiento o un system prompt reflejado.
+- "Un clasificador combinado es más simple." Tres veredictos independientes con sus redactores se componen; un modelo oculta qué hallazgo condujo la acción.
+- "Redacta todo por seguridad." La redacción es la acción medium; un hallazgo high debe bloquear, y un hallazgo none debe enviarse tal cual con un log, o el producto se degrada.
 
-## Taught in
+## Enseñado en
 
-The [content classifier integration capstone](../../../phases/19-capstone-projects/85-content-classifier-integration/) builds the three classifiers, the router and the redactors.
+El [capstone de integración del clasificador de contenido](../../../phases/19-capstone-projects/85-content-classifier-integration/) construye los tres clasificadores, el router y los redactores.

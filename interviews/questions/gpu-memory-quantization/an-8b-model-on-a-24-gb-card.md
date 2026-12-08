@@ -16,47 +16,47 @@ related: []
 updated: 2026-11-03
 ---
 
-Your teammate starts Qwen/Qwen3-8B in BF16 on an L4 with no flags, and the start fails with an error about the KV cache and --max-model-len. The same command works on a larger card. Explain the failure with numbers, and say what you set.
+Tu compañero arranca Qwen/Qwen3-8B en BF16 sobre una L4 sin flags, y el arranque falla con un error sobre el KV cache y --max-model-len. El mismo comando funciona en una tarjeta más grande. Explica el fallo con números y di qué configuras.
 
-## Short answer
+## Respuesta corta
 
-The model config gives a context of 40,960 tokens, and vLLM takes that as the maximum length when you set none. At 144 KiB per token one request at that length needs 5.6 GiB of KV cache, and on a 24 GB card the 16.4 GB of weights can leave less than that, so the start check fails before the pool line prints. Set `--max-model-len` to the longest prompt plus answer that your users send; the pool stays the same size, and the limit only stops one request from claiming all of it.
+La config del modelo da un contexto de 40,960 tokens, y vLLM lo toma como longitud máxima cuando no estableces ninguna. A 144 KiB por token, una sola request a esa longitud necesita 5.6 GiB de KV cache, y en una tarjeta de 24 GB los 16.4 GB de pesos pueden dejar menos que eso, así que la comprobación del arranque falla antes de que se imprima la línea del pool. Ajusta `--max-model-len` al prompt más largo más la respuesta que manden tus usuarios; el pool se queda igual de tamaño, y el límite solo evita que una request se lo quede todo.
 
-## Full answer
+## Respuesta completa
 
-### The arithmetic
+### La aritmética
 
-The weights of Qwen3-8B in BF16 take 16.4 GB. SGLang measured the load on the same card at 15.28 GB and had 6.59 GB left, from which it sized a pool of 24,094 tokens, 1.65 GB for the keys and 1.65 GB for the values, at a memory fraction of 0.85. A pool of that size holds about 3.31 GiB. One request at the default length of 40,960 tokens needs 40,960 times 144 KiB, which is 5.6 GiB, more than the whole pool. vLLM checks that at least one request at the maximum length fits, so the start stops.
+Los pesos de Qwen3-8B en BF16 ocupan 16.4 GB. SGLang midió la carga en la misma tarjeta en 15.28 GB y quedaron 6.59 GB libres, con los que dimensionó un pool de 24,094 tokens, 1.65 GB para las keys y 1.65 GB para los values, con una memory fraction de 0.85. Un pool de ese tamaño sostiene unos 3.31 GiB. Una request a la longitud por defecto de 40,960 tokens necesita 40,960 por 144 KiB, que es 5.6 GiB, más que todo el pool. vLLM comprueba que al menos una request a la longitud máxima quepa, así que el arranque se detiene.
 
-### Set the length on purpose
+### Ajusta la longitud a propósito
 
-Set `--max-model-len` to the longest prompt plus answer that your users send. The pool size stays the same. A shorter limit only stops one request from claiming the whole pool, and it lets the start check pass. The pool line then prints the maximum concurrency at that length: on the L4 it read `GPU KV cache size: 24,096 tokens, Maximum concurrency for 8,192 tokens per request: 2.94x`. Real requests hold less than the limit, so more of them fit: about 37 users with 512 prompt tokens and 128 output tokens each.
+Ajusta `--max-model-len` al prompt más largo más la respuesta que manden tus usuarios. El tamaño del pool no cambia. Un límite más corto solo evita que una request se quede el pool entero, y deja pasar la comprobación del arranque. La línea del pool entonces imprime la concurrencia máxima a esa longitud: en la L4 leí `GPU KV cache size: 24,096 tokens, Maximum concurrency for 8,192 tokens per request: 2.94x`. Las requests reales ocupan menos que el límite, así que caben más: unos 37 usuarios con 512 tokens de prompt y 128 de salida cada uno.
 
-### Check the length after an upgrade
+### Comprueba la longitud tras una actualización
 
-Some models extend their context with a scaling method. In release 0.30.0 vLLM changed how it reads that method, and for some models the length that vLLM derived from the config became shorter; the release notes give one model that went from 131,072 to 32,768 tokens. After an upgrade, read the derived length in the startup log, and set the length yourself if it changed.
+Algunos modelos extienden su contexto con un método de escalado. En la release 0.30.0 vLLM cambió cómo lee ese método, y en algunos modelos la longitud que vLLM derivaba de la config se hizo más corta; las release notes dan un modelo que pasó de 131,072 a 32,768 tokens. Tras una actualización, lee la longitud derivada en el log de arranque, y ajusta la longitud tú mismo si cambió.
 
-### Other ways to make room
+### Otras formas de hacer espacio
 
-The FP8 checkpoint of the same model loaded 8.81 GB of weights on the L4 and left 13.06 GB. With an FP8 cache too, the pool was 142,369 tokens against 24,094. A memory fraction set too low has the opposite effect: at 0.74 the BF16 pool was 6,559 tokens, and four shared prompts of 2,048 tokens no longer fit together.
+El checkpoint FP8 del mismo modelo cargó 8.81 GB de pesos en la L4 y dejó 13.06 GB. Con una cache FP8 también, el pool pasó de 24,094 a 142,369 tokens. Una memory fraction ajustada demasiado bajo tiene el efecto contrario: con 0.74 el pool BF16 era de 6,559 tokens, y cuatro prompts compartidos de 2,048 tokens ya no cabían juntos.
 
-### Check the setup
+### Revisa la configuración
 
-The pool line prints only when the start succeeds. If the start stops with the error about the cache and the maximum length, lower `--max-model-len` until the pool line prints, read its concurrency, and compare it with the users you plan to serve at full length.
+La línea del pool solo se imprime cuando el arranque tiene éxito. Si el arranque se detiene con el error sobre la cache y la longitud máxima, baja `--max-model-len` hasta que se imprima la línea del pool, lee su concurrencia y compárala con los usuarios que planeas servir a longitud completa.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Does lowering the maximum model length give you more users? Expected: no; the pool stays the same size, and the limit only stops one request from taking all of it and lets the start check pass; more users need a bigger pool, from an FP8 cache, FP8 weights or a bigger card.
-- **Level 3:** The same model started last month and fails after an upgrade with the same flags. What do you check? Expected: the derived context length in the startup log; a release changed how the scaling method is read and shortened one model's length from 131,072 to 32,768, and a change the other way can make the check fail, so set the length yourself.
-- **Level 4:** Estimate the pool when the FP8 checkpoint replaces BF16 on the same card and the cache is FP8 too. Expected: the weights fall to 8.81 GB and leave 13.06 GB, and each token takes half the bytes, so the pool rose from 24,094 to 142,369 tokens in the manual's run.
+- **Nivel 2:** ¿Bajar la longitud máxima del modelo te da más usuarios? Esperado: no; el pool se queda igual de tamaño, y el límite solo evita que una request se lo quede todo y deja pasar la comprobación del arranque; para más usuarios necesitas un pool más grande, con una cache FP8, pesos FP8 o una tarjeta más grande.
+- **Nivel 3:** El mismo modelo arrancaba el mes pasado y falla tras una actualización con los mismos flags. ¿Qué revisas? Esperado: la longitud de contexto derivada en el log de arranque; una release cambió cómo se lee el método de escalado y acortó la longitud de un modelo de 131,072 a 32,768, y un cambio en la otra dirección puede hacer fallar la comprobación, así que ajusta la longitud tú mismo.
+- **Nivel 4:** Estima el pool cuando el checkpoint FP8 reemplaza al BF16 en la misma tarjeta y la cache también es FP8. Esperado: los pesos bajan a 8.81 GB y dejan 13.06 GB, y cada token ocupa la mitad de bytes, así que el pool subió de 24,094 a 142,369 tokens en la ejecución del manual.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The card is too small for an 8B model." The weights fit with about 6.59 GB to spare; the check fails because one request at the default length of 40,960 tokens needs 5.6 GiB of cache, so set the length to what your users send.
-- "Raise the memory fraction to make it start." The gap between 5.6 GiB and the room left is larger than a fraction step can close on this card; the length is the lever, and a fraction set too high leaves nothing for the activations.
-- "Lower the maximum length to fit more users." It fits the start, not more users; the pool size does not change with the limit.
-- "The KV pool is sized from the weights." It is sized from what is left after the weights and the startup profile, so read the available KV memory line, not the parameter count.
+- "La tarjeta es demasiado pequeña para un modelo de 8B." Los pesos caben y sobran unos 6.59 GB; la comprobación falla porque una request a la longitud por defecto de 40,960 tokens necesita 5.6 GiB de cache, así que ajusta la longitud a lo que mandan tus usuarios.
+- "Sube la memory fraction para que arranque." La distancia entre 5.6 GiB y el espacio disponible es mayor de lo que un paso de fraction puede cerrar en esta tarjeta; la palanca es la longitud, y una fraction demasiado alta no deja nada para las activaciones.
+- "Baja la longitud máxima para que caben más usuarios." Hace que quepa el arranque, no más usuarios; el tamaño del pool no cambia con el límite.
+- "El pool de KV se dimensiona a partir de los pesos." Se dimensiona a partir de lo que queda tras los pesos y el perfil de arranque, así que lee la línea de memoria KV disponible, no el conteo de parámetros.
 
-## Taught in
+## Enseñado en
 
-[Serve long contexts and hybrid models](../../../manuals/vllm-101/sections/2-6-serve-long-contexts-and-hybrid-models.md) explains the length check, [Count the memory before you pick a GPU](../../../manuals/vllm-101/sections/2-1-count-the-memory-before-you-pick-a-gpu.md) sizes the pool, and [the SGLang quantization section](../../../manuals/sglang-101/sections/4-3-quantization.md) shows the startup lines of the same card.
+[Serve long contexts and hybrid models](../../../manuals/vllm-101/sections/2-6-serve-long-contexts-and-hybrid-models.md) explica la comprobación de longitud, [Count the memory before you pick a GPU](../../../manuals/vllm-101/sections/2-1-count-the-memory-before-you-pick-a-gpu.md) dimensiona el pool, y [la sección de cuantización de SGLang](../../../manuals/sglang-101/sections/4-3-quantization.md) muestra las líneas de arranque de la misma tarjeta.

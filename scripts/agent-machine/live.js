@@ -692,21 +692,21 @@ function step() {
 }
 
 const BREAK_ORDER = [
-  { label: "retrieval", config: { retrieval: false } },
-  { label: "verification, with a tool that always times out", config: { verification: false, fault: "timeout-always" } },
-  { label: "tool access", config: { tools: false } },
-  { label: "the tool call schema", config: { fault: "malformed" } },
+  { label: "la recuperación", config: { retrieval: false } },
+  { label: "la verificación, con una herramienta que siempre expira", config: { verification: false, fault: "timeout-always" } },
+  { label: "el acceso a herramientas", config: { tools: false } },
+  { label: "el esquema de la llamada a herramienta", config: { fault: "malformed" } },
 ];
 let breakIndex = 0;
 function breakOne() {
   const choice = BREAK_ORDER[breakIndex % BREAK_ORDER.length];
   breakIndex += 1;
   load({ ...M.DEFAULTS, ...choice.config }, { autoplay: true });
-  flash(`Broke ${choice.label}. Same request, replayed.`);
+  flash(`Se rompió ${choice.label}. Misma petición, repetida.`);
 }
 function repair() {
   load(M.DEFAULTS, { autoplay: true });
-  flash("Every dependency restored. Same request, replayed.");
+  flash("Todas las dependencias restauradas. Misma petición, repetida.");
 }
 function toggleExplode() {
   state.explode.target = state.explode.target ? 0 : 1;
@@ -724,10 +724,10 @@ function syncControls() {
 }
 function syncButtons() {
   const run = $("[data-am-run]");
-  run.textContent = state.playing ? "Pause" : state.done ? "Run again" : state.shown >= 0 ? "Resume" : "Run";
+  run.textContent = state.playing ? "Pausa" : state.done ? "Ejecutar de nuevo" : state.shown >= 0 ? "Reanudar" : "Ejecutar";
   run.setAttribute("aria-pressed", String(state.playing));
   $("[data-am-explode]").setAttribute("aria-pressed", String(Boolean(state.explode.target)));
-  $("[data-am-explode]").textContent = state.explode.target ? "Assemble" : "Explode";
+  $("[data-am-explode]").textContent = state.explode.target ? "Ensamblar" : "Desarmar";
 }
 function writeUrl() {
   const query = M.encode(state.config);
@@ -744,40 +744,40 @@ function flash(text) {
 }
 const politely = $("[data-am-live]");
 function announce(ev) {
-  if (ev.type === "exit") politely.textContent = "Run finished: " + ev.outcome.status + ". " + ev.outcome.text;
+  if (ev.type === "exit") politely.textContent = "Corrida terminada: " + ev.outcome.status + ". " + ev.outcome.text;
 }
 
 const STAGE_NAMES = {
-  intake: "Intake: request card enters",
-  memory: "Memory: saved preference loaded",
-  retrieve: "Retrieval: invoices pulled from the cabinet",
-  "retrieve-off": "Retrieval: locked out, no documents",
-  model: "Model: reads the context, proposes a move",
-  schema: "Schema gauge: checks the tool call",
-  permit: "Permission bolt: may this tool run?",
-  execute: "Tool: calculator runs",
-  timeout: "Tool: no reply before the timer ran out",
-  backoff: "Retry: wait, then try again",
-  observe: "Observation: result returned to the context",
-  verify: "Verifier: recomputes from the evidence",
-  bypass: "Verifier: switched off, nothing checked",
-  limit: "Runtime: turn limit reached",
-  exit: "Exit: answer and trace leave the machine",
+  intake: "Entrada: la tarjeta de petición entra",
+  memory: "Memoria: preferencia guardada cargada",
+  retrieve: "Recuperación: facturas sacadas del mueble",
+  "retrieve-off": "Recuperación: bloqueada, sin documentos",
+  model: "Modelo: lee el contexto, propone un movimiento",
+  schema: "Medidor de esquema: comprueba la llamada a herramienta",
+  permit: "Perno de permiso: ¿puede correr esta herramienta?",
+  execute: "Herramienta: la calculadora corre",
+  timeout: "Herramienta: sin respuesta antes de que agotara el temporizador",
+  backoff: "Reintento: espera y vuelve a intentarlo",
+  observe: "Observación: el resultado vuelve al contexto",
+  verify: "Verificador: recalcula a partir de la evidencia",
+  bypass: "Verificador: desactivado, nada se comprueba",
+  limit: "Runtime: límite de turnos alcanzado",
+  exit: "Salida: la respuesta y la traza salen de la máquina",
 };
 
 function renderPanels(index, final = false) {
   const sim = state.sim;
   const ev = index === null || index < 0 ? null : sim.events[index];
   const corner = document.querySelector("[data-readout]");
-  const stageText = ev ? STAGE_NAMES[ev.type] : "Ready · press Run";
-  if (corner) corner.textContent = ev ? `step ${ev.index + 1} of ${sim.events.length} · ${ev.type}` : `ready · ${sim.events.length} steps queued`;
+  const stageText = ev ? STAGE_NAMES[ev.type] : "Listo · pulsa Ejecutar";
+  if (corner) corner.textContent = ev ? `paso ${ev.index + 1} de ${sim.events.length} · ${ev.type}` : `listo · ${sim.events.length} pasos en cola`;
   $("[data-am-stage-name]").textContent = stageText;
   const evidence = ev ? ev.evidence : [];
-  $("[data-am-evidence]").textContent = evidence.length ? evidence.join(", ") : "none";
-  $("[data-am-calls]").textContent = ev ? `${ev.calls} call${ev.calls === 1 ? "" : "s"} · ${ev.attempts} attempt${ev.attempts === 1 ? "" : "s"}` : "0 calls";
-  const verdict = ev && ev.verdict ? (ev.verdict.ok ? "passed · " + ev.verdict.code : "rejected · " + ev.verdict.code) : state.config.verification ? "not run yet" : "switched off";
+  $("[data-am-evidence]").textContent = evidence.length ? evidence.join(", ") : "ninguna";
+  $("[data-am-calls]").textContent = ev ? `${ev.calls} llamada${ev.calls === 1 ? "" : "s"} · ${ev.attempts} intento${ev.attempts === 1 ? "" : "s"}` : "0 llamadas";
+  const verdict = ev && ev.verdict ? (ev.verdict.ok ? "aprobado · " + ev.verdict.code : "rechazado · " + ev.verdict.code) : state.config.verification ? "aún no se ejecuta" : "desactivado";
   $("[data-am-verdict]").textContent = verdict;
-  $("[data-am-steps]").textContent = ev ? `${ev.index + 1} / ${sim.events.length} · turn ${ev.turn} of ${M.LIMITS.turns}` : `0 / ${sim.events.length}`;
+  $("[data-am-steps]").textContent = ev ? `${ev.index + 1} / ${sim.events.length} · turno ${ev.turn} de ${M.LIMITS.turns}` : `0 / ${sim.events.length}`;
   $("[data-am-clock]").textContent = ev ? (ev.clock / 1000).toFixed(2) + " s" : "0.00 s";
   const list = $("[data-am-trace]");
   list.innerHTML = state.trace
@@ -794,24 +794,24 @@ function renderPanels(index, final = false) {
     out.textContent = o.text;
     truth.innerHTML = truthNote(o);
   } else {
-    status.textContent = ev ? "running" : "waiting";
+    status.textContent = ev ? "en curso" : "esperando";
     status.dataset.status = ev ? "running" : "idle";
-    out.textContent = ev && ev.proposal && ev.proposal.kind === "answer" ? "Draft: " + ev.proposal.text : "No answer yet.";
+    out.textContent = ev && ev.proposal && ev.proposal.kind === "answer" ? "Borrador: " + ev.proposal.text : "Aún no hay respuesta.";
     truth.textContent = "";
   }
   if (ev) {
     const contextIds = ev.context;
-    $("[data-am-context]").innerHTML = contextIds.map((id) => `<li>${escapeHtml(id)}</li>`).join("") || "<li>empty</li>";
-  } else $("[data-am-context]").innerHTML = "<li>empty</li>";
+    $("[data-am-context]").innerHTML = contextIds.map((id) => `<li>${escapeHtml(id)}</li>`).join("") || "<li>vacío</li>";
+  } else $("[data-am-context]").innerHTML = "<li>vacío</li>";
 }
 
 function truthNote(outcome) {
-  const fixture = "The fixture answer is $3,100, an increase of 25.0% over April.";
-  if (outcome.status === "verified") return `Checked and correct. ${fixture}`;
-  if (outcome.status === "declined") return "The agent said it could not answer. With no invoices in its context, that is the honest result. Switch retrieval back on to see it compute.";
-  if (outcome.status === "failed") return `The run stopped inside its limits and left a trace. ${fixture}`;
-  if (outcome.correct) return `Nothing checked this answer. It happens to be right this time. ${fixture}`;
-  return `<strong>Nothing checked this answer, and it is wrong.</strong> ${fixture}`;
+  const fixture = "La respuesta del fixture es $3,100, un aumento del 25.0% sobre abril.";
+  if (outcome.status === "verified") return `Comprobada y correcta. ${fixture}`;
+  if (outcome.status === "declined") return "El agente dijo que no podía responder. Sin facturas en su contexto, ese es el resultado honesto. Vuelve a activar la recuperación para ver cómo la calcula.";
+  if (outcome.status === "failed") return `La corrida se detuvo dentro de sus límites y dejó una traza. ${fixture}`;
+  if (outcome.correct) return `Nada comprobó esta respuesta. Esta vez resulta ser correcta. ${fixture}`;
+  return `<strong>Nada comprobó esta respuesta, y es incorrecta.</strong> ${fixture}`;
 }
 function escapeHtml(text) {
   return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -850,7 +850,7 @@ $("[data-am-share]").addEventListener("click", async () => {
   const url = location.href;
   try {
     await navigator.clipboard.writeText(url);
-    flash("Link copied. It opens with these switches set.");
+    flash("Enlace copiado. Se abre con estos interruptores configurados.");
   } catch (error) {
     flash(url);
   }
@@ -882,12 +882,12 @@ function inspect(asm) {
   const info = asm ? D.INFO[asm] : null;
   $$("[data-am-part]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.amPart === asm)));
   if (!info) {
-    panel.innerHTML = `<p class="am-muted">Select a part of the machine, or pick one from the list, to see what it stands for in a real agent.</p>`;
+    panel.innerHTML = `<p class="am-muted">Selecciona una parte de la máquina, o elige una de la lista, para ver qué representa en un agente real.</p>`;
     kick();
     return;
   }
   const deep = document.body.dataset.amDepth === "deep";
-  panel.innerHTML = `<p class="am-label">${D.CONCEPT[asm]}</p><h3>${info.name}</h3><p class="am-kicker">${info.is}</p><dl><dt>What it does</dt><dd>${info.does}</dd><dt>Why you need it</dt><dd>${info.why}</dd><dt>Without it</dt><dd>${info.without}</dd>${deep ? `<dt>In code</dt><dd>${info.code}</dd>` : ""}</dl><a class="am-lesson" href="${info.lesson.href}">Lesson: ${info.lesson.title} →</a>`;
+  panel.innerHTML = `<p class="am-label">${D.CONCEPT[asm]}</p><h3>${info.name}</h3><p class="am-kicker">${info.is}</p><dl><dt>Qué hace</dt><dd>${info.does}</dd><dt>Por qué la necesitas</dt><dd>${info.why}</dd><dt>Sin ella</dt><dd>${info.without}</dd>${deep ? `<dt>En código</dt><dd>${info.code}</dd>` : ""}</dl><a class="am-lesson" href="${info.lesson.href}">Lección: ${info.lesson.title} →</a>`;
   kick();
 }
 $$("[data-am-part]").forEach((button) => button.addEventListener("click", () => inspect(state.selected === button.dataset.amPart ? null : button.dataset.amPart)));
@@ -928,7 +928,7 @@ function showTour(index) {
   $("[data-am-tour-title]").textContent = item.title;
   $("[data-am-tour-text]").textContent = item.text;
   $("[data-am-tour-prev]").disabled = tourAt === 0;
-  $("[data-am-tour-next]").textContent = tourAt === TOUR.length - 1 ? "Done" : "Next";
+  $("[data-am-tour-next]").textContent = tourAt === TOUR.length - 1 ? "Listo" : "Siguiente";
   if (item.part) {
     inspect(item.part);
     showTab("inspect");

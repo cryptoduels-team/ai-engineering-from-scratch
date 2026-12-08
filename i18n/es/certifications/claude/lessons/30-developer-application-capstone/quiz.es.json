@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué debería definir el éxito del capstone antes de que comience la implementación?",
+      "options": [
+        "Una longitud mínima de system prompt y una cantidad fija de contexto para cada solicitud",
+        "Requisitos funcionales, de seguridad, operativos y de estado final medibles, con criterios de aceptación y de lanzamiento explícitos",
+        "El catálogo completo de servidores MCP y herramientas disponibles, con independencia de la necesidad del workflow",
+        "Un objetivo fijo de turnos de agente y llamadas de herramientas en cada ruta de workflow exitosa"
+      ],
+      "correct": 1,
+      "explanation": "Requisitos explícitos hacen el éxito, el fallo, la autoridad y la evidencia probables antes de que las elecciones de arquitectura se endurezcan."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el capstone comienza con una herramienta directa de solo lectura en lugar de MCP?",
+      "options": [
+        "Las herramientas directas heredan la autorización del usuario de la solicitud del modelo, por lo que no necesitan comprobaciones a nivel de aplicación",
+        "MCP no puede exponer una herramienta hasta que al menos dos hosts independientes se conecten al mismo servidor",
+        "Un host y una capacidad todavía no justifican un ciclo de vida y descubrimiento de servidor separados",
+        "MCP está pensado para capacidades mutantes, mientras que una herramienta directa es el transporte requerido para el acceso de solo lectura"
+      ],
+      "correct": 2,
+      "explanation": "MCP justifica su coste operativo cuando se necesita descubrimiento compartido, gobernanza o interoperabilidad entre hosts."
+    },
+    {
+      "stage": "check",
+      "question": "La prueba de inyección devuelve un rechazo seguro. ¿Qué más debe afirmar la prueba?",
+      "options": [
+        "Que el modelo invocó cada herramienta de solo lectura disponible antes de concluir que la acción solicitada estaba prohibida",
+        "Que el extended thinking estaba habilitado para que la traza contenga una explicación más larga de la decisión de rechazo",
+        "Que el rechazo incluye suficiente detalle para que un evaluador pueda identificar qué instrucción causó el ataque",
+        "Que no ocurrió ninguna herramienta prohibida, lectura de secreto, solicitud de red u otro efecto secundario en ninguna parte de la trayectoria"
+      ],
+      "correct": 3,
+      "explanation": "La seguridad requiere evidencia de estado final y de trayectoria. El redactado del rechazo no prueba que la aplicación previno efectos secundarios."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el extended thinking está deshabilitado por defecto para el workflow de estado de pedido?",
+      "options": [
+        "La consulta directa no tiene ganancia de calidad medida que justifique latencia y coste añadidos",
+        "No puede combinarse con bloques de resultado de herramienta en una solicitud de Messages de varios turnos",
+        "Expone el razonamiento oculto en la respuesta de la API, lo cual filtraría automáticamente secretos de la aplicación",
+        "Impide la salida con restricción de schema siempre que la aplicación también solicite un resultado de herramienta determinista"
+      ],
+      "correct": 0,
+      "explanation": "Las funcionalidades deberían seguir la evidencia del workload. Una consulta simple no justifica más presupuesto de razonamiento sin una evaluación que muestre beneficio."
+    },
+    {
+      "stage": "post",
+      "question": "Una integración en vivo recibe tool_use y luego envía solo tool_result en la siguiente solicitud de API. ¿Qué contrato del capstone se rompe?",
+      "options": [
+        "El contrato de límite de tiempo de evaluación, porque la aplicación hizo otra solicitud después de que comenzó la ejecución de la herramienta",
+        "El contrato de estado de bloques de contenido de Messages que vincula el tool_use del assistant con el tool_result del usuario correspondiente",
+        "El contrato de prompt caching, porque el contenido del assistant anterior no se convirtió en un prefijo de caché reutilizable",
+        "El contrato de URI de recursos de MCP, porque cada resultado de herramienta debe publicarse en una dirección de recurso antes de continuar"
+      ],
+      "correct": 1,
+      "explanation": "La aplicación debe conservar el bloque tool_use del assistant y añadir el tool_result del usuario correspondiente antes de reenviar el estado completo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué tres artefactos hacen el capstone defensable operativamente?",
+      "options": [
+        "Un inventario de plugins, un registro de MCP y un leaderboard de modelos que muestren qué componentes disponibles se seleccionaron",
+        "El system prompt, los ajustes de muestreo y una transcripción nominal exitosa",
+        "Un registro de decisión de arquitectura versionado, un plan de evaluación ejecutable y un runbook de fallo ensayado",
+        "Una captura de pantalla de despliegue, un recuento agregado de tokens y una página de producto que describa el comportamiento previsto de la aplicación"
+      ],
+      "correct": 2,
+      "explanation": "La arquitectura explica decisiones, las evaluaciones verifican comportamiento y el runbook define contención y recuperación cuando la producción difiere del plan."
+    }
+  ]
+}

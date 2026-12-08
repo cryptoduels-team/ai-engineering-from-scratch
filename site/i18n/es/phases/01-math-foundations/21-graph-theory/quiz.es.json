@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué representa la matriz de adyacencia A[i][j] = 1?",
+      "options": [
+        "El nodo i tiene grado j",
+        "El nodo i y el nodo j tienen la misma etiqueta",
+        "El camino más corto de i a j tiene longitud 1",
+        "Hay una arista del nodo i al nodo j"
+      ],
+      "correct": 3,
+      "explanation": "La matriz de adyacencia es la representación central de un grafo. A[i][j] = 1 significa que hay una arista que conecta el nodo i con el nodo j. En los grafos no dirigidos, la matriz es simétrica (A[i][j] = A[j][i])."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué estructura de datos usa BFS y qué encuentra?",
+      "options": [
+        "Pila; encuentra componentes conexos",
+        "Cola; encuentra los caminos más cortos en grafos sin pesos",
+        "Cola de prioridad; encuentra el árbol de expansión mínima",
+        "Tabla hash; encuentra nodos duplicados"
+      ],
+      "correct": 1,
+      "explanation": "BFS usa una cola (FIFO) para explorar todos los vecinos a distancia k antes de pasar a la distancia k+1. Esto garantiza que la primera vez que se descubre un nodo, es mediante un camino más corto desde el origen."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuántos valores propios nulos tiene el laplaciano del grafo L = D - A de un grafo conexo?",
+      "options": [
+        "Cero",
+        "Igual al número de nodos",
+        "Igual al número de aristas",
+        "Exactamente uno"
+      ],
+      "correct": 3,
+      "explanation": "El número de valores propios nulos del laplaciano es igual al número de componentes conexos. Un grafo conexo tiene exactamente un componente conexo, y por lo tanto exactamente un valor propio nulo. Un grafo con k partes desconectadas tiene k valores propios nulos."
+    },
+    {
+      "stage": "post",
+      "question": "En el paso de mensajes de las GNN, ¿qué calcula h_v^(k+1) = sigma(W * mean({h_u^(k) : u in neighbors(v)}))?",
+      "options": [
+        "La puntuación de PageRank del nodo v",
+        "El camino más corto de v a todos los demás nodos",
+        "Un nuevo vector de características para el nodo v agregando las características de los vecinos, transformándolas con pesos aprendidos y aplicando una no linealidad",
+        "El grado del nodo v en la capa k+1"
+      ],
+      "correct": 2,
+      "explanation": "Cada nodo recopila las características de sus vecinos (agregación por media), multiplica por una matriz de pesos W aprendida y aplica una función de activación sigma. Después de k rondas, cada nodo tiene información de su vecindario de k saltos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo utiliza el agrupamiento espectral el vector de Fiedler (vector propio del segundo valor propio más pequeño de L)?",
+      "options": [
+        "Los nodos con las entradas más grandes del vector de Fiedler forman un clúster",
+        "El vector de Fiedler se usa como pesos de las aristas",
+        "Los nodos con valores positivos del vector de Fiedler van en un grupo, y los nodos con valores negativos van en el otro",
+        "El vector de Fiedler determina el número de clústeres"
+      ],
+      "correct": 2,
+      "explanation": "El vector de Fiedler codifica la función no trivial más suave del grafo. Los nodos del mismo clúster fuertemente conectado obtienen valores similares, mientras que los nodos separados por un cuello de botella obtienen valores con signos opuestos. La división por el signo divide el grafo en dos clústeres."
+    }
+  ]
+}

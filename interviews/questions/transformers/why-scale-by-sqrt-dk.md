@@ -16,52 +16,52 @@ related: []
 updated: 2026-11-03
 ---
 
-In the attention formula the raw scores go through a division before the softmax. A new engineer calls the division a convention and removes it to save one multiply. What happens to training, and how would you show the effect in ten minutes?
+En la fórmula de la atención los scores crudos pasan por una división antes del softmax. Un ingeniero nuevo llama a la división una convención y la quita para ahorrar una multiplicación. ¿Qué le pasa al entrenamiento, y cómo mostrarías el efecto en diez minutos?
 
-## Short answer
+## Respuesta corta
 
-A dot product of two vectors grows with their length, so without the division the scores grow with the key dimension. Large scores push the softmax into a region where one key takes almost all of the weight and the gradient to every other key is close to zero, so learning stalls. The division by `sqrt(d_k)` keeps the variance of the scores about constant for any head size. Show it with random Q and K at `d_k = 64`: print the score range and the softmax weights with and without the division.
+Un producto punto de dos vectores crece con su longitud, así que sin la división los scores crecen con la dimensión de la key. Scores grandes empujan el softmax a una región donde una key se lleva casi toda la weight y el gradiente hacia cada otra key está cercano a cero, así que el aprendizaje se estanca. La división por `sqrt(d_k)` mantiene la varianza de los scores casi constante para cualquier tamaño de head. Muéstralo con Q y K aleatorios en `d_k = 64`: imprime el rango de scores y las weights del softmax con y sin la división.
 
-## Full answer
+## Respuesta completa
 
-### The size of a score
+### El tamaño de un score
 
-A score is the sum of `d_k` products. When the components of Q and K have unit variance, the sum has variance `d_k`, so a typical score is about `sqrt(d_k)` in size. At `d_k = 64` the raw scores sit in the range of tens. A softmax over scores in the tens puts almost all of its mass on the largest entry.
+Un score es la suma de `d_k` productos. Cuando las componentes de Q y K tienen varianza unitaria, la suma tiene varianza `d_k`, así que un score típico está en el tamaño de `sqrt(d_k)`. En `d_k = 64` los scores crudos se sientan en el rango de decenas. Un softmax sobre scores en las decenas pone casi toda su masa en la entrada más grande.
 
-### Why the model stops learning
+### Por qué el modelo deja de aprender
 
-The gradient of the softmax with respect to a score is small when one weight is near one and the others are near zero. The attention layer then behaves like a fixed lookup. The loss plateaus, and nothing fails loudly. The lesson calls this regime one where "one entry has almost all the mass and the others are vanishingly small".
+El gradiente del softmax con respecto a un score es pequeño cuando una weight está cerca de uno y las otras cerca de cero. La capa de atención entonces se comporta como una búsqueda fija. La pérdida se aplana, y nada falla estruendosamente. La lección llama a este régimen uno donde "una entrada tiene casi toda la masa y las otras son minúsculas".
 
-### The fix and its range
+### La corrección y su rango
 
-Divide the scores by `sqrt(d_k)` before the softmax:
+Divide los scores por `sqrt(d_k)` antes del softmax:
 
 ```text
 weights = softmax(Q @ K.T / sqrt(d_k))
 output  = weights @ V
 ```
 
-In multi-head attention the dimension under the root is the head width, `d_head = d_model / n_heads`, not the model width. Production models land `d_head` at 64 or 128. The scaling keeps the score variance constant at any width. The lesson's rule of thumb keeps heads at 32 or wider, because a narrower head sees too few dimensions, and below 256, because wider heads lose the benefit of many small specialists.
+En multi-head attention la dimensión bajo la raíz es el ancho del head, `d_head = d_model / n_heads`, no el ancho del modelo. Los modelos de producción sitúan `d_head` en 64 o 128. El scaling mantiene la varianza del score constante a cualquier ancho. La regla práctica de la lección mantiene los heads en 32 o más ancho, porque un head más estrecho ve muy pocas dimensiones, y por debajo de 256, porque los heads más anchos pierden el beneficio de muchos pequeños especialistas.
 
-### The ten-minute demonstration
+### La demostración de diez minutos
 
-1. Draw Q and K from a standard normal with `d_k = 64`.
-2. Print `(Q @ K.T).max()` with and without the division.
-3. Print the largest softmax weight in one row for both cases. Without the division it sits near one.
+1. Dibuja Q y K de una normal estándar con `d_k = 64`.
+2. Imprime `(Q @ K.T).max()` con y sin la división.
+3. Imprime la mayor weight del softmax en una fila para ambos casos. Sin la división se sienta cerca de uno.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** What is the shape of the score matrix for a sequence of n tokens? Expected: (n, n), one row per query and one column per key.
-- **Level 2:** Why does the missing division cause a silent failure instead of an exception? Expected: the softmax saturates, the gradients become tiny, and the loss plateaus with no error.
-- **Level 2:** Does the division change what the layer can represent? Expected: no, the projections can absorb a constant; it changes the scale of the scores at initialization, which is where training happens or stalls.
-- **Level 3:** With eight heads of width 64 in a model of width 512, which number goes under the root? Expected: 64, the head width, because each head computes its own softmax over its own scores.
+- **Nivel 1:** ¿Qué forma tiene la matriz de score para una secuencia de n tokens? Esperado: (n, n), una fila por query y una columna por key.
+- **Nivel 2:** ¿Por qué la división faltante causa una falla silenciosa en vez de una excepción? Esperado: el softmax se satura, los gradientes se vuelven diminutos, y la pérdida se aplana sin ningún error.
+- **Nivel 2:** ¿Cambiar la división lo que la capa puede representar? Esperado: no, las proyecciones pueden absorber una constante; cambia la escala de los scores en la inicialización, que es donde el entrenamiento pasa o se estanca.
+- **Nivel 3:** Con ocho heads de ancho 64 en un modelo de ancho 512, ¿qué número va bajo la raíz? Esperado: 64, el ancho del head, porque cada head computa su propio softmax sobre sus propios scores.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The division keeps the attention weights summing to one." The softmax normalizes any scores to sum to one; the division controls their spread, not their sum.
-- "A larger learning rate recovers the lost gradient." When the softmax is saturated the gradient carries almost no information about the other keys, and a larger step does not create information.
-- "Scale the values instead of the scores." The values are summed after the weights are fixed, so their scale does not touch the softmax.
+- "La división hace que las attention weights sumen uno." El softmax normaliza cualquier score a sumar uno; la división controla su dispersión, no su suma.
+- "Una learning rate más grande recupera el gradiente perdido." Cuando el softmax está saturado el gradiente porta casi ninguna información sobre las otras keys, y un paso más grande no crea información.
+- "Escala los values en vez de los scores." Los values se suman después de que las weights se fijan, así que su escala no toca el softmax.
 
-## Taught in
+## Enseñado en
 
-The [self-attention lesson](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) explains the saturation, the [multi-head lesson](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) gives the head widths, and the [capstone attention block](../../../phases/19-capstone-projects/33-multihead-self-attention/) applies the scaling inside the batched block.
+La [lección de self-attention](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) explica la saturación, la [lección de multi-head](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) da los anchos de head, y el [capstone de bloque de atención](../../../phases/19-capstone-projects/33-multihead-self-attention/) aplica el scaling dentro del bloque batcheado.

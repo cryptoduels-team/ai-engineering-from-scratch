@@ -11,23 +11,23 @@ const real = /CN=(.*)$/.exec(issuers[1])[1];
 
 module.exports = figure('fig-6-4', {
   height: 262,
-  title: 'Who holds the TLS session for each rule kind',
-  desc: `Two columns. On the left, an https rule for example.com: the actor f-main holds TLS session 1 with atenet-egress, which presents a leaf certificate from ${minted}, and atenet-egress holds TLS session 2 with example.com. On the right, a tlsPassthrough rule for example.org: the actor holds one TLS session with example.org, atenet-egress reads only the server name and forwards the bytes, and the actor sees a certificate from ${real}.`,
+  title: 'Quién retiene la sesión TLS para cada tipo de regla',
+  desc: `Dos columnas. A la izquierda, una regla https para example.com: el actor f-main retiene la sesión TLS 1 con atenet-egress, que presenta un certificado leaf de ${minted}, y atenet-egress retiene la sesión TLS 2 con example.com. A la derecha, una regla tlsPassthrough para example.org: el actor retiene una sesión TLS con example.org, atenet-egress solo lee el server name y reenvía los bytes, y el actor ve un certificado de ${real}.`,
 }, f => {
-  f.kicker(20, 18, 'https rule: example.com');
-  f.kicker(336, 18, 'tlsPassthrough rule: example.org');
+  f.kicker(20, 18, 'Regla https: example.com');
+  f.kicker(336, 18, 'Regla tlsPassthrough: example.org');
   f.rule(320, 8, 320, 254, { dash: 'dashed' });
   const left = [
-    { hue: 'green', title: 'actor f-main', sub: 'trusts the projected bundle' },
-    { hue: 'indigo', title: 'atenet-egress', sub: `leaf from ${minted}` },
-    { hue: 'olive', title: 'example.com', sub: 'public certificate, checked by the gateway' },
+    { hue: 'green', title: 'actor f-main', sub: 'confía en el bundle proyectado' },
+    { hue: 'indigo', title: 'atenet-egress', sub: `leaf de ${minted}` },
+    { hue: 'olive', title: 'example.com', sub: 'certificado público, lo revisa el gateway' },
   ];
   const right = [
-    { hue: 'green', title: 'actor f-main', sub: 'uses its normal root store' },
-    { hue: 'indigo', title: 'atenet-egress', sub: 'reads the server name, forwards bytes', dash: 'dashed' },
+    { hue: 'green', title: 'actor f-main', sub: 'usa su root store normal' },
+    { hue: 'indigo', title: 'atenet-egress', sub: 'lee el server name, reenvía bytes', dash: 'dashed' },
     { hue: 'olive', title: 'example.org', sub: `issuer ${real}` },
   ];
-  const labels = [['TLS session 1', 'TLS session 2'], ['one TLS session', 'the same session']];
+  const labels = [['TLS session 1', 'TLS session 2'], ['una sesión TLS', 'la misma sesión']];
   [[left, 20], [right, 336]].forEach(([column, x], side) => {
     column.forEach((item, index) => {
       const y = 30 + index * 84;

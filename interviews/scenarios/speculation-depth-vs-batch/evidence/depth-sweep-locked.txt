@@ -1,8 +1,8 @@
-title: EAGLE3 at three draft depths against no speculation, with the clock locked
+title: EAGLE3 con tres profundidades de draft frente a sin especulación, con el clock bloqueado
 source: manuals/vllm-101/sections/4-1-speed-up-decode-with-eagle3.md
 lines: 40-48
 lang: text
-note: Read the output column at 32 users from depth 1 to depth 5, then the time per token at one user.
+note: Lee la columna de salida con 32 usuarios de profundidad 1 a 5, luego el tiempo por token con un usuario.
 ---
 | Users, L4 locked session | Config | Median TPOT | Output tok/s | Median SM clock |
 |---|---|---|---|---|

@@ -16,7 +16,7 @@ related: [agents/five-parts-of-an-agent-loop]
 updated: 2026-11-03
 ---
 
-A tool is registered with this schema, and the model sends the four argument sets below. For each one, say what the registry returns and why the shape of the answer matters to the model.
+Una herramienta está registrada con este schema, y el modelo envía los cuatro conjuntos de argumentos de abajo. Para cada uno, di qué devuelve el registry y por qué la forma de la respuesta importa al modelo.
 
 ```python
 registry.register(
@@ -39,50 +39,50 @@ cases = [
 ]
 ```
 
-## Short answer
+## Respuesta corta
 
-The first case passes validation and returns an Ok result. The second returns one error at `/id` with keyword `type`, because a string is not an integer and the validator never coerces. The third returns one error at `/id` with keyword `required`, because the property is missing. The fourth returns one error at `/fields/1` with keyword `enum`, because `phone` is not an allowed value, and the path points at the exact element so the model can fix that one value in the next call.
+El primer caso pasa la validación y devuelve un resultado Ok. El segundo devuelve un error en `/id` con la keyword `type`, porque un string no es un integer y el validador nunca hace coerción. El tercero devuelve un error en `/id` con la keyword `required`, porque la propiedad falta. El cuarto devuelve un error en `/fields/1` con la keyword `enum`, porque `phone` no es un valor permitido, y el path apunta al elemento exacto para que el modelo pueda arreglar ese valor en la siguiente llamada.
 
-## Full answer
+## Respuesta completa
 
-### The walk
+### El recorrido
 
-The validator dispatches on `type`. For an object it checks `required` first, then walks each property that has a schema. For an array it walks each element with the `items` schema and appends the index to the path. A type mismatch stops the walk at that node and reports one error, so a wrong type does not produce a cascade of nested errors underneath it.
+El validador despacha según `type`. Para un objeto revisa `required` primero, y luego recorre cada propiedad que tiene un schema. Para un array recorre cada elemento con el schema `items` y agrega el índice al path. Un type mismatch detiene el recorrido en ese nodo y reporta un solo error, así que un tipo equivocado no produce una cascada de errores anidados debajo de él.
 
-| Case | Result | Path | Keyword |
+| Caso | Resultado | Path | Keyword |
 |---|---|---|---|
 | `{"id": 42, "fields": ["id", "name"]}` | `Ok` | | |
-| `{"id": "forty-two"}` | one error | `/id` | `type` |
-| `{"fields": ["id"]}` | one error | `/id` | `required` |
-| `{"id": 1, "fields": ["id", "phone"]}` | one error | `/fields/1` | `enum` |
+| `{"id": "forty-two"}` | un error | `/id` | `type` |
+| `{"fields": ["id"]}` | un error | `/id` | `required` |
+| `{"id": 1, "fields": ["id", "phone"]}` | un error | `/fields/1` | `enum` |
 
-### Why the path is the product
+### Por qué el path es el producto
 
-The model reads a pointer better than a sentence. An error that says the email field expected a string, with the path `/user/email`, is fixed in one round trip. A prose message that says the arguments were invalid costs a turn of guessing. Paths follow the JSON pointer form: slash-separated property names and array indices, with `~` and `/` escaped inside a segment.
+El modelo lee mejor un pointer que una oración. Un error que dice que el campo email esperaba un string, con el path `/user/email`, se arregla en un solo round trip. Un mensaje en prosa que dice que los argumentos eran inválidos cuesta un turno de adivinar. Los paths siguen la forma de JSON pointer: nombres de propiedades e índices de array separados por slash, con `~` y `/` escapados dentro de un segmento.
 
-### What the validator refuses to do
+### Lo que el validador se niega a hacer
 
-- It does not coerce. The string `"42"` fails an integer or number schema. A model that learns that strings are accepted sends strings everywhere.
-- It does not call the handler. The schema is data and the handler is code, and mixing them puts validation inside handlers where it drifts.
-- It is not a security boundary. A handler can misbehave after validation passes. The dispatcher adds timeouts and sandboxing. The registry adds shape.
+- No hace coerción. El string `"42"` falla un schema integer o number. Un modelo que aprende que se aceptan strings los manda a todas partes.
+- No llama al handler. El schema son datos y el handler es código, y mezclarlos pone la validación dentro de los handlers, donde se desvía.
+- No es una frontera de seguridad. Un handler puede comportarse mal después de que la validación pase. El dispatcher agrega timeouts y sandboxing. El registry agrega forma.
 
-### Registration hygiene
+### Higiene de registro
 
-`register` rejects a name that is already in the table unless the caller passes `override=True`. Two parts of a codebase registering the same name is a bug that takes a week to find in production, so the default is to raise.
+`register` rechaza un nombre que ya está en la tabla a menos que el caller pase `override=True`. Dos partes de un codebase registrando el mismo nombre es un bug que tarda una semana en encontrarse en producción, así que el default es lanzar un error.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** The model sends `{"id": true}`. What happens? Expected: a type error at `/id`, because the validator treats a boolean as not an integer even though the language would accept it.
-- **Level 2:** Why does a type mismatch stop the walk at that node? Expected: the children have no meaning when the parent is the wrong type, and one clear error beats a list of errors caused by the same mistake.
-- **Level 3:** The schema uses `oneOf`. What does `register` do? Expected: it raises, because the registry supports eight keywords and rejects anything outside the subset at registration time.
-- **Level 3:** The catalog passes fifty tools and schemas start to repeat. What two extensions do you add first? Expected: `$ref` against a local definitions block, and `additionalProperties: false` for a strict shape.
+- **Nivel 2:** El modelo envía `{"id": true}`. ¿Qué pasa? Expected: un error de tipo en `/id`, porque el validador trata un boolean como que no es un integer aunque el lenguaje lo aceptaría.
+- **Nivel 2:** ¿Por qué el recorrido se corta en ese nodo al detectar un tipo equivocado? Expected: los hijos no tienen sentido cuando el padre es del tipo equivocado, y un error claro vale más que una lista de errores causados por el mismo equivocación.
+- **Nivel 3:** El schema usa `oneOf`. ¿Qué hace `register`? Expected: lanza un error, porque el registry soporta ocho keywords y rechaza cualquier cosa fuera del subset al momento del registro.
+- **Nivel 3:** El catálogo pasa cincuenta herramientas y los schemas empiezan a repetirse. ¿Qué dos extensiones agregas primero? Expected: `$ref` contra un bloque local de definitions, y `additionalProperties: false` para una forma estricta.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Return one message that says invalid arguments and let the model retry." A retry without a path is a guess, and a path fixes the call in one round trip.
-- "Coerce the string to a number, because the intent is clear." Coercion teaches the model that the schema is advice, and the next call sends a string where no coercion exists.
-- "Validation makes the tool safe to call." Validation checks shape, and the handler can still misbehave, so timeouts and sandboxing belong in the dispatcher.
+- "Devuelve un solo mensaje que diga argumentos inválidos y deja que el modelo reintente." Un reintento sin un path es una adivinanza, y un path arregla la llamada en un solo round trip.
+- "Haz coerción del string a número, porque la intención es clara." La coerción le enseña al modelo que el schema es un consejo, y la siguiente llamada manda un string donde no existe coerción.
+- "La validación hace que la herramienta sea segura de llamar." La validación revisa la forma, y el handler aún puede comportarse mal, así que los timeouts y el sandboxing pertenecen al dispatcher.
 
-## Taught in
+## Enseñado en
 
-The [tool registry lesson](../../../phases/19-capstone-projects/21-tool-registry-schema-validation/) builds the registry, the eight-keyword validator and the pointer paths.
+La [lección del tool registry](../../../phases/19-capstone-projects/21-tool-registry-schema-validation/) construye el registry, el validador de ocho keywords y los paths de pointer.

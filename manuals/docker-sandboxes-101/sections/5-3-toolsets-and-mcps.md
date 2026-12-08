@@ -1,20 +1,20 @@
-# toolsets and mcps
+# toolsets y mcps
 
-> A toolset is one `type` from a fixed list of 27 that gives an agent tools, and `mcp` reaches a server by Docker reference, command, or URL.
+> Una toolset es un `type` de una lista fija de 27 que le da herramientas a un agente, y `mcp` alcanza un servidor por referencia Docker, comando o URL.
 
-Your agent answers questions about a repository from memory, and you suspect it never received a file tool. The agent file says `filesystem`, but the model sees tool names, not toolsets.
+Tu agente responde preguntas sobre un repositorio de memoria, y sospechas que nunca recibió una herramienta de archivos. El agent file dice `filesystem`, pero el modelo ve nombres de herramientas, no toolsets.
 
-When you finish this section, you can list the tools an agent gives its model, call one without a model, and choose an MCP form.
+Al terminar esta sección puedes listar las herramientas que un agente le da a su modelo, llamar una sin modelo y elegir una forma de MCP.
 
-## The 27 types
+## Los 27 tipos
 
-**Toolset:** one entry under an agent's `toolsets`, with a `type` and options, that the runtime turns into one or more tools. `docker-agent toolsets` prints 27 types, and the schema `Toolset` enum has the same 27 {{schema Toolset}}.
+**Toolset:** una entrada bajo el `toolsets` de un agente, con un `type` y opciones, que el runtime convierte en una o más herramientas. `docker-agent toolsets` imprime 27 tipos, y el enum `Toolset` del esquema tiene los mismos 27 {{schema Toolset}}.
 
 ```listing
-title: six of the 27 toolset types
+title: seis de los 27 tipos de toolset
 source: capture/out/16-toolsets.txt
 lang: text
-note: Cut to the header and six rows. The other 21 types are listed in the toolsets reference table.
+note: Cortado al encabezado y seis filas. Los otros 21 tipos se listan en la tabla de referencia de toolsets.
 ---
 $ docker-agent toolsets
 TYPE                SUMMARY
@@ -33,19 +33,19 @@ shell               Execute shell commands in the user's environment
 [exit 0]
 ```
 
-`transfer_task` and `handoff` are not types. The docs built-in table lists both, the schema enum and the CLI list leave them out, and `sub_agents` and `handoffs` inject them ([conflict C56](#s-ref-sources-and-the-conflicts-register)). The same docs table lists `session_plan`, which the CLI does not print, and leaves out `environment` and `file` {{docs-agent Tool Configuration}}. [The toolsets table](#s-ref-toolsets) follows the CLI.
+`transfer_task` y `handoff` no son tipos. La tabla built-in de las docs lista ambos, el enum del esquema y la lista de la CLI los dejan fuera, y `sub_agents` y `handoffs` los inyectan ([el conflicto C56](#s-ref-sources-and-the-conflicts-register)). La misma tabla de las docs lista `session_plan`, que la CLI no imprime, y deja fuera `environment` y `file` {{docs-agent Tool Configuration}}. [La tabla de toolsets](#s-ref-toolsets) sigue a la CLI.
 
-## From toolsets to tools
+## De toolsets a herramientas
 
-`files.yaml` declares two toolsets, `filesystem` and `shell`. Every `toolset_info` event of its run reports `"available_tools": 10` (`18-run-json.ndjson`). The request in the cassette `18-files.yaml` lists them: nine filesystem tools from `directory_tree` to `remove_directory`, then `shell`. The model chose `list_directory` and `read_file` from that list.
+`files.yaml` declara dos toolsets, `filesystem` y `shell`. Cada evento `toolset_info` de su run reporta `"available_tools": 10` (`18-run-json.ndjson`). La petición en el cassette `18-files.yaml` las lista: nueve herramientas filesystem de `directory_tree` a `remove_directory`, y luego `shell`. El modelo eligió `list_directory` y `read_file` de esa lista.
 
-`debug toolsets FILE --json` prints the same names and schemas with no model {{help-agent docker-agent debug toolsets}}. For `guarded.yaml` it prints one tool:
+`debug toolsets FILE --json` imprime los mismos nombres y esquemas sin modelo {{help-agent debug toolsets}}. Para `guarded.yaml` imprime una herramienta:
 
 ```listing
-title: the one tool of guarded.yaml
+title: la única herramienta de guarded.yaml
 source: capture/out/20-debug-toolsets.json
 lang: json
-note: The description and the output schema are cut.
+note: La descripción y el esquema de salida se cortan.
 ---
 [
   {
@@ -80,39 +80,39 @@ note: The description and the output schema are cut.
 …
 ```
 
-`debug tool FILE TOOL JSON` calls one tool with no model turn, and the call has real side effects and skips the other hooks and approval checks {{help-agent docker-agent debug tool}}. In `20-debug-tool.txt`, `shell` with `{"cmd":"echo m101-direct"}` printed `m101-direct`. Use it to test a tool before any model calls it.
+`debug tool FILE TOOL JSON` llama una herramienta sin turno de modelo, y la llamada tiene efectos secundarios reales y se salta los otros hooks y las comprobaciones de aprobación {{help-agent debug tool}}. En `20-debug-tool.txt`, `shell` con `{"cmd":"echo m101-direct"}` imprimió `m101-direct`. Úsala para probar una herramienta antes de que ningún modelo la llame.
 
-## Keys every toolset shares
+## Claves que comparten todas las toolsets
 
-**Tool filter:** a key that narrows what a toolset gives the model. `tools` keeps only the listed names, and `readonly` keeps only tools whose annotations carry a read-only hint {{schema Toolset}}. `defer` hides tools until the model finds them with `search_tool` and `add_tool`. `instruction` replaces the toolset's built-in instructions unless the text contains `{ORIGINAL_INSTRUCTIONS}`. `model` names the model for the turn after a tool result. Since v1.148.0 a complete tool result is bounded to 50 KiB {{rel-agent v1.148.0}}.
+**Filtro de herramientas:** una clave que estrecha lo que una toolset le da al modelo. `tools` conserva solo los nombres listados, y `readonly` conserva solo las herramientas cuyas anotaciones llevan una pista de solo lectura {{schema Toolset}}. `defer` oculta herramientas hasta que el modelo las encuentra con `search_tool` y `add_tool`. `instruction` reemplaza las instrucciones integradas de la toolset salvo que el texto contenga `{ORIGINAL_INSTRUCTIONS}`. `model` nombra el modelo para el turno después de un resultado de herramienta. Desde v1.148.0 un resultado de herramienta completo está acotado a 50 KiB {{rel-agent v1.148.0}}.
 
-The `readOnlyHint: false` on `shell` matters again in [permissions, --safety, and hooks](#s-permissions-safety-and-hooks).
+El `readOnlyHint: false` en `shell` vuelve a importar en [permisos, --safety y hooks](#s-permissions-safety-and-hooks).
 
-## The mcp type
+## El tipo mcp
 
-**MCP toolset:** a toolset with `type: mcp` that connects to one MCP server and gives its tools to the agent. The docs name three forms {{docs-agent Tool Configuration}}:
+**Toolset MCP:** una toolset con `type: mcp` que se conecta a un servidor MCP y le da sus herramientas al agente. Las docs nombran tres formas {{docs-agent Tool Configuration}}:
 
-- `ref: docker:duckduckgo` runs a catalog server in a container through the MCP Gateway.
-- `command`, `args`, and `env` start a local process over stdio, and a missing binary is installed into `~/.cagent/tools/bin/` from the aqua registry.
-- `remote.url` with `transport_type` set to `streamable` or `sse` reaches a server over the network, with optional `headers`.
+- `ref: docker:duckduckgo` ejecuta un servidor del catálogo en un contenedor a través del MCP Gateway.
+- `command`, `args` y `env` inician un proceso local por stdio, y un binario faltante se instala en `~/.cagent/tools/bin/` desde el registry aqua.
+- `remote.url` con `transport_type` en `streamable` o `sse` alcanza un servidor por la red, con `headers` opcionales.
 
-`lifecycle.profile` sets reconnects for each `mcp` toolset: `resilient` by default, `strict`, or `best-effort`. A top-level `mcps` entry holds a server definition that agents reference as `{type: mcp, ref: <name>}` {{schema mcps}}. A top-level `toolsets` entry, named in `use_toolsets`, does the same for any type {{schema toolsets}}.
+`lifecycle.profile` fija las reconexiones para cada toolset `mcp`: `resilient` por defecto, `strict` o `best-effort`. Una entrada `mcps` de primer nivel guarda una definición de servidor a la que los agentes referencian como `{type: mcp, ref: <name>}` {{schema mcps}}. Una entrada `toolsets` de primer nivel, nombrada en `use_toolsets`, hace lo mismo para cualquier tipo {{schema toolsets}}.
 
-No `mcp` toolset ran in this edition's captures, so the three forms come from the docs and the schema. Whether `ref: docker:` needs Docker Desktop's MCP Toolkit stays open ([conflict C73](#s-ref-sources-and-the-conflicts-register)). The sandbox side of MCP is [sbx mcp add, load, and --static-mcp](#s-sbx-mcp-add-load-and-static-mcp). An agent served as an MCP server is [serve mcp and serve acp](#s-serve-mcp-and-serve-acp).
+Ninguna toolset `mcp` corrió en las capturas de esta edición, así que las tres formas vienen de las docs y del esquema. Si `ref: docker:` necesita el MCP Toolkit de Docker Desktop queda abierto ([el conflicto C73](#s-ref-sources-and-the-conflicts-register)). El lado de sandbox de MCP es [sbx mcp add, load y --static-mcp](#s-sbx-mcp-add-load-and-static-mcp). Un agente servido como servidor MCP es [serve mcp y serve acp](#s-serve-mcp-and-serve-acp).
 
 ```figure
 id: fig-5-3
 kind: flow
-title: what each toolset entry gives the model
-claim: Each `toolsets` entry becomes named tools in the model request: built-in types run in process, and `mcp` goes through a gateway, a child process, or a URL.
-caption: Read each row left to right, from the agent file entry to the tool names in the model request. Solid rows ran in the JSON run capture, with names from the tools array of the cassette. Dashed rows come from the docs Tool Configuration page and were not run.
+title: lo que le da cada entrada de toolset al modelo
+claim: Cada entrada de `toolsets` se convierte en herramientas con nombre en la petición al modelo: los tipos integrados corren en proceso, y `mcp` pasa por un gateway, un proceso hijo o una URL.
+caption: Lee cada fila de izquierda a derecha, desde la entrada del agent file hasta los nombres de herramientas en la petición al modelo. Las filas sólidas corrieron en la captura JSON del run, con nombres del array tools del cassette. Las filas discontinuas vienen de la página de docs Tool Configuration y no se ejecutaron.
 ```
 
 ```takeaways
-- Run `docker-agent debug toolsets FILE --json` to see the tool names and schemas the model gets.
-- Test a tool with `docker-agent debug tool` before a model calls it, and expect real side effects.
-- Set `tools` or `readonly` to give an agent fewer tools than its toolset holds.
-- Put a repeated MCP server under top-level `mcps` and reference it by name.
+- Ejecuta `docker-agent debug toolsets FILE --json` para ver los nombres de herramientas y esquemas que recibe el modelo.
+- Prueba una herramienta con `docker-agent debug tool` antes de que un modelo la llame, y espera efectos secundarios reales.
+- Define `tools` o `readonly` para darle a un agente menos herramientas de las que guarda su toolset.
+- Pon un servidor MCP repetido bajo `mcps` de primer nivel y referéncialo por nombre.
 ```
 
 Sources: schema Toolset, mcps (research/sources/agent-schema.json); docs-agent Tool Configuration (research/sources/docs-docker-agent.md, page configuration/tools); help-agent docker-agent toolsets, debug toolsets, debug tool (research/sources/help-docker-agent.md); rel-agent v1.148.0 (research/sources/docker-agent-CHANGELOG.md); conflicts C56, C73 (research/conflicts-register.md); capture/fixtures/agents/files.yaml, guarded.yaml; capture/cassettes/18-files.yaml.gz; capture/out/16-toolsets.txt, 18-run-json.ndjson, 20-debug-toolsets.json, 20-debug-tool.txt

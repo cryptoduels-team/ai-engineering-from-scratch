@@ -16,72 +16,72 @@ related: [system-design/demo-to-product-signals, system-design/streaming-and-fal
 updated: 2026-11-03
 ---
 
-A reviewer and a customer want to try your model from a link, on a phone, without your notebook. Each model call costs money. Design the demo: the input contract, the order of the checks, the controls for a public link, and what the log is allowed to keep.
+Un revisor y un cliente quieren probar tu modelo desde un enlace, en un teléfono, sin tu notebook. Cada llamada al modelo cuesta dinero. Diseña la demo: el contrato de entrada, el orden de los chequeos, los controles para un enlace público, y lo que al log se le permite guardar.
 
-## Short answer
+## Respuesta corta
 
-Write the contract first: a string of 1 to 500 characters with no control characters, a model call with a known cost, and an output that includes a JSON error with a hint. Run the checks in order of cost, body size, access token, per-client token bucket, input validation, daily cap, and only then the model call. Return a stable error code with a message, a hint and a request id, and log the route, the status, the latency and the input length with a keyed hash of the client, never the text or the address.
+Escribe el contrato primero: una cadena de 1 a 500 caracteres sin caracteres de control, una llamada al modelo con costo conocido, y una salida que incluye un error JSON con una pista. Corre los chequeos en orden de costo: tamaño del body, access token, token bucket por cliente, validación de entrada, tope diario, y solo entonces la llamada al modelo. Devuelve un código de error estable con un mensaje, una pista y un request id, y registra la ruta, el status, la latencia y la longitud de la entrada con un hash con clave del cliente, nunca el texto ni la dirección.
 
-## Full answer
+## Respuesta completa
 
-### The contract
+### El contrato
 
-| Part | Question | Answer in the lesson |
+| Parte | Pregunta | Respuesta en la lección |
 |---|---|---|
-| Input | What type, size and characters | A string of 1 to 500 characters, no control characters |
-| Model call | How long and how much | Known latency and cost per call |
-| Output | What the user sees on success and failure | A label and a reply, or a JSON error with a hint |
+| Entrada | Qué tipo, tamaño y caracteres | Una cadena de 1 a 500 caracteres, sin caracteres de control |
+| Llamada al modelo | Cuánto tarda y cuánto cuesta | Latencia y costo conocidos por llamada |
+| Salida | Qué ve el usuario en éxito y en falla | Una etiqueta y una respuesta, o un error JSON con una pista |
 
-A notebook has no limit on any part. The demo sets one on each, and the server applies it to every client, because any client can skip the page.
+Un notebook no tiene límite en ninguna parte. La demo fija uno en cada una, y el servidor lo aplica a cada cliente, porque cualquier cliente puede saltarse la página.
 
-### Checks in order of cost
+### Chequeos en orden de costo
 
-1. Read the content length and refuse a body over 4,096 bytes before reading it.
-2. Check the access token when one is required.
-3. Take one token from the client's bucket; refuse with 429 and a `Retry-After` header when empty.
-4. Parse and validate the body: JSON object, text present, inside the limit, no control characters, with 422 for a bad field.
-5. Charge the daily cap; refuse with 503 and `Retry-After` when the day's budget is spent.
-6. Call the model.
+1. Lee el content length y rechaza un body de más de 4,096 bytes antes de leerlo.
+2. Chequea el access token cuando se requiere uno.
+3. Toma un token del bucket del cliente; rechaza con 429 y un header `Retry-After` cuando está vacío.
+4. Parsea y valida el body: objeto JSON, texto presente, dentro del límite, sin caracteres de control, con 422 para un campo malo.
+5. Carga el tope diario; rechaza con 503 y `Retry-After` cuando el presupuesto del día está gastado.
+6. Llama al modelo.
 
-A bad request stops at the first failed check and costs almost nothing. The paid step is last, so only valid requests count against the cap.
+Una petición mala se detiene en el primer chequeo fallido y cuesta casi nada. El paso pagado va al final, así que solo las solicitudes válidas cuentan contra el tope.
 
-### Controls once the link is public
+### Controles una vez que el enlace es público
 
-| Risk | Control |
+| Riesgo | Control |
 |---|---|
-| One client floods | A token bucket per client: a capacity for bursts, a refill rate for the long run |
-| Strangers find the link | An optional access token in the authorization header |
-| Total cost grows | A daily usage cap over all clients, counted in windows of 86,400 seconds |
-| Large or odd input | Body limit, text limit, control character check |
-| Logs keep private input | Records with the input length and a keyed hash of the client |
+| Un cliente inunda | Un token bucket por cliente: una capacidad para ráfagas, una tasa de recarga para la carrera larga |
+| Desconocidos encuentran el enlace | Un access token opcional en el header de autorización |
+| El costo total crece | Un tope de uso diario sobre todos los clientes, contado en ventanas de 86,400 segundos |
+| Entrada grande u extraña | Límite de body, límite de texto, chequeo de caracteres de control |
+| Los logs guardan entrada privada | Registros con la longitud de la entrada y un hash con clave del cliente |
 
-A rate limit controls each client and not the total; a hundred polite clients can still spend the budget, which is what the cap is for.
+Un rate limit controla cada cliente y no el total; cien clientes educados aún pueden gastar el presupuesto, que es para lo que sirve el tope.
 
-### Errors a user can act on
+### Errores sobre los que un usuario puede actuar
 
-Every error has the same shape: a stable `code` for clients and tests, a `message` with the numbers the user needs, a `hint` with one action, and a `request_id` that joins a user report to one log record. A stack trace does none of these jobs for a stranger.
+Cada error tiene la misma forma: un `code` estable para clientes y pruebas, un `message` con los números que el usuario necesita, una `hint` con una acción, y un `request_id` que une un reporte de usuario con un registro de log. Un stack trace no hace ninguno de esos trabajos para un extraño.
 
-### Feedback and streaming
+### Feedback y streaming
 
-The page disables the button while a request runs, shows the elapsed time, and shows the time to first token when it arrives, so the user can tell a slow model from a broken page and does not click again. Tokens stream as server-sent events over a POST body, not a GET URL, so the input never lands in an access log.
+La página deshabilita el botón mientras corre una solicitud, muestra el tiempo transcurrido, y muestra el tiempo al primer token cuando llega, para que el usuario distinga un modelo lento de una página rota y no vuelva a clickar. Los tokens fluyen como server-sent events sobre un body POST, no una URL GET, así que la entrada nunca aterriza en un access log.
 
-### What the log keeps
+### Qué guarda el log
 
-Route, status, error code, latency and input length, plus a keyed hash of the client address for per-client counts. Never the input text, never the raw path, never the address. The page tells users what is kept.
+Ruta, status, código de error, latencia y longitud de entrada, más un hash con clave de la dirección del cliente para conteos por cliente. Nunca el texto de entrada, nunca la ruta cruda, nunca la dirección. La página les dice a los usuarios qué se guarda.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why does the daily cap run after validation and not before? Expected: so only valid requests count against the budget; a rejected request should not spend it.
-- **Level 2:** Behind a reverse proxy every request has the proxy's address. What breaks? Expected: all users share one bucket; read the client address from a header that only your proxy sets and trust it from nowhere else.
-- **Level 3:** Why send the input in a POST body instead of the URL for the event stream? Expected: servers and proxies write URLs into access logs, so a GET would store user text.
-- **Level 3:** A framework builds the page for you. Which controls are still your job? Expected: the rate limit, the cost cap and log privacy; the frameworks save work on the form and the streaming, not on the risks of a public link.
+- **Nivel 2:** ¿Por qué el tope diario corre después de la validación y no antes? Esperado: para que solo las solicitudes válidas cuenten contra el presupuesto; una solicitud rechazada no debería gastarlo.
+- **Nivel 2:** Detrás de un proxy inverso toda petición tiene la dirección del proxy. ¿Qué se rompe? Esperado: todos los usuarios comparten un bucket; lee la dirección del cliente de un header que solo tu proxy fija y confía en él desde ninguna otra parte.
+- **Nivel 3:** ¿Por qué enviar la entrada en un body POST en vez de la URL para el event stream? Esperado: los servidores y proxies escriben las URLs en los access logs, así que un GET guardaría texto del usuario.
+- **Nivel 3:** Un framework construye la página por ti. ¿Qué controles siguen siendo tu trabajo? Esperado: el rate limit, el tope de costo y la privacidad del log; los frameworks ahorran trabajo en el formulario y el streaming, no en los riesgos de un enlace público.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Validate in the browser with a maximum length attribute." The browser helps honest users only; the server repeats every check.
-- "A rate limit per client is enough to control cost." It bounds each client, not the sum; the daily cap bounds the total.
-- "Log the full request so you can debug reports." The log then holds user text and addresses; a request id joins a report to a record without either.
+- "Valida en el navegador con un atributo de longitud máxima." El navegador solo ayuda a usuarios honestos; el servidor repite cada chequeo.
+- "Un rate limit por cliente basta para controlar el costo." Acota cada cliente, no la suma; el tope diario acota el total.
+- "Registra la solicitud completa para poder debugear reportes." El log guarda entonces texto de usuario y direcciones; un request id une un reporte con un registro sin ninguno de los dos.
 
-## Taught in
+## Enseñado en
 
-The [model demo interfaces lesson](../../../phases/17-infrastructure-and-production/29-model-demo-interfaces/) gives the contract, the ordered checks, the token bucket, the usage cap and the private log.
+La [lección de interfaces de demo de modelos](../../../phases/17-infrastructure-and-production/29-model-demo-interfaces/) da el contrato, los chequeos ordenados, el token bucket, el tope de uso y el log privado.

@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "En MCP 2026-07-28, ¿quién decide cuándo se invoca un prompt concreto?",
+      "options": [
+        "El usuario lo selecciona explícitamente, ya que los prompts están diseñados para ser de control del usuario",
+        "El modelo lo selecciona automáticamente cada vez que la conversación necesita más contexto",
+        "El servidor lo programa automáticamente a intervalos de tiempo fijos",
+        "El host lo renderiza sin consultar ni al usuario ni al modelo"
+      ],
+      "correct": 0,
+      "explanation": "Los prompts están bajo control del usuario: un servidor redacta su contenido, pero quien selecciona explícitamente cuándo se ejecuta un prompt es el usuario, a menudo a través de un menú o comando slash."
+    },
+    {
+      "stage": "check",
+      "question": "Un cliente llama a prompts/get para un prompt con un argumento obligatorio y no aporta ningún argumento. ¿Qué devuelve un servidor conforme?",
+      "options": [
+        "Un error JSON-RPC con código -32601 porque el prompt en sí falta",
+        "Un error JSON-RPC con código -32602 porque falta un argumento obligatorio",
+        "Un resultado input_required que pide al modelo que aporte el valor",
+        "Un resultado normal cuyo arreglo messages queda simplemente vacío por completo"
+      ],
+      "correct": 1,
+      "explanation": "Faltar un argumento obligatorio de prompt es el error JSON-RPC con código -32602 Invalid params; -32601 está reservado para un método que el servidor no implementa en absoluto."
+    },
+    {
+      "stage": "check",
+      "question": "Una petición completion/complete coincide con 137 valores posibles para un argumento. ¿Cuántos contiene el arreglo values del resultado y qué más debe informar?",
+      "options": [
+        "Cero valores, porque completion rechaza las peticiones con más de 100 coincidencias posibles",
+        "Los 137 valores, más un campo total y hasMore fijado en false",
+        "Como máximo 100 valores, con hasMore true ya que existen más coincidencias",
+        "Exactamente 10 valores por defecto, con la paginación gestionada por un cursor"
+      ],
+      "correct": 2,
+      "explanation": "Un resultado de completion nunca lleva más de 100 valores ordenados por relevancia; cuando hay más coincidencias que ese límite, el resultado también fija hasMore en true para que el cliente sepa que la lista se cortó."
+    },
+    {
+      "stage": "check",
+      "question": "Un cliente está completando el segundo argumento de un prompt y ya resolvió el primero. ¿Cómo debe ayudar al servidor a acotar las sugerencias?",
+      "options": [
+        "Repetir el primer argumento dentro del campo value del argumento que se está completando",
+        "Enviar antes un tools/call separado para que el servidor recuerde la respuesta anterior",
+        "Abrir un stream subscriptions/listen y publicar la respuesta anterior en él",
+        "Llevar la respuesta anterior en context.arguments de la petición de completion"
+      ],
+      "correct": 3,
+      "explanation": "completion/complete acepta un mapa context.arguments de nombres de argumentos ya resueltos con sus valores, lo que permite al servidor acotar las sugerencias del argumento que se está escribiendo ahora."
+    },
+    {
+      "stage": "post",
+      "question": "Un mensaje de prompt necesita apuntar a un archivo de referencia grande sin incluir sus bytes en el mensaje. ¿Qué tipo de contenido encaja con esa tarea?",
+      "options": [
+        "Un bloque resource_link con el uri del archivo, un name y su mime type",
+        "Un bloque audio, ya que las referencias a resources solo son válidas para contenido sonoro",
+        "Un bloque text que copia el archivo entero inline como un solo bloque largo de texto",
+        "Un bloque image, ya que las referencias a resources solo son válidas para contenido de imagen"
+      ],
+      "correct": 0,
+      "explanation": "Un bloque de contenido resource_link permite a un mensaje de prompt apuntar a un resource por uri, name y mime type sin incrustar los contenidos completos del resource en el mensaje."
+    },
+    {
+      "stage": "post",
+      "question": "Un cliente envía prompts/list con un valor de cursor que el servidor nunca emitió. ¿Qué debe hacer un servidor conforme con esa petición?",
+      "options": [
+        "Ignorar en silencio el cursor malo y volver a devolver la primera página",
+        "Rechazar la petición con un error JSON-RPC, código -32602 invalid params",
+        "Tratar el cursor como válido y devolver solo un arreglo prompts vacío",
+        "Iniciar una conexión completamente nueva y reproducir todo el catálogo de prompts"
+      ],
+      "correct": 1,
+      "explanation": "Los cursores son tokens opacos que emite el propio servidor; un cursor que el servidor no reconoce es un parámetro inválido y debe rechazarse con el código de error -32602."
+    }
+  ]
+}

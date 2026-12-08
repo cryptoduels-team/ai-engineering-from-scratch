@@ -1,15 +1,15 @@
-## Why depth helps here
+## Por qué la profundidad ayuda aquí
 
-Each tanh unit of the first layer makes one soft line in the plane. The second layer combines these lines into curved regions. The spirals need many bends, and two layers of 24 units give enough of them inside the step budget.
+Cada unidad tanh de la primera capa dibuja una línea suave en el plano. La segunda capa combina estas líneas en regiones curvas. Las espirales necesitan muchos dobleces, y dos capas de 24 unidades dan los suficientes dentro del presupuesto de pasos.
 
-## Why the shuffle matters
+## Por qué importa el shuffle
 
-The rows come sorted by label. Without a shuffle, the batches near the start hold only label 0 and the batches near the end hold only label 1. Each run of such batches pulls the output toward one class. A new random order for each pass over the data gives batches that look like the whole set. The order comes from `rng`, so the run stays reproducible.
+Las filas vienen ordenadas por etiqueta. Sin shuffle, los batches cercanos al inicio solo contienen la etiqueta 0 y los batches cercanos al final solo contienen la etiqueta 1. Cada serie de esos batches tira de la salida hacia una clase. Un nuevo orden aleatorio por cada pasada sobre los datos da batches que se parecen al conjunto completo. El orden sale de `rng`, así que la ejecución se queda reproducible.
 
-## Why Adam
+## Por qué Adam
 
-Adam divides each step by a running estimate of the gradient size. Each weight then moves at a similar speed, also when its gradients are very small or very large. Plain gradient descent with one learning rate can reach the target too, but it needs a careful choice of the rate and more steps.
+Adam divide cada paso por una estimación en movimiento del tamaño del gradiente. Cada peso entonces se mueve a una velocidad similar, también cuando sus gradientes son muy pequeños o muy grandes. El gradiente descendente plano con una sola tasa de aprendizaje también puede alcanzar el objetivo, pero necesita una elección cuidadosa de la tasa y más pasos.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The mini framework lesson puts each layer in a module with `forward` and `backward`, and the optimizer in an object. The same loop of batch, forward, backward and step trains every model in the later phases.
+La lección del mini framework pone cada capa en un módulo con `forward` y `backward`, y el optimizador en un objeto. El mismo bucle de batch, forward, backward y paso entrena todos los modelos de las fases posteriores.

@@ -1,8 +1,8 @@
-title: the same probe on the L4, default server against the deterministic flag
+title: el mismo sondeo en la L4, servidor default frente al flag deterministic
 source: manuals/sglang-101/capture/gpu/out-l4/livecheck-2026-10-23.txt
 lines: 7-18
 lang: text
-note: Read the pattern of the default row letter by letter, then the backend that the flag chose on this GPU.
+note: Lee el patrón de la fila default letra por letra, luego el backend que eligió el flag en esta GPU.
 ---
 Probe: one prompt 5 times alone, then 5 times in a batch of 16, temperature 0.
 

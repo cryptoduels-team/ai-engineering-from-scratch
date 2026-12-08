@@ -1,131 +1,131 @@
-# Sources and conflicts
+# Fuentes y conflictos
 
-> The manual ranks the code at the tags above the documentation, uses its own recorded runs for every listing and measured number, and records 32 conflicts between its sources.
+> El manual jerarquiza el código en los tags de arriba sobre la documentación, usa sus propios runs registrados para cada listing y número medido, y registra 32 conflictos entre sus fuentes.
 
-The ranks are the same as in [How to read this manual](#s-front). When two sources disagree, the higher one wins, and the section says so. We read every source and checked every fact on 2026-11-14. [How this manual was made](#s-ref-how-this-manual-was-made) describes the machines and the method.
+Los rangos son los mismos que en [Cómo leer este manual](#s-front). Cuando dos fuentes no coinciden, gana la de más arriba, y la sección lo dice. Leímos cada fuente y comprobamos cada hecho el 2026-11-14. [Cómo se hizo este manual](#s-ref-how-this-manual-was-made) describe las máquinas y el método.
 
-## The ranked sources
+## Las fuentes jerarquizadas
 
-| Rank | Source | What the manual takes from it |
+| Rango | Fuente | Qué toma el manual de ella |
 |---|---|---|
-| 1 | the source code of each package at its release tag | every class, parameter, default, and error text, and the reference tables |
-| 2 | the LangChain documentation, built from one commit of its repository | the documented behaviour, in our own words, checked against the code and our runs |
-| 3 | the changelog and the release notes of each package | when a change came, and which package version holds it |
-| 4 | the capture kit, with Qwen3 4B on Ollama where a scenario needs a model | every listing |
-| 5 | the lab recordings on two machines, the account run against the hosted LangSmith API, the task-suite bench, and the production service of Part 9. Their Claude rows ran through the Anthropic API | every number in a paragraph that starts with "We measured" |
+| 1 | el código fuente de cada paquete en su release tag | cada clase, parámetro, defecto y texto de error, y las tablas de referencia |
+| 2 | la documentación de LangChain, construida desde un commit de su repositorio | el comportamiento documentado, en nuestras propias palabras, comprobado contra el código y nuestros runs |
+| 3 | el changelog y las release notes de cada paquete | cuándo vino un cambio, y qué versión de paquete lo sostiene |
+| 4 | el capture kit, con Qwen3 4B en Ollama donde un escenario necesita un modelo | cada listing |
+| 5 | las grabaciones del lab en dos máquinas, el run de cuenta contra la API hospedada de LangSmith, el bench de la suite de tareas y el servicio de producción de la parte 9. Sus filas de Claude corrieron a través de la API de Anthropic | cada número en un párrafo que empieza con "Medimos" |
 
-GitHub issues, pull requests, and security advisories are evidence for a behaviour at the pin. The text names each one by its number, and it never presents an issue as our result. The product pages of the project have no open license. [Section 1.1](#s-langchain-langgraph-langsmith-and-deep-agents) states their claims in our words and sets each one beside a run.
+Los issues de GitHub, los pull requests y los advisories de seguridad son evidencia de un comportamiento en el pin. El texto nombra cada uno por su número, y nunca presenta un issue como nuestro resultado. Las páginas de producto del proyecto no tienen licencia abierta. [La sección 1.1](#s-langchain-langgraph-langsmith-and-deep-agents) declara sus claims en nuestras palabras y pone cada uno al lado de un run.
 
-## Rank 1: the code
+## Rango 1: el código
 
-| Package | Version | Commit | Used in |
+| Paquete | Versión | Commit | Usado en |
 |---|---|---|---|
-| `langchain` | 1.5.0, released 2026-11-11 | `c2f4036e` | every part |
-| `langchain-core` | 1.8.0 | `a4b4a7b9`, the same core tree as `c2f4036e` | every part |
-| `langgraph`, with `langgraph-checkpoint` 4.3.2 and `langgraph-prebuilt` 1.1.2 | 1.2.22 | `08a20169` | Part 2, Parts 4 to 6, Part 8 |
-| `langgraph-checkpoint-sqlite` | 3.1.3 | `5bd231cb` by the release record. We read its code at `08a20169`, which holds 3.1.3 | Part 2, Part 5 |
-| `langgraph-checkpoint-postgres` | 3.2.1, from the lab environment | the `langgraph` repository at `08a20169` | Part 5, Part 9 |
+| `langchain` | 1.5.0, release 2026-11-11 | `c2f4036e` | todas las partes |
+| `langchain-core` | 1.8.0 | `a4b4a7b9`, el mismo árbol core que `c2f4036e` | todas las partes |
+| `langgraph`, con `langgraph-checkpoint` 4.3.2 y `langgraph-prebuilt` 1.1.2 | 1.2.22 | `08a20169` | parte 2, partes 4 a 6, parte 8 |
+| `langgraph-checkpoint-sqlite` | 3.1.3 | `5bd231cb` por el registro de release. Leímos su código en `08a20169`, que sostiene 3.1.3 | parte 2, parte 5 |
+| `langgraph-checkpoint-postgres` | 3.2.1, del entorno del lab | el repositorio `langgraph` en `08a20169` | parte 5, parte 9 |
 | `deepagents` | 0.7.38 | `c858b364` | [7.4](#s-deep-agents-0-7), [7.5](#s-a-deep-agent-with-a-subagent-and-files) |
 | `langsmith` | 0.14.17 | `15dd2a78` | [7.6](#s-langsmith-tracing), [7.7](#s-evaluation-with-langsmith) |
-| `langgraph-api`, `langgraph-cli` | 0.18.0, 0.4.43 | the published packages | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) |
-| `langchain-openai`, `langchain-anthropic`, `langchain-ollama` | 1.8.0, 1.7.10, 1.1.0 | their own tags | Part 3, [1.2](#s-do-you-need-langchain), [4.3](#s-structured-output-which-strategy-on-which-provider) |
-| `fastmcp`, `mcp` | 4.2.0, 2.3.0 | the published packages | [7.3](#s-mcp-with-langchain-mcp) |
-| `fastapi`, `starlette`, `uvicorn`, `psycopg`, `opentelemetry-sdk` | 0.162.7, 1.10.0, 0.54.0, 3.3.9, 1.45.2 | the published packages, from the lockfile of the service | Part 9 |
-| `agent-chat-ui` | no release and no tag, pinned to `main` | `0d21f7ff`, committed 2026-11-03, with `@langchain/langgraph-sdk` 1.12.8 | [8.2](#s-agent-chat-ui-in-front-of-langgraph-dev) |
-| `wcmatch` | 12.0.1, from the lab environment | the published package | [8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) |
-| `langchain-mcp-adapters` | 0.3.2, archived | its last tag | [7.3](#s-mcp-with-langchain-mcp), [8.5](#s-migration-from-0-x-and-stale-advice) |
+| `langgraph-api`, `langgraph-cli` | 0.18.0, 0.4.43 | los paquetes publicados | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) |
+| `langchain-openai`, `langchain-anthropic`, `langchain-ollama` | 1.8.0, 1.7.10, 1.1.0 | sus propios tags | parte 3, [1.2](#s-do-you-need-langchain), [4.3](#s-structured-output-which-strategy-on-which-provider) |
+| `fastmcp`, `mcp` | 4.2.0, 2.3.0 | los paquetes publicados | [7.3](#s-mcp-with-langchain-mcp) |
+| `fastapi`, `starlette`, `uvicorn`, `psycopg`, `opentelemetry-sdk` | 0.162.7, 1.10.0, 0.54.0, 3.3.9, 1.45.2 | los paquetes publicados, desde el lockfile del servicio | parte 9 |
+| `agent-chat-ui` | sin release ni tag, fijado a `main` | `0d21f7ff`, commiteado 2026-11-03, con `@langchain/langgraph-sdk` 1.12.8 | [8.2](#s-agent-chat-ui-in-front-of-langgraph-dev) |
+| `wcmatch` | 12.0.1, del entorno del lab | el paquete publicado | [8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) |
+| `langchain-mcp-adapters` | 0.3.2, archivado | su último tag | [7.3](#s-mcp-with-langchain-mcp), [8.5](#s-migration-from-0-x-and-stale-advice) |
 
-## Rank 2: the documentation
+## Rango 2: la documentación
 
-The site serves its main branch, and no tag of the docs matches a package release. We read every page at docs commit `04d4d4a` of 2026-11-13. The sections cite each page by its path, and these groups of pages are the ones they use most:
+El sitio sirve su rama principal, y ningún tag de las docs coincide con un release de paquete. Leímos cada página en el commit de docs `04d4d4a` del 2026-11-13. Las secciones citan cada página por su path, y estos grupos de páginas son los que más usan:
 
-| Pages | Used in |
+| Páginas | Usado en |
 |---|---|
-| the agents, models, messages, tools, and install pages of LangChain | Part 1, Part 3, Part 4 |
-| structured output, the built-in middleware, custom middleware, guardrails, and human in the loop | Part 4, Part 6 |
-| streaming and event streaming of LangChain and LangGraph | Part 2, Part 5 |
-| checkpointers, persistence, stores, short-term and long-term memory, and fault tolerance | Part 2, Part 5, Part 6 |
-| the graph API, `Send` and `Command`, the functional API, interrupts, time travel, subgraphs, and Pregel | Part 2, Part 6 |
-| the MCP pages, the Deep Agents overview, and the retrieval pages | Part 7 |
-| tracing, the observability quickstart, evaluation, pytest, and usage and billing of LangSmith | Part 7 |
-| Agent Server, its scale guide, the CLI, double texting, the environment variables, and the standalone server | Part 1, Part 8 |
-| the release policy, the changelog, the v1 release notes, and the migration guides | Part 3, Part 8 |
+| las páginas de agents, models, messages, tools e install de LangChain | parte 1, parte 3, parte 4 |
+| structured output, el middleware integrado, middleware custom, guardrails y human in the loop | parte 4, parte 6 |
+| streaming y event streaming de LangChain y LangGraph | parte 2, parte 5 |
+| checkpointers, persistencia, stores, memoria de corto y largo plazo y tolerancia a fallas | parte 2, parte 5, parte 6 |
+| la API del grafo, `Send` y `Command`, la API funcional, interrupts, time travel, subgrafos y Pregel | parte 2, parte 6 |
+| las páginas de MCP, el overview de Deep Agents y las páginas de retrieval | parte 7 |
+| tracing, el quickstart de observability, evaluation, pytest y usage and billing de LangSmith | parte 7 |
+| Agent Server, su guía de scale, el CLI, double texting, las variables de entorno y el servidor standalone | parte 1, parte 8 |
+| la release policy, el changelog, las release notes de v1 y las guías de migración | parte 3, parte 8 |
 
-## Rank 3: releases
+## Rango 3: releases
 
-The changelog page and the GitHub release of each package give the version of each change. [Section 8.5](#s-migration-from-0-x-and-stale-advice) uses them to date each change since 0.x.
+La página de changelog y el release de GitHub de cada paquete dan la versión de cada cambio. [La sección 8.5](#s-migration-from-0-x-and-stale-advice) los usa para fechar cada cambio desde 0.x.
 
-The LangChain, LangGraph, and Python marks in the figures belong to their owners, and we use them only to identify the projects.
+Las marcas de LangChain, LangGraph y Python en las figuras pertenecen a sus dueños, y las usamos solo para identificar los proyectos.
 
-## Ranks 4 and 5: the kit and the lab
+## Rangos 4 y 5: el kit y el lab
 
-The capture kit writes 56 files: 19 model-free, 36 recorded, and 1 sidecar. The lab holds 51 experiment folders, 48 summary files, and the bench with its own summary. The production service of Part 9 keeps its code, its raw runs, and ten summaries in one folder. The bench and the service priced each Claude call at the list prices of the Anthropic pricing page, read on 2026-11-14. [How this manual was made](#s-ref-how-this-manual-was-made) lists each experiment with its machine and its count.
+El capture kit escribe 56 archivos: 19 sin modelo, 36 registrados y 1 sidecar. El lab sostiene 51 carpetas de experimento, 48 archivos de summary y el bench con su propio summary. El servicio de producción de la parte 9 conserva su código, sus runs raw y diez summaries en una carpeta. El bench y el servicio pricearon cada llamada de Claude a los precios de lista de la página de pricing de Anthropic, leídos el 2026-11-14. [Cómo se hizo este manual](#s-ref-how-this-manual-was-made) lista cada experimento con su máquina y su conteo.
 
-## Issues and advisories
+## Issues y advisories
 
-| Issue | What it reports | Used in |
+| Issue | Qué reporta | Usado en |
 |---|---|---|
-| langgraph #9267 | `durability="sync"` without a checkpointer raises `AttributeError` | [5.3](#s-durability-modes-and-a-crash-between-two-steps), [8.6](#s-symptom-cause-fix) |
-| langgraph #8039 | `sync` does not fix the order of `put_writes` and `put` | [5.3](#s-durability-modes-and-a-crash-between-two-steps) |
-| langgraph #9185, #9240 | a node that raised runs again on a resume, and a request to document that durability is not exactly once | [5.3](#s-durability-modes-and-a-crash-between-two-steps) |
-| langgraph #8757 | `SqliteStore` keeps vector rows after a delete | [5.4](#s-stores-and-long-term-memory), [8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) |
-| langgraph #7714 | a measured token cost of checkpoints, closed because checkpoints are not sent to the model | [5.5](#s-context-engineering-and-summarization) |
-| langchain #38352 | orphan tool messages after a summary, which our runs did not reproduce | [5.5](#s-context-engineering-and-summarization) |
-| langgraph #8388, #8184, #8826, #8938 | values that the serializer does not rebuild, and plaintext rows under encryption | [5.6](#s-serialization-of-state-and-what-does-not-round-trip) |
-| langchain #38484, #38533 | a v3 consumer gets the final answer in one burst, and a closed pull request that changed `create_agent` and not the projection code | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode), [2.5](#s-where-each-stream-mode-comes-from) |
-| langgraph #9712 | after `InvalidUpdateError`, a saved thread raises on every read until a reducer is deployed, which we reported | [6.1](#s-stategraph-state-and-reducers), [2.2](#s-channels-and-colliding-writes), [8.6](#s-symptom-cause-fix) |
-| langchain #40492 | a middleware jump can skip a batched review | [4.5](#s-middleware-hooks-and-their-order), [6.5](#s-human-in-the-loop-batched-and-per-call), [8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) |
-| langchain #33787, langgraph #9106 | an edit that ran the old call, and a resume that ran a finished branch, which did not reproduce | [6.5](#s-human-in-the-loop-batched-and-per-call) |
-| langchain #40531, langgraph #7988 | tool calls with no id, and two tools with one name | [3.4](#s-tools-toolruntime-and-tool-errors) |
-| langchain #40688 | a tool retry runs a tool that is not idempotent again | [4.7](#s-retries-backup-models-rate-limits-and-caching) |
-| langgraph #8517 | `ToolNode` under `ainvoke` ignores `max_concurrency` | [4.1](#s-create-agent-and-the-graph-it-builds) |
-| langchain #40471 | an MCP error result loses its `structuredContent` | [7.3](#s-mcp-with-langchain-mcp) |
-| langchain #41870 | `tracing_context(enabled="local")` sends the runs of LangChain code, which we reported | [7.6](#s-langsmith-tracing), [7.7](#s-evaluation-with-langsmith) |
-| langsmith-python #106 | `evaluate(upload_results=False)` prints `%s` and gives three names to one call, which we reported | [7.7](#s-evaluation-with-langsmith) |
-| langsmith-python #107 | with tracking on, every `log_*` call of the pytest plugin raises unless `LANGSMITH_TRACING=true`, which we reported | [7.7](#s-evaluation-with-langsmith) |
+| langgraph #9267 | `durability="sync"` sin checkpointer lanza `AttributeError` | [5.3](#s-durability-modes-and-a-crash-between-two-steps), [8.6](#s-symptom-cause-fix) |
+| langgraph #8039 | `sync` no corrige el orden de `put_writes` y `put` | [5.3](#s-durability-modes-and-a-crash-between-two-steps) |
+| langgraph #9185, #9240 | un nodo que lanzó corrió de nuevo en una reanudación, y una petición de documentar que durability no es exactly once | [5.3](#s-durability-modes-and-a-crash-between-two-steps) |
+| langgraph #8757 | `SqliteStore` conserva filas vector después de un delete | [5.4](#s-stores-and-long-term-memory), [8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) |
+| langgraph #7714 | un costo de tokens medido de checkpoints, cerrado porque los checkpoints no se envían al modelo | [5.5](#s-context-engineering-and-summarization) |
+| langchain #38352 | mensajes de herramienta huérfanos después de un resumen, que nuestros runs no reprodujeron | [5.5](#s-context-engineering-and-summarization) |
+| langgraph #8388, #8184, #8826, #8938 | valores que el serializador no reconstruye, y filas en texto plano bajo encryption | [5.6](#s-serialization-of-state-and-what-does-not-round-trip) |
+| langchain #38484, #38533 | un consumidor v3 recibe la respuesta final en una ráfaga, y un pull request cerrado que cambió `create_agent` y no el código de la proyección | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode), [2.5](#s-where-each-stream-mode-comes-from) |
+| langgraph #9712 | después de `InvalidUpdateError`, un thread guardado lanza en cada lectura hasta que se despliega un reducer, que reportamos | [6.1](#s-stategraph-state-and-reducers), [2.2](#s-channels-and-colliding-writes), [8.6](#s-symptom-cause-fix) |
+| langchain #40492 | un jump de middleware puede saltarse una revisión batched | [4.5](#s-middleware-hooks-and-their-order), [6.5](#s-human-in-the-loop-batched-and-per-call), [8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) |
+| langchain #33787, langgraph #9106 | una edición que corrió la llamada vieja, y una reanudación que corrió una rama terminada, que no se reprodujeron | [6.5](#s-human-in-the-loop-batched-and-per-call) |
+| langchain #40531, langgraph #7988 | llamadas a herramienta sin id, y dos herramientas con un nombre | [3.4](#s-tools-toolruntime-and-tool-errors) |
+| langchain #40688 | un retry de herramienta vuelve a correr una herramienta que no es idempotente | [4.7](#s-retries-backup-models-rate-limits-and-caching) |
+| langgraph #8517 | `ToolNode` bajo `ainvoke` ignora `max_concurrency` | [4.1](#s-create-agent-and-the-graph-it-builds) |
+| langchain #40471 | un resultado de error de MCP pierde su `structuredContent` | [7.3](#s-mcp-with-langchain-mcp) |
+| langchain #41870 | `tracing_context(enabled="local")` envía los runs del código de LangChain, que reportamos | [7.6](#s-langsmith-tracing), [7.7](#s-evaluation-with-langsmith) |
+| langsmith-python #106 | `evaluate(upload_results=False)` imprime `%s` y da tres nombres a una llamada, que reportamos | [7.7](#s-evaluation-with-langsmith) |
+| langsmith-python #107 | con tracking encendido, cada llamada `log_*` del plugin de pytest lanza a menos que `LANGSMITH_TRACING=true`, que reportamos | [7.7](#s-evaluation-with-langsmith) |
 
-[Section 8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) gives the table of security advisories, with the range of each one and our result at the pin.
+[La sección 8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) da la tabla de advisories de seguridad, con el rango de cada uno y nuestro resultado en el pin.
 
-## The conflict register
+## El registro de conflictos
 
-Each row is one disagreement between two sources. The choice is what this manual tells you to do, and the last column says what the project had done by 2026-11-14.
+Cada fila es un desacuerdo entre dos fuentes. La elección es lo que este manual te dice que hagas, y la última columna dice qué había hecho el proyecto al 2026-11-14.
 
-| Id | The sources say | The manual follows | Sections | Upstream |
+| Id | Qué dicen las fuentes | El manual sigue | Secciones | Upstream |
 |---|---|---|---|---|
-| D2 | The docstring of `GenericFakeChatModel` says that it does not stream, and the unit testing page says that it does. The code streams text and drops tool calls. | the code: test streaming against a real model, or a fake that streams tool calls | [8.6](#s-symptom-cause-fix) | no issue found |
-| D3 | The example in the `ToolRuntime` docstring calls `stream_writer.write`. The type is a plain callable. | the code: call `runtime.stream_writer(value)` | [3.4](#s-tools-toolruntime-and-tool-errors) | not checked |
-| D4 | `StreamMode` and the streaming page list seven modes. The loop also accepts `tools`. | the code and the capture: `tools` is a mode | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode), [R.3](#s-ref-stream-modes-and-event-types) | not checked |
-| D6 | `durability="sync"` is a documented mode. Without a checkpointer it raises `AttributeError`. | the run: use `sync` only with a checkpointer | [5.3](#s-durability-modes-and-a-crash-between-two-steps) | issue #9267 open at the pin. Fix PR #9268 closed without a merge |
-| D8 | The docstring of `create_deep_agent` names `execute` and not `delete`. The default backend binds `delete` and no `execute`. | the capture: `delete` is a default tool | [7.4](#s-deep-agents-0-7) | not checked |
-| D101 | The install page and the release policy say Python 3.10, and the policy changes the floor only in a major release. `langchain` 1.5.0 needs 3.11. | the package metadata: Python 3.11 or later | [3.1](#s-install-and-the-package-map), [8.5](#s-migration-from-0-x-and-stale-advice) | open at docs `04d4d4a` |
-| D102 | A batched example edits a call to a new tool name. The per-call text and the 1.4.6 changelog say that an edit keeps the tool. | the lab: batched mode allows the switch, and per-call mode refuses it | [6.5](#s-human-in-the-loop-batched-and-per-call) | open |
-| D104 | The agents page calls `messages` append only. The memory page removes messages with `RemoveMessage`. | the code of `add_messages`: append, replace by id, and remove | [6.1](#s-stategraph-state-and-reducers) | open |
-| D105 | The graph API page gives 10,007, and 10,000 for older versions. The server docs give 10011. Old advice gives 25. | the code and the runs: 10007 for a graph, 9999 for `create_agent`, 10007 under `langgraph dev` | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit), [8.1](#s-agent-server-langgraph-dev-up-and-deploy), [R.5](#s-ref-environment-variables) | open |
-| D106 | The stores page links `InMemoryStore` to a class in `langchain_core.stores`. Its code imports `langgraph.store.memory`. | the code: import from `langgraph.store.memory` | [5.4](#s-stores-and-long-term-memory), [R.4](#s-ref-checkpointer-and-store-api) | open |
-| D107 | Both v1 release pages link `create_react_agent` to the function of the same name in `langchain-classic`. | the code: two functions share the name | [8.5](#s-migration-from-0-x-and-stale-advice) | open |
-| D108 | A LangSmith FAQ table calls checkpointers community code and streaming basic. | the current pages and the code | [8.5](#s-migration-from-0-x-and-stale-advice) | open |
-| D109 | The Deep Agents overview names planning as a default. The 0.7.0 changelog makes it opt in. | the changelog and the capture: add `TodoListMiddleware` | [7.4](#s-deep-agents-0-7), [8.5](#s-migration-from-0-x-and-stale-advice) | open |
-| D111 | The product page says that tracing never affects your application. The tracing docs say that `LANGCHAIN_CALLBACKS_BACKGROUND=false` makes callbacks wait. No code at the pin reads that variable. | the lab and the code: about 6 ms per agent run on Qwen3 4B against the hosted API, and no effect from the variable at the pin | [7.6](#s-langsmith-tracing) | open at docs `04d4d4a` |
-| D113 | The prompt hub page teaches the hub through `langchain_classic`. | the LangSmith client methods that the same page recommends | [7.7](#s-evaluation-with-langsmith), [8.5](#s-migration-from-0-x-and-stale-advice) | open |
-| D114 | A tracing page leads with an LCEL chain. | trace a `create_agent` agent | [8.5](#s-migration-from-0-x-and-stale-advice) | open |
-| D116 | The local server page prints the old name LangGraph Studio. | the current names: LangSmith Studio and Agent Server | [8.5](#s-migration-from-0-x-and-stale-advice) | open |
-| D117 | The v1 release page has a frozen list of providers with content blocks, and no `langchain.mcp`. | the changelog and the current pages | [8.5](#s-migration-from-0-x-and-stale-advice) | open |
-| D118 | The checkpointers page says that a thread must be created before a run. That rule belongs to Agent Server. | the code: the first checkpoint creates the thread | [5.2](#s-checkpointers-and-threads) | open |
-| D119 | The checkpointers page does not name the default durability. The Agent Server pages say `async`. | the code: `async` | [5.3](#s-durability-modes-and-a-crash-between-two-steps) | open |
-| D121 | The structured output page says that an agent uses tool calling when the model has no structured output, for `ProviderStrategy` too. | the code: an explicit strategy stays as it is | [4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy) | open |
-| D123 | The help text of `langgraph dev` gives 10 jobs per worker. The code uses 1. The docs give 1 for Python and 10 for JS. | the code and the run: 1 | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) | open |
-| D124 | The streaming page says that `tasks` mode needs a checkpointer. The kit got chunks from `tasks` and `debug` without one. | the capture | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) | not checked |
-| D130 | The built-in middleware page lists 22 classes. `langchain` has 19, and three come from `deepagents`. | the code: 19 in `langchain` | [4.6](#s-the-built-in-middleware) | open |
-| D131 | The backends page says that `virtual_mode` defaults to `False`. The code sets it to `True`. | the code and the run: a backend built with no `virtual_mode` gave the same 28 results as `virtual_mode=True` | [8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) | not checked |
-| D132 | The permissions page says that an allow rule on `/workspace/**`, placed first, matches `.env`, so a later deny never fires. | the run: `/workspace/**` does not match a dot name, so both orders denied `/workspace/.env` and both let `/.env` through | [8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) | not checked |
-| D133 | The permissions examples "Deny all access", "Read-only", and "Isolate to a workspace directory" use `/**`. | the run: `/**` skips dot names, so `.env`, `.git`, and `.bashrc` stay readable or writable, and the isolate list also denies `ls` of `/workspace` | [8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) | not checked |
-| D134 | The backends page names a legacy default that reads `assistant_id`, and says a namespace is required from v0.5.0. | the code and the run: at 0.7.38 the namespace is required, and `StoreBackend(store=s)` raised `TypeError` | [5.4](#s-stores-and-long-term-memory) | not checked |
-| D135 | The composite backend examples pass `namespace=lambda _rt: ("memories",)`. | the run: that factory is one namespace for every user, so build it from the user id | [5.4](#s-stores-and-long-term-memory), [8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) | not checked |
-| D136 | The backends page allows a period in a namespace label and suggests the user identity as a label. The store refuses a period with `InvalidNamespaceError`. | the run: an email address as a label fails on write, so map it to a label without a period | [5.4](#s-stores-and-long-term-memory) | not checked |
-| D137 | The models page of Deep Agents shows an overall score of 0.18 for `openai:gpt-5.4` and 0.26 for `anthropic:claude-opus-4-6`. | the page itself: each overall score equals the tool use score of its row, while the file operations, retrieval, and summarization cells are 0.92 to 1.00, and each row mixes cells from 3 CI runs | [1.2](#s-do-you-need-langchain) | no upstream item |
-| D209 | Users report errors, with no switch to tool calling, from an explicit `ProviderStrategy` on Bedrock and Ollama. The docs say that it switches. | the code and the lab: no switch | [4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy) | issue langchain #35119 |
-| D211 | A web page says that LangGraph streaming adds 100 to 300 ms to the first token, with no method. | the lab: under 3.5 ms at the median on Qwen3 4B | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) | no upstream item |
+| D2 | El docstring de `GenericFakeChatModel` dice que no hace stream, y la página de unit testing dice que sí. El código hace stream de texto y deja fuera las llamadas a herramienta. | el código: prueba el streaming contra un modelo real, o un fake que haga stream de llamadas a herramienta | [8.6](#s-symptom-cause-fix) | ningún issue encontrado |
+| D3 | El ejemplo en el docstring de `ToolRuntime` llama `stream_writer.write`. El tipo es un callable plano. | el código: llama `runtime.stream_writer(value)` | [3.4](#s-tools-toolruntime-and-tool-errors) | sin comprobar |
+| D4 | `StreamMode` y la página de streaming listan siete modes. El bucle también acepta `tools`. | el código y la captura: `tools` es un mode | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode), [R.3](#s-ref-stream-modes-and-event-types) | sin comprobar |
+| D6 | `durability="sync"` es un mode documentado. Sin checkpointer lanza `AttributeError`. | el run: usa `sync` solo con checkpointer | [5.3](#s-durability-modes-and-a-crash-between-two-steps) | issue #9267 abierto en el pin. El PR fix #9268 cerrado sin merge |
+| D8 | El docstring de `create_deep_agent` nombra `execute` y no `delete`. El backend por defecto liga `delete` y ningún `execute`. | la captura: `delete` es una herramienta por defecto | [7.4](#s-deep-agents-0-7) | sin comprobar |
+| D101 | La página de install y la release policy dicen Python 3.10, y la policy cambia el piso solo en un major release. `langchain` 1.5.0 necesita 3.11. | los metadatos del paquete: Python 3.11 o posterior | [3.1](#s-install-and-the-package-map), [8.5](#s-migration-from-0-x-and-stale-advice) | abierto en docs `04d4d4a` |
+| D102 | Un ejemplo batched edita una llamada a un nombre de herramienta nuevo. El texto per-call y el changelog 1.4.6 dicen que una edición conserva la herramienta. | el lab: el modo batched permite el cambio, y el modo per-call lo rechaza | [6.5](#s-human-in-the-loop-batched-and-per-call) | abierto |
+| D104 | La página de agents llama a `messages` append only. La página de memoria remueve mensajes con `RemoveMessage`. | el código de `add_messages`: append, replace por id y remove | [6.1](#s-stategraph-state-and-reducers) | abierto |
+| D105 | La página de la API del grafo da 10,007, y 10,000 para versiones más viejas. Las docs del servidor dan 10011. Un consejo viejo da 25. | el código y los runs: 10007 para un grafo, 9999 para `create_agent`, 10007 bajo `langgraph dev` | [6.8](#s-error-handlers-node-timeouts-and-the-recursion-limit), [8.1](#s-agent-server-langgraph-dev-up-and-deploy), [R.5](#s-ref-environment-variables) | abierto |
+| D106 | La página de stores linkea `InMemoryStore` a una clase en `langchain_core.stores`. Su código importa `langgraph.store.memory`. | el código: importa desde `langgraph.store.memory` | [5.4](#s-stores-and-long-term-memory), [R.4](#s-ref-checkpointer-and-store-api) | abierto |
+| D107 | Ambas páginas de release v1 linkean `create_react_agent` a la función del mismo nombre en `langchain-classic`. | el código: dos funciones comparten el nombre | [8.5](#s-migration-from-0-x-and-stale-advice) | abierto |
+| D108 | Una tabla de FAQ de LangSmith llama a los checkpointers código community y al streaming básico. | las páginas actuales y el código | [8.5](#s-migration-from-0-x-and-stale-advice) | abierto |
+| D109 | El overview de Deep Agents nombra la planificación como un defecto. El changelog 0.7.0 la hace opt in. | el changelog y la captura: agrega `TodoListMiddleware` | [7.4](#s-deep-agents-0-7), [8.5](#s-migration-from-0-x-and-stale-advice) | abierto |
+| D111 | La página de producto dice que el tracing nunca afecta tu aplicación. Las docs de tracing dicen que `LANGCHAIN_CALLBACKS_BACKGROUND=false` hace esperar a los callbacks. Ningún código en el pin lee esa variable. | el lab y el código: unos 6 ms por run de agente en Qwen3 4B contra la API hospedada, y ningún efecto de la variable en el pin | [7.6](#s-langsmith-tracing) | abierto en docs `04d4d4a` |
+| D113 | La página del prompt hub enseña el hub a través de `langchain_classic`. | los métodos del cliente de LangSmith que la misma página recomienda | [7.7](#s-evaluation-with-langsmith), [8.5](#s-migration-from-0-x-and-stale-advice) | abierto |
+| D114 | Una página de tracing abre con una chain LCEL. | tracea un agente `create_agent` | [8.5](#s-migration-from-0-x-and-stale-advice) | abierto |
+| D116 | La página del servidor local imprime el nombre viejo LangGraph Studio. | los nombres actuales: LangSmith Studio y Agent Server | [8.5](#s-migration-from-0-x-and-stale-advice) | abierto |
+| D117 | La página de release v1 tiene una lista congelada de proveedores con content blocks, y ningún `langchain.mcp`. | el changelog y las páginas actuales | [8.5](#s-migration-from-0-x-and-stale-advice) | abierto |
+| D118 | La página de checkpointers dice que un thread debe crearse antes de un run. Esa regla pertenece a Agent Server. | el código: el primer checkpoint crea el thread | [5.2](#s-checkpointers-and-threads) | abierto |
+| D119 | La página de checkpointers no nombra el durability por defecto. Las páginas de Agent Server dicen `async`. | el código: `async` | [5.3](#s-durability-modes-and-a-crash-between-two-steps) | abierto |
+| D121 | La página de salida estructurada dice que un agente usa tool calling cuando el modelo no tiene salida estructurada, también para `ProviderStrategy`. | el código: una strategy explícita se queda como está | [4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy) | abierto |
+| D123 | El texto de ayuda de `langgraph dev` da 10 jobs por worker. El código usa 1. Las docs dan 1 para Python y 10 para JS. | el código y el run: 1 | [8.1](#s-agent-server-langgraph-dev-up-and-deploy) | abierto |
+| D124 | La página de streaming dice que el mode `tasks` necesita un checkpointer. El kit obtuvo chunks de `tasks` y `debug` sin uno. | la captura | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) | sin comprobar |
+| D130 | La página de middleware integrado lista 22 clases. `langchain` tiene 19, y tres vienen de `deepagents`. | el código: 19 en `langchain` | [4.6](#s-the-built-in-middleware) | abierto |
+| D131 | La página de backends dice que `virtual_mode` tiene por defecto `False`. El código lo fija en `True`. | el código y el run: un backend construido sin `virtual_mode` dio los mismos 28 resultados que `virtual_mode=True` | [8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) | sin comprobar |
+| D132 | La página de permisos dice que una regla allow en `/workspace/**`, puesta primero, coincide con `.env`, así que un deny posterior nunca se dispara. | el run: `/workspace/**` no coincide con un nombre de punto, así que ambos órdenes negaron `/workspace/.env` y ambos dejaron pasar `/.env` | [8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) | sin comprobar |
+| D133 | Los ejemplos de permisos "Deny all access", "Read-only" e "Isolate to a workspace directory" usan `/**`. | el run: `/**` se salta nombres de punto, así que `.env`, `.git` y `.bashrc` quedan legibles o escribibles, y la lista isolate también niega el `ls` de `/workspace` | [8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) | sin comprobar |
+| D134 | La página de backends nombra un defecto legacy que lee `assistant_id`, y dice que un namespace es obligatorio desde v0.5.0. | el código y el run: en 0.7.38 el namespace es obligatorio, y `StoreBackend(store=s)` lanzó `TypeError` | [5.4](#s-stores-and-long-term-memory) | sin comprobar |
+| D135 | Los ejemplos del backend compuesto pasan `namespace=lambda _rt: ("memories",)`. | el run: esa factory es un namespace para cada usuario, así que constrúyela desde el user id | [5.4](#s-stores-and-long-term-memory), [8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses) | sin comprobar |
+| D136 | La página de backends permite un punto en una label de namespace y sugiere la identidad del usuario como label. El store rechaza un punto con `InvalidNamespaceError`. | el run: una dirección de email como label falla en la escritura, así que mapéala a una label sin punto | [5.4](#s-stores-and-long-term-memory) | sin comprobar |
+| D137 | La página de modelos de Deep Agents muestra un score general de 0.18 para `openai:gpt-5.4` y 0.26 para `anthropic:claude-opus-4-6`. | la página misma: cada score general iguala el score de tool use de su fila, mientras las celdas de file operations, retrieval y summarization son 0.92 a 1.00, y cada fila mezcla celdas de 3 runs de CI | [1.2](#s-do-you-need-langchain) | ningún ítem upstream |
+| D209 | Usuarios reportan errores, sin switch a tool calling, desde un `ProviderStrategy` explícito en Bedrock y Ollama. Las docs dicen que sí hace switch. | el código y el lab: ningún switch | [4.2](#s-structured-output-autostrategy-providerstrategy-toolstrategy) | issue langchain #35119 |
+| D211 | Una página web dice que el streaming de LangGraph agrega 100 a 300 ms al primer token, sin método. | el lab: menos de 3.5 ms en la mediana en Qwen3 4B | [5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) | ningún ítem upstream |
 
-The ids are not continuous. The research kept one range of ids for each kind of source. D1 to D17 are the code, and D101 to D137 are the docs. D201 to D211 are posts and issues. This register holds every id that a section cites.
+Los ids no son continuos. La investigación conservó un rango de ids para cada clase de fuente. D1 a D17 son el código, y D101 a D137 son las docs. D201 a D211 son posts e issues. Este registro sostiene cada id que cita una sección.
 
 Sources: front.md; manual.json (pin, sources); the Sources line and the citations of every file under sections/; capture/README.md, capture/lab/README.md.

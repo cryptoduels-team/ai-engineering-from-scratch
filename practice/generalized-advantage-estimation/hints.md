@@ -1,15 +1,15 @@
 ## Hint 1
 
-Compute the TD errors first. `values[1:]` holds the next value of each step, and `values[:-1]` holds the value of the step itself.
+Calcula primero los errores TD. `values[1:]` contiene el valor siguiente de cada paso, y `values[:-1]` contiene el valor del paso mismo.
 
 ## Hint 2
 
-Multiply the next value by `1 - dones` as floats. A done step has no next state, so its next value is 0.
+Multiplica el valor siguiente por `1 - dones` como floats. Un paso de done no tiene estado siguiente, así que su valor siguiente es 0.
 
 ## Hint 3
 
-The advantages need one pass from the last step to the first step. Keep a running value. At a done step, set the running value to 0 before you add the TD error of that step.
+Las advantages necesitan un pase desde el último paso hasta el primer paso. Mantén un valor acumulado. En un paso de done, pon el valor acumulado en 0 antes de sumar el error TD de ese paso.
 
 ## Hint 4
 
-At each step the new running value is the TD error plus `gamma * lam` times the old running value. The returns are the advantages plus `values[:T]`, not `values[1:]`.
+En cada paso, el nuevo valor acumulado es el error TD más `gamma * lam` veces el valor acumulado viejo. Los returns son las advantages más `values[:T]`, no `values[1:]`.

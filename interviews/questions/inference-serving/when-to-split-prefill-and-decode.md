@@ -16,61 +16,61 @@ related: []
 updated: 2026-11-03
 ---
 
-Your chat users see a smooth stream until someone pastes a long document, and then every stream pauses while the server prefills it. A colleague proposes prefill-decode disaggregation: separate prefill servers and decode servers. When does that split pay, what does it not do, and how would you decide?
+Tus usuarios de chat ven un stream suave hasta que alguien pega un documento largo, y entonces cada stream se pausa mientras el servidor lo prefillea. Un colega propone la disagregación prefill-decode: servidores de prefill separados y servidores de decode. ¿Cuándo rinde esa partición, qué no hace, y cómo decidirías?
 
-## Short answer
+## Respuesta corta
 
-Split prefill from decode when the measured problem is the tail of the inter-token latency and long prompts cause it, because a prefill server then never shares a step with a stream. It does not raise throughput: the documentation says so, it costs a KV transfer for every request plus more servers and a router, and a 2025 study found that even the tail gain depends on the load and on the path that moves the cache. Decide with a measurement: one server first, then copies behind a gateway, and the split last, compared with the same GPUs run as plain servers at your real load.
+Parte el prefill del decode cuando el problema medido es la cola de la latencia inter-token y los prompts largos la causan, porque un servidor de prefill entonces nunca comparte un paso con un stream. No sube el throughput: la documentación lo dice, cuesta una transferencia KV por cada request más más servidores y un router, y un estudio de 2025 encontró que aun la ganancia de la cola depende de la carga y del path que mueve la caché. Decide con una medición: un servidor primero, luego copias detrás de un gateway, y la partición al final, comparada con las mismas GPUs corriendo como servidores planos a tu carga real.
 
-## Full answer
+## Respuesta completa
 
-### What it solves and what it does not
+### Lo que resuelve y lo que no
 
-On one server a long prompt shares each step with the running streams, and every stream waits a little longer for its next token. Chunked prefill makes the pause shorter but cannot remove it. Two kinds of server remove it: a prefill server computes the prompt and builds its KV cache, and a decode server receives that cache and writes the answer.
+En un servidor un prompt largo comparte cada paso con los streams en corrida, y cada stream espera un poco más largo por su siguiente token. El chunked prefill hace la pausa más corta pero no puede quitarla. Dos tipos de servidor la quitan: un servidor de prefill computa el prompt y construye su KV caché, y un servidor de decode recibe esa caché y escribe la respuesta.
 
-The vLLM documentation says that disaggregated prefill does not raise throughput. It gives control over the first token and the stream as two separate numbers, and it controls the tail of the inter-token latency. Even that gain is a condition, not a default: the study that compared split servers with servers that run both stages found that it depends on the request load and on the path that moves the cache.
+La documentación de vLLM dice que el prefill disagregado no sube el throughput. Da control sobre el primer token y el stream como dos números separados, y controla la cola de la latencia inter-token. Aun esa ganancia es una condición, no un default: el estudio que comparó servidores partidos con servidores que corren ambas etapas encontró que depende de la carga de requests y del path que mueve la caché.
 
-### How the cache moves
+### Cómo se mueve la caché
 
-In SGLang the gateway starts every exchange. It picks one prefill server and one decode server, adds the bootstrap host and port of the prefill server and a random 63-bit room number, and sends the same request to both. The decode server reserves KV slots and publishes their addresses. The prefill server runs a normal prefill and writes the KV pages straight into those slots, a one-sided RDMA write with the default transfer backend, or over TCP on a cluster without RDMA cards. The decode server sees the transfer finish and adds the request to its running batch. Every transfer moves through bootstrapping, waiting, transferring and success, and any stage can fail. The bootstrap port defaults to 8998, both timeouts to 300 seconds, and the transfer queue count to 4.
+En SGLang el gateway inicia cada intercambio. Escoge un servidor de prefill y un servidor de decode, agrega el host y el puerto de bootstrap del servidor de prefill y un room number aleatorio de 63 bits, y envía el mismo request a ambos. El servidor de decode reserva slots KV y publica sus direcciones. El servidor de prefill corre un prefill normal y escribe las páginas KV directo en esos slots, un write RDMA de un solo lado con el backend de transferencia default, o sobre TCP en un cluster sin tarjetas RDMA. El servidor de decode ve terminar la transferencia y agrega el request a su batch en corrida. Cada transferencia pasa por bootstrapping, espera, transferencia y éxito, y cualquier etapa puede fallar. El puerto de bootstrap usa por defecto 8998, ambos timeouts a 300 segundos, y el conteo de la cola de transferencia a 4.
 
-In vLLM each server gets a KV connector and a role, `kv_producer` or `kv_consumer`, and the common connector needs a library that the wheel does not install, pinned at 1.4.1. A router sends each request to the prefill server first, reads the transfer parameters from its response, and sends the request to the decode server with them. If a transfer fails, the default policy fails the request; `kv_load_failure_policy` set to `recompute` computes the prompt again on the decode server instead.
+En vLLM cada servidor recibe un KV connector y un rol, `kv_producer` o `kv_consumer`, y el connector común necesita una librería que el wheel no instala, pineada en 1.4.1. Un router envía cada request primero al servidor de prefill, lee los parámetros de transferencia desde su respuesta, y envía el request al servidor de decode con ellos. Si una transferencia falla, la política default falla el request; `kv_load_failure_policy` fijada a `recompute` computa el prompt de nuevo en el servidor de decode en su lugar.
 
-Never send a request straight to a role server. The scheduler asserts that a bootstrap room exists and tells you to use the router.
+Nunca envíes un request directo a un servidor de rol. El scheduler assertea que exista un bootstrap room y te dice que uses el router.
 
-### The order to decide
+### El orden para decidir
 
-1. Measure TTFT and inter-token latency on one server with a benchmark that mixes long and short prompts.
-2. Add data-parallel copies behind a gateway, and measure again.
-3. Split only when the inter-token tail still rises when long prompts arrive, and compare the split with the same GPUs as plain servers at your real load.
+1. Mide el TTFT y la latencia inter-token en un servidor con un benchmark que mezcle prompts largos y cortos.
+2. Agrega copias de paralelismo de datos detrás de un gateway, y mide otra vez.
+3. Parte solo cuando la cola inter-token aún sube cuando llegan prompts largos, y compara la partición con las mismas GPUs como servidores planos a tu carga real.
 
-### Size the two sides
+### Dimensiona los dos lados
 
-Long prompts with short answers need more prefill capacity. Short prompts with long answers need more decode capacity. One test on eight GPUs found that at high concurrency one prefill server for three decode servers won every metric, while at low concurrency three to one and two to two gave a better first token. It shows the direction, not your ratio. Measure the first token and the stream on each side and move one server at a time.
+Los prompts largos con respuestas cortas necesitan más capacidad de prefill. Los prompts cortos con respuestas largas necesitan más capacidad de decode. Una prueba en ocho GPUs encontró que a alta concurrencia un servidor de prefill por tres servidores de decode ganó cada métrica, mientras a baja concurrencia tres a uno y dos a dos dieron un mejor primer token. Muestra la dirección, no tu proporción. Mide el primer token y el stream en cada lado y mueve un servidor a la vez.
 
-### What went wrong for other teams
+### Lo que salió mal para otros equipos
 
-- A pair with one prefill and one decode server had a higher first token than one plain server with the same split of GPUs. An old transfer library was the cause, and an upgrade fixed it. Without the single-server baseline nobody would have known.
-- At 64 concurrent requests one setup logged many bootstrap failures and `Aborted by AbortReq` on the prefill side, while 4 to 7 concurrent requests worked. The router's timeout for the prefill client was too short, and a later fix lengthened it. The rule: an abort means the client or the router aborted, so check timeouts before you suspect the transfer.
-- With the overlap scheduler on, one deployment saw throughput rise about 10 percent and the first token get much worse, because the KV transfer waited for the next kernel launch; their fix was a flag that the manual could not find in the pinned version.
+- Un par con un servidor de prefill y uno de decode tuvo un primer token más alto que un servidor plano con la misma partición de GPUs. Una librería de transferencia vieja era la causa, y una actualización lo arregló. Sin la baseline de servidor único nadie lo habría sabido.
+- A 64 requests concurrentes un setup registró muchos bootstrap failures y `Aborted by AbortReq` en el lado de prefill, mientras 4 a 7 requests concurrentes funcionaban. El timeout del router para el cliente de prefill era demasiado corto, y un arreglo posterior lo alargó. La regla: un abort significa que el cliente o el router abortó, así que comprueba timeouts antes de sospechar de la transferencia.
+- Con el overlap scheduler encendido, un despliegue vio el throughput subir cerca de 10 por ciento y el primer token empeorar mucho, porque la transferencia KV esperaba al siguiente launch de kernel; su arreglo fue un flag que el manual no pudo encontrar en la versión pineada.
 
-### What to watch after the split
+### Qué vigilar tras la partición
 
-The bootstrap-failed and transfer-failed counters must stay flat. The transfer latency and speed gauges show the cost of each move. The decode pre-allocation and transfer queue gauges show requests that wait for memory or for a transfer. In every benchmark, read the retokenized output tokens before the throughput.
+Los contadores bootstrap-failed y transfer-failed deben quedarse planos. Los gauges de latencia y velocidad de transferencia muestran el costo de cada movimiento. Los gauges de pre-asignación y cola de transferencia de decode muestran requests que esperan memoria o una transferencia. En cada benchmark, lee los tokens de output retokenizados antes que el throughput.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** On the same GPUs, the split pair's first token arrives later than the plain server's. What do you suspect first? Expected: the transfer path, an old transfer library or a router timeout; one incident fixed it with an upgrade, and only the single-server baseline showed that the split made it worse.
-- **Level 3:** Prefill logs aborts at a load of 64 users and works at 4 to 7. Where is the fault? Expected: in the router or client timeouts, which aborted requests that were still running, not in the transfer; a later fix lengthened the router timeout.
-- **Level 4:** How do you pick the ratio of prefill to decode servers? Expected: from your prompt and answer lengths and your concurrency; long prompts with short answers need more prefill and the reverse more decode; one test found one prefill for three decode servers won at high concurrency and three to one or two to two gave a better first token at low concurrency, so measure both sides and move one server at a time.
+- **Nivel 3:** En las mismas GPUs, el primer token del par partido llega más tarde que el del servidor plano. ¿Qué sospechas primero? Esperado: el path de transferencia, una librería de transferencia vieja o un timeout del router; un incidente lo arregló con una actualización, y solo la baseline de servidor único mostró que la partición lo empeoró.
+- **Nivel 3:** El prefill registra aborts con una carga de 64 usuarios y funciona con 4 a 7. ¿Dónde está la falla? Esperado: en los timeouts del router o del cliente, que abortaron requests que aún corrían, no en la transferencia; un arreglo posterior alargó el timeout del router.
+- **Nivel 4:** ¿Cómo escoges la proporción de servidores de prefill a decode? Esperado: desde tus largos de prompt y de respuesta y tu concurrencia; los prompts largos con respuestas cortas necesitan más prefill y la inversa más decode; una prueba encontró que un prefill por tres servidores de decode ganó a alta concurrencia y tres a uno o dos a dos dieron un mejor primer token a baja concurrencia, así que mide ambos lados y mueve un servidor a la vez.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Disaggregation raises throughput." The documentation says it does not; it gives control over the first token and the stream as two numbers and costs a KV transfer per request and more servers.
-- "Send requests straight to the decode server to skip the router." The scheduler asserts that a bootstrap room exists and tells you to send requests to the router; the room is how the two servers find each other's half of one request.
-- "A failed transfer falls back to a normal prefill." The vLLM default policy fails the request; set the failure policy to recompute if you want the decode server to compute the prompt again.
-- "Chunked prefill already solves this." It makes the pause shorter but cannot remove it, because the chunk still shares the step with the running decodes; the split removes the sharing at the cost of a transfer and a second set of failures.
+- "La disagregación sube el throughput." La documentación dice que no; da control sobre el primer token y el stream como dos números y cuesta una transferencia KV por request y más servidores.
+- "Envía los requests directo al servidor de decode para saltarte el router." El scheduler assertea que exista un bootstrap room y te dice que envíes los requests al router; el room es cómo los dos servidores se encuentran la mitad de uno entre sí.
+- "Una transferencia fallida cae a un prefill normal." La política default de vLLM falla el request; fija la política de falla a recompute si quieres que el servidor de decode compute el prompt de nuevo.
+- "El chunked prefill ya resuelve esto." Hace la pausa más corta pero no puede quitarla, porque el chunk aun comparte el paso con los decodes en corrida; la partición remueve el compartir al costo de una transferencia y un segundo set de fallas.
 
-## Taught in
+## Enseñado en
 
-[Split prefill and decode](../../../manuals/vllm-101/sections/6-3-split-prefill-and-decode.md) and [the SGLang disaggregation section](../../../manuals/sglang-101/sections/6-3-prefill-decode-disaggregation.md) cover the setup, the limits and the incidents.
+[Split prefill and decode](../../../manuals/vllm-101/sections/6-3-split-prefill-and-decode.md) y [la sección de disagregación de SGLang](../../../manuals/sglang-101/sections/6-3-prefill-decode-disaggregation.md) cubren el setup, los límites y los incidentes.

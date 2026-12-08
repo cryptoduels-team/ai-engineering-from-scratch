@@ -1,8 +1,8 @@
 {
   "id": "top-k-top-p-sampling",
-  "title": "Temperature, top-k and top-p sampling",
+  "title": "Muestreo con temperatura, top-k y top-p",
   "kind": "implement",
-  "summary": "Scale logits by temperature, keep the top k or the top p mass, renormalize, and draw one token with a seeded rng.",
+  "summary": "Escala los logits por temperatura, conserva la masa top-k o top-p, renormaliza y saca un token con un rng sembrado.",
   "difficulty": "medium",
   "tags": [
     "sampling",

@@ -1,0 +1,78 @@
+{
+  "lesson": "50-hypothesis-generator",
+  "title": "Hypothesis Generator",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el generador produce una cola clasificada en lugar de una sola hipótesis?",
+      "options": [
+        "Porque el runner necesita profundidad para poder hacer pop de la siguiente hipótesis cuando la primera falle",
+        "Porque el modelo simulado solo emite listas",
+        "Porque el embedding requiere más de una entrada",
+        "Porque el parser no puede leer un solo bloque"
+      ],
+      "correct": 0,
+      "explanation": "El objetivo de generar una cola es amortizar el costo de muestreo a lo largo del bucle. Cuando la primera hipótesis falla, el runner hace pop de la siguiente sin una nueva pasada de muestreo."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué logra la rampa de temperatura en cada pasada?",
+      "options": [
+        "Ensancha la distribución de muestreo para que los borradores posteriores puedan quedar más lejos de la semilla",
+        "Aumenta la dimensión del embedding",
+        "Aumenta la tolerancia del parser",
+        "Triplica el valor de la semilla"
+      ],
+      "correct": 0,
+      "explanation": "Una temperatura más alta ensancha la distribución de muestreo. La rampa hace que cada pasada se aleje más, para que el filtro de novedad tenga algo que hacer."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo el filtro de novedad rechaza un borrador?",
+      "options": [
+        "Cuando su puntaje de clasificación está por debajo del umbral",
+        "Cuando su distancia mínima a coseno con cualquier superviviente anterior cae por debajo del umbral de novedad",
+        "Cuando pasa el parser pero su cantidad de etiquetas es incorrecta",
+        "Cuando su pasada de borrador es mayor que la longitud de la cola"
+      ],
+      "correct": 1,
+      "explanation": "La novedad es la distancia mínima a los supervivientes anteriores. Si esa distancia está por debajo del umbral, el borrador es casi un duplicado y se descarta."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué tres componentes se combinan en el puntaje de clasificación?",
+      "options": [
+        "Latencia, rendimiento, costo",
+        "Novedad, especificidad, verificabilidad",
+        "Temperatura, semilla, índice de pasada",
+        "Variables, métrica, longitud de la línea base"
+      ],
+      "correct": 1,
+      "explanation": "El puntaje de clasificación es una suma ponderada de novedad, especificidad y verificabilidad. Cada subpuntaje está entre cero y uno."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el modelo de lenguaje simulado usa un bucket de temperatura como clave en lugar del float original?",
+      "options": [
+        "Porque los buckets hacen que la programación sea discreta, así que un pequeño cambio de temperatura puede elegir un borrador guionizado distinto",
+        "Porque el embedding lo requiere",
+        "Porque el parser necesita un entero",
+        "Porque los floats no se pueden hashear"
+      ],
+      "correct": 0,
+      "explanation": "Los buckets discretizan la programación continua. Dos temperaturas adyacentes pueden caer en buckets distintos y traer diferentes borradores del banco guionizado, y así es como el mock simula un muestreo variado."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué pasa si todos los borradores del modelo simulado fallan el parser?",
+      "options": [
+        "El generador lanza un error duro",
+        "La cola queda vacía y cada pasada registra un rechazo de parseo, de modo que el modo de fallo es auditable",
+        "El umbral de novedad se reduce automáticamente",
+        "El runner reintenta con un prompt nuevo"
+      ],
+      "correct": 1,
+      "explanation": "Los fallos del parser se registran como logs con un motivo de rechazo de parseo. La cola puede quedarse vacía sin que el bucle se caiga, y los logs explican por qué."
+    }
+  ]
+}

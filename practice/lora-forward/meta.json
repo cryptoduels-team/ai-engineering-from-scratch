@@ -1,15 +1,25 @@
 {
   "id": "lora-forward",
-  "title": "LoRA linear layer",
+  "title": "Capa lineal LoRA",
   "kind": "implement",
-  "summary": "Forward pass of a linear layer with a low rank adapter, merge of the adapter into the weight, and the trainable parameter count.",
+  "summary": "Paso hacia adelante de una capa lineal con un adaptador de bajo rango, fusión del adaptador en el peso y el número de parámetros entrenables.",
   "difficulty": "easy",
-  "tags": ["lora", "fine-tuning", "linear-algebra"],
+  "tags": [
+    "lora",
+    "fine-tuning",
+    "linear-algebra"
+  ],
   "lesson": "phases/11-llm-engineering/08-fine-tuning-lora",
   "cheatsheet": "lora-fine-tuning",
   "minutes": 15,
-  "entry": ["lora_forward", "merge_lora", "count_trainable"],
-  "collections": ["llm-inference"],
+  "entry": [
+    "lora_forward",
+    "merge_lora",
+    "count_trainable"
+  ],
+  "collections": [
+    "llm-inference"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "alpha_not_divided": "Scales the adapter path by alpha and forgets to divide by the rank.",

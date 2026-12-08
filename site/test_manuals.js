@@ -319,8 +319,9 @@ test('web output is flat, lists only ready manuals, and a scoped build leaves ot
   assert.ok(!fs.existsSync(path.join(site, 'manual-other-101.html')));
   const page = fs.readFileSync(path.join(site, 'manual-demo-101.html'), 'utf8');
   assert.match(page, /noindex/);
-  assert.match(page, /<script src="header\.js" defer>/);
-  assert.doesNotMatch(page, /Download the PDF/);
+  assert.ok(/<script src="header\.js\?v=20261207d" defer>/.test(page));
+  // Fork ES: el botón de PDF se traduce; una edición draft no debe ofrecerlo.
+  assert.doesNotMatch(page, /Descarga el PDF/);
   fs.writeFileSync(path.join(dir, 'manual.json'), manifest({ status: 'ready' }));
   fs.writeFileSync(path.join(dir, 'README.md'), '# Demo\n');
   assert.equal(manuals.writeWeb(manuals.loadAll({ root }), site), 1);
@@ -446,13 +447,14 @@ test('the manuals index lists ready manuals, and lists drafts only on request', 
   const site = tempDir('manuals-index-');
   assert.equal(manuals.writeWeb(manuals.loadAll({ root }), site), 0);
   let index = fs.readFileSync(path.join(site, 'manuals.html'), 'utf8');
-  assert.match(index, /No manual is published yet/);
+  // Fork ES: textos del índice traducidos.
+  assert.match(index, /Todavía no hay ningún manual publicado/);
   assert.match(index, /noindex/);
   assert.equal(manuals.writeWeb(manuals.loadAll({ root }), site, { drafts: true }), 1);
   index = fs.readFileSync(path.join(site, 'manuals.html'), 'utf8');
   assert.match(index, /href="manual-demo-101\.html"/);
-  assert.match(index, /Draft edition/);
-  assert.match(index, /<a href="manuals\.html">Manuals<\/a>/);
+  assert.match(index, /Edición borrador/);
+  assert.match(index, /<a href="manuals\.html">Manuales<\/a>/);
   const page = fs.readFileSync(path.join(site, 'manual-demo-101.html'), 'utf8');
   assert.match(page, /class="m-dither"/);
   assert.match(page, /m-fig-replay/);

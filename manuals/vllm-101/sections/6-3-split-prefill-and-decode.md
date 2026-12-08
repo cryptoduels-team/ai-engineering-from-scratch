@@ -1,32 +1,32 @@
-# Split prefill and decode
+# Separa prefill y decode
 
-> Separate prefill and decode servers pay only when long prompts hurt the stream of other users.
+> Los servidores de prefill y decode separados solo pagan cuando los prompts largos dañan el stream de los demás usuarios.
 
-Long prompts slow the stream for every user. When you finish this section, you can decide when disaggregated serving pays.
+Los prompts largos ralentizan el stream para todos los usuarios. Al terminar esta sección puedes decidir cuándo paga el serving disagregado.
 
-## Know the problem it solves
+## Conoce el problema que resuelve
 
-On one server, a long prompt shares each step with the running streams. While it computes, every stream waits a little longer for its next token. With many long prompts, the worst token gaps grow for everyone.
+En un solo servidor, un prompt largo comparte cada paso con los streams activos. Mientras calcula, cada stream espera un poco más su siguiente token. Con muchos prompts largos, las peores brechas entre tokens crecen para todos.
 
-Disaggregated serving runs two kinds of server. A prefill server computes the prompt and builds its KV cache. A decode server receives that cache and generates the answer. Long prompts then never share a step with a stream.
+El serving disagregado corre dos clases de servidor. Un servidor de prefill calcula el prompt y construye su caché KV. Un servidor de decode recibe esa caché y genera la respuesta. Así los prompts largos nunca comparten un paso con un stream.
 
-## Know what it does not solve
+## Conoce lo que no resuelve
 
-The vLLM documentation says that disaggregated prefill does not raise throughput. It gives you control over the first token and the stream as two separate numbers, and it controls the tail of the inter-token latency. It costs a transfer of the KV cache for every request, and more servers to run.
+La documentación de vLLM dice que el prefill disagregado no sube el rendimiento. Te da control sobre el primer token y el stream como dos números separados, y controla la cola de la latencia entre tokens. Cuesta una transferencia de la caché KV por cada petición, y más servidores que correr.
 
-Even for the tail, the gain is a condition, not a default. The paper "Revisiting Disaggregated Large Language Model Serving for Performance and Energy Implications" compared split servers with servers that run both stages. It found that the gain is not guaranteed and depends on the request load and on the path that moves the KV cache. We did not measure this ourselves.
+Incluso para la cola, la ganancia es una condición, no un defecto. El paper "Revisiting Disaggregated Large Language Model Serving for Performance and Energy Implications" comparó servidores separados con servidores que corren las dos etapas. Encontró que la ganancia no está garantizada y depende de la carga de peticiones y del camino que mueve la caché KV. Nosotros no medimos esto.
 
-Pick it when the 99th percentile of the inter-token latency matters and long prompts cause it. Do not pick it to serve more users on the same GPUs. Before you keep it, compare it with the same GPUs run as plain servers, at your real load.
+Escógelo cuando el percentil 99 de la latencia entre tokens importe y los prompts largos la causen. No lo escojas para atender más usuarios con las mismas GPUs. Antes de dejarlo, compáralo con las mismas GPUs corriendo como servidores normales, con tu carga real.
 
-## Set it up
+## Configúralo
 
-Each server gets a KV connector and a role in `--kv-transfer-config`. The NIXL connector is the common choice. It needs the NIXL library, which the vLLM wheel does not install. Install it in the same environment as vLLM first. The vLLM requirements at 0.31.0 pin version 1.4.1:
+Cada servidor recibe un KV connector y un rol en `--kv-transfer-config`. El connector NIXL es la opción común. Necesita la librería NIXL, que el wheel de vLLM no instala. Instálala primero en el mismo entorno que vLLM. Los requirements de vLLM en 0.31.0 fijan la versión 1.4.1:
 
 ```bash
 uv pip install nixl==1.4.1
 ```
 
-The prefill server produces the cache, and the decode server consumes it. On one host with two GPUs, give each server its own GPU, its own port, and its own NIXL side channel port:
+El servidor de prefill produce la caché, y el servidor de decode la consume. En un host con dos GPUs, dale a cada servidor su propia GPU, su propio puerto, y su propio puerto de side channel de NIXL:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 VLLM_NIXL_SIDE_CHANNEL_PORT=5600 \
@@ -40,31 +40,31 @@ vllm serve Qwen/Qwen3-8B --port 8200 \
   --kv-transfer-config '{"kv_connector": "NixlConnector", "kv_role": "kv_consumer"}'
 ```
 
-Each server writes `Creating v1 connector with name: NixlConnector` and `Initializing NIXL wrapper` in its startup log. If the log shows `NIXL is not available`, the library is missing from the environment.
+Cada servidor escribe `Creating v1 connector with name: NixlConnector` e `Initializing NIXL wrapper` en su log de arranque. Si el log muestra `NIXL is not available`, la librería falta en el entorno.
 
-Then put a router in front. For each request, the router sends the request to the prefill server first and reads the KV transfer parameters from its response. It then sends the request to the decode server with those parameters, so that the decode server can load the cache. The vLLM repository has example scripts and a proxy for this setup. Its own CI tests it on pairs of L4 GPUs.
+Luego pon un router enfrente. Por cada petición, el router envía la petición primero al servidor de prefill y lee los parámetros de transferencia KV desde su respuesta. Luego envía la petición al servidor de decode con esos parámetros, para que el servidor de decode pueda cargar la caché. El repositorio de vLLM tiene scripts de ejemplo y un proxy para este setup. Su propia CI lo prueba en pares de GPUs L4.
 
-If a cache transfer fails, the default policy fails the request. The `kv_load_failure_policy` field set to `recompute` computes the prompt again on the decode server instead.
+Si falla una transferencia de caché, la política por defecto falla la petición. El campo `kv_load_failure_policy` puesto en `recompute` calcula el prompt de nuevo en el servidor de decode en su lugar.
 
-Not measured on our hardware. We have not run disaggregated serving with vLLM on two L4s.
+No medido en nuestro hardware. No hemos corrido serving disagregado con vLLM en dos L4.
 
 ```figure
 id: fig-6-3
 kind: flow
-title: prefill and decode on two servers
-claim: A prefill server computes the prompt, and a KV connector copies its cache to a decode server that writes the tokens.
-caption: Teal arrows move the KV cache. The dotted arrow is the token stream. From the vLLM documentation at v0.31.0.
+title: prefill y decode en dos servidores
+claim: Un servidor de prefill calcula el prompt, y un KV connector copia su caché a un servidor de decode que escribe los tokens.
+caption: Las flechas teal mueven la caché KV. La flecha punteada es el stream de tokens. De la documentación de vLLM en 0.31.0.
 ```
 
-## Size the two sides
+## Dimensiona los dos lados
 
-The ratio of prefill to decode servers depends on your prompt and answer lengths. Long prompts with short answers need more prefill capacity. Short prompts with long answers need more decode capacity. Measure the first token and the stream on each side, and move one server at a time.
+La razón de servidores de prefill a servidores de decode depende de las longitudes de tus prompts y respuestas. Los prompts largos con respuestas cortas necesitan más capacidad de prefill. Los prompts cortos con respuestas largas necesitan más capacidad de decode. Mide el primer token y el stream en cada lado, y mueve un servidor a la vez.
 
 ```takeaways
-- Split prefill and decode to protect the stream from long prompts, not to raise throughput.
-- Each server needs a KV connector and a role, and a router sends each request to both.
-- Set the failure policy, because the default fails the request.
-- Compare it with plain servers on the same GPUs, at your real load, before you keep it.
+- Separa prefill y decode para proteger el stream de los prompts largos, no para subir el rendimiento.
+- Cada servidor necesita un KV connector y un rol, y un router envía cada petición a los dos.
+- Fija la política de fallo, porque la política por defecto falla la petición.
+- Compáralo con servidores normales en las mismas GPUs, con tu carga real, antes de dejarlo.
 ```
 
 Sources: vLLM documentation at v0.31.0 (docs/features/disagg_prefill.md, docs/features/nixl_connector_usage.md), the vLLM source at v0.31.0 (vllm/config/kv_transfer.py, vllm/distributed/kv_transfer/), the vLLM CI configuration at v0.31.0 (.buildkite), Revisiting Disaggregated Large Language Model Serving for Performance and Energy Implications (arXiv 2601.08833), requirements/kv_connectors.txt at v0.31.0, the vLLM source at v0.31.0 (vllm/distributed/kv_transfer/kv_connector/factory.py, vllm/distributed/kv_transfer/kv_connector/v1/nixl/base_worker.py).

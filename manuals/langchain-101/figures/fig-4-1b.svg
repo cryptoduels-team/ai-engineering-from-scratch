@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310" role="img" aria-labelledby="fig-4-1b-title fig-4-1b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-4-1b-title">From draw_mermaid lines to a drawing</title>
-  <desc id="fig-4-1b-desc">The draw_mermaid output of the agent with one tool, line by line, next to the drawing it describes. 4 node lines give each node an id and a label: the :::first and :::last classes mark __start__ and __end__, and the label of tools carries the metadata __tools = add. 4 edge lines follow: --&gt; is a plain edge and -.-&gt; is a conditional edge. The drawing has 4 nodes, 1 plain edge, and 3 conditional edges.</desc>
+  <title id="fig-4-1b-title">De las líneas de draw_mermaid a un dibujo</title>
+  <desc id="fig-4-1b-desc">La salida draw_mermaid del agent con una herramienta, línea por línea, junto al dibujo que describe. 4 líneas de nodo le dan a cada nodo un id y una etiqueta: las clases :::first y :::last marcan __start__ y __end__, y la etiqueta de tools trae los metadatos __tools = add. Siguen 4 líneas de arista: --&gt; es una arista plain y -.-&gt; es una conditional edge. El dibujo tiene 4 nodos, 1 arista plain, y 3 aristas conditional.</desc>
   <defs><marker id="fig-4-1b-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="fig-4-1b-head-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-amber-ink, #85590c)"/></marker></defs>
-  <text x="20" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">THE LINES OF DRAW_MERMAID()</text>
-  <text x="420" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">THE DRAWING</text>
-  <text x="20" y="50" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">node lines: id(label), number matches the drawing</text>
+  <text x="20" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">LAS LÍNEAS DE DRAW_MERMAID()</text>
+  <text x="420" y="20" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">EL DIBUJO</text>
+  <text x="20" y="50" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">líneas de nodo: id(label), el número coincide con el dibujo</text>
   <circle cx="30" cy="68" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="1"/>
   <text x="30" y="72" font-size="11" text-anchor="middle" fill="var(--m-indigo-ink, #4b4f9e)">1</text>
   <text x="46" y="72" font-size="11">__start__([&lt;p&gt;__start__&lt;/p&gt;]):::first</text>
@@ -17,7 +17,7 @@
   <circle cx="30" cy="140" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="1"/>
   <text x="30" y="144" font-size="11" text-anchor="middle" fill="var(--m-indigo-ink, #4b4f9e)">4</text>
   <text x="46" y="144" font-size="11">__end__([&lt;p&gt;__end__&lt;/p&gt;]):::last</text>
-  <text x="20" y="174" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">edge lines: --&gt; plain, -.-&gt; conditional</text>
+  <text x="20" y="174" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">líneas de arista: --&gt; plain, -.-&gt; conditional</text>
   <line x1="20" y1="192" x2="40" y2="192" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-4-1b-head-ink)"/>
   <text x="46" y="196" font-size="11">__start__ --&gt; model;</text>
   <line x1="20" y1="212" x2="40" y2="212" stroke="var(--m-amber-ink, #85590c)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#fig-4-1b-head-amber)"/>
@@ -47,5 +47,5 @@
   <text x="399" y="167.5" font-size="11" text-anchor="middle" fill="var(--m-indigo-ink, #4b4f9e)">3</text>
   <circle cx="525" cy="163.5" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="1"/>
   <text x="525" y="167.5" font-size="11" text-anchor="middle" fill="var(--m-indigo-ink, #4b4f9e)">4</text>
-  <text x="20" y="284" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">The frontmatter and the classDef lines only set the style.</text>
+  <text x="20" y="284" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">El frontmatter y las líneas classDef solo ponen el estilo.</text>
 </svg>

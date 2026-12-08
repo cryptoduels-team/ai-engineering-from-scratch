@@ -12,7 +12,7 @@ const ROWS = [
   ['qwen3:8b', 'Qwen3 8B', ['none', 'tool', 'extract']],
   ['claude-haiku-5-5', 'Haiku 5.5', ['none', 'tool', 'provider', 'extract']],
 ];
-const VAR = { none: 'free text', tool: 'ToolStrategy', provider: 'ProviderStrategy', extract: 'extract call' };
+const VAR = { none: 'texto libre', tool: 'ToolStrategy', provider: 'ProviderStrategy', extract: 'extract call' };
 const cell = (m, v) => {
   const c = ST.cells[`${m}|${v}`];
   if (!c) throw new Error(`fig-4-3: no cell ${m} ${v}`);
@@ -40,12 +40,12 @@ const k = (m, v) => cell(m, v).correct;
 
 module.exports = figure('fig-4-3', {
   height,
-  title: 'Structured output: the answer of every task, by strategy and model',
-  desc: `A grid with one row per model and strategy and one column per task: 20 chain tasks and 19 SQL tasks, each with lookup tools. A blue square is a correct structured answer, a light rose square a wrong value, an empty square no structured answer, and a solid rose square a raised error. On Qwen3 4B, ToolStrategy gave no answer in ${39 - cell(Q4, 'tool').present} of 39 tasks and ProviderStrategy raised in ${cell(Q4, 'provider').n - cell(Q4, 'provider').present} of ${cell(Q4, 'provider').n}. A second model call that extracts the answer from the final text was correct in ${k(Q4, 'extract')} of 39 on Qwen3 4B, ${k('qwen3:8b', 'extract')} on Qwen3 8B and ${k('claude-haiku-5-5', 'extract')} on Claude Haiku 5.5. Free text read by its last number was correct in ${k('claude-haiku-5-5', 'none')} of 39 on Haiku.`,
+  title: 'Structured output: la respuesta de cada task, por estrategia y modelo',
+  desc: `Una cuadrícula con una fila por modelo y estrategia y una columna por task: 20 tasks de chain y 19 tasks de SQL, cada una con herramientas de lookup. Un cuadrado azul es una respuesta estructurada correcta, un cuadrado rosa claro un valor incorrecto, un cuadrado vacío sin respuesta estructurada, y un cuadrado rosa sólido un error que lanzó. En Qwen3 4B, ToolStrategy no dio respuesta en ${39 - cell(Q4, 'tool').present} de 39 tasks y ProviderStrategy lanzó en ${cell(Q4, 'provider').n - cell(Q4, 'provider').present} de ${cell(Q4, 'provider').n}. Una segunda llamada al modelo que extrae la respuesta del texto final fue correcta en ${k(Q4, 'extract')} de 39 en Qwen3 4B, ${k('qwen3:8b', 'extract')} en Qwen3 8B y ${k('claude-haiku-5-5', 'extract')} en Claude Haiku 5.5. El texto libre leído por su último número fue correcto en ${k('claude-haiku-5-5', 'none')} de 39 en Haiku.`,
 }, f => {
-  f.kicker(20, 22, 'model');
-  f.kicker(110, 22, 'strategy');
-  f.kicker(620, 22, 'correct', { anchor: 'end' });
+  f.kicker(20, 22, 'modelo');
+  f.kicker(110, 22, 'estrategia');
+  f.kicker(620, 22, 'correctas', { anchor: 'end' });
   f.text((X0 + chainEnd) / 2, 42, 'chain, 20 tasks', { size: 11, anchor: 'middle', hue: 'ink-soft' });
   f.text((sqlStart + XEND) / 2, 42, 'sql, 19 tasks', { size: 11, anchor: 'middle', hue: 'ink-soft' });
   f.rule(X0, 49, chainEnd, 49, { hue: 'ink-mute' });
@@ -80,12 +80,12 @@ module.exports = figure('fig-4-3', {
   f.beat(0);
   const ly = y + 24;
   f.rect(20, ly - 10, 9, 12, { fill: color('blue-ink'), stroke: 'none' });
-  f.text(34, ly, 'correct value', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(34, ly, 'valor correcto', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(140.5, ly - 9.5, 8, 11, { fill: color('rose-fill'), stroke: color('rose-ink') });
-  f.text(154, ly, 'wrong value', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(154, ly, 'valor incorrecto', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(250.5, ly - 9.5, 8, 11, { fill: 'none', stroke: color('ink-mute') });
-  f.text(264, ly, 'no structured answer', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(264, ly, 'vacía: sin respuesta', { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(410, ly - 10, 9, 12, { fill: color('rose-ink'), stroke: 'none' });
-  f.text(424, ly, 'raised an error', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, ly + 24, 'Qwen3 4B ProviderStrategy ran 10 of the tasks. Every run on the Mac, Haiku through the API.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(424, ly, 'lanzó un error', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, ly + 24, 'ProviderStrategy en Qwen3 4B corrió 10 de las tasks. Todas las runs en el Mac, Haiku por la API.', { size: 11, serif: true, hue: 'ink-soft' });
 });

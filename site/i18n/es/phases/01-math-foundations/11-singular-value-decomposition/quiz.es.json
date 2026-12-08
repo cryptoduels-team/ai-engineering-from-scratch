@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué ventaja tiene SVD frente a la descomposición en valores propios?",
+      "options": [
+        "SVD siempre es más rápido de calcular",
+        "SVD produce matrices de salida más pequeñas",
+        "SVD funciona con cualquier matriz de cualquier forma, mientras que la descomposición en valores propios requiere matrices cuadradas con conjuntos completos de vectores propios",
+        "SVD no requiere cálculos numéricos"
+      ],
+      "correct": 2,
+      "explanation": "La descomposición en valores propios solo funciona con matrices cuadradas que tienen n vectores propios linealmente independientes. SVD descompone CUALQUIER matriz m x n en U * Sigma * V^T sin restricciones de forma ni de rango."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué significa 'aproximación de bajo rango'?",
+      "options": [
+        "Convertir una matriz a un tipo de dato de menor precisión",
+        "Eliminar filas con valores bajos de una matriz",
+        "Ordenar las filas de una matriz por su magnitud",
+        "Aproximar una matriz conservando solo sus componentes más importantes, produciendo una matriz más simple con menos direcciones independientes"
+      ],
+      "correct": 3,
+      "explanation": "Una aproximación de rango k conserva solo los k valores singulares más grandes y sus vectores, descartando el resto. El teorema de Eckart-Young demuestra que esta es la MEJOR aproximación posible de ese rango."
+    },
+    {
+      "stage": "post",
+      "question": "En la SVD A = U * Sigma * V^T, ¿qué operación geométrica representa cada factor?",
+      "options": [
+        "Los tres factores realizan la misma operación: rotación",
+        "U comprime, Sigma expande, V^T normaliza",
+        "V^T rota en el espacio de entrada, Sigma escala a lo largo de los ejes principales, U rota hacia el espacio de salida",
+        "U escala, Sigma rota, V^T traslada"
+      ],
+      "correct": 2,
+      "explanation": "SVD revela que toda matriz realiza: (1) V^T rota las entradas para alinearlas con las direcciones principales, (2) Sigma estira/comprime a lo largo de cada eje, (3) U rota el resultado hacia el espacio de salida. Rotar, escalar, rotar."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué sklearn implementa PCA usando SVD en lugar de la descomposición en valores propios de la matriz de covarianza?",
+      "options": [
+        "SVD produce resultados diferentes que son más precisos para ML",
+        "SVD es más fácil de paralelizar en GPUs",
+        "SVD trabaja directamente sobre la matriz de datos sin formar la matriz de covarianza, evitando elevar al cuadrado el número de condición y mejorando la estabilidad numérica",
+        "SVD no requiere centrar los datos"
+      ],
+      "correct": 2,
+      "explanation": "Formar A^T*A eleva al cuadrado los valores singulares (y el número de condición). Si A tiene valores singulares [1000, 0.001], A^T*A tiene valores propios [10^6, 10^-6] -- se pierden 6 dígitos de precisión. SVD evita esto al trabajar directamente sobre A."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo permite la SVD truncada a los sistemas de recomendación predecir valoraciones faltantes?",
+      "options": [
+        "Entrena una red neuronal con las valoraciones observadas",
+        "Descompone la matriz de valoraciones en perfiles latentes de usuarios y películas; el producto punto entre un perfil de usuario y un perfil de película predice la valoración faltante",
+        "Rellena las entradas faltantes con la valoración promedio",
+        "Agrupa a usuarios similares y copia sus valoraciones"
+      ],
+      "correct": 1,
+      "explanation": "SVD descompone la matriz de valoraciones en perfiles de usuario (U), importancia de los factores latentes (Sigma) y perfiles de películas (V^T). La reconstrucción de bajo rango rellena las entradas faltantes en función de los factores latentes (género, época, estilo) que explican las preferencias del usuario."
+    }
+  ]
+}

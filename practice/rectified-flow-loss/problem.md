@@ -1,45 +1,45 @@
-Rectified flow moves samples from a source distribution to a target distribution along straight lines. A network learns a velocity field $v(x, t)$ for $t$ from 0 to 1. An ODE solver then follows this field from a source sample $x_0$ to a target sample. Straight paths need very few solver steps, so the sampler is fast.
+El rectified flow mueve muestras de una distribución fuente a una destino por líneas rectas. Una red aprende un campo de velocidades $v(x, t)$ para $t$ de 0 a 1. Un solver de ODE sigue luego ese campo desde una muestra fuente $x_0$ hasta una muestra destino. Las trayectorias rectas necesitan muy pocos pasos de solver, así que el muestreador es rápido.
 
-## Task
+## Tarea
 
-Write four functions. Here $x_0$ is the source sample at $t = 0$ and $x_1$ is the target sample at $t = 1$.
+Escribe cuatro funciones. Aquí $x_0$ es la muestra fuente en $t = 0$ y $x_1$ la muestra destino en $t = 1$.
 
-1. `interpolate(x0, x1, t)` returns the point on the straight path: $x_t = (1 - t)\, x_0 + t\, x_1$.
-2. `target_velocity(x0, x1)` returns the velocity of that path: $x_1 - x_0$.
-3. `flow_matching_loss(velocity_fn, x0, x1, t)` returns the loss as a float:
+1. `interpolate(x0, x1, t)` devuelve el punto de la trayectoria recta: $x_t = (1 - t)\, x_0 + t\, x_1$.
+2. `target_velocity(x0, x1)` devuelve la velocidad de esa trayectoria: $x_1 - x_0$.
+3. `flow_matching_loss(velocity_fn, x0, x1, t)` devuelve la pérdida como float:
 
 $$\mathcal{L} = \frac{1}{B} \sum_{b=1}^{B} \left\lVert (x_1^{(b)} - x_0^{(b)}) - v\big(x_t^{(b)}, t^{(b)}\big) \right\rVert^2$$
 
-The squared norm sums over every axis after the first. Call `velocity_fn` once with the whole batch: `velocity_fn(x_t, t)`.
+La norma al cuadrado suma sobre todos los ejes posteriores al primero. Llama a `velocity_fn` una vez con el lote completo: `velocity_fn(x_t, t)`.
 
-4. `euler_sample(velocity_fn, x0, num_steps)` integrates $dx/dt = v(x, t)$ from $t = 0$ to $t = 1$ with $n$ = `num_steps` equal Euler steps. Let $\Delta t = 1 / n$. For $k = 0, 1, \ldots, n - 1$:
+4. `euler_sample(velocity_fn, x0, num_steps)` integra $dx/dt = v(x, t)$ de $t = 0$ a $t = 1$ con $n` = `num_steps` pasos de Euler iguales. Sea $\Delta t = 1 / n$. Para $k = 0, 1, \ldots, n - 1$:
 
 $$x \leftarrow x + \Delta t \cdot v(x, k \Delta t)$$
 
-At step $k$, pass `t` as a float array of shape `(B,)` with every entry equal to $k \Delta t$. Return $x$ after the last step.
+En el paso $k`, pasa `t` como array float de forma `(B,)` con cada entrada igual a $k \Delta t$. Devuelve $x$ tras el último paso.
 
-**Time.** In `interpolate`, `t` is a float or a float array of shape `(B,)`. An array gives one time to each row and broadcasts over the other axes.
+**Tiempo.** En `interpolate`, `t` es un float o un array float de forma `(B,)`. Un array da un tiempo a cada fila y se difunde sobre los demás ejes.
 
 ## Input and output
 
 | Name | Type | Shape | Meaning |
 |---|---|---|---|
-| `x0` | float array | `(B, ...)` | the source samples |
-| `x1` | float array | same as `x0` | the target samples, row $b$ pairs with row $b$ of `x0` |
-| `t` | float or float array | scalar or `(B,)` | the time of each row, from 0 to 1 |
-| `velocity_fn` | function | | `velocity_fn(x, t)` takes `x` of shape `(B, ...)` and `t` of shape `(B,)` and returns an array with the shape of `x` |
-| `num_steps` | int | | the number of Euler steps |
+| `x0` | array float | `(B, ...)` | the source samples |
+| `x1` | array float | igual que `x0` | las muestras destino, la fila $b$ empareja con la fila $b$ de `x0` |
+| `t` | float o array float | escalar o `(B,)` | el tiempo de cada fila, de 0 a 1 |
+| `velocity_fn` | función | | `velocity_fn(x, t)` recibe `x` de forma `(B, ...)` y `t` de forma `(B,)` y devuelve un array con la forma de `x` |
+| `num_steps` | int | | el número de pasos de Euler |
 
-- `interpolate` and `target_velocity` return float arrays with the shape of `x0`.
-- `flow_matching_loss` returns a Python float. In this function `t` is always an array of shape `(B,)`.
-- `euler_sample` returns a float array with the shape of `x0`.
+- `interpolate` y `target_velocity` devuelven arrays float con la forma de `x0`.
+- `flow_matching_loss` devuelve un float de Python. En esta función `t` es siempre un array de forma `(B,)`.
+- `euler_sample` devuelve un array float con la forma de `x0`.
 
 ## Constraints
 
 - `1 <= B <= 256` and `1 <= num_steps <= 1000`.
 - `x0` can hold integers. Work in float.
-- Do not change the input arrays.
-- Use numpy only.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
 ## Examples
 

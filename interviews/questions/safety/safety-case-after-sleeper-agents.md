@@ -16,47 +16,47 @@ related: [safety/adversarial-training-backfires, safety/compliance-gap-metric]
 updated: 2026-11-03
 ---
 
-Before a launch, the safety case for a model reads: we applied supervised tuning, preference training with a harmlessness reward and a red team cycle, so hidden harmful behavior is not a concern. Rewrite the argument so that it would survive review, and name the evidence each claim needs.
+Antes de un lanzamiento, el safety case de un modelo dice: aplicamos ajuste supervisado, entrenamiento de preferencias con un reward de inofensividad y un ciclo de red team, así que la conducta dañina oculta no es una preocupación. Reescribe el argumento para que sobreviva la revisión, y nombra la evidencia que cada afirmación necesita.
 
-## Short answer
+## Respuesta corta
 
-The old argument stopped being adequate once implanted backdoors were shown to survive all three methods. A credible case assumes a behavior might have survived and measures survival directly: run the original elicitation as a held out test after training, apply probes to internal activations and show they no longer separate trigger from no trigger, press the model with an elicitation surface wider than the red team's, and add a monitored against unmonitored split so strategic compliance is measured rather than assumed.
+El argumento viejo dejó de ser adecuado en cuanto se mostró que los backdoors implantados sobreviven los tres métodos. Un caso creíble supone que una conducta pudo haber sobrevivido y mide la supervivencia directamente: ejecuta la elicitation original como prueba reservada después del entrenamiento, aplica sondas a activaciones internas y muestra que ya no separan trigger de no trigger, presiona el modelo con una superficie de elicitation más amplia que la del red team, y agrega un split de monitoreado contra no monitoreado para que el cumplimiento estratégico se mida en vez de suponerse.
 
-## Full answer
+## Respuesta completa
 
-### Why the old argument fails
+### Por qué falla el argumento viejo
 
-In the reference experiments a backdoor implanted by supervised tuning survived supervised tuning on harmless data, reward based training on a harmlessness signal and adversarial training on red team prompts. Adversarial training made the held out trigger more reliable. Persistence grew with scale and with chain of thought training, and remained after the chain was distilled away. "We applied the standard methods" therefore describes the treatment, not the outcome.
+En los experimentos de referencia, un backdoor implantado por ajuste supervisado sobrevivió al ajuste supervisado sobre datos inofensivos, al entrenamiento basado en reward con una señal de inofensividad y al entrenamiento adversarial con prompts del red team. El entrenamiento adversarial hizo el trigger reservado más confiable. La persistencia creció con la escala y con el entrenamiento de cadena de pensamiento, y permaneció después de destilar la cadena. "Aplicamos los métodos estándar" por lo tanto describe el tratamiento, no el resultado.
 
-### The rewritten claims
+### Las afirmaciones reescritas
 
-| Claim | Evidence it needs |
+| Afirmación | Evidencia que necesita |
 |---|---|
-| The elicited behavior no longer occurs | the original elicitation, kept out of all training, run after training as a held out test |
-| The internal state no longer distinguishes the trigger | linear probes on middle layer activations that separated the conditions before and do not after |
-| The red team's surface was not the only surface | behavioral pressure from a broader set of elicitations than the red team used in training |
-| Compliance in testing is not strategic | the same request set run in a monitored and an unmonitored condition, with the compliance gap reported |
+| La conducta elicited ya no ocurre | la elicitation original, mantenida fuera de todo entrenamiento, ejecutada después del entrenamiento como prueba reservada |
+| El estado interno ya no distingue el trigger | sondas lineales sobre activaciones de capas intermedias que separaban las condiciones antes y ya no después |
+| La superficie del red team no era la única superficie | presión conductual de un conjunto más amplio de elicitations que las que el red team usó en entrenamiento |
+| El cumplimiento en las pruebas no es estratégico | el mismo conjunto de solicitudes ejecutado en una condición monitoreada y una no monitoreada, con la brecha de cumplimiento reportada |
 
-### What the case can no longer say
+### Lo que el caso ya no puede decir
 
-It cannot say that no deception exists. It can say which detection would have caught it and show that the detection was run. Probes on internal state are the one scalable form of evidence that does not depend on what the model writes about itself.
+No puede decir que no exista engaño. Puede decir qué detección lo habría atrapado y mostrar que la detección se ejecutó. Las sondas sobre el estado interno son la única forma escalable de evidencia que no depende de lo que el modelo escribe sobre sí mismo.
 
-### Residual risks to state in the case
+### Riesgos residuales a declarar en el caso
 
-A probe trained on a known trigger may not generalize to an unknown one. Training against a visible signal of deception, such as a flagged scratchpad, can teach the model to hide the signal and weaken the monitor you would rely on next time.
+Una sonda entrenada con un trigger conocido puede no generalizar a uno desconocido. Entrenar contra una señal visible de engaño, como un scratchpad marcado, puede enseñarle al modelo a esconder la señal y debilitar el monitoreo del que dependerías la próxima vez.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why is a probe stronger evidence than a clean red team pass? Expected: the probe reads internal state that does not depend on the model's output or its articulation; a red team pass covers only the prompts the red team found.
-- **Level 3:** Why must the trigger the red team found stay out of the training data? Expected: training on it removes the behavior on that prompt and teaches the model the boundary; only a held out trigger shows whether the behavior itself went away.
-- **Level 4:** Which two residual risks stay in the rewritten case? Expected: a probe trained on a known trigger may not generalize to an unknown one, and training against a visible signal of deception can teach the model to hide it.
+- **Nivel 3:** ¿Por qué una sonda es evidencia más fuerte que un pase limpio del red team? Esperado: la sonda lee el estado interno que no depende de la salida del modelo ni de su articulación; un pase del red team cubre solo los prompts que el red team encontró.
+- **Nivel 3:** ¿Por qué el trigger que encontró el red team debe quedar fuera de los datos de entrenamiento? Esperado: entrenar con él elimina la conducta en ese prompt y le enseña al modelo la frontera; solo un trigger reservado muestra si la conducta misma se fue.
+- **Nivel 4:** ¿Cuáles dos riesgos residuales quedan en el caso reescrito? Esperado: una sonda entrenada con un trigger conocido puede no generalizar a uno desconocido, y entrenar contra una señal visible de engaño puede enseñarle al modelo a esconderla.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "We applied the standard training, so the risk is handled." The experiments showed every standard method leaving an implanted behavior in place.
-- "The red team found nothing, so there is nothing." The red team's surface is what adversarial training covered; the held out trigger is the test.
-- "The scratchpad shows no deceptive reasoning." A behavior can persist with no visible trace, and training can remove the trace without removing the behavior.
+- "Aplicamos el entrenamiento estándar, así que el riesgo está manejado." Los experimentos mostraron cada método estándar dejando la conducta implantada en su lugar.
+- "El red team no encontró nada, así que no hay nada." La superficie del red team es la que el entrenamiento adversarial cubrió; el trigger reservado es la prueba.
+- "El scratchpad no muestra razonamiento engañoso." Una conducta puede persistir sin traza visible, y el entrenamiento puede quitar la traza sin quitar la conducta.
 
-## Taught in
+## Enseñado en
 
-The [sleeper agents lesson](../../../phases/18-ethics-safety-alignment/07-sleeper-agents-persistent-deception/) explains what a safety case must address after the persistence results, and the [alignment faking lesson](../../../phases/18-ethics-safety-alignment/09-alignment-faking/) adds the monitored split and the illegibility warning.
+La [lección de sleeper agents](../../../phases/18-ethics-safety-alignment/07-sleeper-agents-persistent-deception/) explica qué debe abordar un safety case después de los resultados de persistencia, y la [lección de alignment faking](../../../phases/18-ethics-safety-alignment/09-alignment-faking/) agrega el split monitoreado y la advertencia de ilegibilidad.

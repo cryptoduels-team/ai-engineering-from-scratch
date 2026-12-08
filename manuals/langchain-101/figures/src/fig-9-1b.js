@@ -15,11 +15,11 @@ const plan = gl.layout(graph, { top: 44, hue, metaMax: 240 });
 
 module.exports = figure('fig-9-1b', {
   height: plan.bottom + 44,
-  title: 'The graph of the service agent',
-  desc: `The compiled graph of build_agent in the reference service, drawn from its draw_mermaid output. It has ${s.nodes} nodes, ${hooks.length} of them hook nodes: ${hooks.join(', ')}. The other middleware have only wrap hooks and add no node. ModelCallLimitMiddleware can end the run before model or after it. The tools node holds ${tools.length} tools: ${tools.join(', ')}.`,
+  title: 'El grafo del service agent',
+  desc: `El grafo compilado de build_agent en el service de referencia, dibujado desde su salida draw_mermaid. Tiene ${s.nodes} nodos, ${hooks.length} de ellos nodos de hook: ${hooks.join(', ')}. Los otros middleware solo tienen hooks wrap y no agregan ningún nodo. ModelCallLimitMiddleware puede terminar la run antes de model o después. El nodo tools guarda ${tools.length} tools: ${tools.join(', ')}.`,
 }, f => {
-  f.kicker(20, 20, 'get_graph() of build_agent');
-  f.text(620, 20, `${s.nodes} nodes, ${hooks.length} of them hooks`, { size: 11, anchor: 'end', hue: 'ink-soft' });
+  f.kicker(20, 20, 'get_graph() de build_agent');
+  f.text(620, 20, `${s.nodes} nodos, ${hooks.length} de ellos hooks`, { size: 11, anchor: 'end', hue: 'ink-soft' });
   gl.draw(f, plan);
-  gl.legend(f, plan.bottom + 30);
+  gl.legend(f, plan.bottom + 30, { plain: 'arista plain', conditional: 'conditional, elegida en tiempo de run' });
 });

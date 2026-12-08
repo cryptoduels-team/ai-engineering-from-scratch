@@ -16,7 +16,7 @@ related: [coding/bpe-train-loop]
 updated: 2026-11-03
 ---
 
-This function rewrites one word after a BPE merge was chosen. On the word `(7, 7, 7)` with the pair `(7, 7)` it returns `(300, 300, 7)`. Find the bug and give the correct output.
+Esta función reescribe una palabra después de que se eligió un merge de BPE. Sobre la palabra `(7, 7, 7)` con el par `(7, 7)` devuelve `(300, 300, 7)`. Encuentra el bug y da la salida correcta.
 
 ```python
 def apply_merge(symbols, pair, new_id):
@@ -32,17 +32,17 @@ def apply_merge(symbols, pair, new_id):
     return tuple(out)
 ```
 
-## Short answer
+## Respuesta corta
 
-After a match the scan moves one position instead of two, so the second symbol of the match is read again: it starts the next match or is copied to the output. Matches must not share a symbol. The correct result is `(300, 7)`: the first two sevens become one new id and the third seven stays.
+Después de un match el scan avanza una posición en vez de dos, así que el segundo símbolo del match se lee de nuevo: inicia el siguiente match o se copia a la salida. Los matches no deben compartir símbolo. El resultado correcto es `(300, 7)`: los dos primeros sietes se vuelven un nuevo id y el tercer siete se queda.
 
-## Full answer
+## Respuesta completa
 
-### What the bug does
+### Qué hace el bug
 
-With a step of one after a match, the scan sees the pair at positions zero and one, emits the new id, and then looks at positions one and two, which also match. The word gains a symbol it never had, so the merged corpus is wrong and every later step counts pairs on corrupted words. Encoding at inference reuses the same function, so every text with a repeated symbol decodes to different bytes than it was given.
+Con un paso de uno después de un match, el scan ve el par en las posiciones cero y uno, emite el nuevo id, y luego mira las posiciones uno y dos, que también coinciden. La palabra gana un símbolo que nunca tuvo, así que el corpus fusionado queda mal y cada paso posterior cuenta pares sobre palabras corruptas. El encoding en inferencia reutiliza la misma función, así que todo texto con un símbolo repetido decodifica a bytes distintos de los que se le dieron.
 
-### The fix
+### La corrección
 
 ```python
         if i + 1 < len(symbols) and symbols[i] == pair[0] and symbols[i + 1] == pair[1]:
@@ -50,28 +50,28 @@ With a step of one after a match, the scan sees the pair at positions zero and o
             i += 2
 ```
 
-Scan from left to right and continue after the second symbol of the match. The merge loop in the tokenizers chapter is exactly this, and the practice task has a mutant for the single step that fails on `[a, a, a]`.
+Scan de izquierda a derecha y continúa después del segundo símbolo del match. El loop de merge en el capítulo de tokenizers es exactamente esto, y la tarea de práctica tiene un mutante para el paso único que falla en `[a, a, a]`.
 
-### Why the left-to-right rule matters
+### Por qué importa la regla de izquierda a derecha
 
-Non-overlapping replacement from the left is a convention, and the training loop and the encoder must share it. If training merged from the left and the encoder merged from the right, the same word would get different ids in training and at inference. The merge table only works when both sides apply it the same way.
+El reemplazo no superpuesto desde la izquierda es una convención, y el training loop y el encoder deben compartirla. Si el entrenamiento fusionaba desde la izquierda y el encoder fusiona desde la derecha, la misma palabra recibiría distintos ids en entrenamiento y en inferencia. La tabla de merge solo funciona cuando ambos lados la aplican igual.
 
-### A related check
+### Una comprobación relacionada
 
-The function returns a new tuple. It must not write into the caller's sequence, because the training loop still holds the old corpus while it builds the new one.
+La función devuelve una tupla nueva. No debe escribir en la secuencia del caller, porque el training loop aún sostiene el corpus viejo mientras construye el nuevo.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** What does the same bug do to the pair counts of the next training step? Expected: it counts pairs that do not exist in the real corpus, so later merges are chosen on wrong numbers.
-- **Level 2:** Give an input where the bug produces a correct answer. Expected: only a word with no match for the pair, such as `(7, 8, 7)` with `(7, 7)`; every match leaves an extra copy of its second symbol.
-- **Level 3:** How does a round-trip test catch this bug? Expected: encode a string with a repeated byte, decode the ids, and compare the bytes; the extra merged symbol expands to more bytes than the input had.
+- **Nivel 2:** ¿Qué mismo bug le hace a los conteos de pares del siguiente paso de entrenamiento? Expected: cuenta pares que no existen en el corpus real, así que los merges posteriores se eligen sobre números incorrectos.
+- **Nivel 2:** Da un input donde el bug produzca una respuesta correcta. Expected: solo una palabra sin match para el par, como `(7, 8, 7)` con `(7, 7)`; cada match deja una copia extra de su segundo símbolo.
+- **Nivel 3:** ¿Cómo atrapa un test de round-trip este bug? Expected: codifica un string con un byte repetido, decodifica los ids y compara los bytes; el símbolo fusionado extra expande a más bytes de los que tenía el input.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Replace the pair with a string method on the joined symbols." Ids are integers, not characters, and joining them hides the boundaries between ids.
-- "Match from the right instead." Either direction works alone, but training and inference must use the same one; left-to-right is the convention.
-- "Return a list instead of a tuple to make it faster." The words are dictionary keys and must stay hashable.
+- "Reemplaza el par con un método de string sobre los símbolos unidos." Los ids son enteros, no caracteres, y unirlos esconde las fronteras entre ids.
+- "Haz match desde la derecha en vez de eso." Cualquier dirección funciona sola, pero entrenamiento e inferencia deben usar la misma; izquierda a derecha es la convención.
+- "Devuelve una lista en vez de una tupla para hacerlo más rápido." Las palabras son claves de diccionario y deben seguir siendo hashables.
 
-## Taught in
+## Enseñado en
 
-The [tokenizers lesson](../../../phases/10-llms-from-scratch/01-tokenizers/) writes the merge loop with the two-position step, the [BPE from scratch lesson](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) explains the shared merge contract, and the [BPE practice](../../../practice/bpe-merge-step/) tests the overlap case.
+La [lección de tokenizers](../../../phases/10-llms-from-scratch/01-tokenizers/) escribe el loop de merge con el paso de dos posiciones, la [lección de BPE desde cero](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) explica el contrato de merge compartido, y la [práctica de BPE](../../../practice/bpe-merge-step/) testea el caso de superposición.

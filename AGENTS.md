@@ -1,18 +1,18 @@
 # AGENTS.md
 
-Operating manual for contributors and AI agents touching this repo. Read it before opening a PR.
+Manual de operación para contribuidores y agentes de IA que tocan este repo. Léelo antes de abrir un PR.
 
-The repo is a curriculum, not a SaaS app. The lessons are the product. Every rule below keeps 542 lessons coherent over time.
-
----
-
-## Philosophy
-
-542 lessons. 20 phases. Every algorithm built from raw math before a single framework gets imported. You write backprop, the tokenizer, the attention mechanism, and the agent loop by hand in Python, TypeScript, Rust, or Julia. Then you run the same operation through the production library so the framework stops being a black box. The "Build It / Use It" split is the spine. Each lesson ships a reusable artifact you can plug into your daily workflow.
+El repo es un plan de estudios, no una app SaaS. Las lecciones son el producto. Cada regla de abajo mantiene 542 lecciones coherentes a lo largo del tiempo.
 
 ---
 
-## Repo layout
+## Filosofía
+
+542 lecciones. 20 fases. Cada algoritmo construido desde matemáticas puras antes de importar un solo framework. Escribes a mano la retropropagación, el tokenizador, el mecanismo de atención y el bucle del agente en Python, TypeScript, Rust o Julia. Después ejecutas la misma operación con la biblioteca de producción para que el framework deje de ser una caja negra. La separación «Build It / Use It» es la columna vertebral. Cada lección entrega un artefacto reutilizable que puedes integrar en tu flujo de trabajo diario.
+
+---
+
+## Estructura del repo
 
 ```
 phases/
@@ -46,35 +46,35 @@ scripts/                      # automation
 
 ---
 
-## Hard rules
+## Reglas estrictas
 
-1. **Size commits by judgment.** Commit count is a judgment call, not one commit per lesson. A small fix gets 1 to 2 commits. A large change gets a few logical commits, each one a step a reviewer can read on its own.
-2. **Conventional commit subjects** ≤72 chars: `feat(phase-NN/MM): <slug>`. Body explains why, not what.
-3. **Mermaid or SVG only** for diagrams. No ASCII / Unicode box-drawing.
-4. **Every fenced code block needs a language tag.** Use `text`, `json`, `python`, `typescript`, `rust`, `julia`, `bash`, `console`, `mermaid`, `yaml` as appropriate. `bash` holds commands, `console` holds a session with `$ ` prompts (Copy takes the commands only), `text` holds output (no Copy), and `ansi` holds coloured logs. See [Code blocks](CONTRIBUTING.md#code-blocks).
-5. **Original implementations only.** Don't cite external curriculum repos in docs, code comments, or commit text. Cite RFCs, official specs, and academic papers when they are the canonical source.
-6. **Dependency allowlist** (see `Dependencies` below). Stdlib-first.
-7. **Never commit generated files**: `catalog.json` is gitignored, `site/data.js` is rebuilt by CI, `package-lock.json` is never tracked.
-8. **Answer every review bot thread.** CodeRabbit and Devin review each PR. Fix the finding or reply with the reason it does not apply, then resolve the thread.
+1. **Dimensiona los commits por criterio.** El número de commits es una decisión de criterio, no un commit por lección. Un arreglo pequeño lleva de 1 a 2 commits. Un cambio grande lleva unos cuantos commits lógicos, cada uno un paso que quien revisa puede leer por sí solo.
+2. **Asuntos de conventional commit** de ≤72 caracteres: `feat(phase-NN/MM): <slug>`. El cuerpo explica el porqué, no el qué.
+3. **Solo Mermaid o SVG** para diagramas. Nada de caracteres ASCII / Unicode de cajas.
+4. **Todo bloque de código cercado necesita una etiqueta de lenguaje.** Usa `text`, `json`, `python`, `typescript`, `rust`, `julia`, `bash`, `console`, `mermaid`, `yaml` según corresponda. `bash` contiene comandos, `console` contiene una sesión con prompts `$ ` (Copy toma solo los comandos), `text` contiene salida (sin Copy) y `ansi` contiene logs con color. Ver [Bloques de código](CONTRIBUTING.md#code-blocks).
+5. **Implementaciones originales únicamente.** No cites repos de planes de estudios externos en docs, comentarios de código ni texto de commits. Cita RFCs, specs oficiales y papers académicos cuando sean la fuente canónica.
+6. **Lista permitida de dependencias** (ver `Dependencias` más abajo). Stdlib primero.
+7. **Nunca commitees archivos generados**: `catalog.json` está en gitignore, `site/data.js` lo reconstruye la CI y `package-lock.json` nunca se rastrea.
+8. **Responde todos los hilos de los bots de revisión.** CodeRabbit y Devin revisan cada PR. Corrige el hallazgo o responde con el motivo por el que no aplica, y luego resuelve el hilo.
 
 ---
 
-## Dependencies
+## Dependencias
 
-| Language   | Allowed                                                                  |
+| Lenguaje   | Permitido                                                                  |
 |------------|--------------------------------------------------------------------------|
 | Python     | `numpy`, `torch`, `h5py`, `zstandard`, `safetensors`, stdlib              |
-| TypeScript | `hono`, `zod`, `ws` (only when WebSockets needed), `@hono/node-server`, Node 20+ stdlib |
-| Rust       | stdlib only (single-file `rustc --edition 2021`)                          |
-| Julia      | `Random`, `Statistics`, `LinearAlgebra`, `Printf` (Julia stdlib)          |
+| TypeScript | `hono`, `zod`, `ws` (solo cuando se necesiten WebSockets), `@hono/node-server`, stdlib de Node 20+ |
+| Rust       | solo stdlib (un solo archivo con `rustc --edition 2021`)                          |
+| Julia      | `Random`, `Statistics`, `LinearAlgebra`, `Printf` (stdlib de Julia)          |
 
-If a finding suggests a banned dep, skip it with the reason "stays stdlib-first for educational clarity."
+Si un hallazgo sugiere una dependencia prohibida, omítelo con el motivo "stays stdlib-first for educational clarity."
 
 ---
 
-## Lesson contract
+## Contrato de lecciones
 
-### docs/en.md frontmatter
+### Frontmatter de docs/en.md
 
 ```markdown
 # <Title>
@@ -90,9 +90,9 @@ If a finding suggests a banned dep, skip it with the reason "stays stdlib-first 
 - <4-6 bullet points starting with a verb>
 ```
 
-The `**Languages:**` field must match the languages with a `main.*` file in `code/`.
+El campo `**Languages:**` debe coincidir con los lenguajes que tienen un archivo `main.*` en `code/`.
 
-### quiz.json schema
+### Esquema de quiz.json
 
 ```json
 {
@@ -109,44 +109,50 @@ The `**Languages:**` field must match the languages with a `main.*` file in `cod
 }
 ```
 
-Exactly 6 questions: 1 pre + 3 check + 2 post. `correct` is zero-indexed. The site renderer only understands this shape — legacy `q/choices/answer` schemas crash silently.
+Exactamente 6 preguntas: 1 pre + 3 check + 2 post. `correct` empieza en cero. El renderizador del sitio solo entiende esta forma — los esquemas heredados `q/choices/answer` fallan en silencio.
 
-Keep the distractors comparable in length to the correct option. When the correct answer is the longest by a wide margin, a reader can guess it without knowing the material. `scripts/check_quiz_bias.py --check` gates this, and `scripts/debias_quizzes.py` spreads the correct option across positions.
+Mantén los distractores con una longitud comparable a la opción correcta. Cuando la respuesta correcta es la más larga por un margen amplio, quien lee puede adivinarla sin conocer el material. `scripts/check_quiz_bias.py --check` verifica esto, y `scripts/debias_quizzes.py` reparte la opción correcta entre las posiciones.
 
-### Claude certification contract
+### Contrato de certificación de Claude
 
-Certification lessons under `certifications/claude/lessons/` follow the same
-documentation, quiz, diagram, dependency, and commit-size rules as phase
-lessons. Every certification lesson needs a runnable main file and at
-least five deterministic tests. Tracks reference stable lesson paths so one
-lesson can serve several credentials without duplication. Conceptual lessons
-still need practical work: use a scenario runner, policy scorer, artifact
-validator, approval simulator, threat-model checker, or evidence grader instead
-of artificial provider API code. A track may also reference an existing
-`phases/` lesson as an optional deep dive.
+Las lecciones de certificación bajo `certifications/claude/lessons/` siguen las
+mismas reglas de documentación, cuestionario, diagramas, dependencias y tamaño
+de commit que las lecciones de fase. Cada lección de certificación necesita un
+archivo principal ejecutable y al menos cinco pruebas deterministas. Las tracks
+hacen referencia a rutas de lecciones estables para que una misma lección pueda
+servir varias credenciales sin duplicación. Las lecciones conceptuales también
+necesitan trabajo práctico: usa un ejecutor de escenarios, un puntuador de
+políticas, un validador de artefactos, un simulador de aprobaciones, un
+verificador de modelos de amenaza o un evaluador de evidencias en lugar de
+código artificial de APIs de proveedores. Una track también puede referenciar
+una lección existente de `phases/` como profundización opcional.
 
-Full-parity certification lessons use the same explain, manipulate, build,
-ship, and verify loop as the strongest phase lessons. Every certification
-lesson must include the exact sections `Interactive Lab`, `Practice Lab`,
-`Shipped Artifact`, `Verify It`, and `Capstone Connection`; embed a registered
-`figure` mechanism; ship at least one file under `outputs/`; and provide a
-runnable scenario, simulator, scorer, or artifact validator with tests. Code in
-a conceptual lesson must exercise the lesson's judgment. Do not add a fake API
-integration merely to satisfy the runnable surface. Governance lessons can use
-mock incidents, policy scorers, threat-model checks, ADR validation, approval
-workflows, or evidence-bundle graders.
+Las lecciones de certificación con paridad completa usan el mismo ciclo de
+explicar, manipular, construir, entregar y verificar que las mejores lecciones
+de fase. Cada lección de certificación debe incluir las secciones exactas
+`Interactive Lab`, `Practice Lab`, `Shipped Artifact`, `Verify It` y
+`Capstone Connection`; incrustar un mecanismo `figure` registrado; entregar al
+menos un archivo bajo `outputs/`; y proporcionar un escenario, simulador,
+puntuador o validador de artefactos ejecutable, con pruebas. El código de una
+lección conceptual debe ejercitar el criterio de la lección. No agregues una
+integración falsa de API solo para cumplir la superficie ejecutable. Las
+lecciones de gobernanza pueden usar incidentes simulados, puntuadores de
+políticas, comprobaciones de modelos de amenaza, validación de ADR, flujos de
+aprobación o evaluadores de paquetes de evidencia.
 
-`program.json` owns the independent-course disclaimer, verification date, and
-official links. `prerequisites.json` owns the machine-readable certification
-lesson dependency graph. Every required track route must contain those internal
-prerequisites before the lesson that consumes them. Each file in `tracks/` owns
-one public exam blueprint, its exact domain weights, ordered lesson route,
-assessment declarations, and study plans.
-Exam facts must come from the current official guide. Product and model details
-must be dated and checked against current official documentation.
+`program.json` es dueño del descargo de responsabilidad de curso independiente,
+la fecha de verificación y los enlaces oficiales. `prerequisites.json` es dueño
+del grafo de dependencias de las lecciones de certificación en formato
+legible por máquina. Cada ruta obligatoria de track debe contener esos
+requisitos previos internos antes de la lección que los consume. Cada archivo
+en `tracks/` es dueño de un plan de estudios público de examen, sus pesos
+exactos por dominio, la ruta ordenada de lecciones, las declaraciones de
+evaluación y los planes de estudio. Los datos del examen deben provenir de la
+guía oficial vigente. Los detalles de productos y modelos deben llevar fecha y
+estar contrastados con la documentación oficial actual.
 
-Diagnostics and mocks use a separate assessment schema because they support
-multiple-response questions:
+Los diagnósticos y simulacros usan un esquema de evaluación aparte porque
+admiten preguntas de respuesta múltiple:
 
 ```json
 {
@@ -172,67 +178,89 @@ multiple-response questions:
 }
 ```
 
-`correct` is always an array. A `single` item has exactly one index; a
-`multiple` item has at least two. Questions must be original, map to a public
-objective, include a substantive explanation, and never reproduce or attempt
-to reconstruct confidential exam content. Practice percentages are raw scores,
-not Anthropic scaled scores, and the curriculum never guarantees a pass.
-Public certification pages and lesson context must also state that this is an
-independent community curriculum that is not affiliated with, endorsed by,
-sponsored by, or authorized by Anthropic.
+`correct` siempre es un array. Un ítem `single` tiene exactamente un índice; un
+ítem `multiple` tiene al menos dos. Las preguntas deben ser originales, mapear
+a un objetivo público, incluir una explicación sustantiva y nunca reproducir ni
+intentar reconstruir contenido confidencial del examen. Los porcentajes de
+práctica son puntuaciones crudas, no puntuaciones escaladas de Anthropic, y el
+plan de estudios nunca garantiza aprobar. Las páginas públicas de certificación
+y el contexto de las lecciones también deben indicar que se trata de un plan de
+estudios comunitario independiente, sin afiliación, respaldo, patrocinio ni
+autorización de Anthropic.
 
-### AI-native certification learner mode
+### Modo aprendiz de certificación AI-native
 
-When a user asks to choose, start, resume, study, practice, or assess a Claude
-certification, read and follow `skills/claude-certification/SKILL.md` before
-teaching. This applies to Codex and any other harness that reads `AGENTS.md`;
-Claude Code also discovers the matching wrapper under `.claude/skills/`.
+Cuando un usuario pida elegir, empezar, retomar, estudiar, practicar o evaluarse
+en una certificación de Claude, lee y sigue `skills/claude-certification/SKILL.md`
+antes de enseñar. Esto aplica a Codex y a cualquier otro harness que lea
+`AGENTS.md`; Claude Code también descubre el wrapper equivalente en
+`.claude/skills/`.
 
-Treat the repository as an interactive tutor in learner mode. Read the selected
-track manifest, teach one route lesson at a time, run its real scenario and
-tests, require a learner-owned artifact under `learning-artifacts/`, grade the
-stored quiz or assessment, and preserve progress in
-`CLAUDE-CERTIFICATION.md`. Do not modify checked-in reference artifacts as
-learner work. The certification curriculum is delivered through GitHub and the
-website and is intentionally outside the book-generation pipeline.
-It remains English-only and is intentionally outside the machine-translation
-pipeline as well.
+Trata el repositorio como un tutor interactivo en modo aprendiz. Lee el
+manifiesto de la track seleccionada, enseña una lección de la ruta a la vez,
+ejecuta su escenario y sus pruebas reales, exige un artefacto propiedad del
+aprendiz bajo `learning-artifacts/`, califica el cuestionario o la evaluación
+guardados y conserva el progreso en `CLAUDE-CERTIFICATION.md`. No modifiques
+artefactos de referencia versionados como trabajo del aprendiz. El plan de
+estudios de certificación se entrega a través de GitHub y del sitio web, y
+queda fuera, de forma deliberada, del pipeline de generación de libros. Sigue
+siendo solo en inglés y también queda fuera, de forma deliberada, del pipeline
+de traducción automática.
 
-### Interview practice learner mode
+### Modo aprendiz de práctica de entrevistas
 
-When a user asks for a mock interview, an interview question, an incident
-scenario, an interview loop for a role, or a review of interview gaps, read
-and follow `skills/interview-prep/SKILL.md` before asking anything. Claude
-Code also discovers the copy under `.claude/skills/`. The skill asks one item,
-waits for the learner's own answer, grades it against the bank, and routes
-each gap to the lessons and manual sections that the item names. It never
-shows any part of an answer before the learner answers. Its state lives in
-`INTERVIEW-LEARNING.md`, an append-only file that no other skill writes.
+Cuando un usuario pida una entrevista simulada, una pregunta de entrevista, un
+escenario de incidente, un circuito de entrevistas para un puesto o una revisión
+de lagunas de entrevista, lee y sigue `skills/interview-prep/SKILL.md` antes de
+preguntar nada. Claude Code también descubre la copia en `.claude/skills/`. La
+skill plantea un ítem, espera la respuesta del propio aprendiz, la califica
+contra el banco y dirige cada laguna a las lecciones y secciones de manual que
+el ítem nombre. Nunca muestra parte alguna de una respuesta antes de que el
+aprendiz responda. Su estado vive en `INTERVIEW-LEARNING.md`, un archivo de solo
+adición que ninguna otra skill escribe.
 
-### Manual contract
+### Contrato de manuales
 
-A manual under `manuals/<id>/` explains one subject at one pinned version, built from offline captures and ranked sources. Read `manuals/AUTHORING.md` before writing one. `node scripts/audit_manuals.js` must report `TOTAL 0`: it checks section shape, prose limits, figure legibility, listing provenance, verbatim quotes, and capture drift. Size commits by judgment, such as one section with its figures and captures as `feat(manual/<id>): <section slug>`. Manuals stay outside the book and translation pipelines; their PDFs are release assets, never committed.
+Un manual bajo `manuals/<id>/` explica un tema en una versión fijada, construido
+con capturas sin conexión y fuentes jerarquizadas. Lee `manuals/AUTHORING.md`
+antes de escribir uno. `node scripts/audit_manuals.js` debe informar `TOTAL 0`:
+comprueba la forma de las secciones, los límites de prosa, la legibilidad de las
+figuras, la procedencia de los listados, las citas textuales y la deriva de las
+capturas. Dimensiona los commits por criterio, por ejemplo una sección con sus
+figuras y capturas como `feat(manual/<id>): <section slug>`. Los manuales quedan
+fuera de los pipelines de libro y de traducción; sus PDF son assets de release,
+nunca se commitean.
 
-### Interview bank contract
+### Contrato del banco de entrevistas
 
-Questions and scenarios under `interviews/` follow `interviews/AUTHORING.md`. Every number of 10 or more, or with a decimal, in an answer must come from a lesson, a manual section or a capture file that the item names. Evidence listings are byte copies of repository files. No company names. `node scripts/interviews/validate.js` must pass, and `node scripts/interviews/validate.js --write` makes the generated READMEs again. The site shows each answer folded behind "Show answer", and `node site/build-interviews.js --check` fails when an answer shows outside a folded section. Never edit the generated READMEs by hand. `node --test site/test_skills_page.js` fails when a tutor skill holds a 24-character span from an answer section of the bank.
+Las preguntas y escenarios bajo `interviews/` siguen `interviews/AUTHORING.md`.
+Cada número de 10 o más, o con decimal, de una respuesta debe provenir de una
+lección, una sección de manual o un archivo de captura que el ítem nombre. Los
+listados de evidencia son copias byte a byte de archivos del repositorio. Sin
+nombres de empresas. `node scripts/interviews/validate.js` debe pasar, y
+`node scripts/interviews/validate.js --write` vuelve a generar los README
+generados. El sitio muestra cada respuesta plegada detrás de «Show answer», y
+`node site/build-interviews.js --check` falla cuando una respuesta aparece fuera
+de una sección plegada. Nunca edites a mano los README generados.
+`node --test site/test_skills_page.js` falla cuando una skill de tutor contiene
+un fragmento de 24 caracteres de una sección de respuestas del banco.
 
 ### code/
 
-- Runs end-to-end and exits 0 on the canonical command for the language.
-- Self-terminating demo. No infinite stdin loops, no hangs on missing API keys.
-- 4-6 line header comment citing the lesson's `docs/en.md` path and any spec or RFC sources.
+- Se ejecuta de extremo a extremo y sale con 0 con el comando canónico del lenguaje.
+- Demo que termina solo. Sin bucles infinitos de stdin, sin bloqueos por faltas de API keys.
+- Comentario de cabecera de 4-6 líneas que cita la ruta `docs/en.md` de la lección y cualquier fuente spec o RFC.
 
 ### code/tests/
 
-- 5+ unit tests minimum.
-- Runs via the language's stdlib runner (`python3 -m unittest discover`, `npx tsx --test`, Rust/Julia inline).
+- Mínimo 5 pruebas unitarias.
+- Se ejecuta con el runner de stdlib del lenguaje (`python3 -m unittest discover`, `npx tsx --test`, Rust/Julia inline).
 
 ---
 
-## Per-PR validation
+## Validación por PR
 
-Run locally before pushing:
+Ejecuta en local antes de hacer push:
 
 ```bash
 python3 scripts/audit_lessons.py
@@ -248,48 +276,48 @@ cd phases/NN-phase/MM-lesson/code
 python3 main.py && python3 -m unittest discover tests -v   # or the lang equivalent
 ```
 
-CI gates (`.github/workflows/curriculum.yml`):
+Puertas de CI (`.github/workflows/curriculum.yml`):
 
-| Job                              | Trigger      | Behavior                                              |
+| Job                              | Trigger      | Comportamiento                                      |
 |----------------------------------|--------------|-------------------------------------------------------|
-| `audit`                          | push + PR    | Runs `audit_lessons.py`. Blocking.                    |
-| `readme-counts-sync` (main only) | push to main | Rebuilds catalog + auto-fixes README counts.         |
-| `site-rebuild` (main only)       | push to main | Re-runs `node site/build.js`, commits `site/data.js`. |
-| `readme-counts-drift`            | PR           | Advisory only — main self-heals on merge.             |
+| `audit`                          | push + PR    | Ejecuta `audit_lessons.py`. Bloqueante.                    |
+| `readme-counts-sync` (main only) | push to main | Reconstruye el catálogo y corrige automáticamente los conteos del README.         |
+| `site-rebuild` (main only)       | push to main | Vuelve a ejecutar `node site/build.js` y commitea `site/data.js`. |
+| `readme-counts-drift`            | PR           | Solo advertencia — main se autocorrige al hacer merge.             |
 
 ---
 
-## Automation contract
+## Contrato de automatización
 
-**CI handles automatically — do not touch in your PR:**
+**La CI lo maneja automáticamente — no lo toques en tu PR:**
 
-| Surface              | Bot                            | When                |
+| Superficie             | Bot                           | Cuándo               |
 |----------------------|--------------------------------|---------------------|
-| `catalog.json`       | rebuilt on demand (gitignored) | every CI job        |
-| `README.md` counts   | `readme-counts-sync`           | on push to main     |
-| `site/data.js`       | `site-rebuild`                 | on push to main     |
+| `catalog.json`       | reconstruido a demanda (gitignored) | cada job de CI        |
+| Conteos de `README.md`   | `readme-counts-sync`           | en push a main     |
+| `site/data.js`       | `site-rebuild`                 | en push a main     |
 
-**You handle:**
+**Tú lo manejas:**
 
-| Surface                       | When                                                             |
+| Superficie                    | Cuándo                                                             |
 |-------------------------------|------------------------------------------------------------------|
-| `README.md` lesson-link rows  | when adding a new lesson — link `[Title](phases/NN-phase/MM-lesson/)` |
-| `ROADMAP.md` status           | when marking a lesson complete or WIP                            |
-| `glossary/terms.md`           | when introducing a term used by more than one lesson             |
+| Filas de enlaces de lecciones en `README.md`  | al añadir una lección nueva — enlace `[Title](phases/NN-phase/MM-lesson/)` |
+| Estado en `ROADMAP.md`           | al marcar una lección como completa o WIP                            |
+| `glossary/terms.md`           | al introducir un término usado por más de una lección             |
 
-**Common bug**: if `grep -c 'tree/main/phases/NN-' site/data.js` is 0 after merge, the Phase NN README rows are plain text and missing the `[Title](phases/NN-...)` markdown link. `site/build.js` derives the URL from that link.
+**Bug común**: si `grep -c 'tree/main/phases/NN-' site/data.js` da 0 después del merge, las filas del README de la Fase NN son texto plano y les falta el enlace markdown `[Title](phases/NN-...)`. `site/build.js` deriva la URL desde ese enlace.
 
-### Social cards
+### Tarjetas sociales
 
-Every page shares its own 1200x630 card from `/og/<type>/<id>.png`, rendered by `api/og.js` with `lib/og-render.js`. The card text comes from the data that builds the page: `lesson-seo.json`, `certification-seo.json`, and `site/og-cards.json`, which `site/build.js` writes. Each card URL carries a content hash (`?v=`), so a changed title or count gets a new URL.
+Cada página comparte su propia tarjeta de 1200x630 desde `/og/<type>/<id>.png`, renderizada por `api/og.js` con `lib/og-render.js`. El texto de la tarjeta proviene de los datos que construyen la página: `lesson-seo.json`, `certification-seo.json` y `site/og-cards.json`, que escribe `site/build.js`. Cada URL de tarjeta lleva un hash de contenido (`?v=`), así que un título o un conteo cambiado recibe una URL nueva.
 
-- A new static page needs an entry in `PAGES` in `lib/og-cards.js` and an `og:image` tag for `/og/page/<id>.png`. The deploy step in `site/version-assets.js` writes the other image tags and the version.
-- The version also hashes `lib/og-render.js` and `lib/og-fonts/`, so a new layout or atlas gets new URLs without a manual bump.
-- `node scripts/build-og-fonts.js` rebuilds the glyph atlases with Chrome. Run it on a developer machine only, never in CI or the Vercel build.
+- Una página estática nueva necesita una entrada en `PAGES` en `lib/og-cards.js` y una etiqueta `og:image` para `/og/page/<id>.png`. El paso de deploy en `site/version-assets.js` escribe las demás etiquetas de imagen y la versión.
+- La versión también hashea `lib/og-render.js` y `lib/og-fonts/`, así que un layout o un atlas nuevos reciben URLs nuevas sin un bump manual.
+- `node scripts/build-og-fonts.js` reconstruye los atlas de glifos con Chrome. Ejecútalo solo en una máquina de desarrollo, nunca en CI ni en el build de Vercel.
 
 ---
 
-## Conflict resolution
+## Resolución de conflictos
 
 ```bash
 git fetch origin main
@@ -313,11 +341,11 @@ git add site/data.js && git commit --no-edit
 git push origin <your-branch>
 ```
 
-Avoid `git push --force` to a branch with open review comments. Force-push detaches them.
+Evita `git push --force` en una rama con comentarios de revisión abiertos. Un force-push los desvincula.
 
 ---
 
-## New-lesson onboarding
+## Incorporación de lecciones nuevas
 
 ```bash
 mkdir -p phases/NN-phase-slug/MM-new-lesson/{docs,code/tests,outputs}
@@ -342,8 +370,8 @@ git push -u origin <your-branch>
 gh pr create --title "feat(phase-NN/MM): add <slug>" --body "<5-line summary>"
 ```
 
-`site/data.js` regenerates on merge — leave it for CI.
+`site/data.js` se regenera al hacer merge — déjaselo a la CI.
 
 ---
 
-Last reviewed: 2026-10-23.
+Última revisión: 2026-10-23.

@@ -1,59 +1,59 @@
-# Memory and weight updates on unified memory
+# Memoria y actualización de pesos en memoria unificada
 
-> On a GB10 the CPU and the GPU share one memory, so offload moves bytes inside one pool and the weight update never leaves the chip.
+> En un GB10 la CPU y la GPU comparten una memoria, así que el offload mueve bytes dentro de un solo pool y la actualización de pesos nunca sale del chip.
 
-On one GPU, the trainer and the rollout engine cannot both hold all their memory at once. Miles makes them take turns. This page explains what each turn gives back, what the weight update does, and why a GB10 changes both stories.
+En una GPU, el entrenador y el motor de rollout no pueden sostener toda su memoria a la vez. Miles los hace turnarse. Esta página explica qué devuelve cada turno, qué hace la actualización de pesos, y por qué un GB10 cambia ambas historias.
 
-When you finish this section, you can explain what offload and the weight update do on a machine with shared memory.
+Al terminar esta sección puedes explicar qué hacen el offload y la actualización de pesos en una máquina con memoria compartida.
 
-## Two sides take turns
+## Los dos lados se turnan
 
-With `--colocate`, the trainer and the engine share the same GPU. Each step has the same order:
+Con `--colocate`, el entrenador y el motor comparten la misma GPU. Cada paso tiene el mismo orden:
 
-1. The engine generates the answers for the step.
-2. The engine releases its memory.
-3. The trainer loads its state, computes the log probabilities, and trains.
-4. The trainer releases its state.
-5. The engine loads again and receives the new weights.
+1. El motor genera las respuestas del paso.
+2. El motor libera su memoria.
+3. El entrenador carga su estado, calcula las log probabilidades, y entrena.
+4. El entrenador libera su estado.
+5. El motor carga de nuevo y recibe los pesos nuevos.
 
-The `--colocate` flag also turns on offload for both sides. `--offload-rollout-level` decides what the engine gives back. The default is both of its memory tags: `kv_cache`, the cache of attention keys and values, and `weight`, the model weights.
+La flag `--colocate` también activa el offload en los dos lados. `--offload-rollout-level` decide qué devuelve el motor. El defecto son ambas etiquetas de su memoria: `kv_cache`, la caché de las claves y los valores de la atención, y `weight`, los pesos del modelo.
 
 ```figure
 id: fig-8-4
 kind: timeline
-title: The engine and the trainer take turns on one memory
-claim: Only one side holds the GPU memory at a time, and the timed hand-offs take about 2 s of each step.
-caption: Phase medians of 48 steps of a run made before we added the heat guard, drawn to scale.
+title: El motor y el entrenador se turnan sobre una memoria
+claim: Solo un lado sostiene la memoria GPU a la vez, y los traspasos cronometrados toman unos 2 s de cada paso.
+caption: Medianas de fase de 48 pasos de un run hecho antes de agregar el guard de calor, dibujadas a escala.
 ```
 
-## Offload on a normal machine and on a GB10
+## Offload en una máquina normal y en un GB10
 
-On a machine with a separate GPU, offload copies bytes from GPU memory to CPU memory over the bus. The copy is the cost.
+En una máquina con una GPU separada, el offload copia bytes de la memoria GPU a la memoria CPU por el bus. La copia es el costo.
 
-On a GB10 there is no second memory. GPU memory and CPU memory are the same 128 GB. So offload frees the GPU allocation, and the bytes stay in the same pool. For Qwen3-0.6B, the trainer moved its state to host memory in a median of 0.76 s and back in 0.87 s, over 48 steps. That is small next to a step of more than two minutes.
+En un GB10 no hay una segunda memoria. La memoria GPU y la memoria CPU son los mismos 128 GB. Así que el offload libera la asignación de la GPU, y los bytes se quedan en el mismo pool. Para Qwen3-0.6B, el entrenador movió su estado a la memoria del host en una mediana de 0.76 s y de vuelta en 0.87 s, sobre 48 pasos. Eso es poco junto a un paso de más de dos minutos.
 
-The engine release before training has no timer. The engine resume after the weight update is in `perf/finalize_and_resume_engines_time`.
+La liberación del motor antes del entrenamiento no tiene timer. La reanudación del motor después de la actualización de pesos está en `perf/finalize_and_resume_engines_time`.
 
-Our view: on a GB10, part of the trainer offload and onload time is probably setup work, not copying. We have not measured that split.
+Nuestra visión: en un GB10, parte del tiempo de offload y de carga del entrenador probablemente es trabajo de configuración, no copia. No hemos medido esa división.
 
-## The weight update stays inside the GPU
+## La actualización de pesos se queda dentro de la GPU
 
-After training, the engine needs the new weights. Under `--colocate`, the trainer shares handles to its GPU tensors with the engine, and the engine copies from them. The bytes never travel over a network.
+Después de entrenar, el motor necesita los pesos nuevos. Bajo `--colocate`, el entrenador comparte handles a sus tensores de GPU con el motor, y el motor copia desde ellos. Los bytes nunca viajan por una red.
 
-The trainer sends the weights in buckets. `--update-weight-buffer-size` sets the bucket size, and our runs used 512 MiB. The update took 0.64 s for Qwen3-0.6B and 0.91 s for Qwen3-1.7B, under one percent of a step. [Section 2.4](#s-size-the-weight-update) has the table.
+El entrenador envía los pesos en buckets. `--update-weight-buffer-size` define el tamaño del bucket, y nuestros runs usaron 512 MiB. La actualización tomó 0.64 s para Qwen3-0.6B y 0.91 s para Qwen3-1.7B, en menos de un por ciento de un paso. [La sección 2.4](#s-size-the-weight-update) tiene la tabla.
 
-## One pool changes what Ray sees
+## Un solo pool cambia lo que Ray ve
 
-Shared memory also changes what other tools see. Ray reads the memory of the whole node. On a GB10 that number includes the model weights, the optimizer state, and the KV cache. So Ray can stop the trainer before any single GPU allocation fails. On a GB10 that stop is a real warning, because the node is close to full for every process. [Section 2.3](#s-stop-ray-killing-the-job) shows the kill and how to lower the memory the run needs.
+La memoria compartida también cambia lo que ven otras herramientas. Ray lee la memoria de todo el nodo. En un GB10 ese número incluye los pesos del modelo, el estado del optimizer y la caché KV. Así que Ray puede detener el entrenador antes de que falle cualquier asignación de GPU sola. En un GB10 esa parada es una advertencia real, porque el nodo está cerca de llenarse para todo proceso. [La sección 2.3](#s-stop-ray-killing-the-job) muestra el kill y cómo bajar la memoria que necesita el run.
 
-## What we do not know yet
+## Lo que aún no sabemos
 
-Keeping the engine loaded between phases saved little rollout time on our GB10. We ran a same-day pair on one seed. On the steps that were clean in both runs, it saved 0.6 to 1.8 s of a rollout of about a minute. [Section 2.2](#s-choose-what-to-offload) has the runs.
+Mantener el motor cargado entre fases ahorró poco tiempo de rollout en nuestro GB10. Ejecutamos un par del mismo día con una semilla. En los pasos que fueron limpios en ambos runs, ahorró 0.6 a 1.8 s de un rollout de alrededor de un minuto. [La sección 2.2](#s-choose-what-to-offload) tiene los runs.
 
 ```takeaways
-- With --colocate, the engine and the trainer take turns, and offload decides what each side gives back.
-- On a GB10, offload frees memory inside one pool, and the weight update copies inside the GPU.
-- Count the GPU allocations as node memory, and treat a Ray memory kill as a real shortage.
+- Con --colocate, el motor y el entrenador se turnan, y el offload decide qué devuelve cada lado.
+- En un GB10, el offload libera memoria dentro de un solo pool, y la actualización de pesos copia dentro de la GPU.
+- Cuenta las asignaciones de GPU como memoria del nodo, y trata un kill de memoria de Ray como una escasez real.
 ```
 
 Sources: Miles placement, offload, and weight update code at main 08752a12; capture/gpu/miles_grpo.py; capture/gpu/summary/miles-gb10-lab.json (runs.e4-0.6b, runs.e4-1.7b, runs.plain-48); capture/gpu/out-gb10/ray-oom-4b.log.

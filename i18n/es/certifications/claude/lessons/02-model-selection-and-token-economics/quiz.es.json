@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la regla de selección de modelos más fuerte?",
+      "options": [
+        "Usar el modelo más fuerte para resultados externos y modelos menores para borradores internos",
+        "Usar el modelo más pequeño que supera los requisitos medidos con margen adecuado",
+        "Usar el modelo más nuevo que cumple las necesidades de contexto y modalidad",
+        "Usar el modelo de menor coste que pasa un benchmark medio de calidad en entradas de muestra"
+      ],
+      "correct": 1,
+      "explanation": "La selección debe seguir criterios representativos de calidad, latencia, coste y riesgo, no el rango del producto."
+    },
+    {
+      "stage": "check",
+      "question": "Un resumen omite una excepción de política porque la política nunca se facilitó. ¿Qué capa de fallo es primaria?",
+      "options": [
+        "Un fallo de colocación de contexto porque la excepción se facilitó demasiado lejos de la tarea",
+        "Un fallo de cacheo porque la política debería haber persistido desde una solicitud anterior",
+        "Un fallo de fuente porque la evidencia autoritativa requerida nunca entró en el flujo de trabajo",
+        "Un fallo de capacidad del modelo porque el modelo no infirió la excepción que faltaba"
+      ],
+      "correct": 2,
+      "explanation": "El modelo no puede usar con fiabilidad un hecho ausente de sus fuentes disponibles. El upgrade no es la primera reparación."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué comparación de costes es la más completa?",
+      "options": [
+        "El precio por token de entrada y salida multiplicado por el volumen esperado de solicitudes",
+        "La puntuación del benchmark dividida entre el precio por token publicado",
+        "El coste medio de la API por llamada más el gasto de infraestructura, excluyendo la corrección humana",
+        "El coste de tokens más el volumen de solicitudes, la revisión, los fallos y el retrabajo"
+      ],
+      "correct": 3,
+      "explanation": "Una llamada más barata puede producir un flujo de trabajo más caro si se ignoran los costes de corrección y fallo."
+    },
+    {
+      "stage": "check",
+      "question": "Dos solicitudes idénticas a un modelo fijo producen formulaciones diferentes y válidas incluso con la aleatoriedad de muestreo más baja soportada. ¿Cuál es la respuesta de evaluación más fuerte?",
+      "options": [
+        "Esperar variación, repetir la evaluación y puntuar el comportamiento requerido",
+        "Comparar solo el número medio de palabras porque la variación semántica no puede evaluarse de forma determinista",
+        "Bajar la temperature hasta que todas las respuestas sean idénticas y usar una sola ejecución por release",
+        "Rechazar el modelo fijo porque un identificador garantizado asegura salida byte a byte idéntica"
+      ],
+      "correct": 0,
+      "explanation": "Los pesos del modelo fijo y una aleatoriedad baja no garantizan salida idéntica. Repetir intentos y añadir comprobaciones deterministas de comportamiento da evidencia más fuerte."
+    },
+    {
+      "stage": "post",
+      "question": "El esfuerzo bajo falla una ejecución repetida de calidad. El esfuerzo alto supera calidad, latencia p95 y coste. Una ruta rápida soportada supera calidad y latencia pero excede la puerta de coste. ¿Qué configuración debería elegirse?",
+      "options": [
+        "La ruta rápida porque una latencia menor debería superar una puerta de coste predeclarada",
+        "El esfuerzo alto porque es la configuración soportada de menor coste que supera todas las puertas",
+        "El esfuerzo bajo porque su calidad media puede ocultar la ejecución fallida",
+        "La configuración que el material de marketing actual describe como la más capaz"
+      ],
+      "correct": 1,
+      "explanation": "La puerta predeclarada controla la decisión. El esfuerzo alto es la única configuración soportada en el escenario que satisface calidad, latencia de cola y coste a la vez."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué significa para un quiz de práctica un umbral oficial de 720 en una puntuación escalada de 100 a 1.000?",
+      "options": [
+        "Un 72 por ciento en la práctica es equivalente si los pesos de los dominios coinciden con la guía",
+        "El objetivo de práctica debería ser exactamente un 72 por ciento de aciertos",
+        "El umbral escalado no puede convertirse en un porcentaje bruto; los porcentajes de práctica siguen siendo solo evidencia de preparación",
+        "Cualquier puntuación bruta superior a 720 dividido entre diez predice un aprobado oficial"
+      ],
+      "correct": 2,
+      "explanation": "La puntuación escalada equipara formatos de examen y no es el porcentaje bruto de aciertos. Las puntuaciones de práctica de la comunidad no pueden convertirse en el resultado oficial ni predecirlo."
+    }
+  ]
+}

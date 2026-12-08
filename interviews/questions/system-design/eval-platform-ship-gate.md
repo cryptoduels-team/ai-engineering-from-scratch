@@ -16,54 +16,54 @@ related: [system-design/pipeline-rollback-plan, system-design/finetune-pipeline-
 updated: 2026-11-03
 ---
 
-A team trains and aligns models in a multi-stage pipeline and ships the result to serving. Design the evaluation platform that decides whether an artifact is shippable: what it reads, what a gate is, which two gates catch most disasters, how it handles a failed gate, and how a third party replays a decision.
+Un equipo entrena y alinea modelos en un pipeline multi-etapa y lanza el resultado a serving. Diseña la plataforma de evaluación que decide si un artefacto es lanzable: qué lee, qué es un gate, qué dos gates atrapan la mayoría de los desastres, cómo maneja un gate fallido, y cómo un tercero reproduce una decisión.
 
-## Short answer
+## Respuesta corta
 
-The platform reads a manifest that describes the run completely, with a seed, a code revision, and an input and output hash for every stage, and it evaluates numeric gates that were written before the run started. A regression gate holds the new model to the previous one on core benchmarks and catches training bugs; a KL budget gate caps how far the aligned policy drifted from its reference and catches alignment overcooking. A failed gate holds the run for a named reviewer whose override is logged in the manifest, and anyone can replay the decision because the eval report is content-addressed and the eval data hash is part of it.
+La plataforma lee un manifest que describe la corrida completamente, con una seed, una revisión de código, y un hash de entrada y salida por cada etapa, y evalúa gates numéricos que se escribieron antes de que la corrida empezara. Un gate de regresión sostiene al modelo nuevo contra el anterior en benchmarks core y atrapa bugs de entrenamiento; un gate de presupuesto KL plafona qué tan lejos derivó la política alineada respecto de su referencia y atrapa un alineamiento sobre cocinado. Un gate fallido retiene la corrida para un revisor nombrado cuyo override se registra en el manifest, y cualquiera puede reproducir la decisión porque el reporte de eval está direccionado por contenido y el hash de los datos de eval es parte de él.
 
-## Full answer
+## Respuesta completa
 
-### What the platform reads
+### Qué lee la plataforma
 
-The manifest is the single file that describes the run well enough to replay it: pipeline version, seed, code revision, and per stage a recipe, an input hash, an output hash, wall clock and cost. The output hash of one stage is the input hash of the next, so a corrupted or swapped artifact stops the pipeline before any evaluation. Artifacts are typed: an eval report carries benchmark scores, regression diffs and the hash of the eval data, so a report cannot be confused with a checkpoint or attached to the wrong model.
+El manifest es el único archivo que describe la corrida lo suficientemente bien como para reproducirla: versión del pipeline, seed, revisión de código, y por etapa una receta, un hash de entrada, un hash de salida, wall clock y costo. El hash de salida de una etapa es el hash de entrada de la siguiente, así que un artefacto corrupto o intercambiado detiene el pipeline antes de cualquier evaluación. Los artefactos son tipados: un reporte de eval porta puntajes de benchmark, diffs de regresión y el hash de los datos de eval, de modo que un reporte no puede confundirse con un checkpoint ni adjuntarse al modelo equivocado.
 
 ### Gates
 
-Every gate is a numeric threshold written before training starts, for example a core benchmark at least the baseline plus 0.5, a coding benchmark at least the baseline plus 1.0, a truthfulness benchmark with no drop, a safety refusal rate at most 0.05, a KL from the reference at most 25.0, and a total cost at most 50000. No "looks good" gates and no subjective sign-offs. If every gate passes the artifact is marked shippable; if any fails the run is held.
+Cada gate es un umbral numérico escrito antes de que empiece el entrenamiento, por ejemplo un benchmark core al menos la línea base más 0.5, un benchmark de código al menos la línea base más 1.0, un benchmark de veracidad sin caída, una tasa de rechazo de seguridad a lo más 0.05, un KL desde la referencia a lo más 25.0, y un costo total a lo más 50000. Nada de gates de "se ve bien" ni aprobaciones subjetivas. Si todos los gates pasan el artefacto se marca lanzable; si alguno falla la corrida se retiene.
 
-### The two gates that matter most
+### Los dos gates que más importan
 
-- Regression: the new model must be at least as good as the previous one on the core set. This catches training bugs, bad data mixes and broken tokenizers.
-- KL budget: the aligned policy must not drift further than a set amount from its reference. This catches alignment that overcooked the model into a narrow behavior.
+- Regresión: el modelo nuevo debe ser al menos tan bueno como el anterior en el conjunto core. Esto atrapa bugs de entrenamiento, mezclas malas de datos y tokenizers rotos.
+- Presupuesto KL: la política alineada no debe derivar más de una cantidad fijada desde su referencia. Esto atrapa un alineamiento que sobrecocinó el modelo hacia una conducta estrecha.
 
-Every production pipeline has both.
+Todo pipeline de producción tiene ambos.
 
-### Contamination
+### Contaminación
 
-A gate that compares the eval data hash against the training shards by exact match or long n-gram overlap, and fails when the overlap passes a small fraction, keeps a benchmark gain honest. The pipeline lesson's exercise sets that fraction at 0.1% with 13-gram matching.
+Un gate que compara el hash de los datos de eval contra los shards de entrenamiento por match exacto o solapamiento de n-gramas largos, y falla cuando el solapamiento pasa una pequeña fracción, mantiene honesta una ganancia de benchmark. El ejercicio de la lección del pipeline fija esa fracción en 0.1% con match de 13-gramas.
 
-### Holds, overrides and replay
+### Retenciones, overrides y reproducción
 
-A held run is a decision point, not a failure. A named reviewer either approves the rollback or overrides, and the override is written into the manifest with the name. Replay works because the manifest, the content-addressed eval report and the eval data hash identify the exact inputs; a teammate on another continent runs the gate against the same hashes and must get the same verdict. Reproducible is not deterministic: weights can differ at the level of small rounding between runs, so replay checks hashes and headline metrics, not bit-identical tensors.
+Una corrida retenida es un punto de decisión, no una falla. Un revisor nombrado aprueba el rollback o sobreescribe, y el override se escribe en el manifest con el nombre. La reproducción funciona porque el manifest, el reporte de eval direccionado por contenido y el hash de los datos de eval identifican los inputs exactos; un compañero en otro continente corre el gate contra los mismos hashes y debe obtener el mismo veredicto. Reproducible no es determinista: los pesos pueden diferir a nivel de redondeo pequeño entre corridas, así que la reproducción chequea hashes y métricas de titular, no tensores idénticos bit a bit.
 
-### Where the platform plugs in
+### Dónde se enchufa la plataforma
 
-The gate runs after evaluation and after quantization, because quantized weights must pass the same thresholds as the full model. The three commands are plan, run and gate; plan is free and catches missing thresholds and stale hashes before any compute is spent.
+El gate corre después de la evaluación y después de la cuantización, porque los pesos cuantizados deben pasar los mismos umbrales que el modelo completo. Los tres comandos son plan, run y gate; plan es gratis y atrapa umbrales faltantes y hashes viejos antes de que se gaste cómputo alguno.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why must the thresholds be written before the run? Expected: a threshold chosen after seeing the scores is moved to pass the model; a gate is only a gate if it can fail.
-- **Level 3:** A change to the eval set invalidates what? Expected: only the ship decision; the eval data hash changes, the report is recomputed, and the training artifacts stay valid.
-- **Level 4:** The quantized model passes every gate except the safety refusal rate, which rose slightly. What do you ship? Expected: nothing without a logged override; the gate exists for the serving artifact, and the lesson's recipe keeps safety evals on a higher-precision quantization where deltas matter.
-- **Level 4:** How does the platform stop a model trained through the wrong stage from reaching the gate? Expected: typed artifacts and typed stage signatures, so a preference-tuned checkpoint cannot be fed into the supervised path and the mismatch fails at plan time.
+- **Nivel 3:** ¿Por qué los umbrales deben escribirse antes de la corrida? Esperado: un umbral elegido después de ver los puntajes se mueve para aprobar el modelo; un gate solo es un gate si puede fallar.
+- **Nivel 3:** Un cambio al conjunto de eval ¿invalida qué? Esperado: solo la decisión de lanzamiento; el hash de los datos de eval cambia, el reporte se recomputa, y los artefactos de entrenamiento siguen válidos.
+- **Nivel 4:** El modelo cuantizado pasa todos los gates salvo la tasa de rechazo de seguridad, que subió ligeramente. ¿Qué lanzas? Esperado: nada sin un override registrado; el gate existe para el artefacto de serving, y la receta de la lección mantiene las evals de seguridad en una cuantización de mayor precisión donde los deltas importan.
+- **Nivel 4:** ¿Cómo detiene la plataforma que un modelo entrenado por la etapa equivocada llegue al gate? Esperado: artefactos tipados y firmas de etapa tipadas, de modo que un checkpoint de ajuste por preferencia no pueda alimentarse en la ruta supervisada y el desajuste falla en tiempo de plan.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Have a reviewer look at samples and sign off." Subjective sign-offs are not gates; a gate is a number that can fail, and the reviewer's role is the logged override.
-- "Rerun training to confirm a result." Pre-training costs weeks; replay checks hashes and metrics against the manifest instead.
-- "One benchmark is enough if it is the right one." The regression set and the KL budget catch different failures, and a safety gate catches a third.
+- "Que un revisor mire muestras y firme." Las aprobaciones subjetivas no son gates; un gate es un número que puede fallar, y el rol del revisor es el override registrado.
+- "Vuelve a correr el entrenamiento para confirmar un resultado." Pre-entrenar cuesta semanas; la reproducción chequea hashes y métricas contra el manifest en su lugar.
+- "Un benchmark basta si es el correcto." El conjunto de regresión y el presupuesto KL atrapan fallas distintas, y un gate de seguridad atrapa una tercera.
 
-## Taught in
+## Enseñado en
 
-The [complete LLM pipeline lesson](../../../phases/10-llms-from-scratch/13-building-complete-llm-pipeline/) defines the manifest, the typed artifacts, the eval gate and the override and replay rules.
+La [lección del pipeline LLM completo](../../../phases/10-llms-from-scratch/13-building-complete-llm-pipeline/) define el manifest, los artefactos tipados, el eval gate y las reglas de override y reproducción.

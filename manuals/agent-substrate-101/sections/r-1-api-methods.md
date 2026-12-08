@@ -1,119 +1,119 @@
-# API methods
+# Métodos de API
 
-> The Substrate API at v1.0.0 is two gRPC services with 50 methods, and four plugin services that a third party can implement.
+> La API de Substrate en v1.0.0 son dos servicios gRPC con 50 métodos, y cuatro servicios plugin que un tercero puede implementar.
 
-`ate-api-server` serves both services on one port, 443 in the Service named `api` in `ate-system`. The proto package is `substrate.ateapi.v1`, so the full name of a method is `/substrate.ateapi.v1.Control/GetActor`. The Go package is `go.ate.dev/substrate/api/ateapi/v1`. A client authenticates as [section 5.1](#s-client-authentication) describes, and each `Control` method is checked against the access policies of [section 5.2](#s-access-policies).
+`ate-api-server` sirve ambos servicios en un puerto, 443 en el Service llamado `api` en `ate-system`. El paquete proto es `substrate.ateapi.v1`, así que el nombre completo de un método es `/substrate.ateapi.v1.Control/GetActor`. El paquete Go es `go.ate.dev/substrate/api/ateapi/v1`. Un cliente se autentica como describe [la sección 5.1](#s-client-authentication), y cada método `Control` se comprueba contra las políticas de acceso de [la sección 5.2](#s-access-policies).
 
-The tables give each method, what it does at v1.0.0, and the `kubectl ate` command that calls it. A dash means that the CLI has no command for it. Our runs called every actor method, the egress policy methods, and the create, get, and list methods for templates, atespaces, and workers. `UpdateActor` ran in the template move of [section 3.1](#s-actortemplate-and-the-golden-snapshot). Our runs also created, replaced, and deleted an atespace access policy and read the global one, in [section 5.2](#s-access-policies).
+Las tablas dan cada método, qué hace en v1.0.0, y el comando `kubectl ate` que lo llama. Un guion significa que el CLI no tiene comando para él. Nuestros runs llamaron cada método de actor, los métodos de política de egress, y los métodos create, get, y list para templates, atespaces, y workers. `UpdateActor` corrió en el movimiento de template de [la sección 3.1](#s-actortemplate-and-the-golden-snapshot). Nuestros runs también crearon, reemplazaron, y borraron una política de acceso de atespace y leyeron la global, en [la sección 5.2](#s-access-policies).
 
-Our runs created three tags, started three actors from them, and deleted tags, in [section 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives). They did not change the scope of a tag.
+Nuestros runs crearon tres tags, iniciaron tres actores desde ellos, y borraron tags, en [la sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives). No cambiaron el scope de un tag.
 
-## Control: actors
+## Control: actores
 
-| Method | What it does | `kubectl ate` |
+| Método | Qué hace | `kubectl ate` |
 |---|---|---|
-| `CreateActor` | Creates an actor from a template or a tag. The new actor is `ACTOR_STATE_SUSPENDED`. | `create actor` |
-| `GetActor` | Returns one actor with its state and snapshots. | `get actor <name>` |
-| `ListActors` | Lists actors in one atespace or in all. | `get actor` |
-| `UpdateActor` | Changes the template or the worker selector of an actor. Needs the `uid` and the `version`. | `update actor` |
-| `SuspendActor` | Checkpoints a running actor to a new snapshot. A suspended actor is returned unchanged. `options.mode` is asynchronous by default. | `suspend actor` |
-| `ResumeActor` | Resumes a suspended actor from its latest snapshot. A running actor is returned unchanged, with `resumed=false`. The router calls it for every request and relies on that reply. | `resume actor` |
-| `RevertActor` | Returns an actor to `ACTOR_STATE_SUSPENDED` at its durable snapshot. Accepts a crashed actor, a running actor, and a suspended actor with a node-local snapshot. Also accepts an actor already in `ACTOR_STATE_REVERTING`, for a retry. In our run that retry worked only after the node of the actor was back. A revert calls `atelet` on the node that the actor is assigned to. It continues without `atelet` only for a suspended actor whose latest snapshot is already durable {{code}}. | `revert actor` |
-| `DeleteActor` | Stops the workload, releases the worker, and removes the record. Accepts any state. | `delete actor` |
-| `MintActorJwt` | Issues a token that states the identity of an actor. Only the egress gateway is allowed to call it. | - |
+| `CreateActor` | Crea un actor desde un template o un tag. El actor nuevo está en `ACTOR_STATE_SUSPENDED`. | `create actor` |
+| `GetActor` | Devuelve un actor con su estado y sus snapshots. | `get actor <name>` |
+| `ListActors` | Lista actores en un atespace o en todos. | `get actor` |
+| `UpdateActor` | Cambia el template o el worker selector de un actor. Necesita el `uid` y la `version`. | `update actor` |
+| `SuspendActor` | Hace checkpoint de un actor en ejecución a un snapshot nuevo. Un actor suspendido se devuelve sin cambios. `options.mode` es asíncrono por defecto. | `suspend actor` |
+| `ResumeActor` | Restaura a un actor suspendido desde su último snapshot. Un actor en ejecución se devuelve sin cambios, con `resumed=false`. El router lo llama por cada petición y depende de esa respuesta. | `resume actor` |
+| `RevertActor` | Devuelve a un actor a `ACTOR_STATE_SUSPENDED` en su snapshot durable. Acepta un actor crashed, un actor en ejecución, y un actor suspendido con un snapshot node-local. También acepta un actor ya en `ACTOR_STATE_REVERTING`, para un reintento. En nuestro run ese reintento funcionó solo después de que el nodo del actor regresó. Un revert llama a `atelet` en el nodo al que el actor está asignado. Continúa sin `atelet` solo para un actor suspendido cuyo último snapshot ya es durable {{code}}. | `revert actor` |
+| `DeleteActor` | Detiene el workload, libera el worker, y remueve el registro. Acepta cualquier estado. | `delete actor` |
+| `MintActorJwt` | Emite un token que declara la identidad de un actor. Solo el egress gateway tiene permitido llamarlo. | - |
 
-## Control: egress policies
+## Control: políticas de egress
 
-An egress policy is one object under one actor. [Section 6.2](#s-egresspolicy-and-default-deny) explains its rules.
+Una política de egress es un objeto bajo un actor. [La sección 6.2](#s-egresspolicy-and-default-deny) explica sus reglas.
 
-| Method | What it does | `kubectl ate` |
+| Método | Qué hace | `kubectl ate` |
 |---|---|---|
-| `CreateActorEgressPolicy` | Creates the policy of an actor. | `create egress-policy <actor> -f` |
-| `GetActorEgressPolicy` | Returns the policy. | `get egress-policy <actor>` |
-| `UpdateActorEgressPolicy` | Replaces the policy. Needs `metadata.uid` and `metadata.version`. | `update egress-policy <actor> -f` |
-| `DeleteActorEgressPolicy` | Deletes the policy. The actor returns to default deny. | `delete egress-policy <actor>` |
+| `CreateActorEgressPolicy` | Crea la política de un actor. | `create egress-policy <actor> -f` |
+| `GetActorEgressPolicy` | Devuelve la política. | `get egress-policy <actor>` |
+| `UpdateActorEgressPolicy` | Reemplaza la política. Necesita `metadata.uid` y `metadata.version`. | `update egress-policy <actor> -f` |
+| `DeleteActorEgressPolicy` | Borra la política. El actor regresa a default deny. | `delete egress-policy <actor>` |
 
-## Control: templates, tags, and atespaces
+## Control: templates, tags, y atespaces
 
-| Method | What it does | `kubectl ate` |
+| Método | Qué hace | `kubectl ate` |
 |---|---|---|
-| `CreateActorTemplate` | Creates a template. A reconciler then builds its golden snapshot. | `create actor-template -f` |
-| `GetActorTemplate` | Returns one template with the status of its golden snapshot. | `get actor-template <name>` |
-| `ListActorTemplates` | Lists templates. | `get actor-template` |
-| `DeleteActorTemplate` | Deletes a template, its golden actor, and its golden tag. | `delete actor-template` |
-| `CreateTag` | Gives a name to a copy of the durable snapshot of a suspended actor. Uploads the snapshot first if it is not uploaded. | `create tag --actor` |
-| `GetTag` | Returns one tag. | `get tag <name>` |
-| `ListTags` | Lists tags. | `get tag` |
-| `UpdateTag` | Changes the scope of a tag between `atespace` and `published`. | `update tag --scope` |
-| `DeleteTag` | Deletes a tag and its snapshot. Actors that still start from the tag cannot resume afterwards. It accepts the golden tag of a template, and `create actor` for that template then fails with `Tag not found`. | `delete tag` |
-| `CreateAtespace` | Creates an atespace. | `create atespace` |
-| `GetAtespace` | Returns one atespace. | `get atespace <name>` |
-| `ListAtespaces` | Lists atespaces. | `get atespace` |
-| `DeleteAtespace` | Deletes an empty atespace. Fails while an actor or a tag remains. | `delete atespace` |
+| `CreateActorTemplate` | Crea un template. Un reconciler luego construye su golden snapshot. | `create actor-template -f` |
+| `GetActorTemplate` | Devuelve un template con el estado de su golden snapshot. | `get actor-template <name>` |
+| `ListActorTemplates` | Lista templates. | `get actor-template` |
+| `DeleteActorTemplate` | Borra un template, su golden actor, y su golden tag. | `delete actor-template` |
+| `CreateTag` | Da un nombre a una copia del snapshot durable de un actor suspendido. Sube el snapshot primero si no está subido. | `create tag --actor` |
+| `GetTag` | Devuelve un tag. | `get tag <name>` |
+| `ListTags` | Lista tags. | `get tag` |
+| `UpdateTag` | Cambia el scope de un tag entre `atespace` y `published`. | `update tag --scope` |
+| `DeleteTag` | Borra un tag y su snapshot. Los actores que aún inicien desde el tag no pueden restaurar después. Acepta el golden tag de un template, y `create actor` para ese template falla entonces con `Tag not found`. | `delete tag` |
+| `CreateAtespace` | Crea un atespace. | `create atespace` |
+| `GetAtespace` | Devuelve un atespace. | `get atespace <name>` |
+| `ListAtespaces` | Lista atespaces. | `get atespace` |
+| `DeleteAtespace` | Borra un atespace vacío. Falla mientras quede un actor o un tag. | `delete atespace` |
 
 ## Control: workers
 
-`ate-controller` and `atelet` call most of these. An operator reads workers and rarely writes them.
+`ate-controller` y `atelet` llaman la mayoría de estos. Un operador lee workers y rara vez los escribe.
 
-| Method | What it does | `kubectl ate` |
+| Método | Qué hace | `kubectl ate` |
 |---|---|---|
-| `ListWorkers` | Lists workers with capacity and reserved resources. | `get worker`, `top worker` |
-| `GetWorker` | Returns one worker. | `get worker <name>` |
-| `ListWorkerActorAssignments` | Lists the actors on one worker. | - |
-| `CreateWorker` | Registers a worker when its pod has an address. The worker starts as unavailable. | - |
-| `UpdateWorker` | Updates the pool state that the controller observed. | - |
-| `DeleteWorker` | Removes a worker record. | - |
-| `DrainWorker` | Marks a worker as terminating. The scheduler places no new actor on it. One-way. | - |
-| `MarkWorkerAvailable` | Moves an unavailable worker to active. | - |
-| `MarkWorkerUnavailable` | Moves an active worker to unavailable, for example while its pod is not ready. | - |
+| `ListWorkers` | Lista workers con capacidad y recursos reservados. | `get worker`, `top worker` |
+| `GetWorker` | Devuelve un worker. | `get worker <name>` |
+| `ListWorkerActorAssignments` | Lista los actores en un worker. | - |
+| `CreateWorker` | Registra un worker cuando su pod tiene una dirección. El worker inicia como no disponible. | - |
+| `UpdateWorker` | Actualiza el estado del pool que el controller observó. | - |
+| `DeleteWorker` | Remueve un registro de worker. | - |
+| `DrainWorker` | Marca un worker como terminating. El scheduler no coloca ningún actor nuevo en él. De una sola vía. | - |
+| `MarkWorkerAvailable` | Mueve un worker no disponible a active. | - |
+| `MarkWorkerUnavailable` | Mueve un worker active a unavailable, por ejemplo mientras su pod no está listo. | - |
 
-## Control: access policies
+## Control: políticas de acceso
 
-| Method | What it does | `kubectl ate` |
+| Método | Qué hace | `kubectl ate` |
 |---|---|---|
-| `GetGlobalAccessPolicy` | Returns the one policy for the whole install. | `get access-policy --global` |
-| `CreateGlobalAccessPolicy` | Creates it. The owners named at install can always do this. | `create access-policy --global -f` |
-| `UpdateGlobalAccessPolicy` | Replaces it. Empty bindings remove every grant except those of the install owners. | `update access-policy --global -f` |
-| `GetAtespaceAccessPolicy` | Returns the policy of one atespace. | `get access-policy -a` |
-| `CreateAtespaceAccessPolicy` | Creates it. | `create access-policy -a -f` |
-| `UpdateAtespaceAccessPolicy` | Replaces it. | `update access-policy -a -f` |
-| `DeleteAtespaceAccessPolicy` | Deletes it. | `delete access-policy -a` |
+| `GetGlobalAccessPolicy` | Devuelve la única política para toda la instalación. | `get access-policy --global` |
+| `CreateGlobalAccessPolicy` | Crea la política. Los owners nombrados en la instalación siempre pueden hacer esto. | `create access-policy --global -f` |
+| `UpdateGlobalAccessPolicy` | Reemplaza la política. Los bindings vacíos remueven cada grant excepto los de los owners de la instalación. | `update access-policy --global -f` |
+| `GetAtespaceAccessPolicy` | Devuelve la política de un atespace. | `get access-policy -a` |
+| `CreateAtespaceAccessPolicy` | Crea la política. | `create access-policy -a -f` |
+| `UpdateAtespaceAccessPolicy` | Reemplaza la política. | `update access-policy -a -f` |
+| `DeleteAtespaceAccessPolicy` | Borra la política. | `delete access-policy -a` |
 
-The global policy has no delete method.
+La política global no tiene método de borrado.
 
-## WorkerService: for atelet only
+## WorkerService: solo para atelet
 
-`atelet` on each node calls these eight methods. A client of yours never does. They explain log lines and states that you see.
+`atelet` en cada nodo llama estos ocho métodos. Un cliente tuyo nunca lo hace. Explican líneas de log y estados que ves.
 
-| Method | What it does |
+| Método | Qué hace |
 |---|---|
-| `AcquireWorkerEpoch` | Gives a worker process a new epoch number when it starts. |
-| `RegisterWorker` | Records that the worker process runs under that epoch. Actors from an older epoch become crashed. |
-| `SetWorkerSandboxRuntimes` | Reports which sandbox classes and versions the worker can run and restore. |
-| `MintWorkerActorCertificate` | Issues a certificate for a worker that acts for one actor. Its SPIFFE path starts with `worker-for-actor`, so it is not an identity of the actor itself. |
-| `MintWorkerActorJwt` | Issues a token for a worker that acts for one actor. Its subject is `worker-for-actor/<atespace>/<name>`, and it speaks for the worker. |
-| `RequestActorSuspend` | Asks the control plane to suspend an actor on behalf of the worker. `atelet` forwards the call from a worker-side library, and no binary at v1.0.0 imports that library. So nothing triggers it. |
-| `ReportActorSnapshotState` | Reports that a pending snapshot reached the bucket, or that the actor left the node. |
-| `ReportActorCrashed` | Reports that a sandbox died. The actor moves from running to crashed. |
+| `AcquireWorkerEpoch` | Da un número de epoch nuevo a un proceso worker cuando inicia. |
+| `RegisterWorker` | Registra que el proceso worker corre bajo ese epoch. Los actores de un epoch anterior se convierten en crashed. |
+| `SetWorkerSandboxRuntimes` | Reporta qué sandbox classes y versiones puede ejecutar y restaurar el worker. |
+| `MintWorkerActorCertificate` | Emite un certificado para un worker que actúa por un actor. Su ruta SPIFFE empieza con `worker-for-actor`, así que no es una identidad del actor mismo. |
+| `MintWorkerActorJwt` | Emite un token para un worker que actúa por un actor. Su subject es `worker-for-actor/<atespace>/<name>`, y habla por el worker. |
+| `RequestActorSuspend` | Pide al control plane suspender un actor en nombre del worker. `atelet` reenvía la llamada desde una biblioteca del lado del worker, y ningún binario en v1.0.0 importa esa biblioteca. Así que nada la dispara. |
+| `ReportActorSnapshotState` | Reporta que un snapshot pendiente llegó al bucket, o que el actor salió del nodo. |
+| `ReportActorCrashed` | Reporta que una sandbox murió. El actor se mueve de running a crashed. |
 
-## Plugin services
+## Servicios plugin
 
-Substrate calls these services over gRPC. The repository includes one implementation of each, and another party can supply its own.
+Substrate llama estos servicios sobre gRPC. El repositorio incluye una implementación de cada uno, y otra parte puede suministrar la suya.
 
-| Service | Methods | Who calls it | Purpose |
+| Servicio | Métodos | Quién lo llama | Propósito |
 |---|---|---|---|
-| `NodeProvider` | `FetchSnapshot`, `UploadSnapshot` | `atelet` | moves snapshot files between a node and the bucket |
-| `ControlProvider` | `CleanupSnapshot`, `CopySnapshot` | `ate-api-server` | deletes a snapshot, and copies one for a tag |
-| `AssetProvider` | `FetchAsset` | `atelet` | downloads sandbox runtime files |
-| `CredentialProvider` | `FetchSecret` | the egress gateway | returns the secret that replaces a header, as [section 6.5](#s-credential-injection) shows |
+| `NodeProvider` | `FetchSnapshot`, `UploadSnapshot` | `atelet` | mueve archivos de snapshots entre un nodo y el bucket |
+| `ControlProvider` | `CleanupSnapshot`, `CopySnapshot` | `ate-api-server` | borra un snapshot, y copia uno para un tag |
+| `AssetProvider` | `FetchAsset` | `atelet` | descarga archivos del runtime de sandbox |
+| `CredentialProvider` | `FetchSecret` | el egress gateway | devuelve el secret que reemplaza un header, como muestra [la sección 6.5](#s-credential-injection) |
 
-## Conventions that every method shares
+## Convenciones que comparte cada método
 
-- **Names:** an object is addressed by an atespace and a name. Workers and atespaces have a name only.
-- **Preconditions:** each object has `metadata.uid` and `metadata.version`. An update or a guarded delete that names an old version fails with `ABORTED`.
-- **Wrong state:** a lifecycle call from a state that it does not accept fails with `FAILED_PRECONDITION`. A resume of a crashed actor is the case that we recorded.
-- **Lists:** list methods take `page_size` and `page_token`.
-- **Deadline:** the server ends any call after 10 minutes.
-- **Preview fields:** a field behind a preview feature is rejected unless the server enables it and the client sends the header `Ate-Preview-Allowed: true`.
+- **Nombres:** un objeto se dirige por un atespace y un nombre. Workers y atespaces tienen solo un nombre.
+- **Precondiciones:** cada objeto tiene `metadata.uid` y `metadata.version`. Una actualización o un delete con guarda que nombra una versión vieja falla con `ABORTED`.
+- **Estado equivocado:** una llamada de lifecycle desde un estado que no acepta falla con `FAILED_PRECONDITION`. Un resume de un actor crashed es el caso que registramos.
+- **Listas:** los métodos de lista toman `page_size` y `page_token`.
+- **Deadline:** el servidor termina cualquier llamada después de 10 minutos.
+- **Campos preview:** un campo detrás de una característica preview es rechazado a menos que el servidor la habilite y el cliente envíe el header `Ate-Preview-Allowed: true`.
 
 Sources: capture/lab/P-node-loss/86-tags.txt, capture/lab/P-node-loss/74-second-revert.tsv, capture/lab/P-node-loss/96-golden-tag-deleted.txt, api/ateapi/v1/ateapi.proto (services Control and WorkerService, and the request messages), api/objectstore/v1/objectstore.proto, api/credprovider/v1/credprovider.proto, cmd/ateapi/main.go (the port and the deadline), cmd/kubectl-ate/internal/cmd/ (the command for each method) and docs/dev/preview-gates.md at v1.0.0; capture/lab/B-lifecycle/20-trace-ops.tsv, capture/lab/F-egress/envoy/20-results.txt, capture/lab/A-quickstart/60-state.log, capture/lab/K-kagent/session1/ (the methods that our runs called).

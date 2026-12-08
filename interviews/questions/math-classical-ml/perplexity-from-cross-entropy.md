@@ -16,45 +16,45 @@ related: [math-classical-ml/cross-entropy-is-kl-plus-entropy, math-classical-ml/
 updated: 2026-11-03
 ---
 
-A language model has a vocabulary of V tokens. On a held-out text, its mean cross-entropy per token, measured in nats, equals the natural log of V. Estimate the perplexity and say what the number tells you about the model.
+Un modelo de lenguaje tiene un vocabulario de V tokens. En un texto held-out, su cross-entropy media por token, medida en nats, es igual al logaritmo natural de V. Estima la perplejidad y di qué te dice el número sobre el modelo.
 
-## Short answer
+## Respuesta corta
 
-Perplexity is the exponential of the mean cross-entropy, so here it equals V. On average the model is as uncertain as a uniform pick over the whole vocabulary. A trained model should sit far below V. The mean alone does not prove that the model learned nothing, because other per-token predictions can give the same average, so check per-token predictions and the data.
+La perplejidad es el exponente de la cross-entropy media, así que aquí es igual a V. En promedio el modelo está tan incierto como una elección uniforme sobre todo el vocabulario. Un modelo entrenado debería situarse muy por debajo de V. La media sola no prueba que el modelo no haya aprendido nada, porque otras predicciones por token pueden dar el mismo promedio, así que revisa las predicciones por token y los datos.
 
-## Full answer
+## Respuesta completa
 
-### The definition
+### La definición
 
 ```text
 perplexity = e ^ H(P, Q)    when the loss is in nats
 perplexity = 2 ^ H(P, Q)    when the loss is in bits
 ```
 
-The two give the same number, because 1 nat is 1.4427 bits and the base of the exponential changes with the base of the log. Perplexity reads as the effective number of equally likely choices the model is torn between at each step. A perplexity of 50 means the model is, on average, as confused as if it had to pick uniformly from 50 tokens.
+Los dos dan el mismo número, porque 1 nat son 1.4427 bits y la base del exponente cambia con la base del log. La perplejidad se lee como el número efectivo de opciones equiprobables entre las que el modelo duda en cada paso. Una perplejidad de 50 significa que el modelo está, en promedio, tan confundido como si tuviera que elegir uniformemente entre 50 tokens.
 
-### The estimate
+### La estimación
 
-The loss is ln V. The exponential of ln V is V. Uniform logits over V tokens give exactly this loss and exactly this perplexity. Other per-token predictions can give the same average, so this number alone does not prove that the model learned nothing. Look at the per-token predictions and at the data distribution before you decide. The lesson gives a scale: GPT-2 reached about 30 on common benchmarks, and modern models are in the single digits on well-represented domains.
+La loss es ln V. El exponente de ln V es V. Unos logits uniformes sobre V tokens dan exactamente esta loss y exactamente esta perplejidad. Otras predicciones por token pueden dar el mismo promedio, así que este número solo no prueba que el modelo no haya aprendido nada. Mira las predicciones por token y la distribución de los datos antes de decidir. La lección da una escala: GPT-2 alcanzó unos 30 en benchmarks comunes, y los modelos modernos están en un dígito en dominios bien representados.
 
-### What to check before you blame the model
+### Qué comprobar antes de culpar al modelo
 
-- The text and the tokenizer must match the training setup. A different tokenizer changes the token count and the vocabulary, and the per-token number is not comparable.
-- A perplexity near V on an in-domain text points at a bug: a shuffled label stream, a wrong vocabulary mapping, or weights that never loaded.
+- El texto y el tokenizer deben coincidir con el setup de entrenamiento. Un tokenizer diferente cambia el conteo de tokens y el vocabulario, y el número por token no es comparable.
+- Una perplejidad cercana a V en un texto in-domain apunta a un bug: un stream de etiquetas barajado, un mapeo de vocabulario equivocado, o pesos que nunca cargaron.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** The loss is reported in bits instead of nats. What changes? Expected: raise 2 to the loss instead of e; the perplexity is the same number.
-- **Level 2:** What does a perplexity of 50 mean in words? Expected: on average the model is as uncertain as a uniform pick among 50 tokens.
-- **Level 3:** Two models use different tokenizers. Can you compare their perplexities? Expected: not directly; the token count and the vocabulary differ, so the per-token numbers measure different things.
-- **Level 3:** A perplexity equal to V shows up on in-domain text after training. What do you suspect first? Expected: a pipeline bug, such as labels that do not line up with inputs or weights that did not load, because the model is doing no better than chance.
+- **Nivel 2:** La loss se reporta en bits en vez de nats. ¿Qué cambia? Esperado: eleva 2 a la loss en vez de e; la perplejidad es el mismo número.
+- **Nivel 2:** ¿Qué significa en palabras una perplejidad de 50? Esperado: en promedio el modelo está tan incierto como una elección uniforme entre 50 tokens.
+- **Nivel 3:** Dos modelos usan tokenizers diferentes. ¿Puedes comparar sus perplejidades? Esperado: no directamente; el conteo de tokens y el vocabulario difieren, así que los números por token miden cosas distintas.
+- **Nivel 3:** Aparece una perplejidad igual a V en un texto in-domain tras el entrenamiento. ¿Qué sospechas primero? Esperado: un bug del pipeline, como etiquetas que no se alinean con los inputs o pesos que no cargaron, porque el modelo no hace mejor que el azar.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Perplexity equal to V means the model is perfect." A perfect model has perplexity 1. V is what a uniform guess gets.
-- "Divide the loss by V to get the perplexity." Perplexity is the exponential of the loss, not a ratio.
-- "A lower perplexity on any text means a better model." Only on the same text with the same tokenizer. A different text or vocabulary moves the number without any change in the model.
+- "Perplejidad igual a V significa que el modelo es perfecto." Un modelo perfecto tiene perplejidad 1. V es lo que logra una adivinanza uniforme.
+- "Divide la loss entre V para obtener la perplejidad." La perplejidad es el exponente de la loss, no una razón.
+- "Una perplejidad más baja en cualquier texto significa un mejor modelo." Solo en el mismo texto con el mismo tokenizer. Un texto o vocabulario diferente mueve el número sin ningún cambio en el modelo.
 
-## Taught in
+## Enseñado en
 
-The [information theory lesson](../../../phases/01-math-foundations/09-information-theory/) defines perplexity as the exponential of cross-entropy and gives the uniform case as a check.
+La [lección de teoría de la información](../../../phases/01-math-foundations/09-information-theory/) define la perplejidad como el exponente de la cross-entropy y da el caso uniforme como comprobación.

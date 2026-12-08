@@ -44,7 +44,7 @@ test('a problem page holds the statement, the starter, the source lesson and its
   for (const problem of built.problems) {
     const html = page(problem.href).html;
     assert.match(html, new RegExp(`<link rel="canonical" href="https://aiengineeringfromscratch.com/practice/${problem.id}">`));
-    assert.match(html, /<h2 id="task"/);
+    assert.match(html, /<h2 id="statement"/);
     assert.match(html, /data-editor-input/);
     assert.ok(html.includes(`href="${lessonCleanPath(problem.meta.lesson)}"`), `${problem.id} does not link its lesson`);
     if (problem.meta.cheatsheet) assert.ok(html.includes(`/cheatsheets/${problem.meta.cheatsheet}`));
@@ -136,9 +136,9 @@ test('clean URLs route to the practice pages and the run data is not indexed', (
 });
 
 test('the menu, the footers and the hub pages link to the practice pages', () => {
-  assert.match(fs.readFileSync(path.join(__dirname, 'header.js'), 'utf8'), /ensureNavigationLink\(nav, '\/practice', 'Practice', ''\)/);
-  assert.match(fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'), /<a href="\/practice">Practice<\/a>/);
-  assert.match(fs.readFileSync(path.join(__dirname, 'build-hubs.js'), 'utf8'), /\['\/practice', 'Practice'\]/);
+  assert.match(fs.readFileSync(path.join(__dirname, 'header.js'), 'utf8'), /ensureNavigationLink\(nav, '\/practice', 'Práctica', ''\)/);
+  assert.match(fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'), /<a href="\/practice">Práctica<\/a>/);
+  assert.match(fs.readFileSync(path.join(__dirname, 'build-hubs.js'), 'utf8'), /\['\/practice', 'Práctica'\]/);
 });
 
 test('the worker loads Pyodide as a module from the pinned version', () => {
@@ -172,7 +172,7 @@ test('only research pages link out, once, with nofollow and below the statement'
     assert.match(outbound[0][1], /^https:\/\/arxiv\.org\/abs\/\d{4}\.\d{4,5}$/);
     assert.match(outbound[0][0], /rel="nofollow noopener external"/);
     const statementEnd = item.html.indexOf('</section>', item.html.indexOf('class="pr-statement"'));
-    assert.ok(item.html.indexOf(outbound[0][0]) > item.html.indexOf('<h2 id="task"') && item.html.indexOf(outbound[0][0]) < statementEnd, item.href);
+    assert.ok(item.html.indexOf(outbound[0][0]) > item.html.indexOf('<h2 id="statement"') && item.html.indexOf(outbound[0][0]) < statementEnd, item.href);
     const head = item.html.slice(0, item.html.indexOf('</head>'));
     assert.equal(head.includes('arxiv.org'), item.html.includes('"citation"'), 'only the JSON-LD citation may name the paper url in the head');
     assert.equal(/<title>[^<]*arxiv/i.test(head) || /name="description" content="[^"]*arxiv/i.test(head), false);
@@ -193,12 +193,12 @@ test('structured data describes each task and the list', () => {
 });
 
 test('answer engines get a Markdown page for the list, each track and each task, without the solution', () => {
-  assert.ok(built.markdown.get('index.md').includes('## Research'));
+  assert.ok(built.markdown.get('index.md').includes('## Investigar'));
   for (const track of built.tracks) assert.ok(built.markdown.has(`tracks/${track.id}.md`));
   for (const problem of built.problems) {
     const md = built.markdown.get(`${problem.id}.md`);
-    assert.ok(md.startsWith(`# ${problem.meta.title}\n\nCanonical page: https://aiengineeringfromscratch.com${problem.href}`), problem.id);
-    assert.ok(md.includes('## Task'));
+    assert.ok(md.startsWith(`# ${problem.meta.title}\n\nPágina canónica: https://aiengineeringfromscratch.com${problem.href}`), problem.id);
+    assert.ok(md.includes('## Tarea'));
     assert.equal(md.includes(problem.files['solution.py'].trim()), false);
     assert.equal(/\]\(https?:\/\/(?!aiengineeringfromscratch\.com)/.test(md), false, `${problem.id} links out`);
   }

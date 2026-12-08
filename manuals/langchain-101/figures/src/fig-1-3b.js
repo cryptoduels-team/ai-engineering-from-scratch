@@ -28,15 +28,15 @@ const PITCH = 40;
 
 module.exports = figure('fig-1-3b', {
   height: 480,
-  title: 'The runs of one traced agent turn',
-  desc: `An indented tree of ${runs.length} runs in the order they started, one row each: ${runs.map(run => `${run.type} ${run.name}`).join(', ')}. The root agent_turn is the traceable function of the kit, inside tracing_context with enabled local, and it stayed in memory. Each of the ${posts} runs below it has a dashed olive arrow to a client lane on the right, because the client got one POST /runs when the run started and one PATCH when it ended: ${posts} POST and ${patches} PATCH in all. Each graph node is a chain run, the two model calls are llm leaves, and the tool call is a tool leaf.`,
+  title: 'Las runs de un turn de agent trazeado',
+  desc: `Un árbol indentado de ${runs.length} runs en el orden en que empezaron, una fila cada una: ${runs.map(run => `${run.type} ${run.name}`).join(', ')}. El agent_turn raíz es la función traceable del kit, dentro de tracing_context con enabled local, y se quedó en memoria. Cada una de las ${posts} runs de abajo tiene una flecha oliva punteada a un carril de cliente a la derecha, porque el cliente recibió un POST /runs cuando la run empezó y un PATCH cuando terminó: ${posts} POST y ${patches} PATCH en total. Cada nodo del grafo es una run chain, las dos llamadas al modelo son hojas llm, y la tool call es una hoja tool.`,
 }, f => {
   flat.gateway(f, CLIENT, 6, 'olive', { w: 52, h: 36, ports: 4 });
-  f.text(CLIENT, 58, 'the client', { size: 11, weight: 700, hue: 'olive', anchor: 'middle' });
-  f.text(CLIENT, 72, 'records each request', { size: 11, serif: true, hue: 'ink-soft', anchor: 'middle' });
+  f.text(CLIENT, 58, 'el cliente', { size: 11, weight: 700, hue: 'olive', anchor: 'middle' });
+  f.text(CLIENT, 72, 'registra cada petición', { size: 11, serif: true, hue: 'ink-soft', anchor: 'middle' });
   f.lifeline(CLIENT, 78, TOP + runs.length * PITCH - 10);
-  f.kicker(20, 20, 'run tree, in the order the runs started');
-  f.text(20, 38, 'name above its run type', { size: 11, serif: true, hue: 'ink-soft' });
+  f.kicker(20, 20, 'árbol de runs, en el orden en que empezaron');
+  f.text(20, 38, 'nombre sobre su tipo de run', { size: 11, serif: true, hue: 'ink-soft' });
 
   const parents = [];
   runs.forEach((run, index) => {
@@ -54,17 +54,17 @@ module.exports = figure('fig-1-3b', {
     f.text(x + 10, y, run.name, { size: 11.5, weight: 700, hue });
     f.text(x + 10, y + 12, `${run.type} run`, { size: 11, serif: true, hue: 'ink-soft' });
     if (run.depth === 0) {
-      f.text(x + w + 12, y + 4, "kept in memory: tracing_context(enabled='local')", { size: 11, serif: true, hue: 'ink-mute' });
+      f.text(x + w + 12, y + 4, `en memoria: tracing_context(enabled='local')`, { size: 11, serif: true, hue: 'ink-mute' });
       return;
     }
-    f.arrow([x + w, y], [CLIENT - 1, y], { style: 'effect', label: index === 1 ? 'POST, then PATCH' : undefined, labelX: 440 });
+    f.arrow([x + w, y], [CLIENT - 1, y], { style: 'effect', label: index === 1 ? 'POST y luego PATCH' : undefined, labelX: 440 });
   });
 
   f.beat(0);
   const bottom = TOP + runs.length * PITCH + 8;
   f.rule(20, bottom, 620, bottom, { opacity: 0.4 });
-  f.text(20, bottom + 22, `${runs.length - 1} runs below the root, ${posts} POST /runs and ${patches} PATCH at the client.`, { size: 11, serif: true, hue: 'ink-soft' });
-  const key = [['indigo', 'a graph node'], ['plum', 'a model call'], ['green', 'a tool call']];
+  f.text(20, bottom + 22, `${runs.length - 1} runs bajo la raíz, ${posts} POST /runs y ${patches} PATCH en el cliente.`, { size: 11, serif: true, hue: 'ink-soft' });
+  const key = [['indigo', 'un nodo del grafo'], ['plum', 'una llamada al modelo'], ['green', 'una tool call']];
   key.forEach(([hue, name], i) => {
     f.rect(20 + i * 150, bottom + 36, 14, 12, { hue });
     f.text(40 + i * 150, bottom + 46, name, { size: 11, serif: true, hue: 'ink-soft' });

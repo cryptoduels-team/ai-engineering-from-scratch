@@ -1,72 +1,72 @@
 # Request parking
 
-> When no worker has room, the router holds a request for up to 5 seconds and retries the resume before it answers 503.
+> Cuando ningún worker tiene espacio, el router sostiene una petición hasta 5 segundos y reintenta el resume antes de responder 503.
 
-Twenty users open a session in the same second, and your pool has room for sixteen actors. Four requests have no worker. You need to know if those four users see an error at once, a delay, or an error after a delay. The answer is all three, and the router decides which.
+Veinte usuarios abren una sesión en el mismo segundo, y tu pool tiene espacio para dieciséis actores. Cuatro peticiones no tienen worker. Necesitas saber si esos cuatro usuarios ven un error al instante, una demora, o un error después de una demora. La respuesta son las tres, y el router decide cuál.
 
-When you finish this section, you can predict what a client sees when a pool is full. You can also tell the two capacity 503 texts apart and choose a client timeout.
+Al terminar esta sección puedes predecir qué ve un cliente cuando un pool está lleno. También puedes distinguir los dos textos de 503 de capacidad y elegir un timeout de cliente.
 
-## What the router does when a pool is full
+## Qué hace el router cuando un pool está lleno
 
-Every request to an actor passes through `atenet-router`, and the router calls `ResumeActor` for it. If the actor is suspended, `ate-api-server` must find a worker with room. When no worker has room, the call fails with the gRPC code `ResourceExhausted` and the text `no worker has room for the actor`.
+Cada petición a un actor pasa por `atenet-router`, y el router llama a `ResumeActor` por ella. Si el actor está suspendido, `ate-api-server` debe encontrar un worker con espacio. Cuando ningún worker tiene espacio, la llamada falla con el código gRPC `ResourceExhausted` y el texto `no worker has room for the actor`.
 
-**Parked request:** a request that the router holds open while it retries the resume of the actor.
+**Petición en parking:** una petición que el router mantiene abierta mientras reintenta el resume del actor.
 
-The router does not return that failure at once. It parks the request and tries again. Five rules decide what happens next {{code}}:
+El router no devuelve esa falla al instante. Pone la petición en parking y vuelve a intentar. Cinco reglas deciden qué pasa después {{code}}:
 
-- **Retry.** The first retry comes after 100 ms. Each later delay is 1.1 times longer, with a small random part.
-- **Budget.** The router stops retrying after 5 seconds, the value of `--parked-request-budget`. Then the client gets the 503.
-- **One budget for each actor.** Requests for the same actor share one resume call and one budget clock. A request that joins late can fail after less than 5 seconds.
-- **Limit.** At most 1,024 requests can be parked at one time, the value of `--parked-request-max`. A request takes a place only when its first resume attempt has failed and it starts to wait. When no place is free, the router sheds the request after that one attempt, with a 503. The body is `actor "<atespace/name>" unavailable: router at capacity`.
-- **No cancel.** A resume that has started when the budget ends is not cancelled. The router waits for its result, so a request can be served after more than 5 seconds.
+- **Retry.** El primer retry viene después de 100 ms. Cada demora posterior es 1.1 veces más larga, con una pequeña parte aleatoria.
+- **Presupuesto.** El router deja de reintentar después de 5 segundos, el valor de `--parked-request-budget`. Luego el cliente recibe el 503.
+- **Un presupuesto por actor.** Las peticiones para el mismo actor comparten una llamada de resume y un reloj de presupuesto. Una petición que se une tarde puede fallar después de menos de 5 segundos.
+- **Límite.** Máximo 1,024 peticiones pueden estar en parking al mismo tiempo, el valor de `--parked-request-max`. Una petición toma un lugar solo cuando su primer intento de resume ha fallado y comienza a esperar. Cuando ningún lugar está libre, el router descarta la petición después de ese intento, con un 503. El cuerpo es `actor "<atespace/name>" unavailable: router at capacity`.
+- **Sin cancelación.** Un resume que ya empezó cuando termina el presupuesto no se cancela. El router espera su resultado, así que una petición puede ser servida después de más de 5 segundos.
 
-Set `--parked-request-max=0` to turn parking off. Then a full pool returns the 503 at once.
+Fija `--parked-request-max=0` para apagar el parking. Entonces un pool lleno devuelve el 503 al instante.
 
-The install sets none of these flags, so the defaults apply. The arguments of our router show it.
+La instalación no fija ninguna de estas flags, así que aplican los defaults. Los argumentos de nuestro router lo muestran.
 
 ```listing
-title: the router arguments in our install
+title: los argumentos del router en nuestra instalación
 source: capture/lab/I-capacity/17-router-args.txt
 lang: text
-note: The arguments between the mode and the drain delay are cut. No flag that starts with --parked-request is present.
+note: Los argumentos entre el modo y la demora de drain están recortados. Ninguna flag que empiece con --parked-request está presente.
 ---
 atenet-router router --mode=ingress --namespace=ate-system … --drain-delay=13s --ingress-allowed-spiffe-ids=spiffe://cluster.local/ns/ate-system/sa/atenet-client --preview=
 ```
 
-## What the router parks, and what it does not
+## Qué pone el router en parking, y qué no
 
-Parking is for conditions that can end without help. The router returns every other error at once {{docs}}.
+El parking es para condiciones que pueden terminar sin ayuda. El router devuelve todo otro error al instante {{docs}}.
 
-| Result of the resume | What the router does | What the client sees |
+| Resultado del resume | Qué hace el router | Qué ve el cliente |
 |---|---|---|
-| the actor is running | routes the request | the answer of the actor |
-| no worker has room | parks and retries | the answer, or 503 after the budget |
-| `ate-api-server` is unavailable | parks and retries | the answer, or 503 after the budget |
-| another resume of the same actor is active | retries | the answer |
-| the actor is `ACTOR_STATE_CRASHED` | returns the error | 503 at once |
-| the actor does not exist | returns the error | 404 at once |
+| el actor está en ejecución | enruta la petición | la respuesta del actor |
+| ningún worker tiene espacio | hace parking y reintenta | la respuesta, o 503 después del presupuesto |
+| `ate-api-server` está unavailable | hace parking y reintenta | la respuesta, o 503 después del presupuesto |
+| hay otro resume del mismo actor activo | reintenta | la respuesta |
+| el actor está `ACTOR_STATE_CRASHED` | devuelve el error | 503 al instante |
+| el actor no existe | devuelve el error | 404 al instante |
 
-The third row matters during a rollout of `ate-api-server`. A short restart of the control plane becomes a delay for the client and not an error. [When a dependency is down](#s-when-a-dependency-is-down) shows the limit of that protection.
+La tercera fila importa durante un rollout de `ate-api-server`. Un reinicio corto del control plane se convierte en una demora para el cliente y no en un error. [Cuando una dependencia está caída](#s-when-a-dependency-is-down) muestra el límite de esa protección.
 
-The fifth row is why a 503 after 5 seconds and a 503 after 60 ms are different problems. A slow 503 with the text `no worker has room` means the pool is too small. A slow 503 with only the word `unavailable` means the router got no answer from `ate-api-server`. A fast 503 with the text `AssignWorker prerequisite not met` means the actor is crashed, and [CRASHED and RevertActor](#s-crashed-and-revertactor) has the fix.
+La quinta fila es por qué un 503 después de 5 segundos y un 503 después de 60 ms son problemas distintos. Un 503 lento con el texto `no worker has room` significa que el pool es demasiado pequeño. Un 503 lento con solo la palabra `unavailable` significa que el router no recibió respuesta de `ate-api-server`. Un 503 rápido con el texto `AssignWorker prerequisite not met` significa que el actor está crashed, y [CRASHED y RevertActor](#s-crashed-and-revertactor) tiene la reparación.
 
-## One request, three outcomes
+## Una petición, tres resultados
 
-The parking demo of Substrate creates a pool of two workers with room for one actor each, and four actors named `p1` to `p4`. We sent one request each to `p1` and `p2`, so both workers were busy. Then we sent a request to `p3` two times.
+El demo de parking de Substrate crea un pool de dos workers con espacio para un actor cada uno, y cuatro actores llamados `p1` a `p4`. Enviamos una petición a `p1` y a `p2`, así que ambos workers estaban ocupados. Luego enviamos una petición a `p3` dos veces.
 
 ```figure
 id: fig-4-4
 kind: timeline
-title: requests to a full pool against the 5 second parking budget
-claim: A parked request is served when a worker becomes free inside the 5 second budget, and it gets a 503 when none does.
-caption: Each bar runs from the start of a request to its answer, and each dot is one request. Green is a 200 and rose is a 503. The violet mark is the moment when the suspend of p1 freed a worker. The dashed bar is the load run, with its average and its slowest served request. From capture/lab/summary/parking-x86.json and capture/lab/I-capacity/01-unplanned-full-pool-503.tsv.
+title: peticiones a un pool lleno contra el presupuesto de parking de 5 segundos
+claim: Una petición en parking se sirve cuando un worker queda libre dentro del presupuesto de 5 segundos, y recibe un 503 cuando ninguno lo queda.
+caption: Cada barra corre desde el inicio de una petición hasta su respuesta, y cada punto es una petición. El verde es un 200 y el rosa es un 503. La marca violeta es el momento en que el suspend de p1 liberó un worker. La barra punteada es el run de carga, con su promedio y su petición servida más lenta. De capture/lab/summary/parking-x86.json y capture/lab/I-capacity/01-unplanned-full-pool-503.tsv.
 ```
 
 ```listing
-title: p3 fails, then p3 is served after a wait
+title: p3 falla, luego p3 es servido después de una espera
 source: capture/lab/I-capacity/13-parking-trace.tsv
 lang: text
-note: The header and the first two rows are cut. The columns are time, event, HTTP code, seconds, and body. The last row has the start time of its request, so it sorts before the suspend.
+note: El encabezado y las primeras dos filas están recortados. Las columnas son tiempo, evento, código HTTP, segundos, y cuerpo. La última fila tiene el tiempo de inicio de su petición, así que ordena antes del suspend.
 ---
 2026-11-12T11:32:40.522Z	p3-no-free-worker	503	5.059628	actor ate-demo-parking/p3 unavailable: no worker has room for the actor
 2026-11-12T11:32:45.600Z	p3-request-start	parked while pool is full
@@ -74,30 +74,30 @@ note: The header and the first two rows are cut. The columns are time, event, HT
 2026-11-12T11:32:45.603Z	p3-served-after-park	200	2.647469	preserved memory count: 1 | preserved file counter: -1 | preserved rootfs counter: 1
 ```
 
-The first request to `p3` found no worker for the whole budget. The second one started the same way. Two seconds into its wait we suspended `p1`, and that freed a worker. The next retry of the router found the worker, `p3` resumed there, and the client got its answer.
+La primera petición a `p3` no encontró worker durante todo el presupuesto. La segunda empezó igual. Dos segundos dentro de su espera suspendimos `p1`, y eso liberó un worker. El siguiente retry del router encontró el worker, `p3` se restauró ahí, y el cliente recibió su respuesta.
 
-**We measured** the wait on a full pool on the x86 server guest (24 vCPU, 47 GB, nested KVM, Envoy dataplane). Nine requests that found no worker each returned 503 after 5.05 to 5.06 seconds. The request that we freed a worker for returned 200 after 2.65 seconds. The suspend of `p1` finished 2.37 seconds into that wait. The router then needed about 0.3 seconds to retry, resume the actor, and route the request. That last number comes from one run.
+**Medimos** la espera en un pool lleno en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado, dataplane Envoy). Nueve peticiones que no encontraron worker devolvieron cada una 503 después de 5.05 a 5.06 segundos. La petición para la que liberamos un worker devolvió 200 después de 2.65 segundos. El suspend de `p1` terminó 2.37 segundos dentro de esa espera. El router luego necesitó unos 0.3 segundos para reintentar, restaurar al actor, y enrutar la petición. Ese último número viene de un solo run.
 
-The body of the slow 503 is always the same text, with the atespace and the name of the actor in it:
+El cuerpo del 503 lento es siempre el mismo texto, con el atespace y el nombre del actor en él:
 
 ```listing
-title: the 503 of a full pool
+title: el 503 de un pool lleno
 source: capture/lab/I-capacity/01-unplanned-full-pool-503.tsv
 lang: text
-note: One cell of the first failed row.
+note: Una celda de la primera fila fallida.
 ---
 actor lab-c/b0-5 unavailable: no worker has room for the actor
 ```
 
-## Thirty seconds with four actors on two workers
+## Treinta segundos con cuatro actores en dos workers
 
-The demo has a load script. It sends requests to all four actors for 30 seconds and suspends each actor after its answer. Two workers serve four actors, so half of the requests must wait for a suspend.
+El demo tiene un script de carga. Envía peticiones a los cuatro actores durante 30 segundos y suspende cada actor después de su respuesta. Dos workers sirven cuatro actores, así que la mitad de las peticiones debe esperar un suspend.
 
 ```listing
-title: the result of the load script
+title: el resultado del script de carga
 source: capture/lab/I-capacity/16-load-30s.log
 lang: text
-note: The lines before the results are cut.
+note: Las líneas antes de los resultados están recortadas.
 ---
 ==> results
     total requests : 92
@@ -107,23 +107,23 @@ note: The lines before the results are cut.
     200 latency    : avg 0.847s, slowest 4.269406s  <- parked requests sit here
 ```
 
-**We measured** this load run on the same x86 server guest, one run of 30 seconds, 92 requests. The router served 90 requests and returned 503 for 2. The served requests took 0.85 seconds on average, and the slowest took 4.27 seconds. A request to a free worker in the same pool took about 0.35 seconds.
+**Medimos** este run de carga en el mismo guest de servidor x86, un run de 30 segundos, 92 peticiones. El router sirvió 90 peticiones y devolvió 503 para 2. Las peticiones servidas tomaron 0.85 segundos en promedio, y la más lenta tomó 4.27 segundos. Una petición a un worker libre en el mismo pool tomó unos 0.35 segundos.
 
-Read those numbers together. Parking turned a pool that was two times too small into a service that answered 98% of requests. It did that with latency. The average request took more than two times longer than a request to a free worker. The slowest took twelve times longer. Two requests still failed, in a demo that was built to show parking at its best.
+Lee esos números juntos. El parking convirtió un pool que era dos veces demasiado pequeño en un servicio que respondió el 98% de las peticiones. Lo hizo con latencia. La petición promedio tomó más del doble de tiempo que una petición a un worker libre. La más lenta tomó doce veces más. Dos peticiones aún fallaron, en un demo que estaba armado para mostrar el parking en su mejor momento.
 
-## A burst of resumes
+## Una ráfaga de resumes
 
-The demo sends its requests one after another. A real burst arrives in one instant, so we tested that. The pool had two workers with room for 16 one-CPU actors. We suspended n actors of 50 MiB each and sent one request to each of them at the same instant, five rounds for each n.
+El demo envía sus peticiones una tras otra. Una ráfaga real llega en un instante, así que probamos eso. El pool tenía dos workers con espacio para 16 actores de 1 CPU. Suspendimos n actores de 50 MiB cada uno y enviamos una petición a cada uno en el mismo instante, cinco rondas por cada n.
 
 ```figure
 id: fig-4-4b
 kind: chart
-title: resume time against the number of resumes at the same instant
-claim: Sixteen resumes at the same instant took 0.37 seconds each at the median, against 0.23 seconds for one resume alone.
-caption: Each dot is one request to a suspended actor, and the line joins the medians of each level. The horizontal axis doubles at each step. The grey numbers are the requests that returned 200. The dashed line marks 0.5 seconds. Measured on the x86 server guest. From capture/lab/summary/validation-parallel-x86.json.
+title: tiempo de resume contra el número de resumes en el mismo instante
+claim: Dieciséis resumes en el mismo instante tomaron 0.37 segundos cada uno en la mediana, contra 0.23 segundos para un resume solo.
+caption: Cada punto es una petición a un actor suspendido, y la línea une las medianas de cada nivel. El eje horizontal se duplica en cada paso. Los números grises son las peticiones que devolvieron 200. La línea punteada marca 0.5 segundos. Medido en el guest de servidor x86. De capture/lab/summary/validation-parallel-x86.json.
 ```
 
-| Resumes at the same instant | Requests | Returned 200 | Median | Slowest |
+| Resumes en el mismo instante | Peticiones | Devolvieron 200 | Mediana | La más lenta |
 |---|---|---|---|---|
 | 1 | 5 | 5 | 0.23 s | 0.24 s |
 | 2 | 10 | 10 | 0.23 s | 0.24 s |
@@ -131,50 +131,50 @@ caption: Each dot is one request to a suspended actor, and the line joins the me
 | 8 | 40 | 40 | 0.29 s | 0.33 s |
 | 16 | 80 | 80 | 0.37 s | 0.45 s |
 
-**We measured** these 155 requests on the x86 server guest (24 vCPU, 47 GB, nested KVM), with gVisor and the Envoy dataplane. Each request went through its own `kubectl ate proxy`, and the time is at the client. All 155 returned 200. Sixteen resumes at once cost 64 percent more for each request than one resume alone. `ate-api-server` logged no error line during the bursts.
+**Medimos** estas 155 peticiones en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), con gVisor y el dataplane Envoy. Cada petición pasó por su propio `kubectl ate proxy`, y el tiempo es en el cliente. Las 155 devolvieron 200. Dieciséis resumes a la vez costaron 64 por ciento más por petición que un resume solo. `ate-api-server` no registró ninguna línea de error durante las ráfagas.
 
-So the control plane did not queue at 16 resumes at once. A burst that fits in the pool costs tenths of a second, and no request waits for the budget.
+Así que el control plane no hizo cola a 16 resumes a la vez. Una ráfaga que cabe en el pool cuesta décimas de segundo, y ninguna petición espera el presupuesto.
 
-A burst that does not fit is split by the pool, with no request in between. We sent 32 requests at the same instant to 32 suspended actors, when the pool had 14 free places.
+Una ráfaga que no cabe se parte por el pool, sin ninguna petición en medio. Enviamos 32 peticiones en el mismo instante a 32 actores suspendidos, cuando el pool tenía 14 lugares libres.
 
-**We measured** that burst once, on the same guest. Fourteen requests returned 200, at a median of 0.37 seconds. The other 18 returned 503 after 5.11 to 5.15 seconds, with the text `no worker has room for the actor`. In a second burst of 32 we suspended 16 actors 1.5 seconds into the wait. Then 21 of 32 requests returned 200, the slowest after 2.69 seconds, and 11 returned 503.
+**Medimos** esa ráfaga una vez, en el mismo guest. Catorce peticiones devolvieron 200, en una mediana de 0.37 segundos. Las otras 18 devolvieron 503 después de 5.11 a 5.15 segundos, con el texto `no worker has room for the actor`. En una segunda ráfaga de 32 suspendimos 16 actores 1.5 segundos dentro de la espera. Luego 21 de 32 peticiones devolvieron 200, la más lenta después de 2.69 segundos, y 11 devolvieron 503.
 
-The pool had 14 free places and not 16 for a reason that [section 3.5](#s-crashed-and-revertactor) explains. Two actors whose process had exited were still `ACTOR_STATE_RUNNING`, and each one held a CPU.
+El pool tenía 14 lugares libres y no 16 por una razón que [la sección 3.5](#s-crashed-and-revertactor) explica. Dos actores cuyo proceso había salido aún estaban `ACTOR_STATE_RUNNING`, y cada uno sostenía una CPU.
 
-## A resume that takes more than 10 seconds
+## Un resume que toma más de 10 segundos
 
-The parking budget is not the only clock. Envoy waits a fixed time for the router to decide where a request goes. **The code** sets that time to the parking budget plus 5 seconds {{code}}. With the default budget that is 10 seconds. A resume that takes longer gets a 504 from Envoy, and the resume is not cancelled.
+El presupuesto de parking no es el único reloj. Envoy espera un tiempo fijo a que el router decida a dónde va una petición. **El código** fija ese tiempo en el presupuesto de parking más 5 segundos {{code}}. Con el presupuesto por defecto eso es 10 segundos. Un resume que toma más recibe un 504 de Envoy, y el resume no se cancela.
 
-**We measured** this on a second x86 server guest (16 vCPU, 23 GB), in the bucket runs of [section 8.1](#s-postgres-and-the-object-store). In 32 of 61 cycles the resume had to read a large snapshot from a far or slow bucket. In each of the 32, the first request returned 504 after 10.05 s with an empty body. The client sent the request again each second and sent no other command. Each of the 32 then returned 200 with the right count. In the slowest cycle the first 200 came after 213 s and 19 requests.
+**Medimos** esto en un segundo guest de servidor x86 (16 vCPU, 23 GB), en los runs de bucket de [la sección 8.1](#s-postgres-and-the-object-store). En 32 de 61 ciclos el resume tuvo que leer un snapshot grande desde un bucket lejano o lento. En cada uno de los 32, la primera petición devolvió 504 después de 10.05 s con el cuerpo vacío. El cliente envió la petición de nuevo cada segundo y no envió ningún otro comando. Cada uno de los 32 luego devolvió 200 con el conteo correcto. En el ciclo más lento el primer 200 vino después de 213 s y 19 peticiones.
 
-The limit is on the decision of the router, and not on the whole request. In an earlier run, three requests returned 200 after 10.09 to 10.87 s.
+El límite está en la decisión del router, y no en la petición completa. En un run anterior, tres peticiones devolvieron 200 después de 10.09 a 10.87 s.
 
-A 504 after 10 s has a second cause, and the state of the actor separates the two. During a slow resume the actor reads `ACTOR_STATE_RESUMING`. After a database outage, one actor that read `ACTOR_STATE_RUNNING` returned the same 504 on every request. [Section 8.2](#s-when-a-dependency-is-down) has that case.
+Un 504 después de 10 s tiene una segunda causa, y el estado del actor separa las dos. Durante un resume lento el actor lee `ACTOR_STATE_RESUMING`. Después de una caída de base de datos, un actor que leía `ACTOR_STATE_RUNNING` devolvió el mismo 504 en cada petición. [La sección 8.2](#s-when-a-dependency-is-down) tiene ese caso.
 
-## Our position
+## Nuestra posición
 
-Parking hides a short shortage. It does not add capacity. A pool that parks requests all day is too small, and your users pay for that with seconds on every request.
+El parking oculta una escasez corta. No agrega capacidad. Un pool que hace parking de peticiones todo el día es demasiado pequeño, y tus usuarios lo pagan con segundos en cada petición.
 
-Three things follow for your client and your alerts:
+Tres cosas se siguen para tu cliente y tus alertas:
 
-- **Client timeout.** Allow at least 10 seconds for a request to an actor that can be suspended. The budget is 5 seconds, a resume that started late still completes, and the Envoy dataplane ends the wait 5 seconds after the budget {{docs}}.
-- **Retry a 504 too.** A 504 after 10 seconds on a request to a suspended actor means that the resume is still at work. Send the request again after a pause, and send no `revert`. A revert of an actor in `ACTOR_STATE_RESUMING` is refused, as [section 8.2](#s-when-a-dependency-is-down) shows.
-- **Retry.** Retry a 503 with the text `no worker has room` after a pause. Do not retry it in a tight loop, because each retry takes a place among the parked requests.
-- **Alert.** The router counts parked requests in the metric `atenet.router.parking.active` and requests over the limit in `atenet.router.parking.rejected` {{docs}}. Alert when the first one stays above zero.
+- **Timeout de cliente.** Permite al menos 10 segundos para una petición a un actor que puede estar suspendido. El presupuesto es de 5 segundos, un resume que empezó tarde aún se completa, y el dataplane Envoy termina la espera 5 segundos después del presupuesto {{docs}}.
+- **Reintenta un 504 también.** Un 504 después de 10 segundos en una petición a un actor suspendido significa que el resume aún está trabajando. Envía la petición de nuevo después de una pausa, y no envíes un `revert`. Un revert de un actor en `ACTOR_STATE_RESUMING` se rechaza, como [la sección 8.2](#s-when-a-dependency-is-down) muestra.
+- **Retry.** Reintenta un 503 con el texto `no worker has room` después de una pausa. No lo reintentes en un bucle cerrado, porque cada retry toma un lugar entre las peticiones en parking.
+- **Alerta.** El router cuenta las peticiones en parking en la métrica `atenet.router.parking.active` y las peticiones sobre el límite en `atenet.router.parking.rejected` {{docs}}. Alerta cuando la primera se queda arriba de cero.
 
-All of this section is the Envoy dataplane, where the router process of Substrate handles each request. We did not see a 503 from a full pool on the agentgateway dataplane. The kagent run uses agentgateway, and it did fill its one worker: 16 actors ran, and 8 of 24 parallel turns waited and then completed. [Sizing a pool](#s-sizing-a-pool) has that run.
+Toda esta sección es el dataplane Envoy, donde el proceso router de Substrate maneja cada petición. No vimos un 503 de un pool lleno en el dataplane agentgateway. El run con kagent usa agentgateway, y sí llenó su único worker: 16 actores corrieron, y 8 de 24 turnos en paralelo esperaron y luego completaron. [Dimensionar un pool](#s-sizing-a-pool) tiene ese run.
 
-We did not test more than 1,024 parked requests. Our bursts into a full pool stopped at 32 requests, and each request had its own `kubectl ate proxy`. Later bursts of up to 300 went through the router ingress to free workers. No request got the 503 of a full pool. [Sizing a pool](#s-sizing-a-pool) has those.
+No probamos más de 1,024 peticiones en parking. Nuestras ráfagas a un pool lleno pararon en 32 peticiones, y cada petición tenía su propio `kubectl ate proxy`. Ráfagas posteriores de hasta 300 fueron a través del router ingress para liberar workers. Ninguna petición recibió el 503 de un pool lleno. [Dimensionar un pool](#s-sizing-a-pool) tiene esas.
 
-The project site states `500+/s` suspend and resume activations. One node of ours finished 32 to 39 resumes each second with up to 300 at one time. It served 600 of 600 at 300. [Sizing a pool](#s-sizing-a-pool) has the runs.
+El sitio del proyecto declara `500+/s` activaciones de suspend y resume. Un nodo nuestro completó 32 a 39 resumes por segundo con hasta 300 a la vez. Sirvió 600 de 600 a 300. [Dimensionar un pool](#s-sizing-a-pool) tiene los runs.
 
 ```takeaways
-- Read a 503 after 5 seconds with the text no worker has room as a pool that is too small.
-- Read the text of a fast 503 before you act: it names a crashed state or a full router.
-- Set the client timeout to 10 seconds or more for actors that can be suspended.
-- Alert on atenet.router.parking.active, and add workers when it stays above zero.
-- Retry a capacity 503 with a pause, never in a tight loop.
-- Send a request again after a 504 at 10 seconds on a resume, because the resume is still at work.
+- Lee un 503 después de 5 segundos con el texto no worker has room como un pool demasiado pequeño.
+- Lee el texto de un 503 rápido antes de actuar: nombra un estado crashed o un router lleno.
+- Fija el timeout de cliente en 10 segundos o más para actores que pueden estar suspendidos.
+- Alerta sobre atenet.router.parking.active, y agrega workers cuando se queda arriba de cero.
+- Reintenta un 503 de capacidad con una pausa, nunca en un bucle cerrado.
+- Envía la petición de nuevo después de un 504 a los 10 segundos en un resume, porque el resume aún está trabajando.
 ```
 
 Sources: capture/lab/summary/bursts-one-node-x86.json, capture/lab/summary/scale-x86.json, capture/lab/I-capacity/13-parking-trace.tsv, capture/lab/I-capacity/16-load-30s.log, capture/lab/I-capacity/17-router-args.txt, capture/lab/I-capacity/01-unplanned-full-pool-503.tsv, capture/lab/I-capacity/12-pool-spec.yaml, capture/lab/I-capacity/14-workers-full.txt, capture/lab/I-capacity/15-actors-after.txt, capture/lab/summary/parking-x86.json, capture/lab/summary/validation-parallel-x86.json, capture/lab/V-validation/03-parallel-resume/20-parallel.tsv, capture/lab/V-validation/03-parallel-resume/24-summary.tsv, capture/lab/V-validation/03-parallel-resume/10-parallel-first-run-n16-n32.tsv, capture/lab/V-validation/03-parallel-resume/11-workers-before-32.txt, capture/lab/V-validation/03-parallel-resume/12-ateapi-error-lines-during-bursts.txt, capture/lab/B-lifecycle/20-trace-ops.tsv, capture/lab/summary/kagent-turns-x86.json; cmd/atenet/internal/router/ingress/parking.go, cmd/atenet/internal/router/ingress/resumer.go, cmd/atenet/internal/router/cmd.go at v1.0.0; docs/concepts/request-parking.md and site/layouts/_shortcodes/home.html at v1.0.0., capture/lab/summary/remote-store-x86.json, capture/lab/X-remote-store-pg/22-store-cycles.tsv, capture/lab/summary/object-store-x86.json

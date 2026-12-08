@@ -1,56 +1,56 @@
-# Split rollout and training across GPUs
+# Separa rollout y entrenamiento entre GPU
 
-> On many GPUs, rollout and training can run on separate devices, and a transfer method moves the weights between them.
+> En muchas GPU, el rollout y el entrenamiento pueden correr en dispositivos separados, y un método de transferencia mueve los pesos entre ellos.
 
-On one GPU, the trainer and the engine take turns, and the weight update is a copy inside the GPU. On many GPUs you have a choice. Keep both sides on the same GPUs and take turns, or give each side its own GPUs and send the weights across.
+En una GPU, el entrenador y el motor se turnan, y la actualización de pesos es una copia dentro de la GPU. En muchas GPU tienes una elección. Mantén ambos lados en las mismas GPU, o dale a cada lado sus propias GPU y envía los pesos entre ellas.
 
-When you finish this section, you can choose a placement and a weight transfer method for a run on many GPUs.
+Al terminar esta sección puedes elegir un placement y un método de transferencia de pesos para un run en muchas GPU.
 
-We cannot measure this on our single GB10. This page comes from the Miles source and documentation.
+No podemos medir esto en nuestro único GB10. Esta página viene del código fuente y la documentación de Miles.
 
-## Choose a placement
+## Elige un placement
 
-| Placement | Flag | GPUs used | Each side waits for the other |
+| Placement | Flag | GPU usadas | Cada lado espera al otro |
 |---|---|---|---|
-| Colocated | `--colocate` | the larger of the trainer GPUs and the rollout GPUs | yes, every step |
-| Split | no `--colocate` | the trainer GPUs plus the rollout GPUs | yes, unless you run async training |
+| Colocated | `--colocate` | la mayor entre las GPU del entrenador y las del rollout | sí, en cada paso |
+| Split | sin `--colocate` | las GPU del entrenador más las del rollout | sí, salvo que corras entrenamiento async |
 
-Set the sizes with these flags:
+Define los tamaños con estas flags:
 
-- `--actor-num-nodes` and `--actor-num-gpus-per-node` set the trainer GPUs.
-- `--rollout-num-gpus` sets the rollout GPUs in a split layout.
-- `--rollout-num-gpus-per-engine` sets how many GPUs each rollout engine uses.
+- `--actor-num-nodes` y `--actor-num-gpus-per-node` definen las GPU del entrenador.
+- `--rollout-num-gpus` define las GPU del rollout en un layout split.
+- `--rollout-num-gpus-per-engine` define cuántas GPU usa cada motor de rollout.
 
-Start colocated. Split only when the rollout phase takes most of the step and you have the GPUs to give it. A split layout leaves trainer GPUs idle during rollout unless you also run async training, as in [section 4.1](#s-run-rollout-and-training-at-once).
+Empieza colocated. Separa solo cuando la fase de rollout tome la mayor parte del paso y tengas GPU para dársela. Un layout split deja GPU del entrenador ociosas durante el rollout, salvo que también corras entrenamiento async, como en [la sección 4.1](#s-run-rollout-and-training-at-once).
 
-## Choose how the weights move
+## Elige cómo se mueven los pesos
 
-In a split layout, the weights leave the trainer GPUs after every update. `--update-weight-transfer-mode` picks the method:
+En un layout split, los pesos salen de las GPU del entrenador después de cada actualización. `--update-weight-transfer-mode` elige el método:
 
-| Method | What it does | Needs |
+| Método | Qué hace | Necesita |
 |---|---|---|
-| `broadcast`, the default | sends each tensor over NCCL, one by one | nothing extra |
-| `broadcast_packed` | packs each bucket into one send | the Megatron trainer and a split layout |
-| `p2p` | moves the weights over RDMA with Mooncake | Mooncake and an RDMA network |
-| `disk-delta` | writes only the changed bytes to a shared folder, and each engine loads them | `--update-weight-disk-dir` |
+| `broadcast`, el por defecto | envía cada tensor por NCCL, uno por uno | nada extra |
+| `broadcast_packed` | empaqueta cada bucket en un solo envío | el entrenador Megatron y un layout split |
+| `p2p` | mueve los pesos por RDMA con Mooncake | Mooncake y una red RDMA |
+| `disk-delta` | escribe solo los bytes cambiados a una carpeta compartida, y cada motor los carga | `--update-weight-disk-dir` |
 
-Under `--colocate`, Miles uses a copy inside the GPU instead, and the transfer mode does not apply.
+Bajo `--colocate`, Miles usa en su lugar una copia dentro de la GPU, y el modo de transferencia no aplica.
 
-## Choose the trainer
+## Elige el entrenador {#s-split-rollout-and-training-choose-the-trainer}
 
-This manual uses the FSDP trainer, because it loads a Hugging Face model folder as it is. Miles has two other trainers, and `--train-backend` picks one:
+Este manual usa el entrenador FSDP, porque carga una carpeta de modelo de Hugging Face tal cual. Miles tiene otros dos entrenadores, y `--train-backend` elige uno:
 
-| Trainer | Model input | Model parallel | LoRA |
+| Entrenador | Entrada del modelo | Paralelismo de modelo | LoRA |
 |---|---|---|---|
-| `megatron`, the default | a Megatron `torch_dist` checkpoint, converted once from the Hugging Face folder | tensor, pipeline, context, and expert parallel | yes |
-| `fsdp` | the Hugging Face folder | no. It shards the weights and the optimizer state over data-parallel GPUs, and each GPU still runs whole layers | no |
-| `torchtitan` | the Hugging Face folder, for the models that torchtitan implements | tensor, pipeline, context, and expert parallel | no |
+| `megatron`, el por defecto | un checkpoint Megatron `torch_dist`, convertido una vez desde la carpeta de Hugging Face | tensor, pipeline, context y expert parallel | sí |
+| `fsdp` | la carpeta de Hugging Face | no. Divide los pesos y el estado del optimizer entre GPU data-parallel, y cada GPU aún corre capas enteras | no |
+| `torchtitan` | la carpeta de Hugging Face, para los modelos que implementa torchtitan | tensor, pipeline, context y expert parallel | no |
 
-Some features in this manual work only on Megatron: fully async training with `--colocate`, train fault tolerance, MTP training, and the step-0 checks of `--ci-test`. The Miles documentation recommends Megatron for large models and for jobs on many nodes.
+Solo Megatron tiene: entrenamiento fully async con `--colocate`, tolerancia a fallas, entrenamiento MTP, y las revisiones del paso 0 de `--ci-test`. La documentación de Miles recomienda Megatron para modelos grandes y para jobs en muchos nodos.
 
-**torch_dist:** the checkpoint format of Megatron. It does not depend on the parallel layout, so you can change the layout later without a new conversion.
+**torch_dist:** el formato de checkpoint de Megatron. No depende del layout de paralelismo, así que puedes cambiar el layout después sin una nueva conversión.
 
-Convert a model once before the first Megatron run. The architecture flags come from the model file of Miles for that model, here `qwen3-4B`:
+Convierte un modelo una vez antes del primer run de Megatron. Las flags de arquitectura vienen del archivo de modelo de Miles para ese modelo, aquí `qwen3-4B`:
 
 ```bash
 cd /root/miles
@@ -58,30 +58,30 @@ MODEL_ARGS=$(python3 miles/utils/external_utils/model_args_utils.py qwen3-4B)
 PYTHONPATH=/root/Megatron-LM python3 tools/convert_hf_to_torch_dist.py $MODEL_ARGS --hf-checkpoint /root/lab/models/Qwen3-4B --save /root/lab/models/Qwen3-4B_torch_dist
 ```
 
-Run these lines inside the container, with the lab folder mounted as in [section 1.1](#s-run-grpo-on-one-gpu). Our launcher builds an FSDP run only. For Megatron, start from a launcher of Miles for your model, in the `scripts` folder of the Miles source. We have not run the Megatron or the torchtitan trainer on our GB10. We ran only the conversion to `torch_dist` for Qwen3-0.6B, and it wrote the checkpoint folder.
+Ejecuta estas líneas dentro del contenedor, con la carpeta de laboratorio montada como en [la sección 1.1](#s-run-grpo-on-one-gpu). Nuestro lanzador construye solo un run FSDP. Para Megatron, empieza desde un lanzador de Miles para tu modelo, en la carpeta `scripts` del código fuente de Miles. No hemos ejecutado los entrenadores Megatron ni torchtitan en nuestro GB10. Solo ejecutamos la conversión a `torch_dist` para Qwen3-0.6B, y escribió la carpeta del checkpoint.
 
-## Start a run on more than one node
+## Inicia un run en más de un nodo
 
-Every node must be in one Ray cluster before Miles submits the job. The launchers of Miles do it in one of two ways:
+Todo nodo debe estar en un solo cluster de Ray antes de que Miles envíe el job. Los lanzadores de Miles lo hacen de una de dos formas:
 
-- One command for each node role. A `worker` command joins the cluster of the head node and waits. A `train` command starts the head node, waits for all GPUs, and submits the job.
-- One command on the head node, which connects to the other hosts over ssh and adds them to the cluster.
+- Un comando para cada rol de nodo. Un comando `worker` se une al cluster del nodo head y espera. Un comando `train` inicia el nodo head, espera todas las GPU y envía el job.
+- Un comando en el nodo head, que se conecta a los otros hosts por ssh y los agrega al cluster.
 
-To use a Ray cluster that you started yourself, set `MILES_SCRIPT_EXTERNAL_RAY=1`. The launcher then skips its own `ray start` and only submits the job. Set `MASTER_ADDR` to the address of the head node on every node, so that Ray and the trainer use the right network interface. Then set the trainer size with `--actor-num-nodes` and `--actor-num-gpus-per-node`.
+Para usar un cluster de Ray que iniciaste tú mismo, define `MILES_SCRIPT_EXTERNAL_RAY=1`. El lanzador entonces omite su propio `ray start` y solo envía el job. Define `MASTER_ADDR` con la dirección del nodo head en cada nodo, para que Ray y el entrenador usen la interfaz de red correcta. Luego define el tamaño del entrenador con `--actor-num-nodes` y `--actor-num-gpus-per-node`.
 
-[Section 6.3](#s-survive-failures) lists a known problem of some launchers with a Ray cluster of your own. We have not run Miles on more than one node.
+[La sección 6.3](#s-survive-failures) lista un problema conocido de algunos lanzadores con un cluster de Ray propio. No hemos ejecutado Miles en más de un nodo.
 
-## What to measure after the split
+## Qué medir después de la separación
 
-- `perf/update_weights_time` against `perf/step_time`. On many machines the transfer is no longer a copy inside one GPU.
-- The idle time on each side, from `perf/train_wait_time` and the rollout timers.
-- The gap between the trainer and the engine, as in [section 5.2](#s-check-the-first-step), after the first update with the new method.
+- `perf/update_weights_time` contra `perf/step_time`. En muchas máquinas la transferencia ya no es una copia dentro de una GPU.
+- El tiempo ocioso en cada lado, desde `perf/train_wait_time` y los timers de rollout.
+- La brecha del entrenador contra el motor, como en [la sección 5.2](#s-check-the-first-step), tras la primera actualización con el nuevo método.
 
 ```takeaways
-- Start colocated, and split only when rollout takes most of the step.
-- Keep broadcast until the weight transfer is a large share of the step.
-- Measure the update time and the idle time on both sides after a split.
-- Pick the trainer before you size the run, because only Megatron has model parallel and LoRA.
+- Empieza colocated, y separa solo cuando el rollout tome la mayor parte del paso.
+- Mantén broadcast hasta que la transferencia de pesos sea una porción grande del paso.
+- Mide el tiempo de actualización y el tiempo ocioso en ambos lados después de una separación.
+- Elige el entrenador antes de dimensionar el run, porque solo Megatron tiene paralelismo de modelo y LoRA.
 ```
 
 Sources: Miles main 08752a12 files docs/user-guide/training-backend.md, docs/user-guide/launch-script.md, miles/utils/external_utils/command_utils/ray_backend/backend.py, miles/utils/lora/arguments.py, tools/convert_hf_to_torch_dist.py, scripts/models/qwen3-4B.py, miles/ray/placement_group.py, miles/utils/arguments.py, miles/backends/training_utils/weight_update/protocol.py, miles/backends/training_utils/weight_update/protocols/broadcast.py, miles/backends/training_utils/weight_update/protocols/delta.py, miles/backends/training_utils/metrics/perf.py, docs/advanced/disaggregated-rollout.md, docs/advanced/p2p-weight-transfer.md; capture/gpu/out-gb10/live-check-summary.txt (live check, 2026-10-23).

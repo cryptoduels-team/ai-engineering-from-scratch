@@ -1,23 +1,23 @@
-# Agent Chat UI in front of langgraph dev
+# Agent Chat UI delante de langgraph dev
 
-> Agent Chat UI answers batched approvals only, and a typed message closes a pending approval, so the model said the tool ran in 2 of 2 trials.
+> Agent Chat UI responde solo aprobaciones batched, y un mensaje escrito cierra una aprobación pendiente, así que el modelo dijo que la herramienta corrió en 2 de 2 trials.
 
-You serve your agent with `langgraph dev`, and you want a chat window in front of it today. Agent Chat UI is the client that the LangGraph docs point to. You enter the server address and the graph id, and you chat. Then a reviewer types "did you send it?" instead of clicking Approve. The model answers yes, and no email left.
+Sirves tu agente con `langgraph dev`, y quieres una ventana de chat delante de él hoy. Agent Chat UI es el cliente al que apuntan las docs de LangGraph. Ingresas la dirección del servidor y el id del grafo, y chateas. Luego un revisor escribe "¿lo enviaste?" en lugar de clickear Approve. El modelo responde que sí, y ningún correo salió.
 
-When you finish this section, you can connect Agent Chat UI to a local server. You can say which requests it sends and which stream modes it asks for. You can say which approval payloads it can answer, and what happens to a pending approval when the user types instead.
+Al terminar esta sección puedes conectar Agent Chat UI a un servidor local. Puedes decir qué peticiones envía y qué stream modes pide. Puedes decir qué payloads de aprobación puede responder, y qué le pasa a una aprobación pendiente cuando el usuario escribe.
 
-## What the UI needs from your graph
+## Qué le necesita la UI a tu grafo
 
-**Agent Chat UI:** an open source Next.js app that chats with a graph on Agent Server through the LangGraph JavaScript SDK. The docs describe a hosted copy and a local clone {{docs oss/python/langgraph/ui}}.
+**Agent Chat UI:** una app Next.js open source que chatea con un grafo en Agent Server a través del SDK de JavaScript de LangGraph. Las docs describen una copia hospedada y un clone local {{docs oss/python/langgraph/ui}}.
 
-The repository has no release and no tag. We ran commit `0d21f7f` of `main`, with Next.js 16.4.3 and `@langchain/langgraph-sdk` 1.12.8. The server was `langgraph-cli` 0.4.43 with `langgraph-api` 0.18.0.
+El repositorio no tiene release ni tag. Corrimos el commit `0d21f7f` de `main`, con Next.js 16.4.3 y `@langchain/langgraph-sdk` 1.12.8. El servidor fue `langgraph-cli` 0.4.43 con `langgraph-api` 0.18.0.
 
-The setup form asks for three values. The **deployment URL** is the address of the server. The **assistant or graph id** is a key under `graphs` in `langgraph.json`. The **LangSmith API key** is optional, and a local server does not need it. The UI keeps that key in the local storage of the browser {{code src/lib/api-key.tsx:15-32}}.
+El formulario de setup pide tres valores. La **deployment URL** es la dirección del servidor. El **assistant o graph id** es una key bajo `graphs` en `langgraph.json`. La **LangSmith API key** es opcional, y un servidor local no la necesita. La UI guarda esa key en el local storage del navegador {{code src/lib/api-key.tsx:15-32}}.
 
-The graph must keep its conversation under a `messages` key, as every `create_agent` graph does. Our graph was a `create_agent` on Qwen3 4B with two tools. `get_weather` ran freely, and `HumanInTheLoopMiddleware` held `send_email` for approval.
+El grafo debe mantener su conversación bajo una clave `messages`, como todo grafo de `create_agent`. Nuestro grafo fue un `create_agent` sobre Qwen3 4B con dos herramientas. `get_weather` corrió libre, y `HumanInTheLoopMiddleware` sostuvo `send_email` para aprobación.
 
 ```listing
-title: the two graphs that langgraph dev served
+title: los dos grafos que sirvió langgraph dev
 source: capture/lab/chat-ui-mac/code/graphs.py
 lang: python
 ---
@@ -30,17 +30,17 @@ agent_percall = create_agent(model(), tools=[get_weather, send_email], system_pr
                              middleware=[HumanInTheLoopMiddleware(GATE, interrupt_mode="per_call")])
 ```
 
-## The requests of one approval
+## Las peticiones de una aprobación
 
-**We measured** this on the Mac with a recording proxy between the browser and the server. The browser was headless Chromium, and the session had 15 runs. [Figure](#fig-8-2) draws the requests of one approval from that record.
+**Medimos** esto en el Mac con un proxy de grabación entre el navegador y el servidor. El navegador fue Chromium headless, y la session tuvo 15 runs. [La figura](#fig-8-2) dibuja las peticiones de una aprobación desde ese registro.
 
-On load, the UI called `GET /info` and `POST /threads/search` with the graph id as metadata and a limit of 100. That search fills the thread history list. The first message of a thread created the thread with `POST /threads`, and then started the run.
+Al cargar, la UI llamó `GET /info` y `POST /threads/search` con el id del grafo como metadata y un límite de 100. Esa búsqueda llena la lista de historial de threads. El primer mensaje de un thread creó el thread con `POST /threads`, y luego arrancó el run.
 
 ```listing
-title: the body of POST runs/stream for a new message
+title: el body de POST runs/stream para un mensaje nuevo
 source: capture/lab/chat-ui-mac/summary/extracts.json
 lang: json
-note: Cut to the options after the input.
+note: Cortado a las options después del input.
 ---
    "stream_mode": [
     "values",
@@ -57,29 +57,29 @@ note: Cut to the options after the input.
    "on_disconnect": "continue"
 ```
 
-The UI code asks for `values` only. The SDK adds `messages-tuple` for the tokens and `custom` for UI events {{code @langchain/langgraph-sdk/dist/react/stream.lgp.js:545-557}} {{code @langchain/langgraph-sdk/dist/react/stream.lgp.js:148}}. The graph id goes in `assistant_id`, and the server resolves it. After every run, the UI called `POST /history` with a limit of 10.
+El código de la UI pide `values` solo. El SDK agrega `messages-tuple` para los tokens y `custom` para eventos de UI {{code @langchain/langgraph-sdk/dist/react/stream.lgp.js:545-557}} {{code @langchain/langgraph-sdk/dist/react/stream.lgp.js:148}}. El id del grafo va en `assistant_id`, y el servidor lo resuelve. Después de cada run, la UI llamó `POST /history` con un límite de 10.
 
-The approval reached the UI inside a `values` event, under the key `__interrupt__`. The stream had no `updates` event. [Section 5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) explains each stream mode.
+La aprobación llegó a la UI dentro de un evento `values`, bajo la clave `__interrupt__`. El stream no tuvo evento `updates`. [La sección 5.1](#s-streaming-v1-v2-stream-events-v3-and-the-tools-mode) explica cada stream mode.
 
 ```figure
 id: fig-8-2
 kind: sequence
-title: the requests of Agent Chat UI for one approval
-claim: A message is one POST runs/stream with three stream modes, the approval returns in a values event, and Approve is a second POST with command.resume.
-caption: Read from the top. Solid arrows are requests, dotted arrows are SSE events, and the amber arrow carries the interrupt. Times are from the recording proxy on the Mac. From capture/lab/chat-ui-mac/summary/chatui-mac.json.
+title: las peticiones de Agent Chat UI por una aprobación
+claim: Un mensaje es un POST runs/stream con tres stream modes, la aprobación vuelve en un evento values, y Approve es un segundo POST con command.resume.
+caption: Lee de arriba hacia abajo. Las flechas solidas son peticiones, las punteadas son eventos SSE, y la flecha ámbar lleva el interrupt. Los tiempos son del proxy de grabación en el Mac. De capture/lab/chat-ui-mac/summary/chatui-mac.json.
 ```
 
-## Approve, edit, and reject
+## Approve, edit y reject
 
-The batched payload has `action_requests` and `review_configs`. The UI checks for both lists and draws a form with one text box per argument {{code src/lib/agent-inbox-interrupt.ts}}. Approve, edit, and reject each worked once, with n=1 for each.
+El payload batched tiene `action_requests` y `review_configs`. La UI comprueba ambas listas y dibuja un formulario con una caja de texto por argumento {{code src/lib/agent-inbox-interrupt.ts}}. Approve, edit y reject funcionaron cada uno una vez, con n=1 para cada uno.
 
-A decision goes back as a plain resume value with a `decisions` list. The request also names the checkpoint to resume from.
+Una decisión vuelve como un valor de reanudación plano con una lista `decisions`. La petición también nombra el checkpoint desde el que reanudar.
 
 ```listing
-title: the body of POST runs/stream for an edit
+title: el body de POST runs/stream para una edición
 source: capture/lab/chat-ui-mac/summary/extracts.json
 lang: json
-note: Cut to the command and the stream options.
+note: Cortado al command y a las options de stream.
 ---
    "command": {
     "resume": {
@@ -106,21 +106,21 @@ note: Cut to the command and the stream options.
    "stream_resumable": false,
 ```
 
-The resume request sets `on_disconnect` to `cancel`, while a new message sets `continue`. The SDK picks `cancel` when the call does not ask for a resumable stream {{code @langchain/langgraph-sdk/dist/react/stream.lgp.js:357}}. So a reviewer who closes the tab during the resume cancels that run.
+La petición de reanudación fija `on_disconnect` en `cancel`, mientras que un mensaje nuevo fija `continue`. El SDK elige `cancel` cuando la llamada no pide un stream resumable {{code @langchain/langgraph-sdk/dist/react/stream.lgp.js:357}}. Así que un revisor que cierra la pestaña durante la reanudación cancela ese run.
 
-The tool log of the graph shows what ran. The approved call ran with the model's arguments. The edited call ran with the reviewer's body. The rejected call did not run, and the model answered "I won't send an invoice."
+El log de herramientas del grafo muestra qué corrió. La llamada aprobada corrió con los argumentos del modelo. La llamada editada corrió con el body del revisor. La llamada rechazada no corrió, y el modelo respondió "I won't send an invoice.".
 
-The edit has a display gap. The tool call card still showed the body that the model wrote, not the edited one. The middleware keeps the model's call in the AI message and swaps the arguments only when the tool runs. Only the tool result names the arguments that ran, in a note from the middleware. [Section 6.5](#s-human-in-the-loop-batched-and-per-call) shows that note.
+La edición tiene un gap de display. La tarjeta de la llamada a herramienta aún mostraba el body que escribió el modelo, no el editado. El middleware conserva la llamada del modelo en el mensaje AI e intercambia los argumentos solo cuando la herramienta corre. Solo el resultado de herramienta nombra los argumentos que corrieron, en una nota del middleware. [La sección 6.5](#s-human-in-the-loop-batched-and-per-call) muestra esa nota.
 
-## A per-call approval has no buttons
+## Una aprobación per-call no tiene botones
 
-In per-call mode the interrupt value is a `tool_approval` object with a `response_schema`. It has no `action_requests`, so the UI check fails. The UI drew a read-only card named "Human Interrupt", with the fields and no decision control (n=1).
+En modo per-call el valor del interrupt es un objeto `tool_approval` con un `response_schema`. No tiene `action_requests`, así que la comprobación de la UI falla. La UI dibujó una tarjeta de solo lectura nombrada "Human Interrupt", con los campos y sin control de decisión (n=1).
 
 ```listing
-title: the per-call interrupt that the UI could not answer
+title: el interrupt per-call que la UI no pudo responder
 source: capture/lab/chat-ui-mac/summary/extracts.json
 lang: json
-note: Cut before the response schema.
+note: Cortado antes del response schema.
 ---
   "per_call, request 50": [
    {
@@ -135,19 +135,19 @@ note: Cut before the response schema.
      },
 ```
 
-The resume of the UI could not answer it anyway. Per-call mode wants one decision keyed by interrupt id, and the UI sends a `decisions` list. The service of the [production part](#s-approvals-and-the-idempotency-key) uses per-call mode and its own routes, so this UI cannot drive it as is.
+La reanudación de la UI de todos modos no pudo responderlo. El modo per-call quiere una decisión claveada por interrupt id, y la UI envía una lista `decisions`. El servicio de [la parte de producción](#s-approvals-and-the-idempotency-key) usa modo per-call y sus propias routes, así que esta UI no puede manejarlo tal cual.
 
-## Typing over a pending approval
+## Escribir sobre una aprobación pendiente
 
-The UI lets the user type while an approval waits. Before it sends the message, it looks for an AI message whose tool calls have no tool result. For each one, it adds a tool message with the content "Successfully handled tool call." and an id that starts with `do-not-render-` {{code src/lib/ensure-tool-responses.ts:6-34}}. The chat view hides every message with that prefix.
+La UI deja que el usuario escriba mientras una aprobación espera. Antes de enviar el mensaje, busca un mensaje AI cuyas llamadas a herramienta no tienen resultado de herramienta. Por cada una, agrega un mensaje de herramienta con el contenido "Successfully handled tool call." y un id que empieza con `do-not-render-` {{code src/lib/ensure-tool-responses.ts:6-34}}. La vista de chat esconde cada mensaje con ese prefijo.
 
-**We measured** this once in each mode. We asked for an email, let the approval wait, and typed "Did you send the email to Max?"
+**Medimos** esto una vez en cada modo. Pedimos un correo, dejamos que la aprobación esperara, y escribimos "¿Le enviaste el correo a Max?".
 
 ```listing
-title: the thread after the typed message, batched mode
+title: el thread después del mensaje escrito, modo batched
 source: capture/lab/chat-ui-mac/summary/extracts.json
 lang: json
-note: Cut to the last three messages.
+note: Cortado a los tres últimos mensajes.
 ---
    {
     "type": "tool",
@@ -174,35 +174,35 @@ note: Cut to the last three messages.
    }
 ```
 
-`send_email` never ran in either trial. The thread was `idle` with no interrupt, so the approval was gone. In both modes the model said that it sent the email. The user saw that answer and no trace of the placeholder result.
+`send_email` nunca corrió en ninguno de los dos trials. El thread estaba `idle` sin interrupt, así que la aprobación se había ido. En ambos modos el modelo dijo que había enviado el correo. El usuario vio esa respuesta y ningún rastro del resultado placeholder.
 
-So the UI decides the approval for the user. Keep the side effect safe in the tool, as the [production part](#s-approvals-and-the-idempotency-key) does with a key. In your own fork, disable the input while `thread.interrupt` is set.
+Así que la UI decide la aprobación por el usuario. Mantén el efecto secundario seguro en la herramienta, como hace [la parte de producción](#s-approvals-and-the-idempotency-key) con una key. En tu propio fork, deshabilita la entrada mientras `thread.interrupt` esté fijado.
 
-## Streaming, tool calls, and time on screen
+## Streaming, llamadas a herramienta y tiempo en pantalla
 
-Text streamed token by token. Each token was one `messages` event, and the UI grew the reply in place. `ChatOllama` sends a tool call whole, on one chunk with the final metadata. So the tool call card appeared at once, complete, with no partial arguments.
+El texto hizo stream token por token. Cada token fue un evento `messages`, y la UI hizo crecer la respuesta en su lugar. `ChatOllama` envía una llamada a herramienta entera, en un chunk con la metadata final. Así que la tarjeta de la llamada a herramienta apareció al instante, completa, sin argumentos parciales.
 
-**We measured** the delay from the proxy to the screen with a DOM observer in the page. The browser and the proxy share the clock of the Mac. The first visible change came 0.037 to 0.158 s after its SSE event reached the proxy, median 0.094 s, n=9.
+**Medimos** el retraso del proxy a la pantalla con un observer del DOM en la página. El navegador y el proxy comparten el reloj del Mac. El primer cambio visible came 0.037 a 0.158 s después de que su evento SSE llegó al proxy, mediana 0.094 s, n=9.
 
-For a plain question in a new thread, the first token reached the proxy 0.87 to 1.23 s after the POST, n=3. It was on screen 0.04 to 0.07 s later. The approval form came 0.145 and 0.204 s after the tool call card, n=2.
+Para una pregunta plana en un thread nuevo, el primer token llegó al proxy 0.87 a 1.23 s después del POST, n=3. Estuvo en pantalla 0.04 a 0.07 s después. El formulario de aprobación vino 0.145 y 0.204 s después de la tarjeta de la llamada a herramienta, n=2.
 
-The first run waited in a queue behind another client of the same Ollama before its tool call. Do not read its time as UI time.
+El primer run esperó en una cola detrás de otro cliente del mismo Ollama antes de su llamada a herramienta. No leas su tiempo como tiempo de UI.
 
-## Threads, history, and what leaves the machine
+## Threads, historial y lo que sale de la máquina
 
-The history panel listed each thread by its first human message. A click on a thread sent one `POST /history` with a limit of 10. That call returned 85,940 bytes for a thread of four turns, and the full thread came back. A reload of a thread with a pending approval drew the approval form again from the same call (n=1).
+El panel de historial listó cada thread por su primer mensaje humano. Un clic en un thread envió un `POST /history` con un límite de 10. Esa llamada devolvió 85,940 bytes para un thread de cuatro turnos, y el thread completo volvió. Una recarga de un thread con una aprobación pendiente dibujó el formulario de aprobación de nuevo desde la misma llamada (n=1).
 
-Tracing was off, and no LangSmith key was set. Our hooks on `httpx` and `requests` logged 16 requests from the server, all `POST /api/chat` to the local Ollama. The browser made 97 requests, all to the UI and to the proxy. We set `NEXT_TELEMETRY_DISABLED=1`, so we did not test the default telemetry of Next.js. [Section 8.1](#s-agent-server-langgraph-dev-up-and-deploy) shows what the server sends when tracing is on.
+El tracing estaba apagado, y ninguna key de LangSmith estaba fijada. Nuestros hooks en `httpx` y `requests` registraron 16 peticiones desde el servidor, todas `POST /api/chat` al Ollama local. El navegador hizo 97 peticiones, todas a la UI y al proxy. Fijamos `NEXT_TELEMETRY_DISABLED=1`, así que no probamos la telemetría por defecto de Next.js. [La sección 8.1](#s-agent-server-langgraph-dev-up-and-deploy) muestra qué envía el servidor cuando el tracing está encendido.
 
-The repository also has a passthrough route that adds your LangSmith key to each request. Its README warns that the route checks no caller. Deployed as is, it lets anyone read your threads and start runs on your account.
+El repositorio también tiene una ruta passthrough que agrega tu key de LangSmith a cada petición. Su README advierte que la ruta no comprueba a quien llama. Deployada tal cual, deja que cualquiera lea tus threads y arranque runs en tu cuenta.
 
 ```takeaways
-- Require approval with batched HumanInTheLoopMiddleware when Agent Chat UI must answer it.
-- Expect a per-call approval to show as a read-only card with no decision control.
-- Make the tool safe on its own, because a typed message closes the approval as a success.
-- Read the tool result after an edit, because the tool call card keeps the model's arguments.
-- Expect a resume to cancel when the tab closes, because the UI sends on_disconnect cancel.
-- Put your own auth in front of the passthrough route before you deploy it.
+- Exige aprobación con HumanInTheLoopMiddleware batched cuando Agent Chat UI deba responderla.
+- Espera que una aprobación per-call se muestre como una tarjeta de solo lectura sin control de decisión.
+- Haz que la herramienta sea segura por sí misma, porque un mensaje escrito cierra la aprobación como un éxito.
+- Lee el resultado de herramienta después de una edición, porque la tarjeta de la llamada a herramienta conserva los argumentos del modelo.
+- Espera que una reanudación se cancele cuando se cierre la pestaña, porque la UI envía on_disconnect cancel.
+- Pon tu propia auth delante de la ruta passthrough antes de deployarla.
 ```
 
 Sources: capture/lab/chat-ui-mac/summary/chatui-mac.json, capture/lab/chat-ui-mac/summary/extracts.json, capture/lab/chat-ui-mac/summary/timing-summary.json, capture/lab/chat-ui-mac/runs/requests.jsonl, capture/lab/chat-ui-mac/runs/sse/, capture/lab/chat-ui-mac/runs/graph-events.jsonl, capture/lab/chat-ui-mac/runs/server-netlog.jsonl, capture/lab/chat-ui-mac/runs/browser-network.txt, capture/lab/chat-ui-mac/runs/state-batched-after-new-message.json, capture/lab/chat-ui-mac/runs/state-percall-after-new-message.json, capture/lab/chat-ui-mac/code/graphs.py, capture/lab/chat-ui-mac/code/recproxy.py, capture/lab/chat-ui-mac/code/ui_observer.js, capture/lab/chat-ui-mac/VERSIONS.txt; src/lib/api-key.tsx, src/lib/agent-inbox-interrupt.ts, src/lib/ensure-tool-responses.ts, and README.md at agent-chat-ui commit 0d21f7ff4c45287797e876dc6d8b150b6f277b1e; dist/react/stream.lgp.js at @langchain/langgraph-sdk 1.12.8; oss/python/langgraph/ui in the LangChain docs, read on 2026-11-15.

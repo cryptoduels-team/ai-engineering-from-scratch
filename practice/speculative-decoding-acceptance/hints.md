@@ -1,15 +1,15 @@
 ## Hint 1
 
-Write `acceptance_rate` and `residual_distribution` first. Each one is a single numpy expression and a sum.
+Escribe primero `acceptance_rate` y `residual_distribution`. Cada una es una sola expresión de numpy y una suma.
 
 ## Hint 2
 
-In the step, read the two probabilities of the draft token: `target_probs[i][token]` and `draft_probs[i][token]`. The ratio $p / q$ can be larger than 1. Then the token is always accepted.
+En el paso, lee las dos probabilidades del token del borrador: `target_probs[i][token]` y `draft_probs[i][token]`. La razón $p / q$ puede ser mayor que 1. Entonces el token se acepta siempre.
 
 ## Hint 3
 
-After a rejection, sample from the residual, not from $p$. The draft already proposed the tokens where $q > p$ too often. The residual adds probability only where $p > q$.
+Después de un rechazo, muestrea de la residual, no de $p$. El borrador ya propuso los tokens donde $q > p$ demasiado a menudo. La residual solo añade probabilidad donde $p > q$.
 
 ## Hint 4
 
-When the loop ends with no rejection, the target model has one more row of probabilities, at index `gamma`. Sample the bonus token from that row. The number of tokens per step is then from 1 to `gamma + 1`.
+Cuando el bucle termina sin un rechazo, el modelo objetivo tiene una fila más de probabilidades, en el índice `gamma`. Muestrea el token de bono de esa fila. El número de tokens por paso va entonces de 1 a `gamma + 1`.

@@ -1,8 +1,8 @@
-title: a message sent to the canceled task, and the code it got
+title: un mensaje enviado a la tarea cancelada, y el código que recibió
 source: manuals/a2a-101/capture/out/10-cancel.http
 lines: 176-211
 lang: text
-note: The message carries the task id and the context id of the canceled task.
+note: El mensaje lleva el task id y el context id de la tarea cancelada.
 ---
 ### 4 · SendMessage: to the canceled task
 POST /a2a/jsonrpc HTTP/1.1

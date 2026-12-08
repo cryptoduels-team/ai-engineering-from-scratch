@@ -1,15 +1,15 @@
 ## Hint 1
 
-Keep the weights in numpy arrays: `W1` of shape `(2, 4)`, `b1` of shape `(4,)`, `W2` of shape `(4, 1)` and `b2` of shape `(1,)`. Draw `W1` and `W2` from `rng`. Do not start all weights at zero. Equal weights give equal hidden units, and equal units cannot split the plane in two ways.
+Conserva los pesos en arreglos de numpy: `W1` de forma `(2, 4)`, `b1` de forma `(4,)`, `W2` de forma `(4, 1)` y `b2` de forma `(1,)`. Saca `W1` y `W2` de `rng`. No empieces todos los pesos en cero. Pesos iguales dan unidades ocultas iguales, y unidades iguales no pueden dividir el plano en dos formas.
 
 ## Hint 2
 
-The forward pass for the whole batch is two matrix products. `h = sigmoid(X @ W1 + b1)` and `p = sigmoid(h @ W2 + b2)`. Reshape `y` to `(N, 1)` so that `p - t` has the shape of `p`.
+El paso hacia adelante para todo el batch son dos productos matriciales. `h = sigmoid(X @ W1 + b1)` y `p = sigmoid(h @ W2 + b2)`. Reformatea `y` a `(N, 1)` para que `p - t` tenga la forma de `p`.
 
 ## Hint 3
 
-For the mean squared error, the gradient at the output before the sigmoid is `2 * (p - t) / N * p * (1 - p)`. Send it back with `@ W2.T` and multiply by `h * (1 - h)`, the derivative of the hidden sigmoid.
+Para el error cuadrático medio, el gradiente en la salida antes del sigmoid es `2 * (p - t) / N * p * (1 - p)`. Envíalo de vuelta con `@ W2.T` y multiplica por `h * (1 - h)`, la derivada del sigmoid oculto.
 
 ## Hint 4
 
-The weight gradient of a layer is its input transposed times the gradient after the layer, for example `h.T @ dz2`. The bias gradient is the sum over the rows. Subtract the learning rate times each gradient. A learning rate near 2 reaches the target well inside 2000 steps.
+El gradiente de los pesos de una capa es su entrada transpuesta por el gradiente después de la capa, por ejemplo `h.T @ dz2`. El gradiente del sesgo es la suma sobre las filas. Resta la tasa de aprendizaje por cada gradiente. Una tasa de aprendizaje cercana a 2 alcanza el objetivo bien dentro de 2000 pasos.

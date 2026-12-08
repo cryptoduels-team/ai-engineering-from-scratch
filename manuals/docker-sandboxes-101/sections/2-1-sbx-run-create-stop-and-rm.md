@@ -1,22 +1,22 @@
-# sbx run, sbx create, sbx stop, and sbx rm
+# sbx run, sbx create, sbx stop, y sbx rm
 
-> `sbx run` creates a sandbox when none exists and attaches to it, `sbx create` only creates, and `stop`, `rm`, and `prune` end a sandbox in three different ways.
+> `sbx run` crea una sandbox cuando ninguna existe y se conecta a ella, `sbx create` solo crea, y `stop`, `rm` y `prune` terminan una sandbox de tres formas distintas.
 
-You have a repository with two commits and a README, and you want a shell agent to work on it and on nothing else. The capture does that with `sbx create shell $CAPTURE/fixtures/repo --name m101-demo`, where `$CAPTURE` stands for the capture directory, and the rest of this part reuses that sandbox. When you finish this section, you can name the verb that creates, attaches, stops, removes, or prunes a sandbox, and what each one keeps.
+Tienes un repositorio con dos commits y un README, y quieres que un agente de shell trabaje en él y en nada más. La captura lo hace con `sbx create shell $CAPTURE/fixtures/repo --name m101-demo`, donde `$CAPTURE` representa el directorio de captura, y el resto de esta parte reutiliza esa sandbox. Al terminar esta sección puedes nombrar el verbo que crea, conecta, detiene, elimina o poda una sandbox, y qué conserva cada uno.
 
-## The agent and the workspace
+## El agente y el workspace
 
-**Agent:** the first positional argument of `sbx run` and `sbx create`: either a built-in agent name or a reference to a sandbox kit {{help-sbx sbx run}}. The built-in names are claude, codex, copilot, cursor, devin, docker-agent, droid, gemini, kiro, opencode, and shell. A kit reference is a directory, a ZIP file, a git repository, or an OCI reference. A relative path must be explicit, such as `./my-kit` or `../my-kit.zip` {{help-sbx sbx run}}. So `sbx run my-kit` looks for an agent called `my-kit`, and `sbx run ./my-kit` reads a kit, as [the kit descriptor](#s-syntax-docker-sandbox-kit-3-and-kit-yaml) explains.
+**Agente:** el primer argumento posicional de `sbx run` y `sbx create`: o un nombre de agente integrado o una referencia a un sandbox kit {{help-sbx sbx run}}. Los nombres integrados son claude, codex, copilot, cursor, devin, docker-agent, droid, gemini, kiro, opencode y shell. Una referencia a un kit es un directorio, un archivo ZIP, un repositorio git o una referencia OCI. Una ruta relativa debe ser explícita, como `./my-kit` o `../my-kit.zip` {{help-sbx sbx run}}. Así que `sbx run my-kit` busca un agente llamado `my-kit`, y `sbx run ./my-kit` lee un kit, como explica [el descriptor del kit](#s-syntax-docker-sandbox-kit-3-and-kit-yaml).
 
-**Workspace:** the directory after the agent, mounted inside the microVM at the same absolute path. Inside `m101-demo`, `pwd` prints `$CAPTURE/fixtures/repo`, and `mount` lists that path as a `virtiofs` mount. `sbx run` mounts the current directory when you give no path. `sbx create` without a path makes a sandbox with no mount.
+**Workspace:** el directorio después del agente, montado dentro de la microVM en la misma ruta absoluta. Dentro de `m101-demo`, `pwd` imprime `$CAPTURE/fixtures/repo`, y `mount` lista esa ruta como un mount `virtiofs`. `sbx run` monta el directorio actual cuando no das una ruta. `sbx create` sin una ruta crea una sandbox sin ningún mount.
 
-There the agent works in the filesystem of the container instead of on your files {{help-sbx sbx create}}. Extra paths follow the first one, and `:ro` mounts one of them read-only. A read-only argument can name a single file. That keeps one path out of reach in a workspace that the sandbox can otherwise write {{help-sbx sbx run}}.
+Ahí el agente trabaja dentro del filesystem del contenedor, no sobre tus archivos {{help-sbx sbx create}}. Las rutas extra siguen a la primera, y `:ro` monta una de ellas en solo lectura. Un argumento de solo lectura puede nombrar un solo archivo: así se deja un camino fuera de alcance en un workspace que la sandbox de otro modo podría escribir {{help-sbx sbx run}}.
 
 ```listing
-title: the create command and its summary
+title: el comando create y su resumen
 source: capture/out/04-create.txt
 lang: text
-note: Nothing is cut. The image layers are masked as <layers>.
+note: No se corta nada. Las capas de la imagen se enmascaran como <layers>.
 ---
 $ sbx create shell $CAPTURE/fixtures/repo --name m101-demo
 
@@ -38,10 +38,10 @@ To connect to this sandbox, run:
 ```
 
 ```listing
-title: the workspace seen from inside
+title: el workspace visto desde dentro
 source: capture/out/04-workspace.txt
 lang: text
-note: The directory listing and the README text are cut.
+note: El listamiento del directorio y el texto del README se cortan.
 ---
 $ sbx exec m101-demo sh -c 'pwd; echo; ls -la; echo; cat README.md; echo; git log --oneline'
 $CAPTURE/fixtures/repo
@@ -51,19 +51,19 @@ c7dfd56 second
 [exit 0]
 ```
 
-## Names and re-attach
+## Nombres y reconexión
 
-**Name:** the key of a sandbox in every later command, by default `<agent>-<workdir>`, the agent name and the workspace directory name. A name has at least two characters and starts with a letter or a number. It contains only letters, numbers, hyphens, and periods, and `--cloud` rejects periods. The name `default` is reserved {{help-sbx sbx create}}. Since v0.43.0 the daemon also rejects a name that is longer than 63 characters or that ends in a hyphen or a period {{rel-sbx v0.43.0}}. The 2025 plugin allowed `_` and `+` in a name, and [conflict C25](#s-ref-sources-and-the-conflicts-register) records the change.
+**Nombre:** la clave de una sandbox en cada comando posterior, por defecto `<agent>-<workdir>`, el nombre del agente y el nombre del directorio del workspace. Un nombre tiene al menos dos caracteres y empieza con una letra o un número. Contiene solo letras, números, guiones y puntos, y `--cloud` rechaza los puntos. El nombre `default` está reservado {{help-sbx sbx create}}. Desde v0.43.0 el daemon también rechaza un nombre más largo de 63 caracteres o que termine en un guion o un punto {{rel-sbx v0.43.0}}. El plugin de 2025 permitía `_` y `+` en un nombre, y [el conflicto C25](#s-ref-sources-and-the-conflicts-register) registra el cambio.
 
-Two sandboxes can share one workspace. The capture creates `m101-demo-2` on the same `fixtures/repo`, and `sbx ls --json` lists both as running. A blog post of 2026-03-11 said that Docker enforces one sandbox per workspace {{blog 2026-03-11}}. A talk of 2026-08-13 runs claude and codex on one workspace in two terminals {{talk 2026-08-13}}, and [S27](#s-ref-sources-and-the-conflicts-register) rules that the names decide.
+Dos sandboxes pueden compartir un workspace. La captura crea `m101-demo-2` sobre el mismo `fixtures/repo`, y `sbx ls --json` lista ambas como running. Un post de blog del 2026-03-11 decía que Docker impone una sandbox por workspace {{blog 2026-03-11}}. Una charla del 2026-08-13 ejecuta claude y codex sobre un workspace en dos terminales {{talk 2026-08-13}}, y [S27](#s-ref-sources-and-the-conflicts-register) resuelve que lo deciden los nombres.
 
-`--name` on `sbx run` re-attaches to an existing sandbox, and then you can leave out the agent. `sbx run` reads it from the spec of the existing sandbox {{help-sbx sbx run}}. Give the agent too, and `sbx run` checks it against the stored one. `sbx create` prints that re-attach command at the end of its output.
+`--name` en `sbx run` reconecta a una sandbox existente, y entonces puedes omitir el agente: `sbx run` lo lee del spec de la sandbox existente {{help-sbx sbx run}}. Si además das el agente, `sbx run` lo compara con el almacenado. `sbx create` imprime ese comando de reconexión al final de su salida.
 
 ```listing
-title: two sandboxes on one workspace
+title: dos sandboxes sobre un workspace
 source: capture/out/04-second-sandbox.json
 lang: json
-note: Cut to the name, status, and workspace of each record. The ports of m101-demo belong to the next section.
+note: Cortado al nombre, el estado y el workspace de cada registro. Los puertos de m101-demo pertenecen a la sección siguiente.
 ---
 {
   "sandboxes": [
@@ -91,48 +91,48 @@ note: Cut to the name, status, and workspace of each record. The ports of m101-d
 }
 ```
 
-## What is fixed at creation
+## Lo que se fija en la creación
 
-Some flags act on every attach, and most act once, when the sandbox is created. A re-attach with a different `-p` or `--skills` changes nothing, and the help says so flag by flag.
+Algunas flags actúan en cada conexión, y la mayoría actúa una sola vez, cuando se crea la sandbox. Una reconexión con un `-p` o `--skills` distinto no cambia nada, y la ayuda lo dice flag por flag.
 
-| Flag | When it applies | Help page |
+| Flag | Cuándo aplica | Página de ayuda |
 |---|---|---|
-| `-e KEY=VALUE`, `--env-file FILE` | the agent session on every attach, and stored in the sandbox when this run creates it | `sbx run` |
-| `--cpus N`, `-m SIZE` | at creation, memory defaults to half of host memory, between 512 MiB and 32 GiB | `sbx create` |
-| `-p PORT`, `--deny-network HOST` | at creation, and `-p` is ignored when re-attaching | `sbx run` |
-| `--skills MODE`, `--static-mcp NAMES`, `--profile NAME` | at creation only | `sbx run` |
-| `-t IMAGE`, `--pull POLICY` | at creation, and `--pull` is `always`, `missing`, or `never`, default `always` | `sbx run` |
-| `-d` | prints the sandbox id and exits without a session | `sbx run` |
-| `--rm` | removes the sandbox after the agent session exits, new in v0.47.0 | `sbx run` |
+| `-e KEY=VALUE`, `--env-file FILE` | la sesión del agente en cada conexión, y se guarda en la sandbox cuando este run la crea | `sbx run` |
+| `--cpus N`, `-m SIZE` | en la creación, la memoria usa por defecto la mitad de la memoria del host, entre 512 MiB y 32 GiB | `sbx create` |
+| `-p PORT`, `--deny-network HOST` | en la creación, y `-p` se ignora al reconectar | `sbx run` |
+| `--skills MODE`, `--static-mcp NAMES`, `--profile NAME` | solo en la creación | `sbx run` |
+| `-t IMAGE`, `--pull POLICY` | en la creación, y `--pull` es `always`, `missing` o `never`, default `always` | `sbx run` |
+| `-d` | imprime el id de la sandbox y sale sin sesión | `sbx run` |
+| `--rm` | elimina la sandbox después de que sale la sesión del agente, nuevo en v0.47.0 | `sbx run` |
 
-The recording Mac gave `m101-demo` `cpu 10` and `memory 32 GiB`, the upper bound of the memory clamp. `--rm` does not work together with `--detached` {{rel-sbx v0.47.0}}, because a detached run has no session to end.
+El Mac de la grabación le dio a `m101-demo` `cpu 10` y `memory 32 GiB`, el límite superior del clamp de memoria. `--rm` no funciona junto con `--detached` {{rel-sbx v0.47.0}}, porque un run detached no tiene sesión que terminar.
 
-## stop, rm, and prune
+## stop, rm y prune
 
-`sbx stop` keeps the sandbox and ends its microVM. The capture prints `state preserved` with the restart command. The docs list what persists across a stop and a restart {{docs-sbx usage}}. That is the installed packages, the Docker images, the configuration changes, the command history, and the workspace files that are not on a mount. The daemon also stops a sandbox on its own. After the capture closed its last session and waited, `sbx ls` showed `m101-demo` as `stopped`, and `daemon.log` gives the reason.
+`sbx stop` conserva la sandbox y termina su microVM. La captura imprime `state preserved` con el comando de reinicio. Las docs listan lo que persiste a través de un stop y un reinicio {{docs-sbx usage}}. Esos son los paquetes instalados, las imágenes de Docker, los cambios de configuración, el historial de comandos y los archivos del workspace que no están en un mount. El daemon también detiene una sandbox por su cuenta. Después de que la captura cerró su última sesión y esperó, `sbx ls` mostró `m101-demo` como `stopped`, y `daemon.log` da la razón.
 
 ```listing
-title: the daemon stops an idle sandbox
+title: el daemon detiene una sandbox ociosa
 source: capture/out/04-auto-stop.txt
 lang: text
-note: Cut to the log query and its two lines. The timestamps are masked as <ts>.
+note: Cortado a la consulta del log y sus dos líneas. Los timestamps se enmascaran como <ts>.
 ---
 $ grep auto-stop daemon.log | grep m101-demo | tail -2
 {"time":"<ts>","level":"INFO","msg":"auto-stop grace period expired, stopping runtime","version":"v0.47.0 0411f50ee4700fe7bd37e6e7e3aced563e850ca9","runtime":"m101-demo"}
 {"time":"<ts>","level":"INFO","msg":"auto-stopped runtime after last session disconnected","version":"v0.47.0 0411f50ee4700fe7bd37e6e7e3aced563e850ca9","runtime":"m101-demo"}
 ```
 
-`sbx run -d` against an existing sandbox keeps it running after the sessions disconnect, until you stop or remove it {{docs-sbx release-notes}}. A kit can declare `com.docker.sandbox/long-running@1` for the same effect, as [the capabilities](#s-com-docker-sandbox-capabilities) show.
+`sbx run -d` contra una sandbox existente la mantiene corriendo después de que las sesiones se desconectan, hasta que la detienes o la eliminas {{docs-sbx release-notes}}. Un kit puede declarar `com.docker.sandbox/long-running@1` para el mismo efecto, como muestran [las capacidades](#s-com-docker-sandbox-capabilities).
 
-`sbx rm` is the opposite of stop. For a local sandbox it stops the sandbox, removes its containers, and cleans up its Git worktrees. It also deletes the state and the secrets of that sandbox {{help-sbx sbx rm}}. `--force` skips the prompt and removes a sandbox with an open SSH connection, and `--all` removes every local sandbox.
+`sbx rm` es lo opuesto a stop. Para una sandbox local detiene la sandbox, elimina sus contenedores y limpia sus worktrees de Git. También borra el estado y los secretos de esa sandbox {{help-sbx sbx rm}}. `--force` salta el prompt y elimina una sandbox con una conexión SSH abierta, y `--all` elimina cada sandbox local.
 
-`sbx prune` removes stopped sandboxes only, because prune never removes a running sandbox {{help-sbx sbx prune}}. `--filter until=168h` keeps anything stopped within the last week, and a sandbox whose stop time the daemon cannot report is left alone. `--dry-run --json` shows both sets before you commit.
+`sbx prune` elimina solo sandboxes detenidas, porque prune nunca elimina una sandbox en marcha {{help-sbx sbx prune}}. `--filter until=168h` conserva todo lo detenido en la última semana, y una sandbox cuyo tiempo de stop el daemon no puede reportar se deja intacta. `--dry-run --json` muestra ambos conjuntos antes de comprometerte.
 
 ```listing
-title: a dry run after one stop
+title: un dry run después de un stop
 source: capture/out/04-prune-dry-run.json
 lang: json
-note: Nothing is cut. m101-demo was still running.
+note: No se corta nada. m101-demo seguía en marcha.
 ---
 {
   "would_remove": [
@@ -150,10 +150,10 @@ note: Nothing is cut. m101-demo was still running.
 ```
 
 ```listing
-title: the prune that ends the part
+title: el prune que termina la parte
 source: capture/out/04-prune.txt
 lang: text
-note: The stop of m101-demo before the prune is cut.
+note: El stop de m101-demo antes del prune se corta.
 ---
 $ sbx prune --force
 Deleting sandbox m101-demo...
@@ -169,20 +169,20 @@ $ sbx ls --json
 [exit 0]
 ```
 
-Both `rm` and `prune` delete the secrets scoped to the sandbox, which [sbx secret](#s-sbx-secret-set-import-and-set-custom) explains. [Figure](#fig-2-1) puts the verbs on the edges of one state machine.
+Tanto `rm` como `prune` eliminan los secretos del scope de la sandbox, que explica [sbx secret](#s-sbx-secret-set-import-and-set-custom). [La figura](#fig-2-1) pone los verbos en las aristas de una máquina de estados.
 
 ```figure
 id: fig-2-1
 kind: state
-title: the four states of a local sandbox
-claim: A sandbox is absent, running, stopped, or removed, and every sbx verb in this section moves it along exactly one edge.
-caption: Read left to right. Dashed amber arrows are state changes, the names are the capture's two sandboxes, and the dashed box has no microVM running. From capture/out/04-create.txt, 04-stop.txt, 04-auto-stop.txt, and 04-prune.txt.
+title: los cuatro estados de una sandbox local
+claim: Una sandbox está ausente, en marcha, detenida o eliminada, y cada verbo sbx de esta sección la mueve por exactamente una arista.
+caption: Lee de izquierda a derecha. Las flechas ámbar discontinuas son cambios de estado, los nombres son las dos sandboxes de la captura, y la caja discontinua no tiene ninguna microVM en marcha. De capture/out/04-create.txt, 04-stop.txt, 04-auto-stop.txt y 04-prune.txt.
 ```
 
 ```takeaways
-- Name every sandbox with `--name`, so two agents on one directory stay apart.
-- Set memory, ports, skills, and static MCP servers at creation, because a re-attach ignores them.
-- Use `sbx stop` to keep state and `sbx rm` to delete it, and run `sbx prune --dry-run` first.
+- Nombra cada sandbox con `--name`, para que dos agentes sobre un directorio se mantengan separados.
+- Fija memoria, puertos, skills y servidores MCP estáticos en la creación, porque una reconexión los ignora.
+- Usa `sbx stop` para conservar el estado y `sbx rm` para borrarlo, y corre `sbx prune --dry-run` primero.
 ```
 
 Sources: help-sbx sbx run, sbx create, sbx stop, sbx rm, sbx prune (research/sources/help-sbx.md); rel-sbx v0.43.0 and v0.47.0 (research/sources/sbx-releases.md); docs-sbx usage and release-notes (research/sources/docs-sandboxes.md); conflicts C25, S27 (research/conflicts-register.md); capture/out/04-create.txt, 04-workspace.txt, 04-guest.txt, 04-ls.json, 04-second-sandbox.txt, 04-second-sandbox.json, 04-stop.txt, 04-auto-stop.txt, 04-prune-dry-run.json, 04-prune.txt

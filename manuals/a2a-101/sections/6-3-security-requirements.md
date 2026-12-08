@@ -1,71 +1,71 @@
-# Security requirements
+# Requisitos de seguridad
 
-> Sections 13 and 14 list what a server and a client MUST and SHOULD check, and most of those checks fall on data that another agent sent.
+> Las secciones 13 y 14 listan qué debe y qué debería revisar un servidor y un cliente, y la mayoría de esas revisiones recaen sobre datos que envió otro agente.
 
-The planner reads `review.json` from `code-reviewer` and the `test-log.txt` chunks from `test-runner`, registers a webhook at `localhost:41250`, and sends a bearer token to `deployer`. Each step crosses a boundary between two parties, and no field in A2A marks what crosses it as safe. Sections 13 and 14 of the specification say what each side must check at those boundaries.
+El planner lee `review.json` de `code-reviewer` y los chunks de `test-log.txt` de `test-runner`, registra un webhook en `localhost:41250`, y envía un bearer token a `deployer`. Cada paso cruza una frontera entre dos partes, y ningún campo de A2A marca lo que la cruza como seguro. Las secciones 13 y 14 de la especificación dicen qué debe revisar cada lado en esas fronteras.
 
-When you finish this section, you can name the rule that applies at each boundary, and say whether the kit and the SDKs meet it. [Figure](#fig-trust-boundaries) maps six boundaries in the kit, with the check at each.
+Al terminar esta sección puedes nombrar la regla que aplica en cada frontera, y decir si el kit y los SDK la cumplen. [La figura](#fig-trust-boundaries) mapea seis fronteras en el kit, con la revisión de cada una.
 
 ```figure
 id: fig-trust-boundaries
 kind: layers
-title: trust boundaries in the kit, with a threat and a check at each
-claim: Data crosses six boundaries in the kit's system, and each needs a check of its own, because A2A labels nothing it carries as safe.
-caption: Read each row left to right: where data crosses, what can go wrong, and the check the specification asks for. Rows appear in the order the planner meets them. Violet checks belong to the planner and blue checks to the remote agent. From capture/out/15-push.http, 06-input-required.http, 11-errors.http, and 17-signed-card.txt.
+title: fronteras de confianza en el kit, con una amenaza y una revisión en cada una
+claim: Los datos cruzan seis fronteras en el sistema del kit, y cada una necesita su propia revisión, porque A2A no etiqueta como seguro nada de lo que lleva.
+caption: Lee cada fila de izquierda a derecha: dónde cruzan los datos, qué puede salir mal, y la revisión que pide la especificación. Las filas aparecen en el orden en que las encuentra el planner. Las revisiones violetas pertenecen al planner y las azules al agente remoto. From capture/out/15-push.http, 06-input-required.http, 11-errors.http, and 17-signed-card.txt.
 ```
 
-## The requirements, and who meets them
+## Los requisitos, y quién los cumple
 
-The table lists each rule in §13 and §14 that binds a server or a client with a MUST or a SHOULD. The kit column says where the kit meets the rule or does not. The SDK column gives the comparison of the six official SDKs where one was made, with a link to the section that owns the detail.
+La tabla lista cada regla de §13 y §14 que liga a un servidor o a un cliente con un MUST o un SHOULD. La columna del kit dice dónde el kit cumple la regla o no. La columna de los SDK da la comparación de los seis SDK oficiales donde se hizo, con un enlace a la seccióndueña del detalle.
 
-| Rule | The kit | The SDKs |
+| Regla | El kit | Los SDK |
 |---|---|---|
-| A server must check authorization on every A2A operation request {{spec §13.1}} | none per caller: the deployer needs one shared token, and the other two agents accept anyone | none includes authentication, and owner scoping differs, as [security schemes](#s-security-schemes-and-in-task-authorization) tables |
-| `GetExtendedAgentCard` must require authentication {{spec §13.3}} | the deployer checks its bearer token before every method | none in the core handlers, as [extended cards](#s-extended-cards-and-signatures) tables |
-| An agent must put authentication credentials in its webhook requests {{spec §13.2}} | `Authorization: Bearer hook_secret_91d2` on every POST | every SDK that pushes. a2a-go and a2a-rs send only the `Bearer` and `Basic` schemes {{sdk-go a2asrv/push/sender.go at v2.6.0}} {{sdk-rust a2a-server/src/push/sender.rs at a2a-server-lf-v0.5.1}}, and a2a-dotnet has no sender {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} |
-| An agent should validate webhook URLs against SSRF {{spec §13.2}} | accepts `http://localhost:41250/a2a-events`, because every process runs on one machine | a2a-go, a2a-rs, and a2a-java reject private hosts by default {{sdk-java server-common/src/main/resources/META-INF/a2a-defaults.properties at v1.4.0.Final}}. a2a-python has an opt-in validator {{sdk src/a2a/utils/push_url_validator.py}}, and the notes record no check in a2a-js |
-| An agent should set reasonable timeouts on webhook requests and should retry {{spec §13.2}} | 10 s, and no retry | 5 s in a2a-js, 30 s in a2a-go and a2a-rs, the HTTP client default in a2a-python and a2a-java, and none retries |
-| A client must check each webhook with the credentials it gave {{spec §13.2}} | the planner's receiver records the headers and checks nothing | not compared, and [push notifications](#s-push-notification-configs) lists the receiver's duties |
-| A client should use a unique token with one purpose for each push notification config {{spec §13.2}} | one token per run, and a read returns it in clear | the reference SDK returns stored credentials in clear too, as [push notifications](#s-push-notification-configs) shows |
-| An agent must validate every input parameter before it processes a request. It should check file content types and reject media types that it does not expect {{spec §13.4}} | a missing field answers `-32602` with a `BadRequest` detail, and `code-reviewer` refuses a `url` part with `image/png` | the reference SDK's media type check is off by default, as the kit README lists |
-| An implementation must sanitize content from users against injection attacks {{spec §14.1.1}} | the planner decides on typed data fields only | not compared |
-| File references in A2A messages must be validated against server-side request forgery (SSRF) {{spec §14.1.1}} | `code-reviewer` fetches no URL | not compared |
-| Logs must not hold credentials or personal data, unless they are needed and protected {{spec §13.4}} | the capture files hold `dpl_test_7c1e4b` and `hook_secret_91d2`, which are test values | not compared |
-| An implementation should serve the Agent Card over HTTPS, and a client should verify signatures when the card has them {{spec §14.3}} | the planner fetches cards over plain HTTP and verifies nothing, and `17-signed-card.txt` shows the check | not compared, and [extended cards and signatures](#s-extended-cards-and-signatures) covers verification |
-| An agent should rate-limit every operation and should log security events {{spec §13.4}} | none | not compared |
+| Un servidor debe revisar la autorización en cada petición de operación A2A {{spec §13.1}} | ninguno por llamante: el deployer necesita un token compartido, y los otros dos agentes aceptan a cualquiera | ninguno incluye autenticación, y el acotado por dueño difiere, como tabela [esquemas de seguridad](#s-security-schemes-and-in-task-authorization) |
+| `GetExtendedAgentCard` debe exigir autenticación {{spec §13.3}} | el deployer revisa su bearer token antes de cada método | ninguno en los handlers core, como tabela [cards extendidas](#s-extended-cards-and-signatures) |
+| Un agente debe poner credenciales de autenticación en sus peticiones de webhook {{spec §13.2}} | `Authorization: Bearer hook_secret_91d2` en cada POST | cada SDK que hace push. a2a-go y a2a-rs envían solo los esquemas `Bearer` y `Basic` {{sdk-go a2asrv/push/sender.go at v2.6.0}} {{sdk-rust a2a-server/src/push/sender.rs at a2a-server-lf-v0.5.1}}, y a2a-dotnet no tiene sender {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} |
+| Un agente debería validar las URLs de webhook contra SSRF {{spec §13.2}} | acepta `http://localhost:41250/a2a-events`, porque todos los procesos corren en una máquina | a2a-go, a2a-rs, y a2a-java rechazan hosts privados por defecto {{sdk-java server-common/src/main/resources/META-INF/a2a-defaults.properties at v1.4.0.Final}}. a2a-python tiene un validador opt-in {{sdk src/a2a/utils/push_url_validator.py}}, y las notas registran ninguna revisión en a2a-js |
+| Un agente debería fijar timeouts razonables en sus peticiones de webhook y debería reintentar {{spec §13.2}} | 10 s, y sin reintento | 5 s en a2a-js, 30 s en a2a-go y a2a-rs, el default del cliente HTTP en a2a-python y a2a-java, y ninguno reintenta |
+| Un cliente debe revisar cada webhook con las credenciales que dio {{spec §13.2}} | el receptor del planner registra los headers y no revisa nada | sin comparar, y [notificaciones push](#s-push-notification-configs) lista los deberes del receptor |
+| Un cliente debería usar un token único con un solo propósito para cada configuración de notificación push {{spec §13.2}} | un token por ejecución, y una lectura lo devuelve en claro | el SDK de referencia también devuelve las credenciales almacenadas en claro, como muestra [notificaciones push](#s-push-notification-configs) |
+| Un agente debe validar cada parámetro de entrada antes de procesar una petición. Debería revisar los content types de archivo y rechazar media types que no espera {{spec §13.4}} | un campo que falte responde `-32602` con un detalle `BadRequest`, y `code-reviewer` rechaza un part `url` con `image/png` | la revisión de media type del SDK de referencia está apagada por defecto, como lista el README del kit |
+| Una implementación debe sanitizar el contenido de usuarios contra ataques de inyección {{spec §14.1.1}} | el planner decide solo sobre campos de datos tipados | sin comparar |
+| Las referencias a archivos en mensajes A2A deben validarse contra server-side request forgery (SSRF) {{spec §14.1.1}} | `code-reviewer` no trae ninguna URL | sin comparar |
+| Los logs no deben guardar credenciales ni datos personales, salvo que sean necesarios y estén protegidos {{spec §13.4}} | los archivos de captura guardan `dpl_test_7c1e4b` y `hook_secret_91d2`, que son valores de prueba | sin comparar |
+| Una implementación debería servir la Agent Card sobre HTTPS, y un cliente debería verificar firmas cuando la card las tenga {{spec §14.3}} | el planner trae cards por HTTP simple y no verifica nada, y `17-signed-card.txt` muestra la revisión | sin comparar, y [cards extendidas y firmas](#s-extended-cards-and-signatures) cubre la verificación |
+| Un agente debería limitar la tasa de cada operación y debería registrar eventos de seguridad {{spec §13.4}} | ninguno | sin comparar |
 
-Three of those rules deserve more than a row, because the data they guard arrives in every task.
+Tres de esas reglas merecen más que una fila, porque los datos que custodian llegan en cada tarea.
 
-## Text is data, even when it reads like an order
+## El texto son datos, aunque se lea como una orden
 
-**Prompt injection:** text that arrives as data and that a model on the receiving side follows as an instruction. No field of a part says how far to trust its content {{proto Part}}, and `review.json` was built from a diff that other people wrote.
+**Inyección de prompt:** texto que llega como dato y que un modelo del lado receptor sigue como instrucción. Ningún campo de un part dice hasta dónde confiar en su contenido {{proto Part}}, y `review.json` se construyó a partir de un diff que escribieron otras personas.
 
 ```rule
-label: input is checked before it is read
+label: la entrada se revisa antes de leerse
 source: spec §14.1.1
 ---
-The server must validate content against the A2A protocol schema before it processes the content.
+El servidor debe validar el contenido contra el schema del protocolo A2A antes de procesarlo.
 ```
 
-The kit's planner decides from data parts. It reads `failed` from `summary.json` and `severity` from each finding in `review.json`, and ignores the free text beside them. Its one use of remote text is a substring test on the reviewer's question. A planner built on a model reads much more. So act only on typed fields you have checked. Keep side effects behind an approval that a person or a policy controls, as the deployer does.
+El planner del kit decide desde parts de datos. Lee `failed` de `summary.json` y `severity` de cada hallazgo en `review.json`, e ignora el texto libre que está al lado. Su único uso de texto remoto es una prueba de substring sobre la pregunta del revisor. Un planner construido sobre un modelo lee mucha más. Así que actúa solo sobre campos tipados que hayas revisado. Mantén los efectos secundarios detrás de una aprobación que controle una persona o una política, como hace el deployer.
 
-## URLs aim the receiver's own requests
+## Las URLs apuntan las peticiones del propio receptor
 
-**Server-side request forgery (SSRF):** a server sends a request to an address that an outside caller chose, such as an internal service. A `url` part invites it, and so does a webhook URL, which the agent calls for every later event of the task.
+**Server-side request forgery (SSRF):** un servidor envía una petición a una dirección que escogió un llamante externo, como un servicio interno. Un part `url` la invita, y también una URL de webhook, que el agente llama por cada evento posterior de la tarea.
 
-The kit's `code-reviewer` refuses a `url` part with media type `image/png`, because its input modes do not list it, and fetches nothing. For webhooks, the specification asks agents to reject the private ranges `127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16` {{spec §13.2}}.
+El `code-reviewer` del kit rechaza un part `url` con media type `image/png`, porque sus input modes no lo listan, y no trae nada. Para webhooks, la especificación pide a los agentes rechazar los rangos privados `127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, y `192.168.0.0/16` {{spec §13.2}}.
 
-They also reject localhost and link-local addresses {{spec §13.2}}. The kit accepts `http://localhost:41250/a2a-events` only because every process runs on one machine. The reference SDK's validator rejects hosts that resolve to loopback, private, link-local, reserved, multicast, or unspecified addresses {{sdk src/a2a/utils/push_url_validator.py}}. It runs only when the host turns it on. [Push notifications](#s-push-notification-configs) covers the receiver's checks.
+También rechazan localhost y direcciones link-local {{spec §13.2}}. El kit acepta `http://localhost:41250/a2a-events` solo porque todos los procesos corren en una máquina. El validador del SDK de referencia rechaza hosts que resuelvan a direcciones loopback, privadas, link-local, reservadas, multicast, o no especificadas {{sdk src/a2a/utils/push_url_validator.py}}. Corre solo cuando el host lo activa. [Notificaciones push](#s-push-notification-configs) cubre las revisiones del receptor.
 
-## Records that outlive the task
+## Registros que sobreviven a la tarea
 
-A read of a stored configuration returns its secret in clear:
+Una lectura de una configuración almacenada devuelve su secreto en claro:
 
 ```listing
-title: the configuration read back with its secret in clear
+title: la configuración leída de vuelta con su secreto en claro
 source: capture/out/15-push.http
 lang: json
-note: The ListTaskPushNotificationConfigs reply, cut to one configuration.
+note: La respuesta de ListTaskPushNotificationConfigs, recortada a una configuración.
 ---
     "configs": [
       {
@@ -78,13 +78,13 @@ note: The ListTaskPushNotificationConfigs reply, cut to one configuration.
           "credentials": "hook_secret_91d2"
 ```
 
-These reads need the task's own access check {{spec §13.1}}, and [security schemes](#s-security-schemes-and-in-task-authorization) covers that scope. The capture files hold `dpl_test_7c1e4b` and `hook_secret_91d2` in clear, which is safe only because they are test values. The `refunds.diff` part stays in the review task's `history`. Sensitive information in task history and artifacts must be protected as the data protection rules require {{spec §14.1.1}}. Set a retention period for all of it, as §13.4 recommends {{spec §13.4}}.
+Esas lecturas necesitan la revisión de acceso de la tarea misma {{spec §13.1}}, y [esquemas de seguridad](#s-security-schemes-and-in-task-authorization) cubre ese alcance. Los archivos de captura guardan `dpl_test_7c1e4b` y `hook_secret_91d2` en claro, lo cual es seguro solo porque son valores de prueba. El part `refunds.diff` se queda en el `history` de la tarea de revisión. La información sensible en el historial de tareas y artifacts debe protegerse como requieran las reglas de protección de datos {{spec §14.1.1}}. Fija un periodo de retención para todo ello, como recomienda §13.4 {{spec §13.4}}.
 
 ```takeaways
-- Decide only on typed fields from data parts you have validated.
-- Reject webhook and file URLs that resolve to loopback, private, or link-local addresses.
-- Check the `Authorization` value and the task id on every notification.
-- Keep credentials out of logs and out of records that other callers can read.
+- Decide solo sobre campos tipados de parts de datos que hayas validado.
+- Rechaza URLs de webhook y de archivo que resuelvan a direcciones loopback, privadas, o link-local.
+- Revisa el valor de `Authorization` y el id de tarea en cada notificación.
+- Mantén las credenciales fuera de los logs y fuera de registros que otros llamantes puedan leer.
 ```
 
 Sources: spec §13.1, §13.2, §13.3, §13.4, §14.1.1, §14.3 (research/sources/specification.md); proto Part (research/sources/a2a.proto); sdk src/a2a/utils/push_url_validator.py at a2a-python 1.2.2; sdk-go a2asrv/push/sender.go at v2.6.0; sdk-rust a2a-server/src/push/sender.rs at a2a-server-lf-v0.5.1; sdk-java server-common/src/main/resources/META-INF/a2a-defaults.properties at v1.4.0.Final; sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2; capture/out/06-input-required.http, 11-errors.http, 15-push.http, 17-signed-card.txt; capture/planner.py, capture/a2a_ref.py, capture/README.md

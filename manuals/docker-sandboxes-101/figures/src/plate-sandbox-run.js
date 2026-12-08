@@ -7,8 +7,8 @@ const VM_OY = 584;
 
 module.exports = figure('plate-sandbox-run', {
   height: 700,
-  title: 'One agent, one microVM, one proxy',
-  desc: 'The recorded docker-agent run --sandbox on the capture Mac, drawn as machines on a host bench above a glass microVM. On the host, docker-agent v1.149.0 stages the kit sandbox-kits/<hash>, writes the allowlist with models.dev and localhost:12434 into the proxy rules, and asks sbx and sandboxd v0.47.0 to create the sandbox, which becomes running. Below the Hypervisor.framework line, the microVM docker-agent-<hash> from docker/docker-agent-sbx-templates:latest holds docker-agent version main, its filesystem and shell tools, four workspace mounts, and an environment whose proxy is gateway.docker.internal:3128 and whose provider keys read proxy-managed. The model call goes up to host.docker.internal:12434, through the proxy on :3128, and on to Docker Model Runner on port 12434 with ai/qwen3:4b. The answer is: The working directory contains README.md with 1 line.',
+  title: 'Un agente, una microVM, un proxy',
+  desc: 'La docker-agent run --sandbox grabada en el Mac de la capture, dibujada como máquinas sobre un banco del host arriba de una microVM de vidrio. En el host, docker-agent v1.149.0 prepara el kit sandbox-kits/<hash>, escribe la allowlist con models.dev y localhost:12434 en las reglas del proxy, y le pide a sbx y sandboxd v0.47.0 crear la sandbox, que pasa a running. Debajo de la línea de Hypervisor.framework, la microVM docker-agent-<hash> de docker/docker-agent-sbx-templates:latest contiene docker-agent version main, sus herramientas de filesystem y shell, cuatro mounts de workspace, y un entorno cuyo proxy es gateway.docker.internal:3128 y cuyas keys de provider leen proxy-managed. La llamada al modelo sube a host.docker.internal:12434, a través del proxy en :3128, y sigue a Docker Model Runner en el puerto 12434 con ai/qwen3:4b. La respuesta es: The working directory contains README.md with 1 line.',
 }, f => {
   const host = f.isoView({ ox: 0, oy: HOST_OY, angle: 'true' });
   const vm = f.isoView({ ox: 0, oy: VM_OY, angle: 'true' });
@@ -25,8 +25,8 @@ module.exports = figure('plate-sandbox-run', {
 
   const machines = [
     { cx: 80, hue: 'violet', title: 'docker-agent', sub: ['v1.149.0', 'Homebrew'] },
-    { cx: 240, hue: 'blue', title: 'sbx, sandboxd', sub: ['v0.47.0', 'creates the VM'] },
-    { cx: 400, hue: 'indigo', title: 'proxy :3128', sub: ['on the host', 'applies the rules'] },
+    { cx: 240, hue: 'blue', title: 'sbx, sandboxd', sub: ['v0.47.0', 'crea la VM'] },
+    { cx: 400, hue: 'indigo', title: 'proxy :3128', sub: ['en el host', 'aplica las reglas'] },
     { cx: 560, hue: 'plum', title: 'Model Runner', sub: ['ai/qwen3:4b', 'port 12434'] },
   ];
   f.isoBeam(host, { sx0: 14, sx1: 626, c: 72, back: 128, h: 6, hue: 'paper', inkHue: 'ink-mute', ink: 1, shadow: false });
@@ -47,7 +47,7 @@ module.exports = figure('plate-sandbox-run', {
   const [lx, ly] = host.at(320, 40);
   const list = f.isoBlock(host, { x: lx - 11, y: ly - 11, w: 22, d: 22, h: 2, hue: 'paper', inkHue: 'teal', ink: 1, shadow: false });
   for (const v of [6, 13]) face(list, [[4, v, 2], [18, v, 2], [18, v + 2.5, 2], [4, v + 2.5, 2]], 'teal-ink', 0.8);
-  f.box({ x: 20, y: 258, w: 196, h: 44, hue: 'green', title: 'sandbox-kits/<hash>', sub: 'the kit docker-agent staged', titleSize: 11, pad: 6 });
+  f.box({ x: 20, y: 258, w: 196, h: 44, hue: 'green', title: 'sandbox-kits/<hash>', sub: 'kit preparado por docker-agent', titleSize: 11, pad: 6 });
   f.box({ x: 256, y: 258, w: 132, h: 56, hue: 'teal', title: 'allowlist', sub: ['models.dev', 'localhost:12434'], titleSize: 11, pad: 6 });
   f.leader([160, 257], kit.top, { hue: 'green' });
   f.leader([320, 257], list.top, { hue: 'teal' });
@@ -61,7 +61,7 @@ module.exports = figure('plate-sandbox-run', {
 
   f.beat(3);
   f.line(240, HOST_OY + 25, 240, 338, { style: 'state' });
-  f.text(232, 334, 'created, running', { size: 11.5, anchor: 'end', hue: 'amber', knock: true });
+  f.text(232, 334, 'creada, running', { size: 11.5, anchor: 'end', hue: 'amber', knock: true });
 
   f.beat(0);
   f.rule(20, 346, 620, 346, { dash: 'dashed' });
@@ -102,10 +102,10 @@ module.exports = figure('plate-sandbox-run', {
     f.rule(a[0], a[1], a[0] + len * 0.5, a[1] + len, { hue: 'ink-mute', width: 1.4, opacity: 0.45 });
   }
 
-  f.box({ x: 20, y: 376, w: 280, h: 56, hue: 'indigo', title: 'environment', sub: ['HTTP_PROXY gateway.docker.internal:3128', 'ANTHROPIC_API_KEY=proxy-managed'], titleSize: 12, pad: 6 });
-  f.box({ x: 440, y: 376, w: 180, h: 56, hue: 'violet', title: 'docker-agent main', sub: ['commit 154b78f2', 'runs files-sandbox.yaml'], titleSize: 12, pad: 6 });
-  f.box({ x: 150, y: 440, w: 220, h: 56, hue: 'green', title: '4 workspace mounts', sub: ['repo-sandbox rw, agents ro', 'sandbox-kits ro, cfg ro'], titleSize: 12, pad: 6 });
-  f.box({ x: 452, y: 440, w: 168, h: 56, hue: 'olive', title: 'filesystem, shell', sub: ['tools that act on', 'the mounts'], titleSize: 12, pad: 6 });
+  f.box({ x: 20, y: 376, w: 280, h: 56, hue: 'indigo', title: 'entorno', sub: ['HTTP_PROXY gateway.docker.internal:3128', 'ANTHROPIC_API_KEY=proxy-managed'], titleSize: 12, pad: 6 });
+  f.box({ x: 440, y: 376, w: 180, h: 56, hue: 'violet', title: 'docker-agent main', sub: ['commit 154b78f2', 'corre files-sandbox.yaml'], titleSize: 12, pad: 6 });
+  f.box({ x: 150, y: 440, w: 220, h: 56, hue: 'green', title: '4 mounts de workspace', sub: ['repo-sandbox rw, agents ro', 'sandbox-kits ro, cfg ro'], titleSize: 12, pad: 6 });
+  f.box({ x: 452, y: 440, w: 168, h: 56, hue: 'olive', title: 'filesystem, shell', sub: ['herramientas que actúan', 'sobre los mounts'], titleSize: 12, pad: 6 });
   f.leader([100, 433], env.P(23, 46, 21), { hue: 'indigo' });
   f.leader([470, 433], guest.P(46, 30, 18), { hue: 'violet' });
   f.leader([260, 497], mounts.P(23, 46, 19), { hue: 'green' });
@@ -115,7 +115,7 @@ module.exports = figure('plate-sandbox-run', {
   f.beat(4);
   f.line(400, guest.top[1] - 2, 400, HOST_OY + 24, { style: 'model' });
   f.text(408, 330, 'host.docker.internal:12434', { size: 11.5, hue: 'plum', knock: true });
-  f.text(408, 362, 'through HTTP_PROXY', { size: 11, serif: true, hue: 'ink-soft', knock: true });
+  f.text(408, 362, 'a través de HTTP_PROXY', { size: 11, serif: true, hue: 'ink-soft', knock: true });
   f.beat(5);
   flow(proxy.P(46, 0, 15), runner.P(0, 46, 15), 'model');
   f.text(480, HOST_OY - 22, ':12434', { size: 11.5, anchor: 'middle', hue: 'plum', knock: true });

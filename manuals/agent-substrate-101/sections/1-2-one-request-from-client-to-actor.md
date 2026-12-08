@@ -1,20 +1,20 @@
-# One request, from the client to the actor and back
+# Una petición, del cliente al actor y de vuelta
 
-> A request to a suspended actor passes the proxy, `atenet-router`, `ate-api-server`, and Postgres before a worker restores the actor, and a request to a running actor still asks all four.
+> Una petición a un actor suspendido pasa por el proxy, `atenet-router`, `ate-api-server`, y Postgres antes de que un worker restaure el actor, y una petición a un actor en ejecución igualmente consulta a los cuatro.
 
-You sent `curl -X POST http://localhost:8000/` and a count came back. Six programs handled that request, and one of them wrote to a database before the actor ran. When a request fails later, the error text names one of those programs, so you need to know the order.
+Envías `curl -X POST http://localhost:8000/` y vuelve un conteo. Seis programas atendieron esa petición, y uno de ellos escribió en una base de datos antes de que el actor corriera. Cuando una petición falla después, el texto de error nombra a uno de esos programas, así que necesitas conocer el orden.
 
-When you finish this section, you can name each hop of one request and say which hops a running actor skips. You can also say which parts of the cluster must be up for a request to pass.
+Al terminar esta sección puedes nombrar cada salto de una petición y decir qué saltos omite un actor en ejecución. También puedes decir qué partes del cluster deben estar arriba para que una petición pase.
 
-## The recording
+## La grabación
 
-We created `my-counter-1` in the atespace `ate-demo-counter` and started `kubectl ate proxy`. Then we sent five requests, one after the other. This is the start of the recording. The columns are the time, the event, the HTTP status, the seconds at the client, and the body.
+Creamos `my-counter-1` en el atespace `ate-demo-counter` e iniciamos `kubectl ate proxy`. Luego enviamos cinco peticiones, una tras otra. Este es el inicio de la grabación. Las columnas son el tiempo, el evento, el estado HTTP, los segundos en el cliente, y el cuerpo.
 
 ```listing
-title: five requests to a new actor
+title: cinco peticiones a un actor nuevo
 source: capture/lab/B-lifecycle/10-trace.tsv
 lang: text
-note: The first eight lines of the trace. The actor state was read before the first request and after the fifth.
+note: Las primeras ocho líneas de la traza. El estado del actor se leyó antes de la primera petición y después de la quinta.
 ---
 ts	event	detail
 2026-11-12T10:14:21.286Z	state	ACTOR_STATE_SUSPENDED	-
@@ -26,39 +26,39 @@ ts	event	detail
 2026-11-12T10:14:22.203Z	state	ACTOR_STATE_RUNNING	-
 ```
 
-**We measured** these requests on an x86 server guest with 24 vCPU and 47 GB, through `kubectl ate proxy`, in one run. The first request took 0.358 s. The next four took 0.091 s, 0.067 s, 0.062 s, and 0.068 s.
+**Medimos** estas peticiones en un guest de servidor x86 con 24 vCPU y 47 GB, a través de `kubectl ate proxy`, en un solo run. La primera petición tomó 0.358 s. Las siguientes cuatro tomaron 0.091 s, 0.067 s, 0.062 s, y 0.068 s.
 
-The actor was `ACTOR_STATE_SUSPENDED` before the first request and `ACTOR_STATE_RUNNING` after the fifth. No command resumed it. The first request did.
+El actor estaba `ACTOR_STATE_SUSPENDED` antes de la primera petición y `ACTOR_STATE_RUNNING` después de la quinta. Ningún comando lo restauró. Lo hizo la primera petición.
 
-## Hop by hop
+## Salto por salto
 
-[Figure 1.2](#fig-1-2) draws the first request. The numbers in this list match the rows of the figure.
+[La Figura 1.2](#fig-1-2) dibuja la primera petición. Los números de esta lista coinciden con las filas de la figura.
 
 ```figure
 id: fig-1-2
 kind: sequence
-title: the first request to my-counter-1
-claim: The first request to a suspended actor makes the router call ResumeActor, and ate-api-server restores the actor before the request reaches it.
-caption: Read the rows from top to bottom. The drawing above each lifeline is its party, with the mark of its project. Row 2 is the only one that passes kube-apiserver. Rows 5 and 6 have amber numbers because a request to a running actor skips them. The note under row 6 is the restore time of a later resume of the same actor. From capture/lab/B-lifecycle/10-trace.tsv, capture/lab/B-lifecycle/12-actor-running.json, and capture/lab/B-lifecycle/27-lifecycle.log.
+title: la primera petición a my-counter-1
+claim: La primera petición a un actor suspendido hace que el router llame a ResumeActor, y ate-api-server restaura el actor antes de que la petición lo alcance.
+caption: Lee las filas de arriba abajo. El dibujo sobre cada línea de vida es su parte, con la marca de su proyecto. La fila 2 es la única que pasa por kube-apiserver. Las filas 5 y 6 tienen números ámbar porque una petición a un actor en ejecución las omite. La nota bajo la fila 6 es el tiempo de restauración de un resume posterior del mismo actor. De capture/lab/B-lifecycle/10-trace.tsv, capture/lab/B-lifecycle/12-actor-running.json, y capture/lab/B-lifecycle/27-lifecycle.log.
 ```
 
-1. `curl` sends the request to `127.0.0.1:8000`, where `kubectl ate proxy` listens.
-2. The proxy opens a port-forward through the Kubernetes API server to `atenet-router`. Inside that port-forward it opens an mTLS CONNECT tunnel to router port 8444, with a client certificate {{code}}.
-3. The router reads the target actor and calls `ResumeActor` on `ate-api-server`. It does so for every request, because it keeps no record of where an actor runs {{code}}. Requests that arrive at the same time for one actor share one call.
-4. `ate-api-server` reads the actor row from Postgres. The state is `ACTOR_STATE_SUSPENDED`.
-5. `ate-api-server` takes a lease on the actor, chooses a worker with room, and writes the assignment to Postgres in one transaction {{code}}.
-6. `ate-api-server` tells `atelet` on that node to restore the snapshot. The worker starts the sandbox from it, and the actor state becomes `ACTOR_STATE_RUNNING`.
-7. `ate-api-server` returns the actor to the router, with the IP address of the worker pod and the identity of the worker.
-8. The router opens a tunnel to port 8443 of the worker pod and checks that identity. The worker forwards the request to port 80 of the actor {{code}}.
-9. The reply goes back the same way.
+1. `curl` envía la petición a `127.0.0.1:8000`, donde escucha `kubectl ate proxy`.
+2. El proxy abre un port-forward a través del Kubernetes API server hasta `atenet-router`. Dentro de ese port-forward abre un túnel CONNECT mTLS al puerto 8444 del router, con un certificado de cliente {{code}}.
+3. El router lee el actor destino y llama a `ResumeActor` en `ate-api-server`. Lo hace por cada petición, porque no guarda registro de dónde corre un actor {{code}}. Las peticiones que llegan al mismo tiempo para un actor comparten una llamada.
+4. `ate-api-server` lee la fila del actor desde Postgres. El estado es `ACTOR_STATE_SUSPENDED`.
+5. `ate-api-server` toma un lease sobre el actor, elige un worker con espacio, y escribe la asignación en Postgres en una sola transacción {{code}}.
+6. `ate-api-server` le dice a `atelet` en ese nodo que restaure el snapshot. El worker arranca el sandbox desde él, y el estado del actor pasa a `ACTOR_STATE_RUNNING`.
+7. `ate-api-server` devuelve el actor al router, con la dirección IP del pod worker y la identidad del worker.
+8. El router abre un túnel al puerto 8443 del pod worker y verifica esa identidad. El worker reenvía la petición al puerto 80 del actor {{code}}.
+9. La respuesta vuelve por el mismo camino.
 
-A new actor has never run, so the snapshot in step 6 is not its own. It is the golden snapshot of its template, and [section 3.1](#s-actortemplate-and-the-golden-snapshot) explains it. After step 7 the actor object carries the assignment:
+Un actor nuevo nunca ha corrido, así que el snapshot del paso 6 no es suyo. Es el golden snapshot de su template, y [la sección 3.1](#s-actortemplate-and-the-golden-snapshot) lo explica. Después del paso 7 el objeto actor lleva la asignación:
 
 ```listing
-title: the actor after the first request
+title: el actor después de la primera petición
 source: capture/lab/B-lifecycle/12-actor-running.json
 lang: json
-note: Cut from the actor object. The metadata, the snapshot list, and the sandbox version attributes are cut.
+note: Recortado del objeto actor. Los metadata, la lista de snapshots, y los atributos de versión del sandbox están recortados.
 ---
     "state": "ACTOR_STATE_RUNNING",
     "workerAssignment": {
@@ -75,66 +75,66 @@ note: Cut from the actor object. The metadata, the snapshot list, and the sandbo
       "workerSpiffeId": "spiffe://cluster.local/ns/ate-demo-counter/sa/ateworker"
 ```
 
-## Where the 0.36 s goes
+## Adónde van los 0.36 s
 
-The first request paid for the restore. The four after it did not. The difference is about 0.29 s on this guest, for an actor that holds almost no memory.
+La primera petición pagó la restauración. Las cuatro siguientes no. La diferencia es de unos 0.29 s en este guest, para un actor que sostiene casi nada de memoria.
 
-The worker writes one log line when a restore starts and one when it ends. We did not save that log for the first request. We saved it for a later resume of the same actor:
+El worker escribe una línea de log cuando comienza una restauración y otra cuando termina. No guardamos ese log para la primera petición. Lo guardamos para un resume posterior del mismo actor:
 
 ```listing
-title: one restore in the lifecycle log
+title: una restauración en el log de lifecycle
 source: capture/lab/B-lifecycle/27-lifecycle.log
 lang: text
-note: The span and trace fields of each line are cut.
+note: Los campos span y trace de cada línea están recortados.
 ---
 {"time":"2026-11-12T10:30:17.846333794Z","message":"Actor restoring",…
 {"time":"2026-11-12T10:30:18.098955499Z","message":"Actor restored",…
 ```
 
-**We measured** that resume on the same guest, once. The two log lines are 0.253 s apart, and the request that caused the restore took 0.382 s at the client. So about two thirds of a first request is the restore itself.
+**Medimos** ese resume en el mismo guest, una vez. Las dos líneas de log están separadas por 0.253 s, y la petición que causó la restauración tomó 0.382 s en el cliente. Así que alrededor de dos tercios de una primera petición es la restauración misma.
 
-That share grows with the actor. A restore reads the memory that the actor held, and [section 3.3](#s-suspendactor-and-resumeactor) shows 2.16 s for an actor with 1000 MiB.
+Esa proporción crece con el actor. Una restauración lee la memoria que el actor sostenía, y [la sección 3.3](#s-suspendactor-and-resumeactor) muestra 2.16 s para un actor con 1000 MiB.
 
-## A request to a running actor
+## Una petición a un actor en ejecución
 
-A request to a running actor still does steps 1 to 4. `ate-api-server` reads the row, finds `ACTOR_STATE_RUNNING`, and returns at once {{code}}. Steps 5 and 6 do not happen. So a request costs one call to `ate-api-server` and one read from Postgres, also when nothing is resumed. Requests that arrive together for one actor share that call.
+Una petición a un actor en ejecución igualmente hace los pasos 1 a 4. `ate-api-server` lee la fila, encuentra `ACTOR_STATE_RUNNING`, y devuelve al instante {{code}}. Los pasos 5 y 6 no ocurren. Así que una petición cuesta una llamada a `ate-api-server` y una lectura desde Postgres, también cuando no se restaura nada. Las peticiones que llegan juntas para un actor comparten esa llamada.
 
-Most of the 0.06 s in our recording is the proxy, not Substrate.
+La mayor parte de los 0.06 s en nuestra grabación es el proxy, no Substrate.
 
-**We measured** both paths on the second x86 guest, with 16 vCPU and 23 GB, in the 30 s before a test. A pod that sent its requests to the router answered in 0.027 s at the median, with 30 requests. The same actor through `kubectl ate proxy` answered in 0.067 s at the median, with 28 requests.
+**Medimos** ambos caminos en el segundo guest x86, con 16 vCPU y 23 GB, en los 30 s previos a una prueba. Un pod que enviaba sus peticiones al router respondió en 0.027 s en la mediana, con 30 peticiones. El mismo actor a través de `kubectl ate proxy` respondió en 0.067 s en la mediana, con 28 peticiones.
 
-Use the number from the pod when you plan latency. The proxy is a tool for your own machine, and [section 2.3](#s-your-first-actor-and-the-proxy) shows why it must not carry real traffic.
+Usa el número desde el pod cuando planifiques latencia. El proxy es una herramienta para tu propia máquina, y [la sección 2.3](#s-your-first-actor-and-the-proxy) muestra por qué no debe llevar tráfico real.
 
-## What must be up
+## Qué debe estar arriba
 
-Three things follow from the path.
+Tres cosas se siguen del camino.
 
-- **Postgres and `ate-api-server` are on every request path.** A running actor that needs no resume still fails when either one is down. On our second guest, requests to a running actor failed within seconds of each outage. [Section 8.2](#s-when-a-dependency-is-down) has the timeline.
-- **The Kubernetes API server is on no request path.** Only row 2 of the figure passes it, and that row belongs to the proxy. In the same test, kube-apiserver was down for 86 s. In that time 103 of 103 requests from a pod were served: 86 to a running actor and 17 resumes.
-- **The object store is on the path only when a snapshot is not on the node.** [Section 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives) says when that is.
+- **Postgres y `ate-api-server` están en cada ruta de petición.** Un actor en ejecución que no necesita resume igualmente falla cuando cualquiera de los dos está caído. En nuestro segundo guest, las peticiones a un actor en ejecución fallaron en segundos de cada caída. [La sección 8.2](#s-when-a-dependency-is-down) tiene la línea de tiempo.
+- **El Kubernetes API server no está en ninguna ruta de petición.** Solo la fila 2 de la figura pasa por él, y esa fila pertenece al proxy. En la misma prueba, kube-apiserver estuvo caído durante 86 s. En ese tiempo 103 de 103 peticiones desde un pod fueron servidas: 86 a un actor en ejecución y 17 resumes.
+- **El object store está en el camino solo cuando un snapshot no está en el nodo.** [La sección 3.4](#s-snapshot-fidelity-and-where-a-snapshot-lives) dice cuándo es eso.
 
-The install runs one `atenet-router` pod and one Postgres pod. Every request to every actor passes both. [Section 8.1](#s-postgres-and-the-object-store) says what to do about Postgres.
+La instalación ejecuta un pod de `atenet-router` y un pod de Postgres. Cada petición a cada actor pasa por ambos. [La sección 8.1](#s-postgres-and-the-object-store) dice qué hacer respecto a Postgres.
 
-## The actor stays up
+## El actor se queda arriba
 
-After the fifth request we sent nothing for 900 s. [Figure 1.2b](#fig-1-2b) shows all six requests of the recording, and every state sample between the last two.
+Después de la quinta petición no enviamos nada durante 900 s. [La Figura 1.2b](#fig-1-2b) muestra las seis peticiones de la grabación, y cada muestra de estado entre las dos últimas.
 
 ```figure
 id: fig-1-2b
 kind: chart
-title: six requests to my-counter-1, and its state for 900 idle seconds
-claim: Only the first request paid for a resume, and the request after 900 idle seconds was as fast as the others because the actor never stopped.
-caption: Each bar is the time of one request at the client. The amber bar includes the resume from the golden snapshot, and the dashed line is the median of requests 2 to 5. Each dot in the lower part is one state sample from the 900 seconds with no request. From capture/lab/B-lifecycle/10-trace.tsv.
+title: seis peticiones a my-counter-1, y su estado durante 900 segundos inactivos
+claim: Solo la primera petición pagó un resume, y la petición después de 900 segundos inactivos fue tan rápida como las demás porque el actor nunca se detuvo.
+caption: Cada barra es el tiempo de una petición en el cliente. La barra ámbar incluye el resume desde el golden snapshot, y la línea punteada es la mediana de las peticiones 2 a 5. Cada punto en la parte inferior es una muestra de estado de los 900 segundos sin petición. De capture/lab/B-lifecycle/10-trace.tsv.
 ```
 
-The sixth request took 0.080 s and returned count 6. A resume would have cost about 0.36 s. The actor was never suspended, and it held its worker for the whole 15 minutes. [Section 1.1](#s-what-substrate-does-and-what-it-leaves-to-you) names this as the first job that Substrate leaves to you.
+La sexta petición tomó 0.080 s y devolvió count 6. Un resume habría costado unos 0.36 s. El actor nunca fue suspendido, y sostuvo su worker durante los 15 minutos completos. [La sección 1.1](#s-what-substrate-does-and-what-it-leaves-to-you) nombra esto como el primer trabajo que Substrate te deja.
 
 ```takeaways
-- Read an error from the router as a reply from ate-api-server, because the router asks it for every request.
-- Plan latency from a pod that calls the router, not from kubectl ate proxy.
-- Keep Postgres and ate-api-server healthy before anything else, because every request needs both.
-- Expect the first request to a suspended actor to cost one restore.
-- Suspend an actor yourself when its work is done.
+- Lee un error del router como una respuesta de ate-api-server, porque el router se la pide por cada petición.
+- Planifica la latencia desde un pod que llama al router, no desde kubectl ate proxy.
+- Mantén Postgres y ate-api-server sanos antes que nada, porque cada petición necesita ambos.
+- Espera que la primera petición a un actor suspendido cueste una restauración.
+- Suspende un actor tú mismo cuando su trabajo termine.
 ```
 
 Sources: capture/lab/B-lifecycle/10-trace.tsv, capture/lab/B-lifecycle/12-actor-running.json, capture/lab/B-lifecycle/27-lifecycle.log, capture/lab/B-lifecycle/20-trace-ops.tsv, capture/lab/B-lifecycle/01-proxy.log, capture/lab/summary/dependency-loss-x86.json, capture/lab/E-dependency-loss/20-analysis.txt, capture/lab/E-dependency-loss/12-probe-proxy.tsv, capture/lab/E-dependency-loss/12-probe-incluster.tsv, capture/lab/summary/resume-x86.json; cmd/atenet/internal/router/ingress, cmd/ateapi workflow_resume.go, internal/ateclient/router.go, cmd/kubectl-ate/internal/cmd/proxy.go, and docs/concepts/architecture.md at v1.0.0.

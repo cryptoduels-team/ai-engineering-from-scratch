@@ -25,60 +25,60 @@ source:
   - manuals/vllm-101/sections/4-1-speed-up-decode-with-eagle3.md
 ---
 
-## Situation
+## Situación
 
-A team wants to know whether CUDA graphs help their `Qwen/Qwen3-8B` server on an L4. They run the concurrency sweep with graphs on, then the same sweep with graphs off, one after the other on the same afternoon, three seeds each. The two tables agree within a few percent, and at several points the run with graphs off reads a little faster. They conclude that graphs do nothing on this card and plan to turn them off in production to start faster and save memory.
+Un equipo quiere saber si los CUDA graphs ayudan a su servidor `Qwen/Qwen3-8B` en una L4. Corren el sweep de concurrencia con graphs encendidos, luego el mismo sweep con graphs apagados, uno después del otro la misma tarde, tres semillas cada uno. Las dos tablas concuerdan dentro de unos pocos percent, y en varios puntos la corrida con graphs apagados lee un poco más rápido. Concluyen que los graphs no hacen nada en esta tarjeta y planean apagarlos en producción para arrancar más rápido y ahorrar memoria.
 
-One teammate mentions that the fans of the node were loud all afternoon, and that the other L4 in the node was running another team's test pods and an FP8 sweep at the same time.
+Un compañero menciona que los fans del nodo fueron ruidosos toda la tarde, y que la otra L4 en el nodo estaba corriendo los test pods de otro equipo y un sweep FP8 al mismo tiempo.
 
-## Evidence
+## Evidencia
 
-- [the first comparison of CUDA graphs on and off, as the team read it](evidence/first-ab-table.txt)
-- [the state of both GPUs in the node during that sweep](evidence/gpu-state-during-sweep.txt)
-- [the start of each run in the repeated sweep, with the wait before it](evidence/cooled-restarts.txt)
-- [the same comparison on a cooled card, both servers on one day](evidence/same-day-pair.txt)
-- [the same mistake in a speculative decoding test on the other engine](evidence/the-other-engine.txt)
+- [la primera comparación de CUDA graphs encendidos y apagados, como la leyó el equipo](evidence/first-ab-table.txt)
+- [el estado de ambas GPUs en el nodo durante ese sweep](evidence/gpu-state-during-sweep.txt)
+- [el arranque de cada corrida en el sweep repetido, con la espera antes de él](evidence/cooled-restarts.txt)
+- [la misma comparación en una tarjeta enfriada, ambos servidores en un día](evidence/same-day-pair.txt)
+- [el mismo error en un test de speculative decoding en el otro motor](evidence/the-other-engine.txt)
 
-## Questions
+## Preguntas
 
-1. The two sweeps agree within a few percent. Why is that agreement not evidence that graphs do nothing?
-2. Read the GPU state line. Which slowdown flag is set, what clock does the card run at, and what share of its maximum is that?
-3. What does a slow clock do to a launch-bound step and to a memory-bound step, and why does that hide a graph effect in particular?
-4. Design the protocol that makes an A/B pair comparable on this card. Give the start condition, the repeat rule and what you record.
-5. With that protocol, what did graphs change on this card, and where did the result surprise us?
-6. The same mistake appeared in a speculative decoding test on another engine. What was the clock gap there, and what did the team do with those runs?
+1. Los dos sweeps concuerdan dentro de unos pocos percent. ¿Por qué esa concordancia no es evidencia de que los graphs no hacen nada?
+2. Lee la línea de estado de GPU. ¿Qué flag de slowdown está set, a qué clock corre la tarjeta, y qué porción de su máximo es esa?
+3. ¿Qué le hace un clock lento a un paso launch-bound y a un paso memory-bound, y por qué eso esconde un efecto de graphs en particular?
+4. Diseña el protocolo que hace comparable una pareja A/B en esta tarjeta. Da la condición de arranque, la regla de repetición y lo que registras.
+5. Con ese protocolo, ¿qué cambiaron los graphs en esta tarjeta, y dónde nos sorprendió el resultado?
+6. El mismo error apareció en un test de speculative decoding en otro motor. ¿Cuál fue el gap de clock ahí, y qué hizo el equipo con esas corridas?
 
-## Walkthrough
+## Recorrido
 
-Start with the first table. The default server and the server without graphs sit within a few percent at every concurrency, and the seed ranges overlap. At one user the ranges are 10.0 to 14.9 and 10.2 to 12.3 tokens per second, which is wide for a point that should be stable. The sweep had no GPU telemetry, so nothing in the table says what the card was doing.
+Empieza con la primera tabla. El servidor default y el servidor sin graphs se sientan dentro de unos pocos percent en cada concurrencia, y los rangos de semilla overlapan. Con un usuario los rangos son 10.0 a 14.9 y 10.2 a 12.3 tokens por segundo, que es ancho para un punto que debería ser estable. El sweep no tenía telemetría de GPU, así que nada en la tabla dice qué hacía la tarjeta.
 
-The GPU state line says it. The first GPU, the one that ran the sweep, was at 87 C, its SM clock was 360 MHz against a maximum of 2,040, and the software thermal slowdown flag was active while the card reported 100 percent utilization. The second GPU, at 81 C, held 2,025 MHz while it ran the other tenants' pods. The card under test was running at about a sixth of its clock for a reason that has nothing to do with the server flags.
+La línea de estado de GPU lo dice. La primera GPU, la que corrió el sweep, estaba a 87 C, su SM clock era 360 MHz contra un máximo de 2,040, y el flag de software thermal slowdown estaba activo mientras la tarjeta reportaba 100 percent de utilización. La segunda GPU, a 81 C, mantenía 2,025 MHz mientras corría los pods de los otros tenants. La tarjeta bajo test estaba corriendo a unas seis partes de su clock por una razón que no tiene nada que ver con las flags del servidor.
 
-A CUDA graph removes the launch time of the kernels in one decode step. On this card and model that saving is about half a millisecond of a step of 60 to 70 ms, and a throttled GPU is slow on every step, so the saving disappears in the noise. At the same time the throttle moves with temperature and with the neighbour's load, so two sweeps that ran one after the other did not run at the same speed. Agreement within a few percent on a card whose clock wandered is no evidence at all. The team removed those numbers.
+Un CUDA graph remueve el tiempo de launch de los kernels en un paso de decode. En esta tarjeta y modelo ese ahorro es unos medio milisegundo de un paso de 60 a 70 ms, y una GPU throttleada es lenta en cada paso, así que el ahorro desaparece en el ruido. Al mismo tiempo el throttle se mueve con la temperatura y con la carga del vecino, así que dos sweeps que corrieron uno después del otro no corrieron a la misma velocidad. Concordancia dentro de unos pocos percent en una tarjeta cuyo clock vagó no es evidencia en absoluto. El equipo removió esos números.
 
-The third listing shows the repaired method. Every run of the repeated sweep started at 72 C or below, and the kit waited for that temperature before each start, from 116 to 287 s. A run whose median SM clock fell under 1,000 MHz was set aside and repeated, up to three times. Both servers ran on one day, one after the other, with the same pool of 24,094 tokens, and a sampler recorded the clock and the temperature every second.
+El tercer listado muestra el método reparado. Cada corrida del sweep repetido arrancó a 72 C o abajo, y el kit esperó esa temperatura antes de cada arranque, de 116 a 287 s. Una corrida cuyo SM clock mediano cayó bajo 1,000 MHz fue apartada y repetida, hasta tres veces. Ambos servidores corrieron en un día, uno después del otro, con el mismo pool de 24,094 tokens, y un sampler registró el clock y la temperatura cada segundo.
 
-The same-day pair is the result. Up to 16 users the graphs saved 0.5 to 0.7 ms of a step, about 1 percent, 60.15 against 60.64 ms at one user. Throughput was within 1.2 percent from 2 users up. At 16 and 32 users the server without graphs had the lower P99 ITL, 73 against 80 ms and 87 against 103 ms, with no seed overlap, and the manual reports that gap without a mechanism for it. At 64 users batches above 48 ran eager on both servers, so that row does not measure graphs at all.
+La pareja del mismo día es el resultado. Hasta 16 usuarios los graphs ahorraron 0.5 a 0.7 ms de un paso, unos 1 percent, 60.15 contra 60.64 ms con un usuario. El throughput estuvo dentro de 1.2 percent desde 2 usuarios arriba. Con 16 y 32 usuarios el servidor sin graphs tuvo el P99 ITL más bajo, 73 contra 80 ms y 87 contra 103 ms, sin overlap de semilla, y el manual reporta ese gap sin un mecanismo para él. Con 64 usuarios batches arriba de 48 corrieron eager en ambos servidores, así que esa fila no mide graphs en absoluto.
 
-The last listing is the other engine. Its first speculative decoding runs had no clock lock. At one user the run with no speculation ran at 210 MHz and the run with speculation at about 1,400 MHz. A gap that large hides any effect of the feature, so the team set those runs aside and locked the clock at 900 MHz before it compared again.
+El último listado es el otro motor. Sus primeras corridas de speculative decoding no tenían clock lock. Con un usuario la corrida sin speculation corrió a 210 MHz y la corrida con speculation a unos 1,400 MHz. Un gap tan grande esconde cualquier efecto de la feature, así que el equipo apartó esas corridas y lockeó el clock a 900 MHz antes de comparar de nuevo.
 
-## Resolution
+## Resolución
 
-The first A/B was void. The card ran at 360 MHz with the thermal slowdown active, the clock was not recorded, and the two sweeps did not share a clock. Any conclusion about graphs from those tables is a conclusion about heat.
+El primer A/B fue nulo. La tarjeta corrió a 360 MHz con el thermal slowdown activo, el clock no fue registrado, y los dos sweeps no compartieron clock. Cualquier conclusión sobre graphs desde esas tablas es una conclusión sobre calor.
 
-The repaired comparison kept graphs on. They saved about 1 percent of each decode step on this dense model, the throughput tie held within 1.2 percent, and the unexplained lower tail without graphs at 16 and 32 users is a reason to measure the tail on your model, not a reason to turn graphs off for memory. Size the graphs to your traffic instead. The method is the real fix: record `clocks.sm` and the temperature every second during every benchmark, start each run at a temperature that the card can hold, repeat any run whose median clock falls under your floor, and compare two runs only at similar clocks. The lab notes of the vLLM manual name four L4 sessions for the same reason, and compare numbers only inside one session.
+La comparación reparada mantuvo graphs encendidos. Ahorraron unos 1 percent de cada paso de decode en este modelo dense, el empate de throughput sostuvo dentro de 1.2 percent, y la cola más baja inexplicable sin graphs con 16 y 32 usuarios es una razón para medir la cola en tu modelo, no una razón para apagar graphs por memoria. Dimensiona los graphs a tu tráfico en vez de eso. El método es el fix real: registra `clocks.sm` y la temperatura cada segundo durante cada benchmark, arranca cada corrida a una temperatura que la tarjeta pueda sostener, repite cualquier corrida cuyo clock mediano cae bajo tu piso, y compara dos corridas solo a clocks similares. Las lab notes del manual de vLLM nombran cuatro sesiones L4 por la misma razón, y comparan números solo dentro de una sesión.
 
-## Wrong turns
+## Desvíos
 
-- "Both configs ran on the same hot card, so the heat cancels out." The throttle moved with the temperature and with the neighbour's load. Two runs an hour apart did not share a clock, and a card at a sixth of its clock hides a half-millisecond effect in any case.
-- "Lock the clock at the maximum and the problem is gone." A lock sets the highest clock, and a GPU at a high temperature still slows below it. We locked at 900 MHz, a value that the card could hold, and still set aside runs that fell under it.
-- "Run the two configs in the other order." The second run still inherits the heat of the first. Alternate the configs, cool the card to the same temperature before each run, and record the clock.
-- "Wait one minute between runs." The repeated sweep needed 116 to 287 s to reach 72 C before a start. Wait for a temperature, not for a time.
+- "Ambas configs corrieron en la misma tarjeta caliente, así que el calor se cancela." El throttle se movió con la temperatura y con la carga del vecino. Dos corridas una hora apartadas no compartieron clock, y una tarjeta a seis partes de su clock esconde un efecto de medio milisegundo en cualquier caso.
+- "Lockea el clock en el máximo y el problema se fue." Un lock setea el clock más alto, y una GPU a alta temperatura aún se ralentiza bajo él. Lockamos a 900 MHz, un valor que la tarjeta podía sostener, y aun así apartamos corridas que cayeron bajo él.
+- "Corre las dos configs en el otro orden." La segunda corrida aún hereda el calor de la primera. Alterna las configs, enfría la tarjeta a la misma temperatura antes de cada corrida, y registra el clock.
+- "Espera un minuto entre corridas." El sweep repetido necesitó 116 a 287 s para alcanzar 72 C antes de un arranque. Espera una temperatura, no un tiempo.
 
-## Generalize
+## Generaliza
 
-Every A/B on hardware needs a control for the hardware. A clock that changes with heat or with a neighbour is a hidden variable that moves every number by the same factor, and that factor swallows small effects and invents large ones. Record the clock with every measurement, hold the start condition fixed, and treat two numbers from different clocks as two numbers from different machines.
+Cada A/B en hardware necesita un control para el hardware. Un clock que cambia con el calor o con un vecino es una variable escondida que mueve cada número por el mismo factor, y ese factor traga efectos pequeños e inventa grandes. Registra el clock con cada medición, mantén la condición de arranque fija, y trata dos números de clocks diferentes como dos números de máquinas diferentes.
 
-## Taught in
+## Enseñado en
 
-The SGLang manual records the first sweep and the repaired pair in [the CUDA graphs page](../../../manuals/sglang-101/sections/4-1-forwardmode-and-cuda-graphs.md) and sets the clock rule in [its benchmark page](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md), the vLLM manual tells the speculative decoding version in [the EAGLE3 page](../../../manuals/vllm-101/sections/4-1-speed-up-decode-with-eagle3.md) and names the sessions in [the lab notes](../../../manuals/vllm-101/sections/r-7-lab-notes.md), and [the load testing lesson](../../../phases/17-infrastructure-and-production/22-load-testing-llm-apis/docs/en.md) covers what a client cannot see.
+El manual de SGLang registra el primer sweep y la pareja reparada en [la página de CUDA graphs](../../../manuals/sglang-101/sections/4-1-forwardmode-and-cuda-graphs.md) y setea la regla del clock en [su página de benchmark](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md), el manual de vLLM cuenta la versión de speculative decoding en [la página de EAGLE3](../../../manuals/vllm-101/sections/4-1-speed-up-decode-with-eagle3.md) y nombra las sesiones en [las lab notes](../../../manuals/vllm-101/sections/r-7-lab-notes.md), y [la lección de load testing](../../../phases/17-infrastructure-and-production/22-load-testing-llm-apis/docs/en.md) cubre lo que un client no puede ver.

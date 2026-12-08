@@ -1,0 +1,78 @@
+{
+  "lesson": "18-frontier-safety-frameworks-rsp-pf-fsf",
+  "title": "Frontier Safety Frameworks - RSP, PF, FSF",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿En qué se basa la estructura de ASL de Anthropic?",
+      "options": [
+        "Categorías de la Ley de IA de la UE",
+        "Niveles de bioseguridad (BSL)",
+        "Niveles de RFC de Internet",
+        "Severidades de incidentes de ITIL"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué criterio del Preparedness Framework v2 de OpenAI captura que 'el daño se produce rápidamente o no se puede deshacer'?",
+      "options": [
+        "Net-new",
+        "Plausible",
+        "Medible",
+        "Instantáneo o irremediable"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué Critical Capability Level se añadió al FSF v3.0 de DeepMind (septiembre de 2025)?",
+      "options": [
+        "Manipulación dañina",
+        "Potenciación cibernética",
+        "Potenciación de armas biológicas",
+        "Aceleración de la I+D en ML"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es una 'cláusula de ajuste por competidores' en los frameworks de seguridad de frontera de 2025 en adelante?",
+      "options": [
+        "Una disposición que permite a un laboratorio reducir sus requisitos de seguridad si otros laboratorios del mismo nivel lanzan modelos sin salvaguardas comparables",
+        "Una exención de control de exportaciones",
+        "Un requisito de divulgación en la model card",
+        "Una regla de precios para el acceso por API"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuáles son los tres pilares estándar de un caso de seguridad según se describe en la lección?",
+      "options": [
+        "Útil, honesto, inofensivo",
+        "Monitoreo, ilegibilidad, incapacidad",
+        "Velocidad, precisión, costo",
+        "Interno, externo, mesa"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué alineación estructural existe entre los 'Capability Thresholds' de Anthropic, los 'High Capability thresholds' de OpenAI y los 'Critical Capability Levels' de DeepMind?",
+      "options": [
+        "Ninguno está documentado públicamente",
+        "Alineación estructural: umbrales escalonados de capacidades de frontera con criterios de evaluación publicados, aunque la terminología sea distinta",
+        "Terminología idéntica y cortes numéricos idénticos",
+        "Las tres usan exactamente las mismas evaluaciones"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

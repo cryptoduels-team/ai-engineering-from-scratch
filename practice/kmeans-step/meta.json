@@ -1,15 +1,26 @@
 {
   "id": "kmeans-step",
-  "title": "K-means assignment and update",
+  "title": "Asignación y actualización de k-means",
   "kind": "implement",
-  "summary": "The k-means assignment and update steps with a tie rule and an empty cluster rule, and a full run until the assignments stop changing.",
+  "summary": "Los pasos de asignación y actualización de k-means con una regla de desempate y una regla de cluster vacío, y una ejecución completa hasta que las asignaciones dejan de cambiar.",
   "difficulty": "medium",
-  "tags": ["clustering", "k-means", "unsupervised-learning", "vectorization"],
+  "tags": [
+    "clustering",
+    "k-means",
+    "unsupervised-learning",
+    "vectorization"
+  ],
   "lesson": "phases/02-ml-fundamentals/07-unsupervised-learning",
   "cheatsheet": "unsupervised-anomaly",
   "minutes": 25,
-  "entry": ["assign", "update", "kmeans"],
-  "collections": ["classical-ml"],
+  "entry": [
+    "assign",
+    "update",
+    "kmeans"
+  ],
+  "collections": [
+    "classical-ml"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "empty_cluster_nan": "Takes the mean of an empty cluster, so its centroid becomes NaN.",

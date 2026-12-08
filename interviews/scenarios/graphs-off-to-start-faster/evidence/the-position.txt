@@ -1,8 +1,8 @@
-title: the position of the manual on graphs, memory and startup
+title: la posición del manual sobre graphs, memoria y arranque
 source: manuals/sglang-101/sections/4-1-forwardmode-and-cuda-graphs.md
 lines: 143-149
 lang: text
-note: Read the last paragraph.
+note: Lee el último párrafo.
 ---
 ## Our position
 

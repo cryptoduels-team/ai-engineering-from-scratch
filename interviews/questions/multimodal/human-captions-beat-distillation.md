@@ -16,51 +16,51 @@ related: [multimodal/which-knob-first]
 updated: 2026-11-03
 ---
 
-You can spend your data budget on one of two things: have a strong proprietary model write captions for two million images, or pay people to describe seven hundred thousand images in detail by speaking for a minute or more about each one. Which do you choose for a new vision-language model, and what is the evidence?
+Puedes gastar tu presupuesto de datos en una de dos cosas: hacer que un modelo propietario fuerte escriba captions para dos millones de imágenes, o pagar a personas para que describan setecientas mil imágenes en detalle hablando un minuto o más sobre cada una. ¿Cuál eliges para un nuevo modelo vision-language, y cuál es la evidencia?
 
-## Short answer
+## Respuesta corta
 
-Pay the people. The reference result is a model trained on 712K densely captioned images and no distilled captions that beat a much larger model on 11 of 11 benchmarks. Dense human captions carry 5 to 10 times the information of a short web caption and stay grounded in the image, while distilled captions inherit the hallucinations of the model that wrote them; about 12 percent of crawled pairs already describe things that are not in the image. Caption density beats caption quantity, which beats distillation convenience.
+Paga a las personas. El resultado de referencia es un modelo entrenado con 712K imágenes con captions densos y sin captions destilados que supera a un modelo mucho más grande en 11 de 11 benchmarks. Los captions densos escritos por humanos llevan de 5 a 10 veces la información de un caption corto de web y permanecen anclados a la imagen, mientras que los captions destilados heredan las alucinaciones del modelo que los escribió; cerca del 12 por ciento de los pares crawled ya describen cosas que no están en la imagen. La densidad del caption gana a la cantidad de captions, que gana a la conveniencia de la destilación.
 
-## Full answer
+## Respuesta completa
 
-### The evidence
+### La evidencia
 
-- The dense-caption recipe: annotators described each image for one to three minutes in speech, transcribed to text, which gave 712K densely captioned images. The 72B model trained on them beat a 90B competitor on every one of 11 benchmarks. The difference was not architecture.
-- Two other datasets followed the same path with mixed human and synthetic captions, and the trend across them is that density wins.
-- The first visual instruction set was written by a text-only model from captions and boxes without seeing the image, 158k turns; it worked to unlock dialogue, with noise.
+- La receta de captions densos: los anotadores describieron cada imagen por uno a tres minutos en voz, transcrita a texto, lo que dio 712K imágenes con captions densos. El modelo de 72B entrenado con ellas superó a un competidor de 90B en cada uno de los 11 benchmarks. La diferencia no era la arquitectura.
+- Otros dos datasets siguieron el mismo camino con captions mixtos humanos y sintéticos, y la tendencia entre ellos es que gana la densidad.
+- El primer set de instrucciones visuales fue escrito por un modelo solo de texto a partir de captions y cajas sin ver la imagen, 158k turnos; funcionó para desbloquear el diálogo, con ruido.
 
-### Why density beats volume
+### Por qué la densidad gana al volumen
 
-A dense caption of 80 to 300 tokens names objects, counts, relations, text in the image and context; a web alt text names one thing. For alignment and instruction tuning the model learns from what the caption says about the image, so the information per image is the currency, not the image count.
+Un caption denso de 80 a 300 tokens nombra objetos, conteos, relaciones, texto en la imagen y contexto; un alt text de web nombra una sola cosa. Para alignment e instruction tuning el modelo aprende de lo que el caption dice sobre la imagen, así que la información por imagen es la moneda, no el conteo de imágenes.
 
-### Why distillation is risky
+### Por qué la destilación es arriesgada
 
-The writing model does not see what it does not see. It hallucinates plausible content, and the student learns to hallucinate with the same confidence. A benchmark built from similar data does not punish it; production users do.
+El modelo que escribe no ve lo que no ve. Alucina contenido plausible, y el estudiante aprende a alucinar con la misma confianza. Un benchmark construido con datos similares no lo castiga; los usuarios en producción sí.
 
-### When distillation still has a place
+### Cuándo la destilación todavía tiene un lugar
 
-- Bootstrapping a new domain fast, before human data arrives.
-- Generating questions and answers from a human-written caption, which keeps the grounding in the caption.
-- Filtered: score each synthetic caption against the image with a contrastive checker and drop the ungrounded tail.
+- Bootstrapping rápido de un dominio nuevo, antes de que lleguen los datos humanos.
+- Generar preguntas y respuestas a partir de un caption escrito por humanos, lo que mantiene el anclaje en el caption.
+- Filtrada: puntúa cada caption sintético contra la imagen con un checker contrastivo y descarta la cola sin anclaje.
 
-### What to do with the budget
+### Qué hacer con el presupuesto
 
-Dense human captions for the alignment and instruction stages, task-specific instruction data on top, and synthetic data only where a human caption anchors it. Measure grounding on a held-out human-labelled set, not only benchmark accuracy.
+Captions densos escritos por humanos para las etapas de alignment e instrucciones, datos de instrucciones específicos de tarea encima, y datos sintéticos solo donde un caption humano los ancla. Mide el grounding en un set humano etiquetado reservado, no solo la precisión en benchmarks.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why did the speech-based collection matter? Expected: people say far more in a minute than they type, so the captions are long and specific at a cost that scales.
-- **Level 3:** How do you check that a synthetic caption is grounded? Expected: embed the image and the caption with a contrastive checker and flag low similarity, then read a sample; drop or rewrite the tail.
-- **Level 4:** How would you prove to a skeptic that the gain is data and not model size? Expected: the reference comparison beat a larger model; replicate at one size with two data mixes and the same encoder, connector and schedule.
-- **Level 4:** Where in the three-stage pipeline do dense captions pay most? Expected: alignment and the first instruction stage, where the projector and the language model learn what an image contains; task-specific data pays in the last stage.
+- **Nivel 3:** ¿Por qué importó la recolección basada en voz? Esperado: las personas dicen mucho más en un minuto que lo que escriben, así que los captions son largos y específicos a un costo que escala.
+- **Nivel 3:** ¿Cómo verificas que un caption sintético está bien anclado? Esperado: embebe la imagen y el caption con un checker contrastivo y marca la baja similitud, luego lee una muestra; descarta o reescribe la cola.
+- **Nivel 4:** ¿Cómo le demostrarías a un escéptico que la ganancia es de datos y no del tamaño del modelo? Esperado: la comparación de referencia superó a un modelo más grande; réplica a un solo tamaño con dos mixes de datos y el mismo encoder, connector y schedule.
+- **Nivel 4:** ¿En cuál de las tres etapas del pipeline rinden más los captions densos? Esperado: en el alignment y la primera etapa de instrucciones, donde el projector y el language model aprenden qué contiene una imagen; los datos específicos de tarea rinden en la última etapa.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Two million captions beat seven hundred thousand; more data wins." The reference result beat a larger model with fewer, denser, grounded captions; volume of thin or hallucinated captions is no substitute.
-- "The strong model's captions are better than what annotators write." They are longer than web captions but not grounded; the model describes what it expects, and the student learns the same habit.
-- "Caption quality only matters for captioning tasks." The reference model gained on every benchmark, reasoning and reading included, because the alignment stage learned more about each image.
+- "Dos millones de captions superan a setecientas mil; gana más datos." El resultado de referencia superó a un modelo más grande con menos captions, más densos y mejor anclados; el volumen de captions flacos o alucinados no es sustituto.
+- "Los captions del modelo fuerte son mejores que lo que escriben los anotadores." Son más largos que los captions de web pero no están anclados; el modelo describe lo que espera, y el estudiante aprende el mismo hábito.
+- "La calidad del caption solo importa para tareas de captioning." El modelo de referencia ganó en cada benchmark, razonamiento y lectura incluidos, porque la etapa de alignment aprendió más sobre cada imagen.
 
-## Taught in
+## Enseñado en
 
-The [open-weight recipes lesson](../../../phases/12-multimodal-ai/07-open-weight-vlm-recipes/) gives the dense-caption result and the data axis, the [vision-language models lesson](../../../phases/04-computer-vision/25-vision-language-models/) quantifies the ungrounded pairs, and the [LLaVA lesson](../../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/) shows the generated instruction data that started the field.
+La [lección de recetas open-weight](../../../phases/12-multimodal-ai/07-open-weight-vlm-recipes/) da el resultado de captions densos y el eje de datos, la [lección de vision-language models](../../../phases/04-computer-vision/25-vision-language-models/) cuantifica los pares sin anclaje, y la [lección de LLaVA](../../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/) muestra los datos de instrucciones generados que iniciaron el campo.

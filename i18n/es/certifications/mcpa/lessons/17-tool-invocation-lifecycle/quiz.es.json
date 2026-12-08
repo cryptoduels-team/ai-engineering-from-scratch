@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué dos puntos de control de la invocación de una tool nunca producen su propio mensaje JSON-RPC?",
+      "options": [
+        "Discover y list, porque el caching implica que se saltan",
+        "Select y confirm, porque ambas ocurren solo dentro del host",
+        "Call y result, porque ambas se pliegan en una sola ida y vuelta",
+        "Validate y execute, porque ambas ocurren solo en el servidor"
+      ],
+      "correct": 1,
+      "explanation": "Select es el modelo eligiendo una tool y confirm es la propia puerta de aprobación del host; ninguna de las dos es un método del cable, por lo que ninguna puede aparecer como petición ni como respuesta."
+    },
+    {
+      "stage": "check",
+      "question": "Un tools/call nombra una tool que el servidor nunca ha registrado. ¿Qué respuesta es la correcta para 2026-07-28?",
+      "options": [
+        "Un resultado input_required pidiendo al cliente que suministre otro nombre de tool",
+        "Un resultado complete con isError true, porque el modelo puede reintentar con un nombre nuevo",
+        "Un error JSON-RPC con código -32602, porque la tool nunca fue registrada",
+        "Un error JSON-RPC con código -32601, porque el método en sí es desconocido"
+      ],
+      "correct": 2,
+      "explanation": "El método tools/call se reconoció bien; solo el nombre de tool dentro de él era inválido, lo cual es Invalid params, -32602, y no el -32601 reservado a un método no reconocido."
+    },
+    {
+      "stage": "check",
+      "question": "Se llama a publish_release con un argumento obligatorio ausente. ¿Dónde falla y cómo se reporta?",
+      "options": [
+        "En execute, como error JSON-RPC con código -32603",
+        "En validate, como error JSON-RPC con código -32602",
+        "En confirm, porque el host debería haberlo detectado antes de enviar la llamada",
+        "En execute, como resultado complete con isError en true"
+      ],
+      "correct": 3,
+      "explanation": "Validate solo confirma que la tool es conocida; un argumento ausente o malformado se detecta cuando execute comprueba los argumentos contra el propio schema de la tool, y vuelve como un resultado isError que el modelo puede atender."
+    },
+    {
+      "stage": "check",
+      "question": "La petición de un cliente a get_build_status expiró. ¿Cuál es el resultType de la respuesta que cierra esta llamada?",
+      "options": [
+        "No existe tal resultado: el que llamó simplemente deja de esperar",
+        "\"timed_out\", un resultType dedicado que el servidor devuelve en este caso",
+        "\"complete\", con isError true y un mensaje sobre el timeout",
+        "\"cancelled\", porque el cliente se rindió y derribó la petición"
+      ],
+      "correct": 0,
+      "explanation": "Ni el timeout ni la cancelación son resultType; el servidor nunca llega a enviar un resultado del que el cliente siga necesitando algo, así que el que llama simplemente deja de esperar y continúa."
+    },
+    {
+      "stage": "post",
+      "question": "get_build_status está en medio de una sondeada y el stream se rompe antes de que llegue ninguna respuesta. ¿Qué debe hacer el cliente a continuación?",
+      "options": [
+        "Lanzar un build completamente nuevo, porque el handle original quedó invalidado permanentemente",
+        "Enviar un id nuevo para el mismo handle, porque idempotentHint lo marca como seguro",
+        "Reutilizar el mismo id JSON-RPC, porque el servidor sigue procesando esa petición",
+        "Esperar indefinidamente, porque un stream roto siempre se reanuda cuando la conexión recupera"
+      ],
+      "correct": 1,
+      "explanation": "Nada de este transporte es reanudable, así que la petición perdida debe reemitirse con un id nuevo; get_build_status está anotado con idempotentHint true, y es lo que hace razonable aquí una reemisión ciega."
+    },
+    {
+      "stage": "post",
+      "question": "Una llamada a publish_release devuelve input_required, el cliente recoge el change ticket y reintenta. ¿Qué debe incluir ese reintento?",
+      "options": [
+        "El mismo id JSON-RPC, más un requestState nuevo que el cliente genere por su cuenta",
+        "Solo un id JSON-RPC nuevo; requestState nunca se devuelve al servidor",
+        "Un id JSON-RPC nuevo, junto con inputResponses y el requestState exacto devuelto como eco",
+        "El mismo id JSON-RPC que el primer intento, para que el servidor pueda emparejarlos"
+      ],
+      "correct": 2,
+      "explanation": "Un reintento es una petición independiente: necesita su propio id nuevo, inputResponses claveadas para coincidir con inputRequests y requestState devuelto eco exactamente como el servidor lo envió, nunca inventado ni reutilizado de un id anterior."
+    }
+  ]
+}

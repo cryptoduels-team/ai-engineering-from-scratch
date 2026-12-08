@@ -1,29 +1,29 @@
-# An assistant with memory and approvals that survives a restart
+# Un asistente con memoria y aprobaciones que sobrevive un reinicio
 
-> An assistant that must survive a restart needs a durable checkpointer, a store, per-call review, a summary trigger, and an idempotency key, and a crash still asks the reviewer twice.
+> Un asistente que deba sobrevivir un reinicio necesita un checkpointer durable, un store, revisión per-call, un trigger de resumen y una idempotency key, y un crash aun así le pregunta al revisor dos veces.
 
-Your assistant asks for approval before it sends an email. The reviewer clicks approve, and the server restarts a moment later. Did the email go out? Will the assistant ask again, or send it again? The user also expects the assistant to remember their manager next week, in a new conversation.
+Tu asistente pide aprobación antes de enviar un email. El revisor hace clic en aprobar, y el servidor se reinicia un momento después. ¿Salió el email? ¿El asistente volverá a preguntar, o lo enviará de nuevo? El usuario también espera que el asistente recuerde a su jefe la próxima semana, en una conversación nueva.
 
-When you finish this section, you can build an assistant that keeps its threads, its memories, and its pending approvals across processes. You can also predict what a crash after an approved side effect does, and keep that effect to one run.
+Al terminar esta sección puedes construir un asistente que conserva sus threads, sus memorias y sus aprobaciones pendientes a través de procesos. También puedes predecir qué hace un crash después de un efecto secundario aprobado, y limitar ese efecto a un solo run.
 
-## What the demo builds
+## Qué construye la demo
 
-The demo is one `create_agent` assistant with three tools: `remember` and `recall` for facts about the user, and `send_email`. Each step of the run is a new Python process, so each resume is a restart. The model is Qwen3 4B on Ollama.
+La demo es un asistente `create_agent` con tres herramientas: `remember` y `recall` para datos sobre el usuario, y `send_email`. Cada paso del run es un proceso Python nuevo, así que cada reanudación es un reinicio. El modelo es Qwen3 4B en Ollama.
 
-The demo applies these sections:
+La demo aplica estas secciones:
 
-- [Checkpointers and threads](#s-checkpointers-and-threads): `SqliteSaver` keeps each thread in a file.
-- [Durability modes, and a crash between two steps](#s-durability-modes-and-a-crash-between-two-steps): the crash, and the idempotency key.
-- [Stores and long-term memory](#s-stores-and-long-term-memory): `SqliteStore`, with the user id from `context`.
-- [Context engineering and summarization](#s-context-engineering-and-summarization): `SummarizationMiddleware` with a trigger.
-- [Human in the loop, batched and per call](#s-human-in-the-loop-batched-and-per-call): `per_call` review on `send_email`.
+- [Checkpointers y threads](#s-checkpointers-and-threads): `SqliteSaver` conserva cada thread en un archivo.
+- [Modos de durabilidad, y un crash entre dos pasos](#s-durability-modes-and-a-crash-between-two-steps): el crash, y la idempotency key.
+- [Stores y memoria de largo plazo](#s-stores-and-long-term-memory): `SqliteStore`, con el id del usuario desde `context`.
+- [Context engineering y resumición](#s-context-engineering-and-summarization): `SummarizationMiddleware` con un trigger.
+- [Human in the loop, batched y per call](#s-human-in-the-loop-batched-and-per-call): revisión `per_call` en `send_email`.
 
-## The code
+## El código
 
-The agent takes both persistence objects and two middlewares. The summary trigger is 10 messages, and the summary keeps the last 4:
+El agente toma ambos objetos de persistencia y dos middlewares. El trigger de resumen son 10 mensajes, y el resumen conserva los últimos 4:
 
 ```listing
-title: the assistant
+title: el asistente
 source: capture/demos/assistant/assistant.py
 lang: python
 ---
@@ -42,15 +42,15 @@ def build(saver, store):
     )
 ```
 
-The tools read the user id from `runtime.context`, which your code sets. The model cannot name another user, and `context_schema` types the context as a dataclass.
+Las herramientas leen el id del usuario desde `runtime.context`, que fija tu código. El modelo no puede nombrar a otro usuario, y `context_schema` tipa el contexto como una dataclass.
 
-`send_email` uses its `tool_call_id` as the idempotency key. The key is the primary key of the `sent` table, so a second insert with the same key changes nothing. Every run of the tool also writes a row to `attempts`, so the run can count how often the tool ran:
+`send_email` usa su `tool_call_id` como idempotency key. La clave es la llave primaria de la tabla `sent`, así que un segundo insert con la misma clave no cambia nada. Cada run de la herramienta también escribe una fila en `attempts`, para que el run pueda contar cuántas veces corrió la herramienta:
 
 ```listing
-title: the side effect with its key
+title: el efecto secundario con su clave
 source: capture/demos/assistant/assistant.py
 lang: python
-note: The print lines and the crash switch of the demo are cut.
+note: Las líneas de print y el switch de crash de la demo están cortados.
 ---
 @tool
 def send_email(to: str, subject: str, body: str, runtime: ToolRuntime[Context]) -> str:
@@ -66,14 +66,14 @@ def send_email(to: str, subject: str, body: str, runtime: ToolRuntime[Context]) 
     return f"email {outcome}: to {to}, subject {subject!r}"
 ```
 
-A real email service needs the same check on its side. Send the key with the request, and let the service refuse a second request with a key it has seen.
+Un servicio de email real necesita la misma comprobación de su lado. Envía la clave con el request, y deja que el servicio rechace un segundo request con una clave que ya ha visto.
 
-## The recorded run
+## El run registrado
 
-`run.sh` runs seven steps. In step 1 the user gives two facts, and the assistant saves them. In step 2 the user asks for the email. The assistant calls `recall`, then `send_email`, and the run stops at the approval:
+`run.sh` corre siete pasos. En el paso 1 el usuario da dos datos, y el asistente los guarda. En el paso 2 el usuario pide el email. El asistente llama a `recall`, luego `send_email`, y el run se detiene en la aprobación:
 
 ```listing
-title: step 2, the approval waits in the checkpoint
+title: paso 2, la aprobación espera en el checkpoint
 source: capture/lab/assistant/run.log
 lang: text
 ---
@@ -88,10 +88,10 @@ lang: text
   exit       0
 ```
 
-Step 3 is a new process. It reads the pending interrupt from the file, approves it, and sends the email. Then it kills itself before LangGraph saves the step. Step 4 resumes the thread in another new process:
+El paso 3 es un proceso nuevo. Lee el interrupt pendiente del archivo, lo aprueba y envía el email. Luego se mata a sí mismo antes de que LangGraph guarde el paso. El paso 4 reanuda el thread en otro proceso nuevo:
 
 ```listing
-title: steps 3 and 4, a crash after the send and a resume
+title: pasos 3 y 4, un crash después del envío y una reanudación
 source: capture/lab/assistant/run.log
 lang: text
 ---
@@ -110,13 +110,13 @@ lang: text
   exit       0
 ```
 
-The approval was gone. The thread had 18 checkpoints before step 3 and 18 after it, and the same interrupt waited again with the same `tool_call_id`. The reviewer sees a request for an email that is already in the outbox. Step 5 approves again. The tool runs a second time, finds its key, and skips the send:
+La aprobación se había ido. El thread tenía 18 checkpoints antes del paso 3 y 18 después de él, y el mismo interrupt volvió a esperar con el mismo `tool_call_id`. El revisor ve una petición de un email que ya está en el outbox. El paso 5 aprueba de nuevo. La herramienta corre una segunda vez, encuentra su clave y se salta el envío:
 
 ```listing
-title: step 5, the second approval
+title: paso 5, la segunda aprobación
 source: capture/lab/assistant/run.log
 lang: text
-note: The summary line is cut at the mark.
+note: La línea del resumen está cortada en la marca.
 ---
 == 5-approve-again: process 88037, thread t1, durability default, approve
   reviewer   approve send_email({"to": "lead@example.org", "subject": "Quarterly Report Ready", "body": "The quarterly report is ready for review."})
@@ -130,20 +130,20 @@ note: The summary line is cut at the mark.
   exit       0
 ```
 
-The same step shows the summary. The thread had passed 10 messages, so `SummarizationMiddleware` replaced the old ones with one summary message before the model call. The state held 6 messages after the step. In step 6, the assistant answered the address of the manager from the summary, with no tool call. In step 7, a new thread `t2` called `recall` and found both facts in the store. [Figure](#fig-5-7) shows each process.
+El mismo paso muestra el resumen. El thread había pasado los 10 mensajes, así que `SummarizationMiddleware` reemplazó los viejos con un mensaje de resumen antes de la llamada al modelo. El estado contuvo 6 mensajes después del paso. En el paso 6, el asistente respondió la dirección del jefe a partir del resumen, sin llamada a herramienta. En el paso 7, un thread nuevo `t2` llamó a `recall` y encontró ambos datos en el store. [La figura](#fig-5-7) muestra cada proceso.
 
 ```figure
 id: fig-5-7
 kind: timeline
-title: seven processes of the assistant, and what each one left behind
-claim: The crash lost the approved step, so the reviewer approved twice and send_email ran twice, and the key kept the outbox at one email.
-caption: Read one row per process, top to bottom. The counts were read when the process ended. The rose row is the process that was killed and left no state. From capture/lab/summary/demos-mac.json.
+title: siete procesos del asistente, y lo que cada uno dejó atrás
+claim: El crash perdió el paso aprobado, así que el revisor aprobó dos veces y send_email corrió dos veces, y la clave mantuvo el outbox en un email.
+caption: Lee una fila por proceso, de arriba hacia abajo. Los conteos se leyeron cuando el proceso terminó. La fila rosa es el proceso que fue matado y no dejó estado. De capture/lab/summary/demos-mac.json.
 ```
 
-The run ended with these rows in the three files:
+El run terminó con estas filas en los tres archivos:
 
 ```listing
-title: the outbox, the checkpoints, and the store after the run
+title: el outbox, los checkpoints y el store después del run
 source: capture/lab/assistant/run.log
 lang: text
 ---
@@ -155,30 +155,30 @@ checkpoints|t1|27
 checkpoints|t2|9
 ```
 
-## What the run shows
+## Qué muestra el run
 
-**We measured** two runs of the seven steps on the Mac, Apple M1 Max, 10 cores, 64 GiB. One used the default durability, and one used `durability="sync"`. Each run is one trial, so read the counts as one example, not a rate.
+**Medimos** dos runs de los siete pasos en el Mac, Apple M1 Max, 10 núcleos, 64 GiB. Uno usó la durabilidad por defecto, y uno usó `durability="sync"`. Cada run es un ensayo, así que lee los conteos como un ejemplo, no como una tasa.
 
-The two runs gave the same counts in every step. In both, the approval did not survive the crash. The checkpoint count did not change in step 3, and the resume raised the same interrupt again. In both, `send_email` ran twice and the outbox held one email. [Section 5.3](#s-durability-modes-and-a-crash-between-two-steps) ran its agent matrix without a key, and these two runs are a first trial of an agent with one.
+Los dos runs dieron los mismos conteos en cada paso. En ambos, la aprobación no sobrevivió el crash. El conteo de checkpoints no cambió en el paso 3, y la reanudación volvió a lanzar el mismo interrupt. En ambos, `send_email` corrió dos veces y el outbox contuvo un email. [La sección 5.3](#s-durability-modes-and-a-crash-between-two-steps) corrió su matriz de agentes sin clave, y estos dos runs son un primer ensayo de un agente con una.
 
-The summary step took 10.2 s in the default run, against 1.4 s for step 2. `SummarizationMiddleware` writes the summary with a model call of its own, and the run did not time that call apart. The pending approval, the store, and the summary all lived in the two SQLite files, so each new process found them.
+El paso de resumen tomó 10.2 s en el run por defecto, contra 1.4 s del paso 2. `SummarizationMiddleware` escribe el resumen con una llamada al modelo propia, y el run no cronometró esa llamada por aparte. La aprobación pendiente, el store y el resumen vivieron en los dos archivos SQLite, así que cada proceso nuevo los encontró.
 
-Two results come from the model. Qwen3 4B followed the rule to call `recall` before it wrote, and it answered step 6 from the summary. A model that skips `recall` has to guess the address, and the review is the place to stop that.
+Dos resultados vienen del modelo. Qwen3 4B siguió la regla de llamar a `recall` antes de escribir, y respondió el paso 6 a partir del resumen. Un modelo que se salte `recall` tiene que adivinar la dirección, y la revisión es el lugar para detener eso.
 
-## What to change for production
+## Qué cambiar para producción
 
-- Show the reviewer what the outbox holds for the key of the call, so a second request after a crash is clear.
-- Put the key check in the service that sends, not only in your tool.
-- Keep the store and the checkpointer in a database that your other processes can reach, such as Postgres.
-- Expect the summary model call to add time to the turn that fires the trigger.
+- Muéstrale al revisor lo que el outbox contiene para la clave de la llamada, para que un segundo request después de un crash quede claro.
+- Pon la comprobación de la clave en el servicio que envía, no solo en tu herramienta.
+- Mantén el store y el checkpointer en una base de datos a la que tus otros procesos puedan llegar, como Postgres.
+- Espera que la llamada al modelo de resumen agregue tiempo al turno que dispara el trigger.
 
 ```takeaways
-- Use the tool_call_id to stop a rerun of one call.
-- Add a key of the business action, because the model can send the same email in two calls.
-- Expect a crash after an approved effect to ask the reviewer again.
-- Read the user id from context in every tool that touches the store.
-- Set a trigger on SummarizationMiddleware, and expect one slow turn when it fires.
-- Run each step of your tests in a new process, so every resume is a restart.
+- Usa el tool_call_id para detener el rerun de una llamada.
+- Agrega una clave de la acción de negocio, porque el modelo puede enviar el mismo email en dos llamadas.
+- Espera que un crash después de un efecto aprobado le vuelva a preguntar al revisor.
+- Lee el id del usuario de context en cada herramienta que toque el store.
+- Fija un trigger en SummarizationMiddleware, y espera un turno lento cuando se dispare.
+- Corre cada paso de tus pruebas en un proceso nuevo, para que cada reanudación sea un reinicio.
 ```
 
 Sources: capture/demos/assistant/assistant.py, capture/demos/assistant/run.sh, capture/demos/assistant/README.md; capture/lab/assistant/run.log, capture/lab/assistant/run-sync.log, capture/lab/assistant/run.jsonl, capture/lab/assistant/run-sync.jsonl, capture/lab/summary/demos-mac.json; libs/langchain_v1/langchain/agents/middleware/human_in_the_loop.py and summarization.py at langchain==1.5.0; libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py and libs/checkpoint-sqlite/langgraph/store/sqlite/base.py at langgraph 1.2.22.

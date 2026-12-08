@@ -1,0 +1,78 @@
+{
+  "lesson": "28-self-hosted-serving-selection",
+  "title": "Self-Hosted Serving Selection — Matching Engine to Hardware and Scale",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué motor elige la lección como opción predeterminada con un solo comando para una laptop de desarrollo?",
+      "options": [
+        "llama.cpp",
+        "vLLM",
+        "TGI",
+        "Ollama"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué acontecimiento de 2025 cambia la opción predeterminada y deja de lado TGI para los nuevos proyectos?",
+      "options": [
+        "TGI entró en modo de mantenimiento el 11 de diciembre de 2025: de ahora en adelante, solo correcciones de errores",
+        "TGI eliminó el soporte de CUDA",
+        "TGI aumentó los precios",
+        "TGI fue adquirida por Anthropic"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué limitación de hardware obliga a usar llama.cpp y excluye vLLM / TRT-LLM?",
+      "options": [
+        "Solo CPU (sin acelerador)",
+        "AMD MI300X",
+        "NVIDIA Hopper",
+        "Apple M4"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué motor presenta la lección como ideal para cargas de trabajo agénticas con múltiples turnos y muchos prefijos gracias a RadixAttention?",
+      "options": [
+        "SGLang",
+        "Ollama",
+        "TGI",
+        "llama.cpp"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué pipeline de dev a prod recomienda la lección sobre los mismos pesos GGUF o HF?",
+      "options": [
+        "TGI en todas partes",
+        "Ollama en dev y Ollama en prod",
+        "Ollama en dev, llama.cpp en staging, vLLM (o SGLang para cargas con muchos prefijos) en prod",
+        "Solo TRT-LLM, de principio a fin"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué se desaconseja Ollama para una producción compartida?",
+      "options": [
+        "No puede cargar GGUF",
+        "Solo se ejecuta en Windows",
+        "Es de código cerrado",
+        "La serialización HTTP en Go añade sobrecarga, la gestión de la concurrencia es más simple que en vLLM y el soporte de OpenTelemetry va por detrás"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

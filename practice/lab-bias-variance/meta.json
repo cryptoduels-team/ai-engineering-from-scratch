@@ -1,15 +1,29 @@
 {
   "id": "lab-bias-variance",
-  "title": "Measure bias and variance",
+  "title": "Mide sesgo y varianza",
   "kind": "lab",
-  "summary": "Fit polynomials of degree 1 to 12 on resampled training sets and measure bias squared, variance and test error at each degree.",
+  "summary": "Ajusta polinomios de grado 1 a 12 en conjuntos de entrenamiento remuestreados y mide sesgo al cuadrado, varianza y error de test en cada grado.",
   "difficulty": "medium",
-  "tags": ["bias-variance", "overfitting", "model-selection"],
+  "tags": [
+    "bias-variance",
+    "overfitting",
+    "model-selection"
+  ],
   "lesson": "phases/02-ml-fundamentals/10-bias-variance",
   "cheatsheet": "classical-ml",
   "minutes": 30,
-  "entry": ["decompose", "expected_test_error", "sweep_degrees", "best_degree", "crossover_degree", "answers"],
-  "collections": ["experiment-labs", "classical-ml"],
+  "entry": [
+    "decompose",
+    "expected_test_error",
+    "sweep_degrees",
+    "best_degree",
+    "crossover_degree",
+    "answers"
+  ],
+  "collections": [
+    "experiment-labs",
+    "classical-ml"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "no_noise_term": "Leaves the noise variance out of the test error.",

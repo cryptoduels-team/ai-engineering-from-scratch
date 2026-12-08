@@ -1,15 +1,15 @@
-## Why the hidden layer matters
+## Por qué importa la capa oculta
 
-One sigmoid unit draws one straight line. XOR needs two lines: one unit fires for "at least one bit is 1" and one for "both bits are 1". The output unit then combines them. The lesson on multi-layer networks sets these weights by hand. Here gradient descent finds weights that do the same job.
+Una unidad sigmoid dibuja una línea recta. XOR necesita dos líneas: una unidad se activa para «al menos un bit es 1» y otra para «ambos bits son 1». La unidad de salida las combina después. La lección sobre redes multicapa fija estos pesos a mano. Aquí el gradiente descendente encuentra pesos que hacen el mismo trabajo.
 
-## Why the start values matter
+## Por qué importan los valores iniciales
 
-When all weights start at the same value, every hidden unit gets the same gradient. The units stay the same for ever, so the network acts like one unit. Random start values break this symmetry. The scale $\sqrt{2 / n_{in}}$ keeps the first activations in the range where the sigmoid has a large slope.
+Cuando todos los pesos empiezan en el mismo valor, cada unidad oculta recibe el mismo gradiente. Las unidades se quedan iguales para siempre, así que la red actúa como una sola unidad. Los valores iniciales aleatorios rompen esta simetría. La escala $\sqrt{2 / n_{in}}$ mantiene las primeras activaciones en el rango donde el sigmoid tiene una pendiente grande.
 
-## Why the checks use a held-out set
+## Por qué las comprobaciones usan un conjunto reservado
 
-A model can fit its training points and fail on new points. The checks build 2000 new points with a hidden seed. Only a model that learned the XOR rule gets a high score on them.
+Un modelo puede ajustar sus puntos de entrenamiento y fallar en puntos nuevos. Las comprobaciones construyen 2000 puntos nuevos con una semilla oculta. Solo un modelo que aprendió la regla de XOR obtiene una puntuación alta en ellos.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The same forward pass, backward pass and update return in the mini framework lesson. There, each layer is a module with its own `forward` and `backward`, and an optimizer object applies the update.
+El mismo paso hacia adelante, paso hacia atrás y actualización regresan en la lección del mini framework. Allí, cada capa es un módulo con su propio `forward` y `backward`, y un objeto optimizador aplica la actualización.

@@ -16,7 +16,7 @@ related: [coding/scale-by-sqrt-dk, coding/loss-shift-flatten]
 updated: 2026-11-03
 ---
 
-A decoder's attention returns a zero vector in the first row of every sequence. The mask code is:
+La atención de un decoder devuelve un vector cero en la primera fila de cada secuencia. El código del mask es:
 
 ```python
 def causal_mask(T):
@@ -27,23 +27,23 @@ weights[mask] = 0
 out = weights @ V
 ```
 
-Two things are wrong. Find both and explain what each one does to the output.
+Hay dos cosas mal. Encuentra ambas y explica qué le hace cada una a la salida.
 
-## Short answer
+## Respuesta corta
 
-The mask uses a diagonal offset of zero, so every token blocks itself and the first token has no allowed key, which leaves an empty row. The mask is also applied after the softmax, so the rows no longer sum to one. Build the mask with an offset of one, and set the blocked scores to a very negative value before the softmax.
+El mask usa un offset de diagonal cero, así que cada token se bloquea a sí mismo y el primer token no tiene ninguna key permitida, lo que deja una fila vacía. El mask también se aplica después del softmax, así que las filas ya no suman uno. Construye el mask con offset de uno, y pon los scores bloqueados en un valor muy negativo antes del softmax.
 
-## Full answer
+## Respuesta completa
 
-### Bug one: the diagonal
+### Bug uno: la diagonal
 
-A causal mask lets position `i` see positions zero through `i`, itself included. `np.triu` with `k=0` keeps the diagonal in the blocked set. For the first query every key is blocked, so this code sets the whole first row of weights to zero and the first output row is zero. If you only move the mask before the softmax and fill with negative infinity, that row has nothing to normalize and the division produces NaN. Use `k=1` so the diagonal stays visible.
+Un causal mask deja que la posición `i` vea las posiciones cero hasta `i`, incluida ella misma. `np.triu` con `k=0` mantiene la diagonal dentro del conjunto bloqueado. Para el primer query todas las keys están bloqueadas, así que este código pone toda la primera fila de pesos en cero y la primera fila de salida es cero. Si solo mueves el mask antes del softmax y rellenas con infinito negativo, esa fila no tiene nada que normalizar y la división produce NaN. Usa `k=1` para que la diagonal permanezca visible.
 
-### Bug two: masking after the softmax
+### Bug dos: masking después del softmax
 
-Setting weights to zero after normalization leaves each row summing to less than one, by exactly the mass that the future keys received. The output then shrinks and the model trains against a moving scale. The mask must act on the scores before the softmax, by setting blocked entries to a very negative value, so that their exponentials are zero and the remaining entries renormalize.
+Poner pesos en cero después de la normalización deja cada fila sumando menos de uno, exactamente en la masa que recibieron las keys futuras. La salida entonces se encoge y el modelo entrena contra una escala móvil. El mask debe actuar sobre los scores antes del softmax, poniendo las entradas bloqueadas en un valor muy negativo, para que sus exponenciales sean cero y las entradas restantes se renormalicen.
 
-### The corrected code
+### El código corregido
 
 ```python
 def causal_mask(T):
@@ -54,23 +54,23 @@ weights = softmax(scores)
 out = weights @ V
 ```
 
-### Why both bugs can pass a shape test
+### Por qué ambos bugs pueden pasar un test de forma
 
-Neither bug changes a shape. Only a check of the weights, or a check that the first output row is not zero, exposes them. The practice task checks the causal weights against a reference and includes the first row.
+Ningún bug cambia una forma. Solo una comprobación de los pesos, o una comprobación de que la primera fila de salida no es cero, los expone. La tarea de práctica revisa los pesos causales contra una referencia e incluye la primera fila.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why a very negative number and not negative infinity? Expected: infinity works in most frameworks, but a fully masked row then produces NaN, while a finite value keeps the arithmetic defined.
-- **Level 2:** How does the mask interact with the batch dimension? Expected: the mask is tokens by tokens and broadcasts across batches and heads; it is built once per sequence length.
-- **Level 3:** The same model is used for prefill and then one token at a time. Does the mask change? Expected: at decode time the single query sees every cached key, so no mask is needed for that step; the causal rule was already applied when those keys were produced.
-- **Level 3:** A padding mask and a causal mask must both apply. How do you combine them? Expected: combine the boolean masks with a logical or before the scores are masked, so a padded key is blocked for every query.
+- **Nivel 2:** ¿Por qué un número muy negativo y no infinito negativo? Expected: el infinito funciona en la mayoría de frameworks, pero una fila completamente bloqueada entonces produce NaN, mientras que un valor finito mantiene la aritmética definida.
+- **Nivel 2:** ¿Cómo interactúa el mask con la dimensión de batch? Expected: el mask es tokens por tokens y se propaga sobre batches y heads; se construye una vez por longitud de secuencia.
+- **Nivel 3:** El mismo modelo se usa para prefill y luego un token a la vez. ¿Cambia el mask? Expected: en decode el query único ve cada key cacheada, así que no se necesita mask para ese paso; la regla causal ya se aplicó cuando esas keys se produjeron.
+- **Nivel 3:** Un padding mask y un causal mask deben aplicarse ambos. ¿Cómo los combinas? Expected: combina los masks booleanos con un or lógico antes de que se bloqueen los scores, para que una key de padding esté bloqueada para cada query.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Set the blocked weights to zero and renormalize the rows." It works numerically but doubles the work; masking the scores before the softmax does the renormalization for free.
-- "The first token should attend to nothing." The first token must attend to itself; an empty row has no valid distribution.
-- "Use a lower-triangular ones matrix as the mask." A ones matrix marks the allowed entries, so it must be inverted before it is used as a blocked-entry mask.
+- "Pon los pesos bloqueados en cero y renormaliza las filas." Funciona numéricamente pero duplica el trabajo; bloquear los scores antes del softmax hace la renormalización gratis.
+- "El primer token no debe atender a nada." El primer token debe atenderse a sí mismo; una fila vacía no tiene distribución válida.
+- "Usa una matriz de unos triangular inferior como mask." Una matriz de unos marca las entradas permitidas, así que debe invertirse antes de usarse como mask de entradas bloqueadas.
 
-## Taught in
+## Enseñado en
 
-The [self-attention lesson](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) asks for the mask as its first exercise, and the [attention practice](../../../practice/scaled-dot-product-attention/) tests the first row of the masked weights.
+La [lección de self-attention](../../../phases/07-transformers-deep-dive/02-self-attention-from-scratch/) pide el mask como su primer ejercicio, y la [práctica de atención](../../../practice/scaled-dot-product-attention/) testea la primera fila de los pesos enmascarados.

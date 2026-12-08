@@ -1,63 +1,63 @@
-# Agent Executor on Substrate
+# Agent Executor en Substrate
 
-> Agent Executor runs each task as one files-only actor on Substrate v1.0.0, never suspends it, and opens no egress, so you set the rule on the actor.
+> Agent Executor ejecuta cada tarea como un actor files-only en Substrate v1.0.0, nunca lo suspende, y no abre egress, así que tú fijas la regla en el actor.
 
-The project site names two systems that are built on Agent Substrate. One is kagent, which [kagent 1.0 on Substrate](#s-kagent-on-substrate) covers from our own run. The other is Agent Executor, and your team asks if it is the better base for coding agents. We built Agent Executor from source at one commit and ran it on Substrate v1.0.0, in two runs.
+El sitio del proyecto nombra dos sistemas construidos sobre Agent Substrate. Uno es kagent, que [kagent 1.0 en Substrate](#s-kagent-on-substrate) cubre desde nuestro propio run. El otro es Agent Executor, y tu equipo pregunta si es la mejor base para agentes de código. Construimos Agent Executor desde el código en un commit y lo ejecutamos en Substrate v1.0.0, en dos runs.
 
-When you finish this section, you can map each Agent Executor object to the Substrate object behind it. You can also name the places where its pages and our runs disagree, and the one rule that makes a workspace clone work.
+Al terminar esta sección puedes mapear cada objeto de Agent Executor al objeto de Substrate detrás de él. También puedes nombrar los lugares donde sus páginas y nuestros runs no concuerdan, y la única regla que hace funcionar un clone de workspace.
 
-In the first run each task ran the command `sleep infinity`, so those numbers are the cost of the platform and not of an agent. In the second run we cloned a repository and called a model from a task. We also ran the example agent image and deleted a worker under a task. The model was a small open model on CPU, and the sections below say where a number holds its time.
+En el primer run cada tarea ejecutó el comando `sleep infinity`, así que esos números son el costo de la plataforma y no el de un agente. En el segundo run clonamos un repositorio y llamamos a un modelo desde una tarea. También ejecutamos la imagen de agente de ejemplo y borramos un worker bajo una tarea. El modelo era un modelo abierto pequeño en CPU, y las secciones abajo dicen dónde un número sostiene su tiempo.
 
-## What we ran
+## Qué ejecutamos
 
-Agent Executor, short name AX, is an open-source orchestrator from Google for agent tasks. Its license is Apache-2.0. You install Substrate first, and then a server and a PostgreSQL database in the namespace `ax-system`.
+Agent Executor, nombre corto AX, es un orquestador de código abierto de Google para tareas de agente. Su licencia es Apache-2.0. Instalas Substrate primero, y después un servidor y una base de datos PostgreSQL en el namespace `ax-system`.
 
-Three versions exist, and only one fits Substrate v1.0.0.
+Existen tres versiones, y solo una encaja con Substrate v1.0.0.
 
-| Version | Substrate that its module file requires | In this manual |
+| Versión | Substrate que requiere su module file | En este manual |
 |---|---|---|
-| release v0.3.1, 2026-09-25 | a Substrate commit from 2026-09-11, with Redis and a controller | installed on v1.0.0 and on v0.6.0, and no task started on either |
-| the baseline commit of the installation page | v0.6.0 | read only, because the head commit needs v1.0.0 |
-| commit `a72b8ca4`, 2026-11-11 | v1.0.0 | built and run |
+| release v0.3.1, 2026-09-25 | un commit de Substrate de 2026-09-11, con Redis y un controller | instalado en v1.0.0 y en v0.6.0, y ninguna tarea inició en ninguno |
+| el commit baseline de la página de instalación | v0.6.0 | solo leído, porque el commit head necesita v1.0.0 |
+| commit `a72b8ca4`, 2026-11-11 | v1.0.0 | construido y ejecutado |
 
-The installation page at that commit still names the v0.6.0 baseline. Check the module file of the commit that you install, and not the page.
+La página de instalación en ese commit aún nombra el baseline v0.6.0. Revisa el module file del commit que instalas, y no la página.
 
-**We measured** the install on a second x86 server guest (16 vCPU, 31 GB), in one run. The cluster had Substrate v1.0.0 from the release images, the Envoy dataplane, and gVisor. The command line tool built in 17 s. The two images built in 34 s on the second try, after one network failure in the first. PostgreSQL was ready after 23.9 s and the server after 7.0 s. At idle the server used 6.3 MB and its PostgreSQL used 30.3 MB.
+**Medimos** la instalación en un segundo guest de servidor x86 (16 vCPU, 31 GB), en un run. El cluster tenía Substrate v1.0.0 de las imágenes de release, el dataplane Envoy, y gVisor. La herramienta de línea de comandos se construyó en 17 s. Las dos imágenes se construyeron en 34 s al segundo intento, tras un fallo de red en el primero. PostgreSQL estuvo listo después de 23.9 s y el servidor después de 7.0 s. En reposo el servidor usó 6.3 MB y su PostgreSQL usó 30.3 MB.
 
-The first task then failed. The server identity had no grant in the Substrate access policy.
+La primera tarea falló entonces. La identidad del servidor no tenía grant en la política de acceso de Substrate.
 
 ```listing
-title: the first task before the Substrate grant
+title: la primera tarea antes del grant de Substrate
 source: capture/lab/R-agent-executor/10-install/51-apply-before-grant.log
 lang: text
-note: The object fields between the error and the phase are cut.
+note: Los campos del objeto entre el error y la fase están recortados.
 ---
 Error: applying document 1: rpc error: code = Internal desc = provisioning task on substrate: ensuring atespace: creating atespace "default": rpc error: code = PermissionDenied desc = permission denied: principal "user:system%3Aserviceaccount%3Aax-system%3Aax-server" lacks "can_create_atespace" on "global:root"
 …
 Phase:        Failed
 ```
 
-The installation page tells you to add that grant, and it is right. We ran the Substrate installer again with the server identity as a second bootstrap owner. The same run added that identity to the ingress allowlist of the router. That step took 29.7 s. [Access policies](#s-access-policies) shows what a bootstrap owner is allowed to do. It is a wide grant.
+La página de instalación te dice que agregues ese grant, y tiene razón. Ejecutamos el instalador de Substrate de nuevo con la identidad del servidor como segundo bootstrap owner. La misma corrida agregó esa identidad a la lista de ingress permitidos del router. Ese paso tomó 29.7 s. [Políticas de acceso por atespace](#s-access-policies) muestra lo que se le permite hacer a un bootstrap owner. Es un grant amplio.
 
-## How a task becomes an actor
+## Cómo una tarea se convierte en un actor
 
-The pages call the four kinds resources in `ax.io/v1alpha1`. They are not Kubernetes resources. The cluster had no CRD for them. They are rows in five tables of the Agent Executor database, and only `ax` and its API can read them.
+Las páginas llaman a los cuatro kinds resources en `ax.io/v1alpha1`. No son recursos de Kubernetes. El cluster no tenía CRD para ellos. Son filas en cinco tablas de la base de datos de Agent Executor, y solo `ax` y su API pueden leerlos.
 
 ```figure
 id: fig-7-5
 kind: flow
-title: what each Agent Executor object became on Agent Substrate
-claim: One task became one actor and one template with a files-only snapshot, and no object opened egress or chose a pool.
-caption: Read each row left to right. The left column is what you write, and the right column is what existed on Substrate after it. A rose arrow marks a row where nothing was done for you. From our run of commit a72b8ca4 on Substrate v1.0.0, in capture/lab/R-agent-executor.
+title: en qué se convirtió cada objeto de Agent Executor en Agent Substrate
+claim: Una tarea se convirtió en un actor y un template con un snapshot files-only, y ningún objeto abrió egress ni eligió un pool.
+caption: Lee cada fila de izquierda a derecha. La columna izquierda es lo que escribes, y la columna derecha es lo que existía en Substrate después. Una flecha rosa marca una fila donde no se hizo nada por ti. De nuestro run del commit a72b8ca4 en Substrate v1.0.0, en capture/lab/R-agent-executor.
 ```
 
-One task became one actor with the name of the task, in the atespace of the task. Each task also got its own ActorTemplate. Our three tasks had three templates, and each template had a golden snapshot.
+Una tarea se convirtió en un actor con el nombre de la tarea, en el atespace de la tarea. Cada tarea también recibió su propio ActorTemplate. Nuestras tres tareas tuvieron tres templates, y cada template tenía un golden snapshot.
 
 ```listing
-title: the template that Agent Executor created for one task
+title: el template que Agent Executor creó para una tarea
 source: capture/lab/R-agent-executor/30-concept-map/05-actor-template.yaml
 lang: yaml
-note: The task manifest in the environment, the metadata, and the status are cut.
+note: El manifest de la tarea en el environment, los metadata, y el status están recortados.
 ---
 containers:
 - command:
@@ -83,28 +83,28 @@ volumes:
   name: workspace
 ```
 
-Read four facts from it.
+Lee cuatro hechos de él.
 
-- **A runner is process 1.** The program `ax-task-runner` starts first, prepares the workspace, starts your command, and answers the wakeup probe.
-- **The snapshot is files-only.** One durable directory is kept, at `/workspace`.
-- **The defaults are small.** A task with no limits got 1 CPU and 512 MiB.
-- **The template names no pool.** It has no worker selector.
+- **Un runner es el proceso 1.** El programa `ax-task-runner` inicia primero, prepara el workspace, inicia tu comando, y responde al wakeup probe.
+- **El snapshot es files-only.** Se conserva un directorio durable, en `/workspace`.
+- **Los valores por defecto son pequeños.** Una tarea sin límites recibió 1 CPU y 512 MiB.
+- **El template no nombra ningún pool.** No tiene selector de worker.
 
-The last fact had an effect in our first run. We created a WorkerPool of two workers for Agent Executor. No task used it. The cluster also had the pools of the Part 9 demos, and every task ran on one of those. On a cluster that several teams use, your tasks take workers from other teams. [Placement](#s-placement) shows how a selector prevents that, and Agent Executor sets none.
+El último hecho tuvo efecto en nuestro primer run. Creamos un WorkerPool de dos workers para Agent Executor. Ninguna tarea lo usó. El cluster también tenía los pools de los demos de la Parte 9, y cada tarea corrió en uno de esos. En un cluster que varios equipos usan, tus tareas toman workers de otros equipos. [Placement](#s-placement) muestra cómo un selector previene eso, y Agent Executor no fija ninguno.
 
-## Who sends the suspend
+## Quién envía el suspend
 
-You do. A new task starts in the phase `Suspended`. The command `ax resume task` starts it, and `ax suspend task` checkpoints it.
+Tú. Una tarea nueva inicia en la fase `Suspended`. El comando `ax resume task` la inicia, y `ax suspend task` le hace checkpoint.
 
-**We measured** one running task with no request for 600 s, with a sample every 15 s. All 40 samples showed `ACTOR_STATE_RUNNING`. Agent Executor did not suspend the task, and Substrate did not. So our first position holds here too. The roadmap of the project lists an automatic suspend as future work.
+**Medimos** una tarea en ejecución sin petición por 600 s, con una muestra cada 15 s. Las 40 muestras mostraron `ACTOR_STATE_RUNNING`. Agent Executor no suspendió la tarea, y Substrate tampoco. Así que nuestra primera posición se sostiene aquí también. El roadmap del proyecto lista un suspend automático como trabajo futuro.
 
-A suspend keeps only the files in `/workspace`. We wrote three files and started one background process, and then sent a suspend and a resume.
+Un suspend conserva solo los archivos en `/workspace`. Escribimos tres archivos e iniciamos un proceso en segundo plano, y luego enviamos un suspend y un resume.
 
 ```listing
-title: the sandbox after one suspend and one resume
+title: la sandbox después de un suspend y un resume
 source: capture/lab/R-agent-executor/40-lifecycle/25-survive-after.txt
 lang: text
-note: The directory entries and the processes of the check itself are cut.
+note: Las entradas del directorio y los procesos de la comprobación misma están recortados.
 ---
 ls: cannot access '/tmp/scratch.txt': No such file or directory
 ls: cannot access '/root-marker.txt': No such file or directory
@@ -116,57 +116,57 @@ note-from-run-1
 …
 ```
 
-The file in `/workspace` came back. The file in `/tmp`, the file in the root directory, and the background process did not. The runner and the command had an age of 0 s. Each resume is a new start of your command.
+El archivo en `/workspace` volvió. El archivo en `/tmp`, el archivo en el directorio root, y el proceso en segundo plano no. El runner y el comando tenían una edad de 0 s. Cada resume es un nuevo inicio de tu comando.
 
-Agent Executor also uses the asynchronous suspend. The snapshot of the last suspend stayed `PENDING` for about 5 minutes. [Snapshot fidelity, and where a snapshot lives](#s-snapshot-fidelity-and-where-a-snapshot-lives) shows what a node loss costs in that window.
+Agent Executor también usa el suspend asíncrono. El snapshot del último suspend se quedó en `PENDING` por unos 5 minutos. [Fidelidad del snapshot, y dónde vive un snapshot](#s-snapshot-fidelity-and-where-a-snapshot-lives) muestra cuánto cuesta una pérdida de nodo en esa ventana.
 
-**We measured** 10 cycles on one task with no workspace, on the same guest, in one run. All 40 commands returned 0.
+**Medimos** 10 ciclos en una tarea sin workspace, en el mismo guest, en un run. Los 40 comandos devolvieron 0.
 
-| Command | Runs | Seconds at the client |
+| Comando | Ejecuciones | Segundos en el cliente |
 |---|---|---|
-| `ax suspend task` | 10 | median 0.178, from 0.163 to 0.220 |
-| `ax resume task` | 10 | median 0.244, from 0.223 to 0.334 |
-| one command through `ax ssh` | 10 | median 0.738, from 0.728 to 0.753 |
-| `ax describe task` | 10 | median 0.035 |
-| `ax delete task` | 2 | 0.197 and 0.206 |
-| first `ax resume task`, no workspace | 2 | 4.5 after the install, then 2.289 |
-| first `ax resume task`, clone with no egress rule | 1 | 12.350, which is five tries of the runner |
+| `ax suspend task` | 10 | mediana 0.178, de 0.163 a 0.220 |
+| `ax resume task` | 10 | mediana 0.244, de 0.223 a 0.334 |
+| un comando a través de `ax ssh` | 10 | mediana 0.738, de 0.728 a 0.753 |
+| `ax describe task` | 10 | mediana 0.035 |
+| `ax delete task` | 2 | 0.197 y 0.206 |
+| primer `ax resume task`, sin workspace | 2 | 4.5 después de la instalación, luego 2.289 |
+| primer `ax resume task`, clone sin regla de egress | 1 | 12.350, que son cinco intentos del runner |
 
 ```figure
 id: fig-7-5b
 kind: chart
-title: the cost of each Agent Executor command, and of a resume that prepares a workspace
-claim: A resume of a prepared task took about 0.24 s, and a resume whose clone failed took more than 10 s because the runner tried five times.
-caption: On the left, each dot is one run of 10 cycles on one task, and the black line is the median. On the right, each bar is the time of ax resume task for one state of the workspace. The grey line under it gives the number of runs. The command of every task was sleep infinity. A real agent image adds its own start time to each resume. From capture/lab/summary/agent-executor-x86.json and capture/lab/summary/agent-executor-followups-x86.json.
+title: el costo de cada comando de Agent Executor, y de un resume que prepara un workspace
+claim: Un resume de una tarea preparada tomó unos 0.24 s, y un resume cuyo clone falló tomó más de 10 s porque el runner intentó cinco veces.
+caption: A la izquierda, cada punto es un run de 10 ciclos en una tarea, y la línea negra es la mediana. A la derecha, cada barra es el tiempo de ax resume task para un estado del workspace. La línea gris debajo de ella da el número de runs. El comando de cada tarea era sleep infinity. Una imagen de agente real agrega su propio tiempo de inicio a cada resume. De capture/lab/summary/agent-executor-x86.json y capture/lab/summary/agent-executor-followups-x86.json.
 ```
 
-The resume returned in 0.24 s because `sleep` starts at once. Your number is the start time of your image. The Python agent of [A stateful agent actor](#s-a-stateful-agent-actor) took 4.5 to 5.1 s for the same kind of start.
+El resume regresó en 0.24 s porque `sleep` inicia al instante. Tu número es el tiempo de inicio de tu imagen. El agente Python de [Un actor agente con estado](#s-a-stateful-agent-actor) tomó 4.5 a 5.1 s para el mismo tipo de inicio.
 
-## Where the pages and the run disagree
+## Dónde las páginas y el run no concuerdan
 
-### A workspace clones only with a rule that you set
+### Un workspace clona solo con una regla que tú fijas
 
-A task with no gateway has no external network access. The manifest page says so, and our run confirmed it. The actor had no egress policy, and a Git command in the sandbox failed with `Could not resolve host: github.com`. [EgressPolicy and default deny](#s-egresspolicy-and-default-deny) explains that result.
+Una tarea sin gateway no tiene acceso a red externa. La página de manifests dice eso, y nuestro run lo confirmó. El actor no tenía política de egress, y un comando Git en la sandbox falló con `Could not resolve host: github.com`. [EgressPolicy y default deny](#s-egresspolicy-and-default-deny) explica ese resultado.
 
-A `Gateway` is the documented way to open egress. We applied one, and Agent Executor stored it. A task that named it was rejected.
+Un `Gateway` es la vía documentada para abrir egress. Aplicamos uno, y Agent Executor lo guardó. Una tarea que lo nombró fue rechazada.
 
 ```listing
-title: a task that names a gateway
+title: una tarea que nombra un gateway
 source: capture/lab/R-agent-executor/60-gateway-model/05-apply-task-with-gateway.log
 lang: text
 ---
 Error: applying document 1: rpc error: code = Unimplemented desc = spec.gateway is not supported yet
 ```
 
-The manifest page says that this binding is not available yet, so the rejection is expected. The effect is larger than the page suggests. A `Workspace` with a Git repository cannot clone through Agent Executor alone at this commit. No Agent Executor object can open the route to the Git host.
+La página de manifests dice que este binding aún no está disponible, así que el rechazo es esperado. El efecto es más grande de lo que sugiere la página. Un `Workspace` con un repositorio Git no puede clonar solo con Agent Executor en este commit. Ningún objeto de Agent Executor puede abrir la ruta al host de Git.
 
-Agent Executor also did not report the failed clone.
+Agent Executor tampoco reportó el clone fallido.
 
 ```listing
-title: the task after five failed attempts to clone
+title: la tarea después de cinco intentos fallidos de clone
 source: capture/lab/R-agent-executor/70-workspace/08-describe-after-resume.log
 lang: text
-note: The first lines of the description are cut.
+note: Las primeras líneas de la descripción están recortadas.
 ---
 …
 Workspace:    ax-ws  path=/workspace
@@ -178,19 +178,19 @@ Conditions:
   Ready           True    TaskRunning    Task is running and its workspace is ready
 ```
 
-**We measured** this on one task with one repository, in one run. The inline file of the workspace was written. The repository directory held an empty `.git` folder. The runner tried the clone 5 times, and the first resume took 12.350 s. The second resume tried again and took 10.367 s. Those seconds are the five tries of the runner, and not the cost of a resume.
+**Medimos** esto en una tarea con un repositorio, en un run. El archivo inline del workspace fue escrito. El directorio del repositorio tenía una carpeta `.git` vacía. El runner intentó el clone 5 veces, y el primer resume tomó 12.350 s. El segundo resume intentó de nuevo y tomó 10.367 s. Esos segundos son los cinco intentos del runner, y no el costo de un resume.
 
-The error was in the actor log and in the file `/ax/git-error.log` in the sandbox. Read that file before you trust the condition `WorkspaceReady`.
+El error estaba en el log del actor y en el archivo `/ax/git-error.log` en la sandbox. Lee ese archivo antes de confiar en la condición `WorkspaceReady`.
 
-You can open the route yourself, with `kubectl ate` and not with `ax`. The actor of a task exists as soon as `ax apply` returns, and it is `ACTOR_STATE_SUSPENDED`. So you can create its egress policy before the first resume. The kind of rule decides the result.
+Puedes abrir la ruta tú mismo, con `kubectl ate` y no con `ax`. El actor de una tarea existe en cuanto `ax apply` regresa, y está en `ACTOR_STATE_SUSPENDED`. Así que puedes crear su política de egress antes del primer resume. El tipo de regla decide el resultado.
 
-An `https` rule for the Git host did not work. That rule lets the egress gateway intercept TLS, as [TLS interception](#s-tls-interception) explains. The template that Agent Executor generates has no trust bundle for the interception CA, so Git refused the certificate.
+Una regla `https` para el host de Git no funcionó. Esa regla permite al gateway de egress interceptar TLS, como explica [La interceptación TLS](#s-tls-interception). El template que genera Agent Executor no tiene trust bundle para la CA de interceptación, así que Git rechazó el certificado.
 
 ```listing
-title: the clone behind an https rule
+title: el clone detrás de una regla https
 source: capture/lab/S-ax-model/30-ax-clone/10-ssh-clone-state.log
 lang: text
-note: The directory entries above the error are cut, and one line of Git output inside it.
+note: Las entradas del directorio arriba del error están recortadas, y una línea de salida de Git dentro de él.
 ---
 …
 error: git fetch: exit status 128
@@ -198,23 +198,23 @@ error: git fetch: exit status 128
 fatal: unable to access 'https://github.com/pallets/itsdangerous.git/': server verification failed: certificate signer not trusted. (CAfile: /etc/ssl/certs/ca-certificates.crt CRLfile: none)
 ```
 
-A `tlsPassthrough` rule worked, and it needs a port. An update with host names only was refused.
+Una regla `tlsPassthrough` funcionó, y necesita un puerto. Una actualización solo con nombres de host fue rechazada.
 
 ```listing
-title: a tlsPassthrough rule with no port
+title: una regla tlsPassthrough sin puerto
 source: capture/lab/S-ax-model/30-ax-clone/41-update-egress.log
 lang: text
-note: The CLI warning above the error is cut.
+note: La advertencia del CLI arriba del error está recortada.
 ---
 …
 Error: failed to update egress policy for actor "s-clone" in atespace "default": rpc error: code = InvalidArgument desc = egress_policy.rules[0].tls_passthrough.ports: Required value
 ```
 
 ```listing
-title: the rule that let the workspace clone
+title: la regla que permitió el clone del workspace
 source: capture/lab/S-ax-model/30-ax-clone/62-egress-now.log
 lang: yaml
-note: The CLI warning and the metadata above the rules are cut.
+note: La advertencia del CLI y los metadata arriba de las reglas están recortados.
 ---
 …
 rules:
@@ -226,48 +226,48 @@ rules:
       - 443
 ```
 
-**We measured** this on the same second x86 server guest (16 vCPU, 31 GB), on one task with one small public repository. With the `https` rule, `ax resume task` took a median of 11.62 s over 14 resumes, from 10.69 to 17.21 s, and every clone failed. With the `tlsPassthrough` rule, the resume that cloned took 9.57 s, in one run. The next 5 resumes took a median of 0.265 s, and each one found the same commit in the checkout.
+**Medimos** esto en el mismo segundo guest de servidor x86 (16 vCPU, 31 GB), en una tarea con un repositorio público pequeño. Con la regla `https`, `ax resume task` tomó una mediana de 11.62 s sobre 14 resumes, de 10.69 a 17.21 s, y cada clone falló. Con la regla `tlsPassthrough`, el resume que clonó tomó 9.57 s, en un run. Los siguientes 5 resumes tomaron una mediana de 0.265 s, y cada uno encontró el mismo commit en el checkout.
 
-We ran this a second time in a later run, on a new task with the rule set before the first resume. The resume that cloned took 5.47 s. The next 5 resumes took a median of 0.268 s, with the same commit each time. So the resume that clones has two values, 5.47 and 9.57 s. In that later run, the egress log shows one connection to the Git host for each of the 5 tasks that had a workspace.
+Ejecutamos esto una segunda vez en un run posterior, en una tarea nueva con la regla fijada antes del primer resume. El resume que clonó tomó 5.47 s. Los siguientes 5 resumes tomaron una mediana de 0.268 s, con el mismo commit cada vez. Así que el resume que clona tiene dos valores, 5.47 y 9.57 s. En ese run posterior, el log de egress muestra una conexión al host de Git por cada una de las 5 tareas que tenían workspace.
 
-A pass-through rule gives up what an intercepted rule gives you. The gateway cannot inject a credential into that connection, so a private repository needs its token inside the sandbox. [Credential injection](#s-credential-injection) explains the difference.
+Una regla pass-through abandona lo que una regla interceptada te da. El gateway no puede inyectar una credencial en esa conexión, así que un repositorio privado necesita su token dentro de la sandbox. [Inyección de credenciales](#s-credential-injection) explica la diferencia.
 
-### The route on port 80 does not exist
+### La ruta en el puerto 80 no existe
 
-The networking page reaches a task with plain HTTP on port 80 of the router Service. Our cluster used the Envoy dataplane, and that Service had ports 443 and 8444 only. On agentgateway the Service also lists ports 80 and 8081, and nothing listened behind them. [The router and ingress](#s-the-router-and-ingress) has the ports of each dataplane.
+La página de networking llega a una tarea con HTTP simple en el puerto 80 del Service del router. Nuestro cluster usaba el dataplane Envoy, y ese Service tenía los puertos 443 y 8444 solo. En agentgateway el Service también lista los puertos 80 y 8081, y nada escuchaba detrás de ellos. [El router y ingress](#s-the-router-and-ingress) tiene los puertos de cada dataplane.
 
 ```listing
-title: the port-forward command of the networking page
+title: el comando de port-forward de la página de networking
 source: capture/lab/R-agent-executor/80-networking/03-port-forward-80.log
 lang: text
-note: The line of the curl command that followed is cut.
+note: La línea del comando curl que siguió está recortada.
 ---
 error: Service atenet-router does not have a service port 80
 …
 ```
 
-A request from a pod in the cluster to port 80 timed out after 8 s. The command `ax ssh` worked, because it does not use that route. It opens a tunnel to the Agent Executor server, and the server reaches the task. A task needs `debug: true` for that. Without it, `ax ssh` returned `does not expose guest services`.
+Una petición desde un pod del cluster al puerto 80 expiró después de 8 s. El comando `ax ssh` funcionó, porque no usa esa ruta. Abre un túnel al servidor de Agent Executor, y el servidor llega a la tarea. Una tarea necesita `debug: true` para eso. Sin él, `ax ssh` devolvió `does not expose guest services`.
 
-### Three smaller differences
+### Tres diferencias más pequeñas
 
-| The pages say | Our run showed |
+| Las páginas dicen | Nuestro run mostró |
 |---|---|
-| without a WorkerPool, the first resume fails with `ResourceExhausted` | the task ran on a pool of another namespace, and our pool stayed empty |
-| a task that binds a missing workspace is rejected | confirmed, with `FailedPrecondition`. A delete of a workspace that a task still used was accepted |
-| a `Model` refers to a Kubernetes Secret with the key | a `Model` that named a Secret that did not exist was accepted. No field of a task names a `Model` |
+| sin un WorkerPool, el primer resume falla con `ResourceExhausted` | la tarea corrió en un pool de otro namespace, y nuestro pool se quedó vacío |
+| una tarea que liga un workspace faltante es rechazada | confirmado, con `FailedPrecondition`. Un delete de un workspace que una tarea aún usaba fue aceptado |
+| un `Model` se refiere a un Kubernetes Secret con la key | un `Model` que nombraba un Secret que no existía fue aceptado. Ningún campo de una tarea nombra un `Model` |
 
-After a delete, the actor and the template of the task were gone. The atespace `default` that Agent Executor created stayed.
+Después de un delete, el actor y el template de la tarea desaparecieron. El atespace `default` que creó Agent Executor se quedó.
 
-## A model call from a task
+## Una llamada de modelo desde una tarea
 
-A `Model` object is stored, and nothing uses it at this commit. We read the code. The package that reads a `Model` and its Secret is imported by its own test and by no other file. The task specification has fields for an image, a command, the environment, resources, a workspace, a debug switch, a config, and a gateway. It has no field that names a `Model`.
+Un objeto `Model` se guarda, y nada lo usa en este commit. Leímos el código. El paquete que lee un `Model` y su Secret es importado por su propio test y por ningún otro archivo. La especificación de la tarea tiene campos para una imagen, un comando, el environment, resources, un workspace, un switch de debug, un config, y un gateway. No tiene campo que nombre un `Model`.
 
-The example task of the repository says that the control plane injects `GEMINI_API_KEY` from a `Model`. We applied a `Model` with that key name and a task beside it. Beside the variables of the image, the environment of the task held `AX_METADATA_URL`, `AX_TASK_YAML`, and the one variable of our own `spec.env`. It held no `GEMINI_API_KEY`.
+La tarea de ejemplo del repositorio dice que el control plane inyecta `GEMINI_API_KEY` desde un `Model`. Aplicamos un `Model` con ese nombre de key y una tarea al lado. Aparte de las variables de la imagen, el environment de la tarea tenía `AX_METADATA_URL`, `AX_TASK_YAML`, y la única variable de nuestro propio `spec.env`. No tenía `GEMINI_API_KEY`.
 
-A task can still call a model. The route is an egress rule on the actor, as for the clone. Our model server spoke plain HTTP inside the cluster, so the rule was an `http` rule.
+Una tarea aún puede llamar a un modelo. La ruta es una regla de egress en el actor, como para el clone. Nuestro servidor de modelo hablaba HTTP simple dentro del cluster, así que la regla era una regla `http`.
 
 ```listing
-title: the egress rule for the model server
+title: la regla de egress para el servidor de modelo
 source: capture/lab/S-ax-model/60-ax-model/07-egress.yaml
 lang: yaml
 ---
@@ -278,23 +278,23 @@ rules:
       numbers: [11434]
 ```
 
-The model was `qwen2.5:3b`, an open model of 1.9 GB, on the Ollama server 0.40.16 with 12 CPUs and no GPU. It produced 7.1 tokens per second at the median over 5 requests. That is a small model on slow hardware. A GPU or a hosted model gives other model times, so read the model seconds below as our machine only.
+El modelo era `qwen2.5:3b`, un modelo abierto de 1.9 GB, en el servidor Ollama 0.40.16 con 12 CPUs y sin GPU. Produjo 7.1 tokens por segundo en la mediana sobre 5 peticiones. Ese es un modelo pequeño en hardware lento. Una GPU o un modelo hospedado da otros tiempos de modelo, así que lee los segundos del modelo abajo como solo nuestra máquina.
 
-**We measured** 20 model calls from one task on the second x86 server guest (16 vCPU, 31 GB), and all 20 returned 200. Ten calls went to the running task. Ten more were whole turns: `ax resume task`, one call, `ax suspend task`. A turn took 4.34 s at the median, from 4.03 to 5.90 s. The resume was 0.25 s of that and the suspend 0.15 s. The model call was 2.94 s for a reply of at most 80 tokens.
+**Medimos** 20 llamadas de modelo desde una tarea en el segundo guest de servidor x86 (16 vCPU, 31 GB), y las 20 devolvieron 200. Diez llamadas fueron a la tarea en ejecución. Diez más fueron turnos completos: `ax resume task`, una llamada, `ax suspend task`. Un turno tomó 4.34 s en la mediana, de 4.03 a 5.90 s. El resume fue 0.25 s de eso y el suspend 0.15 s. La llamada de modelo fue 2.94 s para una respuesta de a lo más 80 tokens.
 
-So the platform cost of a turn was about 0.4 s here, as in the first run. Every other second was the model and the `ax ssh` round trip.
+Así que el costo de plataforma de un turno fue unos 0.4 s aquí, como en el primer run. Cada otro segundo fue el modelo y el viaje de ida y vuelta de `ax ssh`.
 
-## The example agent image
+## La imagen de agente de ejemplo
 
-The repository has one agent example, Claude Code in a task image. Its documented setup needs a vendor key. We ran it without one, against the same local model, because the Ollama server also answers the Anthropic messages route. The task set the base URL of the agent to that server through `spec.env`, and an `http` rule on the actor opened the route.
+El repositorio tiene un ejemplo de agente, Claude Code en una imagen de tarea. Su setup documentado necesita una key de vendor. Lo ejecutamos sin una, contra el mismo modelo local, porque el servidor Ollama también responde la ruta de mensajes de Anthropic. La tarea fijó la URL base del agente a ese servidor a través de `spec.env`, y una regla `http` en el actor abrió la ruta.
 
-**We measured** one run, on the second x86 server guest (16 vCPU, 31 GB). The image build took 50 s, and the image is 253 MB with Claude Code 2.1.322. The first `ax resume task` took 5.94 s. The agent command then ran for 31.7 s and sent two model requests, of 28.78 s and 1.32 s. It called its Bash tool, wrote one file in the workspace, and answered with one word.
+**Medimos** un run, en el segundo guest de servidor x86 (16 vCPU, 31 GB). La construcción de la imagen tomó 50 s, y la imagen pesa 253 MB con Claude Code 2.1.322. El primer `ax resume task` tomó 5.94 s. El comando del agente luego corrió por 31.7 s y envió dos peticiones de modelo, de 28.78 s y 1.32 s. Llamó a su herramienta Bash, escribió un archivo en el workspace, y respondió con una palabra.
 
 ```listing
-title: the workspace after the agent command ended
+title: el workspace después de que terminó el comando del agente
 source: capture/lab/S-ax-model/70-agent-image/21-workspace.log
 lang: text
-note: The directory entries above the file and the processes of the check itself are cut.
+note: Las entradas del directorio arriba del archivo y los procesos de la comprobación misma están recortados.
 ---
 …
 -rw-r--r-- 1 root root  15 Nov 12 16:41 agent-output.txt
@@ -304,25 +304,25 @@ agent-was-here
 …
 ```
 
-Read the process list. The agent command is gone, and the runner is still process 1. The task stayed in the phase `Running`, with its limits of 2 CPU and 1536 Mi, until we sent the suspend. A task that has finished its work does not end and does not suspend.
+Lee la lista de procesos. El comando del agente desapareció, y el runner sigue siendo el proceso 1. La tarea se quedó en la fase `Running`, con sus límites de 2 CPU y 1536 Mi, hasta que enviamos el suspend. Una tarea que ha terminado su trabajo no termina y no se suspende.
 
-A second run of the same task, in a later run, did not write the file. The model answered `Done` after one request of 18.03 s and did not call the tool. The agent command ended after 19.5 s, and the task again stayed in the phase `Running`. So 1 of 2 runs wrote the file. The difference is the model. Agent Executor did the same in both runs: it started the command and logged that it completed.
+Un segundo run de la misma tarea, en un run posterior, no escribió el archivo. El modelo respondió `Done` después de una petición de 18.03 s y no llamó a la herramienta. El comando del agente terminó después de 19.5 s, y la tarea se quedó de nuevo en la fase `Running`. Así que 1 de 2 runs escribió el archivo. La diferencia es el modelo. Agent Executor hizo lo mismo en ambos runs: inició el comando y registró que completó.
 
-These two runs prove the path and nothing about the quality of an agent. Each was one prompt that asks for one shell command, with a short system prompt, three tools, and a model of 1.9 GB.
+Estos dos runs prueban la ruta y nada sobre la calidad de un agente. Cada uno fue un prompt que pide un comando de shell, con un system prompt corto, tres herramientas, y un modelo de 1.9 GB.
 
-## Skills and MCP servers of a workspace
+## Skills y servidores MCP de un workspace
 
-A Workspace has two more fields that an agent can use: `skills` and `mcp`. We applied one Workspace with both, on purpose with entries that are wrong. It named a skills path and a skills registry. It also named an MCP registry and four MCP servers. One was an HTTP server that we ran in the cluster, and one was a command that does not exist. One entry had a name only, and one had a name that was already used.
+Un Workspace tiene dos campos más que un agente puede usar: `skills` y `mcp`. Aplicamos un Workspace con ambos, a propósito con entradas incorrectas. Nombró un skills path y un skills registry. También nombró un MCP registry y cuatro servidores MCP. Uno era un servidor HTTP que ejecutamos en el cluster, y uno era un comando que no existe. Una entrada tenía solo un nombre, y una tenía un nombre ya usado.
 
-`ax apply` accepted all of it, and `ax get workspace` counted 4 MCP servers. Nothing is checked when you apply.
+`ax apply` aceptó todo eso, y `ax get workspace` contó 4 servidores MCP. Nada se comprueba cuando aplicas.
 
-**Skills.** The skills path became an empty directory, and that is all.
+**Skills.** El skills path se convirtió en un directorio vacío, y eso es todo.
 
 ```listing
-title: the skills path inside the task
+title: el skills path dentro de la tarea
 source: capture/lab/W-ax-kagent-2/30-ax-mcp-skills/18-inside.log
 lang: text
-note: The workspace listing above and the other checks below are cut.
+note: El listing del workspace arriba y las otras comprobaciones abajo están recortados.
 ---
 …
 /.agents/skills:
@@ -332,62 +332,62 @@ drwxr-xr-x 1 root root 60 Nov 12 18:42 ..
 …
 ```
 
-The code agrees. The function that sets up skills creates the directory and returns its path. `ax describe workspace` shows the skills registry, and no code at this commit reads from it. If your agent needs skills, put them in the image or in the repository.
+El código concuerda. La función que prepara skills crea el directorio y regresa su path. `ax describe workspace` muestra el skills registry, y ningún código en este commit lee de él. Si tu agente necesita skills, ponlos en la imagen o en el repositorio.
 
-**MCP servers.** The runner passed two of the four servers to the agent, as one flag of its command line.
+**Servidores MCP.** El runner pasó dos de los cuatro servidores al agente, como un flag de su línea de comandos.
 
 ```listing
-title: the MCP flag of the agent command
+title: el flag MCP del comando del agente
 source: capture/lab/W-ax-kagent-2/30-ax-mcp-skills/15-claude-cmdline.txt
 lang: text
-note: The other flags and the prompt are cut.
+note: Los otros flags y el prompt están recortados.
 ---
 …
 --mcp-config={"mcpServers":{"docs":{"type":"http","url":"http://lab-mcp.ax-system.svc.cluster.local:8080/mcp"},"missing-command":{"args":["--repo","/workspace"],"command":"no-such-mcp-binary","type":"stdio"}}}
 …
 ```
 
-The runner skipped the other two and logged one warning for each: `skipping MCP server with neither an endpoint nor a command`, and `skipping MCP server with a missing or duplicate name`. The command that does not exist went to the agent as it was, and the actor log has no line about it. The MCP registry entry reached nothing.
+El runner omitió los otros dos y registró una advertencia por cada uno: `skipping MCP server with neither an endpoint nor a command`, y `skipping MCP server with a missing or duplicate name`. El comando que no existe fue al agente como estaba, y el log del actor no tiene línea sobre él. La entrada del MCP registry no llegó a nada.
 
-Egress from a task is closed, so the MCP host needs a rule on the actor, as the clone and the model do. Ours was an `http` rule for the Service name of the MCP server and its port.
+El egress desde una tarea está cerrado, así que el host MCP necesita una regla en el actor, como el clone y el modelo. La nuestra era una regla `http` para el nombre del Service del servidor MCP y su puerto.
 
-**We measured** three tasks with this Workspace, on the second x86 server guest (16 vCPU, 31 GB). In 3 of 3, the MCP server logged `initialize` and `tools/list` from the task. So the connection from the agent to a static HTTP MCP server works.
+**Medimos** tres tareas con este Workspace, en el segundo guest de servidor x86 (16 vCPU, 31 GB). En 3 de 3, el servidor MCP registró `initialize` y `tools/list` desde la tarea. Así que la conexión del agente a un servidor MCP HTTP estático funciona.
 
-What the model did with the tool is a second result, and it is about the 3b model. With a general prompt and all tools, the model did not call the MCP tool in one run. Its first request took 130 s, and its answer was `.done`. With a prompt that names the tool as `mcp__docs__lab_fact`, the server logged `tools/call` in 2 of 2 tasks. The call came 19 s and 5 s after the agent command started. In both tasks, the final text of the model was not the text that the tool returned.
+Lo que el modelo hizo con la herramienta es un segundo resultado, y es sobre el modelo 3b. Con un prompt general y todas las herramientas, el modelo no llamó a la herramienta MCP en un run. Su primera petición tomó 130 s, y su respuesta fue `.done`. Con un prompt que nombra la herramienta como `mcp__docs__lab_fact`, el servidor registró `tools/call` en 2 de 2 tareas. La llamada vino 19 s y 5 s después de que inició el comando del agente. En ambas tareas, el texto final del modelo no fue el texto que devolvió la herramienta.
 
-Three MCP runs are planned for the next edition. One uses a stdio server in the image, one a registry with listed servers, and one a server outside the cluster.
+Tres runs MCP están planeados para la próxima edición. Uno usa un servidor stdio en la imagen, uno un registry con servidores listados, y uno un servidor fuera del cluster.
 
-## The example with its own prompt and repository
+## El ejemplo con su propio prompt y repositorio
 
-The example task of the repository clones a small Python library. Its prompt asks the agent to install the library, run the tests, fix what fails, improve the README, and write a report. We ran it once as documented, with three changes: the image digest, the model name, and the vendor key. In place of the key, the task had the base URL and a token for the local model.
+La tarea de ejemplo del repositorio clona una biblioteca Python pequeña. Su prompt le pide al agente instalar la biblioteca, ejecutar las pruebas, arreglar lo que falle, mejorar el README, y escribir un reporte. Lo ejecutamos una vez como está documentado, con tres cambios: el digest de la imagen, el nombre del modelo, y la key de vendor. En lugar de la key, la tarea tenía la URL base y un token para el modelo local.
 
-The first resume failed, and the cause was the documented memory limit of 4Gi.
+El primer resume falló, y la causa fue el límite de memoria documentado de 4Gi.
 
 ```listing
-title: the first resume of the example task
+title: el primer resume de la tarea de ejemplo
 source: capture/lab/W-ax-kagent-2/40-ax-example/08-resume-4gi.log
 lang: text
 ---
 Error: resuming task: rpc error: code = Internal desc = resuming task on substrate: resuming actor: resuming actor default/claude-code: rpc error: code = ResourceExhausted desc = no worker has room for the actor
 ```
 
-The workers of our pool had 1984Mi each. An actor must fit on one worker, as [Sizing a pool](#s-sizing-a-pool) explains. So size the pool for the task before you apply it.
+Los workers de nuestro pool tenían 1984Mi cada uno. Un actor debe caber en un worker, como explica [Dimensionar un pool](#s-sizing-a-pool). Así que dimensiona el pool para la tarea antes de aplicarla.
 
-We then lowered the limit in the file and applied it again. That failed too, with `task default/claude-code already exists and is immutable`. A task cannot be changed. You delete it and create it again, and its workspace starts from a new clone.
+Luego bajamos el límite en el archivo y lo aplicamos de nuevo. Eso también falló, con `task default/claude-code already exists and is immutable`. Una tarea no se puede cambiar. La borras y la creas de nuevo, y su workspace empieza de un clone nuevo.
 
-**We measured** the run with a limit of 1536Mi once, on the second x86 server guest (16 vCPU, 31 GB). The first resume took 4.74 s and included the clone. The egress policy on the actor named the model host and three pass-through hosts: `github.com`, `pypi.org`, and `files.pythonhosted.org`. The egress log shows connections to all three.
+**Medimos** el run con un límite de 1536Mi una vez, en el segundo guest de servidor x86 (16 vCPU, 31 GB). El primer resume tomó 4.74 s e incluyó el clone. La política de egress en el actor nombró el host del modelo y tres hosts pass-through: `github.com`, `pypi.org`, y `files.pythonhosted.org`. El log de egress muestra conexiones a los tres.
 
-The agent command ran for 302.7 s and sent 4 model requests, of 160.0, 40.7, 42.8, and 52.1 s. The report file was in the workspace 161 s after the resume. We looked every 16 s.
+El comando del agente corrió por 302.7 s y envió 4 peticiones de modelo, de 160.0, 40.7, 42.8, y 52.1 s. El archivo de reporte estaba en el workspace 161 s después del resume. Miramos cada 16 s.
 
-Agent Executor did its part. The repository was cloned, the agent started with its prompt, the package index was reachable, and `pytest` was installed in the sandbox. The runner logged that the command completed. The task then stayed in the phase `Running`, as in the short runs.
+Agent Executor hizo su parte. El repositorio fue clonado, el agente inició con su prompt, el índice de paquetes fue alcanzable, y `pytest` fue instalado en la sandbox. El runner registró que el comando completó. La tarea se quedó entonces en la fase `Running`, como en los runs cortos.
 
-The model did not do the work, and its report is false.
+El modelo no hizo el trabajo, y su reporte es falso.
 
 ```listing
-title: the report that the agent wrote
+title: el reporte que escribió el agente
 source: capture/lab/W-ax-kagent-2/40-ax-example/22-inside.log
 lang: text
-note: The workspace listing above and the Git, tool, and process checks below are cut.
+note: El listing del workspace arriba y las comprobaciones de Git, herramienta, y procesos abajo están recortados.
 ---
 …
 ## Check
@@ -402,41 +402,41 @@ No further actions are needed.
 …
 ```
 
-The last message of the agent in the actor log says that the tests had import errors. It says that the agent would install two packages and try again. It did not. The checkout was at the commit of the clone, and `git status` and `git diff` printed nothing. No README was changed.
+El último mensaje del agente en el log del actor dice que las pruebas tenían errores de import. Dice que el agente instalaría dos paquetes e intentaría de nuevo. No lo hizo. El checkout estaba en el commit del clone, y `git status` y `git diff` no imprimieron nada. Ningún README fue cambiado.
 
-This is a result about a model of 1.9 GB on CPU. It is not a result about Agent Executor. It still matters for how you run any agent: the runner reports that a command ended, and it does not report what the command achieved. Check the work, not the phase.
+Este es un resultado sobre un modelo de 1.9 GB en CPU. No es un resultado sobre Agent Executor. Aún así importa para cómo ejecutas cualquier agente: el runner reporta que un comando terminó, y no reporta qué logró el comando. Revisa el trabajo, no la fase.
 
-One thing we did not explain. In a first attempt, the resume after the delete and the new create failed once with the same `no worker has room` error, at 1536Mi. A worker looked free seconds later. The second attempt, some minutes later, is the run above.
+Una cosa que no explicamos. En un primer intento, el resume después del delete y el create nuevo falló una vez con el mismo error `no worker has room`, a 1536Mi. Un worker parecía libre segundos después. El segundo intento, algunos minutos después, es el run de arriba.
 
-## A worker that goes away under a task
+## Un worker que desaparece bajo una tarea
 
-We deleted the worker pod that held a running task, in two runs. Before each run we scaled the four other pools of the cluster to 0, so the task had to use the pool of Agent Executor. In each run the task wrote one file, was suspended and resumed, and wrote a second file. Then the worker pod was deleted.
+Borramos el pod worker que sostenía una tarea en ejecución, en dos runs. Antes de cada run escalamos a 0 los otros cuatro pools del cluster, así que la tarea tenía que usar el pool de Agent Executor. En cada run la tarea escribió un archivo, fue suspendida y resumida, y escribió un segundo archivo. Luego se borró el pod worker.
 
 ```figure
 id: fig-7-5c
 kind: flow
-title: a worker pod deleted under a running task, with a young snapshot and with an uploaded one
-claim: The resume after a worker loss took 0.3 s in both runs, and it kept the saved file only when the snapshot had reached the object store.
-caption: Read each row left to right. The first box is the state of the durable snapshot of the last suspend when the worker pod was deleted. The last box is what the task found in its workspace after ax resume task. From capture/lab/summary/agent-executor-followups-x86.json.
+title: un pod worker borrado bajo una tarea en ejecución, con un snapshot joven y con uno subido
+claim: El resume después de una pérdida de worker tomó 0.3 s en ambos runs, y conservó el archivo guardado solo cuando el snapshot había llegado al object store.
+caption: Lee cada fila de izquierda a derecha. La primera caja es el estado del snapshot durable del último suspend cuando se borró el pod worker. La última caja es lo que la tarea encontró en su workspace después de ax resume task. De capture/lab/summary/agent-executor-followups-x86.json.
 ```
 
 | | Run 1 | Run 2 |
 |---|---|---|
-| Last `ax suspend task` before the loss | 8.7 s | 307 s |
-| Durable snapshot at the loss | `PENDING` | `COMPLETED`, 301 s after the suspend |
-| Actor after the loss | `CRASHED`, seen after 1.2 s | `CRASHED`, seen after 0.9 s |
-| With no command | `CRASHED` for the 41 s that we watched | `CRASHED` for the 300 s that we watched |
-| `ax resume task` | 0.30 s, `RUNNING` on another worker | 0.33 s, `RUNNING` on another worker |
-| File written before the last suspend | lost | kept |
-| File written after the last suspend | lost | lost |
+| Último `ax suspend task` antes de la pérdida | 8.7 s | 307 s |
+| Snapshot durable en la pérdida | `PENDING` | `COMPLETED`, 301 s después del suspend |
+| Actor después de la pérdida | `CRASHED`, visto después de 1.2 s | `CRASHED`, visto después de 0.9 s |
+| Sin comando | `CRASHED` por los 41 s que observamos | `CRASHED` por los 300 s que observamos |
+| `ax resume task` | 0.30 s, `RUNNING` en otro worker | 0.33 s, `RUNNING` en otro worker |
+| Archivo escrito antes del último suspend | perdido | conservado |
+| Archivo escrito después del último suspend | perdido | perdido |
 
-**We measured** each run once, on the second x86 server guest (16 vCPU, 31 GB), with one kind node and a pool of two workers. Each task ran `sleep infinity`.
+**Medimos** cada run una vez, en el segundo guest de servidor x86 (16 vCPU, 31 GB), con un nodo kind y un pool de dos workers. Cada tarea ejecutó `sleep infinity`.
 
 ```listing
-title: the task after its worker pod was deleted
+title: la tarea después de que se borró su pod worker
 source: capture/lab/S-ax-model/40-ax-worker-loss/23-describe-after-loss.log
 lang: text
-note: The name, the atespace, the actor, and the command are cut.
+note: El nombre, el atespace, el actor, y el comando están recortados.
 ---
 …
 Phase:        Failed
@@ -447,121 +447,121 @@ Conditions:
   Ready           False   Failed         worker pod went away while hosting the actor
 ```
 
-Two results matter. The first is good. `ax resume task` was enough, in both runs. The server log says that it reverted the crashed actor to its last snapshot, so you send no `kubectl ate revert`. [CRASHED and RevertActor](#s-crashed-and-revertactor) shows the same failure on plain Substrate, where you send the revert.
+Dos resultados importan. El primero es bueno. `ax resume task` fue suficiente, en ambos runs. El log del servidor dice que revirtió al actor crashed a su último snapshot, así que no envías `kubectl ate revert`. [CRASHED y RevertActor](#s-crashed-and-revertactor) muestra el mismo fallo en Substrate simple, donde tú envías el revert.
 
-The second result is a loss. In run 1, the file that `ax suspend task` had saved was gone. The suspend of Agent Executor names no mode, so it is the asynchronous suspend. The snapshot stays on the worker for about 5 minutes before the upload. The worker was lost inside that window. [Snapshot fidelity, and where a snapshot lives](#s-snapshot-fidelity-and-where-a-snapshot-lives) measures that window on plain Substrate.
+El segundo resultado es una pérdida. En el run 1, el archivo que había guardado `ax suspend task` desapareció. El suspend de Agent Executor no nombra modo, así que es el suspend asíncrono. El snapshot se queda en el worker por unos 5 minutos antes de la subida. El worker se perdió dentro de esa ventana. [Fidelidad del snapshot, y dónde vive un snapshot](#s-snapshot-fidelity-and-where-a-snapshot-lives) mide esa ventana en Substrate simple.
 
-**Our position:** after `ax suspend task`, do not count on the files for 5 minutes. If a task must not lose its workspace, send `kubectl ate suspend actor --mode sync` for its actor in place of `ax suspend task`. We did not test that command on a task.
+**Nuestra posición:** después de `ax suspend task`, no cuentes con los archivos por 5 minutos. Si una tarea no debe perder su workspace, envía `kubectl ate suspend actor --mode sync` para su actor en lugar de `ax suspend task`. No probamos ese comando en una tarea.
 
-### With a command open
+### Con un comando abierto
 
-In the two runs above, no request was open when the worker pod went away. We ran two more, runs 3 and 4, with two `ax ssh` commands open. One printed a line each second and wrote each number to a file in `/workspace`. The other was a `sleep 120`. We deleted the worker pod 8 s after they started.
+En los dos runs de arriba, no había petición abierta cuando el pod worker se fue. Ejecutamos dos más, runs 3 y 4, con dos comandos `ax ssh` abiertos. Uno imprimía una línea cada segundo y escribía cada número a un archivo en `/workspace`. El otro era un `sleep 120`. Borramos el pod worker 8 s después de que iniciaron.
 
 ```figure
 id: fig-7-5d
 kind: timeline
-title: an open ax ssh command when the worker pod is deleted
-claim: An open command ended with an error within 0.2 s of the delete, and nothing started it again.
-caption: Read each row left to right. Zero is the delete of the worker pod. A green mark is one line that the open command printed, and the rose mark is the moment the command ended with an error. The dashed line is the first sample that showed the actor as CRASHED. From capture/lab/summary/agent-executor-second-x86.json.
+title: un comando ax ssh abierto cuando se borra el pod worker
+claim: Un comando abierto terminó con un error dentro de 0.2 s del delete, y nada lo inició de nuevo.
+caption: Lee cada fila de izquierda a derecha. Cero es el delete del pod worker. Una marca verde es una línea que imprimió el comando abierto, y la marca rosa es el momento en que el comando terminó con un error. La línea punteada es la primera muestra que mostró al actor como CRASHED. De capture/lab/summary/agent-executor-second-x86.json.
 ```
 
 | | Run 3 | Run 4 |
 |---|---|---|
-| Last `ax suspend task` before the loss | 11.9 s | 329 s |
-| Durable snapshot of that suspend | `PENDING` | `COMPLETED` |
-| The command that printed lines | ended 0.17 s after the delete, exit code 1 | ended 0.16 s after the delete, exit code 1 |
-| The `sleep 120` command | ended at the same moment, with an error | ended at the same moment, with an error |
-| Actor after the loss | `CRASHED`, seen after 1.9 s | `CRASHED`, seen after 0.6 s |
-| `ax ssh` while the task was failed | refused | refused |
-| `ax resume task`, sent after 46 s | 0.28 s, `Running` | 0.53 s, `Running` |
-| Note written before the last suspend | lost | kept |
-| File written by the open command | lost | lost |
+| Último `ax suspend task` antes de la pérdida | 11.9 s | 329 s |
+| Snapshot durable de ese suspend | `PENDING` | `COMPLETED` |
+| El comando que imprimía líneas | terminó 0.17 s después del delete, código de salida 1 | terminó 0.16 s después del delete, código de salida 1 |
+| El comando `sleep 120` | terminó en el mismo momento, con un error | terminó en el mismo momento, con un error |
+| Actor después de la pérdida | `CRASHED`, visto después de 1.9 s | `CRASHED`, visto después de 0.6 s |
+| `ax ssh` mientras la tarea estaba en Failed | rechazado | rechazado |
+| `ax resume task`, enviado después de 46 s | 0.28 s, `Running` | 0.53 s, `Running` |
+| Nota escrita antes del último suspend | perdido | conservado |
+| Archivo escrito por el comando abierto | perdido | perdido |
 
-**We measured** each run once, on the second x86 server guest (16 vCPU, 31 GB), with one kind node and a pool of two workers. The other four pools were scaled to 0 for the runs.
+**Medimos** cada run una vez, en el segundo guest de servidor x86 (16 vCPU, 31 GB), con un nodo kind y un pool de dos workers. Los otros cuatro pools fueron escalados a 0 para los runs.
 
-The command that printed lines ended with `server closed the stream without sending trailers`. The `sleep` command ended with `malformed header: missing HTTP content-type`. While the task was failed, a new `ax ssh` returned `is in phase "Failed" (must be Running to ssh)`. We did not record the exit code of the `sleep` command in a way that we trust.
+El comando que imprimía líneas terminó con `server closed the stream without sending trailers`. El comando `sleep` terminó con `malformed header: missing HTTP content-type`. Mientras la tarea estaba en Failed, un nuevo `ax ssh` devolvió `is in phase "Failed" (must be Running to ssh)`. No registramos el código de salida del comando `sleep` de una forma en que confiemos.
 
-Nothing sends an open command again. After `ax resume task`, process 1 of the sandbox was 5 s old in both runs, and the two commands were gone. The file that the open command had written was gone in both runs, because it was written after the last suspend. Your client must see the error, send `ax resume task`, and run the command again.
+Nada reenvía un comando abierto. Después de `ax resume task`, el proceso 1 de la sandbox tenía 5 s de edad en ambos runs, y los dos comandos habían desaparecido. El archivo que el comando abierto había escrito desapareció en ambos runs, porque fue escrito después del último suspend. Tu cliente debe ver el error, enviar `ax resume task`, y ejecutar el comando de nuevo.
 
-These two runs repeat the first two results. A resume alone repaired the task, in 4 of 4 runs now. The file from before the last suspend was lost when the snapshot was `PENDING`, in 2 of 2 runs. It was kept when the snapshot was `COMPLETED`, in 2 of 2.
+Estos dos runs repiten los dos primeros resultados. Un resume solo reparó la tarea, ahora en 4 de 4 runs. El archivo de antes del último suspend se perdió cuando el snapshot estaba en `PENDING`, en 2 de 2 runs. Se conservó cuando el snapshot estaba en `COMPLETED`, en 2 de 2.
 
-## The release v0.3.1 on Substrate v1.0.0
+## El release v0.3.1 en Substrate v1.0.0
 
-We installed the release v0.3.1 beside the head commit, in its own namespace, with its Redis and its controller. It is 61 commits behind the commit that we ran. No task started. The task stayed in the phase `Pending` and then `Failed`, and the controller log gave two reasons, one after the other.
+Instalamos el release v0.3.1 junto al commit head, en su propio namespace, con su Redis y su controller. Está 61 commits detrás del commit que ejecutamos. Ninguna tarea inició. La tarea se quedó en la fase `Pending` y luego `Failed`, y el log del controller dio dos razones, una después de la otra.
 
-The first was a timeout to `ate-api-server`. A NetworkPolicy of Substrate v1.0.0 admits only namespaces with the label `ate.dev/api-access: "true"`, and the manifests of v0.3.1 do not set it. We added the label. The second reason then appeared.
+La primera fue un timeout a `ate-api-server`. Una NetworkPolicy de Substrate v1.0.0 admite solo namespaces con el label `ate.dev/api-access: "true"`, y los manifests de v0.3.1 no lo fijan. Agregamos el label. Luego apareció la segunda razón.
 
 ```listing
-title: the controller of release v0.3.1 after the namespace label
+title: el controller del release v0.3.1 después del label del namespace
 source: capture/lab/S-ax-model/50-ax-v031/92-controller-after-label.log
 lang: text
-note: The time, the event fields, and the start of the error are cut.
+note: La hora, los campos del evento, y el inicio del error están recortados.
 ---
 … rpc error: code = Unimplemented desc = unknown service ateapi.Control"
 ```
 
-The release calls the gRPC service `ateapi.Control`. Substrate v1.0.0 serves `substrate.ateapi.v1.Control`. No setting bridges that. So the release list is not a guide to what runs on v1.0.0. Check the module file of the commit that you install.
+El release llama al servicio gRPC `ateapi.Control`. Substrate v1.0.0 sirve `substrate.ateapi.v1.Control`. Ningún ajuste puentea eso. Así que la lista de releases no es una guía de qué corre en v1.0.0. Revisa el module file del commit que instalas.
 
-### The same release on Substrate v0.6.0
+### El mismo release en Substrate v0.6.0
 
-Substrate v0.6.0 still serves `ateapi.Control`, and the commit that the release requires is older than v0.6.0. So we tried the release there, once, on a new cluster with v0.6.0 built from source. The namespace had the label. The two service accounts of the release were bootstrap owners, and the server was an ingress identity. Redis, the controller, and the server all ran.
+Substrate v0.6.0 aún sirve `ateapi.Control`, y el commit que el release requiere es anterior a v0.6.0. Así que probamos el release ahí, una vez, en un cluster nuevo con v0.6.0 construido desde el código. El namespace tenía el label. Los dos service accounts del release eran bootstrap owners, y el servidor era una identidad de ingress. Redis, el controller, y el servidor todos corrieron.
 
-The task failed when the controller created its actor.
+La tarea falló cuando el controller creó su actor.
 
 ```listing
-title: release v0.3.1 on Substrate v0.6.0
+title: release v0.3.1 en Substrate v0.6.0
 source: capture/lab/Y-reruns-rollback-scale/40-v060/40-ax031/53-describe.log
 lang: text
-note: The phase and the condition of the task.
+note: La fase y la condición de la tarea.
 ---
 Phase:        Failed
 …
 Ready  False   ActorCreationFailed  creating actor default/ax031-install-check: rpc error: code = InvalidArgument desc = [actor.actor_template.atespace: Required value, actor.actor_template.name: Required value]
 ```
 
-The controller log shows the step before it. The release first tried to create a template for the task, and v0.6.0 refused two fields that it did not know, `snapshot_config` and `resources`. The release then created the actor with no template, and v0.6.0 requires one. So the release fails on v0.6.0 too. A build of the Substrate commit that the release names is planned for the next edition.
+El log del controller muestra el paso anterior. El release primero intentó crear un template para la tarea, y v0.6.0 rechazó dos campos que no conocía, `snapshot_config` y `resources`. El release luego creó el actor sin template, y v0.6.0 requiere uno. Así que el release falla en v0.6.0 también. Un build del commit de Substrate que nombra el release está planeado para la próxima edición.
 
-## Coming next
+## Lo que viene
 
-These runs are planned for the next edition, with the rest of [Coming in the next edition](#s-next-edition).
+Estos runs están planeados para la próxima edición, con el resto de [Lo que viene en la próxima edición](#s-next-edition).
 
-- **A model that can do real agent work.** Our model was small and on CPU, and its report on the example was false. A hosted model and a model on a GPU come next.
-- **An MCP server that the image starts as a command, a registry with listed servers, and an MCP server outside the cluster.**
-- **A node loss under a task.** The cluster had one node, so this needs a second one.
-- **A large or private repository.** The time of a first resume with a large clone is not measured.
-- **The release v0.3.1 on the Substrate commit that it names.** On v1.0.0 and on v0.6.0 it started no task.
+- **Un modelo que pueda hacer trabajo real de agente.** Nuestro modelo era pequeño y en CPU, y su reporte sobre el ejemplo fue falso. Un modelo hospedado y un modelo en una GPU vienen después.
+- **Un servidor MCP que la imagen inicia como comando, un registry con servidores listados, y un servidor MCP fuera del cluster.**
+- **Una pérdida de nodo bajo una tarea.** El cluster tenía un nodo, así que esto necesita un segundo.
+- **Un repositorio grande o privado.** El tiempo de un primer resume con un clone grande no está medido.
+- **El release v0.3.1 en el commit de Substrate que nombra.** En v1.0.0 y en v0.6.0 no inició ninguna tarea.
 
-## Our position
+## Nuestra posición
 
-Agent Executor is early, and its pages say so. Its shape is right for coding tasks: a task, a prepared workspace, and a shell in the sandbox. Its lifecycle commands are fast and returned 0 in every run, and a resume repairs a crashed task. Three gaps decide the answer today. No Agent Executor object opens egress, no object connects a model to a task, and nothing suspends a task that is idle or finished.
+Agent Executor es temprano, y sus páginas lo dicen. Su forma es correcta para tareas de código: una tarea, un workspace preparado, y un shell en la sandbox. Sus comandos de lifecycle son rápidos y devolvieron 0 en cada run, y un resume repara una tarea crashed. Tres brechas deciden la respuesta hoy. Ningún objeto de Agent Executor abre egress, ningún objeto conecta un modelo a una tarea, y nada suspende una tarea que está inactiva o terminada.
 
-You can close the first two gaps yourself with one egress policy on each actor. That works, and it is a second tool and a second place of truth beside `ax`. The same policy must name each MCP server of a workspace. A skills path gives the agent an empty directory.
+Puedes cerrar tú las dos primeras brechas con una política de egress en cada actor. Eso funciona, y es una segunda herramienta y un segundo lugar de verdad junto a `ax`. La misma política debe nombrar cada servidor MCP de un workspace. Un skills path le da al agente un directorio vacío.
 
-| | kagent 1.0 | Agent Executor at `a72b8ca4` |
+| | kagent 1.0 | Agent Executor en `a72b8ca4` |
 |---|---|---|
-| One actor is | one Session | one Task |
-| Who sends the suspend | kagent, after each turn | you, with `ax suspend task` |
-| Suspend mode | synchronous | asynchronous |
-| Snapshot fidelity | files-only | files-only |
-| Substrate that it uses | its own distribution, installed with it | the Substrate that you installed |
-| Egress through its own objects | three rules for each actor | closed, and the gateway binding is rejected |
-| A model for the agent | a ModelConfig, with the key injected by the gateway | a `Model` that no task can name |
-| Its own database | PostgreSQL | PostgreSQL |
-| A bound on a model call | `timeout` and `maxTokens` on the ModelConfig | none in Agent Executor, so set it in the agent or at the model server |
-| In this manual | run with a mock model and with a small model on CPU | run with no model, then with the same small model |
+| Un actor es | una Session | una tarea |
+| Quién envía el suspend | kagent, después de cada turno | tú, con `ax suspend task` |
+| Modo de suspend | síncrono | asíncrono |
+| Fidelidad del snapshot | files-only | files-only |
+| Substrate que usa | su propia distribución, instalada con él | el Substrate que instalaste |
+| Egress a través de sus propios objetos | tres reglas por actor | cerrado, y el binding de gateway es rechazado |
+| Un modelo para el agente | un ModelConfig, con la key inyectada por el gateway | un `Model` que ninguna tarea puede nombrar |
+| Su propia base de datos | PostgreSQL | PostgreSQL |
+| Un límite en una llamada de modelo | `timeout` y `maxTokens` en el ModelConfig | ninguno en Agent Executor, así fíjalo en el agente o en el servidor de modelo |
+| En este manual | ejecutado con un modelo mock y con un modelo pequeño en CPU | ejecutado sin modelo, luego con el mismo modelo pequeño |
 
-If you need chat sessions on Substrate today, use kagent 1.0. If you need task runs with prepared repositories, Agent Executor works with a rule that you set by hand. It is better to wait for the gateway binding. Then repeat the tests of this section on the commit that you install.
+Si necesitas sesiones de chat en Substrate hoy, usa kagent 1.0. Si necesitas runs de tareas con repositorios preparados, Agent Executor funciona con una regla que fijes a mano. Es mejor esperar por el binding de gateway. Luego repite las pruebas de esta sección en el commit que instales.
 
 ```takeaways
-- Install the Agent Executor commit whose module file requires your Substrate version.
-- Add the server identity to the Substrate access policy and to the router allowlist before the first task.
-- Send the suspend yourself, also after a task has finished its work.
-- Set a `tlsPassthrough` rule with port 443 on the actor before the first resume of a task that clones.
-- Read `/ax/git-error.log` in the sandbox, because `WorkspaceReady` was true after a failed clone.
-- Wait 5 minutes after `ax suspend task` before you count on the saved files.
-- After a worker loss, send `ax resume task` and run the open command again.
-- Size the pool for the memory limit of the task, because a task cannot be changed.
-- Keep Agent Executor on a cluster of its own until its templates name a pool.
+- Instala el commit de Agent Executor cuyo module file requiere tu versión de Substrate.
+- Agrega la identidad del servidor a la política de acceso de Substrate y a la allowlist del router antes de la primera tarea.
+- Envía tú el suspend, también después de que una tarea termine su trabajo.
+- Fija una regla `tlsPassthrough` con puerto 443 en el actor antes del primer resume de una tarea que clona.
+- Lee `/ax/git-error.log` en la sandbox, porque `WorkspaceReady` estuvo en true después de un clone fallido.
+- Espera 5 minutos después de `ax suspend task` antes de contar con los archivos guardados.
+- Después de una pérdida de worker, envía `ax resume task` y ejecuta de nuevo el comando abierto.
+- Dimensiona el pool para el límite de memoria de la tarea, porque una tarea no se puede cambiar.
+- Mantén Agent Executor en un cluster propio hasta que sus templates nombren un pool.
 ```
 
 Sources: capture/lab/summary/v060-x86.json; capture/lab/R-agent-executor/00-source/refs-and-pins.txt; capture/lab/R-agent-executor/10-install/steps.tsv, 20-make-images.FAILED-apk-fetch.log, 51-apply-before-grant.log, 61-substrate-after-grant.txt, 62-ax-pool.yaml; capture/lab/R-agent-executor/20-inventory/02-crds.txt, 06-idle-resources.txt, 07-postgres-tables.txt; capture/lab/R-agent-executor/30-concept-map/05-actor-template.yaml, 07-egress-policy.yaml, 10-actors.txt; capture/lab/R-agent-executor/40-lifecycle/11-state-changes.tsv, 20-survive-before.txt, 25-survive-after.txt, 30-cycles.tsv; capture/lab/R-agent-executor/50-idle/10-idle-watch.tsv; capture/lab/R-agent-executor/60-gateway-model/05-apply-task-with-gateway.log; capture/lab/R-agent-executor/70-workspace/steps.tsv, 08-describe-after-resume.log, 10-ssh-egress.log, 20-runner-log-lines.log, 21-ssh-clone-state.log; capture/lab/R-agent-executor/80-networking/01-router-service.txt, 02-in-cluster-curl-http.log, 03-port-forward-80.log, 04-tunnel-list.log; capture/lab/R-agent-executor/90-nodebug/05-ssh.log; capture/lab/R-agent-executor/98-model/05-get-describe.log; capture/lab/R-agent-executor/99-delete/steps.tsv, 02-templates-before.txt, 10-templates-after.txt, 12-atespaces-after.txt; capture/lab/summary/agent-executor-x86.json; capture/lab/summary/agent-executor-followups-x86.json; capture/lab/summary/agent-executor-second-x86.json; capture/lab/W-ax-kagent-2/20-ax-flight/05-pool-replicas-saved.txt, 42-pools-after.txt; capture/lab/W-ax-kagent-2/20-ax-flight/w-fl1 and w-fl2: steps.tsv, 12c-actor-suspended.yaml, 19-poll-changes.tsv, 20-inflight-stream.tsv, 20-inflight-stream.end, 20-inflight-stream.err, 20-inflight-sleep.end, 20-inflight-sleep.out, 21-events.tsv, 23-describe-after-loss.log, 25b-ssh-while-crashed.log, 28-files-after-resume.log; capture/lab/W-ax-kagent-2/30-ax-mcp-skills/04-workspace.yaml, 05-apply-workspace.log, 06-describe-workspace.log, 06b-get-workspace.log, 07-task.yaml, 08-egress.yaml, 15-claude-cmdline.txt, 16-actor.log, 18-inside.log, 20-mcp-server.log, 21-ollama-gin.log, steps.tsv; capture/lab/W-ax-kagent-2/31-ax-mcp-call/w-mcp2 and w-mcp3: 07-task.yaml, 16-actor.log, 20-mcp-server.log, 21-ollama-gin.log, steps.tsv; capture/lab/W-ax-kagent-2/40-ax-example/01-original.yaml, 02-diff-from-original.txt, 03-diff-memory.txt, 04-egress.yaml, 05-workers.txt, 08-resume-4gi.log, 10-apply-1536mi.log, 18-events.tsv, 19-poll.tsv, 20-actor.log, 21-describe.log, 22-inside.log, 24-ollama-gin.log, 26b-egress-hosts.log, steps.tsv; capture/lab/W-ax-kagent-2/40-ax-example-attempt1/steps.tsv, 16-resume-fresh.log; capture/lab/W-ax-kagent-2/50-ax-clone-2/steps.tsv, 02-egress.yaml, 10-cycles-after-clone.tsv; capture/lab/W-ax-kagent-2/51-ax-agent-image-2/steps.tsv, 11-task.yaml, 19-actor.log, 20-describe.log, 21-workspace.log, 22-ollama-gin.log; capture/lab/summary/kagent-model-x86.json (the model benchmark); capture/lab/S-ax-model/10-model/10-bench.tsv, 06-list.txt, 02-image.txt; capture/lab/S-ax-model/30-ax-clone/steps.tsv, 04-actor-after-apply.log, 10-ssh-clone-state.log, 12-actor-logs.log, 21-template-trust-grep.txt, 41-update-egress.log, 62-egress-now.log, 66-ssh-clone-state.log, 32-cycles-https-rule-no-trust.tsv, 49-cycles-https-rule-no-trust-2.tsv, 69-cycles-after-clone.tsv; capture/lab/S-ax-model/40-ax-worker-loss/steps.tsv, 05-pool-replicas-saved.txt, 16-actor-before.yaml, 19-poll-changes.tsv, 21-events.tsv, 23-describe-after-loss.log, 28-ssh-after-resume.log, 40-ax-server.log; capture/lab/S-ax-model/41-ax-worker-loss-durable/steps.tsv, 12c-durable-changes.tsv, 19-poll-changes.tsv, 21-events.tsv, 28-files-after-resume.log, 40-ax-server.log; capture/lab/S-ax-model/50-ax-v031/01-tag.txt, 02-gomod-v031.txt, 44-pods.txt, 85-controller-final.log, 86-ate-api-netpol.yaml, 92-controller-after-label.log, 93-describe.log, 12-proto-compare.txt; capture/lab/S-ax-model/60-ax-model/04-model-and-task.yaml, 07-egress.yaml, 10-env-in-task.log, 12-model-calls-running.tsv, 13-turns-resume-call-suspend.tsv; capture/lab/S-ax-model/70-agent-image/steps.tsv, 03-image.txt, 04-claude-version.txt, 07-anthropic-format-check.txt, 11-task.yaml, 19-actor.log, 20-describe.log, 21-workspace.log, 22-ollama.log; the Agent Executor repository github.com/google/ax at commit a72b8ca46cb54a6f9bd53c8bb349d3a2089e7735, read 2026-11-12: README.md, docs/installation.md, docs/manifests.md, docs/networking.md, docs/roadmap.md, go.mod, internal/server/server.go, internal/model/client.go and client_test.go, internal/workspace/setup.go (setupSkills), internal/server/server.go (the immutable task error), internal/substrate/client.go (SuspendActor), pkg/apis/v1alpha1/task.proto (TaskSpec), examples/claude-code/task.yaml, and its release list; capture/lab/summary/demos-x86.json.

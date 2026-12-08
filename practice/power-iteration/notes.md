@@ -1,15 +1,15 @@
-## Why it works
+## Por qué funciona
 
-Write $v_0$ in the eigenvector basis: $v_0 = \sum_i c_i u_i$. Then $M^k v_0 = \sum_i c_i \lambda_i^k u_i$. The term with the largest $|\lambda_i|$ grows fastest. After normalization, the other terms shrink by the factor $|\lambda_2 / \lambda_1|$ at each step. A small gap between $|\lambda_1|$ and $|\lambda_2|$ gives slow convergence.
+Escribe $v_0$ en la base de vectores propios: $v_0 = \sum_i c_i u_i$. Entonces $M^k v_0 = \sum_i c_i \lambda_i^k u_i$. El término con el $|\lambda_i|$ más grande crece más rápido. Tras la normalización, los demás términos se encogen por el factor $|\lambda_2 / \lambda_1|$ en cada paso. Una separación pequeña entre $|\lambda_1|$ y $|\lambda_2|$ da una convergencia lenta.
 
-## The Rayleigh quotient
+## El cociente de Rayleigh
 
-The value $v^T M v$ is the best eigenvalue estimate for a unit vector $v$. Its error is the square of the error in $v$. For that reason, the eigenvalue is often correct to 10 digits when the vector is correct to only 5 digits.
+El valor $v^T M v$ es la mejor estimación del valor propio para un vector unitario $v$. Su error es el cuadrado del error en $v$. Por esa razón, el valor propio suele ser correcto a 10 dígitos cuando el vector solo es correcto a 5 dígitos.
 
-## Why a sign rule
+## Por qué una regla de signo
 
-When $u$ is an eigenvector, $-u$ is also an eigenvector. Different start vectors give either sign. A fixed rule makes the result repeatable, so tests and later steps can compare vectors directly. Libraries such as scikit-learn use a similar rule for PCA components.
+Cuando $u$ es un vector propio, $-u$ también lo es. Distintos vectores iniciales dan cualquier signo. Una regla fija hace que el resultado sea reproducible, así que las pruebas y los pasos posteriores pueden comparar vectores directamente. Librerías como scikit-learn usan una regla similar para las componentes de PCA.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The SVD lesson runs power iteration on $A^T A$, then removes the found component and repeats. PageRank is power iteration on a link matrix. Large language model work uses the same idea to estimate the spectral norm of a weight matrix.
+La lección del SVD ejecuta la iteración de potencia sobre $A^T A$, luego elimina la componente encontrada y repite. PageRank es la iteración de potencia sobre una matriz de enlaces. El trabajo con modelos de lenguaje usa la misma idea para estimar la norma espectral de una matriz de pesos.

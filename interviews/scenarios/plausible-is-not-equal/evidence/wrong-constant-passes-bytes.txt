@@ -1,8 +1,8 @@
-title: a rebuild with one wrong table entry in leg two
+title: un rebuild con una entrada de tabla incorrecta en la fase dos
 source: manuals/reverse-engineering-101/capture/out/17-harness-bytes.json
 lines: 261-300
 lang: json
-note: Masked bytes equal, relocations match, and the status is still fail. Read the two tables.
+note: Bytes enmascarados iguales, relocations coinciden, y el estado sigue siendo fail. Lee las dos tablas.
 ---
       "candidate": "grade_case10_wrong",
       "source": "phases/13-tools-and-protocols/36-rebuild-and-prove-equal/code/fixtures/candidates/grade_case10_wrong.c",

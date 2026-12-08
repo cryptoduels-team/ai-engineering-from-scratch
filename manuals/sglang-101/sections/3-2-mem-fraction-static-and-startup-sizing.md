@@ -1,20 +1,20 @@
-# --mem-fraction-static and startup sizing
+# --mem-fraction-static y el dimensionado al arrancar
 
-> SGLang sizes the KV pool once at startup from a snapshot of free memory, so a machine that changes after startup can kill the whole server.
+> SGLang dimensiona la caché KV una sola vez al arrancar, desde una instantánea de la memoria libre, así que una máquina que cambia después del arranque puede matar todo el servidor.
 
-One of our first SGLang servers on the capture Mac ran for four minutes. Then a benchmark at 32 concurrent requests crashed it with a Metal out-of-memory error, and every process of the server exited. The KV pool at that moment was 95 percent empty. The memory had gone to the pool, and the next prefill had nowhere to run.
+Uno de nuestros primeros servidores SGLang en el Mac de la captura corrió durante cuatro minutos. Luego un benchmark con 32 peticiones concurrentes lo tumbaró con un error de memoria Metal, y todos los procesos del servidor salieron. La caché KV en ese momento estaba 95 por ciento vacía. La memoria se había ido al pool, y el siguiente prefill no tenía dónde correr.
 
-When you finish this section, you can read how SGLang divides memory at startup and predict when that division fails. You can also set `--mem-fraction-static` on purpose.
+Al terminar esta sección puedes leer cómo divide SGLang la memoria al arrancar y predecir cuándo falla esa división. También puedes fijar `--mem-fraction-static` de forma deliberada.
 
 ## The crash we recorded
 
-We started the server twice before the capture kit existed, with the same command and no `--mem-fraction-static`. The two startups sized the pool very differently.
+Iniciamos el servidor dos veces antes de que existiera el kit de captura, con el mismo comando y sin `--mem-fraction-static`. Los dos arranques dimensionaron la caché de maneras muy distintas.
 
 ```listing
-title: two startups, two pool sizes
+title: dos arranques, dos tamaños de caché
 source: capture/out/oom-exploratory.log
 lang: text
-note: Lines from two exploratory runs on the same Mac, before the capture kit. The comment lines are ours.
+note: Líneas de dos runs exploratorios en el mismo Mac, antes del kit de captura. Las líneas de comentario son nuestras.
 ---
 # run 1 startup
 [2026-10-16 13:30:31] Auto-sized attention KV pool: sys_available=27.81 GB, mlx_limit=51.8 GB, mlx_used=0.31 GB, kv_budget=24.25 GB, bytes_per_slot=114688, pool_size=227022
@@ -26,10 +26,10 @@ note: Lines from two exploratory runs on the same Mac, before the capture kit. T
 Nothing changed in SGLang between the runs. Other programs on the Mac used less memory at the second start, so `sys_available` grew from 27.81 GB to 38.29 GB. The pool grew with it, from 24.25 GB to 33.39 GB. Both budgets are 87.2 percent of the free memory, because the automatic `mem_fraction_static` resolved to 0.872.
 
 ```listing
-title: the crash at concurrency 32
+title: la caída con concurrencia 32
 source: capture/out/oom-exploratory.log
 lang: text
-note: Lines from run 2. The traceback above the RuntimeError line is cut.
+note: Líneas del run 2. El traceback sobre la línea RuntimeError está recortado.
 ---
 [2026-10-16 13:42:53] Decode batch, #running-req: 32, #token: 16095, token usage: 0.05, cuda graph: False, gen throughput (token/s): 564.55, #queue-req: 0
 [2026-10-16 13:42:55] Prefill batch, #new-seq: 1, #new-token: 511, #cached-token: 0, token usage: 0.00, #running-req: 0, #queue-req: 9, #pending-token: 0, cuda graph: False, input throughput (token/s): 66.85
@@ -45,9 +45,9 @@ Read `token usage: 0.05` first. Thirty-two requests held 16,095 tokens, which is
 ```figure
 id: fig-3-2
 kind: comparison
-title: the same Mac, two memory splits
-claim: A pool sized at 87 percent of free memory left too little for activations, and a fraction of 0.4 kept the server alive.
-caption: Read each bar left to right. The green part is the KV pool, and the grey part is everything else. From capture/out/oom-exploratory.log and capture/out/server-default.log.
+title: el mismo Mac, dos divisiones de memoria
+claim: Una caché dimensionada al 87 por ciento de la memoria libre dejó muy poco para las activaciones, y una fracción de 0.4 mantuvo el servidor con vida.
+caption: Lee cada barra de izquierda a derecha. La parte verde es la caché KV, y la parte gris es todo lo demás. De capture/out/oom-exploratory.log y capture/out/server-default.log.
 ```
 
 ## How SGLang decides the split
@@ -58,27 +58,27 @@ On a GPU, the automatic value comes from a reserve. SGLang starts with 512 MB an
 
 After the weights load, SGLang measures free memory again. The KV budget is the free memory minus the `1 - fraction` share of the memory that was free before loading {{code}}. The pool holds that budget divided by the bytes per token from [section 3.1](#s-kv-bytes-per-token-and-the-kv-pool). If the budget is not positive, startup stops and prints the smallest fraction that would work.
 
-The MLX backend on Apple silicon uses a simpler rule {{code}}. It takes the smaller of two numbers. The first is the fraction of the Metal working set, minus memory already in use. The second is the fraction of system memory available right now. The second term is the snapshot that changed between our two runs.
+El backend MLX en Apple silicon usa una regla más simple {{code}}. Toma el menor de dos números. El primero es la fracción del working set de Metal, menos la memoria ya en uso. El segundo es la fracción de memoria del sistema disponible ahora mismo. El segundo término es la instantánea que cambió entre nuestros dos runs.
 
-Read the fraction as the share for the weights and the KV pool together. That is what the code does.
+Lee la fracción como la fracción para los pesos y la caché KV juntos. Eso es lo que hace el código.
 
-## The default assumes the machine belongs to SGLang
+## El valor por defecto asume que la máquina pertenece a SGLang
 
-The automatic rule is reasonable on a dedicated GPU. Nothing else allocates memory there, and the reserve covers the activations of one prefill chunk and the CUDA graphs. The rule fails in three common cases.
+La regla automática es razonable en una GPU dedicada. Nada más asigna memoria ahí, y la reserva cubre las activaciones de un chunk de prefill y los CUDA graphs. La regla falla en tres casos comunes.
 
-- **A shared machine.** A laptop, a workstation, or a node with other jobs. The snapshot at startup does not hold for the life of the server.
-- **Unknown capacity.** On a device where SGLang cannot read the memory size, the fraction becomes 0.95 and leaves 5 percent for activations. Issue #39675 reports exactly that failure on Apple MPS, an out-of-memory error on the first prefill {{issue #39675}}.
-- **Extra memory the estimate does not know about.** Issue #42510 shows draft-model copies that stay in memory while the target pool is sized, so the draft pool allocation fails {{issue #42510}}. Issue #6027 shows a 64K-token DeepSeek-V3 prompt that ran out of memory in attention, although the log reported room for 274,934 KV tokens {{issue #6027}}.
+- **Una máquina compartida.** Una laptop, una workstation, o un nodo con otros trabajos. La instantánea al arrancar no se sostiene durante la vida del servidor.
+- **Capacidad desconocida.** En un dispositivo donde SGLang no puede leer el tamaño de memoria, la fracción se vuelve 0.95 y deja un 5 por ciento para activaciones. El issue #39675 reporta exactamente esa falla en Apple MPS, un error de memoria agotada en el primer prefill {{issue #39675}}.
+- **Memoria extra que la estimación no conoce.** El issue #42510 muestra copias del modelo draft que quedan en memoria mientras se dimensiona la caché objetivo, así que la asignación del pool draft falla {{issue #42510}}. El issue #6027 muestra un prompt de DeepSeek-V3 de 64K tokens que se quedó sin memoria en atención, aunque el log reportaba espacio para 274,934 tokens KV {{issue #6027}}.
 
-## Unified memory on a GB10
+## Memoria unificada en un GB10
 
-**We measured** the same rule on an NVIDIA GB10, the chip of a DGX Spark. Its CPU and GPU share 121.7 GiB of memory. There is no separate GPU memory, and that changes what each number in the startup log means.
+**Medimos** la misma regla en una NVIDIA GB10, el chip de un DGX Spark. Su CPU y GPU comparten 121.7 GiB de memoria. No hay memoria de GPU separada, y eso cambia el significado de cada número del log de arranque.
 
 ```listing
-title: one GB10 startup, from capacity to pool
+title: un arranque del GB10, de la capacidad al pool
 source: capture/gpu/out-gb10/server-default.log
 lang: text
-note: Lines cut from the startup of the default GPU configuration, Qwen3-30B-A3B in BF16 with a fraction of 0.7.
+note: Líneas recortadas del arranque de la configuración GPU por defecto, Qwen3-30B-A3B en BF16 con una fracción de 0.7.
 ---
 [2026-10-17 14:12:57] Failed to get GPU memory capacity from nvidia-smi. Falling back to torch.cuda.mem_get_info(). Reported total GPU memory per device (MiB): [124610], using min: 124610 MiB.
 …
@@ -89,32 +89,32 @@ note: Lines cut from the startup of the default GPU configuration, Qwen3-30B-A3B
 [2026-10-17 14:18:32] Memory pool end. avail mem=31.22 GB
 ```
 
-The first line is the capacity. `nvidia-smi` reports no memory size for the GB10, so SGLang takes the total from PyTorch.
+La primera línea es la capacidad. `nvidia-smi` no reporta tamaño de memoria para el GB10, así que SGLang toma el total de PyTorch.
 
-The second line is free memory, and here the code is careful. On a device that shares system memory, `torch.cuda.mem_get_info()` counts the file cache of the kernel as used. On a day with a large file cache, that reading can be far below what the machine can give. SGLang checks whether the device is integrated, and then it reads the available memory of the operating system instead {{code}}. That number counts cache that the kernel can free. In our recording after a reboot, the two numbers agreed: 112.1 GiB from PyTorch and 112.59 GB from SGLang.
+La segunda línea es la memoria libre, y aquí el código tiene cuidado. En un dispositivo que comparte memoria del sistema, `torch.cuda.mem_get_info()` cuenta la caché de archivos del kernel como en uso. En un día con una caché de archivos grande, esa lectura puede quedar muy por debajo de lo que la máquina puede dar. SGLang comprueba si el dispositivo es integrado, y entonces lee en su lugar la memoria disponible del sistema operativo {{code}}. Ese número cuenta la caché que el kernel puede liberar. En nuestra grabación después de un reinicio, los dos números coincidieron: 112.1 GiB desde PyTorch y 112.59 GB desde SGLang.
 
-The cost of that choice is that the pool size moves with the rest of the machine. Six BF16 starts used the same command and the same weights:
+El costo de esa decisión es que el tamaño del pool se mueve con el resto de la máquina. Seis arranques en BF16 usaron el mismo comando y los mismos pesos:
 
-| Configuration | Available before weights | Weights, as SGLang measured them | KV pool, tokens |
+| Configuración | Disponible antes de los pesos | Pesos, como los midió SGLang | Caché KV, tokens |
 |---|---|---|---|
 | default | 112.59 GB | 57.75 GB | 227,243 |
 | no CUDA graph | 113.21 GB | 54.78 GB | 258,017 |
 | deterministic | 113.44 GB | 57.90 GB | 234,517 |
 | no radix cache | 113.17 GB | 57.34 GB | 236,315 |
 | no overlap | 113.37 GB | 57.92 GB | 233,822 |
-| EAGLE-3, with a draft model | 113.45 GB | 57.49 GB | 216,775 |
+| EAGLE-3, con un modelo draft | 113.45 GB | 57.49 GB | 216,775 |
 
-The weights did not change, yet their measured size went from 54.78 GB to 57.92 GB. SGLang measures them as the drop in available memory, and the kernel cache changed during each load. Among the five starts without a draft model, the pool differs by 14 percent. The flags do not explain the spread, because the same weights measured 3 GB apart. On unified memory, a pool size from one start is an estimate for the next start, not a constant.
+Los pesos no cambiaron, y aun así su tamaño medido fue de 54.78 GB a 57.92 GB. SGLang los mide como la caída de la memoria disponible, y la caché del kernel cambió durante cada carga. Entre los cinco arranques sin modelo draft, la caché difiere en un 14 por ciento. Los flags no explican la dispersión, porque los mismos pesos se midieron con 3 GB de diferencia. En memoria unificada, el tamaño del pool de un arranque es una estimación para el siguiente arranque, no una constante.
 
 ## A pool that other programs see
 
-On a GB10, the KV pool is tens of GB, and SGLang allocates it in a few seconds. Every other program on the machine sees that memory go. Our GB10 also ran a memory guard daemon for its other users. It stops the process that grows fastest when free memory gets low. It stopped our scheduler three times during startup:
+En un GB10, la caché KV son decenas de GB, y SGLang la asigna en unos pocos segundos. Cada otro programa de la máquina ve irse esa memoria. Nuestro GB10 también corría un daemon de garde de memoria para sus otros usuarios. Detiene el proceso que más rápido crece cuando la memoria libre baja. Detuvo nuestro scheduler tres veces durante el arranque:
 
 ```listing
-title: the memory guard stops the scheduler
+title: el garde de memoria detiene el scheduler
 source: capture/gpu/incidents/gb10-memory-guard-pauses.txt
 lang: text
-note: The first two lines of the guard log for our runs on the GB10.
+note: Las dos primeras líneas del log del garde para nuestros runs en el GB10.
 ---
 2026-10-16T12:53:16+00:00 2026/10/16 12:53:16 guardian level: Critical: 34.2 GiB left before the freeze zone.
 2026-10-16T12:53:16+00:00 2026/10/16 12:53:16 guardian pause: Paused sglang::schedul (pid 2983880, rohit): it grew 36.7 GiB in 5s with 34.2 GiB left. Resume or stop it from the app.
@@ -139,96 +139,96 @@ The bursts are dated 2026-10-16, the day of our first test and sweep starts on t
 
 ### Memory outside the fraction
 
-The fraction does not bound all the memory that SGLang takes at startup. One user served a 27B model with SGLang on a DGX Spark. The user reported 25 to 40 GB of short-lived allocations outside the memory accounting of SGLang. The FlashInfer autotuner and the CUDA graph capture made them. Run directly on the host, the server froze the machine, and it needed a power cycle. The user then ran it in a container with a memory cap and `--mem-fraction-static 0.50`.
+La fracción no acota toda la memoria que SGLang toma al arrancar. Un usuario servía un modelo 27B con SGLang en un DGX Spark. El usuario reportó de 25 a 40 GB de asignaciones de corta duración fuera de la contabilidad de memoria de SGLang. Las hacían el autotuner de FlashInfer y la captura de CUDA graphs. Corrido directamente en el host, el servidor congeló la máquina, y necesitó un corte de energía. El usuario luego lo corrió en un contenedor con un tope de memoria y `--mem-fraction-static 0.50`.
 
-That is a field report from before v0.5.22, and it does not name its SGLang version. Treat it as a warning, not as a fact about v0.5.22. We did not measure it ourselves. Our guard log above shows a fast growth at startup, but it does not separate the pool from the other allocations.
+Eso es un reporte de campo anterior a v0.5.22, y no nombra su versión de SGLang. Trátalo como una advertencia, no como un hecho sobre v0.5.22. No lo medimos nosotros mismos. Nuestro log del garde de arriba muestra un crecimiento rápido al arrancar, pero no separa el pool de las otras asignaciones.
 
 On a GB10 that other programs share, start SGLang in a container with a memory limit. Start below the fraction of 0.7 that our kit used. Log the free memory of the machine once a second during startup. Raise the fraction only after you saw the peak.
 
 ## Our position: set the fraction yourself on any shared machine
 
-On a machine that runs anything besides SGLang, pass `--mem-fraction-static` yourself. The capture kit uses 0.4 on the Mac. With that value, the same benchmark that crashed run 2 finished all 128 requests at concurrency 32.
+En una máquina que corre cualquier cosa además de SGLang, pasa `--mem-fraction-static` tú mismo. El kit de captura usa 0.4 en el Mac. Con ese valor, el mismo benchmark que tumbó el run 2 terminó las 128 peticiones con concurrencia 32.
 
 ```listing
-title: the kit's server, with an explicit fraction
+title: el servidor del kit, con una fracción explícita
 source: capture/out/server-default.log
 lang: text
-note: One startup line from the default kit configuration.
+note: Una línea de arranque de la configuración por defecto del kit.
 ---
 [2026-10-16 13:58:03] Auto-sized attention KV pool: sys_available=48.49 GB, mlx_limit=51.8 GB, mlx_used=0.31 GB, kv_budget=19.39 GB, bytes_per_slot=114688, pool_size=181574
 ```
 
-The budget is now 19.39 GB, which is 0.4 of the 48.49 GB snapshot. The pool still holds 181,574 tokens, far more than 32 requests of 640 tokens need. A smaller pool cost nothing in this workload, because the workload never filled the pool.
+El presupuesto ahora es 19.39 GB, que es 0.4 de la instantánea de 48.49 GB. La caché aun así contiene 181,574 tokens, mucho más de lo que necesitan 32 peticiones de 640 tokens. Una caché más pequeña no costó nada en esta carga de trabajo, porque la carga nunca llenó la caché.
 
-We tested the other direction on the GB10. The load sweep of [section 5.1](#s-sglang-benchmark-serving) ran twice, at the kit's fraction of 0.7 on 2026-10-16 and at 0.82 on 2026-10-17, three seeds per point.
+Probamos la otra dirección en el GB10. El barrido de carga de [la sección 5.1](#s-sglang-benchmark-serving) corrió dos veces, con la fracción del kit de 0.7 el 2026-10-16 y con 0.82 el 2026-10-17, tres seeds por punto.
 
 ```listing
-title: a larger pool on the GB10, at its fullest
+title: una caché más grande en el GB10, en su punto más lleno
 source: capture/gpu/out-gb10/server-load-default-kv-max.log
 lang: text
-note: The pool at a fraction of 0.82, and the decode line with the highest token usage in the whole sweep.
+note: La caché con una fracción de 0.82, y la línea de decode con el mayor token usage de todo el barrido.
 ---
 [2026-10-17 16:35:26] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 383065, K size: 17.54 GB, V size: 17.54 GB
 [2026-10-17 16:47:45] Decode batch, #running-req: 64, #token: 40751, token usage: 0.11, cuda graph: True, gen throughput (token/s): 263.88, #queue-req: 0
 ```
 
-**We measured** a BF16 pool of 383,065 tokens against 234,600, 63 percent more. The FP8 pool grew from 1,084,458 to 1,378,545 tokens. The throughput did not move. At 64 users, BF16 gave 238.72 against 235.38 tok/s, and FP8 gave 442.71 against 440.86. At every concurrency, the two medians were within 2 percent of each other.
+**Medimos** una caché BF16 de 383,065 tokens contra 234,600, un 63 por ciento más. La caché FP8 creció de 1,084,458 a 1,378,545 tokens. El rendimiento no se movió. Con 64 usuarios, BF16 dio 238.72 contra 235.38 tok/s, y FP8 dio 442.71 contra 440.86. A toda concurrencia, las dos medianas quedaron dentro del 2 por ciento una de otra.
 
 ```figure
 id: fig-3-2c
 kind: chart
-title: A larger pool bought nothing when the pool was never full
-claim: Raising the fraction from 0.7 to 0.82 on the GB10 grew the BF16 pool by 63 percent and changed closed-loop throughput by less than 2 percent.
-caption: Output throughput against max concurrency, three seeds per point. Solid lines are 0.7 and dashed lines are 0.82. Plum is BF16 and green is FP8 with an FP8 KV cache. From capture/gpu/summary/gb10.json.
+title: Una caché más grande no compró nada cuando la caché nunca se llenó
+claim: Subir la fracción de 0.7 a 0.82 en el GB10 hizo crecer la caché BF16 un 63 por ciento y cambió el rendimiento en circuito cerrado en menos del 2 por ciento.
+caption: Rendimiento de salida contra concurrencia máxima, tres seeds por punto. Las líneas sólidas son 0.7 y las discontinuas son 0.82. El ciruelo es BF16 y el verde es FP8 con caché KV en FP8. De capture/gpu/summary/gb10.json.
 ```
 
-The log line explains it. Sixty-four requests held 40,751 tokens, 11 percent of the pool. On the kit's server at 0.7, the highest token usage was 18 percent. The pool was never the limit, so a larger pool had nothing to do. Compare the L4 in [section 4.3](#s-quantization), where the BF16 pool was full at 64 users and FP8 nearly tripled the throughput.
+La línea del log lo explica. Sesenta y cuatro peticiones retuvieron 40,751 tokens, un 11 por ciento de la caché. En el servidor del kit con 0.7, el mayor token usage fue 18 por ciento. La caché nunca fue el límite, así que una caché más grande no tenía nada que hacer. Compara la L4 en [la sección 4.3](#s-quantization), donde la caché BF16 estaba llena con 64 usuarios y FP8 casi triplicó el rendimiento.
 
-The open-loop sweep of [section 5.1](#s-sglang-benchmark-serving) gave the other half of the answer. At 16 requests per second, more than the GB10 serves, requests kept arriving while earlier ones still ran. There the larger pool did matter.
+El barrido en circuito abierto de [la sección 5.1](#s-sglang-benchmark-serving) dio la otra mitad de la respuesta. A 16 peticiones por segundo, más de las que sirve el GB10, las peticiones seguían llegando mientras las anteriores aún corrían. Ahí la caché más grande sí importó.
 
 ```listing
-title: the pool at 0.7 under an open-loop overload
+title: la caché con 0.7 bajo una sobrecarga en circuito abierto
 source: capture/gpu/out-gb10/server-rate-default-full.log
 lang: text
-note: One decode line at 16 offered requests per second, at a fraction of 0.7.
+note: Una línea de decode con 16 peticiones ofrecidas por segundo, con una fracción de 0.7.
 ---
 [2026-10-16 19:08:23] Decode batch, #running-req: 374, #token: 227530, token usage: 0.96, cuda graph: False, gen throughput (token/s): 866.37, #queue-req: 101
 ```
 
 ```listing
-title: the pool at 0.82 under the same overload
+title: la caché con 0.82 bajo la misma sobrecarga
 source: capture/gpu/out-gb10/server-rate-default-kv-max.log
 lang: text
-note: The decode line with the highest token usage at 16 offered requests per second, at a fraction of 0.82.
+note: La línea de decode con el mayor token usage a 16 peticiones ofrecidas por segundo, con una fracción de 0.82.
 ---
 [2026-10-17 18:00:45] Decode batch, #running-req: 480, #token: 289721, token usage: 0.75, cuda graph: False, gen throughput (token/s): 994.20, #queue-req: 0
 ```
 
-At 0.7 the pool was 96 percent full, and 101 requests waited outside it. At 0.82 all 480 requests of the run fit at once. **We measured** 5.19 completed requests per second against 3.88, 34 percent more, and 664 against 497 output tok/s, three seeds each. The two runs were a day apart, so part of the gap can be the machine. The log lines show the mechanism, and the size of the gain belongs to this run. FP8 had a pool of over a million tokens at both fractions, and its rate did not change: 8.29 against 8.26.
+Con 0.7 la caché estaba 96 por ciento llena, y 101 peticiones esperaban fuera de ella. Con 0.82 las 480 peticiones del run cabieron a la vez. **Medimos** 5.19 peticiones completadas por segundo contra 3.88, un 34 por ciento más, y 664 contra 497 tok/s de salida, tres seeds cada uno. Los dos runs fueron con un día de diferencia, así que parte de la brecha puede ser la máquina. Las líneas del log muestran el mecanismo, y el tamaño de la ganancia pertenece a este run. FP8 tenía una caché de más de un millón de tokens en ambas fracciones, y su tasa no cambió: 8.29 contra 8.26.
 
-So the extra 13.6 GB bought nothing at 64 users and a third more throughput in an overload. Size the pool from your token usage at peak load, including the burst that arrives faster than you serve. On a machine that the GB10 shares with other programs, memory you do not need is memory another program cannot use.
+Así que los 13.6 GB extra no compraron nada con 64 usuarios y un tercio más de rendimiento en una sobrecarga. Dimensiona la caché desde tu token usage en la carga pico, incluyendo la ráfaga que llega más rápido de lo que sirves. En una máquina que el GB10 comparte con otros programas, la memoria que no necesitas es memoria que otro programa no puede usar.
 
-On a dedicated GPU, trust the automatic value first. Raise the fraction in steps of 0.02 only when the scheduler log shows a full pool and retractions. Find the upper limit in staging with your longest prompts, then run production one or two steps below it. Lower it when long prompts fail in attention, as in issue #6027.
+En una GPU dedicada, confía primero en el valor automático. Sube la fracción en pasos de 0.02 solo cuando el log del scheduler muestre una caché llena y retracciones. Encuentra el límite superior en staging con tus prompts más largos, y luego corre producción uno o dos pasos por debajo. Bájala cuando los prompts largos fallen en atención, como en el issue #6027.
 
-The fraction also changes comparisons. One independent benchmark ran SGLang with its automatic fraction and vLLM with its default of 0.9 of GPU memory {{field Rawlinson 2025-12}}. The two engines had KV pools of very different sizes. Read [section 5.3](#s-reading-other-peoples-benchmarks) before you trust a comparison that does not state both values.
+La fracción también cambia las comparaciones. Un benchmark independiente corrió SGLang con su fracción automática y vLLM con su valor por defecto de 0.9 de la memoria de GPU {{field Rawlinson 2025-12}}. Los dos motores tenían cachés KV de tamaños muy distintos. Lee [la sección 5.3](#s-reading-other-peoples-benchmarks) antes de confiar en una comparación que no declara ambos valores.
 
-## What to measure
+## Qué medir
 
-- The `max_total_num_tokens` line at startup. It is the result of the whole calculation.
-- `token usage` in decode lines. A value near 1.0 means the pool is full.
-- The free memory of the machine during the heaviest prefill, from the operating system.
+- La línea `max_total_num_tokens` al arrancar. Es el resultado de todo el cálculo.
+- `token usage` en las líneas de decode. Un valor cerca de 1.0 significa que la caché está llena.
+- La memoria libre de la máquina durante el prefill más pesado, desde el sistema operativo.
 
-One more caution for Apple silicon. The `kv_cache_memory_usage_gb` metric read 0.0 in our capture, because the MLX backend allocates its own pool outside the accounting that the metric reads. Use the `MlxAttentionKVPool` log line, which reported about 19,860 MB.
+Una advertencia más para Apple silicon. La métrica `kv_cache_memory_usage_gb` leyó 0.0 en nuestra captura, porque el backend MLX asigna su propio pool fuera de la contabilidad que lee la métrica. Usa la línea del log `MlxAttentionKVPool`, que reportó unos 19,860 MB.
 
 ```takeaways
-- Size the KV pool from token usage at peak load, bursts included, not from free memory.
-- Pass --mem-fraction-static yourself on any machine that runs other programs.
-- Read kv_budget and max_total_num_tokens in the startup log after every change.
-- Raise the fraction in small steps only when the pool is full and requests retract.
-- Lower the fraction when long prompts fail with out-of-memory errors in attention.
-- Compare engines only when both report their KV pool sizes.
-- On a GB10, read the pool size in each startup log, because it changes between starts.
-- On a shared GB10, run SGLang in a memory-capped container with a lower fraction, and log free memory.
+- Dimensiona la caché KV desde el token usage en la carga pico, ráfagas incluidas, no desde la memoria libre.
+- Pasa --mem-fraction-static tú mismo en cualquier máquina que corra otros programas.
+- Lee kv_budget y max_total_num_tokens en el log de arranque después de cada cambio.
+- Sube la fracción en pasos pequeños solo cuando la caché está llena y las peticiones se retraen.
+- Baja la fracción cuando los prompts largos fallen con errores de memoria agotada en atención.
+- Compara motores solo cuando ambos reporten el tamaño de su caché KV.
+- En un GB10, lee el tamaño del pool en cada log de arranque, porque cambia entre arranques.
+- En un GB10 compartido, corre SGLang en un contenedor con tope de memoria y una fracción más baja, y registra la memoria libre.
 ```
 
 Sources: python/sglang/srt/arg_groups/memory_hook.py (handle_gpu_memory_settings), python/sglang/srt/mem_cache/kv_cache_configurator.py (_profile_available_bytes), python/sglang/srt/hardware_backend/mlx/model_runner.py (_compute_pool_size), python/sglang/srt/arg_groups/fields/schedule.py (mem_fraction_static) at v0.5.22, capture/out/oom-exploratory.log, capture/out/server-default.log, capture/out/metrics.txt, python/sglang/srt/utils/common.py (get_available_gpu_memory) at v0.5.22, capture/gpu/out-gb10/server-*.log, capture/gpu/out-gb10/environment.json, capture/gpu/incidents/gb10-memory-guard-pauses.txt, capture/gpu/incidents/gb10-driver-no-memory.txt, issues #39675, #42510, and #6027, the Rawlinson benchmark of 2025-12-05. capture/gpu/out-gb10/server-load-default-kv-max.log, capture/gpu/summary/gb10.json. capture/gpu/out-gb10/server-rate-default-full.log, capture/gpu/out-gb10/server-rate-default-kv-max.log, capture/gpu/out-gb10/server-default.log, capture/gpu/out-gb10/server-pools.log, basbunarhasan, Qwen3.8-27B at 34-38 tok/s on DGX Spark, open-source one-command setup (SGLang + NVFP4 + DSpark), NVIDIA developer forum (2026-08-15)

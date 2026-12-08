@@ -16,49 +16,49 @@ related: [prompting-structured-output/timestamp-kills-the-cache]
 updated: 2026-11-03
 ---
 
-Your batch job sends the same 15,000-token rubric with each of twenty code reviews, spread over 40 minutes in uneven clusters, and some of the quiet stretches between clusters outlast the short cache. The provider bills a write at 1.25 times the input rate for a five-minute cache and at 2 times the input rate for a one-hour cache, and bills reads at one tenth of the input rate. Which cache do you pick, and show the break-even.
+Tu batch job envía la misma rúbrica de 15,000 tokens con cada una de veinte revisiones de código, repartidas en 40 minutos en clusters irregulares, y algunos de los tramos tranquilos entre clusters duran más que el cache corto. El proveedor cobra una escritura a 1.25 veces la tasa de entrada para un cache de cinco minutos y a 2 veces la tasa de entrada para un cache de una hora, y cobra las lecturas a una décima parte de la tasa de entrada. ¿Qué cache eliges, y muestra el break-even.
 
-## Short answer
+## Respuesta corta
 
-The five-minute cache pays for itself on the first read: a write costs 1.25 times and a read 0.1 times the normal input rate, so one write plus one read averages 0.675 times, a saving of 32 percent, and one write plus ten reads averages 0.205 times, a saving of 80 percent. Each read refreshes the five-minute lifetime, so the five-minute cache expires only in a gap longer than five minutes. This batch has such gaps, so the one-hour cache fits; its write costs 2 times the input rate and it needs only two reads to come out ahead, and twenty reviews give far more. The rule of thumb is to cache anything reused at least three times within the lifetime.
+El cache de cinco minutos se paga solo en la primera lectura: una escritura cuesta 1.25 veces y una lectura 0.1 veces la tasa de entrada normal, así que una escritura más una lectura promedian 0.675 veces, un ahorro del 32 por ciento, y una escritura más diez lecturas promedian 0.205 veces, un ahorro del 80 por ciento. Cada lectura refresca la vida de cinco minutos, así que el cache de cinco minutos expira solo en un hueco más largo que cinco minutos. Este batch tiene tales huecos, así que el cache de una hora calza; su escritura cuesta 2 veces la tasa de entrada y necesita solo dos lecturas para ponerse al día, y veinte revisiones dan mucho más. La regla práctica es cachear todo lo reutilizado al menos tres veces dentro de la vida del cache.
 
-## Full answer
+## Respuesta completa
 
-### The arithmetic
+### La aritmética
 
-| Case | Cost per request against uncached |
+| Caso | Costo por request contra el sin cache |
 |---|---|
-| One write, five-minute cache | 1.25 |
-| One read | 0.1 |
-| One write plus one read, averaged | 0.675, a saving of 32 percent |
-| One write plus ten reads, averaged | 0.205, a saving of 80 percent |
-| One write, one-hour cache | 2, so two reads to break even |
+| Una escritura, cache de cinco minutos | 1.25 |
+| Una lectura | 0.1 |
+| Una escritura más una lectura, promediado | 0.675, un ahorro del 32 por ciento |
+| Una escritura más diez lecturas, promediado | 0.205, un ahorro del 80 por ciento |
+| Una escritura, cache de una hora | 2, así que dos lecturas para el break-even |
 
-### The lifetime decides it
+### La vida lo decide
 
-Each read refreshes the five-minute lifetime. If the reviews arrive steadily over 40 minutes, every gap stays inside five minutes, the entry never expires, and the five-minute cache wins with its cheaper write. If some gaps exceed five minutes, as in this batch, each of those gaps costs a new write at the premium, and the one-hour cache holds the whole batch for one write. If instead the reviews come as a burst of a few inside one minute followed by an idle hour, each burst fits the five-minute cache and the cheaper write wins. Pick from the gaps between requests, not from the total count.
+Cada lectura refresca la vida de cinco minutos. Si las revisiones llegan de manera estable a lo largo de 40 minutos, cada hueco se queda dentro de cinco minutos, la entrada nunca expira, y el cache de cinco minutos gana con su escritura más barata. Si algunos huecos exceden cinco minutos, como en este batch, cada uno de esos huecos cuesta una escritura nueva al premium, y el cache de una hora sostiene todo el batch con una escritura. Si en cambio las revisiones vienen como una ráfaga de unas pocas dentro de un minuto seguida de una hora idle, cada ráfaga calza con el cache de cinco minutos y la escritura más barata gana. Escoge desde los huecos entre requests, no desde el conteo total.
 
-### Prove it on the response
+### Prueba que funcione en la respuesta
 
-Read the usage fields: the lesson's first request reports 15,023 tokens written at 1.25 times, and the second reports the same count read at 0.1 times with zero written. In production, gate the deploy on a read fraction above 80 percent after warmup, and split the cost dashboard into cached and uncached tokens.
+Lee los campos de usage: la primera request de la lección reporta 15,023 tokens escritos a 1.25 veces, y la segunda reporta el mismo conteo leído a 0.1 veces con cero escritos. En producción, haz gate del deploy sobre una fracción de lecturas por encima del 80 por ciento tras el warmup, y divide el dashboard de costo en tokens cacheados y sin cachear.
 
-### Other provider shapes
+### Otras shapes de proveedor
 
-The automatic provider gives 50 percent off reads with no premium, up to an hour on a best-effort basis, so the only job is a stable prefix. The explicit cache object on the third provider is storage-billed and reads at about 25 percent of the input rate; it fits reuse of one giant prompt across days.
+El proveedor automático da 50 por ciento de descuento en lecturas sin premium, hasta una hora en base best-effort, así que el único trabajo es un prefijo estable. El objeto de cache explícito en el tercer proveedor se cobra por storage y lee a cerca del 25 por ciento de la tasa de entrada; calza con la reutilización de un prompt gigante a través de días.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why does the five-minute cache break even on the first read? Expected: the write costs 1.25 times and the read 0.1 times, so two requests average 0.675 times the uncached cost.
-- **Level 3:** What does the one-hour cache need to come out ahead? Expected: two reads, because its write costs 2 times the input rate.
-- **Level 4:** The reviews arrive in bursts of several within a minute, then nothing for an hour. Does the answer change? Expected: yes; each burst lives inside a five-minute cache, so the cheaper write wins, and the one-hour cache would pay the 2 times write for reuse that never comes.
-- **Level 4:** How do you verify the saving in production rather than on paper? Expected: read the cache creation and cache read token fields on each response, gate the deploy on a read fraction above 80 percent after warmup, and split the dashboard into cached and uncached tokens.
+- **Nivel 3:** ¿Por qué el cache de cinco minutos hace break-even en la primera lectura? Esperado: la escritura cuesta 1.25 veces y la lectura 0.1 veces, así que dos requests promedian 0.675 veces el costo sin cachear.
+- **Nivel 3:** ¿Qué necesita el cache de una hora para ponerse al día? Esperado: dos lecturas, porque su escritura cuesta 2 veces la tasa de entrada.
+- **Nivel 4:** Las revisiones llegan en ráfagas de varias dentro de un minuto, luego nada por una hora. ¿Cambia la respuesta? Esperado: sí; cada ráfaga vive dentro de un cache de cinco minutos, así que gana la escritura más barata, y el cache de una hora pagaría la escritura de 2 veces por una reutilización que nunca viene.
+- **Nivel 4:** ¿Cómo verificas el ahorro en producción y no en papel? Esperado: lee los campos de creación de cache y de lectura de cache en cada response, haz gate del deploy sobre una fracción de lecturas por encima del 80 por ciento tras el warmup, y divide el dashboard en tokens cacheados y sin cachear.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Always pick the longer cache to be safe." Its write costs 2 times the input rate against 1.25; with reuse inside five minutes the shorter cache is cheaper.
-- "The write premium makes caching a loss for short jobs." One write plus one read already saves 32 percent on the five-minute cache.
-- "Cache the user message too." It differs on every request, so it never hits; the layout leaves it below the breakpoint.
+- "Elige siempre el cache más largo para estar seguro." Su escritura cuesta 2 veces la tasa de entrada contra 1.25; con reutilización dentro de cinco minutos el cache más corto es más barato.
+- "El premium de escritura hace del caching una pérdida para jobs cortos." Una escritura más una lectura ya ahorra 32 por ciento en el cache de cinco minutos.
+- "Cachea también el mensaje del usuario." Difiere en cada request, así que nunca hit; el layout lo deja por debajo del breakpoint.
 
-## Taught in
+## Enseñado en
 
-The lesson [prompt caching](../../../phases/11-llm-engineering/15-prompt-caching/) gives the provider table, the break-even arithmetic and the usage fields.
+La lección de [prompt caching](../../../phases/11-llm-engineering/15-prompt-caching/) da la tabla del proveedor, la aritmética del break-even y los campos de usage.

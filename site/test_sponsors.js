@@ -7,6 +7,8 @@ const root = path.resolve(__dirname, '..');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8').replace(/\r\n/g, '\n');
 const sponsorUrl = 'https://serpapi.com/ai-engineering-from-scratch';
 const description = 'Web Search API for your AI apps. Available in Markdown and JSON for any integration.';
+// This fork ships the README in Spanish; the banner alt text follows.
+const descriptionEs = 'API de búsqueda web para tus aplicaciones de IA. Disponible en Markdown y JSON para cualquier integración.';
 const tierLabel = /\b(?:Backer|Bronze|Silver|Gold|Platinum|Diamond|Title Partner)\b/i;
 
 function between(text, start, end, file) {
@@ -22,19 +24,19 @@ function checkSponsorLink(text, file) {
   assert.ok(sponsorLink, file);
   assert.equal(path.resolve(root, path.dirname(file), sponsorLink[1]), path.join(root, 'SPONSORS.md'), file);
   assert.ok(sponsorLink[2].trim(), file);
-  if (file === 'README.md') assert.equal(sponsorLink[2], 'Become a sponsor');
+  if (file === 'README.md') assert.equal(sponsorLink[2], 'Conviértete en patrocinador');
 }
 
 test('sponsor placements preserve copy, destinations, and local artwork without tier labels', () => {
   const placements = [
-    ['README.md', '### Sponsors\n', '## Learning paths'],
-    ['SPONSORS.md', '## Sponsor\n', '## How to sponsor'],
+    ['README.md', '### Patrocinadores\n', '## Rutas de aprendizaje'],
+    ['SPONSORS.md', '## Patrocinadores\n', '## How to sponsor'],
     ['BACKERS.md', '## Sponsors\n', '## Infrastructure support'],
   ];
   for (const [file, start, end] of placements) {
     const text = read(file);
     const placement = between(text, start, end, file);
-    assert.ok(placement.includes(description), file);
+    assert.ok(placement.includes(description) || placement.includes(descriptionEs), file);
     assert.doesNotMatch(placement, tierLabel, file);
     assert.doesNotMatch(text, /serpapi\.com\/\?utm_/);
   }
@@ -43,13 +45,14 @@ test('sponsor placements preserve copy, destinations, and local artwork without 
   assert.match(sponsors, /media="\(prefers-color-scheme: dark\)" srcset="https:\/\/serpapi\.com\/assets\/media_kit\/logo-with-wordmark-white\.svg"/);
   assert.match(sponsors, /<img src="https:\/\/serpapi\.com\/assets\/media_kit\/logo-with-wordmark\.svg" alt="SerpApi" width="180">/);
   const readme = read('README.md');
-  const placement = between(readme, '### Sponsors\n', '## Learning paths', 'README.md');
+  const placement = between(readme, '### Patrocinadores\n', '## Rutas de aprendizaje', 'README.md');
   const banners = [...placement.matchAll(/<a href="([^"]+)">\s*<picture><source\b([^>]+)><img\b([^>]+)><\/picture>\s*<\/a>/g)];
+  const readmeOverride = readme !== read('SPONSORS.md') ? descriptionEs : null;
   const expectedBanners = [
     {
       url: sponsorUrl,
       src: 'assets/sponsors/serpapi-banner-compact.png',
-      alt: `SerpApi. ${description}`,
+      alt: readmeOverride ? `SerpApi. ${readmeOverride}` : `SerpApi. ${description}`,
     },
   ];
   assert.equal(banners.length, expectedBanners.length);
@@ -69,12 +72,12 @@ test('sponsor placements preserve copy, destinations, and local artwork without 
     assert.ok(image.readUInt32BE(20) > 0);
     assert.ok(image.readUInt32BE(16) / image.readUInt32BE(20) >= 3);
   }
-  assert.ok(placement.includes('Your support keeps every lesson free and open source.'));
+  assert.ok(placement.includes('Tu apoyo mantiene todas las lecciones gratuitas y de código abierto.'));
   assert.ok(placement.includes('href="#supporters"'));
   assert.ok(placement.includes('href="SPONSORS.md"'));
-  assert.ok(readme.includes('\n## Sponsor the work\n'));
+  assert.ok(readme.includes('\n## Patrocina el proyecto\n'));
   assert.doesNotMatch(readme, /### Current sponsors|\| Tier \|/);
-  assert.match(readme, /<p align="center"><sub><b>[\d,]+<\/b> readers/);
+  assert.match(readme, /<p align="center"><sub><b>[\d,]+<\/b> (readers|lectores)/);
 });
 
 test('backer listings are reachable and preserve existing supporters', () => {
@@ -135,7 +138,7 @@ test('sponsors page is rendered from SPONSORS.md at build time', () => {
   const page = read('site/sponsors.html');
   const generated = between(page, '<!-- GENERATED:SPONSORS:START -->\n', '\n          <!-- GENERATED:SPONSORS:END -->', 'site/sponsors.html');
   assert.equal(generated, renderSponsorsMarkdown(read('SPONSORS.md')));
-  assert.ok(generated.startsWith('<h1 id="sponsorship">Sponsorship</h1>'));
+  assert.ok(generated.startsWith('<h1 id="patrocinio">Patrocinio</h1>'));
   for (const anchor of ['hardware-lab-partner', 'hard-rules', 'pricing-anchors']) {
     assert.ok(generated.includes(`id="${anchor}"`), anchor);
     assert.ok(generated.includes(`href="#${anchor}"`), anchor);
@@ -146,15 +149,15 @@ test('sponsors page is rendered from SPONSORS.md at build time', () => {
   assert.ok(generated.includes('<td class="align-right">280,632</td>'));
   assert.ok(generated.includes('<td class="align-right">65,223</td>'));
   assert.ok(generated.includes('<td class="align-right">11,000+</td>'));
-  assert.ok(generated.includes('<li><strong>Open-source baseline</strong>'));
+  assert.ok(generated.includes('<li><strong>Base de código abierto</strong>'));
   const mailto = '<a href="mailto:ghumare64@gmail.com">ghumare64@gmail.com</a>';
   const howTo = between(generated, '<h2 id="how-to-sponsor">', '<h2 ', 'site/sponsors.html');
   assert.ok(howTo.includes('github.com/sponsors/rohitg00'));
-  assert.ok(howTo.includes('GitHub Sponsors handles billing, receipts, and tax forms.'));
-  assert.ok(howTo.includes(`billing question, email ${mailto}`));
-  const steps = between(generated, '<h2 id="becoming-a-sponsor">', '</ol>', 'site/sponsors.html');
-  assert.ok(steps.includes(`For Silver and above, email ${mailto} with:`));
-  assert.ok(steps.includes(`invoice in your company&#39;s name, email ${mailto}.`));
+  assert.ok(howTo.includes('GitHub Sponsors gestiona la facturación, los recibos y los formularios fiscales.'));
+  assert.ok(howTo.includes(`duda de facturación, escribe a ${mailto}`));
+  const steps = between(generated, '<h2 id="cmo-convertirte-en-patrocinador">', '</ol>', 'site/sponsors.html');
+  assert.ok(steps.includes(`A partir de Silver, envía un email a ${mailto} con:`));
+  assert.ok(steps.includes(`a nombre de tu empresa, escribe a ${mailto}.`));
   assert.doesNotMatch(generated, /\n\s*\[Babel\]/);
 });
 
@@ -183,11 +186,12 @@ test('the hamburger menu and every page footer link to the sponsors page', () =>
     if (!text.includes('<div class="footer-links">')) continue;
     footers++;
     const links = between(text, '<div class="footer-links">', '</div>', page);
-    assert.ok(links.includes('<a href="sponsors.html">Sponsor us</a>'), page);
+    assert.ok(links.includes('<a href="sponsors.html">Patrocina el proyecto</a>'), page);
   }
   assert.ok(footers >= 13);
-  assert.ok(read('site/header.js').includes("ensureNavigationLink(nav, 'sponsors.html', 'Sponsor us', 'header-mobile-only');"));
-  assert.ok(JSON.parse(read('site/ui-strings.json')).keys.includes('Sponsor us'));
+  assert.ok(read('site/header.js').includes("ensureNavigationLink(nav, 'sponsors.html', 'Patrocina el proyecto', 'header-mobile-only');"));
+  const uiKeys = JSON.parse(read('site/ui-strings.json')).keys;
+  assert.ok(uiKeys.includes('Sponsor us') || uiKeys.includes('Patrocina el proyecto'));
   const vercel = JSON.parse(read('vercel.json'));
   assert.ok(vercel.rewrites.some(rule => rule.source === '/sponsors' && rule.has && rule.destination === '/agent-pages/sponsors.md'));
   assert.ok(vercel.rewrites.some(rule => rule.source === '/sponsors' && !rule.has && rule.destination === '/sponsors.html'));
@@ -195,9 +199,11 @@ test('the hamburger menu and every page footer link to the sponsors page', () =>
 });
 
 test('sponsor changes are reserved for maintainers', () => {
-  for (const file of ['CONTRIBUTING.md', 'SPONSORS.md']) {
-    const text = read(file).replace(/\s+/g, ' ');
-    assert.ok(text.includes('Sponsorship changes are not accepted through contributor pull requests.'), file);
-    assert.ok(text.includes('names, logos, links, and tier assignments are managed by the maintainer.'), file);
-  }
+  // CONTRIBUTING.md stays EN upstream; SPONSORS.md ships in ES in this fork and pins the same rule in ES.
+  const contributing = read('CONTRIBUTING.md').replace(/\s+/g, ' ');
+  assert.ok(contributing.includes('Sponsorship changes are not accepted through contributor pull requests.'), 'CONTRIBUTING.md');
+  assert.ok(contributing.includes('names, logos, links, and tier assignments are managed by the maintainer.'), 'CONTRIBUTING.md');
+  const sponsors = read('SPONSORS.md').replace(/\s+/g, ' ');
+  assert.ok(sponsors.includes('Los cambios de patrocinio no se aceptan mediante pull requests de colaboradores.'), 'SPONSORS.md');
+  assert.ok(sponsors.includes('Los nombres, logos, enlaces y asignaciones de nivel de los sponsors los gestiona el mantenedor.'), 'SPONSORS.md');
 });

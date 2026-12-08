@@ -16,46 +16,46 @@ related: [evidence-reverse-engineering/byte-match-is-not-source, evidence-revers
 updated: 2026-11-03
 ---
 
-Design the proof record for a rebuilt function that an obligation ledger will accept. The analysis tool's own verifier grades declared claims against comparison records, and its fixed limitation reads "Pass means every declared claim passed; it does not establish global implementation equivalence"; its readiness rule says that nothing weaker than pass adds up to pass. Your CI host has no C compiler. Say what your record contains, how its id is formed, which claims it can and cannot carry from the tool, and what status it gets on that host.
+Diseña el registro de prueba de una función reconstruida que un ledger de obligaciones vaya a aceptar. El verifier de la herramienta de análisis misma califica los claims declarados contra registros de comparación, y su limitation fija lee "Pass means every declared claim passed; it does not establish global implementation equivalence"; su regla de readiness dice que nada más débil que pass suma para dar pass. Tu host de CI no tiene compilador C. Di qué contiene tu registro, cómo se forma su id, qué claims puede y no puede traer de la herramienta, y qué status obtiene en ese host.
 
-## Short answer
+## Respuesta corta
 
-Mint one evidence record of your own, since no public tool emits it, and give it `predicate_type: rea.reconstruction-proof`, `operation: verify_reconstruction_obligations`, `confidence: observed`, `authority: controlled-replay`, and a `normalized_result` with `passed`, `status` and a list of claims, each `behavioral` or `structural-function` with its status and the `ev_` ids of the function dossiers it rests on, repeated in `evidence_links`. The id is `ev_` plus the SHA-256 of the record without its id over sorted-key compact JSON. Aggregation is fail-closed: `fail` wins, then `unknown`, and an empty claim list is `unknown`. The tool's verifier can only grade a `structural-function` claim as same provider text on one dimension, so behaviour and bytes come from your own two legs; on a host without a compiler the behavioural claims are `unknown`, and the record says `unknown` even when both byte claims pass.
+Acuña un registro de evidencia propio tuyo, ya que ninguna herramienta pública lo emite, y dale `predicate_type: rea.reconstruction-proof`, `operation: verify_reconstruction_obligations`, `confidence: observed`, `authority: controlled-replay`, y un `normalized_result` con `passed`, `status` y una lista de claims, cada uno `behavioral` o `structural-function` con su status y los ids `ev_` de los dossiers de función en los que descansa, repetidos en `evidence_links`. El id es `ev_` más el SHA-256 del registro sin su id sobre JSON compacto con llaves ordenadas. La agregación es fail-closed: `fail` gana, luego `unknown`, y una lista de claims vacía es `unknown`. El verifier de la herramienta solo puede calificar un claim `structural-function` como mismo texto del provider en una dimensión, así que el comportamiento y los bytes vienen de tus propias dos patas; en un host sin compilador los claims behavioral son `unknown`, y el registro dice `unknown` aun cuando pasen los dos claims de bytes.
 
-## Full answer
+## Respuesta completa
 
-### Why the tool's pass is not enough
+### Por qué el pass de la herramienta no basta
 
-A `structural-function` claim names one of nine dimensions of a `compare_functions` record, and the verifier computes its status in a fixed order: any limitation makes it `unknown`, an observed `changed` makes it `fail`, an observed `unknown` or an open residual unknown makes it `unknown`, otherwise `pass`. The recorded run sent four claims and got two passes and two failures. The `total` claims failed although both builds came from one source line, because `-O2` unrolled the loop into 62 instructions where `-O1` had 13; different text does not mean different behaviour. The reverse holds too: a rebuild with a wrong constant in a lookup table prints the same assembly text, so a text claim can pass on a wrong function. Nothing in the tool runs a function or compiles one.
+Un claim `structural-function` nombra una de nueve dimensiones de un registro `compare_functions`, y el verifier calcula su status en un orden fijo: cualquier limitation lo hace `unknown`, un `changed` observado lo hace `fail`, un `unknown` observado o un unknown residual abierto lo hace `unknown`, si no `pass`. La corrida grabada envió cuatro claims y obtuvo dos passes y dos fallos. Los claims `total` fallaron aunque ambos builds venían de una línea de fuente, porque `-O2` desplegó el loop en 62 instrucciones donde `-O1` tenía 13; texto diferente no significa comportamiento diferente. La inversa también vale: un rebuild con una constante equivocada en una tabla de lookup imprime el mismo texto de assembly, así que un claim de texto puede pasar en una función equivocada. Nada en la herramienta corre una función ni compila una.
 
-### The two legs you run
+### Las dos patas que tú corres
 
-Leg one compiles the original and the candidate into one program under different names, runs a grid with one class per hazard, and records every cell, including a trap. Leg two recompiles the candidate with the original flags, masks the relocation fields, compares the relocation records by shape, and reads the constants they point at. Each leg produces one claim per function, and each claim links the dossier records of the function it covers. The behavioural claim without a compiler is `unknown`, not skipped and not passed.
+La pata uno compila el original y el candidato en un solo programa bajo nombres diferentes, corre una grid con una clase por hazard, y registra cada celda, incluida una trap. La pata dos recompila el candidato con los flags originales, enmascara los campos de relocation, compara los registros de relocation por forma, y lee las constantes a las que apuntan. Cada pata produce un claim por función, y cada claim liga los registros del dossier de la función que cubre. El claim behavioral sin compilador es `unknown`, no saltado y no pasado.
 
-### Authority and id
+### Autoridad e id
 
-`authority` is `controlled-replay`, because the proof comes from a harness you ran and not from the object file alone; `shipped-artifact` would claim that the file by itself supports equality, which it does not. The id excludes nothing but itself: adding a claim or a run changes the content and the id, so a proof produced later on a host with a compiler is a new record, and both are kept. No public tool emits this record; the obligation ledger expects it, and you mint it.
+`authority` es `controlled-replay`, porque la prueba viene de un harness que tú corriste y no solo del objeto; `shipped-artifact` afirmaría que el archivo por sí solo respalda la igualdad, lo cual no es. El id no excluye nada más que a sí mismo: agregar un claim o una corrida cambia el contenido y el id, así que una prueba producida después en un host con compilador es un registro nuevo, y ambos se conservan. Ninguna herramienta pública emite este registro; el ledger de obligaciones lo espera, y tú lo acañas.
 
-### Driving the verifier at all
+### Cómo manejar el verifier en absoluto
 
-The tool's verifier is one of 65 MCP tools without a CLI command, so a stdio client sends `initialize`, the initialized notification and `tools/call`. Both dossiers and the comparison record must be in the same connection, because the verifier reads the connection's bundle, and a close clears the retained records; export the bundle before you close.
+El verifier de la herramienta es una de 65 herramientas MCP sin comando de CLI, así que un cliente stdio envía `initialize`, la notificación de initialized y `tools/call`. Tanto los dossiers como el registro de comparación deben estar en la misma conexión, porque el verifier lee el bundle de la conexión, y un close limpia los registros retenidos; exporta el bundle antes de cerrar.
 
-### The readiness rule, copied
+### La regla de readiness, copiada
 
-A stage result of fail, unknown, unsupported, truncated or skipped never adds up to pass. That sentence is the aggregation function.
+Un resultado de etapa de fail, unknown, unsupported, truncated o skipped nunca suma para dar pass. Esa frase es la función de agregación.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why is the authority `controlled-replay` and not `shipped-artifact`? Expected: the fact came from a run and a recompile you controlled; the file alone cannot show that two functions are equal.
-- **Level 4:** The verifier passed both `percent_change` claims while the comparison's overall status was `unknown`. How? Expected: each claim reads its own dimension; the unknown dimension was `references`, and the residual unknown it opened names only `overall` and `references`.
-- **Level 4:** A compiler appears on the CI host next week. What happens to the record? Expected: the behavioural claims rerun and pass, the content changes, so a new id is minted, and the earlier `unknown` record is kept as history.
+- **Nivel 3:** ¿Por qué la autoridad es `controlled-replay` y no `shipped-artifact`? Esperado: el hecho vino de una corrida y una recompilación que tú controlaste; el archivo solo no puede mostrar que dos funciones son iguales.
+- **Nivel 4:** El verifier pasó ambos claims de `percent_change` mientras el status global de la comparación era `unknown`. ¿Cómo? Esperado: cada claim lee su propia dimensión; la dimensión unknown fue `references`, y el unknown residual que abrió nombra solo `overall` y `references`.
+- **Nivel 4:** Aparece un compilador en el host de CI la próxima semana. ¿Qué le pasa al registro? Esperado: los claims behavioral se re-ejecutan y pasan, el contenido cambia, así que se acuña un id nuevo, y el registro `unknown` anterior se conserva como historia.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "A pass from the verifier proves the rebuild equals the original." Its own limitation says otherwise; it compared decompiler text on one dimension.
-- "Mark the behavioural claims passed on CI since the bytes matched." Nothing weaker than pass adds up to pass; a missing run is `unknown`.
-- "Keep the same id after adding the run results." The id is a content hash; a changed record is a new record.
+- "Un pass del verifier prueba que el rebuild iguala al original." Su propia limitation dice lo contrario; comparó texto del decompilador en una dimensión.
+- "Marca los claims behavioral como pasados en CI porque los bytes coincidían." Nada más débil que pass suma para dar pass; una corrida faltante es `unknown`.
+- "Mantén el mismo id después de agregar los resultados de la corrida." El id es un hash de contenido; un registro cambiado es un registro nuevo.
 
-## Taught in
+## Enseñado en
 
-The [rebuild lesson](../../../phases/13-tools-and-protocols/36-rebuild-and-prove-equal/) mints the record and its fail-closed aggregate, the [verification section](../../../manuals/reverse-engineering-101/sections/7-1-verify-reconstruction.md) shows the four graded claims and the readiness rule, and the [proof harness section](../../../manuals/reverse-engineering-101/sections/7-2-a-proof-harness-outside-rea.md) runs the two legs.
+La [lección de rebuild](../../../phases/13-tools-and-protocols/36-rebuild-and-prove-equal/) acuña el registro y su agregado fail-closed, la [sección de verificación](../../../manuals/reverse-engineering-101/sections/7-1-verify-reconstruction.md) muestra los cuatro claims calificados y la regla de readiness, y la [sección del proof harness](../../../manuals/reverse-engineering-101/sections/7-2-a-proof-harness-outside-rea.md) corre las dos patas.

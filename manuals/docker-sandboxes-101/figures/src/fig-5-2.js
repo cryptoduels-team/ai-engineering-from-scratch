@@ -12,17 +12,17 @@ function block(f, x, y, w, hue, head, lines, dash) {
 
 module.exports = figure('fig-5-2', {
   height: 512,
-  title: 'Two ways a model reference reaches Model Runner',
-  desc: 'Left column, files.yaml: agents.root with model local resolves to models.local with provider dmr, model ai/qwen3:4b and temperature 0; with no base_url the endpoint is found by running docker model status --json. Right column, capture/fixtures/agents/dmr.yaml: agents.root with model qwen resolves to models.qwen with provider runner, which resolves to providers.runner with provider dmr and base_url http://localhost:12434/engines/llama.cpp/v1. Bottom row: the auto decision as doctor printed it. No cloud provider has a credential, so auto looks for a pulled Model Runner model: with the runner up it picks dmr/docker.io/ai/qwen3:4b, and with no runner it names dmr/ai/qwen3:latest and reports no usable model.',
+  title: 'Dos maneras de que una referencia de modelo llegue a Model Runner',
+  desc: 'Columna izquierda, files.yaml: agents.root con model local se resuelve a models.local con provider dmr, modelo ai/qwen3:4b y temperature 0; sin base_url el endpoint se descubre corriendo docker model status --json. Columna derecha, capture/fixtures/agents/dmr.yaml: agents.root con model qwen se resuelve a models.qwen con provider runner, que se resuelve a providers.runner con provider dmr y base_url http://localhost:12434/engines/llama.cpp/v1. Fila inferior: la decisión de auto tal como la imprimió doctor. Ningún proveedor cloud tiene credencial, así que auto busca un modelo de Model Runner ya bajado: con runner arriba elige dmr/docker.io/ai/qwen3:4b, y sin runner nombra dmr/ai/qwen3:latest y reporta que no hay un modelo usable.',
 }, f => {
   f.box({ x: 20, y: 28, w: 285, h: 26, hue: 'violet', title: 'files.yaml', titleSize: 11.5, align: 'left', pad: 8 });
   f.box({ x: 335, y: 28, w: 285, h: 26, hue: 'violet', title: 'dmr.yaml', titleSize: 11.5, align: 'left', pad: 8 });
 
   const a1 = block(f, 20, 66, 285, 'violet', 'agents.root', ['description, instruction', 'max_iterations: 8', 'toolsets: filesystem, shell']);
   const a2 = block(f, 20, 178, 285, 'plum', 'models.local', ['provider: dmr', 'model: ai/qwen3:4b', 'temperature: 0']);
-  const a3 = block(f, 20, 290, 285, 'grey', 'endpoint discovery', ['docker model status --json', 'run by docker-agent itself'], 'dashed');
+  const a3 = block(f, 20, 290, 285, 'grey', 'endpoint discovery', ['docker model status --json', 'lo corre docker-agent mismo'], 'dashed');
   f.arrow([a1.cx, a1.bottom], [a1.cx, a2.y - 1], { style: 'call', label: 'model: local' });
-  f.arrow([a2.cx, a2.bottom], [a2.cx, a3.y - 1], { style: 'call', label: 'no base_url' });
+  f.arrow([a2.cx, a2.bottom], [a2.cx, a3.y - 1], { style: 'call', label: 'sin base_url' });
 
   const b1 = block(f, 335, 66, 285, 'violet', 'agents.root', ['description, instruction', 'no toolsets']);
   const b2 = block(f, 335, 178, 285, 'plum', 'models.qwen', ['provider: runner', 'model: ai/qwen3:4b', 'temperature: 0']);
@@ -30,9 +30,9 @@ module.exports = figure('fig-5-2', {
   f.arrow([b1.cx, b1.bottom], [b1.cx, b2.y - 1], { style: 'call', label: 'model: qwen' });
   f.arrow([b2.cx, b2.bottom], [b2.cx, b3.y - 1], { style: 'call', label: 'provider: runner' });
 
-  f.kicker(20, 402, 'model: auto, as doctor printed it');
-  const q1 = f.box({ x: 20, y: 418, w: 165, h: 60, hue: 'grey', title: 'cloud credential?', sub: ['20 providers: not set'] });
-  const q2 = f.box({ x: 212, y: 418, w: 170, h: 60, hue: 'grey', title: 'pulled DMR model?', sub: ['docker model status'] });
+  f.kicker(20, 402, 'model: auto, tal como lo imprimió doctor');
+  const q1 = f.box({ x: 20, y: 418, w: 165, h: 60, hue: 'grey', title: '¿credencial cloud?', sub: ['20 providers: sin fijar'] });
+  const q2 = f.box({ x: 212, y: 418, w: 170, h: 60, hue: 'grey', title: '¿modelo DMR bajado?', sub: ['docker model status'] });
   const yes = f.box({ x: 420, y: 412, w: 200, h: 40, hue: 'plum', title: 'dmr/docker.io/ai/qwen3:4b', titleSize: 11, sub: ['25-doctor.txt, exit 0'] });
   const no = f.box({ x: 420, y: 462, w: 200, h: 40, hue: 'rose', title: 'dmr/ai/qwen3:latest', titleSize: 11, sub: ['16-doctor.txt, exit 1'] });
   f.arrow(q1.right(), [q2.x - 1, q1.cy], { style: 'call', label: 'no' });

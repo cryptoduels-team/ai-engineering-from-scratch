@@ -1,20 +1,20 @@
-# sbx policy log and the proxy
+# sbx policy log y el proxy
 
-> Every connection leaves through a host proxy, which answers a blocked HTTPS request with its own certificate and writes one policy log row per host with the matching rule.
+> Cada conexión sale por un proxy del host, que responde una petición HTTPS bloqueada con su propio certificado y escribe una fila del log de políticas por host, con la regla que hizo match.
 
-The agent says that `https://example.com` timed out. It did not time out: the proxy answered it in 90 bytes. Every connection from a sandbox passes a proxy on the host. `sbx policy log` keeps one row per host with the decision, the proxy path, and the rule.
+El agente dice que `https://example.com` se agotó. No se agotó: el proxy le respondió en 90 bytes. Toda conexión desde una sandbox pasa por un proxy en el host. `sbx policy log` guarda una fila por host con la decisión, la ruta del proxy y la regla.
 
-When you finish this section, you can read a `policy log` row, name its proxy path, and tell a blocked host from a slow one.
+Al terminar esta sección puedes leer una fila de `policy log`, nombrar su ruta de proxy y distinguir un host bloqueado de uno lento.
 
-## Two proxies and one CA
+## Dos proxies y una CA
 
-Inside `m101-demo`, the environment carries the proxy address and its certificate:
+Dentro de `m101-demo`, el entorno trae la dirección del proxy y su certificado:
 
 ```listing
-title: the proxy lines in the environment of m101-demo
+title: las líneas del proxy en el entorno de m101-demo
 source: capture/out/04-env.txt
 lang: text
-note: Every line that is not about the proxy or its CA is cut. The CA value is masked as <base64>.
+note: Se corta toda línea que no trate del proxy o su CA. El valor de la CA se enmascara como <base64>.
 ---
 HTTPS_PROXY=http://gateway.docker.internal:3128
 HTTP_PROXY=http://gateway.docker.internal:3128
@@ -30,14 +30,14 @@ REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
 SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 ```
 
-The address is `gateway.docker.internal:3128`, not the `host.docker.internal:3128` of the legacy plugin ([conflict C26](#s-ref-sources-and-the-conflicts-register)). The docs describe two paths. Agents send HTTP and HTTPS through a forward proxy, and other TCP traffic is forwarded transparently. Both paths enforce the network access policies {{docs-sbx Networking}}.
+La dirección es `gateway.docker.internal:3128`, no el `host.docker.internal:3128` del plugin heredado ([conflicto C26](#s-ref-sources-and-the-conflicts-register)). Las docs describen dos rutas. Los agentes envían HTTP y HTTPS por un proxy de tipo forward, y el resto del tráfico TCP se reenvía de forma transparente. Ambas rutas aplican las políticas de acceso de red {{docs-sbx Networking}}.
 
-The first prototype was only an environment variable, and an agent bypassed it with `no_proxy`, as Kevin Wittek said on 2026-01-14 {{talk 2026-01-14 T01}}. The capture sent a request to `gateway.docker.internal:18080`, a name in `NO_PROXY`, so curl skipped the forward proxy and opened a plain TCP connection. The transparent path caught that connection, and the log recorded it as `transparent` and blocked ([the capture](manuals/docker-sandboxes-101/capture/out/10-policy-log.json)).
+El primer prototipo era solo una variable de entorno, y un agente la esquivó con `no_proxy`, como dijo Kevin Wittek el 2026-01-14 {{talk 2026-01-14 T01}}. La captura envió una petición a `gateway.docker.internal:18080`, un nombre que está en `NO_PROXY`, así que curl se saltó el proxy forward y abrió una conexión TCP simple. La ruta transparente atrapó esa conexión, y el log la registró como `transparent` y bloqueada ([la captura](manuals/docker-sandboxes-101/capture/out/10-policy-log.json)).
 
-**TLS interception:** the proxy's own certificate authority, carried as `PROXY_CA_CERT_B64` and merged into `/etc/ssl/certs/ca-certificates.crt` {{rel-sbx v0.35.0}}. The capture shows where it is used:
+**Intercepción TLS:** la autoridad certificadora propia del proxy, que viaja como `PROXY_CA_CERT_B64` y se fusiona en `/etc/ssl/certs/ca-certificates.crt` {{rel-sbx v0.35.0}}. La captura muestra dónde se usa:
 
 ```listing
-title: a blocked HTTPS request, with and without headers
+title: una petición HTTPS bloqueada, con y sin headers
 source: capture/out/09-blocked.txt
 lang: text
 ---
@@ -61,19 +61,19 @@ exit=0
 [exit 0]
 ```
 
-`HTTP/1.1 200 OK` is the proxy accepting the `CONNECT`. The `403 Forbidden` that follows arrived inside the TLS session, under a certificate the sandbox trusts, and its 90-byte body is the approval message. After `sbx policy allow network --sandbox m101-policy example.com`, the same request got `HTTP/1.0 200 Connection established` and then `HTTP/2 200` with `server: cloudflare` ([the capture](manuals/docker-sandboxes-101/capture/out/09-allowed.txt)).
+El `HTTP/1.1 200 OK` es el proxy aceptando el `CONNECT`. El `403 Forbidden` que sigue llegó dentro de la sesión TLS, bajo un certificado en el que la sandbox confía, y su body de 90 bytes es el mensaje de aprobación. Después de `sbx policy allow network --sandbox m101-policy example.com`, la misma petición obtuvo `HTTP/1.0 200 Connection established` y luego `HTTP/2 200` con `server: cloudflare` ([la captura](manuals/docker-sandboxes-101/capture/out/09-allowed.txt)).
 
-The log classed that one as `forward-bypass`, a tunnel without inspection and without credential injection {{docs-sbx Monitoring policies}}. So the ruling for C26 reads: the proxy terminates TLS only when it has to speak. That is a blocked host or a host with a bound credential, and it tunnels the rest. The v0.47.0 notes name both paths: a CONNECT tunnel without interception, and a late handshake check in the transparent proxy {{rel-sbx v0.47.0}}.
+El log clasificó esa como `forward-bypass`: un túnel sin inspección y sin inyección de credenciales {{docs-sbx Monitoring policies}}. Así queda resuelto C26: el proxy termina TLS solo cuando tiene que hablar. Eso es un host bloqueado o un host con una credencial asociada, y el resto lo tuneliza. Las notas de v0.47.0 nombran ambas rutas: un túnel CONNECT sin intercepción, y un chequeo de handshake tardío en el proxy transparente {{rel-sbx v0.47.0}}.
 
-## Reading policy log
+## Leer policy log
 
-**policy log:** shows which hosts the proxy allowed or blocked, with the matching rule, the proxy type, and the request count {{help-sbx sbx policy log}}. It takes `[SANDBOX]`, `--json`, `--limit`, and `--type`, and the help admits that filesystem logs are not supported yet ([conflict C28](#s-ref-sources-and-the-conflicts-register)). The JSON has two arrays:
+**policy log:** muestra qué hosts permitió o bloqueó el proxy, con la regla que hizo match, el tipo de proxy y el conteo de peticiones {{help-sbx sbx policy log}}. Acepta `[SANDBOX]`, `--json`, `--limit` y `--type`, y la ayuda admite que los logs de filesystem aún no están soportados ([conflicto C28](#s-ref-sources-and-the-conflicts-register)). El JSON trae dos arreglos:
 
 ```listing
-title: the log of m101-policy after the deny rule
+title: el log de m101-policy después de la regla de deny
 source: capture/out/09-policy-log-deny.json
 lang: json
-note: The second blocked row, the download.docker.com row, and the ports.ubuntu.com row are cut.
+note: La segunda fila bloqueada, la fila de download.docker.com y la fila de ports.ubuntu.com se cortan.
 ---
 {
   "blocked_hosts": [
@@ -101,41 +101,41 @@ note: The second blocked row, the download.docker.com row, and the ports.ubuntu.
     },
 ```
 
-Each row has `host`, `vm_name`, `proxy_type`, `rule`, `reason`, `last_seen`, `since`, and `count_since`. A blocked row names the operation, `op(action=net:connect:tcp, resource=net:domain:example.com:443)`, and either `no applicable policies` or the rule that matched. An allowed row in this capture carries an empty `rule`, so the log says that a host passed, and [check network](#s-sbx-policy-init-allow-deny-and-check-network) says why. `PROXY` takes five values, `forward`, `forward-bypass`, `transparent`, `network`, and `browser-open` {{docs-sbx Monitoring policies}}. [Figure](#fig-3-4) animates both requests.
+Cada fila trae `host`, `vm_name`, `proxy_type`, `rule`, `reason`, `last_seen`, `since` y `count_since`. Una fila bloqueada nombra la operación, `op(action=net:connect:tcp, resource=net:domain:example.com:443)`, y o `no applicable policies` o la regla que hizo match. Una fila permitida en esta captura trae `rule` vacía, así que el log dice que un host pasó, y [check network](#s-sbx-policy-init-allow-deny-and-check-network) dice por qué. `PROXY` acepta cinco valores: `forward`, `forward-bypass`, `transparent`, `network` y `browser-open` {{docs-sbx Monitoring policies}}. [La figura](#fig-3-4) anima ambas peticiones.
 
-The 403 body names `sbx policy approval ls`. The docs describe `approval ls`, `inspect`, and `respond`. Under balanced and deny-all, a request that matches no rule waits for your approval instead of being denied at once {{docs-sbx Local policy}}. The v0.47.0 help tree has no `sbx policy approval` command, while `sbx policy ls --created-via approval` exists ([conflict C16](#s-ref-sources-and-the-conflicts-register)).
+El body del 403 nombra `sbx policy approval ls`. Las docs describen `approval ls`, `inspect` y `respond`. Bajo balanced y deny-all, una petición que no hace match con ninguna regla espera tu aprobación en vez de rechazarse de inmediato {{docs-sbx Local policy}}. El árbol de ayuda de v0.47.0 no tiene el comando `sbx policy approval`, mientras que sí existe `sbx policy ls --created-via approval` ([conflicto C16](#s-ref-sources-and-the-conflicts-register)).
 
-## What a host rule cannot see
+## Lo que una regla de host no puede ver
 
-A deny covers more than TCP ([conflict C27](#s-ref-sources-and-the-conflicts-register)). A 2026-05-26 post said UDP and ICMP are blocked and cannot be allowed {{blog 2026-05-26 B16}}. Since v0.33.0 a sandboxed process cannot resolve a domain that policy denies, loopback names excepted, and outgoing ICMP stays blocked {{rel-sbx v0.33.0}}. Since v0.45.0 UDP follows policy behind the experimental setting `feature.udp-egress`, and DNS resolution stops when no rule permits it {{rel-sbx v0.45.0}}. The ruling: a deny covers TCP, UDP, and the name lookup itself, and ICMP cannot be allowed. The guest's `/etc/resolv.conf` is a read-only bind from the host.
+Un deny cubre más que TCP ([conflicto C27](#s-ref-sources-and-the-conflicts-register)). Un post del 2026-05-26 decía que UDP e ICMP están bloqueados y no se pueden permitir {{blog 2026-05-26 B16}}. Desde v0.33.0 un proceso con sandbox no puede resolver un dominio que la política niega, excepto los nombres de loopback, y el ICMP saliente sigue bloqueado {{rel-sbx v0.33.0}}. Desde v0.45.0 UDP sigue la política detrás del setting experimental `feature.udp-egress`, y la resolución DNS se detiene cuando ninguna regla la permite {{rel-sbx v0.45.0}}. El veredicto: un deny cubre TCP, UDP y la búsqueda del nombre mismo, e ICMP no se puede permitir. El `/etc/resolv.conf` del guest es un bind de solo lectura desde el host.
 
-A host allow permits every request to that host, with any method, path, and body. The balanced preset allows `github.com:443` and `**.github.com:443` ([the capture](manuals/docker-sandboxes-101/capture/out/03-policy-balanced.json)). Docker staff said on 2026-04-07 and on 2026-08-10 that an issue body or a gist on an allowed host is not blocked {{talk 2026-04-07 T05}}.
+Un allow de host permite toda petición a ese host, con cualquier método, ruta y body. El preset balanced permite `github.com:443` y `**.github.com:443` ([la captura](manuals/docker-sandboxes-101/capture/out/03-policy-balanced.json)). Personal de Docker dijo el 2026-04-07 y el 2026-08-10 que el body de un issue o un gist en un host permitido no se bloquea {{talk 2026-04-07 T05}}.
 
-The product's answer is the HTTP rule. A kit's `network-policy@2` entry can deny `hosts: [api.github.com]` with `methods: [DELETE]` {{kitcap network-policy@2}}. A network allow is a ceiling that HTTP rules carve into {{docs-sbx HTTP method and path}}, and neither `check network` nor `policy log` evaluates a method or a path {{docs-sbx Local policy}}. [Figure](#fig-3-5) puts the two rules side by side.
+La respuesta del producto es la regla HTTP. Una entrada `network-policy@2` de un kit puede denegar `hosts: [api.github.com]` con `methods: [DELETE]` {{kitcap network-policy@2}}. Un allow de red es un techo que las reglas HTTP tallan {{docs-sbx HTTP method and path}}, y ni `check network` ni `policy log` evalúan un método o una ruta {{docs-sbx Local policy}}. [La figura](#fig-3-5) pone las dos reglas lado a lado.
 
-Upstream proxies are a separate setting: `proxy`, `proxy.sandbox`, `proxy.daemon`, and the `no_proxy` family, with SOCKS5 since v0.35.0 {{rel-sbx v0.35.0}}. [The settings table](#s-ref-settings-keys-environment-variables-and-paths) lists the keys.
+Los proxies upstream son un setting aparte: `proxy`, `proxy.sandbox`, `proxy.daemon` y la familia `no_proxy`, con SOCKS5 desde v0.35.0 {{rel-sbx v0.35.0}}. [La tabla de settings](#s-ref-settings-keys-environment-variables-and-paths) lista las keys.
 
 ```figure
 id: fig-3-4
 kind: sequence
-title: one blocked and one allowed request to example.com
-claim: The first CONNECT is denied inside TLS by the proxy itself, one allow rule later the same CONNECT becomes a forward-bypass tunnel, and both leave a log row.
-caption: Read top down. Lifelines are curl inside m101-policy, the forward proxy, sandboxd with its authorizer, the policy store, and example.com. Dashed rose arrows are denials, and solid teal arrows are writes to rules and the log. From capture/out/09-blocked.txt, 09-policy-log.json, 09-allow.txt, 09-allowed.txt, and 09-policy-log-after.json.
+title: una petición bloqueada y una permitida a example.com
+claim: El primer CONNECT se deniega dentro de TLS por el proxy mismo; una regla de allow después, el mismo CONNECT se vuelve un túnel forward-bypass, y ambos dejan una fila en el log.
+caption: Lee de arriba a abajo. Las líneas de vida son curl dentro de m101-policy, el proxy forward, sandboxd con su autorizador, el almacén de políticas y example.com. Las flechas discontinuas en rosa son denegaciones, y las flechas sólidas en verde azulado son escrituras de reglas y del log. De capture/out/09-blocked.txt, 09-policy-log.json, 09-allow.txt, 09-allowed.txt y 09-policy-log-after.json.
 ```
 
 ```figure
 id: fig-3-5
 kind: comparison
-title: a host allow and a kit HTTP rule on api.github.com
-claim: A host allow passes any request to github.com, body included, while a network-policy@2 entry denies one method on one host and leaves the rest open.
-caption: Left, the default-code-and-containers group of the balanced preset and a POST that it admits. Right, the deny entry from the kit specification and the DELETE that it stops. From capture/out/03-policy-balanced.json and research/sources/kit-capabilities.md.
+title: un allow de host y una regla HTTP de kit sobre api.github.com
+claim: Un allow de host deja pasar cualquier petición a github.com, body incluido, mientras que una entrada network-policy@2 deniega un método en un host y deja abierto el resto.
+caption: A la izquierda, el grupo default-code-and-containers del preset balanced y un POST que admite. A la derecha, la entrada de deny de la especificación del kit y el DELETE que detiene. De capture/out/03-policy-balanced.json y research/sources/kit-capabilities.md.
 ```
 
 ```takeaways
-- Read `PROXY` first: `forward-bypass` means no inspection, and `transparent` means no credential injection.
-- Treat a 403 with an approval body as a policy decision, never as a network fault.
-- Expect a deny to cover TCP, UDP, and the DNS lookup, and expect ICMP to stay blocked.
-- Narrow an allowed API with a kit HTTP rule, because a host allow passes any body.
+- Lee `PROXY` primero: `forward-bypass` significa que no hay inspección, y `transparent` que no hay inyección de credenciales.
+- Toma un 403 con body de aprobación como una decisión de política, nunca como una falla de red.
+- Espera que un deny cubra TCP, UDP y la búsqueda DNS, y que ICMP siga bloqueado.
+- Estrecha una API permitida con una regla HTTP de kit, porque un allow de host deja pasar cualquier body.
 ```
 
 Sources: help-sbx sbx policy log, sbx policy allow network (research/sources/help-sbx.md); docs-sbx Architecture, Isolation layers, Default security posture, Monitoring policies, Local policy, Network access policies, Policy concepts, Upstream proxy (research/sources/docs-sandboxes.md); kitcap network-policy@2 (research/sources/kit-capabilities.md); rel-sbx v0.33.0, v0.35.0, v0.45.0, v0.47.0 (research/sources/sbx-releases.md); research/conflicts-register.md rows C16, C26, C27, C28; talk T01 (2026-01-14), T05 (2026-04-07), blog B16 (2026-05-26), HN01 (2026-08-10) from research/plan.md; capture/out/04-env.txt, 09-blocked.txt, 09-allowed.txt, 09-allow.txt, 09-policy-log.json, 09-policy-log-after.json, 09-policy-log-deny.json, 09-policy-log.txt, 10-policy-log.json, 03-policy-balanced.json

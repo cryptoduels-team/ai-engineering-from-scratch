@@ -1,0 +1,78 @@
+{
+  "lesson": "phase-19/25-verification-gates-observation-budget",
+  "title": "Verification Gates and the Observation Budget",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes de leer la lección: ¿cuál de estas es la razón más fuerte por la que un harness necesita una cadena de puertas determinista en lugar de un modelo-como-juez?",
+      "options": [
+        "Los modelos son demasiado lentos para actuar como jueces en producción.",
+        "Las cadenas de puertas permiten que el modelo escriba su propia política.",
+        "Un modelo-como-juez siempre produce decisiones de allow alucinadas.",
+        "El determinismo hace que el motivo del deny sea auditable y que la cadena se pueda reproducir."
+      ],
+      "correct": 3,
+      "explanation": "Las pistas de auditoría y la reproducibilidad son las ventajas prácticas. También se puede integrar un modelo juez, pero la puerta estructural debe ser determinista para que la decisión se pueda reproducir y revisar."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la lección ejecuta WhitelistGate antes que BudgetGate en la cadena?",
+      "options": [
+        "BudgetGate no puede ejecutarse hasta que se haya llamado al menos a una herramienta.",
+        "Los rechazos por whitelist son más baratos, así que cortocircuitarlos evita la costosa suma del ledger.",
+        "Por convención, la whitelist siempre debe ser la última puerta.",
+        "El orden no importa porque GateChain aleatoriza el orden de evaluación."
+      ],
+      "correct": 1,
+      "explanation": "Los rechazos baratos se ejecutan primero. WhitelistGate es una búsqueda en hash de O(1). BudgetGate tiene que sumar el ledger. Cortocircuitar en la whitelist evita ese trabajo cuando la llamada es estructuralmente ilegal."
+    },
+    {
+      "stage": "check",
+      "question": "Un ObservationLedger ha registrado una observación de 60 tokens de read_file. Luego el harness rechaza una llamada posterior. ¿Qué registra el ledger sobre ese rechazo?",
+      "options": [
+        "Nada. El ledger solo registra observaciones exitosas.",
+        "El rechazo se añade como una Observation sintética con el nombre de quien la rechazó.",
+        "Una fila de Observation de cero tokens etiquetada como refused.",
+        "Una fila de Observation con tokens negativos que representa el costo del rechazo."
+      ],
+      "correct": 0,
+      "explanation": "El ledger registra las observaciones que el modelo ha visto. Un rechazo produce un GateDecision, no una Observation. Los conteos de rechazos viven junto al ledger, no dentro de él."
+    },
+    {
+      "stage": "check",
+      "question": "RecencyGate.window está en 3. El latest_turn del ledger es 5. Llega un nuevo ToolCall en el turno 10. ¿Qué sucede?",
+      "options": [
+        "La puerta deniega: la brecha de 5 excede la ventana de 3.",
+        "La puerta permite: la llamada está en el último turno.",
+        "La puerta permite: la ventana se aplica al tamaño del ledger, no a la brecha entre turnos.",
+        "La puerta lanza una excepción porque el ledger está desactualizado."
+      ],
+      "correct": 0,
+      "explanation": "RecencyGate compara (call.turn - ledger.latest_turn) con la ventana. 10 - 5 = 5, que es mayor que 3, así que la puerta deniega."
+    },
+    {
+      "stage": "post",
+      "question": "Quieres agregar un límite de salida por llamada (ninguna observación individual puede exceder los 8000 tokens). ¿Dónde encaja lógicamente este filtro en la cadena?",
+      "options": [
+        "No puede ser un filtro porque el tamaño solo se conoce después de que la herramienta se ejecuta.",
+        "Antes de WhitelistGate, ya que el tamaño es la propiedad más barata de verificar.",
+        "Dentro del BudgetGate, para que los límites se compongan.",
+        "Después de BudgetGate, ya que el presupuesto acumulado siempre domina."
+      ],
+      "correct": 0,
+      "explanation": "El tamaño de la salida no se conoce en el momento de evaluar el filtro. El harness aplica el límite después de que la herramienta se ejecuta, truncando la observación antes de que el modelo la vea. Los filtros evalúan entradas, no salidas."
+    },
+    {
+      "stage": "post",
+      "question": "Un revisor te pide demostrar que el agente nunca lanzó una llamada de herramienta denegada durante una sesión. ¿A qué artefacto lo diriges?",
+      "options": [
+        "La instantánea del ObservationLedger, que solo contiene observaciones exitosas.",
+        "La salida de pytest, que registra si las pruebas pasan o fallan.",
+        "La transcripción del chat del modelo, que contiene su propio autorreporte.",
+        "La lista de registros ChainOutcome, que contiene cada decisión por llamada con sus motivos de denegación."
+      ],
+      "correct": 3,
+      "explanation": "Los registros ChainOutcome llevan las decisiones por llamada y los motivos de denegación. El ledger y la transcripción pueden respaldar la afirmación, pero el artefacto auditable son las decisiones de la cadena."
+    }
+  ]
+}

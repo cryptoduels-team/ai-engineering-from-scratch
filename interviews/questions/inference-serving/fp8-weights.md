@@ -16,73 +16,73 @@ related: []
 updated: 2026-11-03
 ---
 
-Your Qwen/Qwen3-8B server in BF16 fits on one L4, but only with a small KV pool. The model's publisher also offers an FP8 checkpoint. When does the FP8 checkpoint pay, what does it do to speed, and what does our GSM8K check say about the cost?
+Tu servidor Qwen/Qwen3-8B en BF16 cabe en una L4, pero solo con un KV pool pequeño. El publisher del modelo también ofrece un checkpoint FP8. ¿Cuándo rinde el checkpoint FP8, qué le hace a la velocidad, y qué dice nuestra comprobación GSM8K sobre el costo?
 
-## Short answer
+## Respuesta corta
 
-FP8 weights store most parameters in 1 byte instead of 2, so they free memory that the engine gives to the KV pool, and on a GPU with FP8 math they also speed up the matrix work. On our clock-locked L4 with the pool held fixed, the FP8 checkpoint gave 284.7 against 208.8 output tokens per second at 32 users, 36 percent more, and cut the time per token by 30 percent. On 500 GSM8K questions it scored 90.6 percent against 91.8 in BF16, 1.2 points lower with overlapping intervals, so the run did not show a loss and cannot rule out a few points.
+Los pesos FP8 almacenan la mayoría de los parámetros en 1 byte en vez de 2, así que liberan memoria que el engine entrega al pool KV, y en una GPU con matemáticas FP8 también aceleran el trabajo de matriz. En nuestra L4 con reloj fijado y el pool mantenido fijo, el checkpoint FP8 dio 284.7 contra 208.8 tokens de output por segundo a 32 usuarios, 36 por ciento más, y recortó el tiempo por token 30 por ciento. En 500 preguntas GSM8K puntuó 90.6 por ciento contra 91.8 en BF16, 1.2 puntos más bajo con intervalos superpuestos, así que la corrida no mostró una pérdida y no puede descartar unos cuantos puntos.
 
-## Full answer
+## Respuesta completa
 
-### Serve it
+### Sirvelo
 
-Serve the published checkpoint like any model, `Qwen/Qwen3-8B-FP8`, and set no flag. vLLM reads the quantization method from the checkpoint config. SGLang does the same, and a `--quantization` flag that does not match the checkpoint raises at startup, except for a few known compatible pairs. If no FP8 checkpoint exists, vLLM can quantize a BF16 model when it loads; the manual did not test that path.
+Sirve el checkpoint publicado como cualquier modelo, `Qwen/Qwen3-8B-FP8`, y no fijes ningún flag. vLLM lee el método de cuantización desde la config del checkpoint. SGLang hace lo mismo, y un flag `--quantization` que no calce con el checkpoint lanza excepción al arranque, excepto por unos cuantos pares compatibles conocidos. Si no existe un checkpoint FP8, vLLM puede cuantizar un modelo BF16 cuando lo carga; el manual no probó ese path.
 
-### Know what your GPU runs
+### Sabe qué corre tu GPU
 
-The L4 is an Ada GPU, SM 8.9, and it has FP8 math, so the matrix math runs in FP8 and the speed can rise with the free memory. GPUs before Ada, such as the A100, have no FP8 math. There vLLM keeps the weights in FP8 and runs a weight-only kernel: you keep the memory saving and expect less speed gain. The manual did not test such a GPU.
+La L4 es una GPU Ada, SM 8.9, y tiene matemáticas FP8, así que las matemáticas de matriz corren en FP8 y la velocidad puede subir con la memoria libre. Las GPUs anteriores a Ada, como la A100, no tienen matemáticas FP8. Ahí vLLM mantiene los pesos en FP8 y corre un kernel weight-only: conservas el ahorro de memoria y esperas menos ganancia de velocidad. El manual no probó tal GPU.
 
-### The L4 result
+### El resultado en la L4
 
-The session locked at 900 MHz, two seeds each, the pool held at 24,096 tokens in both runs:
+La sesión se fijó en 900 MHz, dos seeds cada una, el pool mantenido en 24,096 tokens en ambas corridas:
 
-| Users | Median TPOT, BF16 / FP8 | Output tok/s, BF16 / FP8 | Median SM clock, BF16 / FP8 |
+| Usuarios | TPOT mediano, BF16 / FP8 | Output tok/s, BF16 / FP8 | Reloj SM mediano, BF16 / FP8 |
 |---|---|---|---|
 | 32 | 119.9 / 83.8 ms | 208.8 / 284.7 | 881 / 900 MHz |
-| 1 | not compared / 35.3 ms | not compared / 25.4 | 210 / 900 MHz |
+| 1 | no comparado / 35.3 ms | no comparado / 25.4 | 210 / 900 MHz |
 
-At 32 users the seed ranges did not overlap for either number, and the BF16 clock was about 2 percent lower, much less than the gap. At one user the BF16 run fell to 210 MHz because the GPU throttled, so the two are not compared.
+A 32 usuarios los rangos de seeds no se solaparon para ninguno de los dos números, y el reloj BF16 fue cerca de 2 por ciento más bajo, mucho menos que la brecha. A un usuario la corrida BF16 cayó a 210 MHz porque la GPU throttled, así que los dos no se comparan.
 
-### What it frees
+### Qué libera
 
-The speed test held the pool fixed, so it did not measure the larger pool. The gain in room comes from the bytes. The SGLang runs on the same L4 let the pool grow and changed the weights and the cache together: the pool went from 24,094 tokens in BF16 to 142,369 with FP8 weights and an FP8 cache, 5.91 times as many, and output at 64 users went from 250.85 to 735.91 tokens per second, because the BF16 pool was full and the FP8 pool was not. At one user FP8 was still faster, 39.66 against 60.16 ms per token, because decode reads every weight for every token and FP8 weights are half the bytes.
+La prueba de velocidad mantuvo el pool fijo, así que no midió el pool más grande. La ganancia de espacio viene de los bytes. Las corridas de SGLang en la misma L4 dejaron crecer el pool y cambiaron los pesos y la caché juntos: el pool pasó de 24,094 tokens en BF16 a 142,369 con pesos FP8 y una caché FP8, 5.91 veces más, y el output a 64 usuarios pasó de 250.85 a 735.91 tokens por segundo, porque el pool BF16 estaba lleno y el FP8 no. A un usuario FP8 aun fue más rápido, 39.66 contra 60.16 ms por token, porque decode lee cada peso por cada token y los pesos FP8 son la mitad de bytes.
 
-On the GB10 with Qwen3-30B-A3B the FP8 pair did the same: the weights went from 57.75 to 29.75 GB, the load time from 323.61 to 152.29 s, and the pool from 227,243 to 1,083,008 tokens, 4.77 times as many, because the smaller weights freed memory and each token took half the bytes. Throughput was 1.73 to 1.88 times higher at every concurrency, because decode on that machine reads weights from a memory with modest bandwidth.
+En la GB10 con Qwen3-30B-A3B el par FP8 hizo lo mismo: los pesos pasaron de 57.75 a 29.75 GB, el tiempo de carga de 323.61 a 152.29 s, y el pool de 227,243 a 1,083,008 tokens, 4.77 veces más, porque los pesos más pequeños liberaron memoria y cada token tomó la mitad de bytes. El throughput fue 1.73 a 1.88 veces más alto en cada concurrencia, porque decode en esa máquina lee pesos desde una memoria con bandwidth modesto.
 
-### The accuracy check
+### La comprobación de precisión
 
-The first 500 GSM8K questions, 8-shot and greedy, on the L4 on 2026-10-23:
+Las primeras 500 preguntas GSM8K, 8-shot y greedy, en la L4 el 2026-10-23:
 
-| Engine | Config | Correct | Accuracy | Wilson 95 percent interval |
+| Engine | Config | Correctas | Precisión | Intervalo Wilson 95 por ciento |
 |---|---|---|---|---|
-| vLLM | BF16 | 459/500 | 91.8% | 89.1 to 93.9 |
-| vLLM | FP8 weights | 453/500 | 90.6% | 87.7 to 92.9 |
-| vLLM | FP8 weights + FP8 KV | 453/500 | 90.6% | 87.7 to 92.9 |
-| SGLang | BF16 | 458/500 | 91.6% | 88.8 to 93.7 |
-| SGLang | FP8 weights | 456/500 | 91.2% | 88.4 to 93.4 |
-| SGLang | FP8 weights + FP8 KV | 460/500 | 92.0% | 89.3 to 94.1 |
+| vLLM | BF16 | 459/500 | 91.8% | 89.1 a 93.9 |
+| vLLM | Pesos FP8 | 453/500 | 90.6% | 87.7 a 92.9 |
+| vLLM | Pesos FP8 + KV FP8 | 453/500 | 90.6% | 87.7 a 92.9 |
+| SGLang | BF16 | 458/500 | 91.6% | 88.8 a 93.7 |
+| SGLang | Pesos FP8 | 456/500 | 91.2% | 88.4 a 93.4 |
+| SGLang | Pesos FP8 + KV FP8 | 460/500 | 92.0% | 89.3 a 94.1 |
 
-All intervals overlap. The run did not show a difference, and with 500 questions it cannot rule out a loss of a few points. It is one model and one benchmark. Run your own prompts on both checkpoints before production.
+Todos los intervalos se superponen. La corrida no mostró una diferencia, y con 500 preguntas no puede descartar una pérdida de unos cuantos puntos. Es un modelo y un benchmark. Corre tus propios prompts en ambos checkpoints antes de producción.
 
-### When it does not pay
+### Cuándo no rinde
 
-- The pool has room and the GPU has no FP8 math: little gain for the risk.
-- A task that depends on long chains of reasoning: run your own check first.
-- The model still does not fit in FP8: a 4-bit checkpoint stores most weights in about half a byte, and on a 24 GB card that is the common way to serve a 14B model. A 4-bit model can lose more accuracy than FP8, and the loss depends on the model and the method.
+- El pool tiene room y la GPU no tiene matemáticas FP8: poca ganancia para el riesgo.
+- Una tarea que depende de cadenas largas de razonamiento: corre tu propia comprobación primero.
+- El modelo aun no cabe en FP8: un checkpoint de 4-bit almacena la mayoría de los pesos en medio byte, y en una tarjeta de 24 GB esa es la forma común de servir un modelo de 14B. Un modelo de 4-bit puede perder más precisión que FP8, y la pérdida depende del modelo y del método.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** The pool was held fixed in the speed test. What did that hide, and what did it show? Expected: it hid the larger pool that FP8 frees, so the test shows only the change in speed; the gain in room comes from the bytes, and the SGLang run that let the pool grow went from 24,094 to 142,369 tokens with an FP8 cache too.
-- **Level 3:** Why was the one-user row not compared? Expected: the BF16 run fell to 210 MHz, below the 900 MHz lock, because the GPU throttled; a lock caps the clock and cannot stop a throttle, so the two runs were at different clocks.
-- **Level 4:** On the GB10 the FP8 pair nearly doubled the speed at every load, while a field report of an FP8 cache alone was a little slower per token. Reconcile the two. Expected: the GB10 decodes from a memory with modest bandwidth, so half the weight bytes gave almost twice the speed; an FP8 cache alone changes no weight bytes and adds the scale work, so it wins on capacity and not on speed per token.
+- **Nivel 3:** El pool se mantuvo fijo en la prueba de velocidad. ¿Qué escondió eso, y qué mostró? Esperado: escondió el pool más grande que libera FP8, así que la prueba solo muestra el cambio de velocidad; la ganancia de espacio viene de los bytes, y la corrida de SGLang que dejó crecer el pool pasó de 24,094 a 142,369 tokens con una caché FP8 también.
+- **Nivel 3:** ¿Por qué la fila de un usuario no se comparó? Esperado: la corrida BF16 cayó a 210 MHz, por debajo del lock de 900 MHz, porque la GPU throttled; un lock acota el reloj y no puede detener un throttle, así que las dos corridas estuvieron en relojes diferentes.
+- **Nivel 4:** En la GB10 el par FP8 casi duplicó la velocidad en toda carga, mientras que un reporte de campo de una caché FP8 sola fue un poco más lento por token. Reconcilia los dos. Esperado: la GB10 decodea desde una memoria con bandwidth modesto, así que la mitad de bytes de pesos dio casi el doble de velocidad; una caché FP8 sola no cambia bytes de pesos y agrega el trabajo de escala, así que gana en capacidad y no en velocidad por token.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "FP8 always speeds up decode." Only on a GPU with FP8 math, such as Ada, Hopper and Blackwell; on an A100 vLLM keeps the weights in FP8 and runs a weight-only kernel, so you keep the memory saving and expect less speed gain.
-- "Pass --quantization fp8 to be safe." vLLM reads the method from the checkpoint config, and in SGLang a flag that does not match the checkpoint raises at startup, so pass no flag for a published checkpoint.
-- "A 1.2 point drop on GSM8K means FP8 loses accuracy." The two intervals overlap, so this run did not show a difference; it also cannot rule out a loss of a few points, which is why you run your own prompts on both checkpoints.
-- "If FP8 is good, 4-bit is twice as good." A 4-bit model can lose more accuracy than an FP8 model, and the loss depends on the model and the method; use it when the model does not fit in FP8, such as a 14B model on a 24 GB card, and test it.
+- "FP8 siempre acelera decode." Solo en una GPU con matemáticas FP8, como Ada, Hopper y Blackwell; en una A100 vLLM mantiene los pesos en FP8 y corre un kernel weight-only, así que conservas el ahorro de memoria y esperas menos ganancia de velocidad.
+- "Pasa --quantization fp8 por seguridad." vLLM lee el método desde la config del checkpoint, y en SGLang un flag que no calce con el checkpoint lanza excepción al arranque, así que no pases ningún flag para un checkpoint publicado.
+- "Una caída de 1.2 puntos en GSM8K significa que FP8 pierde precisión." Los dos intervalos se superponen, así que esta corrida no mostró una diferencia; tampoco puede descartar una pérdida de unos cuantos puntos, y por eso corres tus propios prompts en ambos checkpoints.
+- "Si FP8 es bueno, 4-bit es el doble de bueno." Un modelo de 4-bit puede perder más precisión que un modelo FP8, y la pérdida depende del modelo y del método; úsalo cuando el modelo no cabe en FP8, como un modelo de 14B en una tarjeta de 24 GB, y pruébalo.
 
-## Taught in
+## Enseñado en
 
-[Fit a bigger model with FP8 weights](../../../manuals/vllm-101/sections/2-5-fit-a-bigger-model-with-fp8-weights.md) and [the SGLang quantization section](../../../manuals/sglang-101/sections/4-3-quantization.md) give the L4 and GB10 runs and the GSM8K table.
+[Fit a bigger model with FP8 weights](../../../manuals/vllm-101/sections/2-5-fit-a-bigger-model-with-fp8-weights.md) y [la sección de cuantización de SGLang](../../../manuals/sglang-101/sections/4-3-quantization.md) dan las corridas de la L4 y la GB10 y la tabla GSM8K.

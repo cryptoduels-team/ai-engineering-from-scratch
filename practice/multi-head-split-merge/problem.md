@@ -1,42 +1,42 @@
-Multi-head attention runs several small attentions in parallel. Each head sees one slice of the features. The heads are then joined again and mixed by an output projection. The hard part is the reshape: a wrong axis order gives the right shape but the wrong numbers.
+La atención multi-cabeza ejecuta varias atenciones pequeñas en paralelo. Cada cabeza ve una porción de los atributos. Las cabezas se vuelven a unir y una proyección de salida las mezcla. La parte difícil es el reshape: un orden de ejes equivocado da la forma correcta pero los números equivocados.
 
-## Task
+## Tarea
 
-Write three functions.
+Escribe tres funciones.
 
-1. `split_heads(x, n_heads)` turns `x` of shape `(B, T, D)` into an array of shape `(B, H, T, d_head)`, with `H = n_heads` and `d_head = D / H`. Head `h` holds the columns `h * d_head` to `(h + 1) * d_head - 1` of `x`, in the same order. So `split_heads(x, H)[b, h, t, j]` equals `x[b, t, h * d_head + j]`.
-2. `merge_heads(x)` is the inverse. It turns `(B, H, T, d_head)` into `(B, T, H * d_head)`, so that `merge_heads(split_heads(x, H))` equals `x`.
-3. `multi_head_attention(x, w_q, w_k, w_v, w_o, n_heads)` returns the output and the attention weights of multi-head self-attention.
+1. `split_heads(x, n_heads)` convierte `x` de forma `(B, T, D)` en un array de forma `(B, H, T, d_head)`, con `H = n_heads` y `d_head = D / H`. La cabeza `h` guarda las columnas de `h * d_head` a `(h + 1) * d_head - 1` de `x`, en el mismo orden. Así, `split_heads(x, H)[b, h, t, j]` es `x[b, t, h * d_head + j]`.
+2. `merge_heads(x)` es la inversa. Convierte `(B, H, T, d_head)` en `(B, T, H * d_head)`, de modo que `merge_heads(split_heads(x, H))` devuelva `x`.
+3. `multi_head_attention(x, w_q, w_k, w_v, w_o, n_heads)` devuelve la salida y los pesos de atención de la autoatención multi-cabeza.
 
-The steps of `multi_head_attention` are:
+Los pasos de `multi_head_attention` son:
 
-1. $Q = x W_q$, $K = x W_k$, $V = x W_v$. There are no bias terms.
-2. Split $Q$, $K$ and $V$ into heads.
-3. In each head, compute $\mathrm{softmax}(Q_h K_h^T / \sqrt{d_{head}})\, V_h$. The softmax is over the key axis. There is no mask.
-4. Merge the head outputs and multiply by $W_o$.
+1. $Q = x W_q$, $K = x W_k$, $V = x W_v$. No hay términos de sesgo.
+2. Divide $Q$, $K$ y $V$ en cabezas.
+3. En cada cabeza, calcula $\mathrm{softmax}(Q_h K_h^T / \sqrt{d_{head}})\, V_h$. El softmax va sobre el eje de keys. No hay máscara.
+4. Une las salidas de cabeza y multiplica por $W_o$.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `x` | float array | `(B, T, D)` | a batch of `B` sequences of `T` tokens with `D` features |
-| `n_heads` | int | | the number of heads `H` |
-| `w_q`, `w_k`, `w_v` | float array | `(D, D)` | the query, key and value projections |
-| `w_o` | float array | `(D, D)` | the output projection |
+| `x` | array float | `(B, T, D)` | un lote de `B` secuencias de `T` tokens con `D` atributos |
+| `n_heads` | int | | el número de cabezas `H` |
+| `w_q`, `w_k`, `w_v` | array float | `(D, D)` | las proyecciones de query, key y value |
+| `w_o` | array float | `(D, D)` | la proyección de salida |
 
-- `split_heads` returns a float array of shape `(B, H, T, D / H)`.
-- `merge_heads` takes an array of shape `(B, H, T, d_head)` and returns a float array of shape `(B, T, H * d_head)`.
-- `multi_head_attention` returns a tuple `(output, weights)`. `output` has shape `(B, T, D)`. `weights` has shape `(B, H, T, T)`, and `weights[b, h, i, j]` is the weight that query `i` gives to key `j` in head `h`.
+- `split_heads` devuelve un array float de forma `(B, H, T, D / H)`.
+- `merge_heads` recibe un array de forma `(B, H, T, d_head)` y devuelve un array float de forma `(B, T, H * d_head)`.
+- `multi_head_attention` devuelve una tupla `(output, weights)`. `output` tiene forma `(B, T, D)`. `weights` tiene forma `(B, H, T, T)`, y `weights[b, h, i, j]` es el peso que la query `i` da a la key `j` en la cabeza `h`.
 
-## Constraints
+## Restricciones
 
-- `1 <= B, T <= 16` and `1 <= H <= D <= 64`.
-- When `D` is not divisible by `n_heads`, `split_heads` raises `ValueError`.
-- Activations can be large. The output must stay finite.
-- Do not change the input arrays.
-- Use numpy only.
+- `1 <= B, T <= 16` y `1 <= H <= D <= 64`.
+- Cuando `D` no es divisible por `n_heads`, `split_heads` lanza `ValueError`.
+- Las activaciones pueden ser grandes. La salida debe permanecer finita.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 x = np.arange(8.0).reshape(1, 2, 4)
@@ -51,7 +51,7 @@ split_heads(x, 2)
    [6. 7.]]]]
 ```
 
-`merge_heads` of that result gives `x` again.
+El `merge_heads` de ese resultado vuelve a dar `x`.
 
 ```python
 x = np.array([[[1.0, 0.0, 0.0, 1.0], [0.0, 2.0, 1.0, 0.0], [1.0, 1.0, 1.0, 1.0]]])

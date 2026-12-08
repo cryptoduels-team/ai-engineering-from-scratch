@@ -12,10 +12,10 @@ const series = [
 
 module.exports = figure('fig-5-3', {
   height: 330,
-  title: 'On the L4 the two engines wrote the same tokens per second up to 32 users',
-  desc: 'Output tokens per second against users at the same time on an NVIDIA L4 with Qwen3-8B, the same 24,096-token KV pool, three seeds per point. The two lines are within 3 percent up to 32 users. At 64 users SGLang wrote 256.6 and vLLM 241.4 tokens per second.',
+  title: 'En la L4 los dos motores escribieron los mismos tokens por segundo hasta 32 usuarios',
+  desc: 'Tokens de salida por segundo contra usuarios al mismo tiempo en una NVIDIA L4 con Qwen3-8B, el mismo pool de KV de 24,096 tokens, tres seeds por punto. Las dos líneas quedan dentro del 3 por ciento hasta 32 usuarios. A 64 usuarios SGLang escribió 256.6 y vLLM 241.4 tokens por segundo.',
 }, f => {
-  const c = chart(f, { x: 66, y: 60, w: 540, h: 210, xScale: 'log2', xDomain: [1, 64], yDomain: [0, 300], xTicks: [1, 2, 4, 8, 16, 32, 64], yTicks: [0, 100, 200, 300], xLabel: 'users at the same time', yLabel: 'output tokens per second' });
+  const c = chart(f, { x: 66, y: 60, w: 540, h: 210, xScale: 'log2', xDomain: [1, 64], yDomain: [0, 300], xTicks: [1, 2, 4, 8, 16, 32, 64], yTicks: [0, 100, 200, 300], xLabel: 'usuarios al mismo tiempo', yLabel: 'tokens de salida por segundo' });
   for (const s of series) {
     const pts = runs[s.key].points;
     c.band(pts.map(p => [p.x, p.output_throughput.min]), pts.map(p => [p.x, p.output_throughput.max]), { hue: s.hue });

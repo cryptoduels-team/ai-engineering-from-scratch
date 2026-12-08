@@ -16,7 +16,7 @@ related: [tokenization-decoding/merge-order-at-encode]
 updated: 2026-11-03
 ---
 
-Two versions of a byte-level tokenizer's decode function came in for review. `vocab` maps each id to a `bytes` object.
+Dos versiones de la función decode de un tokenizer de nivel de byte llegaron para revisión. `vocab` mapea cada id a un objeto `bytes`.
 
 ```python
 def decode_a(self, ids):
@@ -27,43 +27,43 @@ def decode_b(self, ids):
     return "".join(self.vocab[t].decode("utf-8") for t in ids)
 ```
 
-Both pass the English tests. Which one is correct for an emoji whose bytes were split across two tokens, why does the correct one always terminate, and what is `errors="replace"` for?
+Ambas pasan los tests en inglés. ¿Cuál es correcta para un emoji cuyos bytes fueron partidos entre dos tokens, por qué la correcta siempre termina, y para qué es `errors="replace"`?
 
-## Short answer
+## Respuesta corta
 
-Join all the bytes first and decode once, which is what `decode_a` does. A multi-byte character such as an emoji, 4 bytes in UTF-8, can be split across two or more tokens, so decoding each token's bytes alone hits an incomplete sequence and raises or emits replacement characters. The join works because every id is either one of the 256 raw bytes or the concatenation of two earlier ids, so expanding ids to bytes always ends in raw bytes, and the full byte string is valid UTF-8 whenever the input was. The `replace` option keeps the decoder from raising when a model emits a partial character at the end of a stream.
+Une todos los bytes primero y decodifica una vez, que es lo que hace `decode_a`. Un carácter multibyte como un emoji, 4 bytes en UTF-8, puede estar partido entre dos o más tokens, así que decodificar los bytes de cada token solo choca con una secuencia incompleta y lanza o emite caracteres de reemplazo. El join funciona porque cada id es o uno de los 256 bytes crudos o la concatenación de dos ids previos, así que expandir ids a bytes siempre termina en bytes crudos, y la cadena de bytes completa es UTF-8 válido siempre que el input lo fuera. La opción `replace` evita que el decoder lance cuando un modelo emite un carácter parcial al final de un stream.
 
-## Full answer
+## Respuesta completa
 
-### Why the split happens
+### Por qué pasa el split
 
-A byte-level vocabulary starts from single bytes and learns merges from the corpus. An emoji that was rare in training may have no merge covering all 4 of its bytes, so the encoder leaves it as two tokens, perhaps 3 bytes and 1 byte. Each token on its own is not valid UTF-8. The characters of a script with 3-byte characters have the same problem whenever a merge covers part of a character.
+Un vocabulario de nivel de byte parte de bytes simples y aprende merges del corpus. Un emoji que fue raro en entrenamiento puede no tener ningún merge que cubra sus 4 bytes completos, así que el encoder lo deja como dos tokens, quizá 3 bytes y 1 byte. Cada token por sí solo no es UTF-8 válido. Los caracteres de una escritura con caracteres de 3 bytes tienen el mismo problema siempre que un merge cubre parte de un carácter.
 
-### Why the join terminates and round-trips
+### Por qué el join termina y hace round-trip
 
-The capstone states the guarantee: encode then decode returns the input bytes exactly. The decoder concatenates the byte expansion of every id in order. Because every id is a raw byte or the concatenation of two known ids, the recursive expansion bottoms out in raw bytes, and the concatenation of all tokens is the original byte string. UTF-8 decoding then recovers the text. The test suite pins the property on an unseen sentence, on a sentence with an emoji, and on a sentence that contains a literal special-token string.
+El capstone enuncia la garantía: codifica luego decodifica devuelve los bytes de entrada exactamente. El decoder concatena la expansión en bytes de cada id en orden. Porque cada id es un byte crudo o la concatenación de dos ids conocidos, la expansión recursiva bottoma en bytes crudos, y la concatenación de todos los tokens es la cadena de bytes original. La decodificación UTF-8 luego recupera el texto. La suite de tests fija la propiedad en una oración no vista, en una oración con un emoji, y en una oración que contiene una cadena literal de token especial.
 
-### Special tokens on the way out
+### Tokens especiales de salida
 
-The capstone's decoder checks a special-token table first and appends the marker's UTF-8 bytes, then falls through to the vocabulary, and raises on an id that is in neither. That keeps a reserved id from being looked up as a merge.
+El decoder del capstone chequea primero una tabla de tokens especiales y agrega los bytes UTF-8 del marcador, luego cae al vocabulario, y lanza en un id que no esté en ninguna de las dos. Eso evita que un id reservado se busque como un merge.
 
-### What `errors="replace"` is for
+### Para qué es `errors="replace"`
 
-A model can stop in the middle of a character, or a stream can be cut between two tokens that share a character. Strict decoding raises; `replace` emits a replacement character and continues. In a streaming decoder the better pattern is to buffer the trailing bytes until they form a complete character, and to use `replace` only at the final flush.
+Un modelo puede parar en medio de un carácter, o un stream puede cortarse entre dos tokens que comparten un carácter. La decodificación estricta lanza; `replace` emite un carácter de reemplazo y continúa. En un decoder de streaming el mejor patrón es buffer los bytes finales hasta que formen un carácter completo, y usar `replace` solo en el flush final.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why does `decode_b` pass the English tests? Expected: ASCII characters are single bytes, so no token ever holds a partial character and every piece decodes on its own.
-- **Level 3:** Design the streaming decoder in two sentences. Expected: accumulate bytes and emit only the longest prefix that is complete UTF-8, keeping the remainder; flush with replacement at the end of the stream.
-- **Level 3:** Why can a word-level tokenizer not give the round-trip guarantee? Expected: unseen words map to an unknown id, and the unknown id cannot be mapped back to the original text.
-- **Level 3:** What three inputs does the capstone's test suite use for the round trip? Expected: an unseen sentence, a sentence with an emoji, and a sentence containing the literal special-token string.
+- **Nivel 2:** ¿Por qué `decode_b` pasa los tests en inglés? Esperado: los caracteres ASCII son bytes simples, así que ningún token porta nunca un carácter parcial y cada pieza decodifica por sí sola.
+- **Nivel 3:** Diseña el decoder de streaming en dos oraciones. Esperado: acumula bytes y emite solo el prefijo más largo que sea UTF-8 completo, conservando el resto; haz flush con reemplazo al final del stream.
+- **Nivel 3:** ¿Por qué un tokenizer de nivel de palabra no puede dar la garantía de round-trip? Esperado: las palabras no vistas mapean a un id de desconocido, y el id de desconocido no puede mapearse de vuelta al texto original.
+- **Nivel 3:** ¿Qué tres inputs usa la suite de tests del capstone para el round trip? Esperado: una oración no vista, una oración con un emoji, y una oración que contiene la cadena literal del token especial.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Decode each token to a string and join the strings." A token can hold part of a character, and partial UTF-8 is not a string.
-- "Tell the decoder to ignore errors so nothing ever raises." Ignoring drops bytes silently and the round trip is no longer exact; the replacement character at least marks the loss.
-- "The round trip only matters for the training data." Every generated answer goes through decode, and a server that raises on an emoji drops the request.
+- "Decodifica cada token a una cadena y une las cadenas." Un token puede portar parte de un carácter, y el UTF-8 parcial no es una cadena.
+- "Dile al decoder que ignore los errores para que nada lance nunca." Ignorar suelta bytes silenciosamente y el round trip deja de ser exacto; el carácter de reemplazo al menos marca la pérdida.
+- "El round trip solo importa para los datos de entrenamiento." Cada respuesta generada pasa por decode, y un servidor que lanza en un emoji suelta la solicitud.
 
-## Taught in
+## Enseñado en
 
-The [BPE capstone](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) states and tests the round-trip guarantee, the [tokenizers lesson](../../../phases/10-llms-from-scratch/01-tokenizers/) gives the join-then-decode function, and the [tokenizer build lesson](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) gives the byte counts for emoji and other scripts.
+El [capstone de BPE](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) enuncia y teste la garantía de round-trip, la [lección de tokenizers](../../../phases/10-llms-from-scratch/01-tokenizers/) da la función de unir-luego-decodificar, y la [lección de construcción de tokenizer](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) da los conteos de bytes para emoji y otras escrituras.

@@ -3,20 +3,20 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const lanes = [
-  { x: 20, name: 'curl inside', hue: 'blue' },
+  { x: 20, name: 'curl adentro', hue: 'blue' },
   { x: 145, name: 'proxy :3128', hue: 'indigo' },
   { x: 270, name: 'sandboxd', hue: 'blue' },
-  { x: 395, name: 'policy store', hue: 'teal' },
+  { x: 395, name: 'política', hue: 'teal' },
   { x: 520, name: 'example.com', hue: 'grey' },
 ];
 const cx = index => lanes[index].x + 55;
 const rows = [
-  [0, 1, 'call', 'CONNECT example.com:443', 'HTTPS_PROXY in the environment'],
+  [0, 1, 'call', 'CONNECT example.com:443', 'HTTPS_PROXY en el entorno'],
   [1, 2, 'call', 'op(net:connect:tcp, example.com:443)', null],
   [2, 3, 'call', 'match rules for sandbox:m101-policy', null],
   [3, 2, 'reply', 'no applicable policies', null],
   [2, 1, 'fail', 'No matching allow rule (default deny)', null],
-  [1, 0, 'fail', 'HTTP/1.1 403 Forbidden, 90 bytes', 'inside TLS, under the proxy CA'],
+  [1, 0, 'fail', 'HTTP/1.1 403 Forbidden, 90 bytes', 'dentro del TLS, bajo la CA del proxy'],
   [2, 3, 'write', 'log: blocked example.com:443 forward', null],
   [2, 3, 'write', 'policy allow network --sandbox m101-policy', 'rule <uuid> example.com [tcp]'],
   [0, 1, 'call', 'CONNECT example.com:443', null],
@@ -28,8 +28,8 @@ const rows = [
 
 module.exports = figure('fig-3-4', {
   height: 640,
-  title: 'One blocked and one allowed request to example.com',
-  desc: 'Five lifelines: curl inside m101-policy, the forward proxy on gateway.docker.internal:3128, sandboxd with its authorizer, the policy store, and example.com. The first CONNECT is checked by sandboxd, finds no applicable policy, and the proxy answers 403 Forbidden inside the TLS session with a 90-byte approval message, then logs the host as blocked with proxy type forward. An allow rule for example.com is written in the sandbox scope. The second CONNECT is allowed as forward-bypass, the proxy opens a tunnel without inspection, example.com answers HTTP/2 200, and the host is logged as allowed.',
+  title: 'Una petición bloqueada y otra permitida a example.com',
+  desc: 'Cinco líneas de vida: curl dentro de m101-policy, el proxy de forward en gateway.docker.internal:3128, sandboxd con su autorizador, el almacén de políticas y example.com. El primer CONNECT lo revisa sandboxd, no encuentra política aplicable, y el proxy responde 403 Forbidden dentro de la sesión TLS con un mensaje de aprobación de 90 bytes, luego registra el host como bloqueado con proxy type forward. Se escribe una regla allow para example.com en el scope de la sandbox. El segundo CONNECT se permite como forward-bypass, el proxy abre un túnel sin inspección, example.com responde HTTP/2 200 y el host queda registrado como permitido.',
 }, f => {
   for (const lane of lanes) {
     f.box({ x: lane.x, y: 10, w: 110, h: 30, hue: lane.hue, title: lane.name, titleSize: 11, anchor: undefined });

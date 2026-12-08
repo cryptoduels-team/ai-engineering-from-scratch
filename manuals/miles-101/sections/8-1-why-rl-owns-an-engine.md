@@ -1,54 +1,54 @@
-# Why an RL framework owns an inference engine
+# Por qué un framework de RL es dueño de un motor de inferencia
 
-> RL needs fast generation and exact probabilities from the same weights, and an engine under the trainer's control gives both.
+> RL necesita generación rápida y probabilidades exactas de los mismos pesos, y un motor bajo el control del entrenador da ambas.
 
-Reinforcement learning on a language model spends most of its time generating text. A training library can generate, but slowly: one sequence at a time, with no shared cache. An inference engine generates fast, but it was built to serve users, not to agree with a trainer.
+El aprendizaje por refuerzo sobre un modelo de lenguaje pasa la mayor parte de su tiempo generando texto. Una biblioteca de entrenamiento puede generar, pero lento: una secuencia a la vez, sin cache compartida. Un motor de inferencia genera rápido, pero fue construido para servir usuarios, no para concordar con un entrenador.
 
-When you finish this section, you can explain why Miles runs its own inference engine, and name the five ways the two sides can disagree.
+Al terminar esta sección puedes explicar por qué Miles corre su propio motor de inferencia. También puedes nombrar las cinco formas de discrepar.
 
-Miles puts an SGLang engine under the trainer's control. This page explains why, and what that control has to cover. The Inside Miles guide walks one step from start to end, so this page stays with the reasons.
+Miles pone un motor SGLang bajo el control del entrenador. Esta página explica por qué, y lo que ese control tiene que cubrir. La guía Inside Miles recorre un paso de inicio a fin, así que esta página se queda con las razones.
 
-## What RL asks of the engine
+## Qué pide RL del motor
 
-A GRPO step generates many answers for each prompt. Our runs generated 8 answers for each of 32 prompts, 256 answers per step. Three things make that fast:
+Un paso GRPO genera muchas respuestas para cada prompt. Nuestros runs generaron 8 respuestas para cada uno de 32 prompts, 256 respuestas por paso. Tres cosas hacen eso rápido:
 
-- **Batching.** The engine runs hundreds of sequences in one pass.
-- **A shared prompt cache.** The 8 answers of one prompt share the same prompt, so the engine can compute it once and reuse it.
-- **Short answers end early.** A finished answer leaves the batch, and its memory goes to the next one.
+- **Batching.** El motor corre cientos de secuencias en una sola pasada.
+- **Una cache de prompt compartida.** Las 8 respuestas de un prompt comparten el mismo prompt, así que el motor puede computarlo una vez y reusarlo.
+- **Las respuestas cortas terminan antes.** Una respuesta terminada sale del batch, y su memoria pasa a la siguiente.
 
-A training library is not built for these. So an RL framework that cares about speed needs a real engine.
+Una biblioteca de entrenamiento no está construida para esto. Así que un framework de RL al que le importa la velocidad necesita un motor real.
 
-## What the engine must do for RL
+## Qué debe hacer el motor para RL
 
-A serving engine never changes its weights while it runs. An RL engine must:
+Un motor de serving nunca cambia sus pesos mientras corre. Un motor de RL debe:
 
-- Take new weights after every training step, in seconds.
-- Give its memory back while the trainer runs on the same GPU, and take it back after.
-- Pause or stop the requests that are still running when the weights change.
-- Return the log probability of every token it sampled.
+- Tomar pesos nuevos después de cada paso de entrenamiento, en segundos.
+- Devolver su memoria mientras el entrenador corre en la misma GPU, y tomarla de vuelta después.
+- Pausar o detener las peticiones que aún corren cuando cambian los pesos.
+- Devolver la log probabilidad de cada token que muestreó.
 
-Each of these needs a hook into the engine. That is why Miles runs a patched SGLang build, and why the SGLang inside the image is not a stock release.
+Cada uno de estos necesita un hook dentro del motor. Por eso Miles corre una compilación de SGLang con parches, y por eso el SGLang dentro de la imagen no es un release normal.
 
-## Five ways the two sides disagree
+## Cinco formas en que los dos lados discrepan
 
-GRPO assumes that the trainer and the engine agree on the probability of each sampled token. They can disagree in five ways:
+GRPO asume que el entrenador y el motor concuerdan en la probabilidad de cada token muestreado. Pueden discrepar de cinco formas:
 
-| Source | What happens | What Miles offers |
+| Fuente | Qué pasa | Qué ofrece Miles |
 |---|---|---|
-| Tokens | text turns into tokens in a different way on each side, often between agent turns | the session server, which passes tokens and not text |
-| Routing | a MoE router picks different experts on each side | routing replay |
-| Sampling | with top-p or top-k, the engine samples from a cut-down set of tokens, and the trainer scores over the full vocabulary | sampling replay |
-| Numbers | different kernels add in a different order, or one side uses lower precision | importance-sampling corrections, true on-policy mode |
-| Staleness | a sample came from older weights than the trainer now holds | limits on sample age, and corrections |
+| Tokens | el texto se convierte en tokens de forma distinta en cada lado, a menudo entre turns de agente | el session server, que pasa tokens y no texto |
+| Routing | un router MoE elige expertos distintos en cada lado | routing replay |
+| Sampling | con top-p o top-k, el motor muestrea desde un conjunto reducido de tokens, y el entrenador puntúa sobre el vocabulario completo | sampling replay |
+| Números | kernels distintos suman en distinto orden, o un lado usa menor precisión | correcciones de importance sampling, modo true on-policy |
+| Staleness | una muestra vino de pesos más antiguos que los que tiene ahora el entrenador | límites a la edad de las muestras, y correcciones |
 
-Most of our runs on one GB10 had only the numbers source. One run sampled with top-p and top-k, so it also had the sampling source. In our Qwen3-0.6B runs, the gap stayed at 0.013 to 0.016 per token. [Section 8.2](#s-the-correction-methods) matches each correction to its source.
+La mayoría de nuestros runs en un solo GB10 tenían solo la fuente de números. Un run muestreó con top-p y top-k, así que también tenía la fuente de sampling. En nuestros runs de Qwen3-0.6B, la brecha se mantuvo en 0.013 a 0.016 por token. [La sección 8.2](#s-the-correction-methods) empareja cada corrección con su fuente.
 
-Our view: most of what makes an RL framework hard is not the loss function. It is keeping these five sources small and measured while the engine runs at full speed.
+Nuestra opinión: lo que más difícil hace a un framework de RL no es la función de loss. Es mantener estas cinco fuentes pequeñas y medidas mientras el motor corre a plena velocidad.
 
 ```takeaways
-- RL needs a real inference engine for speed, and the engine needs RL hooks for weights, memory, and probabilities.
-- The trainer and the engine disagree through tokens, routing, sampling, numbers, and staleness.
-- Measure the gap first, then pick the correction that matches its source.
+- RL necesita un motor real por velocidad, y el motor necesita hooks de RL para pesos, memoria y probabilidades.
+- El entrenador y el motor discrepan por tokens, routing, sampling, números y staleness.
+- Mide la brecha primero, luego elige la corrección que concuerda con su fuente.
 ```
 
 Sources: Miles architecture documentation, inference controller, and session server at main 08752a12; capture/gpu/summary/miles-gb10-lab.json; capture/gpu/miles_grpo.py.

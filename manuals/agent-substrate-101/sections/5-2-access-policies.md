@@ -1,75 +1,75 @@
-# Access policies per atespace
+# Políticas de acceso por atespace
 
-> An access policy grants one of three roles on one atespace, and the atespace is the smallest unit that Substrate can protect.
+> Una política de acceso otorga uno de tres roles sobre un atespace, y el atespace es la unidad más pequeña que Substrate puede proteger.
 
-Two teams share a cluster. Team A must not suspend, read, or copy the actors of team B. You look for a way to grant access to one actor or one template, and the API has none. The unit of access is the atespace, and that fact shapes how you divide your work.
+Dos equipos comparten un cluster. El equipo A no debe poder suspender, leer, ni copiar los actores del equipo B. Buscas una forma de otorgar acceso a un actor o un template, y la API no tiene ninguna. La unidad de acceso es el atespace, y ese hecho moldea cómo divides tu trabajo.
 
-When you finish this section, you can write an access policy, say what each role allows, and name the things that a policy cannot separate.
+Al terminar esta sección puedes escribir una política de acceso, decir qué permite cada rol, y nombrar las cosas que una política no puede separar.
 
-Most of our runs used the default owner. For this section we used one ServiceAccount, `alice`, and the atespace `lab-v`. We gave it no role, then the viewer role, then the editor role, and we recorded what the API allowed. The denial texts and the policy listings below come from that run. The rules that we did not run are marked as code or documentation.
+La mayoría de nuestros runs usaron el owner por defecto. Para esta sección usamos una ServiceAccount, `alice`, y el atespace `lab-v`. Le dimos ningún rol, luego el rol viewer, luego el rol editor, y registramos qué permitió la API. Los textos de denegación y los listados de políticas de abajo vienen de ese run. Las reglas que no ejecutamos están marcadas como código o documentación.
 
-## How a call is checked
+## Cómo se comprueba una llamada
 
-`ate-api-server` checks every call in two steps {{docs}}. Authentication turns the credential into a principal, as [client authentication](#s-client-authentication) describes. Authorization then allows the call in one of three cases:
+`ate-api-server` comprueba cada llamada en dos pasos {{docs}}. La autenticación convierte la credencial en un principal, como [autenticación de clientes](#s-client-authentication) describe. La autorización luego permite la llamada en uno de tres casos:
 
-- the principal is a bootstrap owner
-- an access policy gives the principal a role that permits the call
-- the caller is a Substrate component with the system role that the call needs
+- el principal es un bootstrap owner
+- una política de acceso le da al principal un rol que permite la llamada
+- el llamador es un componente de Substrate con el rol de sistema que la llamada necesita
 
-In every other case the call fails with `PermissionDenied`. Authorization cannot be turned off. The model runs inside `ate-api-server` on an embedded OpenFGA engine, and it stores its data in the same Postgres database as the actors.
+En cualquier otro caso la llamada falla con `PermissionDenied`. La autorización no se puede apagar. El modelo corre dentro de `ate-api-server` en un motor OpenFGA embebido, y guarda sus datos en la misma base de datos Postgres que los actores.
 
-**Access policy:** the list of role bindings for one scope. Each scope has at most one policy, and its name is `default`.
+**Política de acceso:** la lista de role bindings para un alcance. Cada alcance tiene máximo una política, y su nombre es `default`.
 
 ```figure
 id: fig-5-2
 kind: tree
-title: two scopes of access policy, and the roles of each
-claim: A role on the global scope holds in every atespace, and a role on one atespace holds only there.
-caption: Read from the top down. Blue boxes are the scopes that a policy can cover. The dashed box holds the system roles, which come from pod certificates. The atespace names are examples. From docs/guides/authorization.md and cmd/ateapi/internal/authz/model.fga at v1.0.0.
+title: dos alcances de política de acceso, y los roles de cada uno
+claim: Un rol en el alcance global se sostiene en cada atespace, y un rol en un atespace se sostiene solo ahí.
+caption: Lee de arriba abajo. Las cajas azules son los alcances que una política puede cubrir. La caja punteada sostiene los roles de sistema, que vienen de certificados de pod. Los nombres de atespace son ejemplos. De docs/guides/authorization.md y cmd/ateapi/internal/authz/model.fga en v1.0.0.
 ```
 
-## Two scopes, five roles
+## Dos alcances, cinco roles
 
-A policy covers the global scope or one atespace. The global scope has two roles and an atespace has three. Roles inherit: an owner is also an editor, and an editor is also a viewer.
+Una política cubre el alcance global o un atespace. El alcance global tiene dos roles y un atespace tiene tres. Los roles heredan: un owner también es editor, y un editor también es viewer.
 
-| Role | Can do | Cannot do |
+| Rol | Puede | No puede |
 |---|---|---|
-| global owner | all of the rows below, create atespaces, manage workers | mint an actor JWT |
-| global viewer | read every atespace, list workers | change anything |
-| atespace owner | all that an editor can, write the policy of the atespace, delete the atespace | touch another atespace |
-| atespace editor | create, resume, suspend, revert and delete actors, write templates, egress policies and tags | change the policy |
-| atespace viewer | read actors, templates, tags, egress policies and the policy | change anything |
+| global owner | todo lo de las filas de abajo, crear atespaces, manejar workers | emitir un actor JWT |
+| global viewer | leer cada atespace, listar workers | cambiar nada |
+| atespace owner | todo lo que puede un editor, escribir la política del atespace, eliminar el atespace | tocar otro atespace |
+| atespace editor | crear, restaurar, suspender, revertir y eliminar actores, escribir templates, políticas de egress y tags | cambiar la política |
+| atespace viewer | leer actores, templates, tags, políticas de egress y la política | cambiar nada |
 
-Workers have no atespace. Only a global role can list them, so a team with an atespace role cannot run `kubectl ate get workers`.
+Los workers no tienen atespace. Solo un rol global puede listarlos, así que un equipo con un rol de atespace no puede ejecutar `kubectl ate get workers`.
 
 ## Bootstrap owners
 
-**Bootstrap owner:** a principal from the server flag `--authz-bootstrap-owners` that always holds the global owner role, whatever the policies say.
+**Bootstrap owner:** un principal de la flag del servidor `--authz-bootstrap-owners` que siempre sostiene el rol global owner, diga lo que diga la política.
 
-The server reads the list at startup and does not start with an empty list {{docs}}. With `ate-setup`, the default is the shared ServiceAccount `ate-client`, and the installer prints a warning about it. The kagent distribution of Substrate adds its own controller to the list. We read this argument from the `ate-api-server` Deployment of our kagent cluster {{run}}:
+El servidor lee la lista al arranque y no empieza con una lista vacía {{docs}}. Con `ate-setup`, el default es la ServiceAccount compartida `ate-client`, y el instalador imprime una advertencia sobre ella. La distribución kagent de Substrate agrega su propio controller a la lista. Leímos este argumento del Deployment `ate-api-server` de nuestro cluster de kagent {{run}}:
 
 ```listing
-title: the bootstrap owners in a kagent install
+title: los bootstrap owners en una instalación de kagent
 source: capture/lab/K-kagent/inventory/deploy-ate-api-server.yaml
 lang: yaml
-note: One argument of the ate-api-server container.
+note: Un argumento del contenedor ate-api-server.
 ---
         - --authz-bootstrap-owners=spiffe://cluster.local/ns/kagent/sa/kagent-controller,system:serviceaccount:ate-system:ate-client
 ```
 
-Two principals own that install. The first is the pod certificate of the kagent controller. The second is still `ate-client`, so the warning from [client authentication](#s-client-authentication) applies to a kagent install as well.
+Dos principales son owners de esa instalación. El primero es el certificado de pod del controller de kagent. El segundo aún es `ate-client`, así que la advertencia de [autenticación de clientes](#s-client-authentication) se aplica también a una instalación de kagent.
 
-For a shared cluster, set the list to the principals of your operators and keep it short. Grant daily administrators the global owner role in the global policy. You can remove a role in a policy through the API. You can remove a bootstrap owner only with a restart of the server.
+Para un cluster compartido, fija la lista a los principales de tus operadores y mantenla corta. Otorga el rol global owner a los administradores diarios en la política global. Puedes quitar un rol en una política a través de la API. Solo puedes quitar un bootstrap owner con un reinicio del servidor.
 
-## Write a policy
+## Escribe una política
 
-A policy is a short manifest. This is the file that gave the ServiceAccount `alice` the viewer role on `lab-v`.
+Una política es un manifest corto. Este es el archivo que le dio el rol viewer a la ServiceAccount `alice` sobre `lab-v`.
 
 ```listing
-title: the policy file that we created
+title: el archivo de política que creamos
 source: capture/lab/V-validation/08-access-control/policy-viewer.yaml
 lang: yaml
-note: The complete file.
+note: El archivo completo.
 ---
 metadata:
   name: default
@@ -79,7 +79,7 @@ bindings:
   - user:system:serviceaccount:ate-users:alice
 ```
 
-A member is the principal with the prefix `user:`. Three commands create, read, and change a policy. They follow the pattern of the other `kubectl ate` objects:
+Un miembro es el principal con el prefijo `user:`. Tres comandos crean, leen, y cambian una política. Siguen el patrón de los otros objetos `kubectl ate`:
 
 ```bash
 kubectl ate create access-policy -a lab-v -f policy-viewer.yaml
@@ -87,19 +87,19 @@ kubectl ate get access-policy -a lab-v -o yaml > current.yaml
 kubectl ate update access-policy -a lab-v -f current.yaml
 ```
 
-The fourth command removes every binding of the scope. Run it only when you mean that:
+El cuarto comando remueve todos los bindings del alcance. Ejecútalo solo cuando signifiques eso:
 
 ```bash
 kubectl ate delete access-policy -a lab-v
 ```
 
-For the editor role we changed one word in the output of `get -o yaml` and sent that file with `update`. This is the stored policy after the update.
+Para el rol editor cambiamos una palabra en la salida de `get -o yaml` y enviamos ese archivo con `update`. Esta es la política guardada después del update.
 
 ```listing
-title: the stored policy after the update to editor
+title: la política guardada después del update a editor
 source: capture/lab/V-validation/08-access-control/15-policy-lab-v-editor.yaml
 lang: yaml
-note: The complete file. The server added the uid, the times, and the version.
+note: El archivo completo. El servidor agregó el uid, los tiempos, y la versión.
 ---
 bindings:
 - members:
@@ -113,83 +113,83 @@ metadata:
   version: "2"
 ```
 
-Use `--global` in place of `-a` for the global policy. Four rules save you a failed command {{code}}:
+Usa `--global` en lugar de `-a` para la política global. Cuatro reglas te ahorran un comando fallido {{code}}:
 
-- A global policy accepts `owner` and `viewer`. An atespace policy also accepts `editor`.
-- `update` replaces the whole policy. It needs the `metadata.uid` and `metadata.version` that `get -o yaml` prints, and it fails if the policy changed after your `get`.
-- You cannot delete the global policy. Update it with no bindings.
-- A change applies to the next call.
+- Una política global acepta `owner` y `viewer`. Una política de atespace también acepta `editor`.
+- `update` reemplaza la política entera. Necesita el `metadata.uid` y `metadata.version` que imprime `get -o yaml`, y falla si la política cambió después de tu `get`.
+- No puedes eliminar la política global. Actualízala sin bindings.
+- Un cambio se aplica a la siguiente llamada.
 
-Egress policies follow the same `update` rule. Our first `update egress-policy` failed until the manifest carried both fields {{run}}.
+Las políticas de egress siguen la misma regla de `update`. Nuestro primer `update egress-policy` falló hasta que el manifest llevó ambos campos {{run}}.
 
-## What each role was refused
+## Qué se le rechazó a cada rol
 
-We ran the same ServiceAccount through four stages. Each denial has the gRPC code `PermissionDenied` and the same sentence, with the missing permission and the scope in it.
+Ejecutamos la misma ServiceAccount a través de cuatro etapas. Cada denegación tiene el código gRPC `PermissionDenied` y la misma frase, con el permiso faltante y el alcance en ella.
 
 ```listing
-title: a viewer tries to create an actor
+title: un viewer intenta crear un actor
 source: capture/lab/V-validation/08-access-control/10-access.tsv
 lang: text
-note: One line of the trace. The time and the step name at the start of the line are cut.
+note: Una línea de la traza. El tiempo y el nombre del paso al inicio de la línea están recortados.
 ---
 …Error: failed to create actor: rpc error: code = PermissionDenied desc = permission denied: principal "user:system%3Aserviceaccount%3Aate-users%3Aalice" lacks "can_create_actor" on "atespace:lab-v" 
 ```
 
-| Role of `alice` on `lab-v` | Call | Result |
+| Rol de `alice` en `lab-v` | Llamada | Resultado |
 |---|---|---|
-| none | list actors in `lab-v` | denied: lacks `"can_list_actors"` on `"atespace:lab-v"` |
-| none | list atespaces | denied: lacks `"can_list_atespaces"` on `"global:root"` |
-| viewer | list actors and templates in `lab-v` | allowed |
-| viewer | create an actor in `lab-v` | denied: lacks `"can_create_actor"` on `"atespace:lab-v"` |
-| viewer | list actors in the atespace `lab-c` | denied: lacks `"can_list_actors"` on `"atespace:lab-c"` |
-| viewer | list workers | denied: lacks `"can_list_workers"` on `"global:root"` |
-| editor | create, suspend, and delete an actor in `lab-v` | allowed |
-| editor | create an actor in `lab-c` | denied: lacks `"can_create_actor"` on `"atespace:lab-c"` |
-| editor | create an access policy on `lab-c` | denied: lacks `"can_create_access_policy"` on `"atespace:lab-c"` |
-| none, after the owner deleted the policy | list actors in `lab-v` | denied: lacks `"can_list_actors"` on `"atespace:lab-v"` |
+| ninguno | listar actores en `lab-v` | denegado: lacks `"can_list_actors"` on `"atespace:lab-v"` |
+| ninguno | listar atespaces | denegado: lacks `"can_list_atespaces"` on `"global:root"` |
+| viewer | listar actores y templates en `lab-v` | permitido |
+| viewer | crear un actor en `lab-v` | denegado: lacks `"can_create_actor"` on `"atespace:lab-v"` |
+| viewer | listar actores en el atespace `lab-c` | denegado: lacks `"can_list_actors"` on `"atespace:lab-c"` |
+| viewer | listar workers | denegado: lacks `"can_list_workers"` on `"global:root"` |
+| editor | crear, suspender, y eliminar un actor en `lab-v` | permitido |
+| editor | crear un actor en `lab-c` | denegado: lacks `"can_create_actor"` on `"atespace:lab-c"` |
+| editor | crear una política de acceso en `lab-c` | denegado: lacks `"can_create_access_policy"` on `"atespace:lab-c"` |
+| ninguno, después de que el owner borró la política | listar actores en `lab-v` | denegado: lacks `"can_list_actors"` on `"atespace:lab-v"` |
 
-**We measured** the delay of a role change on the x86 server guest (24 vCPU, 47 GB, nested KVM), once for each change. The first call 2 seconds after the create was allowed, and so was the first call 2 seconds after the update. The call 0.2 seconds after the delete was denied. So a change took effect within 2 seconds, and the delete within 0.2 seconds.
+**Medimos** la demora de un cambio de rol en el guest de servidor x86 (24 vCPU, 47 GB, KVM anidado), una vez por cada cambio. La primera llamada 2 segundos después del create fue permitida, y también la primera llamada 2 segundos después del update. La llamada 0.2 segundos después del delete fue denegada. Así que un cambio tomó efecto dentro de 2 segundos, y el delete dentro de 0.2 segundos.
 
-Two details of the denial help you. The error names the principal with each colon written as `%3A`, so decode it before you paste it into a policy. And the scope `global:root` in a denial means that no atespace role can allow the call.
+Dos detalles de la denegación te ayudan. El error nombra el principal con cada dos puntos escrito como `%3A`, así que decodifícalo antes de pegarlo en una política. Y el alcance `global:root` en una denegación significa que ningún rol de atespace puede permitir la llamada.
 
-After the install, the global scope had no policy at all: `kubectl ate get access-policy --global` answered `global has no access policy`. The shared `ate-client` identity still owned everything, because it is a bootstrap owner.
+Después de la instalación, el alcance global no tenía ninguna política: `kubectl ate get access-policy --global` respondió `global has no access policy`. La identidad compartida `ate-client` aún era owner de todo, porque es un bootstrap owner.
 
-## What a policy cannot separate
+## Qué no puede separar una política
 
-The atespace is the only boundary. Five limits follow, and you must design around each of them {{docs}}.
+El atespace es la única frontera. Cinco límites se siguen, y debes diseñar alrededor de cada uno {{docs}}.
 
-- **No grant for one actor or one template.** An editor of an atespace can change every actor in it.
-- **No groups.** A member is one principal. A team of ten needs ten members.
-- **An editor can copy an actor.** A tag is a copy of the memory and the disk of an actor, with every secret in it. Any editor can create a tag and start a new actor from it.
-- **Names carry the grants.** If you delete an atespace and create one with the same name, a late request for the old one can apply to the new one. Never use an atespace name two times. [Atespaces and names](#s-atespaces) explains the naming rules.
-- **The router does not read policies.** A client on the list of the router reaches actors in every atespace.
+- **Ningún grant para un actor o un template.** Un editor de un atespace puede cambiar cada actor en él.
+- **Ningún grupo.** Un miembro es un principal. Un equipo de diez necesita diez miembros.
+- **Un editor puede copiar un actor.** Un tag es una copia de la memoria y del disco de un actor, con cada secreto en él. Cualquier editor puede crear un tag e iniciar un actor nuevo desde él.
+- **Los nombres cargan los grants.** Si eliminas un atespace y creas uno con el mismo nombre, una petición tardía para el viejo puede aplicar al nuevo. Nunca uses un nombre de atespace dos veces. [Atespaces y nombres](#s-atespaces) explica las reglas de nombres.
+- **El router no lee políticas.** Un cliente en la lista del router alcanza actores en cada atespace.
 
-Our kagent run adds a practical case {{run}}. kagent put every session of every agent into one atespace named `kagent`. In that install, Substrate policies cannot keep two kagent users apart. That job belongs to kagent.
+Nuestro run con kagent agrega un caso práctico {{run}}. kagent puso cada sesión de cada agente en un atespace llamado `kagent`. En esa instalación, las políticas de Substrate no pueden separar a dos usuarios de kagent. Ese trabajo le pertenece a kagent.
 
-## System roles
+## Roles de sistema
 
-The components of Substrate hold roles that no policy can grant. Each role is bound to the pod certificate of one component by a flag of `ate-api-server` {{docs}}.
+Los componentes de Substrate sostienen roles que ninguna política puede otorgar. Cada rol está ligado al certificado de pod de un componente por una flag de `ate-api-server` {{docs}}.
 
-| Role | Held by | Allows |
+| Rol | Sostenido por | Permite |
 |---|---|---|
-| `ingress_router` | `atenet-router` | resume any actor, list actors in all atespaces |
-| `egress_gateway` | `atenet-egress`, and any other identity that you name with the repeatable flag `--egress-gateway-spiffe-id` | read actors and egress policies, mint actor JWTs |
-| `atelet` | `atelet` on every node | read the egress policy of any actor |
-| `controller` | `ate-controller` | create, get, list, update, delete and drain workers |
-| `api_server_sidecar` | the `ate-api-server` pod, which its sidecars share | read actors, so that the object store plugin can limit a storage credential to one actor {{code}} |
+| `ingress_router` | `atenet-router` | restaurar cualquier actor, listar actores en todos los atespaces |
+| `egress_gateway` | `atenet-egress`, y cualquier otra identidad que nomes con la flag repetible `--egress-gateway-spiffe-id` | leer actores y políticas de egress, emitir actor JWTs |
+| `atelet` | `atelet` en cada nodo | leer la política de egress de cualquier actor |
+| `controller` | `ate-controller` | crear, get, listar, actualizar, eliminar y drenar workers |
+| `api_server_sidecar` | el pod `ate-api-server`, cuyos sidecars lo comparten | leer actores, para que el plugin del object store pueda limitar una credencial de almacenamiento a un actor {{code}} |
 
-Two rows deserve a second look. The router can resume every actor, which is why the list of the router in [client authentication](#s-client-authentication) matters so much. And only the egress gateway can mint an actor JWT. A global owner cannot, because the token lets its holder act as the actor. [Actor JWTs](#s-actor-jwts) follows that token.
+Dos filas merecen una segunda mirada. El router puede restaurar cada actor, y por eso la lista del router en [autenticación de clientes](#s-client-authentication) importa tanto. Y solo el egress gateway puede emitir un actor JWT. Un global owner no puede, porque el token permite a su portador actuar como el actor. [Actor JWTs](#s-actor-jwts) sigue ese token.
 
-## Our position
+## Nuestra posición
 
-Use one atespace for each group of people that must not read the others' actors, and accept that this is the only line you get. Replace the default bootstrap owner before a second person uses the cluster. Do not count on Substrate to separate the end users of your product. Your own service has to do that, in front of both the API and the router.
+Usa un atespace para cada grupo de personas que no deba leer los actores de los otros, y acepta que esta es la única línea que consigues. Reemplaza el bootstrap owner por defecto antes de que una segunda persona use el cluster. No cuentes con Substrate para separar a los usuarios finales de tu producto. Tu propio servicio debe hacerlo, delante tanto de la API como del router.
 
 ```takeaways
-- Divide teams by atespace, because no smaller grant exists.
-- Replace ate-client as bootstrap owner before you share a cluster.
-- Run get -o yaml before every update, and keep metadata.uid and metadata.version.
-- Give the editor role only to people who are allowed to copy every actor in the atespace.
-- Never create an atespace with a name that you used before.
+- Divide los equipos por atespace, porque no existe ningún grant más pequeño.
+- Reemplaza ate-client como bootstrap owner antes de compartir un cluster.
+- Ejecuta get -o yaml antes de cada update, y conserva metadata.uid y metadata.version.
+- Dale el rol editor solo a personas a quienes se les permita copiar cada actor del atespace.
+- Nunca crees un atespace con un nombre que ya usaste.
 ```
 
 Sources: capture/lab/V-validation/08-access-control/10-access.tsv, capture/lab/V-validation/08-access-control/policy-viewer.yaml, capture/lab/V-validation/08-access-control/14-policy-lab-v-viewer.yaml, capture/lab/V-validation/08-access-control/15-policy-lab-v-editor.yaml, capture/lab/V-validation/_scripts/v4-items-5-12.sh, capture/lab/K-kagent/inventory/deploy-ate-api-server.yaml, capture/lab/K-kagent/session1/actors-after-create.json, capture/lab/A-quickstart/22-deploy-ate-system-retry.log, capture/lab/F-egress/envoy/19-first-run-update-refused.txt; docs/guides/authorization.md, docs/guides/authentication.md at v1.0.0; cmd/kubectl-ate/internal/cmd/access_policy.go, cmd/ateapi/internal/authz/registry.go, cmd/ateapi/internal/authz/model.fga, api/ateapi/v1/ateapi.proto (AccessPolicy) at v1.0.0.

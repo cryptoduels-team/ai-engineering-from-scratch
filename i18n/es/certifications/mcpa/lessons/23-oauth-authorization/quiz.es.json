@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Antes de que un cliente se haya autenticado nunca a un servidor MCP concreto, ¿cuál es el primer indicio de que el servidor exige autorización?",
+      "options": [
+        "El resultado tools/list del servidor omite en silencio todas las tools hasta que el login termina",
+        "Un tools/call recibe una respuesta HTTP 401 simple sin cuerpo JSON-RPC",
+        "El servidor exige completar un initialize heredado antes de que se emita cualquier token",
+        "El intento de conexión del cliente expira repetidamente hasta que se suministran credenciales"
+      ],
+      "correct": 1,
+      "explanation": "Una petición no autenticada se rechaza en la capa HTTP con un 401 antes de ser analizada siquiera como mensaje de protocolo, así que no hay resultado ni cuerpo de error que leer."
+    },
+    {
+      "stage": "check",
+      "question": "El encabezado WWW-Authenticate de una respuesta 401 no incluye un valor resource_metadata. ¿Qué debe hacer el cliente a continuación para localizar el documento de Protected Resource Metadata?",
+      "options": [
+        "Pedir a la persona que pegue la URL del authorization server en un archivo de configuración",
+        "Abortar el flujo de inmediato, porque el encabezado es el único camino de descubrimiento que permite la especificación",
+        "Volver a las URI well-known, probando primero la ubicación específica de la ruta y luego la raíz",
+        "Volver a las URI well-known, probando primero la ubicación de la raíz y luego la específica de la ruta"
+      ],
+      "correct": 2,
+      "explanation": "Cuando el encabezado omite resource_metadata, el cliente debe construir las URI well-known por su cuenta y probar la ubicación específica de la ruta antes de volver a la raíz."
+    },
+    {
+      "stage": "check",
+      "question": "El issuer de un authorization server es https://auth.example.com/tenant1, una URL con componente de ruta. ¿En qué orden debe probar un cliente los endpoints de metadatos?",
+      "options": [
+        "oauth-authorization-server solo en la raíz, porque los componentes de ruta se quitan antes de empezar el descubrimiento",
+        "openid-configuration con la ruta añadida, luego oauth-authorization-server con la ruta insertada, y luego openid-configuration con la ruta insertada",
+        "Solo openid-configuration con la ruta insertada, porque MCP no define un sufijo well-known específico de OAuth",
+        "oauth-authorization-server con la ruta insertada, luego openid-configuration con la ruta insertada, y luego openid-configuration con la ruta añadida"
+      ],
+      "correct": 3,
+      "explanation": "Para un issuer con ruta, el cliente prueba los metadatos OAuth con la ruta insertada, luego el descubrimiento de OpenID Connect con la ruta insertada y luego el descubrimiento de OpenID Connect con la ruta añadida."
+    },
+    {
+      "stage": "check",
+      "question": "Los servidores MCP deben validar la audiencia de un bearer token entrante antes de aceptar una llamada. ¿Qué comprueba en realidad ese control?",
+      "options": [
+        "Que el token se emitió específicamente para la URI canónica de este propio servidor MCP",
+        "Que el token lleva todos los scopes que la tool pedida podría llegar a necesitar",
+        "Que el token no ha expirado desde que el authorization server lo emitió",
+        "Que el token lo emitió un authorization server que el cliente ya usó antes"
+      ],
+      "correct": 0,
+      "explanation": "La validación de audiencia confirma que el token nombra la URI de resource canónica de este servidor, por eso un token bien formado emitido para otro servidor debe rechazarse igualmente."
+    },
+    {
+      "stage": "post",
+      "question": "Un cliente está a punto de redirigir el navegador de una persona a un authorization server por primera vez en este flujo. ¿Qué debe hacer antes de enviar esa redirección, para defenderse contra un ataque mix-up?",
+      "options": [
+        "Pedir primero un access token nuevo y descartarlo una vez completa la redirección",
+        "Registrar el issuer esperado desde los metadatos validados para compararlo con el valor iss devuelto",
+        "Cachear la huella del certificado TLS del authorization server y compararla cuando la redirección regrese",
+        "Registrar una URI de redirección nueva y exclusiva para este único intento de autorización"
+      ],
+      "correct": 1,
+      "explanation": "Las defensas mix-up de RFC 9207 dependen de que el cliente registre el issuer esperado antes de redirigir y lo compare exactamente con el valor iss que devuelve la respuesta de autorización."
+    },
+    {
+      "stage": "post",
+      "question": "Un resource server recibe un token bien formado y no expirado, pero emitido con una audiencia que nombra a otro servidor MCP. ¿Qué debe hacer?",
+      "options": [
+        "Aceptar la llamada, porque un token bien formado de un authorization server conocido es confiable",
+        "Reenviar el token al servidor destinado y hacer proxy de la respuesta de vuelta al llamador",
+        "Rechazar la llamada con 401 Unauthorized, porque el token no es válido para este servidor",
+        "Rechazar la llamada con 403 Forbidden, porque al token le falta un scope obligatorio"
+      ],
+      "correct": 2,
+      "explanation": "Un token cuya audiencia nombra a otro servidor es inválido para este con independencia de su firma o caducidad, así que el servidor lo rechaza con 401 y no con un 403 de scope."
+    }
+  ]
+}

@@ -1,15 +1,15 @@
 ## Hint 1
 
-Start each update with a copy of the table, for example with `np.array(Q, dtype=float)`. Then change the copy and return it.
+Empieza cada actualización con una copia de la tabla, por ejemplo con `np.array(Q, dtype=float)`. Luego modifica la copia y devuélvela.
 
 ## Hint 2
 
-Compute the target before you change `Q[s, a]`. When `s_next` equals `s`, the target must read the old row.
+Calcula el objetivo antes de cambiar `Q[s, a]`. Cuando `s_next` sea igual a `s`, el objetivo debe leer la fila vieja.
 
 ## Hint 3
 
-At a terminal step the next state has no future reward. Use 0 in place of the next value, so that the target is `r`.
+En un paso terminal, el estado siguiente no tiene recompensa futura. Usa 0 en lugar del valor siguiente, para que el objetivo sea `r`.
 
 ## Hint 4
 
-`np.argmax` returns the first index of the largest value, so it gives the lowest index on a tie. Draw `rng.random()` first, and call `rng.integers` only in the random branch.
+`np.argmax` devuelve el primer índice del valor máximo, así que da el índice más bajo en un empate. Llama primero a `rng.random()`, y llama a `rng.integers` solo en la rama aleatoria.

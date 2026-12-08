@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 414" role="img" aria-labelledby="fig-2-4-title fig-2-4-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-2-4-title">What the install created on kind-control-plane</title>
-  <desc id="fig-2-4-desc">The namespace ate-system holds 11 running pods and one finished Job: ate-api-server, ate-controller, ate-idp-server, atelet, atenet-router, atenet-egress, k8s-credential-provider, postgres-0, rustfs, and rustfs-bucket-init. The namespace podcertificate-controller-system holds podcertificate-controller. The namespace ate-demo-counter holds the 3 worker pods of the WorkerPool counter. The namespace otel-system holds jaeger, opentelemetry-collector, and prometheus. Two boxes at the bottom say where objects live: etcd holds the three custom resources WorkerPool, SandboxConfig, and CSIDriverConfig, and Postgres holds atespaces, templates, actors, workers, and policies.</desc>
-  <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">ATE-SYSTEM · 11 RUNNING PODS, 1 FINISHED JOB</text>
+  <title id="fig-2-4-title">Qué creó la instalación en kind-control-plane</title>
+  <desc id="fig-2-4-desc">El namespace ate-system tiene 11 pods en running y un Job terminado: ate-api-server, ate-controller, ate-idp-server, atelet, atenet-router, atenet-egress, k8s-credential-provider, postgres-0, rustfs y rustfs-bucket-init. El namespace podcertificate-controller-system contiene a podcertificate-controller. El namespace ate-demo-counter contiene los 3 worker pods del WorkerPool counter. El namespace otel-system contiene jaeger, opentelemetry-collector y prometheus. Dos cuadros al fondo dicen dónde viven los objetos: etcd contiene los tres custom resources WorkerPool, SandboxConfig y CSIDriverConfig, y Postgres contiene atespaces, templates, actors, workers y policies.</desc>
+  <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">ATE-SYSTEM · 11 PODS EN RUNNING, 1 JOB TERMINADO</text>
   <rect x="20" y="26" width="400" height="240" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink-mute, #6f6f6a)"/>
   <rect x="28" y="34" width="188" height="40" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="122" y="48.95" font-size="11.5" text-anchor="middle" font-weight="700">ate-api-server</text>
-  <text x="122" y="66.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">2 pods, 2 containers each</text>
+  <text x="122" y="66.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">2 pods, 2 containers c/u</text>
   <rect x="224" y="34" width="188" height="40" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="318" y="48.95" font-size="11.5" text-anchor="middle" font-weight="700">ate-controller</text>
   <text x="318" y="66.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">1 pod</text>
@@ -36,7 +36,7 @@
   <text x="20" y="290" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">PODCERTIFICATE-CONTROLLER-SYSTEM</text>
   <rect x="20" y="298" width="400" height="40" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="220" y="312.95" font-size="11.5" text-anchor="middle" font-weight="700">podcertificate-controller</text>
-  <text x="220" y="330.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">signs pod certificates, 1 pod</text>
+  <text x="220" y="330.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">firma certificados de pod, 1 pod</text>
   <text x="436" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">ATE-DEMO-COUNTER</text>
   <rect x="436" y="26" width="184" height="58" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
   <text x="528" y="42.45" font-size="11.5" text-anchor="middle" font-weight="700">counter</text>
@@ -52,12 +52,12 @@
   <text x="436" y="242" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">KUBE-SYSTEM</text>
   <rect x="436" y="250" width="184" height="40" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
   <text x="528" y="264.95" font-size="11.5" text-anchor="middle" font-weight="700">Kubernetes v1.37.0</text>
-  <text x="528" y="282.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">8 pods, not from Substrate</text>
-  <text x="20" y="360" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">WHERE THE OBJECTS LIVE</text>
+  <text x="528" y="282.05" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">8 pods, no de Substrate</text>
+  <text x="20" y="360" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">DÓNDE VIVEN LOS OBJETOS</text>
   <rect x="20" y="368" width="290" height="40" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
   <text x="165" y="383.1" font-size="12" text-anchor="middle" font-weight="700">etcd: 3 custom resources</text>
   <text x="165" y="400.3" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">WorkerPool, SandboxConfig, CSIDriverConfig</text>
   <rect x="330" y="368" width="290" height="40" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
-  <text x="475" y="383.1" font-size="12" text-anchor="middle" font-weight="700">Postgres: all other objects</text>
+  <text x="475" y="383.1" font-size="12" text-anchor="middle" font-weight="700">Postgres: todos los demás objetos</text>
   <text x="475" y="400.3" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">atespaces, templates, actors, workers, policies</text>
 </svg>

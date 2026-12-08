@@ -1,0 +1,78 @@
+{
+  "lesson": "15-mcp-security-tool-poisoning",
+  "title": "MCP Security: Poisoned Metadata, Routing, and MRTR State",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué campo de MCP es seguro usar como identidad de cliente autenticada?",
+      "options": [
+        "Ninguno de los campos clientInfo autodeclarados",
+        "clientInfo.name",
+        "clientInfo.version",
+        "clientCapabilities"
+      ],
+      "correct": 0,
+      "explanation": "La información y las capacidades del cliente son metadatos del protocolo, no pruebas de autenticación."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debe hashear un gateway después de aprobar una herramienta?",
+      "options": [
+        "El descriptor completo canónico, incluidos la descripción, el schema y las anotaciones relevantes",
+        "Solo el nombre de la herramienta",
+        "Solo el nombre para mostrar del servidor",
+        "El identificador de la sesión actual"
+      ],
+      "correct": 0,
+      "explanation": "Fijar el descriptor completo detecta cambios en el schema y en las anotaciones que un hash basado solo en la descripción pasa por alto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo debería exponer un gateway dos herramientas de backend que se llaman ambas search?",
+      "options": [
+        "Pedir al modelo que infiera el servidor",
+        "Elegir un backend al azar",
+        "Usar nombres calificados estables, como notes.search e issues.search",
+        "Conservar la última herramienta descubierta"
+      ],
+      "correct": 2,
+      "explanation": "Los nombres calificados hacen que el enrutamiento, la aprobación, la auditoría y la validación de encabezados se refieran a una única herramienta estable."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué declaraciones de capacidades del cliente admiten una elicitation de formulario MCP?",
+      "options": [
+        "Con elicitation: {} implícitamente o con elicitation: {form: {}} explícitamente",
+        "Cualquier objeto extensions no vacío",
+        "Solo una sesión de protocolo con form habilitado",
+        "Solo elicitation.url"
+      ],
+      "correct": 0,
+      "explanation": "Un objeto elicitation vacío implica compatibilidad con form, mientras que form: {} lo declara explícitamente. El soporte únicamente de URL es insuficiente para una solicitud de formulario."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué requestState debe estar protegido en su integridad y vinculado a los argumentos exactos?",
+      "options": [
+        "Para seleccionar un ámbito de cache",
+        "Para reemplazar OAuth",
+        "Para evitar que un cliente reutilice o altere la confirmación para otra acción",
+        "Para reducir el tamaño del JSON"
+      ],
+      "correct": 2,
+      "explanation": "requestState hace un viaje de ida y vuelta a través de un par no confiable, por lo que el servidor debe detectar manipulaciones y cambios de contexto. Un claim de nonce atómico compartido evita la reutilización entre instancias del handler."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es el orden correcto para un gateway moderno?",
+      "options": [
+        "Confiar en clientInfo, ejecutar y luego auditar",
+        "Aceptar las capacidades declaradas como permisos",
+        "Autenticar, validar el wire y los encabezados, verificar la compatibilidad de capacidades, autorizar y luego ejecutar",
+        "Crear una sesión, enrutar según el orden de descubrimiento, luego autorizar"
+      ],
+      "correct": 2,
+      "explanation": "La ambigüedad de wire y la identidad deben resolverse antes de la autorización y la ejecución."
+    }
+  ]
+}

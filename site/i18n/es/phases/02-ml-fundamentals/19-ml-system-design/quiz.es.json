@@ -1,0 +1,78 @@
+{
+  "lesson": "19-ml-system-design",
+  "title": "ML System Design — From Problem to Deployed Model",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un equipo reporta un AUC offline de 0.91 para un modelo de churn. ¿Qué falta antes de que alguien pueda considerar útil el modelo?",
+      "options": [
+        "La decisión que usa cada puntuación y una línea base con la que comparar",
+        "Un modelo de gradient boosting más grande, con más árboles y una tasa de aprendizaje ajustada",
+        "Un AUC por encima de 0.95, porque los sistemas en producción rechazan puntuaciones más bajas",
+        "Un servidor con GPU, porque los modelos de churn necesitan aceleradores para atender el tráfico"
+      ],
+      "correct": 0,
+      "explanation": "Una métrica offline por sí sola no dice nada sobre el valor. El diseño necesita la acción que cada puntuación desencadena y la línea base más fuerte que el modelo debe superar."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es una métrica de salvaguarda?",
+      "options": [
+        "Una métrica que solo el equipo de seguridad tiene permitido leer",
+        "La métrica con el valor más alto en el conjunto de validación",
+        "La métrica offline que el trabajo de entrenamiento minimiza en cada lote",
+        "Una métrica que no debe empeorar cuando se lanza el nuevo modelo"
+      ],
+      "correct": 3,
+      "explanation": "Las salvaguardas protegen las partes del sistema que el modelo no intenta mejorar, como el costo, la latencia y la tasa de quejas."
+    },
+    {
+      "stage": "check",
+      "question": "Las puntuaciones deben tener como máximo 30 minutos de antigüedad, y una ejecución completa por lotes tarda una hora. ¿Qué se deduce?",
+      "options": [
+        "La inferencia por lotes sigue funcionando si ejecutas el trabajo el doble de veces cada día",
+        "La inferencia online no puede funcionar, porque es más lenta que una lectura de lookup clave-valor",
+        "La inferencia por lotes funciona si agregas réplicas al almacén clave-valor",
+        "La inferencia por lotes no puede cumplir el límite, así que el diseño necesita puntuación online"
+      ],
+      "correct": 3,
+      "explanation": "Una puntuación por lotes tiene al menos la antigüedad de una ejecución. Cuando el límite de obsolescencia es más corto que la duración del trabajo, ninguna planificación puede cumplirlo."
+    },
+    {
+      "stage": "check",
+      "question": "Un modelo de churn obtiene un F1 de 0.56. La línea base mayoritaria obtiene 0.00, y una regla de una sola característica obtiene 0.46. ¿Cuál es el lift?",
+      "options": [
+        "0.51, la ganancia promedio respecto a las dos líneas base de la comparación",
+        "0.10, medido frente a la regla, que es la línea base más fuerte",
+        "0.56, medido frente a la línea base mayoritaria, que obtiene cero",
+        "0.00, porque el lift solo está definido frente al sistema de producción actual"
+      ],
+      "correct": 1,
+      "explanation": "El lift es la brecha respecto a la línea base más fuerte. Comparar con la línea base más débil hace que cualquier modelo se vea bien."
+    },
+    {
+      "stage": "post",
+      "question": "Un modelo de fraude bloquea pagos riesgosos, y el equipo lo vuelve a entrenar cada mes con pagos etiquetados. ¿Qué problema crea esto?",
+      "options": [
+        "Los pagos bloqueados nunca reciben una etiqueta de fraude, por lo que los datos de entrenamiento pierden ejemplos",
+        "El cronograma mensual de reentrenamiento hace que el modelo se sobreajuste al mes más reciente",
+        "Bloquear pagos eleva la latencia p99 del servicio del modelo por encima de su presupuesto",
+        "Los pagos etiquetados filtran la etiqueta porque esta se almacena en la misma tabla"
+      ],
+      "correct": 0,
+      "explanation": "Esto es un bucle de retroalimentación. Las decisiones del modelo eliminan resultados de los futuros datos de entrenamiento, así que mantén un pequeño holdout aleatorio que el modelo no bloquee."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué etapa de despliegue permite que un modelo nuevo evalúe tráfico en vivo mientras nadie usa su salida?",
+      "options": [
+        "Lanzamiento canario",
+        "Prueba A/B con un holdout",
+        "Despliegue en modo sombra",
+        "Despliegue completo con reversión"
+      ],
+      "correct": 2,
+      "explanation": "En modo sombra, el sistema registra las predicciones del modelo nuevo y las compara con las del modelo actual. Los usuarios solo ven las decisiones del modelo actual."
+    }
+  ]
+}

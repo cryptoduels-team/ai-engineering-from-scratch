@@ -1,39 +1,39 @@
-# Lab notes
+# Notas de laboratorio
 
-> This page records the hardware, the versions, the seeds, the clocks, and the full tables behind each measurement.
+> Esta página registra el hardware, las versiones, las semillas, los clocks, y las tablas completas detrás de cada medición.
 
-Use this page to check a number from another section, or to repeat a run.
+Usa esta página para comprobar un número de otra sección, o para repetir un run.
 
-## Method
+## Método
 
-- **Hardware and versions.** [The version pins page](#s-ref-version-pins) lists them.
-- **Client.** Every run used the SGLang 0.5.22 benchmark client. The vLLM runs used `--backend vllm`, which sends each request to `/v1/completions`. The client sends one warmup request first, and it asks the server to ignore the end-of-sequence token unless you pass `--disable-ignore-eos`. Its random dataset cuts or repeats real chat text to the asked length. [The benchmark page](#s-benchmark-your-server-in-15-minutes) prints the full command.
+- **Hardware y versiones.** [La página de versiones fijadas](#s-ref-version-pins) las lista.
+- **Client.** Cada run usó el benchmark client de SGLang 0.5.22. Los runs de vLLM usaron `--backend vllm`, que envía cada petición a `/v1/completions`. El client envía primero una petición de warmup, y le pide al servidor que ignore el token de fin de secuencia a menos que pases `--disable-ignore-eos`. Su dataset random corta o repite texto real de chat a la longitud pedida. [La página de benchmark](#s-benchmark-your-server-in-15-minutes) imprime el comando completo.
 - **Waves.** The waves workload sends 64 prompts at 16 users. The length ratio sets how far the prompt and output lengths can vary. At 1.0 every request has 512 prompt and 128 output tokens. At 0 each length is drawn at random from 1 token up to that size.
-- **Seeds.** The runs to 2026-10-21 used seeds 1, 2, and 3. Most runs on 2026-10-22 used seeds 1 and 2, and the tables give the count. Tables give the median, and some columns give the lowest and the highest.
-- **Server settings.** The sweep tool starts every vLLM server with `VLLM_USE_FLASHINFER_SAMPLER=0`, because the FlashInfer sampler fails to build on our L4. It also sets `--seed 0`, `--max-model-len`, `--num-gpu-blocks-override`, and `--gpu-memory-utilization`. The L4 used 8,192 tokens, 1,506 blocks, and 0.9. The GB10 used 8,192 tokens, 14,685 blocks, and 0.75. The shared L4 GPU used 2,048 or 2,304 tokens, 183 blocks, and 0.83. The small-pool run used 4,096 tokens and 410 blocks.
-- **Rounding.** The tables and the sections use one rule. They round the decimal value from the summary file, and a half goes up, so 1,012.5 shows as 1,013.
-- **Pools.** On the L4, vLLM ran with `--num-gpu-blocks-override 1506`, a pool of 24,096 tokens, against 24,094 for SGLang. On the GB10, vLLM ran with 14,685 blocks, a pool of 234,960 tokens. The SGLang pools on the GB10 were 233,303 tokens for load, 234,958 for waves, and 251,910 for mixed.
-- **Clocks.** A sampler recorded the SM clock and the temperature every second. The sweep tool can wait for the GPU to cool before a run. It can also repeat a run when the median clock falls below a clock floor, a lowest clock that we set for each sweep. The clock column shows the result for each point. On 2026-10-22, most runs had the SM clock locked at 900 MHz with `nvidia-smi -lgc`. A lock sets the highest clock, but a GPU at a high temperature still slows below it. The sections compare two points only at similar clocks, and they say so where a point ran below the lock or in a throttled session.
-- **Dates.** The L4 load runs of `vllm` and `sglang` were on 2026-10-17, and the `vllm-b`, `vllm-async`, `vllm-eager`, and `vllm-seqs-16` load runs on 2026-10-21. The L4 rate and waves runs were on 2026-10-18. The L4 prefix runs with the cache on ran from 2026-10-17 into 2026-10-18, and the run without the prefix cache was on 2026-10-21. Every GB10 run in these tables was on 2026-10-21. Every run in the three L4 tables for 2026-10-22 was on that day. The runs on the shared GPU of the L4 node had a pool of 2,928 tokens, so they tested 1 and 4 users only.
+- **Semillas.** Los runs hasta 2026-10-21 usaron las semillas 1, 2, y 3. La mayoría de los runs del 2026-10-22 usaron las semillas 1 y 2, y las tablas dan el conteo. Las tablas dan la mediana, y algunas columnas dan el más bajo y el más alto.
+- **Opciones del servidor.** La herramienta de sweeps arranca cada servidor vLLM con `VLLM_USE_FLASHINFER_SAMPLER=0`, porque el sampler de FlashInfer falla al construirse en nuestra L4. También fija `--seed 0`, `--max-model-len`, `--num-gpu-blocks-override`, y `--gpu-memory-utilization`. La L4 usó 8,192 tokens, 1,506 bloques, y 0.9. El GB10 usó 8,192 tokens, 14,685 bloques, y 0.75. La GPU L4 compartida usó 2,048 o 2,304 tokens, 183 bloques, y 0.83. El run con el pool pequeño usó 4,096 tokens y 410 bloques.
+- **Redondeo.** Las tablas y las secciones usan una regla. Redondean el valor decimal del archivo de resumen, y la mitad se redondea hacia arriba, así que 1,012.5 se muestra como 1,013.
+- **Pools.** En la L4, vLLM corrió con `--num-gpu-blocks-override 1506`, un pool de 24,096 tokens, contra 24,094 para SGLang. En el GB10, vLLM corrió con 14,685 bloques, un pool de 234,960 tokens. Los pools de SGLang en el GB10 fueron 233,303 tokens para load, 234,958 para waves, y 251,910 para mixed.
+- **Clocks.** Un muestreador registró el clock SM y la temperatura cada segundo. La herramienta de sweeps puede esperar a que la GPU se enfríe antes de un run. También puede repetir un run cuando el clock mediano cae por debajo de un piso de clock, el clock más bajo que fijamos para cada sweep. La columna de clock muestra el resultado de cada punto. El 2026-10-22, la mayoría de los runs tuvieron el clock SM fijado en 900 MHz con `nvidia-smi -lgc`. Un lock fija el clock más alto, pero una GPU a alta temperatura aún se ralentiza por debajo. Las secciones comparan dos puntos solo con clocks similares, y lo dicen donde un punto corrió por debajo del lock o en una sesión con throttle.
+- **Fechas.** Los runs de load de L4 de `vllm` y `sglang` fueron el 2026-10-17, y los runs de load `vllm-b`, `vllm-async`, `vllm-eager`, y `vllm-seqs-16` el 2026-10-21. Los runs de rate y waves de L4 fueron el 2026-10-18. Los runs de prefix de L4 con la caché encendida corrieron del 2026-10-17 al 2026-10-18, y el run sin la caché de prefijos fue el 2026-10-21. Cada run de GB10 en estas tablas fue el 2026-10-21. Cada run en las tres tablas de L4 del 2026-10-22 fue ese día. Los runs en la GPU compartida del nodo L4 tenían un pool de 2,928 tokens, así que probaron solo 1 y 4 usuarios.
 
-- **The cache between user counts.** The load tables before 2026-10-23 kept one server for each config and did not reset the prefix cache between user counts. Each seed sent the same first prompts at every count. Below 32 users these tables read the first token too fast, by 3.6 to 5.3 times for vLLM on our L4. The rerun of 2026-10-23 resets the cache before every run, and [the benchmark page](#s-benchmark-your-server-in-15-minutes) compares the two.
-- **Runs of 2026-10-23.** The L4 runs of that day used the first GPU with the clock locked at 900 MHz. Each run had two seeds and a cache reset first. The card ran hot, so many runs fell below the lock. Each evidence file gives the median clock of its rows, and the sections compare only rows at 900 MHz.
+- **La caché entre conteos de usuarios.** Las tablas de load anteriores al 2026-10-23 mantuvieron un servidor para cada config y no reiniciaron la caché de prefijos entre conteos de usuarios. Cada semilla enviaba los mismos prompts primeras en cada conteo. Por debajo de 32 usuarios estas tablas leían el primer token demasiado rápido, de 3.6 a 5.3 veces para vLLM en nuestra L4. La repetición del 2026-10-23 reinicia la caché antes de cada run, y [la página de benchmark](#s-benchmark-your-server-in-15-minutes) compara las dos.
+- **Runs del 2026-10-23.** Los runs de L4 de ese día usaron la primera GPU con el clock fijado en 900 MHz. Cada run tenía dos semillas y un reinicio de caché primero. La tarjeta corrió caliente, así que muchos runs quedaron por debajo del lock. Cada archivo de evidencia da el clock mediano de sus filas, y las secciones comparan solo filas a 900 MHz.
 
-## Not run yet
+## Aún no corridos
 
-These runs are planned and are not in these tables:
+Estos runs están planeados y no están en estas tablas:
 
-- `--max-num-batched-tokens` at 512, 2048, and 16384 on mixed prompts on the L4. The GB10 has 2048 and 16384.
-- `-O1` on the L4.
-- a backend comparison with one KV data type.
+- `--max-num-batched-tokens` en 512, 2048, y 16384 con prompts mixed en la L4. El GB10 tiene 2048 y 16384.
+- `-O1` en la L4.
+- una comparación de backends con un solo tipo de dato KV.
 
-## Tables
+## Tablas
 
-The config `vllm-async` passes `--async-scheduling`. For these models with no speculation, that is the default, so `vllm-async` is a second run of the baseline setting on both machines.
+La config `vllm-async` pasa `--async-scheduling`. Para estos modelos sin especulación, ese es el valor por defecto, así que `vllm-async` es un segundo run de la opción baseline en ambas máquinas.
 
-### L4, load: users at once, 512 prompt and 128 output tokens
+### L4, load: usuarios a la vez, 512 prompt y 128 output tokens
 
-| Users | Config | Output tok/s (min to max) | Median TTFT | Median TPOT | P99 ITL (min to max) | Median SM clock |
+| Usuarios | Config | Salida tok/s (mín a máx) | TTFT mediano | TPOT mediano | P99 ITL (mín a máx) | Clock SM mediano |
 |---|---|---|---|---|---|---|
 | 1 | `vllm` | 13.5 (13.5 to 13.5) | 192 ms | 60.4 ms | 105 (104 to 105) ms | 1,290 MHz |
 | 1 | `sglang` | 13.8 (13.7 to 14.1) | 185 ms | 60.2 ms | 104 (104 to 104) ms | 1,290 MHz |
@@ -106,9 +106,9 @@ The config `vllm-async` passes `--async-scheduling`. For these models with no sp
 | 1 | `vllm` | 181.7 (181.7 to 182.8) | 1,499 ms | 76.8 ms | 502 (500 to 503) ms | 1,410 MHz |
 | 1 | `sglang` | 182.3 (181.5 to 182.7) | 1,775 ms | 74.7 ms | 81 (79 to 81) ms | 1,440 MHz |
 
-### L4, prefix: shared prefix tokens, 4 groups of 16 prompts, 8 users
+### L4, prefix: tokens de prefijo compartido, 4 grupos de 16 prompts, 8 usuarios
 
-| Prefix | Config | Output tok/s (min to max) | Median TTFT | Median TPOT | P99 ITL (min to max) | Median SM clock |
+| Prefijo | Config | Salida tok/s (mín a máx) | TTFT mediano | TPOT mediano | P99 ITL (mín a máx) | Clock SM mediano |
 |---|---|---|---|---|---|---|
 | 0 | `vllm` | 113.8 (113.7 to 114.3) | 408 ms | 65.2 ms | 134 (69 to 167) ms | 1,485 MHz |
 | 0 | `vllm-no-prefix-cache` | 113.6 (113.5 to 114.3) | 392 ms | 65.3 ms | 135 (129 to 173) ms | 1,485 MHz |
@@ -126,11 +126,11 @@ The config `vllm-async` passes `--async-scheduling`. For these models with no sp
 | 4,096 | `vllm-no-prefix-cache` | 19.6 (19.5 to 19.7) | 13,353 ms | 192.9 ms | 1,579 (1,531 to 1,589) ms | 675 MHz |
 | 4,096 | `sglang` | 88.4 (88.3 to 88.9) | 474 ms | 75.6 ms | 162 (82 to 214) ms | 1,440 MHz |
 
-### L4, throttled session: 512 prompt and 128 output tokens, 2026-10-22
+### L4, sesión con throttle: 512 prompt y 128 output tokens, 2026-10-22
 
-The GPU ran far below its full clock in this session. Compare these rows only with each other, at matching clocks.
+La GPU corrió muy lejos de su clock completo en esta sesión. Compara estas filas solo entre ellas, con clocks iguales.
 
-| Users | Config | Output tok/s (min to max) | Median TTFT | Median TPOT | P99 ITL (min to max) | Median SM clock | Seeds |
+| Usuarios | Config | Salida tok/s (mín a máx) | TTFT mediano | TPOT mediano | P99 ITL (mín a máx) | Clock SM mediano | Semillas |
 |---|---|---|---|---|---|---|---|
 | 1 | `vllm-fast-b` | 10.6 (10.4 to 10.7) | 705 ms | 104.1 ms | 105 (105 to 105) ms | 210 MHz | 3 |
 | 1 | `vllm-O0` | 10.5 (10.4 to 10.6) | 707 ms | 106.5 ms | 107 (107 to 107) ms | 210 MHz | 2 |
@@ -141,11 +141,11 @@ The GPU ran far below its full clock in this session. Compare these rows only wi
 | 32 | `vllm-O3` | 189.9 (188.5 to 191.2) | 4,086 ms | 143.9 ms | 1,602 (1,417 to 1,787) ms | 536 MHz | 2 |
 | 32 | `vllm-kv-fp8-triton` | 192.0 (183.3 to 200.7) | 4,267 ms | 138.0 ms | 1,672 (1,603 to 1,741) ms | 480 MHz | 2 |
 
-### L4, clock locked at 900 MHz: 512 prompt and 128 output tokens, 2026-10-22
+### L4, clock fijado en 900 MHz: 512 prompt y 128 output tokens, 2026-10-22
 
-The lock sets the highest clock. A GPU at a high temperature still slows below it, as the 1-user runs of `vllm-lock-b` and `vllm-lock-small-pool` show.
+El lock fija el clock más alto. Una GPU a alta temperatura aún se ralentiza por debajo, como muestran los runs de 1 usuario de `vllm-lock-b` y `vllm-lock-small-pool`.
 
-| Users | Config | Output tok/s (min to max) | Median TTFT | Median TPOT | P99 ITL (min to max) | Median SM clock | Seeds |
+| Usuarios | Config | Salida tok/s (mín a máx) | TTFT mediano | TPOT mediano | P99 ITL (mín a máx) | Clock SM mediano | Semillas |
 |---|---|---|---|---|---|---|---|
 | 1 | `vllm-lock-b` | 11.2 (10.9 to 11.5) | 554 ms | 99.0 ms | 105 (105 to 105) ms | 210 MHz | 2 |
 | 1 | `vllm-lock-fp8` | 25.4 (24.5 to 26.3) | 239 ms | 35.3 ms | 48 (45 to 52) ms | 900 MHz | 2 |
@@ -160,9 +160,9 @@ The lock sets the highest clock. A GPU at a high temperature still slows below i
 | 32 | `vllm-lock-eagle3-k5` | 289.5 (280.4 to 298.5) | 1,071 ms | 83.7 ms | 915 (836 to 995) ms | 885 MHz | 2 |
 | 32 | `vllm-lock-small-pool` | 80.4 (79.8 to 81.1) | 31,568 ms | 120.6 ms | 768 (765 to 771) ms | 248 MHz | 2 |
 
-### L4, shared GPU with a pool of 2,928 tokens: 512 prompt and 128 output tokens, 2026-10-22
+### L4, GPU compartida con un pool de 2,928 tokens: 512 prompt y 128 output tokens, 2026-10-22
 
-| Users | Config | Output tok/s (min to max) | Median TTFT | Median TPOT | P99 ITL (min to max) | Median SM clock | Seeds |
+| Usuarios | Config | Salida tok/s (mín a máx) | TTFT mediano | TPOT mediano | P99 ITL (mín a máx) | Clock SM mediano | Semillas |
 |---|---|---|---|---|---|---|---|
 | 1 | `vllm-fast-b` | 4.0 (3.9 to 4.0) | 1,437 ms | 241.7 ms | 274 (255 to 293) ms | 375 MHz | 2 |
 | 1 | `vllm-ngram` | 7.4 (7.3 to 7.5) | 1,428 ms | 76.6 ms | 284 (277 to 291) ms | 413 MHz | 2 |
@@ -173,7 +173,7 @@ The lock sets the highest clock. A GPU at a high temperature still slows below i
 
 ### GB10, load
 
-| Users | Config | Output tok/s (min to max) | Median TTFT | Median TPOT | P99 ITL (min to max) | Median SM clock |
+| Usuarios | Config | Salida tok/s (mín a máx) | TTFT mediano | TPOT mediano | P99 ITL (mín a máx) | Clock SM mediano |
 |---|---|---|---|---|---|---|
 | 1 | `vllm` | 29.5 (29.3 to 29.5) | 257 ms | 32.3 ms | 35 (34 to 42) ms | 2,411 MHz |
 | 1 | `vllm-eager` | 28.0 (28.0 to 28.2) | 249 ms | 33.9 ms | 37 (36 to 43) ms | 2,411 MHz |
@@ -204,9 +204,9 @@ The lock sets the highest clock. A GPU at a high temperature still slows below i
 | 64 | `vllm-async` | 235.9 (233.2 to 240.2) | 961 ms | 249.1 ms | 527 (524 to 529) ms | 2,398 MHz |
 | 64 | `sglang` | 245.1 (239.4 to 247.7) | 573 ms | 246.0 ms | 271 (268 to 273) ms | 2,411 MHz |
 
-### GB10, mixed: prompts of 1,024 to 4,096 tokens, 64 to 256 output tokens, by rate
+### GB10, mixed: prompts de 1,024 a 4,096 tokens, 64 a 256 output tokens, por rate
 
-| Rate | Config | Output tok/s (min to max) | Median TTFT | Median TPOT | P99 ITL (min to max) | Median SM clock |
+| Rate | Config | Salida tok/s (mín a máx) | TTFT mediano | TPOT mediano | P99 ITL (mín a máx) | Clock SM mediano |
 |---|---|---|---|---|---|---|
 | 0.5 | `vllm` | 72.3 (59.0 to 72.7) | 1,135 ms | 148.5 ms | 571 (486 to 588) ms | 2,398 MHz |
 | 0.5 | `vllm-mnbt-2048` | 72.0 (58.8 to 72.6) | 1,145 ms | 149.3 ms | 574 (483 to 594) ms | 2,398 MHz |
@@ -223,7 +223,7 @@ The lock sets the highest clock. A GPU at a high temperature still slows below i
 
 ### GB10, waves
 
-| Ratio | Config | Output tok/s (min to max) | Median TTFT | Median TPOT | P99 ITL (min to max) | Median SM clock |
+| Ratio | Config | Salida tok/s (mín a máx) | TTFT mediano | TPOT mediano | P99 ITL (mín a máx) | Clock SM mediano |
 |---|---|---|---|---|---|---|
 | 0 | `vllm` | 97.0 (93.3 to 97.8) | 476 ms | 154.6 ms | 183 (181 to 184) ms | 2,411 MHz |
 | 0 | `vllm-async` | 96.7 (92.9 to 97.5) | 472 ms | 155.5 ms | 191 (182 to 195) ms | 2,411 MHz |

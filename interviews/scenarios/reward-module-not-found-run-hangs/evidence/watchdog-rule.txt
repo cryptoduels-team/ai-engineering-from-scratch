@@ -1,8 +1,8 @@
-title: the counting rule of the watchdog
+title: la regla de conteo del watchdog
 source: manuals/miles-101/capture/gpu/watchdog.sh
 lines: 21-27
 lang: bash
-note: The script counts the 503 lines of the last 60 s and adds a strike when the count is above the limit, which defaults to 100.
+note: El script cuenta las líneas 503 de los últimos 60 s y suma un strike cuando el conteo supera el límite, que es 100 por defecto.
 ---
   if logs=$(docker logs --since 60s "$name" 2>&1); then
     errors=$(printf '%s\n' "$logs" | grep -c "503 Service Unavailable")

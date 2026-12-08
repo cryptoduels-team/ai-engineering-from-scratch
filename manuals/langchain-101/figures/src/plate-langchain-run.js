@@ -83,8 +83,8 @@ const DOWN = 410;
 
 module.exports = figure('plate-langchain-run', {
   height: 700,
-  title: 'One invoke, two model calls, one tool call',
-  desc: `An isometric drawing of one create_agent run in one Python process. Above, on a LangChain layer, sit your code as a violet terminal, the chat model as a plum tower, and the tool ${toolCall.name} as a green unit. Below, the ${graphType} from create_agent is an indigo shell with the LangGraph mark. It holds the model and tools nodes and the messages channel, drawn as four sheets. Your code calls invoke with ${human.content} Model call 1 returns an AIMessage with the tool call ${callText}. The tools node runs ${toolCall.name} and returns a ToolMessage of ${tool.content}. Model call 2 returns ${answer.content} The graph puts ${history.length} checkpoints in InMemorySaver, steps ${steps[0]} to ${steps[steps.length - 1]}, and the last has no next node. Off to the right, LangSmith is a dashed tower that gets ${posts} runs only when tracing is on. On the Mac, ${machine}, with Qwen3 4B, create_agent spent ${ms(agent)} per run outside the model against ${ms(plain)} for a plain openai loop.`,
+  title: 'Un invoke, dos llamadas al modelo, una tool call',
+  desc: `Un dibujo isométrico de una ejecución de create_agent en un proceso Python. Arriba, sobre una capa de LangChain, están tu código como un terminal violeta, el modelo de chat como una torre plum, y la herramienta ${toolCall.name} como una unidad verde. Abajo, el ${graphType} de create_agent es una cáscara índigo con la marca de LangGraph. Contiene los nodos model y tools y el canal messages, dibujado como cuatro hojas. Tu código llama invoke con ${human.content}. Model call 1 devuelve un AIMessage con la tool call ${callText}. El nodo tools ejecuta ${toolCall.name} y devuelve un ToolMessage de ${tool.content}. Model call 2 devuelve ${answer.content} El grafo guarda ${history.length} checkpoints en InMemorySaver, steps ${steps[0]} a ${steps[steps.length - 1]}, y el último no tiene nodo next. A la derecha, LangSmith es una torre punteada que recibe ${posts} runs solo cuando el tracing está activo. En el Mac, ${machine}, con Qwen3 4B, create_agent gastó ${ms(agent)} por ejecución fuera del modelo frente a ${ms(plain)} de un loop plain de openai.`,
 }, f => {
   const U = forms.isoView(f, { ox: OX, oy: UP, angle: 'true' });
   const D = forms.isoView(f, { ox: OX, oy: DOWN, angle: 'true' });
@@ -94,7 +94,7 @@ module.exports = figure('plate-langchain-run', {
   };
   const line = (a, b, style) => f.path(`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`, { style });
 
-  f.kicker(20, 18, `one agent run · langchain ${pin('langchain')} · langgraph ${pin('langgraph')} · python ${python}`);
+  f.kicker(20, 18, `una ejecución de agent · langchain ${pin('langchain')} · langgraph ${pin('langgraph')} · python ${python}`);
 
   forms.slab(f, U, [-40, -40, 0], 'blue', { w: 230, d: 80, thick: 6, mark: { id: 'langchain', size: 30, at: [104, 20] } });
   const term = forms.terminal(f, U, [-130, -8, 0], 'violet');
@@ -107,18 +107,18 @@ module.exports = figure('plate-langchain-run', {
   forms.edge(f, U, [[GX + 36, GY + 36, 40], [GX + 36, GY + 36, 0]], 'olive', 1, 'dashed');
   for (const k of [14, 27]) forms.edge(f, U, [[GX, GY + 36, k], [GX + 36, GY + 36, k], [GX + 36, GY, k]], 'olive', 0.8, 'dashed');
 
-  tag(20, 112, 'your code', 'agent.invoke', 'violet');
+  tag(20, 112, 'tu código', 'agent.invoke', 'violet');
   f.text(20, 144, human.content, { size: 11, hue: 'violet' });
   f.text(20, 160, answer.content, { size: 11, hue: 'plum' });
-  tag(300, 40, 'chat model', null, 'plum');
+  tag(300, 40, 'modelo de chat', null, 'plum');
   f.text(300, 58, `call 1: tool_call ${callText}`, { size: 11, hue: 'plum' });
   f.text(300, 74, `call 2: ${answer.content}`, { size: 11, hue: 'plum' });
   f.leader([296, 64], model.P(30, 0, 46), { hue: 'plum' });
-  tag(620, 146, 'LangSmith', 'outside the process', 'olive', 'end');
+  tag(620, 146, 'LangSmith', 'fuera del proceso', 'olive', 'end');
   f.text(620, 177, `POST ${posts}, PATCH ${patches}`, { size: 11, hue: 'olive', anchor: 'end' });
-  tag(620, 212, `tool ${toolCall.name}`, '@tool, bound to the model', 'green', 'end');
+  tag(620, 212, `herramienta ${toolCall.name}`, '@tool, ligada al modelo', 'green', 'end');
   f.leader([464, 223], add.near, { hue: 'green' });
-  tag(620, 262, 'LangChain', 'model and tool objects', 'blue', 'end');
+  tag(620, 262, 'LangChain', 'objetos de modelo y herramienta', 'blue', 'end');
   f.leader([484, 258], U.P(190, 0, -3), { hue: 'blue' });
 
   forms.slab(f, D, [-110, -70, 0], 'grey', { w: 370, d: 170, mark: { id: 'python', size: 40, at: [40, 84] } });
@@ -137,8 +137,8 @@ module.exports = figure('plate-langchain-run', {
   forms.cylinder(f, D, [232, -30, 0], 'teal', { r: 22, h: 50 });
   const records = forms.sheets(f, D, [224, -38, 52], 'teal', { count: history.length, gap: 5, size: 16 });
 
-  tag(20, 258, graphType, 'the Pregel loop', 'indigo');
-  f.text(20, 288, 'from create_agent', { size: 11, serif: true, hue: 'ink-soft' });
+  tag(20, 258, graphType, 'el bucle de Pregel', 'indigo');
+  f.text(20, 288, 'de create_agent', { size: 11, serif: true, hue: 'ink-soft' });
   f.leader([130, 284], shell.P(0, 34, 50), { hue: 'indigo' });
   tag(232, 430, 'model', null, 'indigo', 'end');
   tag(360, 442, 'tools', null, 'indigo', 'end');
@@ -164,13 +164,13 @@ module.exports = figure('plate-langchain-run', {
     f.text(620, y, `step ${String(h.step).padStart(2)}  next ${nextOf(h)}`, { size: 11, anchor: 'end', hue: last ? 'amber' : 'teal', weight: last ? 700 : undefined });
   });
   f.leader([536, 446], records.P(16, 0, 20), { hue: 'teal' });
-  f.text(620, 572, 'one Python process', { size: 11, serif: true, hue: 'ink-mute', anchor: 'end' });
+  f.text(620, 572, 'un proceso Python', { size: 11, serif: true, hue: 'ink-mute', anchor: 'end' });
   f.leader([506, 568], D.P(236, 76, 0), { hue: 'ink-mute' });
 
-  f.kicker(20, 612, `measured on the Mac · ${machine}`);
-  f.text(20, 634, `outside the model: create_agent ${ms(agent)} per run, plain openai loop ${ms(plain)}`, { size: 12, weight: 700, hue: 'blue' });
-  f.text(20, 654, `+${ms(added)} in the same round; with InMemorySaver ${ms(saver)}`, { size: 12, weight: 700, hue: 'teal' });
-  f.text(20, 674, `medians of ${real.c_create_agent.n} runs each, Qwen3 4B, a two-tool task with three model calls per run`, { size: 11, serif: true, hue: 'ink-mute' });
+  f.kicker(20, 612, `medido en el Mac · ${machine}`);
+  f.text(20, 634, `fuera del modelo: create_agent ${ms(agent)} por run, loop plain de openai ${ms(plain)}`, { size: 12, weight: 700, hue: 'blue' });
+  f.text(20, 654, `+${ms(added)} en la misma ronda; con InMemorySaver ${ms(saver)}`, { size: 12, weight: 700, hue: 'teal' });
+  f.text(20, 674, `medianas de ${real.c_create_agent.n} runs c/u, Qwen3 4B, una task de dos herramientas con tres llamadas al modelo por run`, { size: 11, serif: true, hue: 'ink-mute' });
 
   const top = D.P(SX + SIDE / 2, SY + SIDE / 2, 3 + 3 * 12);
   const foot = term.foot;
@@ -209,11 +209,11 @@ module.exports = figure('plate-langchain-run', {
   f.beat(6);
   line([top[0] + 7, top[1] - 4], [top[0] + 7, foot[1] + 6], 'reply');
   f.step(top[0] + 24, 180, 6);
-  f.text(top[0] + 38, 184, 'returns', { size: 11.5, knock: true });
+  f.text(top[0] + 38, 184, 'devuelve', { size: 11.5, knock: true });
 
   f.beat(7);
   f.isoFlow(U, [[150, -40, 6], [140, -200, 6]], { style: 'effect' });
   const seven = U.P(145, -120, 0);
   f.step(seven[0] - 24, seven[1] - 12, 7, { hue: 'olive' });
-  f.text(seven[0] - 38, seven[1] - 8, `${posts} runs, tracing on`, { size: 11, hue: 'olive', anchor: 'end', knock: true });
+  f.text(seven[0] - 38, seven[1] - 8, `${posts} runs, tracing activo`, { size: 11, hue: 'olive', anchor: 'end', knock: true });
 });

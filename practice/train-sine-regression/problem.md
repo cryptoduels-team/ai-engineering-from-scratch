@@ -1,38 +1,38 @@
-A network with one hidden layer of tanh units can bend a straight line into a smooth curve. In this task you train a 1-16-1 tanh network to fit $\sin(x)$ from noisy samples. The checks then compare the trained network with the true curve at new points that your code never sees.
+Una red con una capa oculta de unidades tanh puede doblar una línea recta en una curva suave. En esta tarea entrenas una red tanh 1-16-1 para ajustar $\sin(x)$ a partir de muestras ruidosas. Las comprobaciones luego comparan la red entrenada con la curva verdadera en puntos nuevos que tu código nunca ve.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `train(x, y, rng)` trains a network and returns the trained model.
-2. `predict(model, x)` returns the network output for each value in `x`.
+1. `train(x, y, rng)` entrena una red y devuelve el modelo entrenado.
+2. `predict(model, x)` devuelve la salida de la red para cada valor de `x`.
 
-The data comes from `make_sine(n, rng)` in `support.py`. Each $x$ is uniform from $-\pi$ to $\pi$, and $y = \sin(x) + \varepsilon$ with Gaussian noise of standard deviation 0.1.
+Los datos vienen de `make_sine(n, rng)` de `support.py`. Cada $x$ es uniforme de $-\pi$ a $\pi$, y $y = \sin(x) + \varepsilon$ con ruido gaussiano de desviación estándar 0.1.
 
-Use 1 input, 16 tanh hidden units and 1 linear output: $\hat y = \tanh(x W_1 + b_1) W_2 + b_2$. Train it on the mean squared error $\frac{1}{N} \sum_i (\hat y_i - y_i)^2$ with full-batch gradient descent. Adam reaches the target with the least tuning.
+Usa 1 entrada, 16 unidades ocultas tanh y 1 salida lineal: $\hat y = \tanh(x W_1 + b_1) W_2 + b_2$. Entrénala con el error cuadrático medio $\frac{1}{N} \sum_i (\hat y_i - y_i)^2$ y descenso de gradiente por lote completo. Adam llega al objetivo con el menor ajuste.
 
-During training, call `report(step, loss)` from `practice_check` once for each update step. The first step is 0. The page draws these values as a live loss curve, and the checks count them.
+Durante el entrenamiento, llama `report(step, loss)` de `practice_check` una vez por cada paso de actualización. El primer paso es 0. La página dibuja estos valores como una curva de pérdida en vivo, y las comprobaciones los cuentan.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `x` | float array | `(N,)` | the training inputs, from $-\pi$ to $\pi$ |
-| `y` | float array | `(N,)` | the noisy targets |
-| `rng` | `np.random.Generator` | | the only source of random numbers |
-| `model` | any | | the value that `train` returns |
+| `x` | array float | `(N,)` | las entradas de entrenamiento, de $-\pi$ a $\pi$ |
+| `y` | array float | `(N,)` | los objetivos ruidosos |
+| `rng` | `np.random.Generator` | | la única fuente de números aleatorios |
+| `model` | cualquiera | | el valor que devuelve `train` |
 
-- `train` returns the model. The model can be any Python value, for example a list of weight arrays.
-- `predict` returns a float array of shape `(M,)` for an input of shape `(M,)`.
+- `train` devuelve el modelo. El modelo puede ser cualquier valor de Python, por ejemplo una lista de arrays de pesos.
+- `predict` devuelve un array float de forma `(M,)` para una entrada de forma `(M,)`.
 
-## Constraints
+## Restricciones
 
-- Budget: at most 1500 update steps, so at most 1500 calls to `report`.
-- Target: a mean squared error of at most 0.01 against the true curve $\sin(x)$, at 2000 new values of $x$ from $-\pi$ to $\pi$. This page does not give their seed.
-- Take every random number from `rng`. The same seed must give the same model.
-- Do not change `x` or `y`, and do not change their shape.
-- `predict` must work for one value, shape `(1,)`.
-- Use numpy only. One full submit has a limit of 20 seconds.
+- Presupuesto: como mucho 1500 pasos de actualización, o sea como mucho 1500 llamadas a `report`.
+- Objetivo: un error cuadrático medio de como mucho 0.01 contra la curva verdadera $\sin(x)$, en 2000 valores nuevos de $x$ de $-\pi$ a $\pi$. Esta página no da su semilla.
+- Toma cada número aleatorio de `rng`. La misma semilla debe dar el mismo modelo.
+- No cambies `x` ni `y`, y no cambies su forma.
+- `predict` debe funcionar para un valor, forma `(1,)`.
+- Usa solo numpy. Un Envío completo tiene un límite de 20 segundos.
 
 ## Examples
 
@@ -46,4 +46,4 @@ predict(model, np.array([0.0, np.pi / 2, -np.pi / 2]))
 [-0.0165  1.0418 -1.0157]
 ```
 
-The output is rounded to 4 decimals. The true values are 0, 1 and minus 1. The reference uses Adam with the learning rate 0.01. Its first reported loss is 4.2061 and its last is 0.0101, after 1500 steps. The noise alone gives a mean squared error of 0.0106 on these 200 points, so a training loss far below 0.01 means that the network fits the noise.
+La salida está redondeada a 4 decimales. Los valores verdaderos son 0, 1 y menos 1. La referencia usa Adam con la tasa de aprendizaje 0.01. Su primera pérdida informada es 4.2061 y su última es 0.0101, tras 1500 pasos. Solo el ruido da un error cuadrático medio de 0.0106 sobre estos 200 puntos, así que una pérdida de entrenamiento muy por debajo de 0.01 significa que la red está ajustando el ruido.

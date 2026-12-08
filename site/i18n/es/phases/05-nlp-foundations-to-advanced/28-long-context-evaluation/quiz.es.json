@@ -1,0 +1,102 @@
+{
+  "lesson": "28-long-context-evaluation",
+  "title": "Long-Context Evaluation — NIAH, RULER, LongBench, MRCR",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué mide el benchmark original de NIAH?",
+      "options": [
+        "Si el modelo puede recuperar un dato insertado a profundidades controladas a lo largo de un contexto extenso",
+        "Fertilidad del tokenizer",
+        "Deriva del coseno de los embeddings",
+        "Solo razonamiento multi-hop"
+      ],
+      "correct": 0,
+      "explanation": "NIAH = aguja en un pajar: inserta un dato, pídele al modelo que lo recupere y varía la profundidad y la longitud."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué la ventana de contexto anunciada suele ser muy distinta del contexto realmente utilizable?",
+      "options": [
+        "Los embeddings se desbordan",
+        "Los tokenizers truncan",
+        "La atención se degrada con la longitud y la tarea; los máximos de la ficha técnica rara vez se sostienen bajo cargas multi-hop o de razonamiento",
+        "Beam search se vuelve más lento"
+      ],
+      "correct": 2,
+      "explanation": "El contexto efectivo para razonar suele ser entre el 25 y el 50% del máximo anunciado."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué aporta RULER frente a NIAH?",
+      "options": [
+        "Logprobs por token",
+        "Tareas de traducción",
+        "Inferencia más rápida",
+        "Trece tipos de tareas que abarcan recuperación, trazado multi-hop, agregación y preguntas y respuestas en varias longitudes de contexto"
+      ],
+      "correct": 3,
+      "explanation": "RULER amplía NIAH en un benchmark multi-tarea de contexto extenso que detecta modelos que saturan NIAH pero fallan en otras áreas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es el efecto 'lost in the middle'?",
+      "options": [
+        "Los modelos prestan menos atención al contenido colocado en el medio de entradas largas; depth=0.5 suele rendir peor que depth=0 o 1",
+        "Los modelos pierden la puntuación",
+        "Los modelos olvidan el primer token",
+        "Los modelos reordenan los tokens"
+      ],
+      "correct": 0,
+      "explanation": "El contenido del medio del contexto recibe la menor atención; recorrer la profundidad deja al descubierto la curva de precisión en forma de U."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la evaluación basada solo en NIAH debe complementarse con pruebas multi-hop?",
+      "options": [
+        "NIAH carece de ground truth",
+        "Los modelos de frontera pueden dominar la recuperación de una sola aguja, pero aún fallan en tareas multi-hop de rastreo de variables o agregación",
+        "El multi-hop es más rápido",
+        "NIAH no puede ejecutarse en contextos largos"
+      ],
+      "correct": 1,
+      "explanation": "Aprobar la recuperación no implica aprobar el razonamiento; los benchmarks multi-hop revelan el verdadero techo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué pone a prueba NoLiMa?",
+      "options": [
+        "Tokenización",
+        "Agujas que no comparten ningún token literal con la consulta, por lo que la recuperación requiere un paso de razonamiento semántico",
+        "Latencia",
+        "Salida en streaming"
+      ],
+      "correct": 1,
+      "explanation": "NoLiMa elimina la superposición léxica, así el modelo debe razonar en lugar de hacer coincidir palabras clave."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué dos números debería reportar una ficha técnica de contexto largo?",
+      "options": [
+        "Solo memoria de GPU y latencia",
+        "Solo tokens por segundo",
+        "Solo el máximo anunciado",
+        "Longitud efectiva de recuperación (por ejemplo, 90% de aprobación en NIAH) y longitud efectiva de razonamiento (por ejemplo, 70% de aprobación en multi-hop)"
+      ],
+      "correct": 3,
+      "explanation": "Distinguir entre la longitud efectiva de recuperación y la de razonamiento es esencial para poder hacer afirmaciones realistas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué medir el tiempo hasta el primer token en contextos largos?",
+      "options": [
+        "Lo requiere RAG",
+        "El beam search depende de ello",
+        "Los prefills de 1M de tokens pueden tomar decenas de segundos; la exactitud por sí sola oculta una latencia que afecta el producto",
+        "La tokenización es lenta"
+      ],
+      "correct": 2,
+      "explanation": "Los prompts largos tienen costos de prefill enormes; la latencia debe medirse junto con la exactitud."
+    }
+  ]
+}

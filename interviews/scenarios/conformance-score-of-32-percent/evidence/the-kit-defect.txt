@@ -1,8 +1,8 @@
-title: the one defect the run found in the server, and its fix
+title: el único defecto que la run encontró en el servidor y su fix
 source: manuals/a2a-101/research/tck-run.md
 lines: 183-187
 lang: text
-note: Read which binding lacked which routes, which rule of the specification that breaks, and how the repeat run verified the fix.
+note: Lee qué binding carecía de qué rutas, qué regla de la especificación se rompe y cómo la run repetida verificó el fix.
 ---
 None remaining at MUST level.
 

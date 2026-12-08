@@ -1,0 +1,78 @@
+{
+  "lesson": "34-lifting-to-pseudocode",
+  "title": "Lifting to Pseudocode: IR, SSA, and Structuring From Scratch",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Ghidra descompiló percent_change de un archivo objeto correcto como una función que devuelve 16 bytes y recibe tres parámetros. El código fuente tiene dos parámetros int y devuelve int. ¿Qué muestra esto?",
+      "options": [
+        "El pseudocódigo es una afirmación derivada: sus conjeturas sobre el tipo y la convención de llamadas pueden estar equivocadas mientras que cada instrucción es correcta",
+        "Ghidra no puede leer objetos reubicables ELF",
+        "El archivo objeto está dañado",
+        "clang compiló mal la función"
+      ],
+      "correct": 0,
+      "explanation": "Las instrucciones son correctas y el descompilador las leyó correctamente. Sus conjeturas sobre el valor de retorno y el tercer parámetro provienen de que idiv escribe tanto rax como rdx sin que haya un llamador que indique lo contrario."
+    },
+    {
+      "stage": "check",
+      "question": "En la convención de llamadas System V AMD64, ¿qué registro transporta el segundo argumento entero de una función?",
+      "options": [
+        "%rcx",
+        "%rdx",
+        "%rsi",
+        "%rax"
+      ],
+      "correct": 2,
+      "explanation": "La secuencia es %rdi, %rsi, %rdx, %rcx, %r8, %r9 (sección 3.2.3 del psABI). El resultado se devuelve en %rax."
+    },
+    {
+      "stage": "check",
+      "question": "El lifter ve cmpl $0x4, %ecx seguido de ja. ¿Bajo qué condición de C se toma la rama?",
+      "options": [
+        "ecx >= 4 como comparación con signo",
+        "ecx > 4 como comparación con signo",
+        "(unsigned int)ecx > 4",
+        "ecx != 4"
+      ],
+      "correct": 2,
+      "explanation": "ja comprueba CF = 0 y ZF = 0, la condición above sin signo. Un ecx negativo es un valor sin signo muy grande, así que el salto también cubre los puntajes menores de 60 en grade."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la construcción de SSA coloca una función phi para la suma en la cabecera del bucle en total?",
+      "options": [
+        "Toda cabecera de bucle recibe un phi para cada registro",
+        "La cabecera lee memoria",
+        "El registro de banderas cambia dentro del bucle",
+        "Dos definiciones de la suma llegan a la cabecera: el cero inicial y la actualización dentro del cuerpo"
+      ],
+      "correct": 3,
+      "explanation": "Un phi se coloca en la frontera de dominancia de cada definición. La cabecera es el punto de unión donde se encuentran el bloque de preparación y la arista de retorno del bucle, así que las dos definiciones que llegan necesitan un único nombre fusionado."
+    },
+    {
+      "stage": "post",
+      "question": "grade multiplica el score extendido con signo por 0x66666667, desplaza el producto a la derecha 34 bits y añade el bit de signo del producto. ¿Qué calcula esto?",
+      "options": [
+        "score * 10",
+        "score % 10",
+        "un hash del score",
+        "score / 10 con el truncamiento hacia cero de C"
+      ],
+      "correct": 3,
+      "explanation": "0x66666667 es el techo de 2^34 / 10. La multiplicación y el desplazamiento dan floor(score / 10) para scores no negativos. El bit de signo añadido acerca los cocientes negativos hacia cero, que es exactamente lo que hace la división de C."
+    },
+    {
+      "stage": "post",
+      "question": "Nuestro lifter imprimió int total(int *param_1, int param_2) mientras que Ghidra imprimió int total(long param_1, uint param_2). ¿Qué afirmación sobre las dos firmas es correcta?",
+      "options": [
+        "El lifter está equivocado porque el código fuente dice const int *",
+        "Ambas son coherentes con las instrucciones. El lifter infirió un puntero a partir de la carga escalada de 4 bytes y Ghidra mantuvo el ancho del registro",
+        "Ghidra está equivocada porque param_1 se usa como puntero",
+        "Las dos firmas demuestran que el objeto se compiló dos veces"
+      ],
+      "correct": 1,
+      "explanation": "El código máquina no tiene tipos. El lifter convirtió la carga desde rdi + rdx * 4 en un acceso a un elemento int, y Ghidra mantuvo un entero de 64 bits. Ninguno de los dos puede recuperar el calificador const."
+    }
+  ]
+}

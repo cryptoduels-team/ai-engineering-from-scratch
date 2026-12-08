@@ -1,54 +1,54 @@
-# Size the weight update
+# Dimensiona la actualización de pesos
 
-> On one GPU the weight update is a small fixed cost, so it is not the step to tune first.
+> En una GPU la actualización de pesos es un costo pequeño y fijo, así que no es el paso que debes ajustar primero.
 
-After each training phase, the trainer copies its new weights into the rollout engine. On one GPU this copy stays inside the GPU, and it takes under a second for the models we ran.
+Después de cada fase de entrenamiento, el entrenador copia sus nuevos pesos dentro del motor de rollout. En una GPU esta copia se queda dentro de la GPU, y toma menos de un segundo para los modelos que ejecutamos.
 
-When you finish this section, you can measure the weight update and decide if it matters for your run.
+Al terminar esta sección puedes medir la actualización de pesos y decidir si importa para tu run.
 
-**Our result:** the weight update took 0.64 s for Qwen3-0.6B and 0.91 s for Qwen3-1.7B, under one percent of a step.
+**Nuestro resultado:** la actualización de pesos tomó 0.64 s para Qwen3-0.6B y 0.91 s para Qwen3-1.7B. Eso es menos de un uno por ciento de un paso.
 
-## Read the update time
+## Lee el tiempo de actualización
 
-Every step logs `perf/update_weights_time` in seconds. Read it next to `perf/step_time`. We ran 4 short steps for two model sizes, with answers cut at 256 tokens:
+Cada paso registra `perf/update_weights_time` en segundos. Léelo junto a `perf/step_time`. Ejecutamos 4 pasos cortos para dos tamaños de modelo, con respuestas cortadas en 256 tokens:
 
-| Model | Weight update, 4 steps | Trainer offload, steps 2 and 3 | Trainer onload, steps 2 and 3 |
+| Modelo | Actualización de pesos, 4 pasos | Trainer offload, pasos 2 y 3 | Trainer onload, pasos 2 y 3 |
 |---|---|---|---|
-| Qwen3-0.6B | 0.63 to 0.66 s | 1.08 to 1.20 s | 0.77 to 0.86 s |
-| Qwen3-1.7B | 0.89 to 0.95 s | 2.63 to 3.20 s | 1.42 to 1.45 s |
+| Qwen3-0.6B | 0.63 a 0.66 s | 1.08 a 1.20 s | 0.77 a 0.86 s |
+| Qwen3-1.7B | 0.89 a 0.95 s | 2.63 a 3.20 s | 1.42 a 1.45 s |
 
-Steps 0 and 1 are warm-up steps. In these 4-step runs, their trainer offload took up to 4.1 s for 0.6B and 11.8 s for 1.7B. The table leaves them out.
+Los pasos 0 y 1 son pasos de calentamiento. En estos runs de 4 pasos, su trainer offload tomó hasta 4.1 s para 0.6B y 11.8 s para 1.7B. La tabla los deja fuera.
 
-**Trainer offload:** the time the trainer takes to move its weights and optimizer state to host memory after training, logged as `perf/sleep_time`. **Trainer onload:** the time it takes to move them back before the next log probabilities, logged as `perf/wake_up_time`.
+**Trainer offload:** el tiempo que toma al entrenador mover sus pesos y el estado del optimizer a memoria del host después de entrenar. Se registra como `perf/sleep_time`. **Trainer onload:** el tiempo que toma moverlos de vuelta antes de las siguientes log probabilidades, registrado como `perf/wake_up_time`.
 
-The larger model is about 2.8 times the size, and its update took about 1.4 times as long. The trainer offload and onload grew faster than the update did. A likely reason is that the update sends only the weights, while the offload also moves the gradients and the optimizer state.
+El modelo más grande es unas 2.8 veces más grande, y su actualización tomó unas 1.4 veces más. El trainer offload y el onload crecieron más rápido que la actualización. Una razón probable: la actualización envía solo los pesos. El offload también mueve los gradientes y el estado del optimizer.
 
-The short answers cut almost every reply, so the reward in these runs stayed near 0. These runs measure the copy, not the training.
+Las respuestas cortas cortaron casi toda respuesta, así que el reward en estos runs se quedó cerca de 0. Estos runs miden la copia, no el entrenamiento.
 
 ```figure
 id: fig-2-4
 kind: chart
-title: A larger model costs more to offload than to update
-claim: From 0.6B to 1.7B, the weight update grew 1.4 times, and the trainer offload grew 2.6 times.
-caption: Mean seconds of steps 2 and 3, after two warm-up steps, for each model.
+title: A un modelo más grande le cuesta más offload que update
+claim: De 0.6B a 1.7B, la actualización de pesos creció 1.4 veces, y el trainer offload creció 2.6 veces.
+caption: Segundos promedio de los pasos 2 y 3, después de dos pasos de calentamiento, para cada modelo.
 ```
 
-## Compare it with the step
+## Compárala con el paso
 
-In our 48-step run with Qwen3-0.6B, a full step took 152.6 s at the median, and the update took 0.64 s. That is under half a percent of the step. The 1.7B model gave a similar share.
+En nuestro run de 48 pasos con Qwen3-0.6B, un paso completo tomó 152.6 s en la mediana, y la actualización tomó 0.64 s. Eso es menos de medio uno por ciento del paso. El modelo 1.7B dio una porción similar.
 
-So tune the rollout and the training phase first. Come back to the update only when it passes a few percent of the step.
+Así que ajusta primero el rollout y la fase de entrenamiento. Vuelve a la actualización solo cuando pase unos pocos por ciento del paso.
 
-## Change the bucket size only with a reason
+## Cambia el tamaño del bucket solo con una razón
 
-The trainer sends the weights in buckets. `--update-weight-buffer-size` sets the bucket size in bytes. Our runs used 536870912, which is 512 MiB.
+El entrenador envía los pesos en buckets. `--update-weight-buffer-size` define el tamaño del bucket en bytes. Nuestros runs usaron 536870912, que son 512 MiB.
 
-A larger bucket means fewer transfers and a higher memory peak during the update. On one GPU, with updates under a second, we left it at 512 MiB.
+Un bucket más grande significa menos transferencias y un pico de memoria más alto durante la actualización. En una GPU, con actualizaciones bajo un segundo, lo dejamos en 512 MiB.
 
 ```takeaways
-- Read perf/update_weights_time next to perf/step_time for each model size.
-- Tune the rollout and the training phase before the weight update.
-- Watch the trainer offload and onload too, because they grew faster than the update did.
+- Lee perf/update_weights_time junto a perf/step_time para cada tamaño de modelo.
+- Ajusta el rollout y la fase de entrenamiento antes que la actualización de pesos.
+- Vigila también el trainer offload y el onload, porque crecieron más rápido que la actualización.
 ```
 
 Sources: capture/gpu/summary/miles-gb10-lab.json (runs.e4-0.6b, runs.e4-1.7b, runs.plain-48); capture/gpu/miles_grpo.py.

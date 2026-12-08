@@ -1,14 +1,14 @@
-# Run evaluation without stopping training
+# Ejecuta la evaluación sin detener el entrenamiento
 
-> Evaluation on the training engines pauses rollout, and a separate fleet avoids the pause at the cost of its own GPUs.
+> La evaluación sobre los motores de entrenamiento pausa el rollout, y una flota separada evita la pausa al costo de sus propias GPUs.
 
-You want an eval score every few steps, such as accuracy on a held-out math set. That eval needs generation, and generation needs engines. The question is which engines.
+Quieres una puntuación de eval cada pocos pasos, como la exactitud sobre un conjunto de matemáticas reservado. Esa eval necesita generación, y la generación necesita motores. La pregunta es cuáles motores.
 
-When you finish this section, you can choose where evaluation runs, and set it up.
+Al terminar esta sección puedes elegir dónde corre la evaluación, y configurarla.
 
-We cannot measure the dedicated fleet on our single GB10, because it needs GPUs of its own. This page comes from the Miles source and documentation.
+No podemos medir la flota dedicada en nuestro GB10 único, porque necesita GPUs propias. Esta página viene del código fuente y la documentación de Miles.
 
-## Three places to run evaluation
+## Tres lugares para ejecutar la evaluación
 
 | Where | How to select it | Cost |
 |---|---|---|
@@ -18,42 +18,42 @@ We cannot measure the dedicated fleet on our single GB10, because it needs GPUs 
 
 You cannot select the fleet together with a checkpoint eval function for your own service. Rollout fault tolerance from [section 6.3](#s-survive-failures) also does not work with a fleet.
 
-## Evaluate on the training engines
+## Evalúa en los motores de entrenamiento
 
-Set the interval and the data:
+Define el intervalo y los datos:
 
 ```bash
 -e MILES_EXTRA_ARGS="--eval-interval 10 --eval-prompt-data gsm8k_test /root/lab/datasets/gsm8k/test.parquet"
 ```
 
-The launcher of [section 1.1](#s-run-grpo-on-one-gpu) already downloads the GSM8K test split into the lab folder.
+El lanzador de [la sección 1.1](#s-run-grpo-on-one-gpu) ya descarga el split de test de GSM8K a la carpeta de laboratorio.
 
 Rollout stops while the eval runs, and requests that are already running finish first. The engines already hold the current weights, so no extra weight transfer happens. Use this mode on one GPU, and for small eval sets.
 
 This command did not work on our GB10. We ran it twice on a 2-step run with `--eval-interval 1`. Both times the first eval sent the 1,319 test questions, the router answered with `503 Service Unavailable`, and the job stopped before step 0. We did not find the cause. Test the eval on a 2-step run before you add it to a long run.
 
-## Evaluate on a dedicated fleet
+## Evalúa en una flota dedicada
 
 ```bash
 --eval-num-gpus 1 --eval-interval 10 --eval-hf-dir /dev/shm/miles_eval_hf --eval-prompt-data aime /root/lab/datasets/aime/aime.jsonl
 ```
 
-Put your own eval file in the lab folder first. The launcher does not download AIME. A fleet also needs a GPU of its own, so our one-GPU launcher cannot start it.
+Pon tu propio archivo de eval en la carpeta de laboratorio primero. El lanzador no descarga AIME. Una flota también necesita una GPU propia, así que nuestro lanzador de una GPU no puede iniciarla.
 
-The fleet runs its own engines behind its own router. On each eval step, the trainer writes a checkpoint snapshot to `--eval-hf-dir`, hands it to the fleet, and keeps training. The fleet loads the snapshot. It does not take part in the training weight updates.
+La flota ejecuta sus propios motores detrás de su propio router. En cada paso de eval, el entrenador escribe una instantánea de checkpoint en `--eval-hf-dir`, se la entrega a la flota, y sigue entrenando. La flota carga la instantánea. No toma parte en las actualizaciones de pesos del entrenamiento.
 
-The eval point still appears at the step it belongs to, even when it finishes a few steps later. `eval/lag_steps` reports how many steps late it finished.
+El punto de eval aún aparece en el paso al que pertenece, incluso cuando termina unos pasos después. `eval/lag_steps` reporta cuántos pasos de retraso tuvo.
 
-The fleet engines copy every `--sglang-*` setting of the rollout engines. Change one with the matching `--eval-sglang-*` flag, for example `--eval-sglang-mem-fraction-static 0.9`, because the fleet does not share its GPUs with training.
+Los motores de la flota copian toda la configuración `--sglang-*` de los motores de rollout. Cambia una con la flag `--eval-sglang-*` correspondiente, por ejemplo `--eval-sglang-mem-fraction-static 0.9`, porque la flota no comparte sus GPUs con el entrenamiento.
 
-## Choose by the cost of the pause
+## Elige por el costo de la pausa
 
-Start with the training engines. Move to a fleet when the eval pause becomes a large share of the step time, and when you can spare whole GPUs. A staging folder in `/dev/shm` keeps the snapshot off the disk.
+Empieza con los motores de entrenamiento. Muévete a una flota cuando la pausa de eval sea una porción grande del tiempo de paso, y cuando puedas destinar GPUs enteras. Una carpeta de staging en `/dev/shm` mantiene la instantánea fuera del disco.
 
 ```takeaways
-- Test eval on the training engines with a 2-step run first, because it failed on our GB10.
-- Use a dedicated fleet when you can spare GPUs, and watch eval/lag_steps.
-- Change fleet engine settings with the --eval-sglang-* flags.
+- Prueba la eval en los motores de entrenamiento con un run de 2 pasos primero, porque falló en nuestro GB10.
+- Usa una flota dedicada cuando puedas destinar GPUs, y vigila eval/lag_steps.
+- Cambia las configuraciones de los motores de la flota con las flags --eval-sglang-*.
 ```
 
 Sources: capture/gpu/miles_grpo.py; Miles main 08752a12 files docs/user-guide/fully-async.md, miles/utils/arguments.py, miles/backends/sglang_utils/arguments.py, miles/backends/sglang_utils/sglang_config.py, miles/ray/rollout/eval_fleet.py, miles/ray/rollout/eval_dispatch.py, miles/ray/rollout/rollout_executor.py, miles/rollout/checkpoint_eval.py; capture/gpu/out-gb10/tracker-eval-checks.txt (live check, 2026-10-23).

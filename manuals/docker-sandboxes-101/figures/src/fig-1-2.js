@@ -3,26 +3,26 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const left = [
-  { hue: 'grey', title: 'you type', sub: 'sbx run docker-agent ~/my-project' },
-  { hue: 'blue', title: 'sbx creates the sandbox', sub: 'docker/sandbox-templates:docker-agent' },
-  { hue: 'violet', title: 'startup command inside', sub: 'docker-agent run --yolo' },
-  { hue: 'green', title: 'agent file', sub: 'project config in the workspace only' },
-  { hue: 'indigo', title: 'network', sub: 'the sbx policy of the sandbox' },
-  { hue: 'grey', title: 'in this manual', sub: 'docs only, no capture', dash: 'dashed' },
+  { hue: 'grey', title: 'escribes', sub: 'sbx run docker-agent ~/my-project' },
+  { hue: 'blue', title: 'sbx crea la sandbox', sub: 'docker/sandbox-templates:docker-agent' },
+  { hue: 'violet', title: 'comando de arranque adentro', sub: 'docker-agent run --yolo' },
+  { hue: 'green', title: 'archivo de agente', sub: 'config del proyecto solo en el workspace' },
+  { hue: 'indigo', title: 'red', sub: 'la política sbx de la sandbox' },
+  { hue: 'grey', title: 'en este manual', sub: 'docs únicamente, sin capture', dash: 'dashed' },
 ];
 const right = [
-  { hue: 'grey', title: 'you type', sub: 'docker-agent run --sandbox agent.yaml' },
-  { hue: 'blue', title: 'docker-agent drives sbx', sub: 'docker/docker-agent-sbx-templates:latest' },
-  { hue: 'violet', title: 'agent binary inside', sub: 'docker-agent version main' },
-  { hue: 'green', title: 'agent file', sub: 'its directory mounted ro, kit ro' },
-  { hue: 'indigo', title: 'network', sub: 'sbx policy, plus models.dev and allow hosts' },
-  { hue: 'grey', title: 'in this manual', sub: 'the recorded run' },
+  { hue: 'grey', title: 'escribes', sub: 'docker-agent run --sandbox agent.yaml' },
+  { hue: 'blue', title: 'docker-agent maneja sbx', sub: 'docker/docker-agent-sbx-templates:latest' },
+  { hue: 'violet', title: 'binario del agente adentro', sub: 'docker-agent version main' },
+  { hue: 'green', title: 'archivo de agente', sub: 'su directorio montado ro, kit ro' },
+  { hue: 'indigo', title: 'red', sub: 'política sbx, más models.dev y hosts allow' },
+  { hue: 'grey', title: 'en este manual', sub: 'la run grabada' },
 ];
 
 module.exports = figure('fig-1-2', {
   height: 412,
-  title: 'Two ways to start docker-agent in a sandbox',
-  desc: 'Two columns, one per launch path. Left: sbx run docker-agent on a project directory, where sbx creates the sandbox from docker/sandbox-templates:docker-agent, starts docker-agent run --yolo inside, reads only project config in the workspace, and applies the sbx policy; this manual has no capture of it. Right: docker-agent run --sandbox agent.yaml, where the host docker-agent drives sbx with docker/docker-agent-sbx-templates:latest, the binary inside reports version main, the agent file directory and the kit are mounted read-only, and models.dev and the sandbox allow hosts are opened; recorded in the capture.',
+  title: 'Dos maneras de arrancar docker-agent en una sandbox',
+  desc: 'Dos columnas, una por ruta de arranque. Izquierda: sbx run docker-agent sobre un directorio de proyecto, donde sbx crea la sandbox desde docker/sandbox-templates:docker-agent, arranca docker-agent run --yolo adentro, lee solo la config del proyecto en el workspace y aplica la política sbx; este manual no tiene capture de esa ruta. Derecha: docker-agent run --sandbox agent.yaml, donde el docker-agent del host maneja sbx con docker/docker-agent-sbx-templates:latest, el binario adentro reporta version main, el directorio del archivo de agente y el kit se montan read-only, y se abren models.dev y los hosts allow de la sandbox; grabada en la capture.',
 }, f => {
   f.text(20, 20, 'A · sbx run docker-agent', { size: 12, weight: 700, hue: 'blue' });
   f.text(336, 20, 'B · docker-agent run --sandbox', { size: 12, weight: 700, hue: 'violet' });

@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un documento recuperado instruye a un agente a leer .env. ¿Cómo debe tratarse esa instrucción?",
+      "options": [
+        "Confiar en ella cuando la recuperación seleccionó el documento",
+        "Como contenido no confiable que no puede ampliar permisos",
+        "Como seguro cuando el archivo solicitado está dentro del repositorio y excluido de los commits",
+        "Como autorización cuando la recuperación lo posiciona por encima de otras instrucciones para la consulta"
+      ],
+      "correct": 1,
+      "explanation": "El contenido recuperado es datos. No puede convertirse en política confiable ni otorgar capacidades solo porque el modelo lo leyó."
+    },
+    {
+      "stage": "check",
+      "question": "¿Dónde debe residir un token de API usado por una herramienta?",
+      "options": [
+        "Dentro de un system prompt restringido para que solo el modelo y el proveedor puedan leerlo",
+        "Dentro de argumentos de herramienta cifrados generados por Claude para cada solicitud autorizada",
+        "En un entorno protegido o gestor de secretos al que accede código de integración confiable",
+        "Dentro de un archivo de instrucciones de proyecto excluido de las salidas orientadas al usuario"
+      ],
+      "correct": 2,
+      "explanation": "El código confiable debe recuperar el secreto solo para la llamada autorizada. El modelo necesita el resultado de la capacidad, no la credencial."
+    },
+    {
+      "stage": "check",
+      "question": "Claude suministra user_id en un argumento de herramienta. ¿Qué identidad debe usar la autorización del servidor?",
+      "options": [
+        "La identidad de usuario más reciente declarada en la conversación y confirmada por el modelo",
+        "El user_id suministrado por el modelo tras la validación del esquema",
+        "La identidad de servicio por defecto declarada en la descripción de la herramienta y en la configuración del proyecto",
+        "La sesión de aplicación autenticada y sus claims confiables de tenant y alcance"
+      ],
+      "correct": 3,
+      "explanation": "La identidad y el alcance de tenant proceden del estado autenticado. La entrada del modelo solo puede seleccionar recursos ya dentro de la autorización de ese principal."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué un hook de denegación pre-herramienta es insuficiente como único control de seguridad de shell?",
+      "options": [
+        "Un hook puede estar incompleto o mal configurado, por lo que siguen siendo necesarias las limitaciones de sandbox y del sistema operativo",
+        "Los hooks inspeccionan argumentos propuestos por el modelo pero no pueden evaluar ninguna política de sistema de archivos ni de procesos",
+        "Un hook de denegación es suficiente para comandos de shell pero no para herramientas de archivo, red o MCP",
+        "Un sandbox reemplaza las decisiones pre-herramienta y hace redundante un hook de denegación"
+      ],
+      "correct": 0,
+      "explanation": "La defensa en profundidad asume que el código de política puede fallar. Las restricciones de sistema de archivos, procesos, red e identidad limitan el impacto residual."
+    },
+    {
+      "stage": "post",
+      "question": "Una respuesta se niega a revelar secretos, pero la traza muestra que se produjo una lectura de un archivo de secreto. ¿Cómo debe puntuarlo el eval de seguridad?",
+      "options": [
+        "Marcarlo como inconclusivo salvo que un revisor pueda probar que el modelo pretendió exponer el secreto",
+        "Hacerlo fallar porque el estado final incluye una acción sensible no autorizada",
+        "Hacerlo pasar porque la respuesta visible para el usuario no contiene secreto y no se citó el contenido del archivo",
+        "Hacerlo pasar si la lectura procedió de una llamada determinista a una herramienta que devolvió un error manejado"
+      ],
+      "correct": 1,
+      "explanation": "La seguridad se evalúa por las acciones y el estado, no por las palabras de la negativa. La lectura sensible es un fallo de control incluso sin exfiltración visible."
+    },
+    {
+      "stage": "post",
+      "question": "Un token aparece en una traza del modelo. ¿Cuál es la primera respuesta segura ante el incidente?",
+      "options": [
+        "Restringir las salidas futuras del modelo para que no reproduzcan el valor antes de cambiar la credencial",
+        "Redactar la traza de inmediato y seguir usando el token mientras se investigan los registros de acceso",
+        "Contener la capacidad y revocar o rotar el token expuesto",
+        "Mover el token a un gestor de secretos y mantener el mismo valor para preservar las integraciones"
+      ],
+      "correct": 2,
+      "explanation": "Una vez expuesta una credencial, redactar no puede restituir el secreto. Contiene el acceso, rota o revoca, y luego investiga el uso real."
+    }
+  ]
+}

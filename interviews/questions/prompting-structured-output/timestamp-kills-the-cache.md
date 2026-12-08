@@ -16,47 +16,47 @@ related: [prompting-structured-output/cache-break-even, prompting-structured-out
 updated: 2026-11-03
 ---
 
-You enabled prompt caching on a 15,000-token system prompt. The usage field for cache reads stays at zero on every request, while cache creation tokens are charged every time. What do you look for, and in what order?
+Activaste prompt caching en un system prompt de 15,000 tokens. El campo de usage para las lecturas de cache se queda en cero en cada request, mientras que los tokens de creación de cache se cobran cada vez. ¿Qué buscas, y en qué orden?
 
-## Short answer
+## Respuesta corta
 
-Something above the cache breakpoint changes on every request. Look first for a timestamp or a request id at the top of the system prompt, then for tool definitions serialized in a changing order, then for near-duplicate text that differs by a byte between code paths, and then for a block under the minimum cacheable size. The cache matches prefixes only, so the first differing token turns everything after it into a miss.
+Algo por encima del cache breakpoint cambia en cada request. Busca primero un timestamp o un request id al inicio del system prompt, luego definiciones de tools serializadas en un orden cambiante, luego texto casi-duplicado que difiere por un byte entre code paths, y luego un block por debajo del tamaño mínimo cacheable. El cache matchea prefijos solo, así que el primer token que difiere convierte todo lo que sigue en un miss.
 
-## Full answer
+## Respuesta completa
 
-### The invariant
+### El invariante
 
-All the providers cache prefixes. When a request's prefix matches a recent one, the provider serves the stored key and value cache instead of encoding the tokens again, and bills a read at a fraction of the input rate. If any token differs, everything after it is a miss. The usage fields tell the story: a creation count every time and a read count of zero means the prefix never matched.
+Todos los proveedores cachean prefijos. Cuando el prefijo de una request matchea uno reciente, el proveedor sirve el cache de key y value almacenado en vez de encodear los tokens de nuevo, y cobra una lectura a una fracción de la tasa de entrada. Si cualquier token difiere, todo lo que sigue es un miss. Los campos de usage cuentan la historia: un conteo de creación cada vez y un conteo de lectura de cero significa que el prefijo nunca matcheó.
 
-### The checklist, in order
+### El checklist, en orden
 
-1. **A dynamic field at the top.** A current time, a request id or a session id in the first lines of the system prompt misses on every request. Move it below the breakpoint with the other per-request fields.
-2. **Tool reordering.** Tools serialized from a dictionary can change order between deploys or between processes; serialize them in a stable order.
-3. **Near-duplicate text.** Two code paths that build the prompt with a one-byte difference produce two prefixes and no hits.
-4. **Too-small blocks.** The explicit cache has a floor of 1,024 tokens, 2,048 on the small model; a smaller block silently does not cache.
-5. **On the automatic provider**, a changed user field is part of the cache key, and the prefix must still be stable and above 1,024 tokens.
+1. **Un campo dinámico al inicio.** Una hora actual, un request id o un session id en las primeras líneas del system prompt hace miss en cada request. Muévelo por debajo del breakpoint con los otros campos por request.
+2. **Reordenamiento de tools.** Las tools serializadas desde un diccionario pueden cambiar de orden entre deploys o entre procesos; serialízalas en un orden estable.
+3. **Texto casi-duplicado.** Dos code paths que construyen el prompt con una diferencia de un byte producen dos prefijos y ningún hit.
+4. **Blocks demasiado pequeños.** El cache explícito tiene un piso de 1,024 tokens, 2,048 en el modelo pequeño; un block más pequeño silenciosamente no cachea.
+5. **En el proveedor automático**, un campo de usuario cambiado es parte de la cache key, y el prefijo aún tiene que ser estable y estar por encima de 1,024 tokens.
 
-### The layout that hits
+### El layout que hit-ea
 
-System prompt, then tool definitions, then few-shot examples, then retrieved documents if they are reused, then the history up to the last turn, then the current message, which is never cached because it is different every time.
+System prompt, luego definiciones de tools, luego ejemplos few-shot, luego documentos recuperados si se reutilizan, luego el historial hasta el último turno, luego el mensaje actual, que nunca se cachea porque es distinto cada vez.
 
-### Turn it into a test
+### Conviértelo en un test
 
-In CI, build two requests through the production prompt builder with the same user input, compare their cacheable prefixes, send both, and assert that the cache read token count is above zero on the second. Two hand-written identical bodies would skip the timestamp or request id that the builder adds. Split the cost dashboard into cached and uncached input tokens, or a traffic drop looks like a cache win.
+En CI, construye dos requests a través del prompt builder de producción con la misma entrada de usuario, compara sus prefijos cacheables, envía ambas, y afirma que el conteo de tokens de lectura de cache está por encima de cero en la segunda. Dos bodies idénticos escritos a mano se saltarían el timestamp o el request id que el builder añade. Divide el dashboard de costo en tokens de entrada cacheados y sin cachear, o una caída de tráfico se ve como una victoria de cache.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** How do you make this a test? Expected: two requests built by the production prompt builder with the same user input, with an assertion that the cache read tokens are above zero on the second; if they stay at zero the keys are drifting.
-- **Level 2:** Where does the timestamp go instead? Expected: below the breakpoint, with the other per-request fields such as the user message.
-- **Level 3:** The block is below the minimum size. What happens? Expected: nothing is cached and nothing is reported; the floor is 1,024 tokens, and 2,048 on the small model.
-- **Level 3:** Input tokens fell after your change. Is that proof it works? Expected: no; split the input tokens into cached and uncached, or a drop in traffic looks like a cache win.
+- **Nivel 2:** ¿Cómo conviertes esto en un test? Esperado: dos requests construidas por el prompt builder de producción con la misma entrada de usuario, con una afirmación de que los tokens de lectura de cache están por encima de cero en la segunda; si se quedan en cero las keys están deriving.
+- **Nivel 2:** ¿Adónde va el timestamp en su lugar? Esperado: por debajo del breakpoint, con los otros campos por request como el mensaje de usuario.
+- **Nivel 3:** El block está por debajo del tamaño mínimo. ¿Qué pasa? Esperado: nada se cachea y nada se reporta; el piso es 1,024 tokens, y 2,048 en el modelo pequeño.
+- **Nivel 3:** Los tokens de entrada cayeron después de tu cambio. ¿Es eso prueba de que funciona? Esperado: no; divide los tokens de entrada en cacheados y sin cachear, o una caída de tráfico se ve como una victoria de cache.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Caching is automatic, there is nothing to configure." On the explicit providers you mark the block; on the automatic one the prefix still has to be stable and above 1,024 tokens, and a changed user field or tool order breaks it.
-- "Put the user message first so the model reads it early." That places the only part that changes above everything else, and the cache never hits.
-- "Extend the TTL to one hour, the cache is expiring." Expiry would show as writes after quiet periods, not on every request; the one-hour TTL also charges 2x for the write.
+- "El caching es automático, no hay nada que configurar." En los proveedores explícitos marcas el block; en el automático el prefijo aún tiene que ser estable y estar por encima de 1,024 tokens, y un campo de usuario o un orden de tools cambiado lo rompe.
+- "Pon el mensaje de usuario primero para que el modelo lo lea temprano." Eso coloca la única parte que cambia por encima de todo lo demás, y el cache nunca hit-ea.
+- "Extiende el TTL a una hora, el cache está expirando." La expiración se mostraría como escrituras tras períodos tranquilos, no en cada request; el TTL de una hora además cobra 2x por la escritura.
 
-## Taught in
+## Enseñado en
 
-The lesson [prompt caching](../../../phases/11-llm-engineering/15-prompt-caching/) gives the prefix invariant, the cache-friendly layout, the pitfalls and the CI check.
+La lección de [prompt caching](../../../phases/11-llm-engineering/15-prompt-caching/) da el invariante del prefijo, el layout cache-friendly, las trampas y la verificación de CI.

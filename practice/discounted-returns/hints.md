@@ -1,15 +1,15 @@
 ## Hint 1
 
-Go through the steps from the last step to the first step. The return of a step needs the return of the step after it.
+Recorre los pasos desde el último paso hasta el primer paso. El return de un paso necesita el return del paso siguiente.
 
 ## Hint 2
 
-Keep one running value `G`. At each step, set `G` to the reward plus `gamma` times `G`, and store it.
+Mantén un valor acumulado `G`. En cada paso, asigna a `G` la recompensa más `gamma` veces `G`, y guárdalo.
 
 ## Hint 3
 
-In the batch version, a done flag at step `t` means that no reward after `t` belongs to this episode. Set the running value to 0 before you add the reward of step `t`.
+En la versión por batch, un flag de done en el paso `t` significa que ninguna recompensa después de `t` pertenece a este episodio. Pon el valor acumulado en 0 antes de sumar la recompensa del paso `t`.
 
 ## Hint 4
 
-For normalization, `np.std` gives the population standard deviation by default. Add `1e-8` to it so that equal returns do not divide by 0.
+Para la normalización, `np.std` da por defecto la desviación estándar poblacional. Súmale `1e-8` para que returns iguales no dividan por 0.

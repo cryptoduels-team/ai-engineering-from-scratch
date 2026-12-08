@@ -1,46 +1,46 @@
-Dropout sets a random part of the activations to 0 during training. Inverted dropout also divides the kept activations by $1 - p$, so the expected value of each activation does not change. At inference time the layer then does nothing. You write the forward pass for both modes and the backward pass.
+Eldropout pone a 0 una parte aleatoria de las activaciones durante el entrenamiento. El dropout invertido además divide las activaciones conservadas por $1 - p$, así que el valor esperado de cada activación no cambia. En tiempo de inferencia la capa no hace nada. Escribes la pasada hacia adelante para ambos modos y la hacia atrás.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `dropout_forward(x, p, rng, training=True)` returns `(out, mask)`.
-2. `dropout_backward(grad_output, mask, p)` returns the gradient of the loss with respect to `x`.
+1. `dropout_forward(x, p, rng, training=True)` devuelve `(out, mask)`.
+2. `dropout_backward(grad_output, mask, p)` devuelve el gradiente de la pérdida respecto de `x`.
 
-In training mode, build the mask with exactly one call:
+En modo entrenamiento, construye la máscara con exactamente una llamada:
 
 $$\text{mask} = (\texttt{rng.random(x.shape)} \geq p)$$
 
-`True` in the mask means **kept**. Each entry is dropped with probability $p$. The output is
+`True` en la máscara significa **conservado**. Cada entrada se descarta con probabilidad $p$. La salida es
 
 $$\text{out} = x \cdot \text{mask} / (1 - p)$$
 
-In inference mode (`training=False`), return a copy of `x` and a mask that is `True` everywhere. Do not draw from `rng` in inference mode.
+En modo inferencia (`training=False`), devuelve una copia de `x` y una máscara `True` en todas partes. No uses `rng` en modo inferencia.
 
-The backward pass uses the mask from the forward pass: $\partial L / \partial x = \text{grad\_output} \cdot \text{mask} / (1 - p)$.
+La pasada hacia atrás usa la máscara de la hacia adelante: $\partial L / \partial x = \text{grad\_output} \cdot \text{mask} / (1 - p)$.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `x` | float array | any shape | the activations |
-| `p` | float | | the probability to drop an entry, `0 <= p < 1` |
-| `rng` | `np.random.Generator` | | the random generator for the mask |
-| `training` | bool | | `True` for training mode, `False` for inference mode |
-| `grad_output` | float array | same as `x` | the gradient of the loss with respect to `out` |
-| `mask` | bool array | same as `x` | the mask from `dropout_forward` |
+| `x` | array float | cualquier forma | las activaciones |
+| `p` | float | | la probabilidad de descartar una entrada, `0 <= p < 1` |
+| `rng` | `np.random.Generator` | | el generador aleatorio de la máscara |
+| `training` | bool | | `True` para modo entrenamiento, `False` para modo inferencia |
+| `grad_output` | array float | igual que `x` | el gradiente de la pérdida respecto de `out` |
+| `mask` | array bool | igual que `x` | la máscara de `dropout_forward` |
 
-- `dropout_forward` returns a tuple `(out, mask)`. `out` is a float array and `mask` is a bool array. Both have the shape of `x`.
-- `dropout_backward` returns a float array with the shape of `x`.
+- `dropout_forward` devuelve una tupla `(out, mask)`. `out` es un array float y `mask` un array bool. Ambos tienen la forma de `x`.
+- `dropout_backward` devuelve un array float con la forma de `x`.
 
-## Constraints
+## Restricciones
 
-- `x` has 1 to 4 axes and at most 40000 entries.
+- `x` tiene de 1 a 4 ejes y como mucho 40000 entradas.
 - `0 <= p < 1`.
-- Do not change the input arrays.
-- Use numpy only.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 x = np.array([[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0]])
@@ -50,14 +50,31 @@ grad = dropout_backward(np.ones((2, 4)), mask, 0.5)
 
 ```text
 out
-[[ 2.  0.  0.  0.]
- [10. 12. 14. 16.]]
+[[2. 0. 6. 8.]
+ [0. 12. 0. 0.]]
 mask
-[[ True False False False]
- [ True  True  True  True]]
+[[ True False  True  True]
+ [False  True False False]]
 grad
-[[2. 0. 0. 0.]
- [2. 2. 2. 2.]]
+[[2. 0. 6. 8.]
+ [0. 12. 0. 0.]]
+```
+
+```python
+out, mask = dropout_forward(x, 0.25, np.random.default_rng(1))
+grad = dropout_backward(np.ones((2, 4)), mask, 0.25)
+```
+
+```text
+out
+[[4. 0. 0. 4.]
+ [0. 0. 0. 0.]]
+mask
+[[ True False False  True]
+ [False False False False]]
+grad
+[[4. 0. 0. 4.]
+ [0. 0. 0. 0.]]
 ```
 
 ```python

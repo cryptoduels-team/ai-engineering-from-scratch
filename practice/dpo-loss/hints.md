@@ -1,15 +1,15 @@
 ## Hint 1
 
-Compute the two implicit rewards first. The margin of each pair is the preferred reward minus the rejected reward.
+Calcula primero los dos rewards implícitos. El margen de cada par es el reward del preferido menos el reward del rechazado.
 
 ## Hint 2
 
-$-\log \sigma(z) = \log(1 + e^{-z})$. The numpy function `np.logaddexp(0.0, -z)` computes this value without overflow for any $z$.
+$-\log \sigma(z) = \log(1 + e^{-z})$. La función de numpy `np.logaddexp(0.0, -z)` calcula este valor sin desbordamiento para cualquier $z$.
 
 ## Hint 3
 
-The derivative of $\log(1 + e^{-z})$ with respect to $z$ is $-\sigma(-z)$. The margin changes by $\beta$ when the preferred policy log probability changes by 1, and by $-\beta$ for the rejected one. Divide by $N$ because the loss is a mean.
+La derivada de $\log(1 + e^{-z})$ con respecto a $z$ es $-\sigma(-z)$. El margen cambia en $\beta$ cuando la log-probabilidad de la política preferida cambia en 1, y en $-\beta$ para la rechazada. Divide entre $N$ porque la pérdida es una media.
 
 ## Hint 4
 
-For a stable sigmoid, use $\sigma(x) = \exp(-\log(1 + e^{-x}))$, which is `np.exp(-np.logaddexp(0.0, -x))`.
+Para una sigmoid estable, usa $\sigma(x) = \exp(-\log(1 + e^{-x}))$, que es `np.exp(-np.logaddexp(0.0, -x))`.

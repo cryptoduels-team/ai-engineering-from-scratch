@@ -16,58 +16,58 @@ related: [production-mlops/keep-every-error-trace, production-mlops/five-minute-
 updated: 2026-11-03
 ---
 
-Your team must choose an observability stack for a new model service. Half the team wants an all-in-one platform with evals, prompt versions and session replays. The other half wants a thin gateway that records every call and nothing more. How do you decide, and which pattern lets you avoid the choice?
+Tu equipo debe elegir un stack de observabilidad para un servicio de modelos nuevo. Media mitad del equipo quiere una plataforma todo-en-uno con evals, versiones de prompt y session replays. La otra mitad quiere un gateway delgado que registre cada llamada y nada más. ¿Cómo decides, y qué patrón te deja evitar la elección?
 
-## Short answer
+## Respuesta corta
 
-Decide on four axes: the framework you run on, the license you can accept, the budget, and whether you must self-host. A bundled development platform fits a team that iterates on prompts and needs evals tied to traces. A gateway or telemetry tool fits a team that needs portable instrumentation that does not depend on a framework. The pattern that avoids the choice is to emit OpenTelemetry spans with the GenAI conventions from every call and ship them to more than one place: a gateway for day-to-day, an eval platform for regressions, and an archive for long-term analysis.
+Decide por cuatro ejes: el framework en el que corres, la licencia que puedes aceptar, el presupuesto, y si debes self-host o no. Una plataforma de desarrollo empaquetada calza con un equipo que itera sobre prompts y necesita evals ligados a traces. Un gateway o herramienta de telemetría calza con un equipo que necesita instrumentación portable que no dependa de un framework. El patrón que evita la elección es emitir spans de OpenTelemetry con las convenciones GenAI desde cada llamada y enviarlos a más de un lugar: un gateway para el día a día, una plataforma de evals para regresiones, y un archive para análisis a largo plazo.
 
-## Full answer
+## Respuesta completa
 
-### Two categories of tool
+### Dos categorías de herramienta
 
-Development platforms bundle observability with evals, prompt management, dataset versioning and session replay. You run experiments, compare prompts and regression-test a new prompt against old winners. Gateway and telemetry tools record the prompt, the response, the tokens, the latency, the model and the cost, and they stop there.
+Las plataformas de desarrollo empaquetan observabilidad con evals, gestión de prompts, versionado de datasets y session replay. Corres experimentos, comparas prompts y haces regression-test de un prompt nuevo contra los ganadores viejos. Los gateways y herramientas de telemetría registran el prompt, la respuesta, los tokens, la latencia, el modelo y el costo, y ahí paran.
 
-### The four axes
+### Los cuatro ejes
 
-| Axis | Question |
+| Eje | Pregunta |
 |---|---|
-| stack | one framework, a raw SDK, or several vendors |
-| license | open source only, a source-available license, or commercial |
-| budget | a free tier, a team plan, or an enterprise contract |
-| self-host | required, welcome, or never |
+| stack | un framework, un SDK crudo, o varios proveedores |
+| licencia | solo open source, una licencia source-available, o comercial |
+| presupuesto | un tier gratuito, un plan de equipo, o un contrato enterprise |
+| self-host | requerido, bienvenido, o nunca |
 
-### The trap
+### La trampa
 
-Instrumenting inside the agent framework ties the traces to that framework. Instrumenting at the HTTP or SDK layer is portable, so a change of framework or a second framework does not lose the history.
+Instrumentar dentro del framework de agente ata los traces a ese framework. Instrumentar en la capa HTTP o SDK es portable, así que un cambio de framework o un segundo framework no pierde el historial.
 
-### The glue pattern
+### El patrón de pegamento
 
-1. Emit OpenTelemetry spans with the GenAI conventions from every model call.
-2. Route them to a gateway or telemetry tool for the daily view.
-3. Ship a copy to an eval platform for regressions.
-4. Archive them in a data lake for long-term analysis.
+1. Emite spans de OpenTelemetry con las convenciones GenAI desde cada llamada al modelo.
+2. Rutéalos a un gateway o herramienta de telemetría para la vista diaria.
+3. Envía una copia a una plataforma de evals para regresiones.
+4. Archívalos en un data lake para análisis a largo plazo.
 
-Every tool that reads the conventions can read the same spans, so the stack is a routing decision, not a rewrite.
+Cada herramienta que lea las convenciones puede leer los mismos spans, así que el stack es una decisión de ruteo, no una reescritura.
 
-### What to insist on in either case
+### Qué insistir en cualquier caso
 
-- Prompt versions tied to traces. When production regresses, you must be able to bisect to the prompt change that caused it.
-- An eval strategy. Tracing without evaluation is expensive logging.
-- A sampling policy at scale, because full retention at volume is more expensive than the calls it records.
+- Versiones de prompt ligadas a traces. Cuando producción se degrada, debes poder hacer bisect hasta el cambio de prompt que lo causó.
+- Una estrategia de evals. Tracing sin evaluación es logging caro.
+- Una política de muestreo a escala, porque la retención completa a volumen cuesta más que las llamadas que registra.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why instrument at the SDK layer rather than inside the framework? Expected: framework hooks tie you to the framework. The SDK layer keeps working when you change frameworks or add a second one.
-- **Level 3:** What breaks when prompt versions are not tied to traces? Expected: when production regresses you cannot bisect to the prompt change that caused it.
-- **Level 4:** You ship the same spans to two backends. What do you check so that they agree? Expected: the same conventions version, the same sampling rules on both exporters, and one source of truth for cost attribution, so that two dashboards do not show two bills.
+- **Nivel 3:** ¿Por qué instrumentar en la capa SDK y no dentro del framework? Esperado: los hooks del framework te atan al framework. La capa SDK sigue funcionando cuando cambias de framework o añades un segundo.
+- **Nivel 3:** ¿Qué se rompe cuando las versiones de prompt no están ligadas a traces? Esperado: cuando producción se degrada no puedes hacer bisect hasta el cambio de prompt que lo causó.
+- **Nivel 4:** Envías los mismos spans a dos backends. ¿Qué revisas para que concuerden? Esperado: la misma versión de convenciones, las mismas reglas de muestreo en ambos exporters, y una sola fuente de verdad para la atribución de costo, para que dos dashboards no muestren dos facturas.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Pick the tool with the most features." Features you do not use cost money and couple you. Pick on stack, license, budget and hosting.
-- "Tracing is enough, evals can come later." Traces without evals are logs with a price. A regression hides in them until a user reports it.
-- "The gateway records every call, so skip the platform." A proxy sees calls, not agent steps or sessions. It misses the multi-step traces that an agent regression needs.
+- "Elige la herramienta con más features." Las features que no usas cuestan dinero y te acoplan. Elige por stack, licencia, presupuesto y hosting.
+- "Tracing basta, los evals pueden venir después." Traces sin evals son logs con precio. Una regresión se esconde en ellos hasta que un usuario la reporta.
+- "El gateway registra cada llamada, así que sáltate la plataforma." Un proxy ve llamadas, no pasos de agente ni sesiones. Pierde los traces multi-paso que necesita una regresión de agente.
 
-## Taught in
+## Enseñado en
 
-The [observability stack lesson](../../../phases/17-infrastructure-and-production/13-llm-observability/) gives the two categories, the four axes and the glue pattern, and the [agent observability lesson](../../../phases/14-agent-engineering/24-agent-observability-platforms/) warns against tracing without evals.
+La [lección del stack de observabilidad](../../../phases/17-infrastructure-and-production/13-llm-observability/) da las dos categorías, los cuatro ejes y el patrón de pegamento, y la [lección de observabilidad de agentes](../../../phases/14-agent-engineering/24-agent-observability-platforms/) advierte contra el tracing sin evals.

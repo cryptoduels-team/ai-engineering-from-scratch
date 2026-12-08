@@ -1,15 +1,15 @@
-## Why the expansion is fast
+## Por qué la expansión es rápida
 
-The loop computes $N \cdot M$ differences of length $D$ in Python. The expansion moves all of that work into one matrix product `A @ B.T`. A matrix product runs in optimized compiled code. For a few hundred points, it is often 100 times faster than the loop.
+El bucle calcula $N \cdot M$ diferencias de longitud $D$ en Python. La expansión mueve todo ese trabajo a un solo producto matricial `A @ B.T`. Un producto matricial se ejecuta en código compilado optimizado. Para unos pocos cientos de puntos, suele ser 100 veces más rápido que el bucle.
 
-## The numerical trap
+## La trampa numérica
 
-The expansion subtracts two large numbers to get a small one. When $a$ and $b$ are equal and far from the origin, $\|a\|^2 + \|b\|^2$ and $2 a \cdot b$ are both large and almost equal. Rounding error in the last digits can give a result below 0. The square root of that value is NaN, and one NaN can break a whole k-means run. The clip at 0 removes the problem. When you need very exact small distances, compute $a - b$ directly for the near pairs.
+La expansión resta dos números grandes para obtener uno pequeño. Cuando $a$ y $b$ son iguales y están lejos del origen, $\|a\|^2 + \|b\|^2$ y $2 a \cdot b$ son ambos grandes y casi iguales. El error de redondeo en los últimos dígitos puede dar un resultado por debajo de 0. La raíz cuadrada de ese valor es NaN, y un solo NaN puede romper una ejecución completa de k-means. El recorte en 0 elimina el problema. Cuando necesites distancias pequeñas muy exactas, calcula $a - b$ directamente para los pares cercanos.
 
-## The zero rule
+## La regla del cero
 
-The cosine of a zero vector has no defined value, because its direction is not defined. The lesson returns 0.0 in that case. This rule gives "no similarity" and keeps the matrix finite.
+El coseno de un vector de ceros no tiene valor definido, porque su dirección no está definida. La lección devuelve 0.0 en ese caso. Esta regla da "no hay similitud" y mantiene la matriz finita.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The same matrix is the assignment step of k-means and the search step of k-nearest neighbors. Embedding search in the retrieval lessons uses the cosine matrix. When you normalize all the rows first, the cosine matrix is only `A @ B.T`.
+La misma matriz es el paso de asignación de k-means y el paso de búsqueda de los k vecinos más cercanos. La búsqueda de embeddings en las lecciones de retrieval usa la matriz de coseno. Cuando normalizas todas las filas primero, la matriz de coseno es solo `A @ B.T`.

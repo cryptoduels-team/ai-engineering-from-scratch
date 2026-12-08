@@ -1,8 +1,8 @@
-title: the first stream, four frames, then the client closes the connection
+title: el primer stream, cuatro frames, luego el cliente cierra la conexión
 source: manuals/a2a-101/capture/out/14-resubscribe.http
 lines: 25-36
 lang: text
-note: Each data line is one complete frame. Read the state in frame 1 and 2, the artifact in frames 3 and 4, and the last line.
+note: Cada línea de data es un frame completo. Lee el state en los frames 1 y 2, el artifact en los frames 3 y 4 y la última línea.
 ---
 HTTP/1.1 200 OK
 Content-Type: text/event-stream

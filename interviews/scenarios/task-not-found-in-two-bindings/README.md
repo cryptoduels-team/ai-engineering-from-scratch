@@ -27,53 +27,53 @@ source:
   - manuals/a2a-101/sections/r-4-errors.md
 ---
 
-## Situation
+## Situación
 
-A planner delegates test runs to a remote `test-runner` agent. Its transport layer was written for a plain REST service. A 2xx reply is a success. A 404 means the record is not visible yet, so the client waits and asks again. A 5xx gets a retry with backoff. The planner first talked to the agent over its JSON-RPC interface. Last night it looked up a task id that the agent had purged, logged the lookup as a success, and then crashed on an empty result.
+Un planner delega test runs a un agent `test-runner` remoto. Su capa de transporte fue escrita para un servicio REST simple. Una respuesta 2xx es un éxito. Un 404 significa que el record no es visible aún, así que el client espera y pregunta de nuevo. Un 5xx recibe un retry con backoff. El planner primero habló con el agent a través de su interfaz JSON-RPC. La noche pasada miró un task id que el agent había purgado, loggeó la búsqueda como un éxito, y luego crashed en un resultado vacío.
 
-A teammate moved the planner to the agent's HTTP+JSON interface this morning, "so that we get real status codes". The same lookup now comes back as a 404, and the planner has asked again every two seconds for an hour. You are asked to make the client stop at the right time in both bindings, without a special case for each error.
+Un compañero movió el planner a la interfaz HTTP+JSON del agent esta mañana, "para que recibamos status codes reales". La misma búsqueda ahora vuelve como un 404, y el planner ha preguntado de nuevo cada dos segundos por una hora. Te piden que hagas que el client se pare en el momento correcto en ambos bindings, sin un caso especial para cada error.
 
-## Evidence
+## Evidencia
 
-- [a GetTask for an unknown id over JSON-RPC, status and code](evidence/jsonrpc-lookup.txt)
-- [the detail inside data of the same JSON-RPC error](evidence/jsonrpc-reason.txt)
-- [the same lookup over HTTP+JSON, status and body head](evidence/rest-lookup.txt)
-- [the detail inside the HTTP+JSON error](evidence/rest-reason.txt)
-- [every A2A error with its code in each binding](evidence/error-table.txt)
-- [which errors a client may retry](evidence/retry-rules.txt)
+- [un GetTask para un id desconocido sobre JSON-RPC, status y code](evidence/jsonrpc-lookup.txt)
+- [el detail dentro de data del mismo error JSON-RPC](evidence/jsonrpc-reason.txt)
+- [la misma búsqueda sobre HTTP+JSON, status y head del body](evidence/rest-lookup.txt)
+- [el detail dentro del error HTTP+JSON](evidence/rest-reason.txt)
+- [cada error A2A con su code en cada binding](evidence/error-table.txt)
+- [qué errores puede reintentar un client](evidence/retry-rules.txt)
 
-## Questions
+## Preguntas
 
-1. In the JSON-RPC reply, where is the fact that the lookup failed, and what does the HTTP status tell you?
-2. Which field is identical in both replies, and which fields differ?
-3. How many of the nine A2A errors share one HTTP status, and what does that do to a policy that keys on the status alone?
-4. Which errors may a client retry, and what should it do with a task that is not found?
-5. The planner also retries a SendMessage after a timeout. What must it keep the same, and why?
+1. En la respuesta JSON-RPC, ¿dónde está el hecho de que la búsqueda falló, y qué te dice el status HTTP?
+2. ¿Qué campo es idéntico en ambas respuestas, y qué campos difieren?
+3. ¿Cuántos de los nueve errores A2A comparten un status HTTP, y qué le hace eso a una política que keyea solo en el status?
+4. ¿Qué errores puede reintentar un client, y qué debe hacer con un task que no se encuentra?
+5. El planner también reintenta un SendMessage después de un timeout. ¿Qué debe mantener igual, y por qué?
 
-## Walkthrough
+## Recorrido
 
-1. **Read the JSON-RPC reply.** The status line says `200 OK`, and the body has no `result`. In its place sits an `error` member with the code -32001 and the message `Task not found`. In this binding every reply is a 200, so the status carries no information. The client must open the body and test for `error` before it reads `result`.
-2. **Read the detail in `data`.** It is a list with one object. Its `reason` is `TASK_NOT_FOUND`, its `domain` is `a2a-protocol.org`, and its `metadata` repeats the task id. The reason is the name of the error without its suffix. This is the field a client can decide on.
-3. **Read the HTTP+JSON reply.** The status line says `404 Not Found`. The body is a Status object with `code` 404, `status` `NOT_FOUND`, the same message, and `details` where JSON-RPC had `data`. Inside the details sits the same detail object with the same reason. The envelope changed, and the error did not.
-4. **Read the table.** Seven of the nine A2A errors map to HTTP 400, and `InvalidParamsError` maps to 400 as well. The three JSON-RPC parse and request errors have no HTTP status at all. A rule keyed to the status cannot tell a task that cannot be canceled from a request with a bad field. Only `TaskNotFoundError` maps to 404, so a REST policy that waits on 404 waits on the one error that never clears.
-5. **Apply the retry rules.** `-32603`, HTTP 500 or 503, or a dropped connection: retry with backoff and honor `Retry-After`. HTTP 401: get a fresh credential. `-32600`, `-32602`, `-32005` and `-32009`: fix the request. `-32001`: stop, because the id is wrong, purged, or hidden from this caller. `-32002`, or `-32004` on a terminal task: start a new task. `-32003` or `-32007`: read the card again. A server must not reveal a task that the caller may not see, so not found can also mean "not yours".
-6. **Check the other retry.** A SendMessage that timed out may have created a task. Duplicate detection by `messageId` is optional, so a resend with a fresh id can start a second task. The planner resends the same bytes with the same `messageId`, and the server gets its one chance to recognize the duplicate.
+1. **Lee la respuesta JSON-RPC.** La línea de status dice `200 OK`, y el body no tiene `result`. En su lugar se sienta un miembro `error` con el code -32001 y el mensaje `Task not found`. En este binding cada respuesta es un 200, así que el status no carga información. El client debe abrir el body y testear por `error` antes de leer `result`.
+2. **Lee el detail en `data`.** Es una lista con un objeto. Su `reason` es `TASK_NOT_FOUND`, su `domain` es `a2a-protocol.org`, y su `metadata` repite el task id. El reason es el nombre del error sin su sufijo. Este es el campo en el que un client puede decidir.
+3. **Lee la respuesta HTTP+JSON.** La línea de status dice `404 Not Found`. El body es un objeto Status con `code` 404, `status` `NOT_FOUND`, el mismo mensaje, y `details` donde JSON-RPC tenía `data`. Dentro de los details se sienta el mismo objeto detail con el mismo reason. El envelope cambió, y el error no.
+4. **Lee la tabla.** Siete de los nueve errores A2A mapean a HTTP 400, y `InvalidParamsError` mapea a 400 también. Los tres errores de parse y request de JSON-RPC no tienen status HTTP en absoluto. Una regla keyeada al status no puede distinguir un task que no se puede cancelar de un request con un campo malo. Solo `TaskNotFoundError` mapea a 404, así que una política REST que espera en 404 espera en el único error que nunca se aclara.
+5. **Aplica las reglas de retry.** `-32603`, HTTP 500 o 503, o una conexión caída: reintenta con backoff y honra `Retry-After`. HTTP 401: consigue una credential fresca. `-32600`, `-32602`, `-32005` y `-32009`: arregla el request. `-32001`: para, porque el id está mal, purgado, u escondido de este caller. `-32002`, o `-32004` en un task terminal: arranca un task nuevo. `-32003` o `-32007`: lee la card de nuevo. Un servidor no debe revelar un task que el caller no puede ver, así que not found también puede significar "no es tuyo".
+6. **Chequea el otro retry.** Un SendMessage que hizo timeout puede haber creado un task. La detección de duplicados por `messageId` es opcional, así que un reenvío con un id fresco puede arrancar un segundo task. El planner reenvía los mismos bytes con el mismo `messageId`, y el servidor recibe su una oportunidad de reconocer el duplicado.
 
-## Resolution
+## Resolución
 
-The client decoded the transport and never the protocol. The fix is one error reader for both bindings. Read the HTTP status, then the `error` member or the Status body, then the `reason` of the first detail. Classify by reason into retry, re-authenticate, fix the request, or stop. On `TASK_NOT_FOUND` the planner stops after one reply, in either binding, which is what the capture shows: one request and one reply for the unknown id over JSON-RPC, and one request and one reply over HTTP+JSON. A retried send keeps its `messageId`. The hour of repeated lookups does not come back, because the decision no longer depends on a status code that one binding does not even use.
+El client decodificó el transporte y nunca el protocolo. El fix es un lector de errores para ambos bindings. Lee el status HTTP, luego el miembro `error` o el body Status, luego el `reason` del primer detail. Clasifica por reason en retry, re-autenticación, arregla el request, o para. En `TASK_NOT_FOUND` el planner se para después de una respuesta, en cualquiera de los dos bindings, que es lo que muestra el capture: un request y una respuesta para el id desconocido sobre JSON-RPC, y un request y una respuesta sobre HTTP+JSON. Un send reintentado mantiene su `messageId`. La hora de búsquedas repetidas no vuelve, porque la decisión ya no depende de un status code que un binding ni siquiera usa.
 
-## Wrong turns
+## Desvíos
 
-- "Move every client to HTTP+JSON, then the status codes are real." Seven of the nine A2A errors arrive as 400 there, next to invalid parameters. The status still does not name the error.
-- "Match on the message text." The message is for a person. The reference implementation answers the same cases with other words and other field names, so a text match breaks on the next server.
-- "Treat 404 as eventual consistency and keep polling." The specification tells a server to answer not found for a purged id and for a task the caller may not see. No later call changes that answer.
-- "Resend with a fresh messageId to be safe." Duplicate detection is optional, and a fresh id removes the only hint the server has. The suite can run twice.
+- "Mueve cada client a HTTP+JSON, luego los status codes son reales." Siete de los nueve errores A2A llegan como 400 ahí, junto con parámetros inválidos. El status aún no nombra el error.
+- "Matchea por el texto del mensaje." El mensaje es para una persona. La implementación de referencia responde los mismos casos con otras palabras y otros nombres de campo, así que un match de texto se rompe en el próximo servidor.
+- "Trata 404 como eventual consistency y sigue pollneando." La especificación le dice a un servidor que responda not found para un id purgado y para un task que el caller no puede ver. Ninguna llamada posterior cambia esa respuesta.
+- "Reenvía con un messageId fresco por seguridad." La detección de duplicados es opcional, y un id fresco remueve la única pista que el servidor tiene. El suite puede correr dos veces.
 
-## Generalize
+## Generaliza
 
-A protocol carried over HTTP has two layers of status. The transport status says whether the bytes arrived. The protocol's own error says what happened to the request, and in some bindings it hides behind a 200. Decide on the protocol's discriminator, keep the set of retryable errors small and explicit, and give every retry an idempotency key that the server can see.
+Un protocolo cargado sobre HTTP tiene dos capas de status. El status del transporte dice si los bytes llegaron. El error propio del protocolo dice qué pasó con el request, y en algunos bindings se esconde detrás de un 200. Decide en el discriminador del protocolo, mantén el conjunto de errores retryables pequeño y explícito, y dale a cada retry una idempotency key que el servidor pueda ver.
 
-## Taught in
+## Enseñado en
 
-The [errors page of A2A 101](../../../manuals/a2a-101/sections/5-5-errors.md) reads these two replies and gives the retry rules, [the error table](../../../manuals/a2a-101/sections/r-4-errors.md) maps every error into the three bindings, and the [failure modes lesson](../../../phases/14-agent-engineering/26-failure-modes-agentic/) names the cascade that follows a client that cannot tell failure from success.
+[La página de errores de A2A 101](../../../manuals/a2a-101/sections/5-5-errors.md) lee estas dos respuestas y da las reglas de retry, [la tabla de errores](../../../manuals/a2a-101/sections/r-4-errors.md) mapea cada error en los tres bindings, y [la lección de failure modes](../../../phases/14-agent-engineering/26-failure-modes-agentic/) nombra la cascada que sigue a un client que no puede distinguir fallo de éxito.

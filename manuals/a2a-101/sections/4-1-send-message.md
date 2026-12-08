@@ -1,71 +1,71 @@
 # SendMessage
 
-> `SendMessage` carries one message and a `SendMessageConfiguration`, and the agent answers with a `Message` or a `Task` that, by default, is terminal or interrupted.
+> `SendMessage` transporta un mensaje y una `SendMessageConfiguration`, y el agente responde con un `Message` o un `Task` que, por defecto, es terminal o interrumpido.
 
-Your planner sends `code-reviewer` two messages through the same method. The first asks which languages it reviews, and the answer arrives at once as a message. The second carries a diff, and the answer is a task with an id, a state, and later an artifact.
+Tu planner envía a `code-reviewer` dos mensajes por el mismo método. El primero pregunta qué lenguajes revisa, y la respuesta llega al instante como un mensaje. El segundo lleva un diff, y la respuesta es una tarea con un id, un estado, y más tarde un artifact.
 
-When you finish this section, you can build a `SendMessage` request and act on whichever shape comes back.
+Al terminar esta sección puedes construir una petición `SendMessage` y actuar sobre la forma que vuelva.
 
-## The request and its configuration
+## La petición y su configuración
 
-**SendMessageRequest:** a `message`, as [Message](#s-message) defines it, an optional `configuration`, and `metadata` {{proto SendMessageRequest}}. The configuration has four fields {{proto SendMessageConfiguration}}:
+**SendMessageRequest:** un `message`, como lo define [Message](#s-message), un `configuration` opcional, y `metadata` {{proto SendMessageRequest}}. La configuración tiene cuatro campos {{proto SendMessageConfiguration}}:
 
-- `acceptedOutputModes`: the media types the client accepts.
-- `taskPushNotificationConfig`: a webhook, as [push notification configs](#s-push-notification-configs) explains.
-- `historyLength`: how much history the returned task carries.
-- `returnImmediately`: whether the server answers before the task settles.
+- `acceptedOutputModes`: los media types que acepta el cliente.
+- `taskPushNotificationConfig`: un webhook, como explica [configuraciones de notificaciones push](#s-push-notification-configs).
+- `historyLength`: cuánto historial lleva la tarea devuelta.
+- `returnImmediately`: si el servidor responde antes de que la tarea se asiente.
 
-A send blocks unless `returnImmediately` is `true`:
+Un envío bloquea salvo que `returnImmediately` sea `true`:
 
 ```rule
-label: the blocking default
+label: el default bloqueante
 source: spec §3.2.2
 ---
-The operation must wait to return until the task reaches a terminal state or an interrupted state. The terminal states are `TASK_STATE_COMPLETED`, `TASK_STATE_FAILED`, `TASK_STATE_CANCELED`, and `TASK_STATE_REJECTED`. The interrupted states are `TASK_STATE_INPUT_REQUIRED` and `TASK_STATE_AUTH_REQUIRED`.
+La operación debe esperar para devolver hasta que la tarea alcance un estado terminal o un estado interrumpido. Los estados terminales son `TASK_STATE_COMPLETED`, `TASK_STATE_FAILED`, `TASK_STATE_CANCELED` y `TASK_STATE_REJECTED`. Los estados interrumpidos son `TASK_STATE_INPUT_REQUIRED` y `TASK_STATE_AUTH_REQUIRED`.
 ```
 
-In `03-blocking-task.http`, one `SendMessage` with no `configuration` gets task `3d8f7801` in `TASK_STATE_COMPLETED`, with every artifact {{spec §3.2.2}}. The client never sees `TASK_STATE_SUBMITTED` or `TASK_STATE_WORKING`. The specification sets no time limit, and a client that times out never learns the task id {{spec §3.4.2}}.
+En `03-blocking-task.http`, un `SendMessage` sin `configuration` obtiene la tarea `3d8f7801` en `TASK_STATE_COMPLETED`, con todos los artifacts {{spec §3.2.2}}. El cliente nunca ve `TASK_STATE_SUBMITTED` ni `TASK_STATE_WORKING`. La especificación no fija límite de tiempo, y un cliente que hace timeout nunca llega a saber el id de la tarea {{spec §3.4.2}}.
 
-One sentence of the specification says the opposite ([conflict D2](#s-ref-sources)): the operation must return at once with either task information or a response message {{spec §3.1.1}}. The proto makes `false` the default {{proto SendMessageConfiguration}}, and the proto is normative {{spec §1.4}}. The kit and the reference SDK block {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}.
+Una frase de la especificación dice lo contrario ([conflicto D2](#s-ref-sources)): la operación debe devolver al instante o bien información de la tarea o bien un mensaje de respuesta {{spec §3.1.1}}. El proto hace de `false` el default {{proto SendMessageConfiguration}}, y el proto es normativo {{spec §1.4}}. El kit y el SDK de referencia bloquean {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}.
 
-The SDKs disagree on whether `historyLength` in the configuration trims the returned task:
+Los SDK discrepan sobre si `historyLength` en la configuración recorta la tarea devuelta:
 
-| SDK | `configuration.historyLength` on the returned task |
+| SDK | `configuration.historyLength` sobre la tarea devuelta |
 |---|---|
-| a2a-python 1.2.2 | applied to the returned `Task` and to `task` events of a stream, and a negative value is `InvalidParamsError` {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}} |
-| a2a-go | never applied, so the task returns with its full stored history {{sdk-go a2asrv/handler.go at v2.6.0}} |
-| a2a-java | applied to the returned `Task` and to each `Task` event of a stream, and a negative value is `InvalidParamsError` {{sdk-java requesthandlers/DefaultRequestHandler.java at v1.4.0.Final}} |
-| a2a-js | applied to the returned task and to `task` payloads of a stream, and 0 or less omits history {{sdk-js src/server/request_handler/default_request_handler.ts at v1.3.0}} |
-| a2a-dotnet | never read by the server, so the task returns with its full stored history {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} |
-| a2a-rs | applied to the returned `Task` of a blocking send only, and a stream ignores it {{sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1}} |
+| a2a-python 1.2.2 | se aplica al `Task` devuelto y a los eventos `task` de un stream, y un valor negativo es `InvalidParamsError` {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}} |
+| a2a-go | nunca se aplica, así que la tarea devuelve con su historial almacenado completo {{sdk-go a2asrv/handler.go at v2.6.0}} |
+| a2a-java | se aplica al `Task` devuelto y a cada evento `Task` de un stream, y un valor negativo es `InvalidParamsError` {{sdk-java requesthandlers/DefaultRequestHandler.java at v1.4.0.Final}} |
+| a2a-js | se aplica a la tarea devuelta y a los payloads `task` de un stream, y 0 o menos omite el historial {{sdk-js src/server/request_handler/default_request_handler.ts at v1.3.0}} |
+| a2a-dotnet | el servidor nunca lo lee, así que la tarea devuelve con su historial almacenado completo {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} |
+| a2a-rs | se aplica solo al `Task` devuelto de un envío bloqueante, y un stream lo ignora {{sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1}} |
 
-## Message or Task
+## Message o Task
 
-`SendMessage` returns a `SendMessageResponse` whose payload is a `oneof` of two members, `task` and `message` {{proto SendMessageResponse}}. The agent decides, and the specification gives it no rule. The agent is allowed to create a new `Task` and process the message asynchronously. It is also allowed to return a direct `Message` for a simple exchange {{spec §3.1.1}}.
+`SendMessage` devuelve un `SendMessageResponse` cuyo payload es un `oneof` de dos miembros, `task` y `message` {{proto SendMessageResponse}}. El agente decide, y la especificación no le da ninguna regla. El agente puede crear un `Task` nuevo y procesar el mensaje de forma asíncrona. También puede devolver un `Message` directo para un intercambio simple {{spec §3.1.1}}.
 
-In the kit, `test-runner` and `deployer` create a task for every message. `code-reviewer` answers with a message when the request has no `text/x-diff` part and its text ends with a question mark ([the kit's agent code](manuals/a2a-101/capture/agents.py)). Once a task exists, the choice is over: from then on, the agent returns only `Task` objects in response to messages {{docs life-of-a-task}}.
+En el kit, `test-runner` y `deployer` crean una tarea por cada mensaje. `code-reviewer` responde con un mensaje cuando la petición no tiene ningún part `text/x-diff` y su texto termina en signo de interrogación ([el código de agente del kit](manuals/a2a-101/capture/agents.py)). Una vez que existe una tarea, la elección terminó: de ahí en adelante, el agente solo devuelve objetos `Task` en respuesta a mensajes {{docs life-of-a-task}}.
 
-A message is the whole answer, with no id to poll, cancel, or subscribe to. It carries a `contextId` {{proto Message}}, so keep it for a follow-up. A task is a handle on work that can outlive the call. [Figure](#fig-message-or-task) puts the two answers from `code-reviewer` side by side. `SendStreamingMessage` makes the same choice in its first event, as [SendStreamingMessage and SubscribeToTask](#s-streaming-and-subscribe-to-task) shows.
+Un mensaje es la respuesta completa, sin id que hacer poll, cancelar o suscribir. Lleva un `contextId` {{proto Message}}, así que guárdalo para un seguimiento. Una tarea es un manejador de un trabajo que puede sobrevivir a la llamada. [La figura](#fig-message-or-task) pone lado a lado las dos respuestas de `code-reviewer`. `SendStreamingMessage` hace la misma elección en su primer evento, como muestra [SendStreamingMessage y SubscribeToTask](#s-streaming-and-subscribe-to-task).
 
 ```figure
 id: fig-message-or-task
 kind: decision
-title: one method, two result shapes
-claim: The same `SendMessage` to `code-reviewer` returns a message for a question and a task for a diff, and only the task gives the client something to follow.
-caption: Read top down. The agent's own logic picks the shape, here the review_quick rule of the kit's agent code. Left, the captured message reply. Right, the captured input-required task. Ids are shortened to 8 characters.
+title: un método, dos formas de resultado
+claim: El mismo `SendMessage` a `code-reviewer` devuelve un mensaje para una pregunta y una tarea para un diff, y solo la tarea le da al cliente algo que seguir.
+caption: Lee de arriba abajo. La lógica propia del agente escoge la forma, aquí la regla review_quick del código de agente del kit. A la izquierda, la respuesta de mensaje capturada. A la derecha, la tarea input-required capturada. Los ids se acortan a 8 caracteres.
 ```
 
-## Returning at once and polling with GetTask
+## Devolver al instante y hacer poll con GetTask
 
-**returnImmediately:** a boolean in `SendMessageConfiguration` that asks the server to answer as soon as the task exists. The operation must return right after it creates the task, even while the work goes on {{spec §3.2.2}}. The flag has no effect on a direct `Message` reply, on streaming operations, or on push notification configs {{spec §3.2.2}}.
+**returnImmediately:** un booleano en `SendMessageConfiguration` que le pide al servidor responder en cuanto existe la tarea. La operación debe devolver justo después de crear la tarea, incluso mientras el trabajo sigue {{spec §3.2.2}}. El flag no tiene efecto en una respuesta `Message` directa, en operaciones de streaming, ni en configuraciones de notificaciones push {{spec §3.2.2}}.
 
-**Polling:** reading a task with `GetTask` until its state tells you to stop. In `04-polling.http` the kit sends with `returnImmediately`, then polls task `d0c28826` twice with `historyLength` 0:
+**Polling:** leer una tarea con `GetTask` hasta que su estado te diga para. En `04-polling.http` el kit envía con `returnImmediately`, luego hace poll de la tarea `d0c28826` dos veces con `historyLength` 0:
 
 ```listing
-title: a send that returns at once, then two polls
+title: un envío que devuelve al instante, luego dos polls
 source: capture/out/04-polling.http
 lang: json
-note: The send and the first GetTask request are cut to their key lines. The second GetTask request matches the first apart from its JSON-RPC id. Each reply is cut to its state, and the first poll also shows its one log part.
+note: El envío y la primera petición GetTask están recortados a sus líneas clave. La segunda petición GetTask coincide con la primera salvo su id JSON-RPC. Cada respuesta está recortada a su estado, y el primer poll también muestra su único part de log.
 ---
     "configuration": {
       "returnImmediately": true
@@ -86,25 +86,25 @@ note: The send and the first GetTask request are cut to their key lines. The sec
       "state": "TASK_STATE_COMPLETED",
 ```
 
-The send returns `TASK_STATE_SUBMITTED`, while the specification's examples name `TASK_STATE_WORKING` and `TASK_STATE_INPUT_REQUIRED` {{spec §3.2.2}}, so switch on the state you get. The first poll finds `TASK_STATE_WORKING` and one log part. The second finds `TASK_STATE_COMPLETED` with every artifact. [Figure](#fig-blocking-and-return) sets the blocking call beside the immediate return and its two polls.
+El envío devuelve `TASK_STATE_SUBMITTED`, mientras que los ejemplos de la especificación nombran `TASK_STATE_WORKING` y `TASK_STATE_INPUT_REQUIRED` {{spec §3.2.2}}, así que bifurca según el estado que obtengas. El primer poll encuentra `TASK_STATE_WORKING` y un part de log. El segundo encuentra `TASK_STATE_COMPLETED` con todos los artifacts. [La figura](#fig-blocking-and-return) pone la llamada bloqueante junto a la devolución inmediata y sus dos polls.
 
 ```figure
 id: fig-blocking-and-return
 kind: timeline
-title: a blocking call and a call that returns at once
-claim: A blocking send holds one request open until this task completes, while `returnImmediately` answers at `TASK_STATE_SUBMITTED` and leaves the client to poll.
-caption: Both tasks are aligned at the request and run through the same states on the kit's clock. Filled squares are states a reply showed the client, and hollow squares are states it never saw. Green ticks are artifact updates, and violet bars are open requests. From capture/out/03-blocking-task.http and 04-polling.http.
+title: una llamada bloqueante y una llamada que devuelve al instante
+claim: Un envío bloqueante mantiene una petición abierta hasta que la tarea se completa, mientras que `returnImmediately` responde en `TASK_STATE_SUBMITTED` y deja al cliente a hacer poll.
+caption: Las dos tareas se alinean en la petición y recorren los mismos estados en el reloj del kit. Los cuadrados rellenos son estados que una respuesta mostró al cliente, y los cuadrados huecos son estados que nunca vio. Las marcas verdes son actualizaciones de artifact, y las barras violetas son peticiones abiertas. From capture/out/03-blocking-task.http and 04-polling.http.
 ```
 
-## Dispatch on the result
+## Bifurcación según el resultado
 
-The kit's planner tests which member is present before it touches either:
+El planner del kit comprueba qué miembro está presente antes de tocar ninguno:
 
 ```listing
-title: the planner's dispatch on a SendMessage result
+title: la bifurcación del planner sobre un resultado de SendMessage
 source: capture/planner.py
 lang: python
-note: The top of the loop in Planner.delegate. The interrupted states are handled below this cut.
+note: El inicio del loop en Planner.delegate. Los estados interrumpidos se manejan debajo de este recorte.
 ---
         while True:
             if "error" in reply:
@@ -121,12 +121,12 @@ note: The top of the loop in Planner.delegate. The interrupted states are handle
                 return task
 ```
 
-The planner checks `error` first, because JSON-RPC errors arrive inside an HTTP 200 response. Then it checks `message` and stops. Only then does it branch on the task's state, as [Task, TaskStatus, and TaskState](#s-task-and-task-state) defines it. [A client](#s-a-client) walks through the rest of this loop.
+El planner revisa `error` primero, porque los errores JSON-RPC llegan dentro de una respuesta HTTP 200. Luego revisa `message` y para. Solo entonces bifurca según el estado de la tarea, como lo define [Task, TaskStatus y TaskState](#s-task-and-task-state). [Un cliente](#s-a-client) recorre el resto de este loop.
 
 ```takeaways
-- Test for `message` and `task` in every `SendMessage` result, and never assume one shape for an agent.
-- Set `returnImmediately: true` whenever you plan to poll, subscribe, or wait for a webhook.
-- Switch on the state of every reply, including an early `TASK_STATE_SUBMITTED` from a blocking send.
+- Comprueba `message` y `task` en cada resultado de `SendMessage`, y nunca asumas una forma para un agente.
+- Pon `returnImmediately: true` siempre que planees hacer poll, suscribirte o esperar un webhook.
+- Bifurca según el estado de cada respuesta, incluido un `TASK_STATE_SUBMITTED` temprano de un envío bloqueante.
 ```
 
 Sources: spec §1.4, §3.1.1, §3.2.2, §3.4.2 (research/sources/specification.md); proto SendMessageRequest, SendMessageConfiguration, SendMessageResponse, Message (research/sources/a2a.proto); docs docs/topics/life-of-a-task.md at v1.0.1; sdk src/a2a/server/request_handlers/default_request_handler_v2.py (a2a-python 1.2.2); sdk-go a2asrv/handler.go at v2.6.0; sdk-java server-common/src/main/java/org/a2aproject/sdk/server/requesthandlers/DefaultRequestHandler.java at v1.4.0.Final; sdk-js src/server/request_handler/default_request_handler.ts at v1.3.0; sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2; sdk-rust a2a-server/src/handler.rs at a2a-server-lf-v0.5.1; capture/out/02-message-reply.http, 03-blocking-task.http, 04-polling.http, 06-input-required.http; capture/agents.py, capture/planner.py

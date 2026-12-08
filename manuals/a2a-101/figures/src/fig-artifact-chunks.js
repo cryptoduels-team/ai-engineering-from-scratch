@@ -10,33 +10,33 @@ const frames = [
 ];
 
 const updates = {
-  3: ['test-log, name: test-log.txt', 'creates artifacts[0] and parts[0]'],
-  4: ['test-log, append: true', 'adds parts[1]'],
-  5: ['test-log, append: true', 'adds parts[2]'],
-  6: ['test-log, append: true', 'adds parts[3]'],
-  7: ['test-log, append: true, lastChunk: true', 'adds parts[4], the last chunk'],
-  8: ['summary, name: summary.json, lastChunk: true', 'creates artifacts[1], one data part'],
+  3: ['test-log, name: test-log.txt', 'crea artifacts[0] y parts[0]'],
+  4: ['test-log, append: true', 'añade parts[1]'],
+  5: ['test-log, append: true', 'añade parts[2]'],
+  6: ['test-log, append: true', 'añade parts[3]'],
+  7: ['test-log, append: true, lastChunk: true', 'añade parts[4], el último chunk'],
+  8: ['summary, name: summary.json, lastChunk: true', 'crea artifacts[1], un data part'],
 };
 
 const lines = [
   ['collected 12 items', false],
-  ['progress line for tests/test_charges.py, at 66%', true],
-  ['progress line for tests/test_refunds.py, at 100%', true],
+  ['línea de progreso de tests/test_charges.py, al 66%', true],
+  ['línea de progreso de tests/test_refunds.py, al 100%', true],
   ['FAILED tests/test_refunds.py::test_partial_refund - AssertionError: 450 != 500', false],
   ['1 failed, 11 passed in 4.21s', false],
 ];
 
 module.exports = figure('fig-artifact-chunks', {
   height: 474,
-  title: 'Five chunks become one stored artifact',
-  desc: 'Top: the nine stream frames of the streamed run on the kit clock. Frames 1, 2 and 9 are status frames stamped 09:00:01.750Z, 09:00:02.000Z and 09:00:02.250Z, 250 ms apart. Frames 3 to 8 are artifact updates that carry no timestamp and fall between the second and third stamps. Middle: a table of the artifactId and flags each of frames 3 to 8 carries and what it does to the stored task: frame 3 creates artifact test-log with its first part, frames 4 to 7 append one part each, frame 7 sets lastChunk, and frame 8 creates the summary artifact. Bottom: the stored test-log.txt artifact with its five text parts, one per chunk.',
+  title: 'Cinco chunks forman un artifact almacenado',
+  desc: 'Arriba: los nueve frames del stream de la corrida en el reloj del kit. Los frames 1, 2 y 9 son frames de estado sellados con 09:00:01.750Z, 09:00:02.000Z y 09:00:02.250Z, separados 250 ms. Los frames 3 a 8 son actualizaciones de artifact que no llevan timestamp y caen entre el segundo y el tercer sello. En medio: una tabla del artifactId y los flags que lleva cada frame del 3 al 8, y lo que hacen en la tarea almacenada: el frame 3 crea el artifact test-log con su primer part, los frames 4 a 7 añaden un part cada uno, el frame 7 fija lastChunk, y el frame 8 crea el artifact summary. Abajo: el artifact test-log.txt almacenado con sus cinco text parts, uno por chunk.',
 }, f => {
-  f.kicker(20, 18, 'the nine frames on the kit clock');
+  f.kicker(20, 18, 'los nueve frames en el reloj del kit');
   const stops = [36, ...frames.flatMap(frame => [frame.x - 9, frame.x + 9]), 604];
   for (let i = 0; i < stops.length; i += 2) f.rule(stops[i], 70, stops[i + 1], 70, { hue: 'ink-mute' });
-  f.text(435, 98, 'frames 3 to 8 carry no timestamp', { size: 11, serif: true, hue: 'ink-soft', anchor: 'middle' });
-  f.box({ x: 20, y: 114, w: 330, h: 26, hue: 'indigo', title: 'in the stream: artifactId and flags', titleSize: 12, align: 'left' });
-  f.box({ x: 356, y: 114, w: 264, h: 26, hue: 'teal', title: 'in the stored task', titleSize: 12, align: 'left' });
+  f.text(435, 98, 'los frames 3 a 8 no llevan timestamp', { size: 11, serif: true, hue: 'ink-soft', anchor: 'middle' });
+  f.box({ x: 20, y: 114, w: 330, h: 26, hue: 'indigo', title: 'en el stream: artifactId y flags', titleSize: 12, align: 'left' });
+  f.box({ x: 356, y: 114, w: 264, h: 26, hue: 'teal', title: 'en la tarea almacenada', titleSize: 12, align: 'left' });
 
   for (const frame of frames) {
     f.beat(frame.n);

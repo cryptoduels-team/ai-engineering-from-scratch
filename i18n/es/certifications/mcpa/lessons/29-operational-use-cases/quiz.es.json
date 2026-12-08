@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué factor decide de forma más directa si una capacidad debe exponerse como tool, resource o prompt?",
+      "options": [
+        "Si el transporte es stdio o Streamable HTTP, un detalle del que la primitiva nunca depende",
+        "Quién debe controlarla: el modelo, la aplicación o la persona deciden por separado",
+        "Cuántos bytes contiene la respuesta, un límite de tamaño que ninguna parte del protocolo fija",
+        "En qué lenguaje está escrito el servidor, porque MCP trata todos los runtime igual"
+      ],
+      "correct": 1,
+      "explanation": "MCP asigna el control de cada primitiva a una parte concreta: una tool la controla el modelo, un resource lo impulsa la aplicación y un prompt lo controla la persona, y esa división es lo que debe decidir quien inicia el caso de uso."
+    },
+    {
+      "stage": "check",
+      "question": "Un caso de uso de automatización de flujos de trabajo arranca una pipeline de despliegue que puede tardar veinte minutos en terminar. ¿Qué forma de resultado encaja con una petición tan larga?",
+      "options": [
+        "Un resultado complete normal, porque MCP no pone techo a cuánto puede tardar una respuesta",
+        "Una lectura de resource que streama la salida creciente de vuelta como un bloque de texto que solo crece",
+        "Un CreateTaskResult de la extensión de tasks, que devuelve un taskId que el cliente sondea hasta el final",
+        "Un resultado input_required, porque el cliente debe suministrar un argumento antes de que nada pueda ejecutarse"
+      ],
+      "correct": 2,
+      "explanation": "El trabajo que arriesga un timeout de transporte encaja bien en la extensión de tasks, que devuelve un taskId y un status persistentes en vez de mantener la conexión abierta durante toda la duración."
+    },
+    {
+      "stage": "check",
+      "question": "Un trabajo nocturno de CI llama a un servidor MCP sin ninguna persona presente para aprobar nada. ¿Qué camino de autorización encaja con ese llamador?",
+      "options": [
+        "El flujo interactivo OAuth 2.1 de código con PKCE, el mismo camino que usaría una persona",
+        "Dynamic Client Registration, completado una vez por una persona antes de que el trabajo nocturno corra alguna vez",
+        "Credenciales leídas del entorno, porque cada camino de autorización supone un transporte stdio local",
+        "La extensión de credenciales de cliente OAuth, que autentica al llamador máquina sin persona presente"
+      ],
+      "correct": 3,
+      "explanation": "La extensión de autorización por credenciales de cliente OAuth existe para exactamente este caso: un llamador máquina a máquina desatendido que no tiene persona disponible para completar una redirección interactiva."
+    },
+    {
+      "stage": "check",
+      "question": "El resultado tools/list de una tool interna de búsqueda de tickets solo tiene sentido dentro de una organización autenticada. ¿Qué debe llevar el resultado y qué no hace esa fijación?",
+      "options": [
+        "cacheScope private, que limita el compartir entre contextos pero no es un control de acceso en sí",
+        "cacheScope private, que el servidor también usa como su control de acceso para esta lista",
+        "Ningún campo de caché, porque el resultado sigue acotado a la sesión que se abrió antes",
+        "cacheScope public, porque solo los resultados de server/discover llevan nunca indicios de caché"
+      ],
+      "correct": 0,
+      "explanation": "tools/list es una de las seis operaciones cacheables y debe llevar cacheScope; private solo limita el compartir entre contextos de autorización, no impone control de acceso en sí, y 2026-07-28 no tiene ninguna sesión con la que acotar nada."
+    },
+    {
+      "stage": "post",
+      "question": "Una función formatea una cadena de moneda por completo dentro de un único proceso de aplicación, sin sistema externo, sin host separado y sin segundo consumidor. ¿Qué pide este escenario?",
+      "options": [
+        "Un resource MCP, para que la aplicación pueda leer la cadena formateada como contexto añadido",
+        "Una llamada directa a la función, porque ningún sistema externo ni segundo consumidor necesita una frontera de protocolo",
+        "Una tool MCP, para que el modelo pueda invocar el formateador cada vez que aparece un número",
+        "Un prompt MCP, para que la persona pueda elegir una plantilla de formato de un menú"
+      ],
+      "correct": 1,
+      "explanation": "El valor de MCP viene de la interoperabilidad entre hosts y servidores; una capacidad sin segundo consumidor y sin sistema separado al que estandarizar el acceso no gana nada con una frontera de protocolo."
+    },
+    {
+      "stage": "post",
+      "question": "Una tool de usage-dashboard publica un resource de interfaz de MCP Apps. Un cliente que nunca declaró la extensión io.modelcontextprotocol/ui la llama. ¿Qué debe hacer un servidor bien llevado?",
+      "options": [
+        "Rechazar la llamada de plano, porque un servidor trata cada extensión que ofrece como obligatoria",
+        "Devolver el mismo iframe interactivo, con independencia de qué capacidades declaró el cliente",
+        "Devolver un resultado normal con texto con sentido, el camino de respaldo para un cliente que no la tiene",
+        "Añadir la extensión a las capacidades declaradas del cliente automáticamente para que la llamada pueda continuar"
+      ],
+      "correct": 2,
+      "explanation": "Las extensiones están desactivadas por defecto y nunca se suponen: un servidor que ofrece una tool enriquecida con interfaz debe seguir devolviendo contenido de texto con sentido para un cliente que no declaró soporte para ella."
+    }
+  ]
+}

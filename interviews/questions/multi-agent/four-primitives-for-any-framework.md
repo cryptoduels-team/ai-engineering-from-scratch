@@ -16,52 +16,52 @@ related: [multi-agent/the-single-agent-ceiling]
 updated: 2026-11-03
 ---
 
-A new multi-agent framework ships every few months, each with its own vocabulary. Give the method you use to understand a new one quickly, and name the part of every such system where the hard bugs live.
+Sale un framework multi-agent nuevo cada pocos meses, cada uno con su propio vocabulario. Da el método que usas para entender uno nuevo rápido, y nombra la parte de todo sistema así donde viven los bugs difíciles.
 
-## Short answer
+## Respuesta corta
 
-Map the framework onto four primitives: the agent, the handoff, the shared state and the orchestrator. Every framework picks a default on each axis, and the rest is surface syntax. The agent is a system prompt plus tools and is stateless, the handoff is a structured transfer of control, the orchestrator decides who runs next, and the shared state is the only stateful part of the system. That is where the difficult bugs sit: memory poisoning, message ordering, versioning and write contention.
+Mapea el framework sobre cuatro primitivas: el agent, el handoff, el estado compartido y el orchestrator. Todo framework elige un default en cada eje, y el resto es sintaxis de superficie. El agent es un system prompt más tools y es stateless, el handoff es una transferencia estructurada de control, el orchestrator decide quién corre siguiente, y el estado compartido es la única parte con estado del sistema. Ahí están los bugs difíciles: memory poisoning, orden de mensajes, versioning y contención de escrituras.
 
-## Full answer
+## Respuesta completa
 
-### The four axes
+### Los cuatro ejes
 
-| Primitive | Definition | Common implementations |
+| Primitiva | Definición | Implementaciones comunes |
 |---|---|---|
-| Agent | A system prompt, a tool list and a model, with no memory of its own | Interchangeable with any agent that has the same prompt and tools |
-| Handoff | A structured transfer of control from one agent to another | A tool that returns the next agent, a graph edge with a condition, or a speaker-selection function |
-| Shared state | Any data that more than one agent reads, and sometimes writes | A full message pool, a topic-keyed blackboard, a typed state with reducers, external memory |
-| Orchestrator | Whoever decides who speaks next | A static graph, a model that picks the speaker, the current agent's handoff call, or a scheduler over a queue |
+| Agent | Un system prompt, una lista de tools y un modelo, sin memoria propia | Intercambiable con cualquier agent que tenga el mismo prompt y las mismas tools |
+| Handoff | Una transferencia estructurada de control de un agent a otro | Una tool que devuelve el siguiente agent, un edge de grafo con una condición, o una función de selección de speaker |
+| Estado compartido | Cualquier dato que más de un agent lee, y a veces escribe | Un pool completo de mensajes, un blackboard con llave de topic, un estado tipado con reducers, memoria externa |
+| Orchestrator | Quien decida quién habla siguiente | Un grafo estático, un modelo que escoge al speaker, la llamada de handoff del agent actual, o un scheduler sobre una cola |
 
-### Three questions answer most of it
+### Tres preguntas responden la mayor parte
 
-1. Does the orchestrator trust the model to route, or does code pin the route?
-2. Is the shared state the full history, or a projected view per role?
-3. Can agents change each other's prompts, or only hand off?
+1. ¿El orchestrator confía en el modelo para rutear, o el código fija la ruta?
+2. ¿El estado compartido es el historial completo, o una vista proyectada por rol?
+3. ¿Pueden los agents cambiar los prompts de otros, o solo hacer handoff?
 
-The lesson claims these three answer about 80 percent of which framework fits a problem. You stop shopping for the best framework and start designing for the axis you care about.
+La lección afirma que estas tres responden cerca del 80 por ciento de qué framework le calza a un problema. Dejas de buscar el mejor framework y empiezas a diseñar por el eje que te importa.
 
-### The stateless insight
+### La idea del stateless
 
-The agent is a function of its prompt and tools. The handoff is a function call. The orchestrator is a scheduler. Only the shared state carries anything from one step to the next, so every interesting bug is a shared-state bug. A framework that hides the state pushes the problem to the caller. A framework that centralizes it makes the state inspectable and moves the coordination cost into the state implementation.
+El agent es una función de su prompt y sus tools. El handoff es una llamada a función. El orchestrator es un scheduler. Solo el estado compartido carga algo de un paso al siguiente, así que todo bug interesante es un bug de estado compartido. Un framework que esconde el estado empuja el problema a quien llama. Un framework que lo centraliza hace el estado inspeccionable y mueve el costo de coordinación a la implementación del estado.
 
-### What is not a primitive
+### Qué no es una primitiva
 
-Durable checkpointing, human approval of a handoff, per-agent token budgets and tracing are all built on top of the four. They are design decisions, not new axes. If a framework claims a fifth primitive, check whether it is a flavor of shared state you have not seen.
+El checkpointing durable, la aprobación humana de un handoff, los presupuestos de tokens por agent y el tracing se construyen todos sobre las cuatro. Son decisiones de diseño, no ejes nuevos. Si un framework reclama una quinta primitiva, comprueba si es una variante de estado compartido que no has visto.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** Two agents have the same prompt and the same tools. How do they differ? Expected: they do not, because everything that looks like per-agent state is in the shared state or the handoff.
-- **Level 2:** Name the three ways a handoff is implemented. Expected: a tool that returns the next agent, a graph edge selected by a condition, and a selector function that picks the next speaker from a pool.
-- **Level 2:** Full pool or projected state, which scales further and what does it cost? Expected: projected state scales further, and it costs an up-front schema so that each role's view is defined.
-- **Level 3:** Before adopting a framework, what do you write first? Expected: its four-primitive mapping, and if you cannot write it, the docs are incomplete or the framework is inventing a primitive.
+- **Nivel 1:** Dos agents tienen el mismo prompt y las mismas tools. ¿En qué se diferencian? Esperado: en nada, porque todo lo que parece estado por agent está en el estado compartido o en el handoff.
+- **Nivel 2:** Nombra las tres formas en que se implementa un handoff. Esperado: una tool que devuelve el siguiente agent, un edge de grafo seleccionado por una condición, y una función selector que escoge al siguiente speaker de un pool.
+- **Nivel 2:** Pool completo o estado proyectado, ¿cuál escala más lejos y qué cuesta? Esperado: el estado proyectado escala más lejos, y cuesta un schema previo para que la vista de cada rol esté definida.
+- **Nivel 3:** Antes de adoptar un framework, ¿qué escribes primero? Esperado: su mapeo a las cuatro primitivas, y si no puedes escribirlo, la documentación está incompleta o el framework está inventando una primitiva.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Each framework has its own architecture, so learn them one at a time." The architectures are points in one four-axis space, and learning the axes once reads every release.
-- "The agents hold the memory." The agent is stateless by definition, and memory lives in the shared state or in the handoff payload.
-- "The orchestrator is the smart part, so pick the framework with the best one." The orchestrator is a scheduler with four flavors, and the choice depends on how much you trust the model to route.
+- "Cada framework tiene su propia arquitectura, así que apréndelas de a una." Las arquitecturas son puntos en un espacio de cuatro ejes, y aprender los ejes una vez lee cualquier release.
+- "Los agents sostienen la memoria." El agent es stateless por definición, y la memoria vive en el estado compartido o en el payload del handoff.
+- "El orchestrator es la parte inteligente, así que escoge el framework con el mejor." El orchestrator es un scheduler con cuatro sabores, y la elección depende de cuánto confíes en el modelo para rutear.
 
-## Taught in
+## Enseñado en
 
-The [primitive model lesson](../../../phases/16-multi-agent-and-swarms/04-primitive-model/) builds the four primitives and maps the current frameworks onto them.
+La [lección del modelo de primitivas](../../../phases/16-multi-agent-and-swarms/04-primitive-model/) construye las cuatro primitivas y mapea los frameworks actuales sobre ellas.

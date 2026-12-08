@@ -1,39 +1,39 @@
-# Pick an image for your GPU
+# Elige una imagen para tu GPU
 
-> The image decides which kernels your GPU can run, so pick it from your GPU generation, and pin its digest.
+> La imagen decide qué kernels puede correr tu GPU, así que elígela desde la generación de tu GPU, y fija su digest.
 
-Miles runs inside a container image that holds Miles, a patched SGLang, the trainer libraries, and prebuilt GPU kernels. The kernels are the part that ties an image to a GPU.
+Miles corre dentro de una imagen de contenedor que trae Miles, un SGLang con parches, las bibliotecas del entrenador y kernels de GPU precompilados. Los kernels son la parte que ata una imagen a una GPU.
 
-When you finish this section, you can choose a Miles image for your GPU and record exactly which one a run used.
+Al terminar esta sección puedes elegir una imagen de Miles para tu GPU y registrar exactamente cuál usó un run.
 
-## Start from the official image
+## Empieza desde la imagen oficial
 
-The Miles team publishes `radixark/miles` with a tag per release and a `latest` tag. Each image is built for CUDA 13, for both `linux/amd64` and `linux/arm64`.
+El equipo de Miles publica `radixark/miles` con una etiqueta por release y una etiqueta `latest`. Cada imagen está construida para CUDA 13, para `linux/amd64` y `linux/arm64`.
 
-At release v0.1.2, the image builds on SGLang v0.5.21 with the Miles patches on top. So the SGLang inside the image is not a stock SGLang release. Read its version from the image, not from the SGLang project.
+En el release v0.1.2, las imágenes se construyen sobre SGLang v0.5.21 con los parches de Miles encima. Así que el SGLang dentro de la imagen no es un release normal de SGLang. Lee su versión desde la imagen, no desde el proyecto SGLang.
 
-## Check the kernels against your GPU
+## Revisa los kernels contra tu GPU
 
-The image holds FlashAttention 2 and FlashAttention 3. The FlashAttention 3 build targets Hopper only. On any other GPU, a setting that needs FlashAttention 3 fails at start, as [section 4.6](#s-know-the-true-on-policy-limits) shows.
+La imagen trae FlashAttention 2 y FlashAttention 3. La compilación de FlashAttention 3 apunta solo a Hopper. En cualquier otra GPU, una configuración que necesite FlashAttention 3 falla al inicio, como muestra [la sección 4.6](#s-know-the-true-on-policy-limits).
 
-The Miles documentation lists NVIDIA GPUs from A100 to GB300, and AMD MI300X to MI355X. Our GB10 is not on that list. The arm64 image still ran on our GB10, with the FSDP trainer and the default FlashInfer attention.
+La documentación de Miles lista GPU NVIDIA desde A100 hasta GB300, y AMD MI300X hasta MI355X. Nuestro GB10 no está en esa lista. La imagen arm64 aún corrió en nuestro GB10, con el entrenador FSDP y la atención FlashInfer por defecto.
 
-## Record what each run used
+## Registra lo que usó cada run
 
-`latest` moves. Two runs a week apart can use different code under the same tag. Record three facts at the start of every run: the image digest, the Miles commit, and the SGLang version. [Section 1.1](#s-run-grpo-on-one-gpu-pull-the-image-and-record-what-you-pulled) gives the three commands and our output.
+`latest` se mueve. Dos runs separados una semana pueden usar código distinto bajo la misma etiqueta. Registra tres hechos al inicio de cada run: el digest de la imagen, el commit de Miles y la versión de SGLang. [La sección 1.1](#s-run-grpo-on-one-gpu-pull-the-image-and-record-what-you-pulled) da los tres comandos y nuestra salida.
 
-Our `latest` image held Miles from 2026-10-15 and a development build of SGLang 0.5.22, newer than the v0.1.2 release.
+Nuestra imagen `latest` traía Miles del 2026-10-15 y una compilación de desarrollo de SGLang 0.5.22, más nueva que el release v0.1.2.
 
-To repeat a run, pull the image by its digest, not by its tag:
+Para repetir un run, trae la imagen por su digest, no por su etiqueta:
 
 ```bash
 docker pull radixark/miles@sha256:c64fa344e3a86715f03c0a1b6a422c474e0035355591a2f6da87bf52a74c52da
 ```
 
 ```takeaways
-- Pick the image from your GPU generation, and check which attention kernels it can run.
-- Record the image digest, the Miles commit, and the SGLang version for every run.
-- Pull by digest when you repeat a run.
+- Elige la imagen desde la generación de tu GPU, y revisa qué kernels de atención puede correr.
+- Registra el digest de la imagen, el commit de Miles y la versión de SGLang para cada run.
+- Trae por digest cuando repitas un run.
 ```
 
 Sources: capture/gpu/out-gb10/image-identity.txt; capture/gpu/out-gb10/engine-settings.txt; Miles Dockerfile, build script, and release notes v0.1.2; Miles README hardware list.

@@ -16,63 +16,63 @@ related: [scenarios/prefix-cache-inflated-benchmark]
 updated: 2026-11-03
 ---
 
-An engineer shows you two RL training runs. The new one, with a changed offload setting, finished its rollouts twelve percent faster and ended with a reward a few hundredths higher than the old one. They want to ship the change as the new default. Design the review: what do you ask for before you trust either number?
+Un ingeniero te muestra dos runs de entrenamiento RL. El nuevo, con una setting de offload cambiada, terminó sus rollouts un doce por ciento más rápido y terminó con una reward unos centésimas más alta que el viejo. Quieren enviar el cambio como el nuevo default. Diseña la revisión: ¿qué pides antes de confiar en cualquiera de los dos números?
 
-## Short answer
+## Respuesta corta
 
-Ask for the spread of the baseline before you read the change. In the manual's three baseline seeds the final reward ranged from 0.736 to 0.766, so a gain of a few hundredths on one seed is inside the noise. Then ask what else differed: the manual's first offload pair also changed the engine memory fraction and compared different step numbers, and its twelve percent shrank to one to three percent in a same-day pair that changed one setting. Require two seeds, one change per run, the same step numbers, and times from steps that no thermal pause touched.
+Pide la dispersión del baseline antes de leer el cambio. En las tres semillas baseline del manual la reward final osciló entre 0.736 y 0.766, así que una ganancia de unos centésimas en una semilla está dentro del ruido. Luego pregunta qué más difería: el primer par de offload del manual también cambió la fracción de memoria del engine y comparó números de paso distintos, y su doce por ciento se encogió a uno a tres por ciento en un par del mismo día que cambió una sola setting. Exige dos semillas, un cambio por run, los mismos números de paso, y tiempos de pasos que ninguna pausa térmica haya tocado.
 
-## Full answer
+## Respuesta completa
 
-### Know the noise first
+### Conoce el ruido primero
 
-Three runs of one recipe, with nothing changed but the seed:
+Tres runs de una receta, sin cambiar nada salvo la semilla:
 
-| Seed | Reward, first 8 steps | Reward, last 8 steps |
+| Semilla | Reward, primeros 8 pasos | Reward, últimos 8 pasos |
 |---|---|---|
 | default | 0.636 | 0.758 |
 | 2 | 0.653 | 0.736 |
 | 3 | 0.614 | 0.766 |
 
-All three learned, and the final reward still spread by 0.03. The manual's rule: a change of 0.01 on one seed tells you nothing, and a change of 0.05 on two seeds is worth a third run.
+Los tres aprendieron, y la reward final aun así se dispersó en 0.03. La regla del manual: un cambio de 0.01 en una semilla no te dice nada, y un cambio de 0.05 en dos semillas vale un tercer run.
 
-### One change per run
+### Un cambio por run
 
-The manual's first offload comparison showed a 12 percent faster rollout. The two runs also used different engine memory fractions, and their clean steps were different steps. On the one step that was clean in both runs, the faster run wrote answers of 599 tokens against 695, and rollout time follows the answer length. A same-day pair that changed only the offload setting measured 1 to 3 percent.
+La primera comparación de offload del manual mostró un rollout 12 por ciento más rápido. Los dos runs también usaban fracciones de memoria de engine distintas, y sus pasos limpios eran pasos distintos. En el único paso que estaba limpio en ambos runs, el run más rápido escribió respuestas de 599 tokens contra 695, y el tiempo de rollout sigue la longitud de la respuesta. Un par del mismo día que cambió solo la setting de offload midió uno a tres por ciento.
 
-### Compare the same steps
+### Compara los mismos pasos
 
-Answers get shorter as the model learns, so the rollout time falls over a run. The same setting gave a median rollout of 47.5 seconds over 48 steps in one run and 59.1 seconds over the 6 clean steps of another; on the same 6 step numbers the first run took 60.9. Medians over different steps differ for that reason alone.
+Las respuestas se acortan a medida que el modelo aprende, así que el tiempo de rollout baja a lo largo de un run. La misma setting dio una mediana de rollout de 47.5 segundos sobre 48 pasos en un run y 59.1 segundos sobre los 6 pasos limpios de otro; en los mismos 6 números de paso el primer run tomó 60.9. Las medianas sobre pasos distintos difieren por esa razón sola.
 
-### Time only clean steps
+### Tiempo solo de pasos limpios
 
-The manual's GPU reached 84 C under load, and a guard paused the container until it cooled to 74 C. A pause adds wall-clock time to the phase it falls in. Report times from steps whose window overlapped no pause, and keep the pause log next to the run log.
+La GPU del manual alcanzó 84 C bajo carga, y una guarda pausó el contenedor hasta que enfrió a 74 C. Una pausa añade tiempo de wall-clock a la fase en la que cae. Reporta tiempos de pasos cuya ventana no solapó ninguna pausa, y mantén el log de pausas al lado del log del run.
 
-### What to record for every run
+### Qué registrar de cada run
 
-The image digest and the framework commit, the full command, the seed, one log file per run, the GPU temperature and pauses, and the exit code. A run you cannot compare teaches nothing.
+El digest de la imagen y el commit del framework, el comando completo, la semilla, un archivo de log por run, la temperatura de la GPU y las pausas, y el exit code. Un run que no puedas comparar no enseña nada.
 
-### The review checklist
+### El checklist de revisión
 
-1. Two seeds of the change, compared against the spread of the baseline seeds, not against one baseline run.
-2. One setting changed, with everything else identical, the memory fraction included.
-3. Rollout times on the same step numbers, from clean steps only.
-4. A reward read as a mean over several steps, not from the last step.
-5. A claim only when the change falls outside the spread.
+1. Dos semillas del cambio, comparadas contra la dispersión de las semillas del baseline, no contra un run baseline.
+2. Una setting cambiada, con todo lo demás idéntico, la fracción de memoria incluida.
+3. Tiempos de rollout sobre los mismos números de paso, solo de pasos limpios.
+4. Una reward leída como media sobre varios pasos, no desde el último paso.
+5. Una reclamación solo cuando el cambio cae fuera de la dispersión.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why compare against the spread of several baseline seeds and not against the best baseline? Expected: the best baseline is a lucky draw; the spread is the noise floor, and a change must clear it.
-- **Level 3:** The new run has no clean steps, because every rollout overlapped a pause. What can you still report? Expected: take the pause time out of each step and say so, as the manual did for one run, and mark the result as unconfirmed.
-- **Level 4:** How do you test a loss or reward change without paying for new rollouts? Expected: save the rollout samples of one run and replay them with the trainer alone; every replay sees the same samples, so a difference comes from the change.
-- **Level 4:** Two seeds show a gain outside the spread, but the step-0 gap moved too. What next? Expected: the change touched the setup, not only the setting; check that both runs load the same model and sampler before you credit the gain.
+- **Nivel 3:** ¿Por qué comparar contra la dispersión de varias semillas baseline y no contra el mejor baseline? Esperado: el mejor baseline es una extracción afortunada; la dispersión es el piso de ruido, y un cambio debe superarlo.
+- **Nivel 3:** El run nuevo no tiene pasos limpios, porque cada rollout solapó una pausa. ¿Qué puedes reportar aun así? Esperado: resta el tiempo de pausa de cada paso y di qué hiciste, como hizo el manual para un run, y marca el resultado como no confirmado.
+- **Nivel 4:** ¿Cómo testearías un cambio de pérdida o de reward sin pagar por nuevos rollouts? Esperado: guarda los samples de rollout de un run y repídelos solo con el trainer; cada replay ve los mismos samples, así que una diferencia viene del cambio.
+- **Nivel 4:** Dos semillas muestran una ganancia fuera de la dispersión, pero la brecha del paso 0 también se movió. ¿Qué sigue? Esperado: el cambio tocó el setup, no solo la setting; verifica que ambos runs cargan el mismo modelo y sampler antes de atribuir la ganancia.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Twelve percent is far above noise, ship it." The manual's twelve percent came from two settings changed at once and from different step numbers; one setting alone gave one to three percent.
-- "Average the rollout time over the whole run." The median follows the answer length, which falls as the model learns; compare the same step numbers.
-- "One seed is enough when the gain is clear." The three baseline seeds ended 0.03 apart with nothing changed; a few hundredths on one seed sit inside that.
+- "Doce por ciento está muy por encima del ruido, envíalo." El doce por ciento del manual vino de dos settings cambiadas a la vez y de números de paso distintos; una sola setting dio uno a tres por ciento.
+- "Promedia el tiempo de rollout sobre todo el run." La mediana sigue la longitud de la respuesta, que baja a medida que el modelo aprende; compara los mismos números de paso.
+- "Una semilla basta cuando la ganancia es clara." Las tres semillas baseline terminaron 0.03 separadas sin cambiar nada; unos centésimas en una semilla se sientan dentro de eso.
 
-## Taught in
+## Enseñado en
 
-[Section 5.3 of Miles 101](../../../manuals/miles-101/sections/5-3-repeat-a-run.md) gives the seed spread and the clean-step rule, [section 7.2](../../../manuals/miles-101/sections/7-2-keep-runs-comparable.md) lists what to record, and [the lab notes](../../../manuals/miles-101/sections/r-3-lab-notes.md) explain why the first offload pair does not hold.
+La [sección 5.3 de Miles 101](../../../manuals/miles-101/sections/5-3-repeat-a-run.md) da la dispersión de semillas y la regla de paso limpio, la [sección 7.2](../../../manuals/miles-101/sections/7-2-keep-runs-comparable.md) lista qué registrar, y [las notas de lab](../../../manuals/miles-101/sections/r-3-lab-notes.md) explican por qué el primer par de offload no sostiene.

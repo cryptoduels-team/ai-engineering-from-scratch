@@ -1,8 +1,8 @@
-title: the first comparison of CUDA graphs on and off, as the team read it
+title: la primera comparación de CUDA graphs activo y desactivado, según la leyó el equipo
 source: manuals/sglang-101/capture/gpu/incidents/l4-thermal-throttle.txt
 lines: 6-23
 lang: text
-note: Compare the two configs row by row, then read the seed ranges in the last column.
+note: Compara las dos configs fila por fila, luego lee los rangos de seed en la última columna.
 ---
 GPU 0 ran the sweep. GPU 1 ran two other tenants' test pods and an FP8 sweep at the same time.
 Qwen/Qwen3-8B, BF16, 512 tokens in, 128 out, median over three seeds; the sweep had no GPU telemetry yet.

@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Una tool no toma parámetros. ¿Cuál es la forma recomendada de declararlo en inputSchema para que solo se acepte un objeto vacío?",
+      "options": [
+        "Un valor null, omitido por completo para que ningún cliente valide la llamada",
+        "Solo type object, que acepta cualquier objeto, incluso con propiedades",
+        "type object con additionalProperties false, que solo acepta objetos vacíos",
+        "Un schema vacío sin la clave type, que acepta cualquier valor JSON"
+      ],
+      "correct": 2,
+      "explanation": "La forma recomendada sin parámetros es type object con additionalProperties false, que acepta explícitamente solo un objeto vacío; inputSchema nunca debe ser null."
+    },
+    {
+      "stage": "check",
+      "question": "El inputSchema de una tool no tiene ningún campo $schema. ¿Qué dialecto rige cómo un cliente valida los argumentos contra él en 2026-07-28?",
+      "options": [
+        "Draft-07, mantenido como valor por defecto de respaldo para compatibilidad con servidores antiguos",
+        "El dialecto contra el que la SDK propia del cliente conectado resulta estar construida",
+        "El objeto schema de OpenAPI 3.1, ya que los schemas de tool de MCP reutilizan su modelo de objeto",
+        "JSON Schema 2020-12, el dialecto por defecto que usa un schema cuando $schema no está presente"
+      ],
+      "correct": 3,
+      "explanation": "Cuando un schema omite $schema, MCP lo deja por defecto en JSON Schema 2020-12; un schema puede declarar explícitamente otro dialecto, pero 2020-12 es siempre el valor de respaldo."
+    },
+    {
+      "stage": "check",
+      "question": "Una tool declara un outputSchema y una llamada a ella tiene éxito. ¿Qué debe contener el resultado, según la especificación de tools de 2026-07-28?",
+      "options": [
+        "structuredContent conforme a outputSchema, además de los mismos datos serializados como texto",
+        "Solo structuredContent, ya que un valor conforme al schema hace cualquier texto redundante",
+        "Un resource_link apuntando a un URI desde donde el valor estructurado puede obtenerse después",
+        "Solo un bloque de contenido text, porque structuredContent pertenece a resources, no a tools"
+      ],
+      "correct": 0,
+      "explanation": "Un resultado debe llevar structuredContent que concuerde con outputSchema y, por compatibilidad hacia atrás, también debe serializar ese mismo valor en un bloque TextContent."
+    },
+    {
+      "stage": "check",
+      "question": "Un argumento de tools/call no pasa el inputSchema de la tool, por ejemplo falta un campo obligatorio. ¿Qué devuelve un servidor conforme 2026-07-28?",
+      "options": [
+        "Un resultado normal con isError en false, ya que el servidor produjo una respuesta",
+        "Un resultado normal con isError en true y un content que explica qué corregir",
+        "Un error JSON-RPC, código -32602, porque unos argumentos inválidos son un fallo a nivel de protocolo",
+        "Un error JSON-RPC, código -32601, porque el método solicitado no pudo localizarse"
+      ],
+      "correct": 1,
+      "explanation": "SEP-1303 movió los fallos de validación de entrada a errores de ejecución de la herramienta: un resultado normal con isError true y una explicación que el modelo puede leer y corregir en su siguiente llamada."
+    },
+    {
+      "stage": "post",
+      "question": "El inputSchema de una tool tiene un $ref que se resuelve a https://schemas.example.com/common.json. ¿Qué debe hacer una implementación conforme con esa referencia por defecto?",
+      "options": [
+        "Rechazar por completo la definición de la tool, ya que inputSchema nunca puede contener una ref",
+        "Obtener la URL la primera vez que valida el schema y después cachear la respuesta",
+        "Negarse a dereferenciarla automáticamente, ya que las refs de red requieren un opt-in explícito",
+        "Tratar la propiedad referenciada como sin restricciones y aceptar cualquier valor que llegue ahí"
+      ],
+      "correct": 2,
+      "explanation": "Las implementaciones no deben dereferenciar automáticamente un $ref que se resuelve a un URI de red; obtenerlo es solo opt-in, desactivado por defecto y protegido por una allowlist cuando se ofrece."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál de estos nombres de tool candidatos cumple las reglas de nomenclatura que debe seguir un servidor conforme 2026-07-28?",
+      "options": [
+        "Un nombre de 200 caracteres construido concatenando una frase completa sobre la tool",
+        "\"get user\", separando las dos palabras del nombre con un espacio simple",
+        "get/user@2026, mezclando una barra con un signo de arroba en un mismo nombre",
+        "admin.tools.list, construido solo con letras y puntos y sin espacios"
+      ],
+      "correct": 3,
+      "explanation": "Los nombres de tool deben mantenerse entre 1 y 128 caracteres de letras, dígitos, guion bajo, guion y punto; los espacios, el signo de arroba y la barra quedan fuera de ese conjunto de caracteres permitido."
+    }
+  ]
+}

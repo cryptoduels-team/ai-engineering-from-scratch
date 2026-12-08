@@ -1,0 +1,78 @@
+{
+  "lesson": "45-delegate-with-isolation",
+  "title": "Delegate with Isolation",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuándo se justifica la delegación paralela?",
+      "options": [
+        "Cuando el trabajo tiene independencia real en decisiones, rutas o tiempos de espera",
+        "Para toda tarea que dure más de diez minutos",
+        "Siempre que haya más agentes disponibles",
+        "Solo para documentación"
+      ],
+      "correct": 0,
+      "explanation": "El paralelismo ayuda solo cuando las unidades pueden avanzar sin decisiones ni propiedad mutables compartidas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué garantía no ofrece el aislamiento a nivel de sistema de archivos?",
+      "options": [
+        "Propiedad exclusiva del diseño y de las rutas",
+        "Ejecución independiente de comandos",
+        "Ramas recuperables",
+        "Directorios separados"
+      ],
+      "correct": 0,
+      "explanation": "Dos worktrees aislados pueden implementar diseños que entren en conflicto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué cada unidad de trabajo debe especificar una prueba?",
+      "options": [
+        "Para evitar una entrega",
+        "Para aumentar la concurrencia",
+        "Para que el integrador reciba evidencia reproducible",
+        "Para que el trabajador pueda afirmar que tuvo éxito"
+      ],
+      "correct": 2,
+      "explanation": "El integrador debe verificar los resultados, no confiar en los resúmenes."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debería ocurrir cuando dos unidades son propietarias de rutas superpuestas?",
+      "options": [
+        "Dejar que gane el último trabajador",
+        "Combinar sin revisión",
+        "Ejecutarlos más rápido",
+        "Bloquear y rediseñar la división"
+      ],
+      "correct": 3,
+      "explanation": "La propiedad de escritura superpuesta crea conflictos y ambigüedad evitables."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es la autonomía calibrada?",
+      "options": [
+        "Solo trabajo manual",
+        "Libertad donde la evidencia y el rollback son sólidos, checkpoints donde la consecuencia es alta",
+        "Automatización total",
+        "Aprobaciones aleatorias"
+      ],
+      "correct": 1,
+      "explanation": "La autoridad debe seguir a la consecuencia y la reversibilidad."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la responsabilidad final del integrador?",
+      "options": [
+        "Eliminar los traspasos",
+        "Elegir un modelo más grande",
+        "Reescribir cada unidad",
+        "Ejecutar la puerta de verificación completa entre unidades y hacer cumplir el alcance"
+      ],
+      "correct": 3,
+      "explanation": "La prueba de la unidad no reemplaza la evidencia de integración de extremo a extremo."
+    }
+  ]
+}

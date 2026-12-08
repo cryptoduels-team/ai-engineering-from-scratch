@@ -1,15 +1,24 @@
 {
   "id": "sinusoidal-positional-encoding",
-  "title": "Sinusoidal positional encoding",
+  "title": "Codificación posicional sinusoidal",
   "kind": "implement",
-  "summary": "Build the sin and cos position table with interleaved columns and base 10000, and add it to a batch of token embeddings.",
+  "summary": "Construye la tabla de posiciones sin y cos con columnas intercaladas y base 10000, y la añade a un lote de embeddings de tokens.",
   "difficulty": "easy",
-  "tags": ["positional-encoding", "transformers", "embeddings"],
+  "tags": [
+    "positional-encoding",
+    "transformers",
+    "embeddings"
+  ],
   "lesson": "phases/07-transformers-deep-dive/04-positional-encoding",
   "cheatsheet": "positional-encoding",
   "minutes": 15,
-  "entry": ["sinusoidal_pe", "add_positional_encoding"],
-  "collections": ["transformers-from-scratch"],
+  "entry": [
+    "sinusoidal_pe",
+    "add_positional_encoding"
+  ],
+  "collections": [
+    "transformers-from-scratch"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "add_in_place": "Adds the table into x with +=, so the caller's embeddings change.",

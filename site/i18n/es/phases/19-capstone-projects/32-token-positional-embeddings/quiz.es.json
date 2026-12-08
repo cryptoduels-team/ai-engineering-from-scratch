@@ -1,0 +1,78 @@
+{
+  "lesson": "32-token-positional-embeddings",
+  "title": "Token and Positional Embeddings",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué forma produce la etapa de embeddings a partir de ids (B, T)?",
+      "options": [
+        "(B, T, D) donde D es la dimensión del modelo",
+        "(B, V)",
+        "(B, T, V) donde V es el tamaño del vocabulario",
+        "(B, T)"
+      ],
+      "correct": 0,
+      "explanation": "Cada id se mapea a un vector de dimensión D. El batch conserva B y T y gana una nueva dimensión de características D."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo se componen los embeddings de token y los posicionales en esta lección?",
+      "options": [
+        "Mediante una proyección lineal adicional",
+        "Tomando el máximo elemento a elemento",
+        "Mediante una suma elemento a elemento, con broadcasting del vector de posición a lo largo del batch",
+        "Mediante concatenación a lo largo del eje de características"
+      ],
+      "correct": 2,
+      "explanation": "Se suman los dos tensores de forma (B, T, D) y (T, D). El broadcasting replica la tabla posicional a lo largo del eje del batch."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuántos parámetros entrenables aporta un SinusoidalPositionalEmbedding?",
+      "options": [
+        "max_context_length * d_model",
+        "Cero",
+        "max_context_length",
+        "d_model"
+      ],
+      "correct": 1,
+      "explanation": "La tabla sinusoidal se calcula a partir de una fórmula y se guarda como un buffer. No aporta parámetros."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué codificación posicional no puede aceptar una secuencia más larga que su límite de construcción?",
+      "options": [
+        "Embedding posicional sinusoidal",
+        "Ninguno",
+        "Ambos",
+        "Embedding posicional aprendido"
+      ],
+      "correct": 2,
+      "explanation": "En la implementación de esta lección, ambas clases aplican max_context_length durante el forward. El aprendido está limitado por la tabla de forma inherente; el sinusoidal aquí también está limitado porque usa una tabla precalculada."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el esquema sinusoidal usa tanto sin como cos en pares de características adyacentes?",
+      "options": [
+        "Para que el vector en la posición p+k sea una función lineal del vector en la posición p",
+        "Porque cos por sí solo no permite la retropropagación",
+        "Porque sin por sí solo no es periódico",
+        "Porque duplica la cantidad de parámetros"
+      ],
+      "correct": 0,
+      "explanation": "Emparejar sin y cos con la misma longitud de onda hace que un desplazamiento de posición de k sea una rotación, que es una aplicación lineal. Así, la atención puede aprender desplazamientos relativos mediante proyecciones lineales."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la pasada hacia atrás del embedding solo actualiza las filas de la tabla de tokens que aparecieron en el batch?",
+      "options": [
+        "Las filas que no se tocaron en la pasada hacia adelante producen un gradiente cero por la regla de la cadena",
+        "El optimizador omite las filas que no ha visto",
+        "PyTorch solo almacena gradientes para las entradas distintas de cero",
+        "Los ids de token se guardan en una estructura de datos dispersa"
+      ],
+      "correct": 0,
+      "explanation": "Una fila que no contribuyó a ninguna salida tiene derivada cero respecto a la pérdida, así que su gradiente es cero en ese paso."
+    }
+  ]
+}

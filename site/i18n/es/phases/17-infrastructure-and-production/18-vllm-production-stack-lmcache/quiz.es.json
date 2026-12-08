@@ -1,0 +1,78 @@
+{
+  "lesson": "18-vllm-production-stack-lmcache",
+  "title": "Production Serving Stack — KV Offloading and Cache-Aware Routing",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué problema aborda principalmente LMCache en un despliegue de vLLM?",
+      "options": [
+        "Contención del GIL del tokenizador",
+        "Filtrado de egreso de red",
+        "Descarga de imagen en arranque en frío",
+        "Presión en el cache KV en HBM que provoca preemption y re-prefill de los mismos prefijos"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué API de vLLM introdujo backends de cache KV intercambiables?",
+      "options": [
+        "Flag de prefix caching",
+        "Connector API en vLLM v0.9.0",
+        "PagedAttention v2",
+        "ChunkedPrefill API"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué agrega la versión vLLM 0.11.0 (enero de 2026) al flujo de offload de KV?",
+      "options": [
+        "Eliminación del soporte de LMCache",
+        "Cache KV FP8 obligatorio",
+        "Un flujo de offload asíncrono para que el motor no se bloquee esperando el offload en el caso habitual",
+        "Offload solo síncrono"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo conviene elegir LMCache en lugar del offload nativo a CPU?",
+      "options": [
+        "Cuando ejecutas solo con CPU",
+        "Cuando varios motores comparten prefijos entre tenants, variantes de LoRA o contexto RAG repetido, de modo que la reutilización entre motores resulta rentable",
+        "Cuando un solo motor tiene presión de HBM y no comparte prefijos",
+        "Cuando quieres desactivar por completo el cache KV"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "What happens to LMCache benefit when KV footprint stays well below HBM?",
+      "options": [
+        "LMCache automatically disables",
+        "Configs match baseline with roughly 3-5% overhead and no real benefit",
+        "Engine crashes",
+        "It still doubles throughput"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "Why does LMCache compose with disaggregated serving (Phase 17 · 17)?",
+      "options": [
+        "KV transferred from prefill to decode lands in LMCache; later queries can pull from LMCache and skip prefill, so the cache-aware router can pick an engine whose local or LMCache-shared cache matches",
+        "It does not — they are mutually exclusive",
+        "Because LMCache replaces NIXL",
+        "Because LMCache runs on the same GPU as the engine"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

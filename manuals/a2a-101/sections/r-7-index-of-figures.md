@@ -1,8 +1,8 @@
-# Index of figures
+# Índice de figuras
 
-> Every figure in the manual, by the claim it makes.
+> Cada figura del manual, por la afirmación que hace.
 
-Each number links to its figure, and the claim is the bold sentence that opens the caption.
+Cada número enlaza a su figura, y la afirmación es la frase en negrita que abre el caption.
 
 ```figure-index
 ```

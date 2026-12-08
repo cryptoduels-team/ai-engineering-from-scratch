@@ -11,8 +11,8 @@ const y = ratio => Y0 - ratio * PER_UNIT;
 
 module.exports = figure('fig-2-3b', {
   height: 252,
-  title: 'The new token ratio over 600 decode steps',
-  desc: 'A line starts at a ratio of 0.7 at decode step 0 and falls in a straight line to 0.098 at step 600, then stays flat. At step 700 a retraction resets it to 0.714, the value in the log line of issue 8463, and the line starts to fall again.',
+  title: 'La ratio de token nuevo en 600 pasos de decode',
+  desc: 'Una línea parte de una ratio de 0.7 en el paso de decode 0 y baja en línea recta a 0.098 en el paso 600, y luego se aplana. En el paso 700 una retraction la resetea a 0.714, el valor de la línea de log del issue 8463, y la línea vuelve a caer.',
 }, f => {
   f.rule(X0, Y0, 610, Y0, { hue: 'ink' });
   f.rule(X0, 30, X0, Y0, { hue: 'ink' });
@@ -20,7 +20,7 @@ module.exports = figure('fig-2-3b', {
     f.rule(x(step), Y0, x(step), Y0 + 5, { hue: 'ink' });
     f.text(x(step), Y0 + 18, String(step), { size: 11, hue: 'ink-soft', anchor: 'middle' });
   }
-  f.kicker(X0, Y0 + 40, 'decode steps');
+  f.kicker(X0, Y0 + 40, 'pasos de decode');
   f.text(X0 - 6, y(0.7) + 4, '0.7', { size: 11, hue: 'ink-soft', anchor: 'end' });
   f.text(X0 - 6, y(0.098) + 4, '0.098', { size: 11, hue: 'ink-soft', anchor: 'end' });
   f.rule(X0, y(0.098), x(600), y(0.098), { hue: 'ink-mute', dash: 'dotted' });
@@ -29,6 +29,6 @@ module.exports = figure('fig-2-3b', {
   f.path(`M${x(0)} ${y(0.7)} L${x(600)} ${y(0.098)} L${x(700)} ${y(0.098)} L${x(700)} ${y(0.714)} L${x(800)} ${y(after)}`, { style: 'state', head: false });
   f.rule(x(700), 30, x(700), Y0, { hue: 'rose', dash: 'dashed' });
   f.text(x(700), 22, 'retraction', { size: 11, hue: 'rose', anchor: 'middle', weight: 700 });
-  f.text(x(700) - 12, 110, '0.098 to 0.714', { size: 11, hue: 'ink-soft', anchor: 'end' });
-  f.text(x(300), y(0.4) - 8, 'admission grows bolder', { size: 11, serif: true, hue: 'amber' });
+  f.text(x(700) - 12, 110, '0.098 a 0.714', { size: 11, hue: 'ink-soft', anchor: 'end' });
+  f.text(x(300), y(0.4) - 8, 'la admisión se vuelve más agresiva', { size: 11, serif: true, hue: 'amber' });
 });

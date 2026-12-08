@@ -1,51 +1,51 @@
-# Where Miles came from
+# De dónde viene Miles
 
-> Miles started as a copy of slime in October 2025 and has grown its own features since, so read its own release notes.
+> Miles empezó como una copia de slime en octubre de 2025 y ha crecido sus propias features desde entonces, así que lee sus propias release notes.
 
-Miles makes more sense when you know its parent. It began as a copy of slime, an RL framework from the GLM team at Zhipu. It still shares most of its design with slime.
+Miles tiene más sentido cuando conoces su origen. Empezó como una copia de slime, un framework de RL del equipo GLM en Zhipu. Aún comparte la mayor parte de su diseño con slime.
 
-When you finish this section, you can explain how Miles relates to slime, and what that means when you upgrade.
+Al terminar esta sección puedes explicar cómo se relaciona Miles con slime, y qué significa eso cuando actualices.
 
-## slime first
+## slime primero
 
-slime started in June 2025. It joined a Megatron trainer to SGLang rollout engines, with a data buffer between them for custom data generation. The GLM team uses it to train its GLM models with reinforcement learning, from GLM-4.5 onward.
+slime empezó en junio de 2025. Unió un entrenador Megatron a motores de rollout SGLang, con un buffer de datos entre ellos para generación de datos personalizada. El equipo GLM lo usa para entrenar sus modelos GLM con aprendizaje por refuerzo, desde GLM-4.5 en adelante.
 
-## The split
+## La separación
 
-| Date | Event |
+| Fecha | Evento |
 |---|---|
-| 2025-10-05 | the last commit that slime and Miles share |
-| 2025-10-09 | the Miles repository starts from a copy of the slime history |
-| 2025-11-19 | the first public Miles post, from the RadixArk team |
+| 2025-10-05 | el último commit que slime y Miles comparten |
+| 2025-10-09 | el repositorio de Miles empieza desde una copia del historial de slime |
+| 2025-11-19 | el primer post público de Miles, del equipo de RadixArk |
 | 2026-08-18 | Miles v0.1.0 |
 | 2026-09-26 | Miles v0.1.1 |
-| 2026-10-09 | Miles v0.1.2, and slime v0.4.0 on the same day |
+| 2026-10-09 | Miles v0.1.2, y slime v0.4.0 el mismo día |
 
-RadixArk is a company that builds on SGLang and says it will keep investing in it. Its first post said Miles would focus on new hardware, large mixture-of-experts RL, and stability in production. It also said that most additions would go back to slime.
+RadixArk es una empresa que construye sobre SGLang y dice que seguirá invirtiendo en él. Su primer post dijo que Miles se enfocaría en hardware nuevo, RL de mixture-of-experts grande y estabilidad en producción. También dijo que la mayoría de las adiciones volverían a slime.
 
-## How far they have grown apart
+## Qué tan separados han crecido
 
-By 2026-10-20, Miles had about 2,500 commits that slime does not have, and slime about 1,200 that Miles does not have. The features that Miles has and slime does not, at that date:
+Al 2026-10-20, Miles tenía unos 2,500 commits que slime no tiene, y slime unos 1,200 que Miles no tiene. Las features que Miles tiene y slime no, a esa fecha:
 
-- A third trainer backend, torchtitan, next to Megatron and FSDP.
-- Weight transfer over RDMA, and an update driver shared by every transfer method.
-- A session server that passes tokens in and out for agent turns.
-- MXFP8, NVFP4, and INT4 training recipes.
-- Multi-LoRA training.
-- An experimental Kubernetes backend, and a fault injector for its tests.
+- Un tercer backend de entrenador, torchtitan, junto a Megatron y FSDP.
+- Transferencia de pesos por RDMA, y un driver de actualización compartido por cada método de transferencia.
+- Un session server que pasa tokens hacia dentro y hacia fuera para turns de agente.
+- Recetas de entrenamiento MXFP8, NVFP4 e INT4.
+- Entrenamiento multi-LoRA.
+- Un backend experimental de Kubernetes, y un inyector de fallas para sus pruebas.
 
-slime went its own way too. Its v0.3.0 added an agent module. Its v0.4.0 kept only the synchronous and the fully async modes, and added its own storage for rollout data.
+slime también fue su propio camino. Su v0.3.0 agregó un módulo de agente. Su v0.4.0 conservó solo los modos síncrono y fully async, y agregó su propio almacenamiento para datos de rollout.
 
-## What this means for you
+## Qué significa esto para ti
 
-- **Read the Miles release notes, not the slime ones.** A flag that exists in slime can differ in Miles, and the other way around.
-- **Use the SGLang inside the image.** Miles runs a patched SGLang with hooks for RL. A stock SGLang release does not have all of them.
-- **Pin the image.** Miles merged hundreds of pull requests in each release cycle. The `latest` tag moves, so record the digest of every run, as [section 6.4](#s-pick-an-image) shows.
+- **Lee las release notes de Miles, no las de slime.** Una flag que existe en slime puede diferir en Miles, y viceversa.
+- **Usa el SGLang dentro de la imagen.** Miles corre un SGLang con parches con hooks para RL. Un release normal de SGLang no los tiene todos.
+- **Fija la imagen.** Miles mergeó cientos de pull requests en cada ciclo de release. La etiqueta `latest` se mueve, así que registra el digest de cada run, como muestra [la sección 6.4](#s-pick-an-image).
 
 ```takeaways
-- Miles began as a copy of slime in October 2025, and the two now differ in many features.
-- Use the SGLang build inside the Miles image, not a stock SGLang release.
-- Read the Miles release notes and pin the image digest before an upgrade.
+- Miles empezó como una copia de slime en octubre de 2025, y los dos ahora difieren en muchas features.
+- Usa la compilación de SGLang dentro de la imagen de Miles, no un release normal de SGLang.
+- Lee las release notes de Miles y fija el digest de la imagen antes de una actualización.
 ```
 
 Sources: Miles and slime repositories and release notes; Miles launch post, 2025-11-19; Miles v0.1 post, 2026-08-18; slime README.

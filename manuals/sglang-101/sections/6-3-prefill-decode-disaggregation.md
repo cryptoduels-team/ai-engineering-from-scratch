@@ -1,95 +1,95 @@
-# Prefill-decode disaggregation: --disaggregation-mode
+# Disagregación prefill-decode: --disaggregation-mode
 
-> Disaggregation moves prefill to its own servers so long prompts stop delaying other users' tokens, and it pays off only when that delay is your measured problem.
+> La disagregación mueve el prefill a sus propios servidores para que los prompts largos dejen de retrasar los tokens de otros usuarios, y solo rinde cuando ese retraso es tu problema medido.
 
-Your chat users see smooth streaming until someone pastes a long document. Then every stream pauses while the server prefills the document. Prefill is compute work on many tokens at once, and decode is one token per request per step. On one server, they share the same GPU steps, and the long prefill takes the step. Chunked prefill makes the pause shorter but cannot remove it.
+Tus usuarios de chat ven streaming suave hasta que alguien pega un documento largo. Entonces cada stream se pausa mientras el servidor hace prefill del documento. El prefill es trabajo de cómputo en muchos tokens a la vez, y el decode es un token por petición por paso. En un servidor, comparten los mismos pasos de GPU, y el prefill largo se lleva el paso. El chunked prefill hace la pausa más corta pero no puede eliminarla.
 
-When you finish this section, you can explain how SGLang moves a request's KV cache from a prefill server to a decode server. You can also start the smallest disaggregated setup and decide from measurements whether you need it.
+Al terminar esta sección puedes explicar cómo SGLang mueve la caché KV de una petición desde un servidor de prefill a un servidor de decode. También puedes arrancar la configuración disagregada más pequeña y decidir desde mediciones si la necesitas.
 
-## Two servers, one request
+## Dos servidores, una petición
 
-**Prefill-decode disaggregation (PD):** two kinds of SGLang servers, started with `--disaggregation-mode prefill` and `--disaggregation-mode decode`. The default is `null`, which means one server does both {{code}}. A prefill server computes the prompt's KV cache and the first token. A decode server receives that KV cache and generates the rest.
+**Disagregación prefill-decode (PD):** dos tipos de servidores SGLang, arrancados con `--disaggregation-mode prefill` y `--disaggregation-mode decode`. El valor por defecto es `null`, lo que significa que un servidor hace ambas cosas {{code}}. Un servidor de prefill computa la caché KV del prompt y el primer token. Un servidor de decode recibe esa caché KV y genera el resto.
 
-The SGLang docs give two reasons for the split {{docs}}. Prefill batches interrupt decode batches. With attention data parallelism, one group can prefill while another decodes, so the decoding group waits for the slowest group in each step. Separate servers remove both kinds of waiting. Each pool can also use its own parallel layout, for example a wide TP for prefill and attention data parallelism for decode.
+La documentación de SGLang da dos razones para la división {{docs}}. Los batches de prefill interrumpen a los batches de decode. Con data parallelism de atención, un grupo puede hacer prefill mientras otro decodifica, así que el grupo que decodifica espera al grupo más lento en cada paso. Servidores separados eliminan ambos tipos de espera. Cada pool también puede usar su propio layout de paralelismo, por ejemplo un TP ancho para prefill y data parallelism de atención para decode.
 
-## How the KV cache moves
+## Cómo se mueve la caché KV
 
-The gateway in [section 6.4](#s-sgl-model-gateway) starts every exchange. It picks one prefill server and one decode server. It adds three fields to the request: the prefill server's bootstrap host, its bootstrap port, and a random 63-bit number called the bootstrap room. Then it sends the same request to both servers at the same time {{code}}.
+El gateway en [la sección 6.4](#s-sgl-model-gateway) inicia cada intercambio. Elige un servidor de prefill y un servidor de decode. Agrega tres campos a la petición: el host de bootstrap del servidor de prefill, su puerto de bootstrap, y un número aleatorio de 63 bits llamado bootstrap room. Luego envía la misma petición a ambos servidores al mismo tiempo {{code}}.
 
-**Bootstrap room:** the number that both servers use to find each other's half of one request. Think of it as a reservation number: the decode server books KV slots, and the prefill server writes into them.
+**Bootstrap room:** el número que usan ambos servidores para encontrarse entre sí en la mitad de una petición. Piénsalo como un número de reserva: el servidor de decode reserva ranuras KV, y el servidor de prefill escribe en ellas.
 
 ```figure
 id: fig-6-3
 kind: sequence
-title: one disaggregated request
-claim: The decode server reserves KV slots and publishes their addresses, then the prefill server writes the KV pages straight into decode memory.
-caption: Read top to bottom. Solid arrows are requests, teal arrows are memory writes, and the dotted arrow is the token stream to the client. From the gateway PD router, the prefill and decode schedulers, and the Mooncake connection code at v0.5.22.
+title: una petición disagregada
+claim: El servidor de decode reserva ranuras KV y publica sus direcciones, luego el servidor de prefill escribe las páginas KV directo en la memoria de decode.
+caption: Lee de arriba abajo. Las flechas sólidas son peticiones, las flechas teal son escrituras de memoria, y la flecha punteada es el stream de tokens al cliente. Del router PD del gateway, los schedulers de prefill y decode, y el código de conexión Mooncake en v0.5.22.
 ```
 
-1. The decode server creates a receiver, finds the prefill rank through the bootstrap server, and reserves KV slots for the prompt.
-2. It sends the addresses of those slots to the prefill side.
-3. The prefill server runs a normal prefill forward pass for the prompt.
-4. It writes the KV pages into the decode server's reserved slots. With the default Mooncake backend, this is a one-sided RDMA write. Mooncake groups contiguous pages on both sides into one batch transfer {{code}}.
-5. The decode server sees the transfer finish and adds the request to its running batch without another prefill.
-6. The client stream comes from the decode server.
+1. El servidor de decode crea un receptor, encuentra el rank de prefill a través del servidor de bootstrap, y reserva ranuras KV para el prompt.
+2. Envía las direcciones de esas ranuras al lado de prefill.
+3. El servidor de prefill corre un pase de prefill normal para el prompt.
+4. Escribe las páginas KV en las ranuras reservadas del servidor de decode. Con el backend Mooncake por defecto, esto es una escritura RDMA de un solo lado. Mooncake agrupa páginas contiguas en ambos lados en una sola transferencia por lote {{code}}.
+5. El servidor de decode ve terminar la transferencia y agrega la petición a su batch en marcha sin otro prefill.
+6. El stream del cliente viene del servidor de decode.
 
-The bootstrap server runs on the prefill host. Its default port is 8998 {{code}}. Each side tracks a transfer with five states: Failed, Bootstrapping, WaitingForInput, Transferring, and Success {{code}}.
+El servidor de bootstrap corre en el host de prefill. Su puerto por defecto es 8998 {{code}}. Cada lado rastrea una transferencia con cinco estados: Failed, Bootstrapping, WaitingForInput, Transferring, y Success {{code}}.
 
 ```figure
 id: fig-6-3b
 kind: state
-title: the KVPoll states of one transfer
-claim: Every transfer moves forward through bootstrapping, waiting, and transferring to success, and any stage can end in failure.
-caption: Read left to right. The numbers are the values of the KVPoll class. Amber arrows are state changes, and rose arrows are failures. From the base connection code at v0.5.22.
+title: los estados KVPoll de una transferencia
+claim: Cada transferencia avanza por bootstrapping, waiting, y transferring hacia success, y cualquier etapa puede terminar en failure.
+caption: Lee de izquierda a derecha. Los números son los valores de la clase KVPoll. Las flechas ámbar son cambios de estado, y las rosas son fallos. Del código de conexión base en v0.5.22.
 ```
 
-## Settings that matter
+## Ajustes que importan
 
-| Setting | Default | Meaning |
+| Ajuste | Por defecto | Significado |
 |---|---|---|
-| `--disaggregation-mode` | `null` | `prefill` or `decode` for the two roles |
-| `--disaggregation-transfer-backend` | `mooncake` | also `mooncake_tcp`, `nixl`, `mori`, `ascend`, `fake` |
-| `--disaggregation-bootstrap-port` | 8998 | the bootstrap server port on the prefill host |
-| `--num-reserved-decode-tokens` | 512 | decode tokens reserved in memory when a request joins the running batch |
-| `SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT` | 300 | seconds that prefill waits for the decode side's slot addresses |
-| `SGLANG_DISAGGREGATION_WAITING_TIMEOUT` | 300 | seconds that decode waits for the KV pages |
-| `SGLANG_DISAGGREGATION_QUEUE_SIZE` | 4 | parallel transfer queues |
+| `--disaggregation-mode` | `null` | `prefill` o `decode` para los dos roles |
+| `--disaggregation-transfer-backend` | `mooncake` | también `mooncake_tcp`, `nixl`, `mori`, `ascend`, `fake` |
+| `--disaggregation-bootstrap-port` | 8998 | el puerto del servidor de bootstrap en el host de prefill |
+| `--num-reserved-decode-tokens` | 512 | tokens de decode reservados en memoria cuando una petición se une al batch en marcha |
+| `SGLANG_DISAGGREGATION_BOOTSTRAP_TIMEOUT` | 300 | segundos que prefill espera las direcciones de ranuras del lado de decode |
+| `SGLANG_DISAGGREGATION_WAITING_TIMEOUT` | 300 | segundos que decode espera las páginas KV |
+| `SGLANG_DISAGGREGATION_QUEUE_SIZE` | 4 | colas de transferencia paralelas |
 
-All defaults come from the v0.5.22 code {{code}}. `mooncake_tcp` exists for clusters without RDMA network cards. We did not measure its speed.
+Todos los valores por defecto vienen del código de v0.5.22 {{code}}. `mooncake_tcp` existe para clusters sin tarjetas de red RDMA. No medimos su velocidad.
 
-Do not send requests straight to a prefill or decode server. The scheduler asserts that a bootstrap room exists, and its error message tells you to send requests to the router instead {{code}}.
+No envíes peticiones directo a un servidor de prefill o decode. El scheduler afirma que existe un bootstrap room, y su mensaje de error te dice enviar las peticiones al router en cambio {{code}}.
 
-## Our position
+## Nuestra posición
 
-Do not start with disaggregation. Start with one server, then add data parallel copies behind the gateway. Split prefill from decode only after you measured that prefill interference hurts your inter-token latency at the concurrency you serve. Disaggregation adds a second set of failures: the bootstrap step, the RDMA transfer, two timeouts, and a router that must pair servers correctly.
+No empieces por la disagregación. Empieza con un servidor, luego agrega copias de data parallel detrás del gateway. Divide prefill de decode solo después de haber medido que la interferencia de prefill daña tu latencia inter-token con la concurrencia a la que sirves. La disagregación agrega un segundo conjunto de fallos: el paso de bootstrap, la transferencia RDMA, dos timeouts, y un router que debe emparejar servidores correctamente.
 
-Even for the tail, the gain is a condition, not a default. A 2025 study compared split servers with servers that run both stages. It found that the gain is not guaranteed, and that it depends on the request load and on the path that moves the KV cache. We did not measure this ourselves. Before you keep a split, compare it with the same GPUs run as plain servers, at your real load.
+Incluso para la cola, la ganancia es una condición, no un valor por defecto. Un estudio de 2025 comparó servidores divididos con servidores que corren ambas etapas. Encontró que la ganancia no está garantizada, y que depende de la carga de peticiones y de la ruta que mueve la caché KV. No medimos esto nosotros mismos. Antes de conservar una división, compárala con las mismas GPUs corriendo como servidores simples, con tu carga real.
 
-A real incident shows the cost of skipping that measurement. A user ran one prefill and one decode server, each with TP4 ([issue #12591](https://github.com/sgl-project/sglang/issues/12591)). Time to first token was higher than on one TP4 server without disaggregation. The cause was an old Mooncake transfer engine. Upgrading it fixed the problem, and a maintainer also suggested `SGLANG_DISAGGREGATION_QUEUE_SIZE=1` without attention data parallelism. Without the single-server baseline, nobody would have known that disaggregation made things worse.
+Un incidente real muestra el costo de saltarse esa medición. Un usuario corrió un servidor de prefill y uno de decode, cada uno con TP4 ([issue #12591](https://github.com/sgl-project/sglang/issues/12591)). El tiempo hasta el primer token fue más alto que en un servidor TP4 solo sin disagregación. La causa fue un viejo motor de transferencia Mooncake. Actualizarlo arregló el problema, y un maintainer también sugirió `SGLANG_DISAGGREGATION_QUEUE_SIZE=1` sin data parallelism de atención. Sin la línea base de un solo servidor, nadie habría sabido que la disagregación empeoró las cosas.
 
-## Two more incidents, both from the router
+## Dos incidentes más, ambos desde el router
 
-At 64 concurrent requests, a GLM-4.5 setup logged many "Prefill bootstrap failed" and "Aborted by AbortReq" errors on the prefill side ([issue #9266](https://github.com/sgl-project/sglang/issues/9266)). Four to seven concurrent requests worked. The router's timeout for the prefill client was too short, so the router aborted requests that were still running. Pull request [#9803](https://github.com/sgl-project/sglang/pull/9803) fixed the timeout.
+Con 64 peticiones concurrentes, una configuración de GLM-4.5 registró muchos errores "Prefill bootstrap failed" y "Aborted by AbortReq" en el lado de prefill ([issue #9266](https://github.com/sgl-project/sglang/issues/9266)). Cuatro a siete peticiones concurrentes funcionaron. El timeout del router para el cliente de prefill era demasiado corto, así que el router abortaba peticiones que aún corrían. El pull request [#9803](https://github.com/sgl-project/sglang/pull/9803) arregló el timeout.
 
-A maintainer gave the general rule in a related thread ([issue #9926](https://github.com/sgl-project/sglang/issues/9926)). "Aborted by AbortReq" means that the client or the router aborted. Check timeouts before you suspect the transfer.
+Un maintainer dio la regla general en un hilo relacionado ([issue #9926](https://github.com/sgl-project/sglang/issues/9926)). "Aborted by AbortReq" significa que el cliente o el router abortó. Comprueba los timeouts antes de sospechar de la transferencia.
 
-Novita AI found a different delay with GLM-4.7 on H200 {{field Novita 2026-01}}. With disaggregation and the overlap scheduler, throughput rose about 10 percent but time to first token got much worse. On prefill, the KV transfer waited until the next batch's kernel launch. Without CUDA graphs, that launch took hundreds of milliseconds for their 92-layer model. Their fix added a flag, `--disaggregation-async-transfer`. We could not find that flag in the v0.5.22 code, so check your version before you copy their command.
+Novita AI encontró una demora distinta con GLM-4.7 en H200 {{field Novita 2026-01}}. Con disagregación y el overlap scheduler, el rendimiento subió cerca de 10 por ciento pero el tiempo hasta el primer token empeoró mucho. En prefill, la transferencia KV esperó hasta el lanzamiento de kernel del siguiente batch. Sin CUDA graphs, ese lanzamiento tomó cientos de milisegundos para su modelo de 92 capas. Su arreglo agregó un flag, `--disaggregation-async-transfer`. No pudimos encontrar ese flag en el código de v0.5.22, así que comprueba tu versión antes de copiar su comando.
 
-## How many prefill servers for each decode server
+## Cuántos servidores de prefill por servidor de decode
 
-The ratio depends on your traffic. dstack tested gpt-oss-120b on eight H200 GPUs with SGLang disaggregation and tensor parallelism only {{field dstack 2025-09}}. At high concurrency, one prefill server for three decode servers won every metric, for prefill-heavy, decode-heavy, and balanced loads. At low concurrency, three to one and two to two gave a better time to first token. Their [post](https://dstack.ai/blog/benchmarking-pd-ratios/) shows charts without absolute numbers, so use it for the direction only.
+La razón depende de tu tráfico. dstack probó gpt-oss-120b en ocho GPUs H200 con SGLang disaggregation y paralelismo tensorial solamente {{field dstack 2025-09}}. Con alta concurrencia, un servidor de prefill por tres servidores de decode ganó cada métrica, para cargas pesadas en prefill, pesadas en decode, y balanceadas. Con baja concurrencia, tres a uno y dos a dos dieron un mejor tiempo hasta el primer token. Su [post](https://dstack.ai/blog/benchmarking-pd-ratios/) muestra gráficas sin números absolutos, así que úsalo solo para la dirección.
 
-At the largest scale, the SGLang team ran DeepSeek on 12 nodes of eight H100 GPUs {{team 2025-05}}. They reported 52.3k input and 22.3k output tokens per second per node for 2000-token inputs. They measured prefill on 4 nodes and decode on 9 nodes, in separate runs. The Mooncake team reported Kimi K2 on 128 H200 GPUs with 4 prefill and 12 decode nodes {{team 2025-07}}. They gave decode more nodes so that the KV pool could hold a batch of 480. Both are reports from the teams that built the system.
+A la mayor escala, el equipo de SGLang corrió DeepSeek en 12 nodos de ocho GPUs H100 {{team 2025-05}}. Reportaron 52.3k tokens de entrada y 22.3k de salida por segundo por nodo para entradas de 2000 tokens. Medieron prefill en 4 nodos y decode en 9 nodos, en runs separados. El equipo de Mooncake reportó Kimi K2 en 128 GPUs H200 con 4 nodos de prefill y 12 de decode {{team 2025-07}}. Le dieron más nodos a decode para que el pool KV pudiera contener un batch de 480. Ambos son reportes de los equipos que construyeron el sistema.
 
-## What happened on two L4s
+## Qué pasó en dos L4
 
-We split Qwen3-8B into one prefill server on the first L4 and one decode server on the second. Our two cards have no RDMA, so we used `--disaggregation-transfer-backend mooncake_tcp`. The second card also ran another team's pods, so the decode pool held 2,925 tokens against 24,094 on prefill. We then ran the open-loop sweep of [section 5.1](#s-sglang-benchmark-serving) through the router.
+Dividimos Qwen3-8B en un servidor de prefill en la primera L4 y un servidor de decode en la segunda. Nuestras dos tarjetas no tienen RDMA, así que usamos `--disaggregation-transfer-backend mooncake_tcp`. La segunda tarjeta también corría los pods de otro equipo, así que el pool de decode contenía 2,925 tokens contra 24,094 en prefill. Luego corrimos el barrido de lazo abierto de [la sección 5.1](#s-sglang-benchmark-serving) a través del router.
 
 ```listing
-title: the KV transfer queue fills and the session dies
+title: la cola de transferencia KV se llena y la sesión muere
 source: capture/gpu/incidents/l4-pd-mooncake-tcp-queue.txt
 lang: text
-note: Lines from the prefill and decode logs and from the benchmark result at 8 requests per second. Timestamps are cut.
+note: Líneas de los logs de prefill y decode y del resultado del benchmark a 8 peticiones por segundo. Los timestamps están recortados.
 ---
 … Decode batch, #running-req: 2, #token: 1206, token usage: 0.41, pre-allocated usage: 0.00, #prealloc-req: 19, #transfer-req: 0, #retracted-req: 0
 … TCP lane queue-full rejection count: 4096
@@ -100,19 +100,19 @@ Total generated tokens (retokenized):    0
 Mean TTFT (ms):                          0.00
 ```
 
-Decode could run only two requests at a time, and 19 more waited for decode memory. Prefill kept producing KV caches for them, and the TCP transfer queue to decode filled. Three minutes into the sweep, the transfer session failed, and it did not come back. Every later request failed its transfer.
+Decode solo podía correr dos peticiones a la vez, y 19 más esperaban memoria de decode. Prefill seguía produciendo cachés KV para ellas, y la cola de transferencia TCP hacia decode se llenó. Tres minutos dentro del barrido, la sesión de transferencia falló, y no volvió. Cada petición posterior falló su transferencia.
 
-The dangerous part came next. Each failed request still counted as a success through the router, with no text. The benchmark counted 240 successful requests out of 240 at 8 requests per second. It printed 751.85 output tokens per second, higher than the 728.61 of the FP8 server at the same rate. Only two numbers gave it away: zero retokenized output tokens and a mean TTFT of 0.00 ms.
+La parte peligrosa vino después. Cada petición fallida aun contaba como éxito a través del router, sin texto. El benchmark contó 240 peticiones exitosas de 240 a 8 peticiones por segundo. Imprimió 751.85 tokens de salida por segundo, más alto que los 728.61 del servidor FP8 con la misma rate. Solo dos números lo delataron: cero tokens de salida retokenizados y un TTFT medio de 0.00 ms.
 
-We did not publish those throughput numbers. Our kit now refuses a run in which every request has a TTFT of 0.
+No publicamos esos números de rendimiento. Nuestro kit ahora rechaza un run en el que cada petición tiene un TTFT de 0.
 
-We then ran the split the other way round. Decode had the full pool of 24,094 tokens, and prefill had the shared card with 2,925. From 1 to 8 users, every request came back with text. At 16 users, only 2,048 of 8,192 generated tokens came back as text. At 32 users, every request came back empty, and the kit stopped the sweep.
+Luego corrimos la división al revés. Decode tenía el pool completo de 24,094 tokens, y prefill tenía la tarjeta compartida con 2,925. De 1 a 8 usuarios, cada petición volvió con texto. Con 16 usuarios, solo 2,048 de 8,192 tokens generados volvieron como texto. Con 32 usuarios, cada petición volvió vacía, y el kit detuvo el barrido.
 
 ```listing
-title: the swapped split as it failed
+title: la división intercambiada como falló
 source: capture/gpu/out-l4/bench-pd-swap.txt
 lang: text
-note: Benchmark summary lines at 8, 16, and 32 users. Compare the generated tokens with the retokenized ones.
+note: Líneas del resumen del benchmark con 8, 16, y 32 usuarios. Compara los tokens generados con los retokenizados.
 ---
 c8: Successful requests: 32 
 c8: Total generated tokens: 4096 
@@ -125,24 +125,24 @@ c32: Total generated tokens: 16384
 c32: Total generated tokens (retokenized): 0 
 ```
 
-The original direction failed early in both sweeps. At 2 users only 512 of 2,048 generated tokens came back as text, and at 4 users none did. The fixed-rate sweep lost most of its text from 0.5 requests per second. We have no measured result for the split under load on this pair of cards, and we do not claim one. Check `Total generated tokens (retokenized)` in every disaggregated benchmark before you read its throughput.
+La dirección original falló temprano en ambos barridos. Con 2 usuarios solo 512 de 2,048 tokens generados volvieron como texto, y con 4 usuarios ninguno. El barrido de rate fija perdió la mayor parte de su texto desde 0.5 peticiones por segundo. No tenemos un resultado medido para la división bajo carga en este par de tarjetas, y no reclamamos uno. Comprueba `Total generated tokens (retokenized)` en cada benchmark disagregado antes de leer su rendimiento.
 
-## What to measure
+## Qué medir
 
-Measure TTFT and inter-token latency on one server first, with the benchmark in [section 5.1](#s-sglang-benchmark-serving). If inter-token latency rises when long prompts arrive, disaggregation can help. After the split, watch these metrics {{code}}:
+Mide el TTFT y la latencia inter-token en un servidor primero, con el benchmark de [la sección 5.1](#s-sglang-benchmark-serving). Si la latencia inter-token sube cuando llegan prompts largos, la disagregación puede ayudar. Después de la división, vigila estas métricas {{code}}:
 
-- `sglang:num_bootstrap_failed_reqs_total` and `sglang:num_transfer_failed_reqs_total`, which must stay flat
-- `sglang:kv_transfer_latency_ms` and `sglang:kv_transfer_speed_gb_s`, which show the cost of each move
-- `sglang:num_decode_prealloc_queue_reqs` and `sglang:num_decode_transfer_queue_reqs`, which show requests that wait for memory or for a transfer.
+- `sglang:num_bootstrap_failed_reqs_total` y `sglang:num_transfer_failed_reqs_total`, que deben quedarse planas
+- `sglang:kv_transfer_latency_ms` y `sglang:kv_transfer_speed_gb_s`, que muestran el costo de cada movimiento
+- `sglang:num_decode_prealloc_queue_reqs` y `sglang:num_decode_transfer_queue_reqs`, que muestran peticiones que esperan memoria o una transferencia.
 
 ```takeaways
-- Measure TTFT and inter-token latency on one server before you split it.
-- Start with one prefill and one decode server, and compare with one server.
-- Send every request through the gateway, never to a role server directly.
-- Check router and client timeouts first when prefill logs Aborted by AbortReq.
-- Upgrade the transfer library before you tune queue sizes.
-- Check retokenized output tokens before you trust a disaggregated benchmark.
-- Choose the prefill to decode ratio from your own concurrency, then watch transfer failures.
+- Mide el TTFT y la latencia inter-token en un servidor antes de dividirlo.
+- Empieza con un servidor de prefill y uno de decode, y compara con un servidor.
+- Envía cada petición a través del gateway, nunca directo a un servidor de rol.
+- Comprueba los timeouts del router y del cliente primero cuando los logs de prefill digan Aborted by AbortReq.
+- Actualiza la librería de transferencia antes de ajustar tamaños de cola.
+- Comprueba los tokens de salida retokenizados antes de confiar en un benchmark disagregado.
+- Elige la razón de prefill a decode desde tu propia concurrencia, luego vigila los fallos de transferencia.
 ```
 
 Sources: python/sglang/srt/arg_groups/fields/disagg.py, python/sglang/srt/arg_groups/choices.py, python/sglang/srt/environ.py, python/sglang/srt/disaggregation/prefill.py, python/sglang/srt/disaggregation/decode.py, python/sglang/srt/disaggregation/base/conn.py (KVPoll), python/sglang/srt/disaggregation/common/conn.py, python/sglang/srt/disaggregation/mooncake/conn.py, python/sglang/srt/managers/data_parallel_controller.py, python/sglang/srt/observability/metrics_collector.py, sgl-model-gateway/src/routers/http/pd_router.rs and pd_types.rs, and docs/docs/advanced_features/pd_disaggregation.mdx, all at v0.5.22. capture/gpu/incidents/l4-pd-mooncake-tcp-queue.txt, capture/gpu/out-l4/bench-pd-swap.txt. Issues #12591, #9266, #9926, pull request #9803. Novita AI on Hugging Face, 2026-01-22. dstack, "Benchmarking Prefill-Decode ratios", 2025-09-25. LMSYS, 96 H100 deployment, 2025-05-05. The Mooncake team on the LMSYS blog, 2025-07-20, capture/gpu/incidents/l4-pd-summary-lines.txt, Li and others, Revisiting Disaggregated Large Language Model Serving for Performance and Energy Implications, arXiv 2601.08833 (2025-11).

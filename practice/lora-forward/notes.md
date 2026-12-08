@@ -1,19 +1,19 @@
-## Why B starts at zero
+## Por qué B empieza en cero
 
-LoRA sets $A$ to small random values and $B$ to zero. The product $BA$ is then zero, so the first forward pass gives the output of the base model. Training moves the layer away from the base behavior step by step.
+LoRA fija $A$ en valores aleatorios pequeños y $B$ en cero. El producto $BA$ es entonces cero, así que el primer forward da la salida del modelo base. El entrenamiento aleja la capa del comportamiento base paso a paso.
 
-## Why the scale is alpha over r
+## Por qué la escala es alpha sobre r
 
-The scale $\alpha / r$ keeps the size of the update about the same when you change the rank. You can try several ranks without a new learning rate. A common choice is $\alpha = 2r$.
+La escala $\alpha / r$ mantiene el tamaño de la actualización más o menos constante cuando cambias el rank. Puedes probar varios ranks sin una nueva tasa de aprendizaje. Una elección común es $\alpha = 2r$.
 
-## Why the count is small
+## Por qué el conteo es pequeño
 
-A full update of a $4096 \times 4096$ weight has about 16.8 million values. A rank 8 adapter has $8 \times (4096 + 4096) = 65536$ values. That is 0.4 percent of the full weight. The optimizer state is small for the same reason.
+Una actualización completa de un peso de $4096 \times 4096$ tiene unos 16.8 millones de valores. Un adaptador de rank 8 tiene $8 \times (4096 + 4096) = 65536$ valores. Eso es el 0.4 por ciento del peso completo. El estado del optimizador es pequeño por la misma razón.
 
-## Shapes in the lesson code
+## Las formas en el código de la lección
 
-The lesson stores $A$ as `(in_features, r)` and $B$ as `(r, out_features)`, and computes `x @ A @ B`. This problem uses the shapes of the LoRA paper: $A$ is `(r, in)` and $B$ is `(out, r)`. The two forms give the same result. The lesson code merges with `(A @ B).T`, which equals `B @ A` here.
+La lección guarda $A$ como `(in_features, r)` y $B$ como `(r, out_features)`, y calcula `x @ A @ B`. Este problema usa las formas del paper de LoRA: $A$ es `(r, in)` y $B$ es `(out, r)`. Las dos formas dan el mismo resultado. El código de la lección fusiona con `(A @ B).T`, que aquí equivale a `B @ A`.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The lesson also quantizes the frozen weight to 4 bits. That is QLoRA. The adapter stays in full precision, and the merge step dequantizes $W$ first.
+La lección también cuantiza el peso congelado a 4 bits. Eso es QLoRA. El adaptador se mantiene en precisión completa, y el paso de fusión desquantiza $W$ primero.

@@ -1,133 +1,133 @@
-# Objects and fields
+# Objetos y campos
 
-> The proto defines every object in a request, a response, or a stream frame, and each field has one lowerCamelCase JSON name, one type, and a presence rule.
+> El proto define cada objeto en una petición, una respuesta, o un frame de stream, y cada campo tiene un nombre JSON en lowerCamelCase, un tipo, y una regla de presencia.
 
-Bold rows name proto messages, the normative source for data objects, and the rows under each are its fields {{spec §1.4}}. Fields carry their lowerCamelCase JSON names {{spec §5.5}}, although the §5.5 example converts `push_notification_config`, a field the proto names `task_push_notification_config` ([conflict D22](#s-ref-sources-the-conflict-register)).
+Las filas en negrita nombran mensajes del proto, la fuente normativa para los objetos de datos, y las filas de debajo de cada una son sus campos {{spec §1.4}}. Los campos llevan sus nombres JSON en lowerCamelCase {{spec §5.5}}, aunque el ejemplo de §5.5 convierte `push_notification_config`, un campo que el proto nombra `task_push_notification_config` ([conflicto D22](#s-ref-sources-the-conflict-register)).
 
-*Yes* in the Req. column marks a `REQUIRED` field, which must be present and set in every valid message {{spec §5.7}}. A required array holds one element or more, yet an empty `tasks` list is legitimate ([conflict D19](#s-ref-sources-the-conflict-register)). A type that starts with `optional` uses the proto keyword that records whether the field was set.
+*Sí* en la columna Req. marca un campo `REQUIRED`, que debe estar presente y fijado en cada mensaje válido {{spec §5.7}}. Un array requerido guarda un elemento o más, aun así una lista `tasks` vacía es legítima ([conflicto D19](#s-ref-sources-the-conflict-register)). Un tipo que empieza con `optional` usa la palabra clave del proto que registra si el campo fue fijado.
 
-The tables leave out some optional fields. `Task`, `Message`, `Part`, `Artifact`, and both stream events carry a `metadata` object, and `Message` and `Artifact` carry `extensions`, a list of URIs. A part can name a `filename`, an artifact a `description`, a skill its `examples`, and a card a `documentationUrl` and an `iconUrl`. Every request message, from `SendMessageRequest` to `GetExtendedAgentCardRequest`, carries an optional `tenant` string that must match the chosen interface's `tenant` when that is set {{proto SendMessageRequest}}. [Operations by binding](#s-ref-operations-by-binding) lists the request and response messages.
+Las tablas dejan fuera algunos campos opcionales. `Task`, `Message`, `Part`, `Artifact`, y ambos eventos de stream llevan un objeto `metadata`, y `Message` y `Artifact` llevan `extensions`, una lista de URIs. Un part puede nombrar un `filename`, un artifact una `description`, una skill sus `examples`, y una card una `documentationUrl` y un `iconUrl`. Todo mensaje de petición, desde `SendMessageRequest` hasta `GetExtendedAgentCardRequest`, lleva una cadena `tenant` opcional que debe coincidir con el `tenant` de la interface escogida cuando está fijado {{proto SendMessageRequest}}. [Operaciones por binding](#s-ref-operations-by-binding) lista los mensajes de petición y respuesta.
 
-## Task and message objects
+## Objetos Task y Message
 
-[Message](#s-message), [Part](#s-part), [Artifact and chunks](#s-artifact-and-chunks), [Task, TaskStatus, and TaskState](#s-task-and-task-state), [SendMessage](#s-send-message), and [push notification configs](#s-push-notification-configs) define these objects.
+[Message](#s-message), [Part](#s-part), [Artifact y chunks](#s-artifact-and-chunks), [Task, TaskStatus y TaskState](#s-task-and-task-state), [SendMessage](#s-send-message), y [configuraciones de notificaciones push](#s-push-notification-configs) definen estos objetos.
 
-| Field | Type | Req. | Meaning |
+| Campo | Tipo | Req. | Significado |
 |---|---|---|---|
-| **Task** | | | The unit of work, created by the server |
-| id | string | yes | Minted by the server |
-| contextId | string | | The context. Both stream events require it. |
-| status | TaskStatus | yes | The state, status message, and time |
-| artifacts | repeated Artifact | | The outputs. `ListTasks` needs `includeArtifacts` for them. |
-| history | repeated Message | | The kept messages, capped by `historyLength` |
-| **TaskStatus** | | | The status of a task |
-| state | TaskState | yes | A value from [Task states](#s-ref-task-states) |
-| message | Message | | The agent's note, such as a question |
-| timestamp | google.protobuf.Timestamp | | When it was recorded, in ISO 8601 and UTC |
-| **Message** | | | One turn of conversation |
-| messageId | string | yes | Minted by the sender. Agents can use it to detect duplicates. |
-| contextId | string | | The context. Every server message has it. |
-| taskId | string | | The task. A client value names an existing task that matches `contextId`. |
-| role | Role | yes | `ROLE_USER` from the client, `ROLE_AGENT` from the server |
-| parts | repeated Part | yes | The content, one part or more |
-| referenceTaskIds | repeated string | | Other tasks the message refers to |
-| **Part** | | | Exactly one of `text`, `raw`, `url`, and `data` |
-| text | string | | Text content |
-| raw | bytes | | File content, base64 in JSON |
-| url | string | | A URL to the file content |
-| data | google.protobuf.Value | | Any JSON value |
-| mediaType | string | | The media type, for every kind of part |
-| **Artifact** | | | One output of a task |
-| artifactId | string | yes | Unique in the task. Chunks match on it. |
-| name | string | | A readable name, such as `test-log.txt` |
-| parts | repeated Part | yes | The content, one part or more |
-| **TaskStatusUpdateEvent** | | | A change of task status |
-| taskId, contextId | string | yes | The task and its context |
-| status | TaskStatus | yes | The new status |
-| **TaskArtifactUpdateEvent** | | | A new artifact, or one chunk of it |
-| taskId, contextId | string | yes | The task and its context |
-| artifact | Artifact | yes | The artifact or the chunk |
-| append | bool | | When true, add to the artifact with this `artifactId` |
-| lastChunk | bool | | When true, this is the last chunk |
-| **StreamResponse** | | | A frame or push body, one of four {{spec §3.2.3}} {{spec §4.3.3}} |
-| task | Task | | The task now. It opens task streams and subscriptions. |
-| message | Message | | A message-only stream holds one, then closes. |
-| statusUpdate | TaskStatusUpdateEvent | | A change of task status |
-| artifactUpdate | TaskArtifactUpdateEvent | | A new artifact or chunk |
-| **SendMessageConfiguration** | | | The `configuration` of a send |
-| acceptedOutputModes | repeated string | | Media types the client accepts |
-| taskPushNotificationConfig | TaskPushNotificationConfig | | A webhook to register, with no `taskId` |
-| historyLength | optional int32 | | Unset means no limit, and `0` means none. |
-| returnImmediately | bool | | True returns once the task exists. The default waits. |
-| **TaskPushNotificationConfig** | | | A webhook for one task |
-| tenant | string | | Must match the interface `tenant`, if set |
-| id | string | | The configuration id, assigned on create |
-| taskId | string | | The task it belongs to |
-| url | string | yes | The webhook URL |
-| token | string | | A token for the task or session. No transport is defined. |
-| authentication | AuthenticationInfo | | How the agent authenticates: a required `scheme`, such as `Bearer`, and optional `credentials` |
+| **Task** | | | La unidad de trabajo, creada por el servidor |
+| id | string | sí | Generado por el servidor |
+| contextId | string | | El contexto. Ambos eventos de stream lo requieren. |
+| status | TaskStatus | sí | El estado, el mensaje de status, y la hora |
+| artifacts | repeated Artifact | | Las salidas. `ListTasks` necesita `includeArtifacts` para ellas. |
+| history | repeated Message | | Los mensajes guardados, limitados por `historyLength` |
+| **TaskStatus** | | | El status de una tarea |
+| state | TaskState | sí | Un valor de [estados de tarea](#s-ref-task-states) |
+| message | Message | | La nota del agente, como una pregunta |
+| timestamp | google.protobuf.Timestamp | | Cuándo se registró, en ISO 8601 y UTC |
+| **Message** | | | Un turno de conversación |
+| messageId | string | sí | Generado por quien envía. Los agentes pueden usarlo para detectar duplicados. |
+| contextId | string | | El contexto. Todo mensaje del servidor lo tiene. |
+| taskId | string | | La tarea. Un valor de cliente nombra una tarea existente que coincide con `contextId`. |
+| role | Role | sí | `ROLE_USER` desde el cliente, `ROLE_AGENT` desde el servidor |
+| parts | repeated Part | sí | El contenido, un part o más |
+| referenceTaskIds | repeated string | | Otras tareas a las que refiere el mensaje |
+| **Part** | | | Exactamente uno de `text`, `raw`, `url`, y `data` |
+| text | string | | Contenido de texto |
+| raw | bytes | | Contenido de archivo, base64 en JSON |
+| url | string | | Una URL al contenido del archivo |
+| data | google.protobuf.Value | | Cualquier valor JSON |
+| mediaType | string | | El media type, para todo tipo de part |
+| **Artifact** | | | Una salida de una tarea |
+| artifactId | string | sí | Único en la tarea. Los chunks hacen match por él. |
+| name | string | | Un nombre legible, como `test-log.txt` |
+| parts | repeated Part | sí | El contenido, un part o más |
+| **TaskStatusUpdateEvent** | | | Un cambio de status de la tarea |
+| taskId, contextId | string | sí | La tarea y su contexto |
+| status | TaskStatus | sí | El nuevo status |
+| **TaskArtifactUpdateEvent** | | | Un artifact nuevo, o un chunk de él |
+| taskId, contextId | string | sí | La tarea y su contexto |
+| artifact | Artifact | sí | El artifact o el chunk |
+| append | bool | | Cuando es true, añade al artifact con este `artifactId` |
+| lastChunk | bool | | Cuando es true, este es el último chunk |
+| **StreamResponse** | | | Un frame o cuerpo de push, uno de cuatro {{spec §3.2.3}} {{spec §4.3.3}} |
+| task | Task | | La tarea ahora. Abre streams de tarea y suscripciones. |
+| message | Message | | Un stream de solo mensajes guarda uno, luego cierra. |
+| statusUpdate | TaskStatusUpdateEvent | | Un cambio de status de la tarea |
+| artifactUpdate | TaskArtifactUpdateEvent | | Un artifact o chunk nuevo |
+| **SendMessageConfiguration** | | | El `configuration` de un envío |
+| acceptedOutputModes | repeated string | | Media types que acepta el cliente |
+| taskPushNotificationConfig | TaskPushNotificationConfig | | Un webhook por registrar, sin `taskId` |
+| historyLength | optional int32 | | Sin fijar significa sin límite, y `0` significa ninguno. |
+| returnImmediately | bool | | True devuelve una vez que existe la tarea. El default espera. |
+| **TaskPushNotificationConfig** | | | Un webhook para una tarea |
+| tenant | string | | Debe coincidir con el `tenant` de la interface, si está fijado |
+| id | string | | El id de la configuración, asignado al crear |
+| taskId | string | | La tarea a la que pertenece |
+| url | string | sí | La URL del webhook |
+| token | string | | Un token para la tarea o la sesión. No se define transporte. |
+| authentication | AuthenticationInfo | | Cómo autentica el agente: un `scheme` requerido, como `Bearer`, y `credentials` opcionales |
 
-## Agent card objects
+## Objetos de Agent Card
 
-[AgentCard fields](#s-agentcard-fields), [Extended cards and signatures](#s-extended-cards-and-signatures), [Security schemes](#s-security-schemes-and-in-task-authorization), and [Extensions](#s-extensions) define these objects.
+[Campos de AgentCard](#s-agentcard-fields), [Cards extendidas y firmas](#s-extended-cards-and-signatures), [Esquemas de seguridad](#s-security-schemes-and-in-task-authorization), y [Extensiones](#s-extensions) definen estos objetos.
 
-| Field | Type | Req. | Meaning |
+| Campo | Tipo | Req. | Significado |
 |---|---|---|---|
-| **AgentCard** | | | What the agent offers, where, and what it demands |
-| name | string | yes | A readable name, such as `test-runner` |
-| description | string | yes | What the agent does |
-| supportedInterfaces | repeated AgentInterface | yes | Where to reach it. The first entry is preferred. |
-| provider | AgentProvider | | The provider: a required `url` and `organization` |
-| version | string | yes | The agent's own version, such as `2.3.0` |
-| capabilities | AgentCapabilities | yes | The optional features it supports |
-| securitySchemes | map<string, SecurityScheme> | | Accepted authentication schemes, by name |
-| securityRequirements | repeated SecurityRequirement | | Scheme names mapped to scopes, such as `{"schemes": {"bearer": {"list": []}}}` |
-| defaultInputModes | repeated string | yes | Media types accepted across all skills |
-| defaultOutputModes | repeated string | yes | Media types produced across all skills |
-| skills | repeated AgentSkill | yes | What the agent does well |
-| signatures | repeated AgentCardSignature | | JWS signatures over the canonical card |
-| **AgentInterface** | | | One way to reach the agent |
-| url | string | yes | An absolute HTTPS URL in production |
-| protocolBinding | string | yes | `JSONRPC`, `GRPC`, `HTTP+JSON`, or a custom binding URI |
-| tenant | string | | A routing value. When set, copy it into each request sent to this interface. |
-| protocolVersion | string | yes | The A2A version, such as `1.0` |
-| **AgentCapabilities** | | | Optional features. An absent flag means `false`. |
-| streaming | optional bool | | Allows `SendStreamingMessage` and `SubscribeToTask` |
-| pushNotifications | optional bool | | Allows the four push configuration operations |
-| extensions | repeated AgentExtension | | The protocol extensions it supports |
-| extendedAgentCard | optional bool | | Allows `GetExtendedAgentCard` |
-| **AgentExtension** | | | One extension the agent supports, in `capabilities.extensions` |
-| uri | string | | The URI that identifies the extension |
-| description | string | | How this agent uses the extension |
-| required | bool | | When true, the client must understand and comply with the extension |
-| params | google.protobuf.Struct | | Configuration for the extension, as a JSON object |
-| **AgentSkill** | | | One thing the agent does well |
-| id | string | yes | The skill id, such as `run-tests` |
-| name | string | yes | A readable name |
-| description | string | yes | What the skill does |
-| tags | repeated string | yes | Keywords, one or more |
-| inputModes | repeated string | | Input media types that override the card's |
-| outputModes | repeated string | | Output media types that override the card's |
-| securityRequirements | repeated SecurityRequirement | | Requirements for this skill |
+| **AgentCard** | | | Lo que ofrece el agente, dónde, y qué exige |
+| name | string | sí | Un nombre legible, como `test-runner` |
+| description | string | sí | Qué hace el agente |
+| supportedInterfaces | repeated AgentInterface | sí | Dónde alcanzarlo. La primera entrada es la preferida. |
+| provider | AgentProvider | | El proveedor: un `url` y `organization` requeridos |
+| version | string | sí | La versión propia del agente, como `2.3.0` |
+| capabilities | AgentCapabilities | sí | Las funciones opcionales que soporta |
+| securitySchemes | map<string, SecurityScheme> | | Esquemas de autenticación aceptados, por nombre |
+| securityRequirements | repeated SecurityRequirement | | Nombres de esquemas mapeados a scopes, como `{"schemes": {"bearer": {"list": []}}}` |
+| defaultInputModes | repeated string | sí | Media types aceptados en todas las skills |
+| defaultOutputModes | repeated string | sí | Media types producidos en todas las skills |
+| skills | repeated AgentSkill | sí | Lo que el agente hace bien |
+| signatures | repeated AgentCardSignature | | Firmas JWS sobre la card canónica |
+| **AgentInterface** | | | Una manera de alcanzar el agente |
+| url | string | sí | Una URL HTTPS absoluta en producción |
+| protocolBinding | string | sí | `JSONRPC`, `GRPC`, `HTTP+JSON`, o una URI de binding custom |
+| tenant | string | | Un valor de ruteo. Cuando está fijado, cópialo a cada petición enviada a esta interface. |
+| protocolVersion | string | sí | La versión A2A, como `1.0` |
+| **AgentCapabilities** | | | Funciones opcionales. Un flag ausente significa `false`. |
+| streaming | optional bool | | Permite `SendStreamingMessage` y `SubscribeToTask` |
+| pushNotifications | optional bool | | Permite las cuatro operaciones de configuración de push |
+| extensions | repeated AgentExtension | | Las extensiones del protocolo que soporta |
+| extendedAgentCard | optional bool | | Permite `GetExtendedAgentCard` |
+| **AgentExtension** | | | Una extensión que soporta el agente, en `capabilities.extensions` |
+| uri | string | | La URI que identifica la extensión |
+| description | string | | Cómo usa este agente la extensión |
+| required | bool | | Cuando es true, el cliente debe entender y cumplir la extensión |
+| params | google.protobuf.Struct | | Configuración de la extensión, como objeto JSON |
+| **AgentSkill** | | | Una cosa que el agente hace bien |
+| id | string | sí | El id de la skill, como `run-tests` |
+| name | string | sí | Un nombre legible |
+| description | string | sí | Qué hace la skill |
+| tags | repeated string | sí | Keywords, uno o más |
+| inputModes | repeated string | | Media types de entrada que sobrescriben los de la card |
+| outputModes | repeated string | | Media types de salida que sobrescriben los de la card |
+| securityRequirements | repeated SecurityRequirement | | Requisitos para esta skill |
 
-## Names the proto does not define
+## Nombres que el proto no define
 
-Older material and stale pages of the docs still use these names, and none exists in the v1.0.1 proto ([conflict D10](#s-ref-sources-the-conflict-register)).
+Material más viejo y páginas desactualizadas de la documentación todavía usan estos nombres, y ninguno existe en el proto v1.0.1 ([conflicto D10](#s-ref-sources-the-conflict-register)).
 
-| Name | Use instead |
+| Nombre | Usa en su lugar |
 |---|---|
-| `kind` on a part or a stream event | The member name, such as `text` or `statusUpdate` |
-| `TextPart`, `FilePart`, `DataPart` | One `Part` with `text`, `raw` or `url`, or `data` |
-| `final` on `TaskStatusUpdateEvent` | The close of the stream |
+| `kind` en un part o un evento de stream | El nombre del miembro, como `text` o `statusUpdate` |
+| `TextPart`, `FilePart`, `DataPart` | Un `Part` con `text`, `raw` o `url`, o `data` |
+| `final` en `TaskStatusUpdateEvent` | El cierre del stream |
 | `taskStatusUpdate`, `taskArtifactUpdate` | `statusUpdate`, `artifactUpdate` |
 | `Task.createdAt`, `Task.lastModified` | `status.timestamp` |
-| `TaskArtifactUpdateEvent.index` | `artifactId`, which chunks match on |
-| `PushNotificationConfig`, `CreateTaskPushNotificationConfigRequest` | `TaskPushNotificationConfig`, which the create operation takes as its request ([conflict D4](#s-ref-sources-the-conflict-register)) |
-| `configId` on a push configuration | `id` |
-| Card `url`, `protocolVersion`, `preferredTransport`, `additionalInterfaces` | `supportedInterfaces`, with `url` and `protocolVersion` on each entry |
+| `TaskArtifactUpdateEvent.index` | `artifactId`, por el que hacen match los chunks |
+| `PushNotificationConfig`, `CreateTaskPushNotificationConfigRequest` | `TaskPushNotificationConfig`, que la operación create toma como petición ([conflicto D4](#s-ref-sources-the-conflict-register)) |
+| `configId` en una configuración de push | `id` |
+| Card `url`, `protocolVersion`, `preferredTransport`, `additionalInterfaces` | `supportedInterfaces`, con `url` y `protocolVersion` en cada entrada |
 | Card `supportsAuthenticatedExtendedCard` | `capabilities.extendedAgentCard` |
-| Card `security` | `securityRequirements` ([conflict D6](#s-ref-sources-the-conflict-register)) |
-| Card `extensions` at the top level | `capabilities.extensions` ([discrepancy N2](#s-ref-sources-discrepancies-found-after-the-register)) |
+| Card `security` | `securityRequirements` ([conflicto D6](#s-ref-sources-the-conflict-register)) |
+| Card `extensions` en el nivel superior | `capabilities.extensions` ([discrepancia N2](#s-ref-sources-discrepancies-found-after-the-register)) |
 | `cursor`, `limit`, `nextCursor` | `pageToken`, `pageSize`, `nextPageToken` |
 
 Sources: proto messages from Task to AgentSkill, with AgentExtension, AuthenticationInfo, AgentProvider, SecurityRequirement, and the request messages from SendMessageRequest to GetExtendedAgentCardRequest (research/sources/a2a.proto); spec §1.4, §3.1.4, §3.1.7, §3.2.2, §3.2.3, §3.3.4, §3.4.2, §4.3.3, §5.5, §5.6.1, §5.7, §A.2.1 (research/sources/specification.md); docs whats-new-v1 (research/sources/docs.md); research/brief-spec.md sections 2.0 to 2.8, 8.3 and 12.2; research/brief-docs.md; research/migration.md section D.6 (N2); capture/out/01-agent-cards.http

@@ -1,15 +1,15 @@
-## What gradient descent finds
+## Lo que encuentra el gradiente descendente
 
-The loss for row $a$ is a cross-entropy between the observed next characters after $a$ and $\mathrm{softmax}(W_a)$. Its minimum is at the observed frequencies, $P(b \mid a) = C_{ab} / \sum_c C_{ac}$. These are the counts of the lesson on text generation before transformers. Gradient descent moves toward them but stops after 300 steps. A pair that never occurs keeps a small, finite probability. Early stopping acts like the smoothing that the lesson adds to the counts.
+La pérdida para la fila $a$ es una entropía cruzada entre los siguientes caracteres observados después de $a$ y $\mathrm{softmax}(W_a)$. Su mínimo está en las frecuencias observadas, $P(b \mid a) = C_{ab} / \sum_c C_{ac}$. Estos son los conteos de la lección sobre generación de texto antes de los transformers. El gradiente descendente se mueve hacia ellos pero se detiene después de 300 pasos. Un par que nunca ocurre conserva una probabilidad pequeña y finita. La parada temprana actúa como el suavizado que la lección añade a los conteos.
 
-## Why held-out text
+## Por qué el texto reservado
 
-The training loss rewards a model that copies the training text. The held-out text has the same kind of English but other words. The check measures how well the model predicts characters it did not see. A model with too much freedom for rare pairs gets a low training loss and a high held-out loss.
+La pérdida de entrenamiento premia un modelo que copia el texto de entrenamiento. El texto reservado tiene el mismo tipo de inglés pero otras palabras. La comprobación mide qué tan bien predice el modelo caracteres que no vio. Un modelo con demasiada libertad para los pares raros obtiene una pérdida de entrenamiento baja y una pérdida reservada alta.
 
-## Why the counts trick is exact
+## Por qué el truco de los conteos es exacto
 
-All pairs with the same context and target have the same gradient. Summing them is the same as multiplying one gradient by the count. The count form is fast because its cost depends on $V^2$, not on the length of the text.
+Todos los pares con el mismo contexto y objetivo tienen el mismo gradiente. Sumarlos es lo mismo que multiplicar un gradiente por el conteo. La forma de conteos es rápida porque su costo depende de $V^2$, no de la longitud del texto.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The GPT pre-training lesson uses the same loss. It replaces the table $W$ with an embedding, attention blocks and an output layer, so the context can be many tokens long. The first loss of that model is also close to $\log V$.
+La lección de pre-entrenamiento de GPT usa la misma pérdida. Reemplaza la tabla $W$ con un embedding, bloques de atención y una capa de salida, así el contexto puede medir muchos tokens. La primera pérdida de ese modelo también está cerca de $\log V$.

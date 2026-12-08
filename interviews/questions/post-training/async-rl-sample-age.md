@@ -16,62 +16,62 @@ related: [post-training/gap-remove-before-reweight]
 updated: 2026-11-03
 ---
 
-You move an RL job from one GPU to a cluster where the rollout engines and the trainers run on separate devices. The team wants generation and training to run at the same time, so that neither side waits for the other. Design the async setup: which knobs matter, what new failure appears, and what you watch in the logs.
+Mueves un job de RL de una GPU a un cluster donde los rollout engines y los trainers corren en dispositivos separados. El equipo quiere que generación y entrenamiento corran al mismo tiempo, para que ningún lado espere al otro. Diseña el setup async: qué perillas importan, qué falla nueva aparece, y qué vigilas en los logs.
 
-## Short answer
+## Respuesta corta
 
-Async training lets the engines generate the next batch while the trainer updates, at the price of samples that come from older weights. Two modes exist: one step ahead, where every sample is at most one weight version old with the default update interval, and fully async, where a worker keeps generating and the trainer drains a buffer, so the age depends on how fast the trainer drains it. Set a limit on sample age, decide what happens to running requests at each weight update, and lower the learning rate as you allow older samples. Watch the weight version of each sample, the share of dropped samples, the clip fraction, and the gap between the two sides.
+El entrenamiento async permite a los engines generar el siguiente batch mientras el trainer actualiza, al precio de muestras que vienen de pesos más antiguos. Existen dos modos: un paso adelante, donde cada muestra tiene como máximo una versión de pesos de antigüedad con el intervalo de update por default, y fully async, donde un worker sigue generando y el trainer vacía un buffer, de modo que la antigüedad depende de qué tan rápido el trainer lo vacía. Fija un límite a la antigüedad de las muestras, decide qué pasa con las requests en marcha en cada update de pesos, y baja el learning rate a medida que permites muestras más antiguas. Vigila la versión de pesos de cada muestra, la proporción de muestras descartadas, el clip fraction, y la brecha entre los dos lados.
 
-## Full answer
+## Respuesta completa
 
-### Why async pays off only on a split layout
+### Por qué el async solo rinde en un layout separado
 
-With both sides on one GPU they take turns, and generation stops for the whole training window; the colocated fully async mode exists only to learn the settings. On separate devices the trainer idles during rollout and the engines idle during training unless the two overlap. Async removes part of that wait.
+Con ambos lados en una GPU se turnan, y la generación se detiene durante toda la ventana de entrenamiento; el modo fully async colocalizado existe solo para aprender las settings. En dispositivos separados el trainer está ocioso durante el rollout y los engines están ociosos durante el entrenamiento a menos que los dos se solapen. El async elimina parte de esa espera.
 
-### The knobs
+### Las perillas
 
-| Setting | What it decides |
+| Setting | Qué decide |
 |---|---|
-| `--update-weights-interval` | how many steps run between weight updates to the engines |
-| `--max-weight-staleness` | the oldest weight version a sample may come from; unset means no limit |
-| `--async-unused-samples-handler` | drop or retry a sample that is too old |
-| `--async-max-concurrent-samples` | how many samples the engines generate at one time |
-| `--pause-generation-mode` | what happens to running requests at a weight update: abort, retract, or in place; retract is the default |
+| `--update-weights-interval` | cuántos pasos corren entre updates de pesos hacia los engines |
+| `--max-weight-staleness` | la versión de pesos más antigua de la que puede venir una muestra; sin fijar significa sin límite |
+| `--async-unused-samples-handler` | descarta o reintenta una muestra demasiado antigua |
+| `--async-max-concurrent-samples` | cuántas muestras generan los engines a la vez |
+| `--pause-generation-mode` | qué pasa con las requests en marcha en un update de pesos: abort, retract, o in place; retract es el default |
 
-The over-sampling batch size has no effect in the fully async mode.
+El tamaño de batch de over-sampling no tiene efecto en el modo fully async.
 
-### The new failure: stale samples
+### La falla nueva: muestras staleness
 
-A sample generated under weights two versions old is off-policy for the trainer. The ratio of trainer probability to engine probability now carries a gap that the kernels did not cause. Two signals show it. The clip fraction, `train/pg_clipfrac`, is 0 in a run with one optimizer update per rollout, because the policy that trains is the one that sampled; a clip fraction above 0 in such a run means the samples did not come from the current weights. The log-probability gap grows with the age for the same reason.
+Una muestra generada bajo pesos dos versiones más antiguos es off-policy para el trainer. La razón de probabilidad del trainer sobre la del engine ahora lleva una brecha que los kernels no causaron. Dos señales lo muestran. El clip fraction, `train/pg_clipfrac`, es 0 en un run con un update de optimizer por rollout, porque la política que entrena es la que muestreó; un clip fraction mayor que 0 en tal run significa que las muestras no vinieron de los pesos actuales. La brecha de log-probabilidad crece con la antigüedad por la misma razón.
 
-### Learning rate follows age
+### El learning rate sigue a la antigüedad
 
-A study of asynchronous GRPO on small models changed the steps between weight updates and the learning rate together, and the largest stable learning rate fell in proportion to the steps between updates: twice the steps, about half the rate. The manual has not tested it and offers it as the starting rule. When you raise the update interval or the age limit, lower the learning rate by the same factor, then watch the gap and the reward.
+Un estudio de GRPO asíncrono en modelos pequeños cambió los pasos entre updates de pesos y el learning rate juntos, y el learning rate estable más grande cayó en proporción a los pasos entre updates: el doble de pasos, cerca de la mitad de tasa. El manual no lo ha testeado y lo ofrece como regla de partida. Cuando subas el intervalo de update o el límite de antigüedad, baja el learning rate por el mismo factor, y luego vigila la brecha y la reward.
 
-### What to watch
+### Qué vigilar
 
-- The weight version statistics in the rollout metrics: how old the samples are.
-- The share of dropped or retried samples. A high share means the engines work for nothing.
-- `train/pg_clipfrac` and the gap, read against the ranges of your synchronous runs.
-- `perf/update_weights_time` against the step time. On a split layout the update is a transfer over the network, not a copy inside one GPU, and the transfer method is a choice of its own.
+- Las estadísticas de versión de pesos en las métricas de rollout: qué tan antiguas son las muestras.
+- La proporción de muestras descartadas o reintentadas. Una proporción alta significa que los engines trabajan para nada.
+- `train/pg_clipfrac` y la brecha, leídas contra los rangos de tus runs sincrónicos.
+- `perf/update_weights_time` contra el tiempo de paso. En un layout separado el update es una transferencia por la red, no una copia dentro de una GPU, y el método de transferencia es una elección por su cuenta.
 
-### Corrections for what remains
+### Correcciones para lo que queda
 
-A sample age limit drops the worst samples. For the rest, the truncated importance-sampling correction reweights each token by the ratio of the two probabilities with a cap. Remove staleness before you reweight it.
+Un límite de antigüedad de muestras descarta las peores. Para el resto, la corrección de importance sampling truncado re-pesea cada token por la razón de las dos probabilidades con un techo. Remueve la staleness antes de re-pesarla.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why is the clip fraction exactly 0 in a synchronous run with one update per rollout? Expected: the policy in the trainer is still the policy that produced the samples, so every ratio is 1 and nothing hits the clip range.
-- **Level 4:** Which pause mode do you choose, and what does the wrong one cost? Expected: retract keeps the work of running requests and continues them under new weights, which mixes weight versions inside one answer; abort throws the work away; in place changes the weights under a running request; the fully async mode refuses some of these, so read the flag help of your version.
-- **Level 4:** A partial answer started under version 5 and finished under version 7. Where does that show up? Expected: in the gap, because part of its tokens come from older weights than the trainer holds; watch the gap after you turn on partial rollout or raise the staleness limit.
-- **Level 4:** How does a dedicated evaluation fleet fit this design? Expected: it loads checkpoint snapshots and never takes part in the training weight updates, so its lag is reported in steps; in the version the manual read it does not combine with rollout fault tolerance.
+- **Nivel 3:** ¿Por qué el clip fraction es exactamente 0 en un run sincrónico con un update por rollout? Esperado: la política en el trainer sigue siendo la política que produjo las muestras, así que cada razón es 1 y nada toca el rango de clip.
+- **Nivel 4:** ¿Qué modo de pausa eliges, y qué cuesta el equivocado? Esperado: retract conserva el trabajo de las requests en marcha y las continúa bajo pesos nuevos, lo que mezcla versiones de pesos dentro de una respuesta; abort tira el trabajo; in place cambia los pesos bajo una request en marcha; el modo fully async rechaza algunos de estos, así que lee la ayuda del flag de tu versión.
+- **Nivel 4:** Una respuesta parcial empezó bajo la versión 5 y terminó bajo la versión 7. ¿Dónde se ve eso? Esperado: en la brecha, porque parte de sus tokens vienen de pesos más antiguos que los que tiene el trainer; vigila la brecha después de activar el partial rollout o de subir el límite de staleness.
+- **Nivel 4:** ¿Cómo encaja una flota de evaluación dedicada en este diseño? Esperado: carga snapshots de checkpoints y nunca toma parte en los updates de pesos de entrenamiento, así que su retraso se reporta en pasos; en la versión que leyó el manual no se combina con la tolerancia a fallos de rollout.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Run fully async on the single GPU too; it is the same code." With one GPU the two sides still take turns and generation stops during training, so you pay the staleness cost and get no overlap.
-- "Leave the staleness limit unset, so that no sample is wasted." Unset means no limit; very old samples pull the update in the wrong direction, and the gap grows without a cause in the kernels.
-- "Keep the learning rate from the synchronous run." The stable rate falls with the age of the samples; raise the update interval and you lower the rate by about the same factor.
+- "Corre fully async también en la GPU única; es el mismo código." Con una GPU los dos lados aún se turnan y la generación se detiene durante el entrenamiento, así que pagas el costo de staleness y no obtienes solapamiento.
+- "Deja el límite de staleness sin fijar, para que no se desperdicie ninguna muestra." Sin fijar significa sin límite; las muestras muy antiguas tiran el update en la dirección equivocada, y la brecha crece sin una causa en los kernels.
+- "Mantén el learning rate del run sincrónico." La tasa estable cae con la antigüedad de las muestras; sube el intervalo de update y bajas la tasa por cerca del mismo factor.
 
-## Taught in
+## Enseñado en
 
-[Section 4.1 of Miles 101](../../../manuals/miles-101/sections/4-1-run-rollout-and-training-at-once.md) lists the async modes and settings, [section 5.1](../../../manuals/miles-101/sections/5-1-read-the-run.md) reads the clip fraction as a staleness signal, and [section 6.1](../../../manuals/miles-101/sections/6-1-split-rollout-and-training.md) covers the split layout and the weight transfer.
+La [sección 4.1 de Miles 101](../../../manuals/miles-101/sections/4-1-run-rollout-and-training-at-once.md) lista los modos y settings async, la [sección 5.1](../../../manuals/miles-101/sections/5-1-read-the-run.md) lee el clip fraction como señal de staleness, y la [sección 6.1](../../../manuals/miles-101/sections/6-1-split-rollout-and-training.md) cubre el layout separado y la transferencia de pesos.

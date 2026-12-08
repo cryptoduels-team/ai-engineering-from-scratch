@@ -1,14 +1,14 @@
-# Run batch and offline jobs
+# Corre trabajos por lotes y offline
 
-> When nobody waits for the first token, push concurrency up until throughput stops growing.
+> Cuando nadie espera el primer token, sube la concurrencia hasta que el rendimiento deje de crecer.
 
-You must process a large set of prompts overnight. When you finish this section, you can get the most tokens per second when latency does not matter.
+Tienes que procesar un conjunto grande de prompts durante la noche. Al terminar esta sección puedes obtener la máxima cantidad de tokens por segundo cuando la latencia no importa.
 
-**Our result:** on our L4 with Qwen3-8B, output stopped growing at 32 users, near 274 tokens per second.
+**Nuestro resultado:** en nuestra L4 con Qwen3-8B, la salida dejó de crecer en 32 usuarios, cerca de 274 tokens por segundo.
 
-## Pick the offline class or the server
+## Elige la clase offline o el servidor
 
-For a fixed list of prompts, the offline `LLM` class runs the engine in your Python process. It has no HTTP layer and no client to tune:
+Para una lista fija de prompts, la clase offline `LLM` corre el engine en tu proceso de Python. No tiene capa HTTP ni cliente que ajustar:
 
 ```python
 from vllm import LLM, SamplingParams
@@ -21,45 +21,45 @@ for out in outputs:
     print(out.outputs[0].text)
 ```
 
-Pass the whole list in one call. The engine schedules all the prompts itself and keeps the batch full.
+Pasa la lista completa en una sola llamada. El engine agenda todos los prompts él mismo y mantiene el lote lleno.
 
-For a file of OpenAI requests, use the batch command:
+Para un archivo de peticiones OpenAI, usa el comando de batch:
 
 ```bash
 vllm run-batch -i requests.jsonl -o results.jsonl --model Qwen/Qwen3-8B
 ```
 
-Use the server when other programs must send the work, or when the job shares the GPU with live traffic.
+Usa el servidor cuando otros programas deban enviar el trabajo, o cuando el job comparta la GPU con tráfico en vivo.
 
-## Find where throughput stops growing
+## Encuentra dónde deja de crecer el rendimiento
 
-When nobody waits for a first token, only the total output matters. Raise the concurrency until the output stops growing.
+Cuando nadie espera un primer token, solo importa la salida total. Sube la concurrencia hasta que la salida deje de crecer.
 
-We ran `Qwen/Qwen3-8B` with 512-token prompts on our L4, in [the full-clock session](#l4-sessions) on 2026-10-17. The output grew from 13.5 tok/s with one user to 273.9 tok/s with 32 users. At 64 users it fell to 241.4 tok/s, because the pool was full and the GPU throttled. In a separate run on 2026-10-18, a fixed rate of 4 requests each second gave 286.6 tok/s, at 1,245 against 1,275 MHz. So on this card, the most output came at about 32 users at once. More users only made each request wait longer.
+Corrimos `Qwen/Qwen3-8B` con prompts de 512 tokens en nuestra L4, en [la sesión a clock completo](#l4-sessions) del 2026-10-17. La salida creció de 13.5 tok/s con un usuario a 273.9 tok/s con 32 usuarios. En 64 usuarios cayó a 241.4 tok/s, porque el pool estaba lleno y la GPU hizo throttle. En un run aparte del 2026-10-18, una tasa fija de 4 peticiones por segundo dio 286.6 tok/s, a 1,245 contra 1,275 MHz. Así que en esta tarjeta, la máxima salida vino a unos 32 usuarios a la vez. Más usuarios solo hacían que cada petición esperara más.
 
-The ceiling on your setup depends on the model, the prompt and answer lengths, and the pool. Run [the sweep](#s-benchmark-your-server-in-15-minutes) with your own lengths to find it.
+El techo en tu configuración depende del modelo, de las longitudes de prompt y respuesta, y del pool. Corre [la barrida](#s-benchmark-your-server-in-15-minutes) con tus longitudes para encontrarlo.
 
-## Raise the limits for a batch job
+## Sube los límites para un job por lotes
 
-Two limits cap the batch. Their defaults depend on the GPU memory and on how you run vLLM:
+Dos límites topan el lote. Sus valores por defecto dependen de la memoria de la GPU y de cómo corras vLLM:
 
-- `--max-num-seqs` caps the requests that run at once.
-- `--max-num-batched-tokens` caps the tokens in one step. The offline `LLM` class has a larger default than the server. The vLLM documentation suggests a value above 8,192 for throughput, most of all for small models on large GPUs.
+- `--max-num-seqs` topa las peticiones que corren a la vez.
+- `--max-num-batched-tokens` topa los tokens en un paso. La clase offline `LLM` tiene un valor por defecto más grande que el servidor. La documentación de vLLM sugiere un valor por encima de 8,192 para rendimiento, y más aún para modelos pequeños en GPUs grandes.
 
-[The token budget page](#s-keep-long-prompts-from-stalling-short-ones) gives the default of each limit for your GPU.
+[La página del presupuesto de tokens](#s-keep-long-prompts-from-stalling-short-ones) da el valor por defecto de cada límite para tu GPU.
 
-A larger token budget lets long prompts finish their prefill in fewer steps. Running streams get less of each step, which a batch job does not care about.
+Un presupuesto de tokens más grande deja que los prompts largos terminen su prefill en menos pasos. Los streams en ejecución reciben menos de cada paso, cosa que a un job por lotes no le importa.
 
-We measured the budget on our DGX Spark, where 16,384 gave longer gaps between tokens at a low rate. [The long prompts page](#s-keep-long-prompts-from-stalling-short-ones) has the numbers. We did not measure it for a batch job.
+Medimos el presupuesto en nuestro DGX Spark, donde 16,384 dio intervalos más largos entre tokens a una tasa baja. [La página de prompts largos](#s-keep-long-prompts-from-stalling-short-ones) tiene los números. No lo medimos para un job por lotes.
 
-## Check the run
+## Comprueba el run
 
-Watch `vllm:num_requests_running` and `vllm:kv_cache_usage_perc`. If the cache usage stays near 1 and requests wait, the pool limits the batch. Add memory with an FP8 KV cache or a shorter maximum length. If the running count sits at the `--max-num-seqs` limit with free cache, raise the limit.
+Observa `vllm:num_requests_running` y `vllm:kv_cache_usage_perc`. Si el uso de la caché se queda cerca de 1 y las peticiones esperan, el pool topa el lote. Agrega memoria con una caché KV en FP8 o una longitud máxima más corta. Si el conteo de activas se queda en el límite de `--max-num-seqs` con caché libre, sube el límite.
 
 ```takeaways
-- Use the offline LLM class for a fixed list, and pass the whole list in one call.
-- Raise concurrency until the output stops growing. On our L4 that was about 32 users.
-- Raise the token budget for a batch job, because a slow first token costs nothing there.
+- Usa la clase offline LLM para una lista fija, y pasa la lista completa en una sola llamada.
+- Sube la concurrencia hasta que la salida deje de crecer. En nuestra L4 fueron unos 32 usuarios.
+- Sube el presupuesto de tokens para un job por lotes, porque un primer token lento no cuesta nada ahí.
 ```
 
 Sources: capture/gpu/summary/l4.json (load.vllm, rate.vllm), vLLM documentation at v0.31.0 (docs/configuration/optimization.md), the vLLM source at v0.31.0 (vllm/entrypoints/llm.py, vllm/entrypoints/cli/).

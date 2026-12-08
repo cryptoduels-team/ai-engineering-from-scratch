@@ -5,30 +5,30 @@
   var DOMAINS = ['building-and-deploying', 'software-fundamentals', 'coding-agents', 'shaping-the-build'];
   var REPO_TREE = 'https://github.com/rohitg00/ai-engineering-from-scratch/tree/main/';
   var TITLES = {
-    'phases/11-llm-engineering/01-prompt-engineering': 'Prompt Engineering',
-    'phases/11-llm-engineering/04-embeddings': 'Embeddings & Vector Representations',
-    'phases/11-llm-engineering/06-rag': 'RAG (Retrieval-Augmented Generation)',
-    'phases/11-llm-engineering/07-advanced-rag': 'Advanced RAG',
-    'phases/11-llm-engineering/10-evaluation': 'Evaluation & Testing LLM Applications',
-    'phases/11-llm-engineering/13-production-app': 'Building a Production LLM Application',
-    'phases/19-capstone-projects/08-production-rag-chatbot': 'Production RAG Chatbot for a Regulated Vertical',
-    'phases/13-tools-and-protocols/01-the-tool-interface': 'The Tool Interface',
-    'phases/11-llm-engineering/09-function-calling': 'Function Calling & Tool Use',
-    'phases/14-agent-engineering/01-the-agent-loop': 'The Agent Loop',
-    'phases/14-agent-engineering/06-tool-use-and-function-calling': 'Tool Use and Function Calling',
-    'phases/14-agent-engineering/07-memory-virtual-context-memgpt': 'Agent Memory',
-    'phases/14-agent-engineering/30-eval-driven-agent-development': 'Eval-Driven Agent Development',
-    'phases/14-agent-engineering/42-agent-workbench-capstone': 'Ship a Reusable Agent Workbench Pack',
-    'phases/07-transformers-deep-dive/01-why-transformers': 'Why Transformers',
-    'phases/07-transformers-deep-dive/02-self-attention-from-scratch': 'Self-Attention from Scratch',
-    'phases/10-llms-from-scratch/01-tokenizers': 'Tokenizers',
-    'phases/10-llms-from-scratch/04-pre-training-mini-gpt': 'Pre-Training a Mini GPT',
+    'phases/11-llm-engineering/01-prompt-engineering': 'Ingeniería de prompts',
+    'phases/11-llm-engineering/04-embeddings': 'Embeddings y representaciones vectoriales',
+    'phases/11-llm-engineering/06-rag': 'RAG (generación aumentada por recuperación)',
+    'phases/11-llm-engineering/07-advanced-rag': 'RAG avanzado',
+    'phases/11-llm-engineering/10-evaluation': 'Evaluación y testing de aplicaciones LLM',
+    'phases/11-llm-engineering/13-production-app': 'Construir una aplicación LLM de producción',
+    'phases/19-capstone-projects/08-production-rag-chatbot': 'Chatbot RAG de producción para un sector regulado',
+    'phases/13-tools-and-protocols/01-the-tool-interface': 'La interfaz de herramientas',
+    'phases/11-llm-engineering/09-function-calling': 'Function calling y uso de herramientas',
+    'phases/14-agent-engineering/01-the-agent-loop': 'El bucle del agente',
+    'phases/14-agent-engineering/06-tool-use-and-function-calling': 'Uso de herramientas y function calling',
+    'phases/14-agent-engineering/07-memory-virtual-context-memgpt': 'Memoria del agente',
+    'phases/14-agent-engineering/30-eval-driven-agent-development': 'Desarrollo de agentes guiado por evals',
+    'phases/14-agent-engineering/42-agent-workbench-capstone': "Publica un pack reutilizable de workbench para agentes",
+    'phases/07-transformers-deep-dive/01-why-transformers': 'Por qué transformers',
+    'phases/07-transformers-deep-dive/02-self-attention-from-scratch': 'Self-attention desde cero',
+    'phases/10-llms-from-scratch/01-tokenizers': 'Tokenizadores',
+    'phases/10-llms-from-scratch/04-pre-training-mini-gpt': 'Pre-entrenar un mini GPT',
     'phases/10-llms-from-scratch/10-evaluation': 'Benchmarks, Evals, LM Harness',
     'phases/19-capstone-projects/35-gpt-model-assembly': 'GPT Model Assembly',
     'phases/11-llm-engineering/12-guardrails': 'Guardrails, Safety & Content Filtering',
     'phases/17-infrastructure-and-production/04-vllm-serving-internals': 'Serving Engine Internals',
     'phases/17-infrastructure-and-production/13-llm-observability': 'LLM Observability Stack Selection',
-    'phases/17-infrastructure-and-production/23-sre-for-ai': 'SRE for AI',
+    'phases/17-infrastructure-and-production/23-sre-for-ai': 'SRE para IA',
     'phases/19-capstone-projects/11-llm-observability-dashboard': 'LLM Observability & Eval Dashboard'
   };
 
@@ -50,7 +50,7 @@
     var button = document.getElementById('themeToggle');
     var theme = root.getAttribute('data-theme');
     if (icon) icon.textContent = theme === 'light' ? 'N' : 'D';
-    if (button) button.setAttribute('aria-label', theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+    if (button) button.setAttribute('aria-label', theme === 'light' ? 'Cambiar al tema oscuro' : 'Cambiar al tema claro');
   }
 
   function applyTheme(theme) {
@@ -255,20 +255,20 @@
     }));
     body.appendChild(el('div', { className: 'lp-first' }, [
       el('a', { className: 'lp-primary', href: lessonHref(first.path) + '&playground=1' }, [
-        el('span', { className: 'lp-primary-label', text: 'Run your first lesson' }),
+        el('span', { className: 'lp-primary-label', text: 'Ejecuta tu primera lección' }),
         el('strong', { text: first.title })
       ]),
-      el('p', { className: 'lp-first-note', text: 'The code runs right in your browser. Nothing to install, no account.' })
+      el('p', { className: 'lp-first-note', text: 'El código se ejecuta en tu navegador. Nada que instalar, sin cuenta.' })
     ]));
-    body.appendChild(el('h3', { text: 'Your first week' }));
+    body.appendChild(el('h3', { text: 'Tu primera semana' }));
     body.appendChild(list);
     body.appendChild(el('p', { className: 'lp-aside' }, [
-      'New to Python? Start with ',
+      '¿Nuevo en Python? Empieza con ',
       el('a', { href: lessonHref(Start.PYTHON_PREP.path), text: Start.PYTHON_PREP.title }),
       ' (' + Start.PYTHON_PREP.minutes + ' min). ' + Start.PYTHON_PREP.why
     ]));
     body.appendChild(el('p', { className: 'lp-aside' }, [
-      'Setting up your computer comes later, only when a lesson needs it: ',
+      'Configurar tu ordenador llega después, solo cuando una lección lo necesita: ',
       el('a', { href: lessonHref(Start.SETUP.path), text: Start.SETUP.title }),
       '.'
     ]));
@@ -283,14 +283,14 @@
     plan.hidden = false;
     var first = goal.lessons[0];
     plan.appendChild(el('a', { className: 'lp-primary', href: lessonHref(first) }, [
-      el('span', { className: 'lp-primary-label', text: 'Start here' }),
+      el('span', { className: 'lp-primary-label', text: 'Empieza aquí' }),
       el('strong', { text: lessonTitle(first) })
     ]));
-    plan.appendChild(el('ol', { className: 'lp-goal-steps', 'aria-label': goal.title + ' lessons in order' }, goal.lessons.map(function (path) {
+    plan.appendChild(el('ol', { className: 'lp-goal-steps', 'aria-label': 'Lecciones de ' + goal.title + ' en orden' }, goal.lessons.map(function (path) {
       return el('li', {}, [el('a', { href: lessonHref(path), text: lessonTitle(path) })]);
     })));
     plan.appendChild(el('p', { className: 'lp-aside' }, [
-      'Then build the project: ',
+      'Después construye el proyecto: ',
       el('a', { href: lessonHref(goal.project), text: lessonTitle(goal.project) }),
       '.'
     ]));
@@ -336,9 +336,9 @@
       return el('a', attrs, [el('strong', { text: item.title }), el('span', { text: item.detail })]);
     })));
     body.appendChild(el('p', { className: 'lp-aside' }, [
-      'Prefer your own editor? Clone the ',
-      el('a', { href: 'https://github.com/rohitg00/ai-engineering-from-scratch', target: '_blank', rel: 'noopener', text: 'repository' }),
-      ' and run any lesson\'s tests from its code folder, for example ',
+      '¿Prefieres tu propio editor? Clona el ',
+      el('a', { href: 'https://github.com/rohitg00/ai-engineering-from-scratch', target: '_blank', rel: 'noopener', text: 'repositorio' }),
+      ' y ejecuta los tests de cualquier lección desde su carpeta de código, por ejemplo ',
       el('code', { text: 'python3 -m unittest discover tests' }),
       '.'
     ]));

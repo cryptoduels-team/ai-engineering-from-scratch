@@ -1,8 +1,8 @@
-title: three seeds of the same 48-step run
+title: tres seeds de la misma run de 48 steps
 source: manuals/miles-101/sections/5-3-repeat-a-run.md
 lines: 15-19
 lang: text
-note: Read the spread of the reward over the last 8 steps.
+note: Lee la dispersión de la recompensa sobre los últimos 8 steps.
 ---
 | Seed | Reward, first 8 steps | Reward, last 8 steps | Length, first 8 | Length, last 8 | Cut share, first 8 | Cut share, last 8 |
 |---|---|---|---|---|---|---|

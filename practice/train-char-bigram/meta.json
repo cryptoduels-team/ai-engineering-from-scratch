@@ -1,8 +1,8 @@
 {
   "id": "train-char-bigram",
-  "title": "Train a character bigram language model",
+  "title": "Entrena un modelo de lenguaje de bigramas de caracteres",
   "kind": "train",
-  "summary": "Train a table of next-character logits with gradient descent until the held-out negative log-likelihood beats a unigram model.",
+  "summary": "Entrena una tabla de logits del siguiente carácter con descenso de gradiente hasta que la log-verosimilitud negativa reservada supere a un modelo unigrama.",
   "difficulty": "medium",
   "tags": [
     "language-model",

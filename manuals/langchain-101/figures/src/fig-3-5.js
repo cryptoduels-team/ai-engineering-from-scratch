@@ -29,12 +29,12 @@ const line = (f, x, y, w, content, hue, options = {}) => {
 
 module.exports = figure('fig-3-5', {
   height: 400,
-  title: 'How the model node builds each request',
-  desc: `Two rows, one for each model call of the run in 06-agent-run.txt. On the left of each row is state.messages before the call, in teal: ${calls[0].messages.length - 1} message before call 1 and ${calls[1].messages.length - 1} before call 2. In the middle is the request the chat model received: the violet system prompt "${system.slice(8)}" first, dashed because it is not in the state, then the same messages from the state. A plum arrow carries the request to the chat model. A teal arrow carries the reply back, and the model node appends it to state.messages: a tool call to ${replies[0].tool_calls[0].name} after call 1, and "${replies[1].content}" after call 2. Between the rows the tools node appends the ToolMessage. The state ends with ${final.length} messages and no system message.`,
+  title: 'Cómo el nodo model arma cada petición',
+  desc: `Dos filas, una por cada llamada al modelo de la run en 06-agent-run.txt. A la izquierda de cada fila está state.messages antes de la call, en teal: ${calls[0].messages.length - 1} mensaje antes de la call 1 y ${calls[1].messages.length - 1} antes de la call 2. En el medio está la petición que recibió el modelo de chat: primero el system prompt violeta "${system.slice(8)}", punteado porque no está en el state, luego los mismos mensajes del state. Una flecha plum lleva la petición al modelo de chat. Una flecha teal lleva la respuesta de vuelta, y el nodo model la agrega a state.messages: una tool call a ${replies[0].tool_calls[0].name} después de la call 1, y "${replies[1].content}" después de la call 2. Entre las filas el nodo tools agrega el ToolMessage. El state termina con ${final.length} mensajes y sin mensaje system.`,
 }, f => {
   f.kicker(20, 18, 'state.messages');
-  f.kicker(236, 18, 'the request');
-  f.kicker(510, 18, 'chat model');
+  f.kicker(236, 18, 'la petición');
+  f.kicker(510, 18, 'modelo de chat');
 
   const states = [final.slice(0, calls[0].messages.length - 1), final.slice(0, calls[1].messages.length - 1)];
   states.forEach((state, r) => {
@@ -51,20 +51,20 @@ module.exports = figure('fig-3-5', {
     f.arrow([216, top + 14 + 24], [235, top + 14 + 24], { style: 'call' });
 
     const model = f.box({ x: 510, y: top - 4, w: 110, h: 44, hue: 'plum', title: `call ${calls[r].call}`, sub: `tools: ${calls[r].tools.join(', ')}`, titleSize: 11.5 });
-    f.arrow([436, top + 16], [model.x - 1, top + 16], { style: 'model', label: `${request.length} messages`, labelX: 473 });
+    f.arrow([436, top + 16], [model.x - 1, top + 16], { style: 'model', label: `${request.length} mensajes`, labelX: 473 });
 
     f.beat(r * 2 + 2);
     const reply = replies[r];
     const y = top + Math.max(state.length * 24 + 12, request.length * 24 + 12) + 14;
     f.path(`M565 ${top + 40} V${y} H${20 + 196 + 1}`, { style: 'write' });
-    f.text(340, y - 6, `appended: ${short(reply)}`, { size: 11.5, hue: 'teal', anchor: 'middle', knock: true });
+    f.text(340, y - 6, `agregado: ${short(reply)}`, { size: 11.5, hue: 'teal', anchor: 'middle', knock: true });
     line(f, 28, y - 10, 180, short(reply), 'plum', { fresh: true });
   });
 
   f.beat(5);
   const end = 34 + 2 * ROW + 6;
-  f.text(20, end + 10, `then the tools node appends "${short(final[2])}", and call 2 sees it.`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, end + 28, `After the run state.messages holds ${final.length} messages. The system prompt is not one of them.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, end + 10, `luego el nodo tools agrega "${short(final[2])}", y la call 2 lo ve.`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, end + 28, `Al final de la run state.messages guarda ${final.length} mensajes. El system prompt no es uno de ellos.`, { size: 11, serif: true, hue: 'ink-soft' });
   f.rect(20, end + 40, 14, 12, { fill: color('violet-fill'), stroke: color('violet-ink'), dash: 'dashed' });
-  f.text(40, end + 50, 'the system_prompt of create_agent: sent first on every call, never saved', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(40, end + 50, 'el system_prompt de create_agent: se envía primero en cada call, nunca se guarda', { size: 11, serif: true, hue: 'ink-soft' });
 });

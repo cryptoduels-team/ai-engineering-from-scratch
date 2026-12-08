@@ -12,10 +12,10 @@ const series = [
 
 module.exports = figure('fig-6-2c', {
   height: 330,
-  title: 'Time per output token grows with the batch on a mixture-of-experts model',
-  desc: 'Median time per output token for Qwen3-30B-A3B on a GB10. BF16 goes from 32.5 milliseconds at concurrency 1 to 254 at 64, about eight times. FP8 goes from 18.4 to 132. Each extra request routes its tokens to other experts, so each decode step reads more expert weights.',
+  title: 'El tiempo por token de salida crece con el batch en un modelo mixture-of-experts', titleSize: 13,
+  desc: 'Tiempo mediano por token de salida para Qwen3-30B-A3B en un GB10. BF16 va de 32.5 milisegundos en concurrencia 1 a 254 en 64, unas ocho veces. FP8 va de 18.4 a 132. Cada petición extra enruta sus tokens a otros experts, así que cada paso de decode lee más pesos de expert.',
 }, f => {
-  const c = chart(f, { x: 66, y: 56, w: 540, h: 220, xScale: 'log2', xDomain: [1, 64], yDomain: [0, 300], xTicks: [1, 2, 4, 8, 16, 32, 64], yTicks: [0, 50, 100, 150, 200, 250, 300], xLabel: 'max concurrency (benchmark client)', yLabel: 'median TPOT, ms' });
+  const c = chart(f, { x: 66, y: 56, w: 540, h: 220, xScale: 'log2', xDomain: [1, 64], yDomain: [0, 300], xTicks: [1, 2, 4, 8, 16, 32, 64], yTicks: [0, 50, 100, 150, 200, 250, 300], xLabel: 'concurrencia máxima (cliente del benchmark)', yLabel: 'TPOT mediano, ms' });
   for (const s of series) {
     const points = runs[s.key].points;
     c.band(points.map(p => [p.x, p.median_tpot_ms.min]), points.map(p => [p.x, p.median_tpot_ms.max]), { hue: s.hue });

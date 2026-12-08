@@ -16,17 +16,17 @@ related: [tokenization-decoding/why-subword-tokens]
 updated: 2026-11-03
 ---
 
-Walk me through one training step of byte-pair encoding on a small corpus, and tell me what the trained artifact actually is.
+Recórreme un paso de entrenamiento de byte-pair encoding sobre un corpus pequeño, y dime qué es en realidad el artefacto entrenado.
 
-## Short answer
+## Respuesta corta
 
-Start with every word split into base symbols, bytes or characters. Count every adjacent pair across the corpus, weighted by how often each word appears, merge the most frequent pair into one new symbol with the next free id, rewrite every occurrence, and repeat until the vocabulary reaches the target size. The artifact is the ordered list of merges; the vocabulary follows from it, and the same list applied in the same order is what encoding uses later.
+Empieza con cada palabra partida en símbolos base, bytes o caracteres. Cuenta cada par adyacente a través del corpus, ponderado por cuántas veces aparece cada palabra, fusiona el par más frecuente en un símbolo nuevo con el siguiente id libre, reescribe cada ocurrencia, y repite hasta que el vocabulario alcance el tamaño objetivo. El artefacto es la lista ordenada de merges; el vocabulario se sigue de ella, y la misma lista aplicada en el mismo orden es lo que usa el encoding después.
 
-## Full answer
+## Respuesta completa
 
-### A worked step
+### Un paso trabajado
 
-Corpus: "lower" 5 times, "lowest" 2 times, "newest" 6 times.
+Corpus: "lower" 5 veces, "lowest" 2 veces, "newest" 6 veces.
 
 ```text
 l o w e r      (x5)
@@ -41,35 +41,35 @@ l o we s t     (x2)
 n e we s t     (x6)
 ```
 
-Recount, and the next step sees (we,s) and (s,t) tied at 8. The lesson's implementation breaks ties by sorting on the pair itself, so two runs over the same corpus produce the same table. After enough steps "west" exists as one symbol.
+Recuenta, y el siguiente paso ve (we,s) y (s,t) empatadas en 8. La implementación de la lección rompe empates ordenando por el par mismo, de modo que dos corridas sobre el mismo corpus producen la misma tabla. Después de suficientes pasos "west" existe como un símbolo.
 
-### The three facts the loop encodes
+### Los tres hechos que codifica el loop
 
-1. Frequency weighting makes the pairs of common words win early.
-2. A pre-split on whitespace and punctuation keeps merges inside a word. A word-end marker also keeps "low" as a whole word distinct from "low" as the start of "lower".
-3. The merge list is ordered. Encoding applies merges in training order, so the order is part of the artifact.
+1. La ponderación por frecuencia hace que los pares de palabras comunes ganen temprano.
+2. Un pre-split en espacios y puntuación mantiene los merges dentro de una palabra. Un marcador de fin de palabra también mantiene "low" como palabra completa distinta de "low" como inicio de "lower".
+3. La lista de merges está ordenada. El encoding aplica los merges en orden de entrenamiento, así que el orden es parte del artefacto.
 
-### Byte level
+### Nivel de byte
 
-With bytes as the base, the first 256 ids are the byte values and merge k gets id 256 plus k. The cost of one step is linear in the corpus as a list of symbol sequences, and the sequences shrink as merges land, so a million words to ten thousand ids runs in seconds.
+Con bytes como base, los primeros 256 ids son los valores de byte y el merge k recibe el id 256 más k. El costo de un paso es lineal en el corpus como una lista de secuencias de símbolos, y las secuencias se encogen a medida que los merges aterrizan, así que un millón de palabras a diez mil ids corre en segundos.
 
-### What you ship
+### Qué envías
 
-The merge table and the special-token table. The vocabulary of byte strings can be rebuilt from them.
+La tabla de merges y la tabla de tokens especiales. El vocabulario de cadenas de bytes puede reconstruirse desde ellas.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** Why weight pairs by word frequency instead of counting each distinct word once? Expected: the merges should serve the text the model will see, and common words appear many times.
-- **Level 2:** Why must a tie in pair counts be broken deterministically? Expected: two training runs on the same corpus must produce the same table, or the same text would get different ids.
-- **Level 2:** What happens to the encoded length of a sentence as the target vocabulary grows from 300 to 600? Expected: it falls, because more merges cover longer pieces; that curve is the compression curve.
-- **Level 3:** Why split the corpus into words before you count pairs? Expected: without it, merges cross word boundaries and the vocabulary fills with whole phrases that do not generalize.
+- **Nivel 1:** ¿Por qué ponderar los pares por frecuencia de palabra en vez de contar cada palabra distinta una vez? Esperado: los merges deberían servir al texto que verá el modelo, y las palabras comunes aparecen muchas veces.
+- **Nivel 2:** ¿Por qué un empate en los conteos de pares debe romperse de forma determinista? Esperado: dos corridas de entrenamiento sobre el mismo corpus deben producir la misma tabla, o el mismo texto recibiría ids distintos.
+- **Nivel 2:** ¿Qué le pasa a la longitud codificada de una oración a medida que el vocabulario objetivo crece de 300 a 600? Esperado: baja, porque más merges cubren piezas más largas; esa curva es la curva de compresión.
+- **Nivel 3:** ¿Por qué dividir el corpus en palabras antes de contar pares? Esperado: sin eso, los merges cruzan fronteras de palabra y el vocabulario se llena de frases completas que no generalizan.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "BPE picks the pair that makes the most meaningful piece." It picks the most frequent pair; meaning is a side effect, and the likelihood-based variant is a different algorithm.
-- "The vocabulary is the artifact; the merge list can be discarded." Encoding needs the merges in order; the vocabulary alone does not say how to split new text.
-- "All merges are chosen at once from the initial pair counts." Each merge changes the counts, so the loop recounts after every step.
+- "BPE escoge el par que hace la pieza más significativa." Escoge el par más frecuente; el significado es un efecto secundario, y la variante basada en verosimilitud es otro algoritmo.
+- "El vocabulario es el artefacto; la lista de merges se puede descartar." El encoding necesita los merges en orden; el vocabulario solo no dice cómo dividir texto nuevo.
+- "Todos los merges se escogen a la vez desde los conteos de pares iniciales." Cada merge cambia los conteos, así que el loop recounttea después de cada paso.
 
-## Taught in
+## Enseñado en
 
-The [tokenizers lesson](../../../phases/10-llms-from-scratch/01-tokenizers/) works the example, the [BPE capstone](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) builds the loop with deterministic ties, and the [subword lesson](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) names the three facts.
+La [lección de tokenizers](../../../phases/10-llms-from-scratch/01-tokenizers/) trabaja el ejemplo, el [capstone de BPE](../../../phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/) construye el loop con empates deterministas, y la [lección de subword](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) nombra los tres hechos.

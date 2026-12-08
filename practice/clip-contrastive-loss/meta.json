@@ -1,18 +1,35 @@
 {
   "id": "clip-contrastive-loss",
-  "title": "CLIP symmetric contrastive loss",
+  "title": "Pérdida contrastiva simétrica de CLIP",
   "kind": "research",
-  "summary": "Normalize image and text embeddings, build the temperature-scaled similarity matrix, and compute the symmetric InfoNCE loss and its gradient.",
+  "summary": "Normaliza embeddings de imagen y texto, construye la matriz de similitud escalada por temperatura y calcula la pérdida InfoNCE simétrica y su gradiente.",
   "difficulty": "medium",
-  "tags": ["clip", "contrastive-learning", "loss-functions", "gradients"],
+  "tags": [
+    "clip",
+    "contrastive-learning",
+    "loss-functions",
+    "gradients"
+  ],
   "lesson": "phases/04-computer-vision/18-open-vocab-clip",
   "cheatsheet": "self-supervised-clip",
   "minutes": 30,
-  "entry": ["similarity_logits", "symmetric_infonce", "symmetric_infonce_grad"],
-  "collections": ["papers-to-code", "deep-learning-core"],
+  "entry": [
+    "similarity_logits",
+    "symmetric_infonce",
+    "symmetric_infonce_grad"
+  ],
+  "collections": [
+    "papers-to-code",
+    "deep-learning-core"
+  ],
   "time_limit_s": 10,
   "method": "clip",
-  "paper": {"title": "Learning Transferable Visual Models From Natural Language Supervision", "authors": "Radford et al.", "year": 2021, "url": "https://arxiv.org/abs/2103.00020"},
+  "paper": {
+    "title": "Learning Transferable Visual Models From Natural Language Supervision",
+    "authors": "Radford et al.",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2103.00020"
+  },
   "mutants": {
     "grad_no_half": "Adds the two gradient terms and divides by N, not by 2N.",
     "grad_rows_twice": "Uses the row softmax for the text term of the gradient, not the column softmax.",

@@ -16,59 +16,59 @@ related: []
 updated: 2026-11-03
 ---
 
-A teammate says: we quantized the 70B model to 4-bit, so it is 35 GB now and it fits on one 80 GB card with room to spare. What is missing from that sentence?
+Un compañero dice: cuantizamos el modelo de 70B a 4 bits, así que ahora pesa 35 GB y cabe en una tarjeta de 80 GB con espacio de sobra. ¿Qué le falta a esa frase?
 
-## Short answer
+## Respuesta corta
 
-The KV cache. Weight quantization shrinks the weights, and the cache for the running requests is a separate budget that stays in BF16 or FP8 and grows with every token in flight; at 128 concurrent requests with a 2k context the lesson puts it near 20 GB for a 70B model, plus about 5 GB of activations, so the total is about 60 GB on the 80 GB card. That 20 GB is the lesson's rough figure, so check it against the config: Llama-3.1-70B keeps 320 KiB per token in BF16, and 128 full 2k-token requests then need about four times the lesson's figure, which does not fit beside the weights on one 80 GB card. Count the weights, the cache at your peak concurrency and context, and the activations together, and read the pool size in the startup log after the start.
+La KV cache. La cuantización de pesos encoge los pesos, y la cache de las requests en curso es un presupuesto separado que se queda en BF16 o FP8 y crece con cada token en vuelo; con 128 requests concurrentes y un contexto de 2k la lección la pone cerca de 20 GB para un modelo de 70B, más unos 5 GB de activaciones, así que el total ronda los 60 GB sobre la tarjeta de 80 GB. Esos 20 GB son la cifra aproximada de la lección, así que compruébala contra la config: Llama-3.1-70B mantiene 320 KiB por token en BF16, y 128 requests completas de 2k tokens necesitan entonces unas cuatro veces la cifra de la lección, lo cual no cabe junto a los pesos en una sola tarjeta de 80 GB. Cuenta los pesos, la cache a tu concurrencia y contexto pico, y las activaciones juntos, y lee el tamaño del pool en el log de arranque tras el start.
 
-## Full answer
+## Respuesta completa
 
-### The budget has three parts
+### El presupuesto tiene tres partes
 
-The lesson's own count for a 70B model with 4-bit weights:
+El conteo de la propia lección para un modelo de 70B con pesos de 4 bits:
 
-| Part | Size |
+| Parte | Tamaño |
 |---|---|
-| Weights, 4-bit from 140 GB in FP16 | about 35 GB |
-| KV cache at 128 concurrent requests with a 2k context | about 20 GB |
-| Activations | about 5 GB |
-| Total | about 60 GB |
+| Pesos, 4 bits desde 140 GB en FP16 | unos 35 GB |
+| KV cache con 128 requests concurrentes y un contexto de 2k | unos 20 GB |
+| Activaciones | unos 5 GB |
+| Total | unos 60 GB |
 
-The sentence "it is 35 GB now" forgets the cache and the activations. Budget the card as a whole, and count the cache from the config of your model: Llama-3.1-70B keeps 320 KiB per token in BF16, so at full 2k contexts its cache alone is about four times the 20 GB in the table.
+La frase "ahora pesa 35 GB" olvida la cache y las activaciones. Presupuesta la tarjeta entera, y cuenta la cache desde la config de tu modelo: Llama-3.1-70B mantiene 320 KiB por token en BF16, así que con contextos completos de 2k su cache sola es unas cuatro veces los 20 GB de la tabla.
 
-### Where the cache goes
+### A dónde va la cache
 
-Every token in a running request keeps its keys and values in GPU memory until the request ends. The bytes per token come from four numbers in the model config: layers times KV heads times head size times 2 for the key and the value, times the bytes per value. Qwen3-8B keeps 144 KiB per token in BF16 and Qwen3-30B-A3B keeps 96 KiB, because the KV heads decide the number and the parameter count does not. The engine gives the cache what is left after the weights and the startup profile, and the users that fit are the pool divided by the context that one user holds, prompt plus output. On the GB10 the weights of the 30B model took 56.93 GiB, 31.32 GiB was left for the cache, and at 96 KiB per token that is about 342,000 tokens.
+Cada token de una request en curso guarda sus keys y sus values en memoria de GPU hasta que la request termina. Los bytes por token salen de cuatro números de la config del modelo: capas por KV heads por head size por 2 para la key y el value, por los bytes por value. Qwen3-8B mantiene 144 KiB por token en BF16 y Qwen3-30B-A3B mantiene 96 KiB, porque las KV heads deciden el número y el conteo de parámetros no. El motor da a la cache lo que queda tras los pesos y el perfil de arranque, y los usuarios que caben son el pool dividido entre el contexto que sostiene un usuario, prompt más salida. En la GB10 los pesos del modelo de 30B ocuparon 56.93 GiB, quedaron 31.32 GiB para la cache, y a 96 KiB por token eso son unos 342,000 tokens.
 
-### KV quantization is its own decision
+### La cuantización de KV es su propia decisión
 
-An FP8 cache halves the bytes per token, which doubles the users at the same length. It is a separate choice from the weight format, with its own scales and its own effect on the attention values, so it needs its own accuracy check. Quantizing the weights does not shrink the cache.
+Una cache FP8 reduce a la mitad los bytes por token, lo cual duplica los usuarios a la misma longitud. Es una elección separada del formato de pesos, con sus propias escalas y su propio efecto sobre los values de attention, así que necesita su propia comprobación de precisión. Cuantizar los pesos no encoge la cache.
 
-### How to fit more, in order of cost
+### Cómo caber más, en orden de costo
 
-1. Lower the maximum model length to the longest real request. This does not grow the pool, but it stops one request from claiming all of it.
-2. Use an FP8 KV cache.
-3. Use FP8 or 4-bit weights, which free memory for the cache.
-4. Use a GPU with more memory, or split the model.
+1. Baja la longitud máxima del modelo a la request real más larga. Esto no hace crecer el pool, pero evita que una request se lo quede todo.
+2. Usa una KV cache FP8.
+3. Usa pesos FP8 o de 4 bits, que liberan memoria para la cache.
+4. Usa una GPU con más memoria, o divide el modelo.
 
-### Read the log
+### Lee el log
 
-Read two lines after every start: the weight load line and the available KV cache memory line. The pool line then gives the tokens and the maximum concurrency at the full length, which assumes that every user fills the maximum; real users hold less, so more fit.
+Lee dos líneas tras cada arranque: la línea de carga de pesos y la línea de memoria de KV cache disponible. La línea del pool luego da los tokens y la concurrencia máxima a la longitud completa, lo cual asume que cada usuario llena el máximo; los usuarios reales sostienen menos, así que caben más.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** Which three things take memory on a serving GPU? Expected: the weights, the KV cache for the tokens in flight, and the activations with the startup working memory; the engine gives the cache what is left after the other two.
-- **Level 2:** What does the KV cache grow with? Expected: the number of running requests and the context that each one holds, prompt plus output, so it grows with concurrency and with length, not with the weights.
-- **Level 3:** Quantizing the weights to 4-bit and quantizing the cache to FP8 are different decisions. Why? Expected: the weights are a fixed cost and their quantization changes the matrix math; the cache is per token and its quantization changes the attention values directly, so it needs its own accuracy check and its own scales.
-- **Level 4:** Where in the startup log do you confirm that the budget held? Expected: in the weight load line, the available KV cache memory line and the pool size line with its maximum concurrency; divide the pool by prompt plus output per user rather than by the maximum length.
+- **Nivel 1:** ¿Qué tres cosas ocupan memoria en una GPU de servicio de inferencia? Esperado: los pesos, la KV cache de los tokens en vuelo, y las activaciones con la memoria de trabajo del arranque; el motor da a la cache lo que queda tras las otras dos.
+- **Nivel 2:** ¿Con qué crece la KV cache? Esperado: con el número de requests en curso y el contexto que sostiene cada una, prompt más salida, así que crece con la concurrencia y con la longitud, no con los pesos.
+- **Nivel 3:** Cuantizar los pesos a 4 bits y cuantizar la cache a FP8 son decisiones distintas. ¿Por qué? Esperado: los pesos son un costo fijo y su cuantización cambia la matemática de matrices; la cache es por token y su cuantización cambia los values de attention directamente, así que necesita su propia comprobación de precisión y sus propias escalas.
+- **Nivel 4:** ¿Dónde en el log de arranque confirmas que el presupuesto aguantó? Esperado: en la línea de carga de pesos, la línea de memoria de KV cache disponible y la línea del tamaño del pool con su concurrencia máxima; divide el pool entre prompt más salida por usuario en vez de entre la longitud máxima.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The model is 35 GB, so the rest is free for users." The KV cache and the activations take their share first; at 128 concurrent requests with a 2k context the lesson puts the cache near 20 GB and the total near 60 GB.
-- "Quantizing the weights also shrinks the cache." The cache stays in its own dtype; it halves only if you quantize the cache, which is a separate choice with its own accuracy effect.
-- "The cache is small because the model is small." The bytes per token depend on the layers and the KV heads; a 30B expert model keeps 96 KiB per token and an 8B dense model 144 KiB.
+- "El modelo pesa 35 GB, así que el resto es libre para usuarios." La KV cache y las activaciones toman su parte primero; con 128 requests concurrentes y un contexto de 2k la lección pone la cache cerca de 20 GB y el total cerca de 60 GB.
+- "Cuantizar los pesos también encoge la cache." La cache se queda en su propio dtype; solo se reduce a la mitad si cuantizas la cache, lo cual es una elección separada con su propio efecto de precisión.
+- "La cache es pequeña porque el modelo es pequeño." Los bytes por token dependen de las capas y de las KV heads; un modelo experto de 30B mantiene 96 KiB por token y un modelo denso de 8B, 144 KiB.
 
-## Taught in
+## Enseñado en
 
-[The production quantization lesson](../../../phases/17-infrastructure-and-production/09-production-quantization/docs/en.md) names the trap, and [Count the memory before you pick a GPU](../../../manuals/vllm-101/sections/2-1-count-the-memory-before-you-pick-a-gpu.md) counts the cache.
+[La lección de cuantización en producción](../../../phases/17-infrastructure-and-production/09-production-quantization/docs/en.md) nombra la trampa, y [Count the memory before you pick a GPU](../../../manuals/vllm-101/sections/2-1-count-the-memory-before-you-pick-a-gpu.md) cuenta la cache.

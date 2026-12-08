@@ -24,7 +24,8 @@ const NESTED_ITEM = /^\s+([-*]|\d+\.)\s+/;
 const LISTING_LANGS = new Set(['json', 'jsonl', 'http', 'sse']);
 const SCHEMA = JSON.parse(fs.readFileSync(path.join(MANUALS, 'manual.schema.json'), 'utf8'));
 const FONT_LINK = 'https://fonts.googleapis.com/css2?family=VT323&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=JetBrains+Mono:wght@400;500;700&display=swap';
-const TAKEAWAYS_LABEL = 'What to do with this';
+// Fork ES nativo: etiqueta UI del box de takeaways.
+const TAKEAWAYS_LABEL = 'Con esto puedes';
 const OUTCOME_PHRASE = 'When you finish this section, you can';
 const escapeHtml = figkit.escapeHtml;
 
@@ -251,12 +252,12 @@ function evidenceRevision(env = process.env) {
 }
 
 function evidenceUrl(file, where) {
-  const rel = path.relative(ROOT, file);
+  const rel = path.relative(ROOT, file).split(path.sep).join('/');
   if (rel.startsWith('..') || path.isAbsolute(rel)) return null;
   ensure(fs.existsSync(file), `${where}: evidence path ${rel} does not exist`);
   const kind = fs.statSync(file).isDirectory() ? 'tree' : 'blob';
   const { owner, repo } = sourceRepository();
-  const cleanPath = rel.split(path.sep).map(encodeURIComponent).join('/');
+  const cleanPath = rel.split('/').map(encodeURIComponent).join('/');
   return `https://github.com/${owner}/${repo}/${kind}/${encodeURIComponent(evidenceRevision())}/${cleanPath}`;
 }
 
@@ -283,7 +284,8 @@ function measuredEvidence(doc, manual) {
   let heading = '';
   for (const block of doc.blocks) {
     if (block.type === 'heading') heading = block.text;
-    if (block.type !== 'paragraph' || !/^\*\*We measured\*\*/.test(block.text)) continue;
+    // Fork ES nativo: el marcador de evidencia medida puede ir como '**Medimos**'.
+    if (block.type !== 'paragraph' || !/^\*\*(We measured|Medimos)\*\*/.test(block.text)) continue;
     const context = `${heading} ${block.text}`;
     const l4 = /\bL4\b/.test(context);
     const gb10 = /GB10|DGX Spark/.test(context);
@@ -650,7 +652,7 @@ function partHtml(part, kicker, band = '') {
 function pdfUrl(manual) { return `${RELEASE_URL}/aiefs-manual-${manual.id}.pdf`; }
 function sectionCount(manual) { return manual.parts.reduce((total, part) => total + part.sections.length, 0); }
 function action(href, label, primary = false) { return `<a class="m-action${primary ? ' is-primary' : ''}" href="${href}">${label}</a>`; }
-function sourceAction(manual) { return action(escapeHtml(githubSourceUrl(`manuals/${manual.id}`)), 'Source files'); }
+function sourceAction(manual) { return action(escapeHtml(githubSourceUrl(`manuals/${manual.id}`)), 'Archivos fuente'); }
 
 function pinLine(manual) {
   const pin = manual.pin;
@@ -683,9 +685,9 @@ function coverHtml(manual, mode) {
   const head = `<div class="m-cover-stamp"><span class="m-kicker m-cover-kicker">AI Engineering from Scratch · Manual</span><span class="m-kicker m-copy">${copyLine(manual)}</span></div><h1 class="m-cover-title">${escapeHtml(manual.title)}</h1><p class="m-cover-subtitle">${escapeHtml(manual.subtitle)}</p><div class="m-cover-pin">${pinLine(manual)}</div>`;
   if (mode === 'print') return `<section class="m-cover" id="cover">${plate}${head}${partDots(manual)}${editionHtml(manual)}</section>`;
   const band = ditherHtml(manual.id, `${manual.pin.subject} ${manual.pin.version}`, false);
-  const download = manual.status === 'ready' ? action(pdfUrl(manual), 'Download the PDF', true) : '';
-  const draft = manual.status === 'draft' ? '<div class="m-draft-note">Draft edition, not yet listed</div>' : '';
-  return `<section class="m-cover" id="cover">${band}${draft}${head}<div class="m-cover-actions">${download}${action('#s-front', 'Start reading', !download)}${sourceAction(manual)}</div>${partDots(manual)}${plate}</section>`;
+  const download = manual.status === 'ready' ? action(pdfUrl(manual), 'Descarga el PDF', true) : '';
+  const draft = manual.status === 'draft' ? '<div class="m-draft-note">Edición borrador, aún sin listar</div>' : '';
+  return `<section class="m-cover" id="cover">${band}${draft}${head}<div class="m-cover-actions">${download}${action('#s-front', 'Empieza a leer', !download)}${sourceAction(manual)}</div>${partDots(manual)}${plate}</section>`;
 }
 
 function manualArticle(manual, mode) {
@@ -810,7 +812,7 @@ function codeCss() { return fs.readFileSync(path.join(SITE, 'code.css'), 'utf8')
 function pageShell({ title, ogTitle, description, canonical, noindex, card, main, highlights, jsonld = [], rooted = false, self = '' }) {
   const css = shared('tokens.css') + shared('manual.css') + shared('web.css') + codeCss();
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -831,13 +833,13 @@ ${highlights ? '<link rel="stylesheet" href="highlights.css">\n' : ''}<style>${c
 <script>${shared('theme.js')}</script>
 </head>
 <body>
-<a href="${self}#main" class="skip-link">Skip to content</a>
+<a href="${self}#main" class="skip-link">Saltar al contenido</a>
 ${SITE_HEADER}
 ${main}
-<footer class="site-footer"><div class="container footer-inner"><p>AI Engineering from Scratch · open source · free forever.</p><div class="footer-links"><a href="index.html">Home</a><a href="manuals.html">Manuals</a><a href="catalog.html">Course catalog</a><a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener">GitHub</a><a href="sponsors.html">Sponsor us</a></div></div></footer>
+<footer class="site-footer"><div class="container footer-inner"><p>AI Engineering from Scratch · código abierto · gratis para siempre.</p><div class="footer-links"><a href="index.html">Inicio</a><a href="manuals.html">Manuales</a><a href="catalog.html">Catálogo del curso</a><a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener">GitHub</a><a href="sponsors.html">Patrocina el proyecto</a></div></div></footer>
 <script src="data.js"></script>
 <script src="content-source.js"></script>
-<script src="header.js" defer></script>
+<script src="header.js?v=20261207d" defer></script>
 <script src="code-copy.js" defer></script>
 <script src="cmdpalette.js" defer></script>
 <script>${shared('dither.js')}</script>
@@ -1003,24 +1005,24 @@ function writeLlms(ready, siteDir) {
   return true;
 }
 
-const INDEX_LEDE = 'Each manual explains one subject at one exact version, from its purpose to each request and response. The examples come from recorded runs of a working system, and each rule links to the specification text that it comes from.';
+const INDEX_LEDE = 'Cada manual explica un tema en una versión exacta, desde su propósito hasta cada petición y respuesta. Los ejemplos provienen de ejecuciones registradas de un sistema real, y cada regla enlaza con el texto de la especificación del que procede.';
 const INDEX_GIVES = [
-  ['Read', 'The web edition, with figures that play as you scroll.'],
-  ['Keep', 'A PDF of the same text, attached to every release of the course.'],
-  ['Rerun', 'A capture kit that regenerates every listing in the manual with one command.'],
+  ['Lee', 'La edición web, con figuras que se animan al hacer scroll.'],
+  ['Guarda', 'Un PDF del mismo texto, adjunto a cada versión del curso.'],
+  ['Reejecuta', 'Un kit de captura que regenera cada listado del manual con un solo comando.'],
 ];
 
 function manualCard(manual) {
-  const actions = [action(pageName(manual.id), 'Read the manual', true)];
-  if (manual.status === 'ready') actions.push(action(pdfUrl(manual), 'Download the PDF'));
+  const actions = [action(pageName(manual.id), 'Lee el manual', true)];
+  if (manual.status === 'ready') actions.push(action(pdfUrl(manual), 'Descarga el PDF'));
   actions.push(sourceAction(manual));
-  const draft = manual.status === 'draft' ? '<div class="m-draft-note">Draft edition</div>' : '';
-  return `<article class="m-index-card">${plateHtml(manual, 'class="m-fig m-plate"')}<div class="m-index-body">${draft}<div class="m-kicker m-index-pin">${pinLine(manual)}</div><h2 class="m-index-name"><a href="${pageName(manual.id)}">${escapeHtml(manual.title)}</a></h2><p class="m-index-subtitle">${escapeHtml(manual.subtitle)}</p><p class="m-index-summary">${escapeHtml(manual.summary)}</p>${partDots(manual)}<div class="m-kicker m-index-stats">${manual.parts.length} parts · ${sectionCount(manual)} sections · ${manual.figures.size} figures</div><div class="m-index-actions">${actions.join('')}</div></div></article>`;
+  const draft = manual.status === 'draft' ? '<div class="m-draft-note">Edición borrador</div>' : '';
+  return `<article class="m-index-card">${plateHtml(manual, 'class="m-fig m-plate"')}<div class="m-index-body">${draft}<div class="m-kicker m-index-pin">${pinLine(manual)}</div><h2 class="m-index-name"><a href="${pageName(manual.id)}">${escapeHtml(manual.title)}</a></h2><p class="m-index-subtitle">${escapeHtml(manual.subtitle)}</p><p class="m-index-summary">${escapeHtml(manual.summary)}</p>${partDots(manual)}<div class="m-kicker m-index-stats">${manual.parts.length} partes · ${sectionCount(manual)} secciones · ${manual.figures.size} figuras</div><div class="m-index-actions">${actions.join('')}</div></div></article>`;
 }
 
 function indexPage(listed) {
   const gives = INDEX_GIVES.map(([label, text]) => `<li><span class="m-kicker">${label}</span><p>${text}</p></li>`).join('');
-  const body = listed.length ? `<div class="m-index-grid">${listed.map(manualCard).join('')}</div>` : '<p class="m-index-empty">No manual is published yet.</p>';
+  const body = listed.length ? `<div class="m-index-grid">${listed.map(manualCard).join('')}</div>` : '<p class="m-index-empty">Todavía no hay ningún manual publicado.</p>';
   const ready = listed.filter(manual => manual.status === 'ready');
   const url = `${SITE_ORIGIN}/manuals`;
   const jsonld = ready.length ? [
@@ -1029,13 +1031,13 @@ function indexPage(listed) {
   ] : [];
   return pageShell({
     jsonld,
-    title: 'Manuals - AI Engineering from Scratch',
-    ogTitle: 'Manuals · AI Engineering from Scratch',
-    description: 'Long technical manuals that explain one subject at one exact version, from its purpose to each request and response.',
+    title: 'Manuales - AI Engineering from Scratch',
+    ogTitle: 'Manuales · AI Engineering from Scratch',
+    description: 'Manuales técnicos largos que explican un tema en una versión exacta, desde su propósito hasta cada petición y respuesta.',
     canonical: `${SITE_ORIGIN}/manuals.html`,
     noindex: !listed.some(manual => manual.status === 'ready'),
     card: 'page/manuals',
-    main: `<main id="main" class="m-web"><div class="manual m-index"><section class="m-index-hero">${ditherHtml('manuals', 'Manuals', true)}<div class="m-index-intro"><div class="m-kicker m-cover-kicker">AI Engineering from Scratch</div><h1 class="m-index-title">Manuals</h1><p class="m-index-lede">${INDEX_LEDE}</p></div><ul class="m-index-gives">${gives}</ul></section>${body}</div></main>`,
+    main: `<main id="main" class="m-web"><div class="manual m-index"><section class="m-index-hero">${ditherHtml('manuals', 'Manuales', true)}<div class="m-index-intro"><div class="m-kicker m-cover-kicker">AI Engineering from Scratch</div><h1 class="m-index-title">Manuales</h1><p class="m-index-lede">${INDEX_LEDE}</p></div><ul class="m-index-gives">${gives}</ul></section>${body}</div></main>`,
   });
 }
 
@@ -1046,7 +1048,7 @@ function stripMotion(html) {
 function printPage(manual) {
   const css = shared('tokens.css') + shared('manual.css') + codeCss() + shared('print.css');
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <title>${escapeHtml(manual.title)}: ${escapeHtml(manual.subtitle)}</title>

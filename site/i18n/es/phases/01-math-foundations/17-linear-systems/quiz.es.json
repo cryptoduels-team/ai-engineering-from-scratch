@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué significa geométricamente que un sistema Ax = b no tenga solución exacta?",
+      "options": [
+        "El vector b no pertenece al espacio de columnas de A",
+        "La matriz A tiene todas sus entradas en cero",
+        "El sistema tiene más incógnitas que ecuaciones",
+        "La matriz A es simétrica"
+      ],
+      "correct": 0,
+      "explanation": "En la interpretación por columnas, Ax = b pregunta: ¿qué combinación lineal de las columnas de A produce b? Si b no pertenece al espacio de columnas (el subespacio generado por las columnas de A), no existe una solución exacta. Esto ocurre cuando el sistema está sobredeterminado (más ecuaciones que incógnitas)."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué se usa el pivoteo parcial en la eliminación gaussiana?",
+      "options": [
+        "Selecciona el pivote disponible más grande para minimizar la amplificación del error al dividir entre números pequeños",
+        "Elimina la necesidad de la sustitución regresiva",
+        "Reduce la complejidad temporal de O(n^3) a O(n^2)",
+        "Garantiza que el resultado siempre sea un número entero"
+      ],
+      "correct": 0,
+      "explanation": "Sin pivoteo, dividir entre un pivote pequeño amplifica los errores de redondeo. El pivoteo parcial intercambia filas para colocar el valor absoluto más grande en la posición del pivote, lo que mantiene los multiplicadores pequeños y el cálculo numéricamente estable."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué se prefiere la descomposición de Cholesky sobre LU para resolver (X^T X + lambda I) w = X^T y en la regresión ridge?",
+      "options": [
+        "Cholesky da una respuesta más precisa que LU",
+        "Cholesky funciona con cualquier matriz, mientras que LU requiere matrices cuadradas",
+        "La descomposición LU no puede manejar términos de regularización",
+        "La matriz X^T X + lambda I es simétrica definida positiva, por lo que Cholesky es el doble de rápido que LU y requiere la mitad del almacenamiento"
+      ],
+      "correct": 3,
+      "explanation": "Cuando lambda > 0, X^T X + lambda I siempre es simétrica definida positiva. Cholesky factoriza A = LL^T en O(n^3/3) operaciones — aproximadamente la mitad del O(2n^3/3) de LU — y solo necesita el triángulo inferior. Explota la simetría que LU no."
+    },
+    {
+      "stage": "post",
+      "question": "Una matriz tiene número de condición kappa = 10^8. Estás usando float64 (~15 dígitos de precisión). ¿En cuántos dígitos de la solución puedes confiar?",
+      "options": [
+        "Alrededor de 15 dígitos",
+        "Alrededor de 7 dígitos (15 - log10(10^8) = 15 - 8)",
+        "Cero dígitos — la solución no tiene sentido",
+        "Alrededor de 8 dígitos"
+      ],
+      "correct": 1,
+      "explanation": "Pierdes aproximadamente log10(kappa) dígitos de precisión. Con kappa = 10^8, pierdes unos 8 dígitos de los ~15 de float64, dejando alrededor de 7 dígitos confiables. Si kappa se acerca a 10^16, la solución deja de tener sentido en float64."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la principal ventaja de la descomposición LU sobre la eliminación gaussiana cuando necesitas resolver Ax = b para muchos vectores b diferentes?",
+      "options": [
+        "La factorización O(n^3) se hace una sola vez; cada resolución posterior con un nuevo b cuesta solo O(n^2)",
+        "La descomposición LU es más estable numéricamente",
+        "La descomposición LU funciona con matrices rectangulares",
+        "LU siempre produce una solución única"
+      ],
+      "correct": 0,
+      "explanation": "LU factoriza A = LU una sola vez en O(n^3). Luego, para cada nuevo b, resuelves Ly = b (sustitución hacia adelante) y Ux = y (sustitución hacia atrás), cada una en O(n^2). La eliminación gaussiana reharía el O(n^3) completo por cada nuevo b."
+    }
+  ]
+}

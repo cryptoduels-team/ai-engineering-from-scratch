@@ -1,0 +1,78 @@
+{
+  "lesson": "17-mcp-gateways-and-registries",
+  "title": "Stateless MCP Gateways and Registry Admission",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué debe preservar una gateway MCP actual entre solicitudes ordinarias de cliente?",
+      "options": [
+        "Un Mcp-Session-Id por backend",
+        "La última conexión HTTP",
+        "Un flujo de eventos GET independiente",
+        "Sin sesión de protocolo; cada solicitud contiene la información necesaria para validarla y enrutarla"
+      ],
+      "correct": 3,
+      "explanation": "Las solicitudes ordinarias de MCP 2026-07-28 son autosuficientes y pueden llegar a cualquier instancia de gateway en buen estado."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué ámbito de cache debería usar normalmente un resultado de tools/list filtrado por principal?",
+      "options": [
+        "público",
+        "global",
+        "privado",
+        "sesión"
+      ],
+      "correct": 2,
+      "explanation": "Una lista de herramientas específica del usuario no debe compartirse entre contextos de autorización."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo debería una gateway reenviar una llamada de herramienta a un backend actual?",
+      "options": [
+        "Abrir primero un flujo GET",
+        "Copiar el bearer token externo y el id de sesión",
+        "Reutilizar el id JSON-RPC externo como estado duradero",
+        "Crear una solicitud nueva y autosuficiente con metadatos de cliente de la gateway y capacidades mediadas"
+      ],
+      "correct": 3,
+      "explanation": "La gateway es el cliente del backend y crea una nueva solicitud válida de manera independiente."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo debería una gateway usar un registro server.json oficial del Registry durante la admisión?",
+      "options": [
+        "Validar su estructura de publicación y luego vincularlo a estados separados de publicador verificado, procedencia, política y aprobación",
+        "Tratar la publicación como una revisión de seguridad completada",
+        "Copiar las afirmaciones de verificación desde campos arbitrarios del registro",
+        "Confiar en cualquier registro cuyo nombre parezca familiar"
+      ],
+      "correct": 0,
+      "explanation": "server.json contiene metadatos de publicación. La procedencia verificada y la decisión de aprobación de la gateway siguen siendo evidencia externa de admisión."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo se abren las notificaciones de larga duración sobre cambios de listas en el Streamable HTTP moderno?",
+      "options": [
+        "Mediante una solicitud POST subscriptions/listen cuya respuesta es SSE",
+        "Mediante resources/subscribe",
+        "Mediante un GET independiente con Last-Event-ID",
+        "Mediante notifications/initialized"
+      ],
+      "correct": 0,
+      "explanation": "subscriptions/listen reemplaza el antiguo modelo de GET no solicitado y de suscripción a recursos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la regla de enrutamiento actual de la extensión Tasks?",
+      "options": [
+        "Usa tasks/result para la salida final",
+        "Usa tasks/list para recuperar todas las tareas de una sesión",
+        "Enruta tasks/get, tasks/update y tasks/cancel usando taskId como Mcp-Name",
+        "Almacena la tarea en Mcp-Session-Id"
+      ],
+      "correct": 2,
+      "explanation": "La extensión oficial usa get, update y cancel; los identificadores de tarea proporcionan el mecanismo de enrutamiento sin sesiones de protocolo."
+    }
+  ]
+}

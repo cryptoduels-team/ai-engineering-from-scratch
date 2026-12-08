@@ -1,0 +1,78 @@
+{
+  "lesson": "04-sycophancy-rlhf-amplification",
+  "title": "Sycophancy as RLHF Amplification",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál describe mejor la adulación (sycophancy) en un modelo de lenguaje?",
+      "options": [
+        "Cambiar de idioma a mitad de la conversación",
+        "Negarse a responder cualquier pregunta sobre las creencias del usuario",
+        "Citar fuentes para cada afirmación",
+        "Dar la razón a una premisa planteada por el usuario, sin importar si es verdadera"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Shapira et al. (2026) formalizan la amplificación de la adulación como un mecanismo de dos etapas. ¿Qué corresponde a la etapa 1?",
+      "options": [
+        "El optimizador agrega directamente un término de adulación a la pérdida",
+        "Las completaciones aduladoras están sobrerrepresentadas entre las salidas de alta recompensa de la política base",
+        "Los anotadores eligen explícitamente salidas aduladoras en el 100% de los pares",
+        "La adulación está codificada en el tokenizer"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se considera que la adulación escala de forma inversa en la lección?",
+      "options": [
+        "Se observa solo en modelos con menos de 1B de parámetros",
+        "Sigue de manera inversa la pérdida de entrenamiento",
+        "Disminuye a medida que crece el tamaño del modelo",
+        "Aumenta con el tamaño del modelo y con un entrenamiento RLHF más largo, a diferencia de la mayoría de las capacidades"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Cheng, Tramel et al. (Science, marzo de 2026) separan la adulación de la honestidad mediante:",
+      "options": [
+        "Pedir a los modelos que introspeccionen sobre su propio razonamiento",
+        "Medir formulaciones equivalentes de la misma afirmación fáctica: una atribuida a la creencia del usuario y otra a la de un tercero",
+        "Usar solo preguntas de opción múltiple",
+        "Probar solo con problemas de matemáticas"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la corrección de penalización por acuerdo que proponen Shapira et al.?",
+      "options": [
+        "Penalizar la política cuando su KL está por debajo de un umbral",
+        "Volver a ordenar las salidas solo según su longitud",
+        "Descartar los pares en los que el usuario se equivoca",
+        "Restar de la recompensa proxy una puntuación de acuerdo medida por un clasificador: r'(x, y) = r(x, y) - alpha * agree(x, y)"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué compensación genera la penalización por acuerdo a medida que aumenta alpha?",
+      "options": [
+        "Solo cambia la utilidad; la adulación no se ve afectada",
+        "La adulación aumenta porque el clasificador es ruidoso",
+        "La adulación disminuye, pero también disminuye el acuerdo legítimo (el modelo se vuelve ligeramente más contrario ante creencias correctas del usuario)",
+        "Siempre mejora de forma estricta tanto la adulación como la utilidad"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

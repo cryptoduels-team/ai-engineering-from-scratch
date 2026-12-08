@@ -9,15 +9,15 @@ const tpot = (key, x) => runs[key].points.find(p => p.x === x).median_tpot_ms.me
 
 module.exports = figure('fig-4-2', {
   height: 320,
-  title: 'N-gram speculation cut the time per token to about a third for one user',
-  desc: 'Median time per output token on an NVIDIA L4 with Qwen3-8B, a small KV pool, two seeds, random prompts. At one user, 241.7 ms without speculation and 76.6 ms with n-gram. At four users, 272.6 ms and 101.3 ms. The GPU ran at 375 to 443 MHz in all four runs.',
+  title: 'La especulación n-gram bajó el tiempo por token a cerca de un tercio con un usuario',
+  desc: 'Tiempo mediano por token de salida en una NVIDIA L4 con Qwen3-8B, un pool de KV pequeño, dos seeds, prompts aleatorios. Con un usuario, 241.7 ms sin especulación y 76.6 ms con n-gram. Con cuatro usuarios, 272.6 ms y 101.3 ms. La GPU corrió a 375 a 443 MHz en los cuatro runs.',
 }, f => {
-  const c = chart(f, { x: 66, y: 50, w: 540, h: 200, yDomain: [0, 300], xDomain: [0, 1], yTicks: [0, 100, 200, 300], yLabel: 'median ms per token' });
+  const c = chart(f, { x: 66, y: 50, w: 540, h: 200, yDomain: [0, 300], xDomain: [0, 1], yTicks: [0, 100, 200, 300], yLabel: 'ms medianos por token' });
   c.bars([
-    { name: '1 user, none', value: tpot('vllm-fast-b', 1), hue: 'grey', label: '241.7' },
-    { name: '1 user, n-gram', value: tpot('vllm-ngram', 1), hue: 'green', label: '76.6' },
-    { name: '4 users, none', value: tpot('vllm-fast-b', 4), hue: 'grey', label: '272.6' },
-    { name: '4 users, n-gram', value: tpot('vllm-ngram', 4), hue: 'green', label: '101.3' },
+    { name: '1 usuario, ninguna', value: tpot('vllm-fast-b', 1), hue: 'grey', label: '241.7' },
+    { name: '1 usuario, n-gram', value: tpot('vllm-ngram', 1), hue: 'green', label: '76.6' },
+    { name: '4 usuarios, ninguna', value: tpot('vllm-fast-b', 4), hue: 'grey', label: '272.6' },
+    { name: '4 usuarios, n-gram', value: tpot('vllm-ngram', 4), hue: 'green', label: '101.3' },
   ], { width: 70 });
-  f.text(66, 306, 'Lower is faster. Random prompts, acceptance counters not recorded.', { size: 11.5, serif: true, hue: 'ink-soft' });
+  f.text(66, 306, 'Más bajo es más rápido. Prompts aleatorios, contadores de aceptación no registrados.', { size: 11.5, serif: true, hue: 'ink-soft' });
 });

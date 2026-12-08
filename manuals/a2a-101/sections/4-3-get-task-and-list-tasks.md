@@ -1,32 +1,32 @@
-# GetTask and ListTasks
+# GetTask y ListTasks
 
-> `GetTask` and `ListTasks` are your recovery path, and both follow exact rules about which parts of a task they leave out.
+> `GetTask` y `ListTasks` son tu camino de recuperación, y ambos siguen reglas exactas sobre qué partes de una tarea dejan fuera.
 
-The planner's stream to `deployer` drops. A webhook says a test run has finished. The planner restarts with nothing but task ids in its log. In each case the next step is the same: ask the agent for the task it has stored.
+El stream del planner a `deployer` se cae. Un webhook dice que una ejecución de pruebas terminó. El planner se reinicia con nada más que ids de tarea en su log. En cada caso el siguiente paso es el mismo: pedirle al agente la tarea que tiene almacenada.
 
-When you finish this section, you can fetch the history you need, page through an agent's tasks, and explain a missing field.
+Al terminar esta sección puedes obtener el historial que necesitas, paginar las tareas de un agente, y explicar un campo que falte.
 
-## GetTask returns the stored task
+## GetTask devuelve la tarea almacenada
 
-`GetTask` takes the task `id` and an optional `historyLength` {{proto GetTaskRequest}}. It returns the `Task` as the server holds it: status, artifacts, and history.
+`GetTask` toma el `id` de la tarea y un `historyLength` opcional {{proto GetTaskRequest}}. Devuelve el `Task` tal como lo guarda el servidor: status, artifacts e historial.
 
-An id you are not allowed to see gets `TaskNotFoundError` {{spec §3.1.3}}, so a not-found answer never proves that a task is gone.
+Un id que no se te permite ver recibe `TaskNotFoundError` {{spec §3.1.3}}, así que una respuesta not-found nunca prueba que una tarea se haya ido.
 
 ## historyLength
 
-**History:** the messages a task has kept, apart from the current status message. The `historyLength` parameter sets how many a response carries, with the same meaning in every operation {{spec §3.2.4}}:
+**Historial:** los mensajes que una tarea ha guardado, aparte del mensaje de status actual. El parámetro `historyLength` fija cuántos lleva una respuesta, con el mismo significado en toda operación {{spec §3.2.4}}:
 
-- Unset: no limit. The server returns its default amount of history, which the implementation decides and which can be all of it {{spec §3.2.4}}.
-- A number above zero: at most that many recent messages from the history of the task {{spec §3.2.4}}.
-- Zero: no history, and the `history` field should be left out {{spec §3.2.4}}.
+- Sin fijar: sin límite. El servidor devuelve su cantidad default de historial, que decide la implementación y puede ser todo él {{spec §3.2.4}}.
+- Un número por encima de cero: a esa cantidad como máximo de mensajes recientes del historial de la tarea {{spec §3.2.4}}.
+- Cero: sin historial, y el campo `history` debería dejarse fuera {{spec §3.2.4}}.
 
-With `historyLength` 1, the kit returns only the newest message of the review task:
+Con `historyLength` 1, el kit devuelve solo el mensaje más nuevo de la tarea de revisión:
 
 ```listing
-title: GetTask with historyLength 1
+title: GetTask con historyLength 1
 source: capture/out/13-history.http
 lang: json
-note: The JSON-RPC envelopes, the reply's ids, status, and artifacts, and the ids inside the message are cut.
+note: Los envelopes JSON-RPC, los ids de la respuesta, el status y los artifacts, y los ids dentro del mensaje están recortados.
 ---
   "method": "GetTask",
   "params": {
@@ -48,35 +48,35 @@ note: The JSON-RPC envelopes, the reply's ids, status, and artifacts, and the id
     ],
 ```
 
-That message is not the newest thing the agent said. The final status message, "2 findings", stays in `status.message`. In the kit and the reference SDK, a status message joins `history` only when a newer one replaces it {{sdk src/a2a/server/tasks/task_manager.py}}. Read `history` and `status.message` together.
+Ese mensaje no es lo más nuevo que dijo el agente. El mensaje de status final, "2 findings", se queda en `status.message`. En el kit y en el SDK de referencia, un mensaje de status entra a `history` solo cuando uno más nuevo lo reemplaza {{sdk src/a2a/server/tasks/task_manager.py}}. Lee `history` y `status.message` juntos.
 
-The server can also apply a lower limit {{proto GetTaskRequest}}, and the history does not have to keep every message {{spec §3.7}}. The unset case is implementation-defined, and the SDKs also read 0 and a negative value in different ways:
+El servidor también puede aplicar un límite inferior {{proto GetTaskRequest}}, y el historial no tiene por qué guardar cada mensaje {{spec §3.7}}. El caso sin fijar depende de la implementación, y los SDK también leen 0 y un valor negativo de formas distintas:
 
-| SDK | `historyLength` unset | 0 | below 0 |
+| SDK | `historyLength` sin fijar (unset) | 0 | por debajo de 0 |
 |---|---|---|---|
-| a2a-python 1.2.2 | all history in both operations | an empty `history` array | `InvalidParamsError` {{sdk src/a2a/utils/task.py}} |
-| a2a-go | all history in `GetTask`, the last 100 messages in `ListTasks` | the field is omitted | the field is omitted {{sdk-go a2asrv/handler.go at v2.6.0}} |
-| a2a-java | all history in `GetTask`, none in `ListTasks` | an empty list | `InvalidParamsError` {{sdk-java requesthandlers/DefaultRequestHandler.java at v1.4.0.Final}} |
-| a2a-js | all history in both operations | the field is omitted | omitted over JSON-RPC, HTTP 400 over REST {{sdk-js src/server/request_handler/default_request_handler.ts at v1.3.0}} |
-| a2a-dotnet | all history in both operations | an empty array in `GetTask`, no field in `ListTasks` | `InvalidParamsError` over JSON-RPC {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} |
-| a2a-rs | all history in both operations | an empty history | an empty history {{sdk-rust a2a-server/src/task_store/mod.rs at a2a-server-lf-v0.5.1}} |
+| a2a-python 1.2.2 | todo el historial en ambas operaciones | un array `history` vacío | `InvalidParamsError` {{sdk src/a2a/utils/task.py}} |
+| a2a-go | todo el historial en `GetTask`, los últimos 100 mensajes en `ListTasks` | el campo se omite | el campo se omite {{sdk-go a2asrv/handler.go at v2.6.0}} |
+| a2a-java | todo el historial en `GetTask`, ninguno en `ListTasks` | una lista vacía | `InvalidParamsError` {{sdk-java requesthandlers/DefaultRequestHandler.java at v1.4.0.Final}} |
+| a2a-js | todo el historial en ambas operaciones | el campo se omite | omitido sobre JSON-RPC, HTTP 400 sobre REST {{sdk-js src/server/request_handler/default_request_handler.ts at v1.3.0}} |
+| a2a-dotnet | todo el historial en ambas operaciones | un array vacío en `GetTask`, sin campo en `ListTasks` | `InvalidParamsError` sobre JSON-RPC {{sdk-dotnet src/A2A/Server/A2AServer.cs at v1.0.0-preview2}} |
+| a2a-rs | todo el historial en ambas operaciones | un historial vacío | un historial vacío {{sdk-rust a2a-server/src/task_store/mod.rs at a2a-server-lf-v0.5.1}} |
 
-## ListTasks returns pages, newest first
+## ListTasks devuelve páginas, lo más nuevo primero
 
-`ListTasks` filters by `contextId`, `status`, and `statusTimestampAfter`, and shapes the page with `pageSize`, `pageToken`, `historyLength`, and `includeArtifacts` {{proto ListTasksRequest}}. It returns only the tasks that the authenticated client can see {{spec §3.1.4}}, under four rules:
+`ListTasks` filtra por `contextId`, `status` y `statusTimestampAfter`, y forma la página con `pageSize`, `pageToken`, `historyLength` e `includeArtifacts` {{proto ListTasksRequest}}. Devuelve solo las tareas que el cliente autenticado puede ver {{spec §3.1.4}}, bajo cuatro reglas:
 
-- Size: without `pageSize`, a page holds at most 50 tasks {{proto ListTasksRequest}}, and the maximum is 100.
-- Order: tasks must come sorted by their status timestamp, newest update first {{spec §3.1.4}}.
-- Token: the response must always contain `nextPageToken` {{spec §3.1.4}}. On the last page it holds the empty string.
-- Artifacts: when `includeArtifacts` is false, which is the default, the `artifacts` field must be left out completely {{spec §3.1.4}}.
+- Tamaño: sin `pageSize`, una página guarda como máximo 50 tareas {{proto ListTasksRequest}}, y el máximo es 100.
+- Orden: las tareas deben venir ordenadas por su timestamp de status, la actualización más nueva primero {{spec §3.1.4}}.
+- Token: la respuesta debe contener siempre `nextPageToken` {{spec §3.1.4}}. En la última página guarda la cadena vacía.
+- Artifacts: cuando `includeArtifacts` es false, que es el default, el campo `artifacts` debe dejarse fuera por completo {{spec §3.1.4}}.
 
-The kit asks `test-runner`, which holds five tasks, for `pageSize` 2 and `historyLength` 0:
+El kit le pide a `test-runner`, que guarda cinco tareas, `pageSize` 2 y `historyLength` 0:
 
 ```listing
-title: the first page of ListTasks
+title: la primera página de ListTasks
 source: capture/out/12-list-tasks.http
 lang: json
-note: Each task is cut to its id, state, and status timestamp, and the token is cut after its first 44 characters.
+note: Cada tarea está recortada a su id, estado y timestamp de status, y el token está recortado tras sus primeros 44 caracteres.
 ---
     "tasks": [
       {
@@ -98,40 +98,40 @@ note: Each task is cut to its id, state, and status timestamp, and the token is 
     "totalSize": 5
 ```
 
-The second page holds the completed runs `728ba084` and `d0c28826`. Neither page carries `artifacts`, although both completed runs stored a log and a summary. A third request filters on `TASK_STATE_CANCELED` and gets one task, a `pageSize` of 50, and an empty `nextPageToken`. [Figure](#fig-history-and-pages) draws the pages beside the history regimes.
+La segunda página guarda las ejecuciones completadas `728ba084` y `d0c28826`. Ninguna página lleva `artifacts`, aunque ambas ejecuciones completadas almacenaron un log y un summary. Una tercera petición filtra por `TASK_STATE_CANCELED` y obtiene una tarea, un `pageSize` de 50, y un `nextPageToken` vacío. [La figura](#fig-history-and-pages) dibuja las páginas junto a los regímenes de historial.
 
 ```figure
 id: fig-history-and-pages
 kind: structure
-title: history regimes and list pages
-claim: `GetTask` trims history to the newest messages you ask for, and `ListTasks` returns newest-first pages that leave out artifacts until you ask for them.
-caption: Top, the stored history of task e5c95b09 and what each `historyLength` returns. Bottom, the five tasks on test-runner in list order, grouped into the pages the kit requested. Ids are shortened to 8 characters. From capture/out/13-history.http, 04-polling.http, and 12-list-tasks.http.
+title: regímenes de historial y páginas de lista
+claim: `GetTask` recorta el historial a los mensajes más nuevos que pides, y `ListTasks` devuelve páginas de lo más nuevo primero que dejan fuera los artifacts hasta que los pides.
+caption: Arriba, el historial almacenado de la tarea e5c95b09 y lo que devuelve cada `historyLength`. Abajo, las cinco tareas de test-runner en orden de lista, agrupadas en las páginas que pidió el kit. Los ids se acortan a 8 caracteres. From capture/out/13-history.http, 04-polling.http, and 12-list-tasks.http.
 ```
 
-The specification requires cursor-based pagination and gives the token no format {{spec §3.1.4}}, so each SDK makes its own:
+La especificación exige paginación por cursor y no le da formato al token {{spec §3.1.4}}, así que cada SDK hace el suyo:
 
-| SDK | Token | Page size | Last page |
+| SDK | Token | Tamaño de página | Última página |
 |---|---|---|---|
-| a2a-python 1.2.2 | URL-safe base64 of a JSON cursor with the status timestamp and the task id {{sdk src/a2a/utils/task.py}} | 50 by default, 1 to 100 or error -32602 | `""` |
-| a2a-go | URL-safe base64 of the update time and the task id {{sdk-go a2asrv/taskstore/inmemory.go at v2.6.0}} | 50 by default, 1 to 100 or error -32600 | `""` |
-| a2a-java | plain text, the status time in epoch milliseconds, a colon, and the task id {{sdk-java util/PageToken.java at v1.4.0.Final}} | 50 by default, 1 to 100 or error -32602 | `""` |
-| a2a-js | base64 of the status timestamp, a bar, and the task id {{sdk-js src/server/utils.ts at v1.3.0}} | 50 by default, 1 to 100 or error -32602 | `""` |
-| a2a-dotnet | a decimal offset such as `50` {{sdk-dotnet src/A2A/Server/InMemoryTaskStore.cs at v1.0.0-preview2}} | 50 by default, and only JSON-RPC rejects a size outside 1 to 100 | `""` |
-| a2a-rs | a decimal offset over tasks sorted by id, against the order rule above {{sdk-rust a2a-server/src/task_store/inmemory.rs at a2a-server-lf-v0.5.1}} | 50 by default, and a size above 100 is cut to 100 | `""` |
+| a2a-python 1.2.2 | base64 URL-safe de un cursor JSON con el timestamp de status y el id de tarea {{sdk src/a2a/utils/task.py}} | 50 por defecto, 1 a 100 o error -32602 | `""` |
+| a2a-go | base64 URL-safe de la hora de actualización y el id de tarea {{sdk-go a2asrv/taskstore/inmemory.go at v2.6.0}} | 50 por defecto, 1 a 100 o error -32600 | `""` |
+| a2a-java | texto simple, la hora de status en milisegundos de epoch, dos puntos, y el id de tarea {{sdk-java util/PageToken.java at v1.4.0.Final}} | 50 por defecto, 1 a 100 o error -32602 | `""` |
+| a2a-js | base64 del timestamp de status, una barra, y el id de tarea {{sdk-js src/server/utils.ts at v1.3.0}} | 50 por defecto, 1 a 100 o error -32602 | `""` |
+| a2a-dotnet | un offset decimal como `50` {{sdk-dotnet src/A2A/Server/InMemoryTaskStore.cs at v1.0.0-preview2}} | 50 por defecto, y solo JSON-RPC rechaza un tamaño fuera de 1 a 100 | `""` |
+| a2a-rs | un offset decimal sobre tareas ordenadas por id, en contra de la regla de orden de arriba {{sdk-rust a2a-server/src/task_store/inmemory.rs at a2a-server-lf-v0.5.1}} | 50 por defecto, y un tamaño por encima de 100 se recorta a 100 | `""` |
 
-## Send every parameter
+## Envía todos los parámetros
 
-The third request sends no `historyLength` and gets the full history, as the reference SDK would {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}. With 0, the SDK returns an empty `history` array where the specification asks for no field {{sdk src/a2a/server/routes/common.py}}. So treat a missing `history` and an empty one alike.
+La tercera petición no envía `historyLength` y obtiene el historial completo, como haría el SDK de referencia {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}. Con 0, el SDK devuelve un array `history` vacío donde la especificación pide que no haya campo {{sdk src/a2a/server/routes/common.py}}. Así que trata igual un `history` que falte y uno vacío.
 
-Pass back exactly the token you were given. The migration guide calls these fields `cursor`, `limit`, and `nextCursor`, names the proto does not define ([conflict D12](#s-ref-sources)).
+Devuelve exactamente el token que te dieron. La guía de migración llama a estos campos `cursor`, `limit` y `nextCursor`, nombres que el proto no define ([conflicto D12](#s-ref-sources)).
 
-The bound of `statusTimestampAfter` is inclusive: the result holds only tasks whose status timestamp is at or after this value {{proto ListTasksRequest}}. To fetch only what changed, send the newest status timestamp you have seen, and skip the boundary task you already hold.
+El límite de `statusTimestampAfter` es inclusivo: el resultado guarda solo tareas cuyo timestamp de status es igual o posterior a este valor {{proto ListTasksRequest}}. Para obtener solo lo que cambió, envía el timestamp de status más nuevo que hayas visto, y salta la tarea límite que ya tienes.
 
 ```takeaways
-- Call `GetTask` after a stream ends, a webhook arrives, or your process restarts.
-- Send `historyLength` on every read: 0 for a status check, a small number for the latest turn.
-- Page with the exact token you were given until it comes back empty.
-- Set `includeArtifacts` when a list must carry results, or fetch each task with `GetTask`.
+- Llama a `GetTask` después de que termine un stream, llegue un webhook, o se reinicie tu proceso.
+- Envía `historyLength` en cada lectura: 0 para revisar el status, un número pequeño para el último turno.
+- Pagina con el token exacto que te dieron hasta que vuelva vacío.
+- Pon `includeArtifacts` cuando una lista deba llevar resultados, o obtén cada tarea con `GetTask`.
 ```
 
 Sources: spec §3.1.3, §3.1.4, §3.2.4, §3.7 (research/sources/specification.md); proto GetTaskRequest, ListTasksRequest (research/sources/a2a.proto); sdk src/a2a/server/tasks/task_manager.py, src/a2a/server/request_handlers/default_request_handler_v2.py, src/a2a/server/routes/common.py, src/a2a/utils/task.py (a2a-python 1.2.2); sdk-go a2asrv/handler.go, a2asrv/taskstore/inmemory.go at v2.6.0; sdk-java server-common/src/main/java/org/a2aproject/sdk/server/requesthandlers/DefaultRequestHandler.java, spec/src/main/java/org/a2aproject/sdk/spec/util/PageToken.java at v1.4.0.Final; sdk-js src/server/request_handler/default_request_handler.ts, src/server/utils.ts at v1.3.0; sdk-dotnet src/A2A/Server/A2AServer.cs, src/A2A/Server/InMemoryTaskStore.cs at v1.0.0-preview2; sdk-rust a2a-server/src/task_store/mod.rs, a2a-server/src/task_store/inmemory.rs at a2a-server-lf-v0.5.1; capture/out/04-polling.http, 12-list-tasks.http, 13-history.http

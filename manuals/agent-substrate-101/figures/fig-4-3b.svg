@@ -1,31 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 318" role="img" aria-labelledby="fig-4-3b-title fig-4-3b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-4-3b-title">A suspended actor after its node stops</title>
-  <desc id="fig-4-3b-desc">A timeline of 476 seconds after the node multi-worker2 was stopped, on a cluster with two worker nodes. The actor u1 was suspended on that node with its snapshot complete in the object store. The two workers of the node stay listed as active for 43 seconds and are then marked unavailable. Their pods are evicted after 5 min 43 s. The actor is in the resuming state on the stopped node from the first request, and 43 requests fail in that time. At 5 min 44 s the actor is crashed, and the next 57 requests fail at once. The actor never moves to the other node.</desc>
+  <title id="fig-4-3b-title">Un actor suspendido tras detenerse su node</title>
+  <desc id="fig-4-3b-desc">Una línea de tiempo de 476 segundos tras detener el node multi-worker2, en un cluster con dos worker nodes. El actor u1 estaba suspendido en ese node con su snapshot completo en el object store. Los dos workers del node siguen listados como active durante 43 segundos y luego se marcan unavailable. Sus pods se evictan tras 5 min 43 s. El actor está en el estado resuming en el node detenido desde la primera petición, y 43 requests fallan en ese tiempo. A 5 min 44 s el actor está crashed, y las siguientes 57 requests fallan de inmediato. El actor nunca se mueve al otro node.</desc>
   <text x="20" y="50" font-size="11.5" font-weight="700" fill="var(--m-ink, #1a1a1a)">node</text>
   <text x="20" y="64" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">multi-worker2</text>
   <rect x="132" y="40" width="10.35" height="14" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
   <rect x="142.35" y="40" width="465.55" height="14" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)" stroke-dasharray="5 4"/>
-  <text x="148.35" y="34" font-size="11" fill="var(--m-rose-ink, #b0344d)">docker stop, the node is gone after 10 s</text>
-  <text x="603.9" y="68" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">started again at 7 min 56 s</text>
-  <text x="20" y="106" font-size="11.5" font-weight="700" fill="var(--m-ink, #1a1a1a)">its 2 workers</text>
-  <text x="20" y="120" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">in the API list</text>
+  <text x="148.35" y="34" font-size="11" fill="var(--m-rose-ink, #b0344d)">docker stop, el node desaparece tras 10 s</text>
+  <text x="603.9" y="68" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">arrancó de nuevo a 7 min 56 s</text>
+  <text x="20" y="106" font-size="11.5" font-weight="700" fill="var(--m-ink, #1a1a1a)">sus 2 workers</text>
+  <text x="20" y="120" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">en la lista de la API</text>
   <rect x="132" y="96" width="42.67" height="14" fill="var(--m-violet-fill, #ebe8f5)" stroke="var(--m-violet-ink, #5b4fa3)"/>
   <rect x="174.67" y="96" width="300.1" height="14" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <line x1="174.67" y1="88" x2="174.67" y2="118" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
-  <text x="180.67" y="90" font-size="11" fill="var(--m-rose-ink, #b0344d)">WORKER_STATE_UNAVAILABLE after 43 s</text>
+  <text x="180.67" y="90" font-size="11" fill="var(--m-rose-ink, #b0344d)">WORKER_STATE_UNAVAILABLE tras 43 s</text>
   <line x1="474.77" y1="88" x2="474.77" y2="118" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
-  <text x="468.77" y="124" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">pods evicted, 5 min 43 s</text>
+  <text x="468.77" y="124" font-size="11" text-anchor="end" fill="var(--m-ink-soft, #4a4a4a)">pods evictados, 5 min 43 s</text>
   <text x="132" y="124" font-size="11" fill="var(--m-violet-ink, #5b4fa3)">ACTIVE</text>
   <text x="20" y="162" font-size="11.5" font-weight="700" fill="var(--m-ink, #1a1a1a)">actor u1</text>
-  <text x="20" y="176" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">suspended, sync</text>
+  <text x="20" y="176" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">suspendido, sync</text>
   <rect x="132" y="152" width="10.58" height="14" fill="var(--m-teal-fill, #e1efee)" stroke="var(--m-teal-ink, #18696a)"/>
   <rect x="142.58" y="152" width="333.17" height="14" fill="var(--m-amber-fill, #f5ecd9)" stroke="var(--m-amber-ink, #85590c)"/>
   <rect x="475.75" y="152" width="132.15" height="14" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
-  <text x="148.58" y="146" font-size="11" fill="var(--m-amber-ink, #85590c)">RESUMING on the stopped node, 5 min 33 s</text>
+  <text x="148.58" y="146" font-size="11" fill="var(--m-amber-ink, #85590c)">RESUMING en el node detenido, 5 min 33 s</text>
   <line x1="475.75" y1="150" x2="475.75" y2="174" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
-  <text x="469.75" y="180" font-size="11" text-anchor="end" fill="var(--m-rose-ink, #b0344d)">ACTOR_STATE_CRASHED at 5 min 44 s</text>
+  <text x="469.75" y="180" font-size="11" text-anchor="end" fill="var(--m-rose-ink, #b0344d)">ACTOR_STATE_CRASHED a 5 min 44 s</text>
   <text x="20" y="218" font-size="11.5" font-weight="700" fill="var(--m-ink, #1a1a1a)">requests</text>
-  <text x="20" y="232" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">one bar for each</text>
+  <text x="20" y="232" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">una barra por cada una</text>
   <rect x="142.58" y="208" width="10.06" height="14" fill="var(--m-rose-ink, #b0344d)"/>
   <rect x="154.87" y="208" width="7.78" height="14" fill="var(--m-rose-ink, #b0344d)"/>
   <rect x="164.88" y="208" width="10.06" height="14" fill="var(--m-rose-ink, #b0344d)"/>
@@ -126,9 +126,9 @@
   <rect x="599.81" y="208" width="1.2" height="14" fill="var(--m-rose-ink, #b0344d)"/>
   <rect x="602.1" y="208" width="1.2" height="14" fill="var(--m-rose-ink, #b0344d)"/>
   <rect x="604.41" y="208" width="1.2" height="14" fill="var(--m-rose-ink, #b0344d)"/>
-  <text x="142.58" y="238" font-size="11" fill="var(--m-rose-ink, #b0344d)">2 times 504 after 10 s, 41 times 503</text>
+  <text x="142.58" y="238" font-size="11" fill="var(--m-rose-ink, #b0344d)">2 veces 504 tras 10 s, 41 veces 503</text>
   <text x="142.58" y="252" font-size="11" fill="var(--m-rose-ink, #b0344d)">actor lab-n/u1 unavailable</text>
-  <text x="612" y="238" font-size="11" text-anchor="end" fill="var(--m-rose-ink, #b0344d)">57 times 503 at once</text>
+  <text x="612" y="238" font-size="11" text-anchor="end" fill="var(--m-rose-ink, #b0344d)">57 veces 503 de inmediato</text>
   <text x="612" y="252" font-size="11" text-anchor="end" fill="var(--m-rose-ink, #b0344d)">AssignWorker prerequisite not met</text>
   <line x1="132" y1="272" x2="612" y2="272" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <line x1="132" y1="268" x2="132" y2="276" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
@@ -149,5 +149,5 @@
   <text x="552" y="290" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">7 min</text>
   <line x1="612" y1="268" x2="612" y2="276" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="612" y="290" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">8 min</text>
-  <text x="20" y="310" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Time from the stop command. The other node had two active workers with room.</text>
+  <text x="20" y="310" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Tiempo desde el comando stop. El otro node tenía dos workers active con espacio.</text>
 </svg>

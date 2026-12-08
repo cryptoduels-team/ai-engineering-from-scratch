@@ -16,44 +16,44 @@ related: [deep-learning/inverted-dropout-scale, deep-learning/layernorm-not-batc
 updated: 2026-11-03
 ---
 
-A saved model gives a different test accuracy each time you evaluate it on the same test set with the same weights. The data loader does not shuffle. What is the most likely cause, and which two layer types are involved?
+Un modelo guardado da una precisión de test distinta cada vez que lo evalúas sobre el mismo set de test con los mismos pesos. El data loader no hace shuffle. ¿Cuál es la causa más probable, y qué dos tipos de capa están involucrados?
 
-## Short answer
+## Respuesta corta
 
-The model is still in training mode at test time. Dropout keeps zeroing random units, so each forward pass runs a different subnetwork, and batch normalization keeps using the mean and variance of the current batch instead of its running averages. Switch to evaluation mode before inference and turn gradient tracking off.
+El modelo aún está en modo de entrenamiento a tiempo de test. Dropout sigue poniendo en cero unidades aleatorias, así que cada forward pass corre una subred distinta, y batch normalization sigue usando la media y la varianza del batch actual en vez de sus promedios corridos. Cambia a modo de evaluación antes de la inferencia y apaga el rastreo de gradientes.
 
-## Full answer
+## Respuesta completa
 
-### Two layers that behave differently by mode
+### Dos capas que se comportan distinto según el modo
 
-| Layer | Training mode | Evaluation mode |
+| Capa | Modo de entrenamiento | Modo de evaluación |
 |---|---|---|
-| Dropout | zero each unit with probability p, scale the rest by 1 over (1 - p) | pass everything through unchanged |
-| Batch normalization | normalize with the batch mean and variance, update the running averages | normalize with the running averages |
+| Dropout | pone en cero cada unidad con probabilidad p, escala el resto por 1 sobre (1 - p) | deja pasar todo sin cambio |
+| Batch normalization | normaliza con la media y la varianza del batch, actualiza los promedios corridos | normaliza con los promedios corridos |
 
-Both layers read one flag, the training flag of the module. In the mini framework, a Sequential container's train and eval methods set the flag on the container and on every module inside it. A framework does the same with model.train() and model.eval().
+Ambas capas leen una sola bandera, la bandera de entrenamiento del módulo. En el mini framework, los métodos train y eval de un contenedor Sequential fijan la bandera en el contenedor y en cada módulo dentro de él. Un framework hace lo mismo con model.train() y model.eval().
 
-### Why the accuracy moves
+### Por qué se mueve la precisión
 
-With dropout active, each forward pass draws a new mask, so the same input gives a different output and some predictions flip across the threshold. With batch statistics active, each prediction depends on which other rows sit in its batch, and a batch of one has a variance of zero, which makes the normalization meaningless. The lesson calls a forgotten eval call one of the most common bugs in deep learning, and this symptom is its signature.
+Con dropout activo, cada forward pass dibuja un mask nuevo, así que el mismo input da una salida distinta y algunas predicciones cruzan el umbral. Con estadísticas de batch activas, cada predicción depende de qué otras filas se sientan en su batch, y un batch de uno tiene varianza cero, lo que hace que la normalización carezca de sentido. La lección llama a una llamada eval olvidada uno de los bugs más comunes en deep learning, y este síntoma es su firma.
 
-### The fix and its mirror image
+### La corrección y su imagen espejo
 
-Call eval before inference and wrap the pass in no_grad, which also saves memory. Then call train again before the next epoch. The mirror bug is as common: a model left in evaluation mode after validation trains with dropout off and with batch norm's running averages frozen, so it loses its regularization and its inference statistics go stale.
+Llama a eval antes de la inferencia y envuelve el pase en no_grad, lo que además ahorra memoria. Luego llama a train de nuevo antes del siguiente epoch. El bug espejo es igual de común: un modelo dejado en modo de evaluación después de la validación entrena con dropout apagado y con los promedios corridos de batch norm congelados, así que pierde su regularización y sus estadísticas de inferencia se vuelven rancias.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** What does dropout do in evaluation mode? Expected: nothing; it passes every value through unchanged, because the scaling was applied during training.
-- **Level 2:** Why can batch normalization not use batch statistics for a batch of one at test time? Expected: the variance of one sample is zero, so the statistics are meaningless; the running averages must be used.
-- **Level 2:** How does a container pass the mode to its children? Expected: its train and eval methods set the flag on the container and on every module inside it.
-- **Level 3:** You forget to switch back to training mode after validation. What happens in the next epoch? Expected: dropout stays off and batch norm stops updating its running statistics, so the model trains without regularization and its inference statistics go stale.
+- **Nivel 1:** ¿Qué hace dropout en modo de evaluación? Expected: nada; deja pasar cada valor sin cambio, porque el escalado se aplicó durante el entrenamiento.
+- **Nivel 2:** ¿Por qué batch normalization no puede usar estadísticas de batch para un batch de uno a tiempo de test? Expected: la varianza de una sola muestra es cero, así que las estadísticas carecen de sentido; deben usarse los promedios corridos.
+- **Nivel 2:** ¿Cómo pasa un contenedor el modo a sus hijos? Expected: sus métodos train y eval fijan la bandera en el contenedor y en cada módulo dentro de él.
+- **Nivel 3:** Olvidas cambiar de vuelta al modo de entrenamiento después de la validación. ¿Qué pasa en el siguiente epoch? Expected: dropout se queda apagado y batch norm deja de actualizar sus estadísticas corridas, así que el modelo entrena sin regularización y sus estadísticas de inferencia se vuelven rancias.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Set a random seed before each evaluation." That hides the symptom; the model still evaluates with dropout and batch statistics active, so the accuracy is wrong, just repeatably wrong.
-- "GPU arithmetic is nondeterministic, this is normal." That gives differences far below one changed prediction, not a moving accuracy.
-- "Remove dropout from the architecture." Dropout is a training time regularizer; the fix is to switch modes, not to delete the layer.
+- "Fija una semilla aleatoria antes de cada evaluación." Eso esconde el síntoma; el modelo aún evalúa con dropout y estadísticas de batch activos, así que la precisión está mal, solo de forma repetible.
+- "La aritmética de la GPU es no determinista, esto es normal." Eso da diferencias muy por debajo de una predicción cambiada, no una precisión que se mueve.
+- "Quita dropout de la arquitectura." Dropout es un regularizador de tiempo de entrenamiento; la corrección es cambiar de modo, no borrar la capa.
 
-## Taught in
+## Enseñado en
 
-The [regularization lesson](../../../phases/03-deep-learning-core/07-regularization/) builds both layers in both modes, and the [mini framework lesson](../../../phases/03-deep-learning-core/10-mini-framework/) adds the training flag to every module.
+La [lección de regularización](../../../phases/03-deep-learning-core/07-regularization/) construye ambas capas en ambos modos, y la [lección del mini framework](../../../phases/03-deep-learning-core/10-mini-framework/) agrega la bandera de entrenamiento a cada módulo.

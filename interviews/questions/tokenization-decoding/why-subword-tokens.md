@@ -16,45 +16,45 @@ related: []
 updated: 2026-11-03
 ---
 
-Why does every current language model read subword tokens instead of whole words or single characters, and why do most of them build the vocabulary on top of raw bytes?
+¿Por qué todos los modelos de lenguaje actuales leen tokens de subword en vez de palabras completas o caracteres simples, y por qué la mayoría construye el vocabulario encima de bytes crudos?
 
-## Short answer
+## Respuesta corta
 
-A word vocabulary cannot hold every word, so each new word becomes an unknown token and the model loses the signal. Characters never fail, but they make sequences several times longer and spend attention on spelling. Subwords keep common words whole and split rare words into meaningful pieces, and starting from the 256 byte values means any input in any script encodes with zero unknown tokens.
+Un vocabulario de palabras no puede contener todas las palabras, así que cada palabra nueva se vuelve un token desconocido y el modelo pierde la señal. Los caracteres nunca fallan, pero hacen las secuencias varias veces más largas y gastan atención en deletreo. Los subwords mantienen las palabras comunes enteras y parten las palabras raras en piezas significativas, y empezar desde los 256 valores de byte significa que cualquier input en cualquier escritura codifica con cero tokens desconocidos.
 
-## Full answer
+## Respuesta completa
 
-### The three options
+### Las tres opciones
 
-| Level | Vocabulary | Failure |
+| Nivel | Vocabulario | Falla |
 |---|---|---|
-| Word | huge, and still incomplete | unknown token for anything unseen; English alone has over a million word forms |
-| Character | a few hundred | a 10-word sentence becomes about 50 tokens; the model relearns that t, h, e spell a word |
-| Subword | 30K to 128K | none of the above; rare words split into pieces |
+| Palabra | enorme, y aún incompleto | token desconocido para cualquier cosa no vista; el inglés solo tiene más de un millón de formas de palabra |
+| Carácter | unos pocos cientos | una oración de 10 palabras se vuelve unos 50 tokens; el modelo reaprende que t, h, e deletrean una palabra |
+| Subword | 30K a 128K | nada de lo anterior; las palabras raras se parten en piezas |
 
-A rare word such as "unhappiness" is 11 character tokens or 3 subword pieces: un, happi, ness. The pieces carry meaning the model can reuse.
+Una palabra rara como "unhappiness" son 11 tokens de carácter o 3 piezas de subword: un, happi, ness. Las piezas portan significado que el modelo puede reusar.
 
-### Why bytes at the bottom
+### Por qué bytes en el fondo
 
-A byte-level vocabulary treats each of the 256 byte values as a base token and learns merges on top. Any string in any encoding is a byte sequence, so nothing is ever unknown, and no language needs special handling. A well-known 50,257-token vocabulary is exactly 256 bytes plus 50,000 merges plus one special token.
+Un vocabulario de nivel de byte trata cada uno de los 256 valores de byte como un token base y aprende merges encima. Cualquier cadena en cualquier encoding es una secuencia de bytes, así que nada es nunca desconocido, y ningún lenguaje necesita manejo especial. Un vocabulario bien conocido de 50,257 tokens son exactamente 256 bytes más 50,000 merges más un token especial.
 
-### Why it is architecture, not preprocessing
+### Por qué es arquitectura, no preprocesamiento
 
-The tokenizer fixes what the model sees for its whole life. A vocabulary that splits a common word into four pieces wastes context and compute on every request, and the choice cannot be undone after training. Pricing is per token and latency is per token, so the tokenizer sits in the cost model too.
+El tokenizer fija lo que el modelo ve por toda su vida. Un vocabulario que parte una palabra común en cuatro piezas desperdicia contexto y cómputo en cada solicitud, y la elección no se puede deshacer después del entrenamiento. El precio es por token y la latencia es por token, así que el tokenizer se sienta también en el modelo de costos.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** What does fertility measure? Expected: the average number of tokens per word; 1.0 is one token per word and higher means the model works harder for the same text.
-- **Level 2:** Why does the unknown token disappear with byte-level vocabularies? Expected: every byte is itself a token, so any input decomposes into known tokens before any merge applies.
-- **Level 2:** What does a tiny vocabulary cost at inference? Expected: longer sequences, so more forward passes per answer and less text per context window.
-- **Level 3:** Why can you not fix a bad tokenizer after training? Expected: the embedding rows and every weight were trained against those ids; new ids have no learned meaning and old text would map differently.
+- **Nivel 1:** ¿Qué mide la fertility? Esperado: el número promedio de tokens por palabra; 1.0 es un token por palabra y más alto significa que el modelo trabaja más duro para el mismo texto.
+- **Nivel 2:** ¿Por qué desaparece el token desconocido con vocabularios de nivel de byte? Esperado: cada byte es él mismo un token, así que cualquier entrada se descompone en tokens conocidos antes de que aplique ningún merge.
+- **Nivel 2:** ¿Qué cuesta un vocabulario diminuto en inferencia? Esperado: secuencias más largas, más pasadas forward por respuesta y menos texto por ventana de contexto.
+- **Nivel 3:** ¿Por qué no puedes arreglar un tokenizer malo después del entrenamiento? Esperado: las filas de embedding y cada peso fueron entrenados contra esos ids; los ids nuevos no tienen significado aprendido y el texto viejo mapearía distinto.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Characters are the safest choice because nothing is ever unknown." Bytes give the same guarantee, and characters make every sequence several times longer.
-- "A bigger word list solves the unknown problem." New words, misspellings, code and other languages keep appearing; no word list is complete.
-- "A token is a word." A token can be a byte, a piece of a word, a word, or a short phrase, depending on the merges.
+- "Los caracteres son la elección más segura porque nada es nunca desconocido." Los bytes dan la misma garantía, y los caracteres hacen cada secuencia varias veces más larga.
+- "Una lista de palabras más grande resuelve el problema de los desconocidos." Palabras nuevas, errores de tipeo, código y otros lenguajes siguen apareciendo; ninguna lista de palabras es completa.
+- "Un token es una palabra." Un token puede ser un byte, una pieza de una palabra, una palabra, o una frase corta, según los merges.
 
-## Taught in
+## Enseñado en
 
-The [subword tokenization lesson](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) compares the algorithms and the [tokenizers lesson](../../../phases/10-llms-from-scratch/01-tokenizers/) works the three options through on examples.
+La [lección de tokenización de subword](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) compara los algoritmos y la [lección de tokenizers](../../../phases/10-llms-from-scratch/01-tokenizers/) trabaja las tres opciones con ejemplos.

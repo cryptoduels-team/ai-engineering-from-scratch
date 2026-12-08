@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Cuál es el propósito de una capa oculta en una red multicapa?",
+      "options": [
+        "Transformar las entradas en nuevas representaciones de características que permitan fronteras de decisión no lineales",
+        "Aplicar la función de pérdida",
+        "Reducir el número de parámetros",
+        "Almacenar los datos de entrenamiento"
+      ],
+      "correct": 0,
+      "explanation": "Las capas ocultas aplican pesos, sesgos y funciones de activación para crear nuevas representaciones de características. Estas características intermedias permiten que la red aprenda mapeos no lineales que una sola capa no puede.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué hace el pase hacia adelante en una red neuronal?",
+      "options": [
+        "Calcula los gradientes para la retropropagación",
+        "Baraja los datos de entrenamiento",
+        "Actualiza los pesos usando los gradientes",
+        "Propaga la entrada a través de cada capa para producir una salida"
+      ],
+      "correct": 3,
+      "explanation": "El pase hacia adelante es cálculo puro: para cada capa, multiplica por los pesos, suma el sesgo, aplica la activación y pasa el resultado a la siguiente capa. Durante el pase hacia adelante no ocurre ningún aprendizaje.",
+      "stage": "pre"
+    },
+    {
+      "question": "Para una capa con 3 neuronas que recibe la entrada de 2 neuronas, ¿cuál es la forma de la matriz de pesos?",
+      "options": [
+        "(2, 3)",
+        "(3, 2)",
+        "(2, 2)",
+        "(3, 3)"
+      ],
+      "correct": 1,
+      "explanation": "La matriz de pesos tiene la forma (neurons_in_current_layer, neurons_in_previous_layer) = (3, 2). Cada fila contiene los pesos de una neurona para todas las entradas.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Qué garantiza el Teorema de Aproximación Universal?",
+      "options": [
+        "Las redes neuronales pueden resolver cualquier problema computacional",
+        "Una sola capa oculta con suficientes neuronas puede aproximar cualquier función continua",
+        "Las redes más profundas siempre superan a las poco profundas",
+        "Cualquier red puede ser entrenada en tiempo polinomial"
+      ],
+      "correct": 1,
+      "explanation": "Cybenko (1989) demostró que una red con una capa oculta y suficientes neuronas puede aproximar cualquier función continua con la precisión deseada. En la práctica, las redes más profundas logran lo mismo con menos parámetros en total.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Por qué la función de activación sigmoide hace posible el aprendizaje, a diferencia de la función escalón usada en los perceptrones?",
+      "options": [
+        "La sigmoide produce valores más grandes",
+        "La sigmoide se calcula más rápido",
+        "La sigmoide es suave y diferenciable en todos los puntos, por lo que existen gradientes para la retropropagación",
+        "La sigmoide produce valores negativos"
+      ],
+      "correct": 2,
+      "explanation": "La función escalón tiene un gradiente de cero en casi todos los puntos y un gradiente indefinido en el umbral. La sigmoide es suave y tiene una derivada bien definida (s*(1-s)) en cada punto, lo cual es esencial para el aprendizaje basado en gradientes.",
+      "stage": "post"
+    }
+  ]
+}

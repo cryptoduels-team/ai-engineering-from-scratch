@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Cuando un equipo publica un servidor en el MCP Registry, ¿qué almacena realmente el registry?",
+      "options": [
+        "Una copia cacheada de cada descripción de tool que el servidor haya devuelto alguna vez",
+        "Una atestación criptográfica de que el código del servidor no contiene vulnerabilidades de seguridad",
+        "Los propios logs de ejecución del servidor, guardados para que un cliente pueda auditar llamadas pasadas",
+        "Metadatos que nombran, versionan y localizan el servidor, no el propio código del servidor"
+      ],
+      "correct": 3,
+      "explanation": "El MCP Registry almacena los metadatos de server.json: nombre, versión y ubicaciones de paquete o remotas, y nunca aloja el código fuente del servidor."
+    },
+    {
+      "stage": "check",
+      "question": "Un publicador que nunca ha demostrado la propiedad de la cuenta io.github.acme intenta publicar un servidor llamado io.github.acme/reporting-tool. ¿Qué hace el registry?",
+      "options": [
+        "Rechaza la publicación, porque ese namespace pertenece a otro propietario verificado",
+        "Acepta la publicación, porque cualquiera puede elegir el nombre que quiera",
+        "Lo publica pero marca la cadena de versión como un rango prohibido",
+        "Reasigna en silencio el nombre a un namespace que el publicador sí controla"
+      ],
+      "correct": 0,
+      "explanation": "La autenticación de namespaces ata un nombre DNS invertido a la cuenta de GitHub o el dominio concreto que demostró su propiedad, así que otro publicador no puede apropiárselo."
+    },
+    {
+      "stage": "check",
+      "question": "El campo $schema de un server.json apunta a la revisión de schema de 2025-12-11. ¿Qué te dice esa fecha sobre el servidor en sí?",
+      "options": [
+        "El servidor rechaza conexiones salvo que su fecha coincida exactamente con 2025-12-11",
+        "Nada; la fecha del schema y la versión de protocolo se rastrean por separado",
+        "El servidor habla la versión de protocolo MCP 2025-12-11 a nivel de cable",
+        "El servidor dejará de funcionar en cuanto salga la revisión de 2026-07-28"
+      ],
+      "correct": 1,
+      "explanation": "La versión de schema de un server.json describe la forma del propio documento de metadatos y se rastrea completamente por separado de la versión del protocolo MCP que el servidor habla en ejecución."
+    },
+    {
+      "stage": "check",
+      "question": "Un gateway recibe una petición cuyo encabezado Mcp-Method dice prompts/get, pero el campo method del cuerpo JSON-RPC dice tools/call. ¿Qué debe hacer el gateway?",
+      "options": [
+        "Confiar en el encabezado para el enrutado y dejar que el method del cuerpo se ejecute sin cambios",
+        "Ejecutar primero el method del cuerpo y luego corregir el encabezado en su respuesta",
+        "Rechazar la petición como un desajuste de encabezados antes de que llegue a cualquier backend",
+        "Volver a una sesión heredada para poder conciliar los dos métodos"
+      ],
+      "correct": 2,
+      "explanation": "El encabezado y el cuerpo deben coincidir antes de que un gateway enrute o ejecute una petición; un desajuste se rechaza como HeaderMismatch con una respuesta 400 antes de tocar cualquier backend."
+    },
+    {
+      "stage": "post",
+      "question": "Dos llamadores autenticados distintos piden el mismo resource de scope private a través de un gateway. ¿Cuál es el comportamiento de caché correcto?",
+      "options": [
+        "El gateway nunca cachea un resultado de scope private para ningún llamador",
+        "El gateway atiende la petición del segundo llamador desde la entrada cacheada del primero",
+        "El gateway atiende a ambos llamadores desde la caché una vez completa la primera petición",
+        "El gateway obtiene el resource de nuevo para cada llamador y nunca comparte esa entrada"
+      ],
+      "correct": 3,
+      "explanation": "Un resultado con cacheScope private nunca debe compartirse entre llamadores distintos, así que el gateway lo obtiene de nuevo para cada llamador en vez de reutilizar la entrada cacheada de otro."
+    },
+    {
+      "stage": "post",
+      "question": "Un SDK calificado tier 1 falla cinco semanas seguidas, en cada ejecución, un test de conformidad. ¿Qué le pasa a su tier?",
+      "options": [
+        "Baja al tier 2, porque un fallo sostenido más de cuatro semanas lo relega",
+        "Se queda en tier 1, porque un test fallando nunca basta para importar",
+        "Baja de golpe al tier 3, porque cualquier fallo de conformidad se trata como crítico",
+        "Se retira del sistema de tiers hasta que se vuelva a presentar manualmente"
+      ],
+      "correct": 0,
+      "explanation": "Un SDK solo se relega después de que un test de conformidad falle de forma continua durante cuatro semanas completas; cinco semanas de fallo cruzan ese umbral y bajan el tier 1 al tier 2."
+    }
+  ]
+}

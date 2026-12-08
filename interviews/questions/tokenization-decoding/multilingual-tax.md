@@ -16,50 +16,50 @@ related: [tokenization-decoding/vocab-size-tradeoff]
 updated: 2026-11-03
 ---
 
-A customer in Korea reports that the same prompt uses up far more of the context window than the English version, and the bill is higher too. Why does this happen, and what does a model builder do about it?
+Un cliente en Corea reporta que el mismo prompt gasta mucho más de la ventana de contexto que la versión en inglés, y la factura es más alta también. ¿Por qué pasa esto, y qué hace un constructor de modelos al respecto?
 
-## Short answer
+## Respuesta corta
 
-The vocabulary was trained on English-heavy text, so its merges cover English and other scripts fall back to short pieces or raw bytes. Korean averages 2 to 3 tokens per word on an older vocabulary, and non-Latin text can cost 5 to 10 times more tokens than English for the same meaning; a Chinese character is 3 bytes in UTF-8, so without merges each character is several tokens. The builder's fix is a larger vocabulary trained on multilingual data, which is why one model family grew its vocabulary from 32K to 128K.
+El vocabulario fue entrenado con texto cargado de inglés, así que sus merges cubren inglés y otras escrituras caen a piezas cortas o bytes crudos. El coreano promedia 2 a 3 tokens por palabra en un vocabulario más viejo, y el texto no latino puede costar 5 a 10 veces más tokens que el inglés para el mismo significado; un carácter chino es 3 bytes en UTF-8, así que sin merges cada carácter son varios tokens. La corrección del constructor es un vocabulario más grande entrenado con datos multilingües, que es por lo que una familia de modelo creció su vocabulario de 32K a 128K.
 
-## Full answer
+## Respuesta completa
 
-### Where the tokens go
+### A dónde van los tokens
 
-A byte-level tokenizer never fails, but it only compresses what it has merges for. Each Chinese character is 3 bytes, Japanese characters are 3 to 4 bytes, an emoji is 4 bytes and can take 5 tokens. If the training corpus held little of a script, the merge table has few pieces for it, and the text stays close to one token per byte.
+Un tokenizer de nivel de byte nunca falla, pero solo comprime aquello para lo que tiene merges. Cada carácter chino son 3 bytes, los caracteres japoneses son 3 a 4 bytes, un emoji son 4 bytes y puede tomar 5 tokens. Si el corpus de entrenamiento tenía poca cantidad de una escritura, la tabla de merges tiene pocas piezas para ella, y el texto se queda cercano a un token por byte.
 
-### What the customer feels
+### Lo que siente el cliente
 
-- The context window is a token budget, so the same document fits less often.
-- Pricing is per token, so the same request costs more.
-- Latency is per generated token, so answers in that script are slower.
+- La ventana de contexto es un presupuesto de tokens, así que el mismo documento cabe con menos frecuencia.
+- El precio es por token, así que la misma solicitud cuesta más.
+- La latencia es por token generado, así que las respuestas en esa escritura son más lentas.
 
-The lesson's phrase is that a user of such a script effectively has a context window half the size of an English user's.
+La frase de la lección es que un usuario de tal escritura efectivamente tiene una ventana de contexto de la mitad del tamaño de la de un usuario en inglés.
 
-### What the builder does
+### Qué hace el constructor
 
-1. Train the vocabulary on a corpus that mirrors the target language mix.
-2. Grow the vocabulary so that more merges serve non-Latin scripts; the move from 32K to 128K in one family was made mainly for this.
-3. Train with a library that works on raw text without pre-tokenization, so scripts without spaces segment well.
-4. Measure fertility per language and report it with the model.
+1. Entrena el vocabulario sobre un corpus que refleje la mezcla de lenguajes objetivo.
+2. Hace crecer el vocabulario para que más merges sirvan a escrituras no latinas; el movimiento de 32K a 128K en una familia se hizo principalmente por esto.
+3. Entrena con una library que trabaja sobre texto crudo sin pre-tokenización, para que las escrituras sin espacios segmenten bien.
+4. Mide la fertility por lenguaje y la reporta con el modelo.
 
-### How to measure it
+### Cómo medirla
 
-Take the same 10 meaning-aligned sentences in English, Spanish, Chinese, Korean and Arabic, from one parallel corpus, tokenize each with the candidate vocabulary, and compare the average tokens per character. The ratios are the tax; with sentences that do not match, report them as a spot check only.
+Toma las mismas 10 oraciones alineadas en significado en inglés, español, chino, coreano y árabe, de un corpus paralelo, tokeniza cada una con el vocabulario candidato, y compara el promedio de tokens por carácter. Las razones son el impuesto; con oraciones que no matchean, repórtalas solo como un spot check.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** Define fertility in one sentence. Expected: the average number of tokens the tokenizer produces per word, where higher means the model works harder for the same text.
-- **Level 2:** How do you measure the tax for a new vocabulary? Expected: tokenize matched sentences in several languages and compare tokens per character or per word.
-- **Level 2:** Why does a larger vocabulary help scripts other than English? Expected: more merges can be spent on their byte patterns, so each character or word needs fewer tokens.
-- **Level 3:** What does the tax do to a product's cost model? Expected: per-token pricing and per-token latency scale with the token count, so the same feature costs more and runs slower in affected languages, and the context budget shrinks.
+- **Nivel 1:** Define fertility en una oración. Esperado: el número promedio de tokens que el tokenizer produce por palabra, donde más alto significa que el modelo trabaja más duro para el mismo texto.
+- **Nivel 2:** ¿Cómo mides el impuesto para un vocabulario nuevo? Esperado: tokeniza oraciones matcheadas en varios lenguajes y compara tokens por carácter o por palabra.
+- **Nivel 2:** ¿Por qué un vocabulario más grande ayuda a escrituras que no sean inglés? Esperado: más merges pueden gastarse en sus patrones de bytes, así que cada carácter o palabra necesita menos tokens.
+- **Nivel 3:** ¿Qué le hace el impuesto al modelo de costos de un producto? Esperado: el precio por token y la latencia por token escalan con el conteo de tokens, así que la misma función cuesta más y corre más lento en los lenguajes afectados, y el presupuesto de contexto se encoge.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Korean is harder for the model to understand." The model sees ids; the extra cost comes from the tokenizer's merges, not from the language.
-- "Use a character-level tokenizer for Korean." Characters make every sequence longer; the fix is merges that cover the script.
-- "The model has a smaller context window for Korean." The window is the same number of tokens; the tokenizer spends more of them per word.
+- "El coreano es más difícil de entender para el modelo." El modelo ve ids; el costo extra viene de los merges del tokenizer, no del lenguaje.
+- "Usa un tokenizer de nivel de carácter para coreano." Los caracteres hacen cada secuencia más larga; la corrección son merges que cubran la escritura.
+- "El modelo tiene una ventana de contexto más pequeña para coreano." La ventana es el mismo número de tokens; el tokenizer gasta más de ellos por palabra.
 
-## Taught in
+## Enseñado en
 
-The [tokenizers lesson](../../../phases/10-llms-from-scratch/01-tokenizers/) names the multilingual tax, the [subword lesson](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) lists the pitfalls, and the [tokenizer build lesson](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) gives the byte counts per script.
+La [lección de tokenizers](../../../phases/10-llms-from-scratch/01-tokenizers/) nombra el impuesto multilingüe, la [lección de subword](../../../phases/05-nlp-foundations-to-advanced/19-subword-tokenization/) lista las trampas, y la [lección de construcción de tokenizer](../../../phases/10-llms-from-scratch/02-building-a-tokenizer/) da los conteos de bytes por escritura.

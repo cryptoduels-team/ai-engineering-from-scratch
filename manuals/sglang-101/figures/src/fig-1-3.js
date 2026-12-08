@@ -11,8 +11,8 @@ const lanes = [
 
 module.exports = figure('fig-1-3', {
   height: 470,
-  title: 'One /generate request through the three processes',
-  desc: 'Four lifelines: the client, the tokenizer manager, the scheduler, and the detokenizer. The client posts a five-token prompt. The tokenizer manager sends token ids to the scheduler over ZMQ. The scheduler matches two cached tokens in the radix cache, prefills three, and returns the first token after 68 ms. Eleven decode steps follow, and the detokenizer returns the text, for 725 ms end to end.',
+  title: 'Una petición /generate por los tres procesos',
+  desc: 'Cuatro líneas de vida: el cliente, el manager del tokenizer, el scheduler y el detokenizer. El cliente envía un prompt de cinco tokens. El manager del tokenizer manda token ids al scheduler por ZMQ. El scheduler encuentra dos tokens cacheados en la radix cache, hace prefill de tres y devuelve el primer token a los 68 ms. Siguen once pasos de decode, y el detokenizer devuelve el texto, para 725 ms de punta a punta.',
 }, f => {
   for (const lane of lanes) {
     f.box({ x: lane.x, y: 10, w: lane.w || 150, h: 30, hue: lane.hue, title: lane.name, titleSize: 12, anchor: 'middle' });
@@ -20,11 +20,11 @@ module.exports = figure('fig-1-3', {
   }
   const rows = [
     [0, 1, 'call', 'POST /generate', 'The capital of France is'],
-    [1, 2, 'event', '5 token ids', 'one ZMQ message'],
-    [2, 2, null, 'match_prefix', '2 tokens cached'],
-    [2, 2, null, 'prefill', '3 new tokens'],
-    [2, 3, 'event', 'first token', '68 ms after the request'],
-    [2, 3, 'event', '11 more tokens', 'decode steps, 657 ms'],
+    [1, 2, 'event', '5 token ids', 'un mensaje ZMQ'],
+    [2, 2, null, 'match_prefix', '2 tokens cacheados'],
+    [2, 2, null, 'prefill', '3 tokens nuevos'],
+    [2, 3, 'event', 'primer token', '68 ms tras la petición'],
+    [2, 3, 'event', '11 tokens más', 'decode steps, 657 ms'],
     [3, 1, 'event', 'text', 'Paris. The capital of Italy is'],
     [1, 0, 'reply', '200 OK', 'e2e_latency 0.725 s'],
   ];

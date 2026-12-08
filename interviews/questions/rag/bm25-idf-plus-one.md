@@ -16,7 +16,7 @@ related: [rag/error-code-query-misses, rag/rrf-beats-score-sum]
 updated: 2026-11-03
 ---
 
-Read these four lines of a BM25 scorer from the advanced retrieval lesson. Explain the `+ 1` inside the logarithm, say what `k1` and `b` control, and describe what happens to a term that appears in more than half of the documents.
+Lee estas cuatro líneas de un scorer BM25 de la lección de recuperación avanzada. Explica el `+ 1` dentro del logaritmo, di qué controlan `k1` y `b`, y describe qué pasa con un término que aparece en más de la mitad de los documentos.
 
 ```python
 idf = math.log((self.n_docs - df + 0.5) / (df + 0.5) + 1)
@@ -25,41 +25,41 @@ denominator = tf + self.k1 * (1 - self.b + self.b * doc_len / self.avg_dl)
 score += idf * numerator / denominator
 ```
 
-## Short answer
+## Respuesta corta
 
-The `+ 1` inside the log is the smoothed inverse document frequency: without it a term that is in most of the documents gets a negative weight, and with it the weight stays positive. `k1` sets how fast repeated occurrences stop adding score, and `b` sets how much a long document is penalized. A term in most documents gets a weight near zero, which is the right treatment for a stop word.
+El `+ 1` dentro del log es la inverse document frequency suavizada: sin él un término que está en la mayoría de los documentos recibe un peso negativo, y con él el peso se queda positivo. `k1` fija qué tan rápido las ocurrencias repetidas dejan de añadir score, y `b` fija cuánto se penaliza un documento largo. Un término en la mayoría de los documentos recibe un peso cerca de cero, que es el tratamiento correcto para una stop word.
 
-## Full answer
+## Respuesta completa
 
-### The inverse document frequency
+### La inverse document frequency
 
-The ratio inside the log is the number of documents without the term, plus a half, over the number with the term, plus a half. When fewer documents contain the term than not, the ratio is above one and the log is positive. When the term crosses the half-corpus line the ratio drops below one and the log alone turns negative. The `+ 1` keeps it positive. The capstone lesson notes that this matters for stop words, which appear in most documents, and in small corpora where one common term can cross the line.
+El ratio dentro del log es el número de documentos sin el término, más medio, sobre el número con el término, más medio. Cuando menos documentos contienen el término que los que no, el ratio está por encima de uno y el log es positivo. Cuando el término cruza la línea del medio-corpus el ratio cae por debajo de uno y el log solo se vuelve negativo. El `+ 1` lo mantiene positivo. La lección del capstone anota que esto importa para las stop words, que aparecen en la mayoría de los documentos, y en corpus pequeños donde un término común puede cruzar la línea.
 
-### Term frequency saturation
+### Saturación de la term frequency
 
-The term frequency factor is `tf * (k1 + 1)` over `tf + k1 * (...)`. As `tf` grows the factor approaches `k1 + 1`, so a document that repeats a term 50 times is not 50 times more relevant than one that has it once. The advanced RAG lesson defaults `k1` to 1.2; the capstone lesson uses 1.5 and calls it the published recommendation, with the advice not to move it without a benchmark.
+El factor de term frequency es `tf * (k1 + 1)` sobre `tf + k1 * (...)`. A medida que `tf` crece el factor se acerca a `k1 + 1`, así que un documento que repite un término 50 veces no es 50 veces más relevante que uno que lo tiene una vez. La lección de RAG avanzado defaultea `k1` a 1.2; la lección del capstone usa 1.5 y la llama la recomendación publicada, con el consejo de no moverla sin un benchmark.
 
-### Length normalization
+### Normalización de longitud
 
-`b` scales the length term. At `b` of zero, document length is ignored. At `b` of one, the length penalty is full. Both lessons default to 0.75: longer documents are penalized, but not linearly.
+`b` escala el término de longitud. Con `b` en cero, la longitud del documento se ignora. Con `b` en uno, la penalización de longitud es completa. Ambas lecciones defaultean a 0.75: los documentos más largos se penalizan, pero no linealmente.
 
-### Field weights
+### Pesos de campo
 
-The capstone implements field weighting as a multiplier on term counts at index time, for example the symbol name repeated above the body. The scoring code stays the same.
+El capstone implementa el field weighting como un multiplicador sobre los conteos de términos en tiempo de indexación, por ejemplo el nombre del símbolo repetido sobre el body. El código de scoring se queda igual.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** What is the weight of a term that appears in every document? Expected: df equals the document count, the ratio inside the log is near zero, the log of about one is near zero, so the term adds almost nothing.
-- **Level 3:** A document repeats a query term 50 times. How does its score compare with one occurrence? Expected: it is not 50 times higher; the term frequency factor saturates toward k1 plus 1.
-- **Level 4:** When would you move `b`? Expected: up when long documents really say less per word, and down toward zero when document length has nothing to do with topic.
-- **Level 4:** The two lessons default `k1` differently. What do you do? Expected: keep the published default unless a benchmark on your own corpus says otherwise, and tune k1 and b by re-running the eval harness rather than by intuition.
+- **Nivel 3:** ¿Cuál es el peso de un término que aparece en cada documento? Esperado: df iguala el conteo de documentos, el ratio dentro del log está cerca de cero, el log de cerca de uno está cerca de cero, así que el término añade casi nada.
+- **Nivel 3:** Un documento repite un término de la query 50 veces. ¿Cómo se compara su score con una ocurrencia? Esperado: no es 50 veces más alto; el factor de term frequency satura hacia k1 más 1.
+- **Nivel 4:** ¿Cuándo moverías `b`? Esperado: hacia arriba cuando los documentos largos realmente dicen menos por palabra, y hacia cero cuando la longitud del documento no tiene nada que ver con el tema.
+- **Nivel 4:** Las dos lecciones defaultean `k1` distinto. ¿Qué haces? Esperado: mantén el default publicado a menos que un benchmark sobre tu propio corpus diga lo contrario, y tunea k1 y b re-corriendo el harness de eval en vez de por intuición.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The +1 avoids a logarithm of zero." The ratio is never zero because of the half in the numerator; the +1 keeps the weight from going negative when the term passes half the corpus.
-- "k1 is the number of results to keep." k1 is the term frequency saturation constant.
-- "A higher b favors long documents." A higher b penalizes length more; b at zero ignores length.
+- "El +1 evita un logaritmo de cero." El ratio nunca es cero por el medio en el numerador; el +1 evita que el peso se vuelva negativo cuando el término pasa la mitad del corpus.
+- "k1 es el número de resultados a conservar." k1 es la constante de saturación de term frequency.
+- "Un b más alto favorece documentos largos." Un b más alto penaliza más la longitud; b en cero ignora la longitud.
 
-## Taught in
+## Enseñado en
 
-The lesson [advanced RAG](../../../phases/11-llm-engineering/07-advanced-rag/) gives this scorer, and the lesson [hybrid retrieval](../../../phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense/) explains the smoothed IDF, the defaults and field weighting.
+La lección de [RAG avanzado](../../../phases/11-llm-engineering/07-advanced-rag/) da este scorer, y la lección de [recuperación híbrida](../../../phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense/) explica el IDF suavizado, los defaults y el field weighting.

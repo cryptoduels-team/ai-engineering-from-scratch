@@ -1,0 +1,90 @@
+{
+  "lesson": "17-claude-agent-sdk",
+  "title": "The Harness as a Library — Subagents and Session Store",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la diferencia entre el Anthropic Client SDK y el Claude Agent SDK?",
+      "options": [
+        "El Client SDK es la Messages API sin más; el Agent SDK tiene la forma del harness de Claude Code, con herramientas integradas, MCP, hooks, subagentes y almacén de sesiones",
+        "No hay ninguna diferencia",
+        "El Client SDK es solo para Python",
+        "El Client SDK es de pago; el Agent SDK es gratuito"
+      ],
+      "correct": 0,
+      "explanation": "El Client SDK te da el bucle; el Agent SDK lo trae preconstruido."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son los dos propósitos documentados de los subagentes?",
+      "options": [
+        "Autenticación y autorización",
+        "Registro y métricas",
+        "Caching y limitación de solicitudes",
+        "Paralelización y aislamiento de contexto"
+      ],
+      "correct": 3,
+      "explanation": "Los subagentes ejecutan trabajo independiente en paralelo y preservan el presupuesto de contexto del orquestador al aislar el contexto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de estos métodos NO forma parte de la superficie del almacén de sesiones?",
+      "options": [
+        "append",
+        "compile_prompt",
+        "load",
+        "list_subkeys"
+      ],
+      "correct": 1,
+      "explanation": "El almacén de sesiones incluye append, load, list_sessions, delete y list_subkeys; compile_prompt no es una API de sesiones."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál NO es un hook del ciclo de vida de Claude Agent SDK?",
+      "options": [
+        "PreEmbedding",
+        "PreToolUse",
+        "PostToolUse",
+        "PreCompact"
+      ],
+      "correct": 0,
+      "explanation": "Los hooks incluyen PreToolUse, PostToolUse, SessionStart/End, UserPromptSubmit, PreCompact, Stop y Notification. PreEmbedding no es un hook."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo se propaga el trace context entre el agente y el subproceso de CLI?",
+      "options": [
+        "Solo a través del panel del proveedor",
+        "A través del sistema de archivos",
+        "Solo mediante variables de entorno",
+        "A través de los encabezados de trace context W3C que se pasan al subproceso de CLI"
+      ],
+      "correct": 3,
+      "explanation": "Los spans de OTel del invocador se propagan al subproceso de CLI mediante trace context W3C, por lo que toda la ejecución multiproceso es una sola traza."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es el sobre-spawn de subagentes y cuándo ocurre?",
+      "options": [
+        "Crear más subagentes que núcleos de CPU",
+        "Crear subagentes antes de SessionStart",
+        "Crear 100 subagentes para 100 tareas diminutas, donde el overhead domina; en su lugar, agrúpalas",
+        "Olvidar cerrar los subagentes"
+      ],
+      "correct": 2,
+      "explanation": "Los subagentes tienen overhead; agrupa las tareas pequeñas en lugar de crear un subagente por cada una."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué ofrece a cambio Claude Managed Agents frente al SDK autoalojado?",
+      "options": [
+        "Trazado a cambio de streaming",
+        "Herramientas a cambio de memoria",
+        "Latencia a cambio de costo",
+        "Control a cambio de infraestructura administrada (trabajos async de larga duración, prompt caching integrado, compaction integrada)"
+      ],
+      "correct": 3,
+      "explanation": "Managed Agents es la alternativa alojada para trabajos async de larga duración; menos control, menos superficie operativa."
+    }
+  ]
+}

@@ -16,47 +16,47 @@ related: [post-training/lora-parameter-count]
 updated: 2026-11-03
 ---
 
-You have a small pretrained transformer and 800 labelled text messages, half of them spam. You need a binary classifier by tomorrow. Do you train only a new classification head, or do you update every weight? Defend the choice.
+Tienes un transformer preentrenado pequeño y 800 mensajes de texto etiquetados, la mitad spam. Necesitas un clasificador binario para mañana. ¿Entrenas solo una nueva cabeza de clasificación, o actualizas cada peso? Defiende la elección.
 
-## Short answer
+## Respuesta corta
 
-Swap the language-model head for a two-class linear layer and start with the body frozen. Head-only training is fast, costs almost no memory, and rarely overfits on this little data. Unfreeze the body only when the frozen run leaves accuracy on the table and the domain is far from the pretraining text.
+Cambia la cabeza de language-model por una capa lineal de dos clases y empieza con el cuerpo congelado. Entrenar solo la cabeza es rápido, no cuesta casi memoria, y rara vez sobreajusta con tan pocos datos. Descongela el cuerpo solo cuando el run congelado deja precisión sobre la mesa y el dominio está lejos del texto de preentrenamiento.
 
-## Full answer
+## Respuesta completa
 
-### Two regimes, one loop
+### Dos regímenes, un loop
 
-The body maps tokens to hidden states and stays as it is. The head maps a pooled hidden state to two logits and is new. Head-only training sets `requires_grad=False` on the body, so the optimizer sees only the head. Full fine-tuning lets the gradient flow through the whole stack, and the body drifts toward the classification objective.
+El cuerpo mapea tokens a estados ocultos y se queda como está. La cabeza mapea un estado oculto agrupado a dos logits y es nueva. Entrenar solo la cabeza pone `requires_grad=False` en el cuerpo, así que el optimizer solo ve la cabeza. El fine-tuning completo deja que el gradiente fluya por todo el stack, y el cuerpo deriva hacia el objetivo de clasificación.
 
-### What each one buys
+### Qué compra cada uno
 
-On the fixture in the capstone lesson, head-only training reached a precision near 0.9 and a recall near 0.85 after twenty epochs. Full fine-tuning took about three times longer and landed within a couple of points either way, depending on the seed. With 800 examples the body has little to learn from the labels, and a lot to forget.
+En el fixture de la lección del capstone, entrenar solo la cabeza alcanzó una precisión cerca de 0.9 y un recall cerca de 0.85 tras veinte épocas. El fine-tuning completo tomó unas tres veces más tiempo y cayó dentro de un par de puntos en cualquier dirección, dependiendo de la semilla. Con 800 ejemplos el cuerpo tiene poco que aprender de las etiquetas, y mucho que olvidar.
 
 ### Pooling
 
-A classifier needs one vector per sequence. Mean pooling weighted by the attention mask is the simplest choice and gives a stable signal across lengths. A CLS token needs pretraining of that token. Last-token pooling is what decoder-style classifiers use.
+Un clasificador necesita un vector por secuencia. El mean pooling ponderado por la máscara de atención es la elección más simple y da una señal estable entre longitudes. Un token CLS necesita preentrenamiento de ese token. El last-token pooling es el que usan los clasificadores estilo decoder.
 
-### Read the numbers, not one accuracy
+### Lee los números, no una precisión
 
-Report precision, recall, F1 and the confusion matrix on a held-out split with a known balance. The lesson splits 80/20 into 640 training and 160 test messages, stratified so that the test set keeps its balance.
+Reporta precisión, recall, F1 y la matriz de confusión en un split reservado con un balance conocido. La lección divide 80/20 en 640 mensajes de entrenamiento y 160 de test, estratificado para que el set de test conserve su balance.
 
-### When the full update starts to pay
+### Cuándo empieza a rendir el update completo
 
-On 80,000 examples and a larger body, the body has enough signal to move without overfitting, and a domain shift can justify the cost. A middle path unfreezes only the last block.
+Con 80,000 ejemplos y un cuerpo más grande, el cuerpo tiene señal suficiente para moverse sin sobreajustar, y un cambio de dominio puede justificar el costo. Un camino intermedio descongela solo el último bloque.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** What does `requires_grad=False` on the body do to the optimizer? Expected: the optimizer receives only the head parameters, so the body weights never change.
-- **Level 2:** Why mean pooling and not the last hidden state? Expected: mean pooling with the mask is stable across lengths and needs no special token; last-token pooling suits decoder models that saw that pattern.
-- **Level 2:** Why keep the test split stratified? Expected: a known class balance lets you read precision and recall as honest numbers.
-- **Level 3:** The full update scores lower than the frozen run on this data. What happened? Expected: the body overfit the small set and lost pretrained structure; lower the body learning rate, unfreeze fewer blocks, or stay with the head.
+- **Nivel 1:** ¿Qué le hace `requires_grad=False` en el cuerpo al optimizer? Esperado: el optimizer recibe solo los parámetros de la cabeza, así que los pesos del cuerpo nunca cambian.
+- **Nivel 2:** ¿Por qué mean pooling y no el último estado oculto? Esperado: el mean pooling con la máscara es estable entre longitudes y no necesita token especial; el last-token pooling conviene a los modelos decoder que vieron ese patrón.
+- **Nivel 2:** ¿Por qué mantener el split de test estratificado? Esperado: un balance de clases conocido te deja leer precisión y recall como números honestos.
+- **Nivel 3:** El update completo puntúa más bajo que el run congelado en estos datos. ¿Qué pasó? Esperado: el cuerpo sobreajustó el set pequeño y perdió la estructura preentrenada; baja el learning rate del cuerpo, descongela menos bloques, o quédate con la cabeza.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Train a fresh classifier from scratch, the model is small anyway." The pretrained body already encodes word identity, position and co-occurrence; a new model from 800 examples throws that away.
-- "Updating every weight is always more accurate, so do it." On 800 examples it lands within a couple of points of the frozen run and costs about three times the training time, with a real risk of overfitting.
-- "Report accuracy, the classes are balanced." Precision and recall tell you which error you make, and the confusion matrix shows the counts behind the score.
+- "Entrena un clasificador nuevo desde cero, el modelo es pequeño de todos modos." El cuerpo preentrenado ya codifica identidad de palabras, posición y co-ocurrencia; un modelo nuevo con 800 ejemplos tira eso a la basura.
+- "Actualizar cada peso siempre es más preciso, así que hazlo." Con 800 ejemplos cae dentro de un par de puntos del run congelado y cuesta unas tres veces el tiempo de entrenamiento, con un riesgo real de sobreajuste.
+- "Reporta precisión, las clases están balanceadas." La precisión y el recall te dicen qué error cometes, y la matriz de confusión muestra los conteos detrás del score.
 
-## Taught in
+## Enseñado en
 
-The [classifier fine-tuning capstone](../../../phases/19-capstone-projects/38-classifier-finetuning/) builds both regimes on one training loop and reads precision, recall and F1 for each.
+El [capstone de fine-tuning de clasificador](../../../phases/19-capstone-projects/38-classifier-finetuning/) construye ambos regímenes sobre un loop de entrenamiento y lee precisión, recall y F1 para cada uno.

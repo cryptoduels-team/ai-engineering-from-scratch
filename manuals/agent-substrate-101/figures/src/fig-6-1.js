@@ -30,20 +30,20 @@ const lanes = [
 ];
 
 const rows = [
-  [0, 1, 'call', 'POST / over mTLS', 'ate-target-actor header'],
-  [1, 2, 'call', 'ResumeActor', 'for every request'],
-  [2, 3, 'call', 'read actor row', null],
-  [2, 1, 'reply', state, 'worker IP and SPIFFE ID'],
-  [1, 4, 'event', 'mTLS CONNECT to the worker', 'then actor port 80'],
+  [0, 1, 'call', 'POST / over mTLS', 'header ate-target-actor'],
+  [1, 2, 'call', 'ResumeActor', 'en cada petición'],
+  [2, 3, 'call', 'leer fila del actor', null],
+  [2, 1, 'reply', state, 'worker IP y SPIFFE ID'],
+  [1, 4, 'event', 'mTLS CONNECT al worker', 'luego puerto del actor 80'],
   [4, 1, 'reply', '200', null],
-  [1, 0, 'reply', '200', `${totalMs} ms at the caller`],
+  [1, 0, 'reply', '200', `${totalMs} ms en el llamador`],
 ];
 const yOf = index => 84 + index * 46;
 
 module.exports = figure('fig-6-1', {
   height: 410,
-  title: 'One request through atenet-router to a running actor',
-  desc: `Five lifelines: a caller pod with the identity atenet-client, atenet-router, ate-api-server, Postgres, and the worker pod that runs my-counter-1. Seven numbered exchanges: the caller sends POST over mutual TLS with the ate-target-actor header, the router calls ResumeActor, ate-api-server reads the actor row, and it returns ${state} with the worker IP and SPIFFE ID. That call took ${resumeMs.toFixed(1)} milliseconds. The router opens an mTLS CONNECT to the worker, the actor answers 200, and the caller has the 200 after ${totalMs} milliseconds.`,
+  title: 'Una petición a través de atenet-router a un actor en running',
+  desc: `Cinco líneas de vida: un caller pod con la identidad atenet-client, atenet-router, ate-api-server, Postgres, y el worker pod que corre my-counter-1. Siete intercambios numerados: el caller manda POST sobre mutual TLS con el header ate-target-actor, el router llama ResumeActor, ate-api-server lee la fila del actor, y esta devuelve ${state} con el worker IP y el SPIFFE ID. Esa llamada tomó ${resumeMs.toFixed(1)} milisegundos. El router abre un CONNECT mTLS al worker, el actor responde 200, y el caller tiene el 200 tras ${totalMs} milisegundos.`,
 }, f => {
   lanes.forEach(lane => {
     f.box({ x: lane.x, y: 8, w: lane.w, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 11, anchor: 'middle', pad: 3 });
@@ -54,7 +54,7 @@ module.exports = figure('fig-6-1', {
   f.rule(bx, yOf(1), bx + 6, yOf(1), { hue: 'ink', width: 1.4 });
   f.rule(bx, yOf(3), bx + 6, yOf(3), { hue: 'ink', width: 1.4 });
   f.text(bx - 8, yOf(2) - 2, `${resumeMs.toFixed(1)} ms`, { size: 12, weight: 700, anchor: 'end' });
-  f.text(bx - 8, yOf(2) + 13, `of the ${totalMs} ms`, { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
+  f.text(bx - 8, yOf(2) + 13, `de los ${totalMs} ms`, { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
   rows.forEach(([from, to, style, label, note], index) => {
     const y = yOf(index);
     f.beat(index + 1);

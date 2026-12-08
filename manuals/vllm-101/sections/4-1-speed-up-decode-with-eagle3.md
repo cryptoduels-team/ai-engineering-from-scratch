@@ -1,40 +1,40 @@
-# Speed up decode with EAGLE3
+# Acelera el decode con EAGLE3
 
-> EAGLE3 pays at low concurrency, and the draft depth that pays falls as more users share each step.
+> EAGLE3 paga con concurrencia baja, y la profundidad de draft que paga baja a medida que más usuarios comparten cada paso.
 
-Your users wait for long answers at low load. When you finish this section, you can choose the draft depth for your concurrency.
+Tus usuarios esperan respuestas largas con carga baja. Al terminar esta sección puedes elegir la profundidad de draft para tu concurrencia.
 
-**Our result:** on our clock-locked L4, EAGLE3 at depth 3 gave 1.6 times the baseline output at 32 users, on random prompts with 128-token outputs.
+**Nuestro resultado:** en nuestra L4 con clock fijo, EAGLE3 en profundidad 3 dio 1.6 veces la salida del baseline a 32 usuarios, con prompts random y salidas de 128 tokens.
 
-## Turn it on
+## Enciéndelo
 
-EAGLE3 adds a small draft model that guesses the next tokens from the hidden states of the target model. The target model checks the guesses in one pass, as [the speculative decoding page](#s-how-speculative-decoding-checks-drafts) explains. The target model keeps only the guesses it would have written itself.
+EAGLE3 agrega un pequeño draft model que adivina los siguientes tokens desde los hidden states del target model. El target model revisa las adivinaciones en un solo paso, como explica [la página de speculative decoding](#s-how-speculative-decoding-checks-drafts). El target model conserva solo las adivinaciones que él mismo habría escrito.
 
-You need a draft that someone trained for your target model. For `Qwen/Qwen3-8B`, we used `Tengyunw/qwen3_8b_eagle3`:
+Necesitas un draft que alguien entrenó para tu target model. Para `Qwen/Qwen3-8B`, usamos `Tengyunw/qwen3_8b_eagle3`:
 
 ```bash
 vllm serve Qwen/Qwen3-8B \
   --speculative-config '{"method": "eagle3", "model": "Tengyunw/qwen3_8b_eagle3", "num_speculative_tokens": 3}'
 ```
 
-`num_speculative_tokens` is the draft depth: the number of tokens the draft guesses in each step. If you leave it out, vLLM takes the value from the draft config, if the config has one. Set it yourself, so you know what runs.
+`num_speculative_tokens` es la profundidad del draft: el número de tokens que el draft adivina en cada paso. Si lo omites, vLLM toma el valor de la config del draft, si la config lo tiene. Fíjalo tú, para saber qué corre.
 
-EAGLE3 keeps async scheduling on. [The async scheduling page](#s-leave-async-scheduling-on) lists the methods that turn it off.
+EAGLE3 mantiene async scheduling encendido. [La página de async scheduling](#s-leave-async-scheduling-on) lista los métodos que lo apagan.
 
-## Know why the depth matters
+## Conoce por qué importa la profundidad
 
-A deeper draft can give more tokens for each pass of the target model. But each guess also costs work in the check. With one user, the GPU has spare compute in each step, so the extra guesses are almost free. With many users, each step is already full, and wrong guesses take compute from real tokens.
+Un draft más profundo puede dar más tokens por cada pasada del target model. Pero cada adivinación también cuesta trabajo en la revisión. Con un usuario, la GPU tiene cómputo sobrante en cada paso, así que las adivinaciones extra son casi gratis. Con muchos usuarios, cada paso ya está lleno, y las adivinaciones equivocadas quitan cómputo a los tokens reales.
 
-## See what our runs show
+## Ve lo que muestran nuestros runs
 
-**We measured** EAGLE3 at depths 1, 3, and 5 against no speculation on our L4 with `Qwen/Qwen3-8B` on 2026-10-22. This was [the session locked at 900 MHz](#l4-sessions), and we ran 1 and 32 users with two seeds each. The prompts came from the random dataset of the benchmark tool, with 512 tokens in and 128 tokens out.
+**Medimos** EAGLE3 en profundidades 1, 3, y 5 contra sin especulación en nuestra L4 con `Qwen/Qwen3-8B` el 2026-10-22. Fue [la sesión con el clock fijado a 900 MHz](#l4-sessions), y corrimos 1 y 32 usuarios con dos semillas cada uno. Los prompts vinieron del dataset random de la herramienta de benchmark, con 512 tokens de entrada y 128 tokens de salida.
 
 ```figure
 id: fig-4-1
 kind: chart
-title: EAGLE3 output by draft depth
-claim: With the clock locked, a draft depth of 3 gave the highest output at 32 users, and depths 3 and 5 tied at one user.
-caption: Each bar is the median of two seeds. The run with no speculation at one user is left out, because its clock fell to 210 MHz. From capture/gpu/summary/l4.json.
+title: la salida de EAGLE3 por profundidad de draft
+claim: Con el clock fijado, una profundidad de draft de 3 dio la salida más alta a 32 usuarios, y las profundidades 3 y 5 empataron con un usuario.
+caption: Cada barra es la mediana de dos semillas. El run sin especulación con un usuario queda fuera, porque su clock cayó a 210 MHz. De capture/gpu/summary/l4.json.
 ```
 
 | Users, L4 locked session | Config | Median TPOT | Output tok/s | Median SM clock |
@@ -47,34 +47,34 @@ caption: Each bar is the median of two seeds. The run with no speculation at one
 | 1 | depth 3 | 27.8 ms | 31.3 | 900 MHz |
 | 1 | depth 5 | 26.2 ms | 31.7 | 900 MHz |
 
-At 32 users, depth 3 gave 1.6 times the output of no speculation. Its seed range did not overlap with any other config. Depth 5 gave less output than depth 3, so the extra guesses cost more than they gave.
+A 32 usuarios, la profundidad 3 dio 1.6 veces la salida de sin especulación. Su rango de semillas no overlapó con ninguna otra config. La profundidad 5 dio menos salida que la 3, así que las adivinaciones extra costaron más de lo que dieron.
 
-At one user, depth 3 cut the time per token from 39.4 to 27.8 ms against depth 1. Depth 5 gave about the same as depth 3, and their seed ranges overlapped.
+Con un usuario, la profundidad 3 recortó el tiempo por token de 39.4 a 27.8 ms contra la profundidad 1. La profundidad 5 dio casi lo mismo que la 3, y sus rangos de semillas overlapaban.
 
-The run with no speculation at one user fell to 210 MHz, below the lock. A lock sets the highest clock, and it cannot stop the GPU from throttling. So we do not compare EAGLE3 against no speculation at one user.
+El run sin especulación con un usuario cayó a 210 MHz, por debajo del lock. Un lock fija el clock más alto, y no puede evitar que la GPU haga throttle. Así que no comparamos EAGLE3 contra sin especulación con un usuario.
 
-We did not collect acceptance data from these runs, so we give no acceptance length here.
+No recolectamos datos de acceptance de estos runs, así que no damos una acceptance length aquí.
 
-The median TPOT fell, but the gaps between the token groups grew. At 32 users, the median ITL rose from 84 ms with no speculation to 133 ms at depth 3. Each step now sends several tokens at once, so the stream arrives in larger and less frequent groups.
+El TPOT mediano cayó, pero las brechas entre los grupos de tokens crecieron. A 32 usuarios, el ITL mediano subió de 84 ms sin especulación a 133 ms en profundidad 3. Cada paso ahora envía varios tokens a la vez, así que el stream llega en grupos más grandes y menos frecuentes.
 
-## Know the limits of our result
+## Conoce los límites de nuestro resultado
 
-Our gain holds for random prompts and outputs of 128 tokens. Other teams found that real traffic can give less. We did not measure these effects ourselves:
+Nuestra ganancia sostiene para prompts random y salidas de 128 tokens. Otros equipos encontraron que el tráfico real puede dar menos. Nosotros no medimos estos efectos:
 
-- The 2026 paper "SPEED-Bench: A Unified and Diverse Benchmark for Speculative Decoding", by NVIDIA researchers, found that synthetic prompts overstate the speculative throughput of real prompts. It also found that the best draft depth changes with the batch size.
-- The 2026 paper "Test-Time Speculation" studied EAGLE-3 and other drafts on MATH answers that ran toward 20,000 tokens. The acceptance length fell from about 3.7 to about 1.5 over those answers.
+- El paper de 2026 "SPEED-Bench: A Unified and Diverse Benchmark for Speculative Decoding", de investigadores de NVIDIA, encontró que los prompts sintéticos exageran el rendimiento especulativo de los prompts reales. También encontró que la mejor profundidad de draft cambia con el tamaño del lote.
+- El paper de 2026 "Test-Time Speculation" estudió EAGLE-3 y otros drafts en respuestas de MATH que llegaban hacia 20,000 tokens. La acceptance length cayó de unas 3.7 a unas 1.5 a lo largo de esas respuestas.
 
-So a gain on short random answers does not predict a gain on long chat answers or on reasoning traces.
+Así que una ganancia en respuestas random cortas no predice una ganancia en respuestas largas de chat ni en trazas de razonamiento.
 
-## Read the acceptance over a long answer
+## Lee la acceptance a lo largo de una respuesta larga
 
-We measured the acceptance length against the position in the answer on 2026-10-23. We used `Qwen/Qwen3-8B-FP8` with an EAGLE3 draft and 3 speculative tokens, on the second GPU of our L4 node. Each of 8 prompts ran with thinking on, greedy, at one user, up to 4,096 tokens.
+Medimos la acceptance length contra la posición en la respuesta el 2026-10-23. Usamos `Qwen/Qwen3-8B-FP8` con un draft EAGLE3 y 3 tokens especulativos, en la segunda GPU de nuestro nodo L4. Cada uno de 8 prompts corrió con thinking encendido, greedy, con un usuario, hasta 4,096 tokens.
 
 ```listing
-title: mean acceptance length by position in the answer
+title: acceptance length media por posición en la respuesta
 source: capture/gpu/out-l4/eagle3-acceptance-by-position.txt
 lang: text
-note: The range across prompts, with the number of prompts that reached each segment in brackets. The SGLang column comes from the same prompts on SGLang 0.5.22.
+note: El rango entre prompts, con el número de prompts que llegaron a cada segmento entre paréntesis. La columna de SGLang viene de los mismos prompts en SGLang 0.5.22.
 ---
 segment of the output   SGLang                 vLLM
 0 to 256                2.05 to 2.64 (8)       2.14 to 2.51 (8)
@@ -84,15 +84,15 @@ segment of the output   SGLang                 vLLM
 2,048 to 4,096          2.33 and 2.48 (2)      2.35 and 2.60 (2)
 ```
 
-Up to 4,096 tokens, the acceptance length did not fall steadily. It stayed at about 2.1 to 2.8 tokens for each step on both engines. Only 2 of the 8 prompts ran past 2,048 tokens, so the last segment rests on two answers. The GPU was shared and had no clock lock, which changes the speed but not the acceptance. Our limit of 4,096 tokens came from the memory we could use on that GPU. So we did not reach the range of the paper.
+Hasta 4,096 tokens, la acceptance length no cayó de forma estable. Se mantuvo en unos 2.1 a 2.8 tokens por cada paso en los dos engines. Solo 2 de los 8 prompts pasaron de 2,048 tokens, así que el último segmento descansa en dos respuestas. La GPU se compartía y no tenía clock lock, lo que cambia la velocidad pero no la acceptance. Nuestro límite de 4,096 tokens vino de la memoria que podíamos usar en esa GPU. Así que no llegamos al rango del paper.
 
-A second test on 2026-10-23 used `Qwen/Qwen3-8B` in BF16 on the first GPU of the node. It ran 8 users, with answers of up to 2,048 tokens and no ignore-eos. The median answer was 1,800 to 2,000 tokens. vLLM gave the acceptance from its counters before and after each run:
+Una segunda prueba el 2026-10-23 usó `Qwen/Qwen3-8B` en BF16 en la primera GPU del nodo. Corrió 8 usuarios, con respuestas de hasta 2,048 tokens y sin ignore-eos. La respuesta mediana fue de 1,800 a 2,000 tokens. vLLM dio la acceptance desde sus contadores antes y después de cada run:
 
 ```listing
-title: EAGLE3 acceptance on answers of about 2,000 tokens, 8 users
+title: acceptance de EAGLE3 en respuestas de unos 2,000 tokens, 8 usuarios
 source: capture/gpu/out-l4/eagle3-long-outputs.txt
 lang: text
-note: The table of the file. The comparison with short outputs is cut.
+note: La tabla del archivo. La comparación con salidas cortas está cortada.
 ---
 engine          dataset    mean acceptance length   accepted per draft position 1 / 2 / 3
 SGLang EAGLE3   GSM8K      2.68
@@ -101,50 +101,50 @@ vLLM EAGLE3     GSM8K      2.69                     0.77 / 0.54 / 0.38
 vLLM EAGLE3     ShareGPT   2.35                     0.67 / 0.42 / 0.26
 ```
 
-The first draft token was accepted 77 percent of the time on GSM8K and 67 percent on ShareGPT, and each later position less. On short 128-token answers in the same session, SGLang gave 2.69 to 2.78 on GSM8K and 2.33 to 2.43 on ShareGPT. Its long answers stayed within 0.01 of those ranges. We have no short-answer acceptance for vLLM from this session, so the vLLM rows show only the level on long answers.
+El primer token de draft fue aceptado el 77 por ciento del tiempo en GSM8K y el 67 por ciento en ShareGPT, y cada posición posterior menos. En respuestas cortas de 128 tokens en la misma sesión, SGLang dio 2.69 a 2.78 en GSM8K y 2.33 a 2.43 en ShareGPT. Sus respuestas largas se quedaron dentro de 0.01 de esos rangos. No tenemos acceptance de respuestas cortas para vLLM de esta sesión, así que las filas de vLLM muestran solo el nivel en respuestas largas.
 
-Read the acceptance on your own long answers before you trust a gain. The metrics at the end of this page give it.
+Lee la acceptance en tus propias respuestas largas antes de confiar en una ganancia. Las métricas del final de esta página la dan.
 
-## Lock the clock before you compare
+## Fija el clock antes de comparar
 
 Our first EAGLE3 runs had no clock lock. At one user, the run with no speculation ran at 210 MHz, and the EAGLE3 run at about 1,400 MHz. A gap that large hides the effect of speculation, so we set those runs aside.
 
-Before you compare speculative decoding with no speculation, lock the clock or record it for each run. Compare two runs only at the same clock. The lock needs root:
+Antes de comparar speculative decoding con sin especulación, fija el clock o regístralo para cada run. Compara dos runs solo al mismo clock. El lock necesita root:
 
 ```bash
 sudo nvidia-smi -lgc 900,900
 sudo nvidia-smi -rgc
 ```
 
-The first command locks the SM clock at 900 MHz, and the second releases the lock after the runs.
+El primer comando fija el clock SM en 900 MHz, y el segundo libera el lock después de los runs.
 
-## Choose the depth
+## Elige la profundidad
 
-- For Qwen3-8B with this draft, start with a depth of 3. On our L4 it gave the best output at 32 users and tied at one user.
-- For a busy server, sweep the depth on your own model. On our L4, depth 5 lost output at 32 users.
-- If your load changes a lot through the day, vLLM can set the depth by batch size with `num_speculative_tokens_per_batch_size`. We did not test it.
+- Para Qwen3-8B con este draft, empieza con una profundidad de 3. En nuestra L4 dio la mejor salida a 32 usuarios y empató con un usuario.
+- Para un servidor ocupado, barre la profundidad en tu propio modelo. En nuestra L4, la profundidad 5 perdió salida a 32 usuarios.
+- Si tu carga cambia mucho a lo largo del día, vLLM puede fijar la profundidad por tamaño de lote con `num_speculative_tokens_per_batch_size`. No lo probamos.
 
-## Check the gain on your prompts
+## Comprueba la ganancia en tus prompts
 
-Run a sample of your own traffic with and without the config. Keep your real output lengths, and do not use `--ignore-eos`. Compare these numbers:
+Corre una muestra de tu propio tráfico con y sin la config. Conserva tus longitudes de salida reales, y no uses `--ignore-eos`. Compara estos números:
 
-1. The acceptance rate, from the two counters below.
-2. The median TPOT and the output throughput.
-3. The P99 ITL and the P99 TTFT, because a gain in the median can hide a loss in the tail.
-4. The acceptance rate of your longest answers alone, if your answers run to thousands of tokens.
+1. La acceptance rate, desde los dos contadores de abajo.
+2. El TPOT mediano y el rendimiento de salida.
+3. El P99 ITL y el P99 TTFT, porque una ganancia en la mediana puede esconder una pérdida en la cola.
+4. La acceptance rate solo de tus respuestas más largas, si tus respuestas llegan a miles de tokens.
 
-Read the two counters from `/metrics`:
+Lee los dos contadores de `/metrics`:
 
 ```bash
 curl -s http://localhost:8000/metrics | grep -E "spec_decode_num_(draft|accepted)_tokens"
 ```
 
-Divide the accepted tokens by the draft tokens. vLLM also writes a `SpecDecoding metrics` line to the log, with the mean acceptance length.
+Divide los tokens aceptados entre los tokens de draft. vLLM también escribe una línea `SpecDecoding metrics` al log, con la acceptance length media.
 
 ```takeaways
-- Use a draft trained for your target model, and start with a depth of 3.
-- Measure the acceptance rate and the P99 latency on your own traffic.
-- Lock or record the GPU clock before you compare speculative decoding.
+- Usa un draft entrenado para tu target model, y empieza con una profundidad de 3.
+- Mide la acceptance rate y la latencia P99 en tu propio tráfico.
+- Fija o registra el clock de GPU antes de comparar speculative decoding.
 ```
 
 Sources: capture/gpu/summary/l4.json (load.vllm-lock-b, load.vllm-lock-eagle3-k1, load.vllm-lock-eagle3-k3, load.vllm-lock-eagle3-k5, and the unlocked load.vllm-eagle3 and load.vllm-eagle3-k5), the vLLM source at v0.31.0 (vllm/config/speculative.py, vllm/v1/spec_decode/metrics.py), vLLM documentation at v0.31.0 (docs/features/speculative_decoding/eagle.md, docs/features/speculative_decoding/dynamic_speculative_decoding.md), SPEED-Bench: A Unified and Diverse Benchmark for Speculative Decoding (arXiv 2604.09557, 2026), Test-Time Speculation (arXiv 2605.09329, 2026), capture/gpu/out-l4/eagle3-acceptance-by-position.txt, capture/gpu/out-l4/eagle3-long-outputs.txt.

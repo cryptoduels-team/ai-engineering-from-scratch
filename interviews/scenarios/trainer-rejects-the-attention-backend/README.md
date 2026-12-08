@@ -25,48 +25,48 @@ source:
   - manuals/sglang-101/sections/7-2-sglang-as-an-rl-rollout-engine.md
 ---
 
-## Situation
+## Situación
 
-An engineer wants to shrink the log probability gap between the rollout engine and the trainer. The engine runs its Triton attention backend, so she sets the trainer's attention implementation to `triton` as well, with a name she copied from an example. The idea is that two sides with one kernel name agree on more numbers.
+Un engineer quiere achicar el gap de probabilidad de log entre el rollout engine y el trainer. El engine corre su backend de attention Triton, así que ella setea la implementación de attention del trainer a `triton` también, con un nombre que copió de un ejemplo. La idea es que dos lados con un nombre de kernel coinciden en más números.
 
-The run ends about a minute after the launcher's first line. The trainer prints a `ValueError`, and a line from the fault-tolerance layer says that the trainer's init failed. She asks whether the image is broken and whether to pull another tag.
+La corrida termina unos un minuto después de la primera línea del launcher. El trainer imprime un `ValueError`, y una línea de la capa de tolerancia a fallos dice que el init del trainer falló. Ella pregunta si la imagen está rota y si jala otro tag.
 
-## Evidence
+## Evidencia
 
-- [the launcher line, the trainer error and the failed init](evidence/the-error.txt)
-- [the troubleshooting entry for this error](evidence/manual-entry.txt)
-- [where the flag value came from, and the one pair that both sides accept](evidence/why-the-value-was-wrong.txt)
-- [the true on-policy contract: the models, the kernel and the two checks](evidence/the-contract.txt)
+- [la línea del launcher, el error del trainer y el init fallido](evidence/the-error.txt)
+- [la entrada de troubleshooting para este error](evidence/manual-entry.txt)
+- [de dónde vino el valor de la flag, y la única pareja que ambos lados aceptan](evidence/why-the-value-was-wrong.txt)
+- [el contrato true on-policy: los modelos, el kernel y los dos chequeos](evidence/the-contract.txt)
 
-## Questions
+## Preguntas
 
-1. Which process raised the error, and which list does the error print?
-2. How does this failure differ from a rollout engine that dies at start?
-3. Why does a name that the engine accepts not reach the trainer as a valid name?
-4. Is there a pair of settings that gives both sides one kernel on this machine?
-5. What do you change, and which line in the next log shows that the run is healthy?
+1. ¿Qué proceso levantó el error, y qué lista imprime el error?
+2. ¿En qué difiere este fallo de un rollout engine que muere en el arranque?
+3. ¿Por qué un nombre que el engine acepta no llega al trainer como un nombre válido?
+4. ¿Hay una pareja de settings que le da un kernel a ambos lados en esta máquina?
+5. ¿Qué cambias, y qué línea en el próximo log muestra que la corrida está sana?
 
-## Walkthrough
+## Recorrido
 
-1. **Read the error.** The trainer raised `ValueError: Specified attn_implementation="triton" is not supported`, and it printed the names it accepts: `eager`, `flash_attention_2`, `flash_attention_3`, `flash_attention_4`, `sdpa`, `flex_attention`, and their paged forms. The next line, from the trainer controller, reads `phase=fail` for `fn=init` after 0.7 s. The trainer never came up, and the job said so and stopped. The launcher line and the fail line are one minute apart. A dead rollout engine, by contrast, leaves the job running for an hour with HTTP 503 errors.
-2. **Match the manual entry.** The troubleshooting page has this symptom: a trainer attention name that the installed transformers library does not accept, such as `triton`. The check is a `ValueError` that lists the accepted implementations, and the fix is to pick one from that list. The manual's runs left the trainer setting at its default.
-3. **See where the name came from.** The engine and the trainer keep two different lists. In the FSDP actor, a bridge to the engine's Triton attention turns on only when the build reports an AMD GPU. On an NVIDIA GPU the value goes straight to the transformers library, which has no attention named `triton`. The example that the engineer copied was for the other kind of GPU.
-4. **Read the contract.** Miles has one pairing where both sides run one kernel: the engine on its `fa3` backend and the trainer on `flash_attention_3`, for the dense Qwen3 models in the contract, and that kernel accepts GPUs with compute capability 8.0 to 9.0. The GB10 is outside that range, so on this machine no setting puts one kernel on the two sides. The manual's advice outside the contract is to watch the gap and lower its sampler part.
+1. **Lee el error.** El trainer levantó `ValueError: Specified attn_implementation="triton" is not supported`, e imprimió los nombres que acepta: `eager`, `flash_attention_2`, `flash_attention_3`, `flash_attention_4`, `sdpa`, `flex_attention`, y sus formas paged. La siguiente línea, del trainer controller, lee `phase=fail` para `fn=init` después de 0.7 s. El trainer nunca se levantó, y el job lo dijo y se paró. La línea del launcher y la línea de fail están un minuto apartadas. Un rollout engine muerto, por el contrario, deja el job corriendo por una hora con errores HTTP 503.
+2. **Matchea la entrada del manual.** La página de troubleshooting tiene este síntoma: un nombre de attention del trainer que la librería transformers instalada no acepta, como `triton`. El chequeo es un `ValueError` que lista las implementaciones aceptadas, y el fix es escoger una de esa lista. Las corridas del manual dejaron la setting del trainer en su default.
+3. **Ve de dónde vino el nombre.** El engine y el trainer mantienen dos listas diferentes. En el actor FSDP, un bridge a la attention Triton del engine se enciende solo cuando el build reporta una GPU AMD. En una GPU NVIDIA el valor va directo a la librería transformers, que no tiene attention llamada `triton`. El ejemplo que la engineer copió era para el otro tipo de GPU.
+4. **Lee el contrato.** Miles tiene un solo pairing donde ambos lados corren un kernel: el engine en su backend `fa3` y el trainer en `flash_attention_3`, para los modelos Qwen3 dense en el contrato, y ese kernel acepta GPUs con compute capability 8.0 a 9.0. La GB10 está fuera de ese rango, así que en esta máquina ninguna setting pone un kernel en los dos lados. El consejo del manual fuera del contrato es vigilar el gap y bajar su parte de sampler.
 
-## Resolution
+## Resolución
 
-Remove the attention flag on the trainer side, or set it to a name from the error's own list. Leave the engine on its backend. The two lists are different, and the only pairing that makes both sides bit-exact needs a Hopper GPU, which this machine is not. The healthy run then shows a `rollout 0` line within minutes, and a step-0 gap inside the range of the healthy runs on this machine, 0.0136 to 0.0164 for this model without top-p or top-k.
+Remueve la flag de attention del lado del trainer, o setéala a un nombre de la lista del propio error. Deja el engine en su backend. Las dos listas son diferentes, y el único pairing que hace bit-exact a ambos lados necesita una GPU Hopper, que esta máquina no es. La corrida sana entonces muestra una línea `rollout 0` dentro de minutos, y un gap de step-0 dentro del rango de las corridas sanas en esta máquina, 0.0136 a 0.0164 para este modelo sin top-p ni top-k.
 
-## Wrong turns
+## Desvíos
 
-- "The image is broken, pull another tag." The error is a value check in the trainer library against its own list of names. The manual's runs used this image with the default name and completed.
-- "Give the engine the same name as the trainer, so the names match." The engine accepts `triton` and the trainer does not. Matching names does not give matching kernels, and the trainer still refuses to start.
-- "Use the contract pair, FlashAttention 3 on both sides." The engine's FA3 backend refuses the GB10 at start, because of its compute capability range, and the job then runs for an hour against a dead engine.
+- "La imagen está rota, jala otro tag." El error es un chequeo de valor en la librería del trainer contra su propia lista de nombres. Las corridas del manual usaron esta imagen con el nombre default y completaron.
+- "Dale al engine el mismo nombre que al trainer, para que los nombres matcheen." El engine acepta `triton` y el trainer no. Matchear nombres no da kernels matched, y el trainer aún se rehúsa a arrancar.
+- "Usa la pareja del contrato, FlashAttention 3 en ambos lados." El backend FA3 del engine rechaza la GB10 en el arranque, por su rango de compute capability, y el job entonces corre una hora contra un engine muerto.
 
-## Generalize
+## Generaliza
 
-Two components that read the same word do not read the same thing. Each one checks a setting against its own list, and an error that prints the list is the fastest fix you will get. Read the list, pick from it, and do not expect a shared name to buy shared numerics. Bit-exact agreement between a server and a trainer is a contract with a model list and a hardware range, not a flag.
+Dos componentes que leen la misma palabra no leen la misma cosa. Cada uno chequea una setting contra su propia lista, y un error que imprime la lista es el fix más rápido que conseguirás. Lee la lista, escoge de ella, y no esperes que un nombre compartido compre numéricos compartidos. El acuerdo bit-exact entre un servidor y un trainer es un contrato con una lista de modelos y un rango de hardware, no una flag.
 
-## Taught in
+## Enseñado en
 
-The Miles manual lists this error in [its symptom table](../../../manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md) and the contract that both sides must meet in [the true on-policy limits page](../../../manuals/miles-101/sections/4-6-know-the-true-on-policy-limits.md), and the SGLang manual shows the same run and where the flag value came from in [its RL rollout engine page](../../../manuals/sglang-101/sections/7-2-sglang-as-an-rl-rollout-engine.md).
+El manual de Miles lista este error en [su tabla de síntomas](../../../manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md) y el contrato que ambos lados deben cumplir en [la página de límites de true on-policy](../../../manuals/miles-101/sections/4-6-know-the-true-on-policy-limits.md), y el manual de SGLang muestra la misma corrida y de dónde vino el valor de la flag en [su página de RL rollout engine](../../../manuals/sglang-101/sections/7-2-sglang-as-an-rl-rollout-engine.md).

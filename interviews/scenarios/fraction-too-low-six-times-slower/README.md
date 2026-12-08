@@ -26,56 +26,56 @@ source:
   - manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md
 ---
 
-## Situation
+## Situación
 
-A team trains with GRPO on one GB10. The week before, a larger model was stopped by a memory kill, and the team learned to fear the node total. Someone sets the engine memory share, `--sglang-mem-fraction-static`, to 0.02 for the next runs, to leave the trainer as much room as possible. The launcher default is 0.4.
+Un equipo entrena con GRPO en una GB10. La semana anterior, un modelo más grande fue detenido por un memory kill, y el equipo aprendió a temerle al total del nodo. Alguien setea la porción de memoria del engine, `--sglang-mem-fraction-static`, en 0.02 para las siguientes corridas, para dejarle al trainer todo el espacio posible. El default del launcher es 0.4.
 
-The next morning a one-step check run has finished, with a reward in the usual range. The step took far longer than the day before. Nobody saw an error. One engineer blames the heat guard, another blames a slow disk, and a third says the engine must have fallen back to a slow kernel. You get the log of the check run, the log of the same check at 0.25, and the log of a normal run at 0.4.
+A la mañana siguiente una corrida de check de un paso ha terminado, con un reward en el rango usual. El paso tomó mucho más tiempo que el día anterior. Nadie vio un error. Un engineer culpa al heat guard, otro culpa a un disco lento, y un tercero dice que el engine debió haber caído a un kernel lento. Tú obtienes el log de la corrida de check, el log del mismo check a 0.25, y el log de una corrida normal a 0.4.
 
-## Evidence
+## Evidencia
 
-- [the pool size, the rollout time and the reward of three runs](evidence/three-runs.txt)
-- [the KV cache line of the slow run at startup](evidence/engine-pool-line.txt)
-- [the one flag that differed between the runs](evidence/what-each-run-set.txt)
-- [the default run settings of the manual](evidence/default-run-settings.txt)
-- [how the engine turns the fraction into a pool](evidence/how-the-split-works.txt)
-- [the troubleshooting entry for the engine memory fraction](evidence/manual-entry.txt)
+- [el tamaño del pool, el tiempo de rollout y el reward de tres corridas](evidence/three-runs.txt)
+- [la línea de cache KV de la corrida lenta al arrancar](evidence/engine-pool-line.txt)
+- [la única flag que difería entre las corridas](evidence/what-each-run-set.txt)
+- [las configuraciones default de corrida del manual](evidence/default-run-settings.txt)
+- [cómo el engine convierte la fracción en un pool](evidence/how-the-split-works.txt)
+- [la entrada de troubleshooting para la fracción de memoria del engine](evidence/manual-entry.txt)
 
-## Questions
+## Preguntas
 
-1. Three rollout times, three pool sizes. Which number moved with the time, and which did not?
-2. The reward of the slow run is normal. Why does that not clear the run?
-3. The KV cache line prints before the first step. What in it tells you the step will be slow, and how slow is the GPU?
-4. Count the sequences that one step must generate and the longest answer. What can a pool of this size hold at once?
-5. Which direction do you change the share, by how much per try, and what do you read after each try?
-6. The engine did not run out of memory and did not crash. Why is the low direction of this flag harder to notice than the high direction?
+1. Tres tiempos de rollout, tres tamaños de pool. ¿Qué número se movió con el tiempo, y cuál no?
+2. El reward de la corrida lenta es normal. ¿Por qué eso no absuelve la corrida?
+3. La línea de cache KV se imprime antes del primer paso. ¿Qué en ella te dice que el paso será lento, y qué tan lenta es la GPU?
+4. Cuenta las secuencias que un paso debe generar y la respuesta más larga. ¿Qué puede sostener un pool de este tamaño a la vez?
+5. ¿En qué dirección cambias la porción, cuánto por intento, y qué lees después de cada intento?
+6. El engine no se quedó sin memoria y no crashó. ¿Por qué la dirección baja de esta flag es más difícil de notar que la dirección alta?
 
-## Walkthrough
+## Recorrido
 
-1. **Line up the three runs.** Read `perf/rollout_time` on each line. The run with the low share took 386 s for one rollout. The run at 0.25 took 61 s, and the normal run at 0.4 took about a minute as well. The rewards were 0.61328125, 0.66015625 and 0.625. The reward did not follow the setting. The time did, by about six times.
-2. **Read the pool sizes on the same lines.** The slow run had `max_total_num_tokens=3082`. The other two had 211,813 and 347,841. The pool is the number of tokens that the engine can hold in its KV cache at one time. The rollout time moved with the pool, and nothing else in the three lines differed.
-3. **Read the engine line that came first.** At startup the slow engine printed `KV Cache is allocated` with 3082 tokens, and a K size and a V size of 0.16 GB each. This line appears before any step runs. A reader who knows the normal value for the machine sees the problem here, minutes before the first slow step ends.
-4. **Count the work of one step.** The manual's defaults are 32 prompts per step, 8 answers per prompt and an answer limit of 1,024 tokens. One step generates 256 answers. A pool of 3082 tokens holds three answers at the length limit at once, and fewer with their prompts. The engine must run the step as a long series of small batches. Nothing is broken. The GPU is almost idle while it waits for room.
-5. **Follow the flag to the pool.** The share names the memory for the model weights plus the KV pool together. After the weights load, the engine measures free memory again and gives the pool what is left of the share. At 0.02 of the memory, the weights of even a small model take most of the share, and the pool gets the remainder.
-6. **Use the manual's entry.** The troubleshooting page lists both failures of this flag. A share that is too high leaves no room for activations and CUDA graphs, so CUDA reports that it is out of memory. A share that is too low does not always stop the engine, so the check is to read `#tokens` in the KV cache line. The fix for the low case is to raise the share by 0.05 or 0.1 at a time.
+1. **Alinea las tres corridas.** Lee `perf/rollout_time` en cada línea. La corrida con la porción baja tomó 386 s para un rollout. La corrida a 0.25 tomó 61 s, y la corrida normal a 0.4 tomó cerca de un minuto también. Los rewards fueron 0.61328125, 0.66015625 y 0.625. El reward no siguió la configuración. El tiempo sí, por unas seis veces.
+2. **Lee los tamaños de pool en las mismas líneas.** La corrida lenta tenía `max_total_num_tokens=3082`. Las otras dos tenían 211,813 y 347,841. El pool es el número de tokens que el engine puede sostener en su cache KV a la vez. El tiempo de rollout se movió con el pool, y nada más en las tres líneas difería.
+3. **Lee la línea del engine que vino primero.** Al arrancar el engine lento imprimió `KV Cache is allocated` con 3082 tokens, y un tamaño K y un tamaño V de 0.16 GB cada uno. Esta línea aparece antes de que corra cualquier paso. Un lector que conoce el valor normal para la máquina ve el problema aquí, minutos antes de que termine el primer paso lento.
+4. **Cuenta el trabajo de un paso.** Los defaults del manual son 32 prompts por paso, 8 respuestas por prompt y un límite de respuesta de 1,024 tokens. Un paso genera 256 respuestas. Un pool de 3082 tokens sostiene tres respuestas en el límite de longitud a la vez, y menos con sus prompts. El engine debe correr el paso como una serie larga de batches pequeños. Nada está roto. La GPU está casi idle mientras espera espacio.
+5. **Sigue la flag hasta el pool.** La porción nombra la memoria para los pesos del modelo más el pool KV juntos. Después de cargar los pesos, el engine mide la memoria libre de nuevo y le da al pool lo que queda de la porción. A 0.02 de la memoria, los pesos de incluso un modelo pequeño toman la mayor parte de la porción, y el pool recibe el restante.
+6. **Usa la entrada del manual.** La página de troubleshooting lista ambos fallos de esta flag. Una porción demasiado alta no deja espacio para activaciones y CUDA graphs, así que CUDA reporta que se le acabó la memoria. Una porción demasiado baja no siempre detiene el engine, así que el chequeo es leer `#tokens` en la línea de cache KV. El fix para el caso bajo es subir la porción en 0.05 o 0.1 a la vez.
 
-## Resolution
+## Resolución
 
-The engine share of 0.02 left a pool of 3082 tokens, and the rollout of one step took 386 s against 61 s at 0.25 and about a minute at the default of 0.4. The reward stayed in range because the answers were the same work, only in many more rounds. The fix is to put the share back to 0.4, or to 0.25 when the trainer needs more room, and never below the point where the pool stops holding a full step.
+La porción del engine de 0.02 dejó un pool de 3082 tokens, y el rollout de un paso tomó 386 s contra 61 s a 0.25 y cerca de un minuto con el default de 0.4. El reward se quedó en rango porque las respuestas eran el mismo trabajo, solo en muchas más rondas. El fix es poner la porción de vuelta a 0.4, o a 0.25 cuando el trainer necesite más espacio, y nunca por debajo del punto donde el pool deje de sostener un paso completo.
 
-The proving measurement is the pair of numbers at startup and after the first step: the `#tokens` in the KV cache line and `perf/rollout_time`. At 0.25 the pool held 211,813 tokens and the rollout took 61 s. Record both for every new setting of the flag, and change the share by 0.05 or 0.1 at a time. The memory kill of the week before was a trainer problem, and a smaller engine share did not prevent it, as the Ray incident shows.
+La medición que prueba es la pareja de números al arrancar y después del primer paso: los `#tokens` en la línea de cache KV y `perf/rollout_time`. A 0.25 el pool contenía 211,813 tokens y el rollout tomó 61 s. Registra ambos para cada nueva configuración de la flag, y cambia la porción en 0.05 o 0.1 a la vez. El memory kill de la semana anterior fue un problema del trainer, y una porción de engine más pequeña no lo previno, como muestra el incidente de Ray.
 
-## Wrong turns
+## Desvíos
 
-- "The reward is fine, so the run is fine." The reward measures what the model learned, not what the step cost. At six times the rollout time, the same training takes six times the GPU hours.
-- "The heat guard paused the run." A pause adds wall-clock time to a step, but the pool line of 3082 tokens explains the time without any pause, and the run at 0.25 on the same day took 61 s.
-- "Raise the number of running requests." The engine admits requests only while the pool has room for their tokens. With 3082 tokens the pool, not the request cap, sets the batch.
-- "Lower the share further, the trainer is what matters." The trainer kill of the week before happened at 0.4 and again at 0.2, so the share was not the cause there. Below 0.25 the trainer gains little and the rollout loses a lot.
+- "El reward está bien, así que la corrida está bien." El reward mide lo que el modelo aprendió, no lo que costó el paso. A seis veces el tiempo de rollout, el mismo entrenamiento toma seis veces las GPU hours.
+- "El heat guard pausó la corrida." Una pausa agrega tiempo wall-clock a un paso, pero la línea de pool de 3082 tokens explica el tiempo sin ninguna pausa, y la corrida a 0.25 el mismo día tomó 61 s.
+- "Sube el número de requests corriendo." El engine admite requests solo mientras el pool tenga espacio para sus tokens. Con 3082 tokens el pool, no el cap de requests, fija el batch.
+- "Baja la porción más, lo que importa es el trainer." El kill del trainer de la semana anterior pasó a 0.4 y de nuevo a 0.2, así que la porción no era la causa ahí. Por debajo de 0.25 el trainer gana poco y el rollout pierde mucho.
 
-## Generalize
+## Generaliza
 
-A setting can be wrong in both directions, and the two failures look different. Too much memory for one component crashes it, which everyone sees. Too little makes it slow, which nobody sees until the bill arrives. Know the normal value of the sizing line that each component prints at startup, read it before the first step, and when you change a share, move it in small steps and record the size and the time together.
+Una configuración puede estar errada en ambas direcciones, y los dos fallos se ven diferentes. Demasiado memoria para un componente lo crashea, lo que todos ven. Demasiado poco lo pone lento, lo que nadie ve hasta que llega la factura. Conoce el valor normal de la línea de dimensionado que cada componente imprime al arrancar, léela antes del primer paso, y cuando cambies una porción, muévela en pasos pequeños y registra el tamaño y el tiempo juntos.
 
-## Taught in
+## Enseñado en
 
-The Miles manual names the two ways an engine share goes wrong in [its symptom table](../../../manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md), shows that a smaller share did not save the trainer in [the Ray page](../../../manuals/miles-101/sections/2-3-stop-ray-killing-the-job.md), gives the run defaults in [the lab notes](../../../manuals/miles-101/sections/r-3-lab-notes.md), and the SGLang manual explains how the share becomes a pool in [its memory sizing page](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md).
+El manual de Miles nombra las dos formas en que una porción de engine se va de control en [su tabla de síntomas](../../../manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md), muestra que una porción más pequeña no salvó al trainer en [la página de Ray](../../../manuals/miles-101/sections/2-3-stop-ray-killing-the-job.md), da los defaults de corrida en [las lab notes](../../../manuals/miles-101/sections/r-3-lab-notes.md), y el manual de SGLang explica cómo la porción se convierte en un pool en [su página de dimensionado de memoria](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md).

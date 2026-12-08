@@ -16,47 +16,47 @@ related: [math-classical-ml/gini-for-a-mixed-node, math-classical-ml/bag-or-boos
 updated: 2026-11-03
 ---
 
-A random forest's feature importance puts a user id column near the top of the list. The column is an integer with a different value in almost every row. The team wants to build a product rule around it. What do you tell them, and how do you check?
+La feature importance de un random forest pone una columna de user id cerca del tope de la lista. La columna es un entero con un valor distinto en casi cada fila. El equipo quiere construir una regla de producto alrededor de ella. ¿Qué les dices, y cómo lo compruebas?
 
-## Short answer
+## Respuesta corta
 
-The default importance is the mean decrease in impurity, summed over every split that used the feature. A column that is distinct on nearly every row offers a huge number of candidate thresholds, so trees split on it to carve out small pure groups by chance, and those impurity drops add up on the training data. Run a permutation importance check instead: shuffle the column on held-out data, measure the drop in accuracy, and expect close to zero for an id.
+La importancia por defecto es la caída media en impureza, sumada sobre cada split que usó el feature. Una columna que es distinta en casi cada fila ofrece un número enorme de umbrales candidatos, así que los árboles hacen split en ella para tallar por azar grupos pequeños y puros, y esas caídas de impureza se acumulan en los datos de entrenamiento. Corre en su lugar una comprobación de permutation importance: mezcla la columna en datos held-out, mide la caída de precisión, y espera algo cercano a cero para un id.
 
-## Full answer
+## Respuesta completa
 
-### What the default number measures
+### Qué mide el número por defecto
 
 ```text
 importance(feature) = sum over nodes that split on it of
                       (samples at node / total samples) * impurity decrease
 ```
 
-The number is a by-product of training, so it costs nothing, and it is biased in two ways the lesson names: toward features with many distinct values, and toward features with many possible split points. An id column is the extreme case of both. Each tree can find a threshold that isolates a handful of rows with the same label, the gain looks real on the bootstrap sample, and nothing in the formula asks whether it transfers.
+El número es un subproducto del entrenamiento, así que no cuesta nada, y está sesgado de dos formas que la lección nombra: hacia features con muchos valores distintos, y hacia features con muchos puntos de split posibles. Una columna de id es el caso extremo de ambas. Cada árbol puede encontrar un umbral que aísle un puñado de filas con la misma etiqueta, el gain parece real en la bootstrap sample, y nada en la fórmula pregunta si transfiere.
 
-### The check that does ask
+### La comprobación que sí pregunta
 
-The permutation method shuffles one feature's values on data the model did not train on and measures how much the score drops. A feature the model needs produces a large drop. A feature that only absorbed training noise produces none. It costs one evaluation per feature per repeat, which is slower than the default, but it answers the question the team is asking. The lesson sets this exact case as an exercise: a high cardinality noise feature that the impurity method ranks high and the permutation method does not.
+El método de permutación mezcla los valores de un feature en datos en los que el modelo no entrenó y mide cuánto baja el score. Un feature que el modelo necesita produce una caída grande. Un feature que solo absorbió ruido de entrenamiento no produce ninguna. Cuesta una evaluación por feature por repetición, lo cual es más lento que el default, pero responde la pregunta que hace el equipo. La lección plantea este caso exacto como ejercicio: un feature de ruido de alta cardinalidad que el método de impureza rankea alto y el método de permutación no.
 
-### What to tell the team
+### Qué decirle al equipo
 
-1. The ranking they saw does not mean the id predicts anything.
-2. Run the permutation check on a validation set with several shuffles and average.
-3. Retrain without the id and compare validation scores. If the score holds, the id carried nothing.
-4. If the permutation check also scores the id high, treat it as leakage: ids that correlate with the target through time or data source will not hold in production, and no product rule should rest on them.
+1. El ranking que vieron no significa que el id prediga nada.
+2. Corre la comprobación de permutación en un set de validación con varios barajados y promedia.
+3. Reentrena sin el id y compara scores de validación. Si el score se sostiene, el id no llevaba nada.
+4. Si la comprobación de permutación también puntúa el id alto, trátalo como leakage: los ids que se correlacionan con el target a través del tiempo o de la fuente de datos no se sostendrán en producción, y ninguna regla de producto debería descansar en ellos.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why do many distinct values make it easy for a tree to find a good-looking split? Expected: more thresholds mean more chances that one of them separates a few rows by luck; the gain is real on the training sample and absent on new data.
-- **Level 3:** Permutation importance for the id is near zero and the validation score is fine. What does that say? Expected: the id carried no signal the model depends on; it absorbed training noise, and the other features do the work.
-- **Level 4:** The permutation importance of the id is large as well. What now? Expected: suspect leakage; the id tracks the target through time or source, and that link breaks in production.
-- **Level 4:** How do you compute permutation importance so it is not optimistic? Expected: on held-out data, shuffle only the one column, repeat several times and average, and keep every other column fixed.
+- **Nivel 3:** ¿Por qué muchos valores distintos hacen fácil que un árbol encuentre un split de buena pinta? Esperado: más umbrales significan más oportunidades de que uno de ellos separe unas cuantas filas por suerte; el gain es real en la muestra de entrenamiento y ausente en datos nuevos.
+- **Nivel 3:** La permutation importance del id está cerca de cero y el score de validación está bien. ¿Qué dice eso? Esperado: el id no llevaba señal de la que dependa el modelo; absorbió ruido de entrenamiento, y los otros features hacen el trabajo.
+- **Nivel 4:** La permutation importance del id también es grande. ¿Y ahora? Esperado: sospecha leakage; el id rastrea el target a través del tiempo o la fuente, y ese enlace se rompe en producción.
+- **Nivel 4:** ¿Cómo computas la permutation importance para que no sea optimista? Esperado: en datos held-out, baraja solo la columna única, repite varias veces y promedia, y deja todas las demás columnas fijas.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The forest found the id useful, so it is useful." The impurity sum counts splits that fit training noise; a column with many distinct values collects them.
-- "Drop every integer column to be safe." Integers such as counts carry real signal. Test the one column with a permutation.
-- "The two importance methods always agree." The lesson's exercise builds a case where the impurity method ranks a noise feature highly and the permutation method does not.
+- "El forest encontró el id útil, así que es útil." La suma de impureza cuenta splits que ajustan ruido de entrenamiento; una columna con muchos valores distintos los colecciona.
+- "Suelta toda columna entera por seguridad." Los enteros como conteos llevan señal real. Prueba la columna única con una permutación.
+- "Los dos métodos de importancia siempre coinciden." El ejercicio de la lección construye un caso donde el método de impureza rankea alto un feature de ruido y el método de permutación no.
 
-## Taught in
+## Enseñado en
 
-The [decision trees lesson](../../../phases/02-ml-fundamentals/04-decision-trees/) defines both importance measures and names the bias of the impurity method.
+La [lección de árboles de decisión](../../../phases/02-ml-fundamentals/04-decision-trees/) define ambas medidas de importancia y nombra el sesgo del método de impureza.

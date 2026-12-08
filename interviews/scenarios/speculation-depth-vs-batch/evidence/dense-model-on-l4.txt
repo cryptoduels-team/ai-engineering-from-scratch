@@ -1,8 +1,8 @@
-title: the same draft on the other engine, time per token against output on the L4
+title: el mismo draft en el otro motor, tiempo por token frente a salida en la L4
 source: manuals/sglang-101/sections/4-4-speculative-decoding.md
 lines: 149-154
 lang: text
-note: Compare the two time per token columns with the two output columns at 32 and 64.
+note: Compara las dos columnas de tiempo por token con las dos columnas de salida con 32 y 64.
 ---
 | Concurrency | Default median TPOT | EAGLE-3 median TPOT | Default output tok/s | EAGLE-3 output tok/s |
 |---|---|---|---|---|

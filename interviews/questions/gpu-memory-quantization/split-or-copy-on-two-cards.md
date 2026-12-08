@@ -16,59 +16,59 @@ related: []
 updated: 2026-11-03
 ---
 
-You have two L4 cards in one host, joined by PCIe only, and an 8B model that fits on one card with a KV pool that is too small for your users. Do you split the model across both cards or run two copies? Think about memory first, then about communication.
+Tienes dos tarjetas L4 en un mismo host, unidas solo por PCIe, y un modelo de 8B que cabe en una tarjeta con un pool de KV demasiado pequeño para tus usuarios. ¿Divides el modelo entre las dos tarjetas o corres dos copias? Piensa primero en memoria, luego en comunicación.
 
-## Short answer
+## Respuesta corta
 
-Tensor parallelism splits the weights and the KV cache across the two cards, so each card holds half the weights and gains several times the room for cache, and that is the layout that grows the pool per request; data parallelism holds a full copy of the weights on each card and doubles the users only if each copy's pool already fits them. Over PCIe, tensor parallelism pays a collective after every layer and can cost more than the split saves, so the documentation suggests pipeline parallelism on such a machine, which sends data only at the stage boundaries. Neither manual measured either layout on its two L4s, so I would measure tensor against pipeline against two copies on the real workload, and give any split whole GPUs, because a tensor group sizes every rank from the smallest card.
+El paralelismo de tensor divide los pesos y la cache de KV entre las dos tarjetas, así que cada tarjeta guarda la mitad de los pesos y gana varias veces más espacio para cache, y ese es el layout que hace crecer el pool por request; el paralelismo de datos guarda una copia completa de los pesos en cada tarjeta y duplica los usuarios solo si el pool de cada copia ya los cabe. Sobre PCIe, el paralelismo de tensor paga un collective tras cada capa y puede costar más de lo que el split ahorra, así que la documentación sugiere paralelismo de pipeline en una máquina así, que manda datos solo en los límites de etapa. Ninguno de los manuales midió ningún layout sobre sus dos L4, así que yo mediría tensor contra pipeline contra dos copias sobre la carga de trabajo real, y daría GPUs enteras a cualquier split, porque un grupo de tensor dimensiona cada rank desde la tarjeta más pequeña.
 
-## Full answer
+## Respuesta completa
 
-### What each layout does to memory
+### Qué le hace cada layout a la memoria
 
-| Layout | Weights per GPU | KV cache per GPU | What grows |
+| Layout | Pesos por GPU | Cache de KV por GPU | Qué crece |
 |---|---|---|---|
-| Tensor | a slice of every layer | a slice of every layer's cache | the pool per request, several times when the weights fill most of one GPU |
-| Pipeline | the layers of its stage | the cache of those layers | the pool per request, and it accepts an uneven GPU count |
-| Data | a full copy | its own full pool | the number of users, only if one copy's pool already fits them |
+| Tensor | una porción de cada capa | una porción de la cache de cada capa | el pool por request, varias veces cuando los pesos llenan la mayor parte de una GPU |
+| Pipeline | las capas de su etapa | la cache de esas capas | el pool por request, y acepta un conteo de GPUs impar |
+| Data | una copia completa | su propio pool completo | el número de usuarios, solo si el pool de una copia ya los cabe |
 
-One exception: a model with multi-head latent attention stores the full latent on every tensor-parallel rank, so the tensor split does not grow its cache. For a grouped-query model such as Qwen3-8B it does.
+Una excepción: un modelo con multi-head latent attention guarda el latent completo en cada rank de paralelismo de tensor, así que el split de tensor no hace crecer su cache. Para un modelo grouped-query como Qwen3-8B sí lo hace.
 
-### The decision tree
+### El árbol de decisión
 
-| Question | If yes | If no |
+| Pregunta | Si sí | Si no |
 |---|---|---|
-| Does the model fit on one GPU, with room for the KV cache you need? | Data parallelism, one copy per GPU. | Split the model. |
-| Does the split model fit inside one machine? | Keep the split inside the machine. | Pipeline parallelism across machines. |
-| Do the GPUs have NVLink, and does the GPU count divide the model evenly? | Tensor parallelism. | Pipeline parallelism inside the machine. |
+| ¿El modelo cabe en una GPU, con espacio para la KV cache que necesitas? | Paralelismo de datos, una copia por GPU. | Divide el modelo. |
+| ¿El modelo dividido cabe dentro de una máquina? | Mantén el split dentro de la máquina. | Paralelismo de pipeline entre máquinas. |
+| ¿Las GPUs tienen NVLink, y el conteo de GPUs divide el modelo de forma pareja? | Paralelismo de tensor. | Paralelismo de pipeline dentro de la máquina. |
 
-Your case answers the first question with no, because the room for the cache is the problem. The third question answers with no too, because PCIe is not a fast link. The tree lands on pipeline parallelism inside the machine, and the manual asks you to measure it against tensor parallelism before you pick, because it ran neither on its pair.
+Tu caso responde la primera pregunta con no, porque el espacio para la cache es el problema. La tercera pregunta también responde con no, porque PCIe no es un enlace rápido. El árbol cae en paralelismo de pipeline dentro de la máquina, y el manual te pide medirlo contra paralelismo de tensor antes de elegir, porque no corrió ninguno de los dos sobre su par.
 
-### What the link costs
+### Lo que cuesta el enlace
 
-Tensor parallelism sends data after every layer, so it needs a fast link. On GPUs joined only by PCIe, such as two L4s in one host, that traffic can cost more than the split saves. Pipeline parallelism sends data once per stage boundary. Data parallelism sends nothing between copies.
+El paralelismo de tensor manda datos tras cada capa, así que necesita un enlace rápido. En GPUs unidas solo por PCIe, como dos L4 en un mismo host, ese tráfico puede costar más de lo que el split ahorra. El paralelismo de pipeline manda datos una vez por límite de etapa. El paralelismo de datos no manda nada entre copias.
 
-### The balance check
+### La comprobación de balance
 
-Before SGLang loads weights for a tensor group, each rank measures its free memory and the group keeps the smallest value. If that value is under 90 percent of the local free memory, the server stops, and no flag turns the check off. On the manual's pair the second card ran two pods of another team and had 18.28 GB free against the 19.53 GB that the check required, so the tensor split refused to start. Each rank holds the same share of weights and the same pool, so the smallest card sets the size for all. The data-parallel pair had no such check, started with pools of 24,094 and 2,925 tokens, and served less than one card at every load. Give any split whole GPUs.
+Antes de que SGLang cargue pesos para un grupo de tensor, cada rank mide su memoria libre y el grupo guarda el valor más pequeño. Si ese valor está por debajo del 90 por ciento de la memoria libre local, el servidor se detiene, y ningún flag apaga la comprobación. En el par del manual la segunda tarjeta corría dos pods de otro equipo y tenía 18.28 GB libres contra los 19.53 GB que la comprobación exigía, así que el split de tensor se negó a arrancar. Cada rank guarda la misma proporción de pesos y el mismo pool, así que la tarjeta más pequeña fija el tamaño para todos. El par de paralelismo de datos no tenía tal comprobación, arrancó con pools de 24,094 y 2,925 tokens, y sirvió menos que una tarjeta sola en cada carga. Dale GPUs enteras a cualquier split.
 
-### The processes
+### Los procesos
 
-With data parallelism vLLM starts one engine core per copy and a coordinator; with tensor parallelism one worker per GPU under one engine core. In SGLang the world size is the tensor size times the pipeline size, and data-parallel copies get a controller that sends requests round robin by default.
+Con paralelismo de datos vLLM arranca un engine core por copia y un coordinador; con paralelismo de tensor un worker por GPU bajo un engine core. En SGLang el world size es el tamaño de tensor por el tamaño de pipeline, y las copias de paralelismo de datos reciben un controlador que manda requests en round robin por defecto.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** The model fits on one card. Why might the decision tree still say split? Expected: the first question asks whether it fits with room for the KV cache you need; with a pool that cannot hold your users the answer is no, so the tree moves to a split, and tensor or pipeline parallelism is what grows the pool per request.
-- **Level 3:** Why does the tensor split need whole GPUs on a shared machine? Expected: every rank holds the same share of weights and the same pool, so the smallest card sets the size for all; SGLang measures free memory on each rank and stops when one has less than 90 percent of the local free memory, 18.28 against 19.53 GB in the manual's case.
-- **Level 4:** Over PCIe, how would you decide between tensor and pipeline parallelism without a measurement from the manuals? Expected: run both on the real workload and read throughput with the P99 ITL and the first token at matched clocks; tensor pays a collective after every layer on the slow link and pipeline pays once per stage boundary, so the pipeline layout can win on a PCIe pair, and the documentation suggests it there.
+- **Nivel 3:** El modelo cabe en una tarjeta. ¿Por qué el árbol de decisión podría decir igualmente dividir? Esperado: la primera pregunta pregunta si cabe con espacio para la KV cache que necesitas; con un pool que no puede sostener a tus usuarios la respuesta es no, así que el árbol pasa a un split, y el paralelismo de tensor o de pipeline es lo que hace crecer el pool por request.
+- **Nivel 3:** ¿Por qué el split de tensor necesita GPUs enteras en una máquina compartida? Esperado: cada rank guarda la misma proporción de pesos y el mismo pool, así que la tarjeta más pequeña fija el tamaño para todos; SGLang mide la memoria libre en cada rank y se detiene cuando una tiene menos del 90 por ciento de la memoria libre local, 18.28 contra 19.53 GB en el caso del manual.
+- **Nivel 4:** Sobre PCIe, ¿cómo decidirías entre paralelismo de tensor y de pipeline sin una medición de los manuales? Esperado: corre ambos sobre la carga de trabajo real y lee throughput con el P99 ITL y el primer token con clocks igualados; tensor paga un collective tras cada capa sobre el enlace lento y pipeline paga una vez por límite de etapa, así que el layout de pipeline puede ganar sobre un par PCIe, y la documentación lo sugiere allí.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Two copies double everything." Each copy holds the full weights, so the pool per copy is the same small pool; two copies double the users only if that pool already fits them, and a pair with unequal pools served less than one card.
-- "Tensor parallelism is the way to pool memory across cards." It pools the weights and the cache, but it sends data after every layer; over PCIe that traffic can cost more than the split saves, so the documentation suggests pipeline parallelism on such a machine.
-- "The split starts as long as the model fits across the two cards." The tensor group refuses when one rank has less than 90 percent of the local free memory, because the smallest card sets the pool for all ranks; give the split whole GPUs.
-- "Pipeline parallelism wastes a card because the stages wait for each other." It sends data only at stage boundaries and accepts an uneven GPU count, which is why the documentation suggests it for GPUs without a fast link; measure it before you rule it out.
+- "Dos copias duplican todo." Cada copia guarda los pesos completos, así que el pool por copia es el mismo pool pequeño; dos copias duplican los usuarios solo si ese pool ya los cabe, y un par con pools desiguales sirvió menos que una tarjeta sola.
+- "El paralelismo de tensor es la forma de poner en común memoria entre tarjetas." Pone en común los pesos y la cache, pero manda datos tras cada capa; sobre PCIe ese tráfico puede costar más de lo que el split ahorra, así que la documentación sugiere paralelismo de pipeline en una máquina así.
+- "El split arranca siempre que el modelo quepa entre las dos tarjetas." El grupo de tensor se niega cuando un rank tiene menos del 90 por ciento de la memoria libre local, porque la tarjeta más pequeña fija el pool para todos los ranks; dale GPUs enteras al split.
+- "El paralelismo de pipeline desperdicia una tarjeta porque las etapas se esperan entre sí." Manda datos solo en los límites de etapa y acepta un conteo de GPUs impar, y por eso la documentación lo sugiere para GPUs sin un enlace rápido; mídelo antes de descartarlo.
 
-## Taught in
+## Enseñado en
 
-[Choose tensor, pipeline, or data parallelism](../../../manuals/vllm-101/sections/6-1-choose-tensor-pipeline-or-data-parallelism.md) and [the SGLang parallelism section](../../../manuals/sglang-101/sections/6-1-tp-size-dp-size-and-attn-dp-size.md) give the layouts, the link rule and the balance check.
+[Choose tensor, pipeline, or data parallelism](../../../manuals/vllm-101/sections/6-1-choose-tensor-pipeline-or-data-parallelism.md) y [la sección de paralelismo de SGLang](../../../manuals/sglang-101/sections/6-1-tp-size-dp-size-and-attn-dp-size.md) dan los layouts, la regla del enlace y la comprobación de balance.

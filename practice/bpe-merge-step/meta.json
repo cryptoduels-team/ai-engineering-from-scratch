@@ -1,15 +1,26 @@
 {
   "id": "bpe-merge-step",
-  "title": "BPE pair counts and merges",
+  "title": "Conteo de pares y fusiones BPE",
   "kind": "implement",
-  "summary": "Count weighted adjacent pairs, pick the best pair with a fixed tie rule, merge it without overlap and train a BPE merge list.",
+  "summary": "Cuenta pares adyacentes ponderados, elige el mejor par con una regla de desempate fija, lo fusiona sin solapamiento y entrena una lista de fusiones BPE.",
   "difficulty": "medium",
-  "tags": ["tokenization", "bpe", "subword"],
+  "tags": [
+    "tokenization",
+    "bpe",
+    "subword"
+  ],
   "lesson": "phases/19-capstone-projects/30-bpe-tokenizer-from-scratch",
   "cheatsheet": "tokenization",
   "minutes": 30,
-  "entry": ["count_pairs", "best_pair", "apply_merge", "train"],
-  "collections": ["llm-inference"],
+  "entry": [
+    "count_pairs",
+    "best_pair",
+    "apply_merge",
+    "train"
+  ],
+  "collections": [
+    "llm-inference"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "first_seen_tie": "Picks the first pair with the highest count in dict order, not the smallest pair.",

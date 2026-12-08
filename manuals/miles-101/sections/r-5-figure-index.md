@@ -1,16 +1,16 @@
-# Index of figures
+# Índice de figuras
 
-> Every figure of this manual, in order, by the one claim its caption makes.
+> Cada figura de este manual, en orden, por la afirmación que hace su caption.
 
-Each row links to its figure, and the claim is the `claim:` field of each figure block. Every measured number in a figure comes from our runs on one DGX Spark. The charts read the [summary of those runs](manuals/miles-101/capture/gpu/summary/miles-gb10-lab.json) when the manual is built. The colours follow the palette of the front matter:
+Cada fila enlaza a su figura, y la afirmación es el campo `claim:` de cada bloque de figura. Cada número medido en una figura viene de nuestros runs en un DGX Spark. Las gráficas leen el [summary de esos runs](manuals/miles-101/capture/gpu/summary/miles-gb10-lab.json) cuando se construye el manual. Los colores siguen la paleta del front matter:
 
-- blue is the trainer: the FSDP actor, its weights, and its optimizer
-- violet is the rollout engine: the SGLang server that writes the answers
-- green is data and rewards: prompts, answers, groups, and scores
-- amber is a lifecycle step, such as a phase of a training step or a weight update
-- teal is durable state: checkpoints, logs, and the summary files
-- rose is a failure: a dead engine, an out-of-memory kill, or a crash
-- grey is outside Miles: the host, Docker, and Ray
+- azul es el entrenador: el actor FSDP, sus pesos y su optimizer
+- violeta es el motor de rollout: el servidor SGLang que escribe las respuestas
+- verde es datos y rewards: prompts, respuestas, grupos y scores
+- ámbar es un paso de ciclo de vida, como una fase de un paso de entrenamiento o una actualización de pesos
+- teal es estado durable: checkpoints, logs y los archivos de summary
+- rosa es una falla: un motor muerto, un kill por falta de memoria, o un crash
+- gris está fuera de Miles: el host, Docker y Ray
 
 ```figure-index
 ```

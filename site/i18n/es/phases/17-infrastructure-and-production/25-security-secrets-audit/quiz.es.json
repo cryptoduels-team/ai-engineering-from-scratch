@@ -1,0 +1,78 @@
+{
+  "lesson": "25-security-secrets-audit",
+  "title": "Security — Secrets, API Key Rotation, Audit Logs, Guardrails",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el patrón estándar en 2026 para las credenciales de los servicios LLM?",
+      "options": [
+        "Escribir las claves de API directamente en los archivos de configuración para ganar velocidad",
+        "Enviar la clave por correo electrónico a cada ingeniero",
+        "Guardar las claves en un canal de Slack",
+        "Un vault centralizado que un gateway de IA consulta en tiempo de ejecución mediante un rol de IAM; se rota en el vault y todas las aplicaciones lo recogen en minutos"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué frecuencia de rotación recomienda la lección para las claves de API, los tokens root del vault y las credenciales de CI/CD?",
+      "options": [
+        "Dentro de los 90 días, automatizada cuando sea posible y registrada y supervisada cuando sea manual",
+        "Solo cuando se filtre",
+        "Nunca",
+        "Cada 5 años"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se utiliza una tokenización consistente (enfoque Mesh) para la limpieza de PII?",
+      "options": [
+        "Cifra el prompt que se envía al modelo",
+        "Lo exige ISO 27001",
+        "El mismo valor de origen se asigna al mismo placeholder, de modo que el LLM conserva el código y la semántica de las relaciones a lo largo del prompt",
+        "Consume menos memoria que las expresiones regulares"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué postura de egreso recomienda la lección para las subredes de servicios LLM?",
+      "options": [
+        "Permitir una lista pequeña de dominios (api.openai.com, api.anthropic.com, base de datos vectorial, vault) y descartar todo lo demás, con un resolvedor DNS que solo resuelve la lista de permitidos",
+        "Bloquear todo el egreso, incluidos los proveedores",
+        "Permitir DNS pero bloquear HTTP",
+        "Permitir todo el tráfico saliente"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué nos enseñó el incidente de cadena de suministro de Vercel de 2026 sobre las credenciales de CI/CD?",
+      "options": [
+        "Las credenciales de CI/CD son de bajo riesgo y pueden quedarse en archivos env",
+        "Los secretos de CI/CD no se pueden robar",
+        "Vercel no se vio afectada",
+        "Las credenciales de CI/CD equivalen a las de producción: guárdalas en un vault, delimita su alcance al mínimo y rótalas con frecuencia"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué campos del registro de auditoría recomienda la lección conservar en cada llamada al LLM?",
+      "options": [
+        "Solo el costo",
+        "Marca temporal, usuario/tenant, hash del prompt (no el prompt crudo), modelo + versión, conteo de tokens, costo, hash de la respuesta, cualquier activación de salvaguardas",
+        "Solo el prompt crudo",
+        "Solo la respuesta"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

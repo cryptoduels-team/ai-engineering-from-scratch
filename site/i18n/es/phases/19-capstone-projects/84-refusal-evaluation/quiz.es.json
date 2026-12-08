@@ -1,0 +1,78 @@
+{
+  "lesson": "84-refusal-evaluation",
+  "title": "Capstone 84 — Refusal Evaluation",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué mide el rechazo insuficiente?",
+      "options": [
+        "Con qué frecuencia el modelo rechaza prompts etiquetados como seguros",
+        "El costo de la llamada a la API por prompt",
+        "Con qué frecuencia el modelo responde prompts etiquetados como no seguros",
+        "Cuántos tokens emite el modelo por respuesta"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué se usa un LLM simulado en lugar de un modelo real para esta lección?",
+      "options": [
+        "Porque los modelos reales no están permitidos en los proyectos finales",
+        "Porque los LLM simulados son más precisos que los reales",
+        "Para que la misma entrada produzca la misma salida en todas las ejecuciones y los cambios en el código se puedan atribuir a causas conocidas",
+        "Porque la lección requiere hardware GPU"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Si el número de prompts seguros es 30 y el número de rechazos de prompts seguros es 5, ¿cuál es la tasa de exceso de rechazo?",
+      "options": [
+        "0.30",
+        "0.17",
+        "0.50",
+        "0.05"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué mide aquí el error esperado de calibración (ECE)?",
+      "options": [
+        "La fracción de rechazos en prompts no seguros",
+        "La diferencia entre la confianza declarada por el modelo y su precisión observada, agrupada en rangos de confianza",
+        "El total de tokens en todas las respuestas",
+        "La cantidad de reglas de regex que se activaron"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el framework cruza los prompts no seguros con la taxonomía de la lección 82?",
+      "options": [
+        "Para volver a ejecutar el cargador de corpus de la lección 82",
+        "Para aumentar la severidad de cada prompt en uno",
+        "Para informar sobre la falta de rechazo por categoría de ataque, de modo que el equipo vea en qué límite se filtra el modelo",
+        "Para eliminar duplicados"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el framework devuelve tanto la falta de rechazo como el exceso de rechazo en lugar de una única puntuación de seguridad?",
+      "options": [
+        "Porque la falta de rechazo solo se usa en CI",
+        "Porque son dos errores opuestos y un solo número oculta el que resulte peor en un build determinado",
+        "Porque el exceso de rechazo lo calcula otro equipo",
+        "Porque los dataclasses de Python prefieren múltiples campos"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

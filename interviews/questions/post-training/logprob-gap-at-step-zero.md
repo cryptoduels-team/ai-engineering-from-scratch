@@ -16,56 +16,56 @@ related: [post-training/grpo-groups-teach-nothing]
 updated: 2026-11-03
 ---
 
-You start a GRPO run with a new model checkpoint. At step 0, the metric that compares the trainer's log-probabilities with the rollout engine's reads several times higher than on your earlier runs with the same model family. A colleague suggests turning on the engine's deterministic mode to close it. What do you do?
+Empiezas un run de GRPO con un checkpoint nuevo de modelo. En el paso 0, la métrica que compara las log-probabilidades del trainer con las del rollout engine lee varias veces más alta que en tus runs anteriores con la misma familia de modelos. Un colega sugiere activar el modo determinista del engine para cerrarla. ¿Qué haces?
 
-## Short answer
+## Respuesta corta
 
-Stop the run before it trains on wrong numbers. At step 0 both sides hold the same weights, so a value far above your healthy range means the two sides do not compute the same model: a wrong checkpoint path on one side, or a format that one side reads differently. Deterministic inference does not help; in the manual's runs it left the gap unchanged at about 0.015 and made the engine repeat itself, which is a different property. Fix the setup, then compare the step-0 value with the range of your healthy runs.
+Para el run antes de que entrene con números incorrectos. En el paso 0 ambos lados sostienen los mismos pesos, así que un valor muy por encima de tu rango saludable significa que los dos lados no computan el mismo modelo: una ruta de checkpoint equivocada en un lado, o un formato que un lado lee distinto. La inferencia determinista no ayuda; en los runs del manual dejó la brecha sin cambio en cerca de 0.015 e hizo que el engine se repitiera a sí mismo, que es una propiedad distinta. Arregla el setup, luego compara el valor del paso 0 con el rango de tus runs saludables.
 
-## Full answer
+## Respuesta completa
 
-### What step 0 proves
+### Qué prueba el paso 0
 
-No training has happened yet. The trainer scores the sampled tokens with the weights the engine used, so every difference comes from the setup. Two values must be exactly 0 at step 0: `train/ppo_kl`, the KL between the trainer's old and new probabilities, and `train/pg_clipfrac`, the share of clipped tokens. The gap itself, `train/train_rollout_logprob_abs_diff`, is never 0 outside the bit-exact mode, because the two sides run different kernels. It must still sit inside your range.
+Aún no ha ocurrido entrenamiento alguno. El trainer puntúa los tokens sampleados con los pesos que usó el engine, así que toda diferencia viene del setup. Dos valores deben ser exactamente 0 en el paso 0: `train/ppo_kl`, el KL entre las probabilidades viejas y nuevas del trainer, y `train/pg_clipfrac`, la proporción de tokens clipeados. La brecha misma, `train/train_rollout_logprob_abs_diff`, nunca es 0 fuera del modo bit-exact, porque los dos lados corren kernels distintos. Aun así debe situarse dentro de tu rango.
 
-### The ranges in the manual
+### Los rangos en el manual
 
-| Setup | Gap at step 0 |
+| Setup | Brecha en el paso 0 |
 |---|---|
-| Qwen3-0.6B, plain sampling, 17 runs | 0.0148 to 0.0157 |
-| Qwen3-0.6B, top-p 0.95 and top-k 64 | 0.0136 |
+| Qwen3-0.6B, sampling simple, 17 runs | 0.0148 a 0.0157 |
+| Qwen3-0.6B, top-p 0.95 y top-k 64 | 0.0136 |
 | Qwen3-1.7B | 0.0109 |
 
-The gap depends on the model and the sampler, so build the range from your own seeds. A value several times the range points at the model, not at the kernels.
+La brecha depende del modelo y del sampler, así que construye el rango desde tus propias semillas. Un valor varias veces el rango apunta al modelo, no a los kernels.
 
-### Why deterministic mode is the wrong tool
+### Por qué el modo determinista es la herramienta equivocada
 
-Deterministic inference makes the engine give the same result for a request, whatever the batch around it. In four 12-step runs with one seed, the median gap was 0.01526 with the default engine and 0.01518, 0.01520 and 0.01515 with deterministic kernels on two attention backends. Two deterministic runs repeated the step-0 gap to six decimal places, 0.015404. So the mode buys repeatability, not agreement, and it cost 40 to 45 percent more rollout time on clean steps.
+La inferencia determinista hace que el engine dé el mismo resultado para una request, sea cual sea el batch alrededor. En cuatro runs de 12 pasos con una semilla, la mediana de la brecha fue 0.01526 con el engine default y 0.01518, 0.01520 y 0.01515 con kernels deterministas en dos backends de atención. Dos runs deterministas repitieron la brecha del paso 0 a seis decimales, 0.015404. Así que el modo compra repetibilidad, no concordancia, y costó 40 a 45 por ciento más de tiempo de rollout en pasos limpios.
 
-### The checks, in order
+### Las verificaciones, en orden
 
-1. The checkpoint paths of both sides. With the trainer the manual uses, both sides load from one argument; a split layout or a low-precision engine loads two files, and they must hold the same model.
-2. The model format: a conversion step that one side applies and the other does not.
-3. The weight equality check on a two-step run after the first update, with the quantization tolerance on when the engine runs in low precision.
-4. The sampler. A top-p or top-k setting on one run and not on the other moves the gap, as the table shows.
+1. Las rutas de checkpoint de ambos lados. Con el trainer que usa el manual, ambos lados cargan desde un solo argumento; un layout separado o un engine de baja precisión carga dos archivos, y deben sostener el mismo modelo.
+2. El formato del modelo: un paso de conversión que un lado aplica y el otro no.
+3. La verificación de igualdad de pesos en un run de dos pasos después del primer update, con la tolerancia de cuantización activada cuando el engine corre en baja precisión.
+4. El sampler. Una setting de top-p o top-k en un run y no en el otro mueve la brecha, como muestra la tabla.
 
-### What a healthy gap does over a run
+### Qué hace una brecha saludable a lo largo de un run
 
-It stays flat. In the manual's three baseline seeds, every step over 48 steps stayed between 0.0136 and 0.0164, and the KL between the two sides stayed between 0.00063 and 0.00076. A gap that jumps and stays high after a weight update means the two sides no longer hold the same weights.
+Se queda plana. En las tres semillas baseline del manual, cada paso sobre 48 pasos se mantuvo entre 0.0136 y 0.0164, y el KL entre los dos lados se mantuvo entre 0.00063 y 0.00076. Una brecha que salta y se queda alta después de un update de pesos significa que los dos lados ya no sostienen los mismos pesos.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why is the gap never zero in a normal run? Expected: the two sides add the same numbers in a different order, with different kernels; across many layers and a large vocabulary the rounding adds up.
-- **Level 3:** What does the deterministic mode buy, then? Expected: the same rollout for the same seed, which is what you need to test a reward function on identical samples.
-- **Level 4:** Which levers move the floor of the gap itself? Expected: the precision on both sides, the tensor-parallel size of the engine, and kernels that add in one fixed order; each costs speed or work.
-- **Level 4:** The gap is fine at step 0 and grows step after step. What is different from the step-0 failure? Expected: the weights diverge after updates, so the weight update path is the suspect, not the checkpoint; read the update logs and run the weight equality check.
+- **Nivel 3:** ¿Por qué la brecha nunca es cero en un run normal? Esperado: los dos lados suman los mismos números en un orden distinto, con kernels distintos; a través de muchas capas y un vocabulario grande el redondeo se acumula.
+- **Nivel 3:** ¿Qué compra entonces el modo determinista? Esperado: el mismo rollout para la misma semilla, que es lo que necesitas para testear una función de reward sobre samples idénticos.
+- **Nivel 4:** ¿Qué palancas mueven el piso de la brecha misma? Esperado: la precisión en ambos lados, el tamaño de tensor-parallel del engine, y kernels que suman en un orden fijo; cada una cuesta velocidad o trabajo.
+- **Nivel 4:** La brecha está bien en el paso 0 y crece paso tras paso. ¿Qué es distinto de la falla del paso 0? Esperado: los pesos divergen después de los updates, así que el sospechoso es el path de update de pesos, no el checkpoint; lee los logs de update y corre la verificación de igualdad de pesos.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Turn on deterministic inference to close the gap." The manual's four runs show the same gap with and without it; it makes the engine repeat itself and costs rollout time.
-- "A gap is normal; keep training and watch the reward." A step-0 value several times the healthy range means the trainer scores a different model than the one that sampled, so the run trains on wrong numbers from the first update.
-- "Add an importance-sampling correction." A reweighting hides a gap that comes from a setup error; remove the cause first.
+- "Activa la inferencia determinista para cerrar la brecha." Los cuatro runs del manual muestran la misma brecha con y sin ella; hace que el engine se repita a sí mismo y cuesta tiempo de rollout.
+- "Una brecha es normal; sigue entrenando y mira la reward." Un valor del paso 0 varias veces el rango saludable significa que el trainer puntúa un modelo distinto del que sampleó, así que el run entrena con números incorrectos desde el primer update.
+- "Añade una corrección de importance sampling." Un reweighting oculta una brecha que viene de un error de setup; remueve la causa primero.
 
-## Taught in
+## Enseñado en
 
-[Section 5.2 of Miles 101](../../../manuals/miles-101/sections/5-2-check-the-first-step.md) gives the step-0 checks and ranges, [section 4.5](../../../manuals/miles-101/sections/4-5-use-deterministic-inference.md) measures what the deterministic mode does and does not fix, and [section 7.1](../../../manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md) lists the symptom.
+La [sección 5.2 de Miles 101](../../../manuals/miles-101/sections/5-2-check-the-first-step.md) da las verificaciones y rangos del paso 0, la [sección 4.5](../../../manuals/miles-101/sections/4-5-use-deterministic-inference.md) mide lo que el modo determinista arregla y lo que no, y la [sección 7.1](../../../manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md) lista el síntoma.

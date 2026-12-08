@@ -1,43 +1,43 @@
-Adam keeps two running averages for each parameter: the mean of the gradient and the mean of the squared gradient. It divides the first by the square root of the second, so every parameter gets its own step size. AdamW adds weight decay that does not pass through these averages. You write one Adam step as a pure function: it takes the state and returns a new state.
+Adam mantiene dos medias en ejecución para cada parámetro: la media del gradiente y la media del gradiente al cuadrado. Divide la primera por la raíz cuadrada de la segunda, así que cada parámetro tiene su propio tamaño de paso. AdamW añade un decay de pesos que no pasa por estas medias. Escribes un paso de Adam como función pura: recibe el estado y devuelve un estado nuevo.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `init_adam_state(params)` returns the start state: a dict with `"m"` and `"v"` as float zero arrays of the shape of `params`, and `"t"` equal to the int `0`.
-2. `adam_step(params, grads, state, lr, beta1, beta2, epsilon, weight_decay)` does one update and returns `(new_params, new_state)`.
+1. `init_adam_state(params)` devuelve el estado inicial: un dict con `"m"` y `"v"` como arrays de ceros float con la forma de `params`, y `"t"` igual al int `0`.
+2. `adam_step(params, grads, state, lr, beta1, beta2, epsilon, weight_decay)` hace una actualización y devuelve `(new_params, new_state)`.
 
-One step computes, in this order:
+Un paso calcula, en este orden:
 
 $$t \leftarrow t + 1$$
 $$m \leftarrow \beta_1 m + (1 - \beta_1) g, \qquad v \leftarrow \beta_2 v + (1 - \beta_2) g^2$$
 $$\hat m = \frac{m}{1 - \beta_1^t}, \qquad \hat v = \frac{v}{1 - \beta_2^t}$$
 $$\theta \leftarrow \theta (1 - \eta \lambda) - \eta \frac{\hat m}{\sqrt{\hat v} + \epsilon}$$
 
-The counter grows before the bias correction, so the first step uses $t = 1$. All operations are element by element. The decay factor multiplies the old parameters, as in the `AdamW` class of the lesson code. With `weight_decay = 0` the step is plain Adam.
+El contador crece antes de la corrección de sesgo, así que el primer paso usa $t = 1$. Todas las operaciones son elemento a elemento. El factor de decay multiplica los parámetros antiguos, como en la clase `AdamW` del código de la lección. Con `weight_decay = 0` el paso es Adam plano.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `params` | float array | any shape | the parameters $\theta$ before the step |
-| `grads` | float array | same as `params` | the gradient $g$ |
-| `state` | dict | | `"m"` and `"v"`: float arrays of the shape of `params`. `"t"`: int, the number of steps done |
-| `lr` | float | scalar | the learning rate $\eta$, default `0.001` |
-| `beta1` | float | scalar | default `0.9` |
-| `beta2` | float | scalar | default `0.999` |
-| `epsilon` | float | scalar | default `1e-8`, added after the square root |
-| `weight_decay` | float | scalar | the decoupled decay $\lambda$, default `0.0` |
+| `params` | array float | cualquier forma | los parámetros $\theta$ antes del paso |
+| `grads` | array float | igual que `params` | el gradiente $g$ |
+| `state` | dict | | `"m"` y `"v"`: arrays float con la forma de `params`. `"t"`: int, el número de pasos hechos |
+| `lr` | float | escalar | la tasa de aprendizaje $\eta$, por defecto `0.001` |
+| `beta1` | float | escalar | por defecto `0.9` |
+| `beta2` | float | escalar | por defecto `0.999` |
+| `epsilon` | float | escalar | por defecto `1e-8`, se añade después de la raíz cuadrada |
+| `weight_decay` | float | escalar | el decay desacoplado $\lambda$, por defecto `0.0` |
 
-- `adam_step` returns a tuple. The first item is a float array with the shape of `params`. The second item is a new dict with the keys `"m"`, `"v"` and `"t"`.
+- `adam_step` devuelve una tupla. El primer elemento es un array float con la forma de `params`. El segundo es un dict nuevo con las claves `"m"`, `"v"` y `"t"`.
 
-## Constraints
+## Restricciones
 
-- Arrays have at most 100 elements.
-- Do not change `params`, `grads` or the arrays in `state`. Return new arrays.
-- Use numpy only.
+- Los arrays tienen como mucho 100 elementos.
+- No cambies `params`, `grads` ni los arrays de `state`. Devuelve arrays nuevos.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 params = np.array([1.0, -2.0, 0.5])

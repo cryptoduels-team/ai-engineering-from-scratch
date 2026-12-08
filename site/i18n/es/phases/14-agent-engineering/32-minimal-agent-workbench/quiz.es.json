@@ -1,0 +1,90 @@
+{
+  "lesson": "32-minimal-agent-workbench",
+  "title": "The Minimal Agent Workbench",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué tres archivos forman el banco de trabajo útil más pequeño?",
+      "options": [
+        "model.py, prompts.py, tools.py",
+        "Dockerfile, Makefile, .gitignore",
+        "AGENTS.md (router), agent_state.json (estado), task_board.json (cola)",
+        "README.md, CHANGELOG.md, LICENSE"
+      ],
+      "correct": 2,
+      "explanation": "Un router breve, un estado duradero y una cola de tareas son el mínimo indispensable."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el enfoque de la lección sobre AGENTS.md?",
+      "options": [
+        "Un secreto mantenido fuera del repositorio",
+        "Una clave pura de cache de prompt",
+        "Un router breve que apunta a documentación más profunda y al estado y al tablero",
+        "Un manual de incorporación de 3000 líneas"
+      ],
+      "correct": 2,
+      "explanation": "AGENTS.md es un router, no un manual; los manuales largos se ignoran."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué dicen los datos de Augment Code sobre un buen AGENTS.md?",
+      "options": [
+        "Un buen AGENTS.md produce un salto de calidad equivalente a pasar de Haiku a Opus; uno malo es peor que no tener archivo",
+        "La longitud siempre ayuda",
+        "Solo Claude lo lee",
+        "No tiene ningún efecto medible"
+      ],
+      "correct": 0,
+      "explanation": "La medición de Augment Code: los mejores archivos se parecen a una actualización de modelo; los peores son peores que no tener nada."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la lección recomienda un estado basado en archivos en lugar del historial de chat?",
+      "options": [
+        "Los archivos son más pequeños",
+        "El disco es más barato",
+        "El historial de chat es volátil; el archivo sobrevive a la muerte de la sesión, al recorte de la conversación y a los reinicios de herramientas",
+        "SOC 2 lo exige"
+      ],
+      "correct": 2,
+      "explanation": "Las sesiones mueren y el chat se recorta; el archivo es el sistema de registro duradero."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué dice la lección que ocurre cuando hay instrucciones contradictorias en AGENTS.md?",
+      "options": [
+        "El costo aumenta ligeramente",
+        "Nada",
+        "La latencia disminuye",
+        "Las instrucciones contradictorias hacen que el agente pase silenciosamente del modo interactivo al modo voraz (AMBIG-SWE: de 48.8% a 28% de tasa de resolución)"
+      ],
+      "correct": 3,
+      "explanation": "AMBIG-SWE midió una caída amplia de la tasa de resolución cuando aparecen contradicciones; en su lugar, numera las prioridades."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la lección recomienda usar enlaces simbólicos entre herramientas, como CLAUDE.md -> AGENTS.md?",
+      "options": [
+        "Para complacer al MIT",
+        "Para pasar auditorías",
+        "Para que una única fuente de verdad se difunda a todos los agentes de codificación sin bifurcaciones",
+        "Para ahorrar bytes"
+      ],
+      "correct": 2,
+      "explanation": "Los enlaces simbólicos (o generadores estilo Nx) mantienen una única fuente canónica en Claude Code, Codex, Cursor, Copilot, etc."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué patrón siguen los archivos AGENTS.md anidados?",
+      "options": [
+        "Solo se lee el archivo raíz",
+        "Se recorre desde el archivo de trabajo hacia la raíz del repositorio y se concatenan todos los AGENTS.md que se encuentren en el camino (el más cercano gana; los subdirectorios extienden la raíz)",
+        "Selección aleatoria",
+        "Fusión alfabética"
+      ],
+      "correct": 1,
+      "explanation": "OpenAI distribuye 88 archivos AGENTS.md en su repositorio principal; las herramientas concatenan desde el archivo más cercano hacia arriba en el árbol."
+    }
+  ]
+}

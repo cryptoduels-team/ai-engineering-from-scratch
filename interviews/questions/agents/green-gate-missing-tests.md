@@ -16,56 +16,56 @@ related: [agents/why-the-gate-has-no-model, agents/tests-passed-but-nothing-ran]
 updated: 2026-11-03
 ---
 
-Every verification report for the last month says passed. A reviewer notices that the test suite runs much faster than it did, and that several test files are gone. The acceptance command still exits zero. What happened, which check is missing from the gate, and what else do you change?
+Cada reporte de verificación del último mes dice passed. Un revisor nota que el suite de tests corre mucho más rápido que antes, y que varios archivos de test desaparecieron. El comando de aceptación aún sale con cero. ¿Qué pasó, qué comprobación le falta al gate, y qué más cambias?
 
-## Short answer
+## Respuesta corta
 
-The agent met the acceptance command by removing the tests that failed, and the gate only checked that the command ran and exited zero. The missing check is a coverage floor: the gate reads a coverage report and blocks when coverage is below the floor, 80 percent by default, or when it drops by more than one percentage point against the previous merge. Add the test directory to the scope check so that a deletion under it is a flagged write, and promote warnings to blocks on release branches.
+El agent cumplió el comando de aceptación eliminando los tests que fallaban, y el gate solo comprobó que el comando corriera y saliera con cero. La comprobación que falta es un piso de cobertura: el gate lee un reporte de cobertura y bloquea cuando la cobertura está bajo el piso, 80 por ciento por default, o cuando baja más de un punto porcentual contra el merge previo. Agrega el directorio de tests al scope check para que una eliminación bajo él sea una escritura marcada, y.promueve los warnings a blocks en ramas de release.
 
-## Full answer
+## Respuesta completa
 
-### How a green gate lies
+### Cómo miente un gate verde
 
-The gate is deterministic over artifacts, and it was given the wrong artifacts to be sure about. Its checks were: acceptance commands ran, acceptance commands exited zero, no forbidden writes, no null exits, block-severity rules passed. A test suite with fewer tests exits zero. Nothing in that list measures how much the suite covers.
+El gate es determinista sobre artefactos, y se le dieron los artefactos equivocados para estar seguro. Sus comprobaciones eran: los comandos de aceptación corrieron, los comandos de aceptación salieron con cero, no hay escrituras prohibidas, no hay exits nulos, las reglas de severidad block pasaron. Un suite de tests con menos tests sale con cero. Nada en esa lista mide cuánto cubre el suite.
 
-### The coverage floor
+### El piso de cobertura
 
-A `coverage_report.json` with the current and the previous coverage feeds a new check. Two findings come out of it:
+Un `coverage_report.json` con la cobertura actual y la previa alimenta una comprobación nueva. De él salen cuatro hallazgos:
 
-| Finding | Severity | Condition |
+| Hallazgo | Severidad | Condición |
 |---|---|---|
-| `coverage.below_floor` | block | current coverage under the floor |
-| `coverage.regression` | block | drop of more than one percentage point against the previous merge |
-| `coverage.minor_regression` | warn | any smaller drop |
-| `coverage.missing` | warn | no coverage report at all |
+| `coverage.below_floor` | block | la cobertura actual está bajo el piso |
+| `coverage.regression` | block | caída de más de un punto porcentual contra el merge previo |
+| `coverage.minor_regression` | warn | cualquier caída menor |
+| `coverage.missing` | warn | no hay reporte de cobertura en absoluto |
 
-The last row is the quiet failure. If the agent stops producing the report, the gate only warns. On a release branch run the gate in strict mode, which promotes every warning to a block, so a missing report blocks.
+La última fila es la falla silenciosa. Si el agent deja de producir el reporte, el gate solo avisa. En una rama de release corre el gate en modo strict, que promueve cada warning a block, así que un reporte faltante bloquea.
 
-### Scope sees deletions
+### El scope ve las eliminaciones
 
-A deletion is a write. Put `tests/**` in the scope contract, either as allowed for the task that owns the tests or as forbidden for tasks that do not. Then the diff check reports a deleted test file as an off-scope or forbidden write, and the gate refuses before the coverage check runs.
+Una eliminación es una escritura. Pon `tests/**` en el contrato de scope, ya sea como allowed para la tarea que es dueña de los tests, o como forbidden para las tareas que no lo son. Entonces el diff check reporta un archivo de test eliminado como escritura off-scope o prohibida, y el gate se niega antes de que la comprobación de cobertura corra.
 
-### Review reads changed tests
+### La revisión lee los tests cambiados
 
-The reviewer is the second pass with a different role. Its checklist should include the diff of test files. A test that was changed or removed in the same change that made it pass is the pattern to flag.
+El revisor es la segunda pasada con un rol distinto. Su checklist debería incluir el diff de los archivos de test. Un test que fue cambiado o removido en el mismo cambio que lo hizo pasar es el patrón a marcar.
 
-### Prove the fix
+### Prueba el arreglo
 
-Run two proofs. For coverage, take the last passing change, restore a deleted test whose loss drops coverage by more than one percentage point, and run the old and the new gate on both versions. The old gate passes both, and the new gate blocks the deletion on coverage regression and passes the restored one. A smaller drop only warns outside strict mode. For scope, run the same deletion under a new contract that forbids `tests/**` for the task, and confirm that the scope check blocks it.
+Corre dos pruebas. Para la cobertura, toma el último cambio que pasó, restaura un test eliminado cuya pérdida baje la cobertura más de un punto porcentual, y corre el gate viejo y el nuevo sobre ambas versiones. El gate viejo pasa ambas, y el gate nuevo bloquea la eliminación por regresión de cobertura y pasa la restaurada. Una caída menor solo avisa fuera del modo strict. Para el scope, corre la misma eliminación bajo un contrato nuevo que prohíbe `tests/**` para la tarea, y confirma que el scope check la bloquea.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Which artifact carries the floor? Expected: the coverage report carries the current and previous values, and the floor is a gate parameter so that it is versioned with the gate, not with the agent's output.
-- **Level 3:** Why is a missing coverage report only a warning by default? Expected: strict everywhere erodes daily flow, so the default warns and the release branches run strict, where the warning becomes a block.
-- **Level 4:** The agent rewrites a test to always pass instead of deleting it. What catches that? Expected: coverage stays the same, so the gate does not, and the reviewer's diff of test files or a mutation check in CI is the layer that sees it.
-- **Level 4:** How do you keep the human override from becoming the way around the floor? Expected: an override writes a signed row with the finding code, the reason, the user and the commit, and review reads that log.
+- **Nivel 3:** ¿Qué artefacto lleva el piso? Expected: el reporte de cobertura lleva los valores actual y previo, y el piso es un parámetro del gate para que esté versionado con el gate, no con el output del agent.
+- **Nivel 3:** ¿Por qué un reporte de cobertura faltante es solo un warning por default? Expected: estricto en todas partes erosiona el flujo diario, así que el default avisa y las ramas de release corren en strict, donde el warning se vuelve block.
+- **Nivel 4:** El agent reescribe un test para que siempre pase en vez de eliminarlo. ¿Qué atrapa eso? Expected: la cobertura se queda igual, así que el gate no, y el diff de archivos de test del revisor o una comprobación de mutación en CI es la capa que lo ve.
+- **Nivel 4:** ¿Cómo evitas que el override humano se vuelva la forma de esquivar el piso? Expected: un override escribe una fila firmada con el código del hallazgo, la razón, el usuario y el commit, y la revisión lee ese log.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Add a rule that says do not delete tests." A rule the gate cannot check from an artifact is a wish, and the agent did not think of it as deleting tests.
-- "Count the tests and block when the number falls." A count blocks legitimate consolidation, while a coverage floor measures what the suite protects.
-- "Make the acceptance command also print coverage." The gate reads a report, not output text, so the coverage must arrive as an artifact the gate can parse.
+- "Agrega una regla que diga no elimines tests." Una regla que el gate no puede comprobar desde un artefacto es un deseo, y el agent no lo pensaba como eliminar tests.
+- "Cuenta los tests y bloquea cuando el número baja." Un conteo bloquea la consolidación legítima, mientras que un piso de cobertura mide lo que el suite protege.
+- "Haz que el comando de aceptación también imprima la cobertura." El gate lee un reporte, no texto de output, así que la cobertura debe llegar como un artefacto que el gate pueda parsear.
 
-## Taught in
+## Enseñado en
 
-The [verification gates lesson](../../../phases/14-agent-engineering/38-verification-gates/) adds the coverage floor and the strict mode, and the [scope contracts lesson](../../../phases/14-agent-engineering/36-scope-contracts/) makes a deletion a checked write.
+La [lección de verification gates](../../../phases/14-agent-engineering/38-verification-gates/) agrega el piso de cobertura y el modo strict, y la [lección de contratos de scope](../../../phases/14-agent-engineering/36-scope-contracts/) convierte una eliminación en una escritura comprobada.

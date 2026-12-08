@@ -1,0 +1,78 @@
+{
+  "lesson": "30-mcp-registry-supply-chain-and-drift",
+  "title": "MCP Registry Supply Chain: Admission, Drift, and Rollback",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué establece una publicación exitosa en un MCP Registry para un gateway de producción?",
+      "options": [
+        "El registro pasó los controles de publicación del Registry, mientras que la admisión local en tiempo de ejecución todavía es necesaria",
+        "El endpoint en vivo coincide exactamente con el paquete publicado",
+        "La versión más reciente debería reemplazar inmediatamente todas las rutas anteriores",
+        "El servidor es seguro para cualquier principal"
+      ],
+      "correct": 0,
+      "explanation": "La publicación en el Registry establece los hechos de publicación. Las verificaciones de artefacto, tiempo de ejecución, autorización y aprobación local permanecen separadas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué comparación del espacio de nombres rechaza com.exampleevil/tool cuando el espacio de nombres verificado es com.example?",
+      "options": [
+        "Verifica si el nombre completo comienza con com.example",
+        "Busca la subcadena example",
+        "Divide en la barra y compara el segmento del espacio de nombres exactamente",
+        "Confía en el espacio de nombres escrito dentro de server.json"
+      ],
+      "correct": 2,
+      "explanation": "Una comparación exacta de segmentos preserva el límite del espacio de nombres y usa la autoridad proporcionada por un verificador confiable."
+    },
+    {
+      "stage": "check",
+      "question": "Un servidor en vivo agrega una nueva herramienta mientras su registro en el Registry y las coordenadas del paquete permanecen sin cambios. ¿Qué evidencia detecta esto?",
+      "options": [
+        "Un digest de descriptor normalizado recién calculado comparado con el pin del conjunto de herramientas admitido",
+        "La marca de tiempo de publicación del Registry",
+        "El método de autenticación del espacio de nombres",
+        "La cadena de versión semántica por sí sola"
+      ],
+      "correct": 0,
+      "explanation": "El pinning del descriptor en vivo detecta la deriva de comportamiento que los metadatos de publicación y las coordenadas del paquete no pueden mostrar."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debería suceder cuando una versión admitida del Registry cambia de activa a obsoleta?",
+      "options": [
+        "Ponerla en cuarentena fuera del nuevo enrutamiento y conservar la evidencia histórica de admisión",
+        "Reescribir el registro publicado de vuelta a activo",
+        "Eliminar toda la evidencia para que los clientes no puedan descubrirla",
+        "Ignorar el estado porque la propiedad del paquete ya fue verificada"
+      ],
+      "correct": 0,
+      "explanation": "El estado es una entrada operativa. La cuarentena detiene el nuevo uso, mientras que la evidencia retenida respalda la auditoría y el análisis de reversión."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué objetivo es elegible para una reversión automática?",
+      "options": [
+        "Cualquier versión cuyo nombre se ordene antes que el de la candidata",
+        "Un pin admitido previamente que esté activo según la política, en buen estado y que no esté en cuarentena",
+        "La versión marcada como latest, incluso si nunca fue revisada",
+        "Una versión eliminada del Registry con un nombre de paquete familiar"
+      ],
+      "correct": 1,
+      "explanation": "La reversión restaura una ruta admisible conocida. No omite las comprobaciones actuales de estado, salud o cuarentena."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué las cabeceras del libro de admisiones deben anclarse en un dominio de confianza separado?",
+      "options": [
+        "Hace innecesarios los resúmenes de los artefactos",
+        "Permite que los publicadores establezcan un estado gestionado por el Registry",
+        "Convierte rangos de versiones mutables en pins exactos",
+        "Una cadena de hashes local detecta las ediciones, mientras que un anclaje separado hace detectable una reescritura local completa"
+      ],
+      "correct": 3,
+      "explanation": "Un atacante que pueda reescribir todo el libro local puede recalcular su cadena. Un anclaje externo firmado o de escritura única expone esa reescritura."
+    }
+  ]
+}

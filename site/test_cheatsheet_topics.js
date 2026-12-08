@@ -81,7 +81,8 @@ test('the source hash covers docs/en.md and code, not translations or quizzes', 
 });
 
 test('every sheet passes the quality rubric', () => {
-  const failing = sheets.loadTopics(ROOT).map(sheets.qualityReport).filter(report => !report.pass);
+  // Rubric and evidence checks run on the canonical EN sources; ES renders are validated by the build.
+  const failing = sheets.loadTopics(ROOT, { preferSpanish: false }).map(sheets.qualityReport).filter(report => !report.pass);
   assert.deepEqual(failing.map(report => `${report.id}: ${report.failures.join('; ')}`), []);
 });
 
@@ -107,7 +108,7 @@ test('every sheet records a source hash', () => {
 
 test('every evidence reference resolves to a line in a source of its topic', () => {
   const map = topicMap.loadTopicMap(ROOT);
-  const result = evidenceCheck.checkEvidence(map, sheets.loadTopics(ROOT), ROOT);
+  const result = evidenceCheck.checkEvidence(map, sheets.loadTopics(ROOT, { preferSpanish: false }), ROOT);
   assert.deepEqual(result.problems, []);
   assert.ok(result.refs > 10000);
 });

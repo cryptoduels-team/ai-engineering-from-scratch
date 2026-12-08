@@ -3,20 +3,20 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const rows = [
-  { y: 50, hue: 'olive', question: 'preempt_yolo hook', ask: 'log-hook.sh, on every call', style: 'reply', outHue: 'grey', out: 'allow, as advice only', detail: ['pre_tool_use_pre_yolo, allowed: true', 'a deny or ask here would end the call'], next: 'go on' },
-  { y: 122, hue: 'teal', question: 'a deny pattern matches?', ask: 'shell:cmd=rm*', style: 'fail', outHue: 'rose', out: 'rm -rf work/m101-nothing', detail: ['Tool \'shell\' is denied by', 'permissions configuration.'], next: 'no' },
-  { y: 194, hue: 'teal', question: 'an allow pattern matches?', ask: 'shell:cmd=echo*', style: 'effect', outHue: 'olive', out: 'echo m101-ok runs', detail: ['result m101-ok in both modes'], next: 'no' },
-  { y: 266, hue: 'teal', question: 'an ask pattern matches?', ask: 'guarded.yaml has none', next: 'no' },
-  { y: 338, hue: 'amber', question: 'safety mode on the label', ask: 'pwd has the label safe', style: 'effect', outHue: 'olive', out: 'restricted: pwd runs', detail: ['result $CAPTURE'], next: 'strict' },
-  { y: 410, hue: 'amber', question: 'strict: ask the user', ask: 'default hooks first, none here', style: 'fail', outHue: 'rose', out: 'no terminal under --exec', detail: ['The user rejected the tool call.'] },
+  { y: 50, hue: 'olive', question: 'hook preempt_yolo', ask: 'log-hook.sh, en cada llamada', style: 'reply', outHue: 'grey', out: 'allow, solo como consejo', detail: ['pre_tool_use_pre_yolo, allowed: true', 'un deny o ask aquí cortaría la llamada'], next: 'sigue' },
+  { y: 122, hue: 'teal', question: '¿matchea un patrón deny?', ask: 'shell:cmd=rm*', style: 'fail', outHue: 'rose', out: 'rm -rf work/m101-nothing', detail: ['Tool \'shell\' is denied by', 'permissions configuration.'], next: 'no' },
+  { y: 194, hue: 'teal', question: '¿matchea un patrón allow?', ask: 'shell:cmd=echo*', style: 'effect', outHue: 'olive', out: 'echo m101-ok corre', detail: ['result m101-ok en ambos modos'], next: 'no' },
+  { y: 266, hue: 'teal', question: '¿matchea un patrón ask?', ask: 'guarded.yaml no tiene ninguno', next: 'no' },
+  { y: 338, hue: 'amber', question: 'safety mode en la etiqueta', ask: 'pwd tiene la etiqueta safe', style: 'effect', outHue: 'olive', out: 'restricted: pwd corre', detail: ['result $CAPTURE'], next: 'strict' },
+  { y: 410, hue: 'amber', question: 'strict: pregunta al usuario', ask: 'hooks default primero, aquí ninguno', style: 'fail', outHue: 'rose', out: 'sin terminal bajo --exec', detail: ['The user rejected the tool call.'] },
 ];
 
 module.exports = figure('fig-5-5', {
   height: 482,
-  title: 'Three shell calls through the approval order',
-  desc: 'The approval order for the shell calls of guarded.yaml, top down. The preempt_yolo hook log-hook.sh runs on every call and returns allow, which is advice only. A deny pattern shell:cmd=rm* blocks rm -rf work/m101-nothing with Tool shell is denied by permissions configuration. An allow pattern shell:cmd=echo* runs echo m101-ok in both modes. The file has no ask patterns. The safety mode then decides pwd, which has the label safe: restricted runs it and prints the capture directory, and strict asks the user, which under exec with no terminal ends as The user rejected the tool call.',
+  title: 'Tres llamadas shell por el orden de aprobación',
+  desc: 'El orden de aprobación para las llamadas shell de guarded.yaml, de arriba hacia abajo. El hook preempt_yolo log-hook.sh corre en cada llamada y devuelve allow, que es solo un consejo. Un patrón deny shell:cmd=rm* bloquea rm -rf work/m101-nothing con Tool shell is denied by permissions configuration. Un patrón allow shell:cmd=echo* corre echo m101-ok en ambos modos. El archivo no tiene patrones ask. El safety mode decide luego pwd, que lleva la etiqueta safe: restricted lo corre e imprime el directorio de captura, y strict pregunta al usuario, lo que bajo exec sin terminal termina en The user rejected the tool call.',
 }, f => {
-  f.kicker(20, 18, 'shell calls of guarded.yaml, --safety strict and restricted');
+  f.kicker(20, 18, 'llamadas shell de guarded.yaml, --safety strict y restricted');
   f.kicker(20, 36, '20-strict.ndjson, 20-restricted.ndjson');
   rows.forEach((row, index) => {
     const ask = f.box({ x: 20, y: row.y, w: 250, h: 52, hue: row.hue, title: row.question, sub: row.ask, titleSize: 12 });

@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un sistema RAG se vuelve incorrecto con confianza justo después de una actualización de documentos, mientras que el modelo y la latencia no cambian. ¿Qué debe investigarse primero?",
+      "options": [
+        "La ingesta, las versiones del índice, los filtros y los chunks recuperados",
+        "Una regla de formato de salida que puede suprimir lenguaje cualificativo de respuestas que de otro modo estarían fundamentadas",
+        "Una configuración de temperature que ahora hace que la generación sea menos determinista para los documentos actualizados",
+        "Una regresión de pesos del modelo cerca de la actualización"
+      ],
+      "correct": 0,
+      "explanation": "El momento apunta a la frontera de datos y recuperación. Inspecciona versiones de fuente activas, parsing, chunking, filtros y ranking de candidatos antes de cambiar el modelo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué método de recuperación es especialmente útil para códigos de error exactos e identificadores de producto?",
+      "options": [
+        "Recuperación semántica densa",
+        "Recuperación sparse basada en términos",
+        "Expansión generativa de consultas",
+        "Reranking con cross-encoder"
+      ],
+      "correct": 1,
+      "explanation": "La recuperación sparse preserva coincidencias lexicales exactas y es fuerte para códigos, nombres y frases de política. La recuperación densa puede complementarla para paráfrasis."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el filtrado de control de acceso debe ocurrir antes de que el texto recuperado llegue a Claude?",
+      "options": [
+        "El filtrado posgeneración aplica la misma frontera",
+        "Filtrar antes del contexto preserva el orden de relevancia original del recuperador entre usuarios con permisos diferentes",
+        "Las instrucciones del prompt no son una frontera de autorización",
+        "Los metadatos de control de acceso no están disponibles para Claude una vez que un recuperador serializa los chunks de documentos en texto de prompt"
+      ],
+      "correct": 2,
+      "explanation": "El contenido prohibido nunca debe entrar en el contexto del modelo. Una solicitud para ignorar texto no autorizado no aplica confidencialidad ni menor privilegio."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué mide el recall a K en una evaluación de recuperación?",
+      "options": [
+        "Qué fracción de los K mejores candidatos está etiquetada como relevante para la consulta de evaluación",
+        "Qué fracción de URLs de fuente citadas sigue siendo alcanzable cuando la evaluación se reproduce",
+        "Si la respuesta cita a los K candidatos",
+        "Si la evidencia requerida aparece entre los K mejores candidatos"
+      ],
+      "correct": 3,
+      "explanation": "El recall a K mide la cobertura de candidatos para la evidencia relevante etiquetada. Aísla la calidad de recuperación antes de evaluar la generación."
+    },
+    {
+      "stage": "post",
+      "question": "Dos chunks de política activos están en conflicto. ¿Cuál es el comportamiento de sistema más fiable?",
+      "options": [
+        "Aplicar una regla de precedencia explícita si existe; de lo contrario, reportar el conflicto y escalarlo",
+        "Preferir el chunk del índice actualizado más recientemente porque la frescura establece la autoridad de política",
+        "Pedirle al modelo que armonice ambos chunks en una regla conservadora y marcar su respuesta como de baja confianza",
+        "Usar el chunk con la puntuación semántica más alta y luego citar el chunk de menor rango como contexto suplementario"
+      ],
+      "correct": 0,
+      "explanation": "La similitud no establece autoridad. El sistema necesita una regla de precedencia confiable o un resultado de conflicto explícito que enrute a un propietario competente."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué diseño de actualización evita mejor que chunks antiguos y nuevos se mezclaran en producción?",
+      "options": [
+        "Limpiar las cachés del modelo y de recuperación antes de actualizar documentos en el índice activo actual",
+        "Construir y validar un índice versionado y luego cambiar el puntero activo de forma atómica",
+        "Insertar cada chunk nuevo en el índice activo y luego eliminar los chunks obsoletos después de que las pruebas de humo de recuperación pasen",
+        "Aumentar la solapación entre chunks actualizados para que tanto el lenguaje de política antiguo como el nuevo sigan siendo recuperables durante el despliegue"
+      ],
+      "correct": 1,
+      "explanation": "Una construcción versionada más validación y activación atómica mantienen el índice de servicio consistente y conservan una ruta de rollback si la calidad de recuperación regresa."
+    }
+  ]
+}

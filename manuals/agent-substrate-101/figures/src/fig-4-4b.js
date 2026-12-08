@@ -12,15 +12,15 @@ const total = points.reduce((sum, p) => sum + p.requests, 0);
 const served = points.reduce((sum, p) => sum + p.ok, 0);
 const two = value => (Math.round(value * 100) / 100).toFixed(2);
 const more = Math.round((last.seconds.median / first.seconds.median - 1) * 100);
-const medians = points.map(p => `${two(p.seconds.median)} s at ${p.x}`).join(', ');
+const medians = points.map(p => `${two(p.seconds.median)} s a ${p.x}`).join(', ');
 const slots = data.workers_before.cpu_millicores_capacity / 1000;
 
 module.exports = figure('fig-4-4b', {
   height: 352,
-  title: 'Resume time against the number of resumes at the same instant',
-  desc: `Seconds for one request to a suspended 50 MiB actor against the number of such requests sent at the same instant, on the x86 server guest with gVisor and a pool with room for ${slots} actors. Every one of the ${total} requests is a small dot, five rounds for each level, and a line joins the medians. ${served} of ${total} requests returned 200. The median is ${medians}. The slowest of the ${last.requests} requests at ${last.x} at once took ${two(last.seconds.max)} s. A dashed line marks 0.5 s.`,
+  title: 'Tiempo de resume contra el número de resumes al mismo instante',
+  desc: `Segundos de una petición a un actor suspendido de 50 MiB contra el número de tales peticiones mandadas al mismo instante, en el guest servidor x86 con gVisor y un pool con espacio para ${slots} actores. Cada uno de los ${total} requests es un punto pequeño, cinco rondas por cada nivel, y una línea une las medianas. ${served} de ${total} requests regresaron 200. La mediana es ${medians}. La más lenta de los ${last.requests} requests a ${last.x} a la vez tomó ${two(last.seconds.max)} s. Una línea discontinua marca 0.5 s.`,
 }, f => {
-  const c = chart(f, { x: 46, y: 40, w: 420, h: 270, xScale: 'log2', xDomain: [0.8, 20], yDomain: [0, 0.6], xTicks: points.map(p => p.x), yTicks: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], xFormat: v => String(v), yFormat: v => v.toFixed(1), xLabel: 'resumes at the same instant, one request for each suspended actor', yLabel: 'seconds from request to reply, at the client' });
+  const c = chart(f, { x: 46, y: 40, w: 420, h: 270, xScale: 'log2', xDomain: [0.8, 20], yDomain: [0, 0.6], xTicks: points.map(p => p.x), yTicks: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6], xFormat: v => String(v), yFormat: v => v.toFixed(1), xLabel: 'resumes al mismo instante, una petición por actor suspendido', yLabel: 'segundos de petición a respuesta, en el cliente' });
 
   f.rule(c.px(0.8), c.py(0.5), c.px(20), c.py(0.5), { hue: 'ink-soft', dash: 'dashed' });
   c.series(points.map(p => [p.x, p.seconds.median]), { hue: 'violet', dots: false });
@@ -32,15 +32,15 @@ module.exports = figure('fig-4-4b', {
   }
 
   const right = c.px(20) + 14;
-  f.text(right, c.py(last.seconds.median) - 10, `${last.x} at once`, { size: 11.5, weight: 700, hue: 'violet' });
-  f.text(right, c.py(last.seconds.median) + 5, `${two(last.seconds.median)} s median of ${last.seconds.n}`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(right, c.py(last.seconds.median) + 20, `${more} percent more than 1`, { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(right, c.py(last.seconds.median) + 35, `slowest ${two(last.seconds.max)} s`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(right, c.py(last.seconds.median) - 10, `${last.x} a la vez`, { size: 11.5, weight: 700, hue: 'violet' });
+  f.text(right, c.py(last.seconds.median) + 5, `${two(last.seconds.median)} s mediana de ${last.seconds.n}`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(right, c.py(last.seconds.median) + 20, `${more} por ciento más que 1`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(right, c.py(last.seconds.median) + 35, `la más lenta ${two(last.seconds.max)} s`, { size: 11, serif: true, hue: 'ink-soft' });
   f.text(right, c.py(0.5) + 4, '0.5 s', { size: 11.5, weight: 700, hue: 'ink-soft' });
-  f.text(right, c.py(0.04), 'returned 200, of sent', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(right, c.py(0.04), 'regresaron 200', { size: 11, serif: true, hue: 'ink-soft' });
 
   f.dot(c.px(0.8) + 15, c.py(0.56) - 4, { hue: 'ink-soft', r: 1.7 });
-  f.text(c.px(0.8) + 24, c.py(0.56), 'one request', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(c.px(0.8) + 24, c.py(0.56), 'una petición', { size: 11, serif: true, hue: 'ink-soft' });
   f.rule(c.px(0.8) + 112, c.py(0.56) - 4, c.px(0.8) + 130, c.py(0.56) - 4, { hue: 'ink-soft', width: 1.8 });
-  f.text(c.px(0.8) + 136, c.py(0.56), 'median of one level', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(c.px(0.8) + 136, c.py(0.56), 'mediana de un nivel', { size: 11, serif: true, hue: 'ink-soft' });
 });

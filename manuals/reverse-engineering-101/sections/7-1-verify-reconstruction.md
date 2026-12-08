@@ -1,20 +1,20 @@
 # verify_reconstruction
 
-> verify_reconstruction grades each declared claim against one comparison record, and its pass says the provider text matched, never that two functions are equal.
+> verify_reconstruction califica cada claim declarado contra un registro de comparación, y su pass dice que el texto del proveedor coincidió, nunca que dos funciones son iguales.
 
-You have two builds of `ledger.c` on disk, the `-O1` and the `-O2` executables, and two `compare_functions` records from [Section 5.5](#s-compare-and-compare-functions). You want rea to tell you whether `total` is the same function in both. The tool for that question is `verify_reconstruction`, and the capture called it once, with four claims, and got two passes and two failures. When you finish this section, you can write a specification of structural claims and read the status rea returns for each claim. You can also say what a pass does and does not prove.
+Tienes dos builds de `ledger.c` en disco, los ejecutables `-O1` y `-O2`, y dos registros de `compare_functions` de [la sección 5.5](#s-compare-and-compare-functions). Quieres que rea te diga si `total` es la misma función en ambos. La herramienta para esa pregunta es `verify_reconstruction`, y la captura la llamó una vez, con cuatro claims, y obtuvo dos pass y dos fail. Al terminar esta sección puedes escribir una specification de claims estructurales y leer el status que rea devuelve por cada claim. También puedes decir qué prueba y qué no prueba un pass.
 
-## The specification
+## La specification
 
-**Specification:** the input of `verify_reconstruction`: a `name` and a list of at least one claim. Each claim has a `claim_id`, a `title`, a `kind`, a `dimension`, and a `comparison_evidence_id` ([the capture](manuals/reverse-engineering-101/capture/out/10-mcp-02-tools-list.json)). The last one is the `ev_` id of one comparison record already in the session. The kind names the producer of that record. A `behavioral` claim points at a `compare_process_captures` record, a `structural-function` claim at a `compare_functions` record, and a `structural-artifact` claim at a `compare_artifacts` record. A `structural-function` claim names one of nine dimensions: `overall`, `identity`, `pseudocode`, `assembly`, `comments`, `calls`, `references`, `strings_names`, or `cfg`.
+**Specification:** la entrada de `verify_reconstruction`: un `name` y una lista de al menos un claim. Cada claim tiene un `claim_id`, un `title`, un `kind`, una `dimension` y un `comparison_evidence_id` ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-02-tools-list.json)). El último es el id `ev_` de un registro de comparación que ya está en la sesión. El kind nombra al productor de ese registro. Un claim `behavioral` apunta a un registro `compare_process_captures`, un claim `structural-function` a un registro `compare_functions`, y un claim `structural-artifact` a un registro `compare_artifacts`. Un claim `structural-function` nombra una de nueve dimensiones: `overall`, `identity`, `pseudocode`, `assembly`, `comments`, `calls`, `references`, `strings_names` o `cfg`.
 
-The capture kit built four claims over the two comparison records of [Section 5.5](#s-compare-and-compare-functions): pseudocode and assembly for `percent_change`, and pseudocode and assembly for `total`.
+El kit de la captura construyó cuatro claims sobre los dos registros de comparación de [la sección 5.5](#s-compare-and-compare-functions): pseudocode y assembly para `percent_change`, y pseudocode y assembly para `total`.
 
 ```listing
-title: the specification the capture sent
+title: la specification que envió la captura
 source: capture/out/10-mcp-22-verify-reconstruction.json
 lang: json
-note: The second and third claims are cut. The response follows the request in the same file.
+note: Los claims segundo y tercero están cortados. La respuesta sigue a la petición en el mismo archivo.
 ---
 {
   "request": {
@@ -51,19 +51,19 @@ note: The second and third claims are cut. The response follows the request in t
 }
 ```
 
-The tool has no CLI command. It is one of the 65 MCP tools without a CLI command, so a one-shot `rea` call cannot run it. Over MCP the handler takes the bundle of the current connection with `session.exportEvidenceBundle()` and verifies the specification against it. A claim whose comparison id is not in that bundle fails the whole call with `Missing comparison Evidence`. A comparison whose two sources are not `analyze_function` records fails the source check.
+La herramienta no tiene comando CLI. Es una de las 65 herramientas MCP sin comando CLI, así que una llamada one-shot de `rea` no puede correrla. Sobre MCP el handler toma el bundle de la conexión actual con `session.exportEvidenceBundle()` y verifica la specification contra él. Un claim cuyo id de comparación no está en ese bundle falla la llamada entera con `Missing comparison Evidence`. Una comparación cuyas dos fuentes no son registros `analyze_function` falla la comprobación de la fuente.
 
-That rule explains the order of the capture. `close_binary` at step 15 cleared the retained records of the `-O1` target. The two `-O1` dossiers came back into the ledger at steps 20 and 21. `compare_functions` records its two inline inputs before it records the comparison. The `import_evidence_bundle` call at step 23 then reported `imported: 6` and `total: 15` ([the capture](manuals/reverse-engineering-101/capture/out/10-mcp-23-import-evidence-bundle-O1.json)). Bundle `O1` holds eight records, and the two comparisons had already restored two of them.
+Esa regla explica el orden de la captura. `close_binary` en el paso 15 limpió los registros retenidos del objetivo `-O1`. Los dos dossiers `-O1` volvieron al ledger en los pasos 20 y 21. `compare_functions` registra sus dos entradas inline antes de registrar la comparación. La llamada `import_evidence_bundle` en el paso 23 reportó entonces `imported: 6` y `total: 15` ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-23-import-evidence-bundle-O1.json)). El bundle `O1` tiene ocho registros, y las dos comparaciones ya habían restaurado dos de ellos.
 
-## What rea returned
+## Lo que devolvió rea
 
-The response is an Evidence record like every other result, with `subject: null`, provider `rea-reconstruction-verifier` version `1`, predicate `rea.reconstruction-verification`, `confidence: "derived"`, and `authority: "analyst-inference"`. The `parameters` hold the SHA-256 of the specification and the claim ids, so the id of the record changes when a claim changes.
+La respuesta es un registro Evidence como cada otro resultado, con `subject: null`, proveedor `rea-reconstruction-verifier` versión `1`, predicate `rea.reconstruction-verification`, `confidence: "derived"` y `authority: "analyst-inference"`. Los `parameters` guardan el SHA-256 de la specification y los ids de los claims, así que el id del registro cambia cuando un claim cambia.
 
 ```listing
-title: the verification record, head and summary
+title: el registro de verificación, cabeza y summary
 source: capture/out/10-mcp-22-verify-reconstruction.json
 lang: json
-note: The analysis_profile, the per-claim items, the probes, and the evidence links are cut.
+note: El analysis_profile, los ítems por claim, las probes y los evidence links están cortados.
 ---
       "structuredContent": {
         "evidence_id": "ev_ccbaea4b…",
@@ -95,21 +95,21 @@ note: The analysis_profile, the per-claim items, the probes, and the evidence li
         …
 ```
 
-The overall `status` follows one rule: `fail` when any claim failed, otherwise `unknown` when any claim is unresolved, otherwise `pass`. The `summary` counts the claims by status and by kind. The record's own `limitations` add "Artifact identity is unavailable for this observation.", which `createEvidence` appends to any record without a subject.
+El `status` overall sigue una regla: `fail` cuando algún claim falló, si no `unknown` cuando algún claim queda sin resolver, si no `pass`. El `summary` cuenta los claims por status y por kind. Las `limitations` del propio registro agregan "Artifact identity is unavailable for this observation.", que `createEvidence` agrega a cualquier registro sin subject.
 
-## The status of one claim
+## El status de un claim
 
-**Claim status:** `pass`, `fail`, or `unknown`, computed from three inputs in a fixed order. First, any limitation makes the claim `unknown`. A limitation comes from the authority of the sources.
+**Claim status:** `pass`, `fail` o `unknown`, computado de tres entradas en un orden fijo. Primero, cualquier limitation vuelve el claim `unknown`. Una limitation viene de la authority de las fuentes.
 
-Incomplete call coverage in a source dossier is also a limitation. It applies to a `calls` claim, and to an `overall` claim with no other changed dimension. Second, an observed status of `changed`, `added`, `removed`, or `contradiction` makes the claim `fail`. Third, an observed status of `unknown` or `truncated`, or an open residual unknown on the comparison, makes the claim `unknown`. In all other cases the claim is `pass`.
+Una coverage de llamadas incompleta en un dossier fuente también es una limitation. Aplica a un claim `calls`, y a un claim `overall` sin otra dimensión cambiada. Segundo, un status observado de `changed`, `added`, `removed` o `contradiction` vuelve el claim `fail`. Tercero, un status observado de `unknown` o `truncated`, o un residual unknown abierto sobre la comparación, vuelve el claim `unknown`. En todos los otros casos el claim es `pass`.
 
-For a `structural-function` claim the observed status is the `status` of the named dimension in the comparison record.
+Para un claim `structural-function` el status observado es el `status` de la dimensión nombrada en el registro de comparación.
 
 ```listing
-title: the total-assembly claim
+title: el claim total-assembly
 source: capture/out/10-mcp-22-verify-reconstruction.json
 lang: json
-note: The evidence_links array and 28 of the 30 limitation strings are cut. The Residual unknown line is the one this claim adds to the limitations of the comparison record.
+note: El array evidence_links y 28 de las 30 cadenas de limitations están cortados. La línea Residual unknown es la que este claim agrega a las limitations del registro de comparación.
 ---
                 "claim_id": "total-assembly",
                 "kind": "structural-function",
@@ -135,51 +135,51 @@ note: The evidence_links array and 28 of the 30 limitation strings are cut. The 
                 ]
 ```
 
-The two `percent_change` claims pass, although the comparison record `ev_2161e17a` is `unknown` overall. Each claim reads only its own dimension, and `ev_2161e17a` reports both pseudocode and assembly `unchanged`. Its one unknown dimension is `references`. The residual unknown it opened names only `overall` and `references`, so neither claim lists it in `unknown_ids`. A claim on `references` or on `overall` would have read `unknown`.
+Los dos claims de `percent_change` pasan, aunque el registro de comparación `ev_2161e17a` es `unknown` en overall. Cada claim lee solo su propia dimensión, y `ev_2161e17a` reporta tanto pseudocode como assembly `unchanged`. Su única dimensión unknown es `references`. El residual unknown que abrió nombra solo `overall` y `references`, así que ningún claim lo lista en `unknown_ids`. Un claim sobre `references` o sobre `overall` habría leído `unknown`.
 
-The two `total` claims fail because `ev_40ba96d8` reports `changed` for pseudocode and assembly, and five of its eight dimensions changed in all. The `unknown_ids` entry is not something the verifier invented. `compare_functions` records a residual unknown whenever its status is not `unchanged`, with the question `Function comparison is changed (comparison ev_...)` and severity `medium` for a change. The verifier found that unknown in the bundle, listed its id on both `total` claims, and copied its question into the limitations. The claim still reads `fail`, because a changed observation outranks an open unknown in the order above.
+Los dos claims de `total` fallan porque `ev_40ba96d8` reporta `changed` para pseudocode y assembly, y cinco de sus ocho dimensiones cambiaron en total. La entrada `unknown_ids` no es algo que el verifier haya inventado. `compare_functions` registra un residual unknown cada vez que su status no es `unchanged`, con la pregunta `Function comparison is changed (comparison ev_...)` y severity `medium` para un cambio. El verifier encontró ese unknown en el bundle, listó su id en ambos claims de `total`, y copió su pregunta a las limitations. El claim sigue leyendo `fail`, porque una observación changed tiene más rango que un unknown abierto en el orden de arriba.
 
-Had a claim come out `unknown`, the call would have recorded one more unknown of its own. When the overall status is `unknown`, the handler records the question "Does the reconstruction satisfy every declared claim?" with the probes the verifier recommends. A `pass` and a `fail` record nothing new, and `recommended_probes` was empty here.
+Si un claim hubiera salido `unknown`, la llamada habría registrado un unknown más propio. Cuando el status overall es `unknown`, el handler registra la pregunta "Does the reconstruction satisfy every declared claim?" con las probes que el verifier recomienda. Un `pass` y un `fail` no registran nada nuevo, y `recommended_probes` estuvo vacío aquí.
 
 ```figure
 id: fig-7-1
 kind: tree
-title: four claims over two comparison records
-claim: Each claim takes its status from one dimension of one comparison record, and the total claims also carry the unknown that compare_functions recorded.
-caption: Read top down. The verification record cites four claims, each claim cites one comparison record, and each comparison record cites a left and a right dossier. Amber claims passed and dashed rose claims failed. Ids are cut to their first eight hex digits. From capture/out/10-mcp-22-verify-reconstruction.json.
+title: cuatro claims sobre dos registros de comparación
+claim: Cada claim toma su status de una dimensión de un registro de comparación, y los claims de total también llevan el unknown que compare_functions registró.
+caption: Lee de arriba abajo. El registro de verificación cita cuatro claims, cada claim cita un registro de comparación, y cada registro de comparación cita un dossier izquierdo y uno derecho. Claims ámbar pasaron y claims rosa punteados fallaron. Los ids están cortados a sus primeros ocho dígitos hex. De capture/out/10-mcp-22-verify-reconstruction.json.
 ```
 
 ## What a pass does not prove
 
-The fixed limitation of every verification record says it: "Pass means every declared claim passed; it does not establish global implementation equivalence.". The claim a `structural-function` dimension can pass is "same provider text", because `compare_functions` line-diffs the pseudocode and the assembly that Ghidra printed. The pseudocode and assembly dimensions carry a caveat in every comparison record: "Exact provider text is compared without address or generated-name normalization; layout-only differences do not establish a behavior change." The assembly dimension adds: "Assembly is opaque provider text; relocation normalization is unavailable." ([the capture](manuals/reverse-engineering-101/capture/out/10-mcp-20-compare-functions-percent-change.json)). Nothing in rea 6.7.0 runs a function or compiles one. A passed claim says that two decompiler outputs matched line for line, and a failed claim says they did not.
+La limitation fija de todo registro de verificación lo dice: "Pass means every declared claim passed; it does not establish global implementation equivalence.". El claim que una dimensión `structural-function` puede pasar es "mismo texto del proveedor", porque `compare_functions` compara línea por línea el pseudocódigo y el assembly que Ghidra imprimió. Las dimensiones de pseudocode y assembly llevan un caveat en cada registro de comparación: "Exact provider text is compared without address or generated-name normalization; layout-only differences do not establish a behavior change." La dimensión de assembly agrega: "Assembly is opaque provider text; relocation normalization is unavailable." ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-20-compare-functions-percent-change.json)). Nada en rea 6.7.0 ejecuta una función ni compila una. Un claim pasado dice que dos salidas de descompilador coincieron línea por línea, y un claim fallido dice que no.
 
-Two consequences follow for the `ledger` fixture. The `total` claims failed although both builds came from the same source line. `-O2` unrolled the loop into 62 instructions where `-O1` had 13 ([the captures](manuals/reverse-engineering-101/capture/out)). Different text does not mean different behaviour.
+Dos consecuencias siguen para el fixture `ledger`. Los claims de `total` fallaron aunque ambos builds vinieron de la misma línea fuente. `-O2` desplegó el loop en 62 instrucciones donde `-O1` tenía 13 ([las capturas](manuals/reverse-engineering-101/capture/out)). Texto diferente no significa comportamiento diferente.
 
-The reverse holds too. A rebuild with a wrong constant in a lookup table has the same assembly text as the original. The text never shows the one data byte that differs, so a text claim can pass on a wrong function. [Section 7.2](#s-a-proof-harness-outside-rea) builds the two checks that settle both cases.
+La inversa también vale. Un rebuild con una constante incorrecta en una tabla de lookup tiene el mismo texto de assembly que el original. El texto nunca muestra el byte de datos que difiere, así que un claim de texto puede pasar en una función incorrecta. [La sección 7.2](#s-a-proof-harness-outside-rea) construye las dos comprobaciones que resuelven ambos casos.
 
-The rea repository has a wider verifier for its own use. The readiness page of the rea docs describes `npm run verify:readiness`, a nine-stage conformance run with a stage named `verify-reconstruction-closure`, and says what it is:
+El repositorio de rea tiene un verifier más amplio para su propio uso. La página de readiness de los docs de rea describe `npm run verify:readiness`, una corrida de conformidad de nueve etapas con una etapa llamada `verify-reconstruction-closure`, y dice qué es:
 
 ```rule
-label: the readiness verifier is not a tool
+label: el verifier de readiness no es una herramienta
 source: readiness Reconstruction readiness conformance
 ---
 The report evaluator belongs to the verifier of the repository. It is not a public REA tool.
 ```
 
-Its aggregation rule is the one to copy into your own harness:
+Su regla de agregación es la que vale la pena copiar a tu propio harness:
 
 ```rule
-label: nothing weaker than pass adds up to pass
+label: nada más débil que pass suma a pass
 source: readiness Required stages
 ---
 A stage result of fail, unknown, unsupported, truncated, or skipped never adds up to pass.
 ```
 
 ```takeaways
-- Put both dossiers and the comparison record into one connection before you call verify_reconstruction.
-- Read observed_status and unknown_ids of each claim before you read the overall status.
-- Treat a passed structural claim as "same Ghidra text", and prove behaviour and bytes yourself.
-- Export the bundle before close_binary, because the close clears the retained records.
+- Pon ambos dossiers y el registro de comparación en una conexión antes de llamar a verify_reconstruction.
+- Lee observed_status y unknown_ids de cada claim antes de leer el status overall.
+- Trata un claim structural pasado como "mismo texto de Ghidra", y prueba el comportamiento y los bytes tú mismo.
+- Exporta el bundle antes de close_binary, porque el cierre limpia los registros retenidos.
 ```
 
 Sources: capture/out/10-mcp-22-verify-reconstruction.json, 10-mcp-20-compare-functions-percent-change.json, 10-mcp-21-compare-functions-total.json, 10-mcp-11-analyze-function-total-O1.json, 10-mcp-18-analyze-function-total-O2.json, 10-mcp-23-import-evidence-bundle-O1.json, 10-mcp-02-tools-list.json, 10-mcp-session.txt; rea at rea-agents-6.7.0 (27dc42d): src/domain/reconstructionVerification.ts, src/domain/reconstructionUnknowns.ts, src/domain/functionCallCoverage.ts, src/server/registerInvestigationTools.ts, src/server/registerFunctionComparisonTool.ts, src/domain/functionComparisonDimensions.ts, src/domain/evidence.ts, src/cliCommandNames.ts; rea docs/reconstruction-readiness.md

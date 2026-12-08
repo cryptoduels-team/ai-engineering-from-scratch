@@ -1,17 +1,17 @@
-# Edges, Send, and Command
+# Aristas, Send y Command
 
-> A plain edge always runs, a conditional edge picks from the state, `Send` starts one task per item, and `Command` updates and routes in one return.
+> Una arista simple siempre corre, una arista condicional elige a partir del estado, `Send` arranca una tarea por ítem, y `Command` actualiza y enruta en un solo retorno.
 
-You have a list of subjects whose length you learn only at run time, and you want one model call for each subject. After them, one node must choose between two endings and record why. You need three kinds of routing in one graph.
+Tienes una lista de subjects cuya longitud conoces solo en tiempo de ejecución, y quieres una llamada al modelo por cada subject. Después de ellas, un nodo debe elegir entre dos finales y registrar por qué. Necesitas tres tipos de routing en un grafo.
 
-When you finish this section, you can connect nodes with plain and conditional edges. You can also start a variable number of tasks with `Send`, and route from a node with `Command`.
+Al terminar esta sección puedes conectar nodos con aristas simples y condicionales. También puedes arrancar un número variable de tareas con `Send`, y enrutar desde un nodo con `Command`.
 
-## The graph
+## El grafo
 
-The kit graph of [section 6.1](#s-stategraph-state-and-reducers) has five nodes. This is the code that connects them:
+El grafo del kit de [la sección 6.1](#s-stategraph-state-and-reducers) tiene cinco nodos. Este es el código que los conecta:
 
 ```listing
-title: the nodes and edges of the joke graph
+title: los nodos y las aristas del grafo de chistes
 source: capture/s_graph.py
 lang: python
 ---
@@ -29,13 +29,13 @@ lang: python
     app = graph.compile()
 ```
 
-`compile` checks the graph and returns the object you run. The graph API page says that you must compile a graph before you invoke or stream it {{docs oss/python/langgraph/graph-api}}. The Mermaid text of the compiled graph shows every edge. A solid arrow `-->` is a plain edge, and a dotted arrow `-.->` is a conditional one:
+`compile` comprueba el grafo y devuelve el objeto que ejecutas. La página de graph API dice que debes compilar un grafo antes de invocarlo o transmitirlo {{docs oss/python/langgraph/graph-api}}. El texto Mermaid del grafo compilado muestra cada arista. Una flecha sólida `-->` es una arista simple, y una flecha punteada `-.->` es una condicional:
 
 ```listing
-title: the edges of the compiled graph
+title: las aristas del grafo compilado
 source: capture/out/34-stategraph-reducers-send-command.txt
 lang: text
-note: The edge lines of the Mermaid text. The node lines and the styles are cut.
+note: Las líneas de arista del texto Mermaid. Las líneas de nodos y los estilos están cortados.
 ---
 	__start__ --> plan;
 	pick -.-> publish;
@@ -46,44 +46,44 @@ note: The edge lines of the Mermaid text. The node lines and the styles are cut.
 	retry --> __end__;
 ```
 
-No `add_edge` call leaves `pick`, but the graph has two edges out of it. They come from the return type of `pick`, as the next part shows.
+Ninguna llamada a `add_edge` deja `pick`, pero el grafo tiene dos aristas hacia afuera de él. Vienen del tipo de retorno de `pick`, como muestra la siguiente parte.
 
-[Figure](#fig-6-2b) draws the full Mermaid text from top to bottom.
+[La figura](#fig-6-2b) dibuja el texto Mermaid completo de arriba hacia abajo.
 
 ```figure
 id: fig-6-2b
 kind: structure
-title: the joke graph as LangGraph draws it
-claim: The Mermaid text has three conditional edges, from plan and from pick, and no add_edge call made any of them.
-caption: Read from __start__ at the top. Solid arrows are add_edge calls. Dashed amber arrows come from Send and from the Command return type. From capture/out/50-draw-fanout.txt.
+title: el grafo de chistes como lo dibuja LangGraph
+claim: El texto Mermaid tiene tres aristas condicionales, desde plan y desde pick, y ninguna llamada a add_edge las hizo.
+caption: Lee desde __start__ arriba. Las flechas sólidas son llamadas a add_edge. Las flechas ámbar discontinuas vienen de Send y del tipo de retorno de Command. De capture/out/50-draw-fanout.txt.
 ```
 
-[Figure](#fig-6-2) draws the graph and one run through it.
+[La figura](#fig-6-2) dibuja el grafo y un run a través de él.
 
 ```figure
 id: fig-6-2
 kind: flow
-title: the joke graph and one run
-claim: Send starts three write_joke tasks in one step, and Command from pick updates best and goes to publish, so retry never runs.
-caption: Read from __start__ at the left to __end__ at the right. Solid arrows are plain edges, and dashed amber arrows are routes chosen at run time. The grey retry node did not run. The table below shows what each step wrote to the state. From capture/out/34-stategraph-reducers-send-command.txt.
+title: el grafo de chistes y un run
+claim: Send arranca tres tareas write_joke en un paso, y el Command desde pick actualiza best y va a publish, así que retry nunca corre.
+caption: Lee desde __start__ a la izquierda hasta __end__ a la derecha. Las flechas sólidas son aristas simples, y las flechas ámbar discontinuas son rutas elegidas en tiempo de ejecución. El nodo gris retry no corrió. La tabla de abajo muestra qué escribió cada paso en el estado. De capture/out/34-stategraph-reducers-send-command.txt.
 ```
 
-## Plain and conditional edges
+## Aristas simples y condicionales
 
-**Plain edge:** an edge from one node to another that LangGraph follows every time the first node finishes.
+**Arista simple:** una arista de un nodo a otro que LangGraph sigue cada vez que termina el primer nodo.
 
-**Conditional edge:** an edge with a routing function. After the source node runs, the function reads the state and returns the next node, a list of nodes, or `END`.
+**Arista condicional:** una arista con una función de routing. Después de que corre el nodo fuente, la función lee el estado y devuelve el siguiente nodo, una lista de nodos o `END`.
 
-The third argument of `add_conditional_edges` lists the nodes that the function can return. LangGraph uses that list to draw the graph. [Section 1.3](#s-one-create-agent-run) showed the conditional edges of an agent: after `model`, the tool calls in the last message choose `tools` or `__end__`.
+El tercer argumento de `add_conditional_edges` lista los nodos que la función puede devolver. LangGraph usa esa lista para dibujar el grafo. [La sección 1.3](#s-one-create-agent-run) mostró las aristas condicionales de un agente: después de `model`, las llamadas a herramienta en el último mensaje eligen `tools` o `__end__`.
 
-## Send: one task for each item
+## Send: una tarea por ítem
 
-**Send:** a value that names a node and the input of one run of it. A routing function that returns a list of them starts one task for each item, in the same step.
+**Send:** un valor que nombra un nodo y la entrada de un run de él. Una función de routing que devuelve una lista de ellos arranca una tarea por ítem, en el mismo paso.
 
-`fan_out` is the routing function after `plan`. It reads `subjects` and returns one `Send` for each subject. Each `write_joke` task gets its own small dict as input, and it does not see the full state:
+`fan_out` es la función de routing después de `plan`. Lee `subjects` y devuelve un `Send` por cada subject. Cada tarea `write_joke` recibe su propio dict pequeño como entrada, y no ve el estado completo:
 
 ```listing
-title: the routing function and the node it starts
+title: la función de routing y el nodo que arranca
 source: capture/s_graph.py
 lang: python
 ---
@@ -94,13 +94,13 @@ lang: python
         return {"jokes": [f"a joke about {arg['subject']}"], "log": [f"write_joke({arg['subject']})"]}
 ```
 
-The `updates` stream yields one chunk for each task. The three `write_joke` chunks come between the chunk of `plan` and the chunk of `pick`:
+El stream `updates` entrega un chunk por cada tarea. Los tres chunks `write_joke` vienen entre el chunk de `plan` y el chunk de `pick`:
 
 ```listing
-title: the three write_joke chunks
+title: los tres chunks write_joke
 source: capture/out/34-stategraph-reducers-send-command.txt
 lang: json
-note: Three of the six chunks of the updates stream, cut to the jokes key.
+note: Tres de los seis chunks del stream updates, cortados a la clave jokes.
 ---
   "write_joke": {
     "jokes": [
@@ -118,18 +118,18 @@ note: Three of the six chunks of the updates stream, cut to the jokes key.
     ],
 ```
 
-The three tasks write `jokes` in the same step, so the key needs the reducer of section 6.1. The docs page for `Send` and `Command` calls this pattern map-reduce {{docs oss/python/langgraph/graph-api-send-command}}.
+Las tres tareas escriben `jokes` en el mismo paso, así que la clave necesita el reducer de la sección 6.1. La página de docs para `Send` y `Command` llama a este patrón map-reduce {{docs oss/python/langgraph/graph-api-send-command}}.
 
-Import `Send` from `langgraph.types`. An import from `langgraph.constants` still works at the pin, and it warns that the path is deprecated {{code libs/langgraph/langgraph/constants.py}}.
+Importa `Send` desde `langgraph.types`. Un import desde `langgraph.constants` aún funciona en el pin, y avisa que el path está deprecado {{code libs/langgraph/langgraph/constants.py}}.
 
-## Command: update and route in one return
+## Command: actualiza y enruta en un solo retorno
 
-**Command:** a value that a node returns to update the state and name the next node in one step. Its fields are `update`, `goto`, `graph`, and `resume`.
+**Command:** un valor que un nodo devuelve para actualizar el estado y nombrar el siguiente nodo en un paso. Sus campos son `update`, `goto`, `graph` y `resume`.
 
-`pick` chooses the first joke in sort order. It returns a `Command` that sets `best`, adds a line to `log`, and goes to `publish` or `retry`:
+`pick` elige el primer chiste en orden de sort. Devuelve un `Command` que fija `best`, agrega una línea a `log`, y va a `publish` o `retry`:
 
 ```listing
-title: a node that returns a Command
+title: un nodo que devuelve un Command
 source: capture/s_graph.py
 lang: python
 ---
@@ -139,10 +139,10 @@ lang: python
         return Command(update={"best": best, "log": [f"pick -> {target}"]}, goto=target)
 ```
 
-The `Literal` in the return type names the two possible targets. LangGraph reads it to draw the two dotted edges out of `pick`, and the docs say that the annotation is required for that {{docs oss/python/langgraph/graph-api-send-command}}. The run went to `publish`, and `retry` did not run. The last two chunks of the stream show it:
+El `Literal` en el tipo de retorno nombra los dos destinos posibles. LangGraph lo lee para dibujar las dos aristas punteadas hacia afuera de `pick`, y la docs dice que la anotación es requerida para eso {{docs oss/python/langgraph/graph-api-send-command}}. El run fue a `publish`, y `retry` no corrió. Los dos últimos chunks del stream lo muestran:
 
 ```listing
-title: the last two chunks of the run
+title: los dos últimos chunks del run
 source: capture/out/34-stategraph-reducers-send-command.txt
 lang: json
 ---
@@ -164,16 +164,16 @@ lang: json
 }
 ```
 
-Use a conditional edge when the route depends only on the state. Use `Command` when the node that computes the update also knows the route, as `pick` does.
+Usa una arista condicional cuando la ruta dependa solo del estado. Usa `Command` cuando el nodo que calcula la update también conozca la ruta, como hace `pick`.
 
-`Command` has two more uses. With `resume`, it is the input that answers an interrupt, and [section 6.4](#s-interrupt-and-resume) shows it. With `graph=Command.PARENT`, a node inside a subgraph routes to a node of the parent graph {{docs oss/python/langgraph/graph-api-send-command}}. The kit does not run `Command.PARENT` yet. A capture of it comes in the next edition, with the other open items of [section 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
+`Command` tiene dos usos más. Con `resume`, es la entrada que responde un interrupt, y [la sección 6.4](#s-interrupt-and-resume) lo muestra. Con `graph=Command.PARENT`, un nodo dentro de un subgrafo enruta a un nodo del grafo padre {{docs oss/python/langgraph/graph-api-send-command}}. El kit aún no corre `Command.PARENT`. Una captura de él viene en la próxima edición, con los otros ítems abiertos de [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
 
 ```takeaways
-- List the possible targets of a conditional edge in its third argument.
-- Return a list of Send values to run one node once for each item.
-- Give every key that parallel tasks write a reducer.
-- Annotate a node that returns Command with Command[Literal[...]] for each target.
-- Import Send and Command from langgraph.types.
+- Lista los destinos posibles de una arista condicional en su tercer argumento.
+- Devuelve una lista de valores Send para ejecutar un nodo una vez por ítem.
+- Dale a cada clave que escriben tareas paralelas un reducer.
+- Anota un nodo que devuelve Command con Command[Literal[...]] por cada destino.
+- Importa Send y Command desde langgraph.types.
 ```
 
 Sources: capture/s_graph.py, capture/out/34-stategraph-reducers-send-command.txt, capture/out/50-draw-fanout.txt; libs/langgraph/langgraph/types.py, libs/langgraph/langgraph/constants.py, and libs/langgraph/langgraph/graph/state.py at langgraph 1.2.22; docs.langchain.com at docs commit 04d4d4a (oss/python/langgraph/graph-api, oss/python/langgraph/graph-api-send-command).

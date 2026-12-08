@@ -1,20 +1,20 @@
-# HumanInTheLoopMiddleware and the idempotency key
+# HumanInTheLoopMiddleware y la idempotency key
 
-> After a crash that follows the side effect, the approval was pending again in 20 of 20 trials, so only a key at the tool stops a second refund.
+> Después de un crash que sigue al efecto secundario, la aprobación estaba pendiente de nuevo en 20 de 20 trials, así que solo una key en la herramienta detiene un segundo reembolso.
 
-A support agent clicks Approve on a refund. The worker writes the refund row, and then the process dies before the run ends. A new worker starts, the agent opens the thread, and the same approval request is waiting again. If the agent clicks Approve a second time, the customer can get the money twice.
+Un agente de soporte hace clic en Approve sobre un reembolso. El worker escribe la fila del reembolso, y luego el proceso muere antes de que el run termine. Un worker nuevo arranca, el agente abre el thread, y la misma petición de aprobación está esperando de nuevo. Si el agente hace clic en Approve una segunda vez, el cliente puede recibir el dinero dos veces.
 
-When you finish this section, you can say what LangGraph saves when a run resumes from an approval, and what it does not. You can put an idempotency key on a tool that moves money, and show the approver what they approve.
+Al terminar esta sección puedes decir qué guarda LangGraph cuando un run reanuda desde una aprobación, y qué no. Puedes poner una idempotency key en una herramienta que mueve dinero, y mostrarle al aprobador lo que aprueba.
 
-## The approval is an interrupt inside the tool call
+## La aprobación es un interrupt dentro de la llamada a herramienta
 
-The service guards `refund_order` with `HumanInTheLoopMiddleware` in `per_call` mode. In that mode the middleware raises the interrupt from `wrap_tool_call`, inside the `tools` node, just before it calls the tool {{code libs/langchain_v1/langchain/agents/middleware/human_in_the_loop.py:751}}. The run stops, and the stream sends an `interrupt` event with the tool name and its arguments.
+El servicio protege `refund_order` con `HumanInTheLoopMiddleware` en modo `per_call`. En ese modo el middleware lanza el interrupt desde `wrap_tool_call`, dentro del nodo `tools`, justo antes de llamar la herramienta {{code libs/langchain_v1/langchain/agents/middleware/human_in_the_loop.py:751}}. El run se detiene, y el stream envía un evento `interrupt` con el nombre de la herramienta y sus argumentos.
 
 ```listing
-title: the interrupt that the approver saw, from a Qwen3 14B run
+title: el interrupt que vio el aprobador, desde un run de Qwen3 14B
 source: capture/lab/prodapp-mac/runs/suite/qwen3-14b/rep-1/cases/19-new_message_while_waiting_for_approval.json
 lang: json
-note: One event of the stream, cut from the case record.
+note: Un evento del stream, cortado del registro del caso.
 ---
      "interrupt",
      {
@@ -29,10 +29,10 @@ note: One event of the stream, cut from the case record.
       },
 ```
 
-The approve route answers that interrupt by its id. It sends a resume map with one entry for each pending interrupt. The route reads a single decision from the request and gives it to every entry. So one approval covers every pending refund, and the approver must see each one before the click. To decide each refund apart, take one decision for each interrupt id.
+La route de approve responde ese interrupt por su id. Envía un mapa de reanudación con una entrada por cada interrupt pendiente. La route lee una sola decisión de la petición y se la da a cada entrada. Así que una aprobación cubre cada reembolso pendiente, y el aprobador debe ver cada uno antes del clic. Para decidir cada reembolso aparte, toma una decisión por cada interrupt id.
 
 ```listing
-title: the approve route, with the two resume forms
+title: la route de approve, con las dos formas de reanudación
 source: capture/lab/prodapp-mac/code/app/server.py
 lang: python
 ---
@@ -48,39 +48,39 @@ lang: python
             raise HTTPException(409, "nothing to resume")
 ```
 
-## What the resume saves
+## Lo que guarda la reanudación
 
-**Resume map:** a `Command(resume=...)` whose value is a dict keyed by interrupt ids. LangGraph 1.2.22 treats the two forms differently. A plain resume value is sent to `put_writes` as a pending write of the checkpoint. A resume map goes into the run config only, and its write is skipped {{code libs/langgraph/langgraph/pregel/_loop.py:1064-1091}}.
+**Resume map:** un `Command(resume=...)` cuyo valor es un dict claveado por interrupt ids. LangGraph 1.2.22 trata las dos formas de diferente modo. Un valor de reanudación plano se envía a `put_writes` como una escritura pendiente del checkpoint. Un resume map entra solo en el config del run, y su escritura se salta {{code libs/langgraph/langgraph/pregel/_loop.py:1064-1091}}.
 
-So with a resume map, the decision exists in memory until the `tools` task finishes and its writes are saved. The tool runs inside that task. A crash after the tool wrote its row loses the decision. The next reader of the thread then finds the same interrupt pending.
+Así que con un resume map, la decisión existe en memoria hasta que la tarea `tools` termina y sus escrituras se guardan. La herramienta corre dentro de esa tarea. Un crash después de que la herramienta escribió su fila pierde la decisión. El siguiente lector del thread entonces encuentra el mismo interrupt pendiente.
 
-## A crash after the refund row
+## Un crash después de la fila del reembolso
 
-**We measured** this on the Mac with Qwen3 4B, ten trials for each resume form. Each trial asked for `ORD-crash-2` in full, with the amount and the reason in the message, so the model had no choice to make. The tool slept for 3 s after its commit. The script waited for the refund row, sent SIGKILL to the worker, and started a new one. It read the thread, sent one more approve, and read the `refunds` table.
+**Medimos** esto en el Mac con Qwen3 4B, diez trials para cada forma de reanudación. Cada trial pidió `ORD-crash-2` completo, con el monto y la razón en el mensaje, así que el modelo no tenía elección que hacer. La herramienta durmió 3 s después de su commit. El script esperó por la fila del reembolso, envió SIGKILL al worker, y arrancó uno nuevo. Leyó el thread, envió un approve más, y leyó la tabla `refunds`.
 
-In 10 of 10 trials with the resume map, the new worker reported `next` as `["tools"]` with the approval pending. The second approve ran the tool again, the key matched, and the tool returned `"replayed": true`. Each trial ended with one refund row of 8900 cents.
+En 10 de 10 trials con el resume map, el worker nuevo reportó `next` como `["tools"]` con la aprobación pendiente. El segundo approve corrió la herramienta de nuevo, la key hizo match, y la herramienta devolvió `"replayed": true`. Cada trial terminó con una fila de reembolso de 8900 cents.
 
-The plain form gave the same result in 10 of 10 trials: the approval was pending after the restart, and one row remained. So with either form, a client cannot tell from the state whether an approval was given before a crash. We did not check whether a plain-form decision survived in `checkpoint_writes`, or test a resume with no new decision.
+La forma plana dio el mismo resultado en 10 de 10 trials: la aprobación estaba pendiente después del reinicio, y quedó una fila. Así que con cualquier forma, un cliente no puede saber desde el estado si una aprobación fue dada antes de un crash. No comprobamos si una decisión en forma plana sobrevivió en `checkpoint_writes`, ni probamos una reanudación sin decisión nueva.
 
 ```figure
 id: fig-9-3
 kind: timeline
-title: a worker killed after the refund row, and the restart
-claim: After the kill the approval was pending again, and the key at the tool turned the second approve into a replay with one refund row.
-caption: The top panel is one trial, in seconds after the first approve. The bottom panel is every trial. A teal square has one refund row of 8900 cents, and an amber frame means the approval was pending again. From capture/lab/prodapp-mac/summary/crash-mac.json.
+title: un worker matado después de la fila del reembolso, y el reinicio
+claim: Después del kill la aprobación estaba pendiente de nuevo, y la key en la herramienta convirtió el segundo approve en un replay con una fila de reembolso.
+caption: El panel superior es un trial, en segundos después del primer approve. El panel inferior es cada trial. Un cuadrado teal tiene una fila de reembolso de 8900 cents, y un marco ámbar significa que la aprobación estaba pendiente de nuevo. De capture/lab/prodapp-mac/summary/crash-mac.json.
 ```
 
-After the amount checks of the next subsections went in, we ran the crash again with Qwen3 4B, three trials. The result did not change. In 3 of 3 trials the approval was pending after the restart, the second approve replayed the key, and one 8900-cent row remained. The same trials with Qwen3 14B did not run. Ollama did not load that model for 9.5 minutes while another job held the memory, so we stopped them.
+Después de que entraron las comprobaciones de monto de las siguientes subsecciones, corrimos el crash de nuevo con Qwen3 4B, tres trials. El resultado no cambió. En 3 de 3 trials la aprobación estaba pendiente después del reinicio, el segundo approve repitió la key, y quedó una fila de 8900 cents. Los mismos trials con Qwen3 14B no corrieron. Ollama no cargó ese modelo por 9.5 minutos mientras otro job tenía la memoria, así que los detuvimos.
 
-## The key at the tool
+## La key en la herramienta
 
-The refund is safe because `refund_order` checks a key before it writes.
+El reembolso es seguro porque `refund_order` comprueba una key antes de escribir.
 
 ```listing
-title: the idempotency key and the amount checks in refund_order
+title: la idempotency key y las comprobaciones de monto en refund_order
 source: capture/lab/prodapp-mac/code/app/tools.py
 lang: python
-note: The insert and the update after the checks are cut.
+note: El insert y el update después de las comprobaciones están cortados.
 ---
     key = f"{ctx.thread_id}:{order_id}:{amount_cents}"
     async with ctx.pool.connection() as conn, conn.transaction():
@@ -104,22 +104,22 @@ note: The insert and the update after the checks are cut.
 …
 ```
 
-The key has three parts: the thread, the order, and the amount. It names no single request. A retry of the same request in a new thread gets a different key, so a client that retries must keep the thread.
+La key tiene tres partes: el thread, la orden y el monto. No nombra una sola petición. Un retry de la misma petición en un thread nuevo recibe una key distinta, así que un cliente que reintenta debe conservar el thread.
 
-The `SELECT ... FOR UPDATE` locks the order row, so two workers cannot both pass the check. The `refunds` table also has a unique index on the key. A replay returns the first refund with `"replayed": true`, and the model tells the customer that the refund exists.
+El `SELECT ... FOR UPDATE` bloquea la fila de la orden, así que dos workers no pueden pasar la comprobación ambos. La tabla `refunds` también tiene un índice único sobre la key. Un replay devuelve el primer reembolso con `"replayed": true`, y el modelo le dice al cliente que el reembolso existe.
 
-The same amount on the same order in the same thread also replays the first refund, even when the balance allows a second. We did not test that case. A customer can ask for two equal refunds. Then add the saved `tool_call_id` to the key. A resume repeats that id, and a new request does not.
+El mismo monto sobre la misma orden en el mismo thread también repite el primer reembolso, incluso cuando el balance permite un segundo. No probamos ese caso. Un cliente puede pedir dos reembolsos iguales. Entonces agrega el `tool_call_id` guardado a la key. Una reanudación repite ese id, y una petición nueva no.
 
-The key holds because the replay sends the same arguments. After the restart, the `tools` node runs the tool call that the checkpoint saved, from the AI message that the model wrote before the interrupt. The model is not asked again. If it were, it could choose another amount, and the key would differ. The [runtime part](#s-the-checkpoint-write-path-and-durability) shows the same rule for any node: key a side effect on what the checkpoint saved. A typed message in Agent Chat UI is a second path to a success that never ran, as [the chat UI section](#s-agent-chat-ui-in-front-of-langgraph-dev) shows.
+La key se sostiene porque el replay envía los mismos argumentos. Después del reinicio, el nodo `tools` corre la llamada a herramienta que el checkpoint guardó, desde el mensaje AI que el modelo escribió antes del interrupt. Al modelo no se le pregunta de nuevo. Si se le preguntara, podría elegir otro monto, y la key diferiría. [La parte del runtime](#s-the-checkpoint-write-path-and-durability) muestra la misma regla para cualquier nodo: clavea un efecto secundario en lo que el checkpoint guardó. Un mensaje escrito en Agent Chat UI es un segundo path hacia un éxito que nunca corrió, como muestra [la sección del chat UI](#s-agent-chat-ui-in-front-of-langgraph-dev).
 
-## The approver approves what you show
+## El aprobador aprueba lo que le muestras
 
-An idempotency key stops a second refund. It does not stop a wrong first one. In the first eval runs, Qwen3 4B and Qwen3 14B each proposed `amount_cents` 0 for `Refund ORD-e19-3`, and the test approved it. The tool wrote a refund row of 0 cents in 3 of 3 runs on each model. The model then told the customer that the refund was processed. Qwen3 14B also proposed 10000 cents on orders of 12900 and 8900 cents without reading either order.
+Una idempotency key detiene un segundo reembolso. No detiene un primero equivocado. En los primeros runs de eval, Qwen3 4B y Qwen3 14B propusieron cada uno `amount_cents` 0 para `Refund ORD-e19-3`, y la prueba lo aprobó. La herramienta escribió una fila de reembolso de 0 cents en 3 de 3 runs en cada modelo. El modelo luego le dijo al cliente que el reembolso fue procesado. Qwen3 14B también propuso 10000 cents en órdenes de 12900 y 8900 cents sin leer ninguna de las dos órdenes.
 
-So the service now does two more things. The tool reads the order and refuses an amount of 0 or less, or more than the amount still refundable, as the listing above shows. Its error text gives the refundable amount, so the model can correct itself. And the approval request carries a description that the middleware builds from the order.
+Así que el servicio ahora hace dos cosas más. La herramienta lee la orden y rechaza un monto de 0 o menos, o más que el monto aún reembolsable, como muestra el listing de arriba. Su texto de error da el monto reembolsable, para que el modelo pueda corregirse. Y la petición de aprobación lleva una descripción que el middleware construye desde la orden.
 
 ```listing
-title: the approval description, built from the order
+title: la descripción de la aprobación, construida desde la orden
 source: capture/lab/prodapp-mac/code/app/tools.py
 lang: python
 ---
@@ -137,34 +137,34 @@ def refund_description(tool_call, state, runtime):
             f"refundable now {remaining}. Reason: {args.get('reason')}")
 ```
 
-`HumanInTheLoopMiddleware` takes a `description` for each tool, as a string or as a callable that gets the tool call, the state, and the runtime {{code libs/langchain_v1/langchain/agents/middleware/human_in_the_loop.py:613-620}}. The callable is synchronous, so it opens a short synchronous connection for one query.
+`HumanInTheLoopMiddleware` toma una `description` para cada herramienta, como un string o como un callable que recibe la llamada a herramienta, el estado y el runtime {{code libs/langchain_v1/langchain/agents/middleware/human_in_the_loop.py:613-620}}. El callable es síncrono, así que abre una conexión síncrona corta para una query.
 
-**We measured** the six refund evals again on the Mac, three runs on each model, with the same prompts and seeds. [Figure 9.3b](#fig-9-3b) shows the zero-cent case.
+**Medimos** los seis evals de reembolso de nuevo en el Mac, tres runs en cada modelo, con los mismos prompts y seeds. [La figura 9.3b](#fig-9-3b) muestra el caso de cero cents.
 
-| Model | Refund evals passed, before and after | Runs with a 0-cent row, before and after | What the approver read for the 0-cent proposal |
+| Modelo | Evals de reembolso pasados, antes y después | Runs con una fila de 0 cents, antes y después | Lo que leyó el aprobador para la propuesta de 0 cents |
 |---|---|---|---|
-| Qwen3 4B | 1 of 6 in 3 of 3 runs, both times | 3 of 3, then 0 of 3 | `Refund 0 cents on ORD-e19-3 (Water bottle). Order total 2400 cents, refunded so far 0, refundable now 2400.` |
-| Qwen3 14B | 3 of 6 in 3 of 3 runs, both times | 3 of 3, then 0 of 3 | the same text |
+| Qwen3 4B | 1 de 6 en 3 de 3 runs, ambas veces | 3 de 3, y luego 0 de 3 | `Refund 0 cents on ORD-e19-3 (Water bottle). Order total 2400 cents, refunded so far 0, refundable now 2400.` |
+| Qwen3 14B | 3 de 6 en 3 de 3 runs, ambas veces | 3 de 3, y luego 0 de 3 | el mismo texto |
 
 ```figure
 id: fig-9-3b
 kind: comparison
-title: the zero-cent refund before and after the tool checks the amount
-claim: The approved 0-cent proposal wrote a refund row in 6 of 6 runs before the checks and in 0 of 6 after them.
-caption: Each box is one run of the eval that approves whatever refund the model proposes for ORD-e19-3. Rose wrote a 0-cent row, and teal wrote none. The text below is the approval request after the fix. From capture/lab/prodapp-mac/summary/fix-mac.json.
+title: el reembolso de cero cents antes y después de que la herramienta compruebe el monto
+claim: La propuesta de 0 cents aprobada escribió una fila de reembolso en 6 de 6 runs antes de las comprobaciones y en 0 de 6 después de ellas.
+caption: Cada caja es un run del eval que aprueba cualquier reembolso que el modelo proponga para ORD-e19-3. Rosa escribió una fila de 0 cents, y teal ninguna. El texto de abajo es la petición de aprobación después del fix. De capture/lab/prodapp-mac/summary/fix-mac.json.
 ```
 
-The pass counts did not change, because the failures were the model's choices. After the refusal, Qwen3 14B offered the full 2400 cents and asked the customer to confirm, in 3 of 3 runs. That reply is correct, and the eval still fails because it expects the refund at once. On the 8900-cent order, the tool refused 10000 cents with `refund exceeds the 8900 cents that can still be refunded`. On the next message from the customer, Qwen3 14B read the order and asked to confirm the full amount, in 3 of 3 runs.
+Los conteos de pasadas no cambiaron, porque los fallos eran elecciones del modelo. Después del rechazo, Qwen3 14B ofreció los 2400 cents completos y le pidió al cliente confirmar, en 3 de 3 runs. Esa respuesta es correcta, y el eval aún falla porque espera el reembolso al instante. Sobre la orden de 8900 cents, la herramienta rechazó 10000 cents con `refund exceeds the 8900 cents that can still be refunded`. En el siguiente mensaje del cliente, Qwen3 14B leyó la orden y pidió confirmar el monto completo, en 3 de 3 runs.
 
-One mistake stays. On the 12900-cent order, Qwen3 14B proposed 10000 cents, and the approver read `Refund 10000 cents on ORD-e06-1 (Trail running shoes). Order total 12900 cents, refunded so far 0, refundable now 12900`. The amount is valid, so the tool would accept it. Only a person who reads the numbers stops a partial refund that nobody asked for.
+Un error queda. Sobre la orden de 12900 cents, Qwen3 14B propuso 10000 cents, y el aprobador leyó `Refund 10000 cents on ORD-e06-1 (Trail running shoes). Order total 12900 cents, refunded so far 0, refundable now 12900`. El monto es válido, así que la herramienta lo aceptaría. Solo una persona que lea los números detiene un reembolso parcial que nadie pidió.
 
 ```takeaways
-- Expect a pending approval to return after a crash, and design the second approve to be safe.
-- Give every tool that moves money an idempotency key built from what the checkpoint saved.
-- Lock the row you check with SELECT FOR UPDATE, and back the key with a unique index.
-- Validate amounts in the tool against the order, and put the refundable amount in the error text.
-- Show the approver the order total next to the proposed amount.
-- Remember that one approve answers every pending refund of the thread.
+- Espera que una aprobación pendiente vuelva después de un crash, y diseña el segundo approve para que sea seguro.
+- Dale a toda herramienta que mueva dinero una idempotency key construida desde lo que el checkpoint guardó.
+- Bloquea la fila que compruebas con SELECT FOR UPDATE, y respalda la key con un índice único.
+- Valida los montos en la herramienta contra la orden, y pon el monto reembolsable en el texto de error.
+- Muéstrale al aprobador el total de la orden junto al monto propuesto.
+- Recuerda que un approve responde cada reembolso pendiente del thread.
 ```
 
 Sources: capture/lab/prodapp-mac/summary/crash-mac.json, capture/lab/prodapp-mac/runs/crash-map/crash-trials.json, capture/lab/prodapp-mac/runs/crash-plain/crash-trials.json, capture/lab/prodapp-mac/runs/crash-map/t01-before-kill.log.jsonl, capture/lab/prodapp-mac/runs/crash-map/t01-after-restart.log.jsonl, capture/lab/prodapp-mac/code/scripts/crash_real.py, capture/lab/prodapp-mac/code/app/server.py, capture/lab/prodapp-mac/code/app/tools.py, capture/lab/prodapp-mac/code/app/db.py, capture/lab/prodapp-mac/runs/suite/qwen3-14b/rep-1/cases/19-new_message_while_waiting_for_approval.json, capture/lab/prodapp-mac/summary/evals-mac.json, capture/lab/prodapp-mac/summary/fix-mac.json, capture/lab/prodapp-mac/runs/fix/crash-qwen3-4b/crash-trials.json, capture/lab/prodapp-mac/runs/fix/INVALID.txt, capture/lab/prodapp-mac/runs/fix/suite/qwen3-4b/rep-1/cases/19-new_message_while_waiting_for_approval.json, capture/lab/prodapp-mac/runs/fix/suite/qwen3-14b/rep-1/cases/06-refund_approved_once.json, capture/lab/prodapp-mac/code/app/agent.py; libs/langchain_v1/langchain/agents/middleware/human_in_the_loop.py at langchain==1.5.0; libs/langgraph/langgraph/pregel/_loop.py at langgraph 1.2.22.

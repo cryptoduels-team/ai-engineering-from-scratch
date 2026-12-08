@@ -16,41 +16,41 @@ related: [evaluation/benchmarks-stop-discriminating]
 updated: 2026-11-03
 ---
 
-A model you fine tuned jumped eight points on a public benchmark after you added a new web scraped corpus to the training mix. Leadership wants to announce it. Design the audit that tells you whether the jump is capability or leakage, and say what you would publish instead if it is leakage.
+Un modelo que hiciste fine tuning saltó ocho puntos en un benchmark público después de agregar un nuevo corpus scrapeado de la web a la mezcla de entrenamiento. Liderazgo quiere anunciarlo. Diseña la auditoría que te dice si el salto es capacidad o fuga, y di qué publicarías en vez de eso si es fuga.
 
-## Short answer
+## Respuesta corta
 
-Audit for contamination before anyone announces anything. Search the new corpus for the benchmark questions and their close paraphrases and report the share found, then rerun the model on a versioned custom eval that the corpus cannot contain and diff the individual test cases against the previous model. If the overlap is material and the custom eval did not move, the jump is memorization, and you publish the custom eval result with the contamination share.
+Audita contaminación antes de que nadie anuncie nada. Busca en el corpus nuevo las preguntas del benchmark y sus paráfrasis cercanas, y reporta la porción encontrada, luego re-corre el modelo sobre un custom eval versionado que el corpus no puede contener, y compara los casos de test individuales contra el modelo previo. Si el solapamiento es material y el custom eval no se movió, el salto es memorización, y publicas el resultado del custom eval con la porción de contaminación.
 
-## Full answer
+## Respuesta completa
 
-### Why the jump is suspect
+### Por qué el salto es sospechoso
 
-Training corpora scrape the web and the benchmark questions live on the web. Nobody has to intend it. A new scraped corpus is the most likely path for the test to enter training, and a saturated benchmark rewards memorization with large jumps. The same lesson lists teaching to the test and saturation as the other two mechanisms that move a score without moving capability.
+Los corpus de entrenamiento scrapean la web y las preguntas del benchmark viven en la web. Nadie tiene que quererlo a propósito. Un corpus scrapeado nuevo es el camino más probable para que el test entre al entrenamiento, y un benchmark saturado premia la memorización con saltos grandes. La misma lección lista enseñar al test y la saturación como los otros dos mecanismos que mueven un score sin mover la capacidad.
 
-### The audit
+### La auditoría
 
-1. **Contamination search.** Check what share of the eval questions, or close paraphrases of them, appear in the new corpus. Report exact matches and near matches separately with the method.
-2. **Model diff.** Compare the two model versions case by case: which items improved, which regressed, which stayed. If the improvements cluster on the items the search found, the diff names the leak.
-3. **Custom eval.** Run both models on your own versioned suite of at least 200 cases with edge cases, kept separate from every training and prompt example. A real gain shows there with an interval; a leak does not.
-4. **Separation check.** Confirm that no eval case overlaps with the prompt examples or the fine tuning data, because a test case that was also a training example measures memorization.
+1. **Búsqueda de contaminación.** Revisa qué porción de las preguntas del eval, o paráfrasis cercanas de ellas, aparece en el corpus nuevo. Reporta matches exactos y near matches por separado con el método.
+2. **Model diff.** Compara las dos versiones del modelo caso por caso: qué ítems mejoraron, qué retrocedieron, qué se quedaron. Si las mejoras se agrupan en los ítems que encontró la búsqueda, el diff nombra la fuga.
+3. **Custom eval.** Corre ambos modelos sobre tu propia suite versionada de al menos 200 casos con edge cases, mantenida separada de todo ejemplo de entrenamiento y de prompt. Una ganancia real se muestra allí con un intervalo; una fuga no.
+4. **Chequeo de separación.** Confirma que ningún caso del eval se solapa con los ejemplos de prompt o con los datos de fine tuning, porque un caso de test que también fue un ejemplo de entrenamiento mide memorización.
 
-### What to publish
+### Qué publicar
 
-The custom eval numbers with intervals, the contamination share and the method, and the benchmark score with that caveat attached. Never a bare benchmark number. And add the dedup step to the training pipeline so the next corpus is checked against every eval set before training starts.
+Los números del custom eval con intervalos, la porción de contaminación y el método, y el score del benchmark con esa advertencia adjunta. Nunca un número de benchmark pelado. Y agrega el paso de dedup al pipeline de entrenamiento para que el siguiente corpus se revise contra cada set de eval antes de que inicie el entrenamiento.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** The search finds exact matches for a small share and paraphrases for more. Which count? Expected: both; paraphrases leak the answer as well, so report exact and near matches separately with the method.
-- **Level 3:** The custom eval also rose. Is the jump real? Expected: more likely, if the suite is versioned, separate from training data and large enough that the rise exceeds its interval.
-- **Level 4:** How do you prevent the question next time? Expected: deduplicate training corpora against every eval set before training, keep eval data out of prompts and fine tuning data, and record the check in the training report.
+- **Nivel 3:** La búsqueda encuentra matches exactos de una porción pequeña y paráfrasis de una mayor. ¿Cuál conteo? Expected: ambos; las paráfrasis también fugan la respuesta, así que reporta matches exactos y cercanos por separado con el método.
+- **Nivel 3:** El custom eval también subió. ¿Es real el salto? Expected: más probable, si la suite está versionada, separada de los datos de entrenamiento y es lo bastante grande para que la subida exceda su intervalo.
+- **Nivel 4:** ¿Cómo previenes la pregunta la próxima vez? Expected: deduplica los corpus de entrenamiento contra cada set de eval antes de entrenar, mantén los datos de eval fuera de los prompts y de los datos de fine tuning, y registra la comprobación en el reporte de entrenamiento.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "We did not include the benchmark on purpose, so it is clean." Web scale scraping includes it without intent; the lesson calls this the normal path to contamination.
-- "Eight points is too large to be noise." Noise is not the alternative; memorization is, and it produces large jumps.
-- "Announce the benchmark and add the caveat later." Publish the custom eval with intervals and the contamination share; a bare benchmark number is the claim you cannot defend.
+- "No incluimos el benchmark a propósito, así que está limpio." El scraping a escala web lo incluye sin intención; la lección lo llama el camino normal hacia la contaminación.
+- "Ocho puntos es demasiado grande para ser ruido." El ruido no es la alternativa; la memorización lo es, y produce saltos grandes.
+- "Anuncia el benchmark y agrega la advertencia después." Publica el custom eval con intervalos y la porción de contaminación; un número de benchmark pelado es la afirmación que no puedes defender.
 
-## Taught in
+## Enseñado en
 
-The [evaluation lesson](../../../phases/10-llms-from-scratch/10-evaluation/) explains contamination and sets the contamination detection and model diff exercises, and the [evaluation and testing lesson](../../../phases/11-llm-engineering/10-evaluation/) warns against testing on training examples.
+La [lección de evaluación](../../../phases/10-llms-from-scratch/10-evaluation/) explica la contaminación y fija los ejercicios de detección de contaminación y model diff, y la [lección de evaluación y testing](../../../phases/11-llm-engineering/10-evaluation/) advierte contra testear sobre ejemplos de entrenamiento.

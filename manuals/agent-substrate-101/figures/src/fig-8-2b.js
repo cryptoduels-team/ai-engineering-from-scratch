@@ -7,10 +7,10 @@ const zoom = t => 40 + t * 40;
 
 module.exports = figure('fig-8-2b', {
   height: 338,
-  title: 'One node restart, and what the actor r1 returned',
-  desc: 'A timeline of a kind node restart. The Kubernetes API answers again after 8 seconds and all pods run after 147 seconds. The first request to the actor r1 then returns 500, the second returns 503 because the actor is crashed, and after a revert the third waits 5.06 seconds and returns 503 because no worker has room. A request 78 seconds later returns 200.',
+  title: 'Un restart de node, y lo que regresó el actor r1',
+  desc: 'Una línea de tiempo de un restart de node kind. La API de Kubernetes responde de nuevo tras 8 segundos y todos los pods corren tras 147 segundos. La primera petición al actor r1 entonces regresa 500, la segunda regresa 503 porque el actor está crashed, y tras un revert la tercera espera 5.06 segundos y regresa 503 porque ningún worker tiene espacio. Una petición 78 segundos después regresa 200.',
 }, f => {
-  f.kicker(20, 20, 'the node, by clock time');
+  f.kicker(20, 20, 'el node, por hora de reloj');
   f.rect(main(0), 52, main(159.1) - main(0), 12, { hue: 'grey' });
   f.rect(main(159.1), 52, main(171.9) - main(159.1), 12, { hue: 'rose' });
   f.rect(main(171.9), 52, main(249.3) - main(171.9), 12, { hue: 'grey', dash: 'dashed' });
@@ -20,7 +20,7 @@ module.exports = figure('fig-8-2b', {
   f.text(main(159.1) - 5, 44, 'pods-ready: 147 s', { size: 11, anchor: 'end', hue: 'ink-soft' });
   f.dot(main(249.3), 58, { hue: 'green', r: 4 });
   f.text(main(249.3) + 8, 44, '200, count=4', { size: 11, anchor: 'end', hue: 'green' });
-  f.text(main(249.3), 82, `3 failed requests, then none sent until +${Math.round(249.3 - 159.1)} s`, { size: 11, serif: true, anchor: 'end', hue: 'rose' });
+  f.text(main(249.3), 82, `3 requests fallidas, luego ninguna hasta +${Math.round(249.3 - 159.1)} s`, { size: 11, serif: true, anchor: 'end', hue: 'rose' });
   f.text(main(80), 82, 'docker restart kind-control-plane', { size: 11, serif: true, anchor: 'middle', hue: 'ink-soft' });
   f.rule(main(0), 96, main(250), 96, { hue: 'ink' });
   [['11:42', 40.3], ['11:43', 100.3], ['11:44', 160.3], ['11:45', 220.3]].forEach(([label, s]) => {
@@ -30,7 +30,7 @@ module.exports = figure('fig-8-2b', {
 
   f.rule(main(159.1), 120, zoom(0), 150, { hue: 'ink-mute', dash: 'dotted' });
   f.rule(main(172), 120, zoom(14), 150, { hue: 'ink-mute', dash: 'dotted' });
-  f.kicker(20, 172, 'the 14 seconds after all pods ran');
+  f.kicker(20, 172, 'los 14 segundos tras correr todos los pods');
 
   f.text(zoom(1.39), 196, '500 error resuming actor lab-c/r1', { size: 11, hue: 'rose' });
   f.text(zoom(7.03) + 15, 196, '503 AssignWorker prerequisite not met', { size: 11, hue: 'rose' });
@@ -50,5 +50,5 @@ module.exports = figure('fig-8-2b', {
     f.rule(zoom(t), 286, zoom(t), 294, { hue: 'ink' });
     f.text(zoom(t), 308, `+${t} s`, { size: 11, anchor: 'middle', hue: 'ink-soft' });
   }
-  f.text(20, 328, 'rose bar: one request, from sent to answered', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 328, 'barra rosa: una request, de enviada a respondida', { size: 11, serif: true, hue: 'ink-soft' });
 });

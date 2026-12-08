@@ -13,38 +13,38 @@ const xs = [20, 144, 268, 392, 516];
 const rows = [
   {
     y: 34,
-    decides: 'decides: who gets in, which hosts an actor reaches, one injected header',
-    kicker: 'A · the dataplane of Substrate, by your choice',
-    note: 'ate-setup --atenet-dataplane=agentgateway. Idle: 38 MB in 2 containers. Envoy: 91 MB in 5.',
+    decides: 'decide: quién entra, a qué hosts llega un actor, un header inyectado',
+    kicker: 'A · el dataplane de Substrate, a tu elección',
+    note: 'ate-setup --atenet-dataplane=agentgateway. En idle: 38 MB en 2 containers. Envoy: 91 MB en 5.',
     boxes: [
       { hue: 'olive', title: 'client', sub: 'mTLS client' },
       { hue: 'indigo', title: 'atenet-router', sub: 'agentgateway' },
       { hue: 'green', title: 'actor', sub: 'my-counter-1' },
       { hue: 'indigo', title: 'atenet-egress', sub: 'agentgateway' },
-      { hue: 'olive', title: 'host', sub: 'in the policy' },
+      { hue: 'olive', title: 'host', sub: 'en la policy' },
     ],
   },
   {
     y: 178,
-    decides: 'decides: the same three things',
-    kicker: 'B · the dataplane inside the kagent distribution',
-    note: 'The kagent charts install agentgateway v1.7.0 and have no Envoy option. 98 turns ran through it.',
+    decides: 'decide: las mismas tres cosas',
+    kicker: 'B · el dataplane dentro de la distribución kagent',
+    note: 'Los charts de kagent instalan agentgateway v1.7.0 y no tienen opción Envoy. Pasaron por él 98 turnos.',
     boxes: [
       { hue: 'plum', title: 'kagent', sub: 'controller' },
       { hue: 'indigo', title: 'atenet-router', sub: 'agentgateway' },
       { hue: 'green', title: 'actor', sub: 'session-<uuid>' },
       { hue: 'indigo', title: 'atenet-egress', sub: 'agentgateway' },
-      { hue: 'plum', title: 'model host', sub: 'in the policy' },
+      { hue: 'plum', title: 'host modelo', sub: 'en la policy' },
     ],
   },
   {
     y: 322,
-    decides: 'decides: the model, and the key that the provider gets',
-    kicker: 'C · a gateway that the actor calls through an egress rule',
-    note: `Ran over TLS with two mock models. A new connection: ${fresh[0]} ms. A reused one: ${reused[0]} ms.`,
+    decides: 'decide: el modelo, y la key que recibe el provider',
+    kicker: 'C · un gateway al que el actor llama vía egress rule',
+    note: `Corrió sobre TLS con dos mock models. Una conexión nueva: ${fresh[0]} ms. Una reusada: ${reused[0]} ms.`,
     boxes: [
       { hue: 'green', title: 'actor', sub: 'f-main' },
-      { hue: 'indigo', title: 'atenet-egress', sub: 'one https rule' },
+      { hue: 'indigo', title: 'atenet-egress', sub: 'una regla https' },
       { hue: 'grey', title: 'agentgateway', sub: 'model gateway', dash: 'dashed', strokeWidth: 1.8 },
       { hue: 'plum', title: 'model', sub: 'mock-a, mock-b' },
     ],
@@ -53,8 +53,8 @@ const rows = [
 
 module.exports = figure('fig-7-2', {
   height: 432,
-  title: 'Three places where agentgateway can sit next to Substrate',
-  desc: `Three rows. Row A: agentgateway is the proxy in atenet-router and atenet-egress when you install Substrate with the agentgateway dataplane. Row B: the kagent distribution installs the same two proxies and has no Envoy option. Row C: a separate agentgateway is a model gateway that the actor reaches through one egress rule, and that gateway selects the model. In our run with two mock backends, a request on a new intercepted TLS connection took ${fresh[0]} milliseconds on the agentgateway dataplane and ${fresh[1]} on Envoy, and a request on a reused connection took ${reused[0]} and ${reused[1]} milliseconds.`,
+  title: 'Tres lugares donde agentgateway puede sentarse junto a Substrate',
+  desc: `Tres filas. Fila A: agentgateway es el proxy en atenet-router y atenet-egress cuando instalas Substrate con el dataplane agentgateway. Fila B: la distribución kagent instala los mismos dos proxies y no tiene opción Envoy. Fila C: un agentgateway aparte es un model gateway al que el actor llega vía una egress rule, y ese gateway elige el modelo. En nuestra run con dos mock backends, una petición en una conexión TLS interceptada nueva tomó ${fresh[0]} milisegundos en el dataplane agentgateway y ${fresh[1]} en Envoy, y una petición en una conexión reusada tomó ${reused[0]} y ${reused[1]} milisegundos.`,
 }, f => {
   for (const row of rows) {
     f.kicker(20, row.y - 10, row.kicker);

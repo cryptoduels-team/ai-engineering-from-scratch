@@ -1,8 +1,8 @@
-title: the three places where eval can run, and the limits of the fleet
+title: los tres lugares donde puede correr eval y los límites de la flota
 source: manuals/miles-101/sections/6-2-run-a-separate-eval-fleet.md
 lines: 13-19
 lang: text
-note: Read the cost column, then the two limits after the table.
+note: Lee la columna de costo, luego los dos límites después de la tabla.
 ---
 | Where | How to select it | Cost |
 |---|---|---|

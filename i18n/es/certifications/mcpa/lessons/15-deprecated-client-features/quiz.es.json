@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Bajo el ciclo de vida de características de MCP, ¿qué significa Deprecated para roots, sampling y logging en la revisión 2026-07-28?",
+      "options": [
+        "Se renombraron, pero en todo lo demás funcionan exactamente como antes",
+        "Sigue funcionando plenamente por ahora y se enfrentará a la eliminación mucho después",
+        "Se convirtieron en extensiones opcionales en lugar de características centrales",
+        "Se eliminaron del schema cuando esta revisión se publicó"
+      ],
+      "correct": 1,
+      "explanation": "Deprecated bajo la política de ciclo de vida de características significa que la característica sigue plenamente especificada y funcional, con una ruta de migración y un periodo de al menos doce meses antes de ser siquiera elegible para la eliminación."
+    },
+    {
+      "stage": "check",
+      "question": "Un servidor necesita una generación de modelo de lenguaje del lado del cliente mientras procesa una petición tools/call. ¿Cómo le permite 2026-07-28 pedirla?",
+      "options": [
+        "Espera a que el cliente haga sondeo a una tarea de fondo",
+        "Impulsa una petición createMessage al cliente a media llamada",
+        "Devuelve input_required con una entrada createMessage a responder",
+        "Abre una segunda conexión y consulta a un modelo directamente"
+      ],
+      "correct": 2,
+      "explanation": "Sampling sigue existiendo como función de cliente deprecada, y un servidor la solicita a través del patrón de varios idas y venidas: un resultado input_required cuyo mapa inputRequests lleva una entrada sampling createMessage para que el cliente la responda."
+    },
+    {
+      "stage": "check",
+      "question": "Un cliente no declara capacidad de roots ni capacidad de sampling en una petición. ¿Qué debe hacer un servidor que necesita ambas?",
+      "options": [
+        "Enviar las peticiones de todos modos, ya que los valores por defecto cubren a todos los clientes",
+        "Retroceder al handshake initialize, ya eliminado",
+        "Suponer que el cliente quiso declarar ambas capacidades",
+        "Omitir esas peticiones de entrada o rechazar la llamada por completo"
+      ],
+      "correct": 3,
+      "explanation": "Un servidor no debe depender de una capacidad que el llamador no declaró en esa petición, por lo que solo puede omitir las peticiones de entrada no declaradas o rechazar la llamada; nunca suponerlas ni enviarlas en silencio de todos modos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo puede un servidor enviar una notificación notifications/message para una petición dada bajo 2026-07-28?",
+      "options": [
+        "Solo cuando esa propia petición lleva un logLevel en su meta",
+        "Cada vez que el servidor declara la capacidad de logging en absoluto",
+        "Solo después de que el cliente llame al método logging setLevel, ya eliminado",
+        "Por el stream compartido de suscripciones listen en cuanto el logging empieza"
+      ],
+      "correct": 0,
+      "explanation": "El logging ahora viaja por petición: un servidor solo puede enviar notifications/message en el stream de respuesta de una petición cuya meta llevaba io.modelcontextprotocol logLevel, y debe permanecer en silencio cuando esa clave está ausente."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál de estas cosas desapareció realmente del wire en 2026-07-28, en lugar de limitarse a estar deprecada?",
+      "options": [
+        "roots/list enviado como una petición de entrada MRTR",
+        "logging/setLevel, el antiguo configurador de nivel de registro de toda la sesión",
+        "Una clave logLevel por petición emparejada con notifications/message",
+        "sampling/createMessage enviado como una petición de entrada MRTR"
+      ],
+      "correct": 1,
+      "explanation": "Roots y sampling siguen viajando como peticiones de entrada MRTR y un logLevel por petición sigue disparando notifications/message, pero logging/setLevel dependía de una sesión de toda la conexión que el núcleo stateless eliminó por completo."
+    },
+    {
+      "stage": "post",
+      "question": "Roots se marcó como Deprecated en la revisión de la especificación publicada el 2026-07-28. ¿Cuál es su eliminación posible más temprana?",
+      "options": [
+        "De inmediato, en cualquiera que sea la revisión que se publique después de esta",
+        "Nunca, porque las características deprecadas permanecen para siempre por política",
+        "La primera revisión publicada el 2027-07-28 o después",
+        "Exactamente el 2027-07-28, sin importar cuándo se publique realmente una revisión"
+      ],
+      "correct": 2,
+      "explanation": "El periodo mínimo de deprecación es de doce meses medidos desde la publicación de esta revisión, por lo que la eliminación más temprana es la primera revisión de la especificación que se publique como Current el 2027-07-28 o después, no una fecha fija en el calendario."
+    }
+  ]
+}

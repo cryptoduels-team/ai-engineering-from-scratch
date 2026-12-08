@@ -16,49 +16,49 @@ related: [multimodal/early-or-late-fusion]
 updated: 2026-11-03
 ---
 
-Token-by-token image generation used to mean predicting one code after another in raster order. A newer method predicts whole grids at increasing resolution instead. Explain what it predicts at each step, why that fixes the old method's main weakness, and how it compares with diffusion in the number of network passes.
+La generación de imagen token por token significaba antes predecir un código tras otro en orden raster. Un método más reciente predice grillas enteras con resolución creciente en vez de eso. Explica qué predice en cada paso, por qué eso arregla la debilidad principal del método viejo, y cómo se compara con la difusión en el número de pases de red.
 
-## Short answer
+## Respuesta corta
 
-Next-scale prediction tokenizes an image into a pyramid of grids, from one code up to the full latent resolution, with a residual quantizer so that the sum of the scales reconstructs the image. The transformer is causal across scales and parallel within a scale: given all coarser grids, it predicts every code of the next grid in one pass. That removes the raster-order problem, where an early corner code had to commit before any context existed. For a 256 by 256 image the reference uses about 10 scales, so generation is about 10 passes against 28 to 50 for a diffusion transformer, and all codes of a scale come out together.
+La predicción next-scale tokeniza una imagen en una pirámide de grillas, desde un código hasta la resolución latente completa, con un cuantizador residual de modo que la suma de las escalas reconstruye la imagen. El transformer es causal entre escalas y paralelo dentro de una escala: dadas todas las grillas más gruesas, predice cada código de la siguiente grilla en un pase. Eso elimina el problema del orden raster, donde un código de esquina temprano tenía que comprometerse antes de que existiera contexto alguno. Para una imagen de 256 por 256 la referencia usa unas 10 escalas, así que la generación son unos 10 pases contra 28 a 50 de un diffusion transformer, y todos los códigos de una escala salen juntos.
 
-## Full answer
+## Respuesta completa
 
-### The tokenizer
+### El tokenizer
 
-A multi-scale residual quantizer: encode the image to a latent, quantize it at 1 by 1, then at 2 by 2, then 4 by 4, up to the full latent grid, with one shared codebook. Each scale encodes what the coarser scales missed, and the decoder takes the sum of all upsampled scale embeddings. The codebook is typically 4096 to 16384 entries. Train it once and freeze it.
+Un cuantizador residual multi-escala: codifica la imagen a un latente, la cuantiza a 1 por 1, luego a 2 por 2, luego 4 por 4, hasta la grilla latente completa, con un codebook compartido. Cada escala codifica lo que las escalas más gruesas se perdieron, y el decoder toma la suma de todos los embeddings de escala re-muestreados. El codebook es típicamente de 4096 a 16384 entradas. Entrena una vez y congélalo.
 
-### The model
+### El modelo
 
-The input for scale 1 is a start token. The input for each later scale k is a grid built from the coarser scales only, upsampled to the size of scale k. The codes of scale k are the targets at those positions, and they enter the input only for the scales after k. Position embeddings carry the scale index and the position within the scale. The attention mask is block-causal: a code at scale k attends to every code of scales 1 to k, including all positions of its own scale, and to nothing finer. Training is cross-entropy on the codes at each scale given the coarser scales.
+La entrada para la escala 1 es un token de inicio. La entrada para cada escala posterior k es una grilla construida solo desde las escalas más gruesas, re-muestreada al tamaño de la escala k. Los códigos de la escala k son los objetivos en esas posiciones, y entran en la entrada solo para las escalas posteriores a k. Los embeddings de posición llevan el índice de escala y la posición dentro de la escala. La máscara de atención es block-causal: un código en la escala k atiende a todos los códigos de las escalas 1 a k, incluidas todas las posiciones de su propia escala, y a nada más fino. El entrenamiento es cross-entropy sobre los códigos de cada escala dadas las escalas más gruesas.
 
-### Why it beats raster order
+### Por qué gana al orden raster
 
-1. Coarse to fine matches image statistics: low-frequency structure is stable and predictable, and detail is conditional on it.
-2. Parallel within a scale: the generation length is logarithmic in the pixel count instead of linear.
-3. No order bias: nothing is left of or above anything inside a scale, so no early code commits before the late context exists.
+1. De grueso a fino coincide con las estadísticas de imagen: la estructura de baja frecuencia es estable y predecible, y el detalle es condicional en ella.
+2. Paralelo dentro de una escala: la longitud de generación es logarítmica en el conteo de píxeles en vez de lineal.
+3. Sin sesgo de orden: nada queda a la izquierda o arriba de nada dentro de una escala, así que ningún código temprano se compromete antes de que exista el contexto tardío.
 
-### The scaling result
+### El resultado de escalado
 
-The paper reports a power law of image quality against compute, the way language models scale in perplexity, and a better quality than a diffusion transformer at matched compute on a class-conditional benchmark.
+El paper reporta una ley de potencia de calidad de imagen contra compute, del modo en que escalan los modelos de lenguaje en perplejidad, y mejor calidad que un diffusion transformer con compute equivalente en un benchmark class-conditional.
 
-### Relation to diffusion
+### Relación con la difusión
 
-Both break generation into easier conditional steps. Diffusion adds noise and learns to remove one step of it; next-scale prediction adds resolution and learns to predict one more scale. The scale method needs fewer passes and parallelizes inside each pass; text-conditioned variants were an open research direction at the time of the lesson.
+Ambos parten la generación en pasos condicionales más fáciles. La difusión añade ruido y aprende a quitar un paso de él; la predicción next-scale añade resolución y aprende a predecir una escala más. El método de escalas necesita menos pases y paraleliza dentro de cada pase; las variantes condicionadas en texto eran una dirección de investigación abierta al momento de la lección.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does the residual structure matter for the tokenizer? Expected: each scale encodes only what the coarser scales missed, so the sum reconstructs the latent and the scales are not redundant.
-- **Level 2:** What does a code at scale k see, and what may it not see? Expected: all codes at scales 1 to k, its own scale's positions included; nothing at finer scales.
-- **Level 3:** What happens to quality and cost as you add scales? Expected: finer residuals and better reconstruction, at the cost of one more pass per scale; the lesson's exercise sweeps 4 to 10 scales to find the knee.
-- **Level 3:** How would you add text conditioning? Expected: feed a pooled text embedding through adaptive normalization, as the hybrid variant in the lesson does, and measure the gain on text-aligned samples.
+- **Nivel 2:** ¿Por qué importa la estructura residual para el tokenizer? Esperado: cada escala codifica solo lo que las escalas más gruesas se perdieron, así que la suma reconstruye el latente y las escalas no son redundantes.
+- **Nivel 2:** ¿Qué ve un código en la escala k, y qué no puede ver? Esperado: todos los códigos de las escalas 1 a k, incluidas las posiciones de su propia escala; nada en escalas más finas.
+- **Nivel 3:** ¿Qué pasa con la calidad y el costo al añadir escalas? Esperado: residuales más finos y mejor reconstrucción, al costo de un pase más por escala; el ejercicio de la lección barre de 4 a 10 escalas para hallar la rodilla.
+- **Nivel 3:** ¿Cómo añadirías condicionamiento en texto? Esperado: alimenta un embedding de texto agrupado por normalización adaptativa, como hace la variante híbrida de la lección, y mide la ganancia en muestras alineadas con texto.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "It is diffusion with a different name." Diffusion iterates over noise levels on continuous latents; this iterates over resolution on discrete codes and predicts a whole grid per pass.
-- "Within a scale the codes still go one by one." The mask is bidirectional inside a scale, so one forward pass produces the whole grid.
-- "Raster order only costs speed." It also biases generation: an early code commits before the context that should condition it exists, which capped quality below diffusion at matched compute.
+- "Es difusión con otro nombre." La difusión itera sobre niveles de ruido en latentes continuos; esto itera sobre resolución en códigos discretos y predice una grilla entera por pase.
+- "Dentro de una escala los códigos aún van uno por uno." La máscara es bidireccional dentro de una escala, así que un forward pass produce la grilla entera.
+- "El orden raster solo cuesta velocidad." También sesga la generación: un código temprano se compromete antes de que exista el contexto que debería condicionarlo, lo que limitó la calidad por debajo de la difusión con compute equivalente.
 
-## Taught in
+## Enseñado en
 
-The [visual autoregressive lesson](../../../phases/08-generative-ai/19-visual-autoregressive-var/) builds the multi-scale tokenizer and the scale-ordered mask.
+La [lección de visual autoregressive](../../../phases/08-generative-ai/19-visual-autoregressive-var/) construye el tokenizer multi-escala y la máscara ordenada por escalas.

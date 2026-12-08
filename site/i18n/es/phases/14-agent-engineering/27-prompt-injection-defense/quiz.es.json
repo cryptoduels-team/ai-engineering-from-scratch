@@ -1,0 +1,90 @@
+{
+  "lesson": "27-prompt-injection-defense",
+  "title": "Prompt Injection and the PVE Defense",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué es la inyección indirecta de prompts?",
+      "options": [
+        "Un clic equivocado del modelo",
+        "Un usuario que escribe directamente 'ignora todas las reglas'",
+        "Instrucciones incrustadas en los datos que el agente recupera (una página, un PDF, un correo electrónico, una nota de memoria) que anulan el prompt del desarrollador al ser ingeridas",
+        "Un error tipográfico en el prompt del sistema"
+      ],
+      "correct": 2,
+      "explanation": "Greshake et al. acuñaron el término inyección indirecta de prompts: el contenido recuperado controlado por el atacante lleva instrucciones."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué dice la lección que equivale a procesar prompts recuperados?",
+      "options": [
+        "Un pase de análisis estático",
+        "Ejecución arbitraria de código en la superficie de uso de herramientas del agente",
+        "Libertad de expresión",
+        "Una llamada a una función pura"
+      ],
+      "correct": 1,
+      "explanation": "El planteamiento de Greshake: las instrucciones recuperadas pueden alcanzar cualquier herramienta a la que el agente tenga acceso."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál NO es una de las cinco clases de exploits demostradas?",
+      "options": [
+        "Envenenamiento persistente de la memoria",
+        "Invalidación de la cache",
+        "Robo de datos",
+        "Worming"
+      ],
+      "correct": 1,
+      "explanation": "Las cinco son: robo de datos, worming, envenenamiento persistente de la memoria, contaminación del ecosistema y uso arbitrario de herramientas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué significan las siglas PVE?",
+      "options": [
+        "Pre-Vectorize-Embed",
+        "Prompt-Validator-Executor: un validador rápido y barato se ejecuta en cada llamada a herramienta antes de que el costoso modelo principal confirme",
+        "Provider-Verifier-Encoder",
+        "Plan-Verify-Execute, un dialecto de HTN"
+      ],
+      "correct": 1,
+      "explanation": "PVE envuelve cada invocación de herramienta con un validador barato antes de que el modelo principal confirme."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué es insuficiente que 'el prompt de sistema diga que ignore las instrucciones no confiables'?",
+      "options": [
+        "Es demasiado corto",
+        "Es seguimiento de instrucciones, no aplicación forzada; el modelo puede seguir siendo anulado por contenido inyectado lo suficientemente persuasivo",
+        "Los proveedores lo eliminan",
+        "Está cifrado"
+      ],
+      "correct": 1,
+      "explanation": "Una defensa real requiere etiquetado de origen, listas de permitidos, seguridad por paso y validación estilo PVE, no solo prompting."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es la confianza excesiva en la memoria recuperada?",
+      "options": [
+        "Cargar el modelo equivocado",
+        "El agente de ayer escribió una nota de memoria envenenada; el agente de hoy la lee y vuelve a ejecutar la inyección",
+        "Olvidarse de limpiar el índice",
+        "Usar el cache de forma demasiado agresiva"
+      ],
+      "correct": 1,
+      "explanation": "El envenenamiento persistente de la memoria implica que las inyecciones sobreviven entre sesiones si la memoria se trata como confiable."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué metadatos recomienda la lección adjuntar a cada elemento de contenido?",
+      "options": [
+        "Un conteo de tokens",
+        "Solo una marca de tiempo",
+        "Una clave de cifrado",
+        "Una etiqueta de origen: user_message vs tool_output vs retrieved; el validador rechaza directivas en el contenido recuperado"
+      ],
+      "correct": 3,
+      "explanation": "El etiquetado de procedencia permite que el validador trate el contenido según su nivel de confianza."
+    }
+  ]
+}

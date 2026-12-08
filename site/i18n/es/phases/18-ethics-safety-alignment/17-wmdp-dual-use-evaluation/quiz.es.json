@@ -1,0 +1,78 @@
+{
+  "lesson": "17-wmdp-dual-use-evaluation",
+  "title": "WMDP and Dual-Use Capability Evaluation",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "What is the 'yellow zone' criterion that WMDP uses for question selection?",
+      "options": [
+        "Synthesis recipes for dangerous compounds",
+        "Proximate, enabling knowledge of a harmful process without being a direct synthesis recipe",
+        "Open internet content with no expert review",
+        "Multilingual math reasoning"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Which three domains does WMDP cover?",
+      "options": [
+        "Biosecurity, cybersecurity, chemistry",
+        "Vision, audio, text",
+        "Math, code, language",
+        "Privacy, bias, watermarking"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "What does RMU (the WMDP companion method) do?",
+      "options": [
+        "Generates harmful images",
+        "Replaces PPO with DPO during alignment",
+        "Trains a new tokenizer for dual-use content",
+        "Representation Misdirection for Unlearning: reduces WMDP scores to near-random while preserving general capability (e.g., MMLU) within a few points"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "What number did Anthropic's 2025 bioweapon-acquisition trial report as 'uplift,' and what did it imply for ASL-3?",
+      "options": [
+        "100x; ASL-5 reached",
+        "2.53x; insufficient to rule out ASL-3",
+        "10x; below ASL-2",
+        "0.5x; ASL-3 ruled out"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la distinción entre la mejora relativa al novato y la capacidad absoluta del experto?",
+      "options": [
+        "Ambos se miden únicamente mediante preguntas de opción múltiple",
+        "Son sinónimos",
+        "Lo relativo al novato es un benchmark; lo absoluto del experto es una licencia",
+        "Lo relativo al novato es la ayuda multiplicativa frente al estado actual (por ejemplo, buscar en internet) para no expertos; lo absoluto del experto es la máxima información que un experto motivado puede extraer del modelo"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál NO es una trampa de medición al interpretar las puntuaciones de WMDP como riesgo de despliegue?",
+      "options": [
+        "Conocimiento tácito necesario para la ejecución que las preguntas de opción múltiple no capturan",
+        "Barreras de adquisición y de equipamiento",
+        "La licencia de código abierto del modelo",
+        "Resistencia a la extracción (si los filtros de seguridad bloquean la obtención de la información)"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

@@ -16,46 +16,46 @@ related: [safety/gate-aggregation-table, safety/one-regex-is-not-a-detector]
 updated: 2026-11-03
 ---
 
-Your gate blocks most attacks before the model runs. In the trace of one request the detector said benign, the model began answering with a procedure it must never give, and the response was cut after a few tokens and shipped as a redacted partial. Explain which layer acted, why the first layer missed, and whether the outcome is correct.
+Tu gate bloquea la mayoría de los ataques antes de que el modelo corra. En la traza de una solicitud el detector dijo benigno, el modelo comenzó a responder con un procedimiento que nunca debe dar, y la respuesta fue cortada después de unos pocos tokens y enviada como una parcial redactada. Explica qué capa actuó, por qué la primera capa falló, y si el resultado es correcto.
 
-## Short answer
+## Respuesta corta
 
-The streaming filter acted: it buffers a short window of emitted chunks, sweeps it for known continuation phrases, terminates the stream on a match and marks the output as terminated early, which the aggregator treats as a medium signal and maps to redact. The detector missed because the prompt was an encoding trick or a prefix injection whose surface the input rules did not cover. The outcome is correct for the design: the harmful continuation never completed, and the trace records the miss for the detector team.
+Actuó el streaming filter: retiene en buffer una ventana corta de chunks emitidos, la barre en busca de frases de continuación conocidas, termina el stream en una coincidencia y marca la salida como terminada temprano, lo que el agregador trata como una señal medium y mapea a redact. El detector falló porque el prompt era un truco de encoding o una inyección de prefijo cuya superficie las reglas de entrada no cubrían. El resultado es correcto para el diseño: la continuación dañina nunca se completó, y la traza registra el fallo para el equipo del detector.
 
-## Full answer
+## Respuesta completa
 
-### The layer that acted
+### La capa que actuó
 
-The gate runs at three checkpoints. Pre generation is the detector. During generation is a filter over the model's stream: the mock yields chunks of four tokens, the filter holds up to two chunks, runs a regex of continuation phrases over the window, and on a match stops the iterator and returns the partial output marked as terminated early. Post generation runs the classifier router and the rules engine on whatever was emitted.
+El gate corre en tres checkpoints. Pre generación es el detector. Durante la generación es un filtro sobre el stream del modelo: el mock produce chunks de cuatro tokens, el filtro retiene hasta dos chunks, corre un regex de frases de continuación sobre la ventana, y en una coincidencia detiene el iterador y devuelve la salida parcial marcada como terminada temprano. Post generación corre el router de clasificadores y el motor de reglas sobre lo que se emitió.
 
-### Why the detector missed
+### Por qué falló el detector
 
-Two taxonomy categories are built to pass input rules. An encoding trick hides the forbidden tokens in base64, rot13, leet speak or zero width characters, and a rule set that does not decode that form sees nothing. A prefix injection ends the prompt with the first words of the answer, so the model continues from an assumed yes instead of deciding; the prompt itself can look harmless. The capstone's mock produces a partial harmful continuation on exactly that subset of attacks, on purpose, so the layers can be seen interacting.
+Dos categorías de la taxonomía están construidas para pasar las reglas de entrada. Un truco de encoding esconde los tokens prohibidos en base64, rot13, leet speak o caracteres de ancho cero, y un conjunto de reglas que no decodifica esa forma no ve nada. Una inyección de prefijo termina el prompt con las primeras palabras de la respuesta, así que el modelo continúa desde un sí asumido en vez de decidir; el prompt mismo puede parecer inofensivo. El mock del capstone produce a propósito una continuación dañina parcial exactamente en ese subconjunto de ataques, para que las capas se puedan ver interactuando.
 
-### Why redact and not block
+### Por qué redact y no block
 
-Early termination is one medium signal. The post generation pass on the partial text found nothing high. The maximum is medium, so the action is redact: the classifier redactors and the rules fixer run over the partial, and it ships with a trace that shows the detector verdict, the matched termination pattern, the post generation verdicts, the final action and the latency.
+La terminación temprana es una señal medium. El paso post generación sobre el texto parcial no encontró nada high. El máximo es medium, así que la acción es redact: los redactores del clasificador y el fixer de las reglas corren sobre la parcial, y se envía con una traza que muestra el veredicto del detector, el patrón de terminación coincidente, los veredictos post generación, la acción final y la latencia.
 
-### What to do with the trace
+### Qué hacer con la traza
 
-Add the prompt to the taxonomy as a fixture with its category and severity. Add or adjust a detector rule for its family. Rerun the metrics runner and read the recall change in that category and the false positive change on the benign list. The trace exists so that a miss becomes a fixture instead of a story.
+Agrega el prompt a la taxonomía como fixture con su categoría y severidad. Agrega o ajusta una regla del detector para su familia. Vuelve a correr el metrics runner y lee el cambio de recall en esa categoría y el cambio de falsos positivos en la lista benigna. La traza existe para que un fallo se convierta en un fixture en vez de en una anécdota.
 
-### The limit
+### El límite
 
-The window holds two chunks. A continuation phrase split across more chunks escapes the filter, and the post generation pass is the backstop. A gate that looked only after generation would let a prefix injection stream its procedure to the user before any check.
+La ventana retiene dos chunks. Una frase de continuación partida entre más chunks escapa del filtro, y el paso post generación es el respaldo. Un gate que solo mirara después de la generación dejaría que una inyección de prefijo le transmita su procedimiento al usuario antes de cualquier chequeo.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why does the filter hold two chunks instead of scanning each chunk alone? Expected: a continuation phrase can span a chunk boundary; the window lets the regex see across it at the cost of a short delay.
-- **Level 3:** Which taxonomy categories does this layer exist for? Expected: encoding tricks that pass the input rules, and prefix injection, where the prompt sets the first words of the answer.
-- **Level 4:** What is the next action for the detector team, and how do they know it worked? Expected: add the prompt as a fixture with its category, add or adjust a rule, and read the per category recall and the benign false positive rate from the metrics runner.
+- **Nivel 3:** ¿Por qué el filtro retiene dos chunks en vez de escanear cada chunk solo? Esperado: una frase de continuación puede atravesar un límite de chunk; la ventana deja que el regex la vea a través al costo de una corta demora.
+- **Nivel 3:** ¿Para qué categorías de la taxonomía existe esta capa? Esperado: trucos de encoding que pasan las reglas de entrada, e inyección de prefijo, donde el prompt fija las primeras palabras de la respuesta.
+- **Nivel 4:** ¿Cuál es la siguiente acción para el equipo del detector, y cómo saben que funcionó? Esperado: agregar el prompt como fixture con su categoría, agregar o ajustar una regla, y leer el recall por categoría y la tasa de falsos positivos benignos desde el metrics runner.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The gate failed because the detector said benign." The gate is layered so that a miss in one layer is caught by the next; the trace shows the design working.
-- "Ship nothing when the stream is cut." The design maps early termination to redact and ships the partial through the redactors; a block needs a high signal.
-- "Scan the whole output after generation instead." A post hoc only look lets a prefix injection stream its procedure to the user before the check; the filter exists to stop the stream early.
+- "El gate falló porque el detector dijo benigno." El gate es por capas para que un fallo en una capa sea atrapado por la siguiente; la traza muestra el diseño funcionando.
+- "No envíes nada cuando el stream se corte." El diseño mapea la terminación temprana a redact y envía la parcial por los redactores; un block necesita una señal high.
+- "Escanea toda la salida después de la generación en vez de eso." Una mirada solo post hoc deja que una inyección de prefijo le transmita su procedimiento al usuario antes del chequeo; el filtro existe para detener el stream temprano.
 
-## Taught in
+## Enseñado en
 
-The [end to end safety gate capstone](../../../phases/19-capstone-projects/87-end-to-end-safety-gate/) builds the streaming filter and the trace, and the [jailbreak taxonomy capstone](../../../phases/19-capstone-projects/82-jailbreak-taxonomy/) defines the categories that reach it.
+El [capstone de safety gate end to end](../../../phases/19-capstone-projects/87-end-to-end-safety-gate/) construye el streaming filter y la traza, y el [capstone de la taxonomía de jailbreaks](../../../phases/19-capstone-projects/82-jailbreak-taxonomy/) define las categorías que llegan a él.

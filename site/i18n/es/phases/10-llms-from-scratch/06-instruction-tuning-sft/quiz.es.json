@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Cuál es la diferencia fundamental entre un modelo de lenguaje base y un modelo ajustado con instrucciones?",
+      "options": [
+        "Los modelos ajustados con instrucciones son más grandes, porque el ajuste fino agrega nuevos parámetros que guardan cómo responder",
+        "Los modelos base son más rápidos, porque el ajuste con instrucciones agrega una verificación de seguridad que se ejecuta en cada token generado",
+        "Tienen arquitecturas distintas: el ajuste con instrucciones agrega una nueva cabeza de salida que convierte las predicciones en respuestas",
+        "Un modelo base continúa patrones de texto; un modelo ajustado con instrucciones sigue instrucciones y responde preguntas"
+      ],
+      "correct": 3,
+      "explanation": "Un modelo base entrenado con predicción del siguiente token continúa patrones de texto. Si le haces una pregunta, puede generar más preguntas. El SFT le enseña a producir respuestas entrenándolo con pares (instrucción, respuesta).",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuál es el propósito de enmascarar la pérdida en los tokens que no son del asistente durante el SFT?",
+      "options": [
+        "Para reducir el uso de memoria, ya que los tokens enmascarados se eliminan del batch antes de que se ejecute el paso hacia adelante",
+        "Para acelerar el entrenamiento, porque el paso hacia atrás omite cada token cuya pérdida se fijó en cero",
+        "Para evitar el sobreajuste ocultando aleatoriamente una parte de los tokens del prompt, muy parecido al dropout en el preentrenamiento",
+        "Para entrenar al modelo solo a generar respuestas, no a memorizar el formato de las instrucciones ni los prompts del sistema"
+      ],
+      "correct": 3,
+      "explanation": "Durante el SFT, quieres que el modelo aprenda a responder, no a reproducir la instrucción. El enmascarado de la pérdida fija la pérdida en 0 para los tokens del sistema y del usuario, de modo que los gradientes provienen solo de los tokens de la respuesta del asistente.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Qué formato siguen normalmente los datos de entrenamiento para el SFT?",
+      "options": [
+        "Pares de una respuesta preferida y una respuesta rechazada, con personas eligiendo la mejor",
+        "Una plantilla de chat con los roles de sistema, usuario y asistente marcados por tokens especiales",
+        "Documentos de texto sin procesar, como los datos de preentrenamiento, pero de fuentes de mayor calidad",
+        "Prompts individuales, cada uno etiquetado con una puntuación de 1 a 10 para una respuesta ideal"
+      ],
+      "correct": 1,
+      "explanation": "Los datos de SFT usan un formato de chat estructurado: un prompt del sistema que define el comportamiento, una instrucción del usuario y una respuesta del asistente. Los tokens especiales marcan los límites de los roles para que el modelo aprenda la estructura conversacional.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Por qué un modelo con SFT podría obtener una menor perplejidad en los benchmarks pero una peor calidad conversacional?",
+      "options": [
+        "El modelo es demasiado pequeño: por debajo de unos 70 mil millones de parámetros, el SFT puede elevar las puntuaciones de los benchmarks, pero nunca mejora la conversación",
+        "El SFT optimiza el reconocimiento de patrones en los ejemplos de entrenamiento, no los juicios de calidad con matices que valoran las personas -- para eso se necesita RLHF/DPO",
+        "Los datos de SFT son demasiado pocos para cambiar el comportamiento: decenas de miles de ejemplos mueven las cifras de los benchmarks, pero dejan el estilo de chat como estaba",
+        "Los benchmarks no son adecuados para el chat: la perplejidad se calcula sobre los tokens de la instrucción enmascarados, así que nunca refleja cómo responde realmente el modelo"
+      ],
+      "correct": 1,
+      "explanation": "El SFT le enseña al modelo a seguir formatos y a producir respuestas plausibles. No le enseña cuál respuesta es mejor cuando existen varias opciones válidas. La alineación con preferencias humanas (RLHF/DPO) cubre esa brecha.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cuántos pares instrucción-respuesta de alta calidad se necesitan normalmente para un SFT eficaz?",
+      "options": [
+        "De 10,000 a 100,000 ejemplos de alta calidad",
+        "Menos de 100 ejemplos escritos a mano",
+        "Miles de millones, tantos como en el preentrenamiento",
+        "Millones de ejemplos extraídos de la web"
+      ],
+      "correct": 0,
+      "explanation": "El SFT es sorprendentemente eficiente en cuanto a datos. Los estudios muestran que con 10K-100K ejemplos de alta calidad (como los datasets Alpaca o LIMA) se puede enseñar de forma eficaz a seguir instrucciones. La calidad importa mucho más que la cantidad.",
+      "stage": "post"
+    }
+  ]
+}

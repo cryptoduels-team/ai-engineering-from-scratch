@@ -1,8 +1,8 @@
-title: the troubleshooting entry for the engine memory fraction
+title: la entrada de troubleshooting para la fracción de memoria del motor
 source: manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md
 lines: 59-63
 lang: text
-note: Read the Check line for the case of a fraction that is too low.
+note: Lee la línea Check para el caso de una fracción demasiado baja.
 ---
 ## The engine runs out of memory at start
 

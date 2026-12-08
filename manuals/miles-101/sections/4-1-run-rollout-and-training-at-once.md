@@ -1,60 +1,60 @@
-# Run rollout and training at the same time
+# Ejecuta rollout y entrenamiento al mismo tiempo
 
-> Async training lets rollout run during training, but on one GPU the two phases still wait for each other.
+> El entrenamiento asíncrono deja que el rollout corra durante el entrenamiento, pero en una GPU las dos fases aún se esperan.
 
-In a normal Miles step, rollout runs, then training runs, then rollout runs again. On many GPUs, the rollout GPUs wait while the trainer works, and the trainer waits while the rollout GPUs work. Async training removes part of that wait, and pays for it with samples from older weights.
+En un paso normal de Miles, corre el rollout, luego corre el entrenamiento, luego corre el rollout de nuevo. En muchas GPU, las GPU de rollout esperan mientras trabaja el entrenador, y el entrenador espera mientras trabajan las GPU de rollout. El entrenamiento async elimina parte de esa espera, y la paga con muestras de pesos más antiguos.
 
-When you finish this section, you can decide if async training helps your layout, and which settings control the cost.
+Al terminar esta sección puedes decidir si el entrenamiento async ayuda a tu layout, y qué configuraciones controlan el costo.
 
-We have not run async training on our GB10. This page comes from the Miles source and documentation.
+No hemos ejecutado entrenamiento async en nuestro GB10. Esta página viene del código fuente y la documentación de Miles.
 
-## Two async modes
+## Dos modos async
 
-Both modes start from `train_async.py` instead of `train.py`:
+Ambos modos empiezan desde `train_async.py` en vez de `train.py`:
 
-| Mode | How to start it | What overlaps |
+| Modo | Cómo iniciarlo | Qué se solapa |
 |---|---|---|
-| One step ahead | `train_async.py` | the rollout of the next step runs while the current step trains |
-| Fully async | `train_async.py --fully-async` | a worker keeps generation going, and the trainer takes groups from a buffer |
+| Un paso adelante | `train_async.py` | el rollout del siguiente paso corre mientras el paso actual entrena |
+| Fully async | `train_async.py --fully-async` | un worker mantiene la generación, y el entrenador toma grupos de un buffer |
 
-In the first mode, with the default update interval, every sample is at most one weight version old. In the fully async mode, the age of a sample depends on how fast the trainer drains the buffer.
+En el primer modo, con el intervalo por defecto, cada muestra tiene como máximo una versión de pesos de antigüedad. En el modo fully async, la edad de una muestra depende de qué tan rápido el entrenador vacía el buffer.
 
-## What async gives on one GPU
+## Qué da el async en una GPU
 
-With `--colocate`, the trainer and the engine share the GPU. Miles allows colocation only with `--fully-async`, so the one-step-ahead mode needs separate GPUs. The fully async mode can run on one GPU with `--colocate`, but only with the Megatron trainer, not the FSDP trainer of this manual. Generation also stops for the whole training window, so the two phases still take turns.
+Con `--colocate`, el entrenador y el motor comparten la GPU. Miles permite la colocación solo con `--fully-async`, así que el modo de un paso adelante necesita GPU separadas. El modo fully async puede correr en una GPU con `--colocate`, pero solo con el entrenador Megatron, no el entrenador FSDP de este manual. La generación también se detiene durante toda la ventana de entrenamiento, así que las dos fases aún se turnan.
 
-So on one GPU, async training does not save time. It adds the cost of older samples and gives no overlap. Use it on one GPU only to learn its settings before a larger run.
+Así que en una GPU, el entrenamiento async no ahorra tiempo. Agrega el costo de las muestras antiguas sin dar solapamiento. Úsalo en una GPU solo para aprender sus configuraciones.
 
-## Control the age of the samples
+## Controla la edad de las muestras
 
-On a layout with separate rollout GPUs, these settings decide how old a sample can get:
+En un layout con GPU de rollout separadas, estas configuraciones deciden qué tan antigua puede llegar a ser una muestra:
 
-- `--update-weights-interval` sets how many steps run between weight updates to the engine.
-- `--max-weight-staleness` drops samples that are older than this many weight versions. Unset means no limit.
-- `--async-unused-samples-handler` decides what happens to a dropped sample: `drop` or `retry`.
-- `--async-max-concurrent-samples` caps the number of samples that the engines generate at one time.
-- `--pause-generation-mode` decides what happens to running requests during a weight update: `abort`, `retract`, or `in_place`. The default is `retract`. The fully async mode refuses `abort`, and refuses `in_place` with `--colocate`.
+- `--update-weights-interval` define cuántos pasos corren entre actualizaciones de pesos al motor.
+- `--max-weight-staleness` descarta las muestras más antiguas que esta cantidad de versiones de pesos. Sin definir significa sin límite.
+- `--async-unused-samples-handler` decide qué pasa con una muestra descartada: `drop` o `retry`.
+- `--async-max-concurrent-samples` limita el número de muestras que los motores generan a la vez.
+- `--pause-generation-mode` decide qué pasa con las peticiones en curso durante una actualización de pesos: `abort`, `retract`, o `in_place`. El por defecto es `retract`. El modo fully async rechaza `abort`, y rechaza `in_place` con `--colocate`.
 
-`--over-sampling-batch-size` has no effect under `--fully-async`.
+`--over-sampling-batch-size` no tiene efecto bajo `--fully-async`.
 
-## Lower the learning rate as samples get older
+## Baja la learning rate a medida que las muestras envejecen
 
-Sample age and learning rate work together. A 2026 study of async GRPO on Llama models of 1B and 3B parameters changed both. [The sources](#s-ref-sources) list it as the study of collapse in asynchronous GRPO. The largest stable learning rate fell in proportion to the number of steps between weight updates. Twice the steps allowed about half the learning rate.
+La edad de la muestra y la learning rate trabajan juntas. Un estudio de 2026 sobre GRPO async en modelos Llama de 1B y 3B parámetros cambió ambas. [Las fuentes](#s-ref-sources) lo listan como el estudio del colapso en GRPO asíncrono. La learning rate estable más grande cayó en proporción al número de pasos entre actualizaciones de pesos. El doble de pasos permitió cerca de la mitad de la learning rate.
 
-We have not tested this. Use it as a starting rule: when you raise `--update-weights-interval` or the age limit, lower the learning rate by the same factor. Then watch the gap and the reward.
+No hemos probado esto. Úsalo como regla de partida. Al subir el intervalo o el límite de edad, baja la learning rate con el mismo factor. Luego vigila la brecha y el reward.
 
-## What to watch
+## Qué vigilar
 
-- The weight version of each sample. The rollout metrics report how old the samples are.
-- The share of dropped or retried samples. A high share means the engine works for nothing.
-- The gap between the trainer and the engine, as in [section 5.2](#s-check-the-first-step). Older samples add a gap that the kernels did not cause.
+- La versión de pesos de cada muestra. Las métricas de rollout reportan qué tan antiguas están las muestras.
+- La porción de muestras descartadas o reintentadas. Una porción alta significa que el motor trabaja para nada.
+- La brecha entre el entrenador y el motor, como en [la sección 5.2](#s-check-the-first-step). Las muestras más antiguas agregan una brecha que los kernels no causaron.
 
-On our single GB10, we cannot measure the overlap that async training gives, because there is no second GPU to overlap with.
+En nuestro único GB10, no podemos medir el solapamiento que da el entrenamiento async, porque no hay una segunda GPU con la que solapar.
 
 ```takeaways
-- Use async training only when rollout and training run on different GPUs.
-- Set a limit on sample age, and lower the learning rate as you let samples get older.
-- On one GPU, use async mode only to learn its settings.
+- Usa entrenamiento async solo cuando el rollout y el entrenamiento corran en GPU diferentes.
+- Pon un límite a la edad de las muestras, y baja la learning rate conforme envejezcan.
+- En una GPU, usa el modo async solo para aprender sus configuraciones.
 ```
 
 Sources: Miles fully async documentation, train_async.py, and async rollout arguments at main 08752a12; Scaling Laws for Collapse in Asynchronous GRPO, arXiv 2607.01083.

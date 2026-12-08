@@ -4,32 +4,32 @@ const { figure } = require('../../../_shared/figkit.js');
 
 const lanes = [
   { title: 'sbx', sub: 'CLI', hue: 'blue' },
-  { title: 'sandboxd', sub: 'host daemon', hue: 'blue' },
-  { title: 'policy store', sub: 'local policy', hue: 'teal' },
-  { title: 'sandbox VM', sub: 'the guest', hue: 'blue' },
-  { title: 'proxy :3128', sub: 'on the host', hue: 'indigo' },
-  { title: 'example.com', sub: 'outside', hue: 'grey' },
+  { title: 'sandboxd', sub: 'daemon local', hue: 'blue' },
+  { title: 'política', sub: 'policy store', hue: 'teal' },
+  { title: 'sandbox VM', sub: 'el guest', hue: 'blue' },
+  { title: 'proxy :3128', sub: 'en el host', hue: 'indigo' },
+  { title: 'example.com', sub: 'afuera', hue: 'grey' },
   { title: 'Model Runner', sub: ':12434', hue: 'plum' },
 ];
 const cx = index => 52 + index * 89;
 
 const rows = [
-  [3, 4, 'call', 'CONNECT example.com:443', 'a call · solid ink'],
-  [4, 3, 'fail', '403 Forbidden', 'a failure · dashed rose'],
-  [0, 1, 'call', 'allow network', 'a call · solid ink'],
-  [1, 2, 'write', 'example.com [tcp]', 'a durable write · solid teal'],
-  [1, 0, 'reply', 'Rule added', 'a reply · dashed ink'],
-  [3, 4, 'call', 'CONNECT example.com:443', 'the same call, now allowed'],
-  [4, 5, 'effect', 'tunnel to :443', 'an outside effect · dashed olive'],
-  [3, 6, 'model', 'POST chat/completions', 'a model call · solid plum'],
-  [6, 3, 'event', 'chat.completion.chunk', 'a stream · dotted indigo'],
-  [1, 3, 'state', 'running to stopped', 'a state change · dashed amber'],
+  [3, 4, 'call', 'CONNECT example.com:443', 'una llamada · tinta sólida'],
+  [4, 3, 'fail', '403 Forbidden', 'un fallo · rosa discont.'],
+  [0, 1, 'call', 'allow network', 'una llamada · tinta sólida'],
+  [1, 2, 'write', 'example.com [tcp]', 'escritura duradera · teal sólido'],
+  [1, 0, 'reply', 'Rule added', 'respuesta · tinta discont.'],
+  [3, 4, 'call', 'CONNECT example.com:443', 'la misma llamada, ahora permitida'],
+  [4, 5, 'effect', 'tunnel to :443', 'efecto externo · oliva discont.'],
+  [3, 6, 'model', 'POST chat/completions', 'llamada a modelo · ciruela sólida'],
+  [6, 3, 'event', 'chat.completion.chunk', 'stream · índigo punteado'],
+  [1, 3, 'state', 'running to stopped', 'cambio de estado · ámbar discont.'],
 ];
 
 module.exports = figure('fig-0-1', {
   height: 540,
-  title: 'Reading a sequence figure in this manual',
-  desc: 'Seven lifelines: the sbx CLI, the sandboxd daemon, the local policy store, a sandbox VM, the host proxy on port 3128, example.com, and Docker Model Runner on port 12434. Ten numbered rows use the eight arrow styles: a CONNECT to example.com:443 as a solid ink call, 403 Forbidden as a dashed rose failure, sbx policy allow network as a call, the rule example.com [tcp] as a solid teal durable write, Rule added as a dashed ink reply, the second CONNECT, the tunnel to example.com as a dashed olive outside effect, POST chat/completions as a solid plum model call, chat.completion.chunk as a dotted indigo stream, and running to stopped as a dashed amber state change.',
+  title: 'Cómo leer una figura de secuencia en este manual',
+  desc: 'Siete líneas de vida: la CLI de sbx, el daemon sandboxd, el almacén de política local, una sandbox VM, el proxy del host en el puerto 3128, example.com y Docker Model Runner en el puerto 12434. Diez filas numeradas usan los ocho estilos de flecha: un CONNECT a example.com:443 como llamada en tinta sólida, 403 Forbidden como fallo en rosa discontinua, sbx policy allow network como llamada, la regla example.com [tcp] como escritura duradera en teal sólido, Rule added como respuesta en tinta discontinua, el segundo CONNECT, el túnel a example.com como efecto externo en oliva discontinua, POST chat/completions como llamada a modelo en ciruela sólida, chat.completion.chunk como stream en índigo punteado y running to stopped como cambio de estado en ámbar discontinuo.',
 }, f => {
   lanes.forEach((lane, index) => {
     f.box({ x: cx(index), y: 8, w: 86, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 11, anchor: 'middle', pad: 3 });

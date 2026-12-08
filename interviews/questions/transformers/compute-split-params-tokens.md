@@ -16,22 +16,22 @@ related: [transformers/block-parameter-count]
 updated: 2026-11-03
 ---
 
-You lead a pretraining run with a fixed compute budget. One plan trains a 175B-parameter model on 300B tokens. Another trains a much smaller model on far more tokens. Which do you pick, how do you defend it to leadership, and when would you deliberately train past the point that the scaling law calls optimal?
+Lideras una corrida de pre-entrenamiento con un presupuesto de cómputo fijo. Un plan entrena un modelo de 175B parámetros sobre 300B tokens. Otro entrena un modelo mucho más pequeño sobre muchos más tokens. ¿Cuál escoges, cómo lo defiendes ante el leadership, y cuándo entrenarías a propósito más allá del punto que la scaling law llama óptimo?
 
-## Short answer
+## Respuesta corta
 
-Compute is about 6 times the parameter count times the training tokens, so the budget fixes the product and leaves the split open. The compute-optimal split is about 20 tokens per parameter; the first plan has about 1.7 tokens per parameter, which the lesson calls ten times undertrained, and a 70B model trained on 1.4T tokens beat that 175B model on every benchmark at 2.5 times less inference cost. If the model will serve a large volume, go past the optimum on purpose: train smaller and longer, because training is paid once and inference is paid forever.
+El cómputo son unas 6 veces el conteo de parámetros por los tokens de entrenamiento, así que el presupuesto fija el producto y deja abierta la división. La división compute-óptima son unas 20 tokens por parámetro; el primer plan tiene unas 1.7 tokens por parámetro, lo que la lección llama diez veces sub-entrenado, y un modelo de 70B entrenado con 1.4T tokens le ganó a ese modelo de 175B en cada benchmark con 2.5 veces menos costo de inferencia. Si el modelo servirá gran volumen, pasa del óptimo a propósito: entrena más pequeño y más largo, porque el entrenamiento se paga una vez y la inferencia se paga para siempre.
 
-## Full answer
+## Respuesta completa
 
-### The law
+### La ley
 
 ```text
 L(N, D) = A / N^alpha + B / D^beta + E
 alpha about 0.34, beta about 0.28, E about 1.69, A about 406, B about 411
 ```
 
-N is the non-embedding parameter count, D the training tokens, E the irreducible loss of the data itself. Minimize L under `C = 6 N D` and the two optimal quantities grow with about the square root of the budget:
+N es el conteo de parámetros sin embedding, D los tokens de entrenamiento, E la pérdida irreducible del dato mismo. Minimiza L bajo `C = 6 N D` y las dos cantidades óptimas crecen con casi la raíz cuadrada del presupuesto:
 
 ```text
 N_opt about 0.22 * (C / 6)^0.5
@@ -39,45 +39,45 @@ D_opt about 4.5  * (C / 6)^0.5
 D_opt / N_opt about 20
 ```
 
-The fitted exponents drift slowly, about 0.45 for N and 0.55 for D with the constants above, so the ratio moves with the budget; the lesson's code finds the optimum by grid search.
+Los expoentes ajustados derivan lento, unos 0.45 para N y 0.55 para D con las constantes de arriba, así que la razón se mueve con el presupuesto; el código de la lección encuentra el óptimo por búsqueda en grilla.
 
-### What the two plans look like
+### Cómo se ven los dos planes
 
-| Plan | N | D | Tokens per parameter |
+| Plan | N | D | Tokens por parámetro |
 |---|---|---|---|
-| Large and short | 175B | 300B | about 1.7 |
-| Compute-optimal | 70B | 1.4T | 20 |
-| Inference-optimized | 8B | 15T | 1,875 |
+| Grande y corto | 175B | 300B | ~1.7 |
+| Compute-óptimo | 70B | 1.4T | 20 |
+| Optimizado para inferencia | 8B | 15T | 1,875 |
 
-The rows do not share one budget: the second and third rows use about twice the compute of the first, so they compare ratios, not alternatives at the same cost. The last row is a production model family that trained a small model ninety-four times past the compute-optimal ratio. For a service that answers a trillion tokens a month, inference dominates total cost, and a model that fits consumer hardware with a fraction of the latency wins even though its training loss per training FLOP was worse. The lesson's range for inference-dominated workloads is 100 to 500 tokens per parameter depending on serving volume.
+Las filas no comparten un presupuesto: la segunda y la tercera usan casi el doble del cómputo de la primera, así que comparan razones, no alternativas al mismo costo. La última fila es una familia de modelos de producción que entrenó un modelo pequeño noventa y cuatro veces más allá de la razón compute-óptima. Para un servicio que responde un trillón de tokens al mes, la inferencia domina el costo total, y un modelo que cabe en hardware de consumo con una fracción de la latencia gana aunque su pérdida de entrenamiento por FLOP de entrenamiento fuera peor. El rango de la lección para cargas dominadas por inferencia son 100 a 500 tokens por parámetro según el volumen de serving.
 
-### How to defend it
+### Cómo lo defiendes
 
-1. Show the budget as `6 N D` and the loss contours over N and D; the first plan sits far from the valley.
-2. Show the inference bill at the expected volume for each N; the small model's saving repeats every month.
-3. Show the loss gap you accept by over-training, read from the law at the chosen N and D.
+1. Muestra el presupuesto como `6 N D` y los contornos de pérdida sobre N y D; el primer plan se sienta lejos del valle.
+2. Muestra la factura de inferencia al volumen esperado para cada N; el ahorro del modelo pequeño se repite cada mes.
+3. Muestra la brecha de pérdida que aceptas por sobre-entrenar, leída de la ley en el N y D escogidos.
 
-### What changes the constants but not the shape
+### Qué cambia las constantes pero no la forma
 
-Data curation can shift the curves by more than 2 times effective compute. A mixture-of-experts model decouples total parameters from active FLOPs, so the law applies per active parameter. A better optimizer shifted the constant by about 2 times in one 2024 result. None of these change the power-law shape.
+La curación de datos puede desplazar las curvas en más de 2 veces el cómputo efectivo. Un modelo mixture-of-experts desacopla los parámetros totales de los FLOPs activos, así que la ley aplica por parámetro activo. Un optimizador mejor desplazó la constante en unas 2 veces en un resultado de 2024. Nada de esto cambia la forma de ley de potencias.
 
-### The fine-tuning corollary
+### El corolario del fine-tuning
 
-The lesson's rule of thumb: if your task data holds fewer than 20 tokens per parameter of the base model, expect saturation at some loss floor. Treat it as a warning to measure, not as a rule for the base size.
+La regla práctica de la lección: si los datos de tu tarea portan menos de 20 tokens por parámetro del modelo base, espera saturación en algún piso de pérdida. Trátalo como una advertencia para medir, no como una regla para el tamaño del base.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** What is the E term and why can no budget remove it? Expected: the irreducible loss, the entropy of the data itself; the law approaches it but never crosses it.
-- **Level 4:** How does a sparse expert architecture change the plan? Expected: FLOPs follow the active parameters, so the optimal D is set against active N while total N sets memory.
-- **Level 4:** The web runs out of high-quality tokens for your budget. What are the levers? Expected: the lesson puts filtered English at about 5 to 10 trillion tokens; the levers are synthetic data, multilingual and multimodal data, and better curation.
-- **Level 4:** How would you check the law on your own stack before betting the budget? Expected: fit it on five small models from 100K to 10M parameters on the same data and compare the exponents with the published ones.
+- **Nivel 3:** ¿Qué es el término E y por qué ningún presupuesto lo puede remover? Esperado: la pérdida irreducible, la entropía del dato mismo; la ley se le acerca pero nunca la cruza.
+- **Nivel 4:** ¿Cómo cambia la planificación una arquitectura de expertos sparse? Esperado: los FLOPs siguen a los parámetros activos, así que el D óptimo se fija contra el N activo mientras el N total fija la memoria.
+- **Nivel 4:** Se acaban los tokens de alta calidad de la web para tu presupuesto. ¿Cuáles son las palancas? Esperado: la lección sitúa el inglés filtrado en unos 5 a 10 trillones de tokens; las palancas son datos sintéticos, datos multilingües y multimodales, y mejor curación.
+- **Nivel 4:** ¿Cómo chequearías la ley en tu propio stack antes de apostar el presupuesto? Esperado: ajústala en cinco modelos pequeños de 100K a 10M parámetros sobre los mismos datos y compara los expoentes con los publicados.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The bigger model always wins at fixed compute." The 70B model trained on 1.4T tokens beat the 175B model trained on 300B.
-- "Compute-optimal is also the cheapest model to serve." It minimizes training loss per training FLOP; serving cost scales with N, which is why production models over-train.
-- "A loss prediction is useless because abilities appear suddenly." The continuous loss is smooth and predictable; sudden benchmark jumps are mostly scorer artifacts.
+- "El modelo más grande siempre gana con cómputo fijo." El modelo de 70B entrenado con 1.4T tokens le ganó al modelo de 175B entrenado con 300B.
+- "Compute-óptimo también es el modelo más barato de servir." Minimiza la pérdida de entrenamiento por FLOP de entrenamiento; el costo de serving escala con N, que es por lo que los modelos de producción sobre-entrenan.
+- "Una predicción de pérdida es inútil porque las habilidades aparecen de repente." La pérdida continua es suave y predecible; los saltos súbitos de benchmark son en su mayoría artefactos del scorer.
 
-## Taught in
+## Enseñado en
 
-The [scaling laws lesson](../../../phases/07-transformers-deep-dive/13-scaling-laws/) gives the law, the optimal split and the case for over-training.
+La [lección de scaling laws](../../../phases/07-transformers-deep-dive/13-scaling-laws/) da la ley, la división óptima y el caso del sobre-entrenamiento.

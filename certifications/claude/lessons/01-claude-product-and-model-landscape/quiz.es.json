@@ -1,0 +1,78 @@
+{
+  "lesson": "01-claude-product-and-model-landscape",
+  "title": "Elige la superficie más pequeña capaz de sostener el trabajo",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Una aplicación regulada debe usar un acuerdo de Azure existente, identidad de Entra, Azure RBAC y una zona de datos en EE. UU. ¿Qué camino es el candidato inicial más fuerte?",
+      "options": [
+        "Amazon Bedrock con un endpoint regional de AWS",
+        "Microsoft Foundry con el hosting de Azure y el tipo de despliegue requeridos",
+        "Asientos de Claude for Enterprise más espacios de trabajo de la Claude API directa",
+        "Google Vertex AI con un endpoint multi-región de EE. UU."
+      ],
+      "correct": 1,
+      "explanation": "Foundry encaja con la compra, la identidad, la operación y el límite de cloud declarados. El equipo aún debe verificar la opción de hosting actual y el soporte de funciones."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo es Research una mejor opción que una búsqueda web directa?",
+      "options": [
+        "Cuando un hecho actual necesita confirmación desde su página primaria autoritativa",
+        "Cuando la respuesta necesita citas, pero la fuente y la afirmación relevantes ya se conocen",
+        "Cuando hay que reunir varias fuentes, reconciliarlas y citarlas",
+        "Cuando hay que abrir un documento conocido y comprobar una cláusula de política exacta"
+      ],
+      "correct": 2,
+      "explanation": "Research sirve para investigaciones amplias y de varios pasos. Un hecho concreto suele necesitar un camino de búsqueda y verificación más simple."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la regla durable más segura para elegir entre Haiku, Sonnet y Opus?",
+      "options": [
+        "Seleccionar la familia con la mayor ventana de contexto y luego ajustar los prompts para cumplir objetivos de coste",
+        "Asignar a cada familia una categoría de tareas permanente basada en su posicionamiento publicado",
+        "Empezar por defecto con la familia más fuerte para trabajo externo y luego degradar tareas internas de bajo riesgo",
+        "Probar la familia plausible más pequeña contra criterios de éxito representativos y escalar ante un fallo medido"
+      ],
+      "correct": 3,
+      "explanation": "Los papeles de las familias son útiles, pero la selección real debe medirse contra las restricciones de calidad, latencia y coste de la tarea."
+    },
+    {
+      "stage": "check",
+      "question": "Una organización compra Claude for Enterprise para empleados y también llama a la Claude API directa desde una aplicación. ¿Qué diseño de control es el más fuerte?",
+      "options": [
+        "Gobernar por separado los asientos de usuario nombrado y los límites de miembros de los espacios de trabajo de API, con sus claves, límites de tasa y límites de gasto",
+        "Elegir solo un plano de control porque los productos directos de Anthropic comparten la misma semántica de identidad y presupuesto",
+        "Usar la política de asientos de Enterprise para los límites de tasa de la aplicación y el espacio de trabajo de API para el acceso de los empleados",
+        "Tratar asientos y tokens de API como una capacidad única porque ambos se compran a Anthropic"
+      ],
+      "correct": 0,
+      "explanation": "Los asientos humanos y el consumo de la aplicación son formas de uso diferentes. Sus controles de identidad, presupuesto y acceso deben permanecer explícitos incluso con compra directa."
+    },
+    {
+      "stage": "post",
+      "question": "Una empresa priorizada en AWS exige AWS IAM, facturación de AWS y un límite de seguridad de inferencia gestionado por AWS. ¿Qué camino de despliegue encaja mejor con esos requisitos?",
+      "options": [
+        "Google Vertex AI porque los endpoints multi-región son neutrales respecto a la cloud",
+        "Amazon Bedrock, después de verificar el modelo, la región y las funciones actuales",
+        "Claude for Enterprise porque SSO reemplaza el IAM de la carga de trabajo",
+        "Microsoft Foundry porque Azure Marketplace puede facturar a AWS"
+      ],
+      "correct": 1,
+      "explanation": "Bedrock encaja con el plano de control de AWS declarado. El acceso actual al modelo, los endpoints, el manejo de datos y el soporte de funciones siguen siendo entradas con fecha."
+    },
+    {
+      "stage": "post",
+      "question": "Un equipo de Google Cloud necesita inferencia de la aplicación dentro de su proyecto, IAM, facturación y estrategia de endpoint de la UE existentes. ¿Qué debe hacer su ADR?",
+      "options": [
+        "Seleccionar Vertex AI y codificar permanentemente la matriz de funciones de hoy porque la identidad del proyecto seguirá estable",
+        "Comparar solo los precios por token porque Google Cloud ya gestiona identidad, compra y respuesta a incidentes",
+        "Seleccionar Vertex AI y luego registrar la evidencia actual de modelo, funciones, endpoint, procesador y precios con una fecha de verificación",
+        "Seleccionar la Claude API directa porque el comportamiento del modelo es idéntico entre proveedores y los planos de control no afectan a la arquitectura"
+      ],
+      "correct": 2,
+      "explanation": "Vertex AI encaja con el plano de control declarado, pero el ADR debe conservar evidencia con fecha de cada hecho de la plataforma que puede cambiar y nombrar sus disparadores de revisión."
+    }
+  ]
+}

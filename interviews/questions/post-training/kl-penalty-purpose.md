@@ -16,51 +16,51 @@ related: [post-training/reward-model-pairwise]
 updated: 2026-11-03
 ---
 
-In the PPO stage of RLHF, the objective subtracts a KL term between the policy and a frozen copy of the SFT model. A new hire asks why the pipeline keeps a second copy of the model in memory for that one term. Explain the failure it prevents and how you tune its coefficient.
+En la etapa de PPO de RLHF, el objetivo resta un término KL entre la política y una copia congelada del modelo SFT. Un nuevo integrante pregunta por qué el pipeline mantiene una segunda copia del modelo en memoria por ese único término. Explica la falla que previene y cómo ajustas su coeficiente.
 
-## Short answer
+## Respuesta corta
 
-The reward model was trained on answers that look like SFT output. Without the term, PPO moves the policy into regions the reward model never saw and finds strings that score high but that people dislike. The term charges the policy for leaving the SFT distribution, so it is a regularizer, not a hard constraint. Tune beta from the measured KL: too low and the reward climbs together with the KL, too high and the policy barely moves from SFT.
+El reward model fue entrenado con respuestas que parecen salida de SFT. Sin el término, PPO mueve la política a regiones que el reward model nunca vio y encuentra cadenas que puntúan alto pero que a la gente no le gustan. El término cobra a la política por salir de la distribución SFT, así que es un regularizador, no una restricción dura. Ajusta beta desde el KL medido: demasiado bajo y la reward sube junto con el KL, demasiado alto y la política apenas se mueve de SFT.
 
-## Full answer
+## Respuesta completa
 
-### The objective
+### El objetivo
 
 ```text
 maximize  E[ R(x, y) ]  -  beta * KL( policy(. | x) || reference(. | x) )
 ```
 
-The reference is the SFT checkpoint, frozen. The reward model scores whole answers; the KL is summed over the tokens of each answer and subtracted from the reward.
+La referencia es el checkpoint SFT, congelado. El reward model puntúa respuestas completas; el KL se suma sobre los tokens de cada respuesta y se resta de la reward.
 
-### Without the KL term
+### Sin el término KL
 
-The reward model is a finite fit to human preferences and has blind spots. Repeated phrases that signal helpfulness, verbose formal text with no content, bullet points everywhere: each scored high in real pipelines. With no anchor the policy collapses toward a few high-reward modes. The toy three-stage pipeline in the InstructGPT lesson shows this inside 50 update steps when beta is 0.
+El reward model es un ajuste finito a las preferencias humanas y tiene puntos ciegos. Frases repetidas que señalan utilidad, texto formal verboso sin contenido, viñetas en todas partes: cada una puntuó alto en pipelines reales. Sin ancla la política colapsa hacia unos pocos modos de reward alta. El pipeline de juguete de tres etapas en la lección de InstructGPT muestra esto dentro de 50 pasos de update cuando beta es 0.
 
-### Reading the KL
+### Leyendo el KL
 
-Track the mean KL per answer on every update. The lesson on reward modeling gives 5 to 10 nats, summed over tokens, as the point where the policy has drifted far from SFT: either beta is too low, or reward hacking has started.
+Rastrea el KL medio por respuesta en cada update. La lección de reward modeling da de 5 a 10 nats, sumados sobre tokens, como el punto donde la política ha derivado lejos de SFT: o beta es demasiado bajo, o el reward hacking ha comenzado.
 
-### Tuning beta
+### Ajustando beta
 
-Reference values: 0.01 to 0.05 in the lesson on reward modeling, 0.02 in the pipeline that the RLHF lesson describes. The common trick is an adaptive beta with a target KL. When the observed KL passes the target, beta doubles; when it falls under half the target, beta halves. The library the lesson shows uses a target of 6.0 with the adaptive controller on.
+Valores de referencia: de 0.01 a 0.05 en la lección de reward modeling, 0.02 en el pipeline que describe la lección de RLHF. El truco común es un beta adaptativo con un KL objetivo. Cuando el KL observado pasa el objetivo, beta se duplica; cuando cae bajo la mitad del objetivo, beta se divide a la mitad. La librería que muestra la lección usa un objetivo de 6.0 con el controlador adaptativo activado.
 
-### The second anchor
+### La segunda ancla
 
-The KL protects style and distribution. It does not protect benchmark skill that the reward never asks for. That drop is the alignment tax, and the fix mixes pretraining gradients into the RL objective.
+El KL protege el estilo y la distribución. No protege la habilidad de benchmark que la reward nunca pide. Esa caída es el alignment tax, y el arreglo mezcla gradientes de preentrenamiento en el objetivo de RL.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why is the term a regularizer and not a trust region? Expected: it adds a cost that grows with the distance; nothing stops the policy from paying it, so a large reward can still buy a large move.
-- **Level 2:** What two things must be true of the reference model in code? Expected: its weights never receive gradients, and it never shares parameters with the policy; a shared module silently removes the anchor.
-- **Level 3:** The reward rises, the KL rises, and human ratings stay flat. Which knob first? Expected: raise beta or stop early; then widen the reward model's training data so that the exploited region is covered.
-- **Level 3:** After RLHF the model scores lower on reading comprehension benchmarks. Is that the KL's job? Expected: no; that is the alignment tax, addressed by a pretraining log-likelihood term in the objective, as the PPO-ptx variant does.
+- **Nivel 2:** ¿Por qué el término es un regularizador y no una región de confianza? Esperado: añade un costo que crece con la distancia; nada impide que la política lo pague, así que una reward grande aún puede comprar un movimiento grande.
+- **Nivel 2:** ¿Qué dos cosas deben ser ciertas del modelo de referencia en código? Esperado: sus pesos nunca reciben gradientes, y nunca comparte parámetros con la política; un módulo compartido remueve el ancla silenciosamente.
+- **Nivel 3:** La reward sube, el KL sube, y las evaluaciones humanas se quedan planas. ¿Qué perilla primero? Esperado: sube beta o para temprano; luego ensancha los datos de entrenamiento del reward model para que la región explotada quede cubierta.
+- **Nivel 3:** Después de RLHF el modelo puntúa más bajo en benchmarks de comprensión lectora. ¿Es eso trabajo del KL? Esperado: no; eso es el alignment tax, que se atiende con un término de log-verosimilitud de preentrenamiento en el objetivo, como hace la variante PPO-ptx.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Drop the reference model to save memory and clip the PPO ratio harder." The clip bounds one update; it does not bound the drift over many updates, which is what the KL does.
-- "Set beta high to be safe." A high beta pins the policy to SFT, and the run buys nothing for its compute.
-- "KL is a safety filter for harmful text." It measures distance from the SFT distribution and knows nothing about content; a safe reference is what makes it useful.
+- "Suelta el modelo de referencia para ahorrar memoria y clipea la razón de PPO más fuerte." El clip acota un update; no acota la deriva a través de muchos updates, que es lo que hace el KL.
+- "Pon beta alto por seguridad." Un beta alto fija la política a SFT, y el run no compra nada por su compute.
+- "KL es un filtro de seguridad para texto dañino." Mide distancia desde la distribución SFT y no sabe nada de contenido; una referencia segura es lo que lo hace útil.
 
-## Taught in
+## Enseñado en
 
-The [reward modeling lesson](../../../phases/09-reinforcement-learning/09-reward-modeling-rlhf/) explains the KL as the anti-reward-hacking knob, the [RLHF lesson](../../../phases/10-llms-from-scratch/07-rlhf/) builds the penalized objective, and the [alignment signal lesson](../../../phases/18-ethics-safety-alignment/01-instruction-following-alignment-signal/) covers the alignment tax.
+La [lección de reward modeling](../../../phases/09-reinforcement-learning/09-reward-modeling-rlhf/) explica el KL como la perilla anti-reward-hacking, la [lección de RLHF](../../../phases/10-llms-from-scratch/07-rlhf/) construye el objetivo penalizado, y la [lección de la señal de alignment](../../../phases/18-ethics-safety-alignment/01-instruction-following-alignment-signal/) cubre el alignment tax.

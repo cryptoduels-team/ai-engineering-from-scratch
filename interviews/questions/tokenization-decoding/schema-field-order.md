@@ -16,53 +16,53 @@ related: [tokenization-decoding/constrained-decoding-how]
 updated: 2026-11-03
 ---
 
-You review the schema of an extraction service. It is `{"answer": ..., "reasoning": ..., "date": <a strict year-month-day regex>}`, enforced by constrained decoding. Compliance is perfect, yet accuracy is poor and some dates are invented. What is wrong with the design, and how do you change it?
+Revisas el schema de un servicio de extracción. Es `{"answer": ..., "reasoning": ..., "date": <un regex estricto de año-mes-día>}`, reforzado por constrained decoding. El cumplimiento es perfecto, aun así la precisión es pobre y algunas fechas son inventadas. ¿Qué está mal con el diseño, y cómo lo cambias?
 
-## Short answer
+## Respuesta corta
 
-Two faults that no validator can catch. The answer field comes before the reasoning field, so the model commits to an answer before it has reasoned, and the strict date pattern leaves no legal way to say unknown, so the model complies by inventing a date. Put reasoning first and the answer last, and allow a null or a sentinel for a missing date; field order is logic, not formatting, and a grammar that is too strict forces a confident wrong value.
+Dos fallas que ningún validador puede atrapar. El campo answer viene antes que el campo reasoning, así que el modelo se compromete con una respuesta antes de haber razonado, y el patrón estricto de fecha no deja una manera legal de decir desconocido, así que el modelo cumple inventando una fecha. Pon reasoning primero y answer al final, y permite un null o un centinela para una fecha faltante; el orden de campos es lógica, no formato, y una gramática demasiado estricta fuerza un valor incorrecto con confianza.
 
-## Full answer
+## Respuesta completa
 
-### Fault one: premature commitment
+### Falla uno: compromiso prematuro
 
-Generation is left to right. With `answer` first, the model must emit the label before it has written a single word of analysis; the reasoning that follows is a justification of a choice already made. Swap the order and the model writes its analysis into the context that the answer is then conditioned on. The JSON is equally valid either way. Only the second way is correct.
+La generación es de izquierda a derecha. Con `answer` primero, el modelo debe emitir la etiqueta antes de haber escrito una sola palabra de análisis; el reasoning que sigue es una justificación de una elección ya hecha. Intercambia el orden y el modelo escribe su análisis en el contexto sobre el que la respuesta queda condicionada. El JSON es igualmente válido de cualquier modo. Solo el segundo modo es correcto.
 
 ```json
 {"reasoning": "... therefore ...", "answer": "yes"}
 ```
 
-### Fault two: a grammar with no exit
+### Falla dos: una gramática sin salida
 
-The date regex admits only well-formed dates. When the source has no date, the model cannot output "unknown", and a mask that forbids every honest token leaves only dishonest ones. Allow `null` or a sentinel string in the schema and instruct the model to use it.
+El regex de fecha admite solo fechas bien formadas. Cuando la fuente no tiene fecha, el modelo no puede outputear "unknown", y una máscara que prohíbe cada token honesto deja solo los deshonestos. Permite `null` o una cadena centinela en el schema e instruye al modelo a usarla.
 
-### The other pitfalls to check in the same review
+### Las otras trampas a chequear en la misma revisión
 
-- **Recursive schemas behind a state-machine library.** The machine flattens recursion to a fixed depth; nested structures need a context-free grammar engine.
-- **Huge enums.** An enum of 10,000 options compiles slowly or times out; narrow the candidates with a retriever first, then constrain to those.
-- **Plain JSON mode without a schema.** It guarantees syntax, not your fields.
+- **Schemas recursivos detrás de una library de máquina de estados.** La máquina aplana la recursión a una profundidad fija; las estructuras anidadas necesitan un motor de gramática libre de contexto.
+- **Enums enormes.** Un enum de 10,000 opciones compila lento o hace timeout; estrecha los candidatos con un retriever primero, luego restringe a esos.
+- **Modo JSON simple sin schema.** Garantiza sintaxis, no tus campos.
 
-### The validation plan that would have caught it
+### El plan de validación que lo habría atrapado
 
-Compliance rate is one number of four. Add semantic validity, measured with a judge or a labeled set, the field coverage rate, and latency at p50 and p99. A system with perfect compliance and poor semantic validity is exactly this case.
+La tasa de cumplimiento es un número de cuatro. Agrega validez semántica, medida con un judge o un conjunto etiquetado, la tasa de cobertura de campos, y la latencia en p50 y p99. Un sistema con cumplimiento perfecto y validez semántica pobre es exactamente este caso.
 
-### The rule for the team
+### La regla para el equipo
 
-Refuse any schema that puts `answer` or `decision` before its reasoning fields. Refuse bare JSON mode without a schema. Flag any recursive schema that sits behind a state-machine-only library.
+Rechaza cualquier schema que ponga `answer` o `decision` antes de sus campos de reasoning. Rechaza el modo JSON pelado sin schema. Marca cualquier schema recursivo que se siente detrás de una library solo de máquina de estados.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** How do you measure semantic validity when compliance is already perfect? Expected: a labeled sample scored by a judge or by rules on the content, tracked separately from schema compliance.
-- **Level 3:** The output needs a tree, such as nested comments. What changes? Expected: a state-machine library flattens recursion; move to a context-free grammar engine.
-- **Level 4:** The product streams the answer to the user and wants it first for latency. How do you resolve the conflict? Expected: name the trade; options are two calls, reasoning in a hidden field before a visible answer, or accepting the latency; never answer-first with the same accuracy expectation.
-- **Level 4:** How would the invented dates have shown up in monitoring? Expected: a field coverage rate near 100 percent on a corpus where the date is often missing is itself the alarm; compare the rate with the base rate of the field in the source.
+- **Nivel 3:** ¿Cómo mides validez semántica cuando el cumplimiento ya es perfecto? Esperado: una muestra etiquetada puntuada por un judge o por reglas sobre el contenido, rastreada por separado del cumplimiento del schema.
+- **Nivel 3:** La salida necesita un árbol, como comentarios anidados. ¿Qué cambia? Esperado: una library de máquina de estados aplana la recursión; muévete a un motor de gramática libre de contexto.
+- **Nivel 4:** El producto streamea la respuesta al usuario y la quiere primera por latencia. ¿Cómo resuelves el conflicto? Esperado: nombra el trade; las opciones son dos llamadas, reasoning en un campo oculto antes de una respuesta visible, o aceptar la latencia; nunca answer-first con la misma expectativa de precisión.
+- **Nivel 4:** ¿Cómo habrían aparecido las fechas inventadas en el monitoreo? Esperado: una tasa de cobertura de campos cerca de 100 por ciento en un corpus donde la fecha a menudo falta es ella misma la alarma; compara la tasa con la tasa base del campo en la fuente.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Tighten the regex so only plausible dates pass." The grammar is already the problem; a tighter one forces more invention.
-- "Add a line to the prompt asking the model to be honest." The mask forbids the honest tokens; no instruction can make the model emit a token with minus infinity logit.
-- "Validation passes, so the system works." Validation checks shape; it cannot see that the answer was committed before the reasoning or that a date was made up.
+- "Aprieta el regex para que solo pasen fechas plausibles." La gramática ya es el problema; una más estricta fuerza más invención.
+- "Agrega una línea al prompt pidiéndole al modelo que sea honesto." La máscara prohíbe los tokens honestos; ninguna instrucción puede hacer que el modelo emita un token con logit en menos infinito.
+- "La validación pasa, así que el sistema funciona." La validación chequea la forma; no puede ver que la respuesta se comprometió antes del reasoning o que una fecha fue inventada.
 
-## Taught in
+## Enseñado en
 
-The [structured outputs and constrained decoding lesson](../../../phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding/) names the field-order pitfall, the too-strict grammar, and the validation plan.
+La [lección de structured outputs y constrained decoding](../../../phases/05-nlp-foundations-to-advanced/20-structured-outputs-constrained-decoding/) nombra la trampa del orden de campos, la gramática demasiado estricta, y el plan de validación.

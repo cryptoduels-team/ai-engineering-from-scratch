@@ -13,12 +13,12 @@ const node = plan.boxes.get('workflow');
 
 module.exports = figure('fig-6-3b', {
   height: plan.bottom + 44,
-  title: 'The graph of an entrypoint',
-  desc: `The graph of the workflow entrypoint, drawn from its draw_mermaid output. It has ${s.nodes} nodes: ${s.names.join(', ')}. A plain edge goes from __start__ to workflow and a conditional edge goes from workflow to __end__. The tasks double and ask_human run inside the workflow node and are not in the graph.`,
+  title: 'El grafo de un entrypoint',
+  desc: `El grafo del entrypoint del workflow, dibujado desde su salida draw_mermaid. Tiene ${s.nodes} nodos: ${s.names.join(', ')}. Una arista plain va de __start__ a workflow y una arista conditional va de workflow a __end__. Las tareas double y ask_human corren dentro del nodo workflow y no están en el grafo.`,
 }, f => {
-  f.kicker(20, 20, 'get_graph() of an @entrypoint');
-  f.text(620, 20, `${s.nodes} nodes, no task nodes`, { size: 11, anchor: 'end', hue: 'ink-soft' });
+  f.kicker(20, 20, 'get_graph() de un @entrypoint');
+  f.text(620, 20, `${s.nodes} nodos, sin nodos de task`, { size: 11, anchor: 'end', hue: 'ink-soft' });
   gl.draw(f, plan);
-  f.text(node.x + node.w + 20, node.y + 16, 'double and ask_human run in here', { size: 11, serif: true, hue: 'ink-soft' });
-  gl.legend(f, plan.bottom + 30);
+  f.text(node.x + node.w + 20, node.y + 16, 'double y ask_human corren aquí', { size: 11, serif: true, hue: 'ink-soft' });
+  gl.legend(f, plan.bottom + 30, { plain: 'arista plain', conditional: 'conditional, elegida en tiempo de run' });
 });

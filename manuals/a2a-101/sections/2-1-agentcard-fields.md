@@ -1,38 +1,38 @@
-# AgentCard fields
+# Campos de AgentCard
 
-> An `AgentCard` has 14 fields, eight of them REQUIRED, and together they say what an agent offers, where to reach it, and what it demands.
+> Un `AgentCard` tiene 14 campos, ocho de ellos REQUIRED, y juntos dicen qué ofrece un agente, dónde alcanzarlo y qué exige.
 
-The planner is about to delegate its first test run to `test-runner`, an agent it knows only as `localhost:41241`. Its first request is a `GET` for one JSON document.
+El planner está a punto de delegar su primera ejecución de pruebas en `test-runner`, un agente que solo conoce como `localhost:41241`. Su primera petición es un `GET` de un documento JSON.
 
-When you finish this section, you can read any agent card field by field and say which fields a valid card must carry.
+Al terminar esta sección puedes leer cualquier agent card campo por campo y decir qué campos debe llevar una card válida.
 
-## The card and its REQUIRED fields
+## La card y sus campos REQUIRED
 
-**Agent card:** a JSON metadata document that an A2A server publishes. It describes the identity, capabilities, skills, service endpoint, and authentication requirements of the server {{spec §2.2}}. Every A2A server must make an Agent Card available {{spec §8.1}}.
+**Agent card:** un documento de metadata JSON que publica un servidor A2A. Describe la identidad, las capabilities, las skills, el endpoint de servicio y los requisitos de autenticación del servidor {{spec §2.2}}. Todo servidor A2A debe poner una Agent Card a disposición {{spec §8.1}}.
 
-The proto message `AgentCard` has 14 fields, and eight of them are REQUIRED: `name`, `description`, `supportedInterfaces`, `version`, `capabilities`, `defaultInputModes`, `defaultOutputModes`, and `skills` {{proto AgentCard}}. A REQUIRED field must be present and set in every valid message {{spec §5.7}}.
+El mensaje proto `AgentCard` tiene 14 campos, y ocho son REQUIRED: `name`, `description`, `supportedInterfaces`, `version`, `capabilities`, `defaultInputModes`, `defaultOutputModes` y `skills` {{proto AgentCard}}. Un campo REQUIRED debe estar presente y establecido en todo mensaje válido {{spec §5.7}}.
 
-Four of those fields are lists, and a required list must contain at least one element {{spec §5.7}}. The signing example in §8.4.1 keeps an empty `skills` list all the same {{spec §8.4.1}} ([conflict D19](#s-ref-sources), open as [issue #2122](https://github.com/a2aproject/A2A/issues/2122)), and real cards follow §5.7.
+Cuatro de esos campos son listas, y una lista obligatoria debe contener al menos un elemento {{spec §5.7}}. El ejemplo de firma de §8.4.1 mantiene una lista `skills` vacía de todos modos {{spec §8.4.1}} ([conflicto D19](#s-ref-sources), abierto como [issue #2122](https://github.com/a2aproject/A2A/issues/2122)), y las cards reales siguen §5.7.
 
-[Figure](#fig-agent-card-fields) sorts the whole `test-runner` card into four groups: who it is, where to reach it, what it demands, and what it offers. Of the identity fields, `version` is the agent's own release, and [extended cards and signatures](#s-extended-cards-and-signatures) covers `signatures`.
+[La figura](#fig-agent-card-fields) ordena la card completa de `test-runner` en cuatro grupos: quién es, dónde alcanzarlo, qué exige y qué ofrece. De los campos de identidad, `version` es la versión propia del agente, y [cards extendidas y firmas](#s-extended-cards-and-signatures) cubre `signatures`.
 
 ```figure
 id: fig-agent-card-fields
 kind: structure
-title: the test-runner agent card, field by field
-claim: One `GET` returns what a client needs before its first message: who the agent is, where to reach it, what it demands, and what it offers.
-caption: Each row is one field of the card, grouped by the question it answers. A dot marks a field the proto makes REQUIRED, and dashed rows are optional fields this card leaves out. From capture/out/01-agent-cards.http.
+title: la agent card de test-runner, campo por campo
+claim: Un `GET` devuelve lo que un cliente necesita antes de su primer mensaje: quién es el agente, dónde alcanzarlo, qué exige y qué ofrece.
+caption: Cada fila es un campo de la card, agrupado por la pregunta que responde. Un punto marca un campo que el proto hace REQUIRED, y las filas discontinuas son campos opcionales que esta card deja fuera. From capture/out/01-agent-cards.http.
 ```
 
-## What it offers: skills and modes
+## Qué ofrece: skills y modes
 
-**Skill:** one entry in `skills`, a unit of work the agent says it can do. Each skill needs an `id`, a `name`, a `description`, and at least one entry in `tags` {{spec §5.7}}. The optional `examples` hold sample prompts, and a skill can carry its own modes and `securityRequirements` {{proto AgentSkill}}.
+**Skill:** una entrada en `skills`, una unidad de trabajo que el agente dice que puede hacer. Cada skill necesita un `id`, un `name`, una `description` y al menos una entrada en `tags` {{spec §5.7}}. Los `examples` opcionales guardan prompts de muestra, y una skill puede llevar sus propios modes y `securityRequirements` {{proto AgentSkill}}.
 
 ```listing
-title: the one skill on the test-runner card
+title: la única skill de la card de test-runner
 source: capture/out/01-agent-cards.http
 lang: json
-note: The skills array of the first card in the file, complete.
+note: El array skills de la primera card del archivo, completo.
 ---
   "skills": [
     {
@@ -50,19 +50,19 @@ note: The skills array of the first card in the file, complete.
   ]
 ```
 
-No field of `SendMessageRequest` or `Message` names a skill {{proto SendMessageRequest}}, and the proto treats the list as mostly descriptive {{proto AgentCard}}.
+Ningún campo de `SendMessageRequest` ni de `Message` nombra una skill {{proto SendMessageRequest}}, y el proto trata la lista como en su mayor parte descriptiva {{proto AgentCard}}.
 
-**Mode:** a media type that names content an agent accepts or produces, such as `text/plain` {{proto AgentCard}}. The REQUIRED lists `defaultInputModes` and `defaultOutputModes` apply across all skills, and a skill overrides them with its own `inputModes` and `outputModes`. The `code-reviewer` card narrows the input of its `review-diff` skill to `text/x-diff` and `text/plain`.
+**Mode:** un media type que nombra contenido que un agente acepta o produce, como `text/plain` {{proto AgentCard}}. Las listas REQUIRED `defaultInputModes` y `defaultOutputModes` aplican a todas las skills, y una skill las sobrescribe con sus propios `inputModes` y `outputModes`. La card de `code-reviewer` estrecha la entrada de su skill `review-diff` a `text/x-diff` y `text/plain`.
 
-## Where to reach it: supportedInterfaces
+## Dónde alcanzarlo: supportedInterfaces
 
-**Interface:** one entry in `supportedInterfaces`, a URL with the binding and the protocol version spoken there. Its fields `url`, `protocolBinding`, and `protocolVersion` are REQUIRED, and `tenant` is optional {{proto AgentInterface}}. The order matters: the list is ordered, and the first entry is the preferred one {{proto AgentCard}}.
+**Interface:** una entrada en `supportedInterfaces`, una URL con el binding y la versión de protocolo que se habla allí. Sus campos `url`, `protocolBinding` y `protocolVersion` son REQUIRED, y `tenant` es opcional {{proto AgentInterface}}. El orden importa: la lista está ordenada, y la primera entrada es la preferida {{proto AgentCard}}.
 
 ```listing
-title: the two interfaces of test-runner, JSON-RPC first
+title: las dos interfaces de test-runner, JSON-RPC primero
 source: capture/out/01-agent-cards.http
 lang: json
-note: The supportedInterfaces array of the first card in the file, complete.
+note: El array supportedInterfaces de la primera card del archivo, completo.
 ---
   "supportedInterfaces": [
     {
@@ -78,22 +78,22 @@ note: The supportedInterfaces array of the first card in the file, complete.
   ],
 ```
 
-The proto names three standard bindings: `JSONRPC`, `GRPC`, and `HTTP+JSON` {{proto AgentInterface}}. The field `protocolVersion` is the A2A version spoken at that URL, as `Major.Minor` {{spec §3.6}}, and [the version and extension headers](#s-version-and-extension-headers) cover the matching `A2A-Version` header.
+El proto nombra tres bindings estándar: `JSONRPC`, `GRPC` y `HTTP+JSON` {{proto AgentInterface}}. El campo `protocolVersion` es la versión de A2A que se habla en esa URL, como `Major.Minor` {{spec §3.6}}, y [los headers de versión y de extensión](#s-version-and-extension-headers) cubren el header `A2A-Version` que le corresponde.
 
-In production, each URL must be a valid absolute HTTPS URL {{proto AgentInterface}}, and the kit uses `http://localhost` on one machine. The spec does not say which form a `GRPC` entry takes, and the reference SDK's sample writes a plain host and port {{sdk samples/hello_world_agent.py}} ([conflict D34](#s-ref-sources)).
+En producción, cada URL debe ser una URL HTTPS absoluta válida {{proto AgentInterface}}, y el kit usa `http://localhost` en una sola máquina. La spec no dice qué forma toma una entrada `GRPC`, y la muestra del SDK de referencia escribe un host y un puerto simples {{sdk samples/hello_world_agent.py}} ([conflicto D34](#s-ref-sources)).
 
-## What it demands: capabilities and security
+## Qué exige: capabilities y seguridad
 
-**Capability:** a flag in the REQUIRED `capabilities` object that switches on an optional part of the protocol: `streaming`, `pushNotifications`, or `extendedAgentCard` {{proto AgentCapabilities}}. An absent flag counts the same as `false` {{spec §3.3.4}}, and [discovery](#s-discovery-and-supported-interfaces) lists the operations that each flag allows. The same object lists `extensions` by `uri`, and [extensions](#s-extensions) covers that list.
+**Capability:** un flag en el objeto REQUIRED `capabilities` que enciende una parte opcional del protocolo: `streaming`, `pushNotifications` o `extendedAgentCard` {{proto AgentCapabilities}}. Un flag ausente cuenta igual que `false` {{spec §3.3.4}}, y [descubrimiento](#s-discovery-and-supported-interfaces) lista las operaciones que permite cada flag. El mismo objeto lista `extensions` por `uri`, y [extensiones](#s-extensions) cubre esa lista.
 
-The optional `securitySchemes` and `securityRequirements` say which credentials a call needs {{proto AgentCard}}. The `test-runner` card sets neither, and [security schemes](#s-security-schemes-and-in-task-authorization) reads the bearer scheme on the `deployer` card.
+Los `securitySchemes` y `securityRequirements` opcionales dicen qué credenciales necesita una llamada {{proto AgentCard}}. La card de `test-runner` no fija ninguno, y [esquemas de seguridad](#s-security-schemes-and-in-task-authorization) lee el esquema bearer en la card de `deployer`.
 
-In 1.0, five top-level fields of the 0.3 card moved into `supportedInterfaces` and `capabilities` {{docs whats-new-v1}}, and [from 0.3 to 1.0](#s-from-0-3-to-1-0) maps each one. The migration steps in §A.2.1 still use a card field `protocolVersions` {{spec §A.2.1}}, which the 1.0 proto lacks ([conflict D8](#s-ref-sources)). [PR #2165](https://github.com/a2aproject/A2A/pull/2165) fixed that on main after v1.0.1, not yet released. The sample card in §8.5 still uses `security` where the proto has `securityRequirements` {{spec §8.5}} {{proto AgentCard}} ([conflict D6](#s-ref-sources)). [PR #2046](https://github.com/a2aproject/A2A/pull/2046) fixed that sample on main, not yet released.
+En 1.0, cinco campos de primer nivel de la card 0.3 pasaron a `supportedInterfaces` y `capabilities` {{docs whats-new-v1}}, y [de 0.3 a 1.0](#s-from-0-3-to-1-0) mapea cada uno. Los pasos de migración de §A.2.1 todavía usan un campo de card `protocolVersions` {{spec §A.2.1}}, que el proto 1.0 no tiene ([conflicto D8](#s-ref-sources)). [PR #2165](https://github.com/a2aproject/A2A/pull/2165) lo arregló en main después de v1.0.1, aún sin publicar. La card de ejemplo de §8.5 todavía usa `security` donde el proto tiene `securityRequirements` {{spec §8.5}} {{proto AgentCard}} ([conflicto D6](#s-ref-sources)). [PR #2046](https://github.com/a2aproject/A2A/pull/2046) arregló esa muestra en main, aún sin publicar.
 
 ```takeaways
-- Take the preferred endpoint from the first entry of `supportedInterfaces`, never from a top-level `url`.
-- Reject a card that lacks a REQUIRED field or leaves a REQUIRED list empty.
-- Pick an agent by its skills and modes.
+- Toma el endpoint preferido de la primera entrada de `supportedInterfaces`, nunca de un `url` de primer nivel.
+- Rechaza una card que carece de un campo REQUIRED o deja una lista REQUIRED vacía.
+- Elige un agente por sus skills y sus modes.
 ```
 
 Sources: spec §2.2, §3.3.4, §3.6, §5.7, §8.1, §8.4.1, §8.5, §A.2.1 (research/sources/specification.md); proto AgentCard, AgentProvider, AgentSkill, AgentInterface, AgentCapabilities, SendMessageRequest (research/sources/a2a.proto); docs/whats-new-v1.md at v1.0.1; sdk samples/hello_world_agent.py; capture/out/01-agent-cards.http

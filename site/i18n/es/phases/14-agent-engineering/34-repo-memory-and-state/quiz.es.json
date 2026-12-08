@@ -1,0 +1,90 @@
+{
+  "lesson": "34-repo-memory-and-state",
+  "title": "Repo Memory and Durable State",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la prueba de durabilidad que decide si una pieza de información pertenece a la memoria del repo?",
+      "options": [
+        "Si el usuario la marcó como importante",
+        "Si sería útil dentro de tres meses en un nuevo run de CI; si sí, va al repo; si no, a la telemetría",
+        "Si es JSON",
+        "Si cabe en 4 kB"
+      ],
+      "correct": 1,
+      "explanation": "La memoria del repo es para estado duradero que seguirá siendo útil dentro de tres meses; los datos transitorios son telemetría."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué campo del esquema lleva la versión del contrato del agente?",
+      "options": [
+        "schema_version",
+        "model_id",
+        "session_uuid",
+        "build_hash"
+      ],
+      "correct": 0,
+      "explanation": "schema_version es el contrato entero; el manager se niega a cargar desde una versión desconocida."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo funciona la escritura atómica?",
+      "options": [
+        "tempfile.mkstemp en el mismo directorio, escritura, fsync, os.replace (renombrado atómico) sobre el destino",
+        "Solo anexado con un CRC",
+        "Cifrar y sobrescribir",
+        "Truncar y luego escribir en el destino"
+      ],
+      "correct": 0,
+      "explanation": "El renombrado atómico en POSIX y Windows es lo que evita la corrupción por escrituras parciales."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se requieren claves de idempotencia para las llamadas a herramientas no idempotentes?",
+      "options": [
+        "Si el agente falla después de una llamada a herramienta pero antes de guardar el resultado en el checkpoint, se puede reintentar con seguridad; registra el ID de la llamada antes de ejecutarla y omite la llamada en el reintento",
+        "Para acortar la salida",
+        "Para la facturación",
+        "Para deduplicar logs"
+      ],
+      "correct": 0,
+      "explanation": "pending_calls.jsonl contiene los IDs de las llamadas; la recuperación los verifica y omite el trabajo ya ejecutado."
+    },
+    {
+      "stage": "check",
+      "question": "¿Dónde deberían vivir los artefactos grandes (CSV, transcripciones largas, archivos generados) en relación con el estado?",
+      "options": [
+        "Concatenados en un solo log gigante",
+        "En variables de entorno",
+        "En línea dentro de agent_state.json",
+        "Como archivos separados (o almacenamiento de objetos), guardando en el estado solo la ruta, para que los checkpoints se mantengan pequeños y rápidos"
+      ],
+      "correct": 3,
+      "explanation": "Los artefactos separados crecen de forma independiente del estado; los checkpoints siguen siendo baratos de leer y escribir."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué te aporta el event sourcing para auditoría + las instantáneas para reanudar?",
+      "options": [
+        "Reproduce las decisiones del agente de forma literal leyendo la instantánea y luego reproduciendo los eventos posteriores; la misma estructura que el WAL de Postgres",
+        "Inferencia más rápida",
+        "Menor uso de disco",
+        "Soporte nativo de voz"
+      ],
+      "correct": 0,
+      "explanation": "Añade (append) a state.events.jsonl en cada mutación; guarda una instantánea en state.json periódicamente; reproduce los eventos posteriores al timestamp de la instantánea."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué dice la lección que ocurre cuando hay una discrepancia en schema_version?",
+      "options": [
+        "El manager actualiza en silencio",
+        "El estado se elimina",
+        "El agente reintenta",
+        "El manager se niega a cargar hasta que se ejecute un script de migración en tools/migrate_state.py"
+      ],
+      "correct": 3,
+      "explanation": "Migraciones de esquema o negarse a cargar; nunca una actualización silenciosa."
+    }
+  ]
+}

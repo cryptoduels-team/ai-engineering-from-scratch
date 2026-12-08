@@ -16,65 +16,65 @@ related: []
 updated: 2026-11-03
 ---
 
-You run the same evaluation twice at temperature 0 on a serving engine and the scores differ. You send one failing prompt alone and get one answer, then send it inside a busy batch and get another. Nothing in the request changed. Explain what did change, and what a seed can and cannot fix.
+Corres la misma eval dos veces en temperatura 0 en un engine de servicio y los scores difieran. Envías el prompt que falla solo y obtienes una respuesta, luego lo envías dentro de un batch ocupado y obtienes otra. Nada cambió en el request. Explica qué sí cambió, y qué puede y qué no puede arreglar una seed.
 
-## Short answer
+## Respuesta corta
 
-The batch changed the arithmetic. Floating-point addition is not associative, and the kernels split their sums by the batch size, so the same request adds its numbers in a different order in a batch of 3 than in a batch of 30; a change in the last bit can flip the top logit, and every later token then follows a different text. The prefix cache does the same, because a request that reuses cached blocks runs a different prefill path, and so does the dtype. A seed fixes only the random draws of sampling, so it is not enough: offline, run the engine in one process with the same order; online, use the batch-invariant mode and pay its speed cost.
+El batch cambió la aritmética. La suma de punto flotante no es asociativa, y los kernels parten sus sumas por el tamaño del batch, de modo que el mismo request suma sus números en un orden diferente en un batch de 3 que en un batch de 30; un cambio en el último bit puede voltear el logit top, y cada token posterior entonces sigue un texto diferente. El prefix cache hace lo mismo, porque un request que reusa bloques cacheados corre un path de prefill diferente, y lo mismo hace el dtype. Una seed solo fija los sorteos aleatorios del muestreo, así que no basta: offline, corre el engine en un proceso con el mismo orden; online, usa el modo batch-invariant y paga su costo de velocidad.
 
-## Full answer
+## Respuesta completa
 
-### Four things that change one request
+### Cuatro cosas que cambian un request
 
-- **The batch.** Matrix multiplies, softmax and norms split their sums into tiles, and many kernels pick the split from the batch size.
-- **The schedule.** In a multiprocess server, the timing of requests decides which batch each one joins.
-- **The prefix cache.** A request that reuses cached blocks computes its prompt in a different way than a request with no hit.
-- **The dtype.** BF16 and FP16 round each number differently, so the same model writes different text in the two.
+- **El batch.** Las multiplicaciones de matriz, el softmax y las normas parten sus sumas en tiles, y muchos kernels escogen la partición desde el tamaño del batch.
+- **El schedule.** En un servidor multiproceso, el timing de los requests decide a qué batch se une cada uno.
+- **El prefix cache.** Un request que reusa bloques cacheados computa su prompt de una manera diferente que un request sin hit.
+- **El dtype.** BF16 y FP16 redondean cada número diferente, así que el mismo modelo escribe texto diferente en los dos.
 
-The vLLM seed defaults to 0 and cannot be unset, because speculative decoding needs every worker to sample the same tokens. So a seed is always there, and it is not enough by itself.
+La seed de vLLM usa por defecto 0 y no se puede desactivar, porque el speculative decoding necesita que cada worker muestree los mismos tokens. Así que una seed siempre está ahí, y no basta por sí sola.
 
-### What the manual counted
+### Lo que contó el manual
 
-Greedy outputs of Qwen3-0.6B, 32 ShareGPT questions after one shared system prompt of about 170 tokens, 128 output tokens, compared token by token between two runs. The number in brackets is the median position of the first token that differs:
+Outputs greedy de Qwen3-0.6B, 32 preguntas de ShareGPT después de un system prompt compartido de unos 170 tokens, 128 tokens de output, comparados token por token entre dos corridas. El número entre corchetes es la posición mediana del primer token que difiera:
 
-| Comparison | SGLang | vLLM |
+| Comparación | SGLang | vLLM |
 |---|---|---|
-| flushed repeat against fresh | 0 of 32 | 0 of 32 |
-| cache off against cache off | 0 of 32 | 0 of 32 |
-| fresh against warm cache | 21 of 32 (45) | 11 of 32 (57) |
-| cache on against cache off | 25 of 32 (26) | 21 of 32 (48) |
+| repetición con flush contra corrida fresca | 0 de 32 | 0 de 32 |
+| caché apagada contra caché apagada | 0 de 32 | 0 de 32 |
+| fresca contra caché caliente | 21 de 32 (45) | 11 de 32 (57) |
+| caché encendida contra caché apagada | 25 de 32 (26) | 21 de 32 (48) |
 
-At one user and the same cache state, the text repeated exactly. A warm cache changed 21 of 32 outputs on SGLang and 11 of 32 on vLLM. At 64 users sent at once, two runs with the cache off still differed, in 27 of 64 outputs on SGLang and 50 of 64 on vLLM: the batch alone changed most outputs. BF16 against FP16 at one user changed 48 of 64 outputs on vLLM and 51 of 64 on SGLang for the 0.6B model, and 56 and 57 of 64 for Qwen3-1.7B.
+Con un usuario y el mismo estado de caché, el texto se repitió exactamente. Una caché caliente cambió 21 de 32 outputs en SGLang y 11 de 32 en vLLM. A 64 usuarios enviados a la vez, dos corridas con la caché apagada aun diferían, en 27 de 64 outputs en SGLang y 50 de 64 en vLLM: el batch solo cambió la mayoría de los outputs. BF16 contra FP16 con un usuario cambió 48 de 64 outputs en vLLM y 51 de 64 en SGLang para el modelo 0.6B, y 56 y 57 de 64 para Qwen3-1.7B.
 
-The SGLang probe on the GB10 makes the point in one prompt. Sent five times alone and five times inside a batch of 16 at temperature 0, the default server wrote two texts, which parted after 238 characters. The first request alone had computed its prompt from nothing; the four later ones found it in the radix cache. With deterministic mode on, all ten requests wrote the same text.
+La sonda de SGLang en la GB10 hace el punto en un prompt. Enviada cinco veces sola y cinco veces dentro de un batch de 16 en temperatura 0, el servidor default escribió dos textos, que se partieron después de 238 caracteres. El primer request solo había computado su prompt desde cero; los cuatro posteriores lo encontraron en el radix cache. Con el modo determinista encendido, los diez requests escribieron el mismo texto.
 
-### What fixes it
+### Qué lo arregla
 
-| Case | Fix | Cost |
+| Caso | Arreglo | Costo |
 |---|---|---|
-| Offline evals with the `LLM` class | `VLLM_ENABLE_V1_MULTIPROCESSING=0`, the same seed, the same prompts in the same order | the engine runs in your process, so the schedule repeats |
-| A live server | `VLLM_BATCH_INVARIANT=1`, or `--enable-deterministic-inference` on SGLang | slower kernels for every request |
-| Greedy evals that must match exactly | greedy sampling plus one of the two above | as above |
+| Evals offline con la clase `LLM` | `VLLM_ENABLE_V1_MULTIPROCESSING=0`, la misma seed, los mismos prompts en el mismo orden | el engine corre en tu proceso, así que el schedule se repite |
+| Un servidor en vivo | `VLLM_BATCH_INVARIANT=1`, o `--enable-deterministic-inference` en SGLang | kernels más lentos para cada request |
+| Evals greedy que deben coincidir exactamente | muestreo greedy más una de las dos anteriores | como arriba |
 
-Every fix also needs the same hardware, the same engine version and the same settings. On SGLang the flag replaces the matrix, softmax, norm and batched-multiply operators with batch-invariant kernels, forces the plain sampler, fixes the all-reduce order under tensor parallelism, accepts only some attention backends, turns the radix cache off unless the backend supports it, and gives every request without a `sampling_seed` the seed 42.
+Cada arreglo también necesita el mismo hardware, la misma versión de engine y los mismos settings. En SGLang el flag reemplaza los operadores de matriz, softmax, norma y multiplicación batched con kernels batch-invariant, fuerza al sampler plano, fija el orden del all-reduce bajo paralelismo de tensor, acepta solo algunos attention backends, apaga el radix cache a menos que el backend lo soporte, y le da a cada request sin un `sampling_seed` la seed 42.
 
-### How to test it
+### Cómo probarlo
 
-Run the same eval twice and compare the outputs token by token, not only the score. Flush the prefix cache or restart the server before each probe. If the outputs differ, take one prompt that differs and run it alone twice. If the two answers match when alone, and the batched probe started from the same cache state, the batch causes the difference. SGLang ships a test that sends one prompt in random batch sizes and counts distinct outputs, with modes for a single prompt, shared prefixes and cached against uncached prefill.
+Corre la misma eval dos veces y compara los outputs token por token, no solo el score. Haz flush del prefix cache o reinicia el servidor antes de cada sonda. Si los outputs difieran, toma un prompt que difiera y córrelo solo dos veces. Si las dos respuestas coinciden cuando va solo, y la sonda batched empezó desde el mismo estado de caché, el batch causa la diferencia. SGLang trae un test que envía un prompt en tamaños de batch aleatorios y cuenta los outputs distintos, con modos para un prompt único, prefijos compartidos y prefill cacheado contra no cacheado.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Which comparisons in the manual's table gave the same text every time? Expected: a repeat after a cache flush against a fresh run, and a repeat with the cache off against the cache off, both 0 of 32 changed on both engines.
-- **Level 3:** Why can a warm prefix cache change a greedy answer when the model and the prompt are the same? Expected: a request that reuses cached blocks computes its prompt in a different path than a full prefill, so the logits differ in their last bits, and one changed token changes the rest; it changed 21 of 32 outputs on SGLang and 11 of 32 on vLLM.
-- **Level 4:** Under load two cache-off runs still differed. What does that say about the fix? Expected: the batch alone changed most outputs, 50 of 64 on vLLM, so a cache reset is enough only at one user; a live server needs batch-invariant kernels, and the manual did not test that mode at that load.
+- **Nivel 2:** ¿Qué comparaciones en la tabla del manual dieron el mismo texto cada vez? Esperado: una repetición tras un flush de caché contra una corrida fresca, y una repetición con la caché apagada contra la caché apagada, ambas 0 de 32 cambiadas en ambos engines.
+- **Nivel 3:** ¿Por qué una caché de prefijo caliente puede cambiar una respuesta greedy cuando el modelo y el prompt son los mismos? Esperado: un request que reusa bloques cacheados computa su prompt en un path diferente que un prefill completo, de modo que los logits difieran en sus últimos bits, y un token cambiado cambia el resto; cambió 21 de 32 outputs en SGLang y 11 de 32 en vLLM.
+- **Nivel 4:** Bajo carga, correr dos veces sin cache sigue dando salidas distintas. ¿Qué dice eso del arreglo? Esperado: el batch solo cambió la mayoría de los outputs, 50 de 64 en vLLM, así que un reset de caché basta solo con un usuario; un servidor en vivo necesita kernels batch-invariant, y el manual no probó ese modo a esa carga.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Temperature 0 makes the output deterministic." Greedy picks the top logit, and the batch changes the logits in their last bits; the GB10 server gave two texts for one prompt at temperature 0 with nothing in the request changed.
-- "Set a seed and the outputs match." The seed only fixes the random draws; the vLLM seed defaults to 0 and cannot be unset, and the outputs still changed with the batch and the cache.
-- "Flush the cache before each run and you are done." At one user that was enough, 0 of 32 changed; at 64 users two runs with the cache off still differed in 50 of 64 outputs, because the batch changed the sums.
-- "Switch to FP16 for exact results." BF16 and FP16 round differently, so the same model writes different text in the two dtypes, 48 of 64 outputs for the 0.6B model; keep one dtype between runs you compare.
+- "Temperatura 0 hace que el output sea determinista." Greedy escoge el logit top, y el batch cambia los logits en sus últimos bits; el servidor de la GB10 dio dos textos para un prompt en temperatura 0 sin que nada cambiara en el request.
+- "Fija una seed y los outputs coinciden." La seed solo fija los sorteos aleatorios; la seed de vLLM usa por defecto 0 y no se puede desactivar, y los outputs aun cambiaron con el batch y la caché.
+- "Haz flush de la caché antes de cada corrida y ya está." Con un usuario eso bastaba, 0 de 32 cambiaron; a 64 usuarios dos corridas con la caché apagada aun diferían en 50 de 64 outputs, porque el batch cambió las sumas.
+- "Cámbiate a FP16 para resultados exactos." BF16 y FP16 redondean diferente, así que el mismo modelo escribe texto diferente en los dos dtypes, 48 de 64 outputs para el modelo 0.6B; mantén un dtype entre las corridas que comparas.
 
-## Taught in
+## Enseñado en
 
-[Get reproducible outputs](../../../manuals/vllm-101/sections/3-8-get-reproducible-outputs.md) and [the SGLang deterministic inference section](../../../manuals/sglang-101/sections/4-6-deterministic-inference-and-logprobs.md) count the changed outputs and list the fixes.
+[Get reproducible outputs](../../../manuals/vllm-101/sections/3-8-get-reproducible-outputs.md) y [la sección de inferencia determinista de SGLang](../../../manuals/sglang-101/sections/4-6-deterministic-inference-and-logprobs.md) cuentan los outputs cambiados y listan los arreglos.

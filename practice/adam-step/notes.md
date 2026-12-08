@@ -1,15 +1,15 @@
-## Why bias correction
+## Por qué la corrección de sesgo
 
-The moments start at 0. After one step, $m = (1 - \beta_1) g$, which is only a tenth of the gradient for $\beta_1 = 0.9$. For $v$ with $\beta_2 = 0.999$ the start value is a thousandth of $g^2$. The division by $1 - \beta^t$ removes this bias exactly when the gradient is constant. Without it, the first steps are wrong in size, and the error in $v$ is the larger one.
+Los momentos empiezan en 0. Después de un paso, $m = (1 - \beta_1) g$, que es solo una décima parte del gradiente para $\beta_1 = 0.9$. Para $v$ con $\beta_2 = 0.999$, el valor inicial es una millonésima parte de $g^2$. La división por $1 - \beta^t$ elimina este sesgo exactamente cuando el gradiente es constante. Sin ella, los primeros pasos tienen un tamaño incorrecto, y el error en $v$ es el mayor.
 
-## Why the first step has size lr
+## Por qué el primer paso tiene tamaño lr
 
-At $t = 1$, $\hat m = g$ and $\hat v = g^2$. The update is $\eta g / (|g| + \epsilon)$, which is about $\eta$ times the sign of $g$. Adam is invariant to the scale of the gradient. This is why one learning rate works for parameters with very different gradient sizes.
+En $t = 1$, $\hat m = g$ y $\hat v = g^2$. El update es $\eta g / (|g| + \epsilon)$, que es aproximadamente $\eta$ veces el signo de $g$. Adam es invariante a la escala del gradiente. Por eso una sola tasa de aprendizaje funciona para parámetros con gradientes de tamaños muy diferentes.
 
-## Decoupled weight decay
+## Weight decay desacoplado
 
-L2 regularization adds $\lambda \theta$ to the gradient. In Adam that term then passes through the division by $\sqrt{\hat v}$, so parameters with large gradients get almost no decay. AdamW applies the decay directly to the parameters. Every parameter then shrinks by the same factor $1 - \eta \lambda$ at each step.
+La regularización L2 suma $\lambda \theta$ al gradiente. En Adam, ese término luego pasa por la división por $\sqrt{\hat v}$, así que los parámetros con gradientes grandes reciben casi ningún decaimiento. AdamW aplica el decaimiento directamente a los parámetros. Entonces cada parámetro se encoge por el mismo factor $1 - \eta \lambda$ en cada paso.
 
-## Where this goes next
+## Hacia dónde va esto
 
-AdamW with warmup and cosine decay is the default optimizer for transformers in the later phases. The learning rate schedules lesson changes $\eta$ at each step around this same update.
+AdamW con warmup y decaimiento coseno es el optimizador por defecto para transformers en las fases posteriores. La lección sobre schedules de tasa de aprendizaje cambia $\eta$ en cada paso alrededor de este mismo update.

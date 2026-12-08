@@ -1,38 +1,38 @@
-Softmax regression is logistic regression for more than two classes. It gives each class a linear score and turns the scores into probabilities with softmax. In this task you train it with gradient descent on four Gaussian blobs. The checks then measure its accuracy and its log loss on new points that your code never sees.
+La regresión softmax es la regresión logística para más de dos clases. Da a cada clase una puntuación lineal y convierte las puntuaciones en probabilidades con softmax. En esta tarea la entrenas con descenso de gradiente sobre cuatro blobs gaussianos. Las comprobaciones luego miden su precisión y su log-loss en puntos nuevos que tu código nunca ve.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `train(X, y, rng)` trains the model and returns it.
-2. `predict_proba(model, X)` returns the probability of each class for each row of `X`.
+1. `train(X, y, rng)` entrena el modelo y lo devuelve.
+2. `predict_proba(model, X)` devuelve la probabilidad de cada clase para cada fila de `X`.
 
-The data comes from `make_blobs(n, rng)` in `support.py`. Each point belongs to one of 4 classes. A point of class $k$ is `CENTERS[k]` plus Gaussian noise with standard deviation 0.9. The `weights` argument sets the class frequencies. The default is equal frequencies.
+Los datos vienen de `make_blobs(n, rng)` de `support.py`. Cada punto pertenece a una de 4 clases. Un punto de clase $k` es `CENTERS[k]` más ruido gaussiano de desviación estándar 0.9. El argumento `weights` fija las frecuencias de clase. Por defecto son frecuencias iguales.
 
-The model has a weight matrix $W$ of shape $(2, 4)$ and a bias vector $b$ of shape $(4,)$. The probabilities are $P = \mathrm{softmax}(Z W + b)$, where $Z$ holds the input features. Train with gradient descent on the mean cross-entropy $-\frac{1}{N} \sum_i \log P_{i, y_i}$. The features have a mean of about 4 and 3. Scale them to mean 0 and standard deviation 1 with the statistics of the training set, and store these statistics in the model.
+El modelo tiene una matriz de pesos $W$ de forma $(2, 4)$ y un vector de sesgo $b$ de forma $(4,)`. Las probabilidades son $P = \mathrm{softmax}(Z W + b)$, donde $Z` contiene los atributos de entrada. Entrénala con descenso de gradiente sobre la entropía cruzada media $-\frac{1}{N} \sum_i \log P_{i, y_i}$. Los atributos tienen una media de unos 4 y 3. Escálalos a media 0 y desviación estándar 1 con las estadísticas del conjunto de entrenamiento, y guarda esas estadísticas en el modelo.
 
-During training, call `report(step, loss)` from `practice_check` once for each update step. The first step is 0. The page draws these values as a live loss curve, and the checks count them.
+Durante el entrenamiento, llama `report(step, loss)` de `practice_check` una vez por cada paso de actualización. El primer paso es 0. La página dibuja estos valores como una curva de pérdida en vivo, y las comprobaciones los cuentan.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `X` | float array | `(N, 2)` | the training points |
-| `y` | int array | `(N,)` | the class of each point, from 0 to 3 |
-| `rng` | `np.random.Generator` | | the only source of random numbers, if you need any |
-| `model` | any | | the value that `train` returns |
+| `X` | array float | `(N, 2)` | los puntos de entrenamiento |
+| `y` | array int | `(N,)` | la clase de cada punto, de 0 a 3 |
+| `rng` | `np.random.Generator` | | la única fuente de números aleatorios, si necesitas alguno |
+| `model` | cualquiera | | el valor que devuelve `train` |
 
-- `train` returns the model. The model can be any Python value, for example a dict of arrays.
-- `predict_proba` returns a float array of shape `(M, 4)` for an input of shape `(M, 2)`. Each row sums to 1.
+- `train` devuelve el modelo. El modelo puede ser cualquier valor de Python, por ejemplo un dict de arrays.
+- `predict_proba` devuelve un array float de forma `(M, 4)` para una entrada de forma `(M, 2)`. Cada fila suma 1.
 
-## Constraints
+## Restricciones
 
-- Budget: at most 500 update steps, so at most 500 calls to `report`.
-- Targets on a held-out set of 4000 points made with a seed that this page does not give: accuracy of at least 0.95 and log loss of at most 0.11. The checks use the class with the highest probability as the prediction.
-- The targets also apply when one class has 85 percent of the points.
-- `predict_proba` must give finite probabilities for points far from the data, for example `(1000, 1000)`.
-- The same seed must give the same model. Do not change `X` or `y`.
-- Use numpy only. One full submit has a limit of 15 seconds.
+- Presupuesto: como mucho 500 pasos de actualización, o sea como mucho 500 llamadas a `report`.
+- Objetivos sobre un conjunto reservado de 4000 puntos creado con una semilla que esta página no da: precisión de al menos 0.95 y log-loss de como mucho 0.11. Las comprobaciones usan la clase con la mayor probabilidad como predicción.
+- Los objetivos también aplican cuando una clase tiene el 85 por ciento de los puntos.
+- `predict_proba` debe dar probabilidades finitas para puntos lejos de los datos, por ejemplo `(1000, 1000)`.
+- La misma semilla debe dar el mismo modelo. No cambies `X` ni `y`.
+- Usa solo numpy. Un Envío completo tiene un límite de 15 segundos.
 
 ## Examples
 
@@ -47,4 +47,4 @@ predict_proba(model, np.array([[1.0, 1.0], [4.0, 3.0]]))
  [0.0293 0.3585 0.5689 0.0432]]
 ```
 
-The output is rounded to 4 decimals. The first point is the center of class 0. The second point is between the blobs, so no class is sure. The reference starts at zero weights, so its first reported loss is $\log 4 = 1.3863$. After 500 steps its training log loss is 0.0609 and its training accuracy is 0.9875.
+La salida está redondeada a 4 decimales. El primer punto es el centro de la clase 0. El segundo está entre los blobs, así que ninguna clase es segura. La referencia empieza con pesos en cero, así que su primera pérdida informada es $\log 4 = 1.3863$. Tras 500 pasos, su log-loss de entrenamiento es 0.0609 y su precisión de entrenamiento es 0.9875.

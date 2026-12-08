@@ -1,0 +1,78 @@
+{
+  "lesson": "19-claude-code-memory-rules-skills-and-ci",
+  "title": "Memoria, rules, skills y CI de Claude Code",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un CLAUDE.md raíz contiene cientos de líneas que solo se aplican a migraciones de base de datos. ¿Cuál es la mejora más fuerte?",
+      "options": [
+        "Mover la guía de migraciones a una regla con ámbito o a una Skill y mantener el archivo raíz como un router conciso",
+        "Mantener la guía en el archivo raíz pero añadir un resumen y etiquetas de prioridad más fuertes",
+        "Mover todas las instrucciones del proyecto a Skills separadas para que el archivo raíz no tenga contexto compartido ni rol de enrutamiento",
+        "Copiar la sección de migraciones solo en los prompts de tarea cuando un desarrollador recuerde que es relevante"
+      ],
+      "correct": 0,
+      "explanation": "La guía de ámbito estrecho debe cargar solo en su ámbito verdadero. Un archivo raíz conciso preserva el contexto de proyecto de alto valor sin hacer que cada tarea pague el coste completo de la instrucción."
+    },
+    {
+      "stage": "check",
+      "question": "Un hook de comando PreToolUse debe bloquear una herramienta y explicar por qué. ¿Qué contrato de salida es válido?",
+      "options": [
+        "Exit 2 e imprimir JSON estructurado a stdout para que se apliquen ambos mecanismos de bloqueo",
+        "Exit 2 con stderr, o exit 0 con JSON específico del evento",
+        "Exit 0 con texto plano que pida a Claude que deniegue la herramienta",
+        "Exit 1 e imprimir una decisión JSON a stderr"
+      ],
+      "correct": 1,
+      "explanation": "Exit 2 es la ruta de código de salida de bloqueo; el JSON estructurado solo se parsea con exit 0. Las dos rutas no deben combinarse, y cada evento de hook tiene su propio esquema de decisión."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace allowed-tools en SKILL.md?",
+      "options": [
+        "Restringe a Claude exactamente a esas herramientas hasta que termina la sesión",
+        "Otorga las herramientas listadas de forma permanente después de que la carpeta del proyecto se marque como confiable",
+        "Preaprueba las herramientas coincidentes para un turno de invocación",
+        "Anula las reglas de denegación del proyecto para los scripts incluidos con la Skill"
+      ],
+      "correct": 2,
+      "explanation": "allowed-tools es una preaprobación temporal, no un sandbox. Las demás herramientas siguen disponibles con permisos normales y las reglas de denegación siguen aplicándose."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo debe un equipo configurar un subagente migration-auditor que debe detenerse limpiamente cuando falta evidencia?",
+      "options": [
+        "Usar bypassPermissions en un worktree para que el acceso faltante no interrumpa la auditoría",
+        "Colocar su procedimiento completo en el CLAUDE.md raíz para que cada sesión vea el mismo prompt",
+        "Darle herramientas heredadas y pedirle que siga intentando hasta poder reportar éxito",
+        "Usar /agents con herramientas de solo lectura, maxTurns y un resultado estructurado de bloqueo"
+      ],
+      "correct": 3,
+      "explanation": "Las fronteras de herramientas y de turnos limitan la tarea, mientras que un resultado estructurado de bloqueo preserva el obstáculo. Un worktree aísla archivos pero no justifica permisos más amplios."
+    },
+    {
+      "stage": "post",
+      "question": "Una regla específica de ruta nunca parece afectar las tareas. ¿Qué debe verificar el equipo primero?",
+      "options": [
+        "Si su glob coincide con las rutas de fixture y el archivo está en el ámbito de configuración documentado",
+        "Si una varianza de muestreo menor haría más fácil observar el efecto de la regla",
+        "Si el modelo seleccionado sigue las reglas con ámbito de forma más fiable que la versión anterior en las mismas rutas de fixture",
+        "Si una capa de instrucciones de plugin está anulando la guía específica de ruta"
+      ],
+      "correct": 0,
+      "explanation": "Una auditoría de configuración debe demostrar que la regla se carga para las rutas esperadas y no para otras. Una discrepancia silenciosa del glob crea falsa confianza independientemente de la capacidad del modelo."
+    },
+    {
+      "stage": "post",
+      "question": "Varios repositorios necesitan las mismas Skills, agentes y hooks revisados. ¿Cuál es el diseño de distribución más fuerte?",
+      "options": [
+        "Importar el repositorio compartido completo desde el CLAUDE.md raíz de cada proyecto",
+        "Usar un plugin versionado, un marketplace revisado y restricciones gestionadas de fuentes",
+        "Copiar cada archivo en la configuración local de cada usuario y depender de actualizaciones manuales",
+        "Habilitar actualizaciones automáticas desde cualquier marketplace para que todos los repositorios permanezcan al día"
+      ],
+      "correct": 1,
+      "explanation": "Un plugin proporciona un único bundle versionado, un marketplace lo distribuye y la configuración gestionada puede aplicar la política de fuentes de la organización. Los procedimientos solo de proyecto deberían permanecer directamente en ese repositorio."
+    }
+  ]
+}

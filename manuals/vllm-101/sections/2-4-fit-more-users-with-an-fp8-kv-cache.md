@@ -1,89 +1,89 @@
-# Fit more users with an FP8 KV cache
+# Contén más usuarios con una caché KV FP8
 
-> An FP8 KV cache doubles the tokens that fit, and on an L4 it also changes the attention backend without a warning.
+> Una caché KV FP8 duplica los tokens que caben, y en una L4 también cambia el attention backend sin avisar.
 
-Your server queues requests because the KV cache is full. When you finish this section, you can double the KV pool and check the cost in speed and accuracy.
+Tu servidor encola peticiones porque la caché KV está llena. Al terminar esta sección puedes duplicar el pool KV y medir el costo en velocidad y accuracy.
 
-**Our result:** on our L4, the first FP8 start failed, and the Triton backend fixed it. With the pool held fixed, one user got 2.3 percent faster per token.
+**Nuestro resultado:** en nuestra L4, el primer arranque FP8 falló, y el backend Triton lo arregló. Con el pool mantenido fijo, con un usuario, cada token salió un 2.3 por ciento más rápido.
 
-## Turn it on
+## Enciéndelo
 
-The KV cache stores two values for each layer, head, and token. By default, vLLM stores them in the model data type, BF16 for `Qwen/Qwen3-8B`, at 2 bytes per value. FP8 stores each value in 1 byte:
+La caché KV guarda dos valores por cada capa, head, y token. Por defecto, vLLM los guarda en el tipo de dato del modelo, BF16 para `Qwen/Qwen3-8B`, a 2 bytes por valor. FP8 guarda cada valor en 1 byte:
 
 ```bash
 vllm serve Qwen/Qwen3-8B --kv-cache-dtype fp8
 ```
 
-The weights stay in BF16. Only the KV cache changes.
+Los pesos se quedan en BF16. Solo cambia la caché KV.
 
-## Count what it gives you
+## Cuenta lo que te da
 
-Use the formula from [the memory page](#s-count-the-memory-before-you-pick-a-gpu) with 1 byte per value. For `Qwen/Qwen3-8B`, a token needs 144 KiB in BF16 and 72 KiB in FP8.
+Usa la fórmula de [la página de memoria](#s-count-the-memory-before-you-pick-a-gpu) con 1 byte por valor. Para `Qwen/Qwen3-8B`, un token necesita 144 KiB en BF16 y 72 KiB en FP8.
 
 ```figure
 id: fig-2-4
 kind: chart
-title: the KV tokens in one GiB
-claim: For Qwen3-8B, one GiB of KV cache holds about 7,300 tokens in BF16 and about 14,600 tokens in FP8.
-caption: The numbers come from the bytes per token, not from a run. From the model config of Qwen/Qwen3-8B.
+title: los tokens de KV en un GiB
+claim: Para Qwen3-8B, un GiB de caché KV contiene unos 7,300 tokens en BF16 y unos 14,600 tokens en FP8.
+caption: Los números vienen de los bytes por token, no de un run. De la config del modelo de Qwen/Qwen3-8B.
 ```
 
-The same memory holds twice the tokens. So twice the users fit at the same length, or each user can have a context twice as long.
+La misma memoria contiene el doble de tokens. Así caben el doble de usuarios a la misma longitud, o cada usuario puede tener un contexto el doble de largo.
 
-## Fix the start on an L4
+## Arregla el arranque en una L4
 
-On our L4, the first start with `--kv-cache-dtype fp8` failed. The cause is the attention backend:
+En nuestra L4, el primer arranque con `--kv-cache-dtype fp8` falló. La causa es el attention backend:
 
-1. vLLM tries FlashAttention first on the L4.
-2. FlashAttention in vLLM 0.31.0 reads an FP8 KV cache only on Hopper and Blackwell data center GPUs. The L4 is an Ada GPU, SM 8.9.
-3. vLLM moves to FlashInfer, the next backend in its list.
-4. FlashInfer builds its kernels on the first start. On our node, that build failed.
+1. vLLM intenta FlashAttention primero en la L4.
+2. FlashAttention en vLLM 0.31.0 lee una caché KV FP8 solo en GPUs de data center Hopper y Blackwell. La L4 es una GPU Ada, SM 8.9.
+3. vLLM se pasa a FlashInfer, el siguiente backend de su lista.
+4. FlashInfer construye sus kernels en el primer arranque. En nuestro nodo, esa construcción falló.
 
 ```listing
-title: the FlashInfer build error on our L4
+title: el error de construcción de FlashInfer en nuestra L4
 source: capture/gpu/incidents/l4-vllm-kv-fp8-flashinfer-attention-jit.txt
 lang: text
-note: Our FP8 start on 2026-10-22. vLLM picked FlashInfer from two valid backends. The build of its FP8 prefill kernel failed, because the CUDA compiler and the CUDA headers came from different releases.
+note: Nuestro arranque FP8 del 2026-10-22. vLLM escogió FlashInfer entre dos backends válidos. La construcción de su kernel de prefill FP8 falló, porque el compilador CUDA y los headers CUDA venían de releases diferentes.
 ---
 (EngineCore pid=814129) INFO 10-22 09:11:03 [cuda.py:526] Using FLASHINFER attention backend out of potential backends: ['FLASHINFER', 'TRITON_ATTN'].
 (EngineCore pid=814129) ERROR 10-22 09:11:53 [core.py:1433] /data/vllm/.venv/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__cccl/cuda_toolkit.h:41:8: error: #error "CUDA compiler and CUDA toolkit headers are incompatible, please check your include paths"
 RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
 ```
 
-The FlashInfer sampler fails to build in the same way on this node. So our sweep tool starts vLLM with `VLLM_USE_FLASHINFER_SAMPLER=0`.
+El sampler de FlashInfer también falla al construirse en este nodo. Por eso nuestra herramienta de barridas arranca vLLM con `VLLM_USE_FLASHINFER_SAMPLER=0`.
 
-Pick the Triton backend. It reads an FP8 KV cache and does not use the FlashInfer build. Also turn off the FlashInfer sampler, as our sweep tool does:
+Escoge el backend Triton. Lee una caché KV FP8 y no usa la construcción de FlashInfer. También apaga el sampler de FlashInfer, como hace nuestra herramienta de barridas:
 
 ```bash
 VLLM_USE_FLASHINFER_SAMPLER=0 vllm serve Qwen/Qwen3-8B --kv-cache-dtype fp8 --attention-backend TRITON_ATTN
 ```
 
-[The attention backend page](#s-change-the-attention-backend-only-for-a-reason) explains how vLLM picks a backend.
+[La página de attention backend](#s-change-the-attention-backend-only-for-a-reason) explica cómo vLLM escoge un backend.
 
-## See what our run shows
+## Ve lo que muestra nuestro run
 
-**We measured** the FP8 KV cache with the Triton backend against the BF16 default on our L4 with `Qwen/Qwen3-8B` on 2026-10-22. Both ran in [the throttled session](#l4-sessions), at 1 and 32 users.
+**Medimos** la caché KV FP8 con el backend Triton contra el default BF16 en nuestra L4 con `Qwen/Qwen3-8B`, el 2026-10-22. Ambos corrieron en [la sesión con throttle](#l4-sessions), a 1 y 32 usuarios.
 
-We held the pool at 24,096 tokens in both runs, as a [fixed pool](#s-count-the-memory-before-you-pick-a-gpu). So this run does not show the larger pool. It shows only the change in speed.
+Mantuvimos el pool en 24,096 tokens en ambos runs, como un [pool fijo](#s-count-the-memory-before-you-pick-a-gpu). Así que este run no muestra el pool más grande. Solo muestra el cambio de velocidad.
 
 | Users, L4 throttled session | Median TPOT, BF16 / FP8 | Output tok/s, BF16 / FP8 | Median SM clock, BF16 / FP8 | Seeds, BF16 / FP8 |
 |---|---|---|---|---|
 | 1 | 104.1 / 101.8 ms | 10.59 / 10.75 | 210 / 210 MHz | 3 / 2 |
 | 32 | 142.7 / 138.0 ms | 186.68 / 192.00 | 450 / 480 MHz | 3 / 2 |
 
-At one user, FP8 was 2.3 percent faster per token, at the same clock, and the seed ranges did not overlap. At 32 users, the seed ranges overlapped, and the FP8 run had a higher clock. So we do not claim a gain at 32 users.
+A un usuario, FP8 fue un 2.3 por ciento más rápido por token, con el mismo clock, y los rangos de las semillas no overlapaban. A 32 usuarios, los rangos de las semillas overlapaban, y el run FP8 tenía el clock más alto. Así que no reclamamos ganancia alguna a 32 usuarios.
 
-Two things changed together: the KV data type and the backend. The table does not show which one gave the gain. The GPU was throttled for both runs, so read the ratio, not the times.
+Dos cosas cambiaron a la vez: el tipo de dato de la KV y el backend. La tabla no muestra cuál de las dos dio la ganancia. La GPU hizo throttle en ambos runs, así que lee la razón, no los tiempos.
 
-## Check the accuracy
+## Comprueba la accuracy
 
-On 2026-10-23 we ran the first 500 GSM8K questions, 8-shot and greedy, on our L4. Qwen3-8B has no KV scales, so the FP8 KV runs used a scale of 1.0. The FP8 KV runs used the Triton backend, as above.
+El 2026-10-23 corrimos las primeras 500 preguntas de GSM8K, 8-shot y greedy, en nuestra L4. Qwen3-8B no tiene KV scales, así que los runs de KV FP8 usaron un scale de 1.0. Los runs de KV FP8 usaron el backend Triton, como arriba.
 
 ```listing
-title: GSM8K accuracy, 500 questions, 8-shot, Qwen3-8B on vLLM 0.31.0
+title: accuracy GSM8K, 500 preguntas, 8-shot, Qwen3-8B en vLLM 0.31.0
 source: capture/gpu/out-l4/gsm8k-fp8-accuracy.txt
 lang: text
-note: The vLLM rows. The SGLang rows of the same file are cut.
+note: Las filas de vLLM. Las filas de SGLang del mismo archivo están cortadas.
 ---
 engine   config                     correct   accuracy   Wilson 95% interval
 …
@@ -93,15 +93,15 @@ vLLM     FP8 KV cache               454/500   90.8%      87.9 to 93.0
 vLLM     FP8 weights + FP8 KV       453/500   90.6%      87.7 to 92.9
 ```
 
-Every interval overlaps the BF16 interval, so this run did not show a difference. With 500 questions, it cannot rule out a loss of a few points. That is one model and one benchmark, so run the same check on your model and your task. A model with a different attention layout can lose more.
+Cada intervalo overlapa con el de BF16, así que este run no mostró diferencia alguna. Con 500 preguntas no puede descartar una pérdida de unos pocos puntos. Es un modelo y un benchmark, así que corre el mismo chequeo en tu modelo y en tu tarea. Un modelo con un layout de atención diferente puede perder más.
 
-The post "The State of FP8 KV-Cache and Attention Quantization in vLLM" on the vLLM blog, of April 2026, tested uncalibrated FP8 KV caches. Its authors are from AWS and Red Hat. In their tests, most models stayed close to BF16. Some did not. They name Kimi-K2.5, which uses the FlashMLA backend, as a model that did not work well with uncalibrated scales. We did not measure these results ourselves.
+El post "The State of FP8 KV-Cache and Attention Quantization in vLLM", del blog de vLLM de abril de 2026, probó cachés KV FP8 sin calibrar. Sus autores son de AWS y Red Hat. En sus pruebas, la mayoría de los modelos se mantuvo cerca de BF16. Algunos no. Nombran a Kimi-K2.5, que usa el backend FlashMLA, como un modelo que no funcionó bien con scales sin calibrar. Nosotros no medimos esos resultados.
 
-### Check that your scales load
+### Comprueba que tus scales cargan
 
-A checkpoint with calibrated scales does not always use them. At 0.31.0, issue 54623 reports that the Qwen3.5 model family never loads its KV scales. Issue 60333 reports the same for one MTP draft loader. Both issues are open.
+Un checkpoint con scales calibrados no siempre los usa. En 0.31.0, el issue 54623 reporta que la familia de modelos Qwen3.5 nunca carga sus KV scales. El issue 60333 reporta lo mismo para un loader de draft MTP. Ambos issues están abiertos.
 
-First, look for the scales in the checkpoint. Search the weight index in the Hugging Face cache for tensor names that end in `k_scale` or `v_scale`. Change the model folder name to your model:
+Primero, busca los scales en el checkpoint. Busca en el weight index de la caché de Hugging Face nombres de tensor que terminen en `k_scale` o `v_scale`. Cambia el nombre de la carpeta del modelo por el del tuyo:
 
 ```bash
 grep -oE '"[^"]*(k|v)_scale"' ~/.cache/huggingface/hub/models--Qwen--Qwen3-8B/snapshots/*/model.safetensors.index.json | head
@@ -113,16 +113,16 @@ A checkpoint with one weight file has no index. For it, list the tensor names wi
 
 Then read the startup log. The warning `Using KV cache scaling factor 1.0` means that vLLM uses a scale of 1.0. If the checkpoint has scales and the log still shows the warning, the loader dropped them.
 
-Last, run your own prompts with and without FP8, and compare the answers before you go to production.
+Por último, corre tus propios prompts con y sin FP8, y compara las respuestas antes de pasar a producción.
 
-## Know what changed after 0.31.0
+## Qué cambió después de 0.31.0
 
-Release 0.32.0 adds an NVFP4 KV cache on SM 8.x and SM 12.x GPUs, which include the L4 and the GB10. It stores fewer bytes per token than FP8. We did not test it.
+La versión 0.32.0 agrega una caché KV NVFP4 en GPUs SM 8.x y SM 12.x, que incluyen la L4 y la GB10. Guarda menos bytes por token que FP8. No lo probamos.
 
 ```takeaways
-- Read the attention backend line after you change the KV data type.
-- If the FlashInfer build fails, start with --attention-backend TRITON_ATTN.
-- Check for the scale 1.0 warning and test quality on your own prompts.
+- Lee la línea del attention backend después de cambiar el tipo de dato de la KV.
+- Si la construcción de FlashInfer falla, arranca con --attention-backend TRITON_ATTN.
+- Busca el warning del scale 1.0 y prueba la calidad con tus propios prompts.
 ```
 
 Sources: capture/gpu/summary/l4.json (load.vllm-fast-b, load.vllm-kv-fp8-triton), capture/gpu/incidents/l4-vllm-kv-fp8-flashinfer-attention-jit.txt, capture/gpu/incidents/l4-vllm-flashinfer-jit.txt, the vLLM source at v0.31.0 (vllm/platforms/cuda.py, vllm/v1/attention/backends/fa_utils.py, vllm/v1/attention/backends/triton_attn.py), vLLM documentation at v0.31.0 (docs/features/quantization/quantized_kvcache.md), the vLLM blog post The State of FP8 KV-Cache and Attention Quantization in vLLM (2026-04-22), vLLM issues 54623 and 60333, the release notes for v0.32.0 (NVFP4 KV cache), capture/gpu/out-l4/gsm8k-fp8-accuracy.txt.

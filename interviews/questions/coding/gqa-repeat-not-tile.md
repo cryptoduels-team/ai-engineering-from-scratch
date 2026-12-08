@@ -16,25 +16,25 @@ related: [coding/gqa-checkpoint-pooling, coding/split-heads-reshape]
 updated: 2026-11-03
 ---
 
-A GQA implementation repeats the key and value heads up to the query head count with this line, where `kv` has shape batch, groups, tokens, head size:
+Una implementación de GQA repite las key y value heads hasta el conteo de query heads con esta línea, donde `kv` tiene forma batch, grupos, tokens, tamaño de head:
 
 ```python
 kv_full = np.tile(kv, (1, n_heads // n_kv_heads, 1, 1))
 ```
 
-The shapes match and the outputs are wrong for every configuration with more than one group. Explain which query head ends up with which group, and write the correct expansion.
+Las formas coinciden y las salidas están mal en toda configuración con más de un grupo. Explica qué query head termina con qué grupo, y escribe la expansión correcta.
 
-## Short answer
+## Respuesta corta
 
-Tiling repeats the whole block of groups, so query head `h` reads group `h` modulo the number of groups. The convention is that consecutive query heads share a group: head `h` reads group `h` floor-divided by the repeat factor. Repeat each group in place along the head axis instead of tiling the block.
+El tiling repite el bloque completo de grupos, así que el query head `h` lee el grupo `h` módulo el número de grupos. La convención es que los query heads consecutivos comparten grupo: el head `h` lee el grupo `h` dividido piso por el factor de repetición. Repite cada grupo in situ a lo largo del eje de heads en vez de tilear el bloque.
 
-## Full answer
+## Respuesta completa
 
-### The two layouts
+### Los dos layouts
 
-With four query heads and two groups the repeat factor is two. The correct expansion gives the sequence of groups `0, 0, 1, 1`: the first two query heads share group zero and the next two share group one. Tiling gives `0, 1, 0, 1`, so heads one and two swap partners. Every head still has a key and value tensor of the right shape, which is why no shape check fails, but half the heads attend with the wrong keys.
+Con cuatro query heads y dos grupos el factor de repetición es dos. La expansión correcta da la secuencia de grupos `0, 0, 1, 1`: los dos primeros query heads comparten el grupo cero y los dos siguientes comparten el grupo uno. Tilear da `0, 1, 0, 1`, así que los heads uno y dos intercambian compañero. Cada head aún tiene un tensor de key y value de la forma correcta, por eso ningún chequeo de forma falla, pero la mitad de los heads atiende con las keys incorrectas.
 
-### The fix
+### La corrección
 
 ```python
 def repeat_kv(kv, n_heads):
@@ -45,28 +45,28 @@ def repeat_kv(kv, n_heads):
     return np.repeat(kv, r, axis=1)
 ```
 
-`np.repeat` along the group axis copies each group `r` times next to itself, which produces the floor-division mapping. The divisibility check belongs here, because a non-integer repeat factor silently truncates and drops heads.
+`np.repeat` a lo largo del eje de grupos copia cada grupo `r` veces junto a sí mismo, lo que produce el mapeo por división piso. El chequeo de divisibilidad pertenece aquí, porque un factor de repetición no entero trunca en silencio y tira heads.
 
-### Why the mapping is a convention and not a choice
+### Por qué el mapeo es una convención y no una elección
 
-The projection weights of a trained checkpoint were learned under one mapping. The multi-head lesson describes the lineage: multi-head attention with one group per head, multi-query attention with a single shared group, and the grouped form in between with the first `r` heads on group zero. A model converted from multi-head weights by pooling consecutive heads only works if attention reads the groups in the same consecutive order.
+Los pesos de proyección de un checkpoint entrenado se aprendieron bajo un mapeo. La lección de multi-head describe el linaje: multi-head attention con un grupo por head, multi-query attention con un único grupo compartido, y la forma grouped en el medio con los primeros `r` heads en el grupo cero. Un modelo convertido desde pesos multi-head por pooling de heads consecutivos solo funciona si la atención lee los grupos en el mismo orden consecutivo.
 
-### Why it exists
+### Por qué existe
 
-Only `G` key and value heads live in the cache instead of `H`, so the cache shrinks by the factor `H / G` while quality stays close to standard multi-head attention. The lesson's example is a large open model that pairs 64 query heads against only 8 shared groups.
+Solo `G` key y value heads viven en el cache en vez de `H`, así que el cache se encoge por el factor `H / G` mientras la calidad permanece cerca de la multi-head attention estándar. El ejemplo de la lección es un modelo abierto grande que empareja 64 query heads contra solo 8 grupos compartidos.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** With one group, what does the function compute? Expected: multi-query attention; every query head shares the single key and value head.
-- **Level 3:** Where does the scale factor come from after the repeat? Expected: the square root of the head size, the same as in multi-head attention; dividing by the square root of the full width is a separate common bug.
-- **Level 4:** How does a framework avoid materializing the repeated copies? Expected: it broadcasts the group axis inside the attention kernel, or the attention call accepts fewer key and value heads directly, so memory holds only the groups.
+- **Nivel 3:** Con un grupo, ¿qué calcula la función? Expected: multi-query attention; cada query head comparte el único key y value head.
+- **Nivel 3:** ¿De dónde sale el factor de escala después del repeat? Expected: de la raíz cuadrada del tamaño de head, la misma que en multi-head attention; dividir por la raíz de todo el ancho es un bug común aparte.
+- **Nivel 4:** ¿Cómo evita un framework materializar las copias repetidas? Expected: propagación (broadcast) del eje de grupos dentro del kernel de atención, o la llamada de atención acepta directamente menos key y value heads, para que la memoria sostenga solo los grupos.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Tile and repeat give the same result when the shapes match." They give different head-to-group assignments; only one matches the trained weights.
-- "Average the groups and use one key tensor for all heads." That turns the model into multi-query attention with weights it was not trained for.
-- "The mapping does not matter because attention is permutation invariant." Attention is invariant over keys within a head, not over which key head a query head reads.
+- "Tile y repeat dan el mismo resultado cuando las formas coinciden." Dan asignaciones head-a-grupo distintas; solo una coincide con los pesos entrenados.
+- "Promedia los grupos y usa un solo tensor de key para todos los heads." Eso convierte el modelo en multi-query attention con pesos para los que no fue entrenado.
+- "El mapeo no importa porque la atención es invariante a permutaciones." La atención es invariante sobre las keys dentro de un head, no sobre qué key head lee un query head.
 
-## Taught in
+## Enseñado en
 
-The [multi-head attention lesson](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) gives the grouped-query variant and its repeat, and the [grouped-query practice](../../../practice/grouped-query-attention/) checks the head-to-group mapping.
+La [lección de multi-head attention](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) da la variante grouped-query y su repeat, y la [práctica de grouped-query](../../../practice/grouped-query-attention/) revisa el mapeo head-a-grupo.

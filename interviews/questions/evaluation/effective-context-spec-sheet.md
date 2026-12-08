@@ -16,49 +16,49 @@ related: [evaluation/niah-is-not-enough]
 updated: 2026-11-03
 ---
 
-Your team will adopt a new model next quarter and needs a long context evaluation that runs again on every future upgrade. Design the battery for a product that answers questions over long documents and sometimes has to combine facts from several places: the tests, the sampling grid, the metrics, the cutoffs and the regression procedure.
+Tu equipo adoptará un modelo nuevo el próximo trimestre y necesita una evaluación de contexto largo que vuelva a correr en cada upgrade futuro. Diseña la batería para un producto que responde preguntas sobre documentos largos y a veces tiene que combinar hechos de varios lugares: los tests, la grilla de muestreo, las métricas, los cortes y el procedimiento de regresión.
 
-## Short answer
+## Respuesta corta
 
-Build a fixed in house harness with three parts: a needle grid over depth and length on your own documents, a multi hop variable tracing task at the same lengths, and a slice of real long document questions. Sample five depths at each length and record pass rates, time to first token and cost per query. Publish two cutoffs, the effective retrieval length at a 90 percent pass and the effective reasoning length at 70 percent, and rerun the same harness on every upgrade.
+Construye un harness fijo in house con tres partes: una grilla de agujas sobre profundidad y longitud en tus propios documentos, una tarea multi hop de trazado de variables a las mismas longitudes, y un slice de preguntas reales sobre documentos largos. Muestrea cinco profundidades en cada longitud y registra tasas de pase, tiempo de primer token y costo por query. Publica dos cortes, la longitud efectiva de recuperación al 90 por ciento de pase y la longitud efectiva de razonamiento al 70 por ciento, y re-corre el mismo harness en cada upgrade.
 
-## Full answer
+## Respuesta completa
 
-### The tests
+### Los tests
 
-1. **Domain needle.** Plant a fact from your domain in filler built from your documents at a chosen depth ratio and total length. Use needles that share no words with the filler, so retrieval needs one step of reasoning rather than keyword matching.
-2. **Multi needle.** Plant three facts at different depths and ask for all three. Single needle success does not predict this.
-3. **Variable tracing.** Plant a chain such as a first value, a second defined from the first and a third defined from the second, and ask for the last one. This is the task that fails first, and it is the one your product does when it combines facts.
-4. **Real questions.** A fixed subset of your long documents with answers, graded per category.
+1. **Aguja de dominio.** Planta un hecho de tu dominio en relleno construido con tus documentos en una proporción de profundidad y una longitud total elegidas. Usa agujas que no compartan palabras con el relleno, para que la recuperación necesite un paso de razonamiento en vez de match de palabras clave.
+2. **Multi aguja.** Planta tres hechos a distintas profundidades y pide los tres. El éxito con una aguja sola no predice esto.
+3. **Trazado de variables.** Planta una cadena como un primer valor, un segundo definido desde el primero y un tercero definido desde el segundo, y pide el último. Este es el test que falla primero, y es el que hace tu producto cuando combina hechos.
+4. **Preguntas reales.** Un subconjunto fijo de tus documentos largos con respuestas, calificadas por categoría.
 
-### The grid
+### La grilla
 
-Depths 0, 0.25, 0.5, 0.75 and 1.0 at each length, because models under attend to the middle. Lengths 1k, 4k, 16k, 64k and your target. Plot pass rate as a heatmap per task type.
+Profundidades 0, 0.25, 0.5, 0.75 y 1.0 en cada longitud, porque los modelos atienden menos el medio. Longitudes 1k, 4k, 16k, 64k y tu objetivo. Grafica la tasa de pase como un heatmap por tipo de tarea.
 
-### The metrics
+### Las métricas
 
-Retrieval pass rate, reasoning pass rate, time to first token and cost per query at every length. A million token prompt can take 30 to 120 seconds to prefill, so the product's length budget comes from latency as much as from accuracy.
+Tasa de pase de recuperación, tasa de pase de razonamiento, tiempo de primer token y costo por query en cada longitud. Un prompt de un millón de tokens puede tardar 30 a 120 segundos en prefildearse, así que el presupuesto de longitud del producto viene de la latencia tanto como de la precisión.
 
-### The cutoffs
+### Los cortes
 
-The effective retrieval length is the longest length where the needle grid passes at 90 percent. The effective reasoning length is the longest length where tracing passes at 70 percent. Expect the second to be 25 to 50 percent of the advertised window, and put both on the spec sheet.
+La longitud efectiva de recuperación es la longitud más larga donde la grilla de agujas pasa al 90 por ciento. La longitud efectiva de razonamiento es la longitud más larga donde el trazado pasa al 70 por ciento. Espera que la segunda sea el 25 a 50 por ciento de la ventana anunciada, y pon ambas en la spec sheet.
 
-### The regression rule
+### La regla de regresión
 
-Keep the harness fixed and version it. Run it on every candidate model and publish the deltas per task type. Refuse the model card as evidence, refuse vendor self reported scores, and refuse a needle only result for a multi hop workload.
+Mantén el harness fijo y versionéalo. Correrlo en cada modelo candidato y publica las deltas por tipo de tarea. Rechaza la model card como evidencia, rechaza los scores autorreportados del proveedor, y rechaza un resultado solo de aguja para un workload multi hop.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why a fixed harness instead of the newest public benchmark each time? Expected: a regression needs the same test on both models; a changing benchmark confounds the model change with the test change.
-- **Level 3:** The new model passes the needle grid at the target length but fails tracing at a quarter of it. What do you ship? Expected: the reasoning effective length as the product limit; chunk or retrieve beyond it and say so on the spec sheet.
-- **Level 4:** Prefill at the target length takes two minutes. Does it change the design? Expected: yes; the length budget is what the product can afford in latency and cost, not what the model can read.
+- **Nivel 3:** ¿Por qué un harness fijo en vez del benchmark público más nuevo cada vez? Expected: una regresión necesita el mismo test en ambos modelos; un benchmark que cambia confunde el cambio de modelo con el cambio de test.
+- **Nivel 3:** El modelo nuevo pasa la grilla de agujas en la longitud objetivo pero falla el trazado en una cuarta parte de ella. ¿Qué lanzas? Expected: la longitud efectiva de razonamiento como límite del producto; trocea o recupera más allá de ella y dilo en la spec sheet.
+- **Nivel 4:** El prefill en la longitud objetivo toma dos minutos. ¿Cambia el diseño? Expected: sí; el presupuesto de longitud es lo que el producto puede pagar en latencia y costo, no lo que el modelo puede leer.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Run the needle test at the advertised length and stop." Needle only says nothing about multi hop; the lesson refuses it for any multi hop workload.
-- "Use the vendor's published long context scores." They are self reported; rerun independently on your use case.
-- "Test the middle depth at one length." Models under attend to the middle and degrade with length; one point hides both effects.
+- "Corre el test de aguja en la longitud anunciada y termina." La aguja sola no dice nada sobre multi hop; la lección la rechaza para cualquier workload multi hop.
+- "Usa los scores de contexto largo publicados por el proveedor." Son autorreportados; re-córrelos de forma independiente sobre tu caso de uso.
+- "Testea la profundidad media en una longitud." Los modelos atienden menos el medio y se degradan con la longitud; un punto esconde ambos efectos.
 
-## Taught in
+## Enseñado en
 
-The [long context evaluation lesson](../../../phases/05-nlp-foundations-to-advanced/28-long-context-evaluation/) gives the battery, the sampling grid, the two cutoffs and the regression rule.
+La [lección de evaluación de contexto largo](../../../phases/05-nlp-foundations-to-advanced/28-long-context-evaluation/) da la batería, la grilla de muestreo, los dos cortes y la regla de regresión.

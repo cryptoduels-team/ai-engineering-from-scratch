@@ -16,42 +16,42 @@ related: [rag/pick-the-query-rewriter, rag/error-code-query-misses]
 updated: 2026-11-03
 ---
 
-You turned on the hypothetical-answer rewriter for a code search assistant. Questions about one subsystem got worse: the gold document, which sat at rank 2 before, now falls out of the top 10 on the lexical side. The hypothetical passages read well. What happened, and what do you change?
+Activaste el rewriter de respuesta hipotética para un asistente de búsqueda de código. Las preguntas sobre un subsistema empeoraron: el documento gold, que se sentaba en rank 2, ahora cae fuera del top 10 en el lado léxico. Los pasajes hipotéticos se leen bien. ¿Qué pasó, y qué cambias?
 
-## Short answer
+## Respuesta corta
 
-The model wrote a function name that does not exist in the index. The real symbol that carried the lexical match is gone from the rewritten query, the rest of the passage is generic prose that scores across many documents, and the dense side returns a plausible neighbor for the invented token. Cap the hypothetical at two or three sentences, lower the BM25 weight in the fusion for rewritten queries, and route queries that already contain a literal symbol past the rewriter.
+El modelo escribió un nombre de función que no existe en el índice. El símbolo real que portaba el match léxico se fue de la query reescrita, el resto del pasaje es prosa genérica que scorea a través de muchos documentos, y el lado dense devuelve un vecino plausible para el token inventado. Topa el hipotético a dos o tres oraciones, baja el peso de BM25 en la fusión para queries reescritas, y rutea las queries que ya contienen un símbolo literal pasado el rewriter.
 
-## Full answer
+## Respuesta completa
 
-### Why the rewriter exists
+### Por qué existe el rewriter
 
-The user's words and the corpus words differ. The rewriter asks the model to write the passage that would answer the question, in the voice of the documentation, and embeds that passage instead of the query. The passage is wrong as a fact, because the model does not know your corpus, and that is fine for the dense side: the retriever cares about token distribution, not truth.
+Las palabras del usuario y las palabras del corpus difieren. El rewriter le pide al modelo que escriba el pasaje que respondería la pregunta, en la voz de la documentación, y embeddea ese pasaje en vez de la query. El pasaje está equivocado como hecho, porque el modelo no conoce tu corpus, y eso está bien para el lado dense: al retriever le importa la distribución de tokens, no la verdad.
 
-### Why it broke here
+### Por qué se rompió aquí
 
-Code search is the worst case for the trick. The model invents identifiers with confidence. On the lexical side, the invented name replaces the real symbol, so the one rare term that would have scored high on the right document is absent, and the generic prose around it spreads the score over many documents. On the dense side, a token that is in no document still gets a plausible-looking vector, so the retriever returns neighbors that look right and are wrong. The fusion absorbs that only when the lexical side votes correctly, and here it no longer does.
+La búsqueda de código es el peor caso para el truco. El modelo inventa identificadores con confianza. En el lado léxico, el nombre inventado reemplaza el símbolo real, así que el único término raro que habría scoreado alto en el documento correcto está ausente, y la prosa genérica alrededor reparte el score sobre muchos documentos. En el lado dense, un token que está en ningún documento aún recibe un vector de aspecto plausible, así que el retriever devuelve vecinos que parecen correctos y están mal. La fusión absorbe eso solo cuando el lado léxico vota correctamente, y aquí ya no lo hace.
 
-### The fixes, in order
+### Los arreglos, en orden
 
-1. Cap the hypothetical to two or three sentences. Longer passages collect more noise tokens; shorter ones lose the lexical signal the trick needs.
-2. Weight the BM25 list lower in the fusion when the query was rewritten, as the lesson advises.
-3. Pick the strategy per query. The lesson's heuristic sends jargon-heavy paraphrases to the hypothetical answer; a query that already carries the exact symbol is a literal query, and the lexical retriever handles it at rank 1 with no help.
-4. Prove it. Slice the eval by query class and compare recall with and without the rewriter for each slice. Keep it on only where it lifts recall.
+1. Topa el hipotético a dos o tres oraciones. Los pasajes más largos colectan más tokens de ruido; los más cortos pierden la señal léxica que el truco necesita.
+2. Pesa la lista de BM25 más bajo en la fusión cuando la query fue reescrita, como advise la lección.
+3. Escoge la estrategia por query. La heurística de la lección envía parafrasis cargadas de jerga a la respuesta hipotética; una query que ya lleva el símbolo exacto es una query literal, y el retriever léxico la maneja en rank 1 sin ayuda.
+4. Pruébalo. Shortea el eval por clase de query y compara el recall con y sin el rewriter para cada slice. Mantenlo encendido solo donde eleva el recall.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why does a longer hypothetical make it worse? Expected: it collects more tokens that score on many documents; the lesson caps it at two or three sentences.
-- **Level 3:** Which queries should skip the rewriter? Expected: queries that already contain a literal symbol, because the lexical retriever ranks those first without help.
-- **Level 4:** How do you prove the fix rather than argue it? Expected: slice the eval by query class, compare recall per slice with and without the rewriter, and enable it only on the slices where it helps.
-- **Level 4:** Why does the dense side not rescue the query? Expected: the invented token still gets a plausible vector, so the dense retriever returns wrong neighbors that look right; the fusion fixes that only when the lexical side votes correctly.
+- **Nivel 3:** ¿Por qué un hipotético más largo lo empeora? Esperado: colecta más tokens que scorean en muchos documentos; la lección lo topa a dos o tres oraciones.
+- **Nivel 3:** ¿Qué queries deberían saltarse el rewriter? Esperado: las queries que ya contienen un símbolo literal, porque el retriever léxico rankea esas primero sin ayuda.
+- **Nivel 4:** ¿Cómo pruebas el arreglo en vez de argumentarlo? Esperado: shortea el eval por clase de query, compara el recall por slice con y sin el rewriter, y actívalo solo en los slices donde ayuda.
+- **Nivel 4:** ¿Por qué el lado dense no rescata la query? Esperado: el token inventado aún recibe un vector plausible, así que el retriever dense devuelve vecinos equivocados que parecen correctos; la fusión arregla eso solo cuando el lado léxico vota correctamente.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Tell the model not to invent names." It cannot know which names exist in your corpus; the lesson says the passage is wrong as a fact by design.
-- "Turn the rewriter off everywhere." It wins on queries whose phrasing does not match the corpus; route by query class instead.
-- "Raise the BM25 weight to get the lexical signal back." The lexical signal is the part the invented token broke; the lesson lowers the BM25 weight for the rewritten query.
+- "Dile al modelo que no invente nombres." No puede saber qué nombres existen en tu corpus; la lección dice que el pasaje está equivocado como hecho por diseño.
+- "Apaga el rewriter en todas partes." Gana en queries cuyo phrasing no matchea el corpus; rutea por clase de query en su lugar.
+- "Sube el peso de BM25 para recuperar la señal léxica." La señal léxica es la parte que el token inventado rompió; la lección baja el peso de BM25 para la query reescrita.
 
-## Taught in
+## Enseñado en
 
-The lesson [query rewriting](../../../phases/19-capstone-projects/67-query-rewriting-hyde/) names the invented identifier failure and its two fixes, and the lesson [hybrid retrieval](../../../phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense/) explains what each retriever does with an out-of-vocabulary token.
+La lección de [query rewriting](../../../phases/19-capstone-projects/67-query-rewriting-hyde/) nombra la falla del identificador inventado y sus dos arreglos, y la lección de [recuperación híbrida](../../../phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense/) explica qué hace cada retriever con un token fuera del vocabulario.

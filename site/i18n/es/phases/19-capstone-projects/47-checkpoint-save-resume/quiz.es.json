@@ -1,0 +1,78 @@
+{
+  "lesson": "47-checkpoint-save-resume",
+  "title": "Checkpoint Save and Resume",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué conjunto describe mejor un checkpoint de entrenamiento completo?",
+      "options": [
+        "Cualquier cosa que torch.save() pueda serializar",
+        "Solo los pesos del modelo",
+        "Estado del modelo, estado del optimizador, estado del scheduler, contadores de pasos, historial de la pérdida y estado del RNG para python, numpy, torch CPU y torch CUDA",
+        "Solo el historial de la pérdida"
+      ],
+      "correct": 2,
+      "explanation": "Retomar debe recorrer la misma trayectoria. Sin los momentos del optimizador, la posición del scheduler y el estado del RNG, la pérdida reanudada es una curva distinta."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué el guardador escribe en un archivo temporal y luego lo renombra en lugar de escribir directamente con el nombre final?",
+      "options": [
+        "Porque la E/S es más rápida",
+        "El rename de POSIX dentro del mismo directorio es atómico, así que un fallo a mitad de escritura deja el archivo bueno anterior en su lugar en vez de un archivo a medio escribir con el nombre final",
+        "Deduplica el archivo",
+        "Omite fsync"
+      ],
+      "correct": 1,
+      "explanation": "atomic_save llama a os.replace desde un archivo temporal en el mismo directorio. Los renombres entre dispositivos distintos pierden la atomicidad, y por eso el archivo temporal debe estar en el directorio de destino."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué un checkpoint con shards guarda un sha256 en index.json por cada shard?",
+      "options": [
+        "Para que el loader pueda detectar un shard truncado o alterado al cargarlo en lugar de fusionar silenciosamente un state_dict defectuoso",
+        "Porque torch lo exige",
+        "Por SEO",
+        "Para comprimir el archivo"
+      ],
+      "correct": 0,
+      "explanation": "load_sharded_checkpoint compara el hash real de cada shard con el registrado, y también el hash del archivo de metadatos, y lanza un error antes de fusionar si detecta alguna discrepancia. La corrupción silenciosa es el peor modo de fallo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo logra la reanudación continuar en el offset correcto dentro de la época actual?",
+      "options": [
+        "Usa una base de datos especial",
+        "Salta al límite de la siguiente época",
+        "Siempre reinicia desde el paso 0",
+        "TrainState registra (epoch, batch_in_epoch) y se restaura el estado del RNG, así que el loader avanza rápidamente el generador más allá de los batches ya consumidos antes de continuar"
+      ],
+      "correct": 3,
+      "explanation": "Sin (epoch, batch_in_epoch) terminas en el límite de la siguiente época y desperdicias trabajo. Sin el RNG verás batches distintos. Ambos son necesarios."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué te aporta el campo schema en el payload?",
+      "options": [
+        "Un hook de migración: los cambios futuros de formato incrementan la cadena del schema y el loader puede despachar según ella en lugar de romper las ejecuciones antiguas",
+        "Nada",
+        "Compresión",
+        "Un nombre de archivo bonito"
+      ],
+      "correct": 0,
+      "explanation": "La lección usa ckpt.v1; la siguiente versión es ckpt.v2 con una función migrate. Sin el campo, la evolución del formato obliga a romper cosas."
+    },
+    {
+      "stage": "post",
+      "question": "Al leer el resumen de la demo de resume, ¿qué demuestra que max_loss_diff_after_resume esté cerca de 0?",
+      "options": [
+        "Nada útil",
+        "Que el disco es rápido",
+        "Que el modelo es bueno",
+        "Que la trayectoria de la pérdida tras el resume coincide con la línea base ininterrumpida dentro del ruido de punto flotante, lo que significa que tanto el estado del RNG como el estado del optimizador se restauraron fielmente"
+      ],
+      "correct": 3,
+      "explanation": "Si olvidas el RNG, verás una curva distinta y una diferencia no trivial. Si olvidas el estado del optimizador, la diferencia es enorme. Ese número cercano a cero es el contrato."
+    }
+  ]
+}

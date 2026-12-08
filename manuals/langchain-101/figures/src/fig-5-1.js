@@ -55,7 +55,7 @@ const STYLE = {
   end: { hue: 'amber', filled: true },
 };
 const bands = [
-  { x: 112, w: 52, label: 'input' },
+  { x: 112, w: 52, label: 'entrada' },
   { x: 176, w: 132, label: `${nodes[0]}, step 1` },
   { x: 320, w: 96, label: `${nodes[1]}, step 2` },
   { x: 428, w: 150, label: `${nodes[2]}, step 3` },
@@ -64,11 +64,11 @@ const total = name => rows.find(row => row[0] === name)[1].length;
 
 module.exports = figure('fig-5-1', {
   height: 404,
-  title: 'The chunks of one agent run in each stream mode',
-  desc: `Eight rows, one for each stream of the same agent run, over four columns: the input, the ${nodes[0]} node at step 1, the ${nodes[1]} node at step 2, and the ${nodes[2]} node at step 3. Each mark is one chunk read from the capture, coloured by what it carries: indigo a whole state, plum model output, green tool output, amber a task that starts or ends. updates has ${total('updates')}, values ${total('values')}, messages ${total('messages')}, tasks ${total('tasks')}, debug ${total('debug')}, custom ${total('custom')}, the tools mode ${total('tools')} on the slow_sum agent, and stream_events v3 has ${total('v3 events')} events. The v3 stream closes each step with a values event.`,
+  title: 'Los chunks de una run de agent en cada stream mode',
+  desc: `Ocho filas, una por cada stream de la misma run de agent, sobre cuatro columnas: la entrada, el nodo ${nodes[0]} en el step 1, el nodo ${nodes[1]} en el step 2, y el nodo ${nodes[2]} en el step 3. Cada marca es un chunk leído del capture, coloreado por lo que trae: índigo un state completo, plum output del modelo, verde output de herramienta, ámbar una task que empieza o termina. updates tiene ${total('updates')}, values ${total('values')}, messages ${total('messages')}, tasks ${total('tasks')}, debug ${total('debug')}, custom ${total('custom')}, el modo tools ${total('tools')} en el agent slow_sum, y stream_events v3 tiene ${total('v3 events')} events. El stream v3 cierra cada step con un event de values.`,
 }, f => {
   bands.forEach(band => {
-    const hue = band.label === 'input' ? 'violet' : band.label.startsWith('tools') ? 'green' : 'indigo';
+    const hue = band.label === 'entrada' ? 'violet' : band.label.startsWith('tools') ? 'green' : 'indigo';
     f.text(band.x + band.w / 2, 24, band.label, { size: 11, anchor: 'middle', hue });
     f.rule(band.x - 6, 34, band.x - 6, 300, { hue: 'ink-mute', dash: 'dashed' });
   });
@@ -91,14 +91,14 @@ module.exports = figure('fig-5-1', {
     f.text(606, y + 4, String(marks.length), { size: 12, anchor: 'middle', weight: 700, hue: marks.length ? 'indigo' : 'ink-mute' });
   });
   f.beat(0);
-  const key = [['state', 'whole state'], ['model', 'model output'], ['tool', 'tool output'], ['start', 'task starts'], ['end', 'task ends']];
+  const key = [['state', 'state completo'], ['model', 'output del modelo'], ['tool', 'output de tool'], ['start', 'task empieza'], ['end', 'task termina']];
   key.forEach(([kind, name], i) => {
     const style = STYLE[kind];
     const x = 20 + i * 122;
     f.rect(x, 318, 6, 14, { fill: style.filled ? color(`${style.hue}-ink`) : color('paper'), stroke: color(`${style.hue}-ink`), strokeWidth: 1.2 });
     f.text(x + 12, 330, name, { size: 11, serif: true, hue: 'ink-soft' });
   });
-  f.text(20, 362, 'Each mark is one chunk. tasks and debug ran with no checkpointer.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 380, 'The tools row is the slow_sum agent: started, two deltas, finished.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 398, 'A v3 values event closes each column.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 362, 'Cada marca es un chunk. tasks y debug corrieron sin checkpointer.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 380, 'La fila tools es el agent slow_sum: empezó, dos deltas, terminó.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 398, 'Un event de values v3 cierra cada columna.', { size: 11, serif: true, hue: 'ink-soft' });
 });

@@ -16,43 +16,43 @@ related: [evaluation/judge-calibration-before-trust]
 updated: 2026-11-03
 ---
 
-A faithfulness dashboard reports a mean of 0.85 over a thousand cases, above the 0.8 release threshold. Support tickets say the assistant invents policy details in some answers. The eval owner says the metric is green. Where do you look, and what do you change in the report?
+Un dashboard de fidelidad reporta una media de 0.85 sobre mil casos, por encima del umbral de release de 0.8. Los tickets de soporte dicen que el asistente inventa detalles de política en algunas respuestas. El dueño del eval dice que la métrica está verde. ¿Dónde miras, y qué cambias en el reporte?
 
-## Short answer
+## Respuesta corta
 
-A mean hides the tail. A mean of 0.85 is consistent with a 5 percent slice of catastrophic failures, and that slice is what becomes tickets. Sort the cases by score and read the lowest 10 percent. Then add a pass rate at a threshold and a bottom quantile alert to the report, next to the mean.
+Una media esconde la cola. Una media de 0.85 es consistente con un 5 por ciento de fallas catastróficas, y esa porción es la que se convierte en tickets. Ordena los casos por score y lee el 10 por ciento más bajo. Luego agrega al reporte una tasa de pase con umbral y una alerta del cuantil bajo, junto a la media.
 
-## Full answer
+## Respuesta completa
 
-### Why the dashboard is green
+### Por qué el dashboard está verde
 
-Most cases score high while a small slice scores near zero. The average barely moves, because the slice is small. The users in that slice get an invented policy, and no average tells them it was rare.
+La mayoría de los casos puntúan alto mientras una pequeña porción puntúa cerca de cero. El promedio apenas se mueve, porque la porción es pequeña. Los usuarios de esa porción reciben una política inventada, y ningún promedio les dice que fue raro.
 
-### What to report
+### Qué reportar
 
-- **Pass rate.** The fraction of cases above a threshold. It measures reliability, which is what users feel, so it is more actionable than the mean.
-- **Bottom quantile.** The lesson refuses aggregate only reporting without the lowest 10 percent surfaced. Read those cases by hand every run.
-- **Per-category scores.** If the tail comes from one category, the fix is local and the gate should watch that category.
+- **Tasa de pase.** La fracción de casos por encima de un umbral. Mide la confiabilidad, que es lo que sienten los usuarios, así que es más accionable que la media.
+- **Cuantil bajo.** La lección rechaza reportes de solo agregado sin el 10 por ciento más bajo expuesto. Lee esos casos a mano cada run.
+- **Scores por categoría.** Si la cola viene de una categoría, la corrección es local y la puerta debería vigilar esa categoría.
 
-### How to debug it
+### Cómo depurarlo
 
-1. Pull the lowest scoring cases and read them. Confirm they match the tickets.
-2. Check how missing scores were counted. A judge that returned bad JSON produces a missing score, and dropping missing scores raises the mean.
-3. Check that the judge was calibrated at the low end. A hand labeled set made of easy cases says nothing about the tail.
+1. Saca los casos de score más bajo y léelos. Confirma que coinciden con los tickets.
+2. Revisa cómo se contaron los scores faltantes. Un judge que retornó JSON malo produce un score faltante, y descartarlos sube la media.
+3. Revisa que el judge fue calibrado en el extremo bajo. Un set etiquetado a mano hecho de casos fáciles no dice nada sobre la cola.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does the lesson prefer the share of cases above a cutoff to the mean? Expected: it counts how many cases are good enough, so it measures reliability.
-- **Level 2:** The lowest cases all come from one category. What changes? Expected: the fix is local; report per-category scores and gate on the weakest category, not the aggregate.
-- **Level 3:** Missing scores from parse failures were dropped before averaging. What did that do? Expected: it raised the mean, because the worst outputs often fail to parse; count them as failures or report them separately.
-- **Level 3:** Which alert do you add to the release gate? Expected: a floor on the lowest 10 percent and a pass rate threshold, both next to the mean.
+- **Nivel 2:** ¿Por qué la lección prefiere la porción de casos por encima de un corte a la media? Expected: cuenta cuántos casos son suficientemente buenos, así que mide la confiabilidad.
+- **Nivel 2:** Los casos más bajos vienen todos de una categoría. ¿Qué cambia? Expected: la corrección es local; reporta scores por categoría y gatea sobre la categoría más débil, no sobre el agregado.
+- **Nivel 3:** Los scores faltantes por fallas de parseo se descartaron antes de promediar. ¿Qué hizo eso? Expected: subió la media, porque las peores salidas a menudo fallan el parseo; cuéntalas como fallas o repórtalas por separado.
+- **Nivel 3:** ¿Qué alerta agregas a la puerta de release? Expected: un piso sobre el 10 por ciento más bajo y un umbral de tasa de pase, ambos junto a la media.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The mean passed, so the release passed." A mean of 0.85 often hides a 5 percent catastrophic slice; the gate needs the tail.
-- "Raise the mean threshold to 0.9." A higher mean threshold still hides a small slice of zeros; add a distribution measure.
-- "The judge is noisy at the bottom, so ignore those cases." That is where the failures live; calibrate the judge on low scoring cases too.
+- "La media pasó, así que el release pasó." Una media de 0.85 a menudo esconde una porción catastrófica del 5 por ciento; la puerta necesita la cola.
+- "Sube el umbral de la media a 0.9." Un umbral de media más alto aún esconde una pequeña porción de ceros; agrega una medida de distribución.
+- "El judge es ruidoso en el fondo, así que ignora esos casos." Ahí es donde viven las fallas; calibra el judge sobre casos de score bajo también.
 
-## Taught in
+## Enseñado en
 
-The [LLM evaluation frameworks lesson](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) lists the raw aggregate pitfall and the bottom quantile rule, and the [evaluation lesson](../../../phases/10-llms-from-scratch/10-evaluation/) defines pass rate as the more actionable summary.
+La [lección de frameworks de evaluación de LLMs](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) lista la trampa del agregado crudo y la regla del cuantil bajo, y la [lección de evaluación](../../../phases/10-llms-from-scratch/10-evaluation/) define la tasa de pase como el resumen más accionable.

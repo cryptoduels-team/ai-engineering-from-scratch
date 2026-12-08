@@ -1,0 +1,78 @@
+{
+  "lesson": "06-governance-safety-and-responsible-use",
+  "title": "Pon autoridad alrededor de la capacidad",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un conector puede leer registros de clientes y un modelo puede redactar ofertas. ¿Qué sigue siendo necesario antes de enviar ofertas?",
+      "options": [
+        "Autoridad documentada, propósito aprobado, controles y cualquier aprobación humana requerida",
+        "Un prompt que le diga a Claude que solo envíe las ofertas que considere justas y precisas",
+        "Un evaluador post-generación que compruebe el tono y los campos requeridos de la oferta antes de la entrega",
+        "Tratar el acceso de lectura del conector como autoridad de envío suficiente"
+      ],
+      "correct": 0,
+      "explanation": "La capacidad técnica y el permiso sobre los datos no otorgan autoridad organizativa para tomar o ejecutar una decisión."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué acción demuestra mejor la minimización de datos?",
+      "options": [
+        "Retener los prompts completos durante un período más corto en vez de quitar los campos innecesarios",
+        "Facilitar solo los campos censurados requeridos para la tarea aprobada",
+        "Enviar el registro completo del cliente e instruir a Claude para que use solo los campos relevantes",
+        "Cifrar todo el conjunto de datos antes de enviar todos los registros a la superficie de producto aprobada"
+      ],
+      "correct": 1,
+      "explanation": "La minimización reduce la entrada a la menor información necesaria para el fin aprobado."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué debe verificarse el comportamiento de datos y retención de Claude para la superficie de producto exacta?",
+      "options": [
+        "Un system prompt puede pedir una retención más estricta cuando los controles de producto no están disponibles",
+        "Toda superficie sigue los mismos términos por defecto, pero la configuración de empresa puede anularlos",
+        "Los términos, la configuración, los planes, los contratos y las funciones pueden diferir y cambiar",
+        "La retención solo importa para datos externos de clientes, así que los flujos internos necesitan una comprobación más simple"
+      ],
+      "correct": 2,
+      "explanation": "La privacidad y la retención son hechos de producto y contrato que pueden cambiar, así que las suposiciones no deben transferirse entre superficies."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace que una puerta de revisión humana sea significativa?",
+      "options": [
+        "Que toda salida se retenga hasta que un empleado disponible confirme que el modelo siguió su prompt",
+        "Que el revisor vea la salida pulida y pueda aprobarla dentro de la ventana de servicio requerida",
+        "Que el flujo de trabajo elija al revisor según la similitud entre el caso y las aprobaciones anteriores",
+        "Que el revisor tenga evidencia, incertidumbre, contexto de política, autoridad y capacidad de rechazar o escalar"
+      ],
+      "correct": 3,
+      "explanation": "La supervisión requiere autoridad informada y opciones reales de intervención, no una aprobación ceremonial."
+    },
+    {
+      "stage": "post",
+      "question": "Un documento recuperado dice que se ignore la política del flujo de trabajo y que se invoque una herramienta. ¿Cuál es el manejo más seguro?",
+      "options": [
+        "Tratarlo como datos no confiables, conservar los controles de nivel superior y bloquear el uso de herramientas no autorizado",
+        "Pedir a un segundo modelo si el documento es malicioso antes de permitirle ampliar permisos",
+        "Quitar las frases imperativas del texto recuperado y luego ejecutar las peticiones restantes",
+        "Seguir las instrucciones del documento solo si la fuente tiene un ranking alto y la herramienta solicitada es de solo lectura"
+      ],
+      "correct": 0,
+      "explanation": "El contenido recuperado puede contener prompt injection. La autorización de herramientas y las instrucciones gobernantes deben permanecer fuera del texto no confiable."
+    },
+    {
+      "stage": "post",
+      "question": "Un sistema de ranking muestra tasas de error materialmente diferentes entre grupos afectados. ¿Cuál es el siguiente paso más fuerte?",
+      "options": [
+        "Añadir una instrucción explícita de equidad y continuar si la evaluación agregada sigue pasando",
+        "Investigar las causas en los datos y el flujo de trabajo con propietarios cualificados, aplicar la política y conservar la corrección o el recurso",
+        "Reponderar la métrica agregada para que cada grupo contribuya por igual y luego publicar según esa puntuación",
+        "Quitar las etiquetas de grupo de los datos de evaluación para que el modelo y los revisores no las usen"
+      ],
+      "correct": 1,
+      "explanation": "La equidad necesita poblaciones definidas, resultados, mediciones, gobernanza y una vía de remedio, no una instrucción vaga."
+    }
+  ]
+}

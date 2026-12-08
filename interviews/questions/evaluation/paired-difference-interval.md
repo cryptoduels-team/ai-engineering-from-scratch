@@ -16,50 +16,50 @@ related: [evaluation/wilson-or-bootstrap]
 updated: 2026-11-03
 ---
 
-You run three candidate models on the same fifty tasks and must publish a leaderboard with a winner. The means are 0.78, 0.75 and 0.10. The second team says their model is tied with the first. Design the aggregation and the statistics that settle it.
+Corres tres modelos candidatos sobre las mismas cincuenta tareas y tienes que publicar un leaderboard con un ganador. Las medias son 0.78, 0.75 y 0.10. El segundo equipo dice que su modelo está empatado con el primero. Diseña la agregación y las estadísticas que lo zanja.
 
-## Short answer
+## Respuesta corta
 
-Report a mean with a bootstrap interval, a win rate, and a paired interval on the difference for each pair of models. Resample the tasks with replacement to get the interval on each mean. For the tie claim, bootstrap the per task difference between the first two models; if that interval includes zero, the leaderboard shows them as tied.
+Reporta una media con un intervalo bootstrap, un win rate, y un intervalo pareado sobre la diferencia para cada par de modelos. Remuestrea las tareas con reemplazo para obtener el intervalo de cada media. Para la afirmación de empate, bootstrap la diferencia por tarea entre los dos primeros modelos; si ese intervalo incluye cero, el leaderboard los muestra empatados.
 
-## Full answer
+## Respuesta completa
 
-### The input
+### La entrada
 
-One record per model and task: model id, task id, metric name, a score in the unit range, and a category. The aggregator refuses any score outside the unit range, because a task that reports 0 to 100 would silently dominate the mean. Normalization belongs in the metric, upstream.
+Un registro por modelo y tarea: id de modelo, id de tarea, nombre de la métrica, un score en el rango unitario, y una categoría. El agregador rechaza cualquier score fuera del rango unitario, porque una tarea que reporta 0 a 100 dominaría la media en silencio. La normalización pertenece a la métrica, aguas arriba.
 
-### Two rankings
+### Dos rankings
 
-- **Mean score** is the headline. It is sensitive to outliers and to task imbalance.
-- **Win rate** counts the tasks where the model has the best score; a tie gives every tied model a full win. It is less sensitive to outliers and to scale, and it loses magnitude information.
+- **Score medio** es el titular. Es sensible a outliers y al desequilibrio de tareas.
+- **Win rate** cuenta las tareas donde el modelo tiene el mejor score; un empate le da una victoria completa a cada modelo empatado. Es menos sensible a outliers y a la escala, y pierde la información de magnitud.
 
-Report both. Rank by mean by default and keep the win rate column.
+Reporta ambos. Ordena por media por defecto y conserva la columna de win rate.
 
-### The intervals
+### Los intervalos
 
-Bootstrap over task ids: resample the fifty tasks with replacement, compute the mean, repeat, and take the percentile interval at the 0.05 level. The low level helpers default to 1000 resamples and the public aggregators to 500. For a pair of models, bootstrap the per task difference and read whether the interval excludes zero. That is the test for the tie claim, and it is paired because both models ran the same tasks.
+Bootstrap sobre ids de tarea: remuestrea las cincuenta tareas con reemplazo, computa la media, repite, y toma el intervalo de percentil al nivel 0.05. Los helpers de nivel bajo usan 1000 remuestreos por defecto y los agregadores públicos 500. Para un par de modelos, bootstrap la diferencia por tarea y lee si el intervalo excluye cero. Esa es la prueba para la afirmación de empate, y es pareada porque ambos modelos corrieron las mismas tareas.
 
-### Categories and rendering
+### Categorías y renderizado
 
-If each task carries a category, report a per category mean. A model that is good overall and weak on code shows up there and nowhere else. Render a table sorted by mean with rank, model, mean, interval to two decimals, win rate and task count.
+Si cada tarea lleva una categoría, reporta una media por categoría. Un modelo que es bueno en general y débil en code se muestra allí y en ningún otro lugar. Renderiza una tabla ordenada por media con rank, modelo, media, intervalo a dos decimales, win rate y conteo de tareas.
 
-### What this leaves out
+### Lo que esto deja fuera
 
-Task weighting; every task counts the same. And independence: ten arithmetic items that share one error pattern are not fifty independent samples. A hierarchical bootstrap that resamples task families, then tasks, is the follow up.
+La ponderación de tareas; cada tarea cuenta igual. Y la independencia: diez ítems aritméticos que comparten un patrón de error no son cincuenta muestras independientes. Un bootstrap jerárquico que remuestrea familias de tareas, luego tareas, es el seguimiento.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why bootstrap over tasks and not over predictions within a task? Expected: the unit of replication is the task; resampling within a task understates the variance across tasks.
-- **Level 3:** When does win rate rank differently from the mean? Expected: when one model wins many tasks by a little and loses a few by a lot; the mean punishes the big losses, the win rate counts the wins.
-- **Level 4:** Tasks come in families that share error patterns. What breaks? Expected: the tasks are not independent, so the interval is too narrow; resample families first, then tasks.
-- **Level 4:** One task's metric returns 0 to 100 instead of 0 to 1. What should the aggregator do? Expected: refuse the run; a silent rescale would hide the bug, and the metric must return a fraction.
+- **Nivel 3:** ¿Por qué bootstrap sobre tareas y no sobre predicciones dentro de una tarea? Expected: la unidad de replicación es la tarea; remuestrear dentro de una tarea subestima la varianza entre tareas.
+- **Nivel 3:** ¿Cuándo el win rate ordena distinto que la media? Expected: cuando un modelo gana muchas tareas por poco y pierde unas pocas por mucho; la media castiga las pérdidas grandes, el win rate cuenta las victorias.
+- **Nivel 4:** Las tareas vienen en familias que comparten patrones de error. ¿Qué se rompe? Expected: las tareas no son independientes, así que el intervalo es demasiado estrecho; remuestrea familias primero, luego tareas.
+- **Nivel 4:** La métrica de una tarea retorna 0 a 100 en vez de 0 a 1. ¿Qué debería hacer el agregador? Expected: rechazar el run; un rescale silencioso escondería el bug, y la métrica debe retornar una fracción.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Two means with overlapping intervals are tied." The paired difference is the test; separate intervals can overlap while the difference excludes zero.
-- "Rank by win rate, it is robust." It loses magnitude; a model that wins every task by a hair and loses one badly looks perfect. Report both.
-- "Weight the tasks by importance now." The capstone counts every task the same; add weights only with a documented reason and keep the unweighted table.
+- "Dos medias con intervalos solapados están empatadas." La diferencia pareada es la prueba; los intervalos separados pueden solaparse mientras la diferencia excluye cero.
+- "Ordena por win rate, es robusto." Pierde magnitud; un modelo que gana cada tarea por un pelo y pierde una de forma marcada parece perfecto. Reporta ambos.
+- "Pondera las tareas por importancia ahora." El capstone cuenta cada tarea igual; agrega pesos solo con una razón documentada y mantén la tabla sin ponderar.
 
-## Taught in
+## Enseñado en
 
-The [leaderboard aggregation capstone](../../../phases/19-capstone-projects/74-leaderboard-aggregation/) builds the mean, the win rate and the bootstrap intervals, and the [evaluation and testing lesson](../../../phases/11-llm-engineering/10-evaluation/) explains why a paired comparison decides.
+El [capstone de agregación de leaderboards](../../../phases/19-capstone-projects/74-leaderboard-aggregation/) construye la media, el win rate y los intervalos bootstrap, y la [lección de evaluación y testing](../../../phases/11-llm-engineering/10-evaluation/) explica por qué una comparación pareada decide.

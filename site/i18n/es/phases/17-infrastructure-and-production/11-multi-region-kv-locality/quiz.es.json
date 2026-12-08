@@ -1,0 +1,78 @@
+{
+  "lesson": "11-multi-region-kv-locality",
+  "title": "Multi-Region LLM Serving and KV Cache Locality",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el balanceo de carga round-robin resulta activamente perjudicial para la inferencia de LLM con caché?",
+      "options": [
+        "Round-robin rompe TLS",
+        "Round-robin solo es válido para bases de datos con estado",
+        "Round-robin requiere sticky sessions",
+        "Una solicitud que no aterriza en el nodo que contiene su prefijo paga el costo completo del prefill en lugar de un acierto de caché"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué dos entradas consume un router consciente de la caché?",
+      "options": [
+        "Solo el user_id y el tenant_id",
+        "Contadores de round-robin y claves TLS",
+        "Eventos de la caché KV de las réplicas y un hash del prefijo en la solicitud entrante",
+        "Barajos aleatorios y tamaño de la solicitud"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es, aproximadamente, la diferencia de TTFT entre un acierto de caché y un prefill en frío con un prompt de 2K tokens en Llama 3.3 70B FP8?",
+      "options": [
+        "Unas 1000x",
+        "Unas 10x (~80 ms frente a ~800 ms)",
+        "Unas 1.1x",
+        "Idéntico"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el enrutamiento entre regiones no siempre supera al enrutamiento regional en cuanto a aciertos de caché?",
+      "options": [
+        "El enrutamiento consciente de la caché es imposible entre regiones",
+        "El enrutamiento interregional está prohibido por todos los hyperscalers",
+        "La investigación de GORGO encontró que los aciertos de caché no ayudan a la latencia",
+        "La RTT de la red se come gran parte del prefill ahorrado; por ejemplo, una RTT de 220 ms entre EE. UU. y APAC reduce un ahorro de 720 ms a ~500 ms"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué cita la lección como el factor de fallo del 32% en la DR de LLM?",
+      "options": [
+        "Copias de seguridad que incluyen los pesos pero omiten los archivos del tokenizer o las configuraciones de cuantización",
+        "Agotamiento de la cuota de la región",
+        "Balanceadores de carga mal configurados",
+        "Copias de seguridad sin cifrar"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué dice la lección sobre las ofertas comerciales de inferencia entre regiones, como Bedrock CRI?",
+      "options": [
+        "Optimizan la disponibilidad, no el TTFT, y tratan la inferencia como una caja negra: aún necesitas un enrutador consciente de la cache en la capa de la aplicación",
+        "Están prohibidas por el GDPR",
+        "Son conscientes de la KV-cache y reemplazan el enrutamiento en la capa de la aplicación",
+        "Solo funcionan en us-east-1"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

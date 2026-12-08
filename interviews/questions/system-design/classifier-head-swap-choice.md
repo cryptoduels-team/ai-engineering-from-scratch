@@ -16,52 +16,52 @@ related: [system-design/finetune-pipeline-design, system-design/when-not-ml]
 updated: 2026-11-03
 ---
 
-You have a small pretrained language model and 800 labeled text messages, half spam and half not. Design the classifier: what you keep, what you replace, which of two training regimes you choose, how you split and evaluate, and when the other regime would win.
+Tienes un pequeño modelo de lenguaje pretrained y 800 mensajes de texto etiquetados, mitad spam y mitad no. Diseña el clasificador: qué conservas, qué reemplazas, cuál de dos regímenes de entrenamiento escoges, cómo particionas y evalúas, y cuándo ganaría el otro régimen.
 
-## Short answer
+## Respuesta corta
 
-Keep the pretrained body and replace the vocabulary head with a linear layer to two classes over a mean-pooled, mask-weighted sequence vector. With 800 examples, train the head only with the body frozen: it is fast, light on memory and rarely overfits, and on this fixture it reaches about 0.9 precision and 0.85 recall after twenty epochs. Full fine-tuning takes about three times longer and lands within a couple of points either way; it starts to pay off at the scale of 80,000 examples or when the domain drifts far from the pretraining text.
+Conserva el body pretrained y reemplaza la head de vocabulario con una capa lineal a dos clases sobre un vector de secuencia con mean pooling ponderado por máscara. Con 800 ejemplos, entrena solo la head con el body congelado: es rápido, ligero en memoria y rara vez sobreajusta, y en este fixture alcanza cerca de 0.9 de precisión y 0.85 de recall después de veinte épocas. El fine-tuning completo toma unas tres veces más y aterriza dentro de un par de puntos en cualquier dirección; empieza a rendir a la escala de 80,000 ejemplos o cuando el dominio se aleja mucho del texto de preentrenamiento.
 
-## Full answer
+## Respuesta completa
 
-### What to keep and replace
+### Qué conservar y qué reemplazar
 
-The body already encodes word identity, position and co-occurrence. Training a fresh classifier from scratch on 800 examples throws that away. The head is the wrong part: it projects to the vocabulary. Replace it with one linear layer from the hidden width to two logits over a pooled vector, and train with cross-entropy against the label.
+El body ya codifica identidad de palabra, posición y co-ocurrencia. Entrenar un clasificador fresco desde cero con 800 ejemplos tira eso a la basura. La head es la parte equivocada: proyecta al vocabulario. Reemplázala con una capa lineal del ancho hidden a dos logits sobre un vector poolado, y entrena con cross-entropy contra la etiqueta.
 
 ### Pooling
 
-A classifier needs one vector per message. Mean pooling weighted by the attention mask is the simplest stable choice across lengths and needs no special token. The alternatives are a leading class token, which the body would have to be pretrained with, and the last non-padding token, which decoder-style classifiers use.
+Un clasificador necesita un vector por mensaje. El mean pooling ponderado por la máscara de atención es la elección más simple y estable a través de longitudes y no necesita un token especial. Las alternativas son un token de clase inicial, con el que el body tendría que estar pretrained, y el último token no-padding, que usan los clasificadores estilo decoder.
 
-### Two regimes, one loop
+### Dos regímenes, un loop
 
-| Regime | Trainable set | Cost | Risk |
+| Régimen | Conjunto entrenable | Costo | Riesgo |
 |---|---|---|---|
-| Head only | The linear head | Fast, almost free in memory | Underfits when the domain is far from pretraining |
-| Full fine-tuning | Head and body | About three times longer | Overfits and forgets on small data |
+| Solo head | La head lineal | Rápido, casi gratis en memoria | Subajusta cuando el dominio está lejos del preentrenamiento |
+| Fine-tuning completo | Head y body | Unas tres veces más largo | Sobreajusta y olvida con datos pequeños |
 
-Both run through the same training function; the toggle flips `requires_grad` on the body parameters, so the optimizer sees only the head in the first regime.
+Ambos corren por la misma función de entrenamiento; el toggle voltea `requires_grad` en los parámetros del body, así que el optimizador solo ve la head en el primer régimen.
 
-### Data and evaluation
+### Datos y evaluación
 
-Split 80/20, stratified so the test set keeps the 50/50 balance: 640 train, 160 test. Report precision, recall and F1 for the spam class with the confusion matrix, so the numbers can be read as honest estimates. The fixture is balanced and generated, so real data will be noisier.
+Split 80/20, estratificado para que el conjunto de prueba mantenga el balance 50/50: 640 train, 160 test. Reporta precisión, recall y F1 para la clase spam con la matriz de confusión, para que los números se puedan leer como estimaciones honestas. El fixture está balanceado y es generado, así que los datos reales serán más ruidosos.
 
-### The decision
+### La decisión
 
-On 800 examples and a tiny body, head only is the right call. On 80,000 examples and a bigger body, full fine-tuning starts to win. A middle path unfreezes only the last block, which costs less than full tuning and learns more than the head alone. The contract is the API, not the winner: one training function, one toggle.
+Con 800 ejemplos y un body diminuto, solo head es la llamada correcta. Con 80,000 ejemplos y un body más grande, el fine-tuning completo empieza a ganar. Un camino intermedio descongela solo el último bloque, lo cual cuesta menos que el tuning completo y aprende más que la head sola. El contrato es la API, no el ganador: una función de entrenamiento, un toggle.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why does the frozen body rarely overfit here? Expected: only the head's few parameters move, so the model cannot memorize 640 examples through the body.
-- **Level 2:** Why stratify the split? Expected: so the test set keeps the class balance and precision and recall mean what they say.
-- **Level 3:** Precision matters more than recall for this product. What changes in the design? Expected: the decision threshold on the spam logit, chosen on a validation split held out from the 640 training messages to trade recall for precision, so the 160 test messages stay untouched for the final numbers; the training regime stays the same.
-- **Level 3:** The messages are in a domain the body never saw. Which regime and why? Expected: full or partial fine-tuning, because the frozen features do not carry the domain and the head alone underfits.
+- **Nivel 2:** ¿Por qué el body congelado rara vez sobreajusta aquí? Esperado: solo se mueven los pocos parámetros de la head, así que el modelo no puede memorizar 640 ejemplos a través del body.
+- **Nivel 2:** ¿Por qué estratificar el split? Esperado: para que el conjunto de prueba mantenga el balance de clases y precisión y recall signifiquen lo que dicen.
+- **Nivel 3:** La precisión importa más que el recall para este producto. ¿Qué cambia en el diseño? Esperado: el umbral de decisión sobre el logit de spam, elegido en un split de validación sellado aparte de los 640 mensajes de entrenamiento para intercambiar recall por precisión, de modo que los 160 mensajes de prueba queden intactos para los números finales; el régimen de entrenamiento queda igual.
+- **Nivel 3:** Los mensajes están en un dominio que el body nunca vio. ¿Qué régimen y por qué? Esperado: fine-tuning completo o parcial, porque las features congeladas no portan el dominio y la head sola subajusta.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Train a small classifier from scratch; the model is tiny anyway." That wastes the pretraining and 800 examples are too few to learn the language from zero.
-- "Always fine-tune everything for the best accuracy." On small data full tuning overfits and forgets, for a result within a couple of points of the head alone at three times the cost.
-- "Use the last token's hidden state without a mask." Padded sequences then pool a padding position; the mask must select the last real token or weight the mean.
+- "Entrena un clasificador pequeño desde cero; el modelo es diminuto de todos modos." Eso desperdicia el preentrenamiento y 800 ejemplos son muy pocos para aprender el lenguaje desde cero.
+- "Fine-tunea siempre todo por la mejor precisión." Con datos pequeños el tuning completo sobreajusta y olvida, por un resultado dentro de un par de puntos del solo head al triple del costo.
+- "Usa el estado hidden del último token sin máscara." Las secuencias con padding poolearían entonces una posición de padding; la máscara debe seleccionar el último token real o ponderar la media.
 
-## Taught in
+## Enseñado en
 
-The [classifier fine-tuning lesson](../../../phases/19-capstone-projects/38-classifier-finetuning/) builds both regimes on the 800-message fixture and compares their precision, recall and cost.
+La [lección de fine-tuning de clasificadores](../../../phases/19-capstone-projects/38-classifier-finetuning/) construye ambos regímenes sobre el fixture de 800 mensajes y compara su precisión, recall y costo.

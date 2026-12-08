@@ -1,15 +1,15 @@
-## Why it stops
+## Por qué para
 
-The inertia is the sum of the squared distances from each point to its centroid. The assignment step cannot increase it, because each point picks its nearest centroid. The update step cannot increase it, because the mean is the point with the smallest sum of squared distances to a set. There is only a finite number of ways to assign the points. So the run must stop, often after a few passes.
+La inercia es la suma de las distancias al cuadrado desde cada punto hasta su centroide. El paso de asignación no puede aumentarla, porque cada punto elige su centroide más cercano. El paso de actualización no puede aumentarla, porque la media es el punto con la menor suma de distancias al cuadrado hacia un conjunto. Solo hay un número finito de maneras de asignar los puntos. Así que la ejecución debe parar, a menudo después de unas cuantas pasadas.
 
-## A local minimum
+## Un mínimo local
 
-The stop does not give the best clusters. The line example in the problem stops with one cluster at 0, one at 1.5 and one at 13.25. A better answer puts one centroid near 11 and one at 20. The start centroids decide the result. The lesson picks random points as the start. K-means++ picks start points that are far apart, and libraries run several starts and keep the one with the lowest inertia.
+La parada no da los mejores clústeres. El ejemplo de la línea en el problema para con un clúster en 0, uno en 1.5 y uno en 13.25. Una mejor respuesta pone un centroide cerca de 11 y uno en 20. Los centroides iniciales deciden el resultado. La lección elige puntos aleatorios como inicio. K-means++ elige puntos de inicio que están lejos entre sí, y las bibliotecas ejecutan varios inicios y conservan el que tiene la inercia más baja.
 
-## Empty clusters
+## Clústeres vacíos
 
-A centroid can lose all its points. The mean of no points is not defined, and numpy returns NaN. Keeping the old centroid is the simplest rule. The lesson moves the centroid to a random point. Some libraries move it to the point that is farthest from its centroid.
+Un centroide puede perder todos sus puntos. La media de ningún punto no está definida, y numpy devuelve NaN. Conservar el centroide viejo es la regla más simple. La lección mueve el centroide a un punto aleatorio. Algunas bibliotecas lo mueven al punto que está más lejos de su centroide.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The assignment step is the pairwise distance matrix and an argmin. Vector quantization, product quantization for vector search, and the codebooks of some audio and image tokenizers use the same two steps.
+El paso de asignación es la matriz de distancias por pares y un argmin. La cuantización vectorial, la cuantización de producto para búsqueda vectorial, y los codebooks de algunos tokenizadores de audio e imagen usan los mismos dos pasos.

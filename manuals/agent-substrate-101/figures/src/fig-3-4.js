@@ -21,15 +21,15 @@ const diskLow = Math.min(...disk.map(row => row.mib));
 
 module.exports = figure('fig-3-4', {
   height: 352,
-  title: 'Where a snapshot lives after an asynchronous suspend',
-  desc: `A timeline of four actors, d0, d50, d200 and d500, over 43 minutes after an asynchronous suspend with default atelet timers on the x86 server guest. For the first 5 minutes each snapshot is only on the node and its state is PENDING. From about 5 minutes to about 30 minutes the snapshot is on the node and in the object store. After about 30 minutes the node copy is removed and only the object store copy remains. The first three uploads completed after 5 min 1 s to 5 min 2 s, and the 500 MiB one after 5 min 11 s. A request 42 minutes after the suspend resumed each actor from the object store in ${data.actors.map(a => `${resumeOf(a.mib).toFixed(2)} s`).join(', ')}. A row of dots under the bars shows the size of the snapshots on the node disk in each of ${disk.length} samples: ${diskHigh} MiB until the node copies were removed and ${diskLow} MiB after that.`,
+  title: 'Dónde vive un snapshot tras un suspend asíncrono',
+  desc: `Una línea de tiempo de cuatro actores, d0, d50, d200 y d500, a lo largo de 43 minutos tras un suspend asíncrono con los timers por defecto de atelet en el guest servidor x86. Durante los primeros 5 minutos cada snapshot está solo en el node y su estado es PENDING. Desde unos 5 minutos hasta unos 30 minutos el snapshot está en el node y en el object store. Tras unos 30 minutos la copia del node se elimina y solo queda la copia del object store. Los tres primeros uploads se completaron tras 5 min 1 s a 5 min 2 s, y el de 500 MiB tras 5 min 11 s. Una petición 42 minutos tras el suspend reanudó cada actor desde el object store en ${data.actors.map(a => `${resumeOf(a.mib).toFixed(2)} s`).join(', ')}. Una fila de puntos bajo las barras muestra el tamaño de los snapshots en el disk del node en cada una de ${disk.length} muestras: ${diskHigh} MiB hasta que se eliminaron las copias del node y ${diskLow} MiB después.`,
 }, f => {
   f.rect(20, 14, 14, 10, { hue: 'rose', dash: 'dashed' });
-  f.text(40, 23, 'node only, PENDING', { size: 11, hue: 'rose' });
+  f.text(40, 23, 'solo node, PENDING', { size: 11, hue: 'rose' });
   f.rect(196, 14, 14, 10, { hue: 'violet' });
-  f.text(216, 23, 'node and object store', { size: 11, hue: 'violet' });
+  f.text(216, 23, 'node y object store', { size: 11, hue: 'violet' });
   f.rect(390, 14, 14, 10, { hue: 'teal' });
-  f.text(410, 23, 'object store only', { size: 11, hue: 'teal' });
+  f.text(410, 23, 'solo object store', { size: 11, hue: 'teal' });
 
   data.actors.forEach((actor, index) => {
     const y = 66 + index * 38;
@@ -41,19 +41,19 @@ module.exports = figure('fig-3-4', {
     f.rect(px(up), y, px(down) - px(up), 20, { hue: 'violet' });
     f.rect(px(down), y, px(42) - px(down), 20, { hue: 'teal' });
     f.dot(px(42), y + 10, { hue: 'amber', r: 3.5 });
-    f.text(px(42) - 8, y + 14, `resumed in ${resumeOf(actor.mib).toFixed(2)} s`, { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
+    f.text(px(42) - 8, y + 14, `reanudado en ${resumeOf(actor.mib).toFixed(2)} s`, { size: 11, serif: true, hue: 'ink-soft', anchor: 'end' });
   });
   f.text(56, 56, 'MiB', { size: 11, serif: true, hue: 'ink-soft' });
 
   f.rule(px(upload / 60), 30, px(upload / 60), 266, { hue: 'teal', dash: 'dashed', width: 1.2 });
-  f.text(px(upload / 60) + 6, 40, `upload done after ${clock(upload)}`, { size: 11, hue: 'teal' });
+  f.text(px(upload / 60) + 6, 40, `upload hecho tras ${clock(upload)}`, { size: 11, hue: 'teal' });
   f.rule(px(detach / 60), 46, px(detach / 60), 266, { hue: 'violet', dash: 'dashed', width: 1.2 });
-  f.text(px(detach / 60) - 6, 56, `node copy removed after ${clock(detach)}`, { size: 11, hue: 'violet', anchor: 'end' });
+  f.text(px(detach / 60) - 6, 56, `copia del node eliminada tras ${clock(detach)}`, { size: 11, hue: 'violet', anchor: 'end' });
 
   f.text(20, 232, 'node', { size: 12, weight: 700 });
   f.text(20, 247, 'disk', { size: 12, weight: 700 });
   for (const row of disk) f.dot(px(row.minutes), row.mib === diskHigh ? 226 : 252, { hue: 'violet', r: 2 });
-  f.text(px(6), 244, `${diskHigh} MiB of snapshots, one dot for each sample`, { size: 11, serif: true, hue: 'violet' });
+  f.text(px(6), 244, `${diskHigh} MiB de snapshots, un punto por cada muestra`, { size: 11, serif: true, hue: 'violet' });
   f.text(px(30.6), 242, `${diskLow} MiB`, { size: 11, serif: true, hue: 'violet' });
 
   f.rule(X0, 272, X1, 272, { hue: 'ink' });
@@ -61,8 +61,8 @@ module.exports = figure('fig-3-4', {
     f.rule(px(m), 268, px(m), 276, { hue: 'ink' });
     f.text(px(m), 290, String(m), { size: 11, anchor: 'middle', hue: 'ink-soft' });
   }
-  f.kicker(20, 290, 'Minutes');
+  f.kicker(20, 290, 'Minutos');
   f.dot(26, 312, { hue: 'amber', r: 3.5 });
-  f.text(36, 316, 'one request 42 minutes after the suspend: every actor resumed from the object store', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 336, 'In the rose part, losing the node copy leaves the actor CRASHED. Each time is at most 10 s late.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(36, 316, 'una petición 42 min tras el suspend: cada actor se reanudó desde el object store', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 336, 'En la parte rosa, perder la copia del node deja el actor CRASHED. Cada vez llega como máximo 10 s tarde.', { size: 11, serif: true, hue: 'ink-soft' });
 });

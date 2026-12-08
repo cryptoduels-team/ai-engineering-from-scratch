@@ -1,124 +1,124 @@
-# Many tools and the tool selector
+# Muchas herramientas y el selector de herramientas
 
-> Claude Haiku 5.5 passed 10 of 10 at 100 tools, LLMToolSelectorMiddleware doubled its calls and cost, and the selector cut Qwen3 4B to 1 of 10 at every size.
+> Claude Haiku 5.5 pasó 10 de 10 con 100 herramientas, LLMToolSelectorMiddleware duplicó sus llamadas y costo, y el selector redujo Qwen3 4B a 1 de 10 en cada tamaño.
 
-Your agent has grown to 60 tools, one for each internal API. Someone reads that a long tool list confuses the model, and adds `LLMToolSelectorMiddleware` to send only the relevant few. The idea sounds safe: a smaller list, fewer tokens, fewer wrong calls. We measured it, and it was not safe on either provider.
+Tu agente creció a 60 herramientas, una por cada API interna. Alguien lee que una lista larga de herramientas confunde al modelo, y agrega `LLMToolSelectorMiddleware` para enviar solo las pocas relevantes. La idea suena segura: una lista más chica, menos tokens, menos llamadas equivocadas. Lo medimos, y no fue segura en ninguno de los dos proveedores.
 
-When you finish this section, you can predict how pass rate, tokens, time, and dollars move as you add tools. You can also explain from the code why the selector fails at `langchain` 1.5.0, and decide what to do with a long tool list.
+Al terminar esta sección puedes predecir cómo se mueven la tasa de aprobación, los tokens, el tiempo y los dólares a medida que agregas herramientas. También puedes explicar a partir del código por qué el selector falla en `langchain` 1.5.0, y decidir qué hacer con una lista larga de herramientas.
 
-## The position
+## La posición
 
-- **Bind all your tools to a frontier model.** Claude Haiku 5.5 passed 10 of 10 tasks at 5, 20, 50, and 100 tools, and made one distractor call in 40 runs.
-- **Turn on prompt caching, because the tool list is the cost.** At 100 tools the median run sent 44,645 prompt tokens, and the cache cut the bill to 36% of list price.
-- **Leave `LLMToolSelectorMiddleware` out at `langchain` 1.5.0.** Its selection request carries no tool description in its messages. On Claude it doubled calls, time, and dollars and gained nothing. On Qwen3 4B it cut the passes to 1 of 10 at every size.
-- **On a small local model, keep the list short.** Qwen3 8B fell from 5 to 0 of 10 between 5 and 50 tools. Qwen3 4B held 5 of 10 at 100 tools, but a median run took 53 s.
+- **Vincula todas tus herramientas a un modelo frontier.** Claude Haiku 5.5 pasó 10 de 10 tareas con 5, 20, 50 y 100 herramientas, e hizo una llamada distractora en 40 runs.
+- **Enciende el prompt caching, porque la lista de herramientas es el costo.** Con 100 herramientas el run mediano envió 44,645 prompt tokens, y la caché redujo la factura al 36% del precio de lista.
+- **Deja fuera `LLMToolSelectorMiddleware` en `langchain` 1.5.0.** Su request de selección no lleva descripción de herramienta en sus mensajes. En Claude duplicó llamadas, tiempo y dólares y no ganó nada. En Qwen3 4B redujo las aprobaciones a 1 de 10 en cada tamaño.
+- **En un modelo local pequeño, mantén la lista corta.** Qwen3 8B cayó de 5 a 0 de 10 entre 5 y 50 herramientas. Qwen3 4B sostuvo 5 de 10 con 100 herramientas, pero un run mediano tomó 53 s.
 
-## The experiment
+## El experimento
 
-**Distractor tool:** a tool that a task does not need, with a plausible name and description, such as `get_item_price_history`, `search_catalog`, or `get_delivery_estimate`. The bench has 95 of them. One is a deprecated currency converter whose description says not to use it.
+**Herramienta distractora:** una herramienta que una tarea no necesita, con nombre y descripción plausibles, como `get_item_price_history`, `search_catalog` o `get_delivery_estimate`. El bench tiene 95 de ellas. Una es un conversor de moneda deprecado cuya descripción dice no usarla.
 
-The bench ran 10 chain tasks, `chain01` to `chain19` with odd numbers, through `create_agent`. Each task needs `get_item_info` and two to four other lookups. The agent got the 5 lookup tools, `submit_answer`, and enough distractors to reach 5, 20, 50, or 100 tools in all, not counting `submit_answer`. The order of the tools was shuffled with a fixed seed for each task and size.
+El bench corrió 10 tareas chain, `chain01` a `chain19` con números impares, a través de `create_agent`. Cada tarea necesita `get_item_info` y de dos a cuatro lookups más. El agente recibió las 5 herramientas de lookup, `submit_answer`, y suficientes distractores para llegar a 5, 20, 50 o 100 herramientas en total, sin contar `submit_answer`. El orden de las herramientas se mezcló con una seed fija para cada tarea y tamaño.
 
-Three settings ran at each size:
+Tres settings corrieron en cada tamaño:
 
-- **No selector:** every tool bound on every call.
-- **Selector:** `LLMToolSelectorMiddleware` with the agent model, `max_tools=6`, and `always_include=["submit_answer"]`, with its default prompt.
-- **Selector with a list:** the same, with our own `system_prompt` that adds the name and description of every tool. Only the Qwen3 models ran it.
+- **Sin selector:** cada herramienta vinculada en cada llamada.
+- **Selector:** `LLMToolSelectorMiddleware` con el modelo del agente, `max_tools=6` y `always_include=["submit_answer"]`, con su prompt por defecto.
+- **Selector con una lista:** lo mismo, con nuestro propio `system_prompt` que agrega el nombre y la descripción de cada herramienta. Solo los modelos Qwen3 lo corrieron.
 
-**We measured** every run on the Mac. Qwen3 4B ran at the four sizes and Qwen3 8B at 5 and 50 tools, on Ollama at temperature 0. Claude Haiku 5.5 ran at the four sizes through the API. Each cell is the 10 tasks, once each.
+**Medimos** cada run en el Mac. Qwen3 4B corrió en los cuatro tamaños y Qwen3 8B en 5 y 50 herramientas, en Ollama con temperature 0. Claude Haiku 5.5 corrió en los cuatro tamaños a través de la API. Cada celda son las 10 tareas, una vez cada una.
 
-A pass here is the lenient pass of the checker. A strict pass, which also needs `submit_answer`, was 0 to 2 of 10 in the Qwen3 cells. [Figure](#fig-4-4) shows every run.
+Una aprobación aquí es la aprobación laxa del checker. Una aprobación estricta, que también necesita `submit_answer`, fue de 0 a 2 de 10 en las celdas de Qwen3. [La figura](#fig-4-4) muestra cada run.
 
 ```figure
 id: fig-4-4
 kind: chart
-title: ten chain tasks at four tool counts, with and without the selector
-claim: Without the selector Claude passed 40 of 40 runs, and with the default selector Qwen3 passed at most 2 of 10 in any cell.
-caption: Each square is one run of one task. Blue and plum are passes. Solid rose is a distractor call or no item lookup, light rose another failure, and black a raised run. The number after each group counts passes of 10. From capture/lab/bench/summary-mac.json.
+title: diez tareas chain en cuatro conteos de herramientas, con y sin el selector
+claim: Sin el selector Claude pasó 40 de 40 runs, y con el selector por defecto Qwen3 pasó como máximo 2 de 10 en cualquier celda.
+caption: Cada cuadrado es un run de una tarea. Azul y plum son aprobaciones. Rosa sólido es una llamada distractora o ningún lookup de ítem, rosa claro otro fallo, y negro un run lanzado. El número después de cada grupo cuenta aprobaciones de 10. De capture/lab/bench/summary-mac.json.
 ```
 
-| Model and setting | 5 tools | 20 tools | 50 tools | 100 tools |
+| Modelo y setting | 5 herramientas | 20 herramientas | 50 herramientas | 100 herramientas |
 |---|---|---|---|---|
-| Claude Haiku 5.5, no selector | 10 | 10 | 10 | 10 |
+| Claude Haiku 5.5, sin selector | 10 | 10 | 10 | 10 |
 | Claude Haiku 5.5, selector | 10 | 10 | 10 | 9 |
-| Qwen3 4B, no selector | 5 | 6 | 5 | 5 |
+| Qwen3 4B, sin selector | 5 | 6 | 5 | 5 |
 | Qwen3 4B, selector | 1 | 1 | 1 | 1 |
-| Qwen3 4B, selector with a list | 3 | 2 | 4 | 2 |
-| Qwen3 8B, no selector | 5 | not run | 0 | not run |
-| Qwen3 8B, selector | 2 | not run | 2 | not run |
-| Qwen3 8B, selector with a list | 3 | not run | 3 | not run |
+| Qwen3 4B, selector con una lista | 3 | 2 | 4 | 2 |
+| Qwen3 8B, sin selector | 5 | no corrido | 0 | no corrido |
+| Qwen3 8B, selector | 2 | no corrido | 2 | no corrido |
+| Qwen3 8B, selector con una lista | 3 | no corrido | 3 | no corrido |
 
-With 10 runs per cell, a 95% Wilson interval is wide. It spans 0.24 to 0.76 for 5 of 10, and 0.02 to 0.40 for 1 of 10. So read the sizes together. Over the four sizes, Qwen3 4B passed 21 of 40 without the selector and 4 of 40 with it. The intervals are 0.37 to 0.67 and 0.04 to 0.23.
+Con 10 runs por celda, un intervalo Wilson del 95% es ancho. Abarca de 0.24 a 0.76 para 5 de 10, y de 0.02 a 0.40 para 1 de 10. Así que lee los tamaños juntos. Sobre los cuatro tamaños, Qwen3 4B pasó 21 de 40 sin el selector y 4 de 40 con él. Los intervalos son 0.37 a 0.67 y 0.04 a 0.23.
 
-One cell went the other way. Qwen3 8B at 50 tools passed 0 of 10 without the selector and 2 with it. Without it, the model made 31 distractor calls in those 10 runs.
+Una celda fue al revés. Qwen3 8B con 50 herramientas pasó 0 de 10 sin el selector y 2 con él. Sin él, el modelo hizo 31 llamadas distractoras en esos 10 runs.
 
-The selector hurt even at 5 tools, where it had nothing to remove. Qwen3 8B with the selector never called `get_item_info` in 7 of 10 runs. Without the selector it called it in every run, so the selector most likely dropped it.
+El selector dañó incluso con 5 herramientas, donde no tenía nada que quitar. Qwen3 8B con el selector nunca llamó a `get_item_info` en 7 de 10 runs. Sin el selector lo llamó en cada run, así que lo más probable es que el selector lo descartara.
 
-## What the selector sends
+## Qué envía el selector
 
-`LLMToolSelectorMiddleware` runs in `wrap_model_call`, before every model call of the agent. It builds a request of two messages: its system prompt with a note about `max_tools`, and the last user message {{code libs/langchain_v1/langchain/agents/middleware/tool_selection.py:402-405}}. It asks for structured output whose schema lists each tool name as a literal value with the tool description as a field description {{code libs/langchain_v1/langchain/agents/middleware/tool_selection.py:63-94}}.
+`LLMToolSelectorMiddleware` corre en `wrap_model_call`, antes de cada llamada al modelo del agente. Construye un request de dos mensajes: su system prompt con una nota sobre `max_tools`, y el último mensaje de usuario {{code libs/langchain_v1/langchain/agents/middleware/tool_selection.py:402-405}}. Pide salida estructurada cuyo schema lista cada nombre de herramienta como valor literal con la descripción de la herramienta como descripción de campo {{code libs/langchain_v1/langchain/agents/middleware/tool_selection.py:63-94}}.
 
-So the messages hold no tool list. The module has a function that renders each name with its description, and nothing at 1.5.0 calls it {{code libs/langchain_v1/langchain/agents/middleware/tool_selection.py:109-118}}. The descriptions reach the model only if the provider shows the field descriptions of a schema to the model.
+Así que los mensajes no contienen ninguna lista de herramientas. El módulo tiene una función que renderiza cada nombre con su descripción, y nada en 1.5.0 la llama {{code libs/langchain_v1/langchain/agents/middleware/tool_selection.py:109-118}}. Las descripciones llegan al modelo solo si el proveedor muestra al modelo las descripciones de campo de un schema.
 
-The two providers do this differently. `ChatAnthropic` turns a schema into a tool by default {{code libs/partners/anthropic/langchain_anthropic/chat_models.py:2880-2890}}, so Claude reads the descriptions as part of a tool definition. `ChatOllama` sends the schema as the `format` of the request {{code libs/partners/ollama/langchain_ollama/chat_models.py}}. On Qwen3 the selection looked like a choice from names alone:
+Los dos proveedores hacen esto de manera distinta. `ChatAnthropic` convierte un schema en una herramienta por defecto {{code libs/partners/anthropic/langchain_anthropic/chat_models.py:2880-2890}}, así que Claude lee las descripciones como parte de una definición de herramienta. `ChatOllama` envía el schema como el `format` del request {{code libs/partners/ollama/langchain_ollama/chat_models.py}}. En Qwen3 la selección parecía una elección solo por nombres:
 
-- At 20 tools, Qwen3 4B never called `get_item_info` in 8 of 10 runs. It called tools such as `search_catalog` and `get_item_price_history` in its place.
-- With our list in the system prompt, it made no distractor call in the 10 runs at 20 tools. It still passed only 2. Five answers were wrong, and three runs wrote a tool call as text.
+- Con 20 herramientas, Qwen3 4B nunca llamó a `get_item_info` en 8 de 10 runs. Llamó herramientas como `search_catalog` y `get_item_price_history` en su lugar.
+- Con nuestra lista en el system prompt, no hizo ninguna llamada distractora en los 10 runs con 20 herramientas. Aun así pasó solo 2. Cinco respuestas estaban equivocadas, y tres runs escribieron una llamada a herramienta como texto.
 
-The selector also sees only the last user message. It never sees a tool result, so it cannot add a tool that the agent needs only after the first lookup.
+El selector también solo ve el último mensaje de usuario. Nunca ve un resultado de herramienta, así que no puede agregar una herramienta que el agente necesite solo después del primer lookup.
 
-## A selection that ends the run
+## Una selección que termina el run
 
-When the selection names a tool that does not exist, the middleware raises `ValueError` {{code libs/langchain_v1/langchain/agents/middleware/tool_selection.py:311-328}}. The `on_parsing_failure` parameter does not apply here. It handles a reply that is not a list of names, and an unknown name is a valid list {{code libs/langchain_v1/langchain/agents/middleware/tool_selection.py:346-372}}.
+Cuando la selección nombra una herramienta que no existe, el middleware lanza `ValueError` {{code libs/langchain_v1/langchain/agents/middleware/tool_selection.py:311-328}}. El parámetro `on_parsing_failure` no aplica aquí. Maneja una respuesta que no es una lista de nombres, y un nombre desconocido es una lista válida {{code libs/langchain_v1/langchain/agents/middleware/tool_selection.py:346-372}}.
 
-Claude Haiku 5.5 at 100 tools had already submitted the right answer when the next selection named a tool that the agent did not have:
+Claude Haiku 5.5 con 100 herramientas ya había enviado la respuesta correcta cuando la siguiente selección nombró una herramienta que el agente no tenía:
 
 ```listing
-title: a run that found the answer, then raised in the selector
+title: un run que encontró la respuesta, luego lanzó en el selector
 source: capture/lab/bench/runs/toolscale.jsonl
 lang: json
-note: One row, cut to the checks, the error, the answer, and the tool calls.
+note: Una fila, cortada a los checks, el error, la respuesta y las llamadas a herramienta.
 ---
 {"run_id": "e08495cc", "tag": "toolscale", "ts": "2026-11-15T12:04:50", "task_id": "chain17", …"n_tools": 101, "passed": false, …"checks": {"get_item_info(trail lantern)": true, "get_item_info(camp stove)": true, "answer_submitted": true, "answer_correct": true}, "category": "harness_error", "detail": "ValueError: Model selected invalid tools: ['get_item_weight']", "answer": "camp stove", …"tool_seq": ["get_item_info", "get_item_info", "get_exchange_rate", "submit_answer"], …}
 ```
 
-The exception ended the run, so its caller got an error in place of a finished task. Qwen3 4B raised the same way twice, at 50 and 100 tools, with an empty string as the tool name.
+La excepción terminó el run, así que su llamador recibió un error en lugar de una tarea terminada. Qwen3 4B lanzó del mismo modo dos veces, con 50 y 100 herramientas, con un string vacío como nombre de herramienta.
 
-## Tokens, time, and dollars
+## Tokens, tiempo y dólares
 
-**We measured** the prompt tokens of every run, with the selector calls included. [Figure](#fig-4-4b) shows each run.
+**Medimos** los prompt tokens de cada run, con las llamadas del selector incluidas. [La figura](#fig-4-4b) muestra cada run.
 
 ```figure
 id: fig-4-4b
 kind: chart
-title: prompt tokens of each run against the number of tools
-claim: Prompt tokens grew six times from 5 to 100 tools on Claude, and the selector cut them while it doubled the calls and, with caching, the dollars.
-caption: Each dot is one run, on a log scale, and each line joins the medians. Blue is no selector and plum is the selector. The tables give the billed dollars of the 10 Claude runs and the median seconds of the Qwen3 4B runs. From capture/lab/bench/summary-mac.json.
+title: prompt tokens de cada run contra el número de herramientas
+claim: Los prompt tokens crecieron seis veces de 5 a 100 herramientas en Claude, y el selector los cortó mientras duplicaba las llamadas y, con caché, los dólares.
+caption: Cada punto es un run, en escala log, y cada línea une las medianas. Azul es sin selector y plum es el selector. Las tablas dan los dólares facturados de los 10 runs de Claude y los segundos medianos de los runs de Qwen3 4B. De capture/lab/bench/summary-mac.json.
 ```
 
-On Claude Haiku 5.5 without the selector, the median run sent 7,380 prompt tokens at 5 tools and 44,645 at 100. Each tool schema adds to every call. The selector cut the median to 33,277 at 100 tools, and raised it at 5 tools. Each run with it made 9 or 10 model calls, against 4.5 to 5.
+En Claude Haiku 5.5 sin el selector, el run mediano envió 7,380 prompt tokens con 5 herramientas y 44,645 con 100. Cada schema de herramienta agrega a cada llamada. El selector cortó la mediana a 33,277 con 100 herramientas, y la subió con 5 herramientas. Cada run con él hizo 9 o 10 llamadas al modelo, contra 4.5 a 5.
 
-The selector doubled the time of a run: 10.2 to 12.6 s at the median, against 5.0 to 5.9 s. It also doubled the bill. At 100 tools the 10 runs cost $0.016 without the selector and $0.033 with it.
+El selector duplicó el tiempo de un run: 10.2 a 12.6 s en la mediana, contra 5.0 a 5.9 s. También duplicó la factura. Con 100 herramientas los 10 runs costaron $0.016 sin el selector y $0.033 con él.
 
-The cache explains the bill. Without the selector, the 10 runs at 100 tools were billed 36% of their list price. With it, they were billed 87%. Our reading is that the selection changes the tool list of every request, and the tools come first in the prefix that the cache matches. At list price with no cache, the selector would have saved 15% at 100 tools and cost more at 5 and 20.
+La caché explica la factura. Sin el selector, los 10 runs con 100 herramientas se facturaron al 36% de su precio de lista. Con él, se facturaron al 87%. Nuestra lectura es que la selección cambia la lista de herramientas de cada request, y las herramientas vienen primero en el prefijo con el que la caché hace match. A precio de lista sin caché, el selector habría ahorrado 15% con 100 herramientas y costado más con 5 y 20.
 
-On Qwen3 4B the selector did save time. Without it, a run at 100 tools took 53 s at the median, against 8 s at 5 tools. Ollama read 29,000 prompt tokens in that run. With the selector a run took 6 to 18 s. It also failed 9 of 10 times.
+En Qwen3 4B el selector sí ahorró tiempo. Sin él, un run con 100 herramientas tomó 53 s en la mediana, contra 8 s con 5 herramientas. Ollama leyó 29,000 prompt tokens en ese run. Con el selector un run tomó 6 a 18 s. También falló 9 de 10 veces.
 
-## What to do with a long tool list
+## Qué hacer con una lista larga de herramientas
 
-| Situation | Do this | The number behind it |
+| Situación | Haz esto | El número detrás |
 |---|---|---|
-| Claude Haiku 5.5, up to 100 tools | bind them all, with prompt caching on | 40 of 40 runs, $0.016 for 10 runs at 100 tools |
-| A small local model | keep the list near the tools the task needs | Qwen3 8B 5 of 10 at 5 tools, 0 of 10 at 50 |
-| You still want `LLMToolSelectorMiddleware` | pass a `system_prompt` that lists each name and description, and handle `ValueError` around the run | 2 to 4 of 10 with a list, against 1 of 10 without |
-| You know the task type before the run | choose the tools in your own code and bind only those | we did not measure this, and it adds no model call |
+| Claude Haiku 5.5, hasta 100 herramientas | vincula todas, con prompt caching encendido | 40 de 40 runs, $0.016 por 10 runs con 100 herramientas |
+| Un modelo local pequeño | mantén la lista cerca de las herramientas que la tarea necesita | Qwen3 8B 5 de 10 con 5 herramientas, 0 de 10 con 50 |
+| Aun así quieres `LLMToolSelectorMiddleware` | pasa un `system_prompt` que liste cada nombre y descripción, y maneja `ValueError` alrededor del run | 2 a 4 de 10 con una lista, contra 1 de 10 sin ella |
+| Conoces el tipo de tarea antes del run | elige las herramientas en tu propio código y vincula solo esas | no medimos esto, y no agrega ninguna llamada al modelo |
 
 ```takeaways
-- Bind every tool to a frontier model, and turn on prompt caching for the tool schemas.
-- Keep LLMToolSelectorMiddleware out of production at langchain 1.5.0.
-- Add a tool description list to the selector prompt if you use the selector anyway.
-- Handle ValueError around a run with the selector, because an unknown tool name ends the run.
-- Measure the time per run on a local model before you add tools, because prompt reading dominates it.
+- Vincula cada herramienta a un modelo frontier, y enciende el prompt caching para los schemas de herramientas.
+- Mantén LLMToolSelectorMiddleware fuera de producción en langchain 1.5.0.
+- Agrega una lista de descripciones de herramientas al prompt del selector si de todos modos usas el selector.
+- Maneja ValueError alrededor de un run con el selector, porque un nombre de herramienta desconocido termina el run.
+- Mide el tiempo por run en un modelo local antes de agregar herramientas, porque la lectura de prompts lo domina.
 ```
 
 Sources: capture/lab/bench/summary-mac.json, capture/lab/bench/summarize.py, capture/lab/bench/runs/toolscale.jsonl, capture/lab/bench/runs/cost-ledger.jsonl, capture/lab/bench/kit/toolscale.py, capture/lab/bench/kit/run.py, capture/lab/bench/kit/harnesses.py; libs/langchain_v1/langchain/agents/middleware/tool_selection.py at langchain==1.5.0; libs/partners/ollama/langchain_ollama/chat_models.py at langchain-ollama 1.1.0; libs/partners/anthropic/langchain_anthropic/chat_models.py at langchain-anthropic 1.7.10.

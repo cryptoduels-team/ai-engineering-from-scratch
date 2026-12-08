@@ -1,15 +1,15 @@
 ## Hint 1
 
-Start with a softmax that subtracts the maximum before `np.exp`. `np.exp(-np.inf)` is 0, so the same softmax works on filtered logits.
+Empieza con un softmax que reste el máximo antes de `np.exp`. `np.exp(-np.inf)` es 0, así que el mismo softmax funciona sobre logits filtrados.
 
 ## Hint 2
 
-`np.argsort(-logits, kind="stable")` gives the indices from the largest logit to the smallest. A stable sort keeps equal values in index order, so the lower index comes first.
+`np.argsort(-logits, kind="stable")` da los índices desde el logit más grande hasta el más pequeño. Un orden estable mantiene los valores iguales en orden de índice, así que el índice menor viene primero.
 
 ## Hint 3
 
-For top-p, take the cumulative sum of the sorted probabilities. Find the first position where the sum is at least `p`. Keep the tokens up to and including that position.
+Para top-p, toma la suma acumulada de las probabilidades ordenadas. Encuentra la primera posición donde la suma es al menos `p`. Conserva los tokens hasta e incluyendo esa posición.
 
 ## Hint 4
 
-Build the result as a new array full of `-np.inf` and copy the kept logits into it. Then the input array does not change. For the draw, compare one `u = rng.random()` with the cumulative sum of the final probabilities in vocabulary order.
+Construye el resultado como un arreglo nuevo lleno de `-np.inf` y copia los logits conservados dentro. Así el arreglo de entrada no cambia. Para el sorteo, compara un `u = rng.random()` con la suma acumulada de las probabilidades finales en orden de vocabulario.

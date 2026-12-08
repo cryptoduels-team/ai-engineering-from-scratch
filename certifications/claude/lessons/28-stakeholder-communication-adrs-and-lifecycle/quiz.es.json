@@ -1,0 +1,78 @@
+{
+  "lesson": "28-stakeholder-communication-adrs-and-lifecycle",
+  "title": "Comunicación con partes interesadas, ADRs y propiedad del ciclo de vida",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Una revisión ejecutiva recibe solo un diagrama detallado de componentes. ¿Qué información crítica falta?",
+      "options": [
+        "Un inventario de dependencias que muestre si el diseño propuesto es técnicamente viable",
+        "Un benchmark de modelo y una transcripción del prompt para que el grupo pueda comparar la calidad cruda de las respuestas antes de discutir la propiedad",
+        "La decisión de negocio, las opciones, las consecuencias, el riesgo residual, la evidencia y el propietario",
+        "Un plan de implementación línea por línea para que los ejecutivos estimen el esfuerzo de ingeniería sin la aportación del equipo de entrega"
+      ],
+      "correct": 2,
+      "explanation": "Los ejecutivos necesitan decidir si el valor esperado justifica la inversión y el riesgo residual. Los componentes importan solo como evidencia de esa decisión."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué un ADR debe incluir alternativas rechazadas?",
+      "options": [
+        "Para que cada opción considerada aparezca igualmente creíble",
+        "Para impedir que equipos futuros replanteen la decisión después de que cambien las restricciones",
+        "Para reemplazar las pruebas de implementación con el registro escrito de la decisión",
+        "Para conservar qué restricciones y qué evidencia hacían a otras elecciones más débiles"
+      ],
+      "correct": 3,
+      "explanation": "Las opciones rechazadas conservan el contexto de compromisos. Los equipos futuros pueden replantear la decisión de forma racional cuando cambian la evidencia o las restricciones, en lugar de repetir un análisis oculto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo está completo un handoff operativo?",
+      "options": [
+        "Cuando los propietarios receptores pueden monitorear, evaluar, recuperar, cambiar y dar soporte al sistema bajo criterios de aceptación acordados",
+        "Cuando el equipo de implementación permanece en guardia indefinidamente, para que el equipo receptor nunca necesite capacidad independiente de recuperación o cambio",
+        "Cuando la presentación, el runbook y el repositorio se han entregado, incluso si los propietarios receptores no los han ejercitado",
+        "Cuando una solicitud de producción tiene éxito y el equipo de implementación ha documentado el flujo nominal"
+      ],
+      "correct": 0,
+      "explanation": "El handoff transfiere capacidad operativa demostrada y responsabilidad. Los dashboards, runbooks, evaluación, rollback, acceso, capacidad de revisión y propiedad deben estar listos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la forma más sólida de asignar la propiedad del ciclo de vida?",
+      "options": [
+        "Esperar a que el primer incidente revele qué equipo tiene el acceso operativo y la experiencia para responder",
+        "Nombrar propietarios y aprobadores para cada decisión, artefacto, control, métrica y respuesta operativa",
+        "Dar a un solo equipo de IA la propiedad de extremo a extremo para que menos grupos deban coordinar decisiones de ciclo de vida",
+        "Asignar la propiedad al servicio de enrutamiento de modelos para que los cambios de prompts, conocimiento, controles y política permanezcan sincronizados"
+      ],
+      "correct": 1,
+      "explanation": "Los activos y decisiones específicos cambian a ritmos diferentes y requieren autoridad diferente. La propiedad concreta previene el deterioro silencioso y el escalado poco claro."
+    },
+    {
+      "stage": "post",
+      "question": "Un piloto tiene muchas cuentas de inicio de sesión, pero el tiempo de revisor y la tasa de corrección se duplicaron. ¿Qué debería concluir el grupo directivo?",
+      "options": [
+        "Expandir el piloto de inmediato para que una muestra de usuarios mayor pueda determinar si la tasa de corrección es estadísticamente estable",
+        "Tratar el crecimiento de inicios de sesión como prueba de adopción porque el esfuerzo del revisor es un coste de implementación que debería caer después de la escala",
+        "El uso por sí solo no es suficiente; evaluar resultado, retrabajo, carga de revisión, calidad y coste por resultado aceptado",
+        "Excluir el tiempo de revisor de la scorecard porque la corrección humana queda fuera del rendimiento de IA medido"
+      ],
+      "correct": 2,
+      "explanation": "El workflow puede haber desplazado trabajo en lugar de reducirlo. La adopción debe conectarse a los resultados de negocio y de calidad previstos sin carga operativa oculta."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué condición de reversión es útil en una decisión de arquitectura?",
+      "options": [
+        "Una fecha programada en la que el equipo debe replantear la decisión, con independencia de que haya cambiado alguna evidencia relevante",
+        "Un objetivo general de mejora de calidad usado como la condición que dispara la replanteación futura de la arquitectura",
+        "Cualquier pregunta de un interesado sobre la arquitectura, incluso cuando la pregunta no cuestiona una restricción o un resultado",
+        "Un evento medible, como la latencia P95 o la carga de revisión que exceda un límite acordado, que dispare la replanteación"
+      ],
+      "correct": 3,
+      "explanation": "Una condición de reversión convierte la incertidumbre en una respuesta planificada. Identifica la evidencia que invalida el compromiso actual y impulsa una revisión de decisión controlada."
+    }
+  ]
+}

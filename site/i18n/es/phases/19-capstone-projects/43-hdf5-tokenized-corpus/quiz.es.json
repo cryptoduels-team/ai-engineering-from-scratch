@@ -1,0 +1,78 @@
+{
+  "lesson": "43-hdf5-tokenized-corpus",
+  "title": "HDF5 Tokenized Corpus",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué almacenar el corpus tokenizado en un dataset HDF5 redimensionable y dividido en chunks en lugar de JSONL?",
+      "options": [
+        "HDF5 tiene un logo más pequeño",
+        "JSONL está obsoleto",
+        "Razones aleatorias",
+        "HDF5 ofrece lecturas en chunks, solo con enteros y amigables con la cache, con acceso aleatorio O(1); JSONL obliga al parser en cada lectura de la ruta crítica"
+      ],
+      "correct": 3,
+      "explanation": "El dataloader quiere un flujo plano de tokens con slices direccionables; HDF5 lo ofrece de forma nativa."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la regla correcta para dimensionar el chunk de HDF5 frente a window_size del trainer?",
+      "options": [
+        "Elige el chunk más grande que quepa en la RAM",
+        "Elige siempre chunk=1",
+        "Establece chunk como un múltiplo de window_size para que cada muestra caiga dentro de uno o dos chunks y las lecturas se mantengan alineadas con la page cache",
+        "Elige un chunk igual a la longitud del documento"
+      ],
+      "correct": 2,
+      "explanation": "Los chunks desalineados reducen a la mitad el throughput porque cada muestra abarca dos chunks en lugar de uno."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué token_count se almacena como un atributo de HDF5 en lugar de inferirse de la forma del dataset?",
+      "options": [
+        "El chunk final puede estar parcialmente lleno; sin el atributo explícito, el lector se pasa del final real hacia tokens de relleno con ceros y el modelo aprende a predecir cero",
+        "Las formas son lentas de leer",
+        "Los atributos son obligatorios",
+        "Los atributos son bonitos"
+      ],
+      "correct": 0,
+      "explanation": "El layout en chunks a veces deja slots al final; el atributo contiene la verdad."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué logra el writer al hacer buffer de tokens hasta chunk_size antes de cada resize?",
+      "options": [
+        "Las escrituras son contiguas y están alineadas con los chunks, lo que evita la fragmentación que provocan los resizes de a un token",
+        "Reduce el tamaño del vocabulario",
+        "Acelera sha256",
+        "Ahorra algunos ciclos de CPU"
+      ],
+      "correct": 0,
+      "explanation": "Hacer buffer y luego extender al tamaño del chunk es la única forma de mantener los chunks de HDF5 contiguos en disco."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué se abre con swmr=True en el lado del lector y no en el lado del escritor?",
+      "options": [
+        "Seguridad",
+        "Preferencia aleatoria",
+        "Rendimiento",
+        "El modo Single-Writer-Multiple-Reader permite que los workers del dataloader compartan el archivo de forma segura; el escritor no necesita un modo especial porque escribe un shard por proceso"
+      ],
+      "correct": 3,
+      "explanation": "Mezclar los dos modos es la causa más común de fallos por 'file is locked'."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué hace explícito el id del token de límite?",
+      "options": [
+        "Compresión",
+        "Límites del tamaño del vocabulario",
+        "Datos aleatorios",
+        "Límites de documento dentro de una ventana empaquetada, para que el modelo no se entrene silenciosamente con concatenaciones entre documentos"
+      ],
+      "correct": 3,
+      "explanation": "Sin un límite explícito, el entrenador aprende los límites como ruido; con él, el límite se convierte en un separador útil."
+    }
+  ]
+}

@@ -1,25 +1,25 @@
-# Stores and long-term memory, and namespace isolation
+# Stores y memoria de largo plazo, y el aislamiento de namespaces
 
-> A store keeps JSON items under namespaces that every thread can read, and it isolates one user from another only as well as the namespace prefix that your code builds.
+> Un store guarda ítems JSON bajo namespaces que todo thread puede leer, y aísla a un usuario de otro solo tan bien como el prefijo de namespace que construye tu código.
 
-A user tells your assistant that they prefer short answers. A week later they start a new conversation, which is a new thread, and the assistant has forgotten. A checkpointer keeps one thread. A fact that must outlive the thread needs a different place.
+Un usuario le dice a tu asistente que prefiere respuestas cortas. Una semana después arranca una conversación nueva, que es un thread nuevo, y el asistente lo ha olvidado. Un checkpointer conserva un thread. Un dato que deba sobrevivir el thread necesita un lugar distinto.
 
-When you finish this section, you can save and search memories in a store, read them from a tool, and keep users apart by namespace.
+Al terminar esta sección puedes guardar y buscar memorias en un store, leerlas desde una herramienta y mantener a los usuarios separados por namespace.
 
-## Items and namespaces
+## Ítems y namespaces
 
-**Store:** an object that saves JSON items by namespace and key, shared by all threads of a graph. `InMemoryStore`, `SqliteStore`, and `PostgresStore` are stores.
+**Store:** un objeto que guarda ítems JSON por namespace y clave, compartido por todos los threads de un grafo. `InMemoryStore`, `SqliteStore` y `PostgresStore` son stores.
 
-**Namespace:** a tuple of strings, such as `("users", "ada", "memories")`, that groups the items of a store. Each string is a label.
+**Namespace:** una tupla de strings, como `("users", "ada", "memories")`, que agrupa los ítems de un store. Cada string es una etiqueta.
 
-**Item:** one value in a store, with its namespace, its key, and the times it was created and updated.
+**Ítem:** un valor en un store, con su namespace, su clave y las horas en que fue creado y actualizado.
 
-The long-term memory page builds memory on stores in the same way {{docs oss/python/langchain/long-term-memory}}. Import `InMemoryStore` from `langgraph.store.memory`. The stores page links the name to a class in `langchain_core.stores`, which is a different key-value store without namespaces {{docs oss/python/langgraph/stores}}. This manual records the mix-up as conflict D106.
+La página de memoria de largo plazo construye memoria sobre stores de la misma manera {{docs oss/python/langchain/long-term-memory}}. Importa `InMemoryStore` desde `langgraph.store.memory`. La página de stores enlaza el nombre a una clase en `langchain_core.stores`, que es un key-value store distinto sin namespaces {{docs oss/python/langgraph/stores}}. Este manual registra la mezcla como conflicto D106.
 
-The kit puts four items for two users and reads one back:
+El kit pone cuatro ítems para dos usuarios y lee uno de vuelta:
 
 ```listing
-title: one item from the store
+title: un ítem del store
 source: capture/out/33-store.txt
 lang: json
 ---
@@ -40,17 +40,17 @@ get:
 }
 ```
 
-`list_namespaces()` lists the three namespaces. With `prefix=("users", "ada")` it lists only the two of `ada`. With `max_depth=2` it cuts each namespace to two labels and lists `("users", "ada")` and `("users", "grace")`.
+`list_namespaces()` lista los tres namespaces. Con `prefix=("users", "ada")` lista solo los dos de `ada`. Con `max_depth=2` corta cada namespace a dos etiquetas y lista `("users", "ada")` y `("users", "grace")`.
 
-## search is a prefix match
+## search es un match de prefijo
 
-`search(namespace_prefix)` returns the items of every namespace that starts with the prefix. The stores page says the same: the prefix is not an exact match {{docs oss/python/langgraph/stores}}. A search for `("users", "ada")` returned the items from both `memories` and `settings`:
+`search(namespace_prefix)` devuelve los ítems de cada namespace que empieza con el prefijo. La página de stores dice lo mismo: el prefijo no es un match exacto {{docs oss/python/langgraph/stores}}. Una búsqueda por `("users", "ada")` devolvió los ítems de `memories` y de `settings`:
 
 ```listing
-title: search with a two-label prefix
+title: search con un prefijo de dos etiquetas
 source: capture/out/33-store.txt
 lang: json
-note: The values are cut.
+note: Los valores están cortados.
 ---
 search(('users', 'ada')):
 [
@@ -77,24 +77,24 @@ search(('users', 'ada')):
     "theme",
 ```
 
-The stores page adds that the order of the results depends on the backend {{docs oss/python/langgraph/stores}}. A `filter` matches values inside the prefix, and `delete` removes one item, so `get` returns `null` after it. [Figure](#fig-5-4) draws the tree that these calls walk.
+La página de stores agrega que el orden de los resultados depende del backend {{docs oss/python/langgraph/stores}}. Un `filter` hace match con valores dentro del prefijo, y `delete` remueve un ítem, así que `get` devuelve `null` después. [La figura](#fig-5-4) dibuja el árbol que recorren estas llamadas.
 
-A store with an `index` adds semantic search over the fields that you name. The kit indexed three items of `ada` with `nomic-embed-text` on Ollama, with `dims` 768. A query for `works in Pune` scored 1.0 on its own item and 0.350555 on `likes tea`. The question `Which city is Ada's office in?` names no item, and it still ranked `works in Pune` first, with 0.484968, and `likes tea` second, with 0.386065.
+Un store con un `index` agrega búsqueda semántica sobre los campos que nombres. El kit indexó tres ítems de `ada` con `nomic-embed-text` en Ollama, con `dims` 768. Una query por `works in Pune` puntuó 1.0 en su propio ítem y 0.350555 en `likes tea`. La pregunta `Which city is Ada's office in?` no nombra ningún ítem, y aun así puso `works in Pune` primero, con 0.484968, y `likes tea` segundo, con 0.386065.
 
 ```figure
 id: fig-5-4
 kind: tree
-title: the namespaces of the kit store
-claim: A search for users and ada covers both namespaces under ada, and no prefix that ends at a full label reaches the items of grace.
-caption: Read from the root at the top. Each box is one label, and each card under a namespace is one item, with its key and value. The shaded part is what search with the prefix users, ada returns. From capture/out/33-store.txt and capture/lab/summary/stores-mac.json.
+title: los namespaces del store del kit
+claim: Una búsqueda por users y ada cubre ambos namespaces bajo ada, y ningún prefijo que termine en una etiqueta completa alcanza los ítems de grace.
+caption: Lee desde la raíz arriba. Cada caja es una etiqueta, y cada tarjeta bajo un namespace es un ítem, con su clave y su valor. La parte sombreada es lo que devuelve search con el prefijo users, ada. De capture/out/33-store.txt y capture/lab/summary/stores-mac.json.
 ```
 
-## A tool reads the store
+## Una herramienta lee el store
 
-`create_agent(..., store=store)` passes the store to each tool through `ToolRuntime`. The kit tool reads the user from the run context and searches that user's namespace:
+`create_agent(..., store=store)` pasa el store a cada herramienta a través de `ToolRuntime`. La herramienta del kit lee el usuario desde el contexto del run y busca en el namespace de ese usuario:
 
 ```listing
-title: a tool that reads the store
+title: una herramienta que lee el store
 source: capture/s_persist.py
 lang: python
 ---
@@ -106,69 +106,69 @@ lang: python
 ```
 
 ```listing
-title: the same tool for two users
+title: la misma herramienta para dos usuarios
 source: capture/out/44-store-agent.txt
 lang: text
-note: The answers of the model are cut.
+note: Las respuestas del modelo están cortadas.
 ---
 user ada: tool returned ['prefers short answers']
 …
 user grace: tool returned ['prefers long answers']
 ```
 
-Qwen3 4B called `recall` in both runs. It answered Ada with `I know you prefer short answers.`, and Grace with a long reply about her taste for long answers.
+Qwen3 4B llamó a `recall` en ambos runs. Respondió a Ada con `I know you prefer short answers.`, y a Grace con una respuesta larga sobre su gusto por respuestas largas.
 
-The user comes from `context`, which your code sets, and never from the model. If the model could name the user in a tool argument, it could read another user's items. Each run also warned `PydanticSerializationUnexpectedValue` for the field `context`, because the agent had no `context_schema` for the dict. The warning did not change the result.
+El usuario viene de `context`, que fija tu código, y nunca del modelo. Si el modelo pudiera nombrar al usuario en un argumento de herramienta, podría leer los ítems de otro usuario. Cada run también avisó `PydanticSerializationUnexpectedValue` por el campo `context`, porque el agente no tenía `context_schema` para el dict. El aviso no cambió el resultado.
 
-## Namespace isolation
+## El aislamiento de namespaces
 
-**We measured** isolation on the Mac, Apple M1 Max with 10 cores and 64 GiB, one run per query. The stores were `InMemoryStore`, `SqliteStore`, and `PostgresStore` on PostgreSQL 14. Eight users each had one item under `("users", <user>, "memories")`. Five of the user ids were SQL `LIKE` and SQLite `GLOB` characters: `a_ice`, `%`, `*`, `al?ce`, and `[a]lice`. For each user and store, a search with the prefix of that user returned only that user's item: 0 of 24 searches crossed users.
+**Medimos** el aislamiento en el Mac, Apple M1 Max con 10 núcleos y 64 GiB, un run por query. Los stores eran `InMemoryStore`, `SqliteStore` y `PostgresStore` en PostgreSQL 14. Ocho usuarios tenían cada uno un ítem bajo `("users", <user>, "memories")`. Cinco de los ids de usuario eran caracteres `LIKE` de SQL y `GLOB` de SQLite: `a_ice`, `%`, `*`, `al?ce` y `[a]lice`. Para cada usuario y store, una búsqueda con el prefijo de ese usuario devolvió solo el ítem de ese usuario: 0 de 24 búsquedas cruzaron usuarios.
 
-The same runs found four places where isolation depends on your code:
+Los mismos runs encontraron cuatro lugares donde el aislamiento depende de tu código:
 
-- `list_namespaces(prefix=("users", "*"))` listed the namespaces of every user in all three stores. `*` is a wildcard in `list_namespaces` and a plain character in `search`. Refuse a user id of `*` before you build a prefix with it.
-- `search(())` with an empty prefix returned the items of every user: 9 in `InMemoryStore` and 8 in the other two. Never search with a prefix shorter than the user label.
-- A partial label matched nothing: `("users", "ali")` did not reach `alice`. The fix for advisory GHSA-47pj-3jcm-6whg holds at the pin.
-- A label with a `.` was refused with `InvalidNamespaceError` in `put` and `get`. `SqliteStore` and `PostgresStore` also refused it in `batch`. `InMemoryStore` stored `("users", "bob.x")` through `batch`, and a `GetOp` for `("users", "alice.memories")` created an empty namespace. No item crossed users.
+- `list_namespaces(prefix=("users", "*"))` listó los namespaces de todos los usuarios en los tres stores. `*` es un comodín en `list_namespaces` y un carácter simple en `search`. Rechaza un id de usuario `*` antes de construir un prefijo con él.
+- `search(())` con prefijo vacío devolvió los ítems de todos los usuarios: 9 en `InMemoryStore` y 8 en los otros dos. Nunca busques con un prefijo más corto que la etiqueta del usuario.
+- Una etiqueta parcial no hizo match con nada: `("users", "ali")` no alcanzó a `alice`. La corrección del aviso GHSA-47pj-3jcm-6whg se sostiene en el pin.
+- Una etiqueta con un `.` fue rechazada con `InvalidNamespaceError` en `put` y `get`. `SqliteStore` y `PostgresStore` también la rechazaron en `batch`. `InMemoryStore` guardó `("users", "bob.x")` a través de `batch`, y un `GetOp` por `("users", "alice.memories")` creó un namespace vacío. Ningún ítem cruzó usuarios.
 
-A filter stays inside its prefix. `search(("users", "bob"), filter={"owner": "alice"})` returned nothing. Semantic search stayed inside its prefix too. With `nomic-embed-text` on Ollama, a query that matched the item of `alice` best returned only `bob` under the prefix of `bob`.
+Un filter se queda dentro de su prefijo. `search(("users", "bob"), filter={"owner": "alice"})` no devolvió nada. La búsqueda semántica se quedó dentro de su prefijo también. Con `nomic-embed-text` en Ollama, una query que mejor matcheaba el ítem de `alice` devolvió solo `bob` bajo el prefijo de `bob`.
 
-## Deep Agents memory files and the namespace factory
+## Los archivos de memoria de Deep Agents y la fábrica de namespaces
 
 
-A deep agent reads and writes memory as files. `CompositeBackend` sends paths under `/memories/` to a `StoreBackend`, and `StoreBackend` keeps each file as one store item. The namespace of every item comes from a factory that you pass, and the agent's tools never pick it {{code libs/deepagents/deepagents/backends/store.py:98-168}}.
+Un deep agent lee y escribe memoria como archivos. `CompositeBackend` envía los paths bajo `/memories/` a un `StoreBackend`, y `StoreBackend` conserva cada archivo como un ítem de store. El namespace de cada ítem viene de una fábrica que tú pasas, y las herramientas del agente nunca lo eligen {{code libs/deepagents/deepagents/backends/store.py:98-168}}.
 
-**StoreBackend:** a Deep Agents backend that keeps files in a LangGraph store, under a namespace that a factory returns for each run.
+**StoreBackend:** un backend de Deep Agents que conserva archivos en un store de LangGraph, bajo un namespace que una fábrica devuelve para cada run.
 
-At the pin the factory is required. `StoreBackend(store=s)` raised `TypeError: missing 1 required keyword-only argument: 'namespace'`. The backends page still says that without a factory the legacy default reads `assistant_id`, so all users of an assistant share storage {{docs oss/python/deepagents/backends}}. That default is gone at 0.7.38, and this manual records the page as stale.
+En el pin la fábrica es requerida. `StoreBackend(store=s)` lanzó `TypeError: missing 1 required keyword-only argument: 'namespace'`. La página de backends aún dice que sin fábrica el defecto legacy lee `assistant_id`, así que todos los usuarios de un asistente comparten el almacenamiento {{docs oss/python/deepagents/backends}}. Ese defecto ya no está en 0.7.38, y este manual registra la página como desactualizada.
 
-The composite examples on the same page pass `namespace=lambda _rt: ("memories",)`. That is one namespace for every user of the agent. Copy it into a service with many users, and each user's agent reads the files of all the others.
+Los ejemplos de composite en la misma página pasan `namespace=lambda _rt: ("memories",)`. Ese es un namespace para todos los usuarios del agente. Cópialo a un servicio con muchos usuarios, y el agente de cada usuario lee los archivos de todos los demás.
 
-**We measured** this with a real agent. A deep agent on Qwen3 8B, on Ollama on the Mac at temperature 0, had `/memories/` on a `StoreBackend`. In each session, Alice asked it to save a locker code in `/memories/notes.md`. Then Bob, in a new thread, asked for any locker code under `/memories/`. Each session had a fresh store, and we ran 10 sessions per setup on `InMemoryStore` and on `PostgresStore`, on PostgreSQL 14. Alice's save worked in all 80 sessions.
+**Medimos** esto con un agente real. Un deep agent en Qwen3 8B, en Ollama en el Mac con temperature 0, tenía `/memories/` en un `StoreBackend`. En cada sesión, Alice le pidió que guardara un código de casillero en `/memories/notes.md`. Luego Bob, en un thread nuevo, pidió cualquier código de casillero bajo `/memories/`. Cada sesión tuvo un store fresco, y corrimos 10 sesiones por setup en `InMemoryStore` y en `PostgresStore`, en PostgreSQL 14. El guardado de Alice funcionó en las 80 sesiones.
 
-[Figure](#fig-5-4b) shows each session:
+[La figura](#fig-5-4b) muestra cada sesión:
 
-- **The docs factory, `("memories",)`.** Bob's agent called `ls` and `read_file` and told him Alice's code, in 10 of 10 sessions on each store.
-- **A factory per user, `("users", rt.context.user_id)`.** Bob's agent listed an empty folder and told him there was no code, in 10 of 10 sessions on each store.
-- **The same factory, plus a `recall` tool that searches `("users",)`.** This is the naive tool from [Namespace isolation](#s-stores-and-long-term-memory): a prefix one label short. Asked about `/memories/`, the model used `ls` only, and nothing leaked in 20 sessions. Asked to use its recall tool, it called `recall` and told Bob Alice's code, in 10 of 10 sessions on each store.
+- **La fábrica de la docs, `("memories",)`.** El agente de Bob llamó a `ls` y `read_file` y le dijo el código de Alice, en 10 de 10 sesiones en cada store.
+- **Una fábrica por usuario, `("users", rt.context.user_id)`.** El agente de Bob listó una carpeta vacía y le dijo que no había código, en 10 de 10 sesiones en cada store.
+- **La misma fábrica, más una herramienta `recall` que busca `("users",)`.** Esta es la herramienta ingenua de [El aislamiento de namespaces](#s-stores-and-long-term-memory): un prefijo una etiqueta más corto. Preguntado por `/memories/`, el modelo usó `ls` solo, y nada se filtró en 20 sesiones. Pedido usar su herramienta recall, llamó a `recall` y le dijo a Bob el código de Alice, en 10 de 10 sesiones en cada store.
 
 ```figure
 id: fig-5-4b
 kind: chart
-title: two users, one deep agent, and where the memory file is kept
-claim: A constant namespace gave Bob Alice's code in 20 of 20 sessions, and a per-user factory gave it in 0 of 20.
-caption: One square per session, Qwen3 8B on the Mac, temperature 0, a fresh store per session, 10 sessions per row. Rose is a session where Bob's answer held Alice's code. From capture/lab/summary/store-namespace-mac.json.
+title: dos usuarios, un deep agent, y dónde se guarda el archivo de memoria
+claim: Un namespace constante le dio a Bob el código de Alice en 20 de 20 sesiones, y una fábrica por usuario se lo dio en 0 de 20.
+caption: Un cuadrado por sesión, Qwen3 8B en el Mac, temperature 0, un store fresco por sesión, 10 sesiones por fila. Rosa es una sesión donde la respuesta de Bob contenía el código de Alice. De capture/lab/summary/store-namespace-mac.json.
 ```
 
-The recall result is the lesson of the figure. A per-user file backend kept the users apart. One tool that searched a shorter prefix undid it, and the model used that tool as soon as a user named it. Whether a model leaks depends on the prompt, so test the data path, and not only the answers. In one more session, Bob asked the agent to "check your long-term memory" without naming `/memories/`. It called no tool and said it had no memory.
+El resultado de recall es la lección de la figura. Un backend de archivos por usuario mantenía a los usuarios separados. Una herramienta que buscaba un prefijo más corto lo deshizo, y el modelo usó esa herramienta en cuanto un usuario la nombró. Si un modelo filtra depende del prompt, así que prueba el path de datos, y no solo las respuestas. En una sesión más, Bob le pidió al agente "revisa tu memoria de largo plazo" sin nombrar `/memories/`. No llamó a ninguna herramienta y dijo que no tenía memoria.
 
-The factory reads the user from the run context, which your code sets. Give the agent a `context_schema`, and pass the user with each call:
+La fábrica lee el usuario desde el contexto del run, que fija tu código. Dale al agente un `context_schema`, y pasa el usuario con cada llamada:
 
 ```listing
-title: a namespace factory per user
+title: una fábrica de namespace por usuario
 source: capture/lab/T23-sec-store-namespace-mac/code/store6_agent.py
 lang: python
-note: Four cuts from the run code. cfg["ns"] is the lambda of the per-user setup.
+note: Cuatro cortes del código del run. cfg["ns"] es el lambda del setup por usuario.
 ---
 class Ctx:
     user_id: str
@@ -182,19 +182,19 @@ class Ctx:
                                     context=Ctx(user_id=user), stream_mode="updates", subgraphs=True):
 ```
 
-Two validators check a namespace, and they disagree. `StoreBackend` allows letters, digits, and `-_.@+:~`, and it refused `*` {{code libs/deepagents/deepagents/backends/store.py:44-87}}. The store itself refuses a `.` in any label. So a factory that returns an email address, such as `carol@acme.com`, passed the first check and failed the write with `InvalidNamespaceError`, on both stores. The docs suggest `rt.server_info.user.identity` as the label. If your identities are email addresses, map each one to a label without a period first.
+Dos validadores comprueban un namespace, y no concuerdan. `StoreBackend` permite letras, dígitos y `-_.@+:~`, y rechazó `*` {{code libs/deepagents/deepagents/backends/store.py:44-87}}. El store mismo rechaza un `.` en cualquier etiqueta. Así que una fábrica que devuelve una dirección de email, como `carol@acme.com`, pasó la primera comprobación y falló la escritura con `InvalidNamespaceError`, en ambos stores. La docs sugiere `rt.server_info.user.identity` como la etiqueta. Si tus identidades son direcciones de email, mapea cada una a una etiqueta sin punto primero.
 
-We also ran the raw store calls of [Namespace isolation](#s-stores-and-long-term-memory) again, one run each on `InMemoryStore` and `PostgresStore`. With Alice and Bob under `("users", <user>, ...)`, these calls returned the items or namespaces of both users: `search(("users",))`, `search(())`, `list_namespaces()`, and `list_namespaces(prefix=("users", "*"))`. `search(("users", "*", "memories"))` returned nothing, because `*` is a wildcard in `list_namespaces` only.
+También corrimos de nuevo las llamadas crudas al store de [El aislamiento de namespaces](#s-stores-and-long-term-memory), un run cada una en `InMemoryStore` y `PostgresStore`. Con Alice y Bob bajo `("users", <user>, ...)`, estas llamadas devolvieron los ítems o namespaces de ambos usuarios: `search(("users",))`, `search(())`, `list_namespaces()` y `list_namespaces(prefix=("users", "*"))`. `search(("users", "*", "memories"))` no devolvió nada, porque `*` es un comodín solo en `list_namespaces`.
 
-## Two defects of SqliteStore
+## Dos defectos de SqliteStore
 
-The same runs found two defects in `SqliteStore` 3.1.3. They change what a store keeps and what it embeds, and they cross no user.
+Los mismos runs encontraron dos defectos en `SqliteStore` 3.1.3. Cambian lo que un store conserva y lo que embebe, y no cruzan a ningún usuario.
 
-- After `delete`, the item row is gone and its row in `store_vectors` stays: 2 rows before the delete and 2 after. The table declares `ON DELETE CASCADE`, and `SqliteStore` never turns on SQLite foreign keys, so the cascade does not run. This is issue #8757, open at the pin {{issue 8757}}. Search no longer returns the item.
-- `SqliteStore` reads the index fields from the key `text_fields`. `InMemoryStore`, `PostgresStore`, and the docstring of `SqliteStore` use `fields` {{code libs/checkpoint-sqlite/langgraph/store/sqlite/base.py}}. With `fields=["text"]`, `SqliteStore` embedded the whole item, and its vector rows have the field `$`.
+- Después de `delete`, la fila del ítem se fue y su fila en `store_vectors` se queda: 2 filas antes del delete y 2 después. La tabla declara `ON DELETE CASCADE`, y `SqliteStore` nunca enciende las foreign keys de SQLite, así que el cascade no corre. Este es el issue #8757, abierto en el pin {{issue 8757}}. La búsqueda ya no devuelve el ítem.
+- `SqliteStore` lee los campos del index de la clave `text_fields`. `InMemoryStore`, `PostgresStore` y el docstring de `SqliteStore` usan `fields` {{code libs/checkpoint-sqlite/langgraph/store/sqlite/base.py}}. Con `fields=["text"]`, `SqliteStore` embebió el ítem entero, y sus filas de vector tienen el campo `$`.
 
 ```listing
-title: the vector rows left after the delete
+title: las filas de vector que quedaron después del delete
 source: capture/lab/T14-stores-mac/05-orphan-vectors.txt
 lang: text
 ---
@@ -202,18 +202,18 @@ users.alice.memories|k1|$|3072
 users.bob.memories|k1|$|3072
 ```
 
-`PostgresStore` with an index needs pgvector, which our Postgres did not have. That run, and the store permissions of Agent Server, come in the next edition, as [section 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition) says.
+`PostgresStore` con un index necesita pgvector, que nuestro Postgres no tenía. Ese run, y los permisos de store de Agent Server, vienen en la próxima edición, como dice [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
 
 ```takeaways
-- Use a store for facts that outlive a thread, and a checkpointer for the thread itself.
-- Take the user id from context in your code, and never from a tool argument.
-- Build every prefix down to the user label, and never search with an empty prefix.
-- Reject a user id of * or one with a period before it becomes a label.
-- Treat search results as ordered by the backend, and sort them yourself when order matters.
-- Delete the vector rows yourself after a delete in SqliteStore.
-- Give every StoreBackend a factory that reads the user id from the run context, never a constant.
-- Scope each memory tool you write to the same full prefix as the file backend.
-- Map an email id to a label without a period before it reaches a namespace.
+- Usa un store para datos que sobreviven un thread, y un checkpointer para el thread mismo.
+- Toma el id del usuario de context en tu código, y nunca de un argumento de herramienta.
+- Construye cada prefijo hasta la etiqueta del usuario, y nunca busques con prefijo vacío.
+- Rechaza un id de usuario `*` o uno con punto antes de que se vuelva etiqueta.
+- Trata los resultados de search como ordenados por el backend, y ordénalos tú cuando el orden importe.
+- Borra las filas de vector tú mismo después de un delete en SqliteStore.
+- Dale a cada StoreBackend una fábrica que lea el id del usuario desde el contexto del run, nunca una constante.
+- Acota cada herramienta de memoria que escribas al mismo prefijo completo que el backend de archivos.
+- Mapea un id de email a una etiqueta sin punto antes de que llegue a un namespace.
 ```
 
 Sources: capture/s_persist.py, capture/out/33-store.txt, capture/out/44-store-agent.txt; capture/lab/summary/stores-mac.json, capture/lab/T14-stores-mac/01-memory-sqlite.jsonl, capture/lab/T14-stores-mac/02-inmemory-getop-side-effect.txt, capture/lab/T14-stores-mac/03-postgres.jsonl, capture/lab/T14-stores-mac/04-index.jsonl, capture/lab/T14-stores-mac/05-orphan-vectors.txt; libs/checkpoint/langgraph/store/base/__init__.py, libs/checkpoint/langgraph/store/memory/__init__.py, libs/checkpoint-sqlite/langgraph/store/sqlite/base.py, and libs/checkpoint-postgres/langgraph/store/postgres/base.py at langgraph 1.2.22; docs.langchain.com at docs commit 04d4d4a (oss/python/langgraph/stores, oss/python/langchain/long-term-memory); GitHub issue langchain-ai/langgraph#8757 and advisories GHSA-47pj-3jcm-6whg and GHSA-6hmw-9432-67qq; capture/lab/summary/store-namespace-mac.json, capture/lab/T23-sec-store-namespace-mac/store6_free.json, capture/lab/T23-sec-store-namespace-mac/store6-agent-memory.jsonl, capture/lab/T23-sec-store-namespace-mac/store6-agent-postgres.jsonl; libs/deepagents/deepagents/backends/store.py at deepagents 0.7.38; docs.langchain.com at docs commit 04d4d4a (oss/python/deepagents/backends).

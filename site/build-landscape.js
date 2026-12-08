@@ -234,7 +234,15 @@ function writeLandscape() {
   }
   const data = publicData(landscape);
   const packed = writePacks(data, packLogos(data));
-  fs.writeFileSync(OUTPUT_PATH, `window.LANDSCAPE = ${JSON.stringify(data)};\n`);
+  // ES layer: append the translation map built from i18n/es/site/landscape.json ({english: spanish}).
+  // Consumers with missing keys fall back to the English values, so the site never breaks.
+  const esMapPath = path.join(REPO_ROOT, 'i18n', 'es', 'site', 'landscape.json');
+  let esSuffix = '';
+  if (fs.existsSync(esMapPath)) {
+    const esMap = JSON.parse(fs.readFileSync(esMapPath, 'utf8'));
+    esSuffix = `window.LANDSCAPE_ES = ${JSON.stringify(esMap)};\n`;
+  }
+  fs.writeFileSync(OUTPUT_PATH, `window.LANDSCAPE = ${JSON.stringify(data)};\n${esSuffix}`);
   console.log(`   packed ${data.packs.length} logo files (${Math.round(packed / 1024)} KB)`);
   console.log(`   wrote landscape-data.js (${data.entries.length} tools, ${data.categories.length} categories)`);
   return data;

@@ -9,9 +9,9 @@
     torchvision: 'torchvision',
     jax: 'JAX',
     optax: 'Optax',
-    anthropic: 'the Anthropic SDK',
+    anthropic: 'el SDK de Anthropic',
     datasets: 'Hugging Face Datasets',
-    huggingface_hub: 'the Hugging Face Hub client',
+    huggingface_hub: 'el cliente de Hugging Face Hub',
     diffusers: 'Diffusers',
     langchain_core: 'LangChain',
     langchain_anthropic: 'LangChain',
@@ -22,19 +22,19 @@
     elftools: 'pyelftools'
   };
   var REASONS = {
-    network: 'This lesson opens network connections, which Python in the browser cannot do.',
-    async: 'This lesson runs an asyncio event loop, which Python in the browser cannot do.',
-    threads: 'This lesson starts threads, which Python in the browser cannot do.',
-    process: 'This lesson starts other programs, which Python in the browser cannot do.',
-    files: 'This lesson uses files that are not available in the browser.',
-    large: 'This lesson needs more files than the browser can load for one run.',
-    input: 'This lesson waits for typed input, which the browser playground cannot give it.',
-    timeout: 'This lesson runs longer than the time limit of the browser.',
-    error: 'This lesson stopped with an error when it was tested in the browser.',
-    'no-python': 'This lesson has no Python program to run in the browser.',
-    'no-entry': 'This lesson has more than one Python file and no main.py, so it runs on your computer only.'
+    network: 'Esta lección abre conexiones de red, algo que Python en el navegador no puede hacer.',
+    async: 'Esta lección ejecuta un bucle de eventos de asyncio, algo que Python en el navegador no puede hacer.',
+    threads: 'Esta lección crea hilos (threads), algo que Python en el navegador no puede hacer.',
+    process: 'Esta lección inicia otros programas, algo que Python en el navegador no puede hacer.',
+    files: 'Esta lección usa archivos que no están disponibles en el navegador.',
+    large: 'Esta lección necesita más archivos de los que el navegador puede cargar en una ejecución.',
+    input: 'Esta lección espera entrada escrita, algo que la zona de pruebas del navegador no puede darle.',
+    timeout: 'Esta lección se ejecuta más tiempo del que permite el límite del navegador.',
+    error: 'Esta lección se detuvo con un error cuando se probó en el navegador.',
+    'no-python': 'Esta lección no tiene un programa Python para ejecutar en el navegador.',
+    'no-entry': 'Esta lección tiene más de un archivo Python y sin main.py, así que solo se ejecuta en tu ordenador.'
   };
-  var UNTESTED = 'This lesson has not been tested in the browser yet.';
+  var UNTESTED = 'Esta lección aún no se ha probado en el navegador.';
 
   function repoRootCommand(filename, path) {
     var ext = filename.split('.').pop().toLowerCase();
@@ -53,7 +53,7 @@
 
   function joinNames(names) {
     if (names.length < 2) return names.join('');
-    return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+    return names.slice(0, -1).join(', ') + ' y ' + names[names.length - 1];
   }
 
   function reasonText(item) {
@@ -64,7 +64,7 @@
         var label = PACKAGE_NAMES[need] || need;
         if (names.indexOf(label) < 0) names.push(label);
       });
-      return 'This lesson needs ' + joinNames(names) + ', which ' + (names.length > 1 ? 'are' : 'is') + ' not available in the browser.';
+      return 'Esta lección necesita ' + joinNames(names) + ', que ' + (names.length > 1 ? 'no están' : 'no está') + ' disponible' + (names.length > 1 ? 's' : '') + ' en el navegador.';
     }
     return REASONS[item.reason] || UNTESTED;
   }

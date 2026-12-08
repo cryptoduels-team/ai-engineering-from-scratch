@@ -1,76 +1,76 @@
-# Know what deterministic inference fixes
+# Conoce qué arregla la inferencia determinista
 
-> Deterministic inference makes the engine repeat itself, and it does not make the engine agree with the trainer.
+> La inferencia determinista hace que el motor se repita a sí mismo, y no hace que el motor concuerde con el entrenador.
 
-We turned on deterministic inference to close the gap between the trainer and the engine. The gap did not move. What changed was that two runs with the same seed now gave the same rollout at step 0.
+Activamos la inferencia determinista para cerrar la brecha entre el entrenador y el motor. La brecha no se movió. Lo que cambió fue que dos runs con la misma semilla dieron ahora el mismo rollout en el paso 0.
 
-When you finish this section, you can decide when deterministic inference is worth its cost.
+Al terminar esta sección puedes decidir cuándo la inferencia determinista vale su costo.
 
-**Our result:** with and without deterministic inference, the median gap stayed between 0.0151 and 0.0153. Two deterministic runs repeated the rollout of step 0 exactly.
+**Nuestro resultado:** con y sin inferencia determinista, la brecha mediana se mantuvo entre 0.0151 y 0.0153. Dos runs deterministas repitieron exactamente el rollout del paso 0.
 
-## Turn it on
+## Activarla
 
-Add the engine flag and an attention backend that supports it to the run of [section 1.1](#s-run-grpo-on-one-gpu), both through `MILES_EXTRA_ARGS`:
+Agrega la flag del motor y un attention backend que la soporte al run de [la sección 1.1](#s-run-grpo-on-one-gpu), ambos por `MILES_EXTRA_ARGS`:
 
 ```bash
 -e MILES_EXTRA_ARGS="--sglang-enable-deterministic-inference --sglang-attention-backend triton"
 ```
 
-The launcher also reads `MILES_SGLANG_ATTENTION`, but only in true on-policy mode with `MILES_TRUE_ON_POLICY=1`. In a normal run, that variable changes nothing.
+El lanzador también lee `MILES_SGLANG_ATTENTION`, pero solo en modo true on-policy con `MILES_TRUE_ON_POLICY=1`. En un run normal, esa variable no cambia nada.
 
-On our GB10, both `triton` and `flashinfer` started with the flag. The engine also switches its sampler, and the log says so:
+En nuestro GB10, tanto `triton` como `flashinfer` iniciaron con la flag. El motor también cambia su sampler, y el log lo dice:
 
 ```listing
-title: the engine changes its sampler for deterministic mode
+title: el motor cambia su sampler para el modo determinista
 source: capture/gpu/out-gb10/deterministic-sampler.log
 lang: text
-note: One line from the Triton run and one from the FlashInfer run.
+note: Una línea del run con Triton y una del run con FlashInfer.
 ---
 [2026-10-21 13:45:36] Sampling backend is set to pytorch for deterministic inference.
 [2026-10-21 14:55:18] Sampling backend is set to pytorch for deterministic inference.
 ```
 
-## The gap stays the same
+## La brecha se queda igual
 
-We ran four 12-step runs with seed 1 on Qwen3-0.6B:
+Ejecutamos cuatro runs de 12 pasos con la semilla 1 en Qwen3-0.6B:
 
-| Run | Median gap | Gap at step 0 |
+| Run | Brecha mediana | Brecha en el paso 0 |
 |---|---|---|
-| Default engine | 0.01526 | 0.015271 |
-| Deterministic, Triton | 0.01518 | 0.015404 |
-| Deterministic, FlashInfer | 0.01520 | 0.015320 |
-| Deterministic, Triton, second run | 0.01515 | 0.015404 |
+| Motor por defecto | 0.01526 | 0.015271 |
+| Determinista, Triton | 0.01518 | 0.015404 |
+| Determinista, FlashInfer | 0.01520 | 0.015320 |
+| Determinista, Triton, segundo run | 0.01515 | 0.015404 |
 
-**We measured** the same gap with and without deterministic inference. The four medians are within 0.0002 of each other.
+**Medimos** la misma brecha con y sin inferencia determinista. Las cuatro medianas están a menos de 0.0002 entre sí.
 
-This points to the kernels as the cause: the two sides compute with different kernels. Deterministic inference makes the engine give the same result for the same input, whatever the batch around it. It does not make the engine compute like the trainer.
+Esto señala a los kernels como la causa: los dos lados calculan con kernels distintos. La inferencia determinista hace que el motor dé el mismo resultado para la misma entrada, sea cual sea el lote a su alrededor. No hace que el motor calcule como el entrenador.
 
-## The first step repeats
+## El primer paso se repite
 
-The two Triton runs gave the same gap at step 0, to six decimal places: 0.015404. From step 1 they drifted apart.
+Los dos runs con Triton dieron la misma brecha en el paso 0, hasta seis decimales: 0.015404. Desde el paso 1 se separaron.
 
-The engine repeated itself, and the trainer most likely did not. These runs did not set the trainer's deterministic mode, so the weights after the first update can differ between the runs. We have not tested that with the trainer flags on.
+El motor se repitió a sí mismo, y el entrenador con alta probabilidad no. Estos runs no activaron el modo determinista del entrenador, así que los pesos después de la primera actualización pueden diferir entre los runs. No lo hemos probado con las flags del entrenador activas.
 
-So use deterministic inference when you need to repeat an experiment, for example to test a reward function on the same samples. Do not use it to lower the gap.
+Así que usa la inferencia determinista cuando necesites repetir un experimento, por ejemplo para probar una función de reward sobre las mismas muestras. No la uses para bajar la brecha.
 
 ```figure
 id: fig-4-5
 kind: chart
-title: Deterministic inference repeats, and the gap stays
-claim: The two deterministic Triton runs gave the same gap at step 0, and all four runs kept a gap near 0.015.
-caption: The logprob gap per step for four 12-step runs with seed 1.
+title: La inferencia determinista se repite, y la brecha se queda
+claim: Los dos runs deterministas con Triton dieron la misma brecha en el paso 0, y los cuatro runs mantuvieron una brecha cerca de 0.015.
+caption: La brecha de logprob por paso para cuatro runs de 12 pasos con la semilla 1.
 ```
 
-## The cost
+## El costo
 
-Deterministic kernels are slower. Four steps had no heat-guard pause in all four runs: steps 0, 1, 4, and 10. On those four steps, the median rollout took 56.5 s with the default engine. The 59.1 s of [section 5.3](#s-repeat-a-run) is the same default run over its 6 clean steps. It took 79.1 to 82.0 s in the three deterministic runs, with answers of about the same length.
+Los kernels deterministas son más lentos. Cuatro pasos no tuvieron pausa del guard de calor en los cuatro runs: los pasos 0, 1, 4 y 10. En esos cuatro pasos, el rollout mediano tomó 56.5 s con el motor por defecto. Los 59.1 s de [la sección 5.3](#s-repeat-a-run) son el mismo run por defecto sobre sus 6 pasos limpios. Tomó 79.1 a 82.0 s en los tres runs deterministas, con respuestas de longitud casi igual.
 
-That is 40 to 45 percent more rollout time, from one run of each setting on a GPU under heat pauses. Treat it as an unconfirmed result. Measure the cost on your own GPU before you leave the flag on for a long run.
+Eso es un 40 a 45 por ciento más de tiempo de rollout, de un run de cada configuración en una GPU bajo pausas de calor. Trátalo como un resultado sin confirmar. Mide el costo en tu propia GPU antes de dejar la flag activa para un run largo.
 
 ```takeaways
-- Use deterministic inference to repeat an experiment.
-- Do not use deterministic inference to close the gap with the trainer.
-- Measure the rollout cost on your GPU before a long run.
+- Usa la inferencia determinista para repetir un experimento.
+- No uses la inferencia determinista para cerrar la brecha con el entrenador.
+- Mide el costo de rollout en tu GPU antes de un run largo.
 ```
 
 Sources: capture/gpu/miles_grpo.py; capture/gpu/summary/miles-gb10-lab.json (runs.e6a-base, runs.e6b-det-triton, runs.e6c-det-flashinfer, runs.e6d-det-triton-repeat, median_unpaused); capture/gpu/out-gb10/deterministic-sampler.log; capture/gpu/out-gb10/engine-settings.txt; capture/gpu/out-gb10/unpaused-timing.txt.

@@ -1,19 +1,19 @@
-An agent sends tool schemas to a model and gets tool calls back. The arguments in a reply can have the wrong types, missing fields or extra keys. Before the agent runs a tool, it must parse each call and validate its arguments. Errors with exact paths let the model fix the call in one more turn.
+Un agente envía esquemas de herramientas a un modelo y recibe tool calls de vuelta. Los argumentos de una respuesta pueden tener tipos equivocados, campos que faltan o claves de más. Antes de ejecutar una herramienta, el agente debe parsear cada llamada y validar sus argumentos. Errores con rutas exactas dejan al modelo corregir la llamada en un turno más.
 
-## Task
+## Tarea
 
-Write three functions. Use the standard library `json` module only.
+Escribe tres funciones. Usa solo el módulo `json` de la biblioteca estándar.
 
-1. `parse_tool_calls(reply_text)` parses the raw JSON body of a chat completion reply. The calls are in `body["choices"][0]["message"]["tool_calls"]`. Each call has an `id` and a `function` with a `name` and an `arguments` field. The `arguments` field is a JSON string, not an object. Return one dict `{"id": ..., "name": ..., "arguments": ...}` for each call, in reply order, where `arguments` is the decoded dict.
-   - If `tool_calls` is missing or `null`, return `[]`.
-   - If `arguments` is an empty or blank string, the arguments are `{}`.
-   - If `arguments` is not valid JSON, or does not decode to a JSON object, raise `ValueError`.
-2. `validate_args(schema, args)` checks a value against a JSON Schema subset and returns a list of error strings. An empty list means the value is valid.
-3. `check_reply(reply_text, schemas)` parses the reply and returns one pair `(id, errors)` for each call, in reply order. `schemas` maps a tool name to its schema. For a name that is not in `schemas`, the errors are `["/: unknown tool <name>"]`.
+1. `parse_tool_calls(reply_text)` parsea el cuerpo JSON crudo de una respuesta de chat completion. Las llamadas están en `body["choices"][0]["message"]["tool_calls"]`. Cada llamada tiene un `id` y una `function` con campos `name` y `arguments`. El campo `arguments` es una cadena JSON, no un objeto. Devuelve un dict `{"id": ..., "name": ..., "arguments": ...}` por cada llamada, en el orden de la respuesta, donde `arguments` es el dict decodificado.
+   - Si `tool_calls` falta o es `null`, devuelve `[]`.
+   - Si `arguments` es una cadena vacía o en blanco, los argumentos son `{}`.
+   - Si `arguments` no es JSON válido, o no decodifica a un objeto JSON, lanza `ValueError`.
+2. `validate_args(schema, args)` comprueba un valor contra un subconjunto de JSON Schema y devuelve una lista de strings de error. Una lista vacía significa que el valor es válido.
+3. `check_reply(reply_text, schemas)` parsea la respuesta y devuelve un par `(id, errors)` por cada llamada, en el orden de esta. `schemas` mapea un nombre de herramienta a su esquema. Para un nombre que no está en `schemas`, los errores son `["/: unknown tool <name>"]`.
 
-The schema subset has these keywords: `type`, `properties`, `required`, `enum`, `additionalProperties` and `items`. A type is one of `object`, `array`, `string`, `integer`, `number`, `boolean` and `null`. The JSON type of a Python value is:
+El subconjunto de esquema tiene estas palabras clave: `type`, `properties`, `required`, `enum`, `additionalProperties` y `items`. Un tipo es uno de `object`, `array`, `string`, `integer`, `number`, `boolean` y `null`. El tipo JSON de un valor de Python es:
 
-| Python value | JSON type |
+| Valor de Python | Tipo JSON |
 |---|---|
 | `None` | `null` |
 | `True`, `False` | `boolean` |
@@ -23,37 +23,37 @@ The schema subset has these keywords: `type`, `properties`, `required`, `enum`, 
 | `list` | `array` |
 | `dict` | `object` |
 
-The type `integer` matches the JSON type `integer` only, so `1.0` does not match. The type `number` matches `integer` and `number`. A boolean never matches `integer` or `number`.
+El tipo `integer` coincide solo con el tipo JSON `integer`, así que `1.0` no coincide. El tipo `number` coincide con `integer` y `number`. Un booleano nunca coincide con `integer` ni `number`.
 
-Check one value at a path with these steps, in this order:
+Comprueba un valor en una ruta con estos pasos, en este orden:
 
-1. If the schema has `type` and the value does not match it, add `<path>: expected <type>, got <json type>`. Stop. Do not check the children.
-2. If the schema has `enum` and the value is not in the list (Python `==`), add `<path>: value <json.dumps(value)> is not in <json.dumps(enum)>`. Stop.
-3. If the type is `object`:
-   1. For each name in `required`, in list order, that is not a key of the value, add `<path>/<name>: missing required property`.
-   2. Then for each key of the value, in its input order: if the key is in `properties`, check the child value at `<path>/<key>`. Else, if `additionalProperties` is `false`, add `<path>/<key>: unexpected property`. Without `additionalProperties: false`, extra keys are allowed.
-4. If the type is `array` and the schema has `items`, check each element at `<path>/<index>`, in index order.
+1. Si el esquema tiene `type` y el valor no coincide, añade `<path>: expected <type>, got <json type>`. Para. No compruebes los hijos.
+2. Si el esquema tiene `enum` y el valor no está en la lista (`==` de Python), añade `<path>: value <json.dumps(value)> is not in <json.dumps(enum)>`. Para.
+3. Si el tipo es `object`:
+   1. Para cada nombre de `required`, en orden de lista, que no sea clave del valor, añade `<path>/<name>: missing required property`.
+   2. Después, para cada clave del valor, en su orden de entrada: si la clave está en `properties`, comprueba el valor hijo en `<path>/<key>`. Si no, y `additionalProperties` es `false`, añade `<path>/<key>: unexpected property`. Sin `additionalProperties: false`, las claves extra están permitidas.
+4. Si el tipo es `array` y el esquema tiene `items`, comprueba cada elemento en `<path>/<index>`, en orden de índice.
 
-A path is a JSON pointer. The root value has the path `/`. A child path is the parent path, a slash and the segment. The child of the root `/` with key `city` is `/city`. In a segment, replace `~` with `~0` first, then replace `/` with `~1`.
+Una ruta es un JSON pointer. El valor raíz tiene la ruta `/`. Una ruta hija es la ruta del padre, una barra y el segmento. El hijo de la raíz con la clave `city` es `/city`. En un segmento, reemplaza primero `~` por `~0`, y después `/` por `~1`.
 
 ## Input and output
 
 | Name | Type | Meaning |
 |---|---|---|
-| `reply_text` | `str` | the raw JSON body of one reply |
+| `reply_text` | `str` | el cuerpo JSON crudo de una respuesta |
 | `schema` | `dict` | a schema in the subset above |
 | `args` | any JSON value | the value to check, usually a dict |
 | `schemas` | `dict` | a map from tool name to schema |
 
-- `parse_tool_calls` returns a `list` of `dict`.
-- `validate_args` returns a `list` of `str`.
-- `check_reply` returns a `list` of `(str, list of str)` tuples.
+- `parse_tool_calls` devuelve una `list` de `dict`.
+- `validate_args` devuelve una `list` de `str`.
+- `check_reply` devuelve una `list` de tuplas `(str, lista de str)`.
 
 ## Constraints
 
 - Schemas nest at most 5 levels deep.
-- Do not change the schema or the arguments.
-- Use the standard library only.
+- No cambies el esquema ni los argumentos.
+- Usa solo la biblioteca estándar.
 
 ## Examples
 

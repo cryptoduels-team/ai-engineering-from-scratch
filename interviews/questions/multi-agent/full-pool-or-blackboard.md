@@ -16,58 +16,58 @@ related: [multi-agent/a-number-that-never-existed, multi-agent/four-primitives-f
 updated: 2026-11-03
 ---
 
-A team of four agents shares one message log, and every agent reads all of it. The team is about to grow to a few dozen agents, and the context each agent carries is already large. Compare keeping the single log with moving to topics that agents subscribe to, and say how you would handle several agents writing at once.
+Un equipo de cuatro agents comparte un log de mensajes, y cada agent lee todo. El equipo está por crecer a unos cuantos docenas de agents, y el contexto que carga cada agent ya es grande. Compara mantener el log único con pasarse a topics a los que los agents se suscriben, y di cómo manejarías a varios agents escribiendo a la vez.
 
-## Short answer
+## Respuesta corta
 
-A full pool is simple, transparent and easy to inspect, and it stops scaling at about 10 agents because each agent's window fills with the others' work. A blackboard with subscriptions routes only the relevant messages to each agent, so it scales further, and it costs an up-front schema that makes the topics meaningful. Many systems mix the two: a small pool at the planning layer and blackboards below it. For writes, most systems serialize through one writer, because model calls are slow enough that contention is rare.
+Un pool completo es simple, transparente y fácil de inspeccionar, y deja de escalar a unos 10 agents porque la ventana de cada agent se llena con el trabajo de los demás. Un blackboard con suscripciones enruta solo los mensajes relevantes a cada agent, así que escala más lejos, y cuesta un schema previo que hace que los topics signifiquen algo. Muchos sistemas mezclan los dos: un pool pequeño en la capa de planeación y blackboards debajo de ella. Para las escrituras, la mayoría de los sistemas serializa a través de un solo writer, porque las llamadas al modelo son lo bastante lentas como para que la contención sea rara.
 
-## Full answer
+## Respuesta completa
 
-### The two topologies
+### Las dos topologías
 
-| Topology | Who reads what | Wins when | Costs |
+| Topología | Quién lee qué | Gana cuando | Cuesta |
 |---|---|---|---|
-| Full message pool | Every agent reads every message | Few agents, mixed roles, short horizon | Context grows with every turn, and poisoning spreads to everyone |
-| Blackboard with subscriptions | Agents declare topics and receive only those | Many agents, similar roles, long-running | A schema must exist before the topics mean anything |
+| Pool completo de mensajes | Cada agent lee cada mensaje | Pocos agents, roles mixtos, horizonte corto | El contexto crece con cada turno, y el envenenamiento se propaga a todos |
+| Blackboard con suscripciones | Los agents declaran topics y reciben solo esos | Muchos agents, roles similares, vida larga | Debe existir un schema antes de que los topics signifiquen algo |
 
-The pool wins when reasoning about who said what is cheap because everyone saw everything. The blackboard wins when routing saves tokens and keeps unrelated work out of each window.
+El pool gana cuando razonar sobre quién dijo qué es barato porque todos vieron todo. El blackboard gana cuando rutear ahorra tokens y mantiene el trabajo no relacionado fuera de cada ventana.
 
-### Projection goes one step further
+### La proyección va un paso más allá
 
-A blackboard gives every subscriber of a topic the same view. A per-agent projection gives each role a view computed from the global state, which is what state reducers do in graph runtimes. It scales furthest and needs a schema, and without one each agent rebuilds its own projection in its prompt.
+Un blackboard le da a cada suscriptor de un topic la misma vista. Una proyección por agent le da a cada rol una vista computada desde el estado global, que es lo que hacen los state reducers en los runtimes de grafo. Escala más lejos y necesita un schema, y sin uno cada agent reconstruye su propia proyección en su prompt.
 
-### Writes
+### Las escrituras
 
-Concurrent writes from many agents are a concurrency problem, not a model problem. Three patterns work:
+Las escrituras concurrentes de muchos agents son un problema de concurrencia, no un problema del modelo. Tres patrones funcionan:
 
-1. **A single writer.** All writes go through one coordinator that serializes them. Simple, and a bottleneck.
-2. **Optimistic concurrency with versions.** Each entry carries a version, and a write fails and retries on a mismatch.
-3. **Topic partitioning.** Each agent owns topics, so there is no cross-topic contention, and the partition boundaries must be designed.
+1. **Un solo writer.** Todas las escrituras pasan por un coordinador que las serializa. Simple, y un cuello de botella.
+2. **Concurrencia optimista con versiones.** Cada entrada lleva una versión, y una escritura falla y reintenta ante una discrepancia.
+3. **Partición por topic.** Cada agent es dueño de topics, así que no hay contención cross-topic, y las fronteras de partición deben diseñarse.
 
-Most frameworks default to the single writer, because model calls are slow enough that the bottleneck does not hurt.
+La mayoría de los frameworks usa por defecto el single writer, porque las llamadas al modelo son lo bastante lentas como para que el cuello de botella no moleste.
 
-### What does not change
+### Lo que no cambia
 
-Both topologies are shared state, the only stateful part of the system, and both need provenance on every entry, an append-only log and a read-only verifier. Topic partitioning limits who reads a poisoned entry. It does not stop the poisoning.
+Ambas topologías son estado compartido, la única parte con estado del sistema, y ambas necesitan procedencia en cada entrada, un log append-only y un verifier de solo-lectura. La partición por topic limita quién lee una entrada envenenada. No detiene el envenenamiento.
 
-### The pattern has a history
+### El patrón tiene historia
 
-The blackboard predates model agents by four decades. Specialist knowledge sources watch a shared board, contribute partial solutions and trigger each other. The current systems are the same pattern with model agents as the knowledge sources and structured entries as the partial solutions, and the old literature already documents write contention and consistency.
+El blackboard precede a los agents de modelo en cuatro décadas. Fuentes de conocimiento especialista vigilan un board compartido, contribuyen soluciones parciales y se disparan entre sí. Los sistemas actuales son el mismo patrón con agents de modelo como las fuentes de conocimiento y entradas estructuradas como las soluciones parciales, y la literatura vieja ya documenta la contención de escrituras y la consistencia.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** A planning layer of three agents and a worker layer of thirty. Which topology where? Expected: a full pool for the three planners, who need to see each other, and blackboards for the workers, who need only their topics.
-- **Level 2:** Which poisoning scenarios does topic partitioning make harder? Expected: a poisoned entry reaches only the subscribers of its topic, so cross-topic spread is cut, while subscribers of that topic are poisoned the same way.
-- **Level 3:** When would you move from a single writer to optimistic versioning? Expected: when writes are frequent enough that the coordinator's queue adds visible latency, which is rare while each write follows a slow model call.
-- **Level 3:** What goes wrong when you add a blackboard without a schema? Expected: topics are named ad hoc, agents subscribe to the wrong ones or to everything, and you rebuild the full pool with more code.
+- **Nivel 2:** Una capa de planeación de tres agents y una capa de workers de treinta. ¿Qué topología dónde? Esperado: un pool completo para los tres planificadores, que necesitan verse entre sí, y blackboards para los workers, que solo necesitan sus topics.
+- **Nivel 2:** ¿Qué escenarios de envenenamiento hace más difíciles la partición por topic? Esperado: una entrada envenenada alcanza solo a los suscriptores de su topic, así que se corta la propagación cross-topic, mientras que los suscriptores de ese topic se envenenan del mismo modo.
+- **Nivel 3:** ¿Cuándo te moverías de un single writer a versioning optimista? Esperado: cuando las escrituras sean frecuentes como para que la cola del coordinador agregue latencia visible, lo cual es raro mientras cada escritura sigue a una llamada de modelo lenta.
+- **Nivel 3:** ¿Qué se tuerce cuando agregas un blackboard sin schema? Esperado: los topics se nombran ad hoc, los agents se suscriben a los equivocados o a todos, y reconstruyes el pool completo con más código.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Keep the pool and give agents bigger windows." The pool grows with every turn from every agent, and a bigger window delays the limit without removing it.
-- "Pass messages directly between agents instead of sharing state." Direct messages are shared state with extra copying, and they lose the inspectable log.
-- "Partition by topic and the poisoning problem is solved." Partitions limit the spread, and an entry with no provenance and no verifier still poisons every subscriber of its topic.
+- "Mantén el pool y dale a los agents ventanas más grandes." El pool crece con cada turno de cada agent, y una ventana más grande retrasa el límite sin eliminarlo.
+- "Pasa mensajes directamente entre agents en vez de compartir estado." Los mensajes directos son estado compartido con copia extra, y pierden el log inspeccionable.
+- "Particiona por topic y el problema del envenenamiento está resuelto." Las particiones limitan la propagación, y una entrada sin procedencia y sin verifier aun envenena a cada suscriptor de su topic.
 
-## Taught in
+## Enseñado en
 
-The [shared memory lesson](../../../phases/16-multi-agent-and-swarms/13-shared-memory-blackboard/) builds both topologies and the write-contention patterns.
+La [lección de memoria compartida](../../../phases/16-multi-agent-and-swarms/13-shared-memory-blackboard/) construye ambas topologías y los patrones de contención de escrituras.

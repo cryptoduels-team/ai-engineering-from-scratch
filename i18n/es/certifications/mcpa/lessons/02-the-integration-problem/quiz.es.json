@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Cuatro aplicaciones de IA, cada una, necesitan llegar a seis sistemas externos. ¿Cuántas implementaciones requiere un protocolo compartido?",
+      "options": [
+        "Seis, porque solo los sistemas externos implementan algo",
+        "Cuatro, porque solo las aplicaciones de IA implementan algo",
+        "Diez, porque cada aplicación y cada sistema lo implementan una vez",
+        "Veinticuatro, porque cada par sigue necesitando su propio pegamento a medida"
+      ],
+      "correct": 2,
+      "explanation": "Un protocolo compartido convierte N por M pares en N más M implementaciones: cuatro clientes más seis servidores son diez."
+    },
+    {
+      "stage": "check",
+      "question": "En la revisión 2026-07-28, ¿cómo sabe un servidor qué versión de protocolo usa una petición?",
+      "options": [
+        "Desde la versión que el servidor anunció en su última respuesta de tools/list",
+        "Desde el handshake initialize que abrió la conexión antes",
+        "Desde un identificador de sesión que el servidor asignó en la primera petición",
+        "Desde io.modelcontextprotocol/protocolVersion en el _meta de la petición"
+      ],
+      "correct": 3,
+      "explanation": "El protocolo es stateless: cada petición lleva su propia versión de protocolo y las capacidades del cliente en params._meta, sin handshake ni sesión."
+    },
+    {
+      "stage": "check",
+      "question": "Un cliente envía tools/call nombrando una herramienta que el servidor no expone. ¿Qué devuelve un servidor conforme?",
+      "options": [
+        "Un error JSON-RPC con código -32602 porque los params son inválidos",
+        "Un resultado input_required pidiendo al usuario elegir otra herramienta",
+        "Un error JSON-RPC con código -32601 porque el método es desconocido",
+        "Un resultado normal con isError en true y una lista content vacía"
+      ],
+      "correct": 0,
+      "explanation": "Una herramienta desconocida es un error de protocolo reportado como -32602 Invalid params; -32601 está reservado para un método JSON-RPC desconocido."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué afirmación describe correctamente quién controla cada primitiva del servidor?",
+      "options": [
+        "Las tres primitivas las elige el operador del servidor de antemano",
+        "Tools las controla el modelo, resources las dirige la aplicación, prompts las controla el usuario",
+        "Tools las controla el usuario, resources las controla el modelo, prompts las dirige la aplicación",
+        "Las tres primitivas las elige el modelo en tiempo de ejecución, sin el host"
+      ],
+      "correct": 1,
+      "explanation": "El modelo decide cuándo invocar tools, la aplicación host decide qué resources entran en el contexto y el usuario selecciona explícitamente los prompts."
+    },
+    {
+      "stage": "post",
+      "question": "Una llamada a get_forecast omite su argumento obligatorio city. ¿Qué respuesta ayuda mejor al modelo a recuperarse?",
+      "options": [
+        "Un resultado vacío exitoso para que la conversación siga su curso",
+        "Un error JSON-RPC -32603 que informa de un fallo interno del servidor",
+        "Un resultado con isError true que explica que city es obligatorio",
+        "Un error JSON-RPC -32602 que el host oculta al modelo"
+      ],
+      "correct": 2,
+      "explanation": "Los problemas de entrada son errores de ejecución de la herramienta: un resultado normal con isError true permite que el modelo lea la explicación y reintente con un city."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué deja MCP deliberadamente a la aplicación host en lugar de estandarizarlo?",
+      "options": [
+        "Cómo un servidor describe las herramientas que ofrece a los clientes que se conectan",
+        "Cómo un cliente invoca una herramienta y luego lee el resultado que devuelve",
+        "Cómo se forman los resultados y errores cuando viajan por la red",
+        "Qué modelo usa el host y cómo ensambla su prompt para el modelo"
+      ],
+      "correct": 3,
+      "explanation": "MCP estandariza la conversación entre aplicaciones y sistemas; la elección del modelo y la construcción del prompt siguen siendo decisiones del host."
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 326" role="img" aria-labelledby="fig-9-1b-title fig-9-1b-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-9-1b-title">Three actors share room for two, for ten minutes</title>
-  <desc id="fig-9-1b-desc">A timeline of 600 seconds on the second x86 server guest. The worker has room for two actors of one CPU each. The actor busy gets a request each 5 seconds and runs for the whole time. The actor bursty gets five requests each 150 seconds, and the suspender suspends it 4 times after 30 quiet seconds. The actor rare gets two requests and is suspended 2 times. All 140 requests returned 200. The worker had one CPU booked in 38 of 58 samples and two in the rest.</desc>
-  <text x="16" y="56" font-size="12" font-weight="700">CPU booked</text>
-  <text x="16" y="71" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">of 2 CPUs</text>
+  <title id="fig-9-1b-title">Tres actores comparten espacio para dos, durante diez minutos</title>
+  <desc id="fig-9-1b-desc">Una línea de tiempo de 600 segundos en el segundo guest x86 server. El worker tiene espacio para dos actores de una CPU cada uno. El actor busy recibe una request cada 5 segundos y corre todo el tiempo. El actor bursty recibe cinco requests cada 150 segundos, y el suspender lo suspende 4 veces tras 30 segundos en silencio. El actor rare recibe dos requests y es suspendido 2 veces. Las 140 requests regresaron 200. El worker tenía una CPU reservada en 38 de 58 muestras y dos en el resto.</desc>
+  <text x="16" y="56" font-size="12" font-weight="700">CPU reservada</text>
+  <text x="16" y="71" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">de 2 CPUs</text>
   <rect x="136.32" y="44" width="8.4" height="30" fill="var(--m-violet-fill, #ebe8f5)"/>
   <rect x="144.72" y="44" width="8.32" height="30" fill="var(--m-violet-fill, #ebe8f5)"/>
   <rect x="153.04" y="44" width="8.32" height="30" fill="var(--m-violet-fill, #ebe8f5)"/>
@@ -63,7 +63,7 @@
   <rect x="610.64" y="59" width="5.36" height="15" fill="var(--m-violet-fill, #ebe8f5)"/>
   <line x1="136" y1="74" x2="616" y2="74" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="1"/>
   <line x1="136" y1="44" x2="616" y2="44" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="1" stroke-dasharray="5 4" stroke-opacity="0.6"/>
-  <text x="616" y="36" font-size="11" text-anchor="end" fill="var(--m-violet-ink, #5b4fa3)">2 CPUs, the pool is full</text>
+  <text x="616" y="36" font-size="11" text-anchor="end" fill="var(--m-violet-ink, #5b4fa3)">2 CPUs, el pool está lleno</text>
   <text x="16" y="120" font-size="12" font-weight="700">busy</text>
   <text x="16" y="135" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">118 requests</text>
   <line x1="136" y1="116" x2="616" y2="116" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.3"/>
@@ -249,9 +249,9 @@
   <text x="568" y="276" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">9</text>
   <line x1="616" y1="258" x2="616" y2="263" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
   <text x="616" y="276" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">10</text>
-  <text x="376" y="294" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">minutes from the first request</text>
+  <text x="376" y="294" font-size="11.5" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">minutos desde la primera request</text>
   <line x1="136" y1="308" x2="136" y2="320" stroke="var(--m-amber-ink, #85590c)" stroke-width="2"/>
-  <text x="144" y="318" font-size="11" fill="var(--m-amber-ink, #85590c)">suspend after 30 quiet seconds</text>
+  <text x="144" y="318" font-size="11" fill="var(--m-amber-ink, #85590c)">suspend tras 30 s en silencio</text>
   <circle cx="386" cy="314" r="2.6" fill="var(--m-ink, #1a1a1a)"/>
-  <text x="394" y="318" font-size="11">request that resumed the actor</text>
+  <text x="394" y="318" font-size="11">request que reanudó el actor</text>
 </svg>

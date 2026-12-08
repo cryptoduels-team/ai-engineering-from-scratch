@@ -1,41 +1,41 @@
-# What Model Runner V2 changed
+# Qué cambió Model Runner V2
 
-> This page explains the new model runner and why async scheduling needs it.
+> Esta página explica el nuevo model runner y por qué async scheduling lo necesita.
 
-At 0.31.0, vLLM has two model runners, and the one you get depends on your flags. When you finish this section, you can say which runner your server uses, and why a speculation method can change it.
+En 0.31.0, vLLM tiene dos model runners, y el que obtienes depende de tus flags. Al terminar esta sección puedes decir qué runner usa tu servidor, y por qué un método de especulación puede cambiarlo.
 
-## What a model runner does
+## Qué hace un model runner
 
-The model runner lives in each GPU worker. It takes the batch that the scheduler chose, builds the input tensors, runs the forward pass, and samples the next tokens. It also loads the weights, runs the startup profile, and captures the CUDA graphs.
+El model runner vive en cada worker de GPU. Toma el lote que eligió el scheduler, construye los tensores de entrada, corre el forward pass, y muestrea los siguientes tokens. También carga los pesos, corre el perfil de arranque, y captura los CUDA graphs.
 
-The first runner of the V1 engine grew to more than 7,500 lines. The design notes of the vLLM team say that the first version had design mistakes and technical debt. The team then built Model Runner V2 from first principles. The new runner is about a third of that size.
+El primer runner del V1 engine creció a más de 7,500 líneas. Las notas de diseño del equipo de vLLM dicen que la primera versión tenía errores de diseño y deuda técnica. El equipo luego construyó Model Runner V2 desde primeros principios. El nuevo runner tiene alrededor de un tercio de ese tamaño.
 
-## Two ideas
+## Dos ideas
 
-**A fixed table of request rows.** Model Runner V2 keeps a persistent batch with one row for each `--max-num-seqs` slot, 256 on our GPUs. Each request owns one row for its whole life. A preempted request leaves its row, the same as a finished one. The runner updates only what changed in each step, instead of building the batch again.
+**Una tabla fija de filas de petición.** Model Runner V2 mantiene un lote persistente con una fila por cada slot de `--max-num-seqs`, 256 en nuestras GPUs. Cada petición posee una fila durante toda su vida. Una petición interrumpida (preempted) abandona su fila, igual que una terminada. El runner actualiza solo lo que cambió en cada paso, en lugar de construir el lote de nuevo.
 
-**No waits for the CPU.** The runner keeps its work on one CUDA stream and avoids points where the CPU must wait for the GPU. That lets the scheduler plan the next step while the GPU still runs the current one. The name for this is async scheduling, and it is on by default for most generate models.
+**Sin esperas para la CPU.** El runner mantiene su trabajo en un solo stream de CUDA y evita puntos donde la CPU debe esperar a la GPU. Eso le permite al scheduler planear el siguiente paso mientras la GPU aún corre el actual. El nombre de esto es async scheduling, y viene encendido por defecto para la mayoría de los modelos de generate.
 
-## When you get the old runner
+## Cuándo obtienes el runner anterior
 
-Model Runner V2 is the default on CUDA when Triton is installed. vLLM 0.31.0 uses the old runner instead in these cases, among others:
+Model Runner V2 es el valor por defecto en CUDA cuando Triton está instalado. vLLM 0.31.0 usa el runner anterior en estos casos, entre otros:
 
-- The n-gram, suffix, Medusa, or MLP speculator methods.
-- The Mamba cache mode `all`, which release 0.32 removed.
-- The stock torch.compile mode, and some parallel features such as sequence parallelism with tensor parallelism.
+- Los métodos n-gram, suffix, Medusa, o MLP speculator.
+- El modo `all` de la caché Mamba, que la versión 0.32 eliminó.
+- El modo torch.compile de serie, y algunas funciones de paralelismo como sequence parallelism con paralelismo de tensores.
 
-`VLLM_USE_V2_MODEL_RUNNER=0` or `=1` pins the choice.
+`VLLM_USE_V2_MODEL_RUNNER=0` o `=1` fija la elección.
 
-This matters most for speculation. EAGLE3 keeps the new runner and async scheduling. N-gram speculation moves you to the old runner and turns async scheduling off. A comparison of the two methods is then also a comparison of two runners.
+Esto importa más para la especulación. EAGLE3 conserva el runner nuevo y async scheduling. La especulación n-gram te mueve al runner anterior y apaga async scheduling. Una comparación de los dos métodos es entonces también una comparación de dos runners.
 
-## Where it goes next
+## Hacia dónde va
 
-The vLLM roadmap for the fourth quarter of 2026 lists the full removal of the old runner. Each release since 0.30 moved more features to the new one. If a flag puts you on the old runner, check the next release before you build on that combination.
+La roadmap de vLLM para el cuarto trimestre de 2026 lista la eliminación completa del runner anterior. Cada release desde 0.30 movió más funciones al nuevo. Si un flag te pone en el runner anterior, comprueba el siguiente release antes de construir sobre esa combinación.
 
 ```takeaways
-- Model Runner V2 keeps a fixed row for each request and avoids CPU waits.
-- It is the default on CUDA, and some speculation methods move you back to the old runner.
-- Pin the runner with VLLM_USE_V2_MODEL_RUNNER when you compare two methods.
+- Model Runner V2 mantiene una fila fija por cada petición y evita esperas de la CPU.
+- Es el valor por defecto en CUDA, y algunos métodos de especulación te devuelven al runner anterior.
+- Fija el runner con VLLM_USE_V2_MODEL_RUNNER cuando compares dos métodos.
 ```
 
 Sources: the vLLM source at v0.31.0 (vllm/config/vllm.py, vllm/v1/worker/gpu_model_runner.py, vllm/v1/worker/gpu/model_runner.py, vllm/envs.py), vLLM documentation at v0.31.0 (docs/design/model_runner_v2.md), the vLLM roadmap for Q4 2026 (issue 61024), the release notes for v0.30.0 and v0.32.0.

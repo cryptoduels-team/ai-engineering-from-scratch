@@ -4,19 +4,19 @@
   "examCode": "CCAO-F",
   "credential": "Claude Certified Associate - Foundations",
   "shortName": "Associate Foundations",
-  "level": "Foundational",
+  "level": "Fundamentos",
   "accent": "orange",
   "badge": {
     "imageUrl": "https://images.credly.com/images/a6387cbd-5ac1-4894-833a-da2cbc28587e/blob",
     "width": 600,
     "height": 600
   },
-  "summary": "Use Claude safely and effectively for business, research, analysis, and productivity workflows.",
-  "audience": "Operations, project, sales, marketing, finance, support, research, and other knowledge-work professionals. No software-development experience is required.",
+  "summary": "Usa Claude de forma segura y efectiva para flujos de trabajo de negocio, investigación, análisis y productividad.",
+  "audience": "Profesionales de operaciones, proyectos, ventas, marketing, finanzas, soporte, investigación y otros trabajos de conocimiento. No se requiere experiencia en desarrollo de software.",
   "recommendedExperience": [
-    "Three to six months using Claude or a comparable AI assistant in real work",
-    "Experience reviewing AI output before sharing it",
-    "A practical understanding of hallucinations, context limits, and data sensitivity"
+    "De tres a seis meses usando Claude o un asistente de IA comparable en trabajo real",
+    "Experiencia revisando la salida de la IA antes de compartirla",
+    "Una comprensión práctica de las alucinaciones, los límites de contexto y la sensibilidad de los datos"
   ],
   "exam": {
     "items": 60,
@@ -25,8 +25,8 @@
     "passingScaledScore": 720,
     "scoreScale": "100-1000",
     "validityMonths": 12,
-    "format": "Multiple-choice and multiple-response",
-    "delivery": "Proctored online or at a test center",
+    "format": "Opción múltiple y de respuestas múltiples",
+    "delivery": "Supervisado en línea o en un centro de examen",
     "guideVersion": "1.0",
     "effective": "July 2026",
     "officialGuideUrl": "https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542847%2FClaude+Certified+Associate+%E2%80%93+Foundations+Exam+Guide.pdf"
@@ -34,81 +34,81 @@
   "domains": [
     {
       "id": "prompting-task-execution",
-      "name": "Prompting and Task Execution",
+      "name": "Prompting y ejecución de tareas",
       "weight": 14,
       "objectives": [
-        "Create effective prompts for business and technical tasks",
-        "Decompose complex requests into manageable work",
-        "Iterate prompts using observed output quality",
-        "Adapt prompting to analysis, research, drafting, and brainstorming"
+        "Crea prompts efectivos para tareas de negocio y técnicas",
+        "Descompón solicitudes complejas en trabajo manejable",
+        "Itera los prompts según la calidad observada de la salida",
+        "Adapta el prompting a análisis, investigación, redacción y lluvia de ideas"
       ]
     },
     {
       "id": "output-evaluation-validation",
-      "name": "Output Evaluation and Validation",
+      "name": "Evaluación y validación de salidas",
       "weight": 21,
       "objectives": [
-        "Evaluate accuracy, completeness, and audience fit",
-        "Identify hallucinations, inconsistencies, and bias",
-        "Fact-check against authoritative evidence",
-        "Choose when human review or additional verification is required",
-        "Refine and compare outputs",
-        "Select appropriate inline, artifact, and structured formats"
+        "Evalúa exactitud, completitud y adecuación a la audiencia",
+        "Identifica alucinaciones, inconsistencias y sesgos",
+        "Verifica los datos contra evidencia autorizada",
+        "Decide cuándo se requiere revisión humana o verificación adicional",
+        "Refina y compara salidas",
+        "Selecciona formatos inline, de artifact y estructurados apropiados"
       ]
     },
     {
       "id": "product-model-selection",
-      "name": "Product and Model Selection",
+      "name": "Selección de producto y modelo",
       "weight": 12,
       "objectives": [
-        "Choose among Projects, research, chat, and artifacts",
-        "Differentiate Haiku, Sonnet, and Opus roles",
-        "Balance quality, speed, and cost",
-        "Manage context and memory by restarting, summarizing, or persisting"
+        "Elige entre Projects, research, chat y artifacts",
+        "Diferencia los roles de Haiku, Sonnet y Opus",
+        "Equilibra calidad, velocidad y costo",
+        "Gestiona el contexto y la memoria reiniciando, resumiendo o persistiendo"
       ]
     },
     {
       "id": "workflow-integration-solution-design",
-      "name": "Workflow Integration and Solution Design",
+      "name": "Integración de flujos de trabajo y diseño de soluciones",
       "weight": 16,
       "objectives": [
-        "Analyze requirements and candidate use cases",
-        "Apply Claude to research, planning, and process improvement",
-        "Support solution design and iteration",
-        "Augment or redesign existing workflows",
-        "Communicate value and limitations to stakeholders"
+        "Analiza requisitos y casos de uso candidatos",
+        "Aplica Claude a investigación, planificación y mejora de procesos",
+        "Apoya el diseño y la iteración de soluciones",
+        "Aumenta o rediseña flujos de trabajo existentes",
+        "Comunica valor y limitaciones a las personas interesadas"
       ]
     },
     {
       "id": "configuration-knowledge-management",
-      "name": "Configuration and Knowledge Management",
+      "name": "Configuración y gestión del conocimiento",
       "weight": 12,
       "objectives": [
-        "Configure Projects with instructions and knowledge",
-        "Manage uploads and connectors",
-        "Write effective persistent instructions",
-        "Maintain configurations and sources over time"
+        "Configura Projects con instrucciones y conocimiento",
+        "Gestiona subidas y conectores",
+        "Escribe instrucciones persistentes efectivas",
+        "Mantén configuraciones y fuentes con el tiempo"
       ]
     },
     {
       "id": "governance-risk-responsible-use",
-      "name": "Governance, Risk, and Responsible Use",
+      "name": "Gobernanza, riesgo y uso responsable",
       "weight": 15,
       "objectives": [
-        "Separate appropriate from inappropriate use cases",
-        "Apply privacy, data-sensitivity, and regulatory constraints",
-        "Follow organizational AI policy",
-        "Recognize ethical implications and escalate risk"
+        "Separa casos de uso apropiados de los inapropiados",
+        "Aplica restricciones de privacidad, sensibilidad de datos y reguladoras",
+        "Sigue la política de IA de la organización",
+        "Reconoce implicaciones éticas y escala riesgos"
       ]
     },
     {
       "id": "troubleshooting-optimization",
-      "name": "Troubleshooting and Optimization",
+      "name": "Diagnóstico y optimización",
       "weight": 10,
       "objectives": [
-        "Diagnose underperforming prompts and poor outputs",
-        "Adjust the approach using feedback and results",
-        "Optimize workflows for efficiency and effectiveness"
+        "Diagnostica prompts con bajo rendimiento y salidas deficientes",
+        "Ajusta el enfoque usando retroalimentación y resultados",
+        "Optimiza flujos de trabajo por eficiencia y efectividad"
       ]
     }
   ],
@@ -124,18 +124,18 @@
     {"path": "certifications/claude/lessons/29-associate-workflow-capstone", "domains": ["prompting-task-execution", "output-evaluation-validation", "product-model-selection", "workflow-integration-solution-design", "configuration-knowledge-management", "governance-risk-responsible-use", "troubleshooting-optimization"], "role": "capstone", "required": true}
   ],
   "deepDives": [
-    {"path": "phases/11-llm-engineering/01-prompt-engineering", "label": "Prompt Engineering", "reason": "Build prompt structure and iteration from first principles"},
-    {"path": "phases/11-llm-engineering/05-context-engineering", "label": "Context Engineering", "reason": "Understand context limits and deliberate context assembly"},
-    {"path": "phases/11-llm-engineering/10-evaluation", "label": "LLM Evaluation", "reason": "Turn quality judgment into repeatable tests"},
-    {"path": "phases/11-llm-engineering/12-guardrails", "label": "Guardrails", "reason": "Layer responsible-use controls around model behavior"},
-    {"path": "phases/18-ethics-safety-alignment/20-bias-representational-harm", "label": "Bias and Representational Harm", "reason": "Recognize and evaluate harmful output patterns"}
+    {"path": "phases/11-llm-engineering/01-prompt-engineering", "label": "Ingeniería de prompts", "reason": "Construye la estructura y la iteración de prompts desde primeros principios"},
+    {"path": "phases/11-llm-engineering/05-context-engineering", "label": "Ingeniería de contexto", "reason": "Entiende los límites de contexto y el ensamblado deliberado de contexto"},
+    {"path": "phases/11-llm-engineering/10-evaluation", "label": "Evaluación de LLMs", "reason": "Convierte el juicio de calidad en tests repetibles"},
+    {"path": "phases/11-llm-engineering/12-guardrails", "label": "Guardrails", "reason": "Añade controles de uso responsable alrededor del comportamiento del modelo"},
+    {"path": "phases/18-ethics-safety-alignment/20-bias-representational-harm", "label": "Sesgo y daño representacional", "reason": "Reconoce y evalúa patrones de salida dañinos"}
   ],
   "assessments": [
-    {"id": "claude-ccao-f-diagnostic", "path": "certifications/claude/assessments/ccao-f/diagnostic.json", "kind": "diagnostic", "title": "Associate Foundations Diagnostic", "timeLimitMinutes": 25},
-    {"id": "claude-ccao-f-mock-01", "path": "certifications/claude/assessments/ccao-f/mock-01.json", "kind": "mock", "title": "Associate Foundations Full Mock", "timeLimitMinutes": 120}
+    {"id": "claude-ccao-f-diagnostic", "path": "certifications/claude/assessments/ccao-f/diagnostic.json", "kind": "diagnostic", "title": "Diagnóstico de Associate Foundations", "timeLimitMinutes": 25},
+    {"id": "claude-ccao-f-mock-01", "path": "certifications/claude/assessments/ccao-f/mock-01.json", "kind": "mock", "title": "Mock completo de Associate Foundations", "timeLimitMinutes": 120}
   ],
   "studyPlans": [
-    {"id": "ccao-f-14-day", "label": "14-day focused plan", "durationDays": 14, "hoursPerWeek": 7, "milestones": ["Days 1-2: diagnose and learn the product map", "Days 3-6: prompting, context, and validation", "Days 7-10: workflows, governance, and troubleshooting", "Days 11-12: complete the capstone", "Days 13-14: full mock and targeted review"]},
-    {"id": "ccao-f-28-day", "label": "28-day steady plan", "durationDays": 28, "hoursPerWeek": 4, "milestones": ["Week 1: product selection and prompting", "Week 2: context, knowledge, and validation", "Week 3: workflow design and responsible use", "Week 4: capstone, mock, and weak-domain review"]}
+    {"id": "ccao-f-14-day", "label": "Plan enfocado de 14 días", "durationDays": 14, "hoursPerWeek": 7, "milestones": ["Días 1-2: diagnostica y aprende el mapa de producto", "Días 3-6: prompting, contexto y validación", "Días 7-10: flujos de trabajo, gobernanza y diagnóstico", "Días 11-12: completa el capstone", "Días 13-14: mock completo y revisión dirigida"]},
+    {"id": "ccao-f-28-day", "label": "Plan constante de 28 días", "durationDays": 28, "hoursPerWeek": 4, "milestones": ["Semana 1: selección de producto y prompting", "Semana 2: contexto, conocimiento y validación", "Semana 3: diseño de flujos de trabajo y uso responsable", "Semana 4: capstone, mock y revisión de dominios débiles"]}
   ]
 }

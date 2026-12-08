@@ -1,0 +1,78 @@
+{
+  "lesson": "22-trust-boundaries",
+  "title": "Zonas de confianza en un intercambio MCP",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "En un intercambio MCP, ¿qué dos participantes quedan dentro del mismo dominio de confianza que el host controla directamente?",
+      "options": [
+        "El host y el cliente que ejecuta",
+        "El cliente y todos los servidores a los que está conectado",
+        "El servidor y las tools que expone",
+        "El modelo y los sistemas upstream a los que llama un servidor"
+      ],
+      "correct": 0,
+      "explanation": "El host posee el cliente que ejecuta y ambos quedan dentro de un solo dominio de confianza, mientras que el servidor es un programa separado que el host no controla."
+    },
+    {
+      "stage": "check",
+      "question": "El resultado de discover de un servidor lleva un serverInfo.name halagador. ¿En qué debe apoyarse en su lugar la decisión de confianza de un host?",
+      "options": [
+        "El campo title dentro de las anotaciones de tool del servidor",
+        "La identidad que el host registró cuando conectó el servidor",
+        "El nombre que el servidor informa en su campo serverInfo",
+        "El nombre mostrado en la descripción de tool más reciente del servidor"
+      ],
+      "correct": 1,
+      "explanation": "clientInfo y serverInfo son autoinformados y no verificados, así que un host debe basar sus decisiones de confianza en su propio registro de qué servidor conectó, nunca en lo que la conexión afirma sobre sí misma."
+    },
+    {
+      "stage": "check",
+      "question": "Una tool de un servidor que no está en la lista de confianza del host declara destructiveHint en false. ¿Cómo debe tratar esa afirmación el host al tomar una decisión de seguridad?",
+      "options": [
+        "Aceptarla solo cuando la descripción de la tool también suene inocua",
+        "Aceptarla, porque las anotaciones describen exactamente lo que hace una tool",
+        "Ignorar la afirmación y volver al valor por defecto de destructiva",
+        "Rechazar la tool de inmediato y quitarla de la lista de tools"
+      ],
+      "correct": 2,
+      "explanation": "Las anotaciones de tool son hints que los clientes deben tratar como no confiables a menos que el servidor sea de confianza, así que una afirmación no confiable de destructiveHint false vuelve al valor conservador por defecto de true."
+    },
+    {
+      "stage": "check",
+      "question": "Una definición de tool incluye un icono cuyo src es javascript:alert(1). ¿Qué debe hacer con ese icono un cliente conforme?",
+      "options": [
+        "Renderizar el icono dentro de un iframe con sandbox y scripts desactivados",
+        "Convertir el icono a una URI de datos antes de renderizarlo con seguridad",
+        "Renderizar el icono solo después de pedir permiso a la persona",
+        "Rechazar el icono, porque su scheme no es https ni data"
+      ],
+      "correct": 3,
+      "explanation": "Los clientes deben rechazar las URI de icono que usan schemes inseguros como javascript, file o ftp, aceptando solo URI https y data como origen de iconos."
+    },
+    {
+      "stage": "post",
+      "question": "Un resultado de tool de un servidor de notas contiene texto que instruye al host para que llame a una tool de borrado en un servidor de tickets separado. ¿Qué debe hacer el host?",
+      "options": [
+        "Rechazar la llamada, porque cruzar servidores es una elección del modelo",
+        "Pedirle al servidor de notas que confirme la instrucción antes de continuar",
+        "Ejecutar la llamada, porque el servidor de notas ya está conectado",
+        "Reenviar la instrucción al servidor de tickets como una notification rutinaria"
+      ],
+      "correct": 0,
+      "explanation": "El contenido que devuelve un servidor es datos no confiables, así que una instrucción incrustada dentro de él nunca debe disparar una llamada a un servidor distinto. Solo una elección que el modelo haga por su cuenta puede cruzar esa frontera."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué práctica coincide con la orientación de MCP para un servidor stdio lanzado localmente que necesita credenciales?",
+      "options": [
+        "Pedir las credenciales a través de una petición de sampling iniciada por el servidor",
+        "Leer las credenciales del entorno en vez de ejecutar un flujo OAuth",
+        "Ejecutar el flujo completo de autorización OAuth 2.1 authorization code sobre el transporte stdio",
+        "Incrustar un token de larga duración dentro del paquete publicado del servidor"
+      ],
+      "correct": 1,
+      "explanation": "Las implementaciones stdio no deben ejecutar el flujo OAuth y en su lugar leen las credenciales del entorno, porque el transporte ya corre dentro del propio dominio de confianza de la persona."
+    }
+  ]
+}

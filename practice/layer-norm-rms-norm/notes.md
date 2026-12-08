@@ -1,15 +1,15 @@
-## What each norm removes
+## Lo que elimina cada normalización
 
-LayerNorm removes the mean and the scale of each vector. RMSNorm removes only the scale. The residual stream of a transformer has a mean close to 0 in practice, so the centering adds little. RMSNorm saves one reduction over the vector and one subtraction for each entry.
+LayerNorm elimina la media y la escala de cada vector. RMSNorm elimina solo la escala. En la práctica, el flujo residual de un transformer tiene una media cercana a 0, así que el centrado aporta poco. RMSNorm ahorra una reducción sobre el vector y una sustracción por cada elemento.
 
-## Why eps goes inside the square root
+## Por qué eps va dentro de la raíz cuadrada
 
-$\sqrt{\sigma^2 + \epsilon}$ is at least $\sqrt{\epsilon}$, so a constant vector does not cause a division by 0. LayerNorm of a constant vector gives $\beta$, and RMSNorm of a zero vector gives 0.
+$\sqrt{\sigma^2 + \epsilon}$ es como mínimo $\sqrt{\epsilon}$, así que un vector constante no provoca una división por 0. La LayerNorm de un vector constante da $\beta$, y la RMSNorm de un vector de ceros da 0.
 
-## The difference from BatchNorm
+## La diferencia con BatchNorm
 
-BatchNorm normalizes each feature over the batch axis. LayerNorm and RMSNorm normalize each example over the feature axis. They do not need running statistics, and they act the same way in training and in inference. They also work for a batch of one token, which is the case during generation.
+BatchNorm normaliza cada característica sobre el eje del batch. LayerNorm y RMSNorm normalizan cada ejemplo sobre el eje de características. No necesitan estadísticas en movimiento, y actúan igual en entrenamiento y en inferencia. También funcionan con un batch de un solo token, que es el caso durante la generación.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The full transformer lesson uses pre-norm blocks: `x + attention(norm(x))` and `x + ffn(norm(x))`. Llama, Mistral and Qwen use RMSNorm with eps from 1e-6 to 1e-5. The capstone lesson builds the same RMSNorm as a module with a learned `weight`.
+La lección completa del transformer usa bloques pre-norm: `x + attention(norm(x))` y `x + ffn(norm(x))`. Llama, Mistral y Qwen usan RMSNorm con eps entre 1e-6 y 1e-5. La lección capstone construye la misma RMSNorm como un módulo con un `weight` aprendido.

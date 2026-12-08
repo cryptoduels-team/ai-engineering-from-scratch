@@ -1,111 +1,111 @@
-# --tp-size, --dp-size, and --attn-dp-size
+# --tp-size, --dp-size, y --attn-dp-size
 
-> Tensor parallelism makes a model fit, data parallelism adds capacity, and attention data parallelism removes the KV copies that tensor parallelism makes for MLA models.
+> El paralelismo tensorial hace que quepa un modelo, el paralelismo de datos agrega capacidad, y el data parallelism de atención elimina las copias de KV que el paralelismo tensorial crea para los modelos MLA.
 
-You have eight GPUs and one large model. The first command most people type is `--tp-size 8`, and the model loads. Then a teammate asks why the server holds so few tokens of KV cache for a DeepSeek model on 640 GB of memory. The answer is in how SGLang splits one model across GPUs, and in a flag whose meaning changed in v0.5.22.
+Tienes ocho GPUs y un modelo grande. El primer comando que la mayoría escribe es `--tp-size 8`, y el modelo carga. Luego un compañero pregunta por qué el servidor contiene tan pocos tokens de caché KV para un modelo DeepSeek en 640 GB de memoria. La respuesta está en cómo SGLang divide un modelo entre GPUs, y en un flag cuyo significado cambió en v0.5.22.
 
-When you finish this section, you can choose `--tp-size`, `--dp-size`, and `--attn-dp-size` for a model and a GPU count. You can also say which GPUs share which work, and read an old recipe that uses `--enable-dp-attention`.
+Al terminar esta sección puedes elegir `--tp-size`, `--dp-size`, y `--attn-dp-size` para un modelo y un conteo de GPUs. También puedes decir qué GPUs comparten qué trabajo, y leer una receta vieja que usa `--enable-dp-attention`.
 
-## One world, many ways to split it
+## Un mundo, muchas maneras de dividirlo
 
-**Model world:** the set of GPUs that together hold one copy of the model. SGLang builds it from two numbers only. The code raises an error when the world size is not `tp_size` times `pp_size` {{code}}.
+**Mundo del modelo:** el conjunto de GPUs que junto contiene una copia del modelo. SGLang lo construye desde dos números solamente. El código lanza un error cuando el tamaño del mundo no es `tp_size` veces `pp_size` {{code}}.
 
-**Tensor parallelism (TP):** each layer's weight matrices are cut into `--tp-size` slices, one per GPU. Every layer then ends with a collective operation that joins the slices. **Pipeline parallelism (PP):** whole layers go to different GPUs in order, and `--pp-size` sets the number of stages.
+**Paralelismo tensorial (TP):** las matrices de pesos de cada capa se cortan en `--tp-size` porciones, una por GPU. Cada capa termina entonces con una operación colectiva que une las porciones. **Paralelismo de pipeline (PP):** capas completas van a GPUs distintas en orden, y `--pp-size` fija el número de etapas.
 
-Everything else splits that same world. Attention data parallelism, expert parallelism, and context parallelism do not add GPUs. They regroup the GPUs of the TP group differently for different layers.
+Todo lo demás divide ese mismo mundo. El data parallelism de atención, el expert parallelism, y el context parallelism no agregan GPUs. Reagrupan las GPUs del grupo TP de manera distinta para capas distintas.
 
-Keep one mental model, and every later flag reads clearly. TP size is the number of GPUs in one model copy. The other widths are ways to cut that set.
+Mantén un modelo mental, y cada flag posterior se lee con claridad. El tamaño TP es el número de GPUs en una copia del modelo. Los otros anchos son maneras de cortar ese conjunto.
 
 ```figure
 id: fig-6-1
 kind: layers
-title: one TP group of eight GPUs, split three ways
-claim: With --tp-size 8, --attn-dp-size 4, and --ep-size 8, the same eight GPUs form one TP group, four attention groups, and one expert group.
-caption: Read each row as one layer type. Each square is one GPU. Attention groups are contiguous rank ranges, and an expert group equal to the TP group reuses it. From the group construction code at v0.5.22.
+title: un grupo TP de ocho GPUs, dividido de tres maneras
+claim: Con --tp-size 8, --attn-dp-size 4, y --ep-size 8, las mismas ocho GPUs forman un grupo TP, cuatro grupos de atención, y un grupo de expertos.
+caption: Lee cada fila como un tipo de capa. Cada cuadrado es una GPU. Los grupos de atención son rangos contiguos de rank, y un grupo de expertos igual al grupo TP lo reusa. Del código de construcción de grupos en v0.5.22.
 ```
 
-The default of every one of these flags is 1 {{code}}. So a plain `sglang serve` uses one GPU, one scheduler, and one copy of the model.
+El valor por defecto de cada uno de estos flags es 1 {{code}}. Así que un `sglang serve` simple usa una GPU, un scheduler, y una copia del modelo.
 
-## Two meanings of "data parallel"
+## Dos significados de "data parallel"
 
-**Data parallelism (DP):** several complete copies of the model, each with its own requests and its own KV cache. `--dp-size 2` with `--tp-size 4` uses eight GPUs as two worlds of four. A data parallel controller process gives each new request to one of the copies {{code}}. Its default method, `auto`, resolves to `round_robin` outside prefill-decode disaggregation.
+**Paralelismo de datos (DP):** varias copias completas del modelo, cada una con sus propias peticiones y su propia caché KV. `--dp-size 2` con `--tp-size 4` usa ocho GPUs como dos mundos de cuatro. Un proceso controlador de data parallel le entrega cada petición nueva a una de las copias {{code}}. Su método por defecto, `auto`, resuelve a `round_robin` fuera de la disagregación prefill-decode.
 
 ```figure
 id: fig-6-1b
 kind: tree
-title: two data parallel copies behind one controller
-claim: Round robin sends alternate requests to two worlds that share no KV cache, so a repeated prefix can miss in the other world.
-caption: Read top to bottom. The controller is the default round_robin method. Each world is a TP group of four GPUs with its own cache. From the data parallel controller and serving hook code at v0.5.22.
+title: dos copias de data parallel detrás de un controlador
+claim: El round robin alterna peticiones entre dos mundos que no comparten caché KV, así que un prefijo repetido puede fallar en el otro mundo.
+caption: Lee de arriba abajo. El controlador es el método round_robin por defecto. Cada mundo es un grupo TP de cuatro GPUs con su propia caché. Del código del controlador de data parallel y el hook de serving en v0.5.22.
 ```
 
-**Attention data parallelism:** inside one TP group, the attention layers run data parallel while the feed-forward or expert layers stay split across all GPUs. Each attention group has its own scheduler, its own requests, and its own KV cache. `--attn-dp-size 4` with `--tp-size 8` gives four attention groups of two GPUs each.
+**Data parallelism de atención:** dentro de un grupo TP, las capas de atención corren data parallel mientras las capas feed-forward o de expertos siguen divididas entre todas las GPUs. Cada grupo de atención tiene su propio scheduler, sus propias peticiones, y su propia caché KV. `--attn-dp-size 4` con `--tp-size 8` da cuatro grupos de atención de dos GPUs cada uno.
 
-Before v0.5.22, one flag carried both meanings. `--dp-size` counted model copies, unless `--enable-dp-attention` was also set, when it counted attention groups. Pull request [#41818](https://github.com/sgl-project/sglang/pull/41818) gave the reason for the change in one sentence: "`--dp-size` means two different things... Every reader has to look at both flags to know which meaning it has." It was merged on 2026-09-30.
+Antes de v0.5.22, un flag carryaba ambos significados. `--dp-size` contaba copias del modelo, salvo que `--enable-dp-attention` estuviera también fijado, cuando contaba grupos de atención. El pull request [#41818](https://github.com/sgl-project/sglang/pull/41818) dio la razón del cambio en una frase: "`--dp-size` means two different things... Every reader has to look at both flags to know which meaning it has." Se hizo merge el 2026-09-30.
 
-The code at v0.5.22 does three things with the old spelling {{code}}:
+El código en v0.5.22 hace tres cosas con la ortografía vieja {{code}}:
 
-| You pass | SGLang does |
+| Pasas | SGLang hace |
 |---|---|
-| `--dp-size 8 --enable-dp-attention` | rewrites it to `--attn-dp-size 8 --dp-size 1` and prints a deprecation warning |
-| `--attn-dp-size 8` | the new spelling, the same layout |
-| `--dp-size 2 --attn-dp-size 4` | raises an error: replicas combined with attention data parallelism are not supported |
+| `--dp-size 8 --enable-dp-attention` | lo reescribe a `--attn-dp-size 8 --dp-size 1` e imprime una advertencia de depreciación |
+| `--attn-dp-size 8` | la ortografía nueva, el mismo layout |
+| `--dp-size 2 --attn-dp-size 4` | lanza un error: las réplicas combinadas con data parallelism de atención no están soportadas |
 
-The warning names the new flag, and a comment in the code says to remove the old flag after 2026-12-31 {{code}}. Many DeepSeek recipes on the web still use the old spelling. They work today and stop working in a later release.
+La advertencia nombra el flag nuevo, y un comentario en el código dice quitar el flag viejo después de 2026-12-31 {{code}}. Muchas recetas de DeepSeek en la web aun usan la ortografía vieja. Funcionan hoy y dejan de funcionar en un lanzamiento posterior.
 
-## Why attention gets its own data parallel mode
+## Por qué la atención tiene su propio modo de data parallel
 
-DeepSeek models use multi-head latent attention (MLA). MLA stores one compressed latent vector per token and layer, which is one KV "head". [Section 3.1](#s-kv-bytes-per-token-and-the-kv-pool) works through its size. Tensor parallelism cannot split one head across GPUs, so with `--tp-size 8` every GPU stores the full latent cache for every token. Eight GPUs then hold eight copies of the same KV cache.
+Los modelos DeepSeek usan atención latente multi-cabeza (MLA). MLA guarda un vector latente comprimido por token y capa, que es una "cabeza" KV. [La sección 3.1](#s-kv-bytes-per-token-and-the-kv-pool) desarrolla su tamaño. El paralelismo tensorial no puede dividir una cabeza entre GPUs, así que con `--tp-size 8` cada GPU guarda la caché latente completa para cada token. Ocho GPUs contienen entonces ocho copias de la misma caché KV.
 
-The SGLang team gave this reason when they added the mode in v0.4 {{team 2024-12}}. With attention data parallelism, each attention group keeps only its own requests. The KV capacity of the server grows with the number of groups. The team reported up to 1.9 times more decode throughput for DeepSeek models, which is their claim.
+El equipo de SGLang dio esta razón cuando agregó el modo en v0.4 {{team 2024-12}}. Con data parallelism de atención, cada grupo de atención conserva solo sus propias peticiones. La capacidad KV del servidor crece con el número de grupos. El equipo reportó hasta 1.9 veces más rendimiento de decode para modelos DeepSeek, que es su afirmación.
 
-For a dense model with grouped-query attention (GQA), the reason does not hold. GQA has several KV heads, so tensor parallelism already splits the cache without copies.
+Para un modelo denso con atención de consulta agrupada (GQA), la razón no se sostiene. GQA tiene varias cabezas KV, así que el paralelismo tensorial ya divide la caché sin copias.
 
-## What attention data parallelism changes for you
+## Lo que cambia para ti con el data parallelism de atención
 
-Turning on attention data parallelism changes two other settings without a flag of their own {{code}}:
+Encender el data parallelism de atención cambia otros dos ajustes sin un flag propio {{code}}:
 
-- `chunked_prefill_size` is divided by `--attn-dp-size`. A chunk size that you tuned on one GPU becomes smaller per attention group. The server log prints the old and the new value.
-- `schedule_conservativeness` is multiplied by 0.3. The scheduler then admits new requests with a smaller reservation for future tokens. [Section 2.3](#s-admission-and-retraction) explains that reservation.
+- `chunked_prefill_size` se divide por `--attn-dp-size`. Un tamaño de chunk que ajustaste en una GPU se vuelve más pequeño por grupo de atención. El log del servidor imprime el valor viejo y el nuevo.
+- `schedule_conservativeness` se multiplica por 0.3. El scheduler entonces admite peticiones nuevas con una reserva menor para tokens futuros. [La sección 2.3](#s-admission-and-retraction) explica esa reserva.
 
-The first change is the one that surprises people. A team that measured TTFT with `--chunked-prefill-size 8192` and then added `--attn-dp-size 8` now runs chunks of 1024 tokens. Long prompts take more scheduler steps to prefill.
+El primer cambio es el que sorprende a la gente. Un equipo que midió TTFT con `--chunked-prefill-size 8192` y luego agregó `--attn-dp-size 8` ahora corre chunks de 1024 tokens. Los prompts largos toman más pasos del scheduler para su prefill.
 
-## Our position
+## Nuestra posición
 
-Use tensor parallelism to make the model fit, and nothing more. Add capacity with data parallel copies, inside one server with `--dp-size` or as separate servers behind the gateway in [section 6.4](#s-sgl-model-gateway). Give every copy about the same pool. Our only pair had unequal pools, and it lost at every load. Use `--attn-dp-size` equal to `--tp-size` for MLA mixture-of-experts models such as DeepSeek and Kimi, and leave it at 1 for dense GQA models.
+Usa el paralelismo tensorial para que quepa el modelo, y nada más. Agrega capacidad con copias de data parallel, dentro de un servidor con `--dp-size` o como servidores separados detrás del gateway en [la sección 6.4](#s-sgl-model-gateway). Dale a cada copia casi el mismo pool. Nuestro único par tenía pools desiguales, y perdió en cada carga. Usa `--attn-dp-size` igual a `--tp-size` para modelos mixture-of-experts MLA como DeepSeek y Kimi, y déjalo en 1 para modelos densos GQA.
 
-A field report supports the order. A student team tuned DeepSeek-R1 for a competition on H100 and H200 nodes {{field Lowndes 2025-11}}. Plain `--tp 16` gave about 5.9k tokens per second offline. Their best layout, TP4 with DP4, PP2, and attention data parallelism on one H200 node, gave 17,417 tokens per second. Use their numbers as one data point, because the [write-up](https://luca.lowndes.net/blog/sglang-optimisations) explains `--mem-fraction-static` incorrectly.
+Un reporte de campo apoya el orden. Un equipo estudiantil ajustó DeepSeek-R1 para una competencia en nodos H100 y H200 {{field Lowndes 2025-11}}. Un `--tp 16` simple dio unos 5.9k tokens por segundo offline. Su mejor layout, TP4 con DP4, PP2, y data parallelism de atención en un nodo H200, dio 17,417 tokens por segundo. Usa sus números como un punto de datos, porque el [write-up](https://luca.lowndes.net/blog/sglang-optimisations) explica `--mem-fraction-static` incorrectamente.
 
-Ant Group made the same kind of choice in production. Their DeepSeek-R1 decode runs on two nodes with 16 attention groups and 16-way expert parallelism {{field Ant-Group 2025-09}}.
+Ant Group hizo el mismo tipo de elección en producción. Sus runs de decode de DeepSeek-R1 corren en dos nodos con 16 grupos de atención y expert parallelism de 16 {{field Ant-Group 2025-09}}.
 
-## Several nodes
+## Varios nodos
 
-One model world can span machines. Three flags describe it {{code}}:
+Un mundo de modelo puede abarcar máquinas. Tres flags lo describen {{code}}:
 
-| Flag | Default | Meaning |
+| Flag | Por defecto | Significado |
 |---|---|---|
-| `--nnodes` | 1 | the number of machines in one world |
-| `--node-rank` | 0 | this machine's position, from 0 |
-| `--dist-init-addr` | none | the `host:port` where all ranks meet to build their groups |
+| `--nnodes` | 1 | el número de máquinas en un mundo |
+| `--node-rank` | 0 | la posición de esta máquina, desde 0 |
+| `--dist-init-addr` | ninguno | el `host:port` donde todos los ranks se encuentran para construir sus grupos |
 
-Only node 0 runs the tokenizer and the HTTP API. Other nodes run their scheduler processes, a small health server, and nothing else {{code}}. Point your load balancer at node 0. Also keep adjacent ranks on the same machine, because TP groups are contiguous rank ranges and their collectives need the fast links inside one box.
+Solo el nodo 0 corre el tokenizador y la API HTTP. Los otros nodos corren sus procesos de scheduler, un pequeño servidor de salud, y nada más {{code}}. Apunta tu balanceador de carga al nodo 0. También mantén los ranks adyacentes en la misma máquina, porque los grupos TP son rangos contiguos de rank y sus colectivos necesitan los enlaces rápidos dentro de una caja.
 
-A real incident shows how a network detail can stop all of this. A user ran attention data parallelism across nodes with an IPv6 address in `--dist-init-addr` ([issue #19953](https://github.com/sgl-project/sglang/issues/19953)). The server hung on its first message to the schedulers, and no request was ever served. The cause was a ZeroMQ socket that the controller bound without IPv6 turned on. A fix was proposed in the thread. We could not confirm that it was merged.
+Un incidente real muestra cómo un detalle de red puede detener todo esto. Un usuario corrió data parallelism de atención entre nodos con una dirección IPv6 en `--dist-init-addr` ([issue #19953](https://github.com/sgl-project/sglang/issues/19953)). El servidor se colgó en su primer mensaje a los schedulers, y nunca se sirvió ninguna petición. La causa fue un socket ZeroMQ que el controlador enlazó sin IPv6 encendido. Se propuso un arreglo en el hilo. No pudimos confirmar que se hiciera merge.
 
-## What to measure
+## Qué medir
 
-Before you add GPUs, measure one copy with the benchmark in [section 5.1](#s-sglang-benchmark-serving). Watch `sglang:num_queue_reqs` and `sglang:token_usage` from [section 5.2](#s-the-metrics-endpoint). A queue that grows while token usage stays low points to compute limits, and more copies help. Token usage near 1.0 points to KV memory limits, and a smaller KV cache per token helps first.
+Antes de agregar GPUs, mide una copia con el benchmark de [la sección 5.1](#s-sglang-benchmark-serving). Vigila `sglang:num_queue_reqs` y `sglang:token_usage` desde [la sección 5.2](#s-the-metrics-endpoint). Una cola que crece mientras el uso de tokens se mantiene bajo apunta a límites de cómputo, y más copias ayudan. Un uso de tokens cerca de 1.0 apunta a límites de memoria KV, y una caché KV más pequeña por token ayuda primero.
 
-For attention data parallelism, watch `sglang:dp_attention_token_imbalance_ratio`. It reports the busiest group's tokens over the average, and 1.0 means balanced. Our `/metrics` capture lists it even on a single Mac, so your dashboards can include it before you need it.
+Para el data parallelism de atención, vigila `sglang:dp_attention_token_imbalance_ratio`. Reporta los tokens del grupo más ocupado sobre el promedio, y 1.0 significa balanceado. Nuestra captura de `/metrics` lo lista aun en una sola Mac, así que tus dashboards pueden incluirlo antes de necesitarlo.
 
 ## What happened on two L4s
 
-We had two NVIDIA L4 cards in one machine, and the second card also ran two small pods for another team. Each pod held 1,746 MiB. We started `Qwen/Qwen3-8B` with `--tp-size 2`, and the server stopped two seconds after NCCL started.
+Teníamos dos tarjetas NVIDIA L4 en una máquina, y la segunda tarjeta también corría dos pods pequeños para otro equipo. Cada pod contenía 1,746 MiB. Arrancamos `Qwen/Qwen3-8B` con `--tp-size 2`, y el servidor se detuvo dos segundos después de que arrancó NCCL.
 
 ```listing
-title: tensor parallelism refuses an unevenly loaded pair
+title: el paralelismo tensorial rechaza un par con carga desigual
 source: capture/gpu/incidents/l4-tp-unbalanced-memory.txt
 lang: text
-note: The scheduler exception from the server log, with the other lines cut.
+note: La excepción del scheduler desde el log del servidor, con las otras líneas recortadas.
 ---
 RuntimeError: The memory capacity is unbalanced. Some GPUs may be occupied by other processes. pre_model_load_memory=18.28375244140625, local_gpu_memory=21.70391845703125, local_gpu_memory * 0.9=19.533526611328124
 ```
@@ -116,13 +116,13 @@ The check is right to stop. Each rank of a TP group holds the same share of weig
 
 ## Data parallelism on the same pair lost
 
-We expected two copies to serve about twice as much as one. They served less than one. We ran the closed-loop sweep of [section 4.3](#s-quantization) with three seeds per point. Each request had 512 input tokens and 128 output tokens. The first run used one L4, and the second used `--dp-size 2` on both.
+Esperábamos que dos copias sirvieran cerca del doble que una. Sirvieron menos que una. Corrimos el barrido de lazo cerrado de [la sección 4.3](#s-quantization) con tres seeds por punto. Cada petición tenía 512 tokens de entrada y 128 de salida. El primer run usó una L4, y el segundo usó `--dp-size 2` en ambas.
 
 ```listing
-title: two copies, two very different pools
+title: dos copias, dos pools muy distintos
 source: capture/gpu/out-l4/server-dp2.log
 lang: text
-note: Startup lines, and four decode lines logged at 64 running requests on 2026-10-17 at 07:26. Timestamps are cut.
+note: Líneas de arranque, y cuatro líneas de decode registradas con 64 peticiones corriendo el 2026-10-17 a las 07:26. Los timestamps están recortados.
 ---
 … DP0] Load weight end. elapsed=3.61 s, type=Qwen3ForCausalLM, avail mem=6.59 GB, mem usage=15.28 GB.
 … DP1] Load weight end. elapsed=3.73 s, type=Qwen3ForCausalLM, avail mem=3.17 GB, mem usage=15.28 GB.
@@ -141,43 +141,43 @@ The controller still sent every second request to that copy, because `round_robi
 ```figure
 id: fig-6-1c
 kind: chart
-title: Two copies of the model served less than one
-claim: One L4 reached 270 tokens per second, and the shared pair with --dp-size 2 peaked at 64 and fell to 42 as its clock fell.
-caption: Output throughput against max concurrency, three seeds per point. Plum is one L4 and rose is --dp-size 2 on two L4s with the shared second card. From capture/gpu/summary/l4.json.
+title: Dos copias del modelo sirvieron menos que una
+claim: Una L4 alcanzó 270 tokens por segundo, y el par compartido con --dp-size 2 alcanzó 64 y cayó a 42 a medida que caía su reloj.
+caption: Rendimiento de salida contra concurrencia máxima, tres seeds por punto. El ciruelo es una L4 y el rosa es --dp-size 2 en dos L4 con la segunda tarjeta compartida. De capture/gpu/summary/l4.json.
 ```
 
-**We measured** the cost at the tail too. At concurrency 64, the median p99 TTFT of three seeds was 33.4 seconds on one L4 and 391 seconds with two copies. The one-card run was on 2026-10-16 and the pair on 2026-10-17. At 32 and 64 users the pair ran at 765 and 675 MHz, under our clock floor. One card ran at 1,320 and 1,080 MHz, so part of that loss is the clock.
+**Medimos** el costo en la cola también. Con concurrencia 64, el TTFT p99 mediano de tres seeds fue 33.4 segundos en una L4 y 391 segundos con dos copias. El run de una tarjeta fue el 2026-10-16 y el par el 2026-10-17. A 32 y 64 usuarios el par corrió a 765 y 675 MHz, por debajo de nuestro piso de reloj. Una tarjeta corrió a 1,320 y 1,080 MHz, así que parte de esa pérdida es el reloj.
 
-Up to concurrency 4, the two copies were already 16 to 41 percent slower, for a reason we did not isolate. At 1 user the pair took 79.6 ms per token against 60.2 ms, at a higher clock.
+Hasta la concurrencia 4, las dos copias ya eran un 16 al 41 por ciento más lentas, por una razón que no aislamos. Con 1 usuario el par tomó 79.6 ms por token contra 60.2 ms, con un reloj más alto.
 
-The open-loop sweep of [section 5.1](#s-sglang-benchmark-serving) agreed. With requests arriving at a fixed rate, two copies completed at most 0.21 requests per second inside our latency target. One L4 alone completed 0.96.
+El barrido de lazo abierto de [la sección 5.1](#s-sglang-benchmark-serving) coincidió. Con peticiones llegando a una rate fija, dos copias completaron como máximo 0.21 peticiones por segundo dentro de nuestro objetivo de latencia. Una L4 sola completó 0.96.
 
-We then measured one of the two settings that could help. `--load-balance-method total_tokens` sends each request to the copy that holds the fewest tokens.
+Luego medimos uno de los dos ajustes que podrían ayudar. `--load-balance-method total_tokens` envía cada petición a la copia que contiene los menos tokens.
 
 ```listing
-title: the same uneven pair, routed by tokens
+title: el mismo par desigual, enrutado por tokens
 source: capture/gpu/out-l4/server-dp2-tokens.log
 lang: text
-note: The two pools at startup. The second card was still shared, so its copy had an eighth of the pool.
+note: Los dos pools al arrancar. La segunda tarjeta seguía compartida, así que su copia tenía un octavo del pool.
 ---
 [2026-10-19 00:24:05 DP0] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 24094, K size: 1.65 GB, V size: 1.65 GB
 [2026-10-19 00:24:06 DP1] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 2925, K size: 0.20 GB, V size: 0.20 GB
 ```
 
-**We measured** a large gain over round robin, and still a loss against one card. The three runs were on 2026-10-19, 2026-10-17, and 2026-10-16.
+**Medimos** una gran ganancia sobre el round robin, y aun así una pérdida contra una tarjeta. Los tres runs fueron el 2026-10-19, 2026-10-17, y 2026-10-16.
 
 At 64 users the pair gave 114.7 tok/s routed by tokens, against 41.7 with round robin and 250.9 on one L4. At 8 users it gave 92.1 against 64.2 and 112.6. The median TTFT at 64 users fell from 4,763 to 3,977 ms. The median clock at 64 users was 1,020 MHz, against 675 MHz in the round-robin run. So part of the gain can be the card.
 
-The other setting is two separate servers behind the gateway in [section 6.4](#s-sgl-model-gateway), each with a weight. We did not measure it. We did not measure a pair with equal pools either. On our unequal pair, `--dp-size 2` lost at every load. We expect data parallelism to add capacity only when every copy has about the same pool. Check the `#tokens` line of each `DP` rank before you trust the sum.
+El otro ajuste es dos servidores separados detrás del gateway en [la sección 6.4](#s-sgl-model-gateway), cada uno con un peso. No lo medimos. Tampoco medimos un par con pools iguales. En nuestro par desigual, `--dp-size 2` perdió en cada carga. Esperamos que el data parallelism agregue capacidad solo cuando cada copia tiene casi el mismo pool. Comprueba la línea `#tokens` de cada rank `DP` antes de confiar en la suma.
 
 ```takeaways
-- Set --tp-size to the smallest number of GPUs that fits the model and its KV cache.
-- Add capacity with --dp-size copies or separate servers only when every copy has about the same pool.
-- Use --attn-dp-size equal to --tp-size for MLA mixture-of-experts models only.
-- Check the #tokens line of every DP rank before you count on --dp-size.
-- Rewrite old recipes from --dp-size N --enable-dp-attention to --attn-dp-size N.
-- Recheck your chunked prefill size after you enable attention data parallelism.
-- Send requests to node 0 and keep each TP group inside one machine.
+- Fija --tp-size al número más pequeño de GPUs que le caben al modelo y a su caché KV.
+- Agrega capacidad con copias --dp-size o servidores separados solo cuando cada copia tiene casi el mismo pool.
+- Usa --attn-dp-size igual a --tp-size solo para modelos mixture-of-experts MLA.
+- Comprueba la línea #tokens de cada rank DP antes de contar con --dp-size.
+- Reescribe las recetas viejas de --dp-size N --enable-dp-attention a --attn-dp-size N.
+- Vuelve a comprobar tu tamaño de chunked prefill después de encender el data parallelism de atención.
+- Envía las peticiones al nodo 0 y mantén cada grupo TP dentro de una máquina.
 ```
 
 Sources: python/sglang/srt/distributed/parallel_state.py (initialize_model_parallel), python/sglang/srt/distributed/bootstrap.py (_check_tp_memory_balance), capture/gpu/incidents/l4-tp-unbalanced-memory.txt, capture/gpu/out-l4/server-dp2.log, capture/gpu/summary/l4.json, python/sglang/srt/arg_groups/fields/parallel.py, python/sglang/srt/arg_groups/parallel_hook.py (handle_deprecated_dp_attention, handle_data_parallelism), python/sglang/srt/server_args.py, python/sglang/srt/entrypoints/engine.py, and python/sglang/srt/managers/data_parallel_controller.py, all at v0.5.22. capture/out/metrics.txt. Pull request #41818, issue #19953. LMSYS, "SGLang v0.4", 2024-12-04. Luca Lowndes, "SGLang optimisations", 2025-11-07. Ant Group on the LMSYS blog, 2025-09-26; capture/gpu/out-l4/server-dp2-tokens.log, capture/gpu/summary/l4.json (load.dp2-tokens).

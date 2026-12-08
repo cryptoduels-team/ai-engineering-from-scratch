@@ -12,18 +12,18 @@ const SIDES = [['deep_agent', 'Deep Agents', 'blue'], ['claude_agent_sdk', 'Clau
   return { k, name, hue, s, perTask: ids.map(t => s.tasks[t].in / 1000) };
 });
 const COLS = [
-  { title: ['tasks passed', 'of 30'], max: 30, v: s => s.pass, fmt: v => `${v}` },
-  { title: ['model calls', 'per task'], max: 10, v: s => s.calls_med, fmt: v => `${v}` },
-  { title: ['input tokens', 'per task'], max: Math.ceil(Math.max(...SIDES.map(x => x.s.in_med)) / 10000) * 10, v: s => s.in_med / 1000, fmt: v => `${v.toFixed(1)}k` },
-  { title: ['dollars', 'for 30 tasks'], max: 0.02, v: s => s.cost_sum, fmt: v => `$${v.toFixed(4)}` },
+  { title: ['tasks pasadas', 'de 30'], max: 30, v: s => s.pass, fmt: v => `${v}` },
+  { title: ['model calls', 'por task'], max: 10, v: s => s.calls_med, fmt: v => `${v}` },
+  { title: ['input tokens', 'por task'], max: Math.ceil(Math.max(...SIDES.map(x => x.s.in_med)) / 10000) * 10, v: s => s.in_med / 1000, fmt: v => `${v.toFixed(1)}k` },
+  { title: ['dolares', 'para 30 tasks'], max: 0.02, v: s => s.cost_sum, fmt: v => `$${v.toFixed(4)}` },
 ];
 const X0 = 168;
 const CW = 104;
 
 module.exports = figure('fig-1-2c', {
   height: 236,
-  title: 'Deep Agents and the Claude Agent SDK on the same 30 tasks',
-  desc: `A dot table for Claude Haiku 5.5 with the same tools and the same system prompt in both harnesses. ${SIDES.map(x => `${x.name}: ${x.s.pass} of ${x.s.n} passed, a median of ${x.s.calls_med} model calls and ${(x.s.in_med / 1000).toFixed(1)}k input tokens per task, $${x.s.cost_sum.toFixed(4)} for all tasks`).join('; ')}. The two harnesses agreed on ${S.agree} of ${S.n_common} task outcomes. Below, each dot is the input tokens of one task.`,
+  title: 'Deep Agents y el Claude Agent SDK en las mismas 30 tasks',
+  desc: `Una tabla de puntos para Claude Haiku 5.5 con las mismas herramientas y el mismo system prompt en los dos harnesses. ${SIDES.map(x => `${x.name}: ${x.s.pass} de ${x.s.n} pasadas, una mediana de ${x.s.calls_med} model calls y ${(x.s.in_med / 1000).toFixed(1)}k input tokens por task, $${x.s.cost_sum.toFixed(4)} para todas las tasks`).join('; ')}. Los dos harnesses coincidieron en ${S.agree} de ${S.n_common} resultados de tasks. Abajo, cada punto son los input tokens de una task.`,
 }, f => {
   COLS.forEach((c, i) => {
     const x = X0 + i * (CW + 14);
@@ -51,7 +51,7 @@ module.exports = figure('fig-1-2c', {
   const width = 4 * CW + 3 * 14;
   const max = Math.ceil(Math.max(...SIDES.flatMap(x => x.perTask)) / 20) * 20;
   f.kicker(16, top + 4, 'input tokens');
-  f.kicker(16, top + 20, 'per task');
+  f.kicker(16, top + 20, 'por task');
   SIDES.forEach((side, r) => {
     const y = top + r * 22;
     f.rule(left, y, left + width, y, { hue: 'ink-mute', opacity: 0.3 });

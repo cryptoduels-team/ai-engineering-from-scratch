@@ -1,8 +1,8 @@
-title: the trainer state estimate by model size, and what happened on the GB10
+title: la estimación del estado del trainer por tamaño de modelo, y qué pasó en la GB10
 source: manuals/miles-101/sections/2-1-pick-a-model-size.md
 lines: 13-18
 lang: text
-note: The estimate counts 16 bytes for each parameter and leaves out activations and the engine.
+note: La estimación cuenta 16 bytes por parámetro y deja fuera las activaciones y el motor.
 ---
 | Model | Trainer state, estimate | Result on our GB10 |
 |---|---|---|

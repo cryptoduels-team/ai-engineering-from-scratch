@@ -11,12 +11,12 @@ const rows = [
 
 module.exports = figure('fig-4-6', {
   height: 310,
-  title: 'Every reference to the four ledger functions',
-  desc: 'Four rows, one per function. In the middle, the function with its entry and body size. On the left, the call site inside entry that reaches it: 0x1000006a0 for _percent_change, 0x1000006bc for _total, 0x1000006ec for _grade_label, and none for _grade because its body was inlined into _grade_label. On the right, the LC_FUNCTION_STARTS entry that refers to it as data: 0x100008118, 0x10000811a, 0x10000811b and 0x10000811c, with ULEB128 deltas 0x500, 0x18, 0x3c and 0x34.',
+  title: 'Cada referencia a las cuatro funciones del ledger',
+  desc: 'Cuatro filas, una por función. En el centro, la función con su entrada y el tamaño de su cuerpo. A la izquierda, el sitio de llamada dentro de entry que la alcanza: 0x1000006a0 para _percent_change, 0x1000006bc para _total, 0x1000006ec para _grade_label, y ninguno para _grade porque su cuerpo se en línea en _grade_label. A la derecha, la entrada de LC_FUNCTION_STARTS que la referencia como datos: 0x100008118, 0x10000811a, 0x10000811b y 0x10000811c, con deltas ULEB128 de 0x500, 0x18, 0x3c y 0x34.',
 }, f => {
-  f.kicker(20, 18, 'call sites in entry');
-  f.kicker(230, 18, 'function');
-  f.kicker(420, 18, 'LC_FUNCTION_STARTS entries');
+  f.kicker(20, 18, 'sitios de llamada en entry');
+  f.kicker(230, 18, 'función');
+  f.kicker(420, 18, 'entradas LC_FUNCTION_STARTS');
   rows.forEach(([call, name, sub, start, delta], index) => {
     const y = 36 + index * 66;
     const fn = f.box({ x: 230, y, w: 180, h: 50, hue: 'violet', title: name, sub });
@@ -24,7 +24,7 @@ module.exports = figure('fig-4-6', {
       const site = f.box({ x: 20, y, w: 180, h: 50, hue: 'green', title: `entry ${call}`, sub: 'UNCONDITIONAL_CALL' });
       f.arrow(site.right(), [fn.x - 1, fn.cy], { style: 'call', packet: false });
     } else {
-      f.box({ x: 20, y, w: 180, h: 50, hue: 'grey', dash: 'dashed', title: 'no call site', sub: 'inlined into _grade_label' });
+      f.box({ x: 20, y, w: 180, h: 50, hue: 'grey', dash: 'dashed', title: 'sin sitio de llamada', sub: 'en línea en _grade_label' });
     }
     const entry = f.box({ x: 440, y, w: 180, h: 50, hue: 'green', title: start, sub: `${delta} · DATA` });
     f.arrow(entry.left(), [fn.x + fn.w + 1, fn.cy], { style: 'call', packet: false });

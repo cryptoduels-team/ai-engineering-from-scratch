@@ -2,11 +2,12 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
 const page = path.join(__dirname, 'inside-an-ai-agent.html');
-const load = () => import(path.join(root, 'scripts', 'agent-machine', 'model.mjs'));
+const load = () => import(pathToFileURL(path.join(root, 'scripts', 'agent-machine', 'model.mjs')).href);
 const types = (run) => run.events.map((event) => event.type).join(' ');
 
 test('a healthy run retrieves both invoices, calls the calculator once and verifies 25.0%', async () => {
@@ -99,7 +100,7 @@ test('a malformed call fails the schema check, then a typed call passes', async 
   const run = M.simulate({ fault: 'malformed' });
   const checks = run.events.filter((event) => event.type === 'schema');
   assert.deepEqual(checks.map((event) => event.ok), [false, true]);
-  assert.match(checks[0].errors[0], /from must be a number/);
+  assert.match(checks[0].errors[0], /from debe ser un número/);
   assert.equal(run.totals.calls, 2);
   assert.equal(run.outcome.status, 'verified');
 });
@@ -143,10 +144,10 @@ test('the page carries every control, readout and social tag', () => {
   for (const hook of ['data-am-run', 'data-am-step', 'data-am-break', 'data-am-repair', 'data-am-explode', 'data-am-reset', 'id="am-retrieval"', 'id="am-tools"', 'id="am-verify"', 'id="am-fault"', 'data-am-speed', 'data-am-stage-name', 'data-am-evidence', 'data-am-calls', 'data-am-verdict', 'data-am-steps', 'data-am-clock', 'data-am-trace']) {
     assert.ok(html.includes(hook), hook);
   }
-  assert.match(html, /This is a simulation\./);
+  assert.match(html, /Esto es una simulación\./);
   assert.ok(!html.includes('GifWriter') && !html.includes('data-am-export=') && !html.includes('MediaRecorder'), 'export tools stay out of the public page');
   assert.match(html, /<meta property="og:image" content="https:\/\/aiengineeringfromscratch\.com\/og\/page\/inside-an-ai-agent\.png">/);
-  assert.match(html, /role="img" aria-label="A card-processing machine/);
+  assert.match(html, /role="img" aria-label="Una máquina que procesa tarjetas/);
   assert.ok(fs.existsSync(path.join(__dirname, 'anatomy', 'inside-an-ai-agent-og.png')));
   assert.ok(fs.existsSync(path.join(__dirname, 'anatomy', 'inside-an-ai-agent-poster.png')));
   const homepage = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
@@ -154,7 +155,7 @@ test('the page carries every control, readout and social tag', () => {
 });
 
 test('every lesson the inspector links to exists', async () => {
-  const { INFO } = await import(path.join(root, 'scripts', 'agent-machine', 'content.mjs'));
+  const { INFO } = await import(pathToFileURL(path.join(root, 'scripts', 'agent-machine', 'content.mjs')).href);
   for (const [part, info] of Object.entries(INFO)) {
     const lesson = decodeURIComponent(info.lesson.href.split('path=')[1]);
     assert.ok(fs.existsSync(path.join(root, lesson, 'docs', 'en.md')), `${part}: ${lesson}`);

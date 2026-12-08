@@ -16,73 +16,73 @@ related: []
 updated: 2026-11-03
 ---
 
-Two engineers benchmark the same server on the same day and report numbers that differ by a few percent. Both used standard benchmark clients. Before you look at the server, what about the clients could explain the gap, and what rules would you set for the team?
+Dos ingenieros hacen benchmark del mismo servidor el mismo día y reportan números que difieran unos cuantos por ciento. Ambos usaron clientes de benchmark estándar. Antes de mirar el servidor, ¿qué sobre los clientes podría explicar la brecha, y qué reglas pondrías para el equipo?
 
-## Short answer
+## Respuesta corta
 
-The client is part of the measurement. On one vLLM server the SGLang client read a median first token 3 to 10 percent higher and an output throughput 2 to 8 percent lower than the vLLM client, the two clients sent different random prompts, and temperature 0.7 raised the time per token by 10 to 13 percent at one user against temperature 0. The rules: one client, one temperature, one prompt length distribution with the range ratio stated, a flush and a new seed per run, the clock recorded, and all of that written next to every number.
+El cliente es parte de la medición. En un servidor vLLM el cliente de SGLang leyó un primer token mediano 3 a 10 por ciento más alto y un throughput de output 2 a 8 por ciento más bajo que el cliente de vLLM, los dos clientes enviaron prompts aleatorios diferentes, y la temperatura 0.7 subió el tiempo por token 10 a 13 por ciento con un usuario contra la temperatura 0. Las reglas: un cliente, una temperatura, una distribución de largos de prompt con la proporción del rango declarada, un flush y una seed nueva por corrida, el reloj registrado, y todo eso escrito junto a cada número.
 
-## Full answer
+## Respuesta completa
 
-### Three clients on one server
+### Tres clientes en un servidor
 
-The manual ran the SGLang client, `vllm bench serve` and its Rust version against one vLLM server with Qwen/Qwen3-0.6B, with a cache reset before every run and the clients alternated over two rounds. Output tokens per second at 64 users:
+El manual corrió el cliente de SGLang, `vllm bench serve` y su versión Rust contra un servidor vLLM con Qwen/Qwen3-0.6B, con un reset de caché antes de cada corrida y los clientes alternados en dos rondas. Tokens de output por segundo a 64 usuarios:
 
-| Temperature | SGLang client | vllm bench | vllm bench, Rust |
+| Temperatura | Cliente SGLang | vllm bench | vllm bench, Rust |
 |---|---|---|---|
 | 0 | 359, 348 | 379, 377 | 371, 365 |
 | 0.7 | 331, 343 | 360, 363 | 356, 353 |
 
-The two vLLM clients agreed within the noise at 1, 16 and 64 users. The SGLang client read a slower server: a median first token 3 to 10 percent higher, and at 16 and 64 users an output throughput 2 to 8 percent lower. The two clients send different prompt tokens from their random datasets, so part of a small gap can come from the prompts. Temperature 0.7 raised the median time per token over temperature 0 by 10 to 13 percent at one user and 3 to 6 percent at 16 and 64 users.
+Los dos clientes de vLLM coincidieron dentro del ruido a 1, 16 y 64 usuarios. El cliente de SGLang leyó un servidor más lento: un primer token mediano 3 a 10 por ciento más alto, y a 16 y 64 usuarios un throughput de output 2 a 8 por ciento más bajo. Los dos clientes envían tokens de prompt diferentes desde sus datasets aleatorios, así que parte de una brecha pequeña puede venir de los prompts. La temperatura 0.7 subió el tiempo mediano por token sobre la temperatura 0 en 10 a 13 por ciento con un usuario y 3 a 6 por ciento a 16 y 64 usuarios.
 
-### Four defaults that change the result
+### Cuatro defaults que cambian el resultado
 
-The SGLang client makes choices before it measures anything:
+El cliente de SGLang hace elecciones antes de medir nada:
 
-| Setting | Default | What it does to the result |
+| Setting | Default | Qué le hace al resultado |
 |---|---|---|
-| `--random-range-ratio` | 0.0 | each length is drawn from 1 to the length you asked for, so the average prompt is about half of it |
-| `ignore_eos` | on | every request generates exactly the output length you asked for |
-| `--request-rate` | inf | all requests are sent at time 0, and only the concurrency cap holds them back |
-| `--warmup-requests` | 1 | one request runs before the clock starts |
+| `--random-range-ratio` | 0.0 | cada longitud se dibuja de 1 hasta la longitud que pediste, de modo que el prompt promedio es cerca de la mitad de ella |
+| `ignore_eos` | encendido | cada request genera exactamente la longitud de output que pediste |
+| `--request-rate` | inf | todos los requests se envían en el tiempo 0, y solo el tope de concurrencia los contiene |
+| `--warmup-requests` | 1 | un request corre antes de que arranque el cronómetro |
 
-The first row is the trap. With the default ratio, an input length of 512 gives an average prompt near 256 tokens, and the report says 512. Pass 1.0 or write the length distribution next to the result. With 1.0, 32 prompts of 512 tokens give an input total of 16384 in the report.
+La primera fila es la trampa. Con la proporción por defecto, una longitud de entrada de 512 da un prompt promedio cerca de 256 tokens, y el reporte dice 512. Pasa 1.0 o escribe la distribución de longitudes junto al resultado. Con 1.0, 32 prompts de 512 tokens dan un total de entrada de 16384 en el reporte.
 
-### Fixed lengths form waves
+### Las longitudes fijas forman olas
 
-With the ratio at 1.0 every request has the same length, so requests that start together finish together and their replacements arrive together. At 16 users on the L4, fixed lengths gave a median time to first token of 1,996 ms and a P99 ITL of 82 ms; mixed lengths gave 291 ms and 300 ms. The two settings measure two different servers. Fixed lengths measure bursts, with a slow first token and smooth tokens. Mixed lengths measure steady traffic, with a fast first token and stalls in the stream. Keep 1.0 to compare two builds, and run your real length mix before you set a latency target.
+Con la proporción en 1.0 cada request tiene la misma longitud, de modo que los requests que arrancan juntos terminan juntos y sus reemplazos llegan juntos. A 16 usuarios en la L4, las longitudes fijas dieron un tiempo mediano al primer token de 1,996 ms y un P99 ITL de 82 ms; las longitudes mixtas dieron 291 ms y 300 ms. Los dos settings miden dos servidores diferentes. Las longitudes fijas miden ráfagas, con un primer token lento y tokens suaves. Las longitudes mixtas miden tráfico estable, con un primer token rápido y stalls en el stream. Mantén 1.0 para comparar dos builds, y corre tu mezcla real de longitudes antes de fijar un objetivo de latencia.
 
-### The client's own queue
+### La cola del propio cliente
 
-The SGLang client sends every request from one Python process. A 2026 study found that such a client adds its own queue at high request rates and then reports a first token and a time per token higher than the server gave. Before you trust a number at a high rate, compare one client process with two processes that each send half the rate. The lesson names the same trap for a general load tester: tokenization under the interpreter lock in the client inflates the reported inter-token latency, and one prompt sent in a loop hits the prefix cache on almost every request and inflates the throughput.
+El cliente de SGLang envía cada request desde un proceso Python. Un estudio de 2026 encontró que tal cliente agrega su propia cola a tasas de requests altas y luego reporta un primer token y un tiempo por token más altos de lo que el servidor dio. Antes de confiar en un número a una tasa alta, compara un proceso de cliente con dos procesos que cada uno envíe la mitad de la tasa. La lección nombra la misma trampa para un load tester general: la tokenización bajo el lock del intérprete en el cliente infla la latencia inter-token reportada, y un prompt enviado en un loop hiterea el prefix cache en casi cada request y infla el throughput.
 
-### Hand-written scripts
+### Scripts hechos a mano
 
-One report measured 13 tokens per second for a large model on eight GPUs against 60 from a hosted API. The script counted words split on spaces and included the first-token time in the rate. A word is not a token, and TTFT is not decode time. Use the benchmark client, which counts tokens and keeps TTFT and TPOT apart.
+Un reporte midió 13 tokens por segundo para un modelo grande en ocho GPUs contra 60 desde una API hospedada. El script contaba palabras partidas por espacios e incluía el tiempo del primer token en la tasa. Una palabra no es un token, y el TTFT no es tiempo de decode. Usa el cliente de benchmark, que cuenta tokens y mantiene el TTFT y el TPOT aparte.
 
-### The rules
+### Las reglas
 
-1. One client, one version, named in every result.
-2. One temperature, named in every result.
-3. `--random-range-ratio 1.0`, or the length distribution written down.
-4. A flush and a new seed before every run, and the cached tokens recorded.
-5. The GPU clock recorded and the hot runs set aside.
-6. Throughput reported only together with the median and P99 TTFT and TPOT at the same cap.
+1. Un cliente, una versión, nombrada en cada resultado.
+2. Una temperatura, nombrada en cada resultado.
+3. `--random-range-ratio 1.0`, o la distribución de longitudes escrita.
+4. Un flush y una seed nueva antes de cada corrida, y los tokens cacheados registrados.
+5. El reloj de la GPU registrado y las corridas calientes apartadas.
+6. Throughput reportado solo junto con el TTFT y el TPOT medianos y P99 en el mismo tope.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why does the default range ratio describe half the work? Expected: each length is drawn from 1 to the length asked, so the average prompt is about half of it; with 1.0 every prompt has the full length and the input token total in the report confirms it.
-- **Level 3:** Fixed lengths gave a late first token and a steady stream, mixed lengths the opposite. Which do you use? Expected: fixed lengths to compare two builds, because they repeat exactly; your real length mix before you set a latency target, because the two shapes measure two different servers.
-- **Level 3:** A teammate's hand-written timing loop reads 13 tokens per second where a hosted API reads 60. What is wrong with the loop? Expected: it counted words split on spaces and included the first-token time in the rate; a word is not a token and TTFT is not decode time, so use the benchmark client.
-- **Level 4:** At 16 requests per second the client reports a first token you do not believe. How do you check the client itself? Expected: a single-process client adds its own queue at high rates; run two client processes that each send half the rate and compare, and record the CPU use of the client.
+- **Nivel 2:** ¿Por qué la proporción de rango por defecto describe la mitad del trabajo? Esperado: cada longitud se dibuja de 1 hasta la longitud pedida, de modo que el prompt promedio es cerca de la mitad de ella; con 1.0 cada prompt tiene la longitud completa y el total de tokens de entrada en el reporte lo confirma.
+- **Nivel 3:** Las longitudes fijas dieron un primer token tardío y un stream estable, las longitudes mixtas lo contrario. ¿Cuál usas? Esperado: longitudes fijas para comparar dos builds, porque se repiten exactamente; tu mezcla real de longitudes antes de fijar un objetivo de latencia, porque las dos formas miden dos servidores diferentes.
+- **Nivel 3:** Un loop de timing hecho a mano de un compañero lee 13 tokens por segundo donde una API hospedada lee 60. ¿Qué está mal con el loop? Esperado: contaba palabras partidas por espacios e incluía el tiempo del primer token en la tasa; una palabra no es un token y el TTFT no es tiempo de decode, así que usa el cliente de benchmark.
+- **Nivel 4:** A 16 requests por segundo el cliente reporta un primer token que no crees. ¿Cómo compruebas el cliente mismo? Esperado: un cliente de un solo proceso agrega su propia cola a tasas altas; corre dos procesos de cliente que cada uno envíe la mitad de la tasa y compara, y registra el uso de CPU del cliente.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Both are standard clients, so the numbers are comparable." On one server the SGLang client read 3 to 10 percent higher first-token times and 2 to 8 percent lower throughput than the vLLM client; a gap of a few percent can come from the client alone.
-- "Temperature does not change speed." Temperature 0.7 raised the median time per token 10 to 13 percent at one user and 3 to 6 percent at 16 and 64 users over temperature 0.
-- "Set the input length to 512 and the prompts are 512 tokens." With the default range ratio of 0.0 the average prompt is about 256 tokens; pass 1.0 or state the distribution.
-- "A load tester that handles HTTP handles model traffic." A generic tool sends one prompt in a loop, which hits the prefix cache almost every time, and it does not read the token gaps of a stream; use a client that samples prompt lengths and counts tokens.
+- "Ambos son clientes estándar, así que los números son comparables." En un servidor el cliente de SGLang leyó tiempos de primer token 3 a 10 por ciento más altos y throughput 2 a 8 por ciento más bajo que el cliente de vLLM; una brecha de unos cuantos por ciento puede venir solo del cliente.
+- "La temperatura no cambia la velocidad." La temperatura 0.7 subió el tiempo mediano por token 10 a 13 por ciento con un usuario y 3 a 6 por ciento a 16 y 64 usuarios sobre la temperatura 0.
+- "Fija la longitud de entrada en 512 y los prompts son de 512 tokens." Con la proporción de rango por defecto de 0.0 el prompt promedio es de unos 256 tokens; pasa 1.0 o declara la distribución.
+- "Un load tester que maneja HTTP maneja tráfico de modelo." Una herramienta genérica envía un prompt en un loop, lo cual hiterea el prefix cache casi siempre, y no lee las brechas de tokens de un stream; usa un cliente que muestree largos de prompt y cuente tokens.
 
-## Taught in
+## Enseñado en
 
-[Benchmark your server in 15 minutes](../../../manuals/vllm-101/sections/5-1-benchmark-your-server-in-15-minutes.md) and [the SGLang benchmark section](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md) compare the clients, and [the load testing lesson](../../../phases/17-infrastructure-and-production/22-load-testing-llm-apis/docs/en.md) names the two client traps.
+[Benchmark your server in 15 minutes](../../../manuals/vllm-101/sections/5-1-benchmark-your-server-in-15-minutes.md) y [la sección de benchmark de SGLang](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md) comparan los clientes, y [la lección de load testing](../../../phases/17-infrastructure-and-production/22-load-testing-llm-apis/docs/en.md) nombra las dos trampas del cliente.

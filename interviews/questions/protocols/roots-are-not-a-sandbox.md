@@ -16,36 +16,36 @@ related: [protocols/mrtr-confirmation-state]
 updated: 2026-11-03
 ---
 
-A filesystem MCP server reads the client's Roots list once and treats any path under a root as authorized for deletion. The client advertises one workspace directory. Two delete requests arrive: one for a sibling directory whose name starts with the workspace name, and one that reaches the parent through an encoded dot-dot segment. What is wrong with this design, and how do you replace it?
+Un servidor MCP de filesystem lee la lista de Roots del cliente una vez y trata cualquier path bajo un root como autorizado para borración. El cliente anuncia un directorio de workspace. Llegan dos requests de borrado: una para un directorio hermano cuyo nombre empieza con el nombre del workspace, y una que alcanza al padre a través de un segmento dot-dot encodeado. ¿Qué tiene de malo este diseño, y cómo lo reemplazas?
 
-## Short answer
+## Respuesta corta
 
-Roots were informational guidance, never authorization and never a sandbox, and the current revision deprecates them. A string-prefix check accepts both hostile paths, because both begin with the workspace text. Replace the root with an explicit `workspaceUri` argument or a resource URI, then enforce three layers: authorize the principal for that workspace, normalize the URI and check containment by path components, and run the server under an operating-system sandbox.
+Los roots eran guía informacional, nunca autorización ni un sandbox, y la revisión actual los depreca. Un chequeo de prefijo de string acepta ambos paths hostiles, porque ambos empiezan con el texto del workspace. Reemplaza el root con un argumento explícito `workspaceUri` o una URI de recurso, luego enforcement tres capas: autoriza al principal para ese workspace, normaliza la URI y revisa la contención por componentes de path, y corre el servidor bajo un sandbox del sistema operativo.
 
-## Full answer
+## Respuesta completa
 
-### What roots were
+### Qué eran los roots
 
-Earlier revisions let a client advertise Roots and send `notifications/roots/list_changed`. A root told the server where the user was working. It did not constrain what the server process could read, did not authorize the caller, and created no operating-system boundary. The current revision deprecates `roots/list` for new designs.
+Revisiones anteriores permitían a un cliente anunciar Roots y enviar `notifications/roots/list_changed`. Un root le decía al servidor dónde estaba trabajando el usuario. No constrainteaba lo que el proceso del servidor podía leer, no autorizaba al caller, y no creaba ninguna frontera del sistema operativo. La revisión actual depreca `roots/list` para diseños nuevos.
 
-### The explicit replacements
+### Los reemplazos explícitos
 
-| Situation | Replacement |
+| Situación | Reemplazo |
 |---|---|
-| scope varies per call | a `workspaceUri` or `directory` tool argument |
-| the operation already targets a resource | the resource URI |
-| one deployment owns one fixed workspace | server configuration |
-| code must be unable to escape | a process sandbox or jailed filesystem |
+| el scope varía por llamada | un argumento de tool `workspaceUri` o `directory` |
+| la operación ya apunta a un recurso | la URI del recurso |
+| un despliegue posee un workspace fijo | configuración del servidor |
+| el código debe ser incapaz de escapar | un sandbox de proceso o filesystem jailed |
 
-The model can see and repeat an explicit handle. Hidden session scope is harder to inspect, replay, audit and route.
+El modelo puede ver y repetir un handle explícito. Un scope de sesión oculto es más difícil de inspeccionar, replayear, auditar y rutear.
 
-### Three layers, every time
+### Tres capas, siempre
 
-1. Authorization: may this authenticated principal use this workspace?
-2. Containment: does the normalized target stay inside the workspace boundary?
-3. Sandbox: can the operating system stop a compromised server anyway?
+1. Autorización: ¿puede este principal autenticado usar este workspace?
+2. Contención: ¿el target normalizado se queda dentro de la frontera del workspace?
+3. Sandbox: ¿puede el sistema operativo detener un servidor comprometido de todos modos?
 
-### Why the prefix check fails
+### Por qué el chequeo de prefijo falla
 
 ```text
 allowed:   file:///work/notes
@@ -53,25 +53,25 @@ attacker:  file:///work/notes-evil/secret.md
 traversal: file:///work/notes/%2e%2e/private.md
 ```
 
-Both hostile paths start with the allowed text. Normalize percent-encoded segments first, then compare path components. Re-check containment right before the mutation, because a target can move after the request was validated. A real filesystem server also needs a symbolic-link policy and platform-specific path handling.
+Ambos paths hostiles empiezan con el texto permitido. Normaliza primero los segmentos percent-encoded, luego compara componentes de path. Re-chequea la contención justo antes de la mutación, porque un target puede moverse después de que la request fue validada. Un servidor de filesystem real también necesita una política de symbolic-link y manejo de paths específico de plataforma.
 
-### The migration adapter
+### El adapter de migración
 
-If a peer still needs `roots/list` during the deprecation window, the server embeds that request in an MRTR `input_required` result. It never sends a live reverse request. Label the adapter legacy, and never let a legacy root list bypass server authorization.
+Si un peer aún necesita `roots/list` durante la ventana de deprecación, el servidor embebe esa request en un resultado MRTR `input_required`. Nunca envía una request inversa en vivo. Etiqueta el adapter como legacy, y nunca dejes que una lista de roots legacy bypassee la autorización del servidor.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** When is server configuration the right replacement? Expected: when one deployment owns one fixed workspace; per-call scope belongs in a `workspaceUri` argument.
-- **Level 3:** Why re-check containment immediately before the deletion? Expected: the live record can move outside the workspace between validation and mutation, and a race must not delete the wrong target.
-- **Level 3:** Why does lexical containment alone not stop a symlink escape? Expected: a link inside the boundary resolves to a path outside it, so the filesystem layer needs a symlink policy and resolution of the real path.
-- **Level 4:** A pinned legacy peer still sends `roots/list`. How do you serve it without weakening the modern handler? Expected: an isolated adapter that embeds the request in MRTR input requests, labelled legacy, with authorization and containment still enforced on the server.
+- **Nivel 2:** ¿Cuándo es la configuración del servidor el reemplazo correcto? Esperado: cuando un despliegue posee un workspace fijo; el scope por llamada pertenece a un argumento `workspaceUri`.
+- **Nivel 3:** ¿Por qué re-chequear la contención inmediatamente antes de la borración? Esperado: el registro en vivo puede moverse fuera del workspace entre la validación y la mutación, y una carrera no debe borrar el target equivocado.
+- **Nivel 3:** ¿Por qué la contención léxica sola no detiene una escapada por symlink? Esperado: un link dentro de la frontera resuelve a un path fuera de ella, así que la capa de filesystem necesita una política de symlink y resolución del path real.
+- **Nivel 4:** Un peer legacy pineado aún envía `roots/list`. ¿Cómo lo sirves sin debilitar el handler moderno? Esperado: un adapter aislado que embebe la request en las input requests MRTR, etiquetado legacy, con la autorización y la contención aún enforcement por el servidor.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The client declared the root, so the server can trust the scope." A root is a self-reported hint. Authorization comes from the authenticated principal and server policy.
-- "Check `startswith` on the allowed URI." A sibling directory and an encoded traversal both pass. Normalize, then compare path components.
-- "An operating-system sandbox makes the authorization check unnecessary." The sandbox is the third layer for a compromised process. It does not decide which principal may touch which workspace.
+- "El cliente declaró el root, así que el servidor puede confiar en el scope." Un root es un hint autorreportado. La autorización viene del principal autenticado y la política del servidor.
+- "Chequea `startswith` sobre la URI permitida." Un directorio hermano y una traversada encodeada pasan ambos. Normaliza, luego compara componentes de path.
+- "Un sandbox del sistema operativo hace innecesario el chequeo de autorización." El sandbox es la tercera capa para un proceso comprometido. No decide qué principal puede tocar qué workspace.
 
-## Taught in
+## Enseñado en
 
-The [roots and elicitation lesson](../../../phases/13-tools-and-protocols/12-mcp-roots-and-elicitation/) states the three-layer rule and shows both hostile paths failing containment.
+La [lección de roots y elicitation](../../../phases/13-tools-and-protocols/12-mcp-roots-and-elicitation/) enuncia la regla de las tres capas y muestra ambos paths hostiles fallando la contención.

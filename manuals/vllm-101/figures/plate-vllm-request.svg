@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 676" role="img" aria-labelledby="plate-vllm-request-title plate-vllm-request-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="plate-vllm-request-title">One block pool on one L4</title>
-  <desc id="plate-vllm-request-desc">The vLLM 0.31.0 API server and EngineCore run on the host CPU and talk over ZMQ. The Scheduler inside EngineCore builds one step under a token budget of 2,048 tokens: requests A and B decode one token each, and request C adds a prefill chunk. The block table of the KVCacheManager maps each request to blocks that are not all next to each other. Below is one NVIDIA L4 with its SM array of 58 SMs and 24 GB of GDDR6, where the KV cache is a grid of 16-token blocks: 1,506 blocks hold 24,096 tokens, and the grid shows 40 of them: the blocks of A and B, some of the blocks of C, and free blocks.</desc>
+  <title id="plate-vllm-request-title">Un block pool en una L4</title>
+  <desc id="plate-vllm-request-desc">El API server y EngineCore de vLLM 0.31.0 corren en la CPU del host y hablan por ZMQ. El Scheduler dentro de EngineCore construye un paso bajo un presupuesto de tokens de 2,048: las peticiones A y B decodean un token cada una, y la petición C agrega un chunk de prefill. La block table del KVCacheManager mapea cada petición a bloques que no están todos juntos. Abajo hay una NVIDIA L4 con su array de 58 SMs y 24 GB de GDDR6, donde la KV cache es una grilla de bloques de 16 tokens: 1,506 bloques sostienen 24,096 tokens, y la grilla muestra 40 de ellos: los bloques de A y B, algunos de los bloques de C y bloques libres.</desc>
   <defs><marker id="plate-vllm-request-head-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-indigo-ink, #4b4f9e)"/></marker><marker id="plate-vllm-request-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker></defs>
-  <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">HOST CPU · VLLM 0.31.0 PROCESSES</text>
+  <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">CPU DEL HOST · PROCESOS DE VLLM 0.31.0</text>
   <rect x="20" y="30" width="150" height="52" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="95" y="51.25" font-size="12.5" text-anchor="middle" font-weight="700">API server</text>
   <text x="95" y="68.55" font-size="11" text-anchor="middle" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">HTTP, tokenizer</text>
@@ -14,7 +14,7 @@
   <text x="420" y="48" font-size="12" font-weight="700">block table</text>
   <text x="420" y="68" font-size="11" font-weight="700" fill="var(--m-olive-ink, #515f26)">A · 2, 13, 31</text>
   <text x="420" y="84" font-size="11" font-weight="700" fill="var(--m-amber-ink, #85590c)">B · 7, 8, 26, 38</text>
-  <text x="420" y="100" font-size="11" font-weight="700" fill="var(--m-indigo-ink, #4b4f9e)">C · 17, 18, 27, 28, 35, more</text>
+  <text x="420" y="100" font-size="11" font-weight="700" fill="var(--m-indigo-ink, #4b4f9e)">C · 17, 18, 27, 28, 35, más</text>
   <polygon points="14,175 626,175 626,169 626,119 14,119 14,169" fill="var(--m-panel, #f3f1e8)"/>
   <polygon points="14,175 626,175 626,169 14,169" fill="var(--m-paper, #fafaf5)"/>
   <polygon points="14,169 626,169 626,119 14,119" fill="var(--m-paper, #fafaf5)"/>
@@ -96,8 +96,8 @@
   <text x="20" y="206" font-size="11" class="m-serif" fill="var(--m-ink-mute, #6f6f6a)">x86_64 host</text>
   <line x1="20" y1="216" x2="620" y2="216" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="5 4"/>
   <g data-beat="3"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/>
-  <text x="20" y="236" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">ONE SCHEDULER STEP</text>
-  <text x="620" y="236" font-size="12" text-anchor="end" font-weight="700">budget 2,048 tokens</text>
+  <text x="20" y="236" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">UN PASO DEL SCHEDULER</text>
+  <text x="620" y="236" font-size="12" text-anchor="end" font-weight="700">presupuesto 2,048 tokens</text>
   <polygon points="20,330 620,330 620,296 620,271 20,271 20,296" fill="var(--m-panel, #f3f1e8)"/>
   <polygon points="20,330 620,330 620,296 20,296" fill="var(--m-paper, #fafaf5)"/>
   <polygon points="20,296 620,296 620,271 20,271" fill="var(--m-paper, #fafaf5)"/>
@@ -128,20 +128,20 @@
   <polygon points="48,328 616,328 616,300 616,279 48,279 48,300" fill="none" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="1.4" stroke-linejoin="round"/>
   </g>
   <g data-beat="3"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/>
-  <text x="20" y="258" font-size="11.5" font-weight="700" fill="var(--m-olive-ink, #515f26)">A decode, 1 token</text>
-  <text x="186" y="258" font-size="11.5" font-weight="700" fill="var(--m-amber-ink, #85590c)">B decode, 1 token</text>
+  <text x="20" y="258" font-size="11.5" font-weight="700" fill="var(--m-olive-ink, #515f26)">A decodea, 1 token</text>
+  <text x="186" y="258" font-size="11.5" font-weight="700" fill="var(--m-amber-ink, #85590c)">B decodea, 1 token</text>
   <polyline points="29,262 29,288" fill="none" stroke="var(--m-olive-ink, #515f26)" stroke-width="0.8" stroke-dasharray="2 3"/>
   <circle cx="29" cy="288" r="2" fill="var(--m-olive-ink, #515f26)"/>
   <polyline points="190,262 41,283" fill="none" stroke="var(--m-amber-ink, #85590c)" stroke-width="0.8" stroke-dasharray="2 3"/>
   <circle cx="41" cy="283" r="2" fill="var(--m-amber-ink, #85590c)"/>
   </g>
   <g data-beat="5"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.842;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.85s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.842;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="2.85s" begin="indefinite" fill="freeze"/>
-  <text x="332" y="312" font-size="12.5" text-anchor="middle" font-weight="700" fill="var(--m-indigo-ink, #4b4f9e)">C prefill chunk, 2,046 tokens</text>
+  <text x="332" y="312" font-size="12.5" text-anchor="middle" font-weight="700" fill="var(--m-indigo-ink, #4b4f9e)">C chunk de prefill, 2,046 tokens</text>
   </g>
   <g data-beat="3"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/>
-  <text x="20" y="350" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">The decode slivers are drawn wider. Decodes go first, then a prompt chunk fills the rest.</text>
+  <text x="20" y="350" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Franjas de decode más anchas. Decodes primero; un chunk del prompt llena el resto.</text>
   </g>
-  <text x="20" y="370" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">NVIDIA L4 · GPU MEMORY</text>
+  <text x="20" y="370" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">NVIDIA L4 · MEMORIA DE GPU</text>
   <polygon points="14,575 626,575 630.8,576.2 18.8,576.2" fill="var(--m-accent, #3553ff)" fill-opacity="0.12"/>
   <polygon points="14,575 626,575 626,567 626,442 14,442 14,567" fill="var(--m-panel, #f3f1e8)"/>
   <polygon points="14,575 626,575 626,567 14,567" fill="var(--m-grey-fill, #ecebe3)"/>
@@ -278,17 +278,17 @@
   <text x="20" y="414" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">58 SMs, Ada</text>
   <polyline points="100,420 100,494.5" fill="none" stroke="var(--m-violet-ink, #5b4fa3)" stroke-width="0.8" stroke-dasharray="2 3"/>
   <circle cx="100" cy="494.5" r="2" fill="var(--m-violet-ink, #5b4fa3)"/>
-  <text x="620" y="398" font-size="12" text-anchor="end" font-weight="700" fill="var(--m-green-ink, #336b40)">KV cache · 16-token blocks</text>
-  <text x="620" y="414" font-size="11" text-anchor="end" fill="var(--m-green-ink, #336b40)">1,506 blocks, 24,096 tokens</text>
+  <text x="620" y="398" font-size="12" text-anchor="end" font-weight="700" fill="var(--m-green-ink, #336b40)">KV cache · bloques de 16 tokens</text>
+  <text x="620" y="414" font-size="11" text-anchor="end" fill="var(--m-green-ink, #336b40)">1,506 bloques, 24,096 tokens</text>
   <polyline points="560,420 504,527.9" fill="none" stroke="var(--m-green-ink, #336b40)" stroke-width="0.8" stroke-dasharray="2 3"/>
   <circle cx="504" cy="527.9" r="2" fill="var(--m-green-ink, #336b40)"/>
   <polyline points="196,606 240,556" fill="none" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="0.8" stroke-dasharray="2 3"/>
   <circle cx="240" cy="556" r="2" fill="var(--m-ink-mute, #6f6f6a)"/>
-  <text x="20" y="610" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">24 GB GDDR6, six packages</text>
+  <text x="20" y="610" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">24 GB GDDR6, seis paquetes</text>
   <polygon points="330,600 342,600 342,612 330,612" fill="var(--m-green-fill, #e5f0e4)" stroke="var(--m-green-ink, #336b40)" stroke-width="0.8" stroke-linejoin="round"/>
-  <text x="348" y="610" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">in use</text>
+  <text x="348" y="610" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">en uso</text>
   <polygon points="420,600 432,600 432,612 420,612" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="5 4"/>
-  <text x="438" y="610" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">free · 40 of 1,506 shown</text>
-  <text x="20" y="642" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">With 8 users the log read: GPU KV cache usage 77.2%, prefix cache hit rate 87.2%.</text>
-  <text x="20" y="662" font-size="11" class="m-serif" fill="var(--m-ink-mute, #6f6f6a)">Block ids show the mapping only. Pool, block size, and budget are from our L4 runs.</text>
+  <text x="438" y="610" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">libre · 40 de 1,506 mostrados</text>
+  <text x="20" y="642" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Con 8 usuarios el log decía: GPU KV cache usage 77.2%, prefix cache hit rate 87.2%.</text>
+  <text x="20" y="662" font-size="11" class="m-serif" fill="var(--m-ink-mute, #6f6f6a)">Ids de bloque: solo el mapeo. Pool y presupuesto: de nuestros runs en la L4.</text>
 </svg>

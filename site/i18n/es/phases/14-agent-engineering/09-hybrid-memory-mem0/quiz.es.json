@@ -1,0 +1,90 @@
+{
+  "lesson": "09-hybrid-memory-mem0",
+  "title": "Hybrid Memory: Vector + Graph + KV",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué clase de consulta maneja mejor un almacén KV?",
+      "options": [
+        "Alcanzabilidad entre clientes que comparten una entidad de facturación",
+        "Búsqueda directa de hechos indexada por (user, type, entity)",
+        "Consultas temporales válidas en un momento dado",
+        "Similitud semántica en conversaciones largas"
+      ],
+      "correct": 1,
+      "explanation": "KV es O(1) con claves exactas; el vectorial es para similitud y el grafo, para relaciones."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son los tres almacenes en los que Mem0 escribe en paralelo en cada add()?",
+      "options": [
+        "Postgres, Redis, ClickHouse",
+        "Cache, cola, log",
+        "Embedding, atención, FFN",
+        "Vectorial, KV, grafo"
+      ],
+      "correct": 3,
+      "explanation": "Mem0 distribuye cada escritura hacia los almacenes vectorial, KV y de grafo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué tres dimensiones alimentan la puntuación de fusión de Mem0?",
+      "options": [
+        "Confianza, perplejidad, BLEU",
+        "Precisión, exhaustividad, F1",
+        "Relevancia, importancia, recencia",
+        "Latencia, throughput, costo"
+      ],
+      "correct": 2,
+      "explanation": "La puntuación es una suma ponderada de relevancia, importancia y recencia; los pesos se ajustan según el producto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace Mem0g cuando un hecho entrante contradice una arista existente?",
+      "options": [
+        "Lanza una excepción",
+        "Reescribe el user_id",
+        "Marca la arista existente como inválida pero no la elimina, de modo que las consultas temporales puedan seguir recorriéndola",
+        "Elimina la arista"
+      ],
+      "correct": 2,
+      "explanation": "La invalidación suave conserva el historial para las consultas temporales (valid-at-time)."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la lección recomienda ajustar los pesos de fusión por producto?",
+      "options": [
+        "Lo requiere Apache 2.0",
+        "Las bibliotecas vectoriales rechazan pesos iguales",
+        "La recencia domina en los agentes de chat, mientras que la importancia domina en los agentes de cumplimiento y la relevancia domina en los agentes de recuperación",
+        "Los proveedores lo requieren"
+      ],
+      "correct": 2,
+      "explanation": "Diferentes productos quieren un sesgo distinto en relevancia/importancia/recencia; un solo conjunto de pesos no sirve para todos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la taxonomía de ámbitos que usa Mem0?",
+      "options": [
+        "Usuario, sesión, agente",
+        "Local, regional, global",
+        "Público, privado, secreto",
+        "Lectura, escritura, administración"
+      ],
+      "correct": 0,
+      "explanation": "Los ámbitos son usuario (entre sesiones), sesión (un hilo) y agente (estado por instancia)."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es la deriva de embeddings en este patrón y cómo recomienda la lección mitigarla?",
+      "options": [
+        "Los vectores se cifran; rota las claves",
+        "La API de embeddings cambia de URL; fija un dominio",
+        "Los embeddings desbordan los enteros; cambia a float64",
+        "La calidad de la recuperación vectorial se degrada a medida que crece el corpus; vuelve a generar los embeddings periódicamente de los registros más usados (top-N)"
+      ],
+      "correct": 3,
+      "explanation": "La re-generación periódica de embeddings de los registros más activos mantiene estable la calidad de la recuperación a medida que crece el corpus."
+    }
+  ]
+}

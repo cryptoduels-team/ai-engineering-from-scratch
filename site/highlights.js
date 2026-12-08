@@ -6,7 +6,7 @@
   if (!Anchor || !Store || !document.createRange || !window.getSelection) return;
 
   var COLORS = Store.COLORS;
-  var COLOR_LABELS = { yellow: 'Yellow', green: 'Green', blue: 'Blue', pink: 'Pink' };
+  var COLOR_LABELS = { yellow: 'Amarillo', green: 'Verde', blue: 'Azul', pink: 'Rosa' };
   var MAX_SELECTION = 20000;
   var QUOTE_PREVIEW = 240;
   var SETTLE_QUIET = 1500;
@@ -134,35 +134,35 @@
 
     ui.live = make('div', 'aifs-hl-sr', { 'aria-live': 'polite', role: 'status' });
     ui.hint = make('span', 'aifs-hl-sr', { id: 'aifsHlMarkHint' });
-    ui.hint.textContent = 'Highlighted text. Press Enter to change the colour or note.';
+    ui.hint.textContent = 'Texto destacado. Pulsa Enter para cambiar el color o añadir una nota.';
     ui.sharedHint = make('span', 'aifs-hl-sr', { id: 'aifsHlSharedHint' });
-    ui.sharedHint.textContent = 'Shared highlight. Press Enter to read the note or add it to your highlights.';
+    ui.sharedHint.textContent = 'Destacado compartido. Pulsa Enter para leer la nota o añadirlo a tus destacados.';
     ui.toast = make('div', 'aifs-hl-toast aifs-hl-ui', { 'aria-hidden': 'true' });
     ui.toast.hidden = true;
 
-    ui.toolbar = make('div', 'aifs-hl-toolbar aifs-hl-ui', { role: 'toolbar', 'aria-label': 'Highlight the selected text' });
+    ui.toolbar = make('div', 'aifs-hl-toolbar aifs-hl-ui', { role: 'toolbar', 'aria-label': 'Resaltar el texto seleccionado' });
     ui.toolbar.hidden = true;
     ui.swatches = make('div', 'aifs-hl-toolbar-group');
     COLORS.forEach(function (color) {
       ui.swatches.appendChild(button('aifs-hl-swatch-btn aifs-hl-bg-' + color, '', {
         'data-color': color,
-        'aria-label': 'Highlight ' + COLOR_LABELS[color].toLowerCase(),
-        title: 'Highlight ' + COLOR_LABELS[color].toLowerCase()
+        'aria-label': 'Resaltar en ' + COLOR_LABELS[color].toLowerCase(),
+        title: 'Resaltar en ' + COLOR_LABELS[color].toLowerCase()
       }));
     });
-    ui.swatches.appendChild(button('aifs-hl-tool-text', 'Note', { 'data-note': 'true', title: 'Highlight and add a note' }));
+    ui.swatches.appendChild(button('aifs-hl-tool-text', 'Nota', { 'data-note': 'true', title: 'Resaltar y añadir una nota' }));
     ui.attachGroup = make('div', 'aifs-hl-toolbar-group');
     ui.attachGroup.hidden = true;
-    ui.attachGroup.appendChild(button('aifs-hl-tool-text aifs-hl-tool-primary', 'Attach here', { 'data-attach': 'true' }));
-    ui.attachGroup.appendChild(button('aifs-hl-tool-text', 'Cancel', { 'data-attach-cancel': 'true' }));
+    ui.attachGroup.appendChild(button('aifs-hl-tool-text aifs-hl-tool-primary', 'Adjuntar aquí', { 'data-attach': 'true' }));
+    ui.attachGroup.appendChild(button('aifs-hl-tool-text', 'Cancelar', { 'data-attach-cancel': 'true' }));
     ui.toolbar.appendChild(ui.swatches);
     ui.toolbar.appendChild(ui.attachGroup);
 
-    ui.editor = make('div', 'aifs-hl-editor aifs-hl-ui', { role: 'dialog', 'aria-label': 'Edit highlight' });
+    ui.editor = make('div', 'aifs-hl-editor aifs-hl-ui', { role: 'dialog', 'aria-label': 'Editar destacado' });
     ui.editor.hidden = true;
     ui.editorQuote = make('p', 'aifs-hl-editor-quote');
     ui.editorQuote.hidden = true;
-    ui.editorColors = make('div', 'aifs-hl-editor-colors', { role: 'group', 'aria-label': 'Colour' });
+    ui.editorColors = make('div', 'aifs-hl-editor-colors', { role: 'group', 'aria-label': 'Color' });
     COLORS.forEach(function (color) {
       ui.editorColors.appendChild(button('aifs-hl-swatch-btn aifs-hl-bg-' + color, '', {
         'data-color': color,
@@ -172,14 +172,14 @@
       }));
     });
     ui.editorLabel = make('label', 'aifs-hl-editor-label', { for: 'aifsHlNote' });
-    ui.editorLabel.textContent = 'Note';
-    ui.editorNote = make('textarea', 'aifs-hl-editor-note', { id: 'aifsHlNote', rows: '3', maxlength: '2000', placeholder: 'Why this matters to you' });
+    ui.editorLabel.textContent = 'Nota';
+    ui.editorNote = make('textarea', 'aifs-hl-editor-note', { id: 'aifsHlNote', rows: '3', maxlength: '2000', placeholder: '¿Por qué te importa?' });
     ui.editorStatus = make('p', 'aifs-hl-editor-status');
     var editorActions = make('div', 'aifs-hl-editor-actions');
-    ui.editorSave = button('aifs-hl-btn aifs-hl-btn-primary', 'Save note');
-    ui.editorAdopt = button('aifs-hl-btn aifs-hl-btn-primary', 'Add to mine');
-    ui.editorDelete = button('aifs-hl-btn aifs-hl-btn-danger', 'Delete');
-    ui.editorClose = button('aifs-hl-btn', 'Close');
+    ui.editorSave = button('aifs-hl-btn aifs-hl-btn-primary', 'Guardar nota');
+    ui.editorAdopt = button('aifs-hl-btn aifs-hl-btn-primary', 'Añadir a los míos');
+    ui.editorDelete = button('aifs-hl-btn aifs-hl-btn-danger', 'Eliminar');
+    ui.editorClose = button('aifs-hl-btn', 'Cerrar');
     editorActions.appendChild(ui.editorSave);
     editorActions.appendChild(ui.editorAdopt);
     editorActions.appendChild(ui.editorDelete);
@@ -193,17 +193,17 @@
 
     ui.launcher = button('aifs-hl-launch aifs-hl-ui', '', { 'aria-controls': 'aifsHlPanel', 'aria-expanded': 'false' });
     ui.launcherLabel = make('span', 'aifs-hl-launch-label');
-    ui.launcherLabel.textContent = 'Highlights';
+    ui.launcherLabel.textContent = 'Destacados';
     ui.launcherCount = make('span', 'aifs-hl-launch-count');
     ui.launcher.appendChild(ui.launcherLabel);
     ui.launcher.appendChild(ui.launcherCount);
     ui.launcher.hidden = true;
 
-    ui.shareBar = make('div', 'aifs-hl-sharebar aifs-hl-ui', { role: 'region', 'aria-label': 'Shared highlights' });
+    ui.shareBar = make('div', 'aifs-hl-sharebar aifs-hl-ui', { role: 'region', 'aria-label': 'Destacados compartidos' });
     ui.shareBar.hidden = true;
     ui.shareText = make('p', 'aifs-hl-sharebar-text');
-    ui.shareAddAll = button('aifs-hl-btn aifs-hl-btn-primary', 'Add all to mine');
-    ui.shareDismiss = button('aifs-hl-btn', 'Dismiss');
+    ui.shareAddAll = button('aifs-hl-btn aifs-hl-btn-primary', 'Añadir todos a los míos');
+    ui.shareDismiss = button('aifs-hl-btn', 'Descartar');
     ui.shareBar.appendChild(ui.shareText);
     ui.shareBar.appendChild(ui.shareAddAll);
     ui.shareBar.appendChild(ui.shareDismiss);
@@ -212,28 +212,28 @@
     ui.panel.hidden = true;
     var head = make('div', 'aifs-hl-panel-head');
     var title = make('h2', 'aifs-hl-panel-title', { id: 'aifsHlPanelTitle' });
-    title.textContent = 'My highlights';
-    ui.panelClose = button('aifs-hl-btn', 'Close');
+    title.textContent = 'Mis destacados';
+    ui.panelClose = button('aifs-hl-btn', 'Cerrar');
     head.appendChild(title);
     head.appendChild(ui.panelClose);
-    var tabs = make('div', 'aifs-hl-tabs', { role: 'tablist', 'aria-label': 'Highlight scope' });
-    ui.tabPage = button('aifs-hl-tab', 'This page', { role: 'tab', id: 'aifsHlTabPage', 'aria-controls': 'aifsHlList', 'data-tab': 'page' });
-    ui.tabAll = button('aifs-hl-tab', 'All pages', { role: 'tab', id: 'aifsHlTabAll', 'aria-controls': 'aifsHlList', 'data-tab': 'all' });
+    var tabs = make('div', 'aifs-hl-tabs', { role: 'tablist', 'aria-label': 'Ámbito de los destacados' });
+    ui.tabPage = button('aifs-hl-tab', 'Esta página', { role: 'tab', id: 'aifsHlTabPage', 'aria-controls': 'aifsHlList', 'data-tab': 'page' });
+    ui.tabAll = button('aifs-hl-tab', 'Todas las páginas', { role: 'tab', id: 'aifsHlTabAll', 'aria-controls': 'aifsHlList', 'data-tab': 'all' });
     tabs.appendChild(ui.tabPage);
     tabs.appendChild(ui.tabAll);
     ui.panelNotice = make('div', 'aifs-hl-notice', { role: 'status' });
     ui.panelNotice.hidden = true;
     ui.list = make('div', 'aifs-hl-list', { id: 'aifsHlList', role: 'tabpanel', tabindex: '0' });
     var foot = make('div', 'aifs-hl-panel-foot');
-    ui.exportMd = button('aifs-hl-btn', 'Export Markdown');
-    ui.exportJson = button('aifs-hl-btn', 'Export JSON');
-    ui.importBtn = button('aifs-hl-btn', 'Import JSON');
-    ui.sharePage = button('aifs-hl-btn', 'Share link');
+    ui.exportMd = button('aifs-hl-btn', 'Exportar Markdown');
+    ui.exportJson = button('aifs-hl-btn', 'Exportar JSON');
+    ui.importBtn = button('aifs-hl-btn', 'Importar JSON');
+    ui.sharePage = button('aifs-hl-btn', 'Compartir enlace');
     ui.importInput = make('input', 'aifs-hl-file', { type: 'file', accept: 'application/json,.json', tabindex: '-1', 'aria-hidden': 'true' });
     ui.allLink = make('a', 'aifs-hl-link aifs-hl-all-link', { href: 'highlights.html' });
-    ui.allLink.textContent = 'Open the My Highlights page';
+    ui.allLink.textContent = 'Abrir la página Mis destacados';
     ui.footNote = make('p', 'aifs-hl-foot-note');
-    ui.footNote.textContent = 'Highlights stay in this browser. Use a sync file or a share link to move them to another device.';
+    ui.footNote.textContent = 'Los destacados se guardan en este navegador. Usa un archivo de sincronización o un enlace compartido para trasladarlos a otro dispositivo.';
     foot.appendChild(ui.exportMd);
     foot.appendChild(ui.exportJson);
     foot.appendChild(ui.importBtn);
@@ -521,12 +521,12 @@
     for (var i = 0; i < buttons.length; i++) {
       buttons[i].disabled = (info.tooLong || readOnly || translated) && !buttons[i].hasAttribute('data-attach-cancel');
     }
-    var label = 'Highlight the selected text';
-    if (attaching) label = 'Attach the highlight to the selected text';
-    if (info.tooLong) label = 'Selection is too long to highlight';
-    if (translated) label = 'Turn off page translation to highlight';
+    var label = 'Resaltar el texto seleccionado';
+    if (attaching) label = 'Adjuntar el destacado al texto seleccionado';
+    if (info.tooLong) label = 'La selección es demasiado larga para resaltar';
+    if (translated) label = 'Desactiva la traducción de la página para resaltar';
     ui.toolbar.setAttribute('aria-label', label);
-    ui.toolbar.title = info.tooLong ? 'Select less text to highlight it (up to ' + MAX_SELECTION + ' characters).' : (translated ? label : '');
+    ui.toolbar.title = info.tooLong ? 'Selecciona menos texto para resaltarlo (hasta ' + MAX_SELECTION + ' caracteres).' : (translated ? label : '');
     ui.toolbar.hidden = false;
     var rect = info.rect;
     var width = ui.toolbar.offsetWidth;
@@ -558,12 +558,12 @@
 
   function storageMessage() {
     var info = Store.info();
-    if (info.readOnly) return 'These highlights were saved by a newer version of this site. They are shown here but cannot be changed.';
-    if (info.lastError === 'full') return 'Highlights use their full share of browser storage. Delete or export some before adding more.';
-    if (info.lastError === 'quota') return 'Browser storage is full. New highlights last only until you close this tab. Export them to keep a copy.';
-    if (!info.persistent) return 'This browser does not allow site storage here, so highlights last only until you close this tab.';
+    if (info.readOnly) return 'Estos destacados los guardó una versión más nueva de este sitio. Se muestran aquí pero no se pueden cambiar.';
+    if (info.lastError === 'full') return 'Los destacados han llenado su parte del almacenamiento del navegador. Elimina o exporta algunos antes de añadir más.';
+    if (info.lastError === 'quota') return 'El almacenamiento del navegador está lleno. Los destacados nuevos solo durarán hasta que cierres esta pestaña. Expórtalos para guardar una copia.';
+    if (!info.persistent) return 'Este navegador no permite el almacenamiento del sitio aquí, así que los destacados solo durarán hasta que cierres esta pestaña.';
     if (info.lastError === 'unreadable' || info.lastError === 'skipped-invalid') {
-      return 'Some saved highlight data could not be read. The original was kept in browser storage under aifs:highlights:v2:unreadable.';
+      return 'Algunos datos de destacados guardados no se pudieron leer. El original se conservó en el almacenamiento del navegador en aifs:highlights:v2:unreadable.';
     }
     return '';
   }
@@ -574,8 +574,8 @@
   }
 
   function snapMessage(kind) {
-    if (kind === 'math') return 'Formulas are highlighted whole, so the highlight covers the full formula.';
-    if (kind === 'figure') return 'Figures and diagrams are highlighted whole.';
+    if (kind === 'math') return 'Las fórmulas se destacan enteras, así que el destacado cubre la fórmula completa.';
+    if (kind === 'figure') return 'Las figuras y los diagramas se destacan enteros.';
     return '';
   }
 
@@ -597,7 +597,7 @@
     var pending = state.pending;
     if (!pending || pending.tooLong || !state.ctx || COLORS.indexOf(color) < 0) return;
     if (isTranslated()) {
-      toast('Turn off page translation to highlight. Translated text would not match the lesson.');
+      toast('Desactiva la traducción de la página para resaltar. El texto traducido no coincidiría con la lección.');
       return;
     }
     var fields = anchorFields(pending);
@@ -612,12 +612,12 @@
     clearSelection();
     hideToolbar();
     if (!item) {
-      announce(Store.info().readOnly ? 'Highlights cannot be changed in this browser.' : (operationMessage() || 'The highlight could not be saved.'));
+      announce(Store.info().readOnly ? 'Los destacados no se pueden cambiar en este navegador.' : (operationMessage() || 'No se pudo guardar el destacado.'));
       return;
     }
     var message = operationMessage() || snapMessage(pending.snapped);
     if (message) toast(message);
-    else announce('Highlight saved.');
+    else announce('Destacado guardado.');
     if (withNote) openEditor(item.id, true);
     else {
       var mark = firstMark(item.id);
@@ -628,18 +628,18 @@
   function startFindAgain(id) {
     state.findAgain = id;
     if (narrow()) closePanel(false);
-    toast('Select the text to attach this highlight to, then choose Attach here.');
+    toast('Selecciona el texto al que quieres adjuntar este destacado y luego elige Adjuntar aquí.');
   }
 
   function cancelFindAgain(announceIt) {
     state.findAgain = '';
     hideToolbar();
-    if (announceIt) announce('Find again cancelled.');
+    if (announceIt) announce('Se canceló Buscar de nuevo.');
   }
 
   function cancelDeletedFindAgain() {
     cancelFindAgain(false);
-    toast('That highlight was deleted, so attaching it was cancelled.');
+    toast('Ese destacado se eliminó, así que se canceló adjuntarlo.');
   }
 
   function attachPending() {
@@ -664,7 +664,7 @@
     state.findAgain = '';
     clearSelection();
     hideToolbar();
-    toast(updated ? 'Highlight attached to the new text.' : 'The highlight could not be attached.');
+    toast(updated ? 'Destacado adjuntado al texto nuevo.' : 'No se pudo adjuntar el destacado.');
   }
 
   function unpaint() {
@@ -1085,12 +1085,12 @@
       swatches[i].setAttribute('aria-pressed', swatches[i].getAttribute('data-color') === item.color ? 'true' : 'false');
       swatches[i].disabled = readOnly;
     }
-    ui.editor.setAttribute('aria-label', shared ? 'Shared highlight' : 'Edit highlight');
+    ui.editor.setAttribute('aria-label', shared ? 'Destacado compartido' : 'Editar destacado');
     ui.editorQuote.hidden = !shared;
     ui.editorQuote.textContent = shared ? preview(item.quote.exact) : '';
     ui.editorColors.hidden = !!shared;
     ui.editorNote.readOnly = readOnly;
-    ui.editorLabel.textContent = shared ? 'Shared note' : 'Note';
+    ui.editorLabel.textContent = shared ? 'Nota compartida' : 'Nota';
     ui.editorSave.hidden = !!shared;
     ui.editorDelete.hidden = !!shared;
     ui.editorAdopt.hidden = !shared;
@@ -1131,11 +1131,11 @@
     var editing = state.editor;
     if (!editing.shared && state.ctx && !Store.info().readOnly && ui.editorNote.value !== editing.baseNote && findItem(editing.id)) {
       if (!Store.update(state.ctx.path, editing.id, { note: ui.editorNote.value })) {
-        ui.editorStatus.textContent = ('The note could not be saved. ' + storageMessage()).trim();
+        ui.editorStatus.textContent = ('No se pudo guardar la nota. ' + storageMessage()).trim();
         announce(ui.editorStatus.textContent);
         return false;
       }
-      announce(operationMessage() || 'Note saved.');
+      announce(operationMessage() || 'Nota guardada.');
     }
     var target = state.editor.returnFocus;
     var id = state.editor.id;
@@ -1158,7 +1158,7 @@
     var id = state.editor.id;
     var updated = Store.update(state.ctx.path, id, patch);
     if (!updated) {
-      ui.editorStatus.textContent = 'The change could not be saved.';
+      ui.editorStatus.textContent = 'No se pudo guardar el cambio.';
       return;
     }
     if (state.editor && state.editor.id === id) state.editor.baseNote = updated.note;
@@ -1167,7 +1167,7 @@
       swatches[i].setAttribute('aria-pressed', swatches[i].getAttribute('data-color') === updated.color ? 'true' : 'false');
     }
     var message = operationMessage();
-    announce(message || (patch.color ? 'Colour changed to ' + COLOR_LABELS[updated.color].toLowerCase() + '.' : 'Note saved.'));
+    announce(message || (patch.color ? 'Color cambiado a ' + COLOR_LABELS[updated.color].toLowerCase() + '.' : 'Nota guardada.'));
     if (closeAfter) closeEditor(true);
     else positionEditor();
   }
@@ -1178,7 +1178,7 @@
     var fromPanel = state.editor.fromPanel;
     state.editor = null;
     ui.editor.hidden = true;
-    if (Store.remove(state.ctx.path, id)) announce('Highlight deleted.');
+    if (Store.remove(state.ctx.path, id)) announce('Destacado eliminado.');
     if (fromPanel && !ui.panel.hidden) ui.list.focus();
     else ui.launcher.focus();
   }
@@ -1196,13 +1196,13 @@
     var hash = window.location.hash || '';
     if (hash.indexOf(SHARE_PREFIX) !== 0) return;
     state.shared = Store.decodeShare(hash.slice(SHARE_PREFIX.length));
-    if (!state.shared) toast('That share link could not be read.');
+    if (!state.shared) toast('No se pudo leer ese enlace compartido.');
   }
 
   function adoptShared(indexes) {
     if (!state.shared) return;
     var added = Store.addShared(state.shared, indexes);
-    toast(added ? 'Added ' + added + (added === 1 ? ' highlight' : ' highlights') + ' to yours.' : 'Those highlights are already in yours.');
+    toast(added ? 'Añadiste ' + added + (added === 1 ? ' destacado' : ' destacados') + ' a los tuyos.' : 'Esos destacados ya están en los tuyos.');
     if (!indexes) dismissShared();
   }
 
@@ -1225,15 +1225,15 @@
     ui.shareBar.hidden = false;
     var total = state.shared.items.length;
     if (state.shared.path !== state.ctx.path) {
-      ui.shareText.textContent = 'This share link holds ' + total + (total === 1 ? ' highlight' : ' highlights') + ' for another page: ' + (state.shared.title || state.shared.path) + '.';
-      ui.shareAddAll.textContent = 'Add all to mine';
+      ui.shareText.textContent = 'Este enlace compartido contiene ' + total + (total === 1 ? ' destacado' : ' destacados') + ' de otra página: ' + (state.shared.title || state.shared.path) + '.';
+      ui.shareAddAll.textContent = 'Añadir todos a los míos';
       return;
     }
     var found = 0;
     for (var key in state.sharedRuntime) {
       if (Object.prototype.hasOwnProperty.call(state.sharedRuntime, key) && state.sharedRuntime[key] === 'found') found++;
     }
-    ui.shareText.textContent = 'Shared highlights: ' + found + ' of ' + total + ' shown on this page, read-only. Select one to read its note.';
+    ui.shareText.textContent = 'Destacados compartidos: ' + found + ' de ' + total + ' mostrados en esta página, solo lectura. Selecciona uno para leer su nota.';
   }
 
   function shareUrl(path, ids) {
@@ -1246,18 +1246,18 @@
     if (!state.ctx) return;
     var link = shareUrl(state.ctx.path, ids);
     if (!link) {
-      toast(Store.info().operationError === 'share-too-large' ? 'Those highlights are too long for one link. Share fewer highlights, or use a sync file.' : 'There is nothing to share on this page yet.');
+      toast(Store.info().operationError === 'share-too-large' ? 'Esos destacados son demasiado largos para un solo enlace. Comparte menos destacados o usa un archivo de sincronización.' : 'Aún no hay nada que compartir en esta página.');
       return;
     }
     showShareLink(link);
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(link).then(function () {
-        toast('Share link copied. It holds the highlights in the link itself; nothing is uploaded.');
+        toast('Enlace compartido copiado. Los destacados viajan dentro del enlace; no se sube nada.');
       }, function () {
-        toast('Copy the share link from the panel.');
+        toast('Copia el enlace compartido desde el panel.');
       });
     } else {
-      toast('Copy the share link from the panel.');
+      toast('Copia el enlace compartido desde el panel.');
     }
   }
 
@@ -1266,14 +1266,14 @@
     ui.panelNotice.hidden = false;
     ui.panelNotice.textContent = '';
     var label = make('label', 'aifs-hl-share-label', { for: 'aifsHlShareLink' });
-    label.textContent = 'Share link (the highlights travel inside the link and never reach a server)';
+    label.textContent = 'Enlace compartido (los destacados viajan dentro del enlace y nunca llegan a un servidor)';
     var input = make('input', 'aifs-hl-share-input', { id: 'aifsHlShareLink', type: 'text', readonly: 'readonly' });
     input.value = link;
     ui.panelNotice.appendChild(label);
     ui.panelNotice.appendChild(input);
     if (link.length > 8000) {
       var warn = make('p', 'aifs-hl-share-warn');
-      warn.textContent = 'This link is long. Some chat apps cut long links; share fewer highlights if it does not open.';
+      warn.textContent = 'Este enlace es largo. Algunas apps de chat cortan los enlaces largos; comparte menos destacados si no abre.';
       ui.panelNotice.appendChild(warn);
     }
   }
@@ -1283,7 +1283,7 @@
     var count = currentItems().length;
     ui.launcherCount.textContent = count ? String(count) : '';
     ui.launcherCount.hidden = !count;
-    ui.launcher.setAttribute('aria-label', count ? 'My highlights, ' + count + ' on this page' : 'My highlights');
+    ui.launcher.setAttribute('aria-label', count ? 'Mis destacados, ' + count + ' en esta página' : 'Mis destacados');
   }
 
   function openPanel() {
@@ -1317,16 +1317,16 @@
 
   function statusBadge(item, runtime) {
     var status = runtime ? runtime.status : item.status;
-    if (item.review === 'conflict') return { cls: 'aifs-hl-badge-conflict', text: 'Conflict copy', help: 'An import changed this note. This copy keeps the version that would have been lost.' };
-    if (status === 'loading') return { cls: 'aifs-hl-badge-lang', text: 'Waiting for the page', help: 'Part of the page is still loading.' };
-    if (status === 'orphaned') return { cls: 'aifs-hl-badge-orphan', text: item.review === 'rejected' ? 'Orphaned (re-anchor rejected)' : 'Orphaned', help: 'The text changed and this passage was not found. The highlight is kept. Use Find again to attach it to new text.' };
+    if (item.review === 'conflict') return { cls: 'aifs-hl-badge-conflict', text: 'Copia en conflicto', help: 'Una importación cambió esta nota. Esta copia conserva la versión que se habría perdido.' };
+    if (status === 'loading') return { cls: 'aifs-hl-badge-lang', text: 'Esperando a la página', help: 'Parte de la página aún se está cargando.' };
+    if (status === 'orphaned') return { cls: 'aifs-hl-badge-orphan', text: item.review === 'rejected' ? 'Huérfano (reanclaje rechazado)' : 'Huérfano', help: 'El texto cambió y no se encontró este pasaje. El destacado se conserva. Usa Buscar de nuevo para adjuntarlo a un texto nuevo.' };
     if (status === 'moved') {
       var confidence = runtime && typeof runtime.confidence === 'number' ? runtime.confidence : item.confidence;
       var pendingReview = item.review === 'pending';
-      return { cls: 'aifs-hl-badge-moved', text: 'Re-anchored' + (percent(confidence) ? ' \u00b7 ' + percent(confidence) + ' match' : '') + (pendingReview ? ' \u00b7 needs review' : ''), help: 'The text changed. The highlight now marks the closest match. Confirm it or reject it.' };
+      return { cls: 'aifs-hl-badge-moved', text: 'Reanclado' + (percent(confidence) ? ' \u00b7 ' + percent(confidence) + ' de coincidencia' : '') + (pendingReview ? ' \u00b7 necesita revisión' : ''), help: 'El texto cambió. El destacado ahora marca la coincidencia más cercana. Confírmalo o recházalo.' };
     }
-    if (status === 'approx') return { cls: 'aifs-hl-badge-approx', text: 'Approximate place', help: 'This highlight was made on another language version. It is shown at about the same place in the same section.' };
-    if (status === 'other-lang') return { cls: 'aifs-hl-badge-lang', text: 'Saved in ' + langOf(item), help: 'This highlight was made on the ' + langOf(item) + ' version of the page.' };
+    if (status === 'approx') return { cls: 'aifs-hl-badge-approx', text: 'Ubicación aproximada', help: 'Este destacado se hizo en una versión en otro idioma. Se muestra en más o menos el mismo lugar de la misma sección.' };
+    if (status === 'other-lang') return { cls: 'aifs-hl-badge-lang', text: 'Guardado en ' + langOf(item), help: 'Este destacado se hizo en la versión ' + langOf(item) + ' de la página.' };
     return null;
   }
 
@@ -1340,7 +1340,7 @@
     body.appendChild(quote);
     if (item.originalExact && item.originalExact !== item.quote.exact) {
       var original = make('p', 'aifs-hl-item-note aifs-hl-item-original', { dir: 'auto' });
-      original.textContent = 'Originally: ' + preview(item.originalExact);
+      original.textContent = 'Originalmente: ' + preview(item.originalExact);
       body.appendChild(original);
     }
     if (item.note) {
@@ -1368,29 +1368,29 @@
     if (meta.childNodes.length) body.appendChild(meta);
     var actions = make('div', 'aifs-hl-item-actions');
     if (scope === 'page') {
-      if (/^(anchored|moved|approx)$/.test(status)) actions.appendChild(button('aifs-hl-link', 'Jump to text', { 'data-action': 'jump' }));
+      if (/^(anchored|moved|approx)$/.test(status)) actions.appendChild(button('aifs-hl-link', 'Ir al texto', { 'data-action': 'jump' }));
       if (status === 'moved' && item.review !== 'confirmed') {
-        actions.appendChild(button('aifs-hl-link', 'Confirm', { 'data-action': 'confirm' }));
-        actions.appendChild(button('aifs-hl-link', 'Reject', { 'data-action': 'reject' }));
+        actions.appendChild(button('aifs-hl-link', 'Confirmar', { 'data-action': 'confirm' }));
+        actions.appendChild(button('aifs-hl-link', 'Rechazar', { 'data-action': 'reject' }));
       }
       if (status === 'orphaned') {
-        actions.appendChild(button('aifs-hl-link', 'Find again', { 'data-action': 'find' }));
-        if (item.section && document.getElementById(item.section)) actions.appendChild(button('aifs-hl-link', 'Go to section', { 'data-action': 'section' }));
+        actions.appendChild(button('aifs-hl-link', 'Buscar de nuevo', { 'data-action': 'find' }));
+        if (item.section && document.getElementById(item.section)) actions.appendChild(button('aifs-hl-link', 'Ir a la sección', { 'data-action': 'section' }));
       }
       if (status === 'other-lang' || status === 'approx') {
         var open = make('a', 'aifs-hl-link', { href: pageHref(path, item.id, langOf(item)) });
-        open.textContent = 'Open the ' + langOf(item) + ' version';
+        open.textContent = 'Abrir la versión ' + langOf(item);
         actions.appendChild(open);
-        if (status === 'approx') actions.appendChild(button('aifs-hl-link', 'Hide here', { 'data-action': 'approx-off' }));
-        else if (runtime && runtime.approxAvailable) actions.appendChild(button('aifs-hl-link', 'Show on this version', { 'data-action': 'approx-on' }));
+        if (status === 'approx') actions.appendChild(button('aifs-hl-link', 'Ocultar aquí', { 'data-action': 'approx-off' }));
+        else if (runtime && runtime.approxAvailable) actions.appendChild(button('aifs-hl-link', 'Mostrar en esta versión', { 'data-action': 'approx-on' }));
       }
-      if (item.review === 'conflict') actions.appendChild(button('aifs-hl-link', 'Mark resolved', { 'data-action': 'resolve' }));
-      if (status !== 'other-lang' && status !== 'approx') actions.appendChild(button('aifs-hl-link', item.note ? 'Edit note' : 'Add note', { 'data-action': 'edit' }));
-      actions.appendChild(button('aifs-hl-link', 'Share', { 'data-action': 'share' }));
-      actions.appendChild(button('aifs-hl-link aifs-hl-link-danger', 'Delete', { 'data-action': 'delete' }));
+      if (item.review === 'conflict') actions.appendChild(button('aifs-hl-link', 'Marcar como resuelto', { 'data-action': 'resolve' }));
+      if (status !== 'other-lang' && status !== 'approx') actions.appendChild(button('aifs-hl-link', item.note ? 'Editar nota' : 'Añadir nota', { 'data-action': 'edit' }));
+      actions.appendChild(button('aifs-hl-link', 'Compartir', { 'data-action': 'share' }));
+      actions.appendChild(button('aifs-hl-link aifs-hl-link-danger', 'Eliminar', { 'data-action': 'delete' }));
     } else {
       var link = make('a', 'aifs-hl-link', { href: Store.itemUrl(path, item) });
-      link.textContent = 'Open';
+      link.textContent = 'Abrir';
       actions.appendChild(link);
     }
     body.appendChild(actions);
@@ -1417,8 +1417,8 @@
     var all = Store.pages();
     var total = 0;
     for (var p = 0; p < all.length; p++) total += all[p].items.length;
-    ui.tabPage.textContent = 'This page (' + pageItems.length + ')';
-    ui.tabAll.textContent = 'All pages (' + total + ')';
+    ui.tabPage.textContent = 'Esta página (' + pageItems.length + ')';
+    ui.tabAll.textContent = 'Todas las páginas (' + total + ')';
     ui.tabPage.setAttribute('aria-selected', state.tab === 'page' ? 'true' : 'false');
     ui.tabAll.setAttribute('aria-selected', state.tab === 'all' ? 'true' : 'false');
     ui.tabPage.tabIndex = state.tab === 'page' ? 0 : -1;
@@ -1435,7 +1435,7 @@
     if (state.tab === 'page') {
       if (!pageItems.length) {
         var empty = make('p', 'aifs-hl-empty');
-        empty.textContent = 'Select text on the page to highlight it. On a keyboard, select with Shift and the arrow keys, then press Alt+H.';
+        empty.textContent = 'Selecciona texto en la página para resaltarlo. Con el teclado, selecciona con Shift y las flechas y después pulsa Alt+H.';
         ui.list.appendChild(empty);
         return;
       }
@@ -1452,8 +1452,8 @@
       if (orphans || review) {
         var summary = make('p', 'aifs-hl-orphan-summary');
         var parts = [];
-        if (orphans) parts.push(orphans + (orphans === 1 ? ' highlight is' : ' highlights are') + ' orphaned: the text changed and was not found. Nothing was deleted.');
-        if (review) parts.push(review + (review === 1 ? ' re-anchored highlight needs' : ' re-anchored highlights need') + ' your review.');
+        if (orphans) parts.push(orphans + (orphans === 1 ? ' destacado huérfano: el texto cambió y no se encontró. No se eliminó nada.' : ' destacados huérfanos: el texto cambió y no se encontraron. No se eliminó nada.'));
+        if (review) parts.push(review + (review === 1 ? ' destacado reanclado necesita tu revisión.' : ' destacados reanclados necesitan tu revisión.'));
         summary.textContent = parts.join(' ');
         ui.list.appendChild(summary);
       }
@@ -1462,7 +1462,7 @@
     }
     if (!all.length) {
       var none = make('p', 'aifs-hl-empty');
-      none.textContent = 'No highlights in this browser yet.';
+      none.textContent = 'Aún no hay destacados en este navegador.';
       ui.list.appendChild(none);
       return;
     }
@@ -1473,7 +1473,7 @@
       link.textContent = page.title || page.path;
       heading.appendChild(link);
       var count = make('span', 'aifs-hl-group-count');
-      count.textContent = (page.kind === 'manual' ? 'Manual \u00b7 ' : '') + page.items.length + (page.items.length === 1 ? ' highlight' : ' highlights');
+      count.textContent = (page.kind === 'manual' ? 'Manual \u00b7 ' : '') + page.items.length + (page.items.length === 1 ? ' destacado' : ' destacados');
       heading.appendChild(count);
       group.appendChild(heading);
       var items = make('ul', 'aifs-hl-items');
@@ -1539,11 +1539,11 @@
       if (mark && !narrow()) openEditor(id, true, mark);
       else openEditor(id, true, li);
     } else if (action === 'delete') {
-      if (Store.remove(state.ctx.path, id)) announce('Highlight deleted.');
+      if (Store.remove(state.ctx.path, id)) announce('Destacado eliminado.');
       ui.list.focus();
     } else if (action === 'confirm') {
       Store.update(state.ctx.path, id, { status: 'anchored', review: 'confirmed', originalQuote: null });
-      announce('Re-anchor confirmed.');
+      announce('Reanclaje confirmado.');
       ui.list.focus();
     } else if (action === 'reject' && item) {
       var original = item.originalQuote;
@@ -1555,7 +1555,7 @@
         position: original ? original.position : item.position,
         orphanHash: ''
       });
-      announce('Re-anchor rejected. The highlight is now orphaned. Use Find again to attach it.');
+      announce('Reanclaje rechazado. El destacado ahora está huérfano. Usa Buscar de nuevo para adjuntarlo.');
       ui.list.focus();
     } else if (action === 'find') {
       startFindAgain(id);
@@ -1569,7 +1569,7 @@
       renderPanel();
     } else if (action === 'resolve') {
       Store.update(state.ctx.path, id, { review: '' });
-      announce('Marked resolved.');
+      announce('Marcado como resuelto.');
     } else if (action === 'share') {
       shareItems([id]);
     }
@@ -1600,18 +1600,18 @@
     var origin = /^https?:/.test(window.location.origin || '') ? window.location.origin + (window.location.pathname.indexOf('/learn/') === 0 ? '' : window.location.pathname.replace(/\/[^/]*$/, '')) : 'https://aiengineeringfromscratch.com';
     if (kind === 'md') download(name + '.md', 'text/markdown;charset=utf-8', Store.exportMarkdown(selection, { origin: origin }));
     else download(name + '.json', 'application/json;charset=utf-8', Store.exportJson(selection));
-    announce(kind === 'md' ? 'Markdown export ready.' : 'JSON export ready.');
+    announce(kind === 'md' ? 'Exportación Markdown lista.' : 'Exportación JSON lista.');
   }
 
   function importMessage(result) {
     if (!result.ok) {
-      if (result.error === 'newer-schema') return 'That file comes from a newer version of this site, or this browser holds newer highlights, so nothing was imported.';
-      if (result.error === 'too-large') return 'Importing that file would use too much browser storage, so nothing was imported.';
-      return 'That file is not a highlights export and was not imported.';
+      if (result.error === 'newer-schema') return 'Ese archivo viene de una versión más nueva de este sitio, o este navegador tiene destacados más nuevos, así que no se importó nada.';
+      if (result.error === 'too-large') return 'Importar ese archivo usaría demasiado almacenamiento del navegador, así que no se importó nada.';
+      return 'Ese archivo no es una exportación de destacados y no se importó.';
     }
-    var message = 'Imported ' + result.added + ' new, updated ' + result.updated + ', kept ' + result.unchanged + ' unchanged';
-    if (result.conflicts) message += ', kept ' + result.conflicts + ' conflicting ' + (result.conflicts === 1 ? 'note' : 'notes') + ' as conflict copies to review';
-    if (result.skipped) message += ', skipped ' + result.skipped + ' invalid';
+    var message = 'Se importaron ' + result.added + ' nuevos, ' + result.updated + ' actualizados y ' + result.unchanged + ' sin cambios';
+    if (result.conflicts) message += ', se conservaron ' + result.conflicts + (result.conflicts === 1 ? ' nota en conflicto' : ' notas en conflicto') + ' como copias para revisar';
+    if (result.skipped) message += ', se omitieron ' + result.skipped + ' no válidos';
     return message + '.';
   }
 
@@ -1620,7 +1620,7 @@
     ui.importInput.value = '';
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      showNotice('That file is larger than 5 MB and was not imported.');
+      showNotice('Ese archivo supera los 5 MB y no se importó.');
       return;
     }
     file.text().then(function (content) {
@@ -1629,7 +1629,7 @@
       showNotice(message);
       announce(message);
     }).catch(function () {
-      showNotice('The file could not be read.');
+      showNotice('No se pudo leer el archivo.');
     });
   }
 

@@ -1,14 +1,14 @@
-# Return valid JSON and tool calls
+# Regresa JSON válido y tool calls
 
-> Structured output makes the model produce valid JSON, at a cost you can measure on your own schema.
+> La salida estructurada hace que el modelo produzca JSON válido, a un costo que puedes medir en tu propio schema.
 
-Your application needs JSON that always parses. When you finish this section, you can request structured output and check its cost.
+Tu aplicación necesita JSON que siempre se pueda parsear. Al terminar esta sección puedes pedir salida estructurada y comprobar su costo.
 
-## Ask for a schema
+## Pide un schema
 
-With structured output, vLLM limits each next token to the tokens that keep the output valid for your schema. The model cannot produce text that breaks the schema. You ask for it in the request, not with a server flag.
+Con salida estructurada, vLLM limita cada siguiente token a los tokens que mantienen la salida válida para tu schema. El modelo no puede producir texto que rompa el schema. Lo pides en la petición, no con un flag del servidor.
 
-With the OpenAI client, use `response_format`:
+Con el cliente OpenAI, usa `response_format`:
 
 ```python
 from openai import OpenAI
@@ -27,42 +27,42 @@ reply = client.chat.completions.create(
 print(reply.choices[0].message.content)
 ```
 
-For other limits, send `structured_outputs` in `extra_body`. It takes one of `json`, `json_object`, `regex`, `choice`, `grammar`, or `structural_tag`. Release 0.12.0 removed the older `guided_json` and `guided_*` fields. A recipe that uses them is out of date.
+Para otros límites, envía `structured_outputs` en `extra_body`. Toma uno de `json`, `json_object`, `regex`, `choice`, `grammar`, o `structural_tag`. La versión 0.12.0 eliminó los campos `guided_json` y `guided_*` anteriores. Una receta que los usa está desactualizada.
 
-## Know what runs on the server
+## Sepa qué corre en el servidor
 
-The default backend setting is `auto`, which picks a backend for the request. You can also name one: `xgrammar`, `guidance`, `outlines`, or `lm-format-enforcer`. The server compiles your schema into a grammar the first time it sees the schema, and it caches the result. On each step it builds a mask of the allowed tokens and applies it before sampling.
+El valor por defecto del backend es `auto`, que elige un backend para la petición. También puedes nombrar uno: `xgrammar`, `guidance`, `outlines`, o `lm-format-enforcer`. El servidor compila tu schema en una gramática la primera vez que ve el schema, y guarda el resultado en caché. En cada paso construye una máscara de los tokens permitidos y la aplica antes del muestreo.
 
-Two costs follow:
+Siguen dos costos:
 
-- The first request with a new schema waits for the compile.
-- Each step builds a mask, which adds CPU time for each token.
+- La primera petición con un schema nuevo espera la compilación.
+- Cada paso construye una máscara, lo que agrega tiempo de CPU por cada token.
 
-Not measured on our hardware. We have not timed the compile or the mask cost on the L4 or the GB10.
+Sin medir en nuestro hardware. No hemos cronometrado el costo de la compilación ni de la máscara en la L4 ni en la GB10.
 
-## Return tool calls
+## Regresa tool calls
 
-For tool calls, start the server with a parser for your model's tool format:
+Para tool calls, arranca el servidor con un parser para el formato de tools de tu modelo:
 
 ```bash
 vllm serve Qwen/Qwen3-8B --enable-auto-tool-choice --tool-call-parser hermes
 ```
 
-The parser turns the model's text into the `tool_calls` field of the response. Pick the parser that matches your model family. The vLLM documentation lists them.
+El parser convierte el texto del modelo en el campo `tool_calls` de la respuesta. Elige el parser que coincida con tu familia de modelos. La documentación de vLLM los lista.
 
-## Avoid two known problems
+## Evita dos problemas conocidos
 
-- **Speculative decoding.** A schema and a speculation method can disagree on the next tokens. An issue on 0.31 showed invalid JSON with MTP speculation for one model, and the issue is now closed. Test your schema with and without `--speculative-config` before you rely on both.
-- **Reasoning models.** A model that thinks before it answers needs the schema to apply to the answer only. Set the reasoning parser for your model, so the limit starts after the thinking ends. [The reasoning models page](#s-serve-reasoning-models) shows the flag.
+- **Decodificación especulativa.** Un schema y un método de especulación pueden discrepar sobre los siguientes tokens. Un issue en 0.31 mostró JSON inválido con especulación MTP para un modelo, y el issue ya está cerrado. Prueba tu schema con y sin `--speculative-config` antes de confiar en ambos.
+- **Modelos de razonamiento.** Un modelo que razona antes de responder necesita que el schema se aplique solo a la respuesta. Fija el parser de razonamiento para tu modelo, para que el límite empiece después de que termina el razonamiento. [La página de modelos de razonamiento](#s-serve-reasoning-models) muestra el flag.
 
-## Check the result
+## Comprueba el resultado
 
-Parse every response in your client, even with structured output on. Count the parse failures and the requests that hit `max_tokens` before the JSON closed. A response cut by the token limit is not valid JSON.
+Parsea cada respuesta en tu cliente, incluso con salida estructurada encendida. Cuenta los fallos de parseo y las peticiones que chocan con `max_tokens` antes de que el JSON se cierre. Una respuesta cortada por el límite de tokens no es JSON válido.
 
 ```takeaways
-- Ask for a schema in the request, with response_format or structured_outputs.
-- Do not use the guided_* fields, which were removed in 0.12.0.
-- Test a schema with speculative decoding and with reasoning models before you rely on it.
+- Pide un schema en la petición, con response_format o structured_outputs.
+- No uses los campos guided_*, que se eliminaron en 0.12.0.
+- Prueba un schema con decodificación especulativa y con modelos de razonamiento antes de confiar en él.
 ```
 
 Sources: the vLLM source at v0.31.0 (vllm/config/structured_outputs.py, vllm/v1/structured_output/), vLLM documentation at v0.31.0 (docs/features/structured_outputs.md, docs/features/tool_calling.md), vLLM issue 60830.

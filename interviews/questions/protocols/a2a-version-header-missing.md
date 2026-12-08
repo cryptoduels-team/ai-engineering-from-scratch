@@ -16,52 +16,52 @@ related: [protocols/a2a-card-before-the-call, protocols/a2a-rejected-task-loop]
 updated: 2026-11-03
 ---
 
-A client written for an older A2A release calls a current agent. Its first `SendMessage` carries only `Host` and `Content-Type` headers and gets HTTP 200 with a JSON-RPC error, code `-32009`. Its second call sends `A2A-Version: 1.0`, names the method `message/send` and gets code `-32601`. Explain both replies, and name the two changes the client needs.
+Un cliente escrito para una release antigua de A2A llama a un agente actual. Su primer `SendMessage` lleva solo los headers `Host` y `Content-Type` y recibe HTTP 200 con un error JSON-RPC, código `-32009`. Su segunda llamada envía `A2A-Version: 1.0`, nombra el método `message/send` y recibe el código `-32601`. Explica ambas respuestas, y nombra los dos cambios que el cliente necesita.
 
-## Short answer
+## Respuesta corta
 
-Both replies are a current server reading an old client. An empty `A2A-Version` must be read as version 0.3, and an interface that serves only 1.0 answers `VersionNotSupportedError`; the recorded run reported the request as `0.3 (no header)` against `supported: 1.0`. `message/send` is the old method name, and 1.0 uses the PascalCase rpc names such as `SendMessage`, so the second call is method-not-found. The client must send `A2A-Version: 1.0` on every request and switch to the 1.0 names.
+Ambas respuestas son un servidor actual leyendo un cliente viejo. Un `A2A-Version` vacío debe leerse como versión 0.3, y una interfaz que sirve solo 1.0 responde `VersionNotSupportedError`; el run grabado reportó la request como `0.3 (no header)` contra `supported: 1.0`. `message/send` es el nombre de método viejo, y 1.0 usa los nombres rpc PascalCase como `SendMessage`, así que la segunda llamada es method-not-found. El cliente debe enviar `A2A-Version: 1.0` en cada request y cambiarse a los nombres de 1.0.
 
-## Full answer
+## Respuesta completa
 
-### The version header
+### El header de versión
 
-`A2A-Version` and `A2A-Extensions` are service parameters. They travel as HTTP request headers in the JSON-RPC and HTTP+JSON bindings and as lowercase metadata keys in gRPC. A version is `Major.Minor`, and requests, responses and cards should not carry a patch number. The server has two duties: process the request with the semantics of that version, and return `VersionNotSupportedError` when the interface does not support it. The error is `-32009` in JSON-RPC, `400` in HTTP+JSON and `FAILED_PRECONDITION` in gRPC.
+`A2A-Version` y `A2A-Extensions` son parámetros de servicio. Viajan como HTTP request headers en los bindings JSON-RPC y HTTP+JSON y como metadata keys en minúsculas en gRPC. Una versión es `Major.Minor`, y las requests, respuestas y cards no deberían llevar un número de patch. El servidor tiene dos deberes: procesar la request con la semántica de esa versión, y devolver `VersionNotSupportedError` cuando la interfaz no la soporte. El error es `-32009` en JSON-RPC, `400` en HTTP+JSON y `FAILED_PRECONDITION` en gRPC.
 
-Never rely on the server to refuse a missing header. In the recorded SDK comparison, one server never reads the header at all, and another accepts a missing one as 1.0. Three samples in the specification itself still send the old value, so copy the value from the card's `protocolVersion`, not from a sample.
+Nunca dependas de que el servidor rechace un header faltante. En la comparación de SDKs grabada, un servidor nunca lee el header en absoluto, y otro acepta uno faltante como 1.0. Tres samples en la propia especificación aún envían el valor viejo, así que copia el valor desde el `protocolVersion` de la card, no desde un sample.
 
-### What else changed
+### Qué más cambió
 
-| Area | Old | 1.0 |
+| Área | Viejo | 1.0 |
 |---|---|---|
-| method names | `message/send`, `tasks/get`, `tasks/resubscribe` | `SendMessage`, `GetTask`, `SubscribeToTask` |
-| task states and roles | `"working"`, `"user"` | `TASK_STATE_WORKING`, `ROLE_USER` |
-| parts | `TextPart`, `FilePart`, `DataPart` with `kind` | one `Part` whose `text`, `raw`, `url` or `data` member names the type |
-| end of a stream | `final: true` on the last status update | the binding closes the stream |
-| card endpoint | `url`, `preferredTransport`, `additionalInterfaces` | `supportedInterfaces[]` with `url`, `protocolBinding`, `protocolVersion` |
-| errors | problem details | a `Status` object with an `ErrorInfo` detail, plus `-32008` and `-32009` |
+| nombres de método | `message/send`, `tasks/get`, `tasks/resubscribe` | `SendMessage`, `GetTask`, `SubscribeToTask` |
+| estados de task y roles | `"working"`, `"user"` | `TASK_STATE_WORKING`, `ROLE_USER` |
+| parts | `TextPart`, `FilePart`, `DataPart` con `kind` | un `Part` cuyo miembro `text`, `raw`, `url` o `data` nombra el tipo |
+| fin de un stream | `final: true` en el último status update | el binding cierra el stream |
+| endpoint de la card | `url`, `preferredTransport`, `additionalInterfaces` | `supportedInterfaces[]` con `url`, `protocolBinding`, `protocolVersion` |
+| errores | problem details | un objeto `Status` con un detalle `ErrorInfo`, más `-32008` y `-32009` |
 
-### The change the migration guide misses
+### El cambio que la guía de migración se pierde
 
-The old `blocking` flag defaulted to false, so a send returned at once. Its replacement `returnImmediately` also defaults to false, which now means the send waits for a terminal or interrupted state. A migrated client that polls after a send must set `returnImmediately: true`, or it holds one request open for the whole task.
+El flag viejo `blocking` defaulteaba a false, así que un send retornaba de inmediato. Su reemplazo `returnImmediately` también defaultea a false, lo que ahora significa que el send espera un terminal o interrupted state. Un cliente migrado que hace poll después de un send debe fijar `returnImmediately: true`, o sostiene una request abierta por todo el task.
 
-### Serving old clients during the overlap
+### Sirviendo a clientes viejos durante el overlap
 
-Each SDK has a 0.3 layer. The reference SDK takes a flag on its route builders plus a second `AgentInterface` with `protocolVersion` `0.3` on the card, and routes by method name before the version check. Others route by the header or by a second URL. The proto is normative where the migration guide names a field the proto lacks.
+Cada SDK tiene una capa 0.3. El SDK de referencia toma un flag en sus route builders más un segundo `AgentInterface` con `protocolVersion` `0.3` en la card, y rutea por nombre de método antes del chequeo de versión. Otros rutean por el header o por una segunda URL. El proto es normativo donde la guía de migración nombra un campo que al proto le falta.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why send `1.0` and not the release `1.0.1`? Expected: the version is `Major.Minor`; no patch number travels in requests, responses or cards.
-- **Level 3:** After the fix, the client's sends hang for the length of each task. Why? Expected: the old `blocking` default was false and the new `returnImmediately` default is also false, which now means wait; set it to true and poll or subscribe.
-- **Level 3:** Will every server reject a request that carries no version at all? Expected: no; one SDK never reads the header and another accepts its absence, so the client must send it on every call.
-- **Level 4:** You must serve both old and new clients for a quarter. What do you change on the server? Expected: turn on the SDK's 0.3 layer, add a second interface with `protocolVersion` `0.3` to the card, and route by header, method name or URL as that SDK does.
+- **Nivel 2:** ¿Por qué enviar `1.0` y no la release `1.0.1`? Esperado: la versión es `Major.Minor`; ningún número de patch viaja en requests, respuestas o cards.
+- **Nivel 3:** Después del arreglo, los sends del cliente se cuelgan por la duración de cada task. ¿Por qué? Esperado: el default viejo `blocking` era false y el nuevo `returnImmediately` también defaultea a false, lo que ahora significa esperar; fíjalo en true y haz poll o subscribe.
+- **Nivel 3:** ¿Rechazará todo servidor una request que no lleva versión alguna? Esperado: no; un SDK nunca lee el header y otro acepta su ausencia, así que el cliente debe enviarlo en cada llamada.
+- **Nivel 4:** Debes servir a clientes viejos y nuevos durante un trimestre. ¿Qué cambias en el servidor? Esperado: activa la capa 0.3 del SDK, añade una segunda interfaz con `protocolVersion` `0.3` a la card, y rutea por header, nombre de método o URL como haga ese SDK.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "HTTP 200 means the call worked." JSON-RPC errors arrive inside a 200 response; read the `error` member before `result`.
-- "Send the version as a query parameter instead." Both JSON bindings require the header, and the reference SDK reads only the header.
-- "The method name is case-insensitive." The names are exact PascalCase rpc names, and the old slash form is unknown to a 1.0 server.
+- "HTTP 200 significa que la llamada funcionó." Los errores JSON-RPC llegan dentro de una respuesta 200; lee el miembro `error` antes de `result`.
+- "Envía la versión como query parameter en su lugar." Ambos bindings JSON requieren el header, y el SDK de referencia solo lee el header.
+- "El nombre del método no distingue mayúsculas." Los nombres son nombres rpc PascalCase exactos, y la forma vieja con slash es desconocida para un servidor 1.0.
 
-## Taught in
+## Enseñado en
 
-The [version header section](../../../manuals/a2a-101/sections/5-4-version-and-extension-headers.md) shows the recorded `-32009` and each SDK's behavior, and the [migration section](../../../manuals/a2a-101/sections/7-4-from-0-3-to-1-0.md) maps every renamed field.
+La [sección del header de versión](../../../manuals/a2a-101/sections/5-4-version-and-extension-headers.md) muestra el `-32009` grabado y el comportamiento de cada SDK, y la [sección de migración](../../../manuals/a2a-101/sections/7-4-from-0-3-to-1-0.md) mapea cada campo renombrado.

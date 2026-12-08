@@ -16,55 +16,55 @@ related: [agents/ship-a-workbench-pack, agents/green-gate-missing-tests]
 updated: 2026-11-03
 ---
 
-Take-home. Pick a small real change in a repository you may modify, and let one coding agent make it. Bring back evidence that a reviewer can reproduce, not a transcript. Tell us what you would record at each step, how you would prove that your acceptance check can fail, and what you would refuse to claim.
+Take-home. Elige un cambio pequeño y real en un repositorio que puedas modificar, y deja que un coding agent lo haga. Trae evidencia que un revisor pueda reproducir, no un transcript. Cuéntanos qué registrarías en cada paso, cómo probarías que tu comprobación de aceptación puede fallar, y qué te negarías a afirmar.
 
-## Short answer
+## Respuesta corta
 
-Record the starting revision, the observable goal, the non-goals, the allowed paths and the acceptance evidence before the agent runs, together with the working mode, the budget and a stop condition. Capture a baseline with the closest existing check before any edit. After the change, write the expected result independently of the implementation, introduce one deliberate wrong result in a disposable copy, and show that the same check fails for that reason. Label every runtime observation as local, staging or live, rehearse a rollback, and leave the branch, the changed files, the open risks and the next action explicit.
+Registra la revisión inicial, el objetivo observable, los no-objetivos, las rutas permitidas y la evidencia de aceptación antes de que el agent corra, junto con el modo de trabajo, el presupuesto y una condición de parada. Captura un baseline con la comprobación existente más cercana antes de cualquier edición. Después del cambio, escribe el resultado esperado independientemente de la implementación, introduce un resultado deliberadamente incorrecto en una copia desechable, y muestra que la misma comprobación falla por esa razón. Etiqueta cada observación de runtime como local, staging o live, ensaya un rollback, y deja explícitos la rama, los archivos cambiados, los riesgos abiertos y la siguiente acción.
 
-## Full answer
+## Respuesta completa
 
-### Frame the task and the autonomy
+### Enmarca la tarea y la autonomía
 
-Write down the starting revision, the goal as something observable, the non-goals, the allowed paths and the evidence that will count as acceptance. Name the real user or operator who needs the behavior. Choose a working mode, guided steps, checkpointed implementation or a bounded autonomous run, and say why the uncertainty, the consequences and the reversibility justify it. Set a wall-time budget and a token or cost limit where the agent exposes one. Define the stop condition for repeated failure, a request for new permissions, budget exhaustion or an unresolved contract decision, and name who resolves it.
+Escribe la revisión inicial, el objetivo como algo observable, los no-objetivos, las rutas permitidas y la evidencia que contará como aceptación. Nombra al usuario o operador real que necesita el comportamiento. Elige un modo de trabajo: pasos guiados, implementación con checkpoints o una corrida autónoma acotada, y di por qué la incertidumbre, las consecuencias y la reversibilidad lo justifican. Ajusta un presupuesto de tiempo real y un límite de tokens o costo donde el agent expone uno. Define la condición de parada para falla repetida, una solicitud de nuevos permisos, agotamiento del presupuesto o una decisión de contrato sin resolver, y nombra quién la resuelve.
 
-### Prepare the smallest environment
+### Prepara el entorno más pequeño posible
 
-Retrieve the implementation, its caller, its test and the local instructions, and record why each belongs in context. Make one explicit choice per extension: a skill for a repeatable procedure, a tool for access, a hook for a deterministic check, a plugin for packaged capabilities, each with the least permissions that let it work. Record one proposed addition you rejected and its cost. Recheck one stale note or instruction and retire it if the evidence supports that.
+Recupera la implementación, su caller, su test y las instrucciones locales, y registra por qué cada una pertenece al contexto. Haz una elección explícita por extensión: una skill para un procedimiento repetible, una tool para acceso, un hook para una comprobación determinista, un plugin para capacidades empaquetadas, cada una con los mínimos permisos que le permitan funcionar. Registra una adición propuesta que rechazaste y su costo. Revisa una nota o instrucción desactualizada y retírala si la evidencia lo apoya.
 
-### Baseline, then implement
+### Baseline, luego implementa
 
-Before any edit, run the closest existing check and record the command, the revision, the result and where the evidence lives. A feature that does not exist yet still has a baseline: the observed response or the unsupported operation. Then let the agent work inside the contract, and keep an intervention log with the reason for each correction, permission change or plan revision.
+Antes de cualquier edición, corre la comprobación existente más cercana y registra el comando, la revisión, el resultado y dónde vive la evidencia. Una feature que aún no existe tiene baseline igual: la respuesta observada o la operación no soportada. Luego deja que el agent trabaje dentro del contrato, y mantén un log de intervenciones con la razón de cada corrección, cambio de permiso o revisión de plan.
 
-### Challenge the evidence
+### Cuestiona la evidencia
 
-Pick proof that observes the changed surface: the served page at the relevant widths for a UI, the request and the serialized response for an API, the built command with its exit code for a CLI. Write the expected result from the task contract without reading the implementation. In a disposable copy, introduce one specific incorrect result, such as accepting an invalid value or dropping a required field, and run the same acceptance check. It must fail for that reason. If it stays green, strengthen the assertion before you trust it. Restore, rerun, and keep both receipts. A syntax error or a broken test setup does not count as detecting the regression. Ask a peer or a separate reviewer session to challenge the weakest proof without editing the implementation.
+Elige pruebas que observen la superficie cambiada: la página servida en los anchos relevantes para una UI, la request y la respuesta serializada para una API, el comando construido con su exit code para un CLI. Escribe el resultado esperado desde el contrato de tarea sin leer la implementación. En una copia desechable, introduce un resultado incorrecto específico, como aceptar un valor inválido o descartar un campo requerido, y corre la misma comprobación de aceptación. Debe fallar por esa razón. Si se queda verde, fortalece la assertion antes de confiar en ella. Restaura, corre de nuevo, y conserva ambos recibos. Un error de sintaxis o un setup de test roto no cuenta como detección de la regresión. Pide a un par o a una sesión de revisión separada que cuestione la prueba más débil sin editar la implementación.
 
-### Rehearse operation and recovery
+### Ensaya la operación y la recuperación
 
-Run the artifact in a disposable local or staging environment and label every observation local, staging or live with the exact revision. Choose one failure signal for the task, with a threshold, an observation window and an owner, and trigger it safely. Rehearse the rollback to a known-good artifact and check that the old behavior returns, including any persistent data. Record any recovery step you could not verify.
+Corre el artefacto en un entorno local o staging desechable y etiqueta cada observación como local, staging o live con la revisión exacta. Elige una señal de falla para la tarea, con un umbral, una ventana de observación y un dueño, y disparala de forma segura. Ensaya el rollback a un artefacto bueno conocido y comprueba que el comportamiento viejo regresa, incluidos los datos persistentes. Registra cualquier paso de recuperación que no pudiste verificar.
 
-### Improve the next run and hand off
+### Mejora la siguiente corrida y haz handoff
 
-Compare the result with the baseline, including elapsed time, usage data and human interventions. One task shows what happened on that task, not that an agent is generally faster. Promote one observed correction into a test, a smaller permission or an automation, and rerun the affected check. Remove temporary changes and leave the final branch, the changed files, the open risks and the next action explicit.
+Compara el resultado con el baseline, incluyendo tiempo transcurrido, datos de uso e intervenciones humanas. Una tarea muestra qué pasó en esa tarea, no que un agent sea generalmente más rápido. Promueve una corrección observada a un test, un permiso menor o una automatización, y corre de nuevo la comprobación afectada. Remueve los cambios temporales y deja explícitos la rama final, los archivos cambiados, los riesgos abiertos y la siguiente acción.
 
-### The rubric
+### La rúbrica
 
-Each row gets `demonstrated`, `needs revision` or `unverified`, with an evidence pointer and a reason. The reviewer reproduces at least the weakest acceptance check. Filled fields and passing scripts are not substitutes for the observations. Leave unavailable evidence as unverified and narrow the claim, and never present the result as a hiring or deployment guarantee.
+Cada fila recibe `demonstrated`, `needs revision` o `unverified`, con un puntero de evidencia y una razón. El revisor reproduce al menos la comprobación de aceptación más débil. Los campos llenos y los scripts que pasan no son sustitutos de las observaciones. Deja la evidencia no disponible como unverified y estrecha la afirmación, y nunca presentes el resultado como una garantía de contratación o de deploy.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Your planted regression passed the acceptance check. What do you do? Expected: treat the check as untrustworthy, strengthen the assertion or the observation until it fails for that reason, and only then rerun the correct version.
-- **Level 3:** Why must each runtime observation carry an environment label? Expected: a local rehearsal supports a local claim only, and an unlabeled observation lets a reader read a laptop run as production evidence.
-- **Level 4:** The agent finished faster than your baseline. What may you claim? Expected: that this task was faster on this run with this many interventions, and nothing about agents in general.
-- **Level 4:** Which single row would you mark unverified rather than fake? Expected: any row whose evidence you could not observe, such as a recovery step that needs a production mount you do not have, with the claim narrowed to match.
+- **Nivel 3:** Tu regresión plantada pasó la comprobación de aceptación. ¿Qué haces? Expected: trata la comprobación como no confiable, fortalece la assertion o la observación hasta que falle por esa razón, y solo entonces corre de nuevo la versión correcta.
+- **Nivel 3:** ¿Por qué cada observación de runtime debe llevar una etiqueta de entorno? Expected: un ensayo local apoya solo una afirmación local, y una observación sin etiqueta deja que un lector lea una corrida en laptop como evidencia de producción.
+- **Nivel 4:** El agent terminó más rápido que tu baseline. ¿Qué puedes afirmar? Expected: que esta tarea fue más rápida en esta corrida con estas tantas intervenciones, y nada sobre los agents en general.
+- **Nivel 4:** ¿Qué fila marcarías unverified en vez de fake? Expected: cualquier fila cuya evidencia no pudiste observar, como un paso de recuperación que necesita una montura de producción que no tienes, con la afirmación estrechada en consecuencia.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The transcript shows the agent running the tests, so that is the evidence." A transcript is what the agent said, and the evidence is the check, its exit code and the record a reviewer can rerun.
-- "The acceptance check passed, so the change is proven." A check that never failed proves nothing, and the deliberate wrong result is what shows the check can detect a regression.
-- "Deployment to production is required to complete the exercise." A labeled local or staging rehearsal supports a local claim, and the exercise asks for honest labels, not production access.
+- "El transcript muestra al agent corriendo los tests, así que eso es la evidencia." Un transcript es lo que el agent dijo, y la evidencia es la comprobación, su exit code y el registro que un revisor puede volver a correr.
+- "La comprobación de aceptación pasó, así que el cambio está probado." Una comprobación que nunca falló no prueba nada, y el resultado deliberadamente incorrecto es lo que muestra que la comprobación puede detectar una regresión.
+- "El deploy a producción es necesario para completar el ejercicio." Un ensayo etiquetado local o staging apoya una afirmación local, y el ejercicio pide etiquetas honestas, no acceso a producción.
 
-## Taught in
+## Enseñado en
 
-The [workbench capstone](../../../phases/14-agent-engineering/42-agent-workbench-capstone/) gives the six steps and the manual review rubric for the evidence.
+El [capstone del workbench](../../../phases/14-agent-engineering/42-agent-workbench-capstone/) da los seis pasos y la rúbrica de revisión manual para la evidencia.

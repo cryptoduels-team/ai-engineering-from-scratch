@@ -1,19 +1,19 @@
-## Why the result is exact
+## Por qué el resultado es exacto
 
-Softmax does not change when you subtract a constant from every score in a row. The step keeps $l$ and $a$ relative to the current max. When the max changes from $m$ to $m'$, the factor $e^{m - m'}$ moves every earlier term to the new reference. After the last block, $l$ is the exact softmax denominator relative to the final max, and $a / l$ is the exact output. The only difference from standard attention is the order of the floating point additions.
+El softmax no cambia cuando restas una constante de cada score de una fila. El paso mantiene $l$ y $a$ relativos al máximo actual. Cuando el máximo cambia de $m$ a $m'$, el factor $e^{m - m'}$ mueve cada término anterior a la nueva referencia. Después del último bloque, $l$ es el denominador exacto del softmax relativo al máximo final, y $a / l$ es la salida exacta. La única diferencia con la atención estándar es el orden de las sumas en punto flotante.
 
-## Why it is fast
+## Por qué es rápido
 
-The full score matrix has $T_q T_k$ entries. On a GPU it does not fit in the fast on-chip memory, so standard attention writes it to slow memory and reads it back. The tiled form keeps one block of scores on the chip at a time. The memory for the scores falls from $O(T^2)$ to $O(T)$, and the kernel reads the slow memory far less often. The paper calls this IO awareness.
+La matriz completa de scores tiene $T_q T_k$ entradas. En una GPU no cabe en la memoria rápida on-chip, así que la atención estándar la escribe en memoria lenta y la vuelve a leer. La forma tiled mantiene un bloque de scores en el chip a la vez. La memoria de los scores baja de $O(T^2)$ a $O(T)$, y el kernel lee la memoria lenta mucho menos a menudo. El paper llama a esto IO awareness.
 
-## The log-sum-exp
+## El log-sum-exp
 
-The kernel also stores $m + \log l$ for each row. The backward pass uses it to compute the softmax again, block by block, in place of a stored matrix of probabilities.
+El kernel también guarda $m + \log l$ para cada fila. El backward lo usa para calcular el softmax de nuevo, bloque por bloque, en lugar de una matriz de probabilidades almacenada.
 
-## A difference from the paper
+## Una diferencia con el paper
 
-The first version of the paper keeps the output divided by $l$ after every block. The second version keeps the accumulator unscaled and divides once at the end, as you did here. This form uses fewer operations. Both forms give the same result.
+La primera versión del paper mantiene la salida dividida por $l$ después de cada bloque. La segunda versión mantiene el acumulador sin escalar y divide una sola vez al final, como hiciste aquí. Esta forma usa menos operaciones. Ambas formas dan el mismo resultado.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The KV cache lesson runs the same loop with one query at a time. Paged attention reads the blocks of keys and values from pages of memory that are not next to each other.
+La lección del KV cache ejecuta el mismo loop con una query a la vez. Paged attention lee los bloques de keys y values desde páginas de memoria que no están juntas.

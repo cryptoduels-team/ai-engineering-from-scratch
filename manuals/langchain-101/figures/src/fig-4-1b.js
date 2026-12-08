@@ -19,13 +19,13 @@ const s = gl.summary(graph);
 
 module.exports = figure('fig-4-1b', {
   height: 310,
-  title: 'From draw_mermaid lines to a drawing',
-  desc: `The draw_mermaid output of the agent with one tool, line by line, next to the drawing it describes. ${nodeRows.length} node lines give each node an id and a label: the :::first and :::last classes mark __start__ and __end__, and the label of tools carries the metadata __tools = add. ${edgeRows.length} edge lines follow: --> is a plain edge and -.-> is a conditional edge. The drawing has ${s.nodes} nodes, ${s.plain} plain edge, and ${s.conditional} conditional edges.`,
+  title: 'De las líneas de draw_mermaid a un dibujo',
+  desc: `La salida draw_mermaid del agent con una herramienta, línea por línea, junto al dibujo que describe. ${nodeRows.length} líneas de nodo le dan a cada nodo un id y una etiqueta: las clases :::first y :::last marcan __start__ y __end__, y la etiqueta de tools trae los metadatos __tools = add. Siguen ${edgeRows.length} líneas de arista: --> es una arista plain y -.-> es una conditional edge. El dibujo tiene ${s.nodes} nodos, ${s.plain} arista plain, y ${s.conditional} aristas conditional.`,
 }, f => {
-  f.kicker(20, 20, 'the lines of draw_mermaid()');
-  f.kicker(420, 20, 'the drawing');
+  f.kicker(20, 20, 'las líneas de draw_mermaid()');
+  f.kicker(420, 20, 'el dibujo');
   let y = 50;
-  f.text(20, y, 'node lines: id(label), number matches the drawing', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, y, 'líneas de nodo: id(label), el número coincide con el dibujo', { size: 11, serif: true, hue: 'ink-soft' });
   y += 22;
   nodeRows.forEach((line, i) => {
     f.step(30, y - 4, i + 1, { hue: 'indigo' });
@@ -33,7 +33,7 @@ module.exports = figure('fig-4-1b', {
     y += 24;
   });
   y += 6;
-  f.text(20, y, 'edge lines: --> plain, -.-> conditional', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, y, 'líneas de arista: --> plain, -.-> conditional', { size: 11, serif: true, hue: 'ink-soft' });
   y += 22;
   for (const line of edgeRows) {
     const conditional = line.includes('-.->');
@@ -47,5 +47,5 @@ module.exports = figure('fig-4-1b', {
     const box = plan.boxes.get(id);
     f.step(box.x - 14, box.y + box.h / 2, i + 1, { hue: 'indigo' });
   });
-  f.text(20, y + 8, 'The frontmatter and the classDef lines only set the style.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, y + 8, 'El frontmatter y las líneas classDef solo ponen el estilo.', { size: 11, serif: true, hue: 'ink-soft' });
 });

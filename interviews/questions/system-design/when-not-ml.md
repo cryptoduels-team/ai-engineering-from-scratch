@@ -16,53 +16,53 @@ related: [system-design/metric-layers-churn-auc, system-design/design-doc-blocki
 updated: 2026-11-03
 ---
 
-A product owner asks your team for "a model" to decide which support tickets get escalated. Before you design anything, what questions decide whether this should be a learned model at all, and what would make you answer with a rule instead?
+Un product owner le pide a tu equipo "un modelo" para decidir qué tickets de soporte se escalan. Antes de diseñar nada, ¿qué preguntas deciden si esto debería ser un modelo aprendido en absoluto, y qué te haría responder con una regla?
 
-## Short answer
+## Respuesta corta
 
-I ask whether a short rule already reaches the goal, whether labels exist or can be collected, whether anyone will act on the prediction, whether the data at decision time holds the signal, and whether one error is acceptable. A model loses when a few conditions stay correct and explain themselves, when there are no labels, or when the cost of building and running the system exceeds the value of the better decisions. A model wins when the rule has grown long and fragile, because a learned model is easier to update than a complex heuristic.
+Pregunto si una regla corta ya alcanza el objetivo, si existen etiquetas o se pueden colectar, si alguien actuará sobre la predicción, si los datos en tiempo de decisión portan la señal, y si un error es aceptable. Un modelo pierde cuando unas pocas condiciones se sostienen correctas y se explican solas, cuando no hay etiquetas, o cuando el costo de construir y operar el sistema excede el valor de las mejores decisiones. Un modelo gana cuando la regla creció larga y frágil, porque un modelo aprendido es más fácil de actualizar que una heurística compleja.
 
-## Full answer
+## Respuesta completa
 
-### The cases against a model
+### Los casos en contra de un modelo
 
-| Condition | Why a rule wins |
+| Condición | Por qué gana una regla |
 |---|---|
-| The logic fits in a few conditions and stays correct | Cheaper to run, test and explain |
-| No labels and no practical way to collect them | Nothing to learn from |
-| Nobody acts on the prediction | A better score changes nothing |
-| The decision-time data does not contain the signal | The model cannot see what matters |
-| One error is unacceptable and no person checks the output | A probabilistic system will be wrong sometimes |
-| The system costs more than the better decisions are worth | Negative return |
-| The problem changes faster than retraining | The model is always stale |
+| La lógica cabe en unas pocas condiciones y se mantiene correcta | Más barato de correr, testear y explicar |
+| No hay etiquetas ni vía práctica de colectarlas | Nada de qué aprender |
+| Nadie actúa sobre la predicción | Un mejor puntaje no cambia nada |
+| Los datos en tiempo de decisión no contienen la señal | El modelo no puede ver lo que importa |
+| Un error es inaceptable y ninguna persona revisa la salida | Un sistema probabilístico se equivocará a veces |
+| El sistema cuesta más de lo que valen las mejores decisiones | Retorno negativo |
+| El problema cambia más rápido que el reentrenamiento | El modelo está siempre viejo |
 
-A lookup table or a threshold that covers 99% of cases is the right system, and adding a model raises maintenance cost for little gain.
+Una tabla de búsqueda o un umbral que cubra el 99% de los casos es el sistema correcto, y agregar un modelo sube el costo de mantenimiento por poca ganancia.
 
-### The cases for a model
+### Los casos a favor de un modelo
 
-The rules guide quoted in the design lesson says not to fear launching without machine learning, and also to prefer a model over a complex heuristic. The crossing point is when the rule has many branches, breaks on new cases, and nobody can say why it decides as it does. A learned model is retrained; a long rule is rewritten.
+La guía de reglas citada en la lección de diseño dice no temer lanzar sin machine learning, y también preferir un modelo sobre una heurística compleja. El punto de cruce es cuando la regla tiene muchas ramas, se rompe en casos nuevos, y nadie puede decir por qué decide como decide. Un modelo aprendido se reentrena; una regla larga se reescribe.
 
-### How I would run the ticket case
+### Cómo correría yo el caso de los tickets
 
-1. Ask what the escalation decision is, who makes it, and when the features exist.
-2. Build the rule the support team already uses, even if it lives in a spreadsheet, and measure it.
-3. Set the minimum lift a model must show over that rule before any training.
-4. Only then collect labels and train, and compare against the rule with the same metric.
+1. Pregunta cuál es la decisión de escalamiento, quién la toma, y cuándo existen las features.
+2. Construye la regla que el equipo de soporte ya usa, aunque viva en una hoja de cálculo, y mídela.
+3. Fija el lift mínimo que un modelo debe mostrar sobre esa regla antes de cualquier entrenamiento.
+4. Solo entonces colecta etiquetas y entrena, y compara contra la regla con la misma métrica.
 
-The rule is also the safe default when the model service fails, so it is built first either way.
+La regla es también el default seguro cuando el servicio del modelo falla, así que se construye primero en cualquier caso.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** Where do labels for ticket escalation come from, and what is their delay? Expected: from past escalation decisions or outcomes, which arrive after the ticket closes; the delay sets how fresh the training data can be.
-- **Level 2:** The team has no escalation history at all. What do you build first? Expected: the rule, with logging of the decision and its inputs, so labels start to accumulate.
-- **Level 2:** A regulator requires that every escalation decision be explainable. What changes? Expected: either keep the rule or restrict the model to interpretable forms such as a small tree or a linear model.
+- **Nivel 1:** ¿De dónde vienen las etiquetas para escalamiento de tickets, y cuál es su retraso? Esperado: de decisiones o outcomes de escalamiento pasados, que llegan después de que el ticket se cierra; el retraso fija qué tan fresca puede ser la data de entrenamiento.
+- **Nivel 2:** El equipo no tiene historial de escalamiento en absoluto. ¿Qué construyes primero? Esperado: la regla, con registro de la decisión y sus inputs, para que las etiquetas empiecen a acumularse.
+- **Nivel 2:** Un regulador exige que toda decisión de escalamiento sea explicable. ¿Qué cambia? Esperado: o mantener la regla o restringir el modelo a formas interpretables como un árbol pequeño o un modelo lineal.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "A model always beats a rule given enough data." The rule can win when the features carry weak signal, and the lift must be measured, not assumed.
-- "Collect data later; ship the model first." Without labels there is nothing to train on and nothing to evaluate against.
-- "The heuristic baseline is just a sanity check." It is the real competitor and the safe default for failures.
+- "Un modelo siempre gana a una regla con suficientes datos." La regla puede ganar cuando las features portan señal débil, y el lift debe medirse, no suponerse.
+- "Colecta datos después; lanza primero el modelo." Sin etiquetas no hay nada en qué entrenar ni contra qué evaluar.
+- "La línea base heurística es solo un chequeo de cordura." Es la competidora real y el default seguro para fallas.
 
-## Taught in
+## Enseñado en
 
-The [introduction to machine learning](../../../phases/02-ml-fundamentals/01-what-is-machine-learning/) gives the decision flowchart for when not to use a model, and the [ML system design lesson](../../../phases/02-ml-fundamentals/19-ml-system-design/) lists the cases where a rule wins and sets the minimum lift.
+La [introducción a machine learning](../../../phases/02-ml-fundamentals/01-what-is-machine-learning/) da el diagrama de flujo de decisión para cuándo no usar un modelo, y la [lección de diseño de sistemas ML](../../../phases/02-ml-fundamentals/19-ml-system-design/) lista los casos donde gana una regla y fija el lift mínimo.

@@ -1,0 +1,78 @@
+{
+  "lesson": "07-workflow-design-and-human-handoffs",
+  "title": "Diseña el traspaso antes que la automatización",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué debe ocurrir antes de elegir un patrón de flujo de trabajo de Claude?",
+      "options": [
+        "Seleccionar una familia de modelos antes de mapear el proceso",
+        "Mapear el proceso real actual, sus decisiones, fuentes, propietarios y excepciones",
+        "Definir el camino automatizado futuro antes de documentar los pasos actuales lentos o inconsistentes",
+        "Estimar el coste de tokens a partir del número esperado de llamadas al modelo y luego fijar el alcance del flujo de trabajo"
+      ],
+      "correct": 1,
+      "explanation": "El mapa del estado actual revela el juicio, la propiedad y las vías de fallo reales que el diseño futuro debe conservar o mejorar."
+    },
+    {
+      "stage": "check",
+      "question": "Un equipo dedica horas a reconciliar sistemas de fuentes en conflicto. ¿Qué intervención es la más fuerte?",
+      "options": [
+        "Generar informes de conflictos para una revisión más rápida",
+        "Añadir un paso final de validación tras la generación sin cambiar la propiedad de las fuentes",
+        "Rediseñar el proceso de las fuentes antes de automatizar el síntoma",
+        "Usar un agente adaptable para decidir qué fuente parece más creíble en cada conflicto"
+      ],
+      "correct": 2,
+      "explanation": "El desperdicio subyacente es el conflicto entre fuentes. Automatizar su descripción conserva el proceso roto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debe contener un paquete de traspaso al revisor?",
+      "options": [
+        "El borrador pulido, su puntuación agregada de evaluación y la estimación de confianza del modelo",
+        "La conversación completa y la traza de herramientas para que el revisor pueda reconstruir la decisión sin ayuda",
+        "La decisión recomendada y las citas, omitiendo las opciones rechazadas para reducir el tiempo de revisión",
+        "La decisión requerida, la evidencia, las versiones de las fuentes, las comprobaciones, la incertidumbre, las opciones y la alternativa de respaldo"
+      ],
+      "correct": 3,
+      "explanation": "Un paquete estructurado deja al revisor verificar y decidir sin reconstruir el flujo de trabajo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué deben diseñarse cuidadosamente los reintentos para acciones externas?",
+      "options": [
+        "Una acción no idempotente repetida puede duplicar mensajes, cargos u otros efectos",
+        "Un checkpoint demuestra que la acción externa anterior falló y por eso el reintento es seguro",
+        "Reintentar la generación puede cambiar parámetros, así que toda salida repetida debería descartarse",
+        "Solo las llamadas a herramientas con permisos de escritura necesitan límites de reintento; los mensajes pueden reenviarse siempre"
+      ],
+      "correct": 0,
+      "explanation": "Los reintentos de generación suelen ser inofensivos, pero las acciones externas necesitan idempotencia y estado de finalización registrado."
+    },
+    {
+      "stage": "post",
+      "question": "Un flujo de trabajo publica automáticamente un breve ejecutivo, pero la propiedad de la aprobación es ambigua. ¿Cuál es la mejor reparación?",
+      "options": [
+        "Enviar los breves de baja confianza a un revisor genérico y publicar todas las demás salidas",
+        "Definir un propietario del paso, una puerta de release, un paquete de decisión y un respaldo antes de publicar",
+        "Añadir una rúbrica más fuerte para que el modelo decida cuándo su propio breve está listo para publicarse",
+        "Exigir que dos revisores de modelo independientes coincidan antes del paso de publicación automatizada"
+      ],
+      "correct": 1,
+      "explanation": "El defecto primario es la autoridad del flujo de trabajo y el traspaso, no la calidad de la generación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es la evidencia más fuerte antes de un release limitado a producción?",
+      "options": [
+        "Un piloto interno con alta adopción de usuarios aunque los costes de corrección y revisión no estén medidos",
+        "Una demostración exitosa usando el caso más común y las fuentes de producción actuales",
+        "Resultados en modo sombra a través de casos normales y excepciones, puertas medidas, esfuerzo de revisión y propiedad del incidente lista",
+        "Un benchmark de un proveedor combinado con pruebas unitarias de cada componente determinista del flujo de trabajo"
+      ],
+      "correct": 2,
+      "explanation": "El modo sombra prueba el flujo de trabajo real sin conceder autoridad de acción y revela los costes de excepción y operación."
+    }
+  ]
+}

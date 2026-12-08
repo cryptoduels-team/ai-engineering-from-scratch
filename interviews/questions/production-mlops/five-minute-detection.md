@@ -16,51 +16,51 @@ related: [production-mlops/drift-score-on-prompts, production-mlops/keep-every-e
 updated: 2026-11-03
 ---
 
-A regression ships. One of your prompts starts to leak fake customer identifiers in about one answer in a hundred. Design the observability pipeline so that an alert reaches a person within five minutes of the first bad answer, and say what each stage adds to that clock.
+Se lanza una regresión. Uno de tus prompts empieza a filtrar identificadores de cliente falsos en cerca de una respuesta de cada cien. Diseña el pipeline de observabilidad para que una alerta llegue a una persona dentro de los cinco minutos de la primera respuesta mala, y di qué aporta cada etapa a ese reloj.
 
-## Short answer
+## Respuesta corta
 
-Instrument every model call with GenAI-convention spans and ship them over OTLP to a collector. Run a cheap pattern check on every output at the collector, run a judge over the sampled traces on a short schedule, write the scores back as eval spans, export the aggregates as metrics, and alert when the leak score crosses a threshold. The five minutes are the sum of the scrape interval, the judge batch window and the alert routing, so each stage has to be short, and the sampler must keep enough traffic to see a one-in-a-hundred event. The five-minute target covers only the leaks that the pattern flags or the sampler keeps.
+Instrumenta cada llamada al modelo con spans de convención GenAI y envíalos por OTLP a un collector. Corre una verificación de patrón barata sobre cada salida en el collector, corre un juez sobre los traces sampleados en un schedule corto, escribe los scores de vuelta como eval spans, exporta los agregados como métricas, y alerta cuando el score de fuga cruza un umbral. Los cinco minutos son la suma del intervalo de scrape, la ventana de batch del juez y el ruteo de la alerta, así que cada etapa tiene que ser corta, y el sampler debe mantener suficiente tráfico para ver un evento de una en cien. El objetivo de cinco minutos cubre solo las fugas que el patrón marca o el sampler conserva.
 
-## Full answer
+## Respuesta completa
 
-### The stages and their share of the clock
+### Las etapas y su porción del reloj
 
-| Stage | What it adds | Time it costs |
+| Etapa | Qué añade | Tiempo que cuesta |
 |---|---|---|
-| instrumentation and OTLP export | the span with the output | seconds |
-| collector with tail sampling | the decision to keep the trace | seconds, plus the buffer wait |
-| pattern check on the output | an instant flag for identifier shapes | none worth counting |
-| judge over sampled traces | a score for leaks the pattern misses | the batch window |
-| eval spans and metrics export | the aggregate the alert reads | the scrape interval |
-| alert rule and routing | the page | the evaluation interval plus routing |
+| instrumentación y export OTLP | el span con la salida | segundos |
+| collector con tail sampling | la decisión de conservar el trace | segundos, más la espera del buffer |
+| verificación de patrón sobre la salida | una marca instantánea para shapes de identificador | ninguna que cuente |
+| juez sobre traces sampleados | un score para fugas que el patrón pierde | la ventana de batch |
+| eval spans y export de métricas | el agregado que lee la alerta | el intervalo de scrape |
+| regla de alerta y ruteo | el page | el intervalo de evaluación más el ruteo |
 
-The capstone's eval job reads the last fifteen minutes of sampled traces. For a five-minute target, the judge has to run every minute on the newest traces, or the batch window alone eats the budget.
+El job de eval del capstone lee los últimos quince minutos de traces sampleados. Para un objetivo de cinco minutos, el juez tiene que correr cada minuto sobre los traces más nuevos, o la ventana de batch sola se come el presupuesto.
 
-### Make the rare event visible
+### Haz visible el evento raro
 
-At one leak in a hundred, a sampler that keeps a tenth of the successes sees one leak in a thousand answers. At high volume that is fine, and at low volume it is blind. Run a pattern check for identifier shapes on every output at the collector, as the production application capstone does in its output guardrail, and keep every trace that the check flags. The judge then scores the paraphrased leaks on the sampled share only. A paraphrased leak in an unsampled trace gets no score and fires no alert.
+Con una fuga de cada cien, un sampler que conserva una décima parte de los éxitos ve una fuga en mil respuestas. A alto volumen eso está bien, y a bajo volumen es ciego. Corre una verificación de patrón para shapes de identificador sobre cada salida en el collector, como hace el capstone de la aplicación de producción en su guardrail de salida, y conserva cada trace que la verificación marque. El juez entonces puntúa las fugas parafraseadas solo sobre la porción sampleada. Una fuga parafraseada en un trace no sampleado no recibe score y no dispara alerta.
 
-### The alert chain
+### La cadena de alertas
 
-Eval scores land as eval spans linked to the parent trace. A metrics exporter aggregates them, an alert rule fires when the leak score in a window crosses the threshold, and the alert manager routes warnings to chat and critical breaches to the pager.
+Los scores de eval aterrizan como eval spans ligados al trace padre. Un exporter de métricas los agrega, una regla de alerta dispara cuando el score de fuga en una ventana cruza el umbral, y el alert manager rutea los warnings a chat y las brechas críticas al pager.
 
-### Prove it
+### Prueba que funcione
 
-The capstone's regression probe injects a bug that leaks fake identifiers in one percent of answers and measures the time from deployment to the alert. Detection is the part of the recovery that the dashboard owns. The fix is the rollback, and that belongs to the release path.
+La sonda de regresión del capstone inyecta un bug que filtra identificadores falsos en uno por ciento de las respuestas y mide el tiempo desde el deploy hasta la alerta. La detección es la parte de la recuperación que posee el dashboard. El arreglo es el rollback, y eso pertenece al path de release.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Which stage usually dominates the five minutes? Expected: the judge batch window. A job that runs every fifteen minutes cannot meet a five-minute target.
-- **Level 3:** The sampler drops nine of every ten successes. What happens to detection when the leak rate is one percent? Expected: it sees one leak in a thousand answers, so at low traffic the detection takes longer. Keep every trace that a cheap pattern check flags.
-- **Level 4:** How do you prove the pipeline meets the target? Expected: inject the regression on purpose, as the capstone does, and measure the time from the deployment to the alert.
+- **Nivel 3:** ¿Qué etapa suele dominar los cinco minutos? Esperado: la ventana de batch del juez. Un job que corre cada quince minutos no puede cumplir un objetivo de cinco minutos.
+- **Nivel 3:** El sampler suelta nueve de cada diez éxitos. ¿Qué pasa con la detección cuando la tasa de fuga es de uno por ciento? Esperado: ve una fuga en mil respuestas, así que a bajo tráfico la detección toma más tiempo. Conserva cada trace que una verificación de patrón barata marque.
+- **Nivel 4:** ¿Cómo pruebas que el pipeline cumple el objetivo? Esperado: inyecta la regresión a propósito, como hace el capstone, y mide el tiempo desde el deploy hasta la alerta.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Run the judge on every trace." At volume that costs more than the model calls. Sample, and filter with a cheap check first.
-- "A daily eval report is enough." A day of leaked identifiers is the incident. The target is minutes.
-- "The pattern check catches everything." Patterns miss paraphrases. The judge catches what the pattern misses, and the pattern keeps the judge affordable.
+- "Corre el juez sobre cada trace." A volumen eso cuesta más que las llamadas al modelo. Samplea, y filtra primero con una verificación barata.
+- "Un reporte de eval diario basta." Un día de identificadores filtrados es el incidente. El objetivo son minutos.
+- "La verificación de patrón atrapa todo." Los patrones pierden paráfrasis. El juez atrapa lo que el patrón pierde, y el patrón mantiene el juez asequible.
 
-## Taught in
+## Enseñado en
 
-The [observability dashboard capstone](../../../phases/19-capstone-projects/11-llm-observability-dashboard/) builds the ingest, eval and alert chain and measures detection time with an injected regression, and the [production app lesson](../../../phases/11-llm-engineering/13-production-app/) gives the pattern-based output guardrail.
+El [capstone del dashboard de observabilidad](../../../phases/19-capstone-projects/11-llm-observability-dashboard/) construye la cadena de ingest, eval y alerta y mide el tiempo de detección con una regresión inyectada, y la [lección de la app de producción](../../../phases/11-llm-engineering/13-production-app/) da el guardrail de salida basado en patrones.

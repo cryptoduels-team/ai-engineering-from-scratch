@@ -21,14 +21,14 @@ const answer = final[3].content;
 const system = calls[0].messages[0].split(': ')[1];
 
 const kindOf = message => ({ HumanMessage: ['H', 'violet'], AIMessage: ['AI', 'plum'], ToolMessage: ['T', 'green'] })[message.type];
-const nextOf = cp => (cp.next.length ? cp.next.join(', ') : 'none');
+const nextOf = cp => (cp.next.length ? cp.next.join(', ') : 'ninguno');
 const cpRow = i => ({ write: checkpoints[i], label: `put, step ${checkpoints[i].step}`, note: `next: ${nextOf(checkpoints[i])}` });
 
 const lanes = [
-  { title: 'your code', sub: 'agent.invoke', hue: 'violet', draw: (f, x) => flat.terminal(f, x, 18, 'violet', { w: 40, h: 34 }) },
-  { title: 'model node', sub: 'model', hue: 'indigo', draw: (f, x) => flat.unit(f, x, 22, 'indigo', { w: 34, h: 30 }) },
-  { title: 'chat model', sub: calls[0].model, hue: 'plum', draw: (f, x) => flat.tower(f, x, 18, 'plum', { w: 34, h: 34 }) },
-  { title: 'tools node', sub: call.name, hue: 'green', draw: (f, x) => flat.unit(f, x, 22, 'green', { w: 34, h: 30 }) },
+  { title: 'tu código', sub: 'agent.invoke', hue: 'violet', draw: (f, x) => flat.terminal(f, x, 18, 'violet', { w: 40, h: 34 }) },
+  { title: 'nodo model', sub: 'model', hue: 'indigo', draw: (f, x) => flat.unit(f, x, 22, 'indigo', { w: 34, h: 30 }) },
+  { title: 'modelo de chat', sub: calls[0].model, hue: 'plum', draw: (f, x) => flat.tower(f, x, 18, 'plum', { w: 34, h: 34 }) },
+  { title: 'nodo tools', sub: call.name, hue: 'green', draw: (f, x) => flat.unit(f, x, 22, 'green', { w: 34, h: 30 }) },
   { title: 'checkpointer', sub: 'InMemorySaver', hue: 'teal', draw: (f, x) => flat.cylinder(f, x, 14, 'teal', { w: 34, h: 40 }) },
 ];
 const cx = index => 46 + index * 90;
@@ -38,7 +38,7 @@ const groups = [
   [[0, 4, 'write', cpRow(0)]],
   [[0, 4, 'write', cpRow(1)]],
   [
-    [1, 2, 'model', { label: `call 1: ${calls[0].messages.length} messages` }],
+    [1, 2, 'model', { label: `call 1: ${calls[0].messages.length} mensajes` }],
     [2, 1, 'reply', { label: `tool_calls: ${call.name}(${Object.values(call.args).join(', ')})` }],
     [1, 4, 'write', cpRow(2)],
   ],
@@ -47,19 +47,19 @@ const groups = [
     [3, 4, 'write', { ...cpRow(3), label: `put, step ${checkpoints[3].step}: ${final[2].type} ${final[2].content}` }],
   ],
   [
-    [1, 2, 'model', { label: `call 2: ${calls[1].messages.length} messages` }],
+    [1, 2, 'model', { label: `call 2: ${calls[1].messages.length} mensajes` }],
     [2, 1, 'reply', { label: answer }],
   ],
   [
     [1, 4, 'write', cpRow(4)],
-    [1, 0, 'reply', { label: `${final.length} messages` }],
+    [1, 0, 'reply', { label: `${final.length} mensajes` }],
   ],
 ];
 
 module.exports = figure('fig-1-3', {
   height: 610,
-  title: 'One create_agent run, step by step',
-  desc: `Five lifelines under small drawings: your code as a terminal, the model node, the chat model, the tools node, and the checkpointer as a cylinder. A sixth column shows the messages in each checkpoint as chips. Six numbered steps, which match the list in the text: 1, the input checkpoint at step ${checkpoints[0].step} with no messages and next __start__. 2, the checkpoint at step ${checkpoints[1].step} with the human message and next model. 3, the model node calls the chat model with the system prompt "${system}" and the human message, gets a tool call ${call.name} with ${Object.values(call.args).join(' and ')}, and saves step ${checkpoints[2].step} with next tools. 4, the model node sends the tool call to the tools node, which saves step ${checkpoints[3].step} with the ToolMessage for ${call.id} and next model. 5, the second model call gets ${calls[1].messages.length} messages and answers "${answer}". 6, the checkpoint at step ${checkpoints[4].step} has ${final.length} messages and no next node, and invoke returns them.`,
+  title: 'Una run de create_agent, paso a paso',
+  desc: `Cinco líneas de vida bajo dibujos pequeños: tu código como un terminal, el nodo model, el modelo de chat, el nodo tools, y el checkpointer como un cilindro. Una sexta columna muestra los mensajes de cada checkpoint como chips. Seis pasos numerados, que coinciden con la lista del texto: 1, el checkpoint de entrada en el step ${checkpoints[0].step} sin mensajes y con next __start__. 2, el checkpoint en el step ${checkpoints[1].step} con el mensaje human y next model. 3, el nodo model llama al modelo de chat con el system prompt "${system}" y el mensaje human, recibe una tool call ${call.name} con ${Object.values(call.args).join(' y ')}, y guarda el step ${checkpoints[2].step} con next tools. 4, el nodo model envía la tool call al nodo tools, que guarda el step ${checkpoints[3].step} con el ToolMessage de ${call.id} y next model. 5, la segunda llamada al modelo recibe ${calls[1].messages.length} mensajes y responde "${answer}". 6, el checkpoint en el step ${checkpoints[4].step} tiene ${final.length} mensajes y ningún nodo next, e invoke los devuelve.`,
 }, f => {
   lanes.forEach((lane, index) => {
     lane.draw(f, cx(index));
@@ -68,7 +68,7 @@ module.exports = figure('fig-1-3', {
     f.lifeline(cx(index), 92, 572);
   });
   f.kicker(STATE, 70, 'state.messages');
-  f.text(STATE, 84, 'in each checkpoint', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(STATE, 84, 'en cada checkpoint', { size: 11, serif: true, hue: 'ink-soft' });
   f.rule(STATE - 14, 60, STATE - 14, 572, { hue: 'ink-mute', opacity: 0.4 });
 
   let y = 116;
@@ -83,7 +83,7 @@ module.exports = figure('fig-1-3', {
       if (row.note) f.text(x2 - 76, y + 16, row.note, { size: 11, anchor: 'middle', hue: 'amber', knock: true });
       if (row.write) {
         const count = row.write.messages.length;
-        if (!count) f.text(STATE, y + 4, 'empty', { size: 11, serif: true, hue: 'ink-mute' });
+        if (!count) f.text(STATE, y + 4, 'vacío', { size: 11, serif: true, hue: 'ink-mute' });
         final.slice(0, count).forEach((message, k) => {
           const [mark, hue] = kindOf(message);
           const fresh = k >= saved;
@@ -99,12 +99,12 @@ module.exports = figure('fig-1-3', {
     y += 8;
   });
   f.beat(0);
-  const legend = [['H', 'violet', 'human'], ['AI', 'plum', 'AIMessage'], ['T', 'green', 'ToolMessage']];
+  const legend = [['H', 'violet', 'HumanMessage'], ['AI', 'plum', 'AIMessage'], ['T', 'green', 'ToolMessage']];
   legend.forEach(([mark, hue, name], i) => {
     const x = 20 + i * 150;
     f.rect(x, 584, 30, 16, { fill: color(`${hue}-fill`), stroke: color(`${hue}-ink`), strokeWidth: 1.4 });
     f.text(x + 15, 596, mark, { size: 11, anchor: 'middle', hue, weight: 700 });
     f.text(x + 38, 596, name, { size: 11, serif: true, hue: 'ink-soft' });
   });
-  f.text(STATE, 596, 'bold: new in that step', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(STATE, 596, 'negrita: nuevo en ese step', { size: 11, serif: true, hue: 'ink-soft' });
 });

@@ -1,26 +1,26 @@
-# Discovery and supportedInterfaces
+# Descubrimiento y supportedInterfaces
 
-> The spec standardizes only the well-known path to a card, and a client takes the first `supportedInterfaces` entry it speaks before it checks a capability flag.
+> La spec estandariza solo la ruta well-known de una card, y un cliente toma la primera entrada de `supportedInterfaces` que habla antes de revisar un flag de capability.
 
-The planner starts with three ports in its configuration: `41241`, `41242`, and `41243`. Before it delegates any work, it fetches three cards, picks one interface from each, and records which agents stream and which one wants a token.
+El planner empieza con tres puertos en su configuración: `41241`, `41242` y `41243`. Antes de delegar cualquier trabajo, obtiene tres cards, escoge una interface de cada una y registra qué agentes hacen stream y cuál quiere un token.
 
-When you finish this section, you can locate an agent's card, pick the interface to call, and avoid the calls its card rules out.
+Al terminar esta sección puedes localizar la card de un agente, escoger la interface a llamar y evitar las llamadas que su card descarta.
 
-## Three routes to a card
+## Tres rutas hacia una card
 
-The spec names three ways to reach a card, and it standardizes the details of only one {{spec §8.2}}:
+La spec nombra tres formas de alcanzar una card, y estandariza los detalles de solo una {{spec §8.2}}:
 
-- **Well-known URI.** The client fetches `https://{server_domain}/.well-known/agent-card.json` from a host it already knows {{spec §8.2}}. The project recommends this route for public agents {{docs agent-discovery}}.
-- **Registry or catalog.** The client queries a curated catalog of agents {{spec §8.2}}, and the current specification sets no standard API for such a registry {{docs agent-discovery}}.
-- **Direct configuration.** The client starts from Agent Card URLs or card content that it already has {{spec §8.2}}, kept in code, a configuration file, or an environment variable {{docs agent-discovery}}.
+- **URI well-known.** El cliente obtiene `https://{server_domain}/.well-known/agent-card.json` de un host que ya conoce {{spec §8.2}}. El proyecto recomienda esta ruta para agentes públicos {{docs agent-discovery}}.
+- **Registro o catálogo.** El cliente consulta un catálogo curado de agentes {{spec §8.2}}, y la especificación actual no fija una API estándar para ese registro {{docs agent-discovery}}.
+- **Configuración directa.** El cliente empieza desde URLs de Agent Card o contenido de card que ya tiene {{spec §8.2}}, guardado en código, un archivo de configuración o una variable de entorno {{docs agent-discovery}}.
 
-The planner's ports come from direct configuration in [the kit's run script](manuals/a2a-101/capture/run.py), and each card from the well-known path.
+Los puertos del planner vienen de configuración directa en [el script de ejecución del kit](manuals/a2a-101/capture/run.py), y cada card de la ruta well-known.
 
 ```listing
-title: discovery is one GET on the well-known path
+title: el descubrimiento es un GET en la ruta well-known
 source: capture/out/01-agent-cards.http
 lang: http
-note: The response body is cut after its first field. [Figure](#fig-agent-card-fields) draws the whole card.
+note: El cuerpo de la respuesta está recortado después de su primer campo. [La figura](#fig-agent-card-fields) dibuja la card completa.
 ---
 ### 1 · discover test-runner
 GET /.well-known/agent-card.json HTTP/1.1
@@ -36,59 +36,59 @@ Content-Type: application/json
 }
 ```
 
-Use the path exactly as the spec writes it. One diagram in the project's guides still shows `/.well-known/agent-card` with no `.json`, and `POST /sendMessage` where 1.0 has `POST /message:send` {{docs what-is-a2a}} {{spec §5.3}} ([conflict D32](#s-ref-sources)). [PR #2261](https://github.com/a2aproject/A2A/pull/2261) fixed the diagram on main after v1.0.1, not yet released.
+Usa la ruta exactamente como la escribe la spec. Un diagrama en las guías del proyecto todavía muestra `/.well-known/agent-card` sin `.json`, y `POST /sendMessage` donde 1.0 tiene `POST /message:send` {{docs what-is-a2a}} {{spec §5.3}} ([conflicto D32](#s-ref-sources)). [PR #2261](https://github.com/a2aproject/A2A/pull/2261) arregló el diagrama en main después de v1.0.1, aún sin publicar.
 
-[Figure](#fig-finding-an-agent) follows the planner from its configuration to a checked call on `code-reviewer`.
+[La figura](#fig-finding-an-agent) sigue al planner desde su configuración hasta una llamada verificada en `code-reviewer`.
 
 ```figure
 id: fig-finding-an-agent
 kind: flow
-title: from a host to a checked call
-claim: Three routes lead to one card, and a client takes the first interface it speaks and checks a capability flag before each optional operation.
-caption: Read top to bottom. The planner finds the code-reviewer card through configuration and the well-known path, takes interface 0, and reads two flags. The failed call is exchange 6 of the error capture.
+title: de un host a una llamada verificada
+claim: Tres rutas llevan a una card, y un cliente toma la primera interface que habla y revisa un flag de capability antes de cada operación opcional.
+caption: Lee de arriba abajo. El planner encuentra la card de code-reviewer por configuración y la ruta well-known, toma la interface 0 y lee dos flags. La llamada fallida es el intercambio 6 de la captura de errores.
 ```
 
-## Choosing from supportedInterfaces
+## Escoger entre supportedInterfaces
 
-The spec gives the client four rules for `supportedInterfaces`, all of them MUST {{spec §8.3.2}}. The first one decides the endpoint:
+La spec le da al cliente cuatro reglas para `supportedInterfaces`, todas MUST {{spec §8.3.2}}. La primera decide el endpoint:
 
 ```rule
-label: the first rule of interface selection
+label: la primera regla de selección de interface
 source: spec §8.3.2
 ---
-Read `supportedInterfaces` when the card has it, and select the first transport that you support.
+Lee `supportedInterfaces` cuando la card lo tiene, y selecciona el primer transporte que soportes.
 ```
 
-Supported means a binding and a version that the client implements. A JSON-RPC 1.0 client skips a `GRPC` entry and a `JSONRPC` entry at `0.3`, since one card can list a binding at several versions {{spec §3.6.2}}.
+Soportar significa un binding y una versión que el cliente implementa. Un cliente JSON-RPC 1.0 salta una entrada `GRPC` y una entrada `JSONRPC` en `0.3`, ya que una card puede listar un binding en varias versiones {{spec §3.6.2}}.
 
-The other three rules ask the client to prefer earlier entries and to use the URL of the chosen entry. The client also sets the `tenant` field of every request message to the exact value of that `AgentInterface` entry {{spec §8.3.2}}. No kit card sets a tenant.
+Las otras tres reglas piden al cliente preferir entradas anteriores y usar la URL de la entrada escogida. El cliente también pone el campo `tenant` de cada mensaje de petición en el valor exacto de esa entrada de `AgentInterface` {{spec §8.3.2}}. Ninguna card del kit fija un tenant.
 
-## Checking capabilities before a call
+## Revisar capabilities antes de una llamada
 
 ```rule
-label: read the card before an optional call
+label: lee la card antes de una llamada opcional
 source: spec §3.3.4
 ---
-A client should read the Agent Card to confirm that a capability is supported before it calls an operation that needs an optional capability.
+Un cliente debería leer la Agent Card para confirmar que una capability está soportada antes de llamar una operación que necesita una capability opcional.
 ```
 
-On the server side the rule is a MUST: a call that the card rules out fails with a fixed error {{spec §3.3.4}}. The table gives each error with its JSON-RPC code {{spec §5.4}}.
+Del lado del servidor la regla es un MUST: una llamada que la card descarta falla con un error fijo {{spec §3.3.4}}. La tabla da cada error con su código JSON-RPC {{spec §5.4}}.
 
-| Flag in `capabilities` | Operations it allows | Error when the flag is absent or `false` |
+| Flag en `capabilities` | Operaciones que permite | Error cuando el flag está ausente o es `false` |
 |---|---|---|
 | `streaming` | `SendStreamingMessage`, `SubscribeToTask` | `UnsupportedOperationError`, `-32004` |
 | `pushNotifications` | `CreateTaskPushNotificationConfig`, `GetTaskPushNotificationConfig`, `ListTaskPushNotificationConfigs`, `DeleteTaskPushNotificationConfig` | `PushNotificationNotSupportedError`, `-32003` |
 | `extendedAgentCard` | `GetExtendedAgentCard` | `UnsupportedOperationError`, `-32004` |
 
-Section 3 says that every A2A implementation must support its operations {{spec §3}}. Yet an agent declines streaming, push, or the extended card by leaving its flag out. The flags decide ([conflict D26](#s-ref-sources)).
+La sección 3 dice que toda implementación A2A debe soportar sus operaciones {{spec §3}}. Sin embargo, un agente declina streaming, push o la card extendida dejando su flag fuera. Los flags deciden ([conflicto D26](#s-ref-sources)).
 
-The `code-reviewer` card has no `pushNotifications` flag, and the kit's error scenario registers a webhook with it anyway:
+La card de `code-reviewer` no tiene el flag `pushNotifications`, y el escenario de error del kit registra un webhook con él de todos modos:
 
 ```listing
-title: a push configuration on an agent that declares no push support
+title: una configuración de push en un agente que declara no soportar push
 source: capture/out/11-errors.http
 lang: http
-note: Exchange 6, cut to the method, the task id, and the error. The JSON-RPC error arrives with HTTP 200, as [Errors](#s-errors) explains.
+note: Intercambio 6, recortado al método, el id de tarea y el error. El error JSON-RPC llega con HTTP 200, como explica [Errores](#s-errors).
 ---
 ### 6 · CreateTaskPushNotificationConfig: not supported
 POST /a2a/jsonrpc HTTP/1.1
@@ -106,21 +106,21 @@ HTTP/1.1 200 OK
         "reason": "PUSH_NOTIFICATION_NOT_SUPPORTED",
 ```
 
-The task id does not exist, yet the error names the missing capability, so the call cost a round trip the card had answered.
+El id de tarea no existe, y aun así el error nombra la capability faltante, así que la llamada costó un viaje de ida y vuelta que la card ya había resuelto.
 
-Skills, modes, and security fields say whether the agent fits the job and what it needs. The planner maps `run-tests` to `test-runner` and attaches a bearer token to every `deployer` call ([the planner code](manuals/a2a-101/capture/planner.py)). [Part](#s-part) and [security schemes](#s-security-schemes-and-in-task-authorization) read those fields.
+Las skills, los modes y los campos de seguridad dicen si el agente sirve para el trabajo y qué necesita. El planner mapea `run-tests` a `test-runner` y adjunta un token bearer a cada llamada de `deployer` ([el código del planner](manuals/a2a-101/capture/planner.py)). [Part](#s-part) y [esquemas de seguridad](#s-security-schemes-and-in-task-authorization) leen esos campos.
 
-## Caching the card
+## Caché de la card
 
-A card changes rarely, so the spec asks both sides to use ordinary HTTP caching {{spec §8.6}}. A server should send a `Cache-Control` response header with a `max-age` directive {{spec §8.6.1}}. It also sends an `ETag` derived from the card's `version` or a hash of its content. A client honors those headers and revalidates an expired card with `If-None-Match` or `If-Modified-Since` {{spec §8.6.2}}.
+Una card cambia poco, así que la spec pide a ambos lados usar caché HTTP ordinaria {{spec §8.6}}. Un servidor debería enviar un header de respuesta `Cache-Control` con una directiva `max-age` {{spec §8.6.1}}. También envía un `ETag` derivado de la `version` de la card o de un hash de su contenido. Un cliente honra esos headers y revalida una card expirada con `If-None-Match` o `If-Modified-Since` {{spec §8.6.2}}.
 
-The kit sends no `Cache-Control` or `ETag` header, as [the kit README](manuals/a2a-101/capture/README.md) lists. An extended card replaces the cached public card for an authenticated session, as [extended cards and signatures](#s-extended-cards-and-signatures) explains.
+El kit no envía ningún header `Cache-Control` ni `ETag`, como lista [el README del kit](manuals/a2a-101/capture/README.md). Una card extendida reemplaza la card pública en caché para una sesión autenticada, como explica [cards extendidas y firmas](#s-extended-cards-and-signatures).
 
 ```takeaways
-- Keep your agent hosts in configuration until you run a registry, and fetch each card from `/.well-known/agent-card.json`.
-- Take the first `supportedInterfaces` entry whose binding and version you speak, and echo its `tenant` in every request.
-- Skip any operation whose capability flag is absent or `false`, because the server must refuse it.
-- Cache cards with standard HTTP caching, and revalidate an expired card with its `ETag`.
+- Mantén los hosts de tus agentes en configuración hasta que ejecutes un registro, y obtén cada card de `/.well-known/agent-card.json`.
+- Toma la primera entrada de `supportedInterfaces` cuyo binding y versión hables, y refleja su `tenant` en cada petición.
+- Salta cualquier operación cuyo flag de capability esté ausente o sea `false`, porque el servidor debe rechazarla.
+- Guarda las cards con caché HTTP estándar, y revalida una card expirada con su `ETag`.
 ```
 
 Sources: spec §3, §3.3.4, §3.6.2, §5.3, §5.4, §8.2, §8.3.2, §8.6, §8.6.1, §8.6.2 (research/sources/specification.md); docs/topics/agent-discovery.md, docs/topics/what-is-a2a.md at v1.0.1; capture/README.md, capture/run.py, capture/planner.py; capture/out/01-agent-cards.http, 11-errors.http

@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Dónde debe un agente almacenar la finalización autoritativa de tareas, las aprobaciones y los IDs de efectos secundarios externos?",
+      "options": [
+        "En el resumen de sesión para que la reanudación preserve las afirmaciones de finalización y aprobación",
+        "En una instrucción de sistema estable que liste las aprobaciones y los últimos IDs de efectos secundarios conocidos",
+        "En un estado externo durable con referencias cargadas en el contexto",
+        "En un registro estructurado de confianza adjunto a cada operación completada"
+      ],
+      "correct": 2,
+      "explanation": "La conversación es un conjunto de trabajo. El estado durable proporciona versionado, conciliación, idempotencia y recuperación entre sesiones o ante pérdida de contexto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo es más fuerte bifurcar una sesión que reanudarla?",
+      "options": [
+        "Cuando no existe estado previo y dos agentes necesitan planes escritos de forma independiente",
+        "Cuando la tarea original está completa pero su sesión debería seguir disponible para referencia",
+        "Cuando se continúa el mismo plan conciliado después de cualquier llamada a una herramienta de estado externo",
+        "Cuando explorar una alternativa debe preservar la rama original y aislar las mutaciones"
+      ],
+      "correct": 3,
+      "explanation": "Una bifurcación preserva un punto de partida común mientras permite explorar de forma aislada. Reanudar continúa una trayectoria válida tras conciliar el estado externo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué resuelve la compactación?",
+      "options": [
+        "La presión de tamaño del contexto preservando un conjunto de trabajo actual compacto",
+        "La revalidación de la identidad del usuario y de los alcances actuales tras una pausa larga",
+        "El registro durable de aprobaciones y transacciones externas entre reinicios",
+        "La conciliación de efectos secundarios ambiguos que pudieron completarse antes del timeout"
+      ],
+      "correct": 0,
+      "explanation": "La compactación reduce el volumen de contexto. El estado durable, la autorización y la conciliación de efectos secundarios siguen siendo responsabilidades separadas del sistema."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué uso es mejor para un hook pre-herramienta?",
+      "options": [
+        "Elegir qué hipótesis sin resolver merece la siguiente pasada de investigación",
+        "Bloquear una escritura fuera del alcance de archivos declarado",
+        "Reescribir una explicación hasta que un evaluador la considere lo bastante persuasiva",
+        "Decidir si una cláusula legal crea un riesgo material bajo los hechos actuales"
+      ],
+      "correct": 1,
+      "explanation": "El alcance es un invariante determinista que puede comprobarse antes de la ejecución. Los juicios semánticos pertenecen al modelo, con evaluación y revisión adecuadas."
+    },
+    {
+      "stage": "post",
+      "question": "Un timeout ocurre después de que una solicitud de reembolso pudo haberse completado. ¿Qué debe hacerse antes de reintentar?",
+      "options": [
+        "Reintentar de inmediato con la misma clave porque las solicitudes idénticas siempre son seguras",
+        "Reanudar con un modelo mayor e inferir la finalización de la secuencia de eventos de la sesión",
+        "Conciliar la clave de idempotencia y el resultado externo para determinar si el efecto secundario ocurrió",
+        "Marcar la llamada como fallida localmente y luego emitir un nuevo identificador de operación de reembolso"
+      ],
+      "correct": 2,
+      "explanation": "Un resultado desconocido puede hacer que un reintento duplique una acción de alto impacto. La conciliación establece la verdad actual y hace segura la siguiente operación."
+    },
+    {
+      "stage": "post",
+      "question": "Una dependencia cambió de forma material desde que la sesión de un agente se pausó. ¿Cuál es la estrategia de continuación más fuerte?",
+      "options": [
+        "Adjuntar todos los logs previos de herramientas para que el contexto existente pueda adaptarse sin replanificar",
+        "Bifurcar desde la sesión pausada sin conciliación para preservar la rama original",
+        "Reanudar el plan antiguo pero pedirle al agente que tenga en cuenta la dependencia mientras trabaja",
+        "Revalidar el estado, marcar los supuestos obsoletos y empezar o bifurcar con un plan estructurado nuevo"
+      ],
+      "correct": 3,
+      "explanation": "Un cambio externo material invalida la trayectoria previa. Un contexto de trabajo nuevo construido desde el estado durable y actual evita obligar a los supuestos obsoletos a pasar por la reanudación."
+    }
+  ]
+}

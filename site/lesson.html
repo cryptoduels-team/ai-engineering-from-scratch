@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,10 +16,10 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <!-- AIFS:LESSON-SEO:START -->
   <title>Lesson - AI Engineering from Scratch</title>
-  <meta name="description" content="A lesson from the AI Engineering from Scratch curriculum. 542 lessons across 20 phases, four languages, every algorithm built from raw math.">
+  <meta name="description" content="Una lección del currículo AI Engineering from Scratch. 542 lecciones en 20 fases, cuatro idiomas, cada algoritmo construido desde la matemática cruda.">
   <link rel="canonical" href="https://aiengineeringfromscratch.com/lesson">
   <meta property="og:title" content="AI Engineering from Scratch · Lesson">
-  <meta property="og:description" content="542 lessons. 20 phases. Write the backprop, the tokenizer, the attention mechanism, and the agent loop by hand.">
+  <meta property="og:description" content="542 lecciones. 20 fases. Escribe la retropropagación, el tokenizador, la atención y el bucle del agente a mano.">
   <meta property="og:image" content="https://aiengineeringfromscratch.com/og/page/home.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -30,7 +30,7 @@
   <meta property="og:url" content="https://aiengineeringfromscratch.com/lesson">
   <meta property="og:type" content="article">
   <meta name="twitter:title" content="AI Engineering from Scratch">
-  <meta name="twitter:description" content="542 lessons. 20 phases. Build it from raw math, by hand.">
+  <meta name="twitter:description" content="542 lecciones. 20 fases. Constrúyelo desde la matemática cruda, a mano.">
   <!-- AIFS:LESSON-SEO:END -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3078,11 +3078,11 @@
       </a>
       <nav class="header-nav">
         <a href="index.html#contents">Contents</a>
-        <a href="catalog.html">Catalog</a>
+        <a href="catalog.html">Catálogo</a>
         <a href="roadmap.html">Roadmap</a>
-        <a href="glossary.html">Glossary</a>
-        <a href="about.html">About</a>
-        <a href="manuals.html">Manuals</a>
+        <a href="glossary.html">Glosario</a>
+        <a href="about.html">Acerca de</a>
+        <a href="manuals.html">Manuales</a>
         <a href="https://github.com/rohitg00/ai-engineering-from-scratch" target="_blank" rel="noopener" class="header-github">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
           <svg class="star-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 19.896l-7.416 3.517 1.48-8.279L0 9.306l8.332-1.151z"/></svg>
@@ -3273,11 +3273,20 @@
       root.AIFSLearningPathProgress = createStore(root.localStorage);
     }(window));
   </script>
-  <script src="header.js?v=20261118a" defer></script>
+    <script>
+    // Offline/preview fallback for the lesson runtime: ui-i18n.js consumes
+    // window.AIFS_UI_STRINGS (shape: { lang: { EN: ES } }) and preloads it, which
+    // replaces the dictionary and skips the translations-branch fetch. The full
+    // merged ES map is inlined so the lesson chrome still translates when that
+    // fetch is unavailable. Keep in sync with i18n/es/ui.json.
+    window.AIFS_UI_STRINGS = window.AIFS_UI_STRINGS || {};
+    window.AIFS_UI_STRINGS.es = {"Skip to content":"Saltar al contenido","Contents":"Contenido","Catalog":"Catálogo","Roadmap":"Hoja de ruta","Glossary":"Glosario","About":"Acerca de","Books":"Libros","Learning Paths":"Rutas de aprendizaje","Certifications":"Certificaciones","Sponsor us":"Patrocina el proyecto","My Highlights":"Mis destacados","Toggle theme":"Cambiar tema","Search (⌘K)":"Buscar (⌘K)","Open navigation":"Abrir navegación","Close navigation":"Cerrar navegación","GitHub stars":"Estrellas en GitHub","Lessons":"Lecciones","Toggle lesson menu":"Mostrar u ocultar el menú de lecciones","LANGUAGE":"IDIOMA","filter…":"filtrar…","Filter languages":"Filtrar idiomas","Loading lesson...":"Cargando la lección...","Diagram":"Diagrama","Close":"Cerrar","Expand":"Ampliar","Expanded diagram":"Diagrama ampliado","Rendering diagram...":"Generando el diagrama...","Diagram could not be rendered.":"No se pudo generar el diagrama.","On this page":"En esta página","← Previous":"← Anterior","Next →":"Siguiente →","Locked":"Bloqueada","Lesson navigation":"Navegación entre lecciones","Pre-Lesson Check":"Comprobación previa","Mid-Lesson Check":"Comprobación intermedia","Post-Lesson Quiz":"Cuestionario final","Quiz":"Cuestionario","Retry this check":"Repetir esta comprobación","This check was reset. Choose a new answer for each question.":"Se reinició esta comprobación. Elige una nueva respuesta para cada pregunta.","Test Your Understanding":"Pon a prueba lo aprendido","Did you get it?":"¿Lo entendiste?","Loading questions...":"Cargando preguntas...","Complete all questions to see your score":"Responde todas las preguntas para ver tu puntuación","Perfect score!":"¡Puntuación perfecta!","Great work!":"¡Buen trabajo!","Keep studying!":"¡Sigue estudiando!","What This Lesson Ships":"Lo que entrega esta lección","Prompts, skills, and artifacts you can use right now":"Prompts, skills y artefactos que puedes usar ahora mismo","Loading outputs...":"Cargando artefactos...","No separate output artifacts were found for this lesson.":"Esta lección no tiene artefactos de salida separados.","View lesson source":"Ver el código fuente de la lección","Open file":"Abrir archivo","Open SKILL.md":"Abrir SKILL.md","Run the Code":"Ejecuta el código","Requires a local clone. Run copied commands from the repository root, the directory containing README.md and phases/.":"Requiere un clon local. Ejecuta los comandos copiados desde la raíz del repositorio, el directorio que contiene README.md y phases/.","Loading code files...":"Cargando archivos de código...","No separate runnable files were found for this lesson.":"Esta lección no tiene archivos ejecutables separados.","Copy command":"Copiar comando","Copied!":"¡Copiado!","Act on this lesson":"Actúa sobre esta lección","Use this loop to turn reading into evidence. Each checkpoint is yours to mark and stays separate from quiz correctness.":"Usa este ciclo para convertir la lectura en evidencia. Cada punto de control lo marcas tú y es independiente de los aciertos del cuestionario.","Lesson workflow checkpoints":"Puntos de control del flujo de la lección","Read":"Leer","Understand the claim and constraints.":"Entiende la afirmación y sus restricciones.","Build":"Construir","Create or modify the lesson artifact.":"Crea o modifica el artefacto de la lección.","Run":"Ejecutar","Execute the relevant program or exercise.":"Ejecuta el programa o ejercicio correspondiente.","Prove":"Demostrar","Capture output that supports the claim.":"Captura una salida que respalde la afirmación.","Continue":"Continuar","Mark the lesson complete when you are ready.":"Marca la lección como completada cuando estés listo.","Local progress":"Progreso local","Run from the repository":"Ejecutar desde el repositorio","Checking for a standalone runnable file":"Buscando un archivo ejecutable independiente","No standalone main file detected":"No se detectó un archivo principal independiente","The page is checking the lesson code directory for a standalone entry point.":"La página está revisando el directorio de código de la lección en busca de un punto de entrada independiente.","Run from the repository root, the folder containing README.md.":"Ejecuta desde la raíz del repositorio, la carpeta que contiene README.md.","Complete Lesson":"Completar lección","Mark this lesson as completed to update your progress and continue through the curriculum.":"Marca esta lección como completada para actualizar tu progreso y seguir avanzando en el curso.","Completed ✓":"Completada ✓","Mark as incomplete":"Marcar como no completada","Lesson completed":"Lección completada","Mark lesson as complete":"Marcar la lección como completada","Lesson marked as completed. Progress updated.":"Lección marcada como completada. Progreso actualizado.","Lesson marked as incomplete.":"Lección marcada como no completada.","Focused path context":"Contexto de la ruta enfocada","Continue Learning":"Seguir aprendiendo","Full course catalog":"Catálogo completo del curso","Back to career route":"Volver a la ruta profesional","Learning Path":"Ruta de aprendizaje","Focused Learning Path":"Ruta de aprendizaje enfocada","Optional lesson":"Lección opcional","Required before this lesson":"Requisito previo a esta lección","Before the next lesson":"Antes de la siguiente lección","Prerequisite check":"Comprobación de requisitos","Confirm preflight":"Confirmar verificación previa","Confirmed":"Confirmado","Confirmation required":"Confirmación requerida","Certification Path":"Ruta de certificación","Study path":"Ruta de estudio","Supplemental lesson":"Lección complementaria","Independent preparation":"Preparación independiente","Back to Home":"Volver al inicio","Back to Track":"Volver a la ruta","Lesson not found":"Lección no encontrada","Lesson temporarily unavailable":"Lección no disponible temporalmente","Render error":"Error de renderizado","Read it on GitHub":"Léela en GitHub","Restart path":"Reiniciar la ruta","You reached the end of this lesson path.":"Llegaste al final de esta ruta de lecciones.","Start the Course":"Empezar el curso","Explore Learning Paths":"Explorar rutas de aprendizaje","Star on GitHub":"Dar una estrella en GitHub","Follow @rohitg00":"Seguir a @rohitg00","Learn in your terminal":"Aprende en tu terminal","Use start-learning to begin the course.":"Usa start-learning para empezar el curso.","Your agent becomes your tutor: placement quiz, personalized path, lessons taught interactively in your terminal.":"Tu agente se convierte en tu tutor: prueba de nivel, ruta personalizada y lecciones interactivas en tu terminal.","Previous":"Anterior","Next":"Siguiente","Choose the work you want to do":"Elige el trabajo que quieres hacer","View Learning Paths":"Ver rutas de aprendizaje","Browse career routes":"Explorar rutas profesionales","Focused path":"Ruta enfocada","Open lesson":"Abrir lección","Certification preparation":"Preparación para certificación","GitHub tutor":"Tutor en GitHub","Phases":"Fases","Languages":"Lenguajes","Progress saved in browser only":"El progreso se guarda solo en el navegador","Reset progress":"Reiniciar progreso","Complete":"Completa","In progress":"En curso","Planned":"Planificada","Tap a phase to expand its lessons. Each one ships when its math, code, and test are all written.":"Toca una fase para ver sus lecciones. Cada una se publica cuando su matemática, su código y su prueba están escritos.","Independent certification preparation":"Preparación independiente para certificaciones","Prepare by building the real systems":"Prepárate construyendo los sistemas reales","Explore certifications":"Explorar certificaciones","Learn with the GitHub tutor":"Aprende con el tutor de GitHub","Read by engineers and students at":"Leído por ingenieros y estudiantes de","The book edition · six volumes":"La edición en libro · seis volúmenes","Maintained by Rohit Ghumare and contributors. Run on your own machine.":"Mantenido por Rohit Ghumare y colaboradores. Ejecútalo en tu propia máquina.","This curriculum is the spine.":"Este plan de estudios es la columna vertebral.","Building and Deploying AI Applications":"Construir y desplegar aplicaciones de IA","Software Engineering Fundamentals":"Fundamentos de ingeniería de software","Agent-Assisted Engineering":"Ingeniería asistida por agentes","Product Judgment and Delivery":"Criterio de producto y entrega","Agent Skills":"Skills de agentes","Model Context Protocol (MCP)":"Protocolo de contexto de modelo (MCP)","Every lesson across all {n} phases. Search, filter, sort.":"Todas las lecciones de las {n} fases. Busca, filtra, ordena.","All Phases":"Todas las fases","All content":"Todo el contenido","All progress":"Todo el progreso","Not done":"Pendiente","Search lessons...":"Buscar lecciones...","Search lessons":"Buscar lecciones","Filter by phase":"Filtrar por fase","Filter by content status":"Filtrar por estado del contenido","Filter by your progress":"Filtrar por tu progreso","Learn":"Aprender","Capstone":"Proyecto final","AI Engineering Learning Paths":"Rutas de aprendizaje en ingeniería de IA","4 core paths · 6 career routes":"4 rutas centrales · 6 rutas profesionales","Back to four domains":"Volver a los cuatro dominios","Close guide":"Cerrar guía","Study specialist lessons":"Estudiar las lecciones especializadas","Ask again":"Preguntar de nuevo","Define “here”.":"Define «aquí».","In the meantime, build something.":"Mientras tanto, construye algo.","Define “intelligence”.":"Define «inteligencia».","A good place to start.":"Un buen punto de partida.","Still worth learning backprop.":"Sigue siendo útil aprender backprop.","Some questions are best answered by building.":"Algunas preguntas se responden mejor construyendo.","Change theme":"Cambiar tema","Theme":"Tema","System":"Sistema","Light":"Claro","Dark":"Oscuro","Every published lesson":"Cada lección publicada","Every phase":"Cada fase","Every algorithm built from raw math before a single framework gets imported.":"Cada algoritmo construido desde la matemática cruda antes de importar un solo framework.","Detailed manuals for LangChain, Agent Substrate, vLLM, Miles, SGLang, A2A, Docker Sandboxes and Reverse Engineering.":"Manuales detallados de LangChain, Agent Substrate, vLLM, Miles, SGLang, A2A, Docker Sandboxes e Ingeniería Inversa.","Read the manuals":"Leer los manuales","Projects":"Proyectos","Practice":"Práctica","Interviews":"Entrevistas","Give a star on GitHub":"Dar una estrella en GitHub","Prefer us on Google":"Prefídenos en Google","Show checklist":"Mostrar checklist","Hide checklist":"Ocultar checklist","Playground":"Zona de pruebas","Open Playground":"Abrir zona de pruebas","Run in browser":"Ejecutar en el navegador","Ran in the browser. Select to unmark.":"Ejecutado en el navegador. Selecciónalo para desmarcar.","{n} of {n} checkpoints":"{n} de {n} puntos de control","{n} of {n} checkpoints · Quiz passed":"{n} de {n} puntos de control · Cuestionario superado","{n} of {n} checkpoints · Quiz not yet passed":"{n} de {n} puntos de control · Cuestionario aún no superado","Use the worked examples as guidance. Mark Run only after you execute an appropriate example or exercise. A code fence is not automatically a runnable program.":"Usa los ejemplos resueltos como guía. Marca Ejecutar solo después de ejecutar un ejemplo o ejercicio adecuado. Un bloque de código no es automáticamente un programa ejecutable.","This lesson needs your own computer. First time? Set it up with":"Esta lección necesita tu propio ordenador. ¿Primera vez? Configúralo con","Capture this checkpoint evidence:":"Captura esta evidencia del punto de control:","Quick start:":"Inicio rápido:","Complete the first executable checkpoint.":"Completa el primer punto de control ejecutable.","Allow about {n} minutes for this first run.":"Calcula unos {n} minutos para esta primera ejecución.","Quick start command:":"Comando de inicio rápido:","Quick start evidence:":"Evidencia del inicio rápido:","Required knowledge preflight":"Preflight de conocimiento requerido","The external prerequisite opens in a new tab so this focused route stays in place.":"El prerrequisito externo se abre en una pestaña nueva para que esta ruta enfocada se mantenga en su lugar.","Independent, open-source certification preparation built around practical engineering decisions.":"Preparación independiente y de código abierto para la certificación, basada en decisiones prácticas de ingeniería.","Course practice percentages are not official certification scores and cannot guarantee a passing result.":"Los porcentajes de práctica del curso no son puntuaciones oficiales de certificación y no pueden garantizar un resultado aprobado.","Lesson":"Lección","Certification":"Certificación","Open source":"Ver fuente","This lesson has no separate output artifact. The lesson itself is the deliverable.":"Esta lección no tiene un artefacto de salida separado. La propia lección es el entregable.","This lesson has no separate runnable file. Use the worked examples in the lesson.":"Esta lección no tiene un archivo ejecutable separado. Usa los ejemplos resueltos de la lección.","Skill bundle":"Paquete de skill","Browse bundle ({n} files)":"Explorar paquete ({n} archivos)","Paste into Claude, Cursor, Codex, OpenClaw, Hermes, or any agent that reads prompts":"Pégalo en Claude, Cursor, Codex, OpenClaw, Hermes o cualquier agente que lea prompts","Install":"Instalar","Copy install":"Copiar instalación","Copied":"Copiado","Question {n} of {n}":"Pregunta {n} de {n}","Want a deeper quiz? In Codex use":"¿Quieres un cuestionario más profundo? En Codex usa","or choose it from":"o elógelo en",". In Claude Code use":". En Claude Code usa",". In another compatible host say:":". En otro host compatible di:","Open full screen":"Abrir en pantalla completa","Resize the playground":"Redimensionar la zona de pruebas","Loading":"Cargando","The playground did not load. Check your connection, close this panel, and try again.":"La zona de pruebas no se cargó. Comprueba tu conexión, cierra este panel e inténtalo de nuevo.","Runs in your browser with nothing to install. To run it on your computer, copy a command and run it from the repository root, the directory containing README.md and phases/.":"Se ejecuta en tu navegador sin necesidad de instalar nada. Para ejecutarlo en tu ordenador, copia un comando y ejecútalo desde la raíz del repositorio, el directorio que contiene README.md y phases/.","Run this code in the Playground":"Ejecuta este código en la zona de pruebas","Runs this block in the Playground":"Ejecuta este bloque en la zona de pruebas","Runs this block after the 1 Python block above it":"Ejecuta este bloque después del bloque de Python de arriba","Phase view":"Vista de la fase","Optional capstone":"Capstone opcional","Show lesson menu":"Mostrar menú de la lección","Hide lesson menu":"Ocultar menú de la lección","Focused learning path":"Ruta de aprendizaje enfocada","in Claude, Cursor, Codex, OpenClaw, Hermes, or any agent with the curriculum skills installed for a personalized learning path":"en Claude, Cursor, Codex, OpenClaw, Hermes o cualquier agente con las skills del currículo instaladas para obtener una ruta de aprendizaje personalizada","You've completed {n} of {n} lessons in this phase":"Has completado {n} de {n} lecciones en esta fase","{n} of {n} lessons completed in this certification path":"{n} de {n} lecciones completadas en esta ruta de certificación","{n} of {n} lessons completed in this path.":"{n} de {n} lecciones completadas en esta ruta.","Optional lesson. {n} of {n} required lessons completed.":"Lección opcional. {n} de {n} lecciones obligatorias completadas.","{n} of {n} knowledge preflights confirmed.":"{n} de {n} preflights de conocimiento confirmados.","Track overview and practice":"Resumen y práctica de la ruta","All certification tracks":"Todas las rutas de certificación","Continue Certification Prep":"Continuar la preparación de la certificación","Practice results are course percentages, not official scaled exam scores. Use them to find the next domain to study.":"Los resultados de práctica son porcentajes del curso, no puntuaciones oficiales del examen. Úsalos para encontrar el siguiente dominio que estudiar.","Browse all Phase {n} lessons":"Explora todas las lecciones de la Fase {n}","{n} earlier":"{n} anteriores","{n} earlier lessons":"{n} lecciones anteriores","{n} later":"{n} posteriores","{n} later lessons":"{n} lecciones posteriores","Run this code in the Playground, together with the Python blocks above it":"Ejecuta este código en la zona de pruebas, junto con los bloques de Python de arriba","Runs this block after the {n} Python blocks above it":"Ejecuta este bloque después de los {n} bloques de Python de arriba"};
+  </script>
+<script src="header.js?v=20261207d" defer></script>
   <script src="code-copy.js?v=20261103a" defer></script>
   <script src="cmdpalette.js?v=20261103a" defer></script>
-  <script src="lesson-figures.js?v=3acd4ab62b2f"></script>
-  <script src="figure-manifest.js?v=349a2b320118"></script>
+  <script src="lesson-figures.js?v=376f1e8b3471"></script>
+  <script src="figure-manifest.js?v=1002992e17b3"></script>
   <script>
     (function () {
       var root = document.documentElement;
@@ -3315,7 +3324,8 @@
       });
 
       // lang-picker.js renders the switcher into #langPicker; when the reader
-      // chooses a language, re-fetch the current lesson in it (quiz stays English).
+      // chooses a language, re-fetch the current lesson in it ( Spanish lessons
+      // also load quiz.es.json; other CI languages fall back to English quiz ).
       window.AIFS_onLangChange = function () {
         if (typeof lessonPath !== 'undefined' && lessonPath) fetchLesson(lessonPath);
       };
@@ -3360,8 +3370,14 @@
       }
 
       if (!lessonPath) {
-        showError('No lesson path specified', 'Add ?path=phases/01-math-foundations/01-linear-algebra-intuition to the URL.');
-        return;
+        // Native-Spanish fork: don't show a "add ?path=..." dead end on a bare /lesson
+        // visit — load the default first lesson of the course and rewrite the URL.
+        lessonPath = 'phases/00-setup-and-tooling/01-dev-environment';
+        try {
+          var defaultParams = new URLSearchParams(window.location.search);
+          defaultParams.set('path', lessonPath);
+          window.history.replaceState(null, '', '/lesson?' + defaultParams.toString());
+        } catch (e) { /* URL rewrite is best-effort; the lesson still renders */ }
       }
 
       if (window.AIFSProgress) {
@@ -4196,7 +4212,9 @@
         if (!retried || !requestSequence) requestSequence = ++lessonFetchSequence;
         var codePromise = fetchLessonCode(path);
         if (certificationLesson && path === certificationLesson.path && typeof certificationLesson.markdown === 'string') {
-          applyRenderedLanguage('en');
+          // Native-Spanish fork: the embedded certification lesson is already in
+          // Spanish (build prefers docs/es.md and quiz.es.json).
+          applyRenderedLanguage('es');
           lessonQuizPromise = Promise.resolve(certificationLesson.quiz || null);
           var embeddedCertification = certificationLesson;
           codePromise.then(function (blocks) {
@@ -4205,7 +4223,7 @@
               renderLesson(embeddedCertification.markdown, blocks);
             } catch (embeddedError) {
               console.error('renderLesson failed', embeddedError);
-              showError('Render error', 'Loaded the certification lesson but failed to render it. Details are in the browser console.');
+              showError('Render error', 'Se cargó la lección de certificación pero no se pudo renderizar. Los detalles están en la consola del navegador.');
               return;
             }
             lessonQuizPromise.then(function (embeddedQuiz) {
@@ -4221,13 +4239,31 @@
         // missing local file use the branch-aware raw source from build-meta.
         var enPath = path + '/docs/en.md';
         var lang = currentLang();
-        var translatedUrl = 'https://raw.githubusercontent.com/rohitg00/ai-engineering-from-scratch/translations/i18n/'
+        var translatedUrl = '/i18n/'
           + lang + '/' + path + '/docs/' + lang + '.md';
 
-        if (!retried || !lessonQuizPromise) {
+        // Spanish quizzes are shipped as sibling quiz.es.json; English otherwise.
+        var isSpanish = (lang === 'es');
+        if (isSpanish) {
+          // Same local/upstream pattern as fetchLessonDocument: local /i18n/ first,
+          // then the translated branch on the raw source.
+          var quizLocalUrl = '/i18n/es/' + path + '/quiz.es.json';
+          if (!retried || !lessonQuizPromise || lessonQuizPromise._quizLang !== lang) {
+            lessonQuizPromise = fetch(quizLocalUrl).then(function (response) {
+              if (!response.ok) throw new Error('fetch-failed');
+              return response.json();
+            }).catch(function () {
+              return fetchRepositoryFile(path + '/quiz.json')
+                .then(function (res) { return res.json(); })
+                .catch(function () { return null; });
+            });
+            lessonQuizPromise._quizLang = lang;
+          }
+        } else if (!retried || !lessonQuizPromise || lessonQuizPromise._quizLang !== lang) {
           lessonQuizPromise = fetchRepositoryFile(path + '/quiz.json')
             .then(function (res) { return res.json(); })
             .catch(function () { return null; });
+          lessonQuizPromise._quizLang = lang;
         }
         var quizPromiseForRequest = lessonQuizPromise;
         var embeddedMarkdown = embeddedLessonMarkdown(path, lang);
@@ -4244,7 +4280,7 @@
               renderLesson(documentResult.markdown, loaded[1]);
             } catch (err) {
               console.error('renderLesson failed', err);
-              showError('Render error', 'Loaded the lesson markdown but failed to render it. Details in the browser console.');
+              showError('Render error', 'Se cargó el markdown de la lección pero no se pudo renderizar. Detalles en la consola del navegador.');
               return;
             }
             var englishSections = documentResult.lang === 'en'
@@ -4281,9 +4317,9 @@
             var ghLink = ' <a href="' + REPO_TREE + escapeAttr(path) + '" target="_blank" rel="noopener">Read it on GitHub</a>.';
             var listed = currentLessonIndex >= 0 && flatLessons[currentLessonIndex].isReadable;
             if (listed) {
-              showError('Lesson temporarily unavailable', 'Could not load the lesson at <code>' + escapeHtml(path) + '</code> right now. Try reloading the page.' + ghLink);
+              showError('Lesson temporarily unavailable', 'No se pudo cargar la lección <code>' + escapeHtml(path) + '</code> ahora mismo. Prueba a recargar la página.' + ghLink);
             } else {
-              showError('Lesson not found', 'Could not fetch the lesson at <code>' + escapeHtml(path) + '</code>. It may not have been written yet.' + ghLink);
+              showError('Lección no encontrada', 'No se pudo obtener la lección <code>' + escapeHtml(path) + '</code>. Puede que aún no se haya escrito.' + ghLink);
             }
           });
       }
@@ -4608,7 +4644,7 @@
           '<p class="lesson-action-intro">Use this loop to turn reading into evidence. Each checkpoint is yours to mark and stays separate from quiz correctness.</p></div>' +
           '<div class="lesson-action-status" role="status" aria-live="polite">0 of 5 checkpoints</div>' +
           '<div class="lesson-action-buttons"><a class="lesson-action-google" href="https://www.google.com/preferences/source?q=aiengineeringfromscratch.com" target="_blank" rel="noopener" title="Show this course first in Google results"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.23 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.18a11 11 0 0 0 0 9.9l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.05l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg><span>Prefer us on Google</span></a>' +
-          (window.AIFSPlayground ? '<button class="lesson-action-playground" type="button" data-playground-open hidden>Playground</button>' : '') +
+          (window.AIFSPlayground ? '<button class="lesson-action-playground" type="button" data-playground-open hidden>Zona de pruebas</button>' : '') +
           '<button class="lesson-action-toggle" type="button" aria-expanded="false" aria-controls="lessonActionDetails">Show checklist</button></div></div>' +
           '<div class="lesson-action-details" id="lessonActionDetails" hidden>' +
           '<div class="lesson-action-loop" aria-label="Lesson workflow checkpoints">' +
@@ -4713,7 +4749,7 @@
         var program = programs.find(function (entry) { return entry.id === programId; }) || {};
         var disclaimer = program.disclaimer || 'This is independent community preparation and is not affiliated with, endorsed by, sponsored by, or authorized by the certification provider.';
         var scoring = program.scoringNotice || 'Course practice percentages are not official certification scores and cannot guarantee a passing result.';
-        var breadcrumb = '<div class="cert-breadcrumb lesson-cert-breadcrumb" aria-label="Breadcrumb"><a href="certifications.html">Certifications</a>';
+        var breadcrumb = '<div class="cert-breadcrumb lesson-cert-breadcrumb" aria-label="Breadcrumb"><a href="certifications.html">Certificaciones</a>';
         if (contextTrack) {
           breadcrumb += '<span>/</span><a href="certification?id=' + encodeURIComponent(contextTrack.id) + '">' + escapeHtml(certificationTrackLabel(contextTrack)) + '</a>';
         }
@@ -5952,11 +5988,11 @@
         row.className = 'lesson-code-run';
         if (runs) {
           subtitle.textContent = 'Runs in your browser with nothing to install. To run it on your computer, copy a command and run it from the repository root, the directory containing README.md and phases/.';
-          row.innerHTML = '<button class="btn btn-primary" type="button" data-playground-open>Run in browser</button>' +
+          row.innerHTML = '<button class="btn btn-primary" type="button" data-playground-open>Ejecutar en el navegador</button>' +
             '<span class="lesson-code-run-file">' + escapeHtml(item.entry) + '</span>';
         } else {
-          row.innerHTML = '<button class="btn" type="button" data-playground-open>Open Playground</button>' +
-            '<span class="lesson-code-run-file">Run your own Python in scratch.py</span>';
+          row.innerHTML = '<button class="btn" type="button" data-playground-open>Abrir zona de pruebas</button>' +
+            '<span class="lesson-code-run-file">Ejecuta tu propio Python en scratch.py</span>';
         }
         subtitle.parentNode.insertBefore(row, subtitle.nextSibling);
         if (item && !runs) {
@@ -6742,24 +6778,24 @@
           var certStart = Math.max(0, currentLessonIndex - 1);
           var certEnd = Math.min(certTotal, certStart + 3);
           certStart = Math.max(0, certEnd - 3);
-          var certHtml = '<div class="ai-panel-header"><div class="ai-panel-icon">C</div><div class="ai-panel-title">Certification Path</div></div>';
-          certHtml += '<div class="path-panel-context"><div class="ai-panel-subtitle">' + escapeHtml(certificationTrack.examCode || certificationTrack.shortName || 'Certification') + ': ' + escapeHtml(certificationTrack.credential || certificationTrack.title || 'Study path') + '</div><span class="path-position">Lesson ' + (currentLessonIndex + 1) + ' of ' + certTotal + '</span></div>';
+          var certHtml = '<div class="ai-panel-header"><div class="ai-panel-icon">C</div><div class="ai-panel-title">Ruta de certificación</div></div>';
+          certHtml += '<div class="path-panel-context"><div class="ai-panel-subtitle">' + escapeHtml(certificationTrack.examCode || certificationTrack.shortName || 'Certificación') + ': ' + escapeHtml(certificationTrack.credential || certificationTrack.title || 'Ruta de estudio') + '</div><span class="path-position">Lección ' + (currentLessonIndex + 1) + ' de ' + certTotal + '</span></div>';
           certHtml += '<div class="learning-timeline">';
           var certLessonDoneAt = function (index) {
             return !!(window.AIFSProgress && flatLessons[index] && window.AIFSProgress.isLessonComplete(flatLessons[index].path));
           };
           if (certStart > 0) {
-            certHtml += '<span class="timeline-ellipsis" data-timeline-key="before">' + certStart + ' earlier</span>';
+            certHtml += '<span class="timeline-ellipsis" data-timeline-key="before">' + certStart + ' anteriores</span>';
           }
           for (var cv = certStart; cv < certEnd; cv++) {
             var certItem = flatLessons[cv];
             var certItemDone = certLessonDoneAt(cv);
             var certClass = cv === currentLessonIndex ? 'current' : certItemDone ? 'done' : '';
-            certHtml += '<a class="timeline-item ' + certClass + '" data-path-step="' + escapeAttr(certItem.path) + '" href="lesson?path=' + encodeURIComponent(certItem.path) + '&track=' + encodeURIComponent(certificationTrack.id) + '" title="' + escapeAttr(certItem.lessonName) + '" aria-label="Lesson ' + (cv + 1) + ' of ' + certTotal + ': ' + escapeAttr(certItem.lessonName) + '"' + (cv === currentLessonIndex ? ' aria-current="step"' : '') + '><div class="timeline-step-meta"><div class="timeline-dot"></div><span class="timeline-index">' + String(cv + 1).padStart(2, '0') + '</span></div><div class="timeline-label">' + escapeHtml(certItem.lessonName) + '</div></a>';
+            certHtml += '<a class="timeline-item ' + certClass + '" data-path-step="' + escapeAttr(certItem.path) + '" href="lesson?path=' + encodeURIComponent(certItem.path) + '&track=' + encodeURIComponent(certificationTrack.id) + '" title="' + escapeAttr(certItem.lessonName) + '" aria-label="Lección ' + (cv + 1) + ' de ' + certTotal + ': ' + escapeAttr(certItem.lessonName) + '"' + (cv === currentLessonIndex ? ' aria-current="step"' : '') + '><div class="timeline-step-meta"><div class="timeline-dot"></div><span class="timeline-index">' + String(cv + 1).padStart(2, '0') + '</span></div><div class="timeline-label">' + escapeHtml(certItem.lessonName) + '</div></a>';
           }
-          if (certEnd < certTotal) certHtml += '<span class="timeline-ellipsis" data-timeline-key="after">' + (certTotal - certEnd) + ' later</span>';
+          if (certEnd < certTotal) certHtml += '<span class="timeline-ellipsis" data-timeline-key="after">' + (certTotal - certEnd) + ' posteriores</span>';
           certHtml += '</div><div class="phase-progress-bar"><div class="phase-progress-fill" style="--lesson-progress:' + (certPct / 100) + '"></div></div>';
-          certHtml += '<div class="phase-progress-text">' + certDone + ' of ' + certTotal + ' lessons completed in this certification path</div><div class="path-panel-tail"></div>';
+          certHtml += '<div class="phase-progress-text">' + certDone + ' de ' + certTotal + ' lecciones completadas en esta ruta de certificación</div><div class="path-panel-tail"></div>';
           certPanel.innerHTML = certHtml;
           mountLearningPathPanel(container, certPanel, 'certification:' + certificationTrack.id);
           return;
@@ -6780,7 +6816,7 @@
           var focusedHtml = '<div class="ai-panel-header"><div class="ai-panel-icon">P</div><div class="ai-panel-title">Focused Learning Path</div></div>';
           focusedHtml += '<div class="path-panel-context"><div class="ai-panel-subtitle">' + escapeHtml(learningPath.title || learningPath.id) + '</div><span class="path-position">';
           focusedHtml += focusedIndex >= 0
-            ? 'Lesson ' + (focusedIndex + 1) + ' of ' + focusedLessons.length
+            ? 'Lección ' + (focusedIndex + 1) + ' de ' + focusedLessons.length
             : 'Optional lesson';
           focusedHtml += '</span></div>';
           focusedHtml += learningPathPreflightHtml();
@@ -6796,7 +6832,7 @@
             var focusedLesson = focusedLessons[fpi];
             var focusedLessonDone = !!(window.AIFSProgress && window.AIFSProgress.isLessonComplete(focusedLesson.path));
             var focusedClass = focusedLesson.path === lessonPath ? 'current' : focusedLessonDone ? 'done' : '';
-            focusedHtml += '<a class="timeline-item ' + focusedClass + learningPathGateClass(focusedLesson) + '" data-path-step="' + escapeAttr(focusedLesson.path) + '" href="' + learningPathLessonHref(focusedLesson.path) + '" title="' + escapeAttr(focusedLesson.lessonName) + '"' + learningPathGateAttributes(focusedLesson) + ' aria-label="Lesson ' + (fpi + 1) + ' of ' + focusedLessons.length + ': ' + escapeAttr(focusedLesson.lessonName) + '"' + (focusedLesson.path === lessonPath ? ' aria-current="step"' : '') + '>';
+            focusedHtml += '<a class="timeline-item ' + focusedClass + learningPathGateClass(focusedLesson) + '" data-path-step="' + escapeAttr(focusedLesson.path) + '" href="' + learningPathLessonHref(focusedLesson.path) + '" title="' + escapeAttr(focusedLesson.lessonName) + '"' + learningPathGateAttributes(focusedLesson) + ' aria-label="Lección ' + (fpi + 1) + ' de ' + focusedLessons.length + ': ' + escapeAttr(focusedLesson.lessonName) + '"' + (focusedLesson.path === lessonPath ? ' aria-current="step"' : '') + '>';
             focusedHtml += '<div class="timeline-step-meta"><div class="timeline-dot"></div><span class="timeline-index">' + String(fpi + 1).padStart(2, '0') + '</span></div><div class="timeline-label">' + escapeHtml(focusedLesson.lessonName) + '</div></a>';
           }
           if (focusedEnd < focusedLessons.length) focusedHtml += '<span class="timeline-ellipsis" data-timeline-key="after">' + (focusedLessons.length - focusedEnd) + ' later</span>';
@@ -7005,7 +7041,7 @@
       if (certificationDataReady && typeof certificationDataReady.then === 'function') {
         certificationDataReady.then(startLesson).catch(function (error) {
           console.error('Certification data failed to load', error);
-          showError('Certification data unavailable', 'Reload the page after the certification bundle is available.');
+          showError('Datos de certificación no disponibles', 'Recarga la página cuando el paquete de certificación esté disponible.');
         });
       } else {
         startLesson();

@@ -16,58 +16,58 @@ related: []
 updated: 2026-11-03
 ---
 
-Your RL trainer shares its GPUs with the vLLM server that generates the rollouts. Between rollout steps the trainer needs the GPU memory back, and after each step the server needs the new weights. What does vLLM give you for this loop, and what can go wrong at the pinned version?
+Tu trainer de RL comparte sus GPUs con el servidor vLLM que genera los rollouts. Entre pasos de rollout el trainer necesita la memoria GPU de vuelta, y tras cada paso el servidor necesita los pesos nuevos. ¿Qué te da vLLM para este loop, y qué puede salir mal en la versión pineada?
 
-## Short answer
+## Respuesta corta
 
-vLLM has development-mode routes for the loop: sleep mode frees GPU memory on `/sleep` and takes it back on `/wake_up`, `/pause` and `/resume` stop and restart generation, and a weight transfer runs through `/init_weight_transfer_engine`, `/start_weight_update` and `/finish_weight_update`, over NCCL between GPUs or through CUDA memory handles on one machine. At level 1 the sleep keeps the weights, and at level 2 it drops them too, which suits a step where the trainer sends new weights anyway. Three problems are known at 0.31.0: a level 2 wake does not reload a speculative draft, a level 2 sleep clears calibrated KV scales, and a weight update during sleep stops the engine, so wake first, reload, reset the prefix cache and read the acceptance counters.
+vLLM tiene rutas de modo de desarrollo para el loop: el modo sleep libera memoria GPU en `/sleep` y la recupera en `/wake_up`, `/pause` y `/resume` detienen y reinician la generación, y una transferencia de pesos corre a través de `/init_weight_transfer_engine`, `/start_weight_update` y `/finish_weight_update`, sobre NCCL entre GPUs o a través de CUDA memory handles en una máquina. En el nivel 1 el sleep conserva los pesos, y en el nivel 2 también los suelta, lo cual calza con un paso donde el trainer envía pesos nuevos de todos modos. Tres problemas son conocidos en 0.31.0: un wake de nivel 2 no recarga un draft especulativo, un sleep de nivel 2 limpia los KV scales calibrados, y una actualización de pesos durante el sleep detiene el engine, así que despierta primero, recarga, resetea el prefix cache y lee los contadores de aceptación.
 
-## Full answer
+## Respuesta completa
 
-### The loop
+### El loop
 
-An RL step has two halves. The rollout half generates answers with the current weights. The training half computes a loss and updates the weights, and the generator needs the new weights before the next rollout. On one set of GPUs the two halves take turns on the same memory, so the generator must give its memory back during training and take it again after.
+Un paso de RL tiene dos mitades. La mitad de rollout genera respuestas con los pesos actuales. La mitad de entrenamiento computa un loss y actualiza los pesos, y el generador necesita los pesos nuevos antes del siguiente rollout. En un mismo conjunto de GPUs las dos mitades se turnan en la misma memoria, de modo que el generador debe dar su memoria de vuelta durante el entrenamiento y tomarla de nuevo después.
 
-### The pieces
+### Las piezas
 
-All of these routes exist only when the server starts with `VLLM_SERVER_DEV_MODE=1`. They free memory, replace weights and run methods on every worker, so never expose a server in this mode outside the network of the trainer; bind it to the local host when you try it by hand.
+Todas estas rutas existen solo cuando el servidor arranca con `VLLM_SERVER_DEV_MODE=1`. Liberan memoria, reemplazan pesos y corren métodos en cada worker, así que nunca expongas un servidor en este modo fuera de la red del trainer; lígalo al host local cuando lo pruebes a mano.
 
-- **Sleep mode.** Start with `--enable-sleep-mode`. `/sleep?level=1` frees the KV cache and other memory and keeps the weights; level 2 drops the weights too. `--sleep-preserve-parameter-names` keeps frozen weights on the GPU so that they do not move each step. `/is_sleeping` reports the state.
-- **Pause and resume.** `/pause` stops new generation and can abort the running requests, wait for them or keep them; `/resume` starts again.
-- **Weight updates.** The trainer starts a transfer, calls start, sends the weights, calls finish, and records the version with `/update_weight_version` so that the next rollouts are labelled.
-- **Collective calls.** `/collective_rpc` runs a method on every worker, for setup that vLLM does not cover.
-- **External launch.** With the external launcher backend, a launcher such as torchrun starts the vLLM workers inside the trainer's processes.
+- **Modo sleep.** Arranca con `--enable-sleep-mode`. `/sleep?level=1` libera la KV caché y otra memoria y conserva los pesos; el nivel 2 suelta los pesos también. `--sleep-preserve-parameter-names` conserva los pesos congelados en la GPU para que no se muevan cada paso. `/is_sleeping` reporta el estado.
+- **Pause y resume.** `/pause` detiene la generación nueva y puede abortar los requests en corrida, esperar por ellos o conservarlos; `/resume` arranca de nuevo.
+- **Actualizaciones de pesos.** El trainer inicia una transferencia, llama a start, envía los pesos, llama a finish, y registra la versión con `/update_weight_version` para que los siguientes rollouts queden etiquetados.
+- **Llamadas colectivas.** `/collective_rpc` corre un método en cada worker, para setup que vLLM no cubre.
+- **Lanzamiento externo.** Con el backend de lanzador externo, un lanzador como torchrun arranca los workers de vLLM dentro de los procesos del trainer.
 
-### What the manual saw
+### Lo que vio el manual
 
-A level 1 sleep with Qwen3-0.6B on an L4: each POST returned 200 with an empty body, the sleep took 1.9 s, the GPU memory fell from 14,861 to 4,245 MiB and came back after the wake, and the log line read `Sleep mode freed 10.37 GiB memory`. That is the only timing the manual has; a level 2 sleep and a weight update were not timed.
+Un sleep de nivel 1 con Qwen3-0.6B en una L4: cada POST devolvió 200 con un cuerpo vacío, el sleep tomó 1.9 s, la memoria GPU cayó de 14,861 a 4,245 MiB y volvió tras el wake, y la línea del log leía `Sleep mode freed 10.37 GiB memory`. Ese es el único timing que tiene el manual; un sleep de nivel 2 y una actualización de pesos no se cronometraron.
 
-### What can go wrong at 0.31.0
+### Qué puede salir mal en 0.31.0
 
-- A level 2 wake does not reload a speculative draft. The reload covers only the target model, so the target rejects every draft token and decode falls to about the speed with no speculation. The output stays correct and no error appears. The issue is open.
-- A level 2 sleep clears calibrated KV scales on some checkpoints with an FP8 cache. The first request after a reload returned NaN logprobs and a wrong first token. The next release fixes this.
-- A weight update during sleep segfaults the engine. The API server stays up and every later request fails. The issue is open.
+- Un wake de nivel 2 no recarga un draft especulativo. La recarga cubre solo el modelo target, de modo que el target rechaza cada token de draft y decode cae a cerca de la velocidad sin especulación. El output se queda correcto y no aparece ningún error. El issue está abierto.
+- Un sleep de nivel 2 limpia los KV scales calibrados en algunos checkpoints con una caché FP8. El primer request tras una recarga devolvió logprobs NaN y un primer token equivocado. El siguiente release lo arregla.
+- Una actualización de pesos durante el sleep hace segfault al engine. El API server se queda arriba y cada request posterior falla. El issue está abierto.
 
-So after each level 2 wake, reload the weights, reset the prefix cache and read the speculative acceptance counters. A reload does not bring back cleared KV scales at 0.31.0; release 0.32.0 fixes that case. Always wake the server before the trainer sends weights.
+Así que tras cada wake de nivel 2, recarga los pesos, resetea el prefix cache y lee los contadores de aceptación especulativos. Una recarga no trae de vuelta los KV scales limpiados en 0.31.0; el release 0.32.0 arregla ese caso. Despierta siempre al servidor antes de que el trainer envíe pesos.
 
-### The logprob gap
+### La brecha de logprobs
 
-The trainer compares the logprobs that the server returned with the ones it computes itself. They never match exactly, because the kernels differ; a small steady gap is normal, and a growing gap means the weights did not reach the generator. Check which value the server returns first. `--logprobs-mode raw_logprobs`, the default, gives the logprob over the full vocabulary; `processed_logprobs` gives it after the sampling settings change the distribution. With top-p 0.9 the raw mode matched a full-vocabulary reference with a median absolute gap of 0.005, and the processed mode was higher by minus the log of the kept mass, a median shift of about 0.053. Match the mode to the way the trainer scores tokens.
+El trainer compara las logprobs que devolvió el servidor con las que computa él mismo. Nunca coinciden exactamente, porque los kernels difieran; una brecha pequeña y estable es normal, y una brecha creciente significa que los pesos no llegaron al generador. Comprueba qué valor devuelve el servidor primero. `--logprobs-mode raw_logprobs`, el default, da la logprob sobre el vocabulario completo; `processed_logprobs` la da después de que los settings de muestreo cambian la distribución. Con top-p 0.9 el modo raw matcheó una referencia de vocabulario completo con una brecha absoluta mediana de 0.005, y el modo processed fue más alto menos el log de la masa conservada, un shift mediano de unos 0.053. Casa el modo con la forma en que el trainer puntúa tokens.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** What is the difference between the two sleep levels? Expected: level 1 frees the KV cache and other memory and keeps the weights; level 2 drops the weights too, which suits a step where new weights arrive anyway and costs a reload.
-- **Level 3:** After a level 2 wake the output is correct but decode runs as slowly as with no speculation. Why? Expected: the weight reload covers only the target model, so the draft is not reloaded and the target rejects every draft token; no error appears, and the acceptance counters show it.
-- **Level 3:** The trainer's logprobs differ from the server's on every token. Bug or not? Expected: a small steady gap is normal because the kernels differ, 0.005 median absolute with raw logprobs; a growing gap means the weights did not arrive, and a constant offset near the log of the kept mass means the server returned processed logprobs under top-p while the trainer scored the full vocabulary.
-- **Level 4:** Order the steps of one RL iteration around these routes. Expected: pause or drain generation, sleep, train, wake, then start and finish the weight update and record the version, reset the prefix cache, reload the draft if speculation is on, read the acceptance counters, resume; never send weights while the server sleeps, because that stops the engine.
+- **Nivel 2:** ¿Cuál es la diferencia entre los dos niveles de sleep? Esperado: el nivel 1 libera la KV caché y otra memoria y conserva los pesos; el nivel 2 suelta los pesos también, lo cual calza con un paso donde llegan pesos nuevos de todos modos y cuesta una recarga.
+- **Nivel 3:** Tras un wake de nivel 2 el output es correcto pero decode corre tan lento como sin especulación. ¿Por qué? Esperado: la recarga de pesos cubre solo el modelo target, así que el draft no se recarga y el target rechaza cada token de draft; no aparece ningún error, y los contadores de aceptación lo muestran.
+- **Nivel 3:** Las logprobs del trainer difieran de las del servidor en cada token. ¿Es un bug o no? Esperado: una brecha pequeña y estable es normal porque los kernels difieran, 0.005 mediana absoluta con raw logprobs; una brecha creciente significa que los pesos no llegaron, y un offset constante cerca del log de la masa conservada significa que el servidor devolvió logprobs procesadas bajo top-p mientras el trainer puntuó el vocabulario completo.
+- **Nivel 4:** Ordena los pasos de una iteración de RL alrededor de estas rutas. Esperado: pausa o drena la generación, sleep, entrena, wake, luego inicia y termina la actualización de pesos y registra la versión, resetea el prefix cache, recarga el draft si la especulación está encendida, lee los contadores de aceptación, resume; nunca envíes pesos mientras el servidor duerme, porque eso detiene el engine.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Expose the sleep and weight routes on the public port." They exist only in development mode, and they free memory, replace weights and run methods on every worker; keep them on the trainer's network, bound to the local host when you test by hand.
-- "Send the new weights while the server sleeps to save time." At 0.31.0 that segfaults the engine; the API server stays up and every later request fails, so always wake before the trainer sends weights.
-- "Logprobs from the server and the trainer should match exactly." The kernels differ, so a small steady gap is normal; track it every step and treat a growing gap as a sign that the weights did not reach the generator.
-- "A level 2 wake restores the server to its state before the sleep." It reloads the target weights only; the speculative draft is not reloaded and calibrated KV scales were cleared on some checkpoints, so reload, reset the cache and read the acceptance after each level 2 wake, and on 0.31.0 a reload does not bring back the scales.
+- "Expón las rutas de sleep y de pesos en el puerto público." Solo existen en modo de desarrollo, y liberan memoria, reemplazan pesos y corren métodos en cada worker; mantenlas en la red del trainer, ligadas al host local cuando pruebes a mano.
+- "Envía los pesos nuevos mientras el servidor duerme para ahorrar tiempo." En 0.31.0 eso hace segfault al engine; el API server se queda arriba y cada request posterior falla, así que despierta siempre antes de que el trainer envíe pesos.
+- "Las logprobs del servidor y del trainer deberían coincidir exactamente." Los kernels difieran, así que una brecha pequeña y estable es normal; rastréala cada paso y trata una brecha creciente como señal de que los pesos no llegaron al generador.
+- "Un wake de nivel 2 restaura el servidor a su estado antes del sleep." Solo recarga los pesos del target; el draft especulativo no se recarga y los KV scales calibrados fueron limpiados en algunos checkpoints, así que recarga, resetea la caché y lee la aceptación tras cada wake de nivel 2, y en 0.31.0 una recarga no trae de vuelta los scales.
 
-## Taught in
+## Enseñado en
 
-[Use vLLM as an RL rollout engine](../../../manuals/vllm-101/sections/3-9-use-vllm-as-an-rl-rollout-engine.md) lists the routes, the sleep check and the known problems.
+[Use vLLM as an RL rollout engine](../../../manuals/vllm-101/sections/3-9-use-vllm-as-an-rl-rollout-engine.md) lista las rutas, la comprobación de sleep y los problemas conocidos.

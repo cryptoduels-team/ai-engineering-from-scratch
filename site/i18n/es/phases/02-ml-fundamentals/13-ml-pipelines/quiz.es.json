@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "pipeline-pre-1",
+      "stage": "pre",
+      "question": "¿Qué es la fuga de datos en el contexto de pipelines de aprendizaje automático?",
+      "options": [
+        "Las características se descartan durante la codificación",
+        "El modelo es demasiado lento para procesar los datos",
+        "La información del conjunto de prueba o de datos futuros contamina el proceso de entrenamiento",
+        "Los datos se eliminan accidentalmente durante el preprocesamiento"
+      ],
+      "correct": 2,
+      "explanation": "La fuga de datos ocurre cuando se usa durante el entrenamiento información que no estaría disponible en el momento de la predicción. Ejemplo: calcular la media y la desviación estándar del scaler sobre el conjunto de datos completo, incluidos los datos de prueba."
+    },
+    {
+      "id": "pipeline-pre-2",
+      "stage": "pre",
+      "question": "¿Por qué se considera una fuga de datos ajustar el scaler sobre el conjunto de datos completo antes de dividirlo en train/test?",
+      "options": [
+        "Las estadísticas del scaler (media, desviación estándar) incluyen datos de prueba, por lo que el modelo ve indirectamente información de prueba durante el entrenamiento",
+        "El escalado cambia la distribución de los datos",
+        "El escalado solo debe hacerse en el conjunto de prueba",
+        "Ajustar el scaler toma demasiado tiempo en conjuntos de datos grandes"
+      ],
+      "correct": 0,
+      "explanation": "Cuando el scaler se ajusta sobre todos los datos, su media y su desviación estándar codifican información de las muestras de prueba. Las características de entrenamiento se desplazan luego usando estadísticas de prueba, lo que filtra información futura en el entrenamiento."
+    },
+    {
+      "id": "pipeline-post-1",
+      "stage": "post",
+      "question": "En sklearn, ¿cuál es la diferencia entre llamar a fit_transform y a transform en un paso del pipeline?",
+      "options": [
+        "Son idénticos: ambos ajustan y transforman",
+        "fit_transform aprende los parámetros a partir de los datos y aplica la transformación; transform solo aplica los parámetros aprendidos previamente",
+        "transform es para los datos de entrenamiento; fit_transform es para los datos de prueba",
+        "fit_transform es más lento pero más preciso"
+      ],
+      "correct": 1,
+      "explanation": "fit_transform calcula estadísticas (por ejemplo, media y desviación estándar) a partir de los datos Y los transforma. transform aplica las estadísticas ya aprendidas sin volver a calcularlas. Con los datos de prueba, debes usar transform para evitar la fuga de datos."
+    },
+    {
+      "id": "pipeline-post-2",
+      "stage": "post",
+      "question": "¿Por qué es necesario un ColumnTransformer para los conjuntos de datos del mundo real?",
+      "options": [
+        "Hace que el pipeline se ejecute en paralelo en varias CPUs",
+        "Convierte todas las columnas al mismo tipo de datos",
+        "Aplica diferentes pasos de preprocesamiento a las columnas numéricas y categóricas dentro del mismo pipeline",
+        "Elimina automáticamente las columnas con valores faltantes"
+      ],
+      "correct": 2,
+      "explanation": "Los conjuntos de datos reales tienen tipos mixtos. Las columnas numéricas necesitan escalado y las categóricas necesitan codificación. ColumnTransformer dirige cada subconjunto de columnas al transformer adecuado dentro de un único pipeline."
+    },
+    {
+      "id": "pipeline-post-3",
+      "stage": "post",
+      "question": "Un modelo en producción recibe un valor categórico que nunca vio durante el entrenamiento ('new_category'). ¿Qué debería manejar el pipeline?",
+      "options": [
+        "Convertir la categoría desconocida en el número cero",
+        "Manejar las categorías desconocidas de forma elegante, p. ej., usando una categoría 'unknown' o la media global en target encoding",
+        "Ignorar completamente la fila y no devolver ninguna predicción",
+        "Reentrenar todo el modelo desde cero"
+      ],
+      "correct": 1,
+      "explanation": "Los pipelines robustos anticipan categorías no vistas en producción. Las soluciones incluyen usar una categoría 'unknown' como fallback para one-hot encoding, o usar la media global por defecto en target encoding."
+    }
+  ]
+}

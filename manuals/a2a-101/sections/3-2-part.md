@@ -1,27 +1,27 @@
 # Part
 
-> Every piece of content in A2A is a `Part` that holds exactly one of `text`, `raw`, `url`, or `data`, and its `mediaType` says how to read it.
+> Cada pieza de contenido en A2A es un `Part` que guarda exactamente uno de `text`, `raw`, `url` o `data`, y su `mediaType` dice cómo leerlo.
 
-Your planner asks `code-reviewer` to review a diff. The request carries an instruction and the diff as a file, and the answer carries findings that the planner's own code will parse. A2A carries all three in one container shape, the part, and labels each one with a media type.
+Tu planner le pide a `code-reviewer` que revise un diff. La petición lleva una instrucción y el diff como archivo, y la respuesta lleva hallazgos que el código del planner va a parsear. A2A transporta las tres en una sola forma de contenedor, el part, y etiqueta cada una con un media type.
 
-When you finish this section, you can build all four kinds of part and predict whether an agent will accept them.
+Al terminar esta sección puedes construir los cuatro tipos de part y predecir si un agente los aceptará.
 
-## One container, four contents
+## Un contenedor, cuatro contenidos
 
-**Part:** the smallest unit of content in a message or an artifact {{spec §2.2}}. In the proto, `Part` declares its content as a `oneof` with four members {{proto Part}}:
+**Part:** la unidad mínima de contenido en un mensaje o un artifact {{spec §2.2}}. En el proto, `Part` declara su contenido como un `oneof` con cuatro miembros {{proto Part}}:
 
-- `text` holds a string.
-- `raw` holds the bytes of a file. In JSON, the bytes are a base64 string {{proto Part}}.
-- `url` holds a URL that points to the content of the file {{proto Part}}.
-- `data` holds any structured value as JSON: an object, an array, a string, a number, a boolean, or null {{proto Part}}.
+- `text` guarda una cadena.
+- `raw` guarda los bytes de un archivo. En JSON, los bytes son una cadena base64 {{proto Part}}.
+- `url` guarda una URL que apunta al contenido del archivo {{proto Part}}.
+- `data` guarda cualquier valor estructurado como JSON: un objeto, un array, una cadena, un número, un booleano o null {{proto Part}}.
 
-Beside the content sit three optional fields, `mediaType`, `filename`, and `metadata`, and `mediaType` works for every kind of part {{proto Part}}. The kit's review request sends two kinds in one message:
+Al lado del contenido están tres campos opcionales, `mediaType`, `filename` y `metadata`, y `mediaType` funciona para todo tipo de part {{proto Part}}. La petición de revisión del kit envía dos tipos en un mensaje:
 
 ```listing
-title: one message, two kinds of part
+title: un mensaje, dos tipos de part
 source: capture/out/06-input-required.http
 lang: json
-note: The parts array of the planner's first message to code-reviewer. The base64 value of raw is cut after 36 of its 236 characters.
+note: El array parts del primer mensaje del planner a code-reviewer. El valor base64 de raw está recortado tras 36 de sus 236 caracteres.
 ---
       "parts": [
         {
@@ -35,49 +35,49 @@ note: The parts array of the planner's first message to code-reviewer. The base6
       ]
 ```
 
-Base64 costs size: the 175-byte diff of `payments/refunds.py` becomes 236 characters in the JSON body. A `url` part keeps the message small and leaves the download, with its risk, to the receiver.
+Base64 cuesta tamaño: el diff de 175 bytes de `payments/refunds.py` se convierte en 236 caracteres en el cuerpo JSON. Un part `url` mantiene el mensaje pequeño y deja la descarga, con su riesgo, al receptor.
 
-## No kind, no nesting
+## Sin kind, sin anidamiento
 
-In version 0.3, a part named its type in a `kind` field and wrapped a file in a nested `file` object. Version 1.0 removed both. The `kind` field is no longer part of the protocol, and a sender should not write it {{spec §A.2.1}}.
+En la versión 0.3, un part nombraba su tipo en un campo `kind` y envolvía un archivo en un objeto `file` anidado. La versión 1.0 eliminó ambas cosas. El campo `kind` ya no es parte del protocolo, y quien envía no debería escribirlo {{spec §A.2.1}}.
 
-A file part is flat: `raw` or `url` sits next to `filename` and `mediaType`. The specification's own file-part sample has that shape but is not valid JSON {{spec §6.7}} ([conflict D24](#s-ref-sources)). Copy part shapes from the proto, never from the samples.
+Un part de archivo es plano: `raw` o `url` va junto a `filename` y `mediaType`. La muestra de part de archivo de la propia especificación tiene esa forma pero no es JSON válido {{spec §6.7}} ([conflicto D24](#s-ref-sources)). Copia formas de part del proto, nunca de las muestras.
 
-Read a part by testing which content member is present, and never send two of them. The reference SDK refuses a part with two members as invalid parameters, `-32602`, before any agent code runs {{sdk src/a2a/server/routes/jsonrpc_dispatcher.py}}. It ignores a stray `kind`, as the specification asks: an implementation should ignore fields that it does not recognize {{spec §5.7}}.
+Lee un part comprobando qué miembro de contenido está presente, y nunca envíes dos de ellos. El SDK de referencia rechaza un part con dos miembros como parámetros inválidos, `-32602`, antes de que corra código de agente {{sdk src/a2a/server/routes/jsonrpc_dispatcher.py}}. Ignora un `kind` suelto, como pide la especificación: una implementación debería ignorar los campos que no reconoce {{spec §5.7}}.
 
 ```figure
 id: fig-four-parts
 kind: structure
-title: four kinds of part from the kit
-claim: The kit's captures use all four kinds of part, and only the `image/png` part fails, because `code-reviewer` does not accept that media type.
-caption: The top row is the shape of every part. Each row below is one captured part, in the order the captures sent them. Its content member is on the left, its media type in green, and its sender underneath. The review.json artifact holds a text part for a person and a data part for code. From capture/out/06-input-required.http and capture/out/11-errors.http.
+title: cuatro tipos de part del kit
+claim: Las capturas del kit usan los cuatro tipos de part, y solo falla el part `image/png`, porque `code-reviewer` no acepta ese media type.
+caption: La fila superior es la forma de todo part. Cada fila de abajo es un part capturado, en el orden en que las capturas los enviaron. Su miembro de contenido está a la izquierda, su media type en verde, y quien lo envía debajo. El artifact review.json guarda un part de texto para una persona y un part de datos para código. From capture/out/06-input-required.http and capture/out/11-errors.http.
 ```
 
-## Who declares media types
+## Quién declara media types
 
-Media types are declared in four places, and a skill's modes override the card's defaults {{proto AgentSkill}}:
+Los media types se declaran en cuatro lugares, y los modes de una skill sobrescriben los defaults de la card {{proto AgentSkill}}:
 
-| Field | Lives in | Set by | `code-reviewer` in the kit |
+| Campo | Vive en | Lo fija | `code-reviewer` en el kit |
 |---|---|---|---|
-| `defaultInputModes` | the agent card | the agent | `text/plain`, `text/x-diff` |
-| `defaultOutputModes` | the agent card | the agent | `text/plain`, `application/json` |
-| `inputModes`, `outputModes` | each skill on the card | the agent | `review-diff` takes `text/x-diff` and `text/plain` |
-| `acceptedOutputModes` | `configuration` of a send | the client | not sent anywhere in the kit |
-| `mediaType` | each part | whoever sends the part | `text/x-diff` on `refunds.diff` |
+| `defaultInputModes` | la agent card | el agente | `text/plain`, `text/x-diff` |
+| `defaultOutputModes` | la agent card | el agente | `text/plain`, `application/json` |
+| `inputModes`, `outputModes` | cada skill de la card | el agente | `review-diff` toma `text/x-diff` y `text/plain` |
+| `acceptedOutputModes` | `configuration` de un envío | el cliente | no se envía en ninguna parte del kit |
+| `mediaType` | cada part | quien envía el part | `text/x-diff` en `refunds.diff` |
 
-The client's one field is `acceptedOutputModes`, and the rule on the agent is a SHOULD. The agent should use the field to shape its output {{proto SendMessageConfiguration}}. The SDK's request handler never reads the field {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}, so check the `mediaType` of every part you receive.
+El único campo del cliente es `acceptedOutputModes`, y la regla sobre el agente es un SHOULD. El agente debería usar el campo para dar forma a su salida {{proto SendMessageConfiguration}}. El request handler del SDK nunca lee el campo {{sdk src/a2a/server/request_handlers/default_request_handler_v2.py}}, así que revisa el `mediaType` de cada part que recibas.
 
-## When the media type does not fit
+## Cuando el media type no cuadra
 
-**ContentTypeNotSupportedError:** the agent or the called skill does not support a media type that the message parts give or that an artifact implies {{spec §3.3.2}}. Its JSON-RPC code is `-32005` {{spec §5.4}}, and [errors](#s-errors) gives its other forms.
+**ContentTypeNotSupportedError:** el agente o la skill llamada no soporta un media type que den los parts del mensaje o que implique un artifact {{spec §3.3.2}}. Su código JSON-RPC es `-32005` {{spec §5.4}}, y [errores](#s-errors) da sus otras formas.
 
-In the kit, the planner sends `code-reviewer` a screenshot as a `url` part labelled `image/png`, and the agent refuses before it creates a task:
+En el kit, el planner envía a `code-reviewer` una captura de pantalla como un part `url` etiquetado `image/png`, y el agente rechaza antes de crear una tarea:
 
 ```listing
-title: a media type the agent does not accept
+title: un media type que el agente no acepta
 source: capture/out/11-errors.http
 lang: json
-note: Exchange 5, cut to the part that was sent and the error that came back inside an HTTP 200 response.
+note: Intercambio 5, recortado al part que se envió y al error que volvió dentro de una respuesta HTTP 200.
 ---
       "parts": [
         {
@@ -99,15 +99,15 @@ note: Exchange 5, cut to the part that was sent and the error that came back ins
         }
 ```
 
-Servers check differently, because the specification gives an unlabelled part no default type. The SDK checks only when the server turns the check on, and then it skips every part with no `mediaType` {{sdk src/a2a/utils/input_mode_validator.py}}. The kit gives such a part a default type and checks it against the card's `defaultInputModes`, as [the kit README](manuals/a2a-101/capture/README.md) lists. The same unlabelled part can pass one server and fail the other.
+Los servidores revisan de forma distinta, porque la especificación no le da ningún tipo default a un part sin etiqueta. El SDK revisa solo cuando el servidor activa la revisión, y entonces salta todo part sin `mediaType` {{sdk src/a2a/utils/input_mode_validator.py}}. El kit le da a un part así un tipo default y lo revisa contra los `defaultInputModes` de la card, como lista [el README del kit](manuals/a2a-101/capture/README.md). El mismo part sin etiqueta puede pasar un servidor y fallar en el otro.
 
-The security rules ask agents to reject media types that they do not expect {{spec §13.4}}. A `url` part must be checked against server-side request forgery {{spec §14.1.1}}, as [security requirements](#s-security-requirements) explains.
+Las reglas de seguridad piden a los agentes rechazar media types que no esperan {{spec §13.4}}. Un part `url` debe revisarse contra server-side request forgery {{spec §14.1.1}}, como explica [requisitos de seguridad](#s-security-requirements).
 
 ```takeaways
-- Read a part by the content member it holds, and never send two members or a `kind` field.
-- Set `mediaType` on every part, using only media types that the card or the skill lists.
-- Put content that code will parse in a `data` part.
-- Treat `-32005` as a statement about content: change the part or pick another agent.
+- Lee un part por el miembro de contenido que guarda, y nunca envíes dos miembros ni un campo `kind`.
+- Fija `mediaType` en cada part, usando solo media types que la card o la skill listen.
+- Pon el contenido que va a parsear código en un part `data`.
+- Trata `-32005` como una afirmación sobre el contenido: cambia el part o escoge otro agente.
 ```
 
 Sources: spec §2.2, §3.3.2, §5.4, §5.7, §6.7, §13.4, §14.1.1, §A.2.1 (research/sources/specification.md); proto Part, AgentCard, AgentSkill, SendMessageConfiguration (research/sources/a2a.proto); sdk src/a2a/server/routes/jsonrpc_dispatcher.py, src/a2a/server/request_handlers/default_request_handler_v2.py, src/a2a/utils/input_mode_validator.py at a2a-python 1.2.2; capture/out/01-agent-cards.http, 06-input-required.http, 11-errors.http; capture/a2a_ref.py, capture/README.md

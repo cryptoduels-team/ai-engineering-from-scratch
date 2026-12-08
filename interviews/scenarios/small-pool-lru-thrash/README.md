@@ -25,57 +25,57 @@ source:
   - manuals/sglang-101/sections/7-1-operating-sglang.md
 ---
 
-## Situation
+## Situación
 
-A coding assistant keeps a session for each user and resends the whole history on every turn. The team serves a small model with SGLang on a GPU that another team also uses, so they set `--max-total-tokens 8192` to leave the neighbour room. In a load test with 24 sessions of 6 turns at 8 users at once, the first turns are fast. From the fourth turn the first token takes up to 716 ms, and the metrics endpoint shows the cache hit rate falling toward zero.
+Un coding assistant mantiene una sesión para cada usuario y reenvía todo el historial en cada turno. El equipo sirve un modelo pequeño con SGLang en una GPU que otro equipo también usa, así que setean `--max-total-tokens 8192` para dejarle espacio al vecino. En un load test con 24 sesiones de 6 turnos con 8 usuarios a la vez, los primeros turnos son rápidos. Desde el cuarto turno el primer token toma hasta 716 ms, y el endpoint de métricas muestra el cache hit rate cayendo hacia cero.
 
-Then two kinds of failure appear. In some runs the server stops with `CUDA error: an illegal memory access was encountered`. In other runs the log stops with no error while the GPU stays at 100 percent and every client waits. The team suspects the eviction policy and asks whether to switch from `lru` to `lfu`.
+Luego aparecen dos tipos de fallo. En algunas corridas el servidor se para con `CUDA error: an illegal memory access was encountered`. En otras corridas el log se para sin error mientras la GPU se queda en 100 percent y cada client espera. El equipo sospecha la política de eviction y pregunta si cambiar de `lru` a `lfu`.
 
-## Evidence
+## Evidencia
 
-- [the engine, the model and the multi-turn trace](evidence/trace-and-pool.txt)
-- [the hit rate over the whole trace and per turn, by pool size and policy](evidence/hit-rate-by-turn.txt)
-- [the median time to first token at turns 5 and 6](evidence/ttft-at-late-turns.txt)
-- [the server command, the trace, and the tally of aborts and hangs by variant](evidence/aborts-and-hangs.txt)
-- [the abort, the hang, and what hid the fault](evidence/where-it-stopped.txt)
+- [el engine, el modelo y el trace multi-turn](evidence/trace-and-pool.txt)
+- [el hit rate sobre todo el trace y por turno, por tamaño de pool y política](evidence/hit-rate-by-turn.txt)
+- [el tiempo mediano al primer token en los turnos 5 y 6](evidence/ttft-at-late-turns.txt)
+- [el comando del servidor, el trace, y el conteo de aborts y hangs por variante](evidence/aborts-and-hangs.txt)
+- [el abort, el hang, y lo que escondió la falla](evidence/where-it-stopped.txt)
 
-## Questions
+## Preguntas
 
-1. What does eviction remove, what does it never remove, and how does `lru` pick the victim?
-2. Read the per-turn hit rates of the first row. Describe the pattern in words and name the mechanism behind it.
-3. At the same pool size, `lfu` and `slru` kept the late turns alive. What does that tell you about the working set, and what else fixes it?
-4. Both failures stop in one call of the scheduler. Which two changes made the fault disappear, and what does each one cost?
-5. Order the fixes: a larger pool, a different policy, graphs off, launch blocking. Which do you ship, which do you test, and which never goes to production?
+1. ¿Qué remueve la eviction, qué nunca remueve, y cómo `lru` escoge la víctima?
+2. Lee los hit rates por turno de la primera fila. Describe el patrón en palabras y nombra el mecanismo detrás.
+3. Con el mismo tamaño de pool, `lfu` y `slru` mantuvieron vivos los turnos tardíos. ¿Qué te dice eso sobre el working set, y qué más lo arregla?
+4. Ambos fallos se paran en una llamada del scheduler. ¿Qué dos cambios hicieron desaparecer la falla, y qué cuesta cada uno?
+5. Ordena los fixes: un pool más grande, una política diferente, graphs off, launch blocking. ¿Cuál envías, cuál pruebas, y cuál nunca va a producción?
 
-## Walkthrough
+## Recorrido
 
-Eviction removes cached tokens that no running request holds, from the leaves of the radix tree. It never removes the KV of a running request. With the default policy the leaf with the oldest last access goes first. That rule assumes that the next request looks like the recent ones.
+La eviction remueve tokens en cache que ningún request en corrida sostiene, desde las hojas del árbol radix. Nunca remueve el KV de un request en corrida. Con la política default la hoja con el último acceso más viejo va primero. Esa regla asume que el próximo request se parece a los recientes.
 
-The trace in the first listing breaks that assumption. Twenty-four sessions take turns at a concurrency of 8, and every turn resends a history that grows. The second listing shows what the pool did with it. With 8,192 tokens and `lru`, the hit rate per turn was 0.11, 0.31 and 0.58 for the first three turns, then 0.39, 0.016 and 0.013. By turn 5 the cycle of 24 growing histories was larger than the pool. The policy evicted each session's prefix just before that session came back, so almost every late turn paid a full prefill. Over the whole trace the hit rate was 0.19 in both clean runs.
+El trace en el primer listado rompe esa asunción. Veinticuatro sesiones toman turnos a una concurrencia de 8, y cada turno reenvía un historial que crece. El segundo listado muestra qué hizo el pool con eso. Con 8,192 tokens y `lru`, el hit rate por turno fue 0.11, 0.31 y 0.58 para los primeros tres turnos, luego 0.39, 0.016 y 0.013. Al turno 5 el ciclo de 24 historiales crecientes era más grande que el pool. La política evicted el prefijo de cada sesión justo antes de que esa sesión volviera, así que casi cada turno tardío pagó un prefill completo. Sobre todo el trace el hit rate fue 0.19 en ambas corridas limpias.
 
-The same pool with `lfu` reached 0.375 over the trace and kept 0.34 and 0.25 at turns 5 and 6. With `slru` it was 0.367, with 0.31 and 0.26. So the frequency policies helped exactly where the pool was too small for the sessions that return. The rows below show the real fix. At 16,384 tokens, `lru` reached 0.685 and the hit rate rose to 0.83 at turn 6. The default pool gave 0.687. Every policy we ran at the larger pools landed near 0.69. The third listing turns this into time. At turns 5 and 6 the median first token was 699 and 449 ms in one `lru` run and 716 and 355 ms in the other, 143 to 214 ms with `lfu` or `slru`, and 56 to 160 ms with the larger pools. The card had no clock lock, so compare these numbers only with each other.
+El mismo pool con `lfu` alcanzó 0.375 sobre el trace y mantuvo 0.34 y 0.25 en los turnos 5 y 6. Con `slru` fue 0.367, con 0.31 y 0.26. Así que las políticas de frecuencia ayudaron exactamente donde el pool era demasiado pequeño para las sesiones que regresan. Las filas de abajo muestran el fix real. A 16,384 tokens, `lru` alcanzó 0.685 y el hit rate subió a 0.83 en el turno 6. El pool default dio 0.687. Cada política que corremos en los pools más grandes aterrizó cerca de 0.69. El tercer listado convierte esto en tiempo. En los turnos 5 y 6 el primer token mediano fue 699 y 449 ms en una corrida `lru` y 716 y 355 ms en la otra, 143 a 214 ms con `lfu` o `slru`, y 56 a 160 ms con los pools más grandes. La tarjeta no tenía clock lock, así que compara estos números solo entre sí.
 
-The fourth listing is the failure tally. With the defaults, CUDA graphs and the overlap scheduler on, 6 runs gave 1 abort, 3 hangs and 2 clean runs. With `CUDA_LAUNCH_BLOCKING=1`, 3 of 3 were clean. With `--disable-cuda-graph`, 4 of 4 were clean. When hierarchical caching was on, 1 of 3 still aborted. The fifth listing shows that the abort and every hang stopped in the same place, the synchronize call that waits for the copy of a decode result, under the overlap event loop. The fault did not appear with launches serialized or with graphs off, so no traceback names the kernel. Nothing was filed upstream.
+El cuarto listado es el conteo de fallos. Con los defaults, CUDA graphs y el overlap scheduler encendidos, 6 corridas dieron 1 abort, 3 hangs y 2 corridas limpias. Con `CUDA_LAUNCH_BLOCKING=1`, 3 de 3 fueron limpias. Con `--disable-cuda-graph`, 4 de 4 fueron limpias. Cuando hierarchical caching estaba encendido, 1 de 3 aún abortó. El quinto listado muestra que el abort y cada hang se pararon en el mismo lugar, la llamada synchronize que espera la copia de un resultado de decode, bajo el overlap event loop. La falla no apareció con launches serializados o con graphs off, así que ningún traceback nombra el kernel. Nada se archivó upstream.
 
-## Resolution
+## Resolución
 
-Two problems sat on top of each other. The pool was smaller than the working set of the sessions that return, so `lru` thrashed from turn 4 on. Under that heavy eviction, the default path with CUDA graphs and the overlap scheduler hit the memory fault or hung in 4 of 6 runs.
+Dos problemas se sentaron uno sobre otro. El pool era más pequeño que el working set de las sesiones que regresan, así que `lru` thrashó desde el turno 4 en adelante. Bajo esa eviction pesada, el path default con CUDA graphs y el overlap scheduler pegó en la falla de memoria o se colgó en 4 de 6 corridas.
 
-Grow the pool first. At 16,384 tokens the same trace reached a hit rate of 0.685 with the default policy, and the late turns kept 56 to 160 ms to the first token. If a cap such as `--max-total-tokens` sets the pool, raise the cap. If memory sets it, on a shared card that means a larger `--mem-fraction-static` or an FP8 KV cache, not a new policy. Then read `max_total_num_tokens` in the startup log to confirm the new size. Then measure the policy again. On this trace a different policy paid only at the pool size that was too small.
+Haz crecer el pool primero. A 16,384 tokens el mismo trace alcanzó un hit rate de 0.685 con la política default, y los turnos tardíos mantuvieron 56 a 160 ms al primer token. Si un cap como `--max-total-tokens` setea el pool, sube el cap. Si la memoria lo setea, en una tarjeta compartida eso significa un `--mem-fraction-static` más grande o una cache KV FP8, no una política nueva. Luego lee `max_total_num_tokens` en el log de arranque para confirmar el nuevo tamaño. Luego mide la política de nuevo. En este trace una política diferente pagó solo en el tamaño de pool que era demasiado pequeño.
 
-For the crash, ship `--disable-cuda-graph` as the workaround while the pool is small. On our L4 with an 8B model, graphs saved about 1 percent of each decode step, so measure the cost on your model. A larger pool stopped the thrash, but we did not count crashes at the larger pools, so treat it as untested for the fault. Keep `CUDA_LAUNCH_BLOCKING=1` for debugging only.
+Para el crash, envía `--disable-cuda-graph` como el workaround mientras el pool es pequeño. En nuestra L4 con un modelo 8B, los graphs ahorraron cerca de 1 percent de cada paso de decode, así que mide el costo en tu modelo. Un pool más grande detuvo el thrash, pero no contabilizamos crashes en los pools más grandes, así que trátalo como no testeado para la falla. Mantén `CUDA_LAUNCH_BLOCKING=1` solo para debugging.
 
-## Wrong turns
+## Desvíos
 
-- "Switch to lfu and ship it." A frequency policy keeps yesterday's popular prompt in memory and makes today's prompt pay for it. It helped here only because the pool was too small, and the larger pool made every policy equal.
-- "Set CUDA_LAUNCH_BLOCKING=1 in production." It hid the fault in 5 of 5 runs, and it makes every kernel launch wait for the one before it. Use it to debug, never to serve.
-- "Turn on hierarchical caching to stop the crash." With the host tier on, 1 of 3 runs still aborted. The host tier keeps evicted prefixes, it does not change the path that faulted.
-- "Raise the running-request cap so the sessions do not wait." More running requests hold more of the pool, so eviction gets heavier, and the hit rate falls further.
+- "Cambia a lfu y envíalo." Una política de frecuencia mantiene en memoria el prompt popular de ayer y hace que el prompt de hoy pague por él. Ayudó aquí solo porque el pool era demasiado pequeño, y el pool más grande hizo igual a cada política.
+- "Setea CUDA_LAUNCH_BLOCKING=1 en producción." Escondió la falla en 5 de 5 corridas, y hace que cada kernel launch espere al anterior. Úsalo para debuggear, nunca para servir.
+- "Enciende hierarchical caching para detener el crash." Con el tier de host encendido, 1 de 3 corridas aún abortó. El tier de host mantiene prefijos evicted, no cambia el path que falló.
+- "Sube el cap de requests en corrida para que las sesiones no esperen." Más requests en corrida sostienen más del pool, así que la eviction se pone más pesada, y el hit rate cae más.
 
-## Generalize
+## Generaliza
 
-When a hit rate falls on later turns while early turns are fine, the working set has outgrown the cache. Size the cache before you tune its policy, because a policy only chooses which part of a too-small set to lose. And when a fault appears only under one load shape, change the execution path one switch at a time, and keep the switch that serializes work for the debugger, not for the users.
+Cuando un hit rate cae en turnos posteriores mientras los tempranos están bien, el working set ha crecido pasado la cache. Dimensiona la cache antes de tunear su política, porque una política solo escoge qué parte de un set demasiado pequeño perder. Y cuando una falla aparece solo bajo una forma de carga, cambia el path de ejecución un switch a la vez, y mantén el switch que serializa trabajo para el debugger, no para los usuarios.
 
-## Taught in
+## Enseñado en
 
-The SGLang manual measures the trace and the policies in [the eviction and HiCache page](../../../manuals/sglang-101/sections/3-5-eviction-policies-and-hicache.md), records the crash in [the operating page](../../../manuals/sglang-101/sections/7-1-operating-sglang.md), sizes the pool in [the memory fraction page](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md) and weighs the graphs in [the CUDA graphs page](../../../manuals/sglang-101/sections/4-1-forwardmode-and-cuda-graphs.md), and [the RadixAttention lesson](../../../phases/17-infrastructure-and-production/06-sglang-radixattention/docs/en.md) builds the tree that the policies walk.
+El manual de SGLang mide el trace y las políticas en [la página de eviction y HiCache](../../../manuals/sglang-101/sections/3-5-eviction-policies-and-hicache.md), registra el crash en [la página de operación](../../../manuals/sglang-101/sections/7-1-operating-sglang.md), dimensiona el pool en [la página de fracción de memoria](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md) y pesa los graphs en [la página de CUDA graphs](../../../manuals/sglang-101/sections/4-1-forwardmode-and-cuda-graphs.md), y [la lección de RadixAttention](../../../phases/17-infrastructure-and-production/06-sglang-radixattention/docs/en.md) construye el árbol que las políticas caminan.

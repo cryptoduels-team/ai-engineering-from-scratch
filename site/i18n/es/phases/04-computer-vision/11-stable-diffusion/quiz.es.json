@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué Stable Diffusion ejecuta su DDPM en un espacio latente de 4x64x64 en lugar de directamente sobre imágenes de píxeles de 3x512x512?",
+      "options": [
+        "Para hacer que la inferencia sea determinista",
+        "Los latentes son más fáciles de visualizar",
+        "Los latentes son la salida nativa de las GPU",
+        "Entrenar y muestrear sobre 16,384 valores latentes en lugar de 786,432 píxeles es unas 48 veces más barato; un VAE preentrenado se encarga de la conversión imagen <-> latente, y el modelo de difusión solo tiene que modelar la variedad latente estructurada"
+      ],
+      "correct": 3,
+      "explanation": "La difusión latente es la única innovación que hizo práctico el texto-a-imagen en GPU de consumo. El VAE comprime 48 veces la información espacial y de canales. El modelo de difusión puede destinar todo su presupuesto de parámetros y de cómputo a modelar la variedad latente, que es la parte que el usuario ve después de decodificar"
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué hace la guía sin clasificador (classifier-free guidance, CFG) en la inferencia?",
+      "options": [
+        "Ejecuta dos modelos separados y los promedia",
+        "Añade una cabeza clasificador al modelo en tiempo de prueba",
+        "Usa un único modelo entrenado para predecir tanto el ruido condicional eps_cond como el ruido incondicional eps_uncond, y luego los combina como eps = eps_uncond + w*(eps_cond - eps_uncond) para amplificar la adherencia al prompt",
+        "Usa un scheduler más grande"
+      ],
+      "correct": 2,
+      "explanation": "CFG entrena un solo modelo descartando el condicionamiento el 10 % del tiempo, de modo que los mismos pesos generan predicciones cond y uncond. En la inferencia, la fórmula anterior amplifica la dirección condicional. La escala de guía w es el parámetro estándar para ajustar la adherencia al prompt frente a la diversidad; SD usa 7,5 por defecto."
+    },
+    {
+      "stage": "post",
+      "question": "Cambias el scheduler por defecto de SD por DPM-Solver++ 2M Karras y reduces num_inference_steps de 50 a 20. ¿Cuál es el resultado esperado?",
+      "options": [
+        "También debes reentrenar el modelo",
+        "Calidad comparable en aproximadamente la mitad del tiempo; DPM-Solver++ es un integrador ODE de segundo orden que converge en menos pasos que DDIM con la misma calidad de muestreo",
+        "Peor calidad y mayor tiempo de ejecución",
+        "Inestabilidad numérica"
+      ],
+      "correct": 1,
+      "explanation": "Los schedulers están desacoplados de los pesos del modelo. DPM-Solver++ es un solver de orden superior que alcanza la calidad de DDIM-50 en unos 20 pasos. No requiere ningún reentrenamiento y es el valor por defecto en producción en 2026. Bajar de 8 pasos normalmente exige variantes destiladas o de modelo de consistencia como LCM o Turbo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el ajuste fino con LoRA es tan popular para Stable Diffusion en lugar del ajuste fino completo?",
+      "options": [
+        "LoRA produce mejores imágenes por defecto",
+        "LoRA mantiene congelada la U-Net base de 860M e inserta pequeñas matrices de descomposición de rango en las capas de atención, de modo que un ajuste fino se entrena en minutos con hardware de consumo, genera adaptadores de 10-50 MB y se puede intercambiar o mezclar en la inferencia",
+        "diffusers lo requiere",
+        "LoRA evita por completo el sobreajuste"
+      ],
+      "correct": 1,
+      "explanation": "El valor de LoRA está en el costo de entrenamiento y en la distribución. El ajuste fino completo de SD actualiza más de 860M de parámetros y necesita 20+ GB de VRAM. LoRA actualiza entre ~1 y 10M de parámetros y cabe en 6-8 GB. El modelo base queda intacto, así que el mismo LoRA se carga en cualquier checkpoint compatible, y se pueden combinar varios LoRA. El ecosistema de CivitAI está formado enteramente por LoRA."
+    },
+    {
+      "stage": "post",
+      "question": "Generas el mismo prompt con guidance_scale=15 y ves colores sobresaturados y artefactos quemados. ¿Qué está pasando?",
+      "options": [
+        "CFG amplifica la dirección condicional; pasado un umbral de entre 9 y 12, esa amplificación empuja las predicciones fuera de la manifold que el VAE puede decodificar limpiamente, lo que produce artefactos visuales. Baja la guía a 7-9 para obtener resultados equilibrados",
+        "La semilla es incorrecta",
+        "El modelo está roto",
+        "El VAE necesita reentrenamiento"
+      ],
+      "correct": 0,
+      "explanation": "La fórmula de CFG no está acotada: un w más alto desplaza la predicción más lejos a lo largo de (eps_cond - eps_uncond). Pasado cierto punto, sales de la distribución entrenada y el decodificador del VAE genera imágenes sobresaturadas y posterizadas. El valor por defecto en producción es 7-8. Algunos schedulers más recientes admiten CFG scheduling (un w más bajo en los timesteps finales) para evitarlo."
+    }
+  ]
+}

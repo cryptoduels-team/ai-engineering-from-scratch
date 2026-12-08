@@ -16,65 +16,65 @@ related: [system-design/batched-inference-api-budget, system-design/eval-platfor
 updated: 2026-11-03
 ---
 
-An engineering organization wants to ask questions across 10 repositories with about 2M lines of code and get answers that cite file and line. The index must stay fresh on every push. Design the ingestion, the retrieval, the answer step, the freshness path, and the evaluation, with the budgets you would commit to.
+Una organización de ingeniería quiere hacer preguntas a través de 10 repositorios con unas 2M líneas de código y obtener respuestas que citen archivo y línea. El índice debe mantenerse fresco en cada push. Diseña la ingestión, la recuperación, el paso de respuesta, la ruta de frescura, y la evaluación, con los presupuestos que te comprometerías a cumplir.
 
-## Short answer
+## Respuesta corta
 
-Parse each file into function and class nodes and chunk at those boundaries, give each chunk a dense embedding, sparse terms and a one-sentence summary, and store a graph of imports and calls between chunks. A query runs dense and sparse search in parallel, merges and deduplicates, reranks the top 50 with a cross-encoder to keep 10, and hands those to a long-context model that must cite every claim by file and line; uncited claims are dropped. A push triggers a symbol-level diff so only changed chunks re-embed, with a budget of under 60 seconds for a 50-file push. Quality is measured on 100 labeled cross-repo questions with MRR@10, nDCG@10, citation faithfulness and p50 and p99 latency.
+Parsea cada archivo en nodos de función y clase y chunka en esas fronteras, dale a cada chunk un embedding denso, términos dispersos y un resumen de una oración, y guarda un grafo de imports y llamadas entre chunks. Una consulta corre búsqueda densa y dispersa en paralelo, fusiona y deduplica, rerankea las top 50 con un cross-encoder para conservar 10, y las entrega a un modelo de contexto largo que debe citar cada afirmación por archivo y línea; las afirmaciones sin cita se descartan. Un push dispara un diff a nivel de símbolo para que solo los chunks cambiados se re-embedded, con un presupuesto de menos de 60 segundos para un push de 50 archivos. La calidad se mide en 100 preguntas cross-repo etiquetadas con MRR@10, nDCG@10, fidelidad de citas y latencia p50 y p99.
 
-## Full answer
+## Respuesta completa
 
-### Ingestion
+### Ingestión
 
-- A push webhook starts a worker that collects the changed files.
-- A parser with grammars for the languages in the fleet extracts function and class nodes with their full source span. Chunks follow node boundaries, not fixed token windows.
-- Each chunk gets three representations: a dense code embedding, sparse terms in a field-weighted index with symbol names weighted 4, bodies 1 and summaries 2, and a one-sentence summary written by a small model with the system preamble cached.
-- A symbol graph records imports, calls and inheritance across files and repositories, used at query time to expand retrieval across repo boundaries.
+- Un webhook de push inicia un worker que colecta los archivos cambiados.
+- Un parser con gramáticas para los lenguajes de la flota extrae nodos de función y clase con su span de código completo. Los chunks siguen fronteras de nodo, no ventanas fijas de tokens.
+- Cada chunk recibe tres representaciones: un embedding denso de código, términos dispersos en un índice ponderado por campo con nombres de símbolo pesados 4, cuerpos 1 y resúmenes 2, y un resumen de una oración escrito por un modelo pequeño con el preámbulo del sistema en cache.
+- Un grafo de símbolos registra imports, llamadas e herencia a través de archivos y repositorios, usado en tiempo de consulta para expandir la recuperación a través de fronteras de repo.
 
-The summary is the third retrievable modality: a user asks how something is authorized, the code says `check_permission`, and the summary says authorization.
+El resumen es la tercera modalidad recuperable: un usuario pregunta cómo se autoriza algo, el código dice `check_permission`, y el resumen dice autorización.
 
-### Retrieval and answer
+### Recuperación y respuesta
 
-1. Fire dense and sparse search in parallel, deduplicate by repository, path and symbol.
-2. Rerank the top 50 with a cross-encoder and keep the top 10.
-3. Call the synthesizer with the reranked chunks and a cached system prompt, requiring a file and line anchor on every claim.
-4. Parse the output and check each anchor against the span at the indexed commit; a claim without an anchor, or with a span that is missing or does not support it, is re-asked or dropped. Only verified claims return.
+1. Dispara búsqueda densa y dispersa en paralelo, deduplica por repositorio, ruta y símbolo.
+2. Reranca las top 50 con un cross-encoder y conserva las top 10.
+3. Llama al sintetizador con los chunks rerankeados y un system prompt en cache, requiriendo un ancla de archivo y línea en cada afirmación.
+4. Parsea la salida y chequea cada ancla contra el span en el commit indexado; una afirmación sin ancla, o con un span que falta o que no la apoya, se vuelve a pedir o se descarta. Solo regresan afirmaciones verificadas.
 
-Naive cosine search alone is poisoned by generated boilerplate, monorepo duplication and rarely imported symbols, which is why the hybrid search, the reranker and the graph exist.
+La búsqueda coseno ingenua sola está envenenada por boilerplate generado, duplicación de monorepo y símbolos rara vez importados, que es por lo que existen la búsqueda híbrida, el reranker y el grafo.
 
-### Freshness
+### Frescura
 
-On each webhook compute the symbol-level diff. Re-embed only the chunks whose text changed, recompute the import, call and inheritance edges of the changed symbols, and delete the chunks, summaries and edges of removed files and symbols from every store. The budget is a 50-file push searchable in under 60 seconds for the whole fleet, without reprocessing the 2M lines.
+En cada webhook computa el diff a nivel de símbolo. Re-embedea solo los chunks cuyo texto cambió, recomputa las aristas de import, llamada y herencia de los símbolos cambiados, y elimina los chunks, resúmenes y aristas de archivos y símbolos removidos de todos los stores. El presupuesto es un push de 50 archivos buscable en menos de 60 segundos para toda la flota, sin reprocesar las 2M líneas.
 
-### Evaluation and budgets
+### Evaluación y presupuestos
 
-| Weight | Criterion | Measure |
+| Peso | Criterio | Medida |
 |---|---|---|
-| 25 | Retrieval quality | MRR@10 and nDCG@10 on 100 held-out questions |
-| 20 | Citation faithfulness | Share of claims with a verifiable file and line anchor |
-| 20 | Latency and scale | p95 query latency at 10k QPS on the indexed corpus |
-| 20 | Incremental indexing | Time from push to searchable on a 50-file commit |
-| 15 | Answer formatting | Clickable citations, snippet previews, follow-up affordance |
+| 25 | Calidad de recuperación | MRR@10 y nDCG@10 en 100 preguntas selladas |
+| 20 | Fidelidad de citas | Parte de afirmaciones con ancla verificable de archivo y línea |
+| 20 | Latencia y escala | Latencia de consulta p95 a 10k QPS sobre el corpus indexado |
+| 20 | Indexación incremental | Tiempo de push a buscable en un commit de 50 archivos |
+| 15 | Formateo de la respuesta | Citas clickables, previsualizaciones de snippet, affordance de seguimiento |
 
-A weekly rerun of the 100 questions with an alert on an MRR@10 drop above 5% catches drift in the index or the models.
+Una re-ejecución semanal de las 100 preguntas con una alerta ante una caída de MRR@10 mayor a 5% atrapa drift en el índice o en los modelos.
 
-### The service around it
+### El servicio alrededor
 
-The query path sits inside the production stack from the application lesson: a gateway with per-user limits, guardrails on input and output, streaming of the answer, structured logs per retrieval and synthesis step, and cost tracking that attributes the summary model, the embeddings, the reranker and the synthesizer separately.
+La ruta de consulta vive dentro del stack de producción de la lección de aplicación: un gateway con límites por usuario, guardrails en entrada y salida, streaming de la respuesta, logs estructurados por paso de recuperación y síntesis, y tracking de costo que atribuye por separado el modelo de resumen, los embeddings, el reranker y el sintetizador.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why chunk at syntax nodes instead of fixed token windows? Expected: a window cuts functions in half and mixes neighbors; a node is one coherent unit with a stable symbol name to cite and deduplicate on.
-- **Level 3:** What does the reranker add that the two retrievers cannot? Expected: it scores each query and candidate pair together, which is more accurate than cosine on separate embeddings, at a cost that only the top 50 can afford.
-- **Level 4:** Generated boilerplate makes up a fifth of the corpus. What happens and what do you change? Expected: retrieval poisoning, where near-duplicate generated code crowds the results; flag generated chunks in the payload and down-weight them.
-- **Level 4:** A question needs code from four repositories. Which component carries that? Expected: the symbol graph expands the candidate set across import and call edges, so the reranker sees chunks from repositories the first search missed.
+- **Nivel 3:** ¿Por qué chunka en nodos de sintaxis en vez de ventanas fijas de tokens? Esperado: una ventana corta funciones por la mitad y mezcla vecinos; un nodo es una unidad coherente con un nombre de símbolo estable para citar y deduplicar.
+- **Nivel 3:** ¿Qué agrega el reranker que los dos recuperadores no pueden? Esperado: puntúa cada par consulta y candidato junto, lo cual es más preciso que el coseno sobre embeddings separados, a un costo que solo las top 50 pueden pagar.
+- **Nivel 4:** El boilerplate generado compone un quinto del corpus. ¿Qué pasa y qué cambias? Esperado: envenenamiento de recuperación, donde código generado casi duplicado aprieta los resultados; marca los chunks generados en el payload y baja su peso.
+- **Nivel 4:** Una pregunta necesita código de cuatro repositorios. ¿Qué componente lleva eso? Esperado: el grafo de símbolos expande el conjunto de candidatos a través de aristas de import y llamada, así que el reranker ve chunks de repositorios que la primera búsqueda se perdió.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "A million-token context window replaces retrieval." Context helps but does not rank; cross-repo questions still need retrieval and citations.
-- "Dense embeddings alone are enough for code." Exact symbol names need the sparse index, and the summary catches intent that the code text does not state.
-- "Re-index the fleet on every push to keep it simple." Reprocessing 2M lines per commit blows the freshness budget; the diff keeps the index consistent at a fraction of the work.
+- "Una ventana de contexto de un millón de tokens reemplaza la recuperación." El contexto ayuda pero no rankea; las preguntas cross-repo aún necesitan recuperación y citas.
+- "Los embeddings densos solos bastan para código." Los nombres exactos de símbolo necesitan el índice disperso, y el resumen atrapa la intención que el texto de código no enuncia.
+- "Re-indexa toda la flota en cada push para mantenerlo simple." Reprocesar 2M líneas por commit revienta el presupuesto de frescura; el diff mantiene el índice consistente por una fracción del trabajo.
 
-## Taught in
+## Enseñado en
 
-The [RAG over a codebase capstone](../../../phases/19-capstone-projects/02-rag-over-codebase/) gives the ingestion, the hybrid retrieval, the citation rule, the freshness budget and the rubric, and the [production LLM application lesson](../../../phases/11-llm-engineering/13-production-app/) gives the service around the query path.
+El [capstone de RAG sobre un codebase](../../../phases/19-capstone-projects/02-rag-over-codebase/) da la ingestión, la recuperación híbrida, la regla de citas, el presupuesto de frescura y la rúbrica, y la [lección de aplicación LLM en producción](../../../phases/11-llm-engineering/13-production-app/) da el servicio alrededor de la ruta de consulta.

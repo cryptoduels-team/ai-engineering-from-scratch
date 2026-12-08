@@ -1,0 +1,78 @@
+{
+  "lesson": "25-skill-invocation-and-routing",
+  "title": "Skill Invocation and Routing",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál evento es un ejemplo de activación programática de una skill desde la perspectiva del host?",
+      "options": [
+        "Un harness de evaluación selecciona una skill por su nombre para un escenario programado",
+        "Un usuario elige una skill por su nombre en la UI del host",
+        "Un modelo infiere una skill a partir de la relevancia semántica",
+        "Un catálogo lee descripciones durante el descubrimiento"
+      ],
+      "correct": 0,
+      "explanation": "La activación programática proviene del flujo de control del runtime o del harness, como cuando una evaluación selecciona una skill exacta. La selección humana es una activación explícita del usuario, mientras que la coincidencia semántica es una activación implícita del modelo."
+    },
+    {
+      "stage": "check",
+      "question": "Un host reconoce `user-invocable: false`. ¿Cómo debería describir ese campo una guía de portabilidad?",
+      "options": [
+        "Un bit de permisos del sistema de archivos",
+        "Un reemplazo de la descripción de la skill",
+        "Una extensión de invocación específica del host interpretada por un adaptador",
+        "Un campo obligatorio en cada Agent Skill"
+      ],
+      "correct": 2,
+      "explanation": "Un host concreto puede asignar significado a una extensión sin volverla universal. Las herramientas portables deben preservar o adaptar explícitamente el campo y evitar prometer un comportamiento idéntico en runtimes que no lo reconocen."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debería hacer un router de modelo implícito con una consulta casi coincidente que está por debajo de su umbral de activación?",
+      "options": [
+        "Activar la primera skill en orden alfabético",
+        "Reducir el umbral silenciosamente para esa solicitud",
+        "Convertir la consulta en un slash command humano",
+        "Rechazar la activación y continuar sin la skill, o pedir una aclaración"
+      ],
+      "correct": 3,
+      "explanation": "Los negativos casi coincidentes son donde aparece la sobre-activación. Un umbral solo es útil si el router lo respeta, informa de la no activación y permite continuar con el razonamiento normal o pedir una aclaración."
+    },
+    {
+      "stage": "check",
+      "question": "En la matriz 2x2 humano/modelo, ¿qué significa `human=true, model=false`?",
+      "options": [
+        "La skill tiene autoridad sin restricciones sobre las herramientas",
+        "Un humano puede invocarla explícitamente, pero el modelo no debería seleccionarla implícitamente",
+        "Solo un harness de evaluación puede activarla",
+        "El modelo puede activarla solo después de una solicitud de red"
+      ],
+      "correct": 1,
+      "explanation": "Los ejes describen canales de activación, no permisos. Este cuadrante admite la selección deliberada del usuario mientras suprime el enrutamiento automático del modelo, lo cual resulta útil para flujos de trabajo costosos o disruptivos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué un harness de evaluación suele activar una skill por su nombre exacto?",
+      "options": [
+        "Hace que las descripciones sean innecesarias",
+        "Usar el nombre exacto otorga privilegios de escape del sandbox",
+        "Aísla el comportamiento de la skill de la varianza de enrutamiento, de modo que las ejecuciones repetidas sean comparables",
+        "Demuestra que todos los hosts comparten una misma sintaxis de comandos"
+      ],
+      "correct": 2,
+      "explanation": "Un harness de evaluación a menudo necesita probar la skill en sí misma, no el modelo de descubrimiento. La selección programática exacta elimina una fuente de varianza; luego, evaluaciones de disparo separadas pueden medir la precisión y el recall del enrutamiento implícito."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué diseño mantiene correctamente separadas la invocación y la autoridad?",
+      "options": [
+        "Permitir la activación por parte del modelo solo cuando el paquete contiene un script de shell",
+        "Si un usuario invoca una skill, aprobar cada acción que esta solicite",
+        "Enrutar la activación a través de la política del host y luego revisar cada acción solicitada bajo el modelo de permisos",
+        "Dejar que los metadatos de la extensión reemplacen la política de sistema de archivos y de red"
+      ],
+      "correct": 2,
+      "explanation": "La activación decide si las instrucciones entran al contexto. La revisión de permisos decide si pueden ocurrir las lecturas, escrituras, comandos o llamadas de red propuestas. Mantener esos puntos de control separados evita que la descubribilidad o la invocación se conviertan en autoridad accidental."
+    }
+  ]
+}

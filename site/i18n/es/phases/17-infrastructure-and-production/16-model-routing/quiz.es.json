@@ -1,0 +1,78 @@
+{
+  "lesson": "16-model-routing",
+  "title": "Model Routing as a Cost-Reduction Primitive",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la idea central de la cascada de modelos?",
+      "options": [
+        "Enrutar siempre con un peso aleatorio",
+        "Ejecutar dos modelos en paralelo y promediar las salidas",
+        "Ejecutar cada solicitud primero en el modelo más costoso",
+        "Ejecutar primero un modelo barato y escalar a un modelo de frontera solo ante baja confianza o rechazo"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles son las cuatro señales que la lección enumera para las decisiones de enrutamiento?",
+      "options": [
+        "Solo el nivel del usuario",
+        "Solo la cantidad de tokens",
+        "Clasificación de la tarea, longitud del prompt, similitud de embeddings con un conjunto conocido de casos difíciles y autoconfianza de una primera pasada",
+        "Temperatura de la GPU, velocidad del ventilador, humedad de la habitación y hora del día"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el perfil de latencia esperado de un enrutador en cascada?",
+      "options": [
+        "Siempre más rápido que el pre-enrutamiento",
+        "Alrededor de 1.2x la latencia mediana (ejecución barata más verificación) y alrededor de 2x en las solicitudes escaladas (~10% del tráfico)",
+        "Siempre 10x más lento",
+        "Idéntico al del modelo de frontera"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué patrón de enrutamiento agrega 5-10ms de latencia al inicio y es el más rápido en general?",
+      "options": [
+        "Cascada",
+        "Enrutamiento ensemble",
+        "Round-robin aleatorio",
+        "Pre-enrutamiento con un clasificador"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es la deriva del modelo barato en el enrutamiento?",
+      "options": [
+        "El modelo barato se vuelve más caro",
+        "La cascada termina en el modelo frontier el 100% de las veces",
+        "Una deriva de latencia en el modelo barato",
+        "La distribución de tareas cambia, pero el router entrenado sigue enviando solicitudes al modelo barato y degrada la calidad silenciosamente"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué salvaguarda recomienda la lección para detectar la deriva de enrutamiento?",
+      "options": [
+        "Métricas de calidad en línea: pulgar arriba/abajo por ruta, LLM-judge sobre muestras reservadas, tasa de escalado, tasa de rechazos",
+        "Solo una revisión trimestral de ingeniería",
+        "Solo conjuntos de evaluación offline",
+        "Desactivar el enrutamiento en producción"
+      ],
+      "correct": 0,
+      "explanation": ""
+    }
+  ]
+}

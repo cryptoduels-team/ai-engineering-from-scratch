@@ -4,20 +4,20 @@
   "examCode": "CCAR-F",
   "credential": "Claude Certified Architect - Foundations",
   "shortName": "Architect Foundations",
-  "level": "Foundational architecture",
+  "level": "Arquitectura: fundamentos",
   "accent": "violet",
   "badge": {
     "imageUrl": "https://images.credly.com/images/f2040db3-3904-4240-8966-e87b1510bea0/blob",
     "width": 604,
     "height": 604
   },
-  "summary": "Make sound production tradeoffs across Claude Code, the Claude Agent SDK, the Claude API, and MCP.",
-  "audience": "Developers and architects who design production Claude systems and can reason through ambiguous, scenario-based architecture decisions.",
+  "summary": "Toma decisiones sólidas de producción en Claude Code, el Claude Agent SDK, la Claude API y MCP.",
+  "audience": "Desarrolladores y arquitectos que diseñan sistemas Claude de producción y pueden razonar sobre decisiones de arquitectura basadas en escenarios ambiguos.",
   "recommendedExperience": [
-    "Six or more months building with Claude",
-    "Hands-on work with the Claude API and tool use",
-    "Working knowledge of Claude Code, the Claude Agent SDK, and MCP",
-    "Experience choosing between architectural alternatives under constraints"
+    "Seis meses o más construyendo con Claude",
+    "Trabajo práctico con la Claude API y el uso de herramientas",
+    "Conocimiento de trabajo de Claude Code, el Claude Agent SDK y MCP",
+    "Experiencia eligiendo entre alternativas arquitectónicas bajo restricciones"
   ],
   "exam": {
     "items": 60,
@@ -26,26 +26,26 @@
     "passingScaledScore": 720,
     "scoreScale": "100-1000",
     "validityMonths": 12,
-    "format": "Scenario-based multiple-choice and multiple-response; four scenarios drawn from six",
-    "delivery": "Proctored online or at a test center",
+    "format": "Opción múltiple y de respuestas múltiples basada en escenarios; cuatro escenarios de un pool de seis",
+    "delivery": "Supervisado en línea o en un centro de examen",
     "guideVersion": "1.0",
     "effective": "July 2026",
     "officialGuideUrl": "https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542750%2FClaude+Certified+Architect+%E2%80%93+Foundations+Exam+Guide.pdf"
   },
   "domains": [
-    {"id": "agentic-architecture-orchestration", "name": "Agentic Architecture and Orchestration", "weight": 27, "objectives": ["Implement the tool-use lifecycle from stop reason to tool result", "Choose coordinator and subagent topologies", "Use Task, allowedTools, isolated context, parallelism, and forked sessions", "Enforce prerequisites, decompose concerns, and structure handoffs", "Use hooks for deterministic controls and normalization", "Choose sequential or adaptive decomposition", "Resume or fork without carrying stale context"]},
-    {"id": "tool-design-mcp-integration", "name": "Tool Design and MCP Integration", "weight": 18, "objectives": ["Write precise tool descriptions and boundaries", "Return structured and retry-aware MCP errors", "Manage tool distribution and tool choice", "Scope MCP configuration and resources", "Choose Claude Code file, shell, and search tools safely"]},
-    {"id": "claude-code-configuration-workflows", "name": "Claude Code Configuration and Workflows", "weight": 20, "objectives": ["Design CLAUDE.md hierarchy, imports, rules, and memory", "Create project and user commands and Skills", "Apply path-specific rules", "Choose plan mode, direct execution, or Explore", "Use examples, test-driven iteration, and interviews", "Run headless CI with structured output and independent review"]},
-    {"id": "prompt-engineering-structured-output", "name": "Prompt Engineering and Structured Output", "weight": 20, "objectives": ["State explicit evaluation criteria", "Use few-shot examples for consistent judgment", "Enforce schemas with tool use and tool choice", "Validate, retry, and feed back semantic errors", "Use batch processing for appropriate workloads", "Separate generator and independent reviewer passes"]},
-    {"id": "context-management-reliability", "name": "Context Management and Reliability", "weight": 15, "objectives": ["Place facts to reduce lost-in-the-middle failures", "Escalate ambiguity and policy gaps", "Propagate structured errors and partial results", "Use scratchpads, subagents, manifests, and compaction for large codebases", "Calibrate confidence and human review", "Track provenance, conflicts, dates, and content types"]}
+    {"id": "agentic-architecture-orchestration", "name": "Arquitectura agéntica y orquestación", "weight": 27, "objectives": ["Implementa el ciclo de vida del uso de herramientas desde el stop reason hasta el resultado de la herramienta", "Elige topologías de coordinador y subagentes", "Usa Task, allowedTools, contexto aislado, paralelismo y sesiones bifurcadas", "Aplica prerrequisitos, descompone responsabilidades y estructura los traspasos", "Usa hooks para controles deterministas y normalización", "Elige descomposición secuencial o adaptativa", "Reanuda o bifurca sin arrastrar contexto obsoleto"]},
+    {"id": "tool-design-mcp-integration", "name": "Diseño de herramientas e integración MCP", "weight": 18, "objectives": ["Escribe descripciones y límites de herramientas precisos", "Devuelve errores MCP estructurados y conscientes de reintento", "Gestiona la distribución y la elección de herramientas", "Acota el alcance de la configuración y los recursos MCP", "Elige con seguridad las herramientas de archivo, shell y búsqueda de Claude Code"]},
+    {"id": "claude-code-configuration-workflows", "name": "Configuración y flujos de trabajo de Claude Code", "weight": 20, "objectives": ["Diseña la jerarquía de CLAUDE.md, imports, reglas y memoria", "Crea comandos de proyecto y de usuario y Skills", "Aplica reglas específicas por ruta", "Elige modo plan, ejecución directa o Explore", "Usa ejemplos, iteración guiada por tests y entrevistas", "Ejecuta CI headless con salida estructurada y revisión independiente"]},
+    {"id": "prompt-engineering-structured-output", "name": "Ingeniería de prompts y salida estructurada", "weight": 20, "objectives": ["Enuncia criterios de evaluación explícitos", "Usa ejemplos few-shot para un juicio consistente", "Aplica esquemas con uso de herramientas y tool choice", "Valida, reintenta y retroalimenta errores semánticos", "Usa procesamiento por lotes para cargas de trabajo apropiadas", "Separa las pasadas del generador y del revisor independiente"]},
+    {"id": "context-management-reliability", "name": "Gestión de contexto y confiabilidad", "weight": 15, "objectives": ["Coloca los hechos para reducir fallos de lost-in-the-middle", "Escala ambigüedades y vacíos de política", "Propaga errores estructurados y resultados parciales", "Usa scratchpads, subagentes, manifiestos y compactación para codebases grandes", "Calibra la confianza y la revisión humana", "Rastrea procedencia, conflictos, fechas y tipos de contenido"]}
   ],
   "scenarioPool": [
-    "Customer support resolution agent",
-    "Code generation with Claude Code",
-    "Multi-agent research",
-    "Developer productivity with Claude",
-    "Claude Code for CI/CD",
-    "Structured data extraction"
+    "Agente de resolución de soporte al cliente",
+    "Generación de código con Claude Code",
+    "Investigación multiagente",
+    "Productividad de desarrollo con Claude",
+    "Claude Code para CI/CD",
+    "Extracción de datos estructurados"
   ],
   "lessons": [
     {"path": "certifications/claude/lessons/00-certification-strategy", "domains": ["agentic-architecture-orchestration"], "role": "orientation", "required": true},
@@ -71,18 +71,18 @@
     {"path": "certifications/claude/lessons/31-architect-foundations-scenario-capstone", "domains": ["agentic-architecture-orchestration", "tool-design-mcp-integration", "claude-code-configuration-workflows", "prompt-engineering-structured-output", "context-management-reliability"], "role": "capstone", "required": true}
   ],
   "deepDives": [
-    {"path": "phases/14-agent-engineering/28-orchestration-patterns", "label": "Orchestration Patterns", "reason": "Compare coordinator, delegation, and parallel patterns"},
-    {"path": "phases/15-autonomous-systems/12-durable-execution", "label": "Durable Execution", "reason": "Handle resume, failure, and long-running state"},
-    {"path": "phases/13-tools-and-protocols/15-mcp-security-tool-poisoning", "label": "MCP Tool Poisoning", "reason": "Treat tool descriptions and results as an attack surface"},
-    {"path": "phases/14-agent-engineering/39-reviewer-agent", "label": "Reviewer Agent", "reason": "Build independent evidence-based review"},
-    {"path": "phases/14-agent-engineering/40-multi-session-handoff", "label": "Multi-Session Handoff", "reason": "Preserve structured state without stale context"}
+    {"path": "phases/14-agent-engineering/28-orchestration-patterns", "label": "Patrones de orquestación", "reason": "Compara patrones de coordinador, delegación y paralelismo"},
+    {"path": "phases/15-autonomous-systems/12-durable-execution", "label": "Ejecución duradera", "reason": "Maneja reanudación, fallos y estado de larga duración"},
+    {"path": "phases/13-tools-and-protocols/15-mcp-security-tool-poisoning", "label": "Tool poisoning en MCP", "reason": "Trata las descripciones y resultados de herramientas como superficie de ataque"},
+    {"path": "phases/14-agent-engineering/39-reviewer-agent", "label": "Agente revisor", "reason": "Construye revisión independiente basada en evidencia"},
+    {"path": "phases/14-agent-engineering/40-multi-session-handoff", "label": "Traspaso multi-sesión", "reason": "Preserva estado estructurado sin contexto obsoleto"}
   ],
   "assessments": [
-    {"id": "claude-ccar-f-diagnostic", "path": "certifications/claude/assessments/ccar-f/diagnostic.json", "kind": "diagnostic", "title": "Architect Foundations Diagnostic", "timeLimitMinutes": 30},
-    {"id": "claude-ccar-f-mock-01", "path": "certifications/claude/assessments/ccar-f/mock-01.json", "kind": "mock", "title": "Architect Foundations Scenario Mock", "timeLimitMinutes": 120}
+    {"id": "claude-ccar-f-diagnostic", "path": "certifications/claude/assessments/ccar-f/diagnostic.json", "kind": "diagnostic", "title": "Diagnóstico de Architect Foundations", "timeLimitMinutes": 30},
+    {"id": "claude-ccar-f-mock-01", "path": "certifications/claude/assessments/ccar-f/mock-01.json", "kind": "mock", "title": "Mock de escenarios de Architect Foundations", "timeLimitMinutes": 120}
   ],
   "studyPlans": [
-    {"id": "ccar-f-28-day", "label": "28-day scenario plan", "durationDays": 28, "hoursPerWeek": 12, "milestones": ["Days 1-5: product, model, prompt, context, and validation foundations", "Days 6-10: Messages API, structured output, tool loops, and MCP", "Days 11-15: Agent SDK, security, evaluation, and Claude Code", "Days 16-20: orchestration, sessions, tool contracts, and memory", "Days 21-24: extraction, long-context reliability, and scenario capstone", "Days 25-28: full scenario mock and targeted review"]},
-    {"id": "ccar-f-49-day", "label": "49-day architecture plan", "durationDays": 49, "hoursPerWeek": 7, "milestones": ["Week 1: product, model, and prompt foundations", "Week 2: context, validation, API, and structured output", "Week 3: tool loops, MCP, Agent SDK, and security", "Week 4: evaluation and Claude Code workflows", "Week 5: orchestration, sessions, and tool contracts", "Week 6: memory, extraction, and context reliability", "Week 7: scenario capstone, full mock, and remediation"]}
+    {"id": "ccar-f-28-day", "label": "Plan de escenarios de 28 días", "durationDays": 28, "hoursPerWeek": 12, "milestones": ["Días 1-5: fundamentos de producto, modelo, prompt, contexto y validación", "Días 6-10: Messages API, salida estructurada, ciclos de herramientas y MCP", "Días 11-15: Agent SDK, seguridad, evaluación y Claude Code", "Días 16-20: orquestación, sesiones, contratos de herramientas y memoria", "Días 21-24: extracción, confiabilidad de contexto largo y capstone de escenarios", "Días 25-28: mock completo de escenarios y revisión dirigida"]},
+    {"id": "ccar-f-49-day", "label": "Plan de arquitectura de 49 días", "durationDays": 49, "hoursPerWeek": 7, "milestones": ["Semana 1: fundamentos de producto, modelo y prompt", "Semana 2: contexto, validación, API y salida estructurada", "Semana 3: ciclos de herramientas, MCP, Agent SDK y seguridad", "Semana 4: evaluación y flujos de trabajo con Claude Code", "Semana 5: orquestación, sesiones y contratos de herramientas", "Semana 6: memoria, extracción y confiabilidad del contexto", "Semana 7: capstone de escenarios, mock completo y remediación"]}
   ]
 }

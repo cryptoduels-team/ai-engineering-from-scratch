@@ -1,48 +1,48 @@
-# The overlap scheduler
+# El overlap scheduler
 
-> The overlap scheduler prepares batch N+1 on the CPU while the GPU runs batch N, and at v0.5.22 it is the default path.
+> El overlap scheduler prepara el lote N+1 en la CPU mientras la GPU corre el lote N, y en v0.5.22 es el camino por defecto.
 
-Profile a simple serving loop and you find gaps on the GPU timeline between decode steps. In each gap the GPU waits while Python reads the sampled tokens, checks stop strings, frees memory, and builds the next batch. A decode step on a small model takes a few milliseconds, so a gap of one millisecond is a large share of the step.
+Perfila un bucle de serving simple y encontrarás huecos en la línea de tiempo de la GPU entre pasos de decode. En cada hueco la GPU espera mientras Python lee los tokens muestreados, revisa stop strings, libera memoria, y arma el lote siguiente. Un paso de decode en un modelo pequeño toma unos pocos milisegundos, así que un hueco de un milisegundo es una gran parte del paso.
 
-When you finish this section, you can explain how SGLang hides the CPU work between steps and say when the overlap is off. You can decide whether `--disable-overlap-schedule` belongs in your command.
+Al terminar esta sección puedes explicar cómo SGLang esconde el trabajo de CPU entre pasos y decir cuándo el overlap está desactivado. Puedes decidir si `--disable-overlap-schedule` va en tu comando.
 
-## The cost: CPU time between GPU steps
+## El costo: tiempo de CPU entre pasos de GPU
 
-**Overlap scheduling:** running the CPU work for one batch at the same time as the GPU work of another batch.
+**Solapamiento (overlap scheduling):** correr el trabajo de CPU de un lote al mismo tiempo que el trabajo de GPU de otro lote.
 
-The SGLang team described the problem in the v0.4 release post. Batch scheduling, memory allocation, and prefix matching leave the GPU idle between steps {{team 2024-12}}. Their answer is a scheduler that runs one batch ahead and prepares all the metadata for the next batch. They report a 1.1x throughput gain from it {{team 2024-12}}. That number is their claim, measured on their GPUs.
+El equipo de SGLang describió el problema en la publicación del lanzamiento v0.4. La planificación de lotes, la asignación de memoria, y la coincidencia de prefijos dejan la GPU inactiva entre pasos {{team 2024-12}}. Su respuesta es un scheduler que corre un lote adelante y prepara todos los metadatos del lote siguiente. Reportan una ganancia de rendimiento de 1.1x gracias a ello {{team 2024-12}}. Ese número es su afirmación, medida en sus GPUs.
 
-The obvious fix is a second thread that builds batches while the first one runs the GPU. Python threads share one interpreter, so a scheduler thread and a forward thread take turns. SGLang tried a thread first. Since pull request #11210 in October 2025 it uses two CUDA streams in one thread instead {{code}}.
+La solución obvia es un segundo thread que arma lotes mientras el primero corre la GPU. Los threads de Python comparten un intérprete, así que un thread de scheduler y un thread de forward se turnan. SGLang probó un thread primero. Desde el pull request #11210 en octubre de 2025 usa dos streams de CUDA en un solo thread {{code}}.
 
-## How it works on CUDA
+## Cómo funciona en CUDA
 
-The loop launches batch N+1 on the GPU first, and then processes the results of batch N on the CPU {{code}}. The GPU never waits for the bookkeeping of the step before.
+El bucle lanza el lote N+1 en la GPU primero, y luego procesa los resultados del lote N en la CPU {{code}}. La GPU nunca espera a los registros del paso anterior.
 
-There is a problem. Batch N+1 needs the tokens that batch N sampled, and those tokens are still on the GPU when N+1 is built. SGLang builds N+1 with placeholder token ids. A `FutureMap` fills in the placeholders on the GPU from the output of N. The CPU never needs to read the tokens before the launch {{code}}.
+Hay un problema. El lote N+1 necesita los tokens que muestreó el lote N, y esos tokens todavía están en la GPU cuando N+1 se arma. SGLang construye N+1 con ids de token de relleno. Un `FutureMap` rellena los placeholders en la GPU a partir de la salida de N. La CPU nunca necesita leer los tokens antes del lanzamiento {{code}}.
 
 ```figure
 id: fig-2-4
 kind: timeline
-title: the same three decode steps without and with overlap
-claim: Without overlap the GPU waits for CPU bookkeeping after every step, and with overlap the CPU processes step N while the GPU already runs step N+1.
-caption: Read left to right in time. Plum bars are GPU forward passes, blue bars are CPU work, grey hatched bars are idle GPU. The shape is schematic, the loop order is from event_loop_overlap at v0.5.22.
+title: los mismos tres pasos de decode sin overlap y con overlap
+claim: Sin overlap la GPU espera a los registros de CPU después de cada paso, y con overlap la CPU procesa el paso N mientras la GPU ya corre el paso N+1.
+caption: Lee de izquierda a derecha en el tiempo. Las barras ciruela son forward passes de GPU, las barras azules son trabajo de CPU, las barras grises rayadas son GPU inactiva. La forma es esquemática, el orden del bucle viene de event_loop_overlap en v0.5.22.
 ```
 
-## How it works on a Mac
+## Cómo funciona en un Mac
 
-The MLX backend has its own overlap loop, `event_loop_overlap_mlx` {{code}}. MLX evaluates lazily, so the loop keeps two decode graphs queued with `mx.async_eval`. The docstring says that the GPU runs the next step right after the current one, with no scheduling gap on the device. The chain breaks when a prefill arrives, a request finishes, or the waiting queue has new work. Then the loop builds a fresh step.
+El backend MLX tiene su propio bucle de overlap, `event_loop_overlap_mlx` {{code}}. MLX evalúa de forma perezosa, así que el bucle mantiene dos decode graphs en cola con `mx.async_eval`. El docstring dice que la GPU corre el paso siguiente justo después del actual, sin hueco de planificación en el dispositivo. La cadena se rompe cuando llega un prefill, una petición termina, o la cola de espera tiene trabajo nuevo. Entonces el bucle arma un paso nuevo.
 
-The scheduler is the same Python scheduler on CUDA and on MLX. The batching, the radix tree bookkeeping, and the log lines in [section 2.2](#s-the-scheduler-loop-and-schedule-policy) are the same. Only the forward pass and the overlap mechanism differ.
+El scheduler es el mismo scheduler de Python en CUDA y en MLX. El armado de lotes, los registros del árbol radix, y las líneas de log de [la sección 2.2](#s-the-scheduler-loop-and-schedule-policy) son los mismos. Solo difieren el forward pass y el mecanismo de overlap.
 
-## What happened when we turned it off
+## Qué pasó cuando lo desactivamos
 
-The Apple silicon page of the SGLang docs lists `--disable-overlap-schedule` as one of the key parameters for the MLX backend. We added it to our server command and ran the concurrency 8 benchmark. The server answered its own warm-up and the benchmark warm-up. Then the scheduler died on the first batch of the real run.
+La página de Apple silicon de la documentación de SGLang lista `--disable-overlap-schedule` como uno de los parámetros clave para el backend MLX. Lo agregamos a nuestro comando de servidor y corrimos el benchmark de concurrencia 8. El servidor respondió a su propio calentamiento y al calentamiento del benchmark. Luego el scheduler cayó en el primer lote del run real.
 
 ```listing
-title: the scheduler crash with --disable-overlap-schedule on MLX
+title: la falla del scheduler con --disable-overlap-schedule en MLX
 source: capture/out/server-no-overlap.log
 lang: text
-note: The traceback is cut between the event loop and run_batch. File paths are from our checkout of v0.5.22.
+note: El traceback está recortado entre el event loop y run_batch. Las rutas de archivo son de nuestro checkout de v0.5.22.
 ---
 [2026-10-16 14:07:15] Prefill batch, #new-seq: 1, #new-token: 1, #cached-token: 511, token usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 0.39
 [2026-10-16 14:07:16] Scheduler hit an exception: Traceback (most recent call last):
@@ -59,49 +59,49 @@ note: The traceback is cut between the event loop and run_batch. File paths are 
 RuntimeError: Expected all tensors to be on the same device, but found at least two devices, mps:0 and cpu!
 ```
 
-Read the stack from the bottom. With the overlap off, the dispatcher picks `event_loop_normal`, the generic loop. That loop calls `run_batch`, which still relays the sampled tokens through the `FutureMap` of the overlap machinery. On MLX the buffer lives on the Metal device and the sampled tokens arrive on the CPU, and PyTorch refuses to mix them. The overlap loop for MLX does not take this path, so the default server never reaches it.
+Lee el stack de abajo hacia arriba. Con el overlap desactivado, el dispatcher elige `event_loop_normal`, el bucle genérico. Ese bucle llama a `run_batch`, que aún retransmite los tokens muestreados a través del `FutureMap` de la maquinaria de overlap. En MLX el buffer vive en el dispositivo Metal y los tokens muestreados llegan en la CPU, y PyTorch se niega a mezclarlos. El bucle de overlap para MLX no toma este camino, así que el servidor por defecto nunca lo alcanza.
 
-The main process then shut everything down. Every one of the 32 benchmark requests failed: 8 were cut off during their response, and 24 could not connect after the server was gone.
+El proceso principal luego apagó todo. Cada una de las 32 peticiones del benchmark falló: 8 fueron cortadas durante su respuesta, y 24 no pudieron conectar después de que el servidor desapareció.
 
 ```listing
-title: the client side of the crash
+title: el lado del cliente de la falla
 source: capture/out/no-overlap-bench-random-c8.txt
 lang: text
-note: The first characters of two of the 32 error lines, and the final line. Each error line holds a full traceback.
+note: Los primeros caracteres de dos de las 32 líneas de error, y la línea final. Cada línea de error contiene un traceback completo.
 ---
 Warmup completed with 1 sequences. Starting main benchmark run...
 …
 requests.exceptions.ConnectionError: HTTPConnectionPool(host='0.0.0.0', port=30000): Max retries exceeded with url: /server_info (Caused by NewConnectionError("HTTPConnection(host='0.0.0.0', port=30000): Failed to establish a new connection: [Errno 61] Connection refused"))
 ```
 
-It failed this way in our one MLX recording. We report it as we found it: a flag that the platform docs recommend crashed the platform at the pinned release.
+Falló de esta forma en nuestra única grabación en MLX. Lo reportamos como lo encontramos: un flag que la documentación de la plataforma recomienda le cayó la plataforma a la versión fijada.
 
-The same kit configuration ran on CUDA without errors, on the L4 and on the GB10, with 64 of 64 requests served. Each card ran it once with the overlap on and once with it off, at 8 users. The two results disagree:
+La misma configuración de kit corrió en CUDA sin errores, en la L4 y en la GB10, con 64 de 64 peticiones servidas. Cada tarjeta lo corrió una vez con el overlap activado y una vez desactivado, con 8 usuarios. Los dos resultados discrepan:
 
-| Card, model | Output tok/s, overlap on / off | Median TPOT, overlap on / off |
+| Tarjeta, modelo | Salida tok/s, overlap activado / desactivado | TPOT mediano, overlap activado / desactivado |
 |---|---|---|
 | L4, Qwen3-8B | 73.71 / 84.17 | 91.24 / 69.38 ms |
 | GB10, Qwen3-30B-A3B | 78.92 / 73.59 | 97.30 / 103.21 ms |
 
-On the L4 the server without the overlap was 14 percent faster, and on the GB10 it was 7 percent slower. These are single runs without clock records, so a hot card can explain either one. They do not show the 1.1x gain that the SGLang team reports, and they do not disprove it.
+En la L4 el servidor sin overlap fue un 14 por ciento más rápido, y en la GB10 fue un 7 por ciento más lento. Estos son runs individuales sin registros de reloj, así que una tarjeta caliente puede explicar cualquiera de los dos. No muestran la ganancia de 1.1x que reporta el equipo de SGLang, pero tampoco la refutan.
 
-## A GPU incident with the same root
+## Un incidente de GPU con la misma raíz
 
-On CUDA, a user ran with overlap on and hit an allocation failure right after `KV cache pool is full` at 94 percent token usage {{issue #14972}}. Under overlap, the next batch is planned while the tokens of the previous one are still being computed. Retraction had to reason about requests that would finish one step later. A fix proposed in pull request #15626 closed without merge. At v0.5.22 the scheduler removes requests that will finish by length from the next decode batch. It also skips retraction in a step where finishing requests will free KV {{code}}.
+En CUDA, un usuario corrió con el overlap activado y encontró un fallo de asignación justo después de `KV cache pool is full` con 94 por ciento de uso de tokens {{issue #14972}}. Bajo overlap, el lote siguiente se planea mientras los tokens del anterior todavía se están calculando. La retracción tuvo que razonar sobre peticiones que terminarían un paso después. Una corrección propuesta en el pull request #15626 se cerró sin merge. En v0.5.22 el scheduler elimina del próximo lote de decode las peticiones que terminarán por longitud. También omite la retracción en un paso donde las peticiones que terminan liberarán KV {{code}}.
 
-Both stories have one lesson. Overlap is a second copy of the timeline in the scheduler's head, and every feature has to agree with it.
+Ambas historias tienen una lección. El overlap es una segunda copia de la línea de tiempo en la cabeza del scheduler, y cada feature tiene que estar de acuerdo con ella.
 
-## Our position
+## Nuestra posición
 
-Leave the overlap on unless a measurement on your own card says otherwise. It is the default, and it is designed to hide CPU time that you would otherwise pay on every step. Our two single runs on CUDA disagreed, so measure both settings with a clock record before you change it.
+Deja el overlap activado a menos que una medición en tu propia tarjeta diga lo contrario. Es el valor por defecto, y está diseñado para esconder tiempo de CPU que de otro modo pagarías en cada paso. Nuestros dos runs individuales en CUDA discreparon, así que mide ambas configuraciones con un registro de reloj antes de cambiarlo.
 
-Turn it off for one reason: to rule it out while you debug a wrong output or a hang. Expect the off path to be less tested, and test it on your hardware before you depend on it. SGLang itself turns the overlap off where it cannot work, for example on Apple MPS without MLX and for speculative decoding on CPU {{code}}.
+Desactívalo por una razón: para descartarlo mientras depuras una salida incorrecta o un bloqueo. Espera que el camino desactivado esté menos probado, y pruébalo en tu hardware antes de depender de él. SGLang mismo desactiva el overlap donde no puede funcionar, por ejemplo en Apple MPS sin MLX y para speculative decoding en CPU {{code}}.
 
 ```takeaways
-- Keep the overlap scheduler on unless your own measurement says otherwise.
-- Use --disable-overlap-schedule only to isolate a bug, and test it first.
-- Do not add --disable-overlap-schedule on MLX at v0.5.22.
-- Read a scheduler traceback from the bottom to find the failing component.
+- Mantén el overlap scheduler activado a menos que tu propia medición diga lo contrario.
+- Usa --disable-overlap-schedule solo para aislar un bug, y pruébalo primero.
+- No agregues --disable-overlap-schedule en MLX en v0.5.22.
+- Lee un traceback del scheduler de abajo hacia arriba para encontrar el componente que falla.
 ```
 
 Sources: python/sglang/srt/managers/scheduler.py (event_loop_overlap, event_loop_normal, _dispatch_event_loop_once, run_batch, _relay_forward_payload, update_running_batch), python/sglang/srt/managers/overlap_utils.py (FutureMap.stash), python/sglang/srt/hardware_backend/mlx/scheduler_mixin.py (event_loop_overlap_mlx) at v0.5.22; docs/docs/hardware-platforms/apple_metal.mdx at v0.5.22; LMSYS, "SGLang v0.4: Zero-Overhead Batch Scheduler", 2024-12-04, https://lmsys.org/blog/2024-12-04-sglang-v0-4/; pull request https://github.com/sgl-project/sglang/pull/11210; issue https://github.com/sgl-project/sglang/issues/14972 and pull request https://github.com/sgl-project/sglang/pull/15626; capture/out/server-no-overlap.command.txt, server-no-overlap.log, no-overlap-bench-random-c8.txt, capture/gpu/out-l4/bench-random-c8.txt, capture/gpu/out-l4/no-overlap-bench-random-c8.txt, capture/gpu/out-gb10/bench-random-c8.txt, capture/gpu/out-gb10/no-overlap-bench-random-c8.txt

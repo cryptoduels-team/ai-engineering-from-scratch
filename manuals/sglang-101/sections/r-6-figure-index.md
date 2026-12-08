@@ -1,19 +1,19 @@
-# Index of figures
+# Índice de figuras
 
-> Every figure of this manual, in order, by the one claim its caption makes.
+> Cada figura de este manual, en orden, por la única afirmación que hace su caption.
 
-Each row links to its figure, and the claim is the `claim:` field of each figure block. Measured numbers in a figure come from our runs [on the Mac](manuals/sglang-101/capture/out) or [on the GPUs](manuals/sglang-101/capture/gpu), and each section links the files it uses. Numbers from a field report name the report. The colours follow the palette of the front matter:
+Cada fila enlaza a su figura, y la afirmación es el campo `claim:` de cada bloque figure. Los números medidos en una figura vienen de nuestros runs [en el Mac](manuals/sglang-101/capture/out) o [en las GPUs](manuals/sglang-101/capture/gpu), y cada sección enlaza los archivos que usa. Los números de un reporte de campo nombran el reporte. Los colores siguen la paleta de las páginas iniciales:
 
-- blue is the SGLang server process: the tokenizer manager, the scheduler, and the detokenizer
-- violet is the model and its forward pass: kernels, attention backends, and CUDA graphs
-- green is the KV cache: pool slots, radix tree nodes, and cached tokens
-- plum is model compute: prefill and decode steps
-- olive is the client and the network
-- indigo is streams and messages
-- amber is a lifecycle state, such as a request state or a scheduler phase
-- teal is durable state: host memory, storage tiers, and weights on disk
-- rose is a failure: out of memory, retraction, an abort, or a crash
-- grey is outside SGLang: the operating system, other programs, and the GPU driver
+- el azul es el proceso servidor de SGLang: el tokenizer manager, el scheduler, y el detokenizer
+- el violeta es el modelo y su forward pass: kernels, backends de atención, y CUDA graphs
+- el verde es la caché KV: slots del pool, nodos del árbol radix, y tokens en caché
+- el color ciruela es el cómputo del modelo: pasos de prefill y decode
+- el color oliva es el cliente y la red
+- el índigo son los streams y los mensajes
+- el ámbar es un estado de ciclo de vida, como un estado de petición o una fase del scheduler
+- el teal es el estado duradero: memoria del host, niveles de storage, y pesos en disco
+- el rosa es una falla: quedarse sin memoria, una retracción, un abort, o una caída
+- el gris está fuera de SGLang: el sistema operativo, otros programas, y el driver de GPU
 
 ```figure-index
 ```

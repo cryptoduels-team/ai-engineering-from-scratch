@@ -1,43 +1,43 @@
-# An idle suspender
+# Un suspendedor por inactividad
 
-> A small proxy that records the last request for each actor and calls SuspendActor after 30 quiet seconds ran three actors in room for two.
+> Un proxy pequeño que registra la última petición de cada actor y llama a SuspendActor después de 30 segundos de quietud ejecutó tres actores en espacio para dos.
 
-You installed Substrate because most of your agents wait most of the time. Then you watch the pool, and every actor that ever got a request is still running. Nothing suspended them, because nothing in Substrate v1.0.0 does that. The missing piece is yours to write, and it is small.
+Instalaste Substrate porque la mayoría de tus agentes esperan la mayor parte del tiempo. Luego miras el pool, y cada actor que alguna vez recibió una petición sigue en ejecución. Nada los suspendió, porque nada en Substrate v1.0.0 hace eso. La pieza que falta te toca escribirla, y es pequeña.
 
-When you finish this section, you can run a program that suspends idle actors. You can also say what signal it uses, what it costs each client, and where the design stops.
+Al terminar esta sección puedes ejecutar un programa que suspende actores inactivos. También puedes decir qué señal usa, qué cuesta a cada cliente, y dónde se detiene el diseño.
 
-## Which signal says that an actor is idle
+## Qué señal dice que un actor está inactivo
 
-**Idle suspender:** a program outside Substrate that decides when an actor has had no work for long enough, and calls `SuspendActor` for it.
+**Idle suspender:** un programa fuera de Substrate que decide cuándo un actor ha tenido suficiente tiempo sin trabajo, y llama a `SuspendActor` por él.
 
-The hard part is the signal. We looked for one on the server side and did not find one that fits.
+La parte difícil es la señal. Buscamos una en el lado del servidor y no encontramos ninguna que encaje.
 
-| Candidate signal | Where it is | Why it does not fit |
+| Señal candidata | Dónde está | Por qué no encaja |
 |---|---|---|
-| request metrics of the router | `atenet.router.route.duration` | Actor names are not allowed as metric labels, so it cannot say which actor is quiet {{docs}} |
-| the usage event of each actor | `ate.actor.usage_sampled` | It reports CPU time and memory once a minute, and it measures work, not requests {{docs}} |
-| the actor record | `kubectl ate get actor` | It has a state and an update time, and no time of the last request |
+| las métricas de petición del router | `atenet.router.route.duration` | Los nombres de actor no se permiten como labels de métrica, así que no puede decir qué actor está en quietud {{docs}} |
+| el evento de uso de cada actor | `ate.actor.usage_sampled` | Reporta tiempo de CPU y memoria una vez por minuto, y mide trabajo, no peticiones {{docs}} |
+| el registro del actor | `kubectl ate get actor` | Tiene un estado y una hora de actualización, y ninguna hora de la última petición |
 
-So the suspender has to see the requests itself. It sits in the path of the traffic, and the time of the last request is a value in its own memory.
+Así que el suspendedor tiene que ver las peticiones él mismo. Se sienta en la ruta del tráfico, y la hora de la última petición es un valor en su propia memoria.
 
 ```figure
 id: fig-9-1
 kind: flow
-title: the idle suspender in the request path
-claim: The suspender forwards each request, keeps the time of the last one for each actor, and calls SuspendActor when an actor is quiet.
-caption: Read left to right for a request, and top to bottom for the suspend. The table in the middle is the only state of the suspender. From capture/demos/idle-suspender/suspender.py.
+title: el suspendedor por inactividad en la ruta de petición
+claim: El suspendedor reenvía cada petición, guarda la hora de la última para cada actor, y llama a SuspendActor cuando un actor está en quietud.
+caption: Lee de izquierda a derecha para una petición, y de arriba abajo para el suspend. La tabla en el medio es el único estado del suspendedor. De capture/demos/idle-suspender/suspender.py.
 ```
 
-## The program
+## El programa
 
-The demo is one Python file of 125 lines with no dependencies. It starts one `kubectl ate proxy actor` for each actor that you name. It listens on one port and forwards `/<actor>/<path>` to the proxy of that actor.
+La demo es un archivo Python de 125 líneas sin dependencias. Inicia un `kubectl ate proxy actor` para cada actor que nombres. Escucha en un puerto y reenvía `/<actor>/<path>` al proxy de ese actor.
 
 ```bash
 python3 suspender.py --atespace demo-idle --idle 30 --listen 8080 busy bursty rare
 curl http://127.0.0.1:8080/busy/
 ```
 
-One loop makes the decision once a second. An actor is due when it is running, has no open request, and finished its last request at least `--idle` seconds ago.
+Un loop toma la decisión una vez por segundo. Un actor está pendiente cuando está en ejecución, no tiene petición abierta, y terminó su última petición hace al menos `--idle` segundos.
 
 ```python
 due = [name for name, actor in actors.items()
@@ -46,21 +46,21 @@ for name in due:
     done, seconds = cli("suspend", "actor", name)
 ```
 
-A request that arrives during a suspend waits until the suspend ends. The suspender never resumes an actor. The next request goes to the router as before, and the router resumes the actor. The full file is in [the idle suspender folder](manuals/agent-substrate-101/capture/demos/idle-suspender).
+Una petición que llega durante un suspend espera hasta que el suspend termina. El suspendedor nunca restaura un actor. La siguiente petición va al router como antes, y el router restaura al actor. El archivo completo está en [la carpeta del suspendedor por inactividad](manuals/agent-substrate-101/capture/demos/idle-suspender).
 
-## Ten minutes with three actors and room for two
+## Diez minutos con tres actores y espacio para dos
 
-The pool in the recording has one worker with two CPUs, and each actor asks for one CPU. So two actors can run at one time. We created three, and sent each a different pattern of traffic.
+El pool en la grabación tiene un worker con dos CPUs, y cada actor pide una CPU. Así que dos actores pueden correr a la vez. Creamos tres, y enviamos a cada uno un patrón de tráfico diferente.
 
-- `busy` gets one request each 5 seconds.
-- `bursty` gets five requests in 5 seconds, and then nothing for 145 seconds.
-- `rare` gets one request after 60 seconds and one after 400 seconds.
+- `busy` recibe una petición cada 5 segundos.
+- `bursty` recibe cinco peticiones en 5 segundos, y luego nada por 145 segundos.
+- `rare` recibe una petición después de 60 segundos y una después de 400 segundos.
 
 ```listing
-title: the first two minutes of the suspender log
+title: los primeros dos minutos del log del suspendedor
 source: capture/lab/N-demos/idle-suspender/suspender.tsv
 lang: text
-note: The start, the first suspend, the first request to the third actor, and its suspend. Lines of warm requests between them are cut.
+note: El inicio, el primer suspend, la primera petición al tercer actor, y su suspend. Las líneas de peticiones cálidas entre ellas están recortadas.
 ---
 2026-11-12T12:50:05	watch	busy	port=18080	running=False
 2026-11-12T12:50:05	watch	bursty	port=18081	running=False
@@ -83,66 +83,66 @@ note: The start, the first suspend, the first request to the third actor, and it
 2026-11-12T12:51:45	request	busy	200	0.065	warm
 ```
 
-Read the fifth field of each request line. The word `resumed` marks a request that found the actor suspended. At 12:50:49 the suspender suspended `bursty` after 31 quiet seconds. That freed one of the two places. At 12:51:13 the first request for `rare` arrived, and the router resumed it into the free place in 0.24 seconds.
+Lee el quinto campo de cada línea de petición. La palabra `resumed` marca una petición que encontró al actor suspendido. A las 12:50:49 el suspendedor suspendió `bursty` después de 31 segundos de quietud. Eso liberó uno de los dos lugares. A las 12:51:13 llegó la primera petición para `rare`, y el router lo restauró en el lugar libre en 0.24 segundos.
 
 ```figure
 id: fig-9-1b
 kind: timeline
-title: three actors share two places for ten minutes
-claim: All 140 requests returned 200, and the worker held one actor for 38 of 58 samples in place of the three that had traffic.
-caption: Each row is one actor. A green band is the time the actor ran, a dot is one request, and an amber mark is a suspend by the suspender. The top row is the CPU that the worker had booked. From capture/lab/summary/demos-x86.json.
+title: tres actores comparten dos lugares por diez minutos
+claim: Las 140 peticiones devolvieron 200, y el worker sostuvo un actor en 38 de 58 muestras en lugar de los tres que tenían tráfico.
+caption: Cada fila es un actor. Una banda verde es el tiempo que el actor corrió, un punto es una petición, y una marca ámbar es un suspend por el suspendedor. La fila de arriba es la CPU que el worker tenía reservada. De capture/lab/summary/demos-x86.json.
 ```
 
-**We measured** this run on a second x86 server guest (16 vCPU, 31 GB), with the suspender on the same guest as the cluster. In 10 minutes the three actors got 140 requests, and all 140 returned 200.
+**Medimos** este run en un segundo guest de servidor x86 (16 vCPU, 31 GB), con el suspendedor en el mismo guest que el cluster. En 10 minutos los tres actores recibieron 140 peticiones, y las 140 devolvieron 200.
 
-| Result | Value |
+| Resultado | Valor |
 |---|---|
-| requests that found the actor suspended | 7 of 140 |
-| time of those requests, after the first two | 0.24 to 0.26 s |
-| time of a request to a running actor, median | 0.06 s |
-| suspends by the suspender | 7, each 0.33 to 0.39 s at the CLI. Six came in the 10 minutes, and the seventh came 10 min 34 s after the start |
-| CPU booked on the worker, mean of 58 samples | 1,345 of 2,000 millicores |
+| peticiones que encontraron al actor suspendido | 7 de 140 |
+| tiempo de esas peticiones, después de las dos primeras | 0.24 a 0.26 s |
+| tiempo de una petición a un actor en ejecución, mediana | 0.06 s |
+| suspends por el suspendedor | 7, cada uno 0.33 a 0.39 s en el CLI. Seis vinieron en los 10 minutos, y el séptimo vino 10 min 34 s después del inicio |
+| CPU reservada en el worker, media de 58 muestras | 1,345 de 2,000 millicores |
 
-The first two resumed requests took 0.44 and 0.49 seconds, because two actors started in the same second. A client that meets a suspended actor pays about 0.2 seconds more than a warm request for this small actor. [SuspendActor and ResumeActor](#s-suspendactor-and-resumeactor) shows how that cost grows with memory.
+Las dos primeras peticiones restauradas tomaron 0.44 y 0.49 segundos, porque dos actores iniciaron en el mismo segundo. Un cliente que se encuentra con un actor suspendido paga unos 0.2 segundos más que una petición cálida para este actor pequeño. [SuspendActor y ResumeActor](#s-suspendactor-and-resumeactor) muestra cómo crece ese costo con la memoria.
 
-## The same traffic without the suspender
+## El mismo tráfico sin el suspendedor
 
-We ran the first two minutes again with the suspender in `--dry-run` mode. It forwards requests and logs each decision, and it suspends nothing.
+Ejecutamos los primeros dos minutos de nuevo con el suspendedor en modo `--dry-run`. Reenvía peticiones y registra cada decisión, y no suspende nada.
 
 ```listing
-title: the request for the third actor without the suspender
+title: la petición al tercer actor sin el suspendedor
 source: capture/lab/N-demos/idle-suspender/requests-without-suspender.tsv
 lang: text
-note: The header and the one line for the actor named rare.
+note: El encabezado y la una línea para el actor llamado rare.
 ---
 ts	actor	http	seconds	body
 …
 2026-11-12T13:05:30.579Z	rare	503	5.054876	actor demo-idle/rare unavailable: no worker has room for the actor
 ```
 
-After 60 seconds both places were still taken by `busy` and `bursty`, and `bursty` had been quiet for 55 seconds. The request for `rare` waited the 5 second parking budget and returned 503. [Request parking](#s-request-parking) explains that wait.
+Después de 60 segundos ambos lugares seguían ocupados por `busy` y `bursty`, y `bursty` llevaba 55 segundos en quietud. La petición para `rare` esperó el presupuesto de parking de 5 segundos y devolvió 503. [Request parking](#s-request-parking) explica esa espera.
 
-## Limits of the design
+## Límites del diseño
 
-- **It sees only its own traffic.** A request that reaches the router another way does not reset the timer. Send all traffic through the suspender, or the suspender stops an actor that is in use.
-- **Idle means no request, not no work.** An actor that computes after it answers looks idle. The usage events can cover that case, at a delay of one minute.
-- **One process holds the state.** A restart forgets the last request times. The demo then reads the state of each actor and starts its timers again.
-- **A request can arrive during a suspend.** The demo holds a new request until its suspend call ends, and then forwards it. Your own suspender needs the same rule for each actor. A request that reaches the router another way still gets a 503.
-- **The demo uses the CLI.** Each suspend starts one process and uses the shared identity of the CLI.
+- **Solo ve su propio tráfico.** Una petición que llega al router de otra forma no reinicia el timer. Envía todo el tráfico a través del suspendedor, o el suspendedor detiene a un actor que está en uso.
+- **Inactivo significa ninguna petición, no ningún trabajo.** Un actor que calcula después de responder parece inactivo. Los eventos de uso pueden cubrir ese caso, con un retraso de un minuto.
+- **Un proceso sostiene el estado.** Un reinicio olvida las horas de las últimas peticiones. La demo luego lee el estado de cada actor y reinicia sus timers.
+- **Una petición puede llegar durante un suspend.** La demo retiene una petición nueva hasta que termina su llamada de suspend, y luego la reenvía. Tu propio suspendedor necesita la misma regla para cada actor. Una petición que llega al router de otra forma aún recibe un 503.
+- **La demo usa el CLI.** Cada suspend inicia un proceso y usa la identidad compartida del CLI.
 
-## What to change for production
+## Qué cambiar para producción
 
-Run the suspender inside the cluster, beside the router. Give it a client certificate with an identity on the ingress allow list, and let it call `ate-api-server` with its own identity. Then it no longer needs the Kubernetes API server for each request.
+Ejecuta el suspendedor dentro del cluster, junto al router. Dale un certificado de cliente con una identidad en la allow list de ingress, y deja que llame a `ate-api-server` con su propia identidad. Luego ya no necesita el API server de Kubernetes por cada petición.
 
-Choose the idle time from the resume cost of your actor. With a resume of 0.25 seconds, 30 seconds of idle time is safe. With a resume of 5 seconds, a short idle time makes many users wait, and a long one keeps workers full.
+Elige el tiempo de inactividad desde el costo de resume de tu actor. Con un resume de 0.25 segundos, 30 segundos de tiempo de inactividad es seguro. Con un resume de 5 segundos, un tiempo de inactividad corto hace esperar a muchos usuarios, y uno largo mantiene los workers llenos.
 
-Suspend in the default asynchronous mode, as the demo does. Then read [Snapshot fidelity, and where a snapshot lives](#s-snapshot-fidelity-and-where-a-snapshot-lives) for what a node loss costs in the first 5 minutes.
+Suspende en el modo asíncrono por defecto, como hace la demo. Luego lee [Fidelidad del snapshot, y dónde vive un snapshot](#s-snapshot-fidelity-and-where-a-snapshot-lives) para saber qué cuesta una pérdida de nodo en los primeros 5 minutos.
 
 ```takeaways
-- Put one component in the request path that records the last request for each actor.
-- Suspend an actor only when it has no open request and has been quiet for your idle time.
-- Send all actor traffic through that component, or it suspends actors that are in use.
-- Choose the idle time from the measured resume time of your own actor.
+- Pon un componente en la ruta de petición que registre la última petición de cada actor.
+- Suspende un actor solo cuando no tenga petición abierta y lleve tu tiempo de inactividad en quietud.
+- Envía todo el tráfico de actores a través de ese componente, o suspende actores que están en uso.
+- Elige el tiempo de inactividad desde el tiempo de resume medido de tu propio actor.
 ```
 
 Sources: capture/lab/N-demos/idle-suspender/suspender.tsv, capture/lab/N-demos/idle-suspender/requests-with-suspender.tsv, capture/lab/N-demos/idle-suspender/requests-without-suspender.tsv, capture/lab/N-demos/idle-suspender/capacity-requests-with-suspender.tsv, capture/lab/summary/demos-x86.json, capture/demos/idle-suspender/suspender.py, capture/demos/idle-suspender/run.sh, docs/metrics/registry/metrics.yaml at v1.0.0, docs/guides/observability.md at v1.0.0

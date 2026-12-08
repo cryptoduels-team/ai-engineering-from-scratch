@@ -16,7 +16,7 @@ related: [coding/top-k-then-sample, coding/temperature-knob]
 updated: 2026-11-03
 ---
 
-A nucleus filter is reviewed because a product team says small values of p give an empty distribution on some prompts:
+Un filtro de nucleus está en revisión porque un equipo de producto dice que valores pequeños de p dan una distribución vacía en algunos prompts:
 
 ```python
 def top_p_filter(logits, p):
@@ -26,23 +26,23 @@ def top_p_filter(logits, p):
     return out
 ```
 
-Find the two bugs and explain how the filter must interact with the temperature in the full sampler.
+Encuentra los dos bugs y explica cómo debe interactuar el filtro con la temperature en el sampler completo.
 
-## Short answer
+## Respuesta corta
 
-The cumulative sum runs in vocabulary order instead of in order of decreasing probability, so the kept set is not the most probable prefix at all. The comparison also drops the token that makes the sum reach p, which for a small p leaves nothing and yields an empty distribution. Sort by probability first, keep the shortest prefix whose sum reaches p including the crossing token, and run the filter on the temperature-scaled logits.
+La suma acumulada corre en orden de vocabulario en vez de en orden de probabilidad decreciente, así que el conjunto conservado no es en absoluto el prefijo más probable. La comparación también tira el token que hace que la suma alcance p, lo que para un p pequeño no deja nada y produce una distribución vacía. Ordena por probabilidad primero, conserva el prefijo más corto cuya suma alcanza p incluyendo el token que cruza, y corre el filtro sobre los logits escalados por la temperature.
 
-## Full answer
+## Respuesta completa
 
-### Bug one: the order
+### Bug uno: el orden
 
-Nucleus sampling keeps the smallest set of most probable tokens whose mass reaches p. That requires sorting by probability, highest first, before the cumulative sum. In vocabulary order the sum crosses p at an arbitrary place and the kept set is a prefix of the vocabulary, not of the ranking.
+El nucleus sampling conserva el conjunto más pequeño de tokens más probables cuya masa alcanza p. Eso requiere ordenar por probabilidad, el más alto primero, antes de la suma acumulada. En orden de vocabulario la suma cruza p en un lugar arbitrario y el conjunto conservado es un prefijo del vocabulario, no del ranking.
 
-### Bug two: the crossing token
+### Bug dos: el token que cruza
 
-The token whose addition makes the cumulative sum reach p is part of the nucleus. A strict comparison excludes it. When the top token alone carries more mass than p, nothing passes and the softmax of all negative infinities is NaN. Keep the prefix up to and including the first index where the sum is at least p, and if rounding keeps the sum from ever reaching p, keep every token.
+El token cuya adición hace que la suma acumulada alcance p es parte del nucleus. Una comparación estricta lo excluye. Cuando el token top solo ya carga más masa que p, nada pasa y el softmax de todos los infinitos negativos es NaN. Conserva el prefijo hasta e incluyendo el primer índice donde la suma es al menos p, y si el redondeo impide que la suma alcance p nunca, conserva todos los tokens.
 
-### The fix
+### La corrección
 
 ```python
 def top_p_filter(logits, p):
@@ -56,24 +56,24 @@ def top_p_filter(logits, p):
     return out
 ```
 
-The stable sort on the negated probabilities keeps the lower index first on ties.
+El sort estable sobre las probabilidades negadas mantiene el índice menor primero en empates.
 
-### Temperature comes first
+### La temperature viene primero
 
-The full sampler divides by the temperature, applies top-k, applies top-p to that result, and takes the softmax last. If the temperature is applied after the filters, the nucleus is chosen at temperature one and a hot or cold setting changes less than the user asked for. The assembly lesson lists nucleus sampling as the extension of its top-k generation loop, with the check that the kept probabilities sum to at least p.
+El sampler completo divide por la temperature, aplica top-k, aplica top-p a ese resultado, y toma el softmax al final. Si la temperature se aplica después de los filtros, el nucleus se elige en temperature uno y un ajuste caliente o frío cambia menos de lo que pidió el usuario. La lección de ensamblaje lista el nucleus sampling como la extensión de su loop de generación top-k, con la comprobación de que las probabilidades conservadas sumen al menos p.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why does the filter return logits with negative infinity rather than probabilities? Expected: so the final softmax renormalizes the kept tokens and gives removed tokens exactly zero, and so top-k and top-p compose.
-- **Level 3:** What does p equal to one keep? Expected: every token, unless rounding leaves the sum short, in which case the rule to keep all tokens applies.
-- **Level 4:** Top-k and top-p are both set. Which one acts first and why does it matter? Expected: top-k first, then top-p on the survivors; the reverse order can keep a different set because the nucleus mass is computed over different candidates.
+- **Nivel 3:** ¿Por qué el filtro devuelve logits con infinito negativo en vez de probabilidades? Expected: para que el softmax final renormalice los tokens conservados y dé cero exacto a los removidos, y para que top-k y top-p se compongan.
+- **Nivel 3:** ¿Qué conserva p igual a uno? Expected: todos los tokens, a menos que el redondeo deje la suma corta, en cuyo caso aplica la regla de conservar todos los tokens.
+- **Nivel 4:** Top-k y top-p están ambos ajustados. ¿Cuál actúa primero y por qué importa? Expected: top-k primero, luego top-p sobre los sobrevivientes; el orden inverso puede conservar un conjunto distinto porque la masa del nucleus se calcula sobre candidatos diferentes.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Use a strict comparison so you never exceed p." The definition is the smallest prefix that reaches p; excluding the crossing token breaks it and can leave an empty set.
-- "Take the cumulative sum in index order; the vocabulary is already sorted by frequency." Token ids are not sorted by probability for a given context.
-- "Apply the temperature after the filter so the nucleus is stable." The nucleus is then chosen at the wrong temperature and the knob loses most of its effect.
+- "Usa una comparación estricta para no exceder nunca p." La definición es el prefijo más pequeño que alcanza p; excluir el token que cruza la rompe y puede dejar un conjunto vacío.
+- "Toma la suma acumulada en orden de índice; el vocabulario ya está ordenado por frecuencia." Los ids de token no están ordenados por probabilidad para un contexto dado.
+- "Aplica la temperature después del filtro para que el nucleus sea estable." El nucleus entonces se elige en la temperature equivocada y la perilla pierde la mayor parte de su efecto.
 
-## Taught in
+## Enseñado en
 
-The [GPT assembly lesson](../../../phases/19-capstone-projects/35-gpt-model-assembly/) adds nucleus sampling next to top-k in its exercises, and the [sampling practice](../../../practice/top-k-top-p-sampling/) pins the crossing token and the order of operations.
+La [lección de ensamblaje del GPT](../../../phases/19-capstone-projects/35-gpt-model-assembly/) agrega nucleus sampling junto a top-k en sus ejercicios, y la [práctica de muestreo](../../../practice/top-k-top-p-sampling/) fija el token que cruza y el orden de operaciones.

@@ -16,50 +16,50 @@ related: [sandboxes/deny-wins-and-the-two-scopes, protocols/descriptor-pin-rug-p
 updated: 2026-11-03
 ---
 
-Your composition is one workload and two mixins. Mixin A allows `api.example.com` outright. Mixin B allows `api.example.com` with `methods: [GET]` only and denies `DELETE` on it. Next week mixin A ships a version that removes one of its deny entries and adds a `credential@1`. Predict the merged grant set, say which updates apply silently, and design the review step.
+Tu composición es un workload y dos mixins. El mixin A permite `api.example.com` sin restricciones. El mixin B permite `api.example.com` solo con `methods: [GET]` y niega `DELETE` sobre él. La próxima semana el mixin A lanza una versión que quita una de sus entradas de deny y agrega un `credential@1`. Predice el conjunto de grants fusionados, di qué actualizaciones aplican en silencio, y diseña el paso de revisión.
 
-## Short answer
+## Respuesta corta
 
-Allow entries union per phase, deny entries union per phase, and deny wins on the result. A's unbounded host allow swallows B's bounded `GET` entry, because the union of an unbounded grant and a bounded one is the unbounded grant, while B's `DELETE` deny survives and wins. Every grant maps onto one normalized set that the consumer stores in its lock file, and a candidate version whose set stays inside the stored set applies silently; any widening stops for approval, and a removed deny and a new credential are both on that list, so A's new version stops twice.
+Las entradas de allow se unen por fase, las entradas de deny se unen por fase, y el deny gana sobre el resultado. El allow de host sin restricciones de A se traga la entrada `GET` acotada de B, porque la unión de un grant sin restricciones y uno acotado es el grant sin restricciones, mientras el deny de `DELETE` de B sobrevive y gana. Cada grant se mapea a un conjunto normalizado que el consumidor guarda en su lock file, y una versión candidata cuyo conjunto se queda dentro del conjunto guardado aplica en silencio; toda ampliación se detiene para aprobación, y un deny removido y una credencial nueva están ambos en esa lista, así que la versión nueva de A se detiene dos veces.
 
-## Full answer
+## Respuesta completa
 
-### What a capability is
+### Qué es una capability
 
-A kit grants itself nothing. Each entry in `capabilities` is a typed, versioned request, `<namespace>/<name>@<version>`, that the host answers with granted, refused or prompted. The `config` is decoded strictly for the types the specification defines, so an unknown key is an error, and the reason is policy: a misspelled key that the parser ignored would be a policy that is missing without a warning. Unknown types are allowed by design; a required unknown type fails resolution and an optional one is skipped and recorded.
+Un kit no se otorga nada a sí mismo. Cada entrada en `capabilities` es una petición tipada y versionada, `<namespace>/<name>@<version>`, que el host responde con granted, refused o prompted. El `config` se decodifica estrictamente para los tipos que define la especificación, así que una key desconocida es un error, y la razón es política: una key mal escrita que el parser ignorara sería una política que falta sin advertencia. Los tipos desconocidos están permitidos por diseño; un tipo desconocido requerido falla la resolución y uno opcional se salta y se registra.
 
-### network-policy@2 and credential@1
+### network-policy@2 y credential@1
 
-A `network-policy@2` entry is a plain host string, which grants the connection for any protocol, or an object with `hosts`, `methods` and `paths`, which grants those HTTP requests and nothing else on that host. Deny entries list what to refuse, and the runtime answers a refused request with HTTP status `403`. A `credential@1` entry names a `service` and a `phase` and never the place where the secret is kept, and every `inject` domain must appear in the allow list of the same phase.
+Una entrada `network-policy@2` es una cadena de host simple, que otorga la conexión para cualquier protocolo, o un objeto con `hosts`, `methods` y `paths`, que otorga esas peticiones HTTP y nada más en ese host. Las entradas de deny listan qué rechazar, y el runtime responde a una petición rechazada con status HTTP `403`. Una entrada `credential@1` nombra un `service` y una `phase` y nunca el lugar donde se guarda el secret, y todo dominio `inject` debe aparecer en la lista de allow de la misma fase.
 
-### Resolution
+### Resolución
 
-A composition has exactly one `workload`, and two kits that provide the same normalized name fail resolution. Inside `sbx`, the grant arrives as a policy rule with `created_via: provisioned` and `editable: false`, which `--source kit` lists, and `check network` answers `allowed: true` for it.
+Una composición tiene exactamente un `workload`, y dos kits que proveen el mismo nombre normalizado fallan la resolución. Dentro de `sbx`, el grant llega como una regla de política con `created_via: provisioned` y `editable: false`, que `--source kit` lista, y `check network` responde `allowed: true` para él.
 
-### Updates and the lock
+### Actualizaciones y el lock
 
-The widening list is explicit: a new allow entry, a removed deny entry, a new credential, path or port, and write access over a read-only skills path. A removed deny counts because the deny was part of what made the grant acceptable. `optional` does not change the set. Six types contribute nothing to it: `resources@1`, `lifecycle@1`, `agent-context@1`, `agent-sessions@1`, `sbx@1` and `long-running@1`.
+La lista de ampliación es explícita: una entrada de allow nueva, una entrada de deny removida, una credencial nueva, ruta o puerto, y acceso de escritura sobre una ruta de skills de solo lectura. Un deny removido cuenta porque el deny era parte de lo que hacía aceptable el grant. `optional` no cambia el conjunto. Seis tipos no contribuyen a él: `resources@1`, `lifecycle@1`, `agent-context@1`, `agent-sessions@1`, `sbx@1` y `long-running@1`.
 
-### The review step
+### El paso de revisión
 
-1. Build with a `docker-container` builder, because the default driver drops the descriptor annotation and an image without it is not a kit to any consumer.
-2. Pin each kit by digest and store its normalized set; diff the set on every candidate.
-3. Require signatures: set `kit.trustedSigners` before `kit.requireSignature`, or only the vendor's own identities pass.
-4. Let the diff decide: a subset applies, a widening opens a ticket that names the entry, and a removed deny is a widening.
+1. Construye con un builder `docker-container`, porque el driver por defecto descarta la anotación del descriptor y una imagen sin ella no es un kit para ningún consumidor.
+2. Fija cada kit por digest y guarda su conjunto normalizado; diffa el conjunto en cada candidata.
+3. Exige firmas: fija `kit.trustedSigners` antes de `kit.requireSignature`, o solo pasan las identidades propias del vendor.
+4. Deja que el diff decida: un subconjunto aplica, una ampliación abre un ticket que nombra la entrada, y un deny removido es una ampliación.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why does the strict decoder treat an unknown key as an error instead of a warning? Expected: a silently ignored key is a policy that is absent without anyone knowing.
-- **Level 3:** You want B's `GET`-only grant to hold. What do you change? Expected: remove A's unbounded allow, or add deny entries for the other methods in B, since a deny wins while a bounded allow is swallowed by an unbounded one.
-- **Level 4:** Which capability types never trigger approval on update, and why is that safe? Expected: the six constraint and launch types, because they ask for nothing from the host.
-- **Level 4:** A published kit shows no descriptor annotation on its index. What happened and what does a consumer do? Expected: the default builder dropped it; a consumer that finds no annotation on the index reads the platform manifest, and an image with none anywhere is not a kit.
+- **Nivel 3:** ¿Por qué el decoder estricto trata una key desconocida como error en vez de advertencia? Esperado: una key ignorada en silencio es una política que está ausente sin que nadie lo sepa.
+- **Nivel 3:** Quieres que se sostenga el grant solo-`GET` de B. ¿Qué cambias? Esperado: quita el allow sin restricciones de A, o agrega entradas de deny para los otros métodos en B, ya que un deny gana mientras un allow acotado se traga uno sin restricciones.
+- **Nivel 4:** ¿Qué tipos de capability nunca disparan aprobación al actualizarse, y por qué eso es seguro? Esperado: los seis tipos de restricción y lanzamiento, porque no piden nada del host.
+- **Nivel 4:** Un kit publicado no muestra anotación de descriptor en su índice. ¿Qué pasó y qué hace un consumidor? Esperado: el builder por defecto la descartó; un consumidor que no encuentra anotación en el índice lee el manifest de plataforma, y una imagen sin ninguna en ninguna parte no es un kit.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "The narrowest grant wins when kits overlap." Allows union; the unbounded entry swallows the bounded one, and only a deny narrows.
-- "`optional: true` makes a capability safe to add." It changes whether resolution fails, not the grant set.
-- "Every version bump needs approval." A candidate whose set stays inside the stored set applies silently; the lock is what makes that cheap and safe.
+- "El grant más estrecho gana cuando los kits se solapan." Los allows se unen; la entrada sin restricciones se traga la acotada, y solo un deny estrecha.
+- "`optional: true` hace que una capability sea segura de agregar." Cambia si la resolución falla, no el conjunto de grants.
+- "Todo bump de versión necesita aprobación." Una candidata cuyo conjunto se queda dentro del conjunto guardado aplica en silencio; el lock es lo que hace eso barato y seguro.
 
-## Taught in
+## Enseñado en
 
-The [capabilities section](../../../manuals/docker-sandboxes-101/sections/4-2-com-docker-sandbox-capabilities.md) gives the union, the deny and the widening list, the [descriptor section](../../../manuals/docker-sandboxes-101/sections/4-1-syntax-docker-sandbox-kit-3-and-kit-yaml.md) shows the strict decode and the dropped annotation, and the [signing section](../../../manuals/docker-sandboxes-101/sections/4-3-sbx-kit-pack-push-sign-and-verify.md) names the signer settings.
+La [sección de capacidades](../../../manuals/docker-sandboxes-101/sections/4-2-com-docker-sandbox-capabilities.md) da la unión, el deny y la lista de ampliación, la [sección del descriptor](../../../manuals/docker-sandboxes-101/sections/4-1-syntax-docker-sandbox-kit-3-and-kit-yaml.md) muestra el decode estricto y la anotación descartada, y la [sección de firma](../../../manuals/docker-sandboxes-101/sections/4-3-sbx-kit-pack-push-sign-and-verify.md) nombra los ajustes del firmante.

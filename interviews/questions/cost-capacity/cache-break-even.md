@@ -16,47 +16,47 @@ related: [cost-capacity/two-cache-layers, cost-capacity/parallel-calls-miss-the-
 updated: 2026-11-03
 ---
 
-Your provider charges a 25 percent premium to write a prefix into its cache, and it bills a cache read at a tenth of the normal input price. The cache lives for five minutes. A one-hour variant costs twice the normal input price to write. How many reads does each variant need to pay off, and what rule do you give the team?
+Tu proveedor cobra un 25 por ciento de sobrecosto por escribir un prefijo en su cache, y factura una lectura de cache a la décima parte del precio normal de entrada. La cache vive cinco minutos. Una variante de una hora cuesta el doble del precio normal de entrada para escribir. ¿Cuántas lecturas necesita cada variante para pagarse, y qué regla le das al equipo?
 
-## Short answer
+## Respuesta corta
 
-With the five-minute cache, one write and one read average 0.675 of the normal cost per request, a saving of about 32 percent, so the cache pays off on the first read. One write and ten reads average 0.205, about 80 percent saved. The one-hour cache charges 2x for the write, so that block needs two reads before it comes out ahead. The rule: cache anything you expect to reuse at least three times inside its lifetime.
+Con la cache de cinco minutos, una escritura y una lectura promedian 0.675 del costo normal por request, un ahorro de cerca del 32 por ciento, así que la cache se paga en la primera lectura. Una escritura y diez lecturas promedian 0.205, cerca del 80 por ciento ahorrado. La cache de una hora cobra 2x por la escritura, así que ese bloque necesita dos lecturas antes de quedar en ventaja. La regla: cachea todo lo que esperes reutilizar al menos tres veces dentro de su vida útil.
 
-## Full answer
+## Respuesta completa
 
-### The arithmetic
+### La aritmética
 
-A write costs 1.25 times the normal input price, and a read costs 0.1 times it.
+Una escritura cuesta 1.25 veces el precio normal de entrada, y una lectura cuesta 0.1 veces ese precio.
 
-- One write and one read: the two requests average 0.675 of the normal price. That is 32 percent saved on the first read already.
-- One write and ten reads: the requests average 0.205 of the normal price, about 80 percent saved.
-- The one-hour cache writes at 2 times the normal price. With one read the average sits above the normal price, and with two reads it falls below. The lesson says the one-hour block pays back fast on any batch that reuses the prefix more than five times.
+- Una escritura y una lectura: los dos requests promedian 0.675 del precio normal. Eso es 32 por ciento ahorrado ya en la primera lectura.
+- Una escritura y diez lecturas: los requests promedian 0.205 del precio normal, cerca del 80 por ciento ahorrado.
+- La cache de una hora escribe a 2 veces el precio normal. Con una lectura el promedio queda por encima del precio normal, y con dos lecturas cae por debajo. La lección dice que el bloque de una hora se paga rápido en cualquier batch que reutilice el prefijo más de cinco veces.
 
-Three reuses inside the lifetime clear the break-even on either variant, which is the rule the lesson gives.
+Tres reutilizaciones dentro de la vida útil superan el break-even en cualquier variante, que es la regla que da la lección.
 
-### What breaks the arithmetic
+### Qué rompe la aritmética
 
-- A prefix that differs by one token on every request, because of a timestamp, a request id or a reshuffled tool list. Every request writes and none reads.
-- A block below the minimum cacheable size, which is 1,024 tokens on the provider in the lesson. A smaller block silently does not cache.
-- Requests that arrive in parallel before the first write has landed. Each one pays the write premium, and none reads.
+- Un prefijo que difiere en un token en cada request, por un timestamp, un id de request o una lista de herramientas reordenada. Cada request escribe y ninguna lee.
+- Un bloque por debajo del tamaño mínimo cacheable, que es 1,024 tokens en el proveedor de la lección. Un bloque más pequeño simplemente no cachea, en silencio.
+- Requests que llegan en paralelo antes de que la primera escritura haya aterrizado. Cada uno paga el sobrecosto de escritura y ninguno lee.
 
-### Verify it
+### Verifícalo
 
-Read the usage fields on every response: the tokens written to the cache and the tokens read from it. In CI, assert that the second identical request reads more than zero. On the dashboard, split input tokens into cached and uncached, or a traffic drop will look like a cache win.
+Lee los campos de uso en cada respuesta: los tokens escritos a la cache y los tokens leídos de ella. En CI, afirma que el segundo request idéntico lee más de cero. En el dashboard, separa los tokens de entrada en cacheados y no cacheados, o una caída de tráfico parecerá una victoria de la cache.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does the five-minute cache pay off on the first read? Expected: the write premium is a quarter and the read saves nine tenths, so the two together already average below the normal price.
-- **Level 2:** When does the one-hour cache make sense? Expected: a batch job that reuses the prefix across runs more than five minutes apart, more than five times.
-- **Level 3:** Input tokens are down and the bill is flat. What is wrong with the dashboard? Expected: it does not split cached from uncached input, so a drop in traffic looks like a cache win.
-- **Level 3:** Ten parallel requests share a prefix that nobody has cached yet. What happens to the arithmetic? Expected: all ten pay the write premium and none reads, so the cache costs more than no cache. Send one request first, then the rest.
+- **Nivel 2:** ¿Por qué la cache de cinco minutos se paga en la primera lectura? Expected: el sobrecosto de escritura es un cuarto y la lectura ahorra nueve décimos, así que las dos ya promedian por debajo del precio normal.
+- **Nivel 2:** ¿Cuándo tiene sentido la cache de una hora? Expected: un trabajo batch que reutiliza el prefijo entre corridas separadas por más de cinco minutos, más de cinco veces.
+- **Nivel 3:** Los tokens de entrada bajan y la factura queda plana. ¿Qué está mal en el dashboard? Expected: no separa la entrada cacheada de la no cacheada, así que una caída de tráfico parece una victoria de la cache.
+- **Nivel 3:** Diez requests en paralelo comparten un prefijo que nadie ha cacheado todavía. ¿Qué le pasa a la aritmética? Expected: los diez pagan el sobrecosto de escritura y ninguno lee, así que la cache cuesta más que no tener cache. Envía primero un request, luego el resto.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Caching always saves money." A prefix written once and never read costs 25 percent more than no cache.
-- "Pick the one-hour cache, it lasts longer." It writes at twice the normal input price, so a block read once costs more than without the cache.
-- "Mark the whole prompt as cacheable." The user message changes every time, so the match ends at the first differing token, and a block below the minimum size does not cache at all.
+- "Cachear siempre ahorra dinero." Un prefijo escrito una vez y nunca leído cuesta 25 por ciento más que no tener cache.
+- "Elige la cache de una hora, dura más." Escribe al doble del precio normal de entrada, así que un bloque leído una vez cuesta más que sin la cache.
+- "Marca todo el prompt como cacheable." El mensaje del usuario cambia cada vez, así que el match termina en el primer token que difiere, y un bloque por debajo del tamaño mínimo no cachea en absoluto.
 
-## Taught in
+## Enseñado en
 
-The [prompt caching lesson](../../../phases/11-llm-engineering/15-prompt-caching/) gives the break-even arithmetic and the verification fields, and the [caching economics lesson](../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/) names the parallel-write trap.
+La [lección de prompt caching](../../../phases/11-llm-engineering/15-prompt-caching/) da la aritmética de break-even y los campos de verificación, y la [lección de economía del caching](../../../phases/17-infrastructure-and-production/14-prompt-semantic-caching/) nombra la trampa de la escritura paralela.

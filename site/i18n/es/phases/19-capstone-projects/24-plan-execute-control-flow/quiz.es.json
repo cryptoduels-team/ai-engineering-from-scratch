@@ -1,0 +1,90 @@
+{
+  "lesson": "24-plan-execute-control-flow",
+  "title": "Plan-Execute Control Flow",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la responsabilidad del planificador en un agente plan-ejecuta?",
+      "options": [
+        "Manejar el transporte JSON-RPC",
+        "Producir una lista ordenada de pasos tipados que el ejecutor va a ejecutar",
+        "Hacer cumplir los timeouts",
+        "Llamar al dispatcher en cada paso"
+      ],
+      "correct": 1,
+      "explanation": "El planificador emite planes estructurados. El ejecutor los ejecuta. Mezclar ambos es la trampa de la cadena de pensamiento de la que esta lección se está alejando."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué expected_outcome forma parte de la estructura de Step aunque el ejecutor no lo verifica?",
+      "options": [
+        "Porque le da al replanificador y a los rastreadores una condición de éxito explícita que puedan leer",
+        "Porque el modelo entrena con ella",
+        "Porque el dispatcher la usa como clave de cache",
+        "Porque el registro la exige"
+      ],
+      "correct": 0,
+      "explanation": "El replanificador la lee cuando revisa. El rastreador la muestra en la línea de tiempo. Es un contrato legible por humanos sobre el paso."
+    },
+    {
+      "stage": "check",
+      "question": "Cuando un paso falla y el replanificador devuelve un nuevo plan, ¿qué emite el ejecutor en el flujo de eventos?",
+      "options": [
+        "session.complete con status=failed",
+        "tool.error seguido de session.start",
+        "plan.diff con los ids de los pasos eliminados/añadidos/revisados",
+        "Nada: el replanificado es silencioso"
+      ],
+      "correct": 2,
+      "explanation": "plan.diff hace visible la revisión. Una reescritura silenciosa es el error que estamos evitando."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué tener max_steps y max_replans como presupuestos separados?",
+      "options": [
+        "Porque el dispatcher rechaza los planes sin límite",
+        "Porque el registro cuenta los replans",
+        "Porque asyncio requiere ambos",
+        "Porque miden unidades distintas. Los pasos limitan la ejecución total; los replans limitan cuántas veces se llama al planificador."
+      ],
+      "correct": 3,
+      "explanation": "max_replans detecta un planificador que sigue devolviendo el mismo plan roto. max_steps detecta un plan descontrolado que no deja de crecer."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué reason se devuelve cuando el planificador devuelve una lista vacía en la primera llamada?",
+      "options": [
+        "replan_budget",
+        "step_budget",
+        "no_plan",
+        "goal_met"
+      ],
+      "correct": 2,
+      "explanation": "Sin plan, no hay ejecución. La sesión termina con reason=no_plan y status=failed."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué contiene PlanDiff.revised?",
+      "options": [
+        "Ids de pasos que el planificador pidió omitir",
+        "Ids de pasos cuyo tool_name o args cambiaron entre revisiones",
+        "Ids de pasos del nuevo plan que no estaban en el anterior",
+        "Ids de pasos que estaban en el plan anterior y no están en el nuevo"
+      ],
+      "correct": 1,
+      "explanation": "revised es el conjunto de ids cuya firma (tool_name, args) cambió a lo largo de la revisión."
+    },
+    {
+      "stage": "post",
+      "question": "Cuando el ejecutor agota max_replans, ¿cuál es el SessionResult.reason resultante?",
+      "options": [
+        "step_budget",
+        "replan_budget",
+        "no_plan",
+        "goal_met"
+      ],
+      "correct": 1,
+      "explanation": "replan_budget. El status es failed. History contiene cada paso que se ejecutó, incluidos los fallos que provocaron los replans."
+    }
+  ]
+}

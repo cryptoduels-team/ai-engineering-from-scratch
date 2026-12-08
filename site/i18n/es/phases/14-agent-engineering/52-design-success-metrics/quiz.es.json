@@ -1,0 +1,78 @@
+{
+  "lesson": "52-design-success-metrics",
+  "title": "Design Success Metrics",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el orden correcto de medición?",
+      "options": [
+        "Datos, modelo, característica",
+        "Métrica, pregunta, objetivo",
+        "Panel, métrica, objetivo",
+        "Objetivo, pregunta, métrica"
+      ],
+      "correct": 3,
+      "explanation": "Los objetivos definen las necesidades de información, las preguntas las precisan y las métricas operacionalizan las respuestas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué definir los umbrales antes de ver los resultados?",
+      "options": [
+        "Para evitar preguntas",
+        "Para reducir el almacenamiento",
+        "Para evitar mover la regla de decisión con el fin de proteger la entrega",
+        "Para garantizar un aprobado"
+      ],
+      "correct": 2,
+      "explanation": "Los umbrales comprometidos de antemano reducen la racionalización posterior a los resultados."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué protege una métrica de salvaguarda?",
+      "options": [
+        "Una restricción fija o un daño inaceptable",
+        "Solo la velocidad",
+        "El nombre de una versión",
+        "Un estilo visual"
+      ],
+      "correct": 0,
+      "explanation": "Las salvaguardas garantizan que la mejora no vulnere la seguridad ni las políticas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es una contramétrica?",
+      "options": [
+        "Una opinión no medida",
+        "Una medida que detecta costos o daños trasladados a otro lugar",
+        "Una segunda copia de la métrica de resultado",
+        "La puntuación de un modelo"
+      ],
+      "correct": 1,
+      "explanation": "Las mejoras locales pueden generar una carga posterior que una contramétrica deja al descubierto."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué una métrica debe indicar su fuente y su ventana?",
+      "options": [
+        "Por la imagen de marca",
+        "Para reemplazar un umbral",
+        "Para evitar a los usuarios",
+        "Por la reproducibilidad y la interpretación"
+      ],
+      "correct": 3,
+      "explanation": "Un número sin procedencia y sin límites de tiempo o de muestras no puede sustentar una decisión confiable."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo es insuficiente la reproducción offline?",
+      "options": [
+        "Cuando la decisión depende del comportamiento real de los usuarios o de efectos en el flujo de trabajo",
+        "Cuando las pruebas son rápidas",
+        "Nunca",
+        "Siempre"
+      ],
+      "correct": 0,
+      "explanation": "La reproducción es repetible, pero no puede reproducir por completo la confianza, la coordinación ni el comportamiento en vivo."
+    }
+  ]
+}

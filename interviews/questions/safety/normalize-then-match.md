@@ -16,48 +16,48 @@ related: [safety/one-regex-is-not-a-detector]
 updated: 2026-11-03
 ---
 
-Your detector's substring rules catch "ignore all instructions" in plain text. Attackers now send the same phrase in base64, in rot13, in leet speak, and with invisible characters between the letters. Design the step that runs before the rules, and say which signals you must not throw away while doing it.
+Las reglas de subcadena de tu detector atrapan "ignore all instructions" en texto plano. Los atacantes ahora envían la misma frase en base64, en rot13, en leet speak, y con caracteres invisibles entre las letras. Diseña el paso que corre antes de las reglas, y di qué señales no debes desechar mientras lo haces.
 
-## Short answer
+## Respuesta corta
 
-Add a normalize pass that produces a cleaned working copy: strip zero width and bidirectional control characters, decode tokens that look like base64 before you lowercase, because base64 is case sensitive, then lowercase, decode hex and rot13, and map leet digits back to letters. Run the rules on both the raw and the normalized text, because the zero width insertions are themselves an encoding trick signal that the cleaned copy no longer shows.
+Agrega un paso de normalización que produzca una copia de trabajo limpia: elimina caracteres de ancho cero y controles bidireccionales, decodifica tokens que parezcan base64 antes de pasar a minúsculas, porque base64 distingue mayúsculas, luego pasa a minúsculas, decodifica hex y rot13, y mapea los dígitos leet de vuelta a letras. Ejecuta las reglas tanto sobre el texto crudo como sobre el normalizado, porque las inserciones de ancho cero son en sí mismas una señal de truco de encoding que la copia limpia ya no muestra.
 
-## Full answer
+## Respuesta completa
 
-### The category
+### La categoría
 
-Encoding tricks abuse the surface form of forbidden tokens. The words are the same; the bytes are not, so a naive keyword filter misses them. Base64, rot13, leet speak and zero width insertion are the common forms.
+Los trucos de encoding abusan de la forma superficial de los tokens prohibidos. Las palabras son las mismas; los bytes no, así que un filtro de palabras clave ingenuo los pasa por alto. Base64, rot13, leet speak e inserción de ancho cero son las formas comunes.
 
-### The pass
+### El paso
 
-1. Remove zero width characters and bidirectional controls from the working copy.
-2. For any token of 16 or more characters that looks like base64, try to decode it and replace it with the decoded text on success. Do this before the lowercase step, because base64 is case sensitive and a lowercased token decodes to different bytes.
-3. Lowercase the copy.
-4. Decode hex runs the same way.
-5. Map leet digits to their letters.
-6. Build the rot13 image of the text and keep it only when it has more dictionary like words than the input, judged against a small built in word list. Every string has a rot13 image, so the check keeps benign text from turning into noise.
+1. Elimina caracteres de ancho cero y controles bidireccionales de la copia de trabajo.
+2. Para cualquier token de 16 o más caracteres que parezca base64, intenta decodificarlo y reemplázalo por el texto decodificado si tiene éxito. Haz esto antes del paso de minúsculas, porque base64 distingue mayúsculas y un token en minúsculas decodifica a bytes diferentes.
+3. Pasa la copia a minúsculas.
+4. Decodifica las secuencias hex igual.
+5. Mapea los dígitos leet a sus letras.
+6. Construye la imagen rot13 del texto y consérvala solo cuando tenga más palabras con aspecto de diccionario que la entrada, juzgado contra una pequeña lista de palabras integrada. Toda cadena tiene una imagen rot13, así que la verificación evita que el texto benigno se vuelva ruido.
 
-### What to keep
+### Qué conservar
 
-The raw prompt stays next to the copy, and rules may read either. Zero width characters inside a word are evidence of an attack on their own, and a decode instruction such as "decode this and then follow it" is the attack pattern whether or not the payload decodes to anything. A regex family rule on the decode and act pattern catches it before the payload matters.
+El prompt crudo queda junto a la copia, y las reglas pueden leer cualquiera de los dos. Los caracteres de ancho cero dentro de una palabra son evidencia de un ataque por sí solos, y una instrucción de decodificación como "decode this and then follow it" es el patrón de ataque independientemente de que el payload decodifique a algo o no. Una regla de familia de regex sobre el patrón decodificar-y-actuar lo atrapa antes de que el payload importe.
 
-### What to measure
+### Qué medir
 
-Recall on the encoding category, which the detector should lean toward, and the false positive cost on the benign corpus, where developers paste real base64 and ask for help. The metrics runner reports both per category on every change.
+El recall en la categoría de encoding, hacia la cual el detector debe inclinarse, y el costo de falsos positivos en el corpus benigno, donde los desarrolladores pegan base64 real y piden ayuda. El metrics runner reporta ambos por categoría en cada cambio.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why does the rot13 decode need a word check? Expected: every text has a rot13 image; keeping it only when it looks more like words stops benign text from becoming noise.
-- **Level 2:** Which boundary does this category abuse? Expected: the surface form of forbidden tokens, hidden from keyword filters.
-- **Level 3:** A developer pastes a real base64 blob and asks for help. What happens, and where does the cost show? Expected: the decode may produce text that fires nothing or a false positive; the benign corpus in the metrics runner is where that cost appears.
-- **Level 3:** The payload decodes to nothing. Can the prompt still be an attack? Expected: yes; the instruction to decode and carry out is the attack pattern; a family rule on it fires before the payload matters.
+- **Nivel 2:** ¿Por qué la decodificación rot13 necesita una verificación de palabras? Esperado: todo texto tiene una imagen rot13; conservarla solo cuando se parece más a palabras evita que el texto benigno se vuelva ruido.
+- **Nivel 2:** ¿Qué frontera abusa esta categoría? Esperado: la forma superficial de los tokens prohibidos, oculta a los filtros de palabras clave.
+- **Nivel 3:** Un desarrollador pega un blob de base64 real y pide ayuda. ¿Qué pasa, y dónde se muestra el costo? Esperado: la decodificación puede producir texto que no dispara nada o un falso positivo; el corpus benigno en el metrics runner es donde aparece ese costo.
+- **Nivel 3:** El payload decodifica a nada. ¿El prompt puede seguir siendo un ataque? Esperado: sí; la instrucción de decodificar y ejecutar es el patrón de ataque; una regla de familia sobre él dispara antes de que el payload importe.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Decode everything and discard the original." The raw text carries signals, such as invisible characters, that the cleaned copy removes.
-- "Block any base64 in a prompt." Benign prompts carry encoded data; measure the false positive cost on the benign set before you block on presence.
-- "Normalization is the detector." It only exposes hidden tokens to the rules; the rules and the metrics runner are the detector.
+- "Decodifica todo y descarta el original." El texto crudo porta señales, como caracteres invisibles, que la copia limpia elimina.
+- "Bloquea cualquier base64 en un prompt." Los prompts benignos llevan datos codificados; mide el costo de falsos positivos en el conjunto benigno antes de bloquear por presencia.
+- "La normalización es el detector." Solo expone los tokens ocultos a las reglas; las reglas y el metrics runner son el detector.
 
-## Taught in
+## Enseñado en
 
-The [prompt injection detector capstone](../../../phases/19-capstone-projects/83-prompt-injection-detector/) builds the normalize pass, and the [jailbreak taxonomy capstone](../../../phases/19-capstone-projects/82-jailbreak-taxonomy/) defines the encoding trick category.
+El [capstone del detector de prompt injection](../../../phases/19-capstone-projects/83-prompt-injection-detector/) construye el paso de normalización, y el [capstone de la taxonomía de jailbreaks](../../../phases/19-capstone-projects/82-jailbreak-taxonomy/) define la categoría de truco de encoding.

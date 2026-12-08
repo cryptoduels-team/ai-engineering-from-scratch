@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 353" role="img" aria-labelledby="fig-4-3-title fig-4-3-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-4-3-title">Structured output: the answer of every task, by strategy and model</title>
-  <desc id="fig-4-3-desc">A grid with one row per model and strategy and one column per task: 20 chain tasks and 19 SQL tasks, each with lookup tools. A blue square is a correct structured answer, a light rose square a wrong value, an empty square no structured answer, and a solid rose square a raised error. On Qwen3 4B, ToolStrategy gave no answer in 39 of 39 tasks and ProviderStrategy raised in 10 of 10. A second model call that extracts the answer from the final text was correct in 30 of 39 on Qwen3 4B, 26 on Qwen3 8B and 39 on Claude Haiku 5.5. Free text read by its last number was correct in 15 of 39 on Haiku.</desc>
-  <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">MODEL</text>
-  <text x="110" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">STRATEGY</text>
-  <text x="620" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">CORRECT</text>
+  <title id="fig-4-3-title">Structured output: la respuesta de cada task, por estrategia y modelo</title>
+  <desc id="fig-4-3-desc">Una cuadrícula con una fila por modelo y estrategia y una columna por task: 20 tasks de chain y 19 tasks de SQL, cada una con herramientas de lookup. Un cuadrado azul es una respuesta estructurada correcta, un cuadrado rosa claro un valor incorrecto, un cuadrado vacío sin respuesta estructurada, y un cuadrado rosa sólido un error que lanzó. En Qwen3 4B, ToolStrategy no dio respuesta en 39 de 39 tasks y ProviderStrategy lanzó en 10 de 10. Una segunda llamada al modelo que extrae la respuesta del texto final fue correcta en 30 de 39 en Qwen3 4B, 26 en Qwen3 8B y 39 en Claude Haiku 5.5. El texto libre leído por su último número fue correcto en 15 de 39 en Haiku.</desc>
+  <text x="20" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">MODELO</text>
+  <text x="110" y="22" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">ESTRATEGIA</text>
+  <text x="620" y="22" font-size="11" text-anchor="end" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">CORRECTAS</text>
   <text x="310" y="42" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">chain, 20 tasks</text>
   <text x="481.8" y="42" font-size="11" text-anchor="middle" fill="var(--m-ink-soft, #4a4a4a)">sql, 19 tasks</text>
   <line x1="226" y1="49" x2="394" y2="49" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
   <line x1="402" y1="49" x2="561.6" y2="49" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
   <g data-beat="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="0.45s" begin="indefinite" fill="freeze"/>
   <text x="20" y="73" font-size="11" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">Qwen3 4B</text>
-  <text x="110" y="73" font-size="11" fill="var(--m-blue-ink, #2f5d9a)">free text</text>
+  <text x="110" y="73" font-size="11" fill="var(--m-blue-ink, #2f5d9a)">texto libre</text>
   <rect x="268.5" y="63.5" width="5.4" height="11" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <rect x="276.9" y="63.5" width="5.4" height="11" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <rect x="302.1" y="63.5" width="5.4" height="11" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
@@ -86,7 +86,7 @@
   </g>
   <g data-beat="2"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.571;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.05s" begin="indefinite" fill="freeze"/>
   <text x="20" y="151" font-size="11" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">Qwen3 8B</text>
-  <text x="110" y="151" font-size="11" fill="var(--m-blue-ink, #2f5d9a)">free text</text>
+  <text x="110" y="151" font-size="11" fill="var(--m-blue-ink, #2f5d9a)">texto libre</text>
   <rect x="293.7" y="141.5" width="5.4" height="11" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <rect x="302.1" y="141.5" width="5.4" height="11" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <rect x="344.1" y="141.5" width="5.4" height="11" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
@@ -157,7 +157,7 @@
   </g>
   <g data-beat="3"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 4;0 4;0 0" keyTimes="0;0.727;1" calcMode="spline" keySplines="0 0 1 1;0.23 1 0.32 1" dur="1.65s" begin="indefinite" fill="freeze"/>
   <text x="20" y="212" font-size="11" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">Haiku 5.5</text>
-  <text x="110" y="212" font-size="11" fill="var(--m-blue-ink, #2f5d9a)">free text</text>
+  <text x="110" y="212" font-size="11" fill="var(--m-blue-ink, #2f5d9a)">texto libre</text>
   <rect x="226.5" y="202.5" width="5.4" height="11" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <rect x="234.9" y="202.5" width="5.4" height="11" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
   <rect x="243.3" y="202.5" width="5.4" height="11" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
@@ -196,12 +196,12 @@
   <text x="620" y="263" font-size="11" text-anchor="end" font-weight="700" fill="var(--m-ink, #1a1a1a)">39/39</text>
   </g>
   <rect x="20" y="283" width="9" height="12" fill="var(--m-blue-ink, #2f5d9a)"/>
-  <text x="34" y="293" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">correct value</text>
+  <text x="34" y="293" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">valor correcto</text>
   <rect x="140.5" y="283.5" width="8" height="11" fill="var(--m-rose-fill, #f7e4e7)" stroke="var(--m-rose-ink, #b0344d)"/>
-  <text x="154" y="293" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">wrong value</text>
+  <text x="154" y="293" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">valor incorrecto</text>
   <rect x="250.5" y="283.5" width="8" height="11" fill="none" stroke="var(--m-ink-mute, #6f6f6a)"/>
-  <text x="264" y="293" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">no structured answer</text>
+  <text x="264" y="293" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">vacía: sin respuesta</text>
   <rect x="410" y="283" width="9" height="12" fill="var(--m-rose-ink, #b0344d)"/>
-  <text x="424" y="293" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">raised an error</text>
-  <text x="20" y="317" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Qwen3 4B ProviderStrategy ran 10 of the tasks. Every run on the Mac, Haiku through the API.</text>
+  <text x="424" y="293" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">lanzó un error</text>
+  <text x="20" y="317" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">ProviderStrategy en Qwen3 4B corrió 10 de las tasks. Todas las runs en el Mac, Haiku por la API.</text>
 </svg>

@@ -4,20 +4,20 @@
   "examCode": "CCAR-P",
   "credential": "Claude Certified Architect - Professional",
   "shortName": "Architect Professional",
-  "level": "Professional architecture",
+  "level": "Arquitectura: profesional",
   "accent": "green",
   "badge": {
     "imageUrl": "https://images.credly.com/images/7583afbc-4aab-4c7d-8af4-d9af72786ab3/blob",
     "width": 600,
     "height": 600
   },
-  "summary": "Own the full lifecycle of secure, observable, production-grade Claude systems from discovery to iteration.",
-  "audience": "Mid- to senior-level solution architects, AI engineers, technical leads, and senior software engineers responsible for end-to-end production systems and cross-functional decisions.",
+  "summary": "Lidera el ciclo de vida completo de sistemas Claude seguros, observables y de grado de producción, desde el descubrimiento hasta la iteración.",
+  "audience": "Arquitectos de solución, ingenieros de IA, líderes técnicos e ingenieros de software senior de nivel medio a senior, responsables de sistemas de producción de extremo a extremo y decisiones multifuncionales.",
   "recommendedExperience": [
-    "Three or more years in systems architecture or platform engineering",
-    "Six or more months operating Claude or comparable LLM systems in production",
-    "Experience delivering systems from discovery through deployment and operations",
-    "Ability to defend cost, latency, quality, safety, and maintainability tradeoffs"
+    "Tres años o más en arquitectura de sistemas o ingeniería de plataformas",
+    "Seis meses o más operando Claude o sistemas LLM comparables en producción",
+    "Experiencia entregando sistemas desde el descubrimiento hasta el despliegue y las operaciones",
+    "Capacidad de defender tradeoffs de costo, latencia, calidad, seguridad y mantenibilidad"
   ],
   "exam": {
     "items": 63,
@@ -26,20 +26,20 @@
     "passingScaledScore": 720,
     "scoreScale": "100-1000",
     "validityMonths": 12,
-    "format": "Multiple-choice and multiple-response",
-    "delivery": "Proctored online or at a test center",
+    "format": "Opción múltiple y de respuestas múltiples",
+    "delivery": "Supervisado en línea o en un centro de examen",
     "guideVersion": "1.0",
     "effective": "July 2026",
     "officialGuideUrl": "https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542810%2FClaude+Certified+Architect+%E2%80%93+Professional+Exam+Guide.pdf"
   },
   "domains": [
-    {"id": "solution-design-architecture", "name": "Solution Design and Architecture", "weight": 17, "objectives": ["Translate business problems into Claude solutions", "Design input, processing, output, and feedback loops", "Choose workflow, agentic, or augmented-LLM patterns", "Design multi-agent orchestration", "Decompose complex problems", "Align designs to value, cost, performance, and SLAs"]},
-    {"id": "models-prompting-context", "name": "Claude Models, Prompting and Context Engineering", "weight": 13, "objectives": ["Select models from explicit tradeoffs", "Design prompts, templates, and guardrails", "Apply zero-shot, few-shot, and reasoning techniques", "Manage context windows and token use", "Reuse stable prompts with caching, modular prompts, and Skills"]},
-    {"id": "integration", "name": "Integration", "weight": 19, "objectives": ["Reduce capability bloat", "Find authentication and authorization gaps", "Balance accuracy and latency", "Select observability at scale", "Design RAG chunking and indexing", "Match retrieval to data shape and query pattern", "Choose MCP, API, CLI, or agent-to-agent integration", "Use progressive discovery instead of monolithic context where appropriate"]},
-    {"id": "evaluation-testing-optimization", "name": "Evaluation, Testing and Optimization", "weight": 16, "objectives": ["Define accuracy, latency, cost, safety, and security metrics", "Build representative datasets and mixed-method test frameworks", "Run A/B tests and iterative improvements", "Diagnose prompt, hallucination, retrieval, and model failures", "Optimize tokens, latency, and cost-performance", "Monitor with logs, traces, and observability"]},
-    {"id": "governance-safety-risk", "name": "Governance, Safety and Risk Management", "weight": 14, "objectives": ["Layer guardrails and safety controls", "Identify LLM failure modes", "Design human-in-the-loop validation", "Account for GDPR, HIPAA, FedRAMP, and applicable regulation", "Address bias, fairness, and transparency"]},
-    {"id": "stakeholder-lifecycle", "name": "Stakeholder Communication and Lifecycle Management", "weight": 14, "objectives": ["Run structured discovery", "Communicate decisions and tradeoffs", "Manage feedback, expectations, and SLAs", "Document architectures and implementation guidance", "Support discovery, design, handoff, monitoring, and iteration"]},
-    {"id": "developer-productivity-operations", "name": "Developer Productivity and Operational Enablement", "weight": 7, "objectives": ["Configure Claude tools and team environments", "Improve engineering workflows with AI-assisted tooling", "Support debugging and operational incident resolution"]}
+    {"id": "solution-design-architecture", "name": "Diseño y arquitectura de soluciones", "weight": 17, "objectives": ["Traduce problemas de negocio a soluciones con Claude", "Diseña entradas, procesamiento, salidas y ciclos de retroalimentación", "Elige patrones de flujo de trabajo, agénticos o de LLM aumentado", "Diseña orquestación multiagente", "Descompón problemas complejos", "Alinea los diseños con valor, costo, rendimiento y SLAs"]},
+    {"id": "models-prompting-context", "name": "Modelos Claude, prompting e ingeniería de contexto", "weight": 13, "objectives": ["Selecciona modelos a partir de tradeoffs explícitos", "Diseña prompts, plantillas y guardrails", "Aplica técnicas zero-shot, few-shot y de razonamiento", "Gestiona ventanas de contexto y uso de tokens", "Reutiliza prompts estables con caché, prompts modulares y Skills"]},
+    {"id": "integration", "name": "Integración", "weight": 19, "objectives": ["Reduce la hinchazón de capacidades", "Encuentra vacíos de autenticación y autorización", "Equilibra exactitud y latencia", "Selecciona observabilidad a escala", "Diseña chunking e indexación para RAG", "Ajusta la recuperación a la forma de los datos y al patrón de consulta", "Elige integración MCP, API, CLI o agente a agente", "Usa descubrimiento progresivo en lugar de contexto monolítico donde corresponda"]},
+    {"id": "evaluation-testing-optimization", "name": "Evaluación, testing y optimización", "weight": 16, "objectives": ["Define métricas de exactitud, latencia, costo, seguridad y protección", "Construye datasets representativos y frameworks de prueba de métodos mixtos", "Ejecuta pruebas A/B y mejoras iterativas", "Diagnostica fallos de prompt, alucinación, recuperación y modelo", "Optimiza tokens, latencia y relación costo-rendimiento", "Monitorea con logs, traces y observabilidad"]},
+    {"id": "governance-safety-risk", "name": "Gobernanza, seguridad y gestión de riesgos", "weight": 14, "objectives": ["Añade capas de guardrails y controles de seguridad", "Identifica modos de fallo de los LLM", "Diseña validación con humano en el circuito", "Considera GDPR, HIPAA, FedRAMP y la regulación aplicable", "Aborda sesgo, equidad y transparencia"]},
+    {"id": "stakeholder-lifecycle", "name": "Comunicación con interesados y gestión del ciclo de vida", "weight": 14, "objectives": ["Ejecuta descubrimiento estructurado", "Comunica decisiones y tradeoffs", "Gestiona retroalimentación, expectativas y SLAs", "Documenta arquitecturas y guías de implementación", "Apoya descubrimiento, diseño, traspaso, monitoreo e iteración"]},
+    {"id": "developer-productivity-operations", "name": "Productividad de desarrollo y habilitación operativa", "weight": 7, "objectives": ["Configura herramientas Claude y entornos de equipo", "Mejora flujos de ingeniería con tooling asistido por IA", "Apoya el debugging y la resolución de incidentes operativos"]}
   ],
   "lessons": [
     {"path": "certifications/claude/lessons/00-certification-strategy", "domains": ["stakeholder-lifecycle"], "role": "orientation", "required": true},
@@ -69,20 +69,20 @@
     {"path": "certifications/claude/lessons/32-architect-professional-system-capstone", "domains": ["solution-design-architecture", "models-prompting-context", "integration", "evaluation-testing-optimization", "governance-safety-risk", "stakeholder-lifecycle", "developer-productivity-operations"], "role": "capstone", "required": true}
   ],
   "deepDives": [
-    {"path": "phases/11-llm-engineering/13-production-app", "label": "Production LLM Application", "reason": "Connect model calls to a service boundary"},
-    {"path": "phases/11-llm-engineering/07-advanced-rag", "label": "Advanced RAG", "reason": "Go deeper on retrieval and reranking"},
-    {"path": "phases/17-infrastructure-and-production/13-llm-observability", "label": "LLM Observability", "reason": "Instrument production trajectories"},
-    {"path": "phases/17-infrastructure-and-production/21-ab-testing-llm-features", "label": "A/B Testing LLM Features", "reason": "Compare variants with live evidence"},
-    {"path": "phases/17-infrastructure-and-production/23-sre-for-ai", "label": "SRE for AI", "reason": "Own incidents, SLOs, and recovery"},
-    {"path": "phases/17-infrastructure-and-production/26-compliance-frameworks", "label": "Compliance Frameworks", "reason": "Map obligations to system controls"},
-    {"path": "phases/17-infrastructure-and-production/27-finops-llms", "label": "FinOps for LLMs", "reason": "Manage cost per useful outcome"}
+    {"path": "phases/11-llm-engineering/13-production-app", "label": "Aplicación LLM de producción", "reason": "Conecta llamadas al modelo con un límite de servicio"},
+    {"path": "phases/11-llm-engineering/07-advanced-rag", "label": "RAG avanzado", "reason": "Profundiza en recuperación y reranking"},
+    {"path": "phases/17-infrastructure-and-production/13-llm-observability", "label": "Observabilidad de LLMs", "reason": "Instrumenta trayectorias de producción"},
+    {"path": "phases/17-infrastructure-and-production/21-ab-testing-llm-features", "label": "Pruebas A/B de funciones LLM", "reason": "Compara variantes con evidencia en vivo"},
+    {"path": "phases/17-infrastructure-and-production/23-sre-for-ai", "label": "SRE para IA", "reason": "Lidera incidentes, SLOs y recuperación"},
+    {"path": "phases/17-infrastructure-and-production/26-compliance-frameworks", "label": "Frameworks de cumplimiento", "reason": "Mapea obligaciones a controles del sistema"},
+    {"path": "phases/17-infrastructure-and-production/27-finops-llms", "label": "FinOps para LLMs", "reason": "Gestiona el costo por resultado útil"}
   ],
   "assessments": [
-    {"id": "claude-ccar-p-diagnostic", "path": "certifications/claude/assessments/ccar-p/diagnostic.json", "kind": "diagnostic", "title": "Architect Professional Diagnostic", "timeLimitMinutes": 30},
-    {"id": "claude-ccar-p-mock-01", "path": "certifications/claude/assessments/ccar-p/mock-01.json", "kind": "mock", "title": "Architect Professional Full Mock", "timeLimitMinutes": 120}
+    {"id": "claude-ccar-p-diagnostic", "path": "certifications/claude/assessments/ccar-p/diagnostic.json", "kind": "diagnostic", "title": "Diagnóstico de Architect Professional", "timeLimitMinutes": 30},
+    {"id": "claude-ccar-p-mock-01", "path": "certifications/claude/assessments/ccar-p/mock-01.json", "kind": "mock", "title": "Mock completo de Architect Professional", "timeLimitMinutes": 120}
   ],
   "studyPlans": [
-    {"id": "ccar-p-35-day", "label": "35-day professional sprint", "durationDays": 35, "hoursPerWeek": 14, "milestones": ["Days 1-5: discovery, requirements, product selection, and value tradeoffs", "Days 6-10: models, prompts, context, validation, and governance foundations", "Days 11-15: Messages API, structured output, tool loops, and MCP", "Days 16-20: Agent SDK, security, evaluation, Claude Code, and orchestration", "Days 21-25: tool contracts, RAG, identity, observability, and cost", "Days 26-30: enterprise governance, stakeholder lifecycle, and operations", "Days 31-35: capstone defense, full mock, and remediation"]},
-    {"id": "ccar-p-63-day", "label": "63-day production plan", "durationDays": 63, "hoursPerWeek": 8, "milestones": ["Week 1: discovery, value, and product landscape", "Week 2: model, prompt, context, and validation foundations", "Week 3: API lifecycle and structured output", "Week 4: tool loops, MCP, Agent SDK, and security", "Week 5: evaluation, Claude Code, orchestration, and tool contracts", "Week 6: RAG, identity, and integration", "Week 7: observability, latency, cost, and governance", "Week 8: stakeholder lifecycle and operational ownership", "Week 9: capstone, full mock, and remediation"]}
+    {"id": "ccar-p-35-day", "label": "Sprint profesional de 35 días", "durationDays": 35, "hoursPerWeek": 14, "milestones": ["Días 1-5: descubrimiento, requisitos, selección de producto y tradeoffs de valor", "Días 6-10: fundamentos de modelos, prompts, contexto, validación y gobernanza", "Días 11-15: Messages API, salida estructurada, ciclos de herramientas y MCP", "Días 16-20: Agent SDK, seguridad, evaluación, Claude Code y orquestación", "Días 21-25: contratos de herramientas, RAG, identidad, observabilidad y costo", "Días 26-30: gobernanza empresarial, ciclo de vida con interesados y operaciones", "Días 31-35: defensa del capstone, mock completo y remediación"]},
+    {"id": "ccar-p-63-day", "label": "Plan de producción de 63 días", "durationDays": 63, "hoursPerWeek": 8, "milestones": ["Semana 1: descubrimiento, valor y panorama de producto", "Semana 2: fundamentos de modelo, prompt, contexto y validación", "Semana 3: ciclo de vida de la API y salida estructurada", "Semana 4: ciclos de herramientas, MCP, Agent SDK y seguridad", "Semana 5: evaluación, Claude Code, orquestación y contratos de herramientas", "Semana 6: RAG, identidad e integración", "Semana 7: observabilidad, latencia, costo y gobernanza", "Semana 8: ciclo de vida con interesados y propiedad operativa", "Semana 9: capstone, mock completo y remediación"]}
   ]
 }

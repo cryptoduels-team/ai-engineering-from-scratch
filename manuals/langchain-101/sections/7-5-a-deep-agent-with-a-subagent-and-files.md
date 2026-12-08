@@ -1,27 +1,27 @@
-# A deep agent with a subagent and files
+# Un deep agent con un subagente y archivos
 
-> A deep agent on a local model plans, writes, and delegates a review in seven model calls, and its first call sends 3,651 prompt tokens for a short task.
+> Un deep agent en un modelo local planea, escribe y delega una revisión en siete llamadas a modelo, y su primera llamada envía 3,651 prompt tokens por una tarea corta.
 
-You want an agent that drafts a document, asks a second agent to review it, and applies the fixes. Deep Agents gives you the file tools, the `task` tool, and the subagents in one call. You still need to know what each call costs, and which part of a bad result came from the model.
+Quieres un agente que redacte un documento, le pida a un segundo agente que lo revise y aplique las correcciones. Deep Agents te da las herramientas de archivos, la herramienta `task` y los subagentes en una sola llamada. Aún necesitas saber qué cuesta cada llamada, y qué parte de un mal resultado vino del modelo.
 
-When you finish this section, you can build a deep agent with one subagent on a local model. You can also record the tokens of each model call and read a run call by call.
+Al terminar esta sección puedes construir un deep agent con un subagente en un modelo local. También puedes registrar los tokens de cada llamada a modelo y leer un run llamada por llamada.
 
-## What the demo builds
+## Lo que construye la demo
 
-The code is our own. It uses `deepagents` 0.7.38 with `ChatOllama` and Qwen3 8B, at temperature 0, seed 42, and with reasoning off.
+El código es nuestro. Usa `deepagents` 0.7.38 con `ChatOllama` y Qwen3 8B, con temperature 0, seed 42 y el reasoning apagado.
 
-The demo keeps the default backend, which holds the files in the agent state, so you can read every call. On the task suite of [section 1.2](#s-do-you-need-langchain), that setup lost to a plain loop on Qwen3 4B and 8B, on file and retrieval tasks. When the work is on real files, pass `FilesystemBackend`, as [section 7.4](#s-deep-agents-0-7) shows.
+La demo conserva el backend por defecto, que sostiene los archivos en el estado del agente, para que puedas leer cada llamada. En la suite de tareas de [la sección 1.2](#s-do-you-need-langchain), esa configuración perdió contra un bucle plano en Qwen3 4B y 8B, en tareas de archivos y de retrieval. Cuando el trabajo está en archivos reales, pasa `FilesystemBackend`, como muestra [la sección 7.4](#s-deep-agents-0-7).
 
-The demo applies these sections:
+La demo aplica estas secciones:
 
-- [Deep Agents 7.4](#s-deep-agents-0-7): the tools, the virtual filesystem, and `TodoListMiddleware`, which 0.7 leaves out.
-- [Subgraphs and multi-agent patterns](#s-subgraphs-and-multi-agent-patterns): the `task` tool runs the subagent as a separate agent.
-- [Cost: the framework against a plain SDK loop](#s-cost-the-framework-against-a-plain-sdk-loop): tokens per call, read from `usage_metadata`.
+- [La sección 7.4](#s-deep-agents-0-7): las herramientas, el virtual filesystem y `TodoListMiddleware`, que 0.7 deja fuera.
+- [Subgrafos y patrones multi-agente](#s-subgraphs-and-multi-agent-patterns): la herramienta `task` corre el subagente como un agente separado.
+- [Costo: el framework contra un bucle SDK plano](#s-cost-the-framework-against-a-plain-sdk-loop): tokens por llamada, leídos de `usage_metadata`.
 
-The agent has one subagent, `editor`. A subagent is a dict with a name, a description that the main agent reads, and a system prompt of its own:
+El agente tiene un subagente, `editor`. Un subagente es un dict con un nombre, una descripción que lee el agente principal, y un system prompt propio:
 
 ```listing
-title: the deep agent and its editor
+title: el deep agent y su editor
 source: capture/demos/deep-agent/deep_agent.py
 lang: python
 ---
@@ -34,16 +34,16 @@ lang: python
     )
 ```
 
-The task asks for release notes of three changes, a review by the editor, the fixes, and the final text. The system prompt of the editor asks for sentences over 25 words and sentences in the passive voice. The editor returns fixes and edits nothing.
+La tarea pide notas de lanzamiento de tres cambios, una revisión por el editor, las correcciones y el texto final. El system prompt del editor pide frases de más de 25 palabras y frases en voz pasiva. El editor devuelve correcciones y no edita nada.
 
-A callback records each model call. It reads `usage_metadata` from the reply and `lc_agent_name` from the metadata of the call. Deep Agents sets that name to `editor` for the subagent, so the callback can tell the two agents apart.
+Un callback registra cada llamada a modelo. Lee `usage_metadata` de la respuesta y `lc_agent_name` de la metadata de la llamada. Deep Agents fija ese nombre a `editor` para el subagente, así que el callback puede distinguir los dos agentes.
 
-## The recorded run
+## El run registrado
 
-The run made seven model calls in 62.0 s. The first call took 22.6 s, which includes the load of the model into Ollama:
+El run hizo siete llamadas a modelo en 62.0 s. La primera llamada tomó 22.6 s, que incluye la carga del modelo en Ollama:
 
 ```listing
-title: the seven model calls
+title: las siete llamadas a modelo
 source: capture/lab/deep-agent/run.log
 lang: text
 ---
@@ -56,21 +56,21 @@ lang: text
   call  7  main    in  4446  out  111    7.4 s  -> answer
 ```
 
-The main agent wrote a todo list, wrote `/notes/release-2.0.md`, and called `task`. The editor read the file and answered. The main agent then marked its todos and replied with the text of the file. It never called `edit_file`, because the editor returned no fixes:
+El agente principal escribió una todo list, escribió `/notes/release-2.0.md` y llamó `task`. El editor leyó el archivo y respondió. El agente principal luego marcó sus todos y respondió con el texto del archivo. Nunca llamó `edit_file`, porque el editor no devolvió correcciones:
 
 ```listing
-title: what the editor returned
+title: lo que devolvió el editor
 source: capture/lab/deep-agent/run.log
 lang: text
-note: The copy of the file inside the reply is cut at the mark.
+note: La copia del archivo dentro de la respuesta está cortada en la marca.
 ---
   result    task: The file `/notes/release-2.0.md` has been read successfully. Here is the content: ``` ## Version 2.0 Release Notes The sync command now resumes an interrupted upload from the last finished part, ensuring seamless continuity for large file transfers. … ``` No sentences in this file exceed 25 words, and there are no sentences in passive voice. Therefore, no fixes or improvements are needed.
 ```
 
-The file that the run wrote holds two sentences in the passive voice:
+El archivo que el run escribió sostiene dos frases en voz pasiva:
 
 ```listing
-title: two sentences of the final file
+title: dos frases del archivo final
 source: capture/lab/deep-agent/run.log
 lang: text
 ---
@@ -79,31 +79,31 @@ The config file has been moved from ~/.tool.toml to the XDG config folder. The o
 The --verbose flag has been removed. Use --log-level debug in its place for detailed logging and debugging information.
 ```
 
-## What the run shows
+## Lo que muestra el run
 
-**We measured** one run on the Mac, Apple M1 Max, 10 cores, 64 GiB, with Ollama 0.31.1. The main agent made 5 model calls with 20,210 prompt tokens. The editor made 2 calls with 4,090 prompt tokens. Together they sent 24,300 prompt tokens and got 687 output tokens, for a file of 458 characters. [Figure](#fig-7-5) shows each call.
+**Medimos** un run en el Mac, Apple M1 Max, 10 cores, 64 GiB, con Ollama 0.31.1. El agente principal hizo 5 llamadas a modelo con 20,210 prompt tokens. El editor hizo 2 llamadas con 4,090 prompt tokens. Entre los dos enviaron 24,300 prompt tokens y recibieron 687 output tokens, por un archivo de 458 caracteres. [La figura](#fig-7-5) muestra cada llamada.
 
 ```figure
 id: fig-7-5
 kind: chart
-title: prompt tokens of each model call of the deep agent
-claim: Every call of the main agent sent more than 3,600 prompt tokens, and the editor calls sent about half that, with two tools fewer.
-caption: Each dot is one model call of one run on the Mac with Qwen3 8B. Blue dots are the main agent and indigo dots the editor. The label on the axis is the tool the call asked for. From capture/lab/summary/demos-mac.json.
+title: prompt tokens de cada llamada a modelo del deep agent
+claim: Cada llamada del agente principal envió más de 3,600 prompt tokens, y las llamadas del editor enviaron cerca de la mitad, con dos herramientas menos.
+caption: Cada punto es una llamada a modelo de un run en el Mac con Qwen3 8B. Los puntos azules son el agente principal y los índigo el editor. La etiqueta en el eje es la herramienta que pidió la llamada. De capture/lab/summary/demos-mac.json.
 ```
 
-The first call of the main agent sent 3,651 tokens for a task of about 100 words. Most of that is the harness: the system prompt of Deep Agents and the schemas of 9 tools. [Section 7.4](#s-deep-agents-0-7) measured the extra cost of the harness at 2,075 to 2,251 tokens per call on Qwen3 8B. Each later call adds the messages of the run on top.
+La primera llamada del agente principal envió 3,651 tokens por una tarea de unas 100 palabras. La mayor parte es la harness: el system prompt de Deep Agents y los schemas de 9 herramientas. [La sección 7.4](#s-deep-agents-0-7) midió el costo extra de la harness en 2,075 a 2,251 tokens por llamada en Qwen3 8B. Cada llamada posterior agrega los mensajes del run encima.
 
-The editor had 7 tools: the file tools without `task` and `write_todos`. Its messages held its own system prompt and the task description from the main agent. So its calls were about half the size. A subagent is a way to keep a long side task out of the context of the main agent.
+El editor tenía 7 herramientas: las herramientas de archivos sin `task` y `write_todos`. Sus mensajes sostenían su propio system prompt y la descripción de la tarea del agente principal. Así que sus llamadas eran de la mitad de tamaño. Un subagente es un camino para mantener una tarea lateral larga fuera del contexto del agente principal.
 
-The review failure is a model result. The editor missed two sentences in the passive voice, and the main agent trusted the review. LangChain ran each step that the model asked for: the file write, the `task` call, the read, and the todo updates. A stronger model, or a check in code for the passive voice, could change the outcome. The first is a choice of model, and the second is a tool you write.
+El fallo de la revisión es un resultado del modelo. El editor se perdió dos frases en voz pasiva, y el agente principal confió en la revisión. LangChain corrió cada step que pidió el modelo: la escritura del archivo, la llamada `task`, la lectura y las actualizaciones de todo. Un modelo más fuerte, o una comprobación en código de la voz pasiva, podría cambiar el resultado. La primera es una elección de modelo, y la segunda es una herramienta que escribes tú.
 
 ```takeaways
-- Record usage_metadata and lc_agent_name on every model call of a deep agent.
-- Expect more than 3,600 prompt tokens on each call of the main agent, at this pin.
-- Give a subagent a narrow system prompt, because it sees only the description of its task.
-- Check the work of a reviewer subagent in code when the rule is mechanical.
-- Pass TodoListMiddleware when you want write_todos at 0.7.
-- Pass FilesystemBackend on a local model of 8B or less when the files are real.
+- Registra usage_metadata y lc_agent_name en cada llamada a modelo de un deep agent.
+- Espera más de 3,600 prompt tokens en cada llamada del agente principal, en este pin.
+- Dale a un subagente un system prompt estrecho, porque solo ve la descripción de su tarea.
+- Comprueba en código el trabajo de un subagente revisor cuando la regla sea mecánica.
+- Pasa TodoListMiddleware cuando quieras write_todos en 0.7.
+- Pasa FilesystemBackend en un modelo local de 8B o menos cuando los archivos sean reales.
 ```
 
 Sources: capture/demos/deep-agent/deep_agent.py, capture/demos/deep-agent/run.sh, capture/demos/deep-agent/README.md; capture/lab/deep-agent/run.log, capture/lab/deep-agent/run.jsonl, capture/lab/summary/demos-mac.json; libs/deepagents/deepagents/graph.py and libs/deepagents/deepagents/middleware/subagents.py at deepagents 0.7.38; libs/langchain_v1/langchain/agents/factory.py at langchain==1.5.0.

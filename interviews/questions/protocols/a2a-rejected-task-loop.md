@@ -16,56 +16,56 @@ related: [protocols/a2a-card-before-the-call]
 updated: 2026-11-03
 ---
 
-A planner polls a remote agent with `GetTask` until a task is done. It stops when the state is completed, failed or canceled. Against a deploy agent, the loop never returns. Against a test runner, the planner deploys a build whose test suite had a failure. Explain both bugs.
+Un planner hace poll de un agente remoto con `GetTask` hasta que un task esté done. Para cuando el state es completed, failed o canceled. Contra un agente de deploy, el loop nunca retorna. Contra un test runner, el planner deployea un build cuyo test suite tenía una falla. Explica ambos bugs.
 
-## Short answer
+## Respuesta corta
 
-The loop knows three terminal states, and there are four. The deploy agent rejected the task, and a task in `TASK_STATE_REJECTED` never changes again, so the loop spins forever. The test runner finished the work it was asked to do, so its task is `TASK_STATE_COMPLETED` even with a failing test, because the verdict is a result and results travel in artifacts.
+El loop conoce tres terminal states, y hay cuatro. El agente de deploy rechazó el task, y un task en `TASK_STATE_REJECTED` nunca cambia de nuevo, así que el loop gira por siempre. El test runner terminó el trabajo que se le pidió, así que su task es `TASK_STATE_COMPLETED` incluso con un test fallido, porque el veredicto es un resultado y los resultados viajan en artifacts.
 
-## Full answer
+## Respuesta completa
 
-### Nine states, two sets the client must hard-code
+### Nueve estados, dos conjuntos que el cliente debe hardcodear
 
-| Class | States |
+| Clase | Estados |
 |---|---|
 | active | `TASK_STATE_SUBMITTED`, `TASK_STATE_WORKING` |
 | interrupted | `TASK_STATE_INPUT_REQUIRED`, `TASK_STATE_AUTH_REQUIRED` |
 | terminal | `TASK_STATE_COMPLETED`, `TASK_STATE_FAILED`, `TASK_STATE_CANCELED`, `TASK_STATE_REJECTED` |
 
-`TASK_STATE_UNSPECIFIED` is the proto zero value. Treat it, and any unknown name, as an error. The proto marks four states terminal and two interrupted, and it gives no transition table, so accept any transition out of a state that is not terminal. A deploy agent can reject straight from submitted.
+`TASK_STATE_UNSPECIFIED` es el valor cero del proto. Trátalo, y cualquier nombre desconocido, como un error. El proto marca cuatro estados terminal y dos interrumpidos, y no da ninguna tabla de transición, así que acepta cualquier transición fuera de un estado que no sea terminal. Un agente de deploy puede rechazar directo desde submitted.
 
-### Bug one: the forgotten ending
+### Bug uno: el final olvidado
 
-Rejected means the agent decided not to do the task. In the recorded run the status message read "Production deploys are outside this agent's policy. Use the release train." The same request gets the same refusal, so the planner should stop and follow the message, not retry.
+Rejected significa que el agente decidió no hacer el task. En el run grabado el status message leía "Production deploys are outside this agent's policy. Use the release train." La misma request recibe la misma negativa, así que el planner debería parar y seguir el mensaje, no reintentar.
 
-### Bug two: a state is not a verdict
+### Bug dos: un estado no es un veredicto
 
-Completed means the task finished successfully, and the job was to run the suite. In the recorded blocking run the status message said "1 failed, 11 passed", and the `summary.json` artifact carried `"passed": 11` and `"failed": 1`. A planner reads the `failed` count in that data part before it deploys. A message should not carry the output of a task.
+Completed significa que el task terminó con éxito, y el trabajo era correr el suite. En el run bloqueante grabado el status message decía "1 failed, 11 passed", y el artifact `summary.json` llevaba `"passed": 11` y `"failed": 1`. Un planner lee el conteo `failed` en esa parte de datos antes de deployar. Un mensaje no debería llevar la salida de un task.
 
-### What a finished task still answers
+### Qué aún responde un task terminado
 
-| Call on a terminal task | Reply |
+| Llamada sobre un task terminal | Respuesta |
 |---|---|
-| `GetTask` | the final task, while the server keeps it |
-| `SendMessage` with its `taskId` | `UnsupportedOperationError`, `-32004` |
+| `GetTask` | el task final, mientras el servidor lo conserve |
+| `SendMessage` con su `taskId` | `UnsupportedOperationError`, `-32004` |
 | `SubscribeToTask` | `UnsupportedOperationError`, `-32004` |
 | `CancelTask` | `TaskNotCancelableError`, `-32002` |
 
-To go on, start a new task in the same `contextId` and name the finished task in `referenceTaskIds`.
+Para continuar, arranca un nuevo task en el mismo `contextId` y nombra el task terminado en `referenceTaskIds`.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Which other states must the loop handle, and how? Expected: the two interrupted states; answer `TASK_STATE_INPUT_REQUIRED` with a message on the same task, and route `TASK_STATE_AUTH_REQUIRED` to an approver outside A2A while you subscribe or poll.
-- **Level 3:** You call `CancelTask` and get `-32002`. What next? Expected: call `GetTask`; canceled means an earlier cancel worked, another terminal state means the task ended first, and a running state means the server cannot stop it.
-- **Level 3:** The agent process crashed mid-task and your blocking send returned an error. Is the task failed? Expected: treat the outcome as unknown; the reference SDK stores the task as failed, but the client only saw an error, so read the task back.
-- **Level 4:** How do you continue a completed review with a changed diff? Expected: a new task with the same `contextId`, no `taskId`, and the old task in `referenceTaskIds`; a terminal task takes no more messages.
+- **Nivel 2:** ¿Qué otros estados debe manejar el loop, y cómo? Esperado: los dos estados interrumpidos; responde `TASK_STATE_INPUT_REQUIRED` con un mensaje sobre el mismo task, y rutea `TASK_STATE_AUTH_REQUIRED` a un aprobador fuera de A2A mientras suscribes o haces poll.
+- **Nivel 3:** Llamas `CancelTask` y recibes `-32002`. ¿Qué sigue? Esperado: llama `GetTask`; canceled significa que un cancel anterior funcionó, otro terminal state significa que el task terminó primero, y un estado running significa que el servidor no puede detenerlo.
+- **Nivel 3:** El proceso del agente crash-eó a mitad del task y tu send bloqueante devolvió un error. ¿Está el task failed? Esperado: trata el resultado como desconocido; el SDK de referencia almacena el task como failed, pero el cliente solo vio un error, así que lee el task de vuelta.
+- **Nivel 4:** ¿Cómo continúas una revisión completada con un diff cambiado? Esperado: un nuevo task con el mismo `contextId`, sin `taskId`, y el task viejo en `referenceTaskIds`; un task terminal no recibe más mensajes.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Compare the state with the lower-case string `completed`." The current version sends enum names such as `TASK_STATE_COMPLETED`, and an unknown name must be an error, not a wait.
-- "A completed task means the tests passed." Completed means the agent finished the work it was asked to do. The verdict is in the artifact.
-- "Send another message to the rejected task and ask again." A terminal task refuses messages. Start a new task in the same context.
+- "Compara el state con el string en minúsculas `completed`." La versión actual envía nombres de enum como `TASK_STATE_COMPLETED`, y un nombre desconocido debe ser un error, no una espera.
+- "Un task completed significa que los tests pasaron." Completed significa que el agente terminó el trabajo que se le pidió. El veredicto está en el artifact.
+- "Envía otro mensaje al task rechazado y pregunta de nuevo." Un task terminal rechaza mensajes. Arranca un nuevo task en el mismo contexto.
 
-## Taught in
+## Enseñado en
 
-The [terminal states section](../../../manuals/a2a-101/sections/4-4-cancel-task-and-terminal-states.md) shows the four endings from the recorded runs, and the [task state section](../../../manuals/a2a-101/sections/3-4-task-and-task-state.md) classifies all nine values.
+La [sección de terminal states](../../../manuals/a2a-101/sections/4-4-cancel-task-and-terminal-states.md) muestra los cuatro finales desde los runs grabados, y la [sección de task state](../../../manuals/a2a-101/sections/3-4-task-and-task-state.md) clasifica los nueve valores.

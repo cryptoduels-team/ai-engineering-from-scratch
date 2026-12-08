@@ -1,0 +1,78 @@
+{
+  "lesson": "79-pipeline-parallel",
+  "title": "Pipeline Parallel and Bubble Analysis",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué es la burbuja del pipeline?",
+      "options": [
+        "Un paquete de red",
+        "Un bug en NCCL",
+        "Tiempo ocioso al inicio y al final del pipeline: etapas sin trabajo hasta que el primer microbatch las alcanza, y después de que el último microbatch las abandona",
+        "Fuga de memoria"
+      ],
+      "correct": 2,
+      "explanation": "Con M microbatches y N etapas, la burbuja por etapa es (N-1)/(M+N-1). Elegir M mucho mayor que N la reduce."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué la memoria de activaciones de GPipe es proporcional a M?",
+      "options": [
+        "Límite de hardware",
+        "Límite del compilador",
+        "Bug",
+        "Las activaciones de los M microbatches deben mantenerse hasta su backward correspondiente; nada se libera hasta que comienza el vaciado"
+      ],
+      "correct": 3,
+      "explanation": "GPipe llena el pipeline con todos los forwards antes de cualquier backward. Cada microbatch en vuelo arrastra sus activaciones hasta que su backward comienza."
+    },
+    {
+      "stage": "check",
+      "question": "¿En qué mejora 1F1B respecto a GPipe?",
+      "options": [
+        "Mayor throughput",
+        "La misma burbuja, pero con la memoria de activaciones acotada; en cuanto el forward del mb 0 llega a la última etapa, comienza su backward y las activaciones se liberan",
+        "Modelo más pequeño",
+        "Menor burbuja"
+      ],
+      "correct": 1,
+      "explanation": "Megatron-LM y PipeDream usan 1F1B para acotar la memoria de activaciones según la profundidad del pipeline, no según la cantidad de microbatches."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué es más importante igualar el cómputo por etapa que igualar la cantidad de parámetros?",
+      "options": [
+        "Memoria alineada",
+        "Estética",
+        "La etapa más lenta condiciona cada ciclo; las demás etapas quedan ociosas esperando por ella. Las capas de embedding tienen muchos parámetros pero poco cómputo, así que particionar por cantidad de parámetros desbalancea el pipeline",
+        "Más fácil de programar"
+      ],
+      "correct": 2,
+      "explanation": "Megatron-LM expone --num-layers-per-stage como una lista para permitir cantidades desiguales de capas cuando el costo por capa es distinto."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué sale mal si todas las etapas llaman a send antes que a recv?",
+      "options": [
+        "Mayor burbuja",
+        "Lento",
+        "Bloqueo en la comunicación; la solución estándar es alternar para que los rangos pares hagan send primero y los impares recv primero",
+        "Fuga de memoria"
+      ],
+      "correct": 2,
+      "explanation": "Los pares send/recv sincrónicos requieren que un lado esté recibiendo cuando el otro envía. La lección programa los rangos de forma explícita para que el patrón quede visible."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué dos ventajas de memoria combina Pipeline más ZeRO-1?",
+      "options": [
+        "Solo activaciones",
+        "Nada",
+        "División de parámetros por etapa (cada rango solo contiene una etapa de capas) más división del optimizador por rango (cada rango solo contiene 1/N del estado del optimizador de su etapa)",
+        "Compresión y cuantización"
+      ],
+      "correct": 2,
+      "explanation": "Pipeline divide las capas entre rangos; ZeRO divide el estado del optimizador dentro del grupo de paralelismo de datos en cada rango del pipeline. Ambas ventajas se acumulan."
+    }
+  ]
+}

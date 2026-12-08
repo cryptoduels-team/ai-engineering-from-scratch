@@ -1,0 +1,78 @@
+{
+  "lesson": "59-vit-transformer",
+  "title": "Vision Transformer Encoder",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el bloque estándar de ViT usa la colocación pre-LayerNorm en lugar de post-LayerNorm?",
+      "options": [
+        "Pre-LN se ejecuta más rápido",
+        "Post-LN usa más memoria",
+        "Pre-LN entrena de forma estable a gran profundidad sin warm-up de la tasa de aprendizaje, mientras que post-LN diverge a partir de unas 6 capas",
+        "Post-LN está patentado"
+      ],
+      "correct": 2,
+      "explanation": "Pre-LN normaliza la entrada de cada subcapa, lo que mantiene las normas del gradiente acotadas a medida que aumenta la profundidad."
+    },
+    {
+      "stage": "pre",
+      "question": "Con hidden=768 y heads=12, ¿cuál es la dimensión por cabeza y por qué importa?",
+      "options": [
+        "12, así cada cabeza puede ejecutarse en una GPU pequeña",
+        "96, definido por ResNet-50",
+        "768, porque todas las cabezas comparten la proyección",
+        "64, que controla la resolución de cada mapa de atención y permite que doce cabezas atiendan de forma independiente y en paralelo"
+      ],
+      "correct": 3,
+      "explanation": "head_dim = hidden / heads = 64. Cada cabeza proyecta el token a su propio q/k/v de 64 D y calcula su propio mapa de atención."
+    },
+    {
+      "stage": "check",
+      "question": "¿El encoder de ViT necesita una máscara de atención causal?",
+      "options": [
+        "Solo durante el entrenamiento",
+        "No: el encoder es bidireccional, cada token puede atender a cualquier otro token de la misma secuencia",
+        "Sí, como un decoder de GPT",
+        "Solo para la fila de CLS"
+      ],
+      "correct": 1,
+      "explanation": "Los encoders de visión son bidireccionales. El enmascaramiento causal aparece más adelante, cuando un decoder de texto consume la salida de la atención cruzada."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué representa el estado oculto final del token CLS después de los 12 bloques?",
+      "options": [
+        "Un resumen vectorial aprendido de toda la imagen que las cabezas posteriores proyectan en logits de clase o embeddings contrastivos",
+        "Solo el último patch",
+        "Ruido aleatorio",
+        "Una copia del embedding de entrada"
+      ],
+      "correct": 0,
+      "explanation": "El token CLS empieza vacío y acumula información de cada patch mediante autoatención a lo largo de los 12 bloques."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la capa de alimentación directa se expande a 4x la dimensión oculta?",
+      "options": [
+        "Reduce los FLOPs a la mitad",
+        "PyTorch requiere 4x",
+        "Es un punto óptimo empírico desde el Transformer original; con valores menores hay subajuste y con mayores sobreajuste con un presupuesto de datos fijo",
+        "Elimina la necesidad de la atención"
+      ],
+      "correct": 2,
+      "explanation": "El factor 4x se ha mantenido en transformers de lenguaje y de visión desde 2017. Aquí la capacidad por parámetro alcanza su máximo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué extensión de la familia mantiene intacta la matemática del bloque pero añade tokens aprendidos antepuestos?",
+      "options": [
+        "Máscara causal",
+        "Rotación RoPE",
+        "Tokens de registro (DINOv2): unos pocos vectores aprendidos antepuestos después de CLS que capturan estadísticas globales y suavizan los mapas de atención",
+        "Mezcla de expertos"
+      ],
+      "correct": 2,
+      "explanation": "Los tokens de registro estabilizan la atención sin alterar la matemática del bloque; son ranuras adicionales en la secuencia."
+    }
+  ]
+}

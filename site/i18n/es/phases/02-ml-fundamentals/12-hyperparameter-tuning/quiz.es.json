@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "hptune-pre-1",
+      "stage": "pre",
+      "question": "¿Cuál es la diferencia entre un parámetro y un hiperparámetro?",
+      "options": [
+        "No hay diferencia; son sinónimos",
+        "Los parámetros se aprenden durante el entrenamiento (pesos, sesgos); los hiperparámetros se establecen antes de que comience el entrenamiento (tasa de aprendizaje, profundidad máxima)",
+        "Los parámetros solo se aplican a las redes neuronales; los hiperparámetros se aplican a los modelos de árbol",
+        "Los parámetros los establece el usuario; los hiperparámetros se aprenden durante el entrenamiento"
+      ],
+      "correct": 1,
+      "explanation": "Los parámetros los aprende el algoritmo de optimización durante el entrenamiento (por ejemplo, los pesos). Los hiperparámetros se establecen antes del entrenamiento y controlan cómo ocurre el aprendizaje (por ejemplo, la tasa de aprendizaje, la fuerza de la regularización)."
+    },
+    {
+      "id": "hptune-pre-2",
+      "stage": "pre",
+      "question": "¿Cuántas evaluaciones requiere una búsqueda en cuadrícula sobre 4 hiperparámetros con 5 valores cada uno?",
+      "options": [
+        "625",
+        "20",
+        "4",
+        "25"
+      ],
+      "correct": 0,
+      "explanation": "La búsqueda en cuadrícula evalúa cada combinación: 5^4 = 625. Este escalado exponencial es la razón por la que la búsqueda en cuadrícula se vuelve poco práctica con muchos hiperparámetros."
+    },
+    {
+      "id": "hptune-post-1",
+      "stage": "post",
+      "question": "¿Por qué la búsqueda aleatoria suele superar a la búsqueda en cuadrícula con el mismo presupuesto de evaluación?",
+      "options": [
+        "La búsqueda aleatoria siempre encuentra el óptimo global",
+        "La mayoría de los hiperparámetros tienen una dimensión efectiva baja, por lo que la búsqueda aleatoria cubre los importantes con mayor densidad",
+        "La búsqueda en cuadrícula no puede manejar hiperparámetros continuos",
+        "La búsqueda aleatoria usa un mejor algoritmo de optimización"
+      ],
+      "correct": 1,
+      "explanation": "Por lo general, solo 1-2 hiperparámetros importan para un problema dado. La búsqueda en cuadrícula desperdicia evaluaciones variando los que no son importantes. La búsqueda aleatoria asigna valores únicos para cada parámetro en cada prueba, cubriendo con mayor densidad las dimensiones importantes."
+    },
+    {
+      "id": "hptune-post-2",
+      "stage": "post",
+      "question": "En la optimización bayesiana, ¿qué equilibra la función de adquisición?",
+      "options": [
+        "El sesgo y la varianza en el modelo sustituto",
+        "La velocidad de entrenamiento y la precisión del modelo",
+        "El número de características y el número de muestras",
+        "La explotación (buscar cerca de puntos buenos conocidos) y la exploración (buscar en regiones inciertas)"
+      ],
+      "correct": 3,
+      "explanation": "La función de adquisición decide dónde evaluar a continuación equilibrando la explotación (cerca de resultados buenos conocidos) y la exploración (donde el modelo sustituto es incierto). Esto dirige la búsqueda de manera más eficiente que la aleatoria."
+    },
+    {
+      "id": "hptune-post-3",
+      "stage": "post",
+      "question": "Ajustas los hiperparámetros usando el conjunto de prueba y reportas el mejor rendimiento en la prueba. ¿Qué tiene de malo este enfoque?",
+      "options": [
+        "Nada -- es una práctica estándar",
+        "El conjunto de prueba debería usarse para el entrenamiento, no para el ajuste",
+        "Los hiperparámetros solo deberían ser enteros",
+        "Hiciste sobreajuste al conjunto de prueba; el rendimiento reportado es optimista y no generalizará"
+      ],
+      "correct": 3,
+      "explanation": "Ajustar sobre el conjunto de prueba significa que seleccionaste hiperparámetros que casualmente rinden bien en esas muestras específicas. Esto es sobreajuste al conjunto de prueba. Usa un conjunto de validación para el ajuste y reserva el conjunto de prueba para la evaluación final."
+    }
+  ]
+}

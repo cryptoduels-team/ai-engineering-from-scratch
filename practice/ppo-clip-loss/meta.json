@@ -1,15 +1,26 @@
 {
   "id": "ppo-clip-loss",
-  "title": "PPO clipped surrogate loss",
+  "title": "Pérdida surrogate recortada de PPO",
   "kind": "implement",
-  "summary": "The PPO loss to minimize from new and old log probabilities and advantages, the clip fraction, and the gradient with respect to the new log probabilities.",
+  "summary": "La pérdida PPO a minimizar a partir de log-probabilidades nuevas y antiguas y ventajas, la fracción de clip y el gradiente respecto de las log-probabilidades nuevas.",
   "difficulty": "medium",
-  "tags": ["reinforcement-learning", "ppo", "policy-gradient", "gradients"],
+  "tags": [
+    "reinforcement-learning",
+    "ppo",
+    "policy-gradient",
+    "gradients"
+  ],
   "lesson": "phases/09-reinforcement-learning/08-ppo",
   "cheatsheet": "reinforcement-learning",
   "minutes": 25,
-  "entry": ["ppo_clip_loss", "clip_fraction", "ppo_clip_grad"],
-  "collections": ["rl-basics"],
+  "entry": [
+    "ppo_clip_loss",
+    "clip_fraction",
+    "ppo_clip_grad"
+  ],
+  "collections": [
+    "rl-basics"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "clip_ignores_sign": "Counts every ratio outside [1 - eps, 1 + eps] as clipped, also when the min keeps the unclipped term.",

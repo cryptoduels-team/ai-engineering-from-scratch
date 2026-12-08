@@ -137,22 +137,22 @@ def as_array(value, what):
     try:
         return np.asarray(value, dtype=float)
     except (TypeError, ValueError):
-        raise CheckFailed(f"Wrong type for {what}: expected numbers, got {type(value).__name__}", None, value)
+        raise CheckFailed(f"Tipo equivocado para {what}: se esperaban números, se obtuvo {type(value).__name__}", None, value)
 
 
 def close(actual, expected, rtol=1e-6, atol=1e-8, what="the output"):
     expected_array = np.asarray(expected, dtype=float)
     if actual is None:
-        raise CheckFailed(f"No value for {what}. The function returned None.", expected_array, actual)
+        raise CheckFailed(f"No hay valor para {what}. La función devolvió None.", expected_array, actual)
     actual_array = as_array(actual, what)
     if actual_array.shape != expected_array.shape:
-        raise CheckFailed(f"Wrong shape for {what}: got {actual_array.shape}, expected {expected_array.shape}", expected_array, actual_array)
+        raise CheckFailed(f"Forma equivocada para {what}: se obtuvo {actual_array.shape}, se esperaba {expected_array.shape}", expected_array, actual_array)
     if not np.all(np.isfinite(actual_array) == np.isfinite(expected_array)):
-        raise CheckFailed(f"NaN or infinite values in {what} where the expected values are finite", expected_array, actual_array)
+        raise CheckFailed(f"Valores NaN o infinitos en {what} donde los valores esperados son finitos", expected_array, actual_array)
     if not np.allclose(actual_array, expected_array, rtol=rtol, atol=atol, equal_nan=True):
         diff = np.abs(np.nan_to_num(actual_array) - np.nan_to_num(expected_array))
         worst = float(np.max(diff)) if diff.size else 0.0
-        raise CheckFailed(f"Not close to the expected value for {what}. Largest difference: {worst:.3g}", expected_array, actual_array)
+        raise CheckFailed(f"No coincide con el valor esperado para {what}. Mayor diferencia: {worst:.3g}", expected_array, actual_array)
 
 
 def equal(actual, expected, what="the output"):
@@ -161,15 +161,15 @@ def equal(actual, expected, what="the output"):
     else:
         same = actual == expected
     if not same:
-        raise CheckFailed(f"Not equal to the expected value for {what}", expected, actual)
+        raise CheckFailed(f"No es igual al valor esperado para {what}", expected, actual)
 
 
 def shape(actual, expected_shape, what="the output"):
     if actual is None:
-        raise CheckFailed(f"No value for {what}. The function returned None.", expected_shape, None)
+        raise CheckFailed(f"No hay valor para {what}. La función devolvió None.", expected_shape, None)
     got = tuple(np.shape(actual))
     if got != tuple(expected_shape):
-        raise CheckFailed(f"Wrong shape for {what}: got {got}, expected {tuple(expected_shape)}", tuple(expected_shape), got)
+        raise CheckFailed(f"Forma equivocada para {what}: se obtuvo {got}, se esperaba {tuple(expected_shape)}", tuple(expected_shape), got)
 
 
 def raises(error_type, fn, *args, **kwargs):
@@ -178,8 +178,8 @@ def raises(error_type, fn, *args, **kwargs):
     except error_type:
         return
     except Exception as error:
-        raise CheckFailed(f"expected {error_type.__name__}, the code raised {type(error).__name__}: {error}", error_type.__name__, type(error).__name__)
-    raise CheckFailed(f"expected {error_type.__name__}, the code returned without an error", error_type.__name__, "no error")
+        raise CheckFailed(f"se esperaba {error_type.__name__}, el código lanzó {type(error).__name__}: {error}", error_type.__name__, type(error).__name__)
+    raise CheckFailed(f"se esperaba {error_type.__name__}, el código terminó sin error", error_type.__name__, "no error")
 
 
 def numeric_grad(f, x, eps=1e-6):
@@ -244,7 +244,7 @@ def load_fixtures(data):
 
 def fixtures(name):
     if name not in _fixture_data:
-        raise CheckFailed(f"the fixture file has no cases named {name!r}. Run the validator with --write.")
+        raise CheckFailed(f"el archivo de fixtures no tiene casos con el nombre {name!r}. Ejecuta el validador con --write.")
     return [(decode(args), decode(result)) for args, result in _fixture_data[name]]
 
 
@@ -267,7 +267,7 @@ def load_source(source, name="submission", filename="submission.py"):
 
 def user_trace(error, filename="submission.py"):
     frames = [frame for frame in traceback.extract_tb(error.__traceback__) if frame.filename.endswith(filename)]
-    where = f" (line {frames[-1].lineno} of your code)" if frames else ""
+    where = f" (línea {frames[-1].lineno} de tu código)" if frames else ""
     return f"{type(error).__name__}: {error}{where}"
 
 
@@ -283,7 +283,7 @@ def run_checks(submission, layers=None, deadline=None):
         result = {"layer": item["layer"], "name": item["name"], "explain": item["explain"], "status": "pass", "message": "", "expected": None, "actual": None}
         if deadline is not None and time.monotonic() > deadline:
             result["status"] = "skip"
-            result["message"] = "Not run. The time limit ended before this check."
+            result["message"] = "No ejecutada. El límite de tiempo terminó antes de esta comprobación."
             results.append(result)
             continue
         started = time.monotonic()
@@ -296,10 +296,7 @@ def run_checks(submission, layers=None, deadline=None):
             result["actual"] = None if failed.actual is None else describe(failed.actual)
         except NotImplementedError:
             result["status"] = "fail"
-            result["message"] = "Not implemented yet. Replace the raise NotImplementedError line with your code."
-        except BaseException as error:
-            result["status"] = "error"
-            result["message"] = user_trace(error)
+            result["message"] = "Sin implementar todavía. Reemplaza la línea raise NotImplementedError por tu código."
         result["ms"] = round((time.monotonic() - started) * 1000, 1)
         results.append(result)
     return results
@@ -307,8 +304,8 @@ def run_checks(submission, layers=None, deadline=None):
 
 def load_failure(error):
     if isinstance(error, SyntaxError):
-        return f"SyntaxError: {error.msg} (line {error.lineno} of your code)"
-    return f"Your code did not load. {user_trace(error)}"
+        return f"SyntaxError: {error.msg} (línea {error.lineno} de tu código)"
+    return f"Tu código no cargó. {user_trace(error)}"
 
 
 def summary(results):

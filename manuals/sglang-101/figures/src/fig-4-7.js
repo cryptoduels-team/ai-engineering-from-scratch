@@ -4,11 +4,11 @@ const { figure } = require('../../../_shared/figkit.js');
 
 module.exports = figure('fig-4-7', {
   height: 300,
-  title: 'The same feature at two batch sizes',
-  desc: 'Two panels of output tokens per second for Llama-3.1-8B on one A6000 from issue 5274. At batch 1, without speculation 42.0 and with EAGLE-3 92.5. At concurrency 20, without speculation 217.8 and with EAGLE-3 164.4. Both panels use one vertical scale.',
+  title: 'La misma feature a dos batch sizes',
+  desc: 'Dos paneles de tokens de salida por segundo para Llama-3.1-8B en una A6000, del issue 5274. Con batch 1, sin especulación 42.0 y con EAGLE-3 92.5. En concurrencia 20, sin especulación 217.8 y con EAGLE-3 164.4. Ambos paneles usan una escala vertical única.',
 }, f => {
   f.kicker(20, 18, 'A · batch 1');
-  f.kicker(336, 18, 'B · concurrency 20');
+  f.kicker(336, 18, 'B · concurrencia 20');
   f.rule(320, 8, 320, 292, { dash: 'dashed' });
   const base = 240;
   const scale = 180 / 217.8;
@@ -21,7 +21,7 @@ module.exports = figure('fig-4-7', {
     const h1 = p.off * scale;
     f.rect(p.x, base - h1, 80, h1, { hue: 'plum', dash: 'dashed' });
     f.text(p.x + 40, base - h1 - 6, `${p.off.toFixed(1)}`, { size: 11, anchor: 'middle' });
-    f.text(p.x + 40, base + 18, 'no speculation', { size: 11, anchor: 'middle' });
+    f.text(p.x + 40, base + 18, 'sin especulación', { size: 11, anchor: 'middle' });
     const h2 = p.on * scale;
     f.rect(p.x + 120, base - h2, 80, h2, { hue: 'plum' });
     f.text(p.x + 160, base - h2 - 6, `${p.on.toFixed(1)}`, { size: 11, anchor: 'middle' });

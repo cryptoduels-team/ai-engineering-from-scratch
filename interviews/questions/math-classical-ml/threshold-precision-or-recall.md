@@ -16,50 +16,50 @@ related: [math-classical-ml/logistic-loss-on-separable-data, math-classical-ml/n
 updated: 2026-11-03
 ---
 
-A binary classifier reports 95 percent accuracy on a dataset where 95 percent of the rows are negative. The product owner is happy. You are not. Which numbers do you ask for, and how do you choose the decision threshold for this product?
+Un clasificador binario reporta 95 por ciento de precisión en un dataset donde el 95 por ciento de las filas son negativas. El product owner está contento. Tú no. ¿Qué números pides, y cómo eliges el umbral de decisión para este producto?
 
-## Short answer
+## Respuesta corta
 
-A model that always says negative also gets that accuracy, so the number proves nothing. Ask for the confusion matrix, then precision, recall and F1 at the current threshold, and the AUC-ROC for the ranking. Move the threshold from the default of 0.5 toward the error that costs the product more: raise it when a false positive is expensive, lower it when a missed positive is expensive.
+Un modelo que siempre dice negativo también obtiene esa precisión, así que el número no prueba nada. Pide la matriz de confusión, luego precision, recall y F1 en el umbral actual, y el AUC-ROC para el ranking. Mueve el umbral desde el default de 0.5 hacia el error que le cuesta más al producto: súbelo cuando un falso positivo es caro, bájalo cuando un positivo perdido es caro.
 
-## Full answer
+## Respuesta completa
 
-### The four counts
+### Los cuatro conteos
 
-| | Predicted positive | Predicted negative |
+| | Positivo predicho | Negativo predicho |
 |---|---|---|
-| Actually positive | true positive | false negative |
-| Actually negative | false positive | true negative |
+| Realmente positivo | verdadero positivo | falso negativo |
+| Realmente negativo | falso positivo | verdadero negativo |
 
-Precision is true positives over all predicted positives. Recall is true positives over all actual positives. F1 is their harmonic mean. Accuracy mixes the two error types with the class sizes, so on imbalanced data it tracks the majority class.
+Precision es verdadero positivos sobre todos los positivos predichos. Recall es verdadero positivos sobre todos los positivos reales. F1 es su media armónica. Accuracy mezcla los dos tipos de error con los tamaños de clase, así que en datos desbalanceados sigue a la clase mayoritaria.
 
-### What the threshold does
+### Qué hace el umbral
 
-The model outputs a probability. The decision compares it with a threshold. A higher threshold predicts positive less often: precision rises and recall falls. A lower threshold does the reverse. The lesson on logistic regression sweeps thresholds of 0.3, 0.4, 0.5, 0.6 and 0.7 on one model and prints the four metrics at each, which is the table to show the product owner.
+El modelo produce una probabilidad. La decisión la compara con un umbral. Un umbral más alto predice positivo menos seguido: precision sube y recall baja. Un umbral más bajo hace lo contrario. La lección de regresión logística barre umbrales de 0.3, 0.4, 0.5, 0.6 y 0.7 sobre un modelo e imprime las cuatro métricas en cada uno, que es la tabla para mostrarle al product owner.
 
-### Which way to move
+### Hacia dónde moverlo
 
-- When a false positive costs more, such as a filter that blocks a real message, favor precision and raise the threshold.
-- When a false negative costs more, such as a screen that misses a disease, favor recall and lower the threshold.
-- When neither clearly dominates, report F1, and show the precision and recall behind it.
+- Cuando un falso positivo cuesta más, como un filtro que bloquea un mensaje real, favorece precision y sube el umbral.
+- Cuando un falso negativo cuesta más, como una pantalla que se pierde una enfermedad, favorece recall y baja el umbral.
+- Cuando ninguno domina claramente, reporta F1, y muestra la precision y el recall detrás de él.
 
-### The threshold-free view
+### La vista sin umbral
 
-AUC-ROC plots the true positive rate against the false positive rate at every threshold. It measures how well the model ranks positives above negatives: 0.5 is a random ranking, 1.0 is a perfect one. Use it to compare models, then pick the threshold from the product's costs.
+AUC-ROC traza la tasa de verdadero positivos contra la tasa de falso positivos en cada umbral. Mide qué tan bien el modelo rankea positivos por encima de negativos: 0.5 es un ranking aleatorio, 1.0 es uno perfecto. Úsalo para comparar modelos, luego escoge el umbral desde los costos del producto.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** What precision and recall does the always-negative model get? Expected: recall is 0, because it finds no positives, and precision is undefined or set to 0 because it predicts none.
-- **Level 2:** Why is F1 a harmonic mean rather than an arithmetic mean? Expected: the harmonic mean is pulled toward the smaller value, so a model cannot hide a near-zero recall behind a high precision.
-- **Level 3:** How do you keep the threshold choice honest? Expected: pick it on the validation set, not the test set, and report the test metrics at that fixed threshold once.
-- **Level 3:** When is AUC-ROC the wrong summary? Expected: when the positive class is rare and the product cares about the precision of the top predictions; a precision-recall curve shows that part of the picture.
+- **Nivel 2:** ¿Qué precision y recall obtiene el modelo siempre-negativo? Esperado: recall es 0, porque no encuentra positivos, y precision es indefinida o se fija en 0 porque no predice ninguno.
+- **Nivel 2:** ¿Por qué F1 es una media armónica y no aritmética? Esperado: la media armónica se jala hacia el valor menor, así que un modelo no puede esconder un recall casi en cero detrás de una precision alta.
+- **Nivel 3:** ¿Cómo mantienes honesta la elección del umbral? Esperado: escógelo en el set de validación, no en el de test, y reporta las métricas de test en ese umbral fijo una sola vez.
+- **Nivel 3:** ¿Cuándo AUC-ROC es el resumen equivocado? Esperado: cuando la clase positiva es rara y al producto le importa la precision de las predicciones del tope; una curva precision-recall muestra esa parte del cuadro.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Accuracy is 95 percent, so the model is good." The always-negative model gets the same number. Accuracy hides the minority class.
-- "Keep the threshold at 0.5 because that is where the sigmoid crosses." The default is only the point where the model is unsure. The product's costs decide the cut.
-- "Pick the threshold that gives the best test F1." That fits the test set. Choose it on validation data and report the test score once.
+- "La precisión es 95 por ciento, así que el modelo es bueno." El modelo siempre-negativo obtiene el mismo número. Accuracy esconde a la clase minoritaria.
+- "Mantén el umbral en 0.5 porque es donde cruza el sigmoid." El default es solo el punto donde el modelo no está seguro. Los costos del producto deciden el corte.
+- "Escoge el umbral que da el mejor F1 de test." Eso ajusta el set de test. Escógelo con datos de validación y reporta el score de test una sola vez.
 
-## Taught in
+## Enseñado en
 
-The [logistic regression lesson](../../../phases/02-ml-fundamentals/03-logistic-regression/) builds the metrics and sweeps the threshold, and the [model evaluation lesson](../../../phases/02-ml-fundamentals/09-model-evaluation/) adds AUC-ROC and the imbalance example.
+La [lección de regresión logística](../../../phases/02-ml-fundamentals/03-logistic-regression/) construye las métricas y barre el umbral, y la [lección de evaluación de modelos](../../../phases/02-ml-fundamentals/09-model-evaluation/) agrega AUC-ROC y el ejemplo de desbalance.

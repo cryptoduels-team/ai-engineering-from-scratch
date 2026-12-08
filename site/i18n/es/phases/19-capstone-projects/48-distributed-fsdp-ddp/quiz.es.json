@@ -1,0 +1,78 @@
+{
+  "lesson": "48-distributed-fsdp-ddp",
+  "title": "Distributed Data Parallel and FSDP from Scratch",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuáles son las dos operaciones colectivas que constituyen el núcleo de un wrapper de DDP escrito desde cero?",
+      "options": [
+        "solo reduce_scatter",
+        "barrier y barrier",
+        "send y recv",
+        "broadcast en la construcción para que cada rank empiece con los mismos parámetros, y all_reduce después del backward para que cada rank termine con el gradiente promediado"
+      ],
+      "correct": 3,
+      "explanation": "El broadcast en la inicialización mantiene los ranks sincronizados en el paso cero. El all-reduce después del backward los mantiene sincronizados en cada paso siguiente."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué esta lección funciona en CPU sin CUDA?",
+      "options": [
+        "Usa tensores simulados",
+        "No usa torch.distributed en absoluto",
+        "torch.distributed incluye un backend gloo que ejecuta operaciones colectivas sobre sockets comunes, así que los workers de torch.multiprocessing en CPU forman un process group real; en una máquina con GPU solo cambia la etiqueta del dispositivo",
+        "Es un stub"
+      ],
+      "correct": 2,
+      "explanation": "Gloo es el backend de colectivas para CPU. Los mismos puntos de llamada funcionan con nccl en GPU; la superficie de la API es idéntica."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué demuestra la prueba manual_all_reduce_matches_single_process?",
+      "options": [
+        "Que CUDA no es necesario",
+        "Que el optimizador converge",
+        "Nada",
+        "Que sumar los gradientes de cada rank y dividirlos por world_size recupera el gradiente que un único proceso calcularía sobre la entrada concatenada, dentro del ruido de punto flotante"
+      ],
+      "correct": 3,
+      "explanation": "La reducción mean de cross entropy sobre el batch completo equivale al promedio de las medias de cada rank. Sumar y dividir es la operación correcta; la prueba lo hace visible."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace el bosquejo de FSDP de esta lección por cada parámetro en cada forward pass?",
+      "options": [
+        "Calcula un hash",
+        "Reinicializa el parámetro",
+        "Nada",
+        "Rellena el parámetro plano hasta un múltiplo de world_size, lo trocea, hace all_gather de los fragmentos en cada rank, quita el relleno y verifica que la reconstrucción coincida con el original"
+      ],
+      "correct": 3,
+      "explanation": "Cada rank posee 1/world_size de cada parámetro. El gather reconstruye el tensor completo para el cálculo; en FSDP de producción, el gather se solapa con el trabajo de la capa anterior."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el all_gather de gloo se dimensiona en fragmentos de igual tamaño según world_size incluso cuando la longitud del parámetro no es divisible por world_size?",
+      "options": [
+        "Acelera la red",
+        "Elección aleatoria",
+        "Es un error",
+        "El all_gather de Gloo requiere que los tensores de salida tengan el mismo tamaño en cada rank, así que el parámetro plano se rellena a la derecha hasta un múltiplo de world_size antes de trocearlo y el relleno se descarta después del gather"
+      ],
+      "correct": 3,
+      "explanation": "El all_gather de Gloo (y de nccl) espera salidas del mismo tamaño. El relleno es la solución más barata; el boceto recorta el resultado hasta la longitud original."
+    },
+    {
+      "stage": "post",
+      "question": "Al leer la salida de la demo, ¿qué te indica que param_sum_spread esté cerca de cero entre ranks?",
+      "options": [
+        "Nada significativo",
+        "Que todos los ranks terminaron la ejecución con los mismos valores de parámetro, lo que significa que tanto el broadcast en la construcción como el all-reduce después de cada backward funcionaron; si alguno estuviera roto, la dispersión aumentaría con los pasos",
+        "Que la pérdida es baja",
+        "Que la red es rápida"
+      ],
+      "correct": 1,
+      "explanation": "El invariante de DDP es la paridad de parámetros entre ranks. La dispersión es la auditoría; la demo verifica que se mantenga por debajo de 1e-3."
+    }
+  ]
+}

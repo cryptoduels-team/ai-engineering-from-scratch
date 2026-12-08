@@ -1,0 +1,90 @@
+{
+  "lesson": "09-code-migration-agent",
+  "title": "Capstone 09 — Code Migration Agent (Repo-Level Language / Runtime Upgrade)",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el pipeline combina un sustrato determinista con una capa de agente en lugar de usar solo uno?",
+      "options": [
+        "Los agentes por sí solos son más rápidos que las recetas",
+        "OpenRewrite o libcst resuelven el 70-80% de las reescrituras mecánicas de forma segura y barata, dejando al agente la cola larga ambigua",
+        "El determinismo solo es necesario para el sistema de compilación",
+        "Las recetas deterministas son más lentas que los LLM"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué señal usa el pipeline como verdad de referencia de una migración exitosa?",
+      "options": [
+        "La autoevaluación del agente según una rúbrica",
+        "La aprobación del revisor en el PR",
+        "Un diff por debajo de un límite máximo",
+        "CI en verde en el sandbox sin una regresión de cobertura que supere un umbral pequeño"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué límites de presupuesto aplica el bucle del agente por repositorio?",
+      "options": [
+        "30 minutos de tiempo real, $8 de costo y 20 turnos del agente",
+        "1 hora de tiempo real y 100 turnos",
+        "Tiempo y costo ilimitados; se aborta solo ante errores",
+        "Sin límite de turnos, con un tope de $100"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué validación se activa cuando la cobertura cae más de un 2% aproximadamente después de la migración?",
+      "options": [
+        "El sustrato determinista vuelve a ejecutar sus recetas",
+        "El repositorio se archiva bajo la clase de fallo coverage_regression en lugar de abrir un PR limpio",
+        "El agente hace automáticamente un force-push con una corrección",
+        "Se omite al revisor"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se trata la taxonomía de fallos como un entregable y no como un artefacto secundario?",
+      "options": [
+        "Reemplaza la suite de pruebas",
+        "La exige la protección de ramas de GitHub",
+        "Satisface una lista de verificación de cumplimiento",
+        "Agrupa los repositorios fallidos por clase para que los futuros autores de recetas puedan apuntar a los principales modos de fallo"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿A qué benchmark público apunta el proyecto final para la migración de Java 8 a 17?",
+      "options": [
+        "MMLU-Pro",
+        "MigrationBench de Amazon",
+        "ViDoRe v3",
+        "SWE-bench Pro"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué mide la rúbrica de integración del agente sobre la distribución de las correcciones?",
+      "options": [
+        "Cantidad de dependencias fijadas",
+        "La cantidad de force-push por repositorio",
+        "La proporción de correcciones resueltas por OpenRewrite frente a las escritas por la capa de agente",
+        "La velocidad de tokenización del archivo fuente"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

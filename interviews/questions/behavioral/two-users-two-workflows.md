@@ -16,52 +16,52 @@ related: [behavioral/evidence-ladder-for-workflows]
 updated: 2026-11-03
 ---
 
-Two senior analysts on the same team show you how they triage a flagged transaction. Their steps differ in order, in the tools they open, and in who they ask before they act. Your deadline allows one workflow in the first version. What do you do with the disagreement?
+Dos analistas senior del mismo equipo te muestran cómo triagian una transacción marcada. Sus pasos difieren en el orden, en las herramientas que abren y en a quién preguntan antes de actuar. Tu deadline permite un workflow en la primera versión. ¿Qué haces con el desacuerdo?
 
-## Short answer
+## Respuesta corta
 
-I keep both variants separate until I know why they differ. The difference can come from different roles, different risk levels, a legacy process next to a current one, a difference in expertise, or a real policy disagreement, and each of those leads to a different product. An averaged workflow can describe nobody, so the first version targets one variant on purpose and names the other as a known gap.
+Mantengo ambas variantes separadas hasta saber por qué difieren. La diferencia puede venir de roles distintos, niveles de riesgo distintos, un proceso legacy junto a uno actual, una diferencia de experiencia, o un desacuerdo real de política, y cada uno de eso lleva a un producto distinto. Un workflow promediado puede no describir a nadie, así que la primera versión apunta a propósito a una variante y nombra la otra como una brecha conocida.
 
-## Full answer
+## Respuesta completa
 
-### Why not average
+### Por qué no promediar
 
-Two people can perform different workflows for good reasons. Merging their steps into one path produces a sequence that neither of them follows. The assistant then fails at the first handoff or exception, which is where these features fail most.
+Dos personas pueden realizar workflows distintos por buenas razones. Fusionar sus pasos en un camino produce una secuencia que ninguno de los dos sigue. El asistente entonces falla en el primer handoff o excepción, que es donde estas features fallan más.
 
-### What the difference can mean
+### Qué puede significar la diferencia
 
-| Cause | What it tells the build |
+| Causa | Qué le dice al build |
 |---|---|
-| Different roles | Two user types, maybe two outcome frames |
-| Different risk levels | The branch is a feature, not noise |
-| Legacy and current process | One variant may be retiring; confirm with the owner |
-| Expertise difference | The expert path may be the target and the other the training gap |
-| Policy disagreement | A human decision is needed before any build |
+| Roles distintos | Dos tipos de usuario, quizá dos outcome frames |
+| Niveles de riesgo distintos | La rama es una feature, no ruido |
+| Proceso legacy y actual | Una variante puede estar en retiro; confírmalo con el dueño |
+| Diferencia de experiencia | El camino del experto puede ser el objetivo y el otro la brecha de entrenamiento |
+| Desacuerdo de política | Se necesita una decisión humana antes de cualquier build |
 
-### How I resolve it
+### Cómo lo resuelvo
 
-1. Record both variants as ordered steps with evidence and the rung of that evidence.
-2. Find where the branch begins and which authority boundary each variant crosses.
-3. Ask the owner of the process which cause applies; if it is a policy disagreement, that decision goes to a human and the build waits for it.
-4. Pick one variant for the first slice by risk and frequency, and write the other as a non-goal with the reason.
+1. Registro ambas variantes como pasos ordenados con evidencia y el peldaño de esa evidencia.
+2. Busco dónde empieza la rama y qué límite de autoridad cruza cada variante.
+3. Le pregunto al dueño del proceso qué causa aplica; si es un desacuerdo de política, esa decisión va a un humano y el build espera por ella.
+4. Elijo una variante para el primer slice por riesgo y frecuencia, y escribo la otra como un non-goal con la razón.
 
-### Where the exception hides
+### Dónde se esconde la excepción
 
-Often one analyst's "extra" step is the exception path the other analyst has stopped noticing. I ask for a real case where the normal path failed before I call a step optional.
+A menudo el paso "extra" de un analista es el camino de excepción que el otro dejó de notar. Pido un caso real donde el camino normal falló antes de llamar opcional a un paso.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** One analyst asks a supervisor before acting and the other does not. What is that step? Expected: an authority boundary; the build must respect it, and the two variants may differ in risk level or role.
-- **Level 2:** You can only ship one path. How do you choose? Expected: by the risk and the frequency of each variant, with the other recorded as a named gap, not by averaging.
-- **Level 3:** The owner says both are fine. What do you record? Expected: that the policy allows both, with the evidence, so the assistant does not force one on everybody.
-- **Level 3:** How do you keep the second variant from disappearing from the plan? Expected: write it as a non-goal with its reason and a review point, so it stays visible as a decision instead of an omission.
+- **Nivel 2:** Un analista consulta a un supervisor antes de actuar y el otro no. ¿Qué es ese paso? Expected: un límite de autoridad; el build debe respetarlo, y las dos variantes pueden diferir en nivel de riesgo o rol.
+- **Nivel 2:** Solo puedes lanzar un camino. ¿Cómo eliges? Expected: por el riesgo y la frecuencia de cada variante, con la otra registrada como brecha nombrada, no promediando.
+- **Nivel 3:** El dueño dice que ambas están bien. ¿Qué registras? Expected: que la política permite ambas, con la evidencia, para que el asistente no fuerce una sobre todos.
+- **Nivel 3:** ¿Cómo evitas que la segunda variante desaparezca del plan? Expected: escríbela como un non-goal con su razón y un punto de revisión, para que permanezca visible como una decisión en vez de una omisión.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Merge the two into one standard process." The averaged workflow may describe nobody and breaks at the handoff.
-- "Follow the more senior person." Seniority is not evidence; the cause of the difference decides.
-- "Treat the extra steps as optional and skip them." The extra step is often the exception path that carries most of the risk.
+- "Fusiona las dos en un proceso estándar." El workflow promediado puede no describir a nadie y se rompe en el handoff.
+- "Sigue a la persona más senior." La seniority no es evidencia; la causa de la diferencia decide.
+- "Trata los pasos extra como opcionales y saltarlos." El paso extra suele ser el camino de excepción que carga la mayor parte del riesgo.
 
-## Taught in
+## Enseñado en
 
-The [workflow discovery lesson](../../../phases/14-agent-engineering/48-discover-the-real-workflow/) explains why disagreement must not be averaged away and lists the causes behind variants.
+La [lección de workflow discovery](../../../phases/14-agent-engineering/48-discover-the-real-workflow/) explica por qué el desacuerdo no debe promediarse y lista las causas detrás de las variantes.

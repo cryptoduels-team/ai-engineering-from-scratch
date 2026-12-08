@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué hace la transformada de Fourier con una señal?",
+      "options": [
+        "Descompone la señal en ondas senoidales de diferentes frecuencias, amplitudes y fases",
+        "Elimina el ruido de la señal",
+        "Convierte la señal de analógica a digital",
+        "Comprime la señal para usar menos almacenamiento"
+      ],
+      "correct": 0,
+      "explanation": "La transformada de Fourier convierte una señal del dominio del tiempo al dominio de la frecuencia. Cada coeficiente de frecuencia X[k] te indica la amplitud y la fase de una onda senoidal en la frecuencia k. La señal se expresa nuevamente como una suma de estas ondas senoidales."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la complejidad temporal de la Transformada Rápida de Fourier (FFT) en comparación con la DFT directa?",
+      "options": [
+        "La FFT es O(log N), la DFT es O(N)",
+        "La FFT es O(N), la DFT es O(N log N)",
+        "Ambas son O(N^2)",
+        "La FFT es O(N log N), la DFT es O(N^2)"
+      ],
+      "correct": 3,
+      "explanation": "La DFT directa calcula N salidas, cada una de las cuales suma sobre N entradas: O(N^2). La FFT de Cooley-Tukey divide la señal en mitades pares/impares de forma recursiva, realizando O(N) de trabajo en cada uno de los niveles log2(N), lo que da O(N log N). Para N = 1 millón, esto son 20 millones frente a 1 billón de operaciones."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué establece el teorema de convolución?",
+      "options": [
+        "La convolución en el dominio del tiempo equivale a la suma en el dominio de la frecuencia",
+        "La convolución siempre aumenta la longitud de una señal",
+        "La convolución y la correlación son operaciones idénticas",
+        "La convolución en el dominio del tiempo equivale a la multiplicación punto a punto en el dominio de la frecuencia"
+      ],
+      "correct": 3,
+      "explanation": "El teorema de convolución establece que la convolución en el dominio del tiempo equivale a la multiplicación punto a punto en el dominio de la frecuencia: x * h = IFFT(FFT(x) . FFT(h)). Por eso la convolución basada en FFT es O(N log N) en lugar de O(N*M) para kernels grandes."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué aplicar zero-padding a una señal antes de la FFT NO aumenta la resolución de frecuencia real?",
+      "options": [
+        "El zero-padding interpola entre los bins de frecuencia existentes, pero no puede revelar detalle de frecuencia que esté ausente en las muestras originales",
+        "El zero-padding introduce ruido que cancela la mejora",
+        "El zero-padding solo funciona con longitudes de señal que son potencia de 2",
+        "El algoritmo FFT ignora las muestras rellenadas con ceros"
+      ],
+      "correct": 0,
+      "explanation": "La resolución de frecuencia real depende del tiempo de observación T = N/fs. El zero-padding agrega más bins de frecuencia (una malla más fina), pero solo interpola el espectro existente: da un resultado de apariencia más suave sin resolver frecuencias separadas por menos de 1/T Hz."
+    },
+    {
+      "stage": "post",
+      "question": "En las codificaciones posicionales sinusoidales del Transformer original, ¿por qué se asignan frecuencias espaciadas geométricamente a diferentes pares de dimensiones?",
+      "options": [
+        "Garantiza que todos los valores de la codificación estén entre 0 y 1",
+        "Cada frecuencia proporciona una resolución diferente — las frecuencias altas codifican la posición fina, las bajas codifican la posición gruesa, dándole a cada posición una huella única",
+        "El espaciado geométrico es requerido por el algoritmo FFT",
+        "Reduce el costo computacional de la atención"
+      ],
+      "correct": 1,
+      "explanation": "Las dimensiones de alta frecuencia cambian rápidamente con la posición (resolución fina), mientras que las de baja frecuencia cambian lentamente (resolución gruesa). En conjunto, la codificación de múltiples frecuencias le da a cada posición un patrón único — de manera similar a cómo los coeficientes de Fourier identifican de forma única una señal."
+    }
+  ]
+}

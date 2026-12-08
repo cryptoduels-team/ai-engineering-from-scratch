@@ -3,24 +3,24 @@
 const { figure, color } = require('../../../_shared/figkit.js');
 
 const left = [
-  ['identity', 'digests equal', 'unchanged'],
-  ['pseudocode', '272 to 272', 'unchanged'],
-  ['assembly', '161 to 161', 'unchanged'],
-  ['comments', '0 to 0', 'unchanged'],
-  ['calls', '1 to 1', 'unchanged'],
-  ['references', '3 to 3', 'unknown'],
-  ['strings_names', '1 to 1', 'unchanged'],
-  ['cfg', '3 to 3', 'unchanged'],
+  ['identity', 'digests iguales', 'unchanged'],
+  ['pseudocode', '272 a 272', 'unchanged'],
+  ['assembly', '161 a 161', 'unchanged'],
+  ['comments', '0 a 0', 'unchanged'],
+  ['calls', '1 a 1', 'unchanged'],
+  ['references', '3 a 3', 'unknown'],
+  ['strings_names', '1 a 1', 'unchanged'],
+  ['cfg', '3 a 3', 'unchanged'],
 ];
 const right = [
-  ['identity', 'digests equal', 'unchanged'],
-  ['pseudocode', '300 to 2904', 'changed'],
-  ['assembly', '336 to 1866', 'changed'],
-  ['comments', '0 to 0', 'unchanged'],
-  ['calls', '1 to 1', 'unchanged'],
-  ['references', '4 to 13', 'changed'],
-  ['strings_names', '2 to 11', 'changed'],
-  ['cfg', '5 to 16', 'changed'],
+  ['identity', 'digests iguales', 'unchanged'],
+  ['pseudocode', '300 a 2904', 'changed'],
+  ['assembly', '336 a 1866', 'changed'],
+  ['comments', '0 a 0', 'unchanged'],
+  ['calls', '1 a 1', 'unchanged'],
+  ['references', '4 a 13', 'changed'],
+  ['strings_names', '2 a 11', 'changed'],
+  ['cfg', '5 a 16', 'changed'],
 ];
 
 function column(f, x, kicker, head, hue, dash, rows) {
@@ -42,11 +42,11 @@ function column(f, x, kicker, head, hue, dash, rows) {
 
 module.exports = figure('fig-5-6', {
   height: 300,
-  title: 'compare_functions on two functions across the -O1 and -O2 builds',
-  desc: 'Two tables of the eight comparison dimensions. Left, _percent_change: identity, pseudocode 272 to 272 code points, assembly 161 to 161, comments 0 to 0, calls 1 to 1, strings_names 1 to 1 and cfg 3 to 3 are unchanged, and references, 3 to 3, is unknown because an unnamed reference endpoint has no stable identity across two different artifacts, so the status is unknown. Right, _total: identity, comments and calls are unchanged, while pseudocode grows from 300 to 2904 code points, assembly from 336 to 1866, references from 4 to 13, strings_names from 2 to 11 and cfg from 5 to 16 basic blocks, so five dimensions are changed and the status is changed. A note says why the references row is unknown.',
+  title: 'compare_functions sobre dos funciones entre los builds -O1 y -O2',
+  desc: 'Dos tablas con las ocho dimensiones de comparación. A la izquierda, _percent_change: identity, pseudocode de 272 a 272 code points, assembly de 161 a 161, comments de 0 a 0, calls de 1 a 1, strings_names de 1 a 1 y cfg de 3 a 3 quedan unchanged, y references, de 3 a 3, queda unknown porque un endpoint de referencia sin nombre no tiene identidad estable entre dos artifacts distintos, así que el status es unknown. A la derecha, _total: identity, comments y calls quedan unchanged, mientras pseudocode crece de 300 a 2904 code points, assembly de 336 a 1866, references de 4 a 13, strings_names de 2 a 11 y cfg de 5 a 16 bloques básicos, así que cinco dimensiones quedan changed y el status es changed. Una nota explica por qué la fila de references es unknown.',
 }, f => {
-  column(f, 20, 'A · _percent_change, -O1 against -O2', 'status unknown: 7 unchanged, 1 unknown', 'grey', 'dashed', left);
-  column(f, 330, 'B · _total, -O1 against -O2', 'status changed, 5 of 8 dimensions', 'amber', undefined, right);
-  f.text(20, 268, 'Counts are code points for the two text dimensions and items for the others.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 284, 'The dashed row is unknown: unnamed reference endpoints have no identity across two artifacts.', { size: 11, serif: true, hue: 'ink-soft' });
+  column(f, 20, 'A · _percent_change, -O1 contra -O2', 'status unknown: 7 unchanged, 1 unknown', 'grey', 'dashed', left);
+  column(f, 330, 'B · _total, -O1 contra -O2', 'status changed, 5 de 8 dimensiones', 'amber', undefined, right);
+  f.text(20, 268, 'Los conteos son code points para las dos dimensiones de texto e items para las demás.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 284, 'La fila discontinua es unknown: endpoints sin nombre no tienen identidad entre dos artifacts.', { size: 11, serif: true, hue: 'ink-soft' });
 });

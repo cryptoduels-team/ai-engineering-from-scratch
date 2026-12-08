@@ -1,8 +1,8 @@
-title: the first run: its save line, and its silence about the empty folder
+title: la primera run: su línea de guardado y su silencio sobre la carpeta vacía
 source: manuals/miles-101/capture/gpu/out-gb10/resume-check.txt
 lines: 2-4
 lang: text
-note: Read the count of lines that mention a missing tracker or folder.
+note: Lee el conteo de líneas que mencionan un tracker o una carpeta que faltan.
 ---
 ## ckpt-a
 [FSDP] Saved checkpoint to /ckpt/run-a/iter_0000002

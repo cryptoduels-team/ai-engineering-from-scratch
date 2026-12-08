@@ -16,67 +16,67 @@ related: [protocols/stateless-request-metadata, protocols/post-only-streamable-h
 updated: 2026-11-03
 ---
 
-Your agent host launches several MCP servers over stdio. One is current. One is an old archive server that understands only `initialize`. One is current but slow to start. A teammate proposes a simple rule: send `server/discover`, and on any error or timeout send `initialize`. Design the startup so that the slow server is never downgraded and the archive server still works.
+Tu host de agente lanza varios servidores MCP sobre stdio. Uno está actualizado. Uno es un viejo servidor de archivo que entiende solo `initialize`. Uno está actualizado pero tarda en arrancar. Un compañero propone una regla simple: envía `server/discover`, y ante cualquier error o timeout envía `initialize`. Diseña el arranque de manera que el servidor lento nunca sea degradado y el servidor de archivo aún funcione.
 
-## Short answer
+## Respuesta corta
 
-Treat an ambiguous signal as ambiguous. A timeout, a connection close, an empty response or an unrecognized error does not identify an era, so the client fails closed unless that exact peer is configured with `allow_legacy=True`. A recognized modern error such as `-32022` proves the server is current and forbids `initialize`. For the archive peer on the allowlist, send one `initialize` under a transport-enforced deadline and select the legacy era only after a structurally valid positive result.
+Trata una señal ambigua como ambigua. Un timeout, un cierre de conexión, una respuesta vacía o un error no reconocido no identifican una era, así que el cliente falla cerrado a menos que ese peer exacto esté configurado con `allow_legacy=True`. Un error moderno reconocido como `-32022` prueba que el servidor está actualizado y prohíbe `initialize`. Para el peer de archivo en el allowlist, envía un `initialize` bajo un deadline enforcement por el transporte y selecciona la era legacy solo después de un resultado positivo estructuralmente válido.
 
-## Full answer
+## Respuesta completa
 
-### Three outcome classes for the probe
+### Tres clases de resultado para el probe
 
-| Outcome of `server/discover` | Meaning | Next step |
+| Resultado de `server/discover` | Significado | Siguiente paso |
 |---|---|---|
-| a `DiscoverResult` | current server | pick the highest mutually supported version and continue with per-request metadata |
-| a recognized modern error | current server | correct the request or retry an advertised version; never send `initialize` |
-| an ambiguous signal | unknown | fail closed, unless this pinned peer allows one bounded legacy probe |
+| un `DiscoverResult` | servidor actual | escoge la versión mutuamente soportada más alta y continúa con metadata por request |
+| un error moderno reconocido | servidor actual | corrige la request o reintenta una versión anunciada; nunca envíes `initialize` |
+| una señal ambigua | desconocido | falla cerrado, a menos que este peer pineado permita un probe legacy acotado |
 
-Recognized modern errors are `-32020` HeaderMismatch, `-32021` MissingRequiredClientCapability and `-32022` UnsupportedProtocolVersion. They remain modern even when the peer is on the legacy allowlist, because a server that speaks the modern error vocabulary would be downgraded by `initialize`.
+Los errores modernos reconocidos son `-32020` HeaderMismatch, `-32021` MissingRequiredClientCapability y `-32022` UnsupportedProtocolVersion. Se quedan modernos incluso cuando el peer está en el allowlist legacy, porque un servidor que habla el vocabulario de errores moderno sería degradado por `initialize`.
 
-`-32601` is not positive legacy evidence. It only makes an explicitly allowlisted peer eligible for one probe, and so does a timeout, a connection close or an empty response.
+`-32601` no es evidencia legacy positiva. Solo hace a un peer en el allowlist explícitamente elegible para un probe, y lo mismo hacen un timeout, un cierre de conexión o una respuesta vacía.
 
-### The allowlist is intent, not evidence
+### El allowlist es intención, no evidencia
 
 ```python
 client.add_server("archive", archive_transport, allow_legacy=True)
 ```
 
-Bind the choice to the configured command or endpoint. A wildcard would let an arbitrary server opt itself into weaker semantics. A peer without the flag fails after an ambiguous outcome and never receives `initialize`.
+Lliga la elección al comando o endpoint configurado. Un wildcard dejaría que un servidor arbitrario se opt-eara a semántica más débil. Un peer sin el flag falla tras un resultado ambiguo y nunca recibe `initialize`.
 
-### Positive legacy evidence
+### Evidencia legacy positiva
 
-The one `initialize` runs under `legacy_probe_timeout_ms`, which a real adapter must enforce. The client then requires all of:
+El único `initialize` corre bajo `legacy_probe_timeout_ms`, que un adapter real debe enforcement. El cliente entonces requiere todo de:
 
-- a JSON-RPC `2.0` response with the matching request id;
-- exactly one `result` and no `error`;
-- a `protocolVersion` in the client's configured legacy revision set;
-- an object-valued `capabilities`;
-- a `serverInfo` object with non-empty string `name` and `version`.
+- una respuesta JSON-RPC `2.0` con el request id que matchea;
+- exactamente un `result` y ningún `error`;
+- un `protocolVersion` en el conjunto de revisiones legacy configurado del cliente;
+- un `capabilities` con valor de objeto;
+- un objeto `serverInfo` con `name` y `version` strings no vacíos.
 
-Anything else leaves the peer `unknown` and unavailable. Only after all checks pass does the client send `notifications/initialized` and use legacy request shapes for that transport lifetime.
+Cualquier otra cosa deja al peer `unknown` y no disponible. Solo después de que todos los checks pasen envía el cliente `notifications/initialized` y usa shapes de request legacy para ese lifetime del transporte.
 
-### After the era is chosen
+### Después de que la era se escoge
 
-Cache the era per transport peer and do not probe before every call. When the transport restarts or the endpoint changes, discard the cache and negotiate again. Then call `tools/list`, sort the result before merging, and apply a declared collision policy: prefix later duplicates as `<server>/<tool>` or reject the duplicate with both peer names in the error. Never overwrite silently.
+Cachea la era por peer de transporte y no probees antes de cada llamada. Cuando el transporte reinicia o el endpoint cambia, descarta el cache y negocia de nuevo. Luego llama `tools/list`, ordena el resultado antes del merge, y aplica una política de colisión declarada: prefija duplicados posteriores como `<server>/<tool>` o rechaza el duplicado con ambos nombres de peer en el error. Nunca sobreescribas en silencio.
 
-### Why the slow server survives
+### Por qué el servidor lento sobrevive
 
-Its first probe times out, which is an ambiguous signal. It is not allowlisted, so the client marks it unavailable instead of sending `initialize`. A later retry of `server/discover` succeeds and the peer joins as a current server with the correct era.
+Su primer probe hace timeout, lo que es una señal ambigua. No está en el allowlist, así que el cliente lo marca no disponible en vez de enviar `initialize`. Un retry posterior de `server/discover` tiene éxito y el peer se une como servidor actual con la era correcta.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** The allowlisted archive peer answers `-32022` to discovery. Which era? Expected: current; a recognized modern error forbids the legacy probe, so choose from `data.supported` and retry with a new request id.
-- **Level 3:** The `initialize` probe times out. What state is the peer in? Expected: `unknown` and unavailable; no era is selected and `notifications/initialized` is never sent.
-- **Level 4:** A legacy server accepts `tools/list` before initialization. Why does that make discovery-first safer on stdio? Expected: the ambiguous success would hide the era; `server/discover` creates a clean era boundary before any operation.
-- **Level 4:** The archive process crashes and restarts. Do you reuse the cached legacy era? Expected: no; discard the peer-era cache, rediscover, relist, reopen subscriptions, and retry only safe operations with new ids.
+- **Nivel 3:** El peer de archivo en el allowlist responde `-32022` al discovery. ¿Qué era? Esperado: actual; un error moderno reconocido prohíbe el probe legacy, así que escoge desde `data.supported` y reintenta con un request id nuevo.
+- **Nivel 3:** El probe `initialize` hace timeout. ¿En qué estado queda el peer? Esperado: `unknown` y no disponible; no se selecciona ninguna era y `notifications/initialized` nunca se envía.
+- **Nivel 4:** Un servidor legacy acepta `tools/list` antes de la inicialización. ¿Por qué eso hace discovery-first más seguro en stdio? Esperado: el éxito ambiguo escondería la era; `server/discover` crea una frontera de era limpia antes de cualquier operación.
+- **Nivel 4:** El proceso de archivo crash-ea y reinicia. ¿Reusas la era legacy cacheada? Esperado: no; descarta el cache peer-era, rediscover, relist, reabre las suscripciones, y reintenta solo operaciones seguras con ids nuevos.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Any error from discovery means the server is old." A malformed request, an overloaded server, a dead process and an old server can all produce the same timeout or close.
-- "Send `initialize` first; a current server will reject it." Sending `initialize` to a current server is a downgrade and must never be the default path.
-- "A method-not-found error proves the server is legacy." It only makes an allowlisted peer eligible for one bounded probe; the positive evidence is a valid `initialize` result.
+- "Cualquier error del discovery significa que el servidor es viejo." Una request mal formada, un servidor sobrecargado, un proceso muerto y un servidor viejo pueden producir todos el mismo timeout o cierre.
+- "Envía `initialize` primero; un servidor actual lo rechazará." Enviar `initialize` a un servidor actual es una degradación y nunca debe ser el path default.
+- "Un error method-not-found prueba que el servidor es legacy." Solo hace a un peer en el allowlist elegible para un probe acotado; la evidencia positiva es un resultado `initialize` válido.
 
-## Taught in
+## Enseñado en
 
-The [client lesson](../../../phases/13-tools-and-protocols/08-building-an-mcp-client/) defines the probe outcomes, the allowlist and the positive evidence checklist.
+La [lección del cliente](../../../phases/13-tools-and-protocols/08-building-an-mcp-client/) define los resultados del probe, el allowlist y el checklist de evidencia positiva.

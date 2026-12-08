@@ -16,42 +16,42 @@ related: [rag/rrf-beats-score-sum, rag/read-the-rrf-function]
 updated: 2026-11-03
 ---
 
-Support agents search the knowledge base with the exact error code from a ticket, such as E-4021. The vector search returns articles about error handling in general and misses the one article that contains that code. What is happening, and what do you add?
+Los agentes de soporte buscan el knowledge base con el código de error exacto de un ticket, como E-4021. La búsqueda vectorial devuelve artículos sobre el manejo de errores en general y pierde el único artículo que contiene ese código. ¿Qué está pasando, y qué añades?
 
-## Short answer
+## Respuesta corta
 
-The embedding model treats a rare code as noise, so the query vector lands near articles about errors in general and not near the one exact match. Add a lexical index with BM25 next to the vector index, run both for every query, and merge the two ranked lists with reciprocal rank fusion. The exact token wins on BM25, and the fused list puts that article first.
+El modelo de embeddings trata un código raro como ruido, así que el vector de la query aterriza cerca de los artículos sobre errores en general y no cerca del match exacto. Añade un índice léxico con BM25 al lado del índice vectorial, corre ambos para cada query, y une las dos listas rankeadas con reciprocal rank fusion. El token exacto gana en BM25, y la lista fusionada pone ese artículo primero.
 
-## Full answer
+## Respuesta completa
 
-### Two retrievers, two strengths
+### Dos retrievers, dos fortalezas
 
-Semantic search understands meaning. "How do I cancel my subscription" matches "steps to terminate your plan" with no shared word. It misses exact matches, because a code such as E-4021 carries no meaning for the model to embed.
+La búsqueda semántica entiende el significado. "How do I cancel my subscription" matchea "steps to terminate your plan" sin una palabra compartida. Pierde los matches exactos, porque un código como E-4021 no porta ningún significado que el modelo pueda embeddar.
 
-Lexical search does the opposite. BM25 scores a document by summing, over the query terms, an inverse document frequency factor times a saturating term frequency factor with a length correction. A term that appears in few documents weighs most, so a rare code is exactly what BM25 is best at. It fails when the query and the document share no words.
+La búsqueda léxica hace lo contrario. BM25 scorea un documento sumando, sobre los términos de la query, un factor de inverse document frequency por un factor de term frequency saturante con una corrección de longitud. Un término que aparece en pocos documentos pesa más, así que un código raro es exactamente lo que BM25 maneja mejor. Falla cuando la query y el documento no comparten palabras.
 
-### Hybrid search
+### Búsqueda híbrida
 
-Run both retrievers in parallel and fuse by rank: each document gets the sum of one over k plus its rank in each list, with k at 60. The capstone demo shows the three cases. The literal symbol query sits at BM25 rank 1 and dense rank 4, and fuses to rank 1. The paraphrased query sits at BM25 rank 6 and dense rank 1, and fuses to rank 1. The fusion wins on both query classes, so the fix for the error code does not cost the paraphrased queries.
+Corre ambos retrievers en paralelo y fusiona por rank: cada documento recibe la suma de uno sobre k más su rank en cada lista, con k en 60. La demo del capstone muestra los tres casos. La query de símbolo literal se sienta en rank 1 de BM25 y rank 4 de dense, y fusiona a rank 1. La query parafraseada se sienta en rank 6 de BM25 y rank 1 de dense, y fusiona a rank 1. La fusión gana en ambas clases de query, así que el arreglo para el código de error no cuesta las queries parafraseadas.
 
-### Two details that matter
+### Dos detalles que importan
 
-- **Field weighting.** If the codes live in a title or symbol field, repeat those tokens at index time so a title match counts more than a body match. The math stays the same.
-- **Out-of-vocabulary codes.** A code present in the ticket and absent from every article gets zero from BM25, because its document frequency is zero, while the dense side still returns plausible-looking neighbors. De-duplicate by document so the empty lexical side adds no stray rank contributions. Rank fusion still scores the documents that only the dense side returns, so they stay in the fused list and can rank first. Check that a retrieved article contains the code, and when none does, say that no retrieved article contains it instead of answering from the neighbors.
+- **Field weighting.** Si esos códigos aparecen solo en el título o el símbolo indexado, repite dichos tokens al indexar para que un match de título cuente más que un match de body. La matemática se queda igual.
+- **Códigos fuera del vocabulario.** Un código presente en el ticket y ausente de cada artículo recibe cero de BM25, porque su document frequency es cero, mientras el lado dense aún devuelve vecinos de aspecto plausible. Deduplica por documento para que el lado léxico vacío no añada contribuciones de rank sueltas. La rank fusion aún scorea los documentos que solo el lado dense devuelve, así que se quedan en la lista fusionada y pueden rankear primero. Revisa que un artículo recuperado contenga el código, y cuando ninguno lo contenga, di que ningún artículo recuperado lo contiene en vez de responder desde los vecinos.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does BM25 give a rare code so much weight? Expected: the inverse document frequency factor; a term in few documents scores high and a term in most documents scores low.
-- **Level 2:** The code is in the ticket but in no article at all. What does each retriever return? Expected: BM25 contributes nothing for that term, and the dense retriever still returns neighbors that look plausible and are wrong, and the fusion keeps them; check that a retrieved article contains the code, and when none does, say that no retrieved article contains it.
-- **Level 3:** How do the paraphrased queries fare after you add the lexical index? Expected: they still win, because the fusion is rank based; in the demo the paraphrased query sat at BM25 rank 6 and dense rank 1 and fused to rank 1.
-- **Level 3:** The codes live in a short title field and the body is long prose. What do you tune? Expected: field weighting, which repeats the title tokens at index time so a title match counts more.
+- **Nivel 2:** ¿Por qué BM25 da tanto peso a un código raro? Esperado: el factor de inverse document frequency; un término en pocos documentos scorea alto y un término en la mayoría scorea bajo.
+- **Nivel 2:** El código está en el ticket pero en ningún artículo en absoluto. ¿Qué devuelve cada retriever? Esperado: BM25 no contribuye nada para ese término, y el retriever dense aún devuelve vecinos que parecen plausibles y están equivocados, y la fusión los conserva; revisa que un artículo recuperado contenga el código, y cuando ninguno lo contenga, di que ningún artículo recuperado lo contiene.
+- **Nivel 3:** ¿Cómo salen las queries parafraseadas después de añadir el índice léxico? Esperado: aún ganan, porque la fusión es rank based; en la demo la query parafraseada se sentó en rank 6 de BM25 y rank 1 de dense y fusionó a rank 1.
+- **Nivel 3:** Los códigos viven en un campo de título corto y el body es prosa larga. ¿Qué tuneas? Esperado: field weighting, que repite los tokens del título en tiempo de indexación para que un match de título cuente más.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Switch to a better embedding model." A rare code has no meaning to learn; the fix is a lexical signal next to the semantic one.
-- "Lower the similarity threshold so more articles come back." More neighbors on the wrong topic do not include the one exact match.
-- "Replace the vector search with BM25." Then the queries that share no words with the article fail; run both and fuse.
+- "Cámbiate a un mejor modelo de embeddings." Un código raro no tiene significado que aprender; el arreglo es una señal léxica al lado de la semántica.
+- "Baja el umbral de similitud para que vuelvan más artículos." Más vecinos del tema equivocado no incluyen el único match exacto.
+- "Reemplaza la búsqueda vectorial con BM25." Entonces las queries que no comparten palabras con el artículo fallan; corre ambos y fusiona.
 
-## Taught in
+## Enseñado en
 
-The lesson [advanced RAG](../../../phases/11-llm-engineering/07-advanced-rag/) contrasts the two retrievers, and the lesson [hybrid retrieval](../../../phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense/) shows the three query classes, field weighting and the out-of-vocabulary case.
+La lección de [RAG avanzado](../../../phases/11-llm-engineering/07-advanced-rag/) contrasta los dos retrievers, y la lección de [recuperación híbrida](../../../phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense/) muestra las tres clases de query, el field weighting y el caso de fuera del vocabulario.

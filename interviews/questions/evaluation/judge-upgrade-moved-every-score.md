@@ -16,43 +16,43 @@ related: [evaluation/judge-calibration-before-trust]
 updated: 2026-11-03
 ---
 
-Overnight every metric on the eval dashboard moved by several points, up for some criteria and down for others, with no prompt change and no model change in the product. The last merged change switched the judge to the newest version of its model. What happened, and how should such a change be made?
+Durante la noche toda métrica del dashboard de eval se movió varios puntos, hacia arriba para algunos criterios y hacia abajo para otros, sin cambio de prompt ni de modelo en el producto. El último cambio mergeado cambió el judge a la versión más nueva de su modelo. ¿Qué pasó, y cómo debería hacerse un cambio así?
 
-## Short answer
+## Respuesta corta
 
-The judge is part of the measurement, so a new judge version changes every metric at once while the product stands still. Freeze the judge model and version in the pipeline. When you upgrade, run the old and the new judge on the same baseline in parallel, calibrate the new judge against the human labeled set, and reset the baseline before you compare anything new.
+El judge es parte de la medición, así que una versión nueva de judge cambia toda métrica a la vez mientras el producto se queda quieto. Congela el modelo del judge y su versión en el pipeline. Cuando actualices, corre el judge viejo y el nuevo sobre el mismo baseline en paralelo, calibra el judge nuevo contra el set etiquetado por humanos, y resetea el baseline antes de comparar algo nuevo.
 
-## Full answer
+## Respuesta completa
 
-### Why everything moved
+### Por qué se movió todo
 
-A judge score is a function of the output and of the judge. Change the judge and every stored score is in a different unit. The lesson lists judge version drift as one of the three silent failures and asks you to flag any pipeline where a judge upgrade lands without a parallel baseline eval.
+Un score de judge es una función de la salida y del judge. Cambia el judge y cada score almacenado está en una unidad distinta. La lección lista la deriva de versión de judge como una de las tres fallas silenciosas y te pide marcar cualquier pipeline donde un upgrade de judge aterrice sin un eval de baseline en paralelo.
 
-### The upgrade protocol
+### El protocolo de upgrade
 
-1. Pin the judge model and version, and record both with every run.
-2. Before a switch, score a frozen baseline set with the old and the new judge.
-3. Calibrate the new judge: Spearman correlation with the hand labeled set of 0.7 or more.
-4. If the new judge calibrates better, adopt it and rescore the stored baselines so that history and new runs share one judge.
-5. Mark the switch on every chart.
+1. Fija el modelo del judge y su versión, y registra ambos con cada run.
+2. Antes de un cambio, puntúa un set baseline congelado con el judge viejo y el nuevo.
+3. Calibra el judge nuevo: correlación de Spearman con el set etiquetado a mano de 0.7 o más.
+4. Si el judge nuevo calibra mejor, adoptalo y re-pontúa los baselines almacenados para que la historia y los runs nuevos compartan un judge.
+5. Marca el cambio en cada gráfico.
 
-### Other things that move every score
+### Otras cosas que mueven todo score
 
-An edit to the eval set without a version tag. A change in how missing scores are counted. A run that dropped some tasks. Tag the dataset with every change and record the task count.
+Una edición al eval set sin un tag de versión. Un cambio en cómo se cuentan los scores faltantes. Un run que omitió algunas tareas. Etiqueta el dataset con cada cambio y registra el conteo de tareas.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** What else can move every score without a product change? Expected: an eval set edit without a version tag, or a change in how missing scores are counted.
-- **Level 2:** How do you tell a judge change from a product regression next time? Expected: the run metadata records the judge model and version, so a diff of the metadata answers it.
-- **Level 3:** The new judge correlates better with the human labels. Do you adopt it? Expected: yes, but rescore the stored baseline with it first so that old and new numbers share one judge.
-- **Level 3:** You must keep a trendline across the switch. How? Expected: score a fixed frozen set with both judges, publish the offset per criterion, and mark the switch on the chart.
+- **Nivel 2:** ¿Qué más puede mover todo score sin un cambio de producto? Expected: una edición al eval set sin tag de versión, o un cambio en cómo se cuentan los scores faltantes.
+- **Nivel 2:** ¿Cómo distingues un cambio de judge de una regresión del producto la próxima vez? Expected: los metadatos del run registran el modelo y la versión del judge, así que un diff de los metadatos lo responde.
+- **Nivel 3:** El judge nuevo correlaciona mejor con las etiquetas humanas. ¿Lo adoptas? Expected: sí, pero primero re-pontúa el baseline almacenado con él para que los números viejos y nuevos compartan un judge.
+- **Nivel 3:** Debes mantener una línea de tendencia a través del cambio. ¿Cómo? Expected: puntúa un set congelado fijo con ambos judges, publica el offset por criterio, y marca el cambio en el gráfico.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Newer judge, higher scores, ship it." The product did not change; the number did. A judge change needs a parallel baseline.
-- "Follow the newest judge version automatically." Automatic upgrades make every trendline meaningless; pin the version.
-- "A minor version does not need recalibration." Any version change can change the scores; rerun the correlation.
+- "Judge más nuevo, scores más altos, lánzalo." El producto no cambió; el número sí. Un cambio de judge necesita un baseline en paralelo.
+- "Sigue automáticamente la versión más nueva de judge." Los upgrades automáticos vuelven sin sentido toda línea de tendencia; fija la versión.
+- "Una versión menor no necesita recalibración." Cualquier cambio de versión puede cambiar los scores; re-corre la correlación.
 
-## Taught in
+## Enseñado en
 
-The [LLM evaluation frameworks lesson](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) names drift over judge versions and requires a side by side run on a frozen baseline before any upgrade lands.
+La [lección de frameworks de evaluación de LLMs](../../../phases/05-nlp-foundations-to-advanced/27-llm-evaluation-frameworks/) nombra la deriva entre versiones de judge y requiere un run lado a lado sobre un baseline congelado antes de que aterrice cualquier upgrade.

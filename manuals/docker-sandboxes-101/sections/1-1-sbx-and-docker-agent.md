@@ -1,32 +1,32 @@
-# sbx and docker-agent
+# sbx y docker-agent
 
-> Each binary owns one thing: sbx owns the microVM, its proxy, and its secret store, and docker-agent owns the loop between a model, tools, and sub-agents.
+> Cada binario posee una cosa: sbx posee la microVM, su proxy y su almacén de secretos, y docker-agent posee el bucle entre un modelo, herramientas y subagentes.
 
-You want a coding agent to work on a repository, but not to read your SSH keys or call any host it likes. Docker gives you two command-line programs for that job, `sbx` and `docker-agent`. A Mac with Docker Desktop also has a third name, `docker agent`, and this section draws the line between all three.
+Quieres que un agente de código trabaje en un repositorio, pero que no lea tus claves SSH ni llame a cualquier host que se le antoje. Docker te da dos programas de línea de comandos para ese trabajo, `sbx` y `docker-agent`. Un Mac con Docker Desktop también tiene un tercer nombre, `docker agent`, y esta sección traza la línea entre los tres.
 
-When you finish this section, you can name the owner of each part of a sandboxed run and pick a launch path. You can also tell two agent binaries on one machine apart.
+Al terminar esta sección puedes nombrar al dueño de cada parte de un run con sandbox y elegir una ruta de lanzamiento. También puedes distinguir dos binarios de agente en una sola máquina.
 
-## What sbx owns
+## Lo que posee sbx
 
-**Sandbox:** a microVM that `sbx` creates for one agent. Each sandbox runs in a small microVM with its own Linux kernel {{docs-sbx Isolation layers}}, and it has a private Docker Engine. Inside `m101-demo`, the capture reads Linux 7.0.14 on Ubuntu 26.04.1 and Docker Engine 29.8.1 ([the capture](manuals/docker-sandboxes-101/capture/out/04-guest.txt)). The workspace appears at the same absolute path, and containers that the agent starts never show up in `docker ps` on your host {{docs-sbx Develop and test locally}}.
+**Sandbox:** una microVM que `sbx` crea para un agente. Cada sandbox corre en una microVM pequeña con su propio kernel Linux {{docs-sbx Isolation layers}}, y tiene un Docker Engine privado. Dentro de `m101-demo`, la captura lee Linux 7.0.14 sobre Ubuntu 26.04.1 y Docker Engine 29.8.1 ([la captura](manuals/docker-sandboxes-101/capture/out/04-guest.txt)). El workspace aparece en la misma ruta absoluta, y los contenedores que inicia el agente nunca aparecen en `docker ps` de tu host {{docs-sbx Develop and test locally}}.
 
-**sandboxd:** the host daemon behind every local `sbx` command, reached at `$HOME/Library/Application Support/com.docker.sandboxes/sandboxes/sandboxd/sandboxd.sock` ([the capture](manuals/docker-sandboxes-101/capture/out/02-daemon-status.txt)). `sbx` runs without Docker Desktop and without Docker Engine {{docs-sbx Install Docker Sandboxes}}. You do need a Docker sign-in with `sbx login`, and `sbx diagnose` reports it as `Authentication — authenticated` ([the capture](manuals/docker-sandboxes-101/capture/out/02-diagnose.txt)). [Conflict C15](#s-ref-sources-and-the-conflicts-register) records why both claims hold.
+**sandboxd:** el daemon del host detrás de cada comando `sbx` local, al que se llega en `$HOME/Library/Application Support/com.docker.sandboxes/sandboxes/sandboxd/sandboxd.sock` ([la captura](manuals/docker-sandboxes-101/capture/out/02-daemon-status.txt)). `sbx` corre sin Docker Desktop y sin Docker Engine {{docs-sbx Install Docker Sandboxes}}. Sí necesitas un inicio de sesión de Docker con `sbx login`, y `sbx diagnose` lo reporta como `Authentication — authenticated` ([la captura](manuals/docker-sandboxes-101/capture/out/02-diagnose.txt)). [El conflicto C15](#s-ref-sources-and-the-conflicts-register) registra por qué ambas afirmaciones se sostienen.
 
-The daemon also runs the proxy, and one of its two log categories is `proxy` {{help-sbx sbx daemon log-level set}}. Every outbound TCP connection from the sandbox goes through a proxy on your host {{docs-sbx Architecture}}. On macOS, `sbx secret set` keeps each key in the system Keychain {{docs-sbx Where secrets are stored}}. The proxy adds the key to a request after the request leaves the VM, so the VM sees only the placeholder `proxy-managed` ([the capture](manuals/docker-sandboxes-101/capture/out/04-env.txt)). [The proxy](#s-sbx-policy-log-and-the-proxy) and [secrets](#s-sbx-secret-set-import-and-set-custom) take each one apart, and [figure](#fig-1-1) shows who owns what.
+El daemon también ejecuta el proxy, y una de sus dos categorías de log es `proxy` {{help-sbx sbx daemon log-level set}}. Toda conexión TCP saliente de la sandbox pasa por un proxy en tu host {{docs-sbx Architecture}}. En macOS, `sbx secret set` guarda cada clave en el Keychain del sistema {{docs-sbx Where secrets are stored}}. El proxy agrega la clave a una petición después de que la petición sale de la VM, así que la VM solo ve el marcador `proxy-managed` ([la captura](manuals/docker-sandboxes-101/capture/out/04-env.txt)). [El proxy](#s-sbx-policy-log-and-the-proxy) y [los secretos](#s-sbx-secret-set-import-and-set-custom) desmenuzan cada uno, y [la figura](#fig-1-1) muestra quién posee qué.
 
 ```figure
 id: fig-1-1
 kind: layers
-title: what sbx owns and what docker-agent owns
-claim: sbx owns every layer from the daemon to the guest kernel, and docker-agent owns its binary, its files, and the loop inside the guest.
-caption: Read each column from the host band down through the dashed hypervisor line. The kernel and engine come from m101-demo in the guest and environment captures. The docker-agent column comes from the sandbox run captures.
+title: lo que posee sbx y lo que posee docker-agent
+claim: sbx posee cada capa desde el daemon hasta el kernel del guest, y docker-agent posee su binario, sus archivos y el bucle dentro del guest.
+caption: Lee cada columna desde la banda del host hacia abajo, a través de la línea discontinua del hypervisor. El kernel y el engine vienen de m101-demo en las capturas del guest y del entorno. La columna de docker-agent viene de las capturas del run con sandbox.
 ```
 
 ```listing
-title: the command groups of sbx
+title: los grupos de comandos de sbx
 source: capture/out/01-help-sbx.txt
 lang: text
-note: Each group is cut to the commands this part names, and the other groups and the flags are cut.
+note: Cada grupo se corta a los comandos que nombra esta parte, y los otros grupos y las flags se cortan.
 ---
 $ sbx --help
 Docker Sandboxes creates isolated sandbox environments for AI agents, powered by Docker.
@@ -48,21 +48,21 @@ Management Commands:
 …
 ```
 
-## The agents sbx runs
+## Los agentes que ejecuta sbx
 
-`sbx run` accepts eleven agent names: claude, codex, copilot, cursor, devin, docker-agent, droid, gemini, kiro, opencode, and shell {{help-sbx sbx run}}. `sbx create` has eight of them as subcommands and leaves out copilot, droid, and kiro. Those three moved to public kits, and since v0.43.0 you can start them by name again {{rel-sbx v0.43.0}}. `sbx create docker-agent` also answers to the alias `cagent` {{help-sbx sbx create docker-agent}}. `shell` gives you a Bash login shell in a sandbox, with no agent binary installed {{docs-sbx Shell}}. [Conflict C9](#s-ref-sources-and-the-conflicts-register) lists the shorter agent lists in older posts.
+`sbx run` acepta once nombres de agente: claude, codex, copilot, cursor, devin, docker-agent, droid, gemini, kiro, opencode y shell {{help-sbx sbx run}}. `sbx create` tiene ocho de ellos como subcomandos y deja fuera copilot, droid y kiro. Esos tres se mudaron a kits públicos, y desde v0.43.0 puedes iniciarlos por nombre otra vez {{rel-sbx v0.43.0}}. `sbx create docker-agent` también responde al alias `cagent` {{help-sbx sbx create docker-agent}}. `shell` te da un Bash login shell en una sandbox, sin ningún binario de agente instalado {{docs-sbx Shell}}. [El conflicto C9](#s-ref-sources-and-the-conflicts-register) lista las listas de agentes más cortas de las publicaciones antiguas.
 
-## What docker-agent owns
+## Lo que posee docker-agent
 
-**Agent file:** a YAML file that names agents, their models, their toolsets, and the rules between them. Docker Agent is an open-source framework for teams of specialized AI agents {{docs-agent Docker Agent}}. Its `run` command drives the loop: a model call, the tool calls the model asks for, and the sub-agents it delegates to. [The agent loop lesson](phases/14-agent-engineering/01-the-agent-loop) explains that loop, and [Part 6](#p-6) serves and shares the same file.
+**Agent file:** un archivo YAML que nombra los agentes, sus modelos, sus toolsets y las reglas entre ellos. Docker Agent es un framework de código abierto para equipos de agentes de IA especializados {{docs-agent Docker Agent}}. Su comando `run` maneja el bucle: una llamada al modelo, las llamadas a herramientas que el modelo pide y los subagentes a los que delega. [La lección del bucle del agente](phases/14-agent-engineering/01-the-agent-loop) explica ese bucle, y [la Parte 6](#p-6) sirve y comparte el mismo archivo.
 
-The `docker-agent` binary isolates nothing by itself. On the host, its `shell` toolset runs commands "in the user's environment" ([the capture](manuals/docker-sandboxes-101/capture/out/16-toolsets.txt)).
+El binario `docker-agent` no aísla nada por sí solo. En el host, su toolset `shell` ejecuta comandos "in the user's environment" ([la captura](manuals/docker-sandboxes-101/capture/out/16-toolsets.txt)).
 
 ```listing
-title: the command groups of docker-agent
+title: los grupos de comandos de docker-agent
 source: capture/out/01-help-docker-agent.txt
 lang: text
-note: Cut to the core group and four of the advanced commands. The diagnose group, the other commands, and the flags are cut.
+note: Cortado al grupo central y a cuatro de los comandos avanzados. El grupo diagnose, los otros comandos y las flags se cortan.
 ---
 $ docker-agent --help
 Docker AI Agent Runner.
@@ -83,29 +83,29 @@ Advanced Commands:
 …
 ```
 
-## Two launch paths
+## Dos rutas de lanzamiento
 
-`sbx run docker-agent ~/my-project` starts from sbx. The sandbox uses `docker/sandbox-templates:docker-agent` and runs `docker-agent run --yolo` when you pass no arguments {{docs-sbx Docker Agent}}. Only project-level configuration in the workspace reaches it.
+`sbx run docker-agent ~/my-project` arranca desde sbx. La sandbox usa `docker/sandbox-templates:docker-agent` y ejecuta `docker-agent run --yolo` cuando no pasas argumentos {{docs-sbx Docker Agent}}. Solo la configuración a nivel de proyecto en el workspace le llega.
 
-`docker-agent run --sandbox agent.yaml` starts from your agent file. Here `docker-agent` drives the `sbx` CLI that you installed {{docs-agent Sandbox Mode}}, and `--template` defaults to `docker/docker-agent-sbx-templates:latest` {{help-agent docker-agent run}}. Two paths use two images, as [conflict C61](#s-ref-sources-and-the-conflicts-register) rules. The capture kit recorded only the second path, and [the next section](#s-docker-agent-run-sandbox-end-to-end) follows it.
+`docker-agent run --sandbox agent.yaml` arranca desde tu agent file. Aquí `docker-agent` maneja la CLI `sbx` que instalaste {{docs-agent Sandbox Mode}}, y `--template` toma su valor por defecto, `docker/docker-agent-sbx-templates:latest` {{help-agent docker-agent run}}. Dos rutas usan dos imágenes, como resuelve [el conflicto C61](#s-ref-sources-and-the-conflicts-register). El kit de captura registró solo la segunda ruta, y [la sección siguiente](#s-docker-agent-run-sandbox-end-to-end) la sigue.
 
 ```figure
 id: fig-1-2
 kind: comparison
-title: two ways to start docker-agent in a sandbox
-claim: Both paths end with docker-agent in a microVM, but sbx run starts from a template image and docker-agent run --sandbox starts from your agent file.
-caption: Read across each row. Path A comes from the docs page Docker Agent under docs-sbx, because no capture runs it. Path B comes from the sandbox run captures.
+title: dos formas de iniciar docker-agent en una sandbox
+claim: Ambas rutas terminan con docker-agent en una microVM, pero sbx run arranca desde una imagen de plantilla y docker-agent run --sandbox arranca desde tu agent file.
+caption: Lee a lo largo de cada fila. La ruta A viene de la página de docs Docker Agent bajo docs-sbx, porque ninguna captura la ejecuta. La ruta B viene de las capturas del run con sandbox.
 ```
 
-## Two agent binaries on one machine
+## Dos binarios de agente en una máquina
 
-Docker Desktop 4.94.0 bundles Docker Agent v1.144.0 {{docs-desktop 4.94.0}} as the CLI plugin `docker agent`. Homebrew installs v1.149.0 as `docker-agent`, and the docs say that it also works as a standalone binary {{docs-agent Docker Agent}}.
+Docker Desktop 4.94.0 incluye Docker Agent v1.144.0 {{docs-desktop 4.94.0}} como el plugin de CLI `docker agent`. Homebrew instala v1.149.0 como `docker-agent`, y las docs dicen que también funciona como binario independiente {{docs-agent Docker Agent}}.
 
 ```listing
-title: two agent binaries on the capture Mac
+title: dos binarios de agente en el Mac de la captura
 source: capture/out/29-docker-agent-plugin.txt
 lang: text
-note: Nothing is cut.
+note: No se corta nada.
 ---
 $ docker agent version
 docker agent version v1.144.0
@@ -118,14 +118,14 @@ Commit: Homebrew
 [exit 0]
 ```
 
-The hints that v1.149.0 prints still say `docker agent sandbox allow <host>` ([the capture](manuals/docker-sandboxes-101/capture/out/16-sandbox-list.txt)), and on this Mac that command runs v1.144.0. This manual writes `docker-agent` in every command and pins v1.149.0, as [conflict C48](#s-ref-sources-and-the-conflicts-register) rules. A third build runs inside the sandbox template, as [the next section](#s-docker-agent-run-sandbox-end-to-end) shows.
+Las pistas que imprime v1.149.0 todavía dicen `docker agent sandbox allow <host>` ([la captura](manuals/docker-sandboxes-101/capture/out/16-sandbox-list.txt)), y en este Mac ese comando ejecuta v1.144.0. Este manual escribe `docker-agent` en cada comando y fija v1.149.0, como resuelve [el conflicto C48](#s-ref-sources-and-the-conflicts-register). Un tercer build corre dentro de la plantilla de la sandbox, como muestra [la sección siguiente](#s-docker-agent-run-sandbox-end-to-end).
 
-The same plugin list holds `sandbox v0.13.0`, and `docker sandbox` prints only its removal notice ([the capture](manuals/docker-sandboxes-101/capture/out/29-docker-sandbox.txt)). [The migration section](#s-from-docker-sandbox-and-cagent-to-sbx-and-docker-agent) maps its commands. The list also holds `ai v1.31.0`, the plugin behind `docker ai`, which the docs call Gordon, the AI assistant built into Docker {{docs-agent Docker Agent}}. Gordon is outside this manual.
+La misma lista de plugins guarda `sandbox v0.13.0`, y `docker sandbox` imprime solo su aviso de eliminación ([la captura](manuals/docker-sandboxes-101/capture/out/29-docker-sandbox.txt)). [La sección de migración](#s-from-docker-sandbox-and-cagent-to-sbx-and-docker-agent) mapea sus comandos. La lista también guarda `ai v1.31.0`, el plugin detrás de `docker ai`, al que las docs llaman Gordon, el asistente de IA integrado en Docker {{docs-agent Docker Agent}}. Gordon queda fuera de este manual.
 
 ```takeaways
-- Install `sbx`, sign in with `sbx login`, and run sandboxes without Docker Desktop.
-- Type `docker-agent`, and check `docker agent version` before you follow a hint that names `docker agent`.
-- Start with `sbx run docker-agent` for a template run, or `docker-agent run --sandbox` for your own agent file.
+- Instala `sbx`, inicia sesión con `sbx login` y ejecuta sandboxes sin Docker Desktop.
+- Escribe `docker-agent`, y comprueba `docker agent version` antes de seguir una pista que nombre `docker agent`.
+- Empieza con `sbx run docker-agent` para un run de plantilla, o `docker-agent run --sandbox` para tu propio agent file.
 ```
 
 Sources: help-sbx sbx run, sbx create, sbx create docker-agent, sbx daemon log-level set (research/sources/help-sbx.md); help-agent docker-agent run (research/sources/help-docker-agent.md); docs-sbx Isolation layers, Develop and test locally, Install Docker Sandboxes, Architecture, Where secrets are stored, Shell, Docker Agent (research/sources/docs-sandboxes.md); docs-agent Docker Agent, Sandbox Mode (research/sources/docs-docker-agent.md); docs-desktop 4.94.0 (research/sources/docs-desktop-release-notes.md); rel-sbx v0.43.0 (research/sources/sbx-releases.md); research/conflicts-register.md rows C9, C15, C48, C61, C72; capture/out/01-help-sbx.txt, 01-help-docker-agent.txt, 02-daemon-status.txt, 02-diagnose.txt, 04-env.txt, 04-guest.txt, 16-sandbox-list.txt, 16-toolsets.txt, 27-sandbox-run.txt, 27-inside.txt, 29-docker-agent-plugin.txt, 29-docker-plugins.txt, 29-docker-sandbox.txt

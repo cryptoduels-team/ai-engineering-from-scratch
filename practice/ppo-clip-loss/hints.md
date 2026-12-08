@@ -1,15 +1,15 @@
 ## Hint 1
 
-Compute the ratios from the difference of the log probabilities. Do not compute `np.exp(logp_new) / np.exp(logp_old)`, because both exponentials can be 0.
+Calcula las razones (ratios) a partir de la diferencia de las log-probabilidades. No calcules `np.exp(logp_new) / np.exp(logp_old)`, porque ambas exponenciales pueden ser 0.
 
 ## Hint 2
 
-`np.clip(r, 1 - eps, 1 + eps)` gives the clipped ratio. `np.minimum` takes the smaller term for each sample. PPO maximizes the mean of the min, so the loss is minus that mean.
+`np.clip(r, 1 - eps, 1 + eps)` da la razón recortada. `np.minimum` toma el término menor para cada muestra. PPO maximiza la media del min, así que la pérdida es menos esa media.
 
 ## Hint 3
 
-Make one boolean mask for the clipped samples. Use it for the clip fraction and for the gradient. The fraction is the mean of the mask.
+Crea una máscara booleana para las muestras recortadas. Úsala tanto para la fracción recortada como para el gradiente. La fracción es la media de la máscara.
 
 ## Hint 4
 
-On an unclipped sample the term is $r A$, and $dr / d\log\pi_{new} = r$. On a clipped sample the term is a constant. So the gradient is $-r A / N$ or 0. `np.where` selects between the two.
+En una muestra sin recorte, el término es $r A$, y $dr / d\log\pi_{new} = r$. En una muestra recortada, el término es una constante. Así que el gradiente es $-r A / N$ o 0. `np.where` elige entre los dos.

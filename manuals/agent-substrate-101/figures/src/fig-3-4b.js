@@ -11,27 +11,28 @@ const size = snapshot => (snapshot.kib < 1024 ? `${snapshot.kib} KiB` : `${snaps
 const column = (name, x, keeps, resume) => {
   const l = level(name);
   const c = l.after_last_resume;
-  return { name, x, keeps, resume, median: `${two(l.resume_node.seconds.median)} s median of ${l.resume_node.seconds.n}`, snapshot: `snapshot ${size(l.node_snapshot)}`, seen: [`memory ${c.memory_count}, rootfs ${c.rootfs_count},`, `volume ${c.volume_count}`], level: l };
+const median = `${two(l.resume_node.seconds.median)} s mediana de ${l.resume_node.seconds.n}`;
+  return { name, x, keeps, resume, median, snapshot: `snapshot ${size(l.node_snapshot)}`, seen: [`memory ${c.memory_count}, rootfs ${c.rootfs_count},`, `volume ${c.volume_count}`], level: l };
 };
 const columns = [
-  column('VOLUMES', 150, [true, false, false], 'new processes'),
-  column('ROOTFS', 310, [true, true, false], 'new processes'),
-  column('MEMORY', 470, [true, true, true], 'same processes'),
+  column('VOLUMES', 150, [true, false, false], 'procesos nuevos'),
+  column('ROOTFS', 310, [true, true, false], 'procesos nuevos'),
+  column('MEMORY', 470, [true, true, true], 'los mismos procesos'),
 ];
 const calls = columns[0].level.requests;
 const said = columns.map(c => `${c.name}: counts ${c.seen.join(' ')}, ${c.median}, ${c.snapshot}`).join('. ');
 const layers = [
-  ['durable volumes', 'durableDir mounts'],
-  ['root filesystem', 'writes since boot'],
-  ['process memory', 'processes and RAM'],
+  ['volúmenes durables', 'montajes durableDir'],
+  ['filesystem root', 'escrituras desde el boot'],
+  ['memoria de procesos', 'procesos y RAM'],
 ];
 
 module.exports = figure('fig-3-4b', {
   height: 370,
-  title: 'What each snapshot fidelity keeps',
-  desc: `Three columns for the three snapshot fidelity levels. SNAPSHOT_FIDELITY_VOLUMES keeps only durable volumes and resumes with new processes. SNAPSHOT_FIDELITY_ROOTFS keeps durable volumes and root filesystem writes and also resumes with new processes. SNAPSHOT_FIDELITY_MEMORY keeps volumes, root filesystem writes and process memory, so the same processes continue. Rows under the columns give what one actor for each level showed on the x86 server guest after ${calls} calls with suspends between them: its three counts, its median resume from the node, and its snapshot size. ${said}.`,
+  title: 'Qué conserva cada nivel de fidelity del snapshot',
+  desc: `Tres columnas para los tres niveles de snapshot fidelity. SNAPSHOT_FIDELITY_VOLUMES conserva solo los volúmenes durables y reanuda con procesos nuevos. SNAPSHOT_FIDELITY_ROOTFS conserva los volúmenes durables y las escrituras del filesystem root, y también reanuda con procesos nuevos. SNAPSHOT_FIDELITY_MEMORY conserva volúmenes, escrituras del filesystem root y memoria de procesos, así que continúan los mismos procesos. Las filas bajo las columnas dan lo que mostró un actor por cada nivel en el guest servidor x86 tras ${calls} llamadas con suspends entre ellas: sus tres conteos, su resume mediano desde el node, y el tamaño de su snapshot. ${said}.`,
 }, f => {
-  f.kicker(20, 18, 'Layer');
+  f.kicker(20, 18, 'Capa');
   columns.forEach(column => {
     f.text(column.x + 75, 18, column.name, { size: 12, weight: 700, anchor: 'middle' });
   });
@@ -41,12 +42,12 @@ module.exports = figure('fig-3-4b', {
     f.text(20, y + 38, sub, { size: 11, serif: true, hue: 'ink-soft' });
     columns.forEach(column => {
       const kept = column.keeps[row];
-      f.box({ x: column.x, y, w: 150, h: 48, hue: kept ? 'teal' : 'grey', dash: kept ? undefined : 'dashed', title: kept ? 'kept' : 'gone', weight: kept ? 700 : 400 });
+      f.box({ x: column.x, y, w: 150, h: 48, hue: kept ? 'teal' : 'grey', dash: kept ? undefined : 'dashed', title: kept ? 'guardado' : 'fuera', weight: kept ? 700 : 400 });
     });
   });
-  f.kicker(20, 222, 'On resume');
-  f.kicker(20, 280, 'Counts');
-  f.text(20, 296, `after ${calls} calls`, { size: 11, serif: true, hue: 'ink-soft' });
+  f.kicker(20, 222, 'Al reanudar');
+  f.kicker(20, 280, 'Conteos');
+  f.text(20, 296, `tras ${calls} llamadas`, { size: 11, serif: true, hue: 'ink-soft' });
   columns.forEach(c => {
     f.text(c.x + 75, 222, c.resume, { size: 11.5, weight: 700, anchor: 'middle', hue: 'ink' });
     f.text(c.x + 75, 238, c.median, { size: 11, serif: true, anchor: 'middle', hue: 'violet' });
@@ -54,7 +55,7 @@ module.exports = figure('fig-3-4b', {
     c.seen.forEach((line, index) => f.text(c.x + 75, 280 + index * 16, line, { size: 11, serif: true, anchor: 'middle', hue: 'ink-soft' }));
   });
   f.rule(20, 264, 620, 264, { hue: 'ink-mute', opacity: 0.4 });
-  f.text(20, 326, 'The enum names carry the prefix SNAPSHOT_FIDELITY_.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 342, 'Each level includes the levels to its left.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 358, 'A count of 1 means that the count started again at the last resume.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 326, 'Los nombres del enum llevan el prefijo SNAPSHOT_FIDELITY_.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 342, 'Cada nivel incluye los niveles a su izquierda.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 358, 'Un conteo de 1 significa que el conteo empezó de nuevo en el último resume.', { size: 11, serif: true, hue: 'ink-soft' });
 });

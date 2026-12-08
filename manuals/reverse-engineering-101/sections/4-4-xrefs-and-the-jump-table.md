@@ -1,18 +1,18 @@
-# xrefs and the jump table
+# xrefs y la jump table
 
-> xrefs lists the addresses that refer to one address, and the single reference to _grade shows what the optimizer did to the switch and its callers.
+> xrefs lista las direcciones que refieren a una dirección, y la única referencia a _grade muestra lo que el optimizador hizo al switch y a sus llamantes.
 
-`main` calls `grade_label`, and `grade_label` calls `grade`. You ask `xrefs` who refers to `_grade` at `0x100000518` and get one address, `0x10000811a`, which is not in any function. The answer is right, and it tells you two things about the build.
+`main` llama `grade_label`, y `grade_label` llama `grade`. Le preguntas a `xrefs` quién refiere a `_grade` en `0x100000518` y obtienes una dirección, `0x10000811a`, que no está en ninguna función. La respuesta es correcta, y te dice dos cosas sobre el build.
 
-When you finish this section, you can read an `xrefs` result and find the kind of each reference in the dossier. You can also tell a jump table from a value table in two builds of `grade`.
+Al terminar esta sección puedes leer un resultado de `xrefs` y encontrar la clase de cada referencia en el dossier. También puedes distinguir una jump table de una value table en dos builds de `grade`.
 
-## The call
+## La llamada
 
 ```listing
-title: xrefs for the entry of _grade
+title: xrefs para la entrada de _grade
 source: capture/out/10-mcp-07-xrefs-grade.json
 lang: json
-note: The request arguments, the result, and two of the seven limitations.
+note: Los argumentos de la petición, el resultado, y dos de las siete limitations.
 ---
 "name": "xrefs",
 "arguments": {
@@ -31,19 +31,19 @@ note: The request arguments, the result, and two of the seven limitations.
 ],
 ```
 
-The bridge asks Ghidra's `ReferenceManager` for every reference to the address. It skips the synthetic entry-point references, collects the distinct source addresses, and sorts them. The result is addresses only. The `incoming_references` facet of the dossier keeps the kind of each reference, call, jump, or data.
+El bridge le pide a `ReferenceManager` de Ghidra toda referencia a la dirección. Omite las referencias sintéticas de punto de entrada, recolecta las direcciones fuente distintas, y las ordena. El resultado son solo direcciones. La faceta `incoming_references` del dossier guarda la clase de cada referencia, llamada, salto o dato.
 
-## What is at 0x10000811a
+## Qué hay en 0x10000811a
 
-The address is in `__LINKEDIT`, which starts at `0x100008000` and maps file offset 32768. The difference `0x11a` is 282, so the byte is at file offset 33050. [Section 3.2](#s-inspect-binary-layout-and-the-load-image) lists `LC_FUNCTION_STARTS` at offset 33048 with 8 bytes. The reference points into the function starts table.
+La dirección está en `__LINKEDIT`, que empieza en `0x100008000` y mapea el offset de archivo 32768. La diferencia `0x11a` es 282, así que el byte está en el offset de archivo 33050. [La sección 3.2](#s-inspect-binary-layout-and-the-load-image) lista `LC_FUNCTION_STARTS` en el offset 33048 con 8 bytes. La referencia apunta dentro de la tabla function starts.
 
-**Function starts:** a table of unsigned LEB128 deltas, one per function, that dyld and debuggers use to find function entries in a stripped image. The eight bytes in the fixture are `80 0a 18 3c 34 48 00 00`. The first delta is `0x500`, which gives `0x100000500`, `_percent_change`. The second, at offset 33050, is `0x18`, which gives `0x100000518`, `_grade`. Then `0x3c` gives `_total`, `0x34` gives `_grade_label`, and `0x48` gives `entry`. Ghidra's Mach-O loader marks each entry as a data reference to the function it names, and the dossier shows exactly that.
+**Function starts:** una tabla de deltas unsigned LEB128 que dyld y los depuradores usan para hallar entradas en imágenes stripped, uno por función. Los ocho bytes en el fixture son `80 0a 18 3c 34 48 00 00`. El primer delta es `0x500`, que da `0x100000500`, `_percent_change`. El segundo, en el offset 33050, es `0x18`, que da `0x100000518`, `_grade`. Luego `0x3c` da `_total`, `0x34` da `_grade_label`, y `0x48` da `entry`. El loader de Mach-O de Ghidra marca cada entrada como referencia de datos a la función que nombra, y el dossier muestra eso.
 
 ```listing
-title: the one incoming reference of _grade
+title: la única referencia entrante de _grade
 source: capture/out/06-function-grade.json
 lang: json
-note: Cut from incoming_references. The target_procedure block repeats the procedure block of section 4.2 and is cut.
+note: Cortado de incoming_references. El bloque target_procedure repite el bloque procedure de la sección 4.2 y está cortado.
 ---
 "incoming_references": [
   {
@@ -65,13 +65,13 @@ note: Cut from incoming_references. The target_procedure block repeats the proce
 ],
 ```
 
-`source_procedure` is `null` because no function owns the table. The kind is `DATA`, and `call` is false. So nothing in the code calls `_grade`. Compare `_grade_label`, whose dossier lists two incoming references. One is an `UNCONDITIONAL_CALL` from `0x1000006ec` inside `entry`. The other is a `DATA` reference from `0x10000811c`, the fourth entry of the same table.
+`source_procedure` es `null` porque ninguna función posee la tabla. La clase es `DATA`, y `call` es false. Así que nada en el código llama `_grade`. Compara `_grade_label`, cuyo dossier lista dos referencias entrantes. Una es un `UNCONDITIONAL_CALL` desde `0x1000006ec` dentro de `entry`. La otra es una referencia `DATA` desde `0x10000811c`, la cuarta entrada de la misma tabla.
 
 ```listing
-title: the two incoming references of _grade_label
+title: las dos referencias entrantes de _grade_label
 source: capture/out/10-mcp-12-analyze-function-grade-label-O1.json
 lang: json
-note: Cut from incoming_references to the addresses and the reference types.
+note: Cortado de incoming_references hasta las direcciones y los tipos de referencia.
 ---
 "source_address": "0x1000006ec",
 "target_address": "0x100000588",
@@ -85,47 +85,47 @@ note: Cut from incoming_references to the addresses and the reference types.
 "type": "DATA",
 ```
 
-The call that the source makes, `grade_label` to `grade`, is gone. At `-O1` clang inlined `grade` into `grade_label`. The assembly of `_grade_label` repeats the whole multiply and compare sequence of [section 4.3](#s-procedure-assembly) at `0x100000588` to `0x1000005a4`. The dossier of `_grade` says the same from the other side: `callers` is an empty list, and `relationship_coverage.status` is `complete`. Ghidra returned every resolved call reference, and none of them targets `_grade`. `_grade` still exists as a function because it is exported, and the only thing that refers to it is a table the linker wrote.
+La llamada que hace la fuente, `grade_label` a `grade`, desapareció. En `-O1` clang inlinó `grade` dentro de `grade_label`. El assembly de `_grade_label` repite la secuencia completa de multiplicación y comparación de [la sección 4.3](#s-procedure-assembly) en `0x100000588` a `0x1000005a4`. El dossier de `_grade` dice lo mismo desde el otro lado: `callers` es una lista vacía, y `relationship_coverage.status` es `complete`. Ghidra devolvió toda referencia de llamada resuelta, y ninguna apunta a `_grade`. `_grade` aún existe como función porque está exportada, y lo único que refiere a ella es una tabla que escribió el linker.
 
 ```figure
 id: fig-4-6
 kind: tree
-title: every reference to the four ledger functions
-claim: entry calls three of the four functions, the function starts table refers to all four, and nothing calls _grade because its body was inlined.
-caption: Read across each row. Green boxes on the left are call sites inside entry, violet boxes are the functions, green boxes on the right are entries of LC_FUNCTION_STARTS. From the four analyze_function dossiers and capture/fixtures/ledger-arm64-O1.
+title: cada referencia a las cuatro funciones de ledger
+claim: entry llama a tres de las cuatro funciones, la tabla function starts refiere a las cuatro, y nada llama _grade porque su cuerpo fue inlinado.
+caption: Lee a lo ancho de cada fila. Las cajas green de la izquierda son sitios de llamada dentro de entry. Las violet son las funciones, y las green de la derecha son entradas de LC_FUNCTION_STARTS. De los cuatro dossiers analyze_function y capture/fixtures/ledger-arm64-O1.
 ```
 
-## The jump table that is not there
+## La jump table que no está
 
-Every dossier in the captures has `"jump_tables": []` in its `native_api` facet, and the profile names the contract `jump_table_evidence: "typed-case-default-blocks-v1"`. Ghidra would fill the field if it found one. It found none, because at `-O1` neither compiler emitted a jump table for the switch in `grade`. Both turned the five cases into a table of the five return values and one bounds check.
+Cada dossier en las capturas tiene `"jump_tables": []` en su faceta `native_api`, y el profile nombra el contrato `jump_table_evidence: "typed-case-default-blocks-v1"`. Ghidra llenaría el campo si encontrara una. No encontró ninguna, porque en `-O1` ningún compilador emitió una jump table para el switch en `grade`. Ambos convirtieron los cinco casos en una tabla de los cinco valores de retorno y un chequeo de límites.
 
-| Build | Transfer | Table | Blocks in `grade` |
+| Build | Transferencia | Tabla | Bloques en `grade` |
 |---|---|---|---|
-| `ledger-x86_64-O0.o`, lesson 33 fixture | `jmpq *%rax` | `.rodata+0x0`, five `R_X86_64_PC32` relocations, targets `0x91`, `0x88`, `0x7f`, `0x76`, `0x76` | 8 with the table, 3 without |
-| `ledger-x86_64-O1.o`, this capture | none, one `JA` | `DAT_001000b4`, `.rodata+0x14`, values `1, 2, 3, 4, 4` | 3 |
-| `ledger-arm64-O1`, this capture | none, one `b.hi` | `0x1000007d0` in `__TEXT,__const`, values `1, 2, 3, 4, 4` | 3 |
+| `ledger-x86_64-O0.o`, fixture de la lección 33 | `jmpq *%rax` | `.rodata+0x0`, cinco reubicaciones `R_X86_64_PC32`, objetivos `0x91`, `0x88`, `0x7f`, `0x76`, `0x76` | 8 con la tabla, 3 sin ella |
+| `ledger-x86_64-O1.o`, esta captura | ninguna, un `JA` | `DAT_001000b4`, `.rodata+0x14`, valores `1, 2, 3, 4, 4` | 3 |
+| `ledger-arm64-O1`, esta captura | ninguna, un `b.hi` | `0x1000007d0` en `__TEXT,__const`, valores `1, 2, 3, 4, 4` | 3 |
 
-**Jump table:** a table of code addresses that an indirect jump indexes, so one instruction reaches one of several blocks. **Value table:** a table of data that a load indexes, so one instruction returns one of several values. The first changes the control-flow graph. The second changes one load. At `-O0` the x86-64 object has the first, and in the object file its five entries are zero bytes with five relocations in `.rela.rodata`. At `-O1` both builds have the second.
+**Jump table:** una tabla de direcciones de código que indexa un salto indirecto, así una instrucción alcanza uno de varios bloques. **Value table:** una tabla de datos que indexa una carga, así una instrucción devuelve uno de varios valores. La primera cambia el grafo de flujo de control. La segunda cambia una carga. En `-O0` el objeto x86-64 tiene la primera, y en el object file sus cinco entradas son bytes cero con cinco reubicaciones en `.rela.rodata`. En `-O1` los dos builds tienen la segunda.
 
-The `outgoing_references` of `_grade` name the two edges the dossier does see. One is a `CONDITIONAL_JUMP` from `0x100000538` to `0x10000054c`. The other is a `DATA` read from `0x100000544` to `0x1000007d0`. The `referenced_names` facet labels the targets `LAB_10000054c` and `DAT_1000007d0`. The decompiler in [section 4.6](#s-analyze-function-and-pseudocode) keeps the second as a byte address and never lists the five values.
+Los `outgoing_references` de `_grade` nombran las dos aristas que el dossier sí ve. Una es un `CONDITIONAL_JUMP` desde `0x100000538` a `0x10000054c`. La otra es una lectura `DATA` desde `0x100000544` a `0x1000007d0`. La faceta `referenced_names` etiqueta los objetivos `LAB_10000054c` y `DAT_1000007d0`. El descompilador de [la sección 4.6](#s-analyze-function-and-pseudocode) conserva la segunda como una dirección de byte y nunca lista los cinco valores.
 
 ```figure
 id: fig-4-5
 kind: comparison
-title: a jump table at -O0 and a value table at -O1
-claim: At -O0 an indirect jump through five relocated entries reaches five case blocks, and at -O1 one load from five values replaces all of them.
-caption: Read each column top to bottom. The left column comes from the lesson 33 fixture ledger-x86_64-O0.o, the right from the arm64 dossier. The green boxes are data in the file, the violet boxes are what Ghidra saw. From phases/13-tools-and-protocols/33-disassembly-and-control-flow/code/fixtures and capture/out/06-function-grade.json.
+title: una jump table en -O0 y una value table en -O1
+claim: En -O0 un salto indirecto a través de cinco entradas reubicadas alcanza cinco bloques de caso, y en -O1 una carga desde cinco valores reemplaza todos.
+caption: Lee cada columna de arriba abajo. La columna izquierda viene del fixture de la lección 33 ledger-x86_64-O0.o, y la derecha del dossier arm64. Las cajas green son datos en el archivo, y las cajas violet son lo que vio Ghidra. De phases/13-tools-and-protocols/33-disassembly-and-control-flow/code/fixtures y capture/out/06-function-grade.json.
 ```
 
-[Lesson 33](phases/13-tools-and-protocols/33-disassembly-and-control-flow) recovers the `-O0` table from the relocations with the rule `S + A - P`. It shows the control-flow graph with and without the table: 8 blocks and 11 edges against 3 blocks and one unresolved jump.
+[La lección 33](phases/13-tools-and-protocols/33-disassembly-and-control-flow) recupera la tabla `-O0` desde las reubicaciones con la regla `S + A - P`. Muestra el grafo de flujo de control con y sin la tabla: 8 bloques y 11 aristas contra 3 bloques y un salto sin resolver.
 
-When Ghidra does not resolve a jump table, the case blocks are missing from `callers`, `callees`, and `basic_blocks`. The dossier limitation says that unresolved computed flows are not represented as edges. The `unresolved_calls` facet lists each call site whose destination has no known procedure. An unresolved indirect jump through a table is not a call, so it does not appear in that facet. An empty `jump_tables` list does not prove the function has no switch. Read the transfer instruction and the table bytes, as you did here.
+Cuando Ghidra no resuelve una jump table, los bloques de caso faltan en `callers`, `callees` y `basic_blocks`. La limitation del dossier dice que los flujos computados sin resolver no se representan como aristas. La faceta `unresolved_calls` lista cada sitio de llamada cuyo destino no tiene un procedimiento conocido. Un salto indirecto sin resolver a través de una tabla no es una llamada, así que no aparece en esa faceta. Una lista `jump_tables` vacía no prueba que la función no tenga switch. Lee la instrucción de transferencia y los bytes de la tabla, como hiciste aquí.
 
 ```takeaways
-- Resolve an `xrefs` address to its segment and load command before you call it a caller.
-- Use `incoming_references` in the dossier to learn whether a reference is a call or data.
-- Read `callers: []` on an exported function as a sign of inlining, then check the caller's body.
-- Name what the bytes show: a jump table changes the graph, a value table changes a load.
+- Resuelve una dirección de `xrefs` a su segmento y load command antes de llamarla un caller.
+- Usa `incoming_references` en el dossier para saber si una referencia es una llamada o datos.
+- Lee `callers: []` en una función exportada como una señal de inlining, y luego comprueba el cuerpo del caller.
+- Nombra lo que muestran los bytes: una jump table cambia el grafo, una value table cambia una carga.
 ```
 
 Sources: capture/out/10-mcp-07-xrefs-grade.json, capture/out/06-function-grade.json, capture/out/10-mcp-12-analyze-function-grade-label-O1.json, capture/out/10-mcp-09-analyze-function-percent-change-O1.json, capture/out/10-mcp-11-analyze-function-total-O1.json, capture/out/06-function-grade-x86_64-O1.json, capture/out/04-inspect-macho.json, capture/fixtures/ledger-arm64-O1; phases/13-tools-and-protocols/33-disassembly-and-control-flow/code/fixtures/ledger-x86_64-O0.objdump.txt; rea 6.7.0 at 27dc42d: bridge/ghidra/ReaGhidraBridge.java, src/ghidra/GhidraProviderCapabilities.ts

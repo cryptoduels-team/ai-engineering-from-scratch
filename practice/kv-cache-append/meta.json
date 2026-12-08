@@ -1,15 +1,26 @@
 {
   "id": "kv-cache-append",
-  "title": "Fixed-capacity KV cache",
+  "title": "KV cache de capacidad fija",
   "kind": "implement",
-  "summary": "Append keys and values to a preallocated cache, attend one query over the valid prefix, and reject an append past the capacity.",
+  "summary": "Añade keys y values a una cache preasignada, atiende una query sobre el prefijo válido y rechaza un añadido que supere la capacidad.",
   "difficulty": "medium",
-  "tags": ["kv-cache", "attention", "inference", "transformers"],
+  "tags": [
+    "kv-cache",
+    "attention",
+    "inference",
+    "transformers"
+  ],
   "lesson": "phases/07-transformers-deep-dive/12-kv-cache-flash-attention",
   "cheatsheet": "inference-optimization",
   "minutes": 25,
-  "entry": ["KVCache", "decode_step"],
-  "collections": ["transformers-from-scratch", "llm-inference"],
+  "entry": [
+    "KVCache",
+    "decode_step"
+  ],
+  "collections": [
+    "transformers-from-scratch",
+    "llm-inference"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "capacity_off_by_one": "Raises when the append ends exactly at max_len, so the last slot of the cache is never used.",

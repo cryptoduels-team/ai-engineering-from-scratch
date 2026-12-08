@@ -1,15 +1,29 @@
 {
   "id": "gradient-descent-linear-regression",
-  "title": "Linear regression by gradient descent",
+  "title": "Regresión lineal por descenso de gradiente",
   "kind": "implement",
-  "summary": "Mean squared error, its gradients for weights and bias, and a batch gradient descent loop that records the cost after each update.",
+  "summary": "Error cuadrático medio, sus gradientes para pesos y sesgo, y un bucle de descenso de gradiente por lotes que registra el coste tras cada actualización.",
   "difficulty": "easy",
-  "tags": ["linear-regression", "gradient-descent", "loss-functions", "gradients"],
+  "tags": [
+    "linear-regression",
+    "gradient-descent",
+    "loss-functions",
+    "gradients"
+  ],
   "lesson": "phases/02-ml-fundamentals/02-linear-regression",
   "cheatsheet": "classical-ml",
   "minutes": 20,
-  "entry": ["predict", "compute_cost", "compute_gradients", "fit"],
-  "collections": ["math-foundations", "optimizers", "classical-ml"],
+  "entry": [
+    "predict",
+    "compute_cost",
+    "compute_gradients",
+    "fit"
+  ],
+  "collections": [
+    "math-foundations",
+    "optimizers",
+    "classical-ml"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "bias_not_updated": "Computes db but never updates the bias, so b stays at 0.",

@@ -11,22 +11,22 @@ const running = outage.summary.running;
 
 module.exports = figure('fig-2-3', {
   height: 330,
-  title: 'Two paths to one actor while kube-apiserver is down',
-  desc: `Two columns. On the left, curl sends to kubectl ate proxy, which tunnels through kube-apiserver to atenet-router port 8444 and then to the actor. With kube-apiserver down for ${outage.outage_seconds} seconds, ${proxy.ok_during_outage} of ${proxy.requests_during_outage} requests on this path were served. On the right, a pod with a client certificate sends to atenet-router port 443 directly, and ${running.ok_during_outage} of ${running.requests_during_outage} requests were served in the same ${outage.outage_seconds} seconds.`,
+  title: 'Dos caminos a un actor mientras kube-apiserver está caído',
+  desc: `Dos columnas. A la izquierda, curl manda a kubectl ate proxy, que tunnelea a través de kube-apiserver a atenet-router puerto 8444 y luego al actor. Con kube-apiserver caído por ${outage.outage_seconds} segundos, se sirvieron ${proxy.ok_during_outage} de ${proxy.requests_during_outage} peticiones por este camino. A la derecha, un pod con un certificado de cliente manda directo a atenet-router puerto 443, y se sirvieron ${running.ok_during_outage} de ${running.requests_during_outage} peticiones en los mismos ${outage.outage_seconds} segundos.`,
 }, f => {
   f.kicker(20, 18, 'A · kubectl ate proxy actor');
-  f.kicker(336, 18, 'B · a pod with a client certificate');
+  f.kicker(336, 18, 'B · un pod con certificado de cliente');
   f.rule(320, 8, 320, 322, { dash: 'dashed' });
   const left = [
     { hue: 'olive', title: 'curl', sub: 'POST http://localhost:8000/' },
-    { hue: 'olive', title: 'kubectl ate proxy actor', sub: 'on your machine' },
-    { hue: 'rose', title: 'kube-apiserver', sub: `down for ${outage.outage_seconds} s`, dash: 'dashed' },
+    { hue: 'olive', title: 'kubectl ate proxy actor', sub: 'en tu máquina' },
+    { hue: 'rose', title: 'kube-apiserver', sub: `caído ${outage.outage_seconds} s`, dash: 'dashed' },
     { hue: 'indigo', title: 'atenet-router:8444', sub: 'mTLS CONNECT' },
   ];
   const right = [
-    { hue: 'olive', title: 'e-prober pod', sub: 'ate-target-actor: lab-e/e-run' },
-    { hue: 'indigo', title: 'atenet-router:443', sub: 'checks the SPIFFE ID' },
-    { hue: 'violet', title: 'worker pod', sub: 'CONNECT to port 8443' },
+    { hue: 'olive', title: 'pod e-prober', sub: 'ate-target-actor: lab-e/e-run' },
+    { hue: 'indigo', title: 'atenet-router:443', sub: 'revisa el ID SPIFFE' },
+    { hue: 'violet', title: 'worker pod', sub: 'CONNECT al puerto 8443' },
     { hue: 'green', title: 'actor e-run', sub: 'ACTOR_STATE_RUNNING' },
   ];
   left.forEach((item, index) => {
@@ -47,8 +47,8 @@ module.exports = figure('fig-2-3', {
       f.beat(0);
     }
   });
-  f.text(162, 300, `${proxy.ok_during_outage} of ${proxy.requests_during_outage} requests served`, { size: 12.5, weight: 700, anchor: 'middle', hue: 'rose' });
-  f.text(478, 300, `${running.ok_during_outage} of ${running.requests_during_outage} requests served`, { size: 12.5, weight: 700, anchor: 'middle', hue: 'green' });
-  f.text(162, 318, 'every one timed out at the client', { size: 11, serif: true, anchor: 'middle', hue: 'ink-soft' });
-  f.text(478, 318, 'kube-apiserver is not on this path', { size: 11, serif: true, anchor: 'middle', hue: 'ink-soft' });
+  f.text(162, 300, `${proxy.ok_during_outage} de ${proxy.requests_during_outage} peticiones servidas`, { size: 12.5, weight: 700, anchor: 'middle', hue: 'rose' });
+  f.text(478, 300, `${running.ok_during_outage} de ${running.requests_during_outage} peticiones servidas`, { size: 12.5, weight: 700, anchor: 'middle', hue: 'green' });
+  f.text(162, 318, 'todas hicieron timeout en el cliente', { size: 11, serif: true, anchor: 'middle', hue: 'ink-soft' });
+  f.text(478, 318, 'kube-apiserver no está en este camino', { size: 11, serif: true, anchor: 'middle', hue: 'ink-soft' });
 });

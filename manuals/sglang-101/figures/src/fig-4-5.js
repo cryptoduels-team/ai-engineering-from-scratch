@@ -4,10 +4,10 @@ const { figure } = require('../../../_shared/figkit.js');
 
 module.exports = figure('fig-4-5', {
   height: 330,
-  title: 'BF16 against FP8 KV cache on Kimi K2.6',
-  desc: 'Paired bars of output tokens per second at concurrency 1, 8, 16, 32, and 64, as Cloudflare reported. BF16 against FP8: 137 and 125, 731 and 689, 1106 and 1028, 1558 and 1489. At concurrency 64 the BF16 cache ran out of memory and the FP8 cache produced 2192 tokens per second.',
+  title: 'BF16 contra KV cache FP8 en Kimi K2.6',
+  desc: 'Barras pareadas de tokens de salida por segundo en concurrencia 1, 8, 16, 32 y 64, como reportó Cloudflare. BF16 contra FP8: 137 y 125, 731 y 689, 1106 y 1028, 1558 y 1489. En concurrencia 64 la cache BF16 se quedó sin memoria y la cache FP8 produjo 2192 tokens por segundo.',
 }, f => {
-  f.kicker(20, 18, 'output tok/s by concurrency');
+  f.kicker(20, 18, 'salida tok/s por concurrencia');
   const data = [['c=1', 137, 125], ['c=8', 731, 689], ['c=16', 1106, 1028], ['c=32', 1558, 1489], ['c=64', null, 2192]];
   const base = 270;
   const scale = 200 / 2192;

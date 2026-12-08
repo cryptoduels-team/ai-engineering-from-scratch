@@ -16,54 +16,54 @@ related: [cost-capacity/warm-pool-or-cold-start, cost-capacity/size-the-pool-fro
 updated: 2026-11-03
 ---
 
-Your model service runs as a plain Deployment with an autoscaler on CPU use. During a traffic spike the autoscaler added replicas late, kept adding them while the new pods were still loading weights, and a liveness probe restarted the busiest pod in the middle of the spike. Redesign the scaling and the probes.
+Tu servicio de modelo corre como un Deployment simple con un autoscaler sobre uso de CPU. Durante un pico de tráfico el autoscaler agregó réplicas tarde, siguió agregándolas mientras los pods nuevos todavía cargaban pesos, y un liveness probe reinició el pod más ocupado en pleno pico. Rediseña el escalado y los probes.
 
-## Short answer
+## Respuesta corta
 
-Scale on the engine's own signals, not on CPU: the count of waiting requests and the KV cache usage say that a server is saturated long before CPU does. Give the startup probe a window longer than your measured cold start, so that a loading pod is neither sent traffic nor restarted, and make the liveness probe cheap, so that a busy server does not lose its busiest pod to a probe that waited in the queue. Keep the weights and the compile cache on persistent storage, so that a new replica is ready in a fraction of the time.
+Escala sobre las señales del propio motor, no sobre CPU: el conteo de requests en espera y el uso del KV cache dicen que un servidor está saturado mucho antes de que lo diga la CPU. Dale al startup probe una ventana más larga que tu cold start medido, para que un pod cargando no reciba tráfico ni sea reiniciado, y haz el liveness probe barato, para que un servidor ocupado no pierda su pod más ocupado por un probe que esperó en la cola. Mantén los pesos y el compile cache en almacenamiento persistente, para que una réplica nueva esté lista en una fracción del tiempo.
 
-## Full answer
+## Respuesta completa
 
-### Why CPU is the wrong signal
+### Por qué CPU es la señal equivocada
 
-GPU load is not CPU load. A saturated engine shows waiting requests above zero and cache usage near one while the CPU looks calm. The vLLM manual says this directly about the plain Deployment: it routes at random and scales on the wrong signal. The routing layers that the manual lists read `vllm:num_requests_waiting`, `vllm:num_requests_running` and `vllm:kv_cache_usage_perc` to pick a replica, and an autoscaler should read the same series.
+La carga de GPU no es carga de CPU. Un motor saturado muestra requests en espera por encima de cero y uso de cache cerca de uno mientras la CPU se ve tranquila. El manual de vLLM dice esto directamente del Deployment simple: enruta al azar y escala sobre la señal equivocada. Las capas de routing que lista el manual leen `vllm:num_requests_waiting`, `vllm:num_requests_running` y `vllm:kv_cache_usage_perc` para elegir una réplica, y un autoscaler debería leer las mismas series.
 
-### Read the signals in pairs
+### Lee las señales en pares
 
-| Reading | Meaning |
+| Lectura | Significado |
 |---|---|
-| waiting above 0, cache usage below 0.9 | the batch size or the token budget limits admission, not memory |
-| waiting above 0, cache usage near 1 | the pool limits admission, so add memory or replicas |
-| slow first token with nothing waiting | long prompts or a slow tokenizer, not a capacity problem |
-| preemptions with long answers | running requests grow until the pool runs out |
+| waiting sobre 0, uso de cache bajo 0.9 | el tamaño de batch o el presupuesto de tokens limita la admisión, no la memoria |
+| waiting sobre 0, uso de cache cerca de 1 | el pool limita la admisión, así que agrega memoria o réplicas |
+| primer token lento sin nada en espera | prompts largos o un tokenizer lento, no un problema de capacidad |
+| preemptions con respuestas largas | los requests en ejecución crecen hasta que se agota el pool |
 
-The second row is a reason to add a replica, because the pool is full. On the first row, raise the batch limit or the token budget first, while the pool has room. If the queue stays after that, or the limit is already where the latency target needs it, add a replica, because each replica brings its own batch limit and token budget.
+La segunda fila es razón para agregar una réplica, porque el pool está lleno. En la primera, sube primero el límite de batch o el presupuesto de tokens, mientras el pool aún tiene espacio. Si la cola persiste después de eso, o el límite ya está donde lo necesita el objetivo de latencia, agrega una réplica, porque cada réplica trae su propio límite de batch y presupuesto de tokens.
 
-### Probes that match a slow start
+### Probes que coinciden con un arranque lento
 
-The manual's example gives the startup probe 90 checks at 10 second intervals, which is 15 minutes, and notes that its own machine took about 8 minutes for a first start. Set the window from your measured cold start. For readiness, send one short real request, which proves the engine can generate, or use the ready endpoint on an engine that has one. For liveness, use a cheap health path. The SGLang manual turns generation off in the health endpoint, because a probe that generates waits in the queue under load, times out after 20 seconds, and marks a busy server unhealthy. In one incident each failed probe also left an orphan request in the scheduler, so the probes added to the load they were meant to detect.
+El ejemplo del manual le da al startup probe 90 chequeos a intervalos de 10 segundos, que son 15 minutos, y nota que su propia máquina tomó unos 8 minutos en el primer arranque. Fija la ventana desde tu cold start medido. Para readiness, envía un request real corto, que prueba que el motor puede generar, o usa el endpoint ready en un motor que lo tenga. Para liveness, usa una ruta de health barata. El manual de SGLang apaga la generación en el endpoint de health, porque un probe que genera espera en la cola bajo carga, hace timeout a los 20 segundos, y marca como unhealthy a un servidor ocupado. En un incidente cada probe fallido además dejó un request huérfano en el scheduler, así que los probes agregaban carga a la carga que querían detectar.
 
-### Stop the overshoot
+### Detén el overshoot
 
-New pods take minutes to load. The autoscaler sees the signal still high and adds more. Give it a stabilization window at least as long as the cold start, cap the replicas added per step, and shorten the cold start itself: weights on local disk, the compile cache on a persistent volume, and a preload before the server takes traffic. The cold start lesson adds the warm pool for the interactive path, so that the first replica is never a cold one.
+Los pods nuevos tardan minutos en cargar. El autoscaler ve la señal aún alta y agrega más. Dale una ventana de estabilización al menos tan larga como el cold start, ponle un tope a las réplicas agregadas por paso, y acorta el cold start mismo: pesos en disco local, el compile cache en un volumen persistente, y un preload antes de que el servidor reciba tráfico. La lección de cold start agrega el warm pool para la ruta interactiva, para que la primera réplica nunca sea una fría.
 
-### Scale down without losing work
+### Escala hacia abajo sin perder trabajo
 
-Remove the pod from the load balancer, send SIGTERM to the main process only, and set a grace period at least as long as the longest request at the output cap. A forced kill, or a signal to the whole process group, drops every running request.
+Quita el pod del load balancer, envía SIGTERM solo al proceso principal, y fija un período de gracia al menos tan largo como el request más largo con el tope de salida. Un kill forzado, o una señal al grupo completo de procesos, tira todos los requests en ejecución.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Which pair of readings says the pool is the bottleneck, not the batch limit? Expected: waiting requests above zero with cache usage near one. With cache usage below 0.9, the batch size or the token budget limits admission instead.
-- **Level 3:** Why does a generating health probe hurt under load? Expected: its request waits in the queue like any other, times out, and marks a busy server unhealthy. In one incident each failed probe also left an orphan request behind.
-- **Level 4:** How do you keep the autoscaler from overshooting during a cold start? Expected: a stabilization window at least as long as the measured cold start, a cap on replicas added per step, and a shorter cold start from persistent weights and compile caches.
-- **Level 4:** What does a scale-down need so that no request is lost? Expected: remove the pod from the load balancer, send SIGTERM to the main process only, and a grace period at least as long as the longest request at the output cap.
+- **Nivel 3:** ¿Qué par de lecturas dice que el pool es el cuello de botella, y no el límite de batch? Expected: requests en espera por encima de cero con uso de cache cerca de uno. Con el uso de cache bajo 0.9, el límite lo pone el tamaño de batch o el presupuesto de tokens.
+- **Nivel 3:** ¿Por qué un health probe que genera daña bajo carga? Expected: su request espera en la cola como cualquier otro, hace timeout, y marca como unhealthy a un servidor ocupado. En un incidente cada probe fallido además dejó un request huérfano detrás.
+- **Nivel 4:** ¿Cómo evitas que el autoscaler se pase durante un cold start? Expected: una ventana de estabilización al menos tan larga como el cold start medido, un tope de réplicas agregadas por paso, y un cold start más corto con pesos persistentes y compile caches.
+- **Nivel 4:** ¿Qué necesita un scale-down para no perder ningún request? Expected: quitar el pod del load balancer, enviar SIGTERM solo al proceso principal, y un período de gracia al menos tan largo como el request más largo con el tope de salida.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Scale on GPU utilization instead of CPU." Utilization can read high while requests wait and low while the pool is full. The queue and the cache usage are the signals the engine exposes for this.
-- "Make the liveness probe stricter so that bad pods restart faster." Under load a strict probe restarts healthy, busy pods. The fix is a cheap probe and a long startup window.
-- "Add replicas faster to beat the spike." Replicas that take minutes to load add nothing during the spike and cost money after it. Shorten the cold start and keep a warm margin.
+- "Escala sobre la utilización de GPU en vez de CPU." La utilización puede leerse alta mientras los requests esperan y baja mientras el pool está lleno. La cola y el uso de cache son las señales que el motor expone para esto.
+- "Haz el liveness probe más estricto para que los pods malos se reinicien más rápido." Bajo carga un probe estricto reinicia pods sanos y ocupados. La corrección es un probe barato y una ventana de arranque larga.
+- "Agrega réplicas más rápido para ganarle al pico." Las réplicas que tardan minutos en cargar no agregan nada durante el pico y cuestan dinero después de él. Acorta el cold start y mantén un margen caliente.
 
-## Taught in
+## Enseñado en
 
-The [Kubernetes section of vLLM 101](../../../manuals/vllm-101/sections/6-4-run-vllm-on-kubernetes.md) sets the probes and names the wrong scaling signal, the [production watching section](../../../manuals/vllm-101/sections/5-2-watch-vllm-in-production.md) reads the metrics in pairs, the [operating section of SGLang 101](../../../manuals/sglang-101/sections/7-1-operating-sglang.md) explains the health probe incident and the drain, and the [cold start lesson](../../../phases/17-infrastructure-and-production/10-cold-start-mitigation/) sizes the warm pool.
+La [sección de Kubernetes de vLLM 101](../../../manuals/vllm-101/sections/6-4-run-vllm-on-kubernetes.md) fija los probes y nombra la señal de escalado equivocada, la [sección de observación en producción](../../../manuals/vllm-101/sections/5-2-watch-vllm-in-production.md) lee las métricas en pares, la [sección de operación de SGLang 101](../../../manuals/sglang-101/sections/7-1-operating-sglang.md) explica el incidente del health probe y el drain, y la [lección de cold start](../../../phases/17-infrastructure-and-production/10-cold-start-mitigation/) dimensiona el warm pool.

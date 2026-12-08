@@ -1,173 +1,173 @@
-# Do you need LangChain? Four harnesses on one task suite
+# ¿Necesitas LangChain? Cuatro harnesses sobre una suite de tareas
 
-> Three harnesses gave identical runs on 60 of 60 local tasks, Claude passed every task it ran, and only the deep agent on small local models lost tasks.
+> Tres harnesses dieron runs idénticos en 60 de 60 tareas locales, Claude pasó cada tarea que ejecutó, y solo el deep agent en modelos locales pequeños perdió tareas.
 
-You have a tool loop of about 40 lines around a provider SDK, and it works. A teammate wants to move it to `create_agent`, and another wants Deep Agents. Both say the agent will get better. Nobody has a number, because nobody ran the same tasks through each choice.
+Tienes un bucle de herramientas de unas 40 líneas alrededor de un SDK de proveedor, y funciona. Un compañero quiere moverlo a `create_agent`, y otra persona quiere Deep Agents. Los dos dicen que el agente va a mejorar. Nadie tiene un número, porque nadie corrió las mismas tareas por cada opción.
 
-We did. When you finish this section, you can say what a harness changes in an agent run and what it does not. You can also choose between a plain loop, `create_agent`, a hand-built `StateGraph`, and Deep Agents from measured pass rates, time, tokens, and dollars.
+Nosotros sí. Al terminar esta sección puedes decir qué cambia una harness en un run de agente y qué no cambia. También puedes elegir entre un bucle plano, `create_agent`, un `StateGraph` hecho a mano y Deep Agents a partir de tasas de aprobación, tiempo, tokens y dólares medidos.
 
-## The position
+## La posición
 
-- **The harness does not decide quality. The model does.** A plain loop, `create_agent`, and a hand-built `StateGraph` gave the same outcome on every task they shared, on two models.
-- **The frontier model does not care which harness runs it.** Claude Haiku 5.5 passed 99 of 99 tasks with a plain loop and 99 of 99 as a deep agent.
-- **A small local model does care, and Deep Agents is the harness that hurts it.** Qwen3 4B passed 70 of 99 with a plain loop and 55 of 99 as a deep agent.
-- **The framework time is noise next to the model.** Its median was 5 to 91 ms per task across all models and harnesses. The first chart shows Qwen3 4B and Haiku only, where the medians run 6 to 67 ms. It took under 1.7% of the task time in every cell.
-- **Choose a harness for what it does around the model.** Persistence, streaming, approvals, and planning tools are the reasons. Quality is not one of them.
+- **La harness no decide la calidad. El modelo sí.** Un bucle plano, `create_agent` y un `StateGraph` hecho a mano dieron el mismo resultado en cada tarea que compartieron, en dos modelos.
+- **Al modelo frontier no le importa qué harness lo ejecuta.** Claude Haiku 5.5 pasó 99 de 99 tareas con un bucle plano y 99 de 99 como deep agent.
+- **A un modelo local pequeño sí le importa, y Deep Agents es la harness que lo lastima.** Qwen3 4B pasó 70 de 99 con un bucle plano y 55 de 99 como deep agent.
+- **El tiempo del framework es ruido al lado del modelo.** Su mediana fue de 5 a 91 ms por tarea en todos los modelos y harnesses. La primera gráfica muestra solo Qwen3 4B y Haiku, donde las medianas van de 6 a 67 ms. Tomó menos del 1.7% del tiempo de la tarea en cada celda.
+- **Elige una harness por lo que hace alrededor del modelo.** La persistencia, el streaming, las aprobaciones y las herramientas de planificación son las razones. La calidad no es una de ellas.
 
-## The suite: 99 tasks, and checkers that read state
+## La suite: 99 tareas, y checkers que leen estado
 
-**Task suite:** the 99 tasks of the bench kit, in five families of 20, one of which has 19. Each task gives the agent a set of tools and one or more user turns. A checker then reads what the tools changed.
+**Suite de tareas:** las 99 tareas del bench kit, en cinco familias de 20, una de las cuales tiene 19. Cada tarea le da al agente un conjunto de herramientas y uno o más turnos de usuario. Un checker luego lee lo que las herramientas cambiaron.
 
-| Family | Tasks | Tools the agent gets | What the checker reads |
+| Familia | Tareas | Herramientas que recibe el agente | Lo que lee el checker |
 |---|---|---|---|
-| chain | 20 | item lookup, exchange rate, carrier rate, unit conversion, calculator, `submit_answer` | the lookups made with the right item, and the submitted number |
-| sql | 19 | list tables, describe, a read-only `SELECT`, calculator, `submit_answer` | the query tool used, a database hash that did not change, and the answer |
-| retrieval | 20 | keyword search over 26 local documents, read one document, `submit_answer` | the supporting document opened, and the answer |
-| files | 20 | list, read, write, rename, and delete in a task folder | every file in the folder, byte for byte, after the run |
-| multiturn | 20 | a notes store with set, get, delete, and list, a calculator, an exchange rate | every key and value in the store after the last turn, and the answer when one is asked |
+| chain | 20 | lookup de ítems, tipo de cambio, tarifa de transportista, conversión de unidades, calculadora, `submit_answer` | los lookups hechos con el ítem correcto, y el número enviado |
+| sql | 19 | listar tablas, describir, un `SELECT` de solo lectura, calculadora, `submit_answer` | la herramienta de consulta usada, un hash de la base de datos que no cambió, y la respuesta |
+| retrieval | 20 | búsqueda por palabra clave sobre 26 documentos locales, leer un documento, `submit_answer` | el documento de respaldo abierto, y la respuesta |
+| files | 20 | listar, leer, escribir, renombrar y borrar en una carpeta de tarea | cada archivo de la carpeta, byte por byte, después del run |
+| multiturn | 20 | un store de notas con set, get, delete y list, una calculadora, un tipo de cambio | cada clave y valor en el store después del último turno, y la respuesta cuando se pide una |
 
-The tasks are generated from fixed data: a catalog of 12 items, a SQLite shop with 240 orders, and a set of invented documents. A script checks that the right sequence of tool calls passes every task, and that an agent with no tool calls fails every task.
+Las tareas se generan a partir de datos fijos: un catálogo de 12 ítems, una tienda SQLite con 240 órdenes y un conjunto de documentos inventados. Un script comprueba que la secuencia correcta de llamadas a herramientas pasa cada tarea, y que un agente sin llamadas a herramientas falla todas.
 
-We dropped one task, `sql19`, from every table in this manual. It asks which category has the most products, and two categories have 5 each. The checker accepted only one of them, so a correct answer could fail.
+Quitamos una tarea, `sql19`, de cada tabla de este manual. Pregunta cuál categoría tiene más productos, y dos categorías tienen 5 cada una. El checker aceptó solo una de ellas, así que una respuesta correcta podía fallar.
 
-A checker that reads only the final text would pass runs that did the wrong thing. In task `multi13`, the user gives three numbers over three turns and asks for their sum times 3 in the notes. Qwen3 8B said it saved the result:
+Un checker que solo lee el texto final aprobaría runs que hicieron lo equivocado. En la tarea `multi13`, el usuario da tres números en tres turnos y pide que su suma por 3 quede en las notas. Qwen3 8B dijo que guardó el resultado:
 
 ```listing
-title: a run that says it saved the result, and the store after it
+title: un run que dice que guardó el resultado, y el store después de él
 source: capture/lab/bench/runs/main.jsonl
 lang: json
-note: One row of Qwen3 8B with the plain loop, cut to the outcome, the tool calls, the final text, and the store. The expected value is 150.
+note: Una fila de Qwen3 8B con el bucle plano, cortada al resultado, las llamadas a herramientas, el texto final y el store. El valor esperado es 150.
 ---
 {"run_id": "724bfc7f", "tag": "main", "ts": "2026-11-14T22:54:10", "task_id": "multi13", "family": "multiturn", "harness": "plain", "model": "qwen3:8b", …"passed": false, …"checks": {"kv_state": false}, "category": "wrong_final_state", …"tool_seq": ["kv_set"], "final_text": "The result has been saved under the key 'result' in your notes.", …"final_state": {"result": "129"}}
 ```
 
-The sum of 17, 25, and 8 is 50, and the result is 150. The model saved 129. Its reply is true about the action and wrong about the value, and only the store shows it.
+La suma de 17, 25 y 8 es 50, y el resultado es 150. El modelo guardó 129. Su respuesta es verdadera sobre la acción y falsa sobre el valor, y solo el store lo muestra.
 
-**Pass:** the checks of a task hold at the end of the run. A question counts as answered when `submit_answer` got the right value. It also counts when the final text holds the value and no tool call is written out as text.
+**Aprobación:** los checks de una tarea se sostienen al final del run. Una pregunta cuenta como respondida cuando `submit_answer` recibió el valor correcto. También cuenta cuando el texto final contiene el valor y ninguna llamada a herramienta está escrita como texto.
 
-**Strict pass:** a pass where the answer also came through `submit_answer`. Qwen3 4B with the plain loop passed 70 of 99 tasks and 20 strictly. It often wrote the right number in the reply and never called the tool. Claude Haiku 5.5 called it every time.
+**Aprobación estricta:** una aprobación donde la respuesta también vino por `submit_answer`. Qwen3 4B con el bucle plano pasó 70 de 99 tareas y 20 de forma estricta. A menudo escribía el número correcto en la respuesta y nunca llamó a la herramienta. Claude Haiku 5.5 la llamó todas las veces.
 
-## Four harnesses, one prompt
+## Cuatro harnesses, un prompt
 
-Each harness got the same system prompt, the same tools, and a limit of 10 model calls per user turn.
+Cada harness recibió el mismo system prompt, las mismas herramientas y un límite de 10 llamadas a modelo por turno de usuario.
 
-- **Plain loop:** our own loop on `bind_tools`. It calls the model, runs each tool call, appends a `ToolMessage`, and stops when the model asks for no tool. It is 27 lines in the kit.
-- **`create_agent`:** the agent of `langchain` 1.5.0 with `InMemorySaver`.
-- **Hand-built `StateGraph`:** a model node, a `ToolNode`, and `tools_condition` from `langgraph` 1.2.22, with `InMemorySaver`. It is the graph that `create_agent` builds, written by hand.
-- **Deep agent:** `create_deep_agent` from `deepagents` 0.7.38 with its default backend and our tools. It adds file tools, a `task` tool, and its middleware stack, as [section 7.4](#s-deep-agents-0-7) shows.
+- **Bucle plano:** nuestro propio bucle sobre `bind_tools`. Llama al modelo, ejecuta cada llamada a herramienta, agrega un `ToolMessage` y se detiene cuando el modelo no pide ninguna herramienta. Son 27 líneas en el kit.
+- **`create_agent`:** el agente de `langchain` 1.5.0 con `InMemorySaver`.
+- **`StateGraph` hecho a mano:** un nodo de modelo, un `ToolNode` y `tools_condition` de `langgraph` 1.2.22, con `InMemorySaver`. Es el grafo que `create_agent` construye, escrito a mano.
+- **Deep agent:** `create_deep_agent` de `deepagents` 0.7.38 con su backend por defecto y nuestras herramientas. Agrega herramientas de archivos, una herramienta `task` y su stack de middleware, como muestra [la sección 7.4](#s-deep-agents-0-7).
 
-The local models ran on Ollama at temperature 0 and seed 42. Claude takes no temperature for these models, so the kit sent none and ran each task once. On Claude, the plain loop marked its system prompt for the prompt cache. The deep agent adds a caching middleware of its own.
+Los modelos locales corrieron en Ollama con temperature 0 y seed 42. Claude no toma temperature para estos modelos, así que el kit no envió ninguna y corrió cada tarea una vez. En Claude, el bucle plano marcó su system prompt para el prompt cache. El deep agent agrega un middleware de caché propio.
 
-## Results
+## Resultados
 
-**We measured** every row on the Mac. The local models ran on Ollama there, and Claude ran through the Anthropic API from the same Mac. Qwen3 4B, Qwen3 8B, and Claude Haiku 5.5 ran all 99 tasks. The other models ran a stratified subset of 30 tasks, six from each family. Every cell is one run per task, and the interval is a 95% Wilson interval.
+**Medimos** cada fila en el Mac. Los modelos locales corrieron en Ollama allí, y Claude corrió a través de la API de Anthropic desde el mismo Mac. Qwen3 4B, Qwen3 8B y Claude Haiku 5.5 corrieron las 99 tareas. Los otros modelos corrieron un subconjunto estratificado de 30 tareas, seis de cada familia. Cada celda es un run por tarea, y el intervalo es un intervalo Wilson del 95%.
 
 ```figure
 id: fig-1-2
 kind: chart
-title: the outcome of every task, for each model and harness
-claim: Plain loop, create_agent, and StateGraph rows match task for task, Claude passes everything in both harnesses, and the deep agent loses tasks only on local models.
-caption: Each column is one task, grouped by family, and each row is one model and harness. A filled square is a pass in the colour of the harness layer, and a rose square is a fail. Rows with 30 tasks ran the subset, so their other columns are blank. From capture/lab/bench/summary-mac.json.
+title: el resultado de cada tarea, para cada modelo y harness
+claim: Las filas de bucle plano, create_agent y StateGraph coinciden tarea por tarea, Claude pasa todo en ambas harnesses, y el deep agent pierde tareas solo en modelos locales.
+caption: Cada columna es una tarea, agrupada por familia, y cada fila es un modelo y una harness. Un cuadrado relleno es una aprobación en el color de la capa de la harness, y un cuadrado rosa es un fallo. Las filas con 30 tareas corrieron el subconjunto, así que sus otras columnas están en blanco. De capture/lab/bench/summary-mac.json.
 ```
 
-| Model | Tasks | Plain loop | `create_agent` | `StateGraph` | Deep agent |
+| Modelo | Tareas | Bucle plano | `create_agent` | `StateGraph` | Deep agent |
 |---|---|---|---|---|---|
-| Claude Haiku 5.5 | 99 | 99, 0.96 to 1.00 | not run | not run | 99, 0.96 to 1.00 |
-| Qwen3 8B | 99 | 74, 0.65 to 0.82 | not run | not run | 58, 0.49 to 0.68 |
-| Qwen3 4B | 99 | 70, 0.61 to 0.79 | not run | not run | 55, 0.46 to 0.65 |
-| Claude Sonnet 5.5 | 30 | 30, 0.89 to 1.00 | not run | not run | 30, 0.89 to 1.00 |
-| gpt-oss 20B | 30 | 28, 0.79 to 0.98 | not run | not run | 24, 0.63 to 0.91 |
-| Qwen3 14B | 30 | 26, 0.70 to 0.95 | not run | not run | 24, 0.63 to 0.91 |
-| Qwen3 4B | 30 | 23, 0.59 to 0.88 | 23 | 23 | 13, 0.27 to 0.61 |
-| Qwen3 8B | 30 | 18, 0.42 to 0.75 | 18 | 18 | 16, 0.36 to 0.70 |
-| Qwen3 30B-A3B, thinking on | 30 | 15, 0.33 to 0.67 | not run | not run | 15, 0.33 to 0.67 |
+| Claude Haiku 5.5 | 99 | 99, 0.96 a 1.00 | no corrido | no corrido | 99, 0.96 a 1.00 |
+| Qwen3 8B | 99 | 74, 0.65 a 0.82 | no corrido | no corrido | 58, 0.49 a 0.68 |
+| Qwen3 4B | 99 | 70, 0.61 a 0.79 | no corrido | no corrido | 55, 0.46 a 0.65 |
+| Claude Sonnet 5.5 | 30 | 30, 0.89 a 1.00 | no corrido | no corrido | 30, 0.89 a 1.00 |
+| gpt-oss 20B | 30 | 28, 0.79 a 0.98 | no corrido | no corrido | 24, 0.63 a 0.91 |
+| Qwen3 14B | 30 | 26, 0.70 a 0.95 | no corrido | no corrido | 24, 0.63 a 0.91 |
+| Qwen3 4B | 30 | 23, 0.59 a 0.88 | 23 | 23 | 13, 0.27 a 0.61 |
+| Qwen3 8B | 30 | 18, 0.42 a 0.75 | 18 | 18 | 16, 0.36 a 0.70 |
+| Qwen3 30B-A3B, thinking activado | 30 | 15, 0.33 a 0.67 | no corrido | no corrido | 15, 0.33 a 0.67 |
 
-### Three harnesses, one set of requests
+### Tres harnesses, un conjunto de requests
 
-On Qwen3 4B and Qwen3 8B, the plain loop, `create_agent`, and the `StateGraph` gave the same outcome on 30 of 30 tasks each. They also gave the same final text, the same tool calls, and the same token counts. The kit kept the prompt tokens of each call for 42 of those task pairs, and all 198 calls matched.
+En Qwen3 4B y Qwen3 8B, el bucle plano, `create_agent` y el `StateGraph` dieron el mismo resultado en 30 de 30 tareas cada uno. También dieron el mismo texto final, las mismas llamadas a herramientas y los mismos conteos de tokens. El kit guardó los prompt tokens de cada llamada para 42 de esos pares de tareas, y las 198 llamadas coincidieron.
 
-With greedy decoding, the same output means the model saw the same request. So `create_agent` and LangGraph add no hidden prompt, no extra tool, and no reordering. [Section 8.3](#s-cost-the-framework-against-a-plain-sdk-loop) found the same prompt tokens with a proxy.
+Con decoding greedy, la misma salida significa que el modelo vio el mismo request. Así que `create_agent` y LangGraph no agregan un prompt oculto, ni una herramienta extra, ni un reordenamiento. [La sección 8.3](#s-cost-the-framework-against-a-plain-sdk-loop) encontró los mismos prompt tokens con un proxy.
 
-### Deep Agents: equal on Claude, worse on small models
+### Deep Agents: igual en Claude, peor en modelos pequeños
 
-On Claude Haiku 5.5 the plain loop and the deep agent agreed on 99 of 99 tasks. On Claude Sonnet 5.5 they agreed on 30 of 30. The suite cannot separate them there, because both pass everything.
+En Claude Haiku 5.5 el bucle plano y el deep agent coincidieron en 99 de 99 tareas. En Claude Sonnet 5.5 coincidieron en 30 de 30. La suite no puede separarlos allí, porque ambos pasan todo.
 
-On Qwen3 4B they agreed on 42 of 99 tasks. The plain loop alone passed 36, and the deep agent alone passed 21. On Qwen3 8B they agreed on 73, with 21 and 5. All of the loss is in two families:
+En Qwen3 4B coincidieron en 42 de 99 tareas. El bucle plano solo pasó 36, y el deep agent solo pasó 21. En Qwen3 8B coincidieron en 73, con 21 y 5. Toda la pérdida está en dos familias:
 
-| Family | Qwen3 4B plain | Qwen3 4B deep | Qwen3 8B plain | Qwen3 8B deep |
+| Familia | Qwen3 4B plano | Qwen3 4B deep | Qwen3 8B plano | Qwen3 8B deep |
 |---|---|---|---|---|
-| files | 16 of 20 | 2 of 20 | 17 of 20 | 5 of 20 |
-| retrieval | 15 of 20 | 7 of 20 | 13 of 20 | 6 of 20 |
-| the other 59 tasks | 39 | 46 | 44 | 47 |
+| files | 16 de 20 | 2 de 20 | 17 de 20 | 5 de 20 |
+| retrieval | 15 de 20 | 7 de 20 | 13 de 20 | 6 de 20 |
+| las otras 59 tareas | 39 | 46 | 44 | 47 |
 
-The file loss comes from the default backend of Deep Agents, whose file tools write to the agent state and not to the disk. [Section 7.4](#s-deep-agents-0-7) shows each of those runs. In retrieval, the 4B deep agent answered 6 of 20 questions with no tool call and said that it had no access to the data. The plain loop did that in none. On the other 59 tasks the deep agent passed more: 46 against 39 on Qwen3 4B, and 47 against 44 on Qwen3 8B.
+La pérdida de archivos viene del backend por defecto de Deep Agents, cuyas herramientas de archivos escriben en el estado del agente y no en el disco. [La sección 7.4](#s-deep-agents-0-7) muestra cada uno de esos runs. En retrieval, el deep agent 4B respondió 6 de 20 preguntas sin llamada a herramienta y dijo que no tenía acceso a los datos. El bucle plano no lo hizo en ninguna. En las otras 59 tareas el deep agent pasó más: 46 contra 39 en Qwen3 4B, y 47 contra 44 en Qwen3 8B.
 
-### Three more settings and the Claude Agent SDK
+### Tres settings más y el Claude Agent SDK
 
-We ran more variants after the first bench. [Section 7.4](#s-deep-agents-0-7) gives the details. A harness profile hides the built-in file tools. It left the deep agent on Qwen3 4B at 55 of 99. It raised the deep agent on Qwen3 8B from 58 to 63. The plain loop passed 70 and 74. 
+Corrimos más variantes después del primer bench. [La sección 7.4](#s-deep-agents-0-7) da los detalles. Un perfil de harness oculta las herramientas de archivos integradas. Dej al deep agent en Qwen3 4B en 55 de 99. Subió el deep agent en Qwen3 8B de 58 a 63. El bucle plano pasó 70 y 74. 
 
-The eval tool of `langchain-quickjs` gave no gain on four models. [Section 4.6](#s-the-built-in-middleware) measures a grader middleware.
+La herramienta eval de `langchain-quickjs` no dio ganancia en cuatro modelos. [La sección 4.6](#s-the-built-in-middleware) mide un middleware grader.
 
-**We measured** the Claude Agent SDK 0.2.182, with its bundled Claude Code CLI 2.1.325, against the deep agent on the 30-task subset. Both ran Claude Haiku 5.5 on the Mac with the same five task tools, one run per task. The SDK got the tools through an in-process MCP server. [Figure](#fig-1-2c) shows the two.
+**Medimos** el Claude Agent SDK 0.2.182, con su Claude Code CLI 2.1.325 incluido, contra el deep agent en el subconjunto de 30 tareas. Ambos corrieron Claude Haiku 5.5 en el Mac con las mismas cinco herramientas de tarea, un run por tarea. El SDK recibió las herramientas a través de un servidor MCP in-process. [La figura](#fig-1-2c) muestra los dos.
 
 ```figure
 id: fig-1-2c
 kind: chart
-title: the Claude Agent SDK and Deep Agents on the same 30 tasks
-claim: Both harnesses passed 30 of 30 tasks on Haiku, and the SDK read 9.3k input tokens for a task against 23.7k for the deep agent.
-caption: The top rows give the pass count, the median model calls, the median input tokens, and the dollars of the 30 tasks. Each dot below is one task. Counts are as each harness reported them. From capture/lab/summary/multiagent-mac.json.
+title: el Claude Agent SDK y Deep Agents sobre las mismas 30 tareas
+claim: Ambas harnesses pasaron 30 de 30 tareas en Haiku, y el SDK leyó 9.3k input tokens por tarea contra 23.7k del deep agent.
+caption: Las filas de arriba dan el conteo de aprobaciones, las llamadas a modelo medianas, los input tokens medianos y los dólares de las 30 tareas. Cada punto de abajo es una tarea. Los conteos son como cada harness los reportó. De capture/lab/summary/multiagent-mac.json.
 ```
 
-The two harnesses gave the same outcome on 30 of 30 tasks, so the suite cannot rank them on quality. The 30 tasks cost $0.0168 as a deep agent and $0.0139 with the SDK, using the cost that each one reported.
+Las dos harnesses dieron el mismo resultado en 30 de 30 tareas, así que la suite no puede rankearlas por calidad. Las 30 tareas costaron $0.0168 como deep agent y $0.0139 con el SDK, usando el costo que cada una reportó.
 
-### The model sets the score
+### El modelo pone la puntuación
 
-On the 30-task subset with the plain loop, the five local models passed from 15 to 28 tasks, and both Claude models passed 30. On one model, the three plain harnesses moved the score by 0 tasks. Spend your effort on the model before the harness.
+En el subconjunto de 30 tareas con el bucle plano, los cinco modelos locales pasaron de 15 a 28 tareas, y ambos modelos Claude pasaron 30. En un modelo, las tres harnesses planas movieron la puntuación en 0 tareas. Gasta tu esfuerzo en el modelo antes que en la harness.
 
-Model size alone does not order the local models. Qwen3 4B Instruct passed 23 of the subset and Qwen3 8B passed 18, but on all 99 tasks they passed 70 and 74. Their intervals overlap. Qwen3 30B-A3B ran with thinking on, and it wrote a tool call as text in 10 of its 15 plain loop failures.
+El tamaño del modelo solo no ordena los modelos locales. Qwen3 4B Instruct pasó 23 del subconjunto y Qwen3 8B pasó 18, pero en las 99 tareas pasaron 70 y 74. Sus intervalos se solapan. Qwen3 30B-A3B corrió con thinking activado, y escribió una llamada a herramienta como texto en 10 de sus 15 fallos del bucle plano.
 
-## Time and tokens
+## Tiempo y tokens
 
-**Framework time:** the wall time of a task minus the time inside the model calls and the tool functions. It holds the loop, the graph, the checkpointer, and the middleware.
+**Tiempo de framework:** el wall time de una tarea menos el tiempo dentro de las llamadas al modelo y las funciones de herramienta. Contiene el bucle, el grafo, el checkpointer y el middleware.
 
-**We measured** the framework time of every task on the Mac. [Figure](#fig-1-2b) shows each task.
+**Medimos** el tiempo de framework de cada tarea en el Mac. [La figura](#fig-1-2b) muestra cada tarea.
 
 ```figure
 id: fig-1-2b
 kind: chart
-title: time outside the model, and the prompt tokens of a deep agent
-claim: The framework took 6 to 67 ms per task at the median against seconds of model time, and a deep agent sent 3.6 to 4.3 times the tokens.
-caption: Left, each dot is one task, on a log scale, and the black line is the median. Right, each dot is one task: the prompt tokens of the deep agent over those of the plain loop. The black line is the ratio of the sums. From capture/lab/bench/summary-mac.json.
+title: el tiempo fuera del modelo, y los prompt tokens de un deep agent
+claim: El framework tomó de 6 a 67 ms por tarea en la mediana contra segundos de tiempo de modelo, y un deep agent envió de 3.6 a 4.3 veces los tokens.
+caption: A la izquierda, cada punto es una tarea, en escala log, y la línea negra es la mediana. A la derecha, cada punto es una tarea: los prompt tokens del deep agent sobre los del bucle plano. La línea negra es la razón de las sumas. De capture/lab/bench/summary-mac.json.
 ```
 
-On the 30-task subset with Qwen3 4B, the plain loop took 6.2 ms at the median and `create_agent` 22.5 ms. The `StateGraph` took 18.5 ms, and the deep agent 55.2 ms. The model took 9.7 s per task for the plain loop. With Claude Haiku 5.5 on 99 tasks, the median was 8.4 ms plain and 66.5 ms deep, against 5.0 s of model time.
+En el subconjunto de 30 tareas con Qwen3 4B, el bucle plano tomó 6.2 ms en la mediana y `create_agent` 22.5 ms. El `StateGraph` tomó 18.5 ms, y el deep agent 55.2 ms. El modelo tomó 9.7 s por tarea para el bucle plano. Con Claude Haiku 5.5 en 99 tareas, la mediana fue de 8.4 ms plano y 66.5 ms deep, contra 5.0 s de tiempo de modelo.
 
-As a share of the wall time, the framework took under 0.5% in every local cell. On Claude it took 0.24% for the plain loop and 1.43% for the deep agent, because a hosted model answers faster. On Claude Sonnet 5.5 the deep agent median was 90.8 ms. Over 498 model calls, the deep agent on Haiku spent about 14 ms per call more than the plain loop.
+Como parte del wall time, el framework tomó menos del 0.5% en cada celda local. En Claude tomó 0.24% para el bucle plano y 1.43% para el deep agent, porque un modelo hospedado responde más rápido. En Claude Sonnet 5.5 la mediana del deep agent fue de 90.8 ms. En 498 llamadas a modelo, el deep agent en Haiku gastó unos 14 ms más por llamada que el bucle plano.
 
-The deep agent sent more tokens on every model. Over the tasks that both harnesses ran, it sent 3.6 to 4.3 times the prompt tokens of the plain loop. The cause is the schemas of its own tools on every call. On Qwen3 4B and 8B, gpt-oss, and Claude, its median call count matched the plain loop: 4 locally and 5 on Claude. On Qwen3 14B the plain loop made 5 and the deep agent 4. On the 30B model the plain loop made 3.5 and the deep agent 4.
+El deep agent envió más tokens en cada modelo. Sobre las tareas que ambas harnesses corrieron, envió de 3.6 a 4.3 veces los prompt tokens del bucle plano. La causa son los schemas de sus propias herramientas en cada llamada. En Qwen3 4B y 8B, gpt-oss y Claude, su conteo mediano de llamadas coincidió con el bucle plano: 4 en local y 5 en Claude. En Qwen3 14B el bucle plano hizo 5 y el deep agent 4. En el modelo 30B el bucle plano hizo 3.5 y el deep agent 4.
 
-On a local model those tokens cost time. On Qwen3 4B the median task took 22.6 s as a deep agent and 9.1 s with the plain loop.
+En un modelo local esos tokens cuestan tiempo. En Qwen3 4B la tarea mediana tomó 22.6 s como deep agent y 9.1 s con el bucle plano.
 
-## Cost
+## Costo
 
-**We measured** the dollars of every Claude call from the usage that the API returned, at the list prices of 2026-11-14. Claude Haiku 5.5 costs $0.10 per million input tokens and $0.50 per million output tokens. Claude Sonnet 5.5 costs $2 and $10.
+**Medimos** los dólares de cada llamada a Claude a partir del usage que devolvió la API, a los precios de lista del 2026-11-14. Claude Haiku 5.5 cuesta $0.10 por millón de input tokens y $0.50 por millón de output tokens. Claude Sonnet 5.5 cuesta $2 y $10.
 
-| Model and harness | Tasks | Billed | Per task | At list price with no cache |
+| Modelo y harness | Tareas | Facturado | Por tarea | A precio de lista sin caché |
 |---|---|---|---|---|
-| Claude Haiku 5.5, plain loop | 99 | $0.045 | $0.00045 | $0.085 |
+| Claude Haiku 5.5, bucle plano | 99 | $0.045 | $0.00045 | $0.085 |
 | Claude Haiku 5.5, deep agent | 99 | $0.052 | $0.00053 | $0.264 |
-| Claude Sonnet 5.5, plain loop | 30 | $0.263 | $0.0088 | $0.507 |
+| Claude Sonnet 5.5, bucle plano | 30 | $0.263 | $0.0088 | $0.507 |
 | Claude Sonnet 5.5, deep agent | 30 | $0.327 | $0.0109 | $1.591 |
 
-Prompt caching closes most of the token gap. The deep agent cost 1.16 times the plain loop on Haiku and 1.24 times on Sonnet. At list price with no cache, it would cost 3.10 and 3.14 times. [Section 7.4](#s-deep-agents-0-7) shows each task.
+El prompt caching cierra la mayor parte de la brecha de tokens. El deep agent costó 1.16 veces el bucle plano en Haiku y 1.24 veces en Sonnet. A precio de lista sin caché, costaría 3.10 y 3.14 veces. [La sección 7.4](#s-deep-agents-0-7) muestra cada tarea.
 
-The whole bench cost $0.93 for 2,589 API calls. The evals of [section 9.6](#s-evals-that-check-state) added 64 Claude calls for $0.011. The second bench added 370 calls for $0.069, and the multi-agent runs of [section 6.7](#s-subgraphs-and-multi-agent-patterns) added 1,518 calls for $0.150.
+Todo el bench costó $0.93 en 2,589 llamadas a la API. Las evals de [la sección 9.6](#s-evals-that-check-state) agregaron 64 llamadas a Claude por $0.011. El segundo bench agregó 370 llamadas por $0.069, y los runs multi-agente de [la sección 6.7](#s-subgraphs-and-multi-agent-patterns) agregaron 1,518 llamadas por $0.150.
 
-### What the docs table says about models
+### Lo que dice la tabla de docs sobre los modelos
 
-The models page of Deep Agents shows scores of an eval suite for 13 models {{docs oss/python/deepagents/models}}. We read the page on 2026-11-15 and kept its numbers. We did not run these models. The table shows three of the seven columns.
+La página de models de Deep Agents muestra puntuaciones de una suite de eval para 13 modelos {{docs oss/python/deepagents/models}}. Leímos la página el 2026-11-15 y conservamos sus números. No corrimos estos modelos. La tabla muestra tres de las siete columnas.
 
-| Model | Overall | Tool use | File operations | CI runs in the row |
+| Modelo | Overall | Tool use | File operations | CI runs en la fila |
 |---|---|---|---|---|
 | `google_genai:gemini-3.6-flash` | 0.82 | 0.90 | 1.00 | 2 |
 | `openai:gpt-5.4` | 0.18 | 0.18 | 1.00 | 3 |
@@ -183,39 +183,39 @@ The models page of Deep Agents shows scores of an eval suite for 13 models {{doc
 | `openrouter:minimax/minimax-m2.7` | 0.80 | 0.89 | 0.92 | 1 |
 | `openrouter:z-ai/glm-5.1` | 0.89 | 0.89 | 0.92 | 5 |
 
-No row is a local model of 20B parameters or fewer. So the page cannot tell you how a smaller model behaves. Seven rows mix cells from two to five different CI runs. 
+Ninguna fila es un modelo local de 20B parámetros o menos. Así que la página no puede decirte cómo se comporta un modelo más pequeño. Siete filas mezclan celdas de dos a cinco CI runs distintos. 
 
-Seven rows have no memory score. Two rows are odd: `openai:gpt-5.4` and `anthropic:claude-opus-4-6`. Their overall scores, 0.18 and 0.26, equal their tool use scores. Their file operations, retrieval, and summarization cells are 0.92 to 1.00. 
+Siete filas no tienen puntuación de memoria. Dos filas son raras: `openai:gpt-5.4` y `anthropic:claude-opus-4-6`. Sus puntuaciones overall, 0.18 y 0.26, igualan sus puntuaciones de tool use. Sus celdas de file operations, retrieval y summarization son de 0.92 a 1.00. 
 
-The register records this as conflict D137. Read the page as a ranking of large hosted models on one suite, and run your own tasks for anything else.
+El registro lo anota como conflicto D137. Lee la página como un ranking de modelos grandes hospedados en una suite, y corre tus propias tareas para cualquier otra cosa.
 
-## Which one to use
+## Cuál usar
 
-| Your situation | Choose | The number behind it |
+| Tu situación | Elige | El número detrás |
 |---|---|---|
-| One model call, no tools, no state | the provider SDK | no harness has anything to add |
-| A tool loop in one process, no pause, no resume, no history across restarts | a plain loop | same outcome, tokens, and text as `create_agent` on 60 of 60 tasks, and 6 ms per task |
-| You need a checkpointer, streaming modes, approvals, or middleware | `create_agent` | same requests as the plain loop, 12 to 16 ms more per task, 0.20% to 0.25% of the task time |
-| You need branches, parallel nodes, or subgraphs | a hand-built `StateGraph` | the same requests as `create_agent` on the loop shape, and 18.5 ms per task |
-| A frontier model with prompt caching, and you want file tools and subagents | Deep Agents | 99 of 99 on Haiku, 30 of 30 on Sonnet, 1.16 to 1.24 times the dollars |
-| A local model on Ollama | a plain loop or `create_agent`, never the default deep agent | 15 and 16 fewer of 99 on Qwen3 4B and 8B, 2 to 4 fewer of 30 on 14B and 20B |
-| A frontier model, and you want the Claude tool loop with no framework | the Claude Agent SDK | 30 of 30 on Haiku, 9.3k median input tokens against 23.7k for the deep agent |
-| You want a better score | a better model | 15 to 30 of 30 across models, and 0 across the three plain harnesses |
+| Una llamada a modelo, sin herramientas, sin estado | el SDK del proveedor | ninguna harness tiene nada que agregar |
+| Un bucle de herramientas en un proceso, sin pausa, sin reanudación, sin historial entre reinicios | un bucle plano | mismo resultado, tokens y texto que `create_agent` en 60 de 60 tareas, y 6 ms por tarea |
+| Necesitas un checkpointer, streaming modes, aprobaciones o middleware | `create_agent` | mismos requests que el bucle plano, 12 a 16 ms más por tarea, 0.20% a 0.25% del tiempo de la tarea |
+| Necesitas ramas, nodos paralelos o subgrafos | un `StateGraph` hecho a mano | los mismos requests que `create_agent` en la forma del bucle, y 18.5 ms por tarea |
+| Un modelo frontier con prompt caching, y quieres herramientas de archivos y subagentes | Deep Agents | 99 de 99 en Haiku, 30 de 30 en Sonnet, 1.16 a 1.24 veces los dólares |
+| Un modelo local en Ollama | un bucle plano o `create_agent`, nunca el deep agent por defecto | 15 y 16 menos de 99 en Qwen3 4B y 8B, 2 a 4 menos de 30 en 14B y 20B |
+| Un modelo frontier, y quieres el bucle de herramientas de Claude sin framework | el Claude Agent SDK | 30 de 30 en Haiku, 9.3k input tokens medianos contra 23.7k del deep agent |
+| Quieres una mejor puntuación | un mejor modelo | 15 a 30 de 30 entre modelos, y 0 entre las tres harnesses planas |
 
-Part 2 shows what `create_agent` gives you for those milliseconds: the superstep loop, the checkpoints, and the streams. [Part 9](#p-9) puts `create_agent` in a service with approvals, a Postgres checkpointer, and spans, on three real models.
+La Parte 2 muestra qué te da `create_agent` por esos milisegundos: el bucle de superstep, los checkpoints y los streams. [La Parte 9](#p-9) pone `create_agent` en un servicio con aprobaciones, un checkpointer de Postgres y spans, sobre tres modelos reales.
 
-## What this suite cannot tell you
+## Lo que esta suite no puede decirte
 
-The Claude rows are at the ceiling. A suite that both Claude models pass in full cannot rank them, and it cannot show a harness effect of a few percent on them. A harder suite would. We did not run one, to keep the API spend small.
+Las filas de Claude están en el techo. Una suite que ambos modelos Claude pasan completa no puede rankearlos, y no puede mostrar un efecto de harness de unos pocos puntos porcentuales en ellos. Una suite más difícil sí. No corrimos una, para mantener el gasto de API pequeño.
 
-Each Claude task ran once, with the default sampling of the API. Each local task ran once too, and [the method note](#s-ref-the-bench-method) shows why one greedy run is enough there. The suite tests short tasks of 1 to 12 model calls, with a median of 4. It says nothing about threads of hundreds of turns, which [section 5.5](#s-context-engineering-and-summarization) covers. It also says nothing about a service under load, which [section 9.7](#s-workers-the-advisory-lock-and-cost) measures.
+Cada tarea de Claude corrió una vez, con el sampling por defecto de la API. Cada tarea local también corrió una vez, y [la nota de método](#s-ref-the-bench-method) muestra por qué un run greedy basta allí. La suite prueba tareas cortas de 1 a 12 llamadas a modelo, con una mediana de 4. No dice nada sobre threads de cientos de turnos, que [la sección 5.5](#s-context-engineering-and-summarization) cubre. Tampoco dice nada sobre un servicio bajo carga, que [la sección 9.7](#s-workers-the-advisory-lock-and-cost) mide.
 
 ```takeaways
-- Pick the harness for persistence, streaming, approvals, or files, never for answer quality.
-- Check agents by the state their tools leave, never by their final text.
-- Run your own tasks on two models before you change harness.
-- Keep small local models off the default deep agent.
-- Turn on prompt caching before you judge the token cost of Deep Agents.
+- Elige la harness por persistencia, streaming, aprobaciones o archivos, nunca por la calidad de la respuesta.
+- Revisa agentes por el estado que dejan sus herramientas, nunca por su texto final.
+- Corre tus propias tareas en dos modelos antes de cambiar de harness.
+- Mantén los modelos locales pequeños lejos del deep agent por defecto.
+- Enciende el prompt caching antes de juzgar el costo de tokens de Deep Agents.
 ```
 
 Sources: capture/lab/bench/summary-mac.json, capture/lab/bench/summarize.py, capture/lab/bench2/docs-eval-table.json, capture/lab/bench2/summary-bench2.json, capture/lab/summary/multiagent-mac.json, capture/lab/multiagent/runs/n9-sdk-haiku.jsonl, capture/lab/multiagent/runs/n9-deep-haiku.jsonl, capture/lab/bench/runs/main.jsonl, capture/lab/bench/runs/models.jsonl, capture/lab/bench/runs/cost-ledger.jsonl, capture/lab/bench/data/tasks.jsonl, capture/lab/bench/data/subset30.txt, capture/lab/bench/data/anthropic-prices.json, capture/lab/bench/kit/harnesses.py, capture/lab/bench/kit/checks.py, capture/lab/bench/kit/env.py, capture/lab/bench/kit/gen_tasks.py, capture/lab/bench/kit/oracle.py, capture/lab/bench/kit/run.py, capture/lab/bench/kit/models.py; libs/langchain_v1/langchain/agents/factory.py at langchain==1.5.0; libs/langgraph/langgraph/prebuilt at langgraph 1.2.22; libs/deepagents/deepagents/graph.py at deepagents==0.7.38; the Anthropic pricing page, read 2026-11-14; docs.langchain.com at docs commit 04d4d4a (oss/python/deepagents/models).

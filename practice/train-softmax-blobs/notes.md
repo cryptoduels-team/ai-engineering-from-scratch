@@ -1,15 +1,15 @@
-## Why accuracy is not enough
+## Por qué la exactitud no basta
 
-Accuracy counts only the class with the highest probability. Log loss also measures how sure the model is. A model that gives 0.4 to the correct class can be right and still have a high log loss. The target on log loss makes sure that the training ran long enough to make the probabilities sharp.
+La exactitud cuenta solo la clase con la probabilidad más alta. La pérdida logarítmica también mide qué tan seguro está el modelo. Un modelo que da 0.4 a la clase correcta puede acertar y tener aun así una pérdida logarítmica alta. El objetivo sobre la pérdida logarítmica se asegura de que el entrenamiento corrió el tiempo suficiente para hacer que las probabilidades sean definidas.
 
-## Why the features need scaling
+## Por qué las features necesitan escalado
 
-Gradient descent takes one step size for every weight. When the features have a large mean, the bias and the weights pull against each other, and the loss surface is a long narrow valley. Scaled features give a round valley, so one learning rate works for all parameters. The statistics come from the training set only, so no information from the held-out set reaches the model.
+El gradiente descendente toma un mismo tamaño de paso para cada peso. Cuando las features tienen una media grande, el sesgo y los pesos tiran el uno contra el otro, y la superficie de la pérdida es un valle largo y estrecho. Las features escaladas dan un valle redondo, así que una sola tasa de aprendizaje funciona para todos los parámetros. Las estadísticas salen solo del conjunto de entrenamiento, así que ninguna información del conjunto reservado llega al modelo.
 
-## Why the biases matter
+## Por qué importan los sesgos
 
-With equal class frequencies and scaled features, the biases stay near zero. When one class has 85 percent of the points, the biases must store the class frequencies. A model without a bias update gives the rare classes too much probability.
+Con frecuencias de clase iguales y features escaladas, los sesgos se quedan cerca de cero. Cuando una clase tiene el 85 por ciento de los puntos, los sesgos deben almacenar las frecuencias de clase. Un modelo sin actualización de sesgo da demasiada probabilidad a las clases raras.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The output layer of every classifier in the deep learning phase is this same model: a linear layer and a softmax. The loss functions lesson studies the cross-entropy and its gradient in more detail.
+La capa de salida de cada clasificador de la fase de aprendizaje profundo es este mismo modelo: una capa lineal y un softmax. La lección de las funciones de pérdida estudia la entropía cruzada y su gradiente con más detalle.

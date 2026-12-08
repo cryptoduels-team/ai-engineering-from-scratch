@@ -16,47 +16,47 @@ related: []
 updated: 2026-11-03
 ---
 
-A teammate says that their chat application is an agent because it calls a model inside a while loop. Name the parts that a real agent loop needs, and say what goes wrong when each one is missing.
+Un compañero dice que su aplicación de chat es un agent porque llama a un modelo dentro de un while loop. Nombra las partes que necesita un loop de agent real, y di qué sale mal cuando falta cada una.
 
-## Short answer
+## Respuesta corta
 
-An agent loop needs five parts: a message buffer that grows with each turn, a tool registry that the model calls by name, a stop condition, a turn budget, and an observation formatter. The model is the same in a chat bot and in an agent. The difference is that the agent can pause, call a tool, read the result and continue. Without the five parts, the loop is a chat bot with extra steps.
+Un loop de agent necesita cinco partes: un buffer de mensajes que crece con cada turno, un registro de herramientas que el modelo llama por nombre, una condición de parada, un presupuesto de turnos, y un formatter de observaciones. El modelo es el mismo en un chat bot y en un agent. La diferencia es que el agent puede pausar, llamar una herramienta, leer el resultado y continuar. Sin las cinco partes, el loop es un chat bot con pasos extra.
 
-## Full answer
+## Respuesta completa
 
-### The loop
+### El loop
 
-The pattern is the one from the ReAct paper. The model writes a thought, picks an action, reads an observation, and repeats until it decides to finish. Modern models move the thought to a separate reasoning channel, but the control flow is the same. Observe, think, act, observe, think, act, stop.
+El patrón es el del paper de ReAct. El modelo escribe un thought, elige una acción, lee una observación, y repite hasta que decide terminar. Los modelos modernos mueven el thought a un canal de reasoning separado, pero el flujo de control es el mismo. Observar, pensar, actuar, observar, pensar, actuar, parar.
 
-### The five parts
+### Las cinco partes
 
-| Part | What it does | Failure when missing |
+| Parte | Qué hace | Falla cuando falta |
 |---|---|---|
-| Message buffer | Holds the user turn, the assistant turns, the tool turns and the final turn in order | The model forgets what it already did and repeats work |
-| Tool registry | Maps a tool name to a schema and a callable | The model names tools that do not exist, and nothing runs |
-| Stop condition | Ends the run on an explicit finish, on a turn with no tool call, on a budget, or on a guardrail | The run never ends, or ends only when the context is full |
-| Turn budget | Caps the number of iterations for this task class | One bad decision at step 38 becomes an endless run |
-| Observation formatter | Converts every tool output, including every error, into a string the model can read | A failed call becomes a crash instead of a correction |
+| Buffer de mensajes | Contiene el turno del usuario, los turnos del assistant, los turnos de herramienta y el turno final en orden | El modelo olvida lo que ya hizo y repite trabajo |
+| Registro de herramientas | Mapea un nombre de herramienta a un schema y a un callable | El modelo nombra herramientas que no existen, y nada corre |
+| Condición de parada | Termina la corrida en un finish explícito, en un turno sin llamada a herramienta, en un presupuesto, o en un guardrail | La corrida nunca termina, o termina solo cuando el contexto se llena |
+| Presupuesto de turnos | Limita la cantidad de iteraciones para esta clase de tarea | Una mala decisión en el paso 38 se vuelve una corrida infinita |
+| Formatter de observaciones | Convierte cada output de herramienta, incluido cada error, en un string que el modelo puede leer | Una llamada fallida se vuelve un crash en vez de una corrección |
 
-The formatter is the part that people forget. The lesson says that every 400 error in the stack must become an observation string, not an exception. A model that sees the error can correct the next call. A model that never sees it cannot.
+El formatter es la parte que la gente olvida. La lección dice que cada error 400 en el stack debe volverse un string de observación, no una excepción. Un modelo que ve el error puede corregir la siguiente llamada. Un modelo que nunca lo ve, no.
 
-### Why the parts matter now
+### Por qué las partes importan ahora
 
-Agents run 40 to 400 steps per task. Every framework in use today builds the same loop under its own names. The things that differ live around the loop: checkpoints, actor messaging, role templates, tracing. The loop itself does not change.
+Los agents corren de 40 a 400 pasos por tarea. Cada framework en uso hoy construye el mismo loop bajo sus propios nombres. Lo que difiere vive alrededor del loop: checkpoints, actor messaging, plantillas de roles, tracing. El loop en sí no cambia.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** What is an observation? Expected: the string form of a tool result that the loop appends to the buffer for the next model call.
-- **Level 2:** Why is a turn budget a separate part from the stop condition? Expected: the stop condition depends on what the model emits, and the budget protects the run when the model never emits a stop.
-- **Level 2:** Where does the thought go in a model with a native reasoning channel? Expected: in a separate field that the runtime passes between turns, so the transcript shows tool calls and results without inline thought text.
-- **Level 3:** What changes when two tool calls in one turn return out of order? Expected: each result needs a correlation id that ties it to its call, or the model reads the wrong result for a call.
+- **Nivel 1:** ¿Qué es una observación? Expected: la forma string de un resultado de herramienta que el loop agrega al buffer para la siguiente llamada al modelo.
+- **Nivel 2:** ¿Por qué un presupuesto de turnos es una parte separada de la condición de parada? Expected: la condición de parada depende de lo que emite el modelo, y el presupuesto protege la corrida cuando el modelo nunca emite una parada.
+- **Nivel 2:** ¿Dónde va el thought en un modelo con un canal de reasoning nativo? Expected: en un campo separado que el runtime pasa entre turnos, así que el transcript muestra llamadas a herramienta y resultados sin texto de thought inline.
+- **Nivel 3:** ¿Qué cambia cuando dos llamadas a herramienta en un turno devuelven fuera de orden? Expected: cada resultado necesita un correlation id que lo ate a su llamada, o el modelo lee el resultado equivocado para una llamada.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "An agent is a model with a long system prompt." A prompt cannot run a tool or read a result, so the model still stops at its first wrong guess.
-- "The loop ends when the model says it is done." A model can say it is done too early or never, so the loop also needs a turn budget and a no-tool-call stop.
-- "Tool errors should raise so that the developer sees them." An error that raises ends the run, while an error that becomes an observation lets the model fix the call.
+- "Un agent es un modelo con un prompt de sistema largo." Un prompt no puede ejecutar una herramienta ni leer un resultado, así que el modelo sigue parando en su primera suposición equivocada.
+- "El loop termina cuando el modelo dice que ya terminó." Un modelo puede decir que terminó demasiado pronto o nunca, así que el loop también necesita un presupuesto de turnos y una parada de no-tool-call.
+- "Los errores de herramienta deberían lanzarse para que el desarrollador los vea." Un error que se lanza termina la corrida, mientras que un error que se vuelve una observación le deja al modelo arreglar la llamada.
 
-## Taught in
+## Enseñado en
 
-The [agent loop lesson](../../../phases/14-agent-engineering/01-the-agent-loop/) builds the five parts with a scripted model and three tools.
+La [lección del agent loop](../../../phases/14-agent-engineering/01-the-agent-loop/) construye las cinco partes con un modelo scripted y tres herramientas.

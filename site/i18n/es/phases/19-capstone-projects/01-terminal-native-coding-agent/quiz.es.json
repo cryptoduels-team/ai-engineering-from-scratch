@@ -1,0 +1,90 @@
+{
+  "lesson": "01-terminal-native-coding-agent",
+  "title": "Capstone 01 — Terminal-Native Coding Agent",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué forma de bucle comparten los agentes de codificación de terminal en 2026?",
+      "options": [
+        "Recuperar, generar embeddings, clasificar, sintetizar",
+        "Planificar, actuar, observar, recuperarse",
+        "Entrenar, evaluar, desplegar, monitorear",
+        "Codificar, decodificar, muestrear, transmitir"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué el harness ejecuta cada tarea dentro de un sandbox de E2B o Daytona?",
+      "options": [
+        "Para permitir el acceso a GPU en el bucle del agente",
+        "Para evitar los límites de tasa del proveedor del modelo",
+        "Para aislar el sistema de archivos y la ejecución de herramientas del host, de modo que el worktree pueda eliminarse al terminar",
+        "Para medir el rendimiento de tokens con caches frías"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hook integrado es el lugar natural para bloquear comandos de shell destructivos antes de que se ejecuten?",
+      "options": [
+        "Stop",
+        "PostToolUse",
+        "PreToolUse",
+        "SessionStart"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "El capstone limita cada resultado de herramienta a unos 4k tokens. ¿Qué modo de falla previene principalmente?",
+      "options": [
+        "Sobreajuste del modelo a las trazas de llamadas a herramientas",
+        "Escape del sandbox mediante metacaracteres maliciosos del shell",
+        "Estado del plan desactualizado entre sesiones reanudadas",
+        "Contaminación de contexto y costos descontrolados cuando una herramienta devuelve un volcado grande"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace el hook PreCompact al llegar a la marca de 150k tokens?",
+      "options": [
+        "Cancela la ejecución y devuelve el presupuesto del usuario",
+        "Hace un force push de la rama actual para respaldar el progreso",
+        "Resume los turnos más antiguos en un bloque de estado previo para que el plan y las nuevas observaciones aún quepan",
+        "Cambia el modelo subyacente a un modelo draft más pequeño"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Con qué baseline compara el proyecto final su harness en un subconjunto de 30 issues de SWE-bench Pro?",
+      "options": [
+        "Aider",
+        "mini-swe-agent",
+        "Live-SWE-agent",
+        "OpenCode"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Con qué conjunto de métricas se mide el entregable?",
+      "options": [
+        "WER, MOS y first-audio-out",
+        "MRR@10 y nDCG@10",
+        "Perplexity, BLEU y ROUGE",
+        "pass@1, turnos por tarea y dólares por tarea"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

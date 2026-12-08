@@ -1,19 +1,19 @@
-# interrupt and resume
+# interrupt y resume
 
-> `interrupt` saves the run and returns the question to the caller, and `Command(resume=...)` runs the paused node again from its first line with the answer.
+> `interrupt` guarda el run y devuelve la pregunta al llamador, y `Command(resume=...)` ejecuta el nodo pausado de nuevo desde su primera línea con la respuesta.
 
-You add a review step to a graph. The node writes a log line, asks a person to approve, and then records the verdict. After the person answers, the log line appears twice. The node did not continue from the question. It ran again from its first line.
+Agregas un paso de revisión a un grafo. El nodo escribe una línea de log, le pide a una persona que apruebe, y luego registra el veredicto. Después de que la persona responde, la línea de log aparece dos veces. El nodo no continuó desde la pregunta. Corrió de nuevo desde su primera línea.
 
-When you finish this section, you can pause a node with `interrupt`, resume it with `Command(resume=...)`, and say which code runs twice. You can also name the four cases where a pause or a resume does not do what you expect.
+Al terminar esta sección puedes pausar un nodo con `interrupt`, reanudarlo con `Command(resume=...)`, y decir qué código corre dos veces. También puedes nombrar los cuatro casos donde una pausa o una reanudación no hacen lo que esperas.
 
-## A node that asks a question
+## Un nodo que hace una pregunta
 
-**Interrupt:** a call of `interrupt(value)` inside a node. It stops the run, saves a checkpoint, and gives `value` to the caller as the question.
+**Interrupt:** una llamada a `interrupt(value)` dentro de un nodo. Detiene el run, guarda un checkpoint, y le da `value` al llamador como la pregunta.
 
-The kit graph has two nodes. `write` sets a draft, and `review` asks for approval. `runs` records each line that the node reaches:
+El grafo del kit tiene dos nodos. `write` fija un borrador, y `review` pide aprobación. `runs` registra cada línea que el nodo alcanza:
 
 ```listing
-title: the review node
+title: el nodo de revisión
 source: capture/s_persist.py
 lang: python
 ---
@@ -24,13 +24,13 @@ lang: python
         return {"verdict": "approved" if answer == "yes" else f"rejected: {answer}"}
 ```
 
-The graph has `InMemorySaver` as its checkpointer. The first `invoke` with `version="v2"` returned one interrupt, and the state said that `review` runs next:
+El grafo tiene `InMemorySaver` como checkpointer. El primer `invoke` con `version="v2"` devolvió un interrupt, y el estado dijo que `review` corre después:
 
 ```listing
-title: the interrupt and the state while the run waits
+title: el interrupt y el estado mientras el run espera
 source: capture/out/32-interrupt-resume.txt
 lang: json
-note: The state block is cut to its next key.
+note: El bloque de estado está cortado a su clave next.
 ---
 interrupts:
 [
@@ -51,16 +51,16 @@ state:
   ],
 ```
 
-The value of the interrupt must be JSON-serializable {{docs oss/python/langgraph/interrupts}}. With the default `invoke`, the interrupts come back in the result under the key `__interrupt__` {{docs oss/python/langgraph/interrupts}}.
+El valor del interrupt debe ser JSON-serializable {{docs oss/python/langgraph/interrupts}}. Con el `invoke` por defecto, los interrupts vuelven en el resultado bajo la clave `__interrupt__` {{docs oss/python/langgraph/interrupts}}.
 
-## The resume runs the node from its top
+## La reanudación ejecuta el nodo desde su inicio
 
-**Resume:** an `invoke` or `stream` call whose input is `Command(resume=value)`, on the same thread as the pause. The `interrupt` call returns `value`.
+**Resume:** una llamada `invoke` o `stream` cuya entrada es `Command(resume=value)`, en el mismo thread que la pausa. La llamada `interrupt` devuelve `value`.
 
-The resume with `"yes"` finished the run with the verdict `approved`. The log of node lines shows what ran:
+La reanudación con `"yes"` terminó el run con el veredicto `approved`. El log de líneas de nodos muestra qué corrió:
 
 ```listing
-title: the lines the nodes reached
+title: las líneas que alcanzaron los nodos
 source: capture/out/32-interrupt-resume.txt
 lang: json
 ---
@@ -73,47 +73,47 @@ node runs:
 ]
 ```
 
-`write` ran once, because it finished before the pause. `review` ran twice, and the line before `interrupt` ran on both runs. The interrupts page says the same: the runtime starts the node again from the beginning {{docs oss/python/langgraph/interrupts}}. [Figure](#fig-6-4) draws the two calls.
+`write` corrió una vez, porque terminó antes de la pausa. `review` corrió dos veces, y la línea antes de `interrupt` corrió en ambos runs. La página de interrupts dice lo mismo: el runtime arranca el nodo de nuevo desde el inicio {{docs oss/python/langgraph/interrupts}}. [La figura](#fig-6-4) dibuja las dos llamadas.
 
 ```figure
 id: fig-6-4
 kind: sequence
-title: one interrupt and one resume
-claim: The resume runs review from its first line, so the line before interrupt runs twice, and write does not run again.
-caption: Read the rows from top to bottom. Teal arrows are checkpoints, the amber row is the pause, and the rows in the lower half belong to the resume. The right column is the log of node bodies that ran. From capture/out/32-interrupt-resume.txt.
+title: un interrupt y una reanudación
+claim: La reanudación ejecuta review desde su primera línea, así que la línea antes de interrupt corre dos veces, y write no corre de nuevo.
+caption: Lee las filas de arriba hacia abajo. Las flechas teal son checkpoints, la fila ámbar es la pausa, y las filas en la mitad de abajo pertenecen a la reanudación. La columna de derecha es el log de los cuerpos de nodo que corrieron. De capture/out/32-interrupt-resume.txt.
 ```
 
-So the code before an `interrupt` must be safe to run twice. The docs ask for side effects before an interrupt to be idempotent {{docs oss/python/langgraph/interrupts}}. Move a side effect after the `interrupt`, or into its own node before the review node.
+Así que el código antes de un `interrupt` debe ser seguro de correr dos veces. La docs pide que los efectos secundarios antes de un interrupt sean idempotentes {{docs oss/python/langgraph/interrupts}}. Mueve un efecto secundario después del `interrupt`, o a su propio nodo antes del nodo de revisión.
 
-## Two questions in one node
+## Dos preguntas en un nodo
 
-A node can call `interrupt` more than once. The kit node asks for a title and then a body. The first run returned the title question. The resume with `"Release"` ran the node from its top, and the first `interrupt` returned `"Release"`. The second `interrupt` then stopped the run with the body question. The resume with `"Friday"` finished it with the draft `Release: Friday`.
+Un nodo puede llamar a `interrupt` más de una vez. El nodo del kit pide un título y luego un cuerpo. El primer run devolvió la pregunta del título. La reanudación con `"Release"` ejecutó el nodo desde su inicio, y el primer `interrupt` devolvió `"Release"`. El segundo `interrupt` detuvo entonces el run con la pregunta del cuerpo. La reanudación con `"Friday"` lo terminó con el borrador `Release: Friday`.
 
-LangGraph matches each answer to an `interrupt` call by its position in the node. The docs warn against code that skips or reorders `interrupt` calls between runs, and against an `interrupt` inside a `while True` loop {{docs oss/python/langgraph/interrupts}}. Since `langgraph` 1.2.20, each `interrupt` in a task has its own id (the release notes of `langgraph` 1.2.20, not checked in the code). The kit recorded two different ids for the two questions.
+LangGraph empareja cada respuesta con una llamada `interrupt` por su posición en el nodo. La docs advierte contra el código que se saltó o reordenó llamadas `interrupt` entre runs, y contra un `interrupt` dentro de un bucle `while True` {{docs oss/python/langgraph/interrupts}}. Desde `langgraph` 1.2.20, cada `interrupt` en una tarea tiene su propio id (las release notes de `langgraph` 1.2.20, no comprobadas en el código). El kit registró dos ids distintos para las dos preguntas.
 
-## An answer with a schema
+## Una respuesta con un schema
 
-`interrupt` takes a `response_schema`. With a Pydantic model, LangGraph checks the answer before the node gets it. The kit asks with the schema `Verdict`, whose field `approve` is a boolean. The answer `{'approve': 'maybe'}` raised:
+`interrupt` toma un `response_schema`. Con un modelo Pydantic, LangGraph comprueba la respuesta antes de que el nodo la reciba. El kit pregunta con el schema `Verdict`, cuyo campo `approve` es un booleano. La respuesta `{'approve': 'maybe'}` lanzó:
 
 ```listing
-title: an answer that the schema rejects
+title: una respuesta que el schema rechaza
 source: capture/out/32-interrupt-resume.txt
 lang: text
-note: The help line of pydantic is cut.
+note: La línea de ayuda de pydantic está cortada.
 ---
 raised pydantic_core._pydantic_core.ValidationError: 1 validation error for Verdict
 approve
   Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value='maybe', input_type=str]
 ```
 
-After the error, the run still waited on the node `typed`, and the answer `{'approve': True}` finished it. So a bad answer leaves the pause as it was, and the caller can ask again. The interrupt also carries the JSON schema of `Verdict`, so a user interface can build its form from it.
+Después del error, el run aún esperaba en el nodo `typed`, y la respuesta `{'approve': True}` lo terminó. Así que una respuesta mala deja la pausa como estaba, y el llamador puede volver a preguntar. El interrupt también lleva el JSON schema de `Verdict`, así que una interfaz de usuario puede construir su formulario a partir de él.
 
-## Four cases to know
+## Cuatro casos que hay que conocer
 
-**Interrupt without a checkpointer.** The docstring of `interrupt` says that a checkpointer is required {{code libs/langgraph/langgraph/types.py}}. The kit compiled the two-question graph with no checkpointer, and `invoke` did not raise. It returned the input state and the interrupt:
+**Interrupt sin checkpointer.** El docstring de `interrupt` dice que se requiere un checkpointer {{code libs/langgraph/langgraph/types.py}}. El kit compiló el grafo de dos preguntas sin checkpointer, y `invoke` no lanzó. Devolvió el estado de entrada y el interrupt:
 
 ```listing
-title: an interrupt with no checkpointer
+title: un interrupt sin checkpointer
 source: capture/out/32-interrupt-resume.txt
 lang: json
 ---
@@ -134,12 +134,12 @@ returned:
 }
 ```
 
-Nothing saved the pause, so it cannot resume. A `Command(resume=...)` with no checkpointer raises `RuntimeError` with the text `Cannot use Command(resume=...) without checkpointer` {{code libs/langgraph/langgraph/pregel/_loop.py}}. The kit does not record that error yet. A capture of it comes in the next edition, with the other open items of [section 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
+Nada guardó la pausa, así que no se puede reanudar. Un `Command(resume=...)` sin checkpointer lanza `RuntimeError` con el texto `Cannot use Command(resume=...) without checkpointer` {{code libs/langgraph/langgraph/pregel/_loop.py}}. El kit aún no registra ese error. Una captura de él viene en la próxima edición, con los otros ítems abiertos de [la sección 8.8](#s-limits-at-the-pin-and-what-comes-in-the-next-edition).
 
-**Resume of a thread that is not waiting.** The kit sent `Command(resume='x')` to the review thread after it had finished. The call did not raise. It returned the finished state with no interrupts, and no node ran:
+**Reanudación de un thread que no está esperando.** El kit envió `Command(resume='x')` al thread de revisión después de que había terminado. La llamada no lanzó. Devolvió el estado terminado sin interrupts, y no corrió ningún nodo:
 
 ```listing
-title: a resume of a finished thread
+title: una reanudación de un thread terminado
 source: capture/out/32-interrupt-resume.txt
 lang: json
 ---
@@ -154,23 +154,23 @@ returned:
 }
 ```
 
-The answer `x` went nowhere, and the caller got no sign of it. Before you resume, call `get_state` and check that `next` names a node and that `tasks` holds an interrupt.
+La respuesta `x` no fue a ninguna parte, y el llamador no recibió señal de ella. Antes de reanudar, llama a `get_state` y comprueba que `next` nombre un nodo y que `tasks` contenga un interrupt.
 
-**A stale answer.** An answer to an interrupt that a resume already used is also accepted and ignored. LangGraph can refuse it with a strict resume mode, but at the pin the only switch is the internal config key `__pregel_strict_resume` {{code libs/langgraph/langgraph/_internal/_constants.py}}. Its check for a stale answer applies only to a resume map keyed by interrupt id {{code libs/langgraph/langgraph/pregel/_loop.py:1037-1063}}. The name starts with `__pregel`, so treat it as private and do not depend on it.
+**Una respuesta vieja.** Una respuesta a un interrupt que una reanudación ya usó también es aceptada e ignorada. LangGraph puede rechazarla con un modo de reanudación estricta, pero en el pin el único switch es la clave de config interna `__pregel_strict_resume` {{code libs/langgraph/langgraph/_internal/_constants.py}}. Su comprobación de una respuesta vieja aplica solo a un mapa de reanudación claveado por id de interrupt {{code libs/langgraph/langgraph/pregel/_loop.py:1037-1063}}. El nombre empieza con `__pregel`, así que trátalo como privado y no dependas de él.
 
-**We measured** both modes on the x86 server guest with Qwen3 4B, 3 runs of each case. Each step ran in a new process on `SqliteSaver`. An agent in `per_call` mode made two calls that needed approval. The first resume approved one call by its interrupt id, and the second resume sent the same answer again. With `__pregel_strict_resume` set, the second resume raised `UnknownInterruptError: Unknown or already-consumed interrupt` in 3 of 3 runs.
+**Medimos** ambos modos en el guest del servidor x86 con Qwen3 4B, 3 runs de cada caso. Cada paso corrió en un proceso nuevo en `SqliteSaver`. Un agente en modo `per_call` hizo dos llamadas que necesitaban aprobación. La primera reanudación aprobó una llamada por su id de interrupt, y la segunda reanudación envió la misma respuesta de nuevo. Con `__pregel_strict_resume` fijado, la segunda reanudación lanzó `UnknownInterruptError: Unknown or already-consumed interrupt` en 3 de 3 runs.
 
-Without it, the second resume raised nothing and ran nothing in 3 of 3 runs. In every run, `send_email` ran once and the model ran once.
+Sin él, la segunda reanudación no lanzó ni corrió nada en 3 de 3 runs. En cada run, `send_email` corrió una vez y el modelo corrió una vez.
 
-**NodeInterrupt.** Older code raises `NodeInterrupt` in a node. The class is deprecated at the pin, and its warning points to `interrupt` {{code libs/langgraph/langgraph/errors.py}}.
+**NodeInterrupt.** El código antiguo lanza `NodeInterrupt` en un nodo. La clase está deprecada en el pin, y su aviso apunta a `interrupt` {{code libs/langgraph/langgraph/errors.py}}.
 
 ```takeaways
-- Make the code before an interrupt safe to run twice, or move it to another node.
-- Resume with Command(resume=...) on the same thread_id as the pause.
-- Compile with a checkpointer before you call interrupt.
-- Check get_state().next and its interrupts before you send a resume.
-- Give interrupt a response_schema when a user interface sends the answer.
-- Keep the order of interrupt calls in a node the same on every run.
+- Haz que el código antes de un interrupt sea seguro de correr dos veces, o muévelo a otro nodo.
+- Reanuda con Command(resume=...) en el mismo thread_id que la pausa.
+- Compila con un checkpointer antes de llamar a interrupt.
+- Comprueba get_state().next y sus interrupts antes de enviar una reanudación.
+- Dale a interrupt un response_schema cuando una interfaz de usuario envíe la respuesta.
+- Mantén el orden de las llamadas a interrupt en un nodo igual en cada run.
 ```
 
 Sources: capture/s_persist.py, capture/out/32-interrupt-resume.txt; capture/lab/summary/approvals-x86.json, capture/lab/T07-approvals-x86/01-cases.jsonl; libs/langgraph/langgraph/types.py, libs/langgraph/langgraph/errors.py, libs/langgraph/langgraph/pregel/_loop.py, and libs/langgraph/langgraph/_internal/_constants.py at langgraph 1.2.22; docs.langchain.com at docs commit 04d4d4a (oss/python/langgraph/interrupts).

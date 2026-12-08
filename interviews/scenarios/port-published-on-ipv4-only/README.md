@@ -28,50 +28,50 @@ source:
   - manuals/docker-sandboxes-101/sections/r-7-sources-and-the-conflicts-register.md
 ---
 
-## Situation
+## Situación
 
-A developer serves a static site from inside a sandbox on port 8080 and publishes it to the host with `sbx ports m101-demo --publish 18081:8080`. A browser on the host opens the page. A test harness on the same host reports that it could not connect, and its log shows that it tried `::1`. The developer suspects that the server inside the sandbox listens on one interface only and starts editing its configuration.
+Un developer sirve un sitio estático desde dentro de un sandbox en el puerto 8080 y lo publica al host con `sbx ports m101-demo --publish 18081:8080`. Un browser en el host abre la página. Un test harness en el mismo host reporta que no pudo conectarse, y su log muestra que intentó `::1`. El developer sospecha que el servidor dentro del sandbox escucha en una interfaz solo y empieza a editar su configuración.
 
-You have the publish command and its listing, the same URL fetched on both loopback addresses, the listing in `sbx ls`, a second publish with a protocol named, and the unpublish calls.
+Tienes el comando de publish y su listado, la misma URL obtenida en ambas direcciones de loopback, el listado en `sbx ls`, un segundo publish con un protocolo nombrado, y las llamadas de unpublish.
 
-## Evidence
+## Evidencia
 
-- [a port published without a protocol, and the listing](evidence/publish-and-list.txt)
-- [the same URL on the two loopback addresses](evidence/two-loopbacks.txt)
-- [the binding in the PORTS column of sbx ls](evidence/the-ports-column.txt)
-- [a publish with the protocol named, and the JSON listing](evidence/a-dual-stack-publish.txt)
-- [two unpublish calls and the empty listing](evidence/unpublish.txt)
+- [un puerto publicado sin protocolo, y el listado](evidence/publish-and-list.txt)
+- [la misma URL en las dos direcciones de loopback](evidence/two-loopbacks.txt)
+- [el binding en la columna PORTS de sbx ls](evidence/the-ports-column.txt)
+- [un publish con el protocolo nombrado, y el listado JSON](evidence/a-dual-stack-publish.txt)
+- [dos llamadas de unpublish y el listado vacío](evidence/unpublish.txt)
 
-## Questions
+## Preguntas
 
-1. Which side refused the connection, the server in the sandbox or the host binding? What in the listing says so?
-2. What does a publish without a protocol bind, and since which release?
-3. How do you publish so that both loopbacks answer?
-4. The -p flag on sbx run did not help on a re-attach. Why?
-5. How do you remove a binding, and how do you check that it is gone?
+1. ¿Qué lado rechazó la conexión, el servidor en el sandbox o el binding del host? ¿Qué en el listado lo dice?
+2. ¿Qué bindea un publish sin protocolo, y desde qué release?
+3. ¿Cómo publicas para que respondan ambos loopbacks?
+4. La flag -p en sbx run no ayudó en un re-attach. ¿Por qué?
+5. ¿Cómo remueves un binding, y cómo chequeas que se fue?
 
-## Walkthrough
+## Recorrido
 
-1. **Read the protocol column.** The publish answered `Published 127.0.0.1:18081 -> 8080/tcp4`, and the listing shows one row with the host address `127.0.0.1` and the protocol `tcp4`. The host binding is IPv4 only. The server inside was never asked.
-2. **Confirm with the two fetches.** `127.0.0.1:18081` returns 200. `[::1]:18081` fails to connect and curl exits 7. The failing side is the host loopback where nothing listens.
-3. **Name the rule.** Without a protocol, publishing uses `tcp4`, so the host side is `127.0.0.1` alone. The manual dates the change to v0.42.0: a published port no longer listens on `::1` unless you name the protocol. The 2025 plugin bound both loopbacks, which conflict C39 records. `sbx ls` shows the same binding in its `PORTS` column.
-4. **Publish for both families.** `--publish 8080/tcp` binds `127.0.0.1` and `[::1]` on ephemeral host ports, and `sbx ports --json` lists three records: the first `tcp4` binding and two `tcp` ones, one per address. Name a host port in the spec when the harness needs a fixed one.
-5. **Remove what you no longer need.** `--unpublish 18081:8080` and `--unpublish <port>:8080/tcp` each remove their mapping, and the JSON listing ends empty. `-p` on `sbx run` applies at creation only, so later changes go through `sbx ports`.
+1. **Lee la columna de protocolo.** El publish respondió `Published 127.0.0.1:18081 -> 8080/tcp4`, y el listado muestra una fila con la dirección de host `127.0.0.1` y el protocolo `tcp4`. El binding del host es solo IPv4. Al servidor de adentro nunca se le pidió nada.
+2. **Confirma con los dos fetches.** `127.0.0.1:18081` devuelve 200. `[::1]:18081` falla al conectar y curl sale con 7. El lado que falla es el loopback del host donde nada escucha.
+3. **Nombra la regla.** Sin protocolo, publicar usa `tcp4`, así que el lado del host es `127.0.0.1` solo. El manual fecha el cambio a v0.42.0: un puerto publicado ya no escucha en `::1` a menos que nombres el protocolo. El plugin de 2025 bindeaba ambos loopbacks, que es lo que registra el conflicto C39. `sbx ls` muestra el mismo binding en su columna `PORTS`.
+4. **Publica para ambas familias.** `--publish 8080/tcp` bindea `127.0.0.1` y `[::1]` en puertos de host efímeros, y `sbx ports --json` lista tres records: el primer binding `tcp4` y dos `tcp`, uno por dirección. Nombra un puerto de host en la spec cuando el harness necesite uno fijo.
+5. **Remueve lo que ya no necesitas.** `--unpublish 18081:8080` y `--unpublish <port>:8080/tcp` remueven cada uno su mapeo, y el listado JSON termina vacío. `-p` en `sbx run` aplica solo en la creación, así que los cambios posteriores van a través de `sbx ports`.
 
-## Resolution
+## Resolución
 
-The server was fine. The host binding was `tcp4`, so only `127.0.0.1` listened, and the harness's connection to `::1` found no listener. Publishing `8080/tcp` with a fixed host port gives both loopbacks a binding, and the harness connects. The edits inside the sandbox are reverted.
+El servidor estaba bien. El binding del host era `tcp4`, así que solo `127.0.0.1` escuchaba, y la conexión del harness a `::1` no encontró listener. Publicar `8080/tcp` con un puerto de host fijo le da un binding a ambos loopbacks, y el harness conecta. Las ediciones dentro del sandbox se revierten.
 
-## Wrong turns
+## Desvíos
 
-- "Bind the server inside the sandbox to all interfaces." The guest side already answered through the IPv4 mapping. The missing listener was on the host loopback.
-- "Pass -p 18081:8080/tcp on the next sbx run." On an existing sandbox the flag is ignored. Use sbx ports.
-- "Turn off IPv6 in the test harness." It works, and it hides a binding rule that the next harness will hit again.
+- "Bindea el servidor dentro del sandbox a todas las interfaces." El lado guest ya respondía a través del mapeo IPv4. El listener faltante estaba en el loopback del host.
+- "Pasa -p 18081:8080/tcp en el próximo sbx run." En un sandbox existente la flag es ignorada. Usa sbx ports.
+- "Apaga IPv6 en el test harness." Funciona, y esconde una regla de binding que el próximo harness va a volver a chocar.
 
-## Generalize
+## Generaliza
 
-When one client reaches a service and another does not, compare the addresses each one used before you touch the service. A port mapping has its own address family, and a listing that prints it saves an hour of edits in the wrong place.
+Cuando un client alcanza un servicio y otro no, compara las direcciones que cada uno usó antes de tocar el servicio. Un mapeo de puerto tiene su propia familia de direcciones, y un listado que la imprime ahorra una hora de ediciones en el lugar equivocado.
 
-## Taught in
+## Enseñado en
 
-[The ports page](../../../manuals/docker-sandboxes-101/sections/2-2-sbx-exec-cp-and-ports.md) gives the `tcp4` rule and the protocol table, and [the conflicts register](../../../manuals/docker-sandboxes-101/sections/r-7-sources-and-the-conflicts-register.md) records the change as C39.
+[La página de ports](../../../manuals/docker-sandboxes-101/sections/2-2-sbx-exec-cp-and-ports.md) da la regla de `tcp4` y la tabla de protocolos, y [el registro de conflictos](../../../manuals/docker-sandboxes-101/sections/r-7-sources-and-the-conflicts-register.md) registra el cambio como C39.

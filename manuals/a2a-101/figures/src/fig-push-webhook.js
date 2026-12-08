@@ -3,25 +3,25 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const lanes = [
-  { x: 90, w: 136, title: 'planner', sub: 'client agent', hue: 'violet' },
+  { x: 90, w: 136, title: 'planner', sub: 'agente cliente', hue: 'violet' },
   { x: 320, w: 136, title: 'test-runner', sub: 'localhost:41241', hue: 'blue' },
-  { x: 560, w: 150, title: 'webhook receiver', sub: ':41250/a2a-events', hue: 'violet' },
+  { x: 560, w: 150, title: 'recibe webhooks', sub: ':41250/a2a-events', hue: 'violet' },
 ];
 
 const rows = [
-  [1, 0, 1, 'call', 'SendMessage', 'returnImmediately, webhook config'],
-  [2, 1, 0, 'reply', 'task d7d3dceb SUBMITTED', 'the call returns at once'],
+  [1, 0, 1, 'call', 'SendMessage', 'returnImmediately, config de push'],
+  [2, 1, 0, 'reply', 'task d7d3dceb SUBMITTED', 'la llamada retorna al instante'],
   [3, 1, 2, 'event', 'POST statusUpdate WORKING', 'Authorization: Bearer hook_secret_91d2'],
-  [4, 1, 2, 'event', '5 POSTs · artifactUpdate', 'five chunks of test-log.txt'],
-  [5, 1, 2, 'event', 'POST artifactUpdate', 'summary.json, a data part'],
+  [4, 1, 2, 'event', '5 POSTs · artifactUpdate', 'cinco chunks de test-log.txt'],
+  [5, 1, 2, 'event', 'POST artifactUpdate', 'summary.json, un data part'],
   [6, 1, 2, 'event', 'POST statusUpdate COMPLETED', '1 failed, 11 passed'],
-  [7, 2, 1, 'reply', '204 No Content', 'the answer to every POST'],
-  [8, 0, 1, 'call', 'ListTaskPushNotificationConfigs', 'sent after the task finished'],
-  [8, 1, 0, 'reply', 'one config, id 92c697ef', 'the id the server assigned'],
-  [9, 0, 1, 'call', 'GetTaskPushNotificationConfig', 'taskId and id'],
-  [9, 1, 0, 'reply', 'the same config', null],
+  [7, 2, 1, 'reply', '204 No Content', 'la respuesta a cada POST'],
+  [8, 0, 1, 'call', 'ListTaskPushNotificationConfigs', 'enviado tras terminar la tarea'],
+  [8, 1, 0, 'reply', 'una config, id 92c697ef', 'el id que asignó el servidor'],
+  [9, 0, 1, 'call', 'GetTaskPushNotificationConfig', 'taskId e id'],
+  [9, 1, 0, 'reply', 'la misma config', null],
   [10, 0, 1, 'call', 'DeleteTaskPushNotificationConfig', null],
-  [10, 1, 0, 'reply', 'result: {}', 'no more POSTs for this config'],
+  [10, 1, 0, 'reply', 'result: {}', 'no más POSTs para esta config'],
 ];
 
 const STEP = 40;
@@ -30,8 +30,8 @@ const height = TOP + rows.length * STEP + 4;
 
 module.exports = figure('fig-push-webhook', {
   height,
-  title: 'A webhook for one test run',
-  desc: 'Three lifelines: planner, test-runner and the planner webhook receiver on port 41250. The planner sends SendMessage with returnImmediately and a push configuration, and gets back the task in TASK_STATE_SUBMITTED at once. test-runner then posts eight notifications to the receiver: the working status with an Authorization Bearer header, five artifactUpdate chunks of test-log.txt, the summary.json artifact, and the completed status. The receiver answers each POST with 204 No Content. After the task has finished, the planner lists, reads, and deletes the push configuration, whose server-assigned id is 92c697ef.',
+  title: 'Un webhook para una corrida de tests',
+  desc: 'Tres líneas de vida: el planner, test-runner y el receptor de webhook del planner en el puerto 41250. El planner envía SendMessage con returnImmediately y una configuración de push, y recibe la tarea en TASK_STATE_SUBMITTED al instante. Luego test-runner publica ocho notificaciones al receptor: el status de working con un header Authorization Bearer, cinco chunks artifactUpdate de test-log.txt, el artifact summary.json y el status de completed. El receptor responde cada POST con 204 No Content. Después de que la tarea terminó, el planner lista, lee y elimina la configuración de push, cuyo id asignado por el servidor es 92c697ef.',
 }, f => {
   for (const lane of lanes) {
     f.box({ x: lane.x, y: 10, w: lane.w, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 12, anchor: 'middle' });

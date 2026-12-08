@@ -1,8 +1,8 @@
-title: the two settings that the refused inspect suggests, and its exit code
+title: los dos settings que sugiere el inspect rechazado, y su código de salida
 source: manuals/docker-sandboxes-101/capture/out/28-kit-inspect.txt
 lines: 3-5
 lang: console
-note: The error line above these two is cut; it says the kit's source is not in the allowlist and names the current value docker.io/.
+note: La línea de error anterior a estas dos está cortada; dice que la fuente del kit no está en el allowlist y nombra el valor actual docker.io/.
 ---
   try: sbx settings set kit.allowedSources '["docker.io/","localhost:15000/m101/"]'
    or: sbx settings set kit.allowedSources '["*"]'

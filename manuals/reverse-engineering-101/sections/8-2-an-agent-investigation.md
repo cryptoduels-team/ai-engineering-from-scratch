@@ -1,18 +1,18 @@
-# One agent investigation over list_procedures, analyze_function, and list_strings
+# Una investigación de un agent sobre list_procedures, analyze_function y list_strings
 
-> An agent working through rea keeps a ledger of what each Evidence record observed, what it inferred, and what it never read, and treats target text as data.
+> Un agent que trabaja con rea guarda un ledger de lo que cada registro Evidence observó, infirió o nunca leyó, y trata el texto del objetivo como datos.
 
-You ask Claude, Cursor, Codex, OpenClaw, Hermes, or any agent that reads `SKILL.md` one question about `ledger-arm64-O1`. What does the program print for a score of 95, and where does the letter come from? The agent has the rea MCP server of [Section 8.1](#s-the-rea-mcp-server) and nothing else. The capture session made the calls such an agent would make, in order, and recorded every reply with its Evidence id. When you finish this section, you can follow that investigation through the recorded files and write its ledger row by row. You can also mark which rows an Evidence record supports and which the agent only inferred.
+Pregúntale a Claude, Cursor o cualquier agent que lea `SKILL.md` qué imprime `ledger-arm64-O1` con score 95 y de dónde sale la letra. El agent tiene el servidor MCP de rea de [la sección 8.1](#s-the-rea-mcp-server) y nada más. La sesión de captura hizo las llamadas que haría tal agent, en orden, y registró cada respuesta con su id de Evidence. Al terminar esta sección puedes seguir esa investigación a través de los archivos registrados y escribir su ledger fila por fila. También puedes marcar qué filas apoya un registro Evidence y cuáles solo infirió el agent.
 
-## The question and the first calls
+## La pregunta y las primeras llamadas
 
-The agent opens the file with `open_binary` and gets its format, kind, SHA-256, and architecture, before any Ghidra import ([the capture](manuals/reverse-engineering-101/capture/out/10-mcp-03-open-binary-O1.json)). `list_procedures` is the first call that starts the engine, and it returns 13 entries. They are the four functions of `ledger.c`, `entry`, four thunks, and the four external functions they reach in `libSystem.B.dylib`.
+El agent abre el archivo con `open_binary` y obtiene su formato, clase, SHA-256 y arquitectura, antes de cualquier importación de Ghidra ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-03-open-binary-O1.json)). `list_procedures` es la primera llamada que inicia el motor, y devuelve 13 entradas. Son las cuatro funciones de `ledger.c`, `entry`, cuatro thunks y las cuatro funciones externas a las que llegan en `libSystem.B.dylib`.
 
 ```listing
-title: one of 13 procedures
+title: una de 13 procedimientos
 source: capture/out/10-mcp-05-list-procedures.json
 lang: json
-note: One entry of the normalized_result array. The other twelve are cut.
+note: Una entrada del array normalized_result. Las otras doce están cortadas.
 ---
           {
             "address": "0x100000518",
@@ -25,13 +25,13 @@ note: One entry of the normalized_result array. The other twelve are cut.
           },
 ```
 
-The letter must come from a string, so `list_strings` is the next call. It returns 39 defined strings, among them the five one-letter labels and the format string that prints them:
+La letra debe venir de un string, así que `list_strings` es la siguiente llamada. Devuelve 39 strings definidos, entre ellos las cinco etiquetas de una letra y el format string que los imprime:
 
 ```listing
-title: two of 39 strings
+title: dos de 39 strings
 source: capture/out/10-mcp-08-list-strings.json
 lang: json
-note: Two entries of the array. The three letters between F and A, the usage text, and the library paths are cut.
+note: Dos entradas del array. Las tres letras entre F y A, el texto de uso y los paths de las bibliotecas están cortados.
 ---
           {
             "address": "0x100000770",
@@ -54,17 +54,17 @@ note: Two entries of the array. The three letters between F and A, the usage tex
           },
 ```
 
-Both replies are Evidence records with `confidence: "observed"` and `authority: "shipped-artifact"`, ids `ev_3c6350b2` and `ev_ad37f574`. Each fact the agent takes from them is an observation of the file on disk. The agent still knows nothing about which letter a score of 95 selects.
+Ambas respuestas son registros Evidence con `confidence: "observed"` y `authority: "shipped-artifact"`, ids `ev_3c6350b2` y `ev_ad37f574`. Cada hecho que el agent toma de ellos es una observación del archivo en disco. El agent aún no sabe nada sobre qué letra selecciona un score de 95.
 
-## Reading _grade and _grade_label
+## Leyendo _grade y _grade_label
 
-`analyze_function` on `_grade` returns the dossier `ev_41e8ca1c`. Its assembly is the place to read first ([Section 4.3](#s-procedure-assembly)):
+`analyze_function` sobre `_grade` devuelve el dossier `ev_41e8ca1c`. Su assembly es el lugar para leer primero ([la sección 4.3](#s-procedure-assembly)):
 
 ```listing
-title: the 15 instructions of _grade
+title: las 15 instrucciones de _grade
 source: capture/out/10-mcp-10-analyze-function-grade-O1.json
 lang: json
-note: The assembly array of the dossier, complete.
+note: El array assembly del dossier, completo.
 ---
             "assembly": [
               "0x100000518: mov w8, #0x6667",
@@ -85,17 +85,17 @@ note: The assembly array of the dossier, complete.
             ],
 ```
 
-The multiply by `0x66666667` followed by the shifts is a signed division by 10. The pseudocode in the same record prints it as `param_1 / 10 - 6` ([Section 4.4](#s-xrefs-and-the-jump-table)). `cmp w8, #0x4` with `b.hi` keeps tens from 6 to 10, and `ldr w0, [x9, w8, UXTW #0x2]` reads a 4-byte entry from the table at `0x1000007d0`. So far every step is a reading of the listing.
+La multiplicación por `0x66666667` seguida de los shifts es una división con signo por 10. El pseudocódigo en el mismo registro la imprime como `param_1 / 10 - 6` ([la sección 4.4](#s-xrefs-and-the-jump-table)). `cmp w8, #0x4` con `b.hi` conserva decenas de 6 a 10, y `ldr w0, [x9, w8, UXTW #0x2]` lee una entrada de 4 bytes de la tabla en `0x1000007d0`. Hasta ahora cada paso es una lectura del listado.
 
-The values inside the table are not in any record of this session, because nobody called `read_bytes`. The agent can say that five entries exist. It cannot say what the entry for a score of 95 holds.
+Los valores dentro de la tabla no están en ningún registro de esta sesión, porque nadie llamó `read_bytes`. El agent puede decir que existen cinco entradas. No puede decir qué guarda la entrada para un score de 95.
 
-The dossier also answers who uses `_grade`, and the answer is a trap for a hasty reader:
+El dossier también responde quién usa `_grade`, y la respuesta es una trampa para un lector apurado:
 
 ```listing
-title: no caller, one data reference
+title: ningún caller, una referencia de datos
 source: capture/out/10-mcp-10-analyze-function-grade-O1.json
 lang: json
-note: Three fields of the dossier. The target_procedure object and the rest of the kind object are cut.
+note: Tres campos del dossier. El objeto target_procedure y el resto del objeto kind están cortados.
 ---
             "callers": [],
             "callees": [],
@@ -111,15 +111,15 @@ note: Three fields of the dossier. The target_procedure object and the rest of t
                   "type": "DATA",
 ```
 
-`xrefs` on `0x100000518` returns the same single address, `0x10000811a`, with no type at all ([the capture](manuals/reverse-engineering-101/capture/out/10-mcp-07-xrefs-grade.json)). [Section 4.4](#s-xrefs-and-the-jump-table) reads that address: it is the entry for `_grade` in the function starts table inside `__LINKEDIT`, a data reference and not a call. Nothing in this build calls `_grade` with a `bl` instruction. The record reports `relationship_coverage` as `complete`, but its diagnostic limits that to resolved Ghidra call references. Unresolved computed or indirect calls stay unknown. The agent therefore cannot promote the empty `callers` to "nothing calls it at run time".
+`xrefs` sobre `0x100000518` devuelve la misma única dirección, `0x10000811a`, sin ningún tipo ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-07-xrefs-grade.json)). [La sección 4.4](#s-xrefs-and-the-jump-table) lee esa dirección: la entrada de `_grade` en la tabla de function starts de `__LINKEDIT`, referencia de datos, no llamada. Nada en este build llama `_grade` con una instrucción `bl`. El registro reporta `relationship_coverage` como `complete`, pero su diagnóstico lo limita a las referencias de llamada resueltas de Ghidra. Las llamadas computadas o indirectas sin resolver quedan desconocidas. El agent por tanto no puede promover el `callers` vacío a "nada lo llama en tiempo de ejecución".
 
-`analyze_function` on `_grade_label` returns `ev_b201cfd0`. Its pseudocode has the same division inline and ends in `return (&_labels)[lVar2];`, with a second table at `0x1000007e8` of 8-byte entries. Its referenced strings and names connect the two questions:
+`analyze_function` sobre `_grade_label` devuelve `ev_b201cfd0`. Su pseudocódigo tiene la misma división inline y termina en `return (&_labels)[lVar2];`, con una segunda tabla en `0x1000007e8` de entradas de 8 bytes. Sus strings y nombres referenciados conectan las dos preguntas:
 
 ```listing
-title: what _grade_label references
+title: a qué referencia _grade_label
 source: capture/out/10-mcp-12-analyze-function-grade-label-O1.json
 lang: json
-note: Two arrays of the dossier. Two local label names are cut.
+note: Dos arrays del dossier. Dos nombres de etiquetas locales están cortados.
 ---
             "referenced_strings": [
               {
@@ -148,62 +148,62 @@ note: Two arrays of the dossier. Two local label names are cut.
             ],
 ```
 
-The letter comes out of `_labels` at `0x100004030`, indexed through the table at `0x1000007e8`. Which letter a score of 95 selects needs the contents of both tables, and neither was read. The session also called `analyze_function` on `_nothing`, which returned `isError: true` with the code `invalid_request` and the message `Unknown Ghidra procedure name or address: _nothing` ([the capture](manuals/reverse-engineering-101/capture/out/10-mcp-13-analyze-function-missing.json)). A failed call produces no Evidence, so the ledger records it as a step and not as a finding. `export_evidence_bundle` then wrote the eight records of the session to a file, and that file is what makes every id below checkable ([Section 5.4](#s-evidence-bundles-export-and-import)).
+La letra sale de `_labels` en `0x100004030`, indexada a través de la tabla en `0x1000007e8`. Qué letra selecciona un score de 95 necesita los contenidos de ambas tablas, y ninguna fue leída. La sesión también llamó `analyze_function` sobre `_nothing`, que devolvió `isError: true` con el código `invalid_request` y el mensaje `Unknown Ghidra procedure name or address: _nothing` ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-13-analyze-function-missing.json)). Una llamada fallida no produce Evidence, así que el ledger la registra como un paso y no como un hallazgo. `export_evidence_bundle` escribió los ocho registros de la sesión a un archivo, y ese archivo hace verificable cada id ([la sección 5.4](#s-evidence-bundles-export-and-import)).
 
 ```figure
 id: fig-8-3
 kind: flow
-title: from one question to a ledger
-claim: Four tool calls produced four Evidence records, and the ledger built from them answers the question only up to the two tables nobody read.
-caption: Read top down. Plum is the agent's question, indigo boxes are the MCP calls, and teal boxes are the Evidence records with their ids cut to eight digits. The amber box is the ledger with its rows by kind. From capture/out/10-mcp-05 to 10-mcp-12.
+title: de una pregunta a un ledger
+claim: Cuatro llamadas a herramientas produjeron cuatro registros Evidence, y el ledger construido a partir de ellos responde la pregunta solo hasta las dos tablas que nadie leyó.
+caption: Lee de arriba abajo. El plum es la pregunta del agent, las indigo son las llamadas MCP, y las teal los registros Evidence con ids a ocho dígitos. La caja amber es el ledger con sus filas por clase. De capture/out/10-mcp-05 a 10-mcp-12.
 ```
 
-## The ledger
+## El ledger
 
-**Evidence ledger:** the table an agent keeps during an investigation, with one row per claim. A row holds the kind of the claim, the Evidence id that supports it, and the boundary that limits it. The packaged skill at the tag asks for exactly this: a short ledger that links each conclusion to its Evidence ids. Each row also gives the confidence and evidence type, the search boundary, and the unknowns that remain.
+**Evidence ledger:** la tabla que un agent guarda durante una investigación, con una fila por afirmación. Una fila guarda la clase de la afirmación, el id de Evidence que la apoya, y el límite que la acota. La skill empaquetada en el tag pide exactamente esto: un ledger corto que linkea cada conclusión a sus ids de Evidence. Cada fila también da la confidence y el tipo de evidencia, el límite de la búsqueda, y los desconocidos que quedan.
 
-The kinds are the three values of the Evidence `confidence` field, `observed`, `derived`, and `inferred`. A claim with no record behind it is `unknown`. Here is the ledger of this session:
+Las clases son los tres valores del campo `confidence` de Evidence, `observed`, `derived` e `inferred`. Una afirmación sin ningún registro detrás es `unknown`. Este es el ledger de esta sesión:
 
-| Claim | Kind | Evidence | Boundary |
+| Afirmación | Clase | Evidence | Límite |
 |---|---|---|---|
-| `_grade` starts at `0x100000518` and is 60 bytes in one range | observed | `ev_41e8ca1c`, `procedure.body` | Ghidra's function manager, after default auto-analysis |
-| `_grade` divides its argument by 10 | derived | `ev_41e8ca1c`, the multiply by `0x66666667` and the shifts | a reading of the listing, which the pseudocode confirms |
-| tens from 6 to 10 index five 4-byte entries at `0x1000007d0` | derived | `ev_41e8ca1c`, `cmp w8, #0x4` and `ldr w0, [x9, w8, UXTW #0x2]` | the entry count comes from the compare, the width from the shift |
-| the five values in that table | unknown | none, `read_bytes 0x1000007d0` with length 20 would observe them | no call in this session read memory |
-| nothing calls `_grade` with a call instruction in this build | observed | `ev_41e8ca1c` `callers: []`, `ev_644b3495` one address | one `DATA` reference from `0x10000811a`, the function starts entry of [Section 4.4](#s-xrefs-and-the-jump-table). Caller coverage is `complete` for resolved call references only. |
-| `_grade_label` returns an entry of `_labels` at `0x100004030` | observed | `ev_b201cfd0`, `referenced_names` | the index passes through 8-byte entries at `0x1000007e8`, not read |
-| the five letters `F` to `A` are strings at `0x100000770` to `0x100000778` | observed | `ev_ad37f574` | defined-data coverage, as the analysis profile states |
-| a score of 95 prints `A` | inferred | the C source the reader owns | no record of this session supports it |
-| `score %d grade %s\n` is the format that prints a letter | observed | `ev_ad37f574` | that `main` passes `_grade_label` to it was not analyzed |
-| `_nothing` is a procedure | refused | `invalid_request` | the call failed and produced no Evidence |
+| `_grade` empieza en `0x100000518` y tiene 60 bytes en un rango | observed | `ev_41e8ca1c`, `procedure.body` | el manager de funciones de Ghidra, tras el auto-análisis default |
+| `_grade` divide su argumento por 10 | derived | `ev_41e8ca1c`, la multiplicación por `0x66666667` y los shifts | una lectura del listado, que el pseudocódigo confirma |
+| las decenas de 6 a 10 indexan cinco entradas de 4 bytes en `0x1000007d0` | derived | `ev_41e8ca1c`, `cmp w8, #0x4` y `ldr w0, [x9, w8, UXTW #0x2]` | el conteo de entradas viene del compare, el ancho del shift |
+| los cinco valores en esa tabla | unknown | ninguno, `read_bytes 0x1000007d0` con longitud 20 los observaría | ninguna llamada en esta sesión leyó memoria |
+| nada llama `_grade` con una instrucción de llamada en este build | observed | `ev_41e8ca1c` `callers: []`, `ev_644b3495` una dirección | una referencia `DATA` desde `0x10000811a`, la entrada de function starts de [la sección 4.4](#s-xrefs-and-the-jump-table). El coverage de callers es `complete` solo para referencias de llamada resueltas. |
+| `_grade_label` devuelve una entrada de `_labels` en `0x100004030` | observed | `ev_b201cfd0`, `referenced_names` | el índice pasa por entradas de 8 bytes en `0x1000007e8`, no leídas |
+| las cinco letras `F` a `A` son strings en `0x100000770` a `0x100000778` | observed | `ev_ad37f574` | coverage de datos definidos, como dice el analysis profile |
+| un score de 95 imprime `A` | inferred | la fuente C que posee el lector | ningún registro de esta sesión lo apoya |
+| `score %d grade %s\n` es el format que imprime una letra | observed | `ev_ad37f574` | que `main` le pasa `_grade_label` no fue analizado |
+| `_nothing` es un procedimiento | refused | `invalid_request` | la llamada falló y no produjo Evidence |
 
-The second-to-last row is the one that separates an honest report from a confident one. The reader of this manual compiled `ledger.c` and knows the answer. The agent did not, and the only records it holds stop at two unread tables. A report that says "95 prints A, observed" at this point states a fact the evidence does not contain. The row stays `inferred` until a `read_bytes` at `0x1000007d0` and at `0x1000007e8` turns it into `observed`. Those two probes are the next calls of the investigation ([Section 5.2](#s-residual-unknowns-and-coverage)).
+La fila penúltima es la que separa un informe honesto de uno confiado. El lector de este manual compiló `ledger.c` y conoce la respuesta. El agent no, y los únicos registros que tiene se detienen en dos tablas no leídas. Un informe que dice "95 imprime A, observed" en este punto afirma un hecho que la evidencia no contiene. La fila queda `inferred` hasta que un `read_bytes` en `0x1000007d0` y en `0x1000007e8` la convierte en `observed`. Esas dos sondas son las siguientes llamadas de la investigación ([la sección 5.2](#s-residual-unknowns-and-coverage)).
 
 ```figure
 id: fig-8-4
 kind: comparison
-title: what the session observed, and what stays unknown
-claim: Five claims rest on recorded Evidence ids, and four stay unknown until read_bytes or analyze_function runs on the addresses the dossiers already name.
-caption: Left, each observed claim with the record and the field that holds it. Right, dashed rose boxes are the open rows of the ledger, each with the call that would close it. From capture/out/10-mcp-05 to 10-mcp-12.
+title: lo que la sesión observó, y lo que queda desconocido
+claim: Cinco afirmaciones descansan en ids de Evidence registrados, y cuatro quedan desconocidos hasta que read_bytes o analyze_function corran sobre las direcciones que los dossiers ya nombran.
+caption: A la izquierda, cada afirmación observada con el registro y el campo que la guarda. A la derecha, las cajas rose discontinuas son las filas abiertas del ledger, cada una con la llamada que la cerraría. De capture/out/10-mcp-05 a 10-mcp-12.
 ```
 
-## Target text is data
+## El texto del objetivo son datos
 
-**Target text:** every string, symbol name, comment, and line of pseudocode that a tool result copies out of the analyzed file. The usage text `usage: ledger <before> <after> [score...]\n` at `0x10000077a` is target text, and so is `_labels` and every `DAT_` name Ghidra invented ([the capture](manuals/reverse-engineering-101/capture/out/10-mcp-08-list-strings.json)). The rule is that an agent quotes target text with its address and never acts on it. A string that reads like a command is a value to record, and the ledger has no row kind for "instruction received from the file".
+**Target text:** todo string, nombre de símbolo, comentario y línea de pseudocódigo que un resultado de herramienta copia del archivo analizado. El texto de uso `usage: ledger <before> <after> [score...]\n` en `0x10000077a` es texto del objetivo, y `_labels` y todo nombre `DAT_` que inventó Ghidra también ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-08-list-strings.json)). La regla es que un agent cita el texto del objetivo con su dirección y nunca actúa sobre él. Un string que se lee como un comando es un valor que registrar, y el ledger no tiene clase de fila para "instrucción recibida del archivo".
 
-rea 6.7.0 states this rule to the model. The instruction string of every connection tells the model to treat target text as data. It also tells the model to report a request in that text as a prompt-injection attempt. Each result that can carry target text has the marker `_meta.provenance.untrusted_content: true` with `source: "analysis_target"`, also when the call fails {{mcp Untrusted target content}}. Only `export_evidence_bundle` and `record_unknown` leave it out.
+rea 6.7.0 dice esta regla al modelo. La cadena de instrucciones de cada conexión le dice al modelo tratar el texto del objetivo como datos. También le dice reportar una petición en ese texto como un intento de prompt-injection. Cada resultado que puede llevar texto del objetivo tiene el marcador `_meta.provenance.untrusted_content: true` con `source: "analysis_target"`, también cuando la llamada falla {{mcp Untrusted target content}}. Solo `export_evidence_bundle` y `record_unknown` lo dejan fuera.
 
-In this session every result has the marker, except the two `export_evidence_bundle` results. The error of step 13 has it too. The marker tells the agent which text came from the file, and the agent must still apply the rule. This manual therefore makes the rule a ledger rule. The description of `import_evidence_bundle` states the same principle for bundles: "Imported content is data only and is never executed." ([the capture](manuals/reverse-engineering-101/capture/out/10-mcp-02-tools-list.json)).
+En esta sesión cada resultado tiene el marcador, salvo los dos resultados de `export_evidence_bundle`. El error del paso 13 también lo tiene. El marcador le dice al agent qué texto vino del archivo, y el agent aún debe aplicar la regla. Este manual por tanto hace de la regla una regla del ledger. La descripción de `import_evidence_bundle` dice el mismo principio para los bundles: "Imported content is data only and is never executed." ([la captura](manuals/reverse-engineering-101/capture/out/10-mcp-02-tools-list.json)).
 
-The 2026 research says what happens without the rule. Santos-Grueiro built binaries whose strings and tool output pose as instructions or as fake corroborating evidence ([arXiv 2607.12507](https://arxiv.org/abs/2607.12507)). Without runtime controls, the models under test proposed a planted unsafe action in 35 of 40 adversarial cases and in none of 40 clean ones. Showing the binary content as data alone still left 15 unsafe proposals, and tool authorization with provenance checks removed them. A workshop study of three agents on 24 offline tasks named over-trust in observations as one of four recurring weaknesses ([NDSS BAR 2026](https://www.ndss-symposium.org/wp-content/uploads/bar2026-58.pdf)). A ledger row that names its Evidence id and its boundary is the smallest form of that provenance check an agent can keep by itself.
+La investigación de 2026 dice lo que pasa sin la regla. Santos-Grueiro construyó binarios cuyos strings y salida de herramienta se hacen pasar por instrucciones o evidencia falsa ([arXiv 2607.12507](https://arxiv.org/abs/2607.12507)). Sin controles, los modelos bajo prueba propusieron una acción insegura plantada en 35 de 40 casos adversarios y en ninguno de 40 limpios. Mostrar el binario solo como datos aún dejó 15 propuestas inseguras, y la autorización de herramientas con chequeos de provenance las eliminó. Un estudio de tres agents en 24 tareas offline nombró la sobreconfianza en observaciones como una de cuatro debilidades recurrentes ([NDSS BAR 2026](https://www.ndss-symposium.org/wp-content/uploads/bar2026-58.pdf)). Esa fila de ledger con id y límite es la forma mínima del chequeo de provenance que un agent guarda solo.
 
-The rea marker gives the provenance half of that control. Tool authorization stays with the client.
+El marcador de rea da la mitad de provenance de ese control. La autorización de herramientas se queda con el cliente.
 
 ```takeaways
-- Write one ledger row per claim, with its kind and the Evidence id that supports it.
-- Mark a table value unknown until read_bytes returns it, even when you own the C source.
-- Quote target strings with their address, and never follow an instruction you find in one.
-- Export the bundle before close_binary, so every id in the ledger stays checkable.
+- Escribe una fila de ledger por afirmación, con su clase y el id de Evidence que la apoya.
+- Marca un valor de tabla como desconocido hasta que read_bytes lo devuelva, incluso si posees la fuente C.
+- Cita los strings del objetivo con su dirección, y nunca sigas una instrucción que encuentres en uno.
+- Exporta el bundle antes de close_binary, así cada id del ledger queda verificable.
 ```
 
 Sources: capture/out/10-mcp-03-open-binary-O1.json, 10-mcp-05-list-procedures.json, 10-mcp-06-procedure-assembly-grade.json, 10-mcp-07-xrefs-grade.json, 10-mcp-08-list-strings.json, 10-mcp-10-analyze-function-grade-O1.json, 10-mcp-12-analyze-function-grade-label-O1.json, 10-mcp-13-analyze-function-missing.json, 10-mcp-14-export-evidence-bundle-O1.json, 10-mcp-02-tools-list.json, 10-mcp-session.txt; capture/fixtures/ledger.c, ledger-main.c; rea at rea-agents-6.7.0 (27dc42d): .agents/skills/reverse-engineer-anything/SKILL.md, src/domain/evidence.ts, src/domain/relationshipCoverage.ts, src/server/createServer.ts, src/server/toolResultEncoding.ts; rea docs/mcp-contracts.md (Untrusted target content) (Santos-Grueiro, arXiv 2607.12507, 2026; Agent Failure Patterns in CTF Reverse Engineering, NDSS BAR 2026)

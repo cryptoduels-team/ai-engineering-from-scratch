@@ -15,8 +15,8 @@ const show = value => (typeof value === 'string' ? JSON.stringify(value) : JSON.
 
 module.exports = figure('fig-3-3', {
   height: 400,
-  title: 'The fields of an AIMessage and its ToolMessage',
-  desc: `Three cards read from one agent run. The first is the AIMessage that asks for a tool: content ${show(ask.content)}, id ${ask.id}, and tool_calls with name ${call.name}, args ${show(call.args)}, and id ${call.id}. The second is the ToolMessage that answers it: content ${show(answer.content)}, name ${answer.name}, tool_call_id ${answer.tool_call_id}, and status ${answer.status}. A dashed line joins the id ${call.id} in the tool call to tool_call_id ${answer.tool_call_id}. The third, below, is the final AIMessage with content ${show(reply.content)} and no tool_calls, which ends the loop. A reply from a real provider also carries usage_metadata, such as ${usage.input_tokens} input and ${usage.output_tokens} output tokens in the messages capture.`,
+  title: 'Los campos de un AIMessage y su ToolMessage',
+  desc: `Tres tarjetas leídas de una run de agent. La primera es el AIMessage que pide una herramienta: content ${show(ask.content)}, id ${ask.id}, y tool_calls con name ${call.name}, args ${show(call.args)}, e id ${call.id}. La segunda es el ToolMessage que la responde: content ${show(answer.content)}, name ${answer.name}, tool_call_id ${answer.tool_call_id}, y status ${answer.status}. Una línea punteada une el id ${call.id} de la tool call con tool_call_id ${answer.tool_call_id}. La tercera, abajo, es el AIMessage final con content ${show(reply.content)} y sin tool_calls, que termina el loop. La respuesta de un provider real también trae usage_metadata, como ${usage.input_tokens} de input y ${usage.output_tokens} de output tokens en el capture de mensajes.`,
 }, f => {
   const card = (x, y, w, h, hue, title, rows) => {
     f.rect(x, y, w, h, { hue });
@@ -33,12 +33,12 @@ module.exports = figure('fig-3-3', {
   f.beat(2);
   const right = card(340, 14, 280, 200, 'green', answer.type, [['content', show(answer.content)], ['name', answer.name], ['id', answer.id], ['tool_call_id', answer.tool_call_id, true], ['status', answer.status]]);
   f.path(`M${128 + 20 + call.id.length * 6.9 + 6} ${left[5] - 4} L318 ${left[5] - 4} L318 ${right[3] - 4} L339 ${right[3] - 4}`, { style: 'reply' });
-  f.text(318, left[5] + 14, 'same id', { size: 11, serif: true, anchor: 'middle', hue: 'ink-soft', knock: true });
+  f.text(318, left[5] + 14, 'mismo id', { size: 11, serif: true, anchor: 'middle', hue: 'ink-soft', knock: true });
   f.beat(3);
   f.arrow([400, 214], [400, 241], { style: 'model' });
-  f.text(410, 232, 'the next model call reads both', { size: 11, serif: true, hue: 'plum' });
-  card(20, 242, 600, 112, 'plum', `${reply.type}, the final answer`, [['content', show(reply.content)], ['tool_calls', 'none, so the agent stops'], ['usage_metadata', `${usage.input_tokens} in, ${usage.output_tokens} out, when the provider reports it`]]);
+  f.text(410, 232, 'la siguiente call al modelo lee ambos', { size: 11, serif: true, hue: 'plum' });
+  card(20, 242, 600, 112, 'plum', `${reply.type}, la respuesta final`, [['content', show(reply.content)], ['tool_calls', 'ninguno, así el agent se detiene'], ['usage_metadata', `${usage.input_tokens} in, ${usage.output_tokens} out, cuando el provider lo reporta`]]);
   f.beat(0);
-  f.text(20, 376, 'The request for a tool is in tool_calls, already parsed, and its content is empty.', { size: 11, serif: true, hue: 'ink-soft' });
-  f.text(20, 392, 'The ToolMessage repeats the id of the call it answers.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 376, 'La petición de una herramienta está en tool_calls, ya parseada, y su content está vacío.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 392, 'El ToolMessage repite el id de la call a la que responde.', { size: 11, serif: true, hue: 'ink-soft' });
 });

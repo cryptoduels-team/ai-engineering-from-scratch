@@ -27,60 +27,60 @@ source:
   - manuals/miles-101/sections/1-2-add-a-watchdog.md
 ---
 
-## Situation
+## Situación
 
-A team runs GRPO on one GB10 and leaves a run alone for an hour. When they come back, the GPU is idle, the container is still running, and the log has grown to 147 MB. No failure appeared in the output of the run. The rollout engine had been started with an attention setting that this GPU cannot run, and it stopped during startup. The trainer did not stop: it went on sending requests to the dead engine.
+Un equipo ejecuta GRPO en una GB10 y deja una corrida sola por una hora. Cuando regresan, la GPU está idle, el contenedor sigue corriendo, y el log creció hasta 147 MB. Ningún fallo apareció en la salida de la corrida. El rollout engine había sido iniciado con una configuración de attention que esta GPU no puede ejecutar, y se detuvo durante el arranque. El trainer no se detuvo: siguió enviando requests al engine muerto.
 
-The team writes a watchdog. Every 30 seconds it counts the `503 Service Unavailable` lines of the last 60 seconds and, when it finds more than 100 such lines in six checks in a row, it stops the container. The next day the watchdog stops a healthy run that generated 16 answers per prompt, in the middle of its steps. The team now distrusts both the run and the watchdog.
+El equipo escribe un watchdog. Cada 30 segundos cuenta las líneas `503 Service Unavailable` de los últimos 60 segundos y, cuando encuentra más de 100 tales líneas en seis chequeos seguidos, detiene el contenedor. Al día siguiente el watchdog detiene una corrida saludable que generaba 16 respuestas por prompt, en medio de sus pasos. El equipo ahora desconfía tanto de la corrida como del watchdog.
 
-## Evidence
+## Evidencia
 
-- [the engine failure and the first and last error from the trainer side](evidence/engine-died.txt)
-- [how many error lines the run wrote](evidence/error-count.txt)
-- [the quietest and the busiest minutes of the dead run](evidence/errors-per-minute-dead.txt)
-- [the first fifteen minutes of errors in a run that finished every step](evidence/errors-per-minute-healthy.txt)
-- [the watchdog against two containers that print the error on purpose](evidence/watchdog-test.txt)
-- [the watchdog rule replayed on the real error times of the healthy run](evidence/replay.txt)
+- [el fallo del engine y el primer y último error desde el lado del trainer](evidence/engine-died.txt)
+- [cuántas líneas de error escribió la corrida](evidence/error-count.txt)
+- [los minutos más quieto y más movido de la corrida muerta](evidence/errors-per-minute-dead.txt)
+- [los primeros quince minutos de errores en una corrida que terminó cada paso](evidence/errors-per-minute-healthy.txt)
+- [el watchdog contra dos contenedores que imprimen el error a propósito](evidence/watchdog-test.txt)
+- [la regla del watchdog replays sobre los tiempos de error reales de la corrida saludable](evidence/replay.txt)
 
-## Questions
+## Preguntas
 
-1. The trainer never failed. Which component returned the 503, and why did the trainer treat it as something to retry?
-2. A count of errors alone cannot separate the dead run from the healthy one. Which property can, and how do you write it as a rule?
-3. Replay the six-check rule on the healthy run. Why did it fire, and in how many of the 30 start offsets?
-4. Pick the number of checks. What does each extra check cost when the engine really is dead?
-5. The script exits with 0, 1 or 2. What should a queue of runs do with each code?
-6. On a cluster of many GPUs you would not run this script. What replaces it, and what did the fault tolerance of the version we ran not cover?
+1. El trainer nunca falló. ¿Qué componente devolvió el 503, y por qué el trainer lo trató como algo que reintentar?
+2. Un conteo de errores solo no puede separar la corrida muerta de la saludable. ¿Qué propiedad sí puede, y cómo la escribes como regla?
+3. Replsea la regla de seis chequeos en la corrida saludable. ¿Por qué disparó, y en cuántos de los 30 offsets de inicio?
+4. Elige el número de chequeos. ¿Qué cuesta cada chequeo extra cuando el engine sí está muerto?
+5. El script sale con 0, 1 o 2. ¿Qué debería hacer una cola de corridas con cada code?
+6. En un cluster de muchas GPUs no correrías este script. ¿Qué lo reemplaza, y qué no cubría la tolerancia a fallos de la versión que ejecutamos?
 
-## Walkthrough
+## Recorrido
 
-Read the first listing from the top. The engine enabled deterministic inference for the on-policy target, then an assertion stopped it: the FlashAttention v3 backend needs an SM between 80 and 90, and the GB10 is outside that range. The parent received a SIGQUIT from the child. From that moment the trainer's rollout executor logged `503 Service Unavailable` from the router at `172.17.0.3:20035`. The router is the small service that forwards each rollout request to an engine, and 503 is what it returns when no engine can take the request. The client retries a 503, because a busy engine returns it too. The last two lines are 63 minutes apart, from 21:03 to 22:06, and the second listing counts 200,533 such lines in that log.
+Lee el primer listado desde arriba. El engine habilitó inference determinista para el objetivo on-policy, luego un assertion lo detuvo: el backend FlashAttention v3 necesita un SM entre 80 y 90, y la GB10 está fuera de ese rango. El padre recibió un SIGQUIT del hijo. Desde ese momento el rollout executor del trainer loggeó `503 Service Unavailable` desde el router en `172.17.0.3:20035`. El router es el servicio pequeño que reenvía cada request de rollout a un engine, y 503 es lo que devuelve cuando ningún engine puede tomar el request. El client reintenta un 503, porque un engine ocupado también lo devuelve. Las últimas dos líneas están 63 minutos separadas, de 21:03 a 22:06, y el segundo listado cuenta 200,533 tales líneas en ese log.
 
-The third and fourth listings compare the two runs minute by minute. The dead run never went quiet. Its two partial minutes held 1,838 and 2,281 errors, and every full minute held at least 2,669, up to 3,719. The healthy 16-answer run logged 22,357 errors in total, but in bursts: 286 and 271 in the first two minutes, nothing for ten minutes, then 686 and 882, then 18. One minute reached 2,209. The client retried each request and the run finished all its steps. A count alone cannot tell these two runs apart. The time can. A dead engine produces errors in every window, a busy engine produces them in bursts with gaps.
+El tercer y cuarto listado comparan las dos corridas minuto a minuto. La corrida muerta nunca se puso quieta. Sus dos minutos parciales contuvieron 1,838 y 2,281 errores, y cada minuto completo contuvo al menos 2,669, hasta 3,719. La corrida saludable de 16 respuestas loggeó 22,357 errores en total, pero en ráfagas: 286 y 271 en los dos primeros minutos, nada por diez minutos, luego 686 y 882, luego 18. Un minuto llegó a 2,209. El client reintentó cada request y la corrida terminó todos sus pasos. Un conteo solo no puede distinguir estas dos corridas. El tiempo sí puede. Un engine muerto produce errores en cada ventana, un engine ocupado los produce en ráfagas con huecos.
 
-The watchdog turns that into a rule: every 30 s, count the errors of the last 60 s, and stop only once the count has stayed above 100 for a set number of checks in a row. The fifth listing tests it on two containers with no GPU. A container that prints ten error lines a second was stopped after 183 s with six checks, and the script exited with 1. A container that prints for 60 s and then stays quiet for two minutes, three times over, ran to its end after 541 s, and the script exited with 0.
+El watchdog convierte eso en una regla: cada 30 s, cuenta los errores de los últimos 60 s, y detén solo cuando el conteo se haya mantenido arriba de 100 por un número fijado de chequeos seguidos. El quinto listado lo prueba en dos contenedores sin GPU. Un contenedor que imprime diez líneas de error por segundo fue detenido después de 183 s con seis chequeos, y el script salió con 1. Un contenedor que imprime por 60 s y luego se queda quieto por dos minutos, tres veces, corrió hasta su final después de 541 s, y el script salió con 0.
 
-The last listing shows why six checks was still wrong. Replayed on the real error times of the healthy run, for each of the 30 possible start offsets of the checks, six checks stopped the run in 17 of 30 cases. Two bursts came 45 s apart, so the 60 s window held errors for six consecutive checks. No offset reached more than six checks in a row. With eight checks the rule stopped the healthy run in 0 of 30 cases, and with ten checks also 0 of 30. The cost is time on a dead engine: 153 to 182 s at six checks, 273 to 302 s at ten.
+El último listado muestra por qué seis chequeos seguía siendo errado. Replseado sobre los tiempos de error reales de la corrida saludable, para cada uno de los 30 offsets de inicio posibles de los chequeos, seis chequeos detuvieron la corrida en 17 de 30 casos. Dos ráfagas quedaron 45 s separadas, así que la ventana de 60 s contuvo errores por seis chequeos consecutivos. Ningún offset llegó a más de seis chequeos seguidos. Con ocho chequeos la regla detuvo la corrida saludable en 0 de 30 casos, y con diez chequeos también 0 de 30. El costo es tiempo en un engine muerto: 153 a 182 s con seis chequeos, 273 a 302 s con diez.
 
-## Resolution
+## Resolución
 
-The engine died because of a backend assertion, and the run did not notice because a 503 looks like a busy engine to the client. The fix for the run is to read the engine lines above the first error and change the attention backend, as the assertion message says.
+El engine murió por un assertion de backend, y la corrida no se enteró porque un 503 se ve como un engine ocupado para el client. El fix para la corrida es leer las líneas del engine arriba del primer error y cambiar el backend de attention, como dice el mensaje del assertion.
 
-The fix for the watchdog is the number of checks. Set it to 10, because a healthy run did not reach more than 6 checks in a row and 8 or 10 stopped it in 0 of 30 replays, while a dead engine is still stopped in about five minutes. Keep the limit at 100 errors per 60 s window and the check every 30 s. Test the script on the two fake containers before you trust it, and keep the replay against a real healthy log, because the fake burst container has quiet gaps of two minutes, longer than the real gaps of 45 s.
+El fix para el watchdog es el número de chequeos. Fíjalo en 10, porque una corrida saludable no llegó a más de 6 chequeos seguidos y 8 o 10 la detuvieron en 0 de 30 replays, mientras que un engine muerto sigue siendo detenido en unos cinco minutos. Mantén el límite en 100 errores por ventana de 60 s y el chequeo cada 30 s. Prueba el script en los dos contenedores falsos antes de confiar en él, y mantén el replay contra un log saludable real, porque el contenedor falso de ráfagas tiene huecos quietos de dos minutos, más largos que los huecos reales de 45 s.
 
-Give the exit codes meaning. Exit 1 means the watchdog stopped the run, so a queue skips to the next run and keeps the log. Exit 0 means the run ended on its own. Exit 2 means the watchdog lost its view of the containers, so the run has no guard and a person must look.
+Dale significado a los exit codes. Exit 1 significa que el watchdog detuvo la corrida, así que una cola salta a la siguiente corrida y guarda el log. Exit 0 significa que la corrida terminó por sí sola. Exit 2 significa que el watchdog perdió su vista de los contenedores, así que la corrida no tiene guardián y una persona debe mirar.
 
-## Wrong turns
+## Desvíos
 
-- "Alert when the count of 503 lines in a minute is high." A healthy run logged 2,209 in one minute and finished every step. The count fires on bursts, the time between bursts is the signal.
-- "Six checks in a row is enough, the test passed." The test container paused for two minutes between bursts. The real run had bursts 45 s apart, and the replay on its real times fired in 17 of 30 cases.
-- "Raise the limit until the healthy run passes." The largest healthy minute held 2,209 errors and the quietest full minute of the dead run 2,669. A limit between them fits this pair of runs only, and a slower dead engine or a busier healthy run breaks it. The time rule does not depend on the rate.
-- "Turn on fault tolerance instead of a script." On one GPU a dead engine means a dead run. In the version we ran, rollout fault tolerance did not work with a dedicated eval fleet or with the fully async colocated layout, and without it the trainer keeps sending requests to a dead engine and never fails.
-- "Let the watchdog restart the engine." The script only stops the run. The cause is in the engine lines above the first error, and a restart with the same setting fails the same way.
+- "Alerta cuando el conteo de líneas 503 en un minuto es alto." Una corrida saludable loggeó 2,209 en un minuto y terminó cada paso. El conteo dispara en ráfagas, el tiempo entre ráfagas es la señal.
+- "Seis chequeos seguidos es suficiente, el test pasó." El contenedor de prueba hizo una pausa de dos minutos entre ráfagas. La corrida real tenía ráfagas 45 s separadas, y el replay sobre sus tiempos reales disparó en 17 de 30 casos.
+- "Sube el límite hasta que la corrida saludable pase." El minuto saludable más grande contuvo 2,209 errores y el minuto completo más quieto de la corrida muerta 2,669. Un límite entre ellos solo ajusta esta pareja de corridas, y un engine muerto más lento o una corrida saludable más movida lo rompe. La regla del tiempo no depende de la rate.
+- "Enciende la tolerancia a fallos en vez de un script." En una GPU un engine muerto significa una corrida muerta. En la versión que ejecutamos, la tolerancia a fallos de rollout no funcionaba con una flota de eval dedicada ni con el layout colocated fully async, y sin ella el trainer sigue enviando requests a un engine muerto y nunca falla.
+- "Deja que el watchdog reinicie el engine." El script solo detiene la corrida. La causa está en las líneas del engine arriba del primer error, y un reinicio con la misma configuración falla igual.
 
-## Generalize
+## Generaliza
 
-A component that retries forever turns a dead dependency into a silent hang, and the only honest signal is time, not count. Build the alarm from the duration of the error condition, replay the rule on the logs of real healthy runs before you trust it, and give the alarm an exit code that a queue can act on. Then read the first error, not the last, because the cause sits above the noise.
+Un componente que reintenta para siempre convierte una dependencia muerta en un hang silencioso, y la única señal honesta es el tiempo, no el conteo. Construye la alarma desde la duración de la condición de error, replsea la regla sobre los logs de corridas saludables reales antes de confiar en ella, y dale a la alarma un exit code sobre el que una cola pueda actuar. Luego lee el primer error, no el último, porque la causa está arriba del ruido.
 
-## Taught in
+## Enseñado en
 
-The Miles manual builds and tests the watchdog in [the watchdog page](../../../manuals/miles-101/sections/1-2-add-a-watchdog.md), covers checkpoints and fault tolerance in [the failures page](../../../manuals/miles-101/sections/6-3-survive-failures.md), lists the engine causes in [the troubleshooting page](../../../manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md) and explains the 503 in [the router page](../../../manuals/miles-101/sections/8-6-which-router-to-use.md), and [the SRE for AI lesson](../../../phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md) frames the alarm design.
+El manual de Miles construye y prueba el watchdog en [la página del watchdog](../../../manuals/miles-101/sections/1-2-add-a-watchdog.md), cubre checkpoints y tolerancia a fallos en [la página de failures](../../../manuals/miles-101/sections/6-3-survive-failures.md), lista las causas del engine en [la página de troubleshooting](../../../manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md) y explica el 503 en [la página del router](../../../manuals/miles-101/sections/8-6-which-router-to-use.md), y [la lección de SRE for AI](../../../phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md) enmarca el diseño de la alarma.

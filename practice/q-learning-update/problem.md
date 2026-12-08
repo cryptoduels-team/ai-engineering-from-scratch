@@ -1,50 +1,50 @@
-Tabular Q-learning and SARSA learn a table of action values from one transition at a time. Both move $Q[s, a]$ toward a target. Q-learning uses the best next action in the target. SARSA uses the next action that the agent really takes. An epsilon-greedy policy picks the actions while the table learns.
+El Q-learning tabular y SARSA aprenden una tabla de valores de acción de una transición cada vez. Ambos mueven $Q[s, a]$ hacia un objetivo. Q-learning usa la mejor acción siguiente en el objetivo. SARSA usa la acción siguiente que el agente realmente toma. Una política epsilon-greedy elige las acciones mientras la tabla aprende.
 
-## Task
+## Tarea
 
-Write three functions.
+Escribe tres funciones.
 
-1. `q_learning_update(Q, s, a, r, s_next, done, alpha=0.1, gamma=0.99)` returns the table after one Q-learning update.
-2. `sarsa_update(Q, s, a, r, s_next, a_next, done, alpha=0.1, gamma=0.99)` returns the table after one SARSA update.
-3. `epsilon_greedy(Q, s, epsilon, rng)` returns the action for state `s`.
+1. `q_learning_update(Q, s, a, r, s_next, done, alpha=0.1, gamma=0.99)` devuelve la tabla tras una actualización de Q-learning.
+2. `sarsa_update(Q, s, a, r, s_next, a_next, done, alpha=0.1, gamma=0.99)` devuelve la tabla tras una actualización de SARSA.
+3. `epsilon_greedy(Q, s, epsilon, rng)` devuelve la acción para el estado `s`.
 
-Both updates change only the entry $Q[s, a]$:
+Ambas actualizaciones cambian solo la entrada $Q[s, a]$:
 
 $$Q[s, a] \leftarrow Q[s, a] + \alpha \left(y - Q[s, a]\right)$$
 
-The target $y$ for Q-learning is $r + \gamma \max_{a'} Q[s', a']$. The target for SARSA is $r + \gamma \, Q[s', a_{next}]$. When `done` is `True`, the target is $r$ only, with no term for the next state. The target uses the values of `Q` before the update.
+El objetivo $y$ de Q-learning es $r + \gamma \max_{a'} Q[s', a']$. El de SARSA es $r + \gamma \, Q[s', a_{next}]$. Cuando `done` es `True`, el objetivo es $r$ solo, sin término para el estado siguiente. El objetivo usa los valores de `Q` anteriores a la actualización.
 
-`epsilon_greedy` uses the generator `rng` in this exact order:
+`epsilon_greedy` usa el generador `rng` en este orden exacto:
 
-1. Draw `u = rng.random()`.
-2. If `u < epsilon`, draw and return `rng.integers(n_actions)`.
-3. Else return the action with the largest `Q[s]`. On a tie, return the lowest index.
+1. Saca `u = rng.random()`.
+2. Si `u < epsilon`, saca y devuelve `rng.integers(n_actions)`.
+3. Si no, devuelve la acción con el mayor `Q[s]`. En empate, devuelve el índice menor.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `Q` | float array | `(n_states, n_actions)` | the action values |
-| `s`, `s_next` | int | | the state and the next state |
-| `a`, `a_next` | int | | the action and the next action |
-| `r` | float | | the reward of the transition |
-| `done` | bool | | `True` when `s_next` is terminal |
-| `alpha` | float | | the step size, from 0 to 1 |
-| `gamma` | float | | the discount, from 0 to 1 |
-| `epsilon` | float | | the probability of a random action, from 0 to 1 |
-| `rng` | `np.random.Generator` | | the random generator |
+| `Q` | array float | `(n_states, n_actions)` | los valores de acción |
+| `s`, `s_next` | int | | el estado y el estado siguiente |
+| `a`, `a_next` | int | | la acción y la acción siguiente |
+| `r` | float | | la recompensa de la transición |
+| `done` | bool | | `True` cuando `s_next` es terminal |
+| `alpha` | float | | el tamaño de paso, de 0 a 1 |
+| `gamma` | float | | el descuento, de 0 a 1 |
+| `epsilon` | float | | la probabilidad de una acción aleatoria, de 0 a 1 |
+| `rng` | `np.random.Generator` | | el generador aleatorio |
 
-- `q_learning_update` and `sarsa_update` return a new float array of shape `(n_states, n_actions)`.
-- `epsilon_greedy` returns a Python `int`.
+- `q_learning_update` y `sarsa_update` devuelven un array float nuevo de forma `(n_states, n_actions)`.
+- `epsilon_greedy` devuelve un `int` de Python.
 
-## Constraints
+## Restricciones
 
-- `1 <= n_states <= 1000` and `1 <= n_actions <= 20`.
-- `s_next` can be equal to `s`.
-- Do not change the input table. Return a new table.
-- Use numpy only.
+- `1 <= n_states <= 1000` y `1 <= n_actions <= 20`.
+- `s_next` puede ser igual a `s`.
+- No cambies la tabla de entrada. Devuelve una tabla nueva.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 Q = np.array([[0.0, 1.0], [2.0, -1.0], [0.5, 0.5]])

@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué falla un modelo de video 2D+pool en el dataset Something-Something V2?",
+      "options": [
+        "La arquitectura del modelo es incompatible",
+        "Las imágenes son demasiado pequeñas",
+        "Hay demasiadas clases",
+        "Las etiquetas del dataset están definidas por la dirección del movimiento ('empujar algo de izquierda a derecha'), no por la apariencia; el average pooling invariante al orden sobre las características de cada frame no puede distinguir la dirección del movimiento"
+      ],
+      "correct": 3,
+      "explanation": "Las etiquetas de Something-Something son literalmente 'X se movió de izquierda a derecha' frente a 'X se movió de derecha a izquierda'. Las dos se ven idénticas en cualquier frame individual, y promediar los embeddings de los frames es invariante al orden, de modo que pool(f1, f2, ..., fT) == pool(fT, ..., f2, f1). Las etiquetas definidas por el movimiento requieren un modelo que atienda al orden temporal."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el truco de inflación de I3D?",
+      "options": [
+        "Un scheduler de tasas de aprendizaje",
+        "Un método para comprimir videos",
+        "Una forma de preentrenar con más imágenes",
+        "Tomar los kernels preentrenados de una CNN 2D, copiar cada uno a lo largo de un nuevo eje temporal (dividiendo entre kernel_T para preservar la escala de las activaciones) y usarlos para inicializar una CNN 3D, lo que le da al modelo 3D pesos fuertes sin necesidad de preentrenamiento 3D"
+      ],
+      "correct": 3,
+      "explanation": "La inflación permite arrancar modelos de video 3D a partir de pesos 2D fuertes de ImageNet. Un kernel 2D 3x3 se convierte en un kernel 3D 3x3x3 replicándolo a lo largo de T con un reescalado por 1/kernel_T. Transfiere directamente al modelo de video las características de objetos y texturas aprendidas en ImageNet, y por eso I3D fue el primer modelo 3D que superó de forma seria a las baselines 2D+pool."
+    },
+    {
+      "stage": "post",
+      "question": "¿En qué dos operaciones divide una convolución factorizada (2+1)D una conv 3D?",
+      "options": [
+        "Una conv espacial 1x3x3 seguida de una conv temporal 3x1x1, con un BN+ReLU en medio para agregar una no linealidad que las conv 3D completas no tienen",
+        "Dos conv 3D con distintos strides",
+        "Una conv temporal seguida de una conv depthwise",
+        "Una conv agrupada y una conv 1x1"
+      ],
+      "correct": 0,
+      "explanation": "(2+1)D factoriza el kernel 3x3x3 en (1x3x3) y luego en (3x1x1). Entre las dos conv hay una no linealidad (BN+ReLU), lo que aumenta el poder expresivo por parámetro. En Kinetics, R(2+1)D-34 supera a un R3D-34 equivalente con menos parámetros: la no linealidad extra está haciendo trabajo real."
+    },
+    {
+      "stage": "post",
+      "question": "En un transformer de video, ¿qué significa 'atención dividida' (divided attention)?",
+      "options": [
+        "Atención que se salta algunas capas",
+        "Atención sobre la mitad de los tokens",
+        "Cada bloque del transformer tiene dos módulos de atención: uno sobre los tokens en la misma posición espacial a lo largo del tiempo (atención temporal) y luego uno sobre los tokens en el mismo instante de tiempo a lo largo del espacio (atención espacial), lo que descompone la atención completa O((T*H*W)^2) en O(T^2) + O((H*W)^2)",
+        "Atención aplicada solo durante el entrenamiento"
+      ],
+      "correct": 2,
+      "explanation": "La atención espaciotemporal conjunta completa es O((T*H*W)^2), lo cual es inviable para videos largos. La atención dividida (TimeSformer) alterna atención temporal y espacial dentro de cada bloque, llevando el costo a O(T^2 + (H*W)^2). A cambio de una pérdida teórica de expresividad, logra un entrenamiento manejable; en la práctica, la atención dividida iguala o supera a la conjunta en la mayoría de los benchmarks."
+    },
+    {
+      "stage": "post",
+      "question": "Tu modelo de Kinetics-400 reporta una precisión del 76% a nivel de clip y del 82% a nivel de video. ¿Qué te dice esa diferencia?",
+      "options": [
+        "El conjunto de prueba es demasiado pequeño",
+        "El modelo está roto",
+        "Las predicciones por clip son ruidosas; promediar las predicciones de varios clips muestreados por video (test-time augmentation) estabiliza el resultado. Una diferencia grande sugiere que las características del modelo son sensibles a la ventana de 8 fotogramas que se muestreó, y que clips más largos o una augmentación espacial más fuerte durante el entrenamiento reducirían esa diferencia",
+        "Por definición, la precisión a nivel de clip siempre es menor que la precisión a nivel de video"
+      ],
+      "correct": 2,
+      "explanation": "La precisión a nivel de clip evalúa el modelo en una sola ventana muestreada; la precisión a nivel de video promedia las predicciones en varias ventanas. Una diferencia de 6 puntos significa que el modelo es sensible a la ventana que muestreaste. Reducir esa diferencia indica que el modelo generalizó mejor a lo largo de la distribución temporal de cada video, que es justo lo que quieres en despliegue. Reporta siempre ambos números."
+    }
+  ]
+}

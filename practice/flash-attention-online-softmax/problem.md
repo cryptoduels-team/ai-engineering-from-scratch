@@ -1,50 +1,50 @@
-Standard attention builds the full matrix of scores, of size $T_q \times T_k$. FlashAttention never builds that matrix. It reads the keys and values in blocks and keeps a running softmax for each query row. The result is exact, not an approximation. Here you write that running softmax in numpy.
+La atención estándar construye la matriz completa de puntuaciones, de tamaño $T_q \times T_k$. FlashAttention nunca construye esa matriz. Lee las keys y values en bloques y mantiene un softmax en ejecución para cada fila de query. El resultado es exacto, no una aproximación. Aquí escribes ese softmax en ejecución en numpy.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `online_softmax_step(m, l, acc, scores, v_block)` adds one block of keys to the running state of each query row.
-2. `flash_attention(Q, K, V, block_size, causal=False)` runs the step over the key blocks and returns the attention output and the log-sum-exp of each row.
+1. `online_softmax_step(m, l, acc, scores, v_block)` añade un bloque de keys al estado en ejecución de cada fila de query.
+2. `flash_attention(Q, K, V, block_size, causal=False)` ejecuta el paso sobre los bloques de keys y devuelve la salida de atención y el log-sum-exp de cada fila.
 
-The state of query row $i$ has three parts: the running max $m_i$, the running sum $l_i$, and the accumulator $a_i$, a vector of size $d_v$. At the start, $m_i = -\infty$, $l_i = 0$ and $a_i = 0$. For a block with scores $s_{ij}$ and value rows $v_j$, the step computes:
+El estado de la fila de query $i$ tiene tres partes: el máximo en ejecución $m_i$, la suma en ejecución $l_i$ y el acumulador $a_i$, un vector de tamaño $d_v$. Al principio, $m_i = -\infty$, $l_i = 0$ y $a_i = 0$. Para un bloque con puntuaciones $s_{ij}$ y filas de value $v_j$, el paso calcula:
 
 $$m_i' = \max(m_i, \max_j s_{ij}), \qquad c_i = e^{m_i - m_i'}$$
 
 $$l_i' = c_i \, l_i + \sum_j e^{s_{ij} - m_i'}, \qquad a_i' = c_i \, a_i + \sum_j e^{s_{ij} - m_i'} \, v_j$$
 
-A score of $-\infty$ is a blocked key. When $m_i'$ is $-\infty$, the row has no allowed key yet. Then use 0 in place of $m_i'$ inside both exponentials, so that $c_i = 0$ and each term is 0. The step then returns $m_i' = -\infty$, $l_i' = 0$ and $a_i' = 0$.
+Una puntuación de $-\infty$ es una key bloqueada. Cuando $m_i'$ es $-\infty$, la fila todavía no tiene ninguna key permitida. Entonces usa 0 en lugar de $m_i'$ dentro de ambas exponenciales, de modo que $c_i = 0$ y cada término es 0. El paso devuelve entonces $m_i' = -\infty$, $l_i' = 0$ y $a_i' = 0$.
 
-In `flash_attention`, the scores of a block are $Q K_b^T / \sqrt{d}$, where $K_b$ holds the key rows from `start` to `start + block_size` and $d$ is the size of the last axis of `Q`. The blocks start at 0, `block_size`, `2 * block_size` and so on. The last block can be shorter. With `causal=True`, key $j$ is blocked for query $i$ when $j > i$. The indices $i$ and $j$ are global row indices, not indices inside a block. After the last block, the output row is $a_i / l_i$ and the log-sum-exp is $m_i + \log l_i$.
+En `flash_attention`, las puntuaciones de un bloque son $Q K_b^T / \sqrt{d}$, donde $K_b$ guarda las filas de key desde `start` hasta `start + block_size` y $d$ es el tamaño del último eje de `Q`. Los bloques empiezan en 0, `block_size`, `2 * block_size` y así. El último bloque puede ser más corto. Con `causal=True`, la key $j$ está bloqueada para la query $i$ cuando $j > i$. Los índices $i$ y $j$ son índices de fila globales, no dentro del bloque. Tras el último bloque, la fila de salida es $a_i / l_i$ y el log-sum-exp es $m_i + \log l_i$.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `m` | float array | `(Tq,)` | the running max of each query row |
-| `l` | float array | `(Tq,)` | the running sum of each query row |
-| `acc` | float array | `(Tq, d_v)` | the running accumulator of each query row |
-| `scores` | float array | `(Tq, b)` | the scores of one block of `b` keys, `-inf` for a blocked key |
-| `v_block` | float array | `(b, d_v)` | the value rows of the same block |
-| `Q` | float array | `(Tq, d)` | the queries |
-| `K` | float array | `(Tk, d)` | the keys |
-| `V` | float array | `(Tk, d_v)` | the values |
-| `block_size` | int | | the number of keys in each block |
-| `causal` | bool | | `True` blocks key `j` for query `i` when `j > i` |
+| `m` | array float | `(Tq,)` | el máximo en ejecución de cada fila de query |
+| `l` | array float | `(Tq,)` | la suma en ejecución de cada fila de query |
+| `acc` | array float | `(Tq, d_v)` | el acumulador en ejecución de cada fila de query |
+| `scores` | array float | `(Tq, b)` | las puntuaciones de un bloque de `b` keys, `-inf` para una key bloqueada |
+| `v_block` | array float | `(b, d_v)` | las filas de value del mismo bloque |
+| `Q` | array float | `(Tq, d)` | las queries |
+| `K` | array float | `(Tk, d)` | las keys |
+| `V` | array float | `(Tk, d_v)` | los values |
+| `block_size` | int | | el número de keys en cada bloque |
+| `causal` | bool | | `True` bloquea la key `j` para la query `i` cuando `j > i` |
 
-- `online_softmax_step` returns a tuple `(m_new, l_new, acc_new)` with the shapes of `m`, `l` and `acc`.
-- `flash_attention` returns a tuple `(output, lse)`. `output` has shape `(Tq, d_v)`. `lse` has shape `(Tq,)`.
+- `online_softmax_step` devuelve una tupla `(m_new, l_new, acc_new)` con las formas de `m`, `l` y `acc`.
+- `flash_attention` devuelve una tupla `(output, lse)`. `output` tiene forma `(Tq, d_v)`. `lse` tiene forma `(Tq,)`.
 
-## Constraints
+## Restricciones
 
-- `1 <= Tq, Tk, d, d_v <= 64` and `1 <= block_size <= 128`. The block size can be larger than `Tk`.
-- Process the keys block by block. Do not build the full `(Tq, Tk)` score matrix.
-- Scores can be larger than 1000 in one block and smaller than minus 1000 in the next. The output must stay finite and exact.
-- The result must equal standard attention for every block size, to about 1e-9.
-- Do not change the input arrays.
-- Use numpy only.
+- `1 <= Tq, Tk, d, d_v <= 64` y `1 <= block_size <= 128`. El tamaño de bloque puede ser mayor que `Tk`.
+- Procesa las keys bloque a bloque. No construyas la matriz completa `(Tq, Tk)`.
+- Las puntuaciones pueden ser mayores que 1000 en un bloque y menores que menos 1000 en el siguiente. La salida debe permanecer finita y exacta.
+- El resultado debe igualar a la atención estándar para cualquier tamaño de bloque, hasta 1e-9.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 Q = np.array([[1.0, 0.0], [0.0, 1.0]])
@@ -61,7 +61,7 @@ lse
 [1.62062114 1.62062114]
 ```
 
-Block sizes 1 and 3 give the same values.
+Los tamaños de bloque 1 y 3 dan los mismos valores.
 
 ```python
 output, lse = flash_attention(K, K, V, 2, causal=True)

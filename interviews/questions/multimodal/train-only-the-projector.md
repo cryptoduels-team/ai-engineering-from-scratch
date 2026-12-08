@@ -16,50 +16,50 @@ related: [multimodal/vlm-three-parts]
 updated: 2026-11-03
 ---
 
-In the first training stage of most open vision-language models, both the vision encoder and the decoder are frozen, and only the small projector learns. A junior engineer asks why anyone would train the smallest part first instead of the parts that matter. Answer them.
+En la primera etapa de entrenamiento de la mayoría de los modelos vision-language abiertos, tanto el vision encoder como el decoder están congelados, y solo el pequeño projector aprende. Un ingeniero junior pregunta por qué alguien entrenaría primero la pieza más pequeña en vez de las piezas que importan. Respóndele.
 
-## Short answer
+## Respuesta corta
 
-The two big parts already work: the encoder represents images, and the language model writes text. What is missing is a translation between their two vector spaces, and that translation is small. Training only the bridge costs a few hundred steps on one GPU, cannot damage either pretrained part, and gives the language model inputs it can read before anyone unfreezes it. Unfreezing the language model comes in the second stage, once the bridge produces tokens that look like language.
+Las dos piezas grandes ya funcionan: el encoder representa imágenes, y el language model escribe texto. Lo que falta es una traducción entre sus dos espacios vectoriales, y esa traducción es pequeña. Entrenar solo el bridge cuesta unos cientos de pasos en una GPU, no puede dañar ninguna de las dos piezas preentrenadas, y le da al language model entradas que puede leer antes de que nadie lo descongele. Descongelar el language model viene en la segunda etapa, una vez que el bridge produce tokens que parecen lenguaje.
 
-## Full answer
+## Respuesta completa
 
-### What the projector is
+### Qué es el projector
 
-A two-layer MLP: linear, GELU, linear. The capstone's head maps 768 to 1024 to 512 and holds about 1.3M parameters next to an encoder of 86M. The reference open recipe's head maps 1024 to 4096 to 4096, about 22M parameters next to a 303M encoder and a 7B language model.
+Un MLP de dos capas: lineal, GELU, lineal. La cabeza del capstone mapea de 768 a 1024 a 512 y sostiene unos 1.3M de parámetros junto a un encoder de 86M. La cabeza de la receta abierta de referencia mapea de 1024 a 4096 a 4096, unos 22M de parámetros junto a un encoder de 303M y un language model de 7B.
 
-### Why the frozen big parts are the point
+### Por qué las piezas grandes congeladas son el punto
 
-- Stability. Gradients from a few thousand noisy pairs would overwrite features that the encoder learned from hundreds of millions of images.
-- Cost. The alignment stage of the reference recipe trains on 558k caption pairs in a few hours at a batch of 128. The capstone's version drives its loss from about 1.07 to about 0.80 in 200 steps.
-- A clean signal. With both big parts fixed, the loss moves only through the bridge, so you can read whether the two spaces align.
-- Swappability. Change the language model and retrain the bridge; the encoder stays.
+- Estabilidad. Los gradientes de unos pocos miles de pares ruidosos sobrescribirían features que el encoder aprendió de cientos de millones de imágenes.
+- Costo. La etapa de alineación de la receta de referencia entrena con 558k pares de captions en unas pocas horas con un batch de 128. La versión del capstone lleva su pérdida de cerca de 1.07 a cerca de 0.80 en 200 pasos.
+- Una señal limpia. Con las dos piezas grandes fijas, la pérdida se mueve solo a través del bridge, así que puedes leer si los dos espacios se alinean.
+- Intercambiables. Cambia el language model y reentrena el bridge; el encoder se queda.
 
-### What the loss is
+### Qué es la pérdida
 
-The reference recipe uses the language-modeling loss on the caption, conditioned on the projected image tokens. The capstone uses a per-pair cosine alignment loss, one minus the cosine between a pooled image vector and a mean-pooled caption embedding, so that the dynamics stay visible; a contrastive batch version is the next lesson.
+La receta de referencia usa la pérdida de language-modeling sobre el caption, condicionada en los tokens de imagen proyectados. El capstone usa una pérdida de alineación coseno por par, uno menos el coseno entre un vector de imagen agrupado y un embedding de caption con mean-pooling, para que la dinámica permanezca visible; una versión contrastiva por batch es la siguiente lección.
 
-### What comes after
+### Qué viene después
 
-Stage two unfreezes the language model, fully or through adapters, keeps the bridge trainable, and trains on instruction data. A bridge that was never aligned first gives the language model noise at the start of that stage.
+La etapa dos descongela el language model, completo o mediante adapters, mantiene el bridge entrenable, y entrena con datos de instrucciones. Un bridge que nunca se alineó primero le da ruido al language model al inicio de esa etapa.
 
-### The other kind of bridge
+### El otro tipo de bridge
 
-A query-based bridge with a fixed set of learned vectors compresses the image to a fixed token count. It is larger, 188M parameters in the original, and it still trains with the backbones frozen; the principle is the same.
+Un bridge basado en queries con un conjunto fijo de vectores aprendidos comprime la imagen a un conteo de tokens fijo. Es más grande, 188M de parámetros en el original, y aún entrena con los backbones congelados; el principio es el mismo.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 1:** What does a frozen parameter mean in code? Expected: `requires_grad=False`, so the optimizer never sees it, and no memory goes to its gradient or optimizer state.
-- **Level 2:** Why pool the image tokens before the cosine loss in the capstone? Expected: the caption side is one vector, so the image side needs one vector too; the first token or the mean over all tokens are the usual choices.
-- **Level 2:** One linear layer would be smaller still. Why two? Expected: a single linear map can rotate and rescale but cannot bend; the GELU between two layers gives the one non-linear bend that aligns contrastive vision features to language embeddings.
-- **Level 3:** What breaks if you skip the alignment stage and start with instruction tuning with everything unfrozen? Expected: the language model receives unaligned inputs, and its gradients on a small set damage its text ability; the two stages exist to give it readable inputs first.
+- **Nivel 1:** ¿Qué significa un parámetro congelado en código? Esperado: `requires_grad=False`, así que el optimizer nunca lo ve, y ninguna memoria se asigna a su gradiente o a su estado de optimizer.
+- **Nivel 2:** ¿Por qué agrupar los tokens de imagen antes de la pérdida coseno en el capstone? Esperado: el lado del caption es un vector, así que el lado de imagen también necesita un vector; el primer token o la media sobre todos los tokens son las elecciones usuales.
+- **Nivel 2:** Una sola capa lineal sería aún más pequeña. ¿Por qué dos? Esperado: un mapa lineal simple puede rotar y reescalar pero no doblar; el GELU entre dos capas da el único pliegue no lineal que alinea las features de visión contrastiva con los embeddings de lenguaje.
+- **Nivel 3:** ¿Qué se rompe si te saltas la etapa de alineación y empiezas con instruction tuning con todo descongelado? Esperado: el language model recibe entradas sin alinear, y sus gradientes sobre un set pequeño dañan su capacidad de texto; las dos etapas existen para darle primero entradas legibles.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Train the encoder; it is the part that sees." It already sees, and a small dataset cannot teach it more than it loses by overwriting features; the missing part is the translation.
-- "The projector is too small to carry an image." It does not carry the image; it maps tokens that already encode the image into the space the language model reads.
-- "Freezing is only a memory trick." Memory is one gain; the larger ones are stability, a clean training signal, and the ability to swap the language model.
+- "Entrena el encoder; es la pieza que ve." Ya ve, y un dataset pequeño no puede enseñarle más de lo que pierde sobrescribiendo features; la pieza que falta es la traducción.
+- "El projector es demasiado pequeño para llevar una imagen." No lleva la imagen; mapea tokens que ya codifican la imagen al espacio que lee el language model.
+- "Congelar es solo un truco de memoria." La memoria es una ganancia; las mayores son la estabilidad, una señal de entrenamiento limpia, y la capacidad de cambiar el language model.
 
-## Taught in
+## Enseñado en
 
-The [projection capstone](../../../phases/19-capstone-projects/60-projection-layer-modality-align/) trains the bridge alone with a cosine loss, the [LLaVA lesson](../../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/) gives the two-stage recipe and its parameter counts, and the [BLIP-2 lesson](../../../phases/12-multimodal-ai/03-blip2-qformer-bridge/) explains the frozen-backbone economics.
+El [capstone de proyección](../../../phases/19-capstone-projects/60-projection-layer-modality-align/) entrena el bridge solo con una pérdida coseno, la [lección de LLaVA](../../../phases/12-multimodal-ai/05-llava-visual-instruction-tuning/) da la receta de dos etapas y sus conteos de parámetros, y la [lección de BLIP-2](../../../phases/12-multimodal-ai/03-blip2-qformer-bridge/) explica la economía del backbone congelado.

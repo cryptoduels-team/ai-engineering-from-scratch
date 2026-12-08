@@ -1,8 +1,8 @@
-title: the first start, with the default maximum model length
+title: el primer arranque, con la longitud máxima de modelo por defecto
 source: manuals/vllm-101/capture/gpu/out-l4/livecheck-2026-10-22.txt
 lines: 105-110
 lang: text
-note: Read the three sizes in the error: the length, the cache it needs and the cache that is free.
+note: Lee los tres tamaños en el error: la longitud, la cache que necesita y la cache que está libre.
 ---
 == c18 Qwen3-8B BF16, no max-model-len
 rc=1

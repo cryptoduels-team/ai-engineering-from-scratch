@@ -1,15 +1,15 @@
-## Why weighted impurity
+## Por qué la impureza ponderada
 
-A split must make the whole node purer, not only one child. A child with 1 example is always pure. Without the weights, a split that cuts off one example looks very good. The weights $n_L / n$ and $n_R / n$ give each child a share of the score that matches its size. Minimizing the weighted impurity is the same as maximizing the information gain of the lesson, because the parent impurity is the same for every candidate.
+Una partición debe hacer que todo el nodo sea más puro, no solo un hijo. Un hijo con 1 ejemplo siempre es puro. Sin los pesos, una partición que separa un ejemplo se ve muy buena. Los pesos $n_L / n$ y $n_R / n$ le dan a cada hijo una proporción de la puntuación que coincide con su tamaño. Minimizar la impureza ponderada equivale a maximizar la ganancia de información de la lección, porque la impureza del padre es la misma para cada candidato.
 
-## Why midpoints
+## Por qué los puntos medios
 
-Any threshold between two neighbor values gives the same split of the training data. The midpoint is the safest choice for new data, because it has the same distance to both sides. A threshold at a data value also works on the training data, but it moves the boundary next to one of the points.
+Cualquier umbral entre dos valores vecinos da la misma partición de los datos de entrenamiento. El punto medio es la elección más segura para datos nuevos, porque tiene la misma distancia a ambos lados. Un umbral en un valor de los datos también funciona en los datos de entrenamiento, pero desplaza la frontera junto a uno de los puntos.
 
-## Why a tie rule
+## Por qué una regla de desempate
 
-Ties are common. Labels are discrete, so many splits give the same counts. Without a fixed rule, two correct trees can differ only in the order of the loop. The tolerance of `1e-12` stops rounding error from breaking a tie in a random direction.
+Los empates son comunes. Las etiquetas son discretas, así que muchas particiones dan los mismos conteos. Sin una regla fija, dos árboles correctos pueden diferir solo en el orden del bucle. La tolerancia de `1e-12` evita que el error de redondeo rompa un empate en una dirección aleatoria.
 
-## Cost and where this goes next
+## Costo y hacia dónde va esto
 
-This search costs $O(d \cdot m \cdot n)$ for $m$ unique values. Libraries sort each feature once and update the class counts as the threshold moves, which gives $O(d \cdot n \log n)$. Random forests run the same search on a random subset of the features at each node. Gradient boosted trees use the same loop with a different score.
+Esta búsqueda cuesta $O(d \cdot m \cdot n)$ para $m$ valores únicos. Las bibliotecas ordenan cada característica una vez y actualizan los conteos de clase a medida que se mueve el umbral, lo que da $O(d \cdot n \log n)$. Los bosques aleatorios ejecutan la misma búsqueda sobre un subconjunto aleatorio de las características en cada nodo. Los gradient boosted trees usan el mismo bucle con una puntuación diferente.

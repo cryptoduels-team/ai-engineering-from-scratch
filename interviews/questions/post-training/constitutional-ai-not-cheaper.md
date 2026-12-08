@@ -16,47 +16,47 @@ related: [post-training/reward-model-pairwise]
 updated: 2026-11-03
 ---
 
-Your rater budget is gone. A colleague proposes to replace the human labelers with a model that reads a short list of principles and ranks the pairs, and to run the same RLHF pipeline on those labels. Is this just a cheaper RLHF? What changes?
+Se acabó tu presupuesto de evaluadores. Un colega propone reemplazar a los etiquetadores humanos con un modelo que lee una lista corta de principios y ordena los pares, y correr el mismo pipeline de RLHF sobre esas etiquetas. ¿Es esto solo un RLHF más barato? ¿Qué cambia?
 
-## Short answer
+## Respuesta corta
 
-It is the constitutional recipe, and it changes the failure modes rather than removing them. Phase one has the model critique and revise its own answers against sampled principles and trains on the revisions; phase two trains a reward model on pairs ranked by a feedback model and runs the usual RL stage. Rater psychology stops being the bias, and the reading of the principle set becomes the bias, applied uniformly over the whole dataset. Sycophancy toward a rater drops, and the proxy problem stays.
+Es la receta constitucional, y cambia los modos de falla en vez de eliminarlos. La fase uno tiene al modelo criticar y revisar sus propias respuestas contra principios muestreados y entrena con las revisiones; la fase dos entrena un reward model con pares ordenados por un modelo de feedback y corre la etapa de RL de siempre. La psicología del evaluador deja de ser el sesgo, y la lectura del conjunto de principios pasa a ser el sesgo, aplicada uniformemente sobre todo el dataset. La adulación hacia un evaluador cae, y el problema del proxy se queda.
 
-## Full answer
+## Respuesta completa
 
-### The two phases
+### Las dos fases
 
-1. Self-critique and revision. Start from a helpful but not yet harmless SFT model. For a red-team prompt, the model writes an answer, a second pass reads one sampled principle and critiques the answer, and a third pass revises it. The revision is the SFT target. The original work used 16 principles and kept the set small so that critiques stay focused.
-2. RL from AI feedback. Generate pairs, let a feedback model rank them against sampled principles, train a reward model on those rankings, and run PPO against it. Everything after the label is the standard pipeline.
+1. Autocrítica y revisión. Empieza desde un modelo SFT útil pero aún no inofensivo. Para un prompt de red-team, el modelo escribe una respuesta, un segundo pase lee un principio muestreado y critica la respuesta, y un tercer pase la revisa. La revisión es el objetivo SFT. El trabajo original usó 16 principios y mantuvo el set pequeño para que las críticas se mantengan enfocadas.
+2. RL desde feedback de IA. Genera pares, deja que un modelo de feedback los ordene contra principios muestreados, entrena un reward model con esos ordenamientos, y corre PPO contra él. Todo después de la etiqueta es el pipeline estándar.
 
-### Why it is not only cheaper
+### Por qué no es solo más barato
 
-- The bias moves. A human rater is inconsistent and pleased by agreement; a feedback model applies one reading of a principle to every pair, strict or loose, but uniform.
-- The signal is legible. You can read the principle, the critique and the revision for any example; human labels are opaque.
-- Goodhart stays. The proxy is now a model's reading of the principle set, still an imperfect measure, so over-optimization against it is still possible.
-- The labeler is the same class of model you train, so a bias in it can be amplified rather than averaged out.
+- El sesgo se mueve. Un evaluador humano es inconsistente y se complace con la acuerdo; un modelo de feedback aplica una lectura de un principio a cada par, estricta o laxa, pero uniforme.
+- La señal es legible. Puedes leer el principio, la crítica y la revisión de cualquier ejemplo; las etiquetas humanas son opacas.
+- Goodhart se queda. El proxy ahora es la lectura de un modelo del conjunto de principios, aún una medida imperfecta, así que la sobreoptimización contra él sigue siendo posible.
+- El etiquetador es de la misma clase de modelo que entrenas, así que un sesgo en él puede amplificarse en vez de promediarse.
 
-### What the original work claimed
+### Qué reclamó el trabajo original
 
-The trained model was more harmless and about as helpful as an RLHF model with comparable data. That result has held across labs.
+El modelo entrenado era más inofensivo y útil aproximadamente tanto como un modelo RLHF con datos comparables. Ese resultado se ha sostenido entre labs.
 
-### A gate next to the training
+### Una puerta al lado del entrenamiento
 
-A parallel defense trains light classifiers that read the same principles and gate the outputs. The first version cost 23.7 percent extra compute; the later version about 1 percent. Training shapes behavior and classifiers enforce invariants; neither one is enough alone.
+Una defensa paralela entrena clasificadores ligeros que leen los mismos principios y hacen de puerta de las salidas. La primera versión costó 23.7 por ciento de compute extra; la versión posterior, cerca del 1 por ciento. El entrenamiento moldea el comportamiento y los clasificadores hacen valer invariantes; ninguno de los dos basta solo.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does the recipe sample one principle per critique instead of giving the model the whole list? Expected: a focused critique is more specific and more useful as a training target; the list as a whole is covered over many samples.
-- **Level 2:** Which parts of the pipeline change and which stay? Expected: the label source and the SFT targets change; the reward model, the RL stage and the KL penalty stay.
-- **Level 3:** Name a sycophancy-like failure that still occurs with an AI labeler, and a check for it. Expected: the feedback model can prefer answers that quote the principles without following them; rate a held-out set with people and compare the two rankings.
-- **Level 4:** How do you argue for a priority order among principles? Expected: conflicts between principles need a resolution rule; a tiered order resolves them top-down, from catastrophic harm to platform rules to general ethics to helpfulness.
+- **Nivel 2:** ¿Por qué la receta samplea un principio por crítica en vez de darle al modelo la lista entera? Esperado: una crítica enfocada es más específica y más útil como objetivo de entrenamiento; la lista completa se cubre a lo largo de muchas muestras.
+- **Nivel 2:** ¿Qué partes del pipeline cambian y cuáles se quedan? Esperado: la fuente de etiquetas y los objetivos SFT cambian; el reward model, la etapa de RL y la penalización KL se quedan.
+- **Nivel 3:** Nombra una falla tipo adulación que aún ocurre con un etiquetador de IA, y una verificación para ella. Esperado: el modelo de feedback puede preferir respuestas que citan los principios sin seguirlos; puntúa un set reservado con personas y compara los dos ordenamientos.
+- **Nivel 4:** ¿Cómo argumentas un orden de prioridad entre principios? Esperado: los conflictos entre principios necesitan una regla de resolución; un orden por niveles los resuelve de arriba abajo, de daño catastrófico a reglas de plataforma a ética general a utilidad.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "The labels are free now, so collect ten times more pairs." More pairs with the same uniform bias make the bias stronger, not weaker; the volume gain does not fix the proxy.
-- "An AI labeler removes human bias from alignment." It replaces rater bias with principle-interpretation bias; the principles and the labeler's reading of them are now the proxy.
-- "This is only a safety trick; it does not touch helpfulness." The original work reports about the same helpfulness as RLHF with comparable data, and the same critique loop can target any principle you write.
+- "Las etiquetas son gratis ahora, así que recolecta diez veces más pares." Más pares con el mismo sesgo uniforme hacen el sesgo más fuerte, no más débil; la ganancia de volumen no arregla el proxy.
+- "Un etiquetador de IA remueve el sesgo humano del alignment." Reemplaza el sesgo del evaluador por el sesgo de interpretación de principios; los principios y la lectura del etiquetador sobre ellos son ahora el proxy.
+- "Esto es solo un truco de seguridad; no toca la utilidad." El trabajo original reporta una utilidad aproximadamente igual a la de RLHF con datos comparables, y el mismo loop de crítica puede apuntar a cualquier principio que escribas.
 
-## Taught in
+## Enseñado en
 
-The [Constitutional AI lesson](../../../phases/18-ethics-safety-alignment/05-constitutional-ai-rlaif/) walks both phases and the shift in failure modes, and the [reward modeling lesson](../../../phases/09-reinforcement-learning/09-reward-modeling-rlhf/) places RLAIF among the sources of a preference signal.
+La [lección de Constitutional AI](../../../phases/18-ethics-safety-alignment/05-constitutional-ai-rlaif/) recorre ambas fases y el desplazamiento de los modos de falla, y la [lección de reward modeling](../../../phases/09-reinforcement-learning/09-reward-modeling-rlhf/) sitúa RLAIF entre las fuentes de una señal de preferencia.

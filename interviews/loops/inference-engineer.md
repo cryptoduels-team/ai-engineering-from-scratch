@@ -5,11 +5,11 @@ minutes: 240
 updated: 2026-11-03
 ---
 
-A loop for a role that serves open models. Each round names one card. The interview-prep skill runs the rounds in this order.
+Un loop para un rol que sirve modelos abiertos. Cada ronda nombra una carta. La skill interview-prep ejecuta las rondas en este orden.
 
-- **screen**, 30 minutes: questions on the KV cache, batching and the metrics of a serving engine, from [inference and serving systems](../questions/inference-serving/README.md). (card: inference-serving)
-- **ml-depth**, 45 minutes: memory, quantization and the cost of long context. (card: gpu-memory-quantization)
-- **debugging**, 45 minutes: one measured incident, read one listing at a time, from [incidents and scenarios](../scenarios/README.md). (card: scenarios)
-- **system-design**, 60 minutes: design a batched inference API for a stated load and latency target. (card: system-design)
-- **coding**, 45 minutes: one practice task that builds a part of the serving path. (card: coding)
-- **behavioral**, 15 minutes: a time you changed a decision because a measurement did not agree with you. (card: behavioral)
+- **screen**, 30 minutos: preguntas sobre el KV cache, el batching y las métricas de un motor de serving, de [sistemas de inferencia y serving](../questions/inference-serving/README.md). (card: inference-serving)
+- **ml-depth**, 45 minutos: memoria, cuantización y el costo del contexto largo. (card: gpu-memory-quantization)
+- **debugging**, 45 minutos: un incidente medido, leer un listing a la vez, de [incidentes y escenarios](../scenarios/README.md). (card: scenarios)
+- **system-design**, 60 minutos: diseña una API de inferencia con batching para una carga y un objetivo de latencia declarados. (card: system-design)
+- **coding**, 45 minutos: una tarea práctica que construye una parte de la ruta de serving. (card: coding)
+- **behavioral**, 15 minutos: una vez en la que cambiaste una decisión porque una medición no coincidía contigo. (card: behavioral)

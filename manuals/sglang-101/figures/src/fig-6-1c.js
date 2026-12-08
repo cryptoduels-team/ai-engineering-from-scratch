@@ -6,16 +6,16 @@ const { chart, legend, load } = require('../../../_shared/chart.js');
 
 const runs = load(path.join(__dirname, '../../capture/gpu/summary/l4.json')).load;
 const series = [
-  { key: 'default', name: 'one L4, 24,094-token pool', hue: 'plum' },
-  { key: 'dp2', name: '--dp-size 2, pools of 24,094 and 2,925', hue: 'rose' },
+  { key: 'default', name: 'una L4, pool de 24,094 tokens', hue: 'plum' },
+  { key: 'dp2', name: '--dp-size 2, pools de 24,094 y 2,925', hue: 'rose' },
 ];
 
 module.exports = figure('fig-6-1c', {
   height: 340,
-  title: 'Two copies of the model served less than one',
-  desc: 'Output throughput against concurrency from 1 to 64 for Qwen3-8B, three seeds per point with a band from the lowest to the highest run. One L4 climbs to 270 tokens per second at 32 and 251 at 64. With --dp-size 2 on two L4s, where the second card was shared, the line peaks at 64 tokens per second at 8 and falls to 42 at 64.',
+  title: 'Dos copias del modelo sirvieron menos que una',
+  desc: 'Throughput de salida contra concurrencia de 1 a 64 para Qwen3-8B, tres seeds por punto con una banda del run más bajo al más alto. Una L4 sube a 270 tokens por segundo a 32 y 251 a 64. Con --dp-size 2 en dos L4, donde la segunda tarjeta estaba compartida, la línea alcanza su pico de 64 tokens por segundo a 8 y cae a 42 a 64.',
 }, f => {
-  const c = chart(f, { x: 66, y: 64, w: 540, h: 222, xScale: 'log2', xDomain: [1, 64], yDomain: [0, 300], xTicks: [1, 2, 4, 8, 16, 32, 64], yTicks: [0, 100, 200, 300], xLabel: 'max concurrency', yLabel: 'output tokens per second' });
+  const c = chart(f, { x: 66, y: 64, w: 540, h: 222, xScale: 'log2', xDomain: [1, 64], yDomain: [0, 300], xTicks: [1, 2, 4, 8, 16, 32, 64], yTicks: [0, 100, 200, 300], xLabel: 'concurrencia máxima', yLabel: 'tokens de salida por segundo' });
   for (const s of series) {
     const points = runs[s.key].points;
     c.band(points.map(p => [p.x, p.output_throughput.min]), points.map(p => [p.x, p.output_throughput.max]), { hue: s.hue });

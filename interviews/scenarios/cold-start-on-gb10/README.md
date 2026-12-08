@@ -24,56 +24,56 @@ source:
   - manuals/sglang-101/sections/7-1-operating-sglang.md
 ---
 
-## Situation
+## Situación
 
-A team serves `Qwen/Qwen3-30B-A3B-Instruct-2507` from a pool of GB10 machines behind an autoscaler. At a traffic spike the autoscaler starts new replicas. Each new replica takes more than five minutes before it answers its first request, so the autoscaler counts it as unhealthy and starts more. By the time the replicas are up, the spike is over, and the team pays for machines that served nothing.
+Un equipo sirve `Qwen/Qwen3-30B-A3B-Instruct-2507` desde un pool de máquinas GB10 detrás de un autoscaler. En un pico de tráfico, el autoscaler inicia nuevas réplicas. Cada réplica nueva tarda más de cinco minutos en responder su primera petición, así que el autoscaler la cuenta como no saludable y arranca más. Cuando las réplicas terminan de subir, el pico ya pasó, y el equipo paga máquinas que no sirvieron nada.
 
-The first guess is the image pull or the network. The logs rule both out: the container image was already on each machine, and the weights were on the local NVMe drive. The second guess is that the model is simply too large for the machine, but each replica serves well once it is up.
+La primera sospecha es el pull de la imagen o la red. Los logs descartan ambas: la imagen del contenedor ya estaba en cada máquina, y los pesos estaban en la unidad NVMe local. La segunda sospecha es que el modelo sea simplemente demasiado grande para la máquina, pero cada réplica sirve bien una vez que está arriba.
 
-## Evidence
+## Evidencia
 
-- [the settings of the server that started](evidence/the-settings.txt)
-- [the end of the weight load](evidence/weight-load.txt)
-- [the compile and the warmup](evidence/compile-time.txt)
-- [the graph capture and the KV cache sizing](evidence/graphs-and-pool.txt)
-- [the memory accounting line at the end of startup](evidence/memory-split.txt)
+- [la configuración del servidor que arrancó](evidence/the-settings.txt)
+- [el final de la carga de pesos](evidence/weight-load.txt)
+- [la compilación y el warmup](evidence/compile-time.txt)
+- [la captura de grafos y el dimensionado de la cache KV](evidence/graphs-and-pool.txt)
+- [la línea de contabilidad de memoria al final del arranque](evidence/memory-split.txt)
 
-## Questions
+## Preguntas
 
-1. Read the startup lines in order. Where did the five minutes go, and how much of that was the copy of the weights?
-2. On this machine the weights and the GPU allocation live in one memory. Why does the load still take minutes?
-3. Which lines prove that the server sized itself as planned, and what do they say about a fraction of 0.75 on this machine?
-4. What can a second start of the same image on the same machine skip, and what must it pay again?
-5. A field report cut a cold start of another engine from 695 s to 88 s and then to 9.6 s. Which cost did each step remove, and which of those steps apply here?
-6. How does this change the autoscaling design?
+1. Lee las líneas de arranque en orden. ¿Adónde fueron los cinco minutos, y cuánto de eso fue la copia de los pesos?
+2. En esta máquina los pesos y la asignación de GPU viven en una sola memoria. ¿Por qué la carga sigue tomando minutos?
+3. ¿Qué líneas prueban que el servidor se dimensionó como estaba planeado, y qué dicen sobre una fracción de 0.75 en esta máquina?
+4. ¿Qué puede saltarse un segundo arranque de la misma imagen en la misma máquina, y qué debe pagar de nuevo?
+5. Un reporte de campo redujo el arranque en frío de otro motor de 695 s a 88 s y luego a 9.6 s. ¿Qué costo eliminó cada paso, y cuáles de esos pasos aplican aquí?
+6. ¿Cómo cambia esto el diseño del autoscaling?
 
-## Walkthrough
+## Recorrido
 
-Read the log as a timeline. The weight loader finished after 325.26 seconds, and the model loading line reports 56.93 GiB of memory and 330.542793 seconds. The compile took 18.67 s in total and the warmup 0.40 s. The graph capture finished in 39 secs and took 1.17 GiB. So the weights are almost all of the start, and the compile and the graphs together are about one minute of it.
+Lee el log como una línea de tiempo. El cargador de pesos terminó después de 325.26 segundos, y la línea de carga del modelo reporta 56.93 GiB de memoria y 330.542793 segundos. La compilación tomó 18.67 s en total y el warmup 0.40 s. La captura de grafos terminó en 39 secs y tomó 1.17 GiB. Así que los pesos son casi todo el arranque, y la compilación y los grafos juntos son cerca de un minuto de él.
 
-The second question is why a copy inside one memory takes so long. The loader copies each tensor from the memory-mapped safetensors file into the GPU allocation, one tensor at a time. On the GB10, a copy from a file-backed page is slow. An open issue in the engine's tracker measured about 1.7 ms for each tensor copied from the file view, against about 0.2 ms for a copy that started in host memory. The 0.31.0 release made a different part of the load faster, an indexed lookup of expert names that saves about 25 s on this machine, and the cost of each tensor copy stays. The fix is not in a flag.
+La segunda pregunta es por qué una copia dentro de una sola memoria toma tanto. El cargador copia cada tensor desde el archivo safetensors mapeado a memoria hacia la asignación de GPU, un tensor a la vez. En la GB10, una copia desde una página respaldada por archivo es lenta. Un issue abierto en el tracker del motor midió cerca de 1.7 ms por cada tensor copiado desde la vista del archivo, frente a cerca de 0.2 ms para una copia que empezara en memoria del host. El release 0.31.0 hizo más rápida otra parte de la carga, una búsqueda indexada de nombres de expertos que ahorra cerca de 25 s en esta máquina, y el costo de cada copia de tensor se queda. La solución no está en una flag.
 
-The sizing lines show that the memory plan held. The settings line asked for a fraction of 0.75 and an override of 14,685 blocks. The server found 31.32 GiB available for the KV cache, overrode its own count of 21,381 blocks with the 14,685 that the sweep wanted, and reported a pool of 234,960 tokens, enough for 28.68 concurrent requests of 8,192 tokens. The accounting line at the end gives the whole split: 114.94 of 121.69 GiB free at startup, a desired share of 91.27 GiB at 0.75, and an actual use of 58.16 GiB for the weights and other memory, 1.78 GiB for the peak activation and 0.31 GiB for the graphs, with 31.32 GiB of cache in use. On unified memory the fraction is a share of the whole machine, and the rest stays free for the OS and its page cache.
+Las líneas de dimensionado muestran que el plan de memoria se sostuvo. La línea de configuración pidió una fracción de 0.75 y un override de 14,685 blocks. El servidor encontró 31.32 GiB disponibles para la cache KV, sobrescribió su propio conteo de 21,381 blocks con los 14,685 que quería el sweep, y reportó un pool de 234,960 tokens, suficiente para 28.68 peticiones concurrentes de 8,192 tokens. La línea de contabilidad al final da el desglose completo: 114.94 de 121.69 GiB libres al arrancar, una porción deseada de 91.27 GiB en 0.75, y un uso real de 58.16 GiB para los pesos y otra memoria, 1.78 GiB para la activación pico y 0.31 GiB para los grafos, con 31.32 GiB de cache en uso. En memoria unificada la fracción es una porción de toda la máquina, y el resto queda libre para el OS y su page cache.
 
-A second start on the same machine pays the weights again. The compile is different: the log shows the engine saving its compiled function to a cache directory, so the next start loads it instead of compiling. The graph capture repeats. The field report in the SGLang manual, from an engineer blog of April 2026 about an eight-GPU server, timed the same phases on the other engine: 695 s cold, with 531 s of it the weight load. Kernel caches kept between runs brought a warm start to 88 s, and a process checkpoint with the weights staged in host memory brought it to 9.6 s. The first step is the cache mount that applies here. The last step needs host memory that the weights can wait in, which this machine shares with the GPU.
+Un segundo arranque en la misma máquina paga los pesos de nuevo. La compilación es distinta: el log muestra al motor guardando su función compilada en un directorio de cache, así que el siguiente arranque la carga en vez de compilarla. La captura de grafos se repite. El reporte de campo del manual de SGLang, de un blog de ingeniería de abril 2026 sobre un servidor de ocho GPU, cronometró las mismas fases en el otro motor: 695 s en frío, con 531 s de eso siendo la carga de pesos. Las caches de kernel mantenidas entre corridas llevaron un arranque en caliente a 88 s, y un checkpoint del proceso con los pesos estacionados en memoria del host lo llevó a 9.6 s. El primer paso es el cache mount que sí aplica aquí. El último paso necesita memoria del host donde los pesos puedan esperar, que esta máquina comparte con la GPU.
 
-## Resolution
+## Resolución
 
-The cold start is the weight copy, 325.26 s of a 330 s load, and no serving flag shortens it. The team changes the design around that fact. Each replica starts once and stays up, because a restart pays the full load again. The weights stay on the local NVMe drive and never on a network mount. The compile cache directory is on a volume that survives the container, so the second start skips the 18.67 s compile.
+El arranque en frío es la copia de pesos, 325.26 s de una carga de 330 s, y ninguna flag de serving la acorta. El equipo cambia el diseño alrededor de ese hecho. Cada réplica arranca una vez y se queda arriba, porque un reinicio paga la carga completa de nuevo. Los pesos se quedan en la unidad NVMe local y nunca en un mount de red. El directorio de cache de compilación está en un volumen que sobrevive al contenedor, así que el segundo arranque se salta la compilación de 18.67 s.
 
-The autoscaler changes in two ways. Its readiness check waits for the application startup line and one short request, and a replica that is still loading counts as starting, not as unhealthy, so the autoscaler stops adding replicas on top of replicas that are about to come up. And the scaling signal moves from the current queue to a forecast with a lead time longer than the six minutes that a start takes, or the pool keeps warm standby replicas that are already loaded. On this machine the fraction of 0.75 left 31.32 GiB for the cache. The block override capped the pool at 234,960 tokens, and without the override the same memory holds about 342,000 tokens at 96 KiB per token, so a standby replica can take a large share of a spike by itself.
+El autoscaler cambia de dos maneras. Su chequeo de readiness espera la línea de arranque de la aplicación y una petición corta, y una réplica que aún está cargando cuenta como arrancando, no como no saludable, así que el autoscaler deja de agregar réplicas encima de réplicas que están por subir. Y la señal de escalamiento pasa de la cola actual a un pronóstico con un lead time más largo que los seis minutos que toma un arranque, o el pool mantiene réplicas standby en caliente que ya están cargadas. En esta máquina la fracción de 0.75 dejó 31.32 GiB para la cache. El override de blocks limitó el pool a 234,960 tokens, y sin el override la misma memoria contiene cerca de 342,000 tokens a 96 KiB por token, así que una réplica standby puede absorber sola una gran parte de un pico.
 
-## Wrong turns
+## Desvíos
 
-- "The image pull is slow, cache the image." The image was local. The log puts 325.26 s in the weight loader after the container had started.
-- "Add replicas faster when the queue grows." Every replica pays the same five minutes, and the spike lasts less than that. More replicas that arrive late cost more and serve nothing.
-- "Lower the memory fraction so the server starts sooner." The fraction decides the cache size, not the copy speed. The weights take 56.93 GiB and 325.26 s at any fraction.
-- "Turn off the compile and the graphs to save a minute." Together they cost about one minute of a five-minute start, the compile is cached after the first start, and both pay back on every decode step for the life of the replica.
+- "El pull de la imagen es lento, guarda la imagen en cache." La imagen era local. El log pone 325.26 s en el cargador de pesos después de que el contenedor ya había arrancado.
+- "Agrega réplicas más rápido cuando la cola crece." Cada réplica paga los mismos cinco minutos, y el pico dura menos que eso. Más réplicas que llegan tarde cuestan más y no sirven nada.
+- "Baja la fracción de memoria para que el servidor arranque antes." La fracción decide el tamaño de la cache, no la velocidad de la copia. Los pesos toman 56.93 GiB y 325.26 s con cualquier fracción.
+- "Apaga la compilación y los grafos para ahorrar un minuto." Juntos cuestan cerca de un minuto de un arranque de cinco minutos, la compilación queda en cache después del primer arranque, y ambos se pagan a sí mismos en cada paso de decode durante la vida de la réplica.
 
-## Generalize
+## Generaliza
 
-When a start is slow, read the phase timings before you change anything, because the largest phase is usually one that no flag controls. Then move the design to fit it: start rarely, keep what a restart can reuse on storage that survives, and give the autoscaler a signal with more lead time than the start takes. A replica that is loading is not unhealthy, and a probe that cannot tell the difference will scale a fleet into the ground.
+Cuando un arranque es lento, lee los tiempos por fase antes de cambiar nada, porque la fase más grande suele ser una que ninguna flag controla. Luego mueve el diseño para ajustarla: arranca poco, guarda en almacenamiento que sobrevive lo que un reinicio pueda reusar, y dale al autoscaler una señal con más lead time del que toma el arranque. Una réplica que está cargando no es no saludable, y una sonda que no sabe distinguir la escalará hasta matar la flota.
 
-## Taught in
+## Enseñado en
 
-The vLLM manual reads this startup log in [the DGX Spark page](../../../manuals/vllm-101/sections/2-3-size-memory-on-a-dgx-spark.md), weighs compile and graph capture in [the compile page](../../../manuals/vllm-101/sections/4-3-keep-cuda-graphs-and-compile-on.md) and names the image and the driver in [the version pins](../../../manuals/vllm-101/sections/r-4-version-pins.md), and the SGLang manual gives the cache directories and the field report in [its operating page](../../../manuals/sglang-101/sections/7-1-operating-sglang.md).
+El manual de vLLM lee este log de arranque en [la página de DGX Spark](../../../manuals/vllm-101/sections/2-3-size-memory-on-a-dgx-spark.md), sopesa la compilación y la captura de grafos en [la página de compilación](../../../manuals/vllm-101/sections/4-3-keep-cuda-graphs-and-compile-on.md) y nombra la imagen y el driver en [los pines de versión](../../../manuals/vllm-101/sections/r-4-version-pins.md), y el manual de SGLang da los directorios de cache y el reporte de campo en [su página de operación](../../../manuals/sglang-101/sections/7-1-operating-sglang.md).

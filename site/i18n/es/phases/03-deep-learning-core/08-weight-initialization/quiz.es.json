@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "¿Qué sucede si inicializas todos los pesos de una red neuronal en cero?",
+      "options": [
+        "La red diverge",
+        "La inicialización en cero es el valor predeterminado recomendado",
+        "La red se entrena con normalidad, pero lentamente",
+        "Todas las neuronas calculan salidas idénticas y reciben gradientes idénticos, por lo que la red tiene solo 1 neurona efectiva por capa"
+      ],
+      "correct": 3,
+      "explanation": "Con pesos en cero, cada neurona de una capa calcula la misma función, recibe el mismo gradiente y se actualiza de forma idéntica. Esta 'simetría' significa que cientos de parámetros se comportan como uno solo.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Por qué importa la escala de la inicialización aleatoria de pesos?",
+      "options": [
+        "La escala solo importa en la capa de salida",
+        "Si la varianza es demasiado alta, las activaciones explotan; si es demasiado baja, las activaciones se desvanecen -- ambas situaciones impiden el entrenamiento",
+        "Los pesos más grandes entrenan más rápido",
+        "No importa, siempre que los pesos no sean cero"
+      ],
+      "correct": 1,
+      "explanation": "Cada capa multiplica la varianza por fan_in * Var(w). Si este producto es > 1, la señal explota exponencialmente a través de las capas. Si es < 1, se desvanece. Una inicialización adecuada mantiene este producto exactamente en 1.",
+      "stage": "pre"
+    },
+    {
+      "question": "¿Cuál es la fórmula para la varianza de la inicialización de Kaiming/He?",
+      "options": [
+        "Var(w) = 1/fan_in",
+        "Var(w) = 2/fan_in",
+        "Var(w) = 1/(fan_in + fan_out)",
+        "Var(w) = 2/(fan_in + fan_out)"
+      ],
+      "correct": 1,
+      "explanation": "La inicialización de Kaiming usa Var(w) = 2/fan_in. El factor de 2 compensa que ReLU ponga en cero la mitad de las activaciones (los valores negativos se convierten en 0), lo que reduce a la mitad el fan_in de manera efectiva.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Cuándo deberías usar la inicialización de Xavier/Glorot en lugar de la de Kaiming/He?",
+      "options": [
+        "Cuando usas el optimizador Adam",
+        "Cuando entrenas con conjuntos de datos pequeños",
+        "Cuando usas activaciones sigmoid o tanh, que no ponen en cero la mitad de las salidas como lo hace ReLU",
+        "Siempre -- Xavier es universalmente mejor"
+      ],
+      "correct": 2,
+      "explanation": "La inicialización de Xavier usa Var(w) = 2/(fan_in + fan_out), diseñada para activaciones que son aproximadamente lineales cerca de cero (sigmoid, tanh). El factor adicional de 2 en Kaiming compensa el hecho de que ReLU pone en cero la mitad de las activaciones, algo que Xavier no necesita.",
+      "stage": "post"
+    },
+    {
+      "question": "¿Por qué GPT-2 escala los pesos de las capas residuales por 1/sqrt(2N)?",
+      "options": [
+        "Para mejorar la tokenización",
+        "Para acelerar el entrenamiento",
+        "Cada suma residual aumenta la varianza, por lo que el escalado evita que la señal acumulada crezca sin límite a lo largo de las N capas",
+        "Para reducir el número de parámetros"
+      ],
+      "correct": 2,
+      "explanation": "Las conexiones residuales añaden la salida de la subcapa a la entrada: x = x + sublayer(x). Cada adición aumenta la varianza. Con N capas residuales, la varianza crece proporcionalmente a N. Escalar por 1/sqrt(2N) mantiene la señal estable.",
+      "stage": "post"
+    }
+  ]
+}

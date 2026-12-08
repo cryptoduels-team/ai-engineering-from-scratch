@@ -1,0 +1,90 @@
+{
+  "lesson": "03-reflexion-verbal-rl",
+  "title": "Reflexion: Verbal Reinforcement Learning",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué reemplaza Reflexion en el aprendizaje por refuerzo estándar?",
+      "options": [
+        "La memoria episódica por memoria paramétrica",
+        "Las actualizaciones de gradiente por reflexiones en lenguaje natural almacenadas entre intentos",
+        "Las redes de política por búsqueda aleatoria",
+        "El diseño de recompensas por una recompensa constante"
+      ],
+      "correct": 1,
+      "explanation": "Reflexion usa reflexiones en lenguaje natural en la memoria episódica en lugar de actualizaciones de pesos."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué tres componentes definen un sistema Reflexion?",
+      "options": [
+        "Planner, Worker, Solver",
+        "Selector, Expander, Backpropagator",
+        "Generator, Critic, Optimizer",
+        "Actor, Evaluator, Self-Reflector"
+      ],
+      "correct": 3,
+      "explanation": "Reflexion divide al agente en un Actor que ejecuta trayectorias, un Evaluator que las puntúa y un Self-Reflector que escribe lecciones."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué tipo de evaluador usa una señal binaria externa, como una prueba unitaria o una respuesta correcta conocida?",
+      "options": [
+        "Heurístico",
+        "Escalar",
+        "Autoevaluado",
+        "Basado en votos"
+      ],
+      "correct": 1,
+      "explanation": "Los evaluadores escalares leen señales de aprobado/reprobado a partir de la respuesta real (éxito en ALFWorld, pruebas de HumanEval)."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la autoevaluación es una señal más débil que la retroalimentación escalar?",
+      "options": [
+        "El modelo que se juzga a sí mismo no tiene un anclaje externo, así que puede dar luz verde a su propia respuesta sin criterio",
+        "Es más lento de calcular",
+        "Siempre requiere un modelo más grande",
+        "No puede ejecutarse con herramientas"
+      ],
+      "correct": 0,
+      "explanation": "La autoevaluación carece de una verificación externa, así que una alucinación llena de confianza obtiene buena puntuación; combínala con verificación basada en herramientas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de los casos lista la lección como un lugar donde Reflexion NO ayuda?",
+      "options": [
+        "Una falla externa transitoria, como que la red esté caída",
+        "Preguntas multi-salto de HotpotQA",
+        "Generación de código donde las pruebas pueden asignar puntajes",
+        "Tareas de navegación de ALFWorld"
+      ],
+      "correct": 0,
+      "explanation": "Reflexionar sobre una caída externa transitoria produce una reflexión que no ayuda en las ejecuciones futuras."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es el deterioro de la memoria en el patrón Reflexion?",
+      "options": [
+        "Perder las reflexiones cuando el proceso se reinicia",
+        "El prompt de reflexión excede la ventana de contexto",
+        "Las reflexiones son cifradas por el proveedor",
+        "El buffer episódico se llena de reflexiones obsoletas o incorrectas y ralentiza o sesga los intentos futuros"
+      ],
+      "correct": 3,
+      "explanation": "Las reflexiones obsoletas o incorrectas acumuladas degradan el comportamiento; se mitiga con compactación o TTL."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál patrón de producción es la correspondencia más clara con Reflexion según la lección?",
+      "options": [
+        "Los aprendizajes de CLAUDE.md de Claude Code, antepuestos a las sesiones futuras",
+        "El cache de prompts de Anthropic",
+        "El flujo apply-edits de Cursor",
+        "La API batch de OpenAI"
+      ],
+      "correct": 0,
+      "explanation": "Los aprendizajes de CLAUDE.md, la learn-rule de pro-workflow y el sleep-time compute de Letta externalizan el buffer episódico de reflexiones."
+    }
+  ]
+}

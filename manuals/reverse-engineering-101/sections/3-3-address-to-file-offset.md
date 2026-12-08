@@ -1,30 +1,30 @@
 # address-to-file-offset
 
-> address-to-file-offset maps one virtual address to the byte in the file that Ghidra loaded there, and the segment load command lets you check the answer by hand.
+> address-to-file-offset mapea una dirección virtual al byte del archivo que Ghidra cargó ahí, y el load command del segmento te permite comprobar la respuesta a mano.
 
-`inspect-macho` says `_grade` is exported at `0x100000518`. You want to open `ledger-arm64-O1` in a hex viewer and read those bytes, so you need the file offset of that address. One rea command answers that question, and the Mach-O load commands let you compute the same number without rea.
+`inspect-macho` dice que `_grade` se exporta en `0x100000518`. Quieres abrir `ledger-arm64-O1` en un visor hex y leer esos bytes, así que necesitas el offset de archivo de esa dirección. Un comando de rea responde esa pregunta, y los load commands de Mach-O te permiten computar el mismo número sin rea.
 
-When you finish this section, you can turn an address into a file offset with `rea address-to-file-offset`. You can do the same arithmetic from the `LC_SEGMENT_64` fields, and say when the two can disagree.
+Al terminar esta sección puedes convertir una dirección en un offset de archivo con `rea address-to-file-offset`. Puedes hacer la misma aritmética desde los campos de `LC_SEGMENT_64`, y decir cuándo los dos pueden discrepar.
 
-## The command
+## El comando
 
 ```listing
-title: the command and its exit
+title: el comando y su exit
 source: capture/out/00-commands.txt
 lang: text
-note: Two lines from the command index. The time in parentheses changes on every run and is cut.
+note: Dos líneas del índice de comandos. El tiempo entre paréntesis cambia en cada corrida y está cortado.
 ---
 $ rea address-to-file-offset fixtures/ledger-arm64-O1 0x100000518 --provider ghidra --format json
 [exit 0] (…) -> 08-address-to-file-offset.json
 ```
 
-The call took 7 to 9 s on the capture Mac. Every one-shot CLI call that needs Ghidra imports the target into a fresh headless project. [Section 4.1](#s-open-binary-and-the-headless-bridge) shows that cost in detail, and the same question costs under 100 ms inside an open MCP session.
+La llamada tomó 7 a 9 s en el Mac de la captura. Cada llamada CLI one-shot que necesita Ghidra importa el objetivo a un proyecto headless nuevo. [La sección 4.1](#s-open-binary-and-the-headless-bridge) muestra ese costo en detalle, y la misma pregunta cuesta menos de 100 ms dentro de una sesión MCP abierta.
 
 ```listing
-title: the answer and the rule behind it
+title: la respuesta y la regla detrás de ella
 source: capture/out/08-address-to-file-offset.json
 lang: json
-note: Cut from the record. The subject, provider, and analysis_profile blocks and five of the six limitations are cut.
+note: Cortado del registro. Los bloques subject, provider y analysis_profile y cinco de las seis limitations están cortados.
 ---
 "operation": "address_to_file_offset",
 "parameters": {
@@ -48,53 +48,53 @@ note: Cut from the record. The subject, provider, and analysis_profile blocks an
 ],
 ```
 
-The answer is 1304. The record is `observed`: Ghidra reported which file byte it loaded at that address, and rea passed the number through.
+La respuesta es 1304. El registro es `observed`: Ghidra reportó qué byte del archivo cargó en esa dirección, y rea pasó el número sin cambios.
 
-## The arithmetic from the load command
+## La aritmética desde el load command
 
-**File offset:** the position of a byte in the file, counted from zero. **Virtual address:** the position of the same byte in memory after the loader maps the segment that contains it. A segment maps `filesize` bytes starting at `fileoff` to `vmsize` bytes starting at `vmaddr`, so inside one segment the two positions differ by a constant.
+**File offset:** la posición de un byte en el archivo, contada desde cero. **Virtual address:** la posición del mismo byte en memoria después de que el loader mapea el segmento que lo contiene. Un segmento mapea `filesize` bytes que empiezan en `fileoff` a `vmsize` bytes que empiezan en `vmaddr`. Dentro de un segmento, las dos posiciones difieren por una constante.
 
-From [the previous section](#s-inspect-binary-layout-and-the-load-image), `__TEXT` has `vmaddr` `0x100000000` and `fileoff` 0. The rule for any byte in that segment is `offset = address - vmaddr + fileoff`. For `_grade`, that is `0x100000518 - 0x100000000 + 0`, which is `0x518`, which is 1304.
+Desde [la sección anterior](#s-inspect-binary-layout-and-the-load-image), `__TEXT` tiene `vmaddr` `0x100000000` y `fileoff` 0. La regla para cualquier byte de ese segmento es `offset = address - vmaddr + fileoff`. Para `_grade`, eso es `0x100000518 - 0x100000000 + 0`, que es `0x518`, que es 1304.
 
-The section gives a second check. `__text` has `address` `0x100000500` and `file_offset` 1280. The function starts `0x18` bytes, 24 bytes, after the section, so its offset is `1280 + 24`, again 1304. Open the fixture at byte 1304 and you find `e8 cc 8c 52`. That is the little-endian encoding of `mov w8, #0x6667`, the first instruction of `_grade` in [section 4.3](#s-procedure-assembly).
+La sección da una segunda comprobación. `__text` tiene `address` `0x100000500` y `file_offset` 1280. La función empieza `0x18` bytes, 24 bytes, después de la sección, así que su offset es `1280 + 24`, otra vez 1304. Abre el fixture en el byte 1304 y encontrarás `e8 cc 8c 52`. Es la codificación little-endian de `mov w8, #0x6667`, la primera instrucción de `_grade` en [la sección 4.3](#s-procedure-assembly).
 
-| Method | Inputs | Result |
+| Método | Entradas | Resultado |
 |---|---|---|
-| Segment rule | `vmaddr` `0x100000000`, `fileoff` 0 | `0x100000518 - 0x100000000 + 0` = 1304 |
-| Section rule | `address` `0x100000500`, `file_offset` 1280 | `1280 + (0x518 - 0x500)` = 1304 |
-| rea with Ghidra | the address | `file_offset: 1304` |
+| Regla del segmento | `vmaddr` `0x100000000`, `fileoff` 0 | `0x100000518 - 0x100000000 + 0` = 1304 |
+| Regla de la sección | `address` `0x100000500`, `file_offset` 1280 | `1280 + (0x518 - 0x500)` = 1304 |
+| rea con Ghidra | la dirección | `file_offset: 1304` |
 
 ```figure
 id: fig-3-4
 kind: structure
-title: from 0x100000518 to file offset 1304
-claim: The segment rule, the section rule, and Ghidra's source mapping give the same byte, 1304, and that byte starts the first instruction of _grade.
-caption: Read each row left to right. Green boxes are load command facts, grey boxes are your arithmetic, the violet box is Ghidra's answer. From capture/out/04-inspect-macho.json, 08-address-to-file-offset.json, and the fixture bytes.
+title: de 0x100000518 al offset de archivo 1304
+claim: La regla del segmento, la regla de la sección y el mapeo de Ghidra dan el mismo byte, 1304, que empieza la primera instrucción de _grade.
+caption: Lee cada fila de izquierda a derecha. Las cajas green son hechos del load command, las cajas grey son tu aritmética, y la caja violet es la respuesta de Ghidra. De capture/out/04-inspect-macho.json, 08-address-to-file-offset.json y los bytes del fixture.
 ```
 
-The ELF rule has the same shape. For a loadable segment it is `offset = address - p_vaddr + p_offset`, and for a section it is `sh_offset`. [Lesson 32](phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch) does that arithmetic on `ledger-x86_64-O1.o`. A relocatable object has no program header table, so no segment places it in memory. When [section 3.4](#s-analyze-overview) shows `.text` of that object at `0x100000`, the number is a placement Ghidra chose, not a fact in the file.
+La regla de ELF tiene la misma forma. Para un segmento cargable es `offset = address - p_vaddr + p_offset`, y para una sección es `sh_offset`. [La lección 32](phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch) hace esa aritmética en `ledger-x86_64-O1.o`. Un objeto reubicable no tiene tabla de cabeceras de programa, así que ningún segmento lo coloca en memoria. Cuando [la sección 3.4](#s-analyze-overview) muestra `.text` del objeto en `0x100000`, el número es una colocación de Ghidra, no un hecho del archivo.
 
-## What Ghidra does instead
+## Lo que hace Ghidra en su lugar
 
-The bridge does not compute. `addressToFileOffset` asks Ghidra for the memory block at the address and requires an initialized block. Otherwise it fails with `invalid_request` and the message "Address has no initialized file-backed memory". It then walks the source mappings of the block. It keeps only a mapping whose `FileBytes` start at file offset 0 and whose original bytes have the SHA-256 of the admitted target. It requires exactly one such mapping, and it refuses an offset above 2^53 - 1.
+El bridge no computa. `addressToFileOffset` le pide a Ghidra el bloque de memoria en la dirección y exige un bloque inicializado. Si no, falla con `invalid_request` y el mensaje "Address has no initialized file-backed memory". Luego recorre los mapeos de fuente del bloque. Conserva solo un mapeo cuyos `FileBytes` empiezan en el offset de archivo 0 y cuyos bytes originales tienen el SHA-256 del objetivo admitido. Exige exactamente un mapeo así, y rechaza un offset arriba de 2^53 - 1.
 
-The reply carries only `address` and `file_offset`. The output schema of rea also allows `provider_file_offset`, `image_base_file_offset`, and `source_path`, and the Ghidra provider at 6.7.0 leaves them out.
+La respuesta lleva solo `address` y `file_offset`. El schema de salida de rea también permite `provider_file_offset`, `image_base_file_offset` y `source_path`, y el proveedor de Ghidra en 6.7.0 los deja fuera.
 
-Three addresses show the three outcomes. The capture ran only the first row. The other two follow from the bridge code above.
+Tres direcciones muestran los tres resultados. La captura corrió solo la primera fila. Las otras dos se siguen del código del bridge de arriba.
 
-| Address | Where it is | Outcome |
+| Dirección | Dónde está | Resultado |
 |---|---|---|
-| `0x100000518` | `__text`, initialized, one `FileBytes` mapping | `file_offset` 1304 |
-| `0x0` | `__PAGEZERO`, `filesize` 0, no file bytes | `invalid_request`, no initialized file-backed memory |
-| `EXTERNAL:0x1` | Ghidra's external space for imported functions | `invalid_request`, no file bytes at all |
+| `0x100000518` | `__text`, inicializado, un mapeo `FileBytes` | `file_offset` 1304 |
+| `0x0` | `__PAGEZERO`, `filesize` 0, sin bytes de archivo | `invalid_request`, sin memoria file-backed inicializada |
+| `EXTERNAL:0x1` | el espacio externo de Ghidra para funciones importadas | `invalid_request`, sin bytes de archivo en absoluto |
 
-This is why the limitation says the offsets are not virtual-address arithmetic. Your arithmetic and Ghidra's mapping agree for every byte of `__TEXT`, `__DATA_CONST`, and the 1104 used bytes of `__LINKEDIT`. They disagree where your formula still produces a number and Ghidra refuses. Those places are the 4 GiB of `__PAGEZERO`, the padding after byte 33872, and the `EXTERNAL` block of [section 4.2](#s-list-procedures-and-function-bodies).
+Por eso la limitation dice que los offsets no son aritmética de direcciones virtuales. Tu aritmética y el mapeo de Ghidra coinciden para cada byte de `__TEXT`, `__DATA_CONST` y los 1104 bytes usados de `__LINKEDIT`. Discrepan donde tu fórmula aún produce un número y Ghidra rechaza. Esos lugares son los 4 GiB de `__PAGEZERO`, el padding después del byte 33872, y el bloque `EXTERNAL` de [la sección 4.2](#s-list-procedures-and-function-bodies).
 
 ```takeaways
-- Compute `address - vmaddr + fileoff` from the segment before you ask Ghidra, then compare.
-- Use the section `file_offset` as a second check: `1280 + 0x18` is 1304.
-- Expect `invalid_request` for `__PAGEZERO`, `EXTERNAL`, and any address with two mappings.
-- Quote the file offset when you point another person at bytes in a hex viewer.
+- Computa `address - vmaddr + fileoff` desde el segmento antes de pedirselo a Ghidra, luego compara.
+- Usa el `file_offset` de la sección como segunda comprobación: `1280 + 0x18` es 1304.
+- Espera `invalid_request` para `__PAGEZERO`, `EXTERNAL` y cualquier dirección con dos mapeos.
+- Cita el offset de archivo cuando le señales bytes a otra persona en un visor hex.
 ```
 
 Sources: capture/out/00-commands.txt, capture/out/04-inspect-macho.json, capture/out/08-address-to-file-offset.json, capture/fixtures/ledger-arm64-O1; rea 6.7.0 at 27dc42d: bridge/ghidra/ReaGhidraBridge.java, src/contracts/toolOutputSchemaGroups.ts

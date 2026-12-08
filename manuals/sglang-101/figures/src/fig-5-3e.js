@@ -14,10 +14,10 @@ const series = [
 
 module.exports = figure('fig-5-3e', {
   height: 370,
-  title: 'The same choice at a fixed arrival rate',
-  desc: 'Median time to first token and P99 time per output token against a Poisson arrival rate from 0.5 to 16 requests per second for SGLang 0.5.22 and vLLM 0.31.0 with Qwen3-8B on one NVIDIA L4, with KV pools of 24,094 and 24,096 tokens, 512 input and 128 output tokens, and three seeds per point, on a log scale. Up to 2 requests per second all four lines stay under 1,000 ms. From 4 requests per second the first-token lines rise to many seconds, vLLM lower, and the vLLM P99 time per token rises above the SGLang line, 187 against 127 ms at 4.',
+  title: 'La misma elección con una tasa de llegada fija',
+  desc: 'Tiempo mediano al primer token y P99 tiempo por token de salida contra una tasa de llegada Poisson de 0.5 a 16 peticiones por segundo para SGLang 0.5.22 y vLLM 0.31.0 con Qwen3-8B en una NVIDIA L4, con KV pools de 24,094 y 24,096 tokens, 512 tokens de entrada y 128 de salida, y tres seeds por punto, en escala log. Hasta 2 peticiones por segundo las cuatro líneas quedan bajo 1,000 ms. Desde 4 peticiones por segundo las líneas del primer token suben a muchos segundos, vLLM más baja, y el P99 tiempo por token de vLLM sube por encima de la línea de SGLang, 187 contra 127 ms en 4.',
 }, f => {
-  const c = chart(f, { x: 70, y: 84, w: 536, h: 222, xScale: 'log2', xDomain: [0.5, 16], yScale: 'log10', yDomain: [50, 300000], xTicks: [0.5, 1, 2, 4, 8, 16], yTicks: [50, 100, 300, 1000, 10000, 100000], xLabel: 'offered request rate, requests per second (Poisson)', yLabel: 'ms (log scale)' });
+  const c = chart(f, { x: 70, y: 84, w: 536, h: 222, xScale: 'log2', xDomain: [0.5, 16], yScale: 'log10', yDomain: [50, 300000], xTicks: [0.5, 1, 2, 4, 8, 16], yTicks: [50, 100, 300, 1000, 10000, 100000], xLabel: 'tasa de petición ofrecida, peticiones por segundo (Poisson)', yLabel: 'ms (escala log)' });
   for (const s of series) {
     const points = runs[s.key].points;
     c.band(points.map(p => [p.x, p[s.metric].min]), points.map(p => [p.x, p[s.metric].max]), { hue: s.hue, opacity: 0.1 });

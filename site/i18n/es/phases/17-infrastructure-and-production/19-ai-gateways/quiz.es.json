@@ -1,0 +1,78 @@
+{
+  "lesson": "19-ai-gateways",
+  "title": "AI Gateways — LiteLLM, Portkey, Kong AI Gateway, Bifrost",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el papel central de un AI gateway en la lección?",
+      "options": [
+        "Una base de datos vectorial para recuperación",
+        "Un servicio de ajuste fino de modelos",
+        "Un proceso que se ubica entre las aplicaciones y los proveedores de modelos y que consolida en una sola API el enrutamiento, el fallback, los reintentos, los límites de tasa, las referencias a secretos, la observabilidad y las salvaguardas",
+        "Un sidecar dedicado solo a registros"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué límite de escala reporta el benchmark de Kong para LiteLLM?",
+      "options": [
+        "LiteLLM no se puede evaluar con benchmarks",
+        "Escala linealmente más allá de los 10k RPS",
+        "Se cae alrededor de ~2000 RPS con 8 GB de memoria y fallas en cascada bajo carga sostenida",
+        "Su tope es de 50 RPS"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "Según el benchmark de Kong con CPU equivalente, ¿cuánto más rápido es Kong AI Gateway que Portkey y LiteLLM?",
+      "options": [
+        "Idéntico",
+        "Unos 10% y 20% más rápido",
+        "228% más rápido que Portkey y 859% más rápido que LiteLLM",
+        "Más lento que ambos"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué gateway presenta la lección con un overhead de latencia de 20-40 ms y con enfoque en salvaguardas / redacción de PII / detección de jailbreaks?",
+      "options": [
+        "Cloudflare AI Gateway",
+        "Portkey",
+        "Kong AI Gateway",
+        "LiteLLM"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué dice la lección que es el factor determinante en las decisiones entre un gateway autoalojado y uno gestionado?",
+      "options": [
+        "Cantidad de proveedores compatibles",
+        "Costo por solicitud",
+        "Requisitos de residencia de datos",
+        "Si el gateway es de código abierto"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué gateways se mantienen dentro del presupuesto cuando el SLA es TTFT P99 < 100 ms?",
+      "options": [
+        "Solo Portkey",
+        "Cualquier gateway",
+        "Solo LiteLLM",
+        "Kong (~3-8 ms) o gateways edge de Cloudflare/Vercel (~1-3 ms); Portkey con 20-40 ms es demasiado pesado"
+      ],
+      "correct": 3,
+      "explanation": ""
+    }
+  ]
+}

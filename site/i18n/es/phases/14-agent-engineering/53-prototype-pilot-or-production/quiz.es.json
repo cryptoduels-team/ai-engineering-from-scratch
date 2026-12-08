@@ -1,0 +1,78 @@
+{
+  "lesson": "53-prototype-pilot-or-production",
+  "title": "Prototype, Pilot, or Production",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué distingue principalmente a un prototipo, un piloto y producción?",
+      "options": [
+        "Lenguaje de programación",
+        "Acabado visual",
+        "Tamaño del modelo",
+        "La pregunta de aprendizaje, la exposición real, la consecuencia y la responsabilidad"
+      ],
+      "correct": 3,
+      "explanation": "Las etapas son entornos distintos de evidencia y responsabilidad."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo es apropiada la etapa de prototipo?",
+      "options": [
+        "Solo para la UI",
+        "Cuando lo desconocido puede responderse sin usuarios reales ni datos reales",
+        "Siempre que llegar a producción sea difícil",
+        "Después del lanzamiento público"
+      ],
+      "correct": 1,
+      "explanation": "Un prototipo debe responder la pregunta sobre el mecanismo con la consecuencia mínima."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debe incluir un piloto?",
+      "options": [
+        "Sin regla de detención",
+        "Autoridad automática",
+        "Audiencia acotada, responsable, rollback, auditoría, métricas y criterios de salida",
+        "Audiencia ilimitada"
+      ],
+      "correct": 2,
+      "explanation": "Un piloto expone condiciones realistas dentro de límites explícitos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo una build desplegada se convierte en producción en el sentido real?",
+      "options": [
+        "Cuando la organización asume la responsabilidad continua de confiabilidad, riesgo y operaciones",
+        "Cuando tiene una URL",
+        "Cuando el prototipo tiene buen acabado",
+        "En el primer commit"
+      ],
+      "correct": 0,
+      "explanation": "Producción es una responsabilidad continua, no simplemente un estado de hosting."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué significa la deriva de etapa?",
+      "options": [
+        "Un piloto termina",
+        "Un prototipo gana usuarios, datos o autoridad sin ganar controles ni responsabilidad",
+        "Cambia una métrica",
+        "Se renombra una rama"
+      ],
+      "correct": 1,
+      "explanation": "La exposición sin control convierte un artefacto de aprendizaje en un servicio inseguro."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué los límites de etapa deben aplicarse técnicamente?",
+      "options": [
+        "Un banner de advertencia no puede impedir el acceso ni la autoridad",
+        "La documentación es ilegal",
+        "Sustituye la responsabilidad",
+        "Mejora el contraste de color"
+      ],
+      "correct": 0,
+      "explanation": "La configuración, el control de acceso y la telemetría hacen que la etapa sea observable y se pueda hacer cumplir."
+    }
+  ]
+}

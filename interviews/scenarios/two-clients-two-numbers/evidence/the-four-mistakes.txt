@@ -1,8 +1,8 @@
-title: the four mistakes that make two runs disagree
+title: los cuatro errores que hacen que dos runs discrepen
 source: manuals/vllm-101/sections/5-1-benchmark-your-server-in-15-minutes.md
 lines: 79-84
 lang: text
-note: Each item is one variable to hold fixed.
+note: Cada ítem es una variable que mantener fija.
 ---
 ## Avoid the four mistakes
 

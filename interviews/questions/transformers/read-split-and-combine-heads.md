@@ -16,7 +16,7 @@ related: [transformers/heads-are-nearly-free]
 updated: 2026-11-03
 ---
 
-Two versions of a head split landed in review. `X` has shape `(n, d)` with `n` tokens and `d` features.
+Dos versiones de un split de heads llegaron a revisión. `X` tiene forma `(n, d)` con `n` tokens y `d` features.
 
 ```python
 def split_a(X, n_heads):
@@ -30,23 +30,23 @@ def split_b(X, n_heads):
     return X.reshape(n_heads, n, d_head)
 ```
 
-Both return a tensor of shape `(n_heads, n, d_head)` and both run without error. Which one is right, what does the other one do to the data, and what test would have caught it?
+Ambas devuelven un tensor de forma `(n_heads, n, d_head)` y ambas corren sin error. ¿Cuál está bien, qué le hace la otra a los datos, y qué test la habría atrapado?
 
-## Short answer
+## Respuesta corta
 
-The first version is the right one: `split_a` groups the `d` features of each token into `n_heads` slices of width `d_head` and then moves the head axis to the front. `split_b` reads the same memory in the wrong order: it cuts the flat buffer into `n_heads` equal chunks and calls each chunk a head, so one head now holds runs of consecutive tokens, a chunk can end inside a token, and the columns no longer line up with the projection that produced them. The test is the round trip: combining the split must return `X` exactly, and head `h` must equal the column slice `X[:, h * d_head:(h + 1) * d_head]`.
+La primera versión es la correcta: `split_a` agrupa los `d` features de cada token en `n_heads` rebanadas de ancho `d_head` y luego mueve el eje de heads al frente. `split_b` lee la misma memoria en el orden equivocado: corta el buffer plano en `n_heads` chunks iguales y llama a cada chunk un head, de modo que un head ahora porta corridas de tokens consecutivos, un chunk puede terminar dentro de un token, y las columnas ya no alinean con la proyección que las produjo. El test es el round trip: combinar el split debe devolver `X` exactamente, y el head `h` debe igualar la rebanada de columnas `X[:, h * d_head:(h + 1) * d_head]`.
 
-## Full answer
+## Respuesta completa
 
-### What the shapes mean
+### Qué significan las formas
 
-After the projection, each token's `d` features are the concatenation of `n_heads` groups of `d_head` features. A head is a column slice across every token. The reshape `(n, n_heads, d_head)` keeps each token's row intact and only regroups its columns; the transpose then puts the head axis first so that the per-head attention becomes a batched operation over heads.
+Después de la proyección, los `d` features de cada token son la concatenación de `n_heads` grupos de `d_head` features. Un head es una rebanada de columnas a través de cada token. El reshape `(n, n_heads, d_head)` deja la fila de cada token intacta y solo reagrupa sus columnas; el transpose luego pone el eje de heads primero para que la atención por head se vuelva una operación batcheada sobre heads.
 
-### Why the wrong version still runs
+### Por qué la versión equivocada aún corre
 
-Both tensors have `n * d` elements, so NumPy and PyTorch are happy to reinterpret the memory. A reshape of a contiguous array does not move data; it only changes how the flat buffer is indexed. `split_b` therefore cuts the buffer into `n_heads` equal chunks. When `n` is divisible by `n_heads`, head zero holds the first `n / n_heads` tokens with all of their features; otherwise a chunk ends inside a token. The scores inside that head compare the wrong vectors, and the model trains to something, which is why this bug can survive for weeks.
+Ambos tensors tienen `n * d` elementos, así que NumPy y PyTorch están felices de reinterpretar la memoria. Un reshape de un arreglo contiguo no mueve datos; solo cambia cómo se indexa el buffer plano. `split_b` por lo tanto corta el buffer en `n_heads` chunks iguales. Cuando `n` es divisible por `n_heads`, el head cero porta los primeros `n / n_heads` tokens con todos sus features; si no, un chunk termina dentro de un token. Los scores dentro de ese head comparan los vectores equivocados, y el modelo entrena a algo, que es por lo que este bug puede sobrevivir semanas.
 
-### The combine must be the exact inverse
+### El combine debe ser la inversa exacta
 
 ```python
 def combine_heads(H):
@@ -54,31 +54,31 @@ def combine_heads(H):
     return H.transpose(1, 0, 2).reshape(n, h * d_head)
 ```
 
-Transpose back first, then reshape. Reshaping directly from `(h, n, d_head)` to `(n, h * d_head)` makes the same mistake in reverse, and the output projection sees scrambled features.
+Transpuesta de vuelta primero, luego reshape. Reshapear directamente de `(h, n, d_head)` a `(n, h * d_head)` hace el mismo error al revés, y la proyección de salida ve features revueltos.
 
-### The production shape contract
+### El contrato de forma de producción
 
-With a batch dimension the intermediate tensors are `(B, H, T, d_head)`. The head dimension sits next to the batch so that the accelerator treats the per-head attention as `B * H` independent problems, and `d_head` stays last so that `Q @ K.transpose(-2, -1)` contracts it. The constraint is `D % H == 0`.
+Con una dimensión de batch los tensors intermedios son `(B, H, T, d_head)`. La dimensión de head se sienta junto al batch para que el acelerador trate la atención por head como `B * H` problemas independientes, y `d_head` se queda al final para que `Q @ K.transpose(-2, -1)` lo contraiga. La restricción es `D % H == 0`.
 
-### Tests that catch it
+### Tests que lo atrapan
 
 1. `combine_heads(split_heads(X)) == X`.
-2. `split_heads(X)[h] == X[:, h * d_head:(h + 1) * d_head]` for every head.
-3. Single-head attention on the slice equals the head's output from the batched path.
+2. `split_heads(X)[h] == X[:, h * d_head:(h + 1) * d_head]` para cada head.
+3. La atención de un solo head sobre la rebanada iguala la salida del head desde la ruta batcheada.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why does a reshape never raise here? Expected: it only reinterprets a buffer with the same number of elements; the data is not checked for meaning.
-- **Level 2:** Why must `d_head` stay the last axis? Expected: the score matmul contracts the last axis of Q with the second-to-last of the transposed K.
-- **Level 3:** How does grouped-query attention reuse this code? Expected: split K and V into `n_kv_heads` heads and repeat each along the head axis `n_heads // n_kv_heads` times to match Q.
-- **Level 3:** A model trained with the wrong split reaches a decent loss. Why does that not clear the bug? Expected: the projections learned to work with the scrambled layout, but the heads no longer correspond to subspaces of the input and any pretrained weights or exported checkpoints will be wrong.
+- **Nivel 2:** ¿Por qué un reshape nunca lanza aquí? Esperado: solo reinterpret a un buffer con el mismo número de elementos; los datos no se chequean por significado.
+- **Nivel 2:** ¿Por qué `d_head` debe quedarse como último eje? Esperado: el matmul de score contrae el último eje de Q con el penúltimo de la K transpuesta.
+- **Nivel 3:** ¿Cómo reusa grouped-query attention este código? Esperado: parte K y V en `n_kv_heads` heads y repite cada uno a lo largo del eje de heads `n_heads // n_kv_heads` veces para matchear Q.
+- **Nivel 3:** Un modelo entrenado con el split equivocado alcanza una pérdida decente. ¿Por qué eso no limpia el bug? Esperado: las proyecciones aprendieron a trabajar con el layout revuelto, pero los heads ya no corresponden a subespacios del input y cualquier peso pretrained o checkpoint exportado estará mal.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Reshape and transpose are interchangeable when the shapes match." A reshape reinterprets memory and a transpose moves axes; the order decides which elements land together.
-- "If it runs and the loss falls, it is correct." The loss falls for the wrong layout too; only the round-trip and slice tests prove the layout.
-- "Each head needs its own weight matrix, so the split is irrelevant." The heads are slices of one projection; the split is what defines them.
+- "Reshape y transpose son intercambiables cuando las formas matchean." Un reshape solo reinterpreta la memoria y un transpose mueve ejes; el orden decide qué elementos aterrizan juntos.
+- "Si corre y la pérdida baja, está correcto." La pérdida baja también para el layout equivocado; solo los tests de round trip y de rebanada prueban el layout.
+- "Cada head necesita su propia matriz de peso, así que el split es irrelevante." Los heads son rebanadas de una proyección; el split es lo que los define.
 
-## Taught in
+## Enseñado en
 
-The [multi-head attention lesson](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) gives the split and combine pair, and the [attention capstone](../../../phases/19-capstone-projects/33-multihead-self-attention/) sets the batched shape contract.
+La [lección de multi-head attention](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) da el par de split y combine, y el [capstone de atención](../../../phases/19-capstone-projects/33-multihead-self-attention/) fija el contrato de forma batcheada.

@@ -1,0 +1,78 @@
+{
+  "lesson": "22-load-testing-llm-apis",
+  "title": "Load Testing LLM APIs — Why k6 and Locust Lie",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la trampa del GIL en las pruebas de carga de LLM con Locust?",
+      "options": [
+        "La tokenización en el cliente se ejecuta bajo el GIL de Python y se encola detrás de la generación de solicitudes, lo que infla la latencia entre tokens reportada",
+        "Locust requiere CUDA",
+        "Locust solo funciona en Windows",
+        "Locust no admite HTTP"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la trampa de la uniformidad de los prompts?",
+      "options": [
+        "Los prompts uniformes siempre ralentizan el servidor",
+        "Muestrear de una distribución real subrepresenta los prompts largos",
+        "Repetir el mismo prompt hace que el prefix caching parezca un decodificado concurrente completo, inflando el throughput reportado",
+        "Los prompts uniformes requieren streaming"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuáles son los cuatro patrones de carga que recomienda la lección?",
+      "options": [
+        "Solo ráfagas",
+        "Pruebas manuales de clic",
+        "Estado estable, rampa, pico y prueba de resistencia",
+        "1 RPS constante durante 10 días"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo recomienda la lección construir una distribución de prompts realista?",
+      "options": [
+        "Caracteres aleatorios por solicitud",
+        "Usar siempre el mismo prompt para maximizar los aciertos de cache",
+        "Escribir 5 prompts a mano y mezclarlos",
+        "Muestrear de una distribución real usando media y desviación estándar (por ejemplo, --mean-input-tokens / --stddev-input-tokens de LLMPerf) o reproducir tráfico real"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué combinación de herramientas de 2026 se posiciona como la mejor para puertas de control de SLA en CI/CD y ejecuciones distribuidas nativas de Kubernetes?",
+      "options": [
+        "Solo guidellm",
+        "Solo Vegeta",
+        "k6 v2026.1.0 con el k6 Operator 1.0 GA (CRD TestRun / PrivateLoadZone)",
+        "Locust 2.43.3 estándar"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué modo de falla detecta el patrón de carga sostenida?",
+      "options": [
+        "Cola de arranque en frío",
+        "Contención del GIL del tokenizador",
+        "Fugas de memoria, deriva del pool de conexiones y desborde de observabilidad a lo largo de horas",
+        "Tormentas de desalojo de la cache"
+      ],
+      "correct": 2,
+      "explanation": ""
+    }
+  ]
+}

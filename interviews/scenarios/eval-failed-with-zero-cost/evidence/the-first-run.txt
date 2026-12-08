@@ -1,8 +1,8 @@
-title: the eval run that blocked the pull request
+title: la run de eval que bloqueó el pull request
 source: manuals/docker-sandboxes-101/capture/out/22-eval.txt
 lines: 1-16
 lang: console
-note: Read the line under each failed eval before you read the summary.
+note: Lee la línea bajo cada eval fallido antes de leer el resumen.
 ---
 $ docker-agent eval fixtures/agents/files.yaml fixtures/evals --judge-model dmr/ai/qwen3:4b -c 1 --output work/eval-results
 Evaluation run: <run>

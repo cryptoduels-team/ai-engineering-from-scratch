@@ -297,7 +297,7 @@ function advance(dt) {
     if (mode === "auto" && !renderMode) replayTimer = setTimeout(() => mode === "auto" && state.done && load(state.config, { autoplay: true }), 1800);
     const o = state.sim.outcome;
     const t = state.sim.totals;
-    $("[data-dm-live]").textContent = `Run finished: ${o.status}. ${t.observed} observed, ${t.derived} derived, ${t.inferred} inferred, ${t.unknown} unknown.`;
+    $("[data-dm-live]").textContent = `Corrida terminada: ${o.status}. ${t.observed} observados, ${t.derived} derivados, ${t.inferred} inferidos, ${t.unknown} desconocidos.`;
     syncButtons();
   }
 }
@@ -523,7 +523,7 @@ function breakOne() {
 }
 function repair() {
   load(M.DEFAULTS, { autoplay: true });
-  flash("Repaired: -O2, symbols read, recursive descent.");
+  flash("Reparado: -O2, símbolos leídos, descenso recursivo.");
 }
 function toggleExplode() {
   state.explode.target = state.explode.target ? 0 : 1;
@@ -571,7 +571,7 @@ function cutOf(ev, pose) {
       return [fx.ident.slice(0, 17), `ELF64 · LSB · ${fx.header.typeName} · ${fx.header.machineName}`];
     case "sections": {
       const text = fx.sections.find((section) => section.name === ".text");
-      return [`.text @ ${M.hex(text.offset)}`, `${text.size} bytes of code`];
+      return [`.text @ ${M.hex(text.offset)}`, `${text.size} bytes de código`];
     }
     case "decode": {
       const at = state.order[Math.max(0, pose.tiles - 1)];
@@ -579,17 +579,17 @@ function cutOf(ev, pose) {
       return [insn.hex, insn.text];
     }
     case "cfg":
-      return [`${branch.text}`, ev.trace.split(" from ")[0]];
+      return [`${branch.text}`, ev.trace.split(" desde ")[0]];
     case "prune":
-      return [`no road from ${M.hex(state.decode.range[0])}`, `${ev.dropped} block${ev.dropped === 1 ? "" : "s"} in the bin`];
+      return [`sin camino desde ${M.hex(state.decode.range[0])}`, `${ev.dropped} bloque${ev.dropped === 1 ? "" : "s"} descartado${ev.dropped === 1 ? "" : "s"}`];
     case "refuse":
     {
       const m = ev.error.match(/^(0x[0-9a-f]+): .*?opcode ([0-9a-f ]+?) is (.*)$/);
-      return m ? [`${m[2]} @ ${m[1]}`, clip(`stop: ${m[3].replace("the fixture ", "")}`)] : [M.hex(state.decode.range[0]), clip(`stop: ${ev.error}`)];
+      return m ? [`${m[2]} @ ${m[1]}`, clip(`parada: ${m[3].replace("the fixture ", "")}`)] : [M.hex(state.decode.range[0]), clip(`parada: ${ev.error}`)];
     }
     case "lift": {
       const lines = ev.ir.filter((line) => line.startsWith("  "));
-      return [`${ev.decoded} instructions`, clip(lines[Math.max(0, Math.min(lines.length, pose.ir) - 1)].trim())];
+      return [`${ev.decoded} instrucciones`, clip(lines[Math.max(0, Math.min(lines.length, pose.ir) - 1)].trim())];
     }
     case "types": {
       const slots = Pt.slotList(lift);
@@ -600,13 +600,13 @@ function cutOf(ev, pose) {
     case "structure":
       return [branch.text, ev.shape];
     case "emit":
-      return [`${lift.irCount} IR lines`, clip(ev.lines[Math.max(0, Math.min(ev.lines.length, pose.printed) - 1)].trim())];
+      return [`${lift.irCount} líneas IR`, clip(ev.lines[Math.max(0, Math.min(ev.lines.length, pose.printed) - 1)].trim())];
     case "ledger": {
       const t = ev.tally;
-      return [`${ev.ledger.length} claims`, `${t.observed} obs · ${t.derived} der · ${t.inferred} inf · ${t.unknown} unk`];
+      return [`${ev.ledger.length} afirmaciones`, `${t.observed} obs · ${t.derived} der · ${t.inferred} inf · ${t.unknown} desc`];
     }
     default:
-      return [`${ev.ledger.length} claims`, ev.outcome.status];
+      return [`${ev.ledger.length} afirmaciones`, ev.outcome.status];
   }
 }
 function syncGuide() {
@@ -628,12 +628,12 @@ function syncGuide() {
   badgeNode.hidden = !badge;
   if (badge) {
     badgeNode.textContent = `${badge.text} · ${badge.real}`;
-    badgeNode.title = badge.ratio > 1 ? "Shown slower than the real code runs" : "Shown faster than the real code runs";
+    badgeNode.title = badge.ratio > 1 ? "Mostrado más lento de lo que corre el código real" : "Mostrado más rápido de lo que corre el código real";
   }
   const cutNode = $("[data-dm-cut]");
   cutNode.hidden = !cut;
   if (cut) {
-    $("[data-dm-cut-title]").textContent = `Inside: ${D.CONCEPT[shownEvent.station]}`;
+    $("[data-dm-cut-title]").textContent = `Dentro: ${D.CONCEPT[shownEvent.station]}`;
     $("[data-dm-cut-cause]").textContent = cut[0];
     $("[data-dm-cut-result]").textContent = cut[1];
   }
@@ -687,10 +687,10 @@ function syncControls() {
 }
 function syncButtons() {
   const run = $("[data-dm-run]");
-  run.textContent = state.playing ? "Pause" : state.done ? "Run again" : state.shown >= 0 ? "Resume" : "Run";
+  run.textContent = state.playing ? "Pausa" : state.done ? "Ejecutar de nuevo" : state.shown >= 0 ? "Reanudar" : "Ejecutar";
   run.setAttribute("aria-pressed", String(state.playing));
   $("[data-dm-explode]").setAttribute("aria-pressed", String(Boolean(state.explode.target)));
-  $("[data-dm-explode]").textContent = state.explode.target ? "Assemble" : "Explode";
+  $("[data-dm-explode]").textContent = state.explode.target ? "Ensamblar" : "Desarmar";
 }
 function writeUrl() {
   const params = new URLSearchParams(M.encode(state.config));
@@ -713,32 +713,32 @@ function render(index) {
   const sim = state.sim;
   const ev = index < 0 ? null : sim.events[index];
   const corner = document.querySelector("[data-readout]");
-  if (corner) corner.textContent = ev ? `step ${ev.index + 1} of ${sim.events.length} · ${ev.type}` : `ready · ${sim.events.length} steps queued`;
-  $("[data-dm-stage-name]").textContent = ev ? `${ev.stage}/9 ${D.CONCEPT[ev.station]} · ${ev.trace}` : "Ready · press Run";
-  $("[data-dm-decoded]").textContent = ev && ev.decoded ? `${ev.decoded} · ${state.config.sweep === "linear" ? "linear sweep" : "descent"}` : "0";
-  $("[data-dm-blocks]").textContent = ev && ev.live ? `${ev.live} live${ev.dropped ? ` · ${ev.dropped} dropped` : ""}` : "0";
-  $("[data-dm-names]").innerHTML = breakable(ev ? ev.signature || ev.name || "none yet" : "none yet");
+  if (corner) corner.textContent = ev ? `paso ${ev.index + 1} de ${sim.events.length} · ${ev.type}` : `listo · ${sim.events.length} pasos en cola`;
+  $("[data-dm-stage-name]").textContent = ev ? `${ev.stage}/9 ${D.CONCEPT[ev.station]} · ${ev.trace}` : "Listo · pulsa Ejecutar";
+  $("[data-dm-decoded]").textContent = ev && ev.decoded ? `${ev.decoded} · ${state.config.sweep === "linear" ? "barrido lineal" : "descenso"}` : "0";
+  $("[data-dm-blocks]").textContent = ev && ev.live ? `${ev.live} vivos${ev.dropped ? ` · ${ev.dropped} descartados` : ""}` : "0";
+  $("[data-dm-names]").innerHTML = breakable(ev ? ev.signature || ev.name || "ninguno aún" : "ninguno aún");
   const tally = ev ? M.tallyOf(ev.ledger) : { observed: 0, derived: 0, inferred: 0, unknown: 0 };
   $("[data-dm-unknowns]").textContent = String(tally.unknown);
-  $("[data-dm-evidence]").textContent = `${tally.observed} observed · ${tally.derived} derived · ${tally.inferred} inferred`;
+  $("[data-dm-evidence]").textContent = `${tally.observed} observados · ${tally.derived} derivados · ${tally.inferred} inferidos`;
   $("[data-dm-steps]").textContent = ev ? `${ev.index + 1} / ${sim.events.length}` : `0 / ${sim.events.length}`;
   const shown = sim.events.slice(0, index + 1);
   const list = $("[data-dm-trace]");
   list.innerHTML = shown.map((item) => `<li data-type="${item.type}"><span class="dm-n">${String(item.index + 1).padStart(2, "0")}</span><span class="dm-t">${item.type}</span><span class="dm-d">${escapeHtml(item.trace)}</span></li>`).join("");
   list.scrollTop = list.scrollHeight;
   const entries = ev ? ev.ledger : [];
-  $("[data-dm-ledger]").innerHTML = entries.length ? entries.map((entry) => `<li data-confidence="${entry.confidence}"><span class="dm-c">${entry.confidence}</span><span>${escapeHtml(entry.claim)}</span></li>`).join("") : "<li><span>empty</span></li>";
+  $("[data-dm-ledger]").innerHTML = entries.length ? entries.map((entry) => `<li data-confidence="${entry.confidence}"><span class="dm-c">${entry.confidence}</span><span>${escapeHtml(entry.claim)}</span></li>`).join("") : "<li><span>vacío</span></li>";
   const decodeEvent = shown.find((item) => item.type === "decode");
   $("[data-dm-listing]").innerHTML = decodeEvent
     ? decodeEvent.insns.map((insn) => `<li${decodeEvent.extra.includes(insn.a) ? " data-extra" : ""}><span>${insn.a.toString(16).padStart(4, "0")}</span><span>${insn.hex}</span><span>${escapeHtml(insn.text)}</span></li>`).join("")
-    : "<li><span>not decoded yet</span></li>";
+    : "<li><span>aún no decodificado</span></li>";
   const status = $("[data-dm-status]");
   const out = $("[data-dm-output]");
   const final = ev && ev.type === "exit";
   const emitted = shown.find((item) => item.type === "emit");
-  status.textContent = final ? sim.outcome.status : ev ? "running" : "waiting";
+  status.textContent = final ? sim.outcome.status : ev ? "en curso" : "esperando";
   status.dataset.status = final ? sim.outcome.status : ev ? "running" : "idle";
-  out.textContent = emitted ? emitted.lines.join("\n") : final ? sim.outcome.text : "No pseudocode yet.";
+  out.textContent = emitted ? emitted.lines.join("\n") : final ? sim.outcome.text : "Aún no hay pseudocódigo.";
 }
 
 $("[data-dm-run]").addEventListener("click", () => (state.playing ? pause() : play()));
@@ -771,7 +771,7 @@ $("[data-dm-share]").addEventListener("click", async () => {
   const url = location.href.replace(/([?&])still\b&?/, "$1").replace(/[?&]$/, "");
   try {
     await navigator.clipboard.writeText(url);
-    flash("Link copied. It opens with these switches set.");
+    flash("Enlace copiado. Se abre con estos interruptores ajustados.");
   } catch (error) {
     flash(url);
   }
@@ -803,11 +803,11 @@ function inspect(asm) {
   const info = asm ? D.INFO[asm] : null;
   $$("[data-dm-part]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.dmPart === asm)));
   if (!info) {
-    panel.innerHTML = `<p class="dm-muted">Select a part of the machine, or pick one from the list, to see which stage of a decompiler it does.</p>`;
+    panel.innerHTML = `<p class="dm-muted">Selecciona una parte de la máquina, o elige una de la lista, para ver qué etapa de un descompilador hace.</p>`;
     kick();
     return;
   }
-  panel.innerHTML = `<p class="dm-label">${D.CONCEPT[asm]}</p><h3>${escapeHtml(info.name)}</h3><p class="dm-kicker">${breakable(info.is)}</p><dl><dt>What it does</dt><dd>${breakable(info.does)}</dd><dt>Why you need it</dt><dd>${breakable(info.why)}</dd><dt>Without it</dt><dd>${breakable(info.without)}</dd><dt>In code</dt><dd><code>${breakable(info.code)}</code></dd></dl><a class="dm-lesson" href="${info.lesson.href}">Lesson: ${escapeHtml(info.lesson.title)} →</a>`;
+  panel.innerHTML = `<p class="dm-label">${D.CONCEPT[asm]}</p><h3>${escapeHtml(info.name)}</h3><p class="dm-kicker">${breakable(info.is)}</p><dl><dt>Qué hace</dt><dd>${breakable(info.does)}</dd><dt>Por qué lo necesitas</dt><dd>${breakable(info.why)}</dd><dt>Sin él</dt><dd>${breakable(info.without)}</dd><dt>En código</dt><dd><code>${breakable(info.code)}</code></dd></dl><a class="dm-lesson" href="${info.lesson.href}">Lección: ${escapeHtml(info.lesson.title)} →</a>`;
   kick();
 }
 $$("[data-dm-part]").forEach((button) => button.addEventListener("click", () => inspect(state.selected === button.dataset.dmPart ? null : button.dataset.dmPart)));

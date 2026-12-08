@@ -16,43 +16,43 @@ related: [rag/read-the-rrf-function, rag/error-code-query-misses]
 updated: 2026-11-03
 ---
 
-You have a BM25 ranked list and a vector ranked list for the same query. An engineer proposes to merge them as alpha times the BM25 score plus one minus alpha times the cosine. What is wrong with that, and what do you do instead?
+Tienes una lista rankeada de BM25 y una lista rankeada vectorial para la misma query. Un ingeniero propone unirlas como alpha por la nota de BM25 más uno menos alpha por el coseno. ¿Qué tiene de malo eso, y qué haces en su lugar?
 
-## Short answer
+## Respuesta corta
 
-BM25 scores are unbounded and change with the corpus, while a cosine sits between -1 and 1, so a weighted sum needs a new alpha every time you re-index. Reciprocal rank fusion merges by rank instead: each document gets the sum, over the lists, of one over k plus its rank, with k at 60. Ranks are comparable across the two retrievers, so nothing has to be calibrated.
+Las notas de BM25 no están acotadas y cambian con el corpus, mientras que un coseno se sienta entre -1 y 1, así que una suma ponderada necesita un alpha nuevo cada vez que re-indexas. Reciprocal rank fusion une por rank en su lugar: cada documento recibe la suma, sobre las listas, de uno sobre k más su rank, con k en 60. Los ranks son comparables entre los dos retrievers, así que nada tiene que calibrarse.
 
-## Full answer
+## Respuesta completa
 
-### The formula and one worked case
+### La fórmula y un caso worked
 
-A document at rank 1 in the vector list and rank 5 in the BM25 list gets 1/(60+1) + 1/(60+5) = 0.0164 + 0.0154 = 0.0318. A document at rank 3 and rank 2 gets 1/(60+3) + 1/(60+2) = 0.0159 + 0.0161 = 0.0320. The second document wins by a hair: a document that is good in both lists beats one that is first in one list and deep in the other.
+Un documento en rank 1 en la lista vectorial y rank 5 en la lista BM25 recibe 1/(60+1) + 1/(60+5) = 0.0164 + 0.0154 = 0.0318. Un documento en rank 3 y rank 2 recibe 1/(60+3) + 1/(60+2) = 0.0159 + 0.0161 = 0.0320. El segundo documento gana por un pelo: un documento que es bueno en ambas listas gana a uno que es primero en una lista y profundo en la otra.
 
-### What k does
+### Qué hace k
 
-With k at 60, rank 1 contributes 1/61 and rank 10 contributes 1/70. The contribution decays slowly, so deep candidates still vote. A smaller k lets the top results dominate. A larger k flattens the curve.
+Con k en 60, rank 1 contribuye 1/61 y rank 10 contribuye 1/70. La contribución decae lento, así que los candidatos profundos aún votan. Un k más pequeño deja que los resultados top dominen. Un k más grande aplana la curva.
 
-### Why ranks and not scores
+### Por qué ranks y no notas
 
-A linear combination of scores needs an alpha tuned per corpus, and it breaks on every re-index because the BM25 score spread moves. Ranks do not have a scale. The capstone lesson notes that the rank-based baseline has beaten score interpolation in every public TREC track since 2010, and that the production search engines that document hybrid search came to the same conclusion.
+Una combinación lineal de notas necesita un alpha tuneado por corpus, y se rompe en cada re-index porque el spread de la nota de BM25 se mueve. Los ranks no tienen escala. La lección del capstone anota que el baseline rank-based ha ganando a la interpolación de notas en cada track público de TREC desde 2010, y que los motores de búsqueda de producción que documentan búsqueda híbrida llegaron a la misma conclusión.
 
-### A knob that keeps the method honest
+### Un knob que mantiene el método honesto
 
-If you have evidence that one retriever beats the other on your data, multiply its rank contribution by a weight. The rank decay shape stays and the method stays scale free.
+Si tienes evidencia de que un retriever gana al otro sobre tus datos, multiplica su contribución de rank por un peso. La shape de decaimiento del rank se queda y el método se queda scale free.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** What does the constant k control? Expected: how fast the contribution decays with rank; at 60, rank 1 gives 1/61 and rank 10 gives 1/70, so deep candidates still count.
-- **Level 2:** When would you lower k? Expected: when the top result of each list should dominate the fused order.
-- **Level 3:** You know BM25 is better on your corpus. How do you express that? Expected: a per-list weight that multiplies the rank contribution of the BM25 list; the decay shape and the scale-free property both survive.
-- **Level 3:** Why does the rank method survive a re-index when the weighted sum does not? Expected: ranks keep their meaning when the corpus changes, while BM25 scores and their spread move, so the tuned alpha no longer fits.
+- **Nivel 2:** ¿Qué controla la constante k? Esperado: qué tan rápido la contribución decae con el rank; en 60, rank 1 da 1/61 y rank 10 da 1/70, así que los candidatos profundos aún cuentan.
+- **Nivel 2:** ¿Cuándo bajarías k? Esperado: cuando el resultado top de cada lista debería dominar el orden fusionado.
+- **Nivel 3:** Sabes que BM25 es mejor sobre tu corpus. ¿Cómo lo expresas? Esperado: un peso por lista que multiplica la contribución de rank de la lista BM25; la shape de decaimiento y la propiedad scale-free ambas sobreviven.
+- **Nivel 3:** ¿Por qué el método de ranks sobrevive a un re-index cuando la suma ponderada no? Esperado: los ranks mantienen su significado cuando el corpus cambia, mientras las notas de BM25 y su spread se mueven, así que el alpha tuneado ya no calza.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Normalize both scores to a zero to one range and add them." The two distributions still differ per query and per corpus, so the tuned balance drifts after a re-index.
-- "Take the document with the highest score in either list." One unbounded BM25 score then dominates every query; ranks are the comparable unit.
-- "Fusion is only a tie-breaker between the two lists." In the demo it decides the top result on every query class; a document good in both lists beats one that is top in only one.
+- "Normaliza ambas notas a un rango de cero a uno y súmalas." Las dos distribuciones aún difieren por query y por corpus, así que el balance tuneado deriva después de un re-index.
+- "Toma el documento con la nota más alta de cualquiera de las listas." Una nota BM25 no acotada entonces domina cada query; los ranks son la unidad comparable.
+- "La fusión es solo un tie-breaker entre las dos listas." En la demo decide el resultado top en cada clase de query; un documento bueno en ambas listas gana a uno que es top en solo una.
 
-## Taught in
+## Enseñado en
 
-The lesson [hybrid retrieval](../../../phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense/) gives the published formula, the role of k and the case against score interpolation, and the lesson [advanced RAG](../../../phases/11-llm-engineering/07-advanced-rag/) works the two-document example.
+La lección de [recuperación híbrida](../../../phases/19-capstone-projects/65-hybrid-retrieval-bm25-dense/) da la fórmula publicada, el rol de k y el caso contra la interpolación de notas, y la lección de [RAG avanzado](../../../phases/11-llm-engineering/07-advanced-rag/) trabaja el ejemplo de los dos documentos.

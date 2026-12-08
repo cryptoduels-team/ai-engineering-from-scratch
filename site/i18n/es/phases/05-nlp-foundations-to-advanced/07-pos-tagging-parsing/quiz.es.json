@@ -1,0 +1,102 @@
+{
+  "lesson": "07-pos-tagging-parsing",
+  "title": "POS Tagging and Syntactic Parsing",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el objetivo del etiquetado POS?",
+      "options": [
+        "Traducir la oración",
+        "Detectar el sentimiento",
+        "Extraer entidades nombradas",
+        "Asignar una categoría gramatical (sustantivo, verbo, etc.) a cada token"
+      ],
+      "correct": 3,
+      "explanation": "El etiquetado POS asigna a cada token su categoría gramatical."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el conjunto de etiquetas predeterminado para el trabajo multilingüe?",
+      "options": [
+        "Penn Treebank",
+        "CoNLL-2003",
+        "Stanford Dependencies",
+        "Universal Dependencies"
+      ],
+      "correct": 3,
+      "explanation": "Universal Dependencies ofrece un conjunto de 17 etiquetas más grueso e independiente del idioma."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué modela un etiquetador POS con un HMM de bigramas?",
+      "options": [
+        "Análisis sintácticos de dependencias",
+        "Solo P(tags)",
+        "Transiciones P(tag | previous tag) más emisiones P(word | tag), decodificadas con Viterbi",
+        "Similitudes de embeddings"
+      ],
+      "correct": 2,
+      "explanation": "El HMM de bigramas usa transiciones de etiquetas y emisiones de palabras; Viterbi encuentra la secuencia de mayor probabilidad."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué calcula el algoritmo de Viterbi para un etiquetador HMM?",
+      "options": [
+        "La matriz de transición",
+        "La probabilidad marginal de cada etiqueta",
+        "Solo las probabilidades forward",
+        "La única secuencia de etiquetas de mayor probabilidad, mediante programación dinámica sobre el retículo de etiquetas"
+      ],
+      "correct": 3,
+      "explanation": "Viterbi encuentra la secuencia argmax con programación dinámica O(n * |T|^2)."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué produce el análisis de dependencias?",
+      "options": [
+        "Un árbol de constituyentes con etiquetas NP/VP/PP",
+        "Un árbol donde cada palabra tiene una palabra cabeza y una relación gramatical etiquetada",
+        "Una cadena de coreferencia",
+        "Una secuencia BIO plana"
+      ],
+      "correct": 1,
+      "explanation": "Los análisis de dependencias dan aristas (cabeza, relación) por palabra; los análisis de constituyentes dan estructuras de frases anidadas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el techo de precisión en el etiquetado POS de PTB está en torno al 97-98%?",
+      "options": [
+        "Los modelos no pueden superar el 98% en ninguna tarea",
+        "Universal Dependencies se topa con un límite del 98%",
+        "Los anotadores humanos solo coinciden en cerca del 97% de los casos, así que los modelos que superan el ~98% podrían estar sobreajustando los datos de prueba",
+        "Limitaciones de hardware"
+      ],
+      "correct": 2,
+      "explanation": "El desacuerdo entre anotadores limita la precisión alcanzable; los números muy altos suelen indicar sobreajuste."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el etiquetado POS sigue siendo importante en los pipelines de LLM de 2026?",
+      "options": [
+        "Es necesario para la tokenización",
+        "La lematización, el sentimiento basado en aspectos, la descomposición de consultas, la validación de salidas estructuradas y la transferencia entre idiomas siguen consumiendo análisis POS o de dependencias",
+        "Reemplaza a los transformers",
+        "Los LLM no pueden funcionar sin él"
+      ],
+      "correct": 1,
+      "explanation": "Los análisis POS y de dependencias alimentan muchas tareas posteriores estructuradas, incluso cuando los LLM generan la prosa."
+    },
+    {
+      "stage": "post",
+      "question": "¿A qué biblioteca deberías recurrir en la mayoría de las tareas de POS/análisis sintáctico en producción?",
+      "options": [
+        "scikit-learn",
+        "spaCy (o stanza/trankit, si buscas la máxima precisión o una cobertura de idiomas más amplia)",
+        "NumPy",
+        "Escribir tu propio analizador"
+      ],
+      "correct": 1,
+      "explanation": "spaCy incluye analizadores POS y de dependencias rápidos y listos para producción; stanza/trankit cubren una gama más amplia de idiomas."
+    }
+  ]
+}

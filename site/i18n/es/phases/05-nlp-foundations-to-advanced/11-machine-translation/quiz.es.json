@@ -1,0 +1,102 @@
+{
+  "lesson": "11-machine-translation",
+  "title": "Machine Translation",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué mide BLEU?",
+      "options": [
+        "Precisión de n-gramas (típicamente 1-4) entre la hipótesis y la referencia, con una penalización por brevedad",
+        "Similitud coseno de embeddings",
+        "Exactitud de identificación de idioma",
+        "F-score a nivel de carácter"
+      ],
+      "correct": 0,
+      "explanation": "BLEU es la media geométrica de la precisión de 1-4-gramas frente a las referencias, más una penalización por brevedad."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué usar sacrebleu en lugar de implementar tu propio BLEU?",
+      "options": [
+        "Se ejecuta en GPU",
+        "Es más preciso",
+        "Normaliza la tokenización, de modo que las puntuaciones sean comparables entre artículos y ejecuciones",
+        "Admite streaming"
+      ],
+      "correct": 2,
+      "explanation": "sacrebleu fija la tokenización, lo que elimina una fuente común de números BLEU incomparables."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué configuración específica de NLLB controla el idioma de destino durante la decodificación?",
+      "options": [
+        "src_lang",
+        "forced_bos_token_id establecido en el id del token del código de idioma de destino",
+        "num_beams",
+        "length_penalty"
+      ],
+      "correct": 1,
+      "explanation": "NLLB fuerza a que el primer token decodificado sea un código de idioma de destino mediante forced_bos_token_id."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué familia de métricas es la predeterminada en 2026 para la calidad de MT en producción cuando existen datos etiquetados?",
+      "options": [
+        "Distancia de edición de tokens",
+        "Latencia",
+        "BLEU por sí solo",
+        "Métricas aprendidas como COMET (y BERTScore/BLEURT) entrenadas con juicios humanos"
+      ],
+      "correct": 3,
+      "explanation": "Las métricas aprendidas como COMET se correlacionan más fuertemente con el juicio humano que BLEU/chrF por sí solos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo tiende chrF a ser más informativo que BLEU?",
+      "options": [
+        "En idiomas morfológicamente ricos, donde las coincidencias a nivel de carácter capturan variantes flexivas que BLEU pasa por alto",
+        "Al usar beam search",
+        "En oraciones muy cortas",
+        "Siempre que exista una referencia"
+      ],
+      "correct": 0,
+      "explanation": "El F-score a nivel de carácter captura coincidencias morfológicas parciales que BLEU a nivel de palabra subestima."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es la generación off-target en la traducción automática multilingüe?",
+      "options": [
+        "Salida que omite entidades nombradas",
+        "El modelo decodifica en el idioma meta equivocado (por ejemplo, NLLB devuelve español cuando se pidió francés)",
+        "Salida demasiado corta",
+        "Salida que omite la puntuación"
+      ],
+      "correct": 1,
+      "explanation": "La generación off-target es común en pares de idiomas poco frecuentes; una verificación de detección de idioma posterior a la traducción la detecta."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el ajuste fino con unos pocos miles de pares de dominio de alta calidad suele superar a datos web mucho más grandes pero ruidosos?",
+      "options": [
+        "La calidad y la correspondencia con el dominio pesan más que el volumen; los datos paralelos ruidosos introducen deriva y alucinaciones",
+        "Los conjuntos de datos más pequeños entrenan más rápido",
+        "Los datos web son ilegales de usar",
+        "Datos más grandes desbordan la memoria de la GPU"
+      ],
+      "correct": 0,
+      "explanation": "Los pares limpios y alineados con el dominio son la mayor palanca en producción; los datos ruidosos degradan la adaptación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo es probable que un LLM (por ejemplo, GPT-4) supere a un modelo especializado en traducción automática en 2026?",
+      "options": [
+        "Traducción en el navegador con requisitos críticos de latencia",
+        "Contenido idiomático, contextos largos, adaptación estilística mediante prompting o contenido que requiere control de tono",
+        "Traducción por lotes con el mayor rendimiento",
+        "Pares de idiomas poco hablados con millones de oraciones paralelas"
+      ],
+      "correct": 1,
+      "explanation": "Los LLM ganan en traducción idiomática, de contexto largo o con control de estilo; la traducción automática especializada gana en rendimiento y latencia."
+    }
+  ]
+}

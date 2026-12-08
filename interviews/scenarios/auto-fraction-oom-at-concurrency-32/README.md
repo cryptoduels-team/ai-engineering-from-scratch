@@ -25,55 +25,55 @@ source:
   - manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md
 ---
 
-## Situation
+## Situación
 
-A developer advocate prepares a workshop demo on a laptop. The server runs a small quantized model on the MLX backend, started with the model path and nothing about memory. Single requests work, and a few people at once work. To show what the laptop can do, the advocate runs the benchmark client with 32 requests in flight at once.
+Un developer advocate prepara una demo de workshop en una laptop. El servidor ejecuta un modelo pequeño cuantizado en el backend MLX, iniciado con el path del modelo y nada sobre memoria. Las peticiones individuales funcionan, y unas pocas personas a la vez también. Para mostrar lo que la laptop puede hacer, el advocate ejecuta el cliente de benchmark con 32 peticiones en vuelo a la vez.
 
-The whole server dies. The log ends with a Metal error, `Insufficient Memory`, and the process tree is gone. The decode lines right before the crash show 32 running requests, with token usage at 0.05. The advocate concludes that the laptop cannot serve 32 users and plans to show the demo at four.
+Todo el servidor muere. El log termina con un error de Metal, `Insufficient Memory`, y el árbol de procesos desaparece. Las líneas de decode justo antes del crash muestran 32 peticiones corriendo, con uso de tokens en 0.05. El advocate concluye que la laptop no puede servir a 32 usuarios y planea mostrar la demo a cuatro.
 
-## Evidence
+## Evidencia
 
-- [the pool line of the first start](evidence/run-1-startup.txt)
-- [the pool lines of the second start, minutes later](evidence/run-2-startup.txt)
-- [the benchmark at a concurrency of 32, and the crash](evidence/the-crash.txt)
-- [why the two starts sized the pool differently](evidence/why-the-two-starts-differ.txt)
-- [how the manual reads the crash](evidence/how-to-read-the-crash.txt)
-- [the pool line of the kit's server, with an explicit fraction](evidence/the-kit-start.txt)
-- [the same benchmark against the kit's server](evidence/the-benchmark-that-finished.txt)
+- [la línea de pool del primer arranque](evidence/run-1-startup.txt)
+- [las líneas de pool del segundo arranque, minutos después](evidence/run-2-startup.txt)
+- [el benchmark con una concurrencia de 32, y el crash](evidence/the-crash.txt)
+- [por qué los dos arranques dimensionaron el pool distinto](evidence/why-the-two-starts-differ.txt)
+- [cómo lee el manual el crash](evidence/how-to-read-the-crash.txt)
+- [la línea de pool del servidor del kit, con una fracción explícita](evidence/the-kit-start.txt)
+- [el mismo benchmark contra el servidor del kit](evidence/the-benchmark-that-finished.txt)
 
-## Questions
+## Preguntas
 
-1. The pool was almost empty when the server died. Where was the memory, if not in the pool?
-2. Two starts of the same command gave two pool sizes. What changed between them?
-3. What rule produced the fraction, and what does that rule assume about the machine?
-4. Which flag fixes this, what value did the capture kit use, and what did the pool look like after?
-5. What proves the fix: a startup line or a benchmark result?
+1. El pool estaba casi vacío cuando el servidor murió. ¿Dónde estaba la memoria, si no en el pool?
+2. Dos arranques del mismo comando dieron dos tamaños de pool. ¿Qué cambió entre ellos?
+3. ¿Qué regla produjo la fracción, y qué asume esa regla sobre la máquina?
+4. ¿Qué flag arregla esto, qué valor usó el capture kit, y cómo quedó el pool después?
+5. ¿Qué prueba el arreglo: una línea de arranque o un resultado de benchmark?
 
-## Walkthrough
+## Recorrido
 
-1. **Read the decode lines before the error.** Thirty-two requests held 16,095 tokens, which is 5 percent of a pool of 312,581 tokens. The pool had reserved 33 GB and used under 2 GB of it. The next prefill needed activation memory outside the pool, but the operating system had none left to give. One failed command buffer took down the scheduler, the parent received a SIGQUIT, and it killed the process tree. The server did not run out of KV cache. It ran out of everything else.
-2. **Compare the two startup lines.** The first start saw 27.81 GB of available system memory and gave the pool a budget of 24.25 GB, for 227,022 tokens. The second start, minutes later, saw 38.29 GB and gave 33.39 GB, for 312,581 tokens. Nothing changed in SGLang. Other programs on the laptop used less memory at the second start, so the snapshot of free memory was larger and the pool grew with it.
-3. **Read the rule.** Both budgets are 87.2 percent of the free memory, because the automatic fraction resolved to 0.872. On this backend the rule takes the smaller of two numbers, a fraction of the Metal working set and a fraction of the system memory available right now, and the second one is the snapshot that moved. The rule assumes that the machine belongs to SGLang for the life of the server. A laptop with a browser and an editor open is not that machine.
-4. **Read the fix in the kit's start.** The capture kit passes `--mem-fraction-static 0.4`. Its startup line shows a snapshot of 48.49 GB and a budget of 19.39 GB, which is 0.4 of the snapshot, for a pool of 181,574 tokens. That pool still holds far more than 32 requests of 640 tokens need, so the smaller pool cost nothing in this workload.
-5. **Prove it with the same load.** Against the kit's server, the benchmark at a concurrency of 32 finished all 128 requests in 64.83 seconds. The startup line shows the split. The benchmark result shows that the server survived the load that killed it before.
+1. **Lee las líneas de decode antes del error.** Treinta y dos peticiones sostenían 16,095 tokens, que es 5 por ciento de un pool de 312,581 tokens. El pool había reservado 33 GB y usado menos de 2 GB de él. El siguiente prefill necesitaba memoria de activación fuera del pool, pero al sistema operativo no le quedaba nada que dar. Un command buffer fallido tumó el scheduler, el padre recibió un SIGQUIT, y mató el árbol de procesos. Al servidor no se le acabó la cache KV. Se le acabó todo lo demás.
+2. **Compara las dos líneas de arranque.** El primer arranque vio 27.81 GB de memoria de sistema disponible y le dio al pool un presupuesto de 24.25 GB, para 227,022 tokens. El segundo arranque, minutos después, vio 38.29 GB y dio 33.39 GB, para 312,581 tokens. No cambió nada en SGLang. Otros programas en la laptop usaron menos memoria en el segundo arranque, así que el snapshot de memoria libre fue más grande y el pool creció con él.
+3. **Lee la regla.** Ambos presupuestos son 87.2 por ciento de la memoria libre, porque la fracción automática se resolvió en 0.872. En este backend la regla toma el menor de dos números, una fracción del working set de Metal y una fracción de la memoria de sistema disponible en ese momento, y la segunda es el snapshot que se movió. La regla asume que la máquina le pertenece a SGLang durante la vida del servidor. Una laptop con un browser y un editor abiertos no es esa máquina.
+4. **Lee el arreglo en el arranque del kit.** El capture kit pasa `--mem-fraction-static 0.4`. Su línea de arranque muestra un snapshot de 48.49 GB y un presupuesto de 19.39 GB, que es 0.4 del snapshot, para un pool de 181,574 tokens. Ese pool aún contiene mucho más de lo que 32 peticiones de 640 tokens necesitan, así que el pool más pequeño no costó nada en este workload.
+5. **Pruébalo con la misma carga.** Contra el servidor del kit, el benchmark con una concurrencia de 32 terminó las 128 peticiones en 64.83 segundos. La línea de arranque muestra el desglose. El resultado del benchmark muestra que el servidor sobrevivió a la carga que lo mató antes.
 
-## Resolution
+## Resolución
 
-The laptop was never the limit. The automatic fraction took 87 percent of the free memory for a pool that the workload used at 5 percent, and left the activations of the next prefill with nothing. With `--mem-fraction-static 0.4` the pool shrank to 181,574 tokens and the same benchmark completed 128 of 128 requests at a concurrency of 32.
+La laptop nunca fue el límite. La fracción automática tomó 87 por ciento de la memoria libre para un pool que el workload usaba al 5 por ciento, y dejó las activaciones del siguiente prefill sin nada. Con `--mem-fraction-static 0.4` el pool se encogió a 181,574 tokens y el mismo benchmark completó 128 de 128 peticiones con una concurrencia de 32.
 
-The demo now starts with the fraction set, and the advocate reads two lines after every change: the `kv_budget` on the pool line and `max_total_num_tokens` on the settings line. On this backend the cache memory metric reads 0.0, because the MLX pool is allocated outside the accounting that the metric reads, so the pool log line is the number to trust.
+La demo ahora arranca con la fracción fijada, y el advocate lee dos líneas después de cada cambio: el `kv_budget` en la línea de pool y `max_total_num_tokens` en la línea de configuración. En este backend la métrica de memoria de cache lee 0.0, porque el pool de MLX se asigna fuera de la contabilidad que lee la métrica, así que la línea de log del pool es el número en el que confiar.
 
-## Wrong turns
+## Desvíos
 
-- "The laptop cannot serve 32 users." The pool held 312,581 tokens and 32 requests used 5 percent of it. The memory ran out outside the pool, where the fraction left too little.
-- "Raise the fraction so the pool is bigger." The pool was the cause. It took 87 percent of the free memory and starved the activations. Lower it.
-- "Restart the server, the second start had more memory." The snapshot changes with the other programs on the machine, and the next start can find less. Set the fraction so the pool does not depend on the snapshot.
-- "Set the fraction to 0.95 to be safe." A fraction of 0.95 leaves 5 percent for activations, and issue #39675 in the manual reports exactly that failure on the first prefill.
+- "La laptop no puede servir a 32 usuarios." El pool contenía 312,581 tokens y 32 peticiones usaban 5 por ciento de él. La memoria se acabó fuera del pool, donde la fracción dejó muy poco.
+- "Sube la fracción para que el pool sea más grande." El pool era la causa. Tomó 87 por ciento de la memoria libre y dejó sin memoria a las activaciones. Bájala.
+- "Reinicia el servidor, el segundo arranque tenía más memoria." El snapshot cambia con los otros programas en la máquina, y el siguiente arranque puede encontrar menos. Fija la fracción para que el pool no dependa del snapshot.
+- "Fija la fracción en 0.95 para estar seguro." Una fracción de 0.95 deja 5 por ciento para activaciones, y el issue #39675 en el manual reporta exactamente ese fallo en el primer prefill.
 
-## Generalize
+## Generaliza
 
-A pool that is almost empty when the process dies tells you the memory went somewhere the pool does not count. On a machine that runs anything else, a fraction computed from a snapshot of free memory is a bet on how the rest of the machine behaves for the life of the server. Set the share yourself, read the two startup lines that show the result, and prove a memory fix with the load that broke it, not with a start that succeeded.
+Un pool que está casi vacío cuando el proceso muere te dice que la memoria se fue a algún lugar que el pool no cuenta. En una máquina que ejecuta cualquier otra cosa, una fracción calculada desde un snapshot de memoria libre es una apuesta sobre cómo se comporta el resto de la máquina durante la vida del servidor. Fija la porción tú mismo, lee las dos líneas de arranque que muestran el resultado, y prueba un arreglo de memoria con la carga que lo rompió, no con un arranque que tuvo éxito.
 
-## Taught in
+## Enseñado en
 
-The memory page of SGLang 101 records the crash and the fix in [the crash we recorded](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#the-crash-we-recorded) and [our position: set the fraction yourself on any shared machine](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#our-position-set-the-fraction-yourself-on-any-shared-machine).
+La página de memoria de SGLang 101 registra el crash y el arreglo en [el crash que registramos](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#the-crash-we-recorded) y en [nuestra posición: fija la fracción tú mismo en cualquier máquina compartida](../../../manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md#our-position-set-the-fraction-yourself-on-any-shared-machine).

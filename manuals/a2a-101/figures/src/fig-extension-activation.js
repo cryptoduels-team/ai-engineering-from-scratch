@@ -3,23 +3,23 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const lanes = [
-  { x: 100, w: 150, title: 'client', sub: 'A2A client', hue: 'violet' },
-  { x: 430, w: 210, title: 'Research Assistant Agent', sub: 'the §4.6.1 sample card', hue: 'blue' },
+  { x: 100, w: 150, title: 'cliente', sub: 'cliente A2A', hue: 'violet' },
+  { x: 430, w: 210, title: 'Research Assistant Agent', sub: 'la tarjeta de muestra §4.6.1', hue: 'blue' },
 ];
 
 const rows = [
-  { y: 84, from: 0, to: 1, style: 'call', label: 'GET /.well-known/agent-card.json', note: 'the client reads capabilities.extensions' },
-  { y: 128, from: 1, to: 0, style: 'reply', label: 'card: capabilities.extensions', note: 'citations/v1 and geolocation/v1' },
-  { y: 172, from: 0, to: 1, style: 'call', label: 'POST /message:send', note: 'A2A-Extensions: geolocation/v1', extra: 'metadata keyed by the URI: latitude, longitude' },
-  { y: 232, from: 1, to: 0, style: 'reply', label: '200 OK, A2A-Extensions echoed', note: 'the guide says SHOULD, and SDKs differ' },
-  { y: 276, from: 0, to: 1, style: 'call', label: 'POST /message:send, no A2A-Extensions', note: 'when the card marks the extension required' },
+  { y: 84, from: 0, to: 1, style: 'call', label: 'GET /.well-known/agent-card.json', note: 'el cliente lee capabilities.extensions' },
+  { y: 128, from: 1, to: 0, style: 'reply', label: 'tarjeta: capabilities.extensions', note: 'citations/v1 y geolocation/v1' },
+  { y: 172, from: 0, to: 1, style: 'call', label: 'POST /message:send', note: 'A2A-Extensions: geolocation/v1', extra: 'metadata con clave la URI: latitude, longitude' },
+  { y: 232, from: 1, to: 0, style: 'reply', label: '200 OK, A2A-Extensions devuelto', note: 'la guía dice SHOULD, y los SDKs difieren' },
+  { y: 276, from: 0, to: 1, style: 'call', label: 'POST /message:send, sin A2A-Extensions', note: 'cuando la tarjeta marca la extensión como requerida' },
   { y: 320, from: 1, to: 0, style: 'fail', label: 'ExtensionSupportRequiredError', note: '-32008, HTTP 400, FAILED_PRECONDITION' },
 ];
 
 module.exports = figure('fig-extension-activation', {
   height: 372,
-  title: 'Activating an extension, and the error when a required one is missing',
-  desc: 'A sequence with two lifelines: a client and the Research Assistant Agent from the sample card in section 4.6.1 of the specification. The client fetches the card and reads two extensions under capabilities.extensions: https://standards.org/extensions/citations/v1 and https://example.com/extensions/geolocation/v1. It sends a message with the A2A-Extensions header naming the geolocation extension and with latitude and longitude in metadata under that URI. The agent answers 200 and echoes the header, which the extensions guide recommends and the SDKs do differently. A second message without the header gets ExtensionSupportRequiredError, code -32008, when the card marks the extension required.',
+  title: 'Activar una extensión, y el error cuando falta una requerida',
+  desc: 'Una secuencia con dos líneas de vida: un cliente y el Research Assistant Agent de la tarjeta de muestra de la sección 4.6.1 de la especificación. El cliente obtiene la tarjeta y lee dos extensiones en capabilities.extensions: https://standards.org/extensions/citations/v1 y https://example.com/extensions/geolocation/v1. Envía un mensaje con el header A2A-Extensions nombrando la extensión de geolocation y con latitude y longitude en metadata bajo esa URI. El agente responde 200 y devuelve el header, lo que la guía de extensiones recomienda y los SDKs hacen a su manera. Un segundo mensaje sin el header recibe ExtensionSupportRequiredError, código -32008, cuando la tarjeta marca la extensión como requerida.',
 }, f => {
   for (const lane of lanes) {
     f.box({ x: lane.x, y: 8, w: lane.w, h: 38, hue: lane.hue, title: lane.title, sub: lane.sub, anchor: 'middle' });

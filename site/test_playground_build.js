@@ -160,7 +160,7 @@ test('the map gives a lesson its support list only when compat.json verified tha
   fs.writeFileSync(path.join(dir, 'phases/01-p/02-b/outputs/new.json'), '{}');
   const stale = playground.buildMap(dir, { practice: {} });
   assert.deepEqual([stale.map.lessons['phases/01-p/01-a'].run, stale.map.lessons['phases/01-p/01-a'].reason, stale.map.lessons['phases/01-p/01-a'].support], ['local', 'unverified', undefined]);
-  assert.deepEqual(stale.warnings, ['phases/01-p/01-a: the files a run receives changed after scripts/playground/compat.json was written']);
+  assert.deepEqual(stale.warnings.map(w => w.replace(/\\/g, '/')), ['phases/01-p/01-a: the files a run receives changed after scripts/playground/compat.json was written']);
   fs.writeFileSync(path.join(dir, 'phases/01-p/04-d/code/big.bin'), Buffer.alloc(playground.RUN_LIMITS.fileBytes + 1));
   const large = playground.buildMap(dir, { practice: {} });
   assert.deepEqual([large.map.lessons['phases/01-p/04-d'].run, large.map.lessons['phases/01-p/04-d'].reason], ['local', 'large']);

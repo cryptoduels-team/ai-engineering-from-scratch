@@ -16,56 +16,56 @@ related: [system-design/concept-drift-blind-spot, system-design/fraud-check-100m
 updated: 2026-11-03
 ---
 
-A payment risk model scores every transaction. Labels arrive weeks later as chargebacks. Design the monitoring: what you watch, how you compare windows, which statistics you compute, and how you keep the alert rate low enough that people read the alerts.
+Un modelo de riesgo de pagos puntúa cada transacción. Las etiquetas llegan semanas después como chargebacks. Diseña el monitoreo: qué vigilas, cómo comparas ventanas, qué estadísticas computas, y cómo mantienes la tasa de alertas lo bastante baja como para que la gente lea las alertas.
 
-## Short answer
+## Respuesta corta
 
-Monitor four layers: system health, input distributions, prediction distributions, and outcomes once labels arrive. Compare a fixed reference window with sliding current windows, with the Population Stability Index and the two-sample KS statistic for numeric features and a chi-square test with Cramér's V for categorical ones. Alert only when a corrected p-value and an effect size both pass and the condition persists for consecutive windows, and send warnings to a dashboard rather than to a person.
+Monitorea cuatro capas: salud del sistema, distribuciones de entrada, distribuciones de predicción, y outcomes cuando llegan las etiquetas. Compara una ventana de referencia fija con ventanas corrientes deslizantes, con el Population Stability Index y la estadística KS de dos muestras para features numéricos y una prueba chi-cuadrado con V de Cramér para las categóricas. Alerta solo cuando un p-valor corregido y un tamaño de efecto pasan ambos y la condición persiste en ventanas consecutivas, y manda avisos a un dashboard en vez de a una persona.
 
-## Full answer
+## Respuesta completa
 
-### Four layers
+### Cuatro capas
 
-| Layer | Signals | Available | Question |
+| Capa | Señales | Disponible | Pregunta |
 |---|---|---|---|
-| System health | p50 and p99 latency, error rate, throughput | At once | Does the service answer? |
-| Inputs | Feature distributions, missing rates, schema, new categories | At once | Does live data look like training data? |
-| Predictions | Score distribution, positive rate, share of default answers | At once | Does the model behave as before? |
-| Outcomes | Accuracy, precision, calibration, business metric | After the label delay | Is the model still right? |
+| Salud del sistema | Latencia p50 y p99, tasa de error, throughput | Al instante | ¿El servicio responde? |
+| Entradas | Distribuciones de features, tasas de faltantes, schema, categorías nuevas | Al instante | ¿El dato live se parece al dato de entrenamiento? |
+| Predicciones | Distribución de puntajes, tasa de positivos, parte de respuestas por defecto | Al instante | ¿El modelo se comporta como antes? |
+| Outcomes | Exactitud, precisión, calibración, métrica de negocio | Después del retraso de etiqueta | ¿El modelo sigue teniendo razón? |
 
-Only the last layer measures correctness and it arrives late, so the first three are the early warning.
+Solo la última capa mide corrección y llega tarde, así que las primeras tres son la alerta temprana.
 
-### Windows
+### Ventanas
 
-The reference is the training data or a hand-checked production period, fixed until retraining. The current window is the last N events or the last T hours, sliding by a step smaller than its size. A small window reacts quickly and scores noise as drift; a large window is stable but late. Seasonality breaks naive windows, so the reference covers a full cycle or each window is compared with the same period of an earlier cycle. The lesson's demo uses windows of 500 events that move by 250, with labels 500 events late.
+La referencia es el dato de entrenamiento o un período de producción revisado a mano, fija hasta el reentrenamiento. La ventana corriente es los últimos N eventos o las últimas T horas, deslizando por un paso menor que su tamaño. Una ventana pequeña reacciona rápido y puntúa ruido como drift; una ventana grande es estable pero tarda. La estacionalidad rompe las ventanas ingenuas, así que la referencia cubre un ciclo completo o cada ventana se compara con el mismo período de un ciclo anterior. La demo de la lección usa ventanas de 500 eventos que se mueven por 250, con etiquetas 500 eventos tarde.
 
-### Statistics
+### Estadísticas
 
-- PSI over ten reference-decile bins, with shares clipped to a small value so no bin is empty; conventional bands read below 0.1 as stable and above 0.25 as a significant shift, with the caveat that PSI grows with bins and shrinks with sample size.
-- KS statistic D as the effect size for numeric features, with its p-value from the effective sample size; with large samples the p-value alone flags gaps nobody cares about.
-- Chi-square with Cramér's V for categorical features, which also reacts to a category that appears only in the current window. With few events in a cell the p-value is not reliable, so pool rare categories into one bin before the test.
+- PSI sobre diez bins de deciles de referencia, con partes recortadas a un valor pequeño para que ningún bin esté vacío; las bandas convencionales leen por debajo de 0.1 como estable y arriba de 0.25 como un shift significativo, con la advertencia de que el PSI crece con los bins y se encoge con el tamaño de muestra.
+- Estadística KS D como tamaño de efecto para features numéricos, con su p-valor desde el tamaño de muestra efectivo; con muestras grandes el p-valor solo señala brechas a nadie le importa.
+- Chi-cuadrado con V de Cramér para features categóricos, que también reacciona a una categoría que aparece solo en la ventana corriente. Con pocos eventos en una celda el p-valor no es confiable, así que agrupa categorías raras en un bin antes de la prueba.
 
-### Alert policy
+### Política de alertas
 
-With 50 features checked every hour at an alpha of 0.05, about 60 false alarms a day arrive when nothing changed. Four rules keep the rate useful: correct for multiple tests, so a family alpha of 0.01 over two tests gives 0.005 each; require an effect size; require persistence over consecutive drift windows, two in the demo; and separate dashboard warnings from alerts to a person.
+Con 50 features chequeados cada hora a un alfa de 0.05, llegan unas 60 falsas alarmas al día cuando nada cambió. Cuatro reglas mantienen la tasa útil: corrige por múltiples pruebas, de modo que un alfa de familia de 0.01 sobre dos pruebas da 0.005 cada una; exige un tamaño de efecto; exige persistencia sobre ventanas de drift consecutivas, dos en la demo; y separa avisos de dashboard de alertas a una persona.
 
-### What retraining does
+### Qué hace el reentrenamiento
 
-Covariate drift with stable accuracy often needs no action. Covariate drift into regions with little data calls for retraining on recent data. Prior drift calls for recalibration or a new threshold. Concept drift needs new labels first, because retraining on old labels teaches the old concept again.
+El drift de covariable con precisión estable a menudo no necesita acción. El drift de covariable hacia regiones con poca data pide reentrenamiento con datos recientes. El drift de prior pide recalibración o un umbral nuevo. El drift de concepto necesita etiquetas nuevas primero, porque reentrenar con etiquetas viejas enseña de nuevo el concepto viejo.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Why fix the reference window instead of sliding it too? Expected: a sliding reference follows the drift and hides it; the reference changes only at retraining.
-- **Level 2:** A clean window shows a tiny chi-square p-value. Why is it a warning and not an alert? Expected: the effect size is below threshold, so the policy logs a warning; the p-value alone is not enough.
-- **Level 3:** Labels arrive 500 events late. How does the outcome monitor handle that? Expected: it joins labels as they arrive and computes metrics on the labeled part, always looking that far into the past.
-- **Level 3:** Which drift stays invisible to this whole design except the last layer? Expected: concept drift, where the inputs do not change and only outcomes reveal the new relation.
+- **Nivel 2:** ¿Por qué fijar la ventana de referencia en vez de deslizarla también? Esperado: una referencia deslizante sigue el drift y lo esconde; la referencia cambia solo en el reentrenamiento.
+- **Nivel 2:** Una ventana limpia muestra un p-valor de chi-cuadrado diminuto. ¿Por qué es un aviso y no una alerta? Esperado: el tamaño de efecto está bajo el umbral, así que la política registra un aviso; el p-valor solo no basta.
+- **Nivel 3:** Las etiquetas llegan 500 eventos tarde. ¿Cómo lo maneja el monitor de outcomes? Esperado: une las etiquetas a medida que llegan y computa métricas sobre la parte etiquetada, mirando siempre esa distancia hacia el pasado.
+- **Nivel 3:** ¿Qué drift queda invisible a todo este diseño salvo la última capa? Esperado: el drift de concepto, donde los inputs no cambian y solo los outcomes revelan la nueva relación.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Alert on any p-value below 0.05." With many features and hourly checks that is dozens of false alarms a day and people stop reading.
-- "Watch accuracy; it is the only metric that matters." Accuracy arrives after the label delay; input and prediction monitors give the early warning.
-- "Retrain on a schedule and skip monitoring." A schedule retrains when nothing changed and waits when something did.
+- "Alerta con cualquier p-valor por debajo de 0.05." Con muchas features y chequeos horarios son docenas de falsas alarmas al día y la gente deja de leer.
+- "Vigila la precisión; es la única métrica que importa." La precisión llega después del retraso de etiqueta; los monitores de entrada y predicción dan la alerta temprana.
+- "Reentrena en un schedule y sáltate el monitoreo." Un schedule reentrena cuando nada cambió y espera cuando algo sí cambió.
 
-## Taught in
+## Enseñado en
 
-The [model monitoring lesson](../../../phases/02-ml-fundamentals/20-model-monitoring-and-drift/) gives the four layers, the windows, the three statistics and the alert policy.
+La [lección de monitoreo de modelos](../../../phases/02-ml-fundamentals/20-model-monitoring-and-drift/) da las cuatro capas, las ventanas, las tres estadísticas y la política de alertas.

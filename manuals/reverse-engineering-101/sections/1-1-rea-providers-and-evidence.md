@@ -1,34 +1,34 @@
-# rea, providers, and Evidence
+# rea, proveedores y Evidence
 
-> rea standardizes the question, the session, and the Evidence record, and leaves import, analysis, and decompilation to the engine it binds, here Ghidra 12.1.4.
+> rea estandariza la pregunta, la sesión y el registro de Evidence, y deja importación, análisis y descompilación al motor que bindea, aquí Ghidra 12.1.4.
 
-You compiled `ledger.c` with `clang -O1`, and you want to know what the machine code of `percent_change` does when `before` is 0. You can open the file in Ghidra and read the listing yourself. You can also ask rea, and rea asks Ghidra for you and returns one record that says what it found and how it knows. This section draws the line between the two programs.
+Compilaste `ledger.c` con `clang -O1` y quieres saber qué hace el código de máquina de `percent_change` cuando `before` es 0. Puedes abrir el archivo en Ghidra y leer el listado tú mismo. También puedes pedirselo a rea. Rea se lo pide a Ghidra por ti y devuelve un registro que dice qué encontró y cómo lo sabe. Esta sección traza la línea entre los dos programas.
 
-When you finish this section, you can name what rea adds to Ghidra, what it never does, and which adapter to use for one question.
+Al terminar esta sección puedes nombrar lo que rea agrega a Ghidra, lo que nunca hace, y qué adapter usar para una pregunta.
 
-## Three things rea standardizes
+## Tres cosas que estandariza rea
 
-**Evidence:** the one record type that every successful analysis call returns. It is a strict object with 16 fields. The fields are `evidence_id`, `subject`, `provider`, `analysis_profile`, `predicate_type`, `operation`, `parameters`, `raw_result`, `normalized_result`, `confidence`, `authority`, `environment`, `limitations`, `relationship_coverage`, `locations`, and `evidence_links`.
+**Evidence:** el único tipo de registro que devuelve toda llamada de análisis exitosa. Es un objeto estricto con 16 campos. Los campos son `evidence_id`, `subject`, `provider`, `analysis_profile`, `predicate_type`, `operation`, `parameters`, `raw_result`, `normalized_result`, `confidence`, `authority`, `environment`, `limitations`, `relationship_coverage`, `locations` y `evidence_links`.
 
-The id is `ev_` and a SHA-256 of the semantic content. The same observation of the same bytes gets the same id on any machine. The id covers `relationship_coverage` also when its value is `null`. So a record from an older rea can fail the check in a newer one ([section 5.4](#s-evidence-bundles-export-and-import)). `confidence` is one of `observed`, `derived`, or `inferred`, and `authority` says what kind of source backs the fact.
+El id es `ev_` y un SHA-256 del contenido semántico. La misma observación de los mismos bytes recibe el mismo id en cualquier máquina. El id cubre `relationship_coverage` también cuando su valor es `null`. Así que un registro de un rea más viejo puede fallar la comprobación en uno más nuevo ([la sección 5.4](#s-evidence-bundles-export-and-import)). `confidence` es una de `observed`, `derived` o `inferred`, y `authority` dice qué tipo de fuente respalda el hecho.
 
-The MCP docs set the rule for tools. A tool that produces evidence returns the full canonical Evidence record twice: once as text and once as structured content {{mcp Tool results}}. [Section 1.2](#s-rea-function-end-to-end) reads one record field by field, and [Part 5](#p-5) covers the record in full.
+Los docs de MCP fijan la regla para las herramientas. Una herramienta que produce evidencia devuelve el registro Evidence canónico completo dos veces: una vez como texto y otra como structured content {{mcp Tool results}}. [La sección 1.2](#s-rea-function-end-to-end) lee un registro campo por campo, y [la Parte 5](#p-5) cubre el registro completo.
 
-**Provider:** an analysis engine behind one interface. `GhidraProvider implements AnalysisProviderCandidate` and offers `identity()`, `capabilities()`, `inspectAvailability()`, `inspectTargetSupport(target)`, `resolveAnalysisProfile(...)`, and `createClient(...)`. At 6.7.0 the session holds four deep providers, `hopper`, `ghidra`, `ida`, and `kuna`, plus auxiliary providers that need no engine. This manual uses only `ghidra`. Kuna is a program that you install yourself, its recorded coverage is on Linux, and the capture Mac reports it `not_configured`.
+**Provider:** un motor de análisis detrás de una interfaz. `GhidraProvider implements AnalysisProviderCandidate` y ofrece `identity()`, `capabilities()`, `inspectAvailability()`, `inspectTargetSupport(target)`, `resolveAnalysisProfile(...)` y `createClient(...)`. En 6.7.0 la sesión guarda cuatro proveedores profundos, `hopper`, `ghidra`, `ida` y `kuna`, más proveedores auxiliares que no necesitan motor. Este manual usa solo `ghidra`. Kuna es un programa que tú instalas, su cobertura registrada es en Linux, y el Mac de la captura lo reporta `not_configured`.
 
-The registry sorts candidates by id and selects one without starting it. The order of registration never changes the choice or what the caller sees. Once bound, a provider stays bound: rea does not swap in another provider after a runtime failure {{mcp Identity and discovery}}.
+El registry ordena candidatos por id y selecciona uno sin iniciarlo. El orden de registro nunca cambia la elección ni lo que ve el llamante. Una vez bindeado, un proveedor se queda bindeado: rea no intercambia otro proveedor después de un fallo en runtime {{mcp Identity and discovery}}.
 
-**Adapter:** the way a caller reaches the session. The one-shot CLI has 153 commands and one alias, and the MCP server has 207 tools and 6 prompts. The capture's `server_identity.catalog.counts` reports those numbers ([the capture](manuals/reverse-engineering-101/capture/out/02-capabilities.json)). Both adapters share one `BinarySession`, which owns the one active target for the CLI and the MCP server. CLI names use hyphens and MCP names use `_` between words. The native family breaks the rule: `rea function` calls `analyze_function`, `rea decompile` calls `procedure_pseudo_code`, and `rea analyze` calls `binary_overview`.
+**Adapter:** la manera en que un llamante alcanza la sesión. El CLI one-shot tiene 153 comandos y un alias, y el servidor MCP tiene 207 herramientas y 6 prompts. `server_identity.catalog.counts` de la captura reporta esos números ([la captura](manuals/reverse-engineering-101/capture/out/02-capabilities.json)). Los dos adapters comparten un `BinarySession`, que posee el único objetivo activo para el CLI y el servidor MCP. Los nombres CLI usan guiones y los nombres MCP usan `_` entre palabras. La familia nativa rompe la regla: `rea function` llama `analyze_function`, `rea decompile` llama `procedure_pseudo_code` y `rea analyze` llama `binary_overview`.
 
-rea does not plan an investigation for you. The maintainers write the split in their roadmap ([rea issue 32](https://github.com/morluto/rea/issues/32)). The agent chooses the target and builds the investigation from inspection, capture, tracing, and comparison results. The same text asks tool results to keep observations, inferences, and unknowns apart. So the plan stays with you or your agent, and rea answers each question with a record that you can check.
+rea no planea una investigación por ti. Los maintainers escriben el reparto en su roadmap ([rea issue 32](https://github.com/morluto/rea/issues/32)). El agent escoge el objetivo y construye la investigación desde resultados de inspección, captura, tracing y comparación. El mismo texto pide a los resultados de herramientas mantener separados observations, inferences y unknowns. Así que el plan se queda contigo o con tu agent, y rea responde cada pregunta con un registro que puedes comprobar.
 
-The capture used both adapters on the same file:
+La captura usó los dos adapters sobre el mismo archivo:
 
 ```listing
-title: four one-shot commands and their exit status
+title: cuatro comandos one-shot y su exit status
 source: capture/out/00-commands.txt
 lang: text
-note: Cut to the first four commands. The time of each command is cut, because it changes with every recording, and the other commands are cut.
+note: Cortado a los primeros cuatro comandos. El tiempo de cada comando está cortado, porque cambia con cada grabación, y los otros comandos están cortados.
 ---
 $ rea doctor --provider ghidra --format json --filter-output healthy,environment_healthy,scope,scope_checks
 [exit 0] (… s) -> 01-doctor-ghidra.json
@@ -44,41 +44,41 @@ $ rea inspect-binary-layout fixtures/ledger-x86_64-O1.o --format json
 …
 ```
 
-The first three commands finish in about one second, because none of them starts Ghidra. The fourth fails, and [section 3.2](#s-inspect-binary-layout-and-the-load-image) explains why. [Figure](#fig-1-1) places each name on its side of the line.
+Los primeros tres comandos terminan en cerca de un segundo, porque ninguno inicia Ghidra. El cuarto falla, y [la sección 3.2](#s-inspect-binary-layout-and-the-load-image) explica por qué. [La figura](#fig-1-1) coloca cada nombre en su lado de la línea.
 
 ```figure
 id: fig-1-1
 kind: layers
-title: what rea standardizes and what it leaves to Ghidra
-claim: rea owns the adapters, the session, and the Evidence record, and Ghidra owns import, analysis, and decompilation, with one JSON line per question between them.
-caption: Read each stack from the top down. The counts come from the capabilities and overview captures, and the file names from the fixture list. The class names come from the architecture diagram of rea at the tag.
+title: lo que estandariza rea y lo que deja a Ghidra
+claim: rea posee los adapters, la sesión y el registro de Evidence, y Ghidra posee la importación, el análisis y la descompilación.
+caption: Lee cada stack de arriba abajo. Los conteos vienen de las capturas de capabilities y overview, y los nombres de archivo de la lista de fixtures. Los nombres de clase vienen del diagrama de arquitectura de rea en el tag.
 ```
 
-## What rea leaves to Ghidra
+## Lo que rea deja a Ghidra
 
-rea has no disassembler and no decompiler of its own. For a native executable it starts `analyzeHeadless` on a fresh temporary project and imports a private copy of the file. It lets Ghidra's default auto-analysis run, and then it asks questions over a socket. The answers are Ghidra's.
+rea no tiene desensamblador ni descompilador propio. Para un ejecutable nativo inicia `analyzeHeadless` sobre un proyecto temporal nuevo e importa una copia privada del archivo. Deja correr el auto-análisis por defecto de Ghidra, y luego hace preguntas sobre un socket. Las respuestas son de Ghidra.
 
-Every `analyze_function` record says in its limitations that the function dossier joins what the Ghidra FunctionManager, Listing, ReferenceManager, BasicBlockModel, and decompiler reported ([the capture](manuals/reverse-engineering-101/capture/out/06-function-percent-change.json)). The provider docs draw the same line. The pseudocode is what the Ghidra decompiler produced, and neither it nor the assembly is the original source {{ghidra Admitted function-analysis semantics}}.
+Cada registro `analyze_function` dice en sus limitations que el dossier de la función junta lo que reportaron Ghidra. Esos son el FunctionManager, Listing, ReferenceManager, BasicBlockModel y el descompilador ([la captura](manuals/reverse-engineering-101/capture/out/06-function-percent-change.json)). Los docs del proveedor trazan la misma línea. El pseudocódigo es lo que produjo el descompilador de Ghidra, y ni él ni el assembly son la fuente original {{ghidra Admitted function-analysis semantics}}.
 
-**Bridge:** `ReaGhidraBridge.java`, a `GhidraScript` that `analyzeHeadless` runs as its last post-script and that then serves requests on a Unix socket. A request is one JSON line, `{ id, token, method, params }`, and a reply is `{ id, ok: true, result }` or `{ id, ok: false, error }`. The bridge answers 17 inventory methods and 13 function methods through one Java `switch`. [Part 4](#p-4) follows each of them.
+**Bridge:** `ReaGhidraBridge.java`, un `GhidraScript` que `analyzeHeadless` corre como su último post-script y que después sirve peticiones sobre un Unix socket. Una petición es una línea JSON, `{ id, token, method, params }`, y una respuesta es `{ id, ok: true, result }` o `{ id, ok: false, error }`. El bridge responde 17 métodos de inventario y 13 métodos de función a través de un `switch` de Java. [La Parte 4](#p-4) sigue cada uno de ellos.
 
-Ghidra also owns the cost. Each one-shot command that needs Ghidra took 7 to 9 s on the capture Mac ([the captures](manuals/reverse-engineering-101/capture)). The import and the auto-analysis take most of that time. Inside one MCP session the first Ghidra call took 5 to 7 s ([the captures](manuals/reverse-engineering-101/capture)). Every later call on the same file took under 100 ms.
+Ghidra también posee el costo. Cada comando one-shot que necesita Ghidra tomó 7 a 9 s en el Mac de la captura ([las capturas](manuals/reverse-engineering-101/capture)). La importación y el auto-análisis toman la mayor parte de ese tiempo. Dentro de una sesión MCP la primera llamada a Ghidra tomó 5 a 7 s ([las capturas](manuals/reverse-engineering-101/capture)). Cada llamada posterior sobre el mismo archivo tomó menos de 100 ms.
 
-## What rea reads by itself
+## Lo que rea lee por sí mismo
 
-Before any engine runs, rea reads the file. It detects ELF from `7f 45 4c 46`, `MZ`, and the four Mach-O magic values. It hashes every target with SHA-256 in 64 KiB chunks. It knows ten architectures: `x86`, `x86_64`, `arm`, `arm64`, `mips`, `6502`, `riscv`, `powerpc`, `m68k`, and `hexagon`. A raw binary has no header, so the caller names its architecture. Only a raw binary can be `6502` or big-endian `m68k`, and its entry address must suit the processor.
+Antes de que corra cualquier motor, rea lee el archivo. Detecta ELF desde `7f 45 4c 46`, `MZ` y los cuatro valores mágicos de Mach-O. Hashea cada objetivo con SHA-256 en chunks de 64 KiB. Conoce diez arquitecturas: `x86`, `x86_64`, `arm`, `arm64`, `mips`, `6502`, `riscv`, `powerpc`, `m68k` y `hexagon`. Un raw binary no tiene cabecera, así que el llamante nombra su arquitectura. Solo un raw binary puede ser `6502` o `m68k` big-endian, y su dirección de entrada debe convenir al procesador.
 
-Two commands show the result without Java. `rea inspect-artifact` walks the file with the provider `rea-artifact-graph` and returns an Evidence record in under a second, without Java ([the capture](manuals/reverse-engineering-101/capture/out/03-inspect-artifact.json)). On macOS, `rea inspect-macho` runs the Xcode tools through `xcrun` and took about three seconds ([the capture](manuals/reverse-engineering-101/capture/out/04-inspect-macho.json)). [Part 3](#p-3) reads those records.
+Dos comandos muestran el resultado sin Java. `rea inspect-artifact` recorre el archivo con el proveedor `rea-artifact-graph` y devuelve un registro Evidence en menos de un segundo, sin Java ([la captura](manuals/reverse-engineering-101/capture/out/03-inspect-artifact.json)). En macOS, `rea inspect-macho` corre las herramientas de Xcode vía `xcrun` y tomó cerca de tres segundos ([la captura](manuals/reverse-engineering-101/capture/out/04-inspect-macho.json)). [La Parte 3](#p-3) lee esos registros.
 
-## Formats beyond native code
+## Formatos más allá del código nativo
 
-rea has three more readers that this manual touches. `inspect-wasm-artifact` reads a WebAssembly module through the WABT tools. `inspect-go-binary` reads Go build information. The raw-binary format opens a file that has no header, at an architecture and an entry address that you name. The capture ran `inspect-wasm-artifact` on the fixture module, and the command exited 0 ([the capture](manuals/reverse-engineering-101/capture/out/16-inspect-wasm-artifact.json)). [Section 6.2](#s-inspect-wasm-artifact) reads that record.
+rea tiene tres lectores más que este manual toca. `inspect-wasm-artifact` lee un módulo WebAssembly a través de las herramientas WABT. `inspect-go-binary` lee información de build de Go. El formato raw-binary abre un archivo que no tiene cabecera, en una arquitectura y una dirección de entrada que tú nombres. La captura corrió `inspect-wasm-artifact` sobre el módulo fixture, y el comando salió con 0 ([la captura](manuals/reverse-engineering-101/capture/out/16-inspect-wasm-artifact.json)). [La sección 6.2](#s-inspect-wasm-artifact) lee ese registro.
 
 ```takeaways
-- Ask rea for an Evidence record, and read Ghidra's own listing when you doubt it.
-- Use the CLI for one question and the MCP server for a session of many.
-- Treat the 16 fields as the contract, and the dossier inside `normalized_result` as Ghidra's answer.
-- Expect 7 to 9 s for the first Ghidra question on a file, and milliseconds after it.
+- Pídele a rea un registro de Evidence, y lee el listado de Ghidra cuando dudes.
+- Usa el CLI para una pregunta y el servidor MCP para una sesión de muchas.
+- Trata los 16 campos como el contrato, y el dossier dentro de `normalized_result` como la respuesta de Ghidra.
+- Espera 7 a 9 s por la primera pregunta a Ghidra sobre un archivo, y milisegundos después.
 ```
 
 Sources: mcp Tool results, Identity and discovery (rea docs/mcp-contracts.md); ghidra Admitted function-analysis semantics (rea docs/ghidra-provider.md); rea at 27dc42d: src/domain/evidence.ts, src/ghidra/GhidraProvider.ts, src/composition/binary.ts, src/application/binary/AnalysisProviderRegistry.ts, src/application/binary/BinarySession.ts, src/cliCommandNames.ts, src/ghidra/GhidraClient.ts, src/ghidra/GhidraClientWire.ts, src/ghidra/protocol.ts, src/ghidra/GhidraInventoryValues.ts, src/ghidra/GhidraFunctionValues.ts, bridge/ghidra/ReaGhidraBridge.java, src/domain/binaryTarget.ts, src/application/BinaryTargetResolver.ts, src/domain/binaryTargetTypes.ts, src/catalogIdentity.ts, src/go/GoBinaryProvider.ts, src/wasm/WabtArtifactProvider.ts, src/kuna/KunaProvider.ts, docs/architecture.mermaid, docs/roadmap.md; rea issue 32 (roadmap); capture/README.md; capture/out/00-commands.txt, 00-fixtures.txt, 02-capabilities.json, 03-inspect-artifact.json, 04-inspect-macho.json, 05-analyze-arm64-O1.json, 06-function-percent-change.json, 10-mcp-session.txt, 16-inspect-wasm-artifact.json

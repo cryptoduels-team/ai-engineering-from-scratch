@@ -3,27 +3,27 @@
 const { figure } = require('../../../_shared/figkit.js');
 
 const lanes = [
-  { x: 96, title: 'planner', sub: 'client agent', hue: 'violet' },
+  { x: 96, title: 'planner', sub: 'agente cliente', hue: 'violet' },
   { x: 338, title: 'test-runner', sub: 'localhost:41241', hue: 'blue' },
-  { x: 556, title: 'task store', sub: 'inside test-runner', hue: 'teal' },
+  { x: 556, title: 'almacén', sub: ['dentro de', 'test-runner'], hue: 'teal' },
 ];
 
 const rows = [
-  [1, 0, 1, 'call', 'SendStreamingMessage', 'run the full suite at 9f3c2e1'],
-  [2, 1, 0, 'event', 'frame 1 · task SUBMITTED', 'task 25239d4c'],
+  [1, 0, 1, 'call', 'SendStreamingMessage', 'corre la suite completa en 9f3c2e1'],
+  [2, 1, 0, 'event', 'frame 1 · task SUBMITTED', 'tarea 25239d4c'],
   [2, 1, 0, 'event', 'frame 2 · statusUpdate WORKING', null],
-  [3, 1, 0, 'event', 'frame 3 · artifactUpdate', 'test_suite_01, names test-log.txt'],
+  [3, 1, 0, 'event', 'frame 3 · artifactUpdate', 'test_suite_01, nombre test-log.txt'],
   [3, 1, 0, 'event', 'frame 4 · artifactUpdate', 'test_suite_02, append: true'],
   [4, 'closed'],
-  [5, 1, 2, 'write', 'append test_suite_03', 'no stream is open'],
-  [5, 1, 2, 'write', 'append test_suite_04', 'nobody receives a frame'],
+  [5, 1, 2, 'write', 'append test_suite_03', 'no hay ningún stream abierto'],
+  [5, 1, 2, 'write', 'append test_suite_04', 'nadie recibe un frame'],
   [6, 0, 1, 'call', 'SubscribeToTask 25239d4c', null],
-  [6, 2, 1, 'reply', 'stored task', 'log parts 01 to 04 so far'],
+  [6, 2, 1, 'reply', 'tarea almacenada', 'log parts 01 a 04 hasta ahora'],
   [7, 1, 0, 'event', 'frame 1 · task WORKING', 'snapshot: test-log.txt, 4 parts'],
-  [8, 1, 0, 'event', 'frames 2 to 5 · artifactUpdate', 'test_suite_05 to 08, lastChunk on 08'],
-  [8, 1, 0, 'event', 'frame 6 · statusUpdate COMPLETED', '96 passed, then the stream closes'],
-  [9, 0, 1, 'call', 'SubscribeToTask 25239d4c', 'again, after the end'],
-  [9, 1, 0, 'fail', '-32004 UnsupportedOperationError', 'the task is TASK_STATE_COMPLETED'],
+  [8, 1, 0, 'event', 'frames 2 a 5 · artifactUpdate', 'test_suite_05 a 08, lastChunk en 08'],
+  [8, 1, 0, 'event', 'frame 6 · statusUpdate COMPLETED', '96 passed, y el stream cierra'],
+  [9, 0, 1, 'call', 'SubscribeToTask 25239d4c', 'otra vez, tras el final'],
+  [9, 1, 0, 'fail', '-32004 UnsupportedOperationError', 'la tarea está en TASK_STATE_COMPLETED'],
 ];
 
 const STEP = 40;
@@ -32,8 +32,8 @@ const height = TOP + rows.length * STEP + 4;
 
 module.exports = figure('fig-stream-resubscribe', {
   height,
-  title: 'A dropped stream and its subscription',
-  desc: 'Three lifelines: planner, test-runner and its task store. The planner opens SendStreamingMessage and receives four frames: the task in TASK_STATE_SUBMITTED, the working status, and two artifactUpdate chunks of test-log.txt. The planner then closes the connection. test-runner appends chunks 03 and 04 to the stored task while no stream is open, so no client sees them. The planner calls SubscribeToTask, test-runner reads the stored task, and the first frame is a Task snapshot whose test-log.txt already holds four parts. Frames 2 to 5 carry chunks 05 to 08, frame 6 the completed status, and the stream closes. A second SubscribeToTask on the finished task fails with -32004 UnsupportedOperationError.',
+  title: 'Un stream caído y su resuscripción',
+  desc: 'Tres líneas de vida: el planner, test-runner y su almacén de tareas. El planner abre SendStreamingMessage y recibe cuatro frames: la tarea en TASK_STATE_SUBMITTED, el status de working y dos chunks artifactUpdate de test-log.txt. Luego el planner cierra la conexión. test-runner añade los chunks 03 y 04 a la tarea almacenada mientras no hay ningún stream abierto, así que ningún cliente los ve. El planner llama SubscribeToTask, test-runner lee la tarea almacenada, y el primer frame es un snapshot del Task cuyo test-log.txt ya guarda cuatro parts. Los frames 2 a 5 llevan los chunks 05 a 08, el frame 6 el status de completed, y el stream cierra. Un segundo SubscribeToTask sobre la tarea terminada falla con -32004 UnsupportedOperationError.',
 }, f => {
   for (const lane of lanes) {
     f.box({ x: lane.x, y: 10, w: 136, h: 40, hue: lane.hue, title: lane.title, sub: lane.sub, titleSize: 12, anchor: 'middle' });
@@ -46,7 +46,7 @@ module.exports = figure('fig-stream-resubscribe', {
     if (row[1] === 'closed') {
       const x = lanes[0].x;
       f.rule(x - 30, y, x + 30, y, { hue: 'rose', width: 2 });
-      f.text(x + 38, y + 4, 'client closes the connection', { size: 11, serif: true, hue: 'rose', weight: 700 });
+      f.text(x + 38, y + 4, 'el cliente cierra la conexión', { size: 11, serif: true, hue: 'rose', weight: 700 });
       return;
     }
     const [, from, to, style, label, note] = row;

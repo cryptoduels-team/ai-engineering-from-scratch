@@ -16,59 +16,59 @@ related: [behavioral/retire-a-rule, behavioral/feedback-ratchet-owner]
 updated: 2026-11-03
 ---
 
-For the third time this month you have told a coding agent not to edit the project README during a feature change. Each time it apologized and fixed the run. Tell me what you do now, and why the fix is not a better prompt.
+Por tercera vez este mes le dices a un coding agent que no edite el README del proyecto durante un cambio de feature. Cada vez se disculpó y corrigió la ejecución. Cuéntame qué haces ahora, y por qué la solución no es un prompt mejor.
 
-## Short answer
+## Respuesta corta
 
-A correction that lives in chat fixes one run. I treat the repeat as evidence about the work system: the scope boundary was not executable. I find the cause behind the symptom, then put a control at the earliest layer that can stop the recurrence, which here is a scope or permission policy rather than another paragraph in the instructions. The control gets an owner, a verification and a date to review or retire it.
+Una corrección que vive en el chat arregla una ejecución. Yo trato la repetición como evidencia sobre el sistema de trabajo: el límite de scope no era ejecutable. Busco la causa detrás del síntoma y luego coloco un control en la capa más temprana que puede detener la recurrencia, que aquí es una política de scope o de permisos y no otro párrafo en las instrucciones. El control tiene un dueño, una verificación y una fecha para revisarlo o retirarlo.
 
-## Full answer
+## Respuesta completa
 
-### Separate the cause from the symptom
+### Separa la causa del síntoma
 
-"The agent edited the README" is a symptom. The cause can be any of these:
+"El agent editó el README" es un síntoma. La causa puede ser cualquiera de estas:
 
-- the task allowed writes to the repository root;
-- documentation was treated as safe by default;
-- the plan bundled implementation and documentation in one item;
-- two workers had overlapping ownership.
+- la tarea permitía escrituras en la raíz del repositorio;
+- la documentación se trataba como segura por defecto;
+- el plan agrupaba implementación y documentación en un solo ítem;
+- dos workers tenían ownership superpuesto.
 
-Each cause belongs to a different control. A rule that only repeats the symptom fails in the next slightly different case.
+Cada causa pertenece a un control distinto. Una regla que solo repite el síntoma falla en el siguiente caso ligeramente distinto.
 
-### Promote to the earliest effective layer
+### Promueve a la capa efectiva más temprana
 
-| Recurring failure | Durable destination |
+| Falla recurrente | Destino duradero |
 |---|---|
-| Wrong result or regression | Test or evaluation |
-| Off-scope or unsafe action | Scope or permission policy |
-| Repeated setup or command mistake | Automation or tool |
-| Repeated output-format mistake | Canonical example plus validator |
-| Ambiguous local convention | Instruction with a scenario check |
-| Product disagreement | Human decision record |
+| Resultado incorrecto o regresión | Test o evaluación |
+| Acción fuera de scope o insegura | Política de scope o permisos |
+| Error de setup o de comando repetido | Automatización o herramienta |
+| Error de formato de salida repetido | Ejemplo canónico más validador |
+| Convención local ambigua | Instrucción con una comprobación de escenario |
+| Desacuerdo de producto | Registro de decisión humana |
 
-Earlier controls are cheaper. A permission that makes the write impossible is stronger than a review comment that catches it later, and a focused test is stronger than a paragraph that asks the agent to remember.
+Los controles más tempranos son más baratos. Un permiso que hace imposible la escritura es más fuerte que un comentario de revisión que lo atrapa después, y un test enfocado es más fuerte que un párrafo que le pide al agent que lo recuerde.
 
-### The record
+### El registro
 
-For each promoted correction I capture the symptom, the root cause, the consequence, the recurrence count, the chosen control, how the control is verified, the owner, and a date to review or retire it. Not every one-off preference gets promoted. Recurrence or consequence has to justify permanent complexity.
+Para cada corrección promovida capturo el síntoma, la causa raíz, la consecuencia, el contador de recurrencias, el control elegido, cómo se verifica el control, el dueño y una fecha para revisarlo o retirarlo. No toda preferencia de una sola vez se promueve. La recurrencia o la consecuencia tiene que justificar la complejidad permanente.
 
-### Why not a better prompt
+### Por qué no un prompt mejor
 
-The prompt was already clear three times. The failure is that the boundary depended on the agent reading and remembering. A policy that refuses the write does not depend on memory.
+El prompt ya era claro tres veces. La falla es que el límite dependía de que el agent lo leyera y lo recordara. Una política que rechaza la escritura no depende de la memoria.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Two corrections use different words for the same cause. How do you keep them from becoming two rules? Expected: normalize them to a stable fingerprint of the cause, so they collapse into one control without merging unrelated failures.
-- **Level 2:** A first-time failure deleted customer data. Does it wait for recurrence? Expected: no; consequence weighting lets a severe first occurrence be promoted at once.
-- **Level 3:** When would you remove the control you added? Expected: when the architecture changed, a stronger executable control replaced it, the failure has not recurred across a meaningful window, or the control blocks more legitimate work than the risk it prevents.
-- **Level 3:** What is the smallest system you aim for? Expected: the smallest set of controls that preserves the hard-won judgment, not the longest instruction file.
+- **Nivel 2:** Dos correcciones usan palabras distintas para la misma causa. ¿Cómo evitas que se vuelvan dos reglas? Expected: normalízalas a una fingerprint estable de la causa, para que colapsen en un control sin fusionar fallas no relacionadas.
+- **Nivel 2:** Una falla de primera vez borró datos de clientes. ¿Espera la recurrencia? Expected: no; la ponderación por consecuencia permite promover de inmediato una primera ocurrencia grave.
+- **Nivel 3:** ¿Cuándo quitarías el control que agregaste? Expected: cuando la arquitectura cambió, un control ejecutable más fuerte lo reemplazó, la falla no ha recurrido en una ventana significativa, o el control bloquea más trabajo legítimo del riesgo que previene.
+- **Nivel 3:** ¿Cuál es el sistema más pequeño al que apuntas? Expected: el conjunto más pequeño de controles que preserva el juicio ganado a golpes, no el archivo de instrucciones más largo.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Add the rule in capital letters at the top of the instructions." The instruction already existed; a louder copy still depends on the agent reading it.
-- "Promote every correction so nothing is lost." Controls accumulate, conflict and bloat context; promotion needs recurrence or consequence.
-- "The agent is the problem, switch models." The boundary was not executable; a different model meets the same missing control.
+- "Agrega la regla en mayúsculas al inicio de las instrucciones." La instrucción ya existía; una copia más ruidosa sigue dependiendo de que el agent la lea.
+- "Promueve toda corrección para no perder nada." Los controles se acumulan, entran en conflicto y hinchan el contexto; la promoción necesita recurrencia o consecuencia.
+- "El agent es el problema, cambia de modelo." El límite no era ejecutable; un modelo distinto se topa con el mismo control faltante.
 
-## Taught in
+## Enseñado en
 
-The [feedback-to-system lesson](../../../phases/14-agent-engineering/46-turn-feedback-into-system/) gives the destination table, the ratchet record and the retirement checks.
+La [lección de feedback-a-sistema](../../../phases/14-agent-engineering/46-turn-feedback-into-system/) da la tabla de destinos, el registro de ratchet y las comprobaciones de retiro.

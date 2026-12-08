@@ -9,7 +9,7 @@ const rows = [
   ['status.message', '1 failed, 11 passed'],
   ['status.timestamp', '2026-10-06T09:00:00.750Z'],
   ['artifacts', '2 artifacts'],
-  ['history', '2 messages'],
+  ['history', '2 mensajes'],
 ];
 
 const parts = [
@@ -21,8 +21,8 @@ const parts = [
 
 module.exports = figure('fig-task-object-model', {
   height: 420,
-  title: 'The object model of one task',
-  desc: 'A dashed frame marks context ac3830af. Inside it, task 3d8f7801 from the blocking run is drawn as a table that fills in the order the run filled it: id and contextId, then the two history messages, the user message 21636369 and the agent message 10cc3c92 with their roles, then the artifacts test-log and summary with their names and part counts, and last status.state TASK_STATE_COMPLETED, status.message 1 failed, 11 passed, and status.timestamp 2026-10-06T09:00:00.750Z. Below, four chips show that a part holds exactly one of text, raw, url or data, with an example of each.',
+  title: 'El modelo de objetos de una tarea',
+  desc: 'Un marco discontinuo marca el contexto ac3830af. Dentro, la tarea 3d8f7801 de la corrida bloqueante se dibuja como una tabla que se llena en el orden en que la corrida la llenó: id y contextId, luego los dos mensajes de historial, el mensaje del usuario 21636369 y el mensaje del agente 10cc3c92 con sus roles, luego los artifacts test-log y summary con sus nombres y conteos de parts, y al final status.state TASK_STATE_COMPLETED, status.message 1 failed, 11 passed y status.timestamp 2026-10-06T09:00:00.750Z. Abajo, cuatro fichas muestran que un part contiene exactamente uno de text, raw, url o data, con un ejemplo de cada uno.',
 }, f => {
   const row = index => {
     const [field, value] = rows[index];
@@ -34,14 +34,14 @@ module.exports = figure('fig-task-object-model', {
   const link = { style: 'call', hue: 'ink-mute', head: false };
 
   f.box({ x: 26, y: 40, w: 310, h: 28, hue: 'amber', title: 'Task', align: 'left', titleSize: 12 });
-  f.kicker(20, 324, 'every message and artifact holds parts');
+  f.kicker(20, 324, 'cada mensaje y artifact contiene parts');
   parts.forEach(([title, sub], index) => f.box({ x: 20 + index * 152, y: 332, w: 144, h: 46, hue: 'green', title, sub, titleSize: 12, pad: 8 }));
-  f.text(20, 400, 'Each part holds exactly one of these four, plus optional mediaType, filename and metadata.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, 400, 'Cada part contiene exactamente uno de estos cuatro, más mediaType, filename y metadata opcionales.', { size: 11, serif: true, hue: 'ink-soft' });
 
   f.beat(1);
   f.rect(14, 8, 612, 290, { fill: 'none', stroke: color('ink-mute'), dash: 'dashed' });
-  f.text(26, 28, 'context ac3830af', { size: 12, weight: 700 });
-  f.text(158, 28, 'groups related tasks and messages, and this run made one task', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(26, 28, 'contexto ac3830af', { size: 12, weight: 700 });
+  f.text(158, 28, 'agrupa tareas y mensajes relacionados, y esta corrida hizo una tarea', { size: 11, serif: true, hue: 'ink-soft' });
   row(0);
   row(1);
 

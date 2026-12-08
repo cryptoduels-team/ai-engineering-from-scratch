@@ -1,15 +1,30 @@
 {
   "id": "lab-sampling-temperature",
-  "title": "Sweep the sampling temperature",
+  "title": "Barrido de la temperatura de muestreo",
   "kind": "lab",
-  "summary": "Sweep the temperature on fixed logits, measure entropy and top 1 probability, find where entropy crosses 2 bits, and count the tokens top p keeps.",
+  "summary": "Barre la temperatura sobre logits fijos, mide entropía y probabilidad top-1, encuentra dónde la entropía cruza 2 bits y cuenta los tokens que conserva top-p.",
   "difficulty": "easy",
-  "tags": ["sampling", "temperature", "entropy", "top-p"],
+  "tags": [
+    "sampling",
+    "temperature",
+    "entropy",
+    "top-p"
+  ],
   "lesson": "phases/07-transformers-deep-dive/07-gpt-causal-language-modeling",
   "cheatsheet": "bert-gpt-t5",
   "minutes": 20,
-  "entry": ["softmax_t", "entropy_bits", "sweep_temperature", "temperature_for_entropy", "kept_count", "answers"],
-  "collections": ["experiment-labs", "llm-inference"],
+  "entry": [
+    "softmax_t",
+    "entropy_bits",
+    "sweep_temperature",
+    "temperature_for_entropy",
+    "kept_count",
+    "answers"
+  ],
+  "collections": [
+    "experiment-labs",
+    "llm-inference"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "bisection_swapped": "Moves hi up when the entropy is too low, so the bisection runs to the wrong end.",

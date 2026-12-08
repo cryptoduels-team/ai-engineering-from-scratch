@@ -1,0 +1,78 @@
+{
+  "lesson": "69-end-to-end-rag-system",
+  "title": "End-to-End RAG System",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué la prueba de integración es la única calificación honesta de un pipeline RAG de seis componentes?",
+      "options": [
+        "Los componentes se ejecutan en máquinas diferentes",
+        "El chunker es el único componente que importa",
+        "Los servidores de producción no pueden ejecutar pruebas de etapa individuales",
+        "La métrica aislada de cada etapa no predice la métrica del sistema, porque cada etapa interactúa con la siguiente; la única calificación válida es la ejecución completa del pipeline de extremo a extremo contra los mismos qrels"
+      ],
+      "correct": 3,
+      "explanation": "Las mejoras aisladas no se componen; el pipeline se califica por su salida conjunta."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el papel de refuse-on-low-confidence en el generador de respuestas?",
+      "options": [
+        "Registra cada negativa en disco",
+        "Devuelve «No lo sé» cuando la puntuación top-1 del reranker queda por debajo de un umbral específico del corpus, lo que evita respuestas alucinadas cuando el contexto recuperado no aborda la consulta",
+        "Bloquea las consultas de más de 100 tokens",
+        "Dispara una nueva recuperación con un chunker diferente"
+      ],
+      "correct": 1,
+      "explanation": "Una puntuación rank-1 consistentemente baja es el modelo diciéndote que nada en el corpus responde a esa consulta; rechaza en lugar de alucinar."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué los tríos de entrenamiento del rerank se mantienen disjuntos de las consultas de evaluación?",
+      "options": [
+        "Para evitar la fuga entre entrenamiento y prueba; si las consultas de evaluación se solapan con el conjunto de entrenamiento del rerank, la evaluación parece mágica y la prueba de regresión no detecta la deriva real",
+        "Porque RRF no puede fusionar listas solapadas",
+        "Porque el cross-encoder requiere vocabularios distintos",
+        "Para ahorrar memoria de GPU"
+      ],
+      "correct": 0,
+      "explanation": "La separación estricta es la higiene básica; de lo contrario, la métrica de rerank no predice el comportamiento en producción."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el propósito del código de salida de la demo que termina por sí sola?",
+      "options": [
+        "Python lo requiere",
+        "El reranker lo usa como señal de entrenamiento",
+        "Cosmético",
+        "Codifica aprobado/reprobado según los umbrales de la métrica; una prueba de humo en CI puede conectar la demo al pipeline y condicionar el merge a una salida distinta de cero"
+      ],
+      "correct": 3,
+      "explanation": "El código de salida 0 significa que se cumplieron los umbrales; uno distinto de cero significa regresión. Ese es el contrato que consume un gate de CI."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo se ve una ancla de cita en este pipeline?",
+      "options": [
+        "Sobre JSON-RPC",
+        "[doc_id:chunk_index]",
+        "Enlace de Markdown con la URL de origen",
+        "El vector de embeddings literal"
+      ],
+      "correct": 1,
+      "explanation": "El generador emite la tupla (doc_id, chunk_index) como ancla para que una interfaz de usuario o un auditor posterior pueda vincular cada afirmación con su fragmento de origen."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué modo de fallo es invisible para el generador simulado y debe probarse con un LLM real antes de lanzarlo?",
+      "options": [
+        "Latencia",
+        "Alucinación: el generador simulado solo emite texto a partir de los fragmentos recuperados y no puede inventar contenido; un LLM real puede ignorar los fragmentos y generar respuestas sin fundamento",
+        "Tokenización",
+        "Tamaño del índice vectorial"
+      ],
+      "correct": 1,
+      "explanation": "El generador simulado no puede probar la seguridad del generador frente a contenido alucinado; eso solo se puede hacer sustituyendo el modelo por uno real."
+    }
+  ]
+}

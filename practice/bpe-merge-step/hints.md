@@ -1,15 +1,15 @@
 ## Hint 1
 
-Loop over the words and over the positions `i` from 0 to `len(symbols) - 2`. The pair at position `i` is `(symbols[i], symbols[i + 1])`. Add the word frequency to its count.
+Recorre las palabras y las posiciones `i` desde 0 hasta `len(symbols) - 2`. El par en la posición `i` es `(symbols[i], symbols[i + 1])`. Suma la frecuencia de la palabra a su conteo.
 
 ## Hint 2
 
-For the tie rule, first find the highest count. Then collect every pair with that count and take the smallest one. Python compares tuples element by element, so `min` or `sorted` gives the smallest pair.
+Para la regla de desempate, encuentra primero el conteo más alto. Luego recopila todos los pares con ese conteo y toma el más pequeño. Python compara las tuplas elemento por elemento, así que `min` o `sorted` da el par más pequeño.
 
 ## Hint 3
 
-Write `apply_merge` with a `while` loop and an index `i`. On a match, append `new_id` and add 2 to `i`. Otherwise append the symbol and add 1. A `for` loop cannot skip the second symbol of a match.
+Escribe `apply_merge` con un loop `while` y un índice `i`. En un match, agrega `new_id` y suma 2 a `i`. Si no, agrega el símbolo y suma 1. Un loop `for` no puede saltarse el segundo símbolo de un match.
 
 ## Hint 4
 
-In `train`, build a new dict for each step. Two words can become the same tuple after a merge, so add their frequencies. Check the best count before the merge, and stop when it is less than 2.
+En `train`, construye un dict nuevo en cada paso. Dos palabras pueden convertirse en la misma tupla después de un merge, así que suma sus frecuencias. Revisa el mejor conteo antes del merge, y detente cuando sea menor que 2.

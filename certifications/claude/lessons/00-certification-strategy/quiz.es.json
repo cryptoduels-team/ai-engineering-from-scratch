@@ -1,0 +1,78 @@
+{
+  "lesson": "00-certification-strategy",
+  "title": "Estudia las decisiones, no el vocabulario",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el mejor primer uso del blueprint oficial de un examen?",
+      "options": [
+        "Convertir cada etiqueta de dominio en un glosario y estudiar todos los dominios durante el mismo tiempo",
+        "Distribuir el estudio según las decisiones de trabajo ponderadas y las brechas medidas de los objetivos",
+        "Tratar los objetivos listados como un inventario exacto de la redacción de las preguntas vigentes",
+        "Convertir el cut score escalado en un porcentaje de aciertos objetivo"
+      ],
+      "correct": 1,
+      "explanation": "El blueprint define dominios, ponderaciones y objetivos. Su mayor utilidad es como mapa del trabajo y de las decisiones que hay que practicar."
+    },
+    {
+      "stage": "check",
+      "question": "El precio de un producto aparece en tus apuntes de estudio. ¿Qué hace que el apunte sea defendible?",
+      "options": [
+        "Mantener la cifra de la guía hasta que esa versión del examen se retire",
+        "Registrar la cifra sin fecha porque una página oficial la actualizará en su sitio",
+        "Registrar la fuente oficial, la superficie de producto aplicable y la fecha de verificación",
+        "Aceptar la cifra tras dos fuentes independientes de preparación que reporten el mismo importe"
+      ],
+      "correct": 2,
+      "explanation": "Los precios y la disponibilidad de funciones cambian. Una fuente oficial con fecha permite al estudiante volver a verificar el hecho antes de fiarse de él."
+    },
+    {
+      "stage": "check",
+      "question": "Un escenario ofrece cuatro funciones técnicamente capaces. ¿Qué comparación debería hacerse primero?",
+      "options": [
+        "Comparar puntuaciones de benchmarks publicadas antes de traducir las restricciones del escenario",
+        "Seleccionar la función más completa para que los casos de uso posteriores queden ya cubiertos",
+        "Elegir el precio base más bajo antes de revisar calidad, latencia y riesgo operativo",
+        "Elegir la opción más pequeña que satisface el resultado y las restricciones declaradas"
+      ],
+      "correct": 3,
+      "explanation": "El juicio de escenario comienza por el resultado y las restricciones, y luego selecciona la capacidad mínima suficiente."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué deberías repasar las preguntas que acertaste adivinando?",
+      "options": [
+        "Un acierto por adivinación no demuestra una regla de decisión reutilizable",
+        "Revisar la opción elegida basta aunque el razonamiento no pueda reproducirse",
+        "Una respuesta correcta con baja confianza debería contar como dominio después de registrar la puntuación",
+        "Las respuestas adivinadas solo deben repasarse cuando ese dominio queda por debajo del objetivo"
+      ],
+      "correct": 0,
+      "explanation": "El resultado fue correcto, pero el razonamiento aún no es lo suficientemente fiable para transferirse a otro escenario."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué señal de preparación es la más fuerte?",
+      "options": [
+        "Labs y flashcards completados sin una prueba cronometrada nueva de decisiones de transferencia",
+        "Dos conjuntos cronometrados nuevos, sin dominio débil, con entregables completados y errores explicados",
+        "Un mock no cronometrado por encima del objetivo después de repasar todas las explicaciones de ese mismo conjunto",
+        "Tres mocks cronometrados por encima del objetivo aunque quede un dominio de alto peso débil"
+      ],
+      "correct": 1,
+      "explanation": "Una puerta de varias partes mide repetibilidad, equilibrio de dominios, trabajo práctico y razonamiento, no familiaridad con un solo conjunto."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué debería capturar un registro de errores tras una respuesta incorrecta en un escenario?",
+      "options": [
+        "La puntuación final y el tiempo empleado, sin registrar por qué el distractor pareció válido",
+        "La opción correcta, la etiqueta de dominio y una nota para releer la lección correspondiente",
+        "La restricción no vista, el distractor atractivo, la regla mejor y el escenario de transferencia",
+        "La pregunta completa y todas las opciones para poder memorizar después la redacción repetida"
+      ],
+      "correct": 2,
+      "explanation": "La unidad útil es el fallo de razonamiento y la regla reutilizable que lo repara, no la letra de la opción."
+    }
+  ]
+}

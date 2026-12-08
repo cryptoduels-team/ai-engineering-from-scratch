@@ -1,0 +1,78 @@
+{
+  "lesson": "23-capstone-tool-ecosystem",
+  "title": "Capstone: Stateless Tool Ecosystem",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué demuestra una ejecución exitosa del harness de la biblioteca estándar de esta lección?",
+      "options": [
+        "La política y el flujo de datos dentro del proceso se comportaron como lo indicaban las aserciones",
+        "Un transporte MCP real completó la inicialización",
+        "Un servidor de autorización OAuth emitió un token válido",
+        "Un collector recibió todos los spans de OpenTelemetry"
+      ],
+      "correct": 0,
+      "explanation": "El harness usa funciones de Python, tokens estáticos, fixtures y spans en memoria. Valida esos límites locales mientras deja la integración de protocolo, autorización, exportación, navegador y sandbox para pruebas posteriores."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué flujo coincide con la revisión 2026-07-28 de MCP para descubrir un servidor y sondear trabajos de larga duración?",
+      "options": [
+        "server/connect, tools/poll, tasks/status",
+        "server/discover, tools/call que devuelve un handle de tarea, tasks/get",
+        "initialize, tools/call, tasks/result",
+        "GET /mcp, tools/call, tasks/list"
+      ],
+      "correct": 1,
+      "explanation": "La revisión sin estado usa de forma obligatoria `server/discover`. La extensión opcional `io.modelcontextprotocol/tasks` devuelve un handle de tarea y usa `tasks/get`; una tarea en estado terminal lleva su resultado final. El antiguo handshake, el endpoint GET, `tasks/result` y `tasks/list` no forman parte de este flujo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo denomina A2A v1 a la operación de envío de mensajes en sus bindings de gRPC y JSON-RPC?",
+      "options": [
+        "AgentMessage",
+        "message/create",
+        "tasks/send",
+        "SendMessage"
+      ],
+      "correct": 3,
+      "explanation": "A2A v1 usa `SendMessage` para gRPC y JSON-RPC. Su binding HTTP+JSON expone `POST /message:send`."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué llamada del SDK de MCP Apps permite a una App solicitar una herramienta en su servidor de origen?",
+      "options": [
+        "host.callTool(name, args)",
+        "app.callServerTool({ name, arguments })",
+        "app.invoke(name, args)",
+        "server.tools.call(args)"
+      ],
+      "correct": 1,
+      "explanation": "La instancia de App llama a `callServerTool` con un objeto que contiene `name` y, opcionalmente, `arguments`; el host actúa como proxy de la solicitud `tools/call` subyacente."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué autoridad otorga la Agent Skill del proyecto final sobre las herramientas de MCP y el sandbox?",
+      "options": [
+        "Omite la aprobación después de una invocación explícita",
+        "Otorga todas las herramientas nombradas en el cuerpo",
+        "Otorga acceso de red de solo lectura",
+        "Ninguna; los adaptadores del host y la política siguen autorizando cada capacidad"
+      ],
+      "correct": 3,
+      "explanation": "Una skill aporta el procedimiento. El descubrimiento, la invocación, la exposición de herramientas, la autorización, las credenciales y el aislamiento se aplican en el host y en los límites del runtime externo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué evidencia demuestra mejor que la telemetría cruzó el límite de exportación de producción?",
+      "options": [
+        "Una instrucción de la skill que indica emitir spans",
+        "Un diccionario local que contiene una clave traceId",
+        "Un diagrama de la jerarquía de spans prevista",
+        "Datos del collector en el lado del receptor con aserciones de trace y de parent"
+      ],
+      "correct": 3,
+      "explanation": "Una observación en el lado del receptor demuestra que el SDK, el propagator, el exporter, el transporte y la ruta del collector funcionaron. Los datos locales y los diagramas solo prueban la construcción local o la intención."
+    }
+  ]
+}

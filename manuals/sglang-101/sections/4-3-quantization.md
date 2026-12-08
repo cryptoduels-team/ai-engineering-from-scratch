@@ -1,58 +1,58 @@
-# --quantization and --kv-cache-dtype
+# --quantization y --kv-cache-dtype
 
-> Quantization buys memory first and speed second, and SGLang keeps weights, GEMM kernels, and the KV cache as three separate choices so that you can buy only what you need.
+> La cuantización compra memoria primero y velocidad después, y SGLang mantiene los pesos, los kernels GEMM, y la caché KV como tres decisiones separadas para que compres solo lo que necesitas.
 
-Cloudflare served Kimi K2.6 with a BF16 KV cache and raised concurrency step by step. At 32 concurrent requests the server produced 1,558 tok/s. At 64 it ran out of memory. With an FP8 KV cache the same service reached 2,192 tok/s at 64 requests, about 41% above the best BF16 result {{field Cloudflare 2026-08}}. The FP8 cache was slower per token at every concurrency both versions could run. It won because twice as many requests fit.
+Cloudflare servía Kimi K2.6 con una caché KV en BF16 y subía la concurrencia paso a paso. A 32 peticiones concurrentes el servidor producía 1,558 tok/s. A 64 se quedó sin memoria. Con una caché KV en FP8 el mismo servicio alcanzó 2,192 tok/s a 64 peticiones, cerca de 41% por encima del mejor resultado BF16 {{field Cloudflare 2026-08}}. La caché FP8 era más lenta por token en cada concurrencia donde ambas versiones corrían. Ganó porque cabían el doble de peticiones.
 
-When you finish this section, you can tell weight quantization from KV cache quantization, and load a quantized checkpoint without breaking detection. You can also size the memory gain before you measure speed, and decide where a lower precision belongs.
+Al terminar esta sección puedes distinguir la cuantización de pesos de la cuantización de la caché KV, y cargar un checkpoint cuantizado sin romper la detección. También puedes dimensionar la ganancia de memoria antes de medir la velocidad, y decidir dónde corresponde una precisión menor.
 
-## Three choices, three flags
+## Tres decisiones, tres flags
 
-**Weight quantization:** storing the model weights in fewer bits, such as FP8, FP4, or INT4. It shrinks the weights and the memory traffic of each GEMM. `--quantization` selects the method.
+**Cuantización de pesos:** almacenar los pesos del modelo en menos bits, como FP8, FP4, o INT4. Encoge los pesos y el tráfico de memoria de cada GEMM. `--quantization` selecciona el método.
 
-**GEMM backend:** the kernel library that multiplies quantized weights. `--fp8-gemm-backend` and `--fp4-gemm-backend` select it, and both default to `auto`, which picks by GPU generation.
+**Backend GEMM:** la biblioteca de kernels que multiplica pesos cuantizados. `--fp8-gemm-backend` y `--fp4-gemm-backend` lo seleccionan, y ambos valen `auto`, que elige por generación de GPU.
 
-**KV cache dtype:** the format of the cached keys and values. `--kv-cache-dtype` selects it, separately from the weights. Its default `auto` uses the model dtype.
+**Dtype de la caché KV:** el formato de las claves y valores en caché. `--kv-cache-dtype` lo selecciona, por separado de los pesos. Su valor `auto` usa el dtype del modelo.
 
-A model can run FP8 weights with a BF16 KV cache, or BF16 weights with an FP8 KV cache. Each choice moves a different budget, so treat them as three decisions.
+Un modelo puede correr con pesos FP8 y una caché KV BF16, o pesos BF16 con una caché KV FP8. Cada decisión mueve un presupuesto distinto, así que trátalas como tres decisiones.
 
-## Weights: offline first
+## Pesos: offline primero
 
-At v0.5.22, `--quantization` accepts 31 method names. Most of them describe a checkpoint that someone already quantized: AWQ, GPTQ, ModelOpt FP8 and FP4, compressed-tensors, GGUF, Quark, and others. A few quantize BF16 weights while the model loads: `fp8`, `mxfp8`, `nvfp4_online`, and `mlx_q4` or `mlx_q8` on Apple silicon.
+En v0.5.22, `--quantization` acepta 31 nombres de método. La mayoría describe un checkpoint que alguien ya cuantizó: AWQ, GPTQ, ModelOpt FP8 y FP4, compressed-tensors, GGUF, Quark, y otros. Algunos cuantizan pesos BF16 mientras el modelo carga: `fp8`, `mxfp8`, `nvfp4_online`, y `mlx_q4` o `mlx_q8` en Apple silicon.
 
-**Offline quantization:** the checkpoint already stores low-bit weights and their scales. **Online quantization:** SGLang converts full-precision weights at load time.
+**Cuantización offline:** el checkpoint ya almacena pesos de pocos bits y sus escalas. **Cuantización online:** SGLang convierte pesos de precisión completa al cargar.
 
-When you load a quantized checkpoint, do not pass `--quantization`. The model config check reads `quantization_config.quant_method` from the checkpoint and uses it. If you pass a method that differs, the check accepts only known compatible pairs, such as `modelopt_fp4` on a `modelopt` checkpoint. For a requantization it logs that you should validate accuracy again. Every other mismatch raises at startup.
+Cuando cargues un checkpoint cuantizado, no pases `--quantization`. La comprobación de la config del modelo lee `quantization_config.quant_method` desde el checkpoint y lo usa. Si pasas un método que difiere, la comprobación solo acepta pares conocidos compatibles, como `modelopt_fp4` sobre un checkpoint `modelopt`. Para una requantización registra que debes validar de nuevo la precisión. Cada otra diferencia lanza un error al arrancar.
 
 ```figure
 id: fig-4-4
 kind: flow
-title: how SGLang decides the weight format
-claim: The checkpoint names its own quantization method, and a --quantization flag only helps when it matches that method or a known upgrade.
-caption: Read each row left to right. The rose arrow ends in a startup error. The last row is the CUDA path at v0.5.22. From _verify_quantization and the GPTQ Marlin override at v0.5.22.
+title: cómo decide SGLang el formato de pesos
+claim: El checkpoint nombra su propio método de cuantización, y un flag --quantization solo ayuda cuando casa con ese método o con una mejora conocida.
+caption: Lee cada fila de izquierda a derecha. La flecha rosa termina en un error de arranque. La última fila es la ruta CUDA en v0.5.22. De _verify_quantization y el override de GPTQ Marlin en v0.5.22.
 ```
 
-The flag can also block an upgrade. A GPTQ checkpoint loaded with no flag is detected, converted at runtime, and served by the Marlin kernel. The upgrade code accepts that conversion only when you passed no method or `gptq_marlin`.
+El flag también puede bloquear una mejora. Un checkpoint GPTQ cargado sin flag es detectado, convertido en tiempo de ejecución, y servido por el kernel Marlin. El código de mejora acepta esa conversión solo cuando no pasaste ningún método o pasaste `gptq_marlin`.
 
-PR #32114 deleted the plain GPTQ CUDA kernel on 2026-09-10, and on a CUDA build the method registry has no `gptq` entry. The flag parser still accepts `--quantization gptq`. The model config check then skips the Marlin upgrade and raises `Unknown quantization method: gptq`. We read this path in the code and did not run it on a GPU.
+El PR #32114 eliminó el kernel GPTQ de CUDA plano el 2026-09-10, y en una compilación CUDA el registro de métodos no tiene entrada `gptq`. El parser de flags aun acepta `--quantization gptq`. La comprobación de la config del modelo entonces salta la mejora de Marlin y lanza `Unknown quantization method: gptq`. Leímos esta ruta en el código y no la corrimos en una GPU.
 
-## The KV cache: capacity, with a scale
+## La caché KV: capacidad, con una escala
 
-`--kv-cache-dtype` accepts `auto`, `bf16`, `fp8_e4m3`, `fp8_e5m2`, `mxfp8` (FA4 only), `nvfp4`, and `fp4_mx_block16`. FP8 halves the bytes per token and FP4 quarters them, so the same pool holds two or four times as many tokens. [Section 3.1](#s-kv-bytes-per-token-and-the-kv-pool) shows how to compute bytes per token for your model.
+`--kv-cache-dtype` acepta `auto`, `bf16`, `fp8_e4m3`, `fp8_e5m2`, `mxfp8` (solo FA4), `nvfp4`, y `fp4_mx_block16`. FP8 reduce a la mitad los bytes por token y FP4 a un cuarto, así que el mismo pool contiene dos o cuatro veces más tokens. [La sección 3.1](#s-kv-bytes-per-token-and-the-kv-pool) muestra cómo computar los bytes por token para tu modelo.
 
-FP8 needs a scale for each tensor. The help text of `--quantization-param-path` says to supply the scales file when the KV cache dtype is FP8. Without it, every scale is 1.0, and accuracy can drop {{code}}. Run an accuracy check whenever you change the KV cache dtype.
+FP8 necesita una escala por tensor. El texto de ayuda de `--quantization-param-path` dice que suministres el archivo de escalas cuando el dtype de la caché KV es FP8. Sin él, cada escala vale 1.0, y la precisión puede caer {{code}}. Corre una comprobación de precisión cada vez que cambies el dtype de la caché KV.
 
-The vLLM team treats a scale of 1.0 as the worst case for accuracy. They tested uncalibrated FP8 KV caches in 2026, and most models stayed close to BF16 in their tests. They named Kimi-K2.5 on the FlashMLA backend as a model that needs calibrated scales. We did not measure these results ourselves.
+El equipo de vLLM trata una escala de 1.0 como el peor caso para la precisión. Probaron cachés KV FP8 sin calibrar en 2026, y la mayoría de los modelos se mantuvieron cerca de BF16 en sus pruebas. Nominaron Kimi-K2.5 en el backend FlashMLA como un modelo que necesita escalas calibradas. No medimos estos resultados nosotros mismos.
 
-Cloudflare published its check. On Kimi K2.6, BF16 against FP8 KV scored 94.24 and 94.09 on GSM8K, 89.11 and 89.04 on MMLU, and 80.29 and 79.29 on MMLU-Pro {{field Cloudflare 2026-08}}. Those are their numbers on their model, and your model can differ.
+Cloudflare publicó su comprobación. En Kimi K2.6, BF16 contra KV FP8 puntuó 94.24 y 94.09 en GSM8K, 89.11 y 89.04 en MMLU, y 80.29 y 79.29 en MMLU-Pro {{field Cloudflare 2026-08}}. Esos son sus números en su modelo, y tu modelo puede diferir.
 
-We ran our own check on 2026-10-23, on our L4: the first 500 GSM8K questions, 8-shot and greedy, with `Qwen/Qwen3-8B` and `Qwen/Qwen3-8B-FP8`. Neither checkpoint has KV scales, so the FP8 KV runs used a scale of 1.0.
+Corrimos nuestra propia comprobación el 2026-10-23, en nuestra L4: las primeras 500 preguntas de GSM8K, 8-shot y greedy, con `Qwen/Qwen3-8B` y `Qwen/Qwen3-8B-FP8`. Ningún checkpoint tiene escalas KV, así que los runs de KV FP8 usaron una escala de 1.0.
 
 ```listing
-title: GSM8K accuracy, 500 questions, 8-shot, Qwen3-8B on SGLang 0.5.22
+title: precisión GSM8K, 500 preguntas, 8-shot, Qwen3-8B en SGLang 0.5.22
 source: capture/gpu/out-l4/gsm8k-fp8-accuracy.txt
 lang: text
-note: The SGLang rows. The vLLM rows of the same file are cut.
+note: Las filas de SGLang. Las filas de vLLM del mismo archivo están recortadas.
 ---
 engine   config                     correct   accuracy   Wilson 95% interval
 SGLang   BF16                       458/500   91.6%      88.8 to 93.7
@@ -62,47 +62,47 @@ SGLang   FP8 weights + FP8 KV       460/500   92.0%      89.3 to 94.1
 …
 ```
 
-All four intervals overlap, so this run did not show a difference. With 500 questions, it cannot rule out a loss of a few points. That is one model and one benchmark, so it does not remove the check on your model.
+Los cuatro intervalos se solapan, así que este run no mostró ninguna diferencia. Con 500 preguntas, no puede descartar una pérdida de unos cuantos puntos. Eso es un modelo y un benchmark, así que no elimina la comprobación sobre tu modelo.
 
-### Check that your scales load
+### Comprueba que tus escalas cargan
 
-The warning `Using FP8 KV cache but no scaling factors provided` prints whenever you pass no `--quantization-param-path` {{code}}. A checkpoint can also carry its scales in its weight files. So the warning alone does not tell you which scales the server uses.
+La advertencia `Using FP8 KV cache but no scaling factors provided` se imprime cada vez que no pasas `--quantization-param-path` {{code}}. Un checkpoint también puede llevar sus escalas en sus archivos de pesos. Así que la advertencia sola no te dice cuáles escalas usa el servidor.
 
-First, look for scales in the checkpoint. Search the weight index for tensor names that end in `k_scale` or `v_scale`:
+Primero, busca escalas en el checkpoint. Busca en el índice de pesos nombres de tensor que terminen en `k_scale` o `v_scale`:
 
 ```bash
 grep -oE '"[^"]*(k|v)_scale"' model.safetensors.index.json | sort -u
 ```
 
-We ran this search on the index of `Qwen/Qwen3-30B-A3B-Instruct-2507-FP8` on 2026-10-22. It lists weight scales and no KV scales, so our FP8 server below used a KV scale of 1.0.
+Corrimos esta búsqueda en el índice de `Qwen/Qwen3-30B-A3B-Instruct-2507-FP8` el 2026-10-22. Lista escalas de pesos y ninguna escala KV, así que nuestro servidor FP8 de abajo usó una escala KV de 1.0.
 
-Then read the load log. Before PR #35455, SGLang dropped the KV scales of compressed-tensors checkpoints, and the log reported each `k_scale` parameter as not found {{issue #35455}}. The fix is in the v0.5.22 source {{code}}. A warning about a missing `k_scale` or `v_scale` still means that the loader skipped those scales. On a checkpoint with scales close to 1.0, the PR measured GSM8K at 0.960 with dropped scales and 0.965 with loaded scales.
+Luego lee el log de carga. Antes del PR #35455, SGLang descartaba las escalas KV de checkpoints compressed-tensors, y el log reportaba cada parámetro `k_scale` como no encontrado {{issue #35455}}. La solución está en el código fuente de v0.5.22 {{code}}. Una advertencia sobre un `k_scale` o `v_scale` faltante aun significa que el loader saltó esas escalas. En un checkpoint con escalas cercanas a 1.0, el PR midió GSM8K en 0.960 con escalas descartadas y 0.965 con escalas cargadas.
 
-Last, run your own prompts with and without FP8, and compare the answers before you go to production.
+Por último, corre tus propios prompts con y sin FP8, y compara las respuestas antes de ir a producción.
 
-## Quantization is a capacity decision
+## La cuantización es una decisión de capacidad
 
 ```figure
 id: fig-4-5
 kind: comparison
-title: BF16 against FP8 KV cache on Kimi K2.6
-claim: The FP8 KV cache is a few percent slower at every load both caches can run, and keeps scaling after the BF16 cache runs out of memory.
-caption: Output tokens per second by concurrency, as Cloudflare reported them on 2026-08-03. Dashed bars are BF16 and solid bars are FP8. Rose marks the out-of-memory run. No SGLang version was published.
+title: BF16 contra caché KV FP8 en Kimi K2.6
+claim: La caché KV FP8 es unos cuantos por ciento más lenta en cada carga que ambas cachés pueden correr, y sigue escalando después de que la caché BF16 se queda sin memoria.
+caption: Tokens de salida por segundo por concurrencia, como los reportó Cloudflare el 2026-08-03. Las barras discontinuas son BF16 y las sólidas son FP8. El rosa marca el run de memoria agotada. No se publicó ninguna versión de SGLang.
 ```
 
-Cloudflare also tested INT4 weights on GLM 5.2 {{field Cloudflare 2026-08}}. Decode got faster, 60 to 92 tok/s at concurrency 1 and 1,672 to 1,933 tok/s at 64. Prefill got slower, from about 10,160 tok/s with FP8 to about 8,660 with INT4.
+Cloudflare también probó pesos INT4 en GLM 5.2 {{field Cloudflare 2026-08}}. El decode se volvió más rápido, 60 a 92 tok/s con concurrencia 1 y 1,672 a 1,933 tok/s a 64. El prefill se volvió más lento, de unos 10,160 tok/s con FP8 a unos 8,660 con INT4.
 
-Decode is limited by memory traffic, so smaller weights help. Prefill is limited by compute, and dequantizing INT4 costs compute. Cloudflare split the two phases across servers and runs INT4 for decode and FP8 for prefill. [Section 6.3](#s-prefill-decode-disaggregation) explains the split.
+El decode está limitado por el tráfico de memoria, así que los pesos más pequeños ayudan. El prefill está limitado por cómputo, y dequantizar INT4 cuesta cómputo. Cloudflare separó las dos fases entre servidores y corre INT4 para decode y FP8 para prefill. [La sección 6.3](#s-prefill-decode-disaggregation) explica la separación.
 
-## What we measured on a GB10
+## Lo que medimos en un GB10
 
-We served `Qwen/Qwen3-30B-A3B-Instruct-2507` twice on one NVIDIA GB10. The first server loaded the BF16 checkpoint. The second loaded the FP8 checkpoint `Qwen/Qwen3-30B-A3B-Instruct-2507-FP8` with `--kv-cache-dtype fp8_e4m3`. Both used `--mem-fraction-static 0.7`, and we passed no `--quantization` flag.
+Servimos `Qwen/Qwen3-30B-A3B-Instruct-2507` dos veces en un solo NVIDIA GB10. El primer servidor cargó el checkpoint BF16. El segundo cargó el checkpoint FP8 `Qwen/Qwen3-30B-A3B-Instruct-2507-FP8` con `--kv-cache-dtype fp8_e4m3`. Ambos usaron `--mem-fraction-static 0.7`, y no pasamos ningún flag `--quantization`.
 
 ```listing
-title: the FP8 server detects its checkpoint and sizes its pool
+title: el servidor FP8 detecta su checkpoint y dimensiona su pool
 source: capture/gpu/out-gb10/server-fp8.log
 lang: text
-note: Four lines from the startup log. Timestamps are cut.
+note: Cuatro líneas del log de arranque. Los timestamps están recortados.
 ---
 … Detected fp8 checkpoint.
 … Using FP8 KV cache but no scaling factors provided. Defaulting to scaling factors of 1.0.
@@ -110,13 +110,13 @@ note: Four lines from the startup log. Timestamps are cut.
 … KV Cache is allocated. dtype: torch.float8_e4m3fn, #tokens: 1083008, K size: 24.79 GB, V size: 24.79 GB
 ```
 
-**We measured** what the two choices bought. The weights went from 57.75 GB to 29.75 GB, and the load time went from 323.61 s to 152.29 s. The pool went from 227,243 tokens to 1,083,008 tokens, 4.77 times as many.
+**Medimos** lo que compraron las dos decisiones. Los pesos pasaron de 57.75 GB a 29.75 GB, y el tiempo de carga de 323.61 s a 152.29 s. El pool pasó de 227,243 tokens a 1,083,008 tokens, 4.77 veces más.
 
-Two effects multiply in that number. The smaller weights freed 28.00 GB, and the pool grew by 28.78 GB, from 20.80 GB to 49.58 GB in the units of the log. Each token then took half the bytes, 49,152 against 98,304 for 48 layers with 4 KV heads of size 128.
+Dos efectos se multiplican en ese número. Los pesos más pequeños liberaron 28.00 GB, y el pool creció 28.78 GB, de 20.80 GB a 49.58 GB en las unidades del log. Cada token tomó entonces la mitad de bytes, 49,152 contra 98,304 para 48 capas con 4 cabezas KV de tamaño 128.
 
-The second line of the listing is the warning from the previous subsection. We gave no scale file, so every scale is 1.0. Both servers wrote the same 12 tokens for our first request at temperature 0. That is one prompt, and it is not an accuracy check.
+La segunda línea del listing es la advertencia de la subsección anterior. No dimos ningún archivo de escala, así que cada escala vale 1.0. Ambos servidores escribieron los mismos 12 tokens para nuestra primera petición con temperatura 0. Eso es un prompt, y no es una comprobación de precisión.
 
-Speed changed at every load. The table comes from the sweep servers, which had pools of 234,600 and 1,084,458 tokens. The sweep ran three seeds at each concurrency:
+La velocidad cambió en cada carga. La tabla viene de los servidores del barrido, que tenían pools de 234,600 y 1,084,458 tokens. El barrido corrió tres seeds en cada concurrencia:
 
 | Concurrency | BF16 output tok/s | FP8 output tok/s | BF16 median TPOT | FP8 median TPOT |
 |---|---|---|---|---|
@@ -128,32 +128,32 @@ Speed changed at every load. The table comes from the sweep servers, which had p
 ```figure
 id: fig-4-3b
 kind: chart
-title: FP8 moves the whole latency and throughput curve
-claim: On the GB10, FP8 weights and FP8 KV gave more tokens per second and less time per token at every concurrency from 1 to 64.
-caption: Each dot is one concurrency, from c1 to c64. The x axis is output tokens per second and the y axis is median TPOT. Plum is BF16 and green is FP8. From capture/gpu/summary/gb10.json.
+title: FP8 mueve toda la curva de latencia y rendimiento
+claim: En el GB10, los pesos FP8 y la KV FP8 dieron más tokens por segundo y menos tiempo por token en cada concurrencia de 1 a 64.
+caption: Cada punto es una concurrencia, de c1 a c64. El eje x es tokens de salida por segundo y el eje y es el TPOT mediano. El ciruelo es BF16 y el verde es FP8. De capture/gpu/summary/gb10.json.
 ```
 
-This result differs from the Cloudflare result above. There, the FP8 cache was a little slower per token and won on capacity. Here, the weights were FP8 too. Decode on this machine reads weights from a memory with modest bandwidth, so half the bytes gave almost twice the speed.
+Este resultado difiere del resultado de Cloudflare de arriba. Ahí, la caché FP8 era un poco más lenta por token y ganó en capacidad. Aquí, los pesos también eran FP8. El decode en esta máquina lee pesos desde una memoria con ancho de banda modesto, así que la mitad de bytes dio casi el doble de velocidad.
 
 ## The same test on a 24 GB L4
 
-The GB10 has 121.7 GiB of memory, so its BF16 pool never ran short. We wanted to see the other case, so we ran the same pair on one NVIDIA L4 with `Qwen/Qwen3-8B` and `Qwen/Qwen3-8B-FP8`. Both servers used `--mem-fraction-static 0.85`. The sweep waited for the card to cool to 72°C before each run.
+El GB10 tiene 121.7 GiB de memoria, así que su pool BF16 nunca se quedó corto. Queríamos ver el otro caso, así que corrimos el mismo par en una NVIDIA L4 con `Qwen/Qwen3-8B` y `Qwen/Qwen3-8B-FP8`. Ambos servidores usaron `--mem-fraction-static 0.85`. El barrido esperó a que la tarjeta enfriara hasta 72°C antes de cada run.
 
 ```listing
-title: the BF16 server on the L4
+title: el servidor BF16 en la L4
 source: capture/gpu/out-l4/server-load-default.log
 lang: text
-note: Two lines from the startup log. Timestamps are cut.
+note: Dos líneas del log de arranque. Los timestamps están recortados.
 ---
 … Load weight end. elapsed=3.92 s, type=Qwen3ForCausalLM, avail mem=6.59 GB, mem usage=15.28 GB.
 … KV Cache is allocated. dtype: torch.bfloat16, #tokens: 24094, K size: 1.65 GB, V size: 1.65 GB
 ```
 
 ```listing
-title: the FP8 server on the L4
+title: el servidor FP8 en la L4
 source: capture/gpu/out-l4/server-load-fp8.log
 lang: text
-note: Two lines from the startup log. Timestamps are cut.
+note: Dos líneas del log de arranque. Los timestamps están recortados.
 ---
 … Load weight end. elapsed=2.54 s, type=Qwen3ForCausalLM, quant=fp8, fmt=e4m3, avail mem=13.06 GB, mem usage=8.81 GB.
 … KV Cache is allocated. dtype: torch.float8_e4m3fn, #tokens: 142369, K size: 4.89 GB, V size: 4.89 GB
@@ -171,9 +171,9 @@ note: Two lines from the startup log. Timestamps are cut.
 ```figure
 id: fig-4-3c
 kind: chart
-title: On a 24 GB card the BF16 pool fills
-claim: On one L4, BF16 throughput stopped at 270 tokens per second at concurrency 32, and FP8 kept climbing to 736 at 64.
-caption: Output throughput against max concurrency, three seeds per point. Plum is BF16 and green is FP8 weights with an FP8 KV cache. From capture/gpu/summary/l4.json.
+title: En una tarjeta de 24 GB el pool BF16 se llena
+claim: En una L4, el rendimiento BF16 se detuvo en 270 tokens por segundo con concurrencia 32, y FP8 siguió subiendo hasta 736 a 64.
+caption: Rendimiento de salida contra concurrencia máxima, tres seeds por punto. El ciruelo es BF16 y el verde son pesos FP8 con una caché KV FP8. De capture/gpu/summary/l4.json.
 ```
 
 The scheduler log of the sweep shows the cause at concurrency 64. The BF16 server ran at most 38 requests, with token usage at 0.99 and 26 requests in the queue. The FP8 server ran all 64 requests at token usage 0.29 with an empty queue. The BF16 throughput fell from 32 to 64 because more requests waited, and each waiting request added its wait to TTFT.
@@ -182,58 +182,58 @@ At concurrency 1 the pool size does not matter, and FP8 was still faster: 39.66 
 
 On this card the goodput result is clear. Our target was TTFT under 1 s and TPOT under 100 ms. BF16 served 0 requests per second within target at concurrency 32 and 64. FP8 served 2.87 requests per second within target at 64.
 
-### When the pool is too small for the prefixes
+### Cuando el pool es demasiado pequeño para los prefijos
 
-The L4 test above gave BF16 a full pool. We then gave both builds the same smaller budget, `--mem-fraction-static 0.74`, and ran the shared-prefix sweep of [section 3.3](#s-radixcache). Each run sent 64 prompts in 4 groups of 16 at 8 users, with a shared system prompt of 0 to 4,096 tokens. Four groups at 4,096 tokens need about 16,000 tokens of prefix in the cache.
+La prueba de la L4 de arriba le dio a BF16 un pool lleno. Luego le dimos a ambas compilaciones el mismo presupuesto más pequeño, `--mem-fraction-static 0.74`, y corrimos el barrido de prefijo compartido de [la sección 3.3](#s-radixcache). Cada run envió 64 prompts en 4 grupos de 16 con 8 usuarios, con un system prompt compartido de 0 a 4,096 tokens. Cuatro grupos a 4,096 tokens necesitan unos 16,000 tokens de prefijo en la caché.
 
 ```listing
-title: two pools from one memory budget
+title: dos pools desde un presupuesto de memoria
 source: capture/gpu/out-l4/server-small-pool-bf16-fp8.log
 lang: text
-note: The BF16 pool and the FP8 pool at the same memory fraction of 0.74.
+note: El pool BF16 y el pool FP8 con la misma fracción de memoria de 0.74.
 ---
 [2026-10-18 19:35:26] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 6559, K size: 0.45 GB, V size: 0.45 GB
 [2026-10-18 22:02:58] KV Cache is allocated. dtype: torch.float8_e4m3fn, #tokens: 107299, K size: 3.68 GB, V size: 3.68 GB
 ```
 
-| Shared prompt tokens | Output tok/s, BF16 / FP8 | Median TTFT, BF16 / FP8 |
+| Tokens del prompt compartido | Salida tok/s, BF16 / FP8 | TTFT mediano, BF16 / FP8 |
 |---|---|---|
 | 0 | 113.5 / 180.1 | 354 / 255 ms |
 | 1,024 | 95.0 / 164.1 | 470 / 349 ms |
 | 2,048 | 25.9 / 155.1 | 12,576 / 380 ms |
 | 4,096 | 10.9 / 134.8 | 40,126 / 372 ms |
 
-**We measured** a cliff for BF16 and none for FP8. The BF16 pool held 6,559 tokens, so at 2,048 shared tokens the four prefixes no longer fitted. Its median first token went from 470 ms to 12.6 s. The FP8 pool held 107,299 tokens and kept every prefix, with a first token under 400 ms at every length. At 2,048 shared tokens, FP8 gave 6.0 times the output of BF16.
+**Medimos** un cliff para BF16 y ninguno para FP8. El pool BF16 contenía 6,559 tokens, así que a 2,048 tokens compartidos los cuatro prefijos ya no cabían. Su primer token mediano pasó de 470 ms a 12.6 s. El pool FP8 contenía 107,299 tokens y conservó cada prefijo, con un primer token por debajo de 400 ms en cada longitud. A 2,048 tokens compartidos, FP8 dio 6.0 veces la salida de BF16.
 
-One caveat belongs with the last row. The BF16 runs at 4,096 shared tokens stayed under our 1,000 MHz clock floor after three tries, at a median of 390 MHz. Read the 2,048 row as the result. Its BF16 runs had a median clock of 1,275 MHz, above the floor, but half of their samples had the thermal flag set. The FP8 runs had a median clock of 1,200 to 1,260 MHz.
+Una advertencia pertenece a la última fila. Los runs BF16 a 4,096 tokens compartidos se quedaron por debajo de nuestro piso de reloj de 1,000 MHz después de tres intentos, con una mediana de 390 MHz. Lee la fila de 2,048 como el resultado. Sus runs BF16 tenían un reloj mediano de 1,275 MHz, por encima del piso, pero la mitad de sus muestras tenía la bandera térmica activada. Los runs FP8 tenían un reloj mediano de 1,200 a 1,260 MHz.
 
-The [Inside an LLM Serving GPU](https://aiengineeringfromscratch.com/inside-an-llm-serving-gpu?workload=shared&shared=2048&frac=0.74) machine runs the small-pool test on an L4. This link opens BF16 at a fraction of 0.74 with 2,048 shared tokens. The four prefixes do not fit in 6,559 tokens together, so the tree evicts prefixes and requests compute them again. Switch the weights to FP8 to keep every prefix in 107,299 tokens.
+La máquina [Inside an LLM Serving GPU](https://aiengineeringfromscratch.com/inside-an-llm-serving-gpu?workload=shared&shared=2048&frac=0.74) corre la prueba del pool pequeño en una L4. Este enlace abre BF16 con una fracción de 0.74 y 2,048 tokens compartidos. Los cuatro prefijos no caben juntos en 6,559 tokens, así que el árbol desaloja prefijos y las peticiones los computan de nuevo. Cambia los pesos a FP8 para conservar cada prefijo en 107,299 tokens.
 
-## Our position
+## Nuestra posición
 
-Use an offline-quantized checkpoint and pass no `--quantization` flag. The SGLang docs give the same advice {{docs}}. Online quantization adds load time and gives you a checkpoint that nobody evaluated.
+Usa un checkpoint cuantizado offline y no pases ningún flag `--quantization`. La documentación de SGLang da el mismo consejo {{docs}}. La cuantización online agrega tiempo de carga y te da un checkpoint que nadie evaluó.
 
-Choose a KV cache dtype from memory, not from speed. If your server queues requests because the pool is full, FP8 is the cheapest capacity we measured. Our runs changed the weights and the KV cache together. For an FP8 KV cache alone, the evidence is the field report in [section 3.1](#s-kv-bytes-per-token-and-the-kv-pool), and you need a scale file. If the pool has room, keep the model dtype.
+Elige el dtype de la caché KV por memoria, no por velocidad. Si tu servidor encola peticiones porque el pool está lleno, FP8 es la capacidad más barata que medimos. Nuestros runs cambiaron los pesos y la caché KV juntos. Para una caché KV FP8 sola, la evidencia es el reporte de campo en [la sección 3.1](#s-kv-bytes-per-token-and-the-kv-pool), y necesitas un archivo de escalas. Si el pool tiene espacio, conserva el dtype del modelo.
 
-On our GB10 with Qwen3-30B-A3B, FP8 weights with an FP8 KV cache gave 1.73 to 1.88 times the throughput at every concurrency. Decode on that card waits for memory, so smaller weights are faster. Check accuracy on your own tasks before you serve it.
+En nuestro GB10 con Qwen3-30B-A3B, los pesos FP8 con una caché KV FP8 dieron 1.73 a 1.88 veces el rendimiento en cada concurrencia. El decode en esa tarjeta espera a la memoria, así que los pesos más pequeños son más rápidos. Comprueba la precisión en tus propias tareas antes de servirlo.
 
-Quantize per phase when you run prefill and decode on separate servers. Smaller weights help decode, and they can slow prefill.
+Cuantiza por fase cuando corras prefill y decode en servidores separados. Los pesos más pequeños ayudan al decode, y pueden ralentizar el prefill.
 
-## Incidents
+## Incidentes
 
-**The BF16 cache ran out at 64 requests.** Cloudflare {{field Cloudflare 2026-08}} reported that Kimi K2.6 with a BF16 KV cache ran out of memory at concurrency 64. The FP8 cache held about 1.37 million tokens against about 686,000 and served the same load.
+**La caché BF16 se agotó a 64 peticiones.** Cloudflare {{field Cloudflare 2026-08}} reportó que Kimi K2.6 con una caché KV BF16 se quedó sin memoria con concurrencia 64. La caché FP8 contenía unos 1.37 millones de tokens contra unos 686,000 y sirvió la misma carga.
 
-**A container could not run NVFP4.** A field report from joshua8.ai {{field joshua8 2026-01}} used an RTX PRO 6000 Blackwell. NVFP4 did not run in its SGLang container, so it compared SGLang on GPTQ-INT4 against vLLM on NVFP4. Compare engines on the same weight format, or the result measures the format.
+**Un contenedor no podía correr NVFP4.** Un reporte de campo de joshua8.ai {{field joshua8 2026-01}} usó una RTX PRO 6000 Blackwell. NVFP4 no corría en su contenedor de SGLang, así que comparó SGLang en GPTQ-INT4 contra vLLM en NVFP4. Compara motores en el mismo formato de pesos, o el resultado mide el formato.
 
-**FP4 needs one GPU generation.** A user summary on Pivot News {{field Pivot News 2026-05}} reported that SGLang crashed when RTX 4090 cards joined a Blackwell pipeline. Its FP4 path required compute capability 10.0 and had no software path for older cards. This report reached us through a secondary summary of a Reddit post.
+**FP4 necesita una generación de GPU.** Un resumen de usuario en Pivot News {{field Pivot News 2026-05}} reportó que SGLang se cayó cuando tarjetas RTX 4090 se unieron a un pipeline Blackwell. Su ruta FP4 requería capacidad de cómputo 10.0 y no tenía ruta de software para tarjetas más viejas. Este reporte nos llegó a través de un resumen secundario de un post de Reddit.
 
 ```takeaways
-- Load quantized checkpoints without --quantization and let SGLang read the method.
-- Replace --quantization gptq with no flag or gptq_marlin on CUDA builds.
-- Supply a KV scale file and run an accuracy check before serving an FP8 KV cache.
-- Search the checkpoint index for k_scale and v_scale, and read the load log for scales that were not found.
-- Choose KV cache dtype by queue length and pool usage, then measure speed.
-- Read the KV Cache is allocated line to see the pool size each choice buys.
+- Carga checkpoints cuantizados sin --quantization y deja que SGLang lea el método.
+- Reemplaza --quantization gptq con ningún flag o gptq_marlin en compilaciones CUDA.
+- Suministra un archivo de escalas KV y corre una comprobación de precisión antes de servir una caché KV FP8.
+- Busca k_scale y v_scale en el índice del checkpoint, y lee el log de carga buscando escalas no encontradas.
+- Elige el dtype de la caché KV por longitud de cola y uso del pool, y luego mide la velocidad.
+- Lee la línea KV Cache is allocated para ver el tamaño de pool que compra cada decisión.
 ```
 
 Sources: capture/gpu/out-gb10/server-default.log, server-fp8.log, server-fp8.command.txt, generate.txt, fp8-generate.txt, capture/gpu/summary/gb10.json, capture/gpu/summary/l4.json, capture/gpu/out-l4/server-load-default.log, server-load-fp8.log, python/sglang/srt/arg_groups/choices.py (QUANTIZATION_CHOICES), arg_groups/fields/model.py (kv_cache_dtype, quantization_param_path), configs/model_config.py (_verify_quantization), layers/quantization/__init__.py (get_quantization_config), layers/quantization/gptq/gptq.py (override_quantization_method), layers/quantization/fp8.py, and docs/docs/advanced_features/quantization.mdx at v0.5.22; model_executor/model_runner_components/load_model_utils.py (load_kv_cache_scales) and layers/quantization/compressed_tensors/compressed_tensors.py (kv_cache_scheme) at v0.5.22; PR #32114; PR #35455 (compressed-tensors KV scales, merged 2026-08-20); the model.safetensors.index.json of Qwen/Qwen3-30B-A3B-Instruct-2507-FP8 (read 2026-10-22); the vLLM team, The State of FP8 KV-Cache and Attention Quantization in vLLM (2026-04-22); field reports by Cloudflare (2026-08-03), joshua8.ai (2026-01-10), and Pivot News (2026-05-19); capture/gpu/out-l4/server-small-pool-bf16-fp8.log, capture/gpu/summary/l4.json (prefix.small-pool, prefix.fp8-small-pool), capture/gpu/out-l4/server-load-c64-scheduler.log, capture/gpu/out-l4/gsm8k-fp8-accuracy.txt

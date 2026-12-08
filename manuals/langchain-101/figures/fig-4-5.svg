@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 452" role="img" aria-labelledby="fig-4-5-title fig-4-5-desc" font-family="JetBrains Mono, ui-monospace, monospace">
-  <title id="fig-4-5-title">The order of hooks from three middlewares</title>
-  <desc id="fig-4-5-desc">A trace of the 38 hook calls that middleware=[A, B, C] logged in one tool round trip, read from left to right. Three lanes, A, B and C, and a fourth lane for the model and the tool. Each dot is one node hook. Each bar is one wrap hook, from its enter to its exit. 9 numbered phases run along the top: before_agent A B C, before_model A B C, wrap_model_call entered A B C with the model inside and left C B A, after_model C B A, wrap_tool_call entered A B C around the add tool and left C B A, the same model pass again, and after_agent C B A. The bars of A are the longest, so A is the outer layer. Under the trace, the graph edges read from the compiled agent: C.before_model to model to C.after_model to B.after_model to A.after_model.</desc>
+  <title id="fig-4-5-title">El orden de los hooks de tres middlewares</title>
+  <desc id="fig-4-5-desc">Un trace de las 38 llamadas a hook que middleware=[A, B, C] registró en un round trip de herramienta, leído de izquierda a derecha. Tres carriles, A, B y C, y un cuarto carril para el modelo y la herramienta. Cada punto es un nodo hook. Cada barra es un wrap hook, desde su enter hasta su exit. 9 fases numeradas corren arriba: before_agent A B C, before_model A B C, wrap_model_call entró A B C con el modelo adentro y salió C B A, after_model C B A, wrap_tool_call entró A B C alrededor de la tool add y salió C B A, el mismo pase del modelo otra vez, y after_agent C B A. Las barras de A son las más largas, así que A es la capa externa. Debajo del trace, las aristas del grafo leídas del agent compilado: C.before_model a model a C.after_model a B.after_model a A.after_model.</desc>
   <defs><marker id="fig-4-5-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker></defs>
-  <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">38 HOOK CALLS IN THE ORDER THEY RAN</text>
+  <text x="20" y="18" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">38 LLAMADAS A HOOK EN EL ORDEN EN QUE CORRIERON</text>
   <line x1="105.35" y1="52" x2="143.23" y2="52" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
   <line x1="105.35" y1="48" x2="105.35" y2="56" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
   <line x1="143.23" y1="48" x2="143.23" y2="56" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1"/>
@@ -54,7 +54,7 @@
   <line x1="104" y1="128" x2="618" y2="128" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.3"/>
   <text x="20" y="168" font-size="11.5" font-weight="700" fill="var(--m-blue-ink, #2f5d9a)">C</text>
   <line x1="104" y1="164" x2="618" y2="164" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.3"/>
-  <text x="20" y="204" font-size="11.5" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">model, tool</text>
+  <text x="20" y="204" font-size="11.5" font-weight="700" fill="var(--m-plum-ink, #8a3d72)">modelo, tool</text>
   <line x1="104" y1="200" x2="618" y2="200" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-opacity="0.3"/>
   <circle cx="110.8" cy="92" r="4" fill="var(--m-indigo-ink, #4b4f9e)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="1.4"/>
   <circle cx="124.3" cy="128" r="4" fill="var(--m-indigo-ink, #4b4f9e)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="1.4"/>
@@ -97,14 +97,14 @@
   <text x="226" y="294" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">8 after_model: C B A</text>
   <text x="432" y="294" font-size="11" fill="var(--m-ink-soft, #4a4a4a)">9 after_agent: C B A</text>
   <circle cx="26" cy="326" r="4" fill="var(--m-indigo-ink, #4b4f9e)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="1.4"/>
-  <text x="36" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">before_ node hook</text>
+  <text x="36" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">nodo hook before_</text>
   <circle cx="176" cy="326" r="4" fill="var(--m-panel, #f3f1e8)" stroke="var(--m-indigo-ink, #4b4f9e)" stroke-width="1.4"/>
-  <text x="186" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">after_ node hook</text>
+  <text x="186" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">nodo hook after_</text>
   <rect x="316" y="320" width="22" height="12" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="344" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">wrap_model_call</text>
   <rect x="470" y="320" width="22" height="12" fill="var(--m-green-fill, #e5f0e4)" stroke="var(--m-green-ink, #336b40)"/>
   <text x="498" y="330" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">wrap_tool_call</text>
-  <text x="20" y="372" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">GRAPH EDGES AROUND THE MODEL NODE</text>
+  <text x="20" y="372" font-size="11" letter-spacing="1.2" fill="var(--m-ink-mute, #6f6f6a)">ARISTAS DEL GRAFO ALREDEDOR DEL NODO MODEL</text>
   <rect x="20" y="386" width="100" height="26" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="70" y="402.3" font-size="11" text-anchor="middle" font-weight="700">C.before_model</text>
   <line x1="120" y1="399" x2="141" y2="399" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-4-5-head-ink)"/>
@@ -119,5 +119,5 @@
   <line x1="486" y1="399" x2="507" y2="399" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#fig-4-5-head-ink)"/>
   <rect x="508" y="386" width="100" height="26" fill="var(--m-blue-fill, #e6edf6)" stroke="var(--m-blue-ink, #2f5d9a)"/>
   <text x="558" y="402.3" font-size="11" text-anchor="middle" font-weight="700">A.after_model</text>
-  <text x="20" y="436" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Each after_model hook is its own node, and the edges run in the reverse of the list order.</text>
+  <text x="20" y="436" font-size="11" class="m-serif" fill="var(--m-ink-soft, #4a4a4a)">Cada hook after_model es su propio nodo, y las aristas corren en reversa del orden de la lista.</text>
 </svg>

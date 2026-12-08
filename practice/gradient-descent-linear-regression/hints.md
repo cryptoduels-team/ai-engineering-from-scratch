@@ -1,15 +1,15 @@
 ## Hint 1
 
-Compute the errors once: `predict(X, w, b) - y`. The cost and both gradients use this vector of shape `(n,)`.
+Calcula los errores una vez: `predict(X, w, b) - y`. El costo y ambos gradientes usan este vector de forma `(n,)`.
 
 ## Hint 2
 
-`X.T @ errors` gives one sum for each feature. Each sum is the error of a sample times the value of that feature, added over all samples. Multiply by `2 / n` to get `dw`.
+`X.T @ errors` da una suma por cada característica. Cada suma es el error de una muestra veces el valor de esa característica, sumado sobre todas las muestras. Multiplica por `2 / n` para obtener `dw`.
 
 ## Hint 3
 
-The bias acts like a feature that is always 1. So `db` is `2 / n` times the plain sum of the errors.
+El sesgo actúa como una característica que siempre vale 1. Así que `db` es `2 / n` veces la suma simple de los errores.
 
 ## Hint 4
 
-In `fit`, compute both gradients before you change `w` or `b`. If you update `w` first and then compute `db`, the bias step uses the wrong point. Append the cost only after both updates.
+En `fit`, calcula ambos gradientes antes de cambiar `w` o `b`. Si actualizas `w` primero y luego calculas `db`, el paso del sesgo usa el punto equivocado. Agrega el costo solo después de ambas actualizaciones.

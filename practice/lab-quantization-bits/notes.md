@@ -1,15 +1,15 @@
-## What the sweep shows
+## Qué muestra el barrido
 
-With one scale for the matrix, the outlier near 0.29 sets the step. At 4 bits the step is about 0.04, twice the standard deviation of the normal weights, so most weights round to 0 or to one step. The relative error is 0.563. With one scale for each row it is 0.183, about 3.1 times smaller. To get under 5 percent error, the per tensor method needs 8 bits and the per row method needs 6 bits.
+Con una escala para la matriz, el valor atípico cerca de 0.29 fija el paso. A 4 bits el paso es de unos 0.04, el doble de la desviación estándar de los pesos normales, así que la mayoría de los pesos se redondea a 0 o a un paso. El error relativo es 0.563. Con una escala para cada fila es 0.183, unas 3.1 veces más pequeño. Para bajar de un 5 por ciento de error, el método por tensor necesita 8 bits y el método por fila necesita 6 bits.
 
-## Why per row scales help
+## Por qué ayudan las escalas por fila
 
-Each row scale is at most the tensor scale, so each row gets the same step or a finer one. Only the rows with an outlier keep a coarse step. This is why weight quantizers in practice use one scale per output channel or per group of 64 to 128 weights.
+Cada escala de fila es como máximo la escala del tensor, así que cada fila obtiene el mismo paso o uno más fino. Solo las filas con un valor atípico conservan un paso grueso. Esta es la razón por la que los cuantizadores de pesos en la práctica usan una escala por canal de salida o por grupo de 64 a 128 pesos.
 
-## The error halves with each bit
+## El error se reduce a la mitad con cada bit
 
-Above the lowest bit widths, each extra bit halves the step, so the relative error falls by about a factor of 2. From 6 to 7 to 8 bits the per row error goes 0.041, 0.020, 0.010.
+Por encima de los anchos de bits más bajos, cada bit extra reduce el paso a la mitad, así que el error relativo cae por un factor de aproximadamente 2. De 6 a 7 a 8 bits, el error por fila pasa por 0.041, 0.020, 0.010.
 
-## Where this goes next
+## Hacia dónde va esto
 
-GPTQ and AWQ in the quantization lesson go further. They do not stop at a finer scale: they change which error to minimize, the error of the layer output on real inputs.
+GPTQ y AWQ en la lección de cuantización van más lejos. No se detienen en una escala más fina: cambian qué error minimizar, el error de la salida de la capa sobre entradas reales.

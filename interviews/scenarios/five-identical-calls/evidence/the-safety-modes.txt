@@ -1,8 +1,8 @@
-title: what each safety mode does with a call that no pattern matched
+title: qué hace cada safety mode con una llamada a la que ningún patrón hizo match
 source: manuals/docker-sandboxes-101/sections/5-5-permissions-safety-and-hooks.md
 lines: 59-66
 lang: text
-note: Find the row for a run that chose no mode, then read the note below the table in the manual.
+note: Busca la fila de una run que no eligió modo, luego lee la nota bajo la tabla en el manual.
 ---
 **Safety mode:** what the runtime does with a call that no pattern matched. It reads the call's label, `safe`, `destructive`, or `unknown`, and the mode decides {{docs-agent Permissions}}:
 

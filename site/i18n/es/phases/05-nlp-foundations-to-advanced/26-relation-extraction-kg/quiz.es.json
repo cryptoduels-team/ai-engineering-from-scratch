@@ -1,0 +1,102 @@
+{
+  "lesson": "26-relation-extraction-kg",
+  "title": "Relation Extraction & Knowledge Graph Construction",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es la unidad atómica de un grafo de conocimiento?",
+      "options": [
+        "Un token",
+        "Una etiqueta POS",
+        "Un triple (sujeto, relación, objeto)",
+        "Una oración"
+      ],
+      "correct": 2,
+      "explanation": "Los KG almacenan información como triples (s, r, o); los triples agregados forman el grafo."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué significa AEVS en la extracción de relaciones de 2026?",
+      "options": [
+        "Aggregated Entity-Value Schema",
+        "Async Entity Validation Service",
+        "Auto-Encoder Vector Search",
+        "Anchor-Extraction-Verification-Supplement: spans ancla, extraer triples, verificar contra la fuente, complementar la cobertura"
+      ],
+      "correct": 3,
+      "explanation": "AEVS es el marco de 2026 para mitigar alucinaciones en la extracción de relaciones fundamentada."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué cada triple debe llevar la procedencia de la fuente (id del documento + span)?",
+      "options": [
+        "La procedencia la exige SPARQL",
+        "Acelera la extracción",
+        "La procedencia cambia la ontología",
+        "La procedencia permite auditar triples y rechazar alucinaciones cuyos spans no coincidan con el texto de origen"
+      ],
+      "correct": 3,
+      "explanation": "La procedencia habilita la auditoría y es el núcleo de la detección de alucinaciones al estilo AEVS."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace la canonicalización de relaciones?",
+      "options": [
+        "Agrega embeddings",
+        "Elimina triples",
+        "Mapea frases verbales superficiales (por ejemplo, 'was born in', 'is a native of') a un id de propiedad fijo para que el grafo sea consultable",
+        "Traduce el documento"
+      ],
+      "correct": 2,
+      "explanation": "La canonicalización agrupa paráfrasis en ids de propiedad canónicos del KG."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la extracción de relaciones suele necesitar primero la resolución de coreferencias?",
+      "options": [
+        "Pronombres como «él fundó Apple» deben resolverse a una entidad nombrada antes de la extracción de triples",
+        "La coref normaliza el caso",
+        "La coref aporta las posiciones",
+        "La coref añade embeddings"
+      ],
+      "correct": 0,
+      "explanation": "Sin coref, la extracción de relaciones asocia las relaciones a los pronombres en lugar de a la entidad nombrada subyacente."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué opción sacrifica el recall de la IE abierta a cambio de que el grafo sea consultable?",
+      "options": [
+        "Muestreo aleatorio de triples",
+        "Grafos basados solo en embeddings",
+        "Mapear las relaciones de la IE abierta a una ontología cerrada (por ejemplo, propiedades de Wikidata) antes de fusionarlas en el KG",
+        "Omitir la NER"
+      ],
+      "correct": 2,
+      "explanation": "Las ontologías cerradas hacen que el grafo sea consultable; el paso de canonicalización se amortiza en las etapas posteriores."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué muchos KG de producción usan calificadores temporales (inicio/fin)?",
+      "options": [
+        "Lo exige RDF",
+        "Para eliminar entidades NIL",
+        "SPARQL más rápido",
+        "Muchas relaciones están acotadas en el tiempo (empleador, cónyuge, cargo); los calificadores evitan afirmaciones «verdaderas para siempre» que luego quedan obsoletas"
+      ],
+      "correct": 3,
+      "explanation": "Las relaciones acotadas en el tiempo necesitan calificadores (por ejemplo, P580/P582 de Wikidata) o los hechos envejecen en silencio."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué es REBEL?",
+      "options": [
+        "Un tokenizador",
+        "Un modelo de coreferencia",
+        "Un extractor de relaciones seq2seq que devuelve triples ya con los ids de propiedades de Wikidata",
+        "Una base de datos vectorial"
+      ],
+      "correct": 2,
+      "explanation": "REBEL (Babelscape) es un modelo seq2seq de extracción de relaciones entrenado con triples de Wikidata con supervisión débil."
+    }
+  ]
+}

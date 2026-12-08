@@ -1,0 +1,78 @@
+{
+  "lesson": "05-output-evaluation-and-validation",
+  "title": "Valida la afirmación, no la confianza",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un informe incluye una cita junto a cada afirmación. ¿Qué debe establecer aún así la validación?",
+      "options": [
+        "Que cada fuente es autoritativa y sostiene la afirmación exacta",
+        "Que cada frase factual tiene una cita aunque varias afirmaciones compartan evidencia",
+        "Que el formato de citación es coherente y todos los enlaces resuelven sin redirecciones",
+        "Que todas las páginas enlazadas comparten una sola fecha de publicación"
+      ],
+      "correct": 0,
+      "explanation": "La presencia de una cita no prueba autoridad, completitud ni implicación. La evidencia debe sostener la afirmación concreta."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué evaluador debe comprobar si el JSON devuelto se parsea y contiene los campos requeridos?",
+      "options": [
+        "Un grader basado en modelo y esquema",
+        "Un parser determinista y una comprobación de esquema",
+        "El modelo generador al que se le pide confirmar que su propia respuesta sigue el esquema",
+        "Un revisor humano que aplica una lista de comprobación a cada objeto devuelto antes de usarlo"
+      ],
+      "correct": 1,
+      "explanation": "Las propiedades estructurales exactas deben comprobarse de forma programática porque el resultado es repetible y no ambiguo."
+    },
+    {
+      "stage": "check",
+      "question": "Una respuesta da un resultado fluido sobre una política publicada después del snapshot de fuentes facilitado. ¿Qué reparación apunta mejor al límite de conocimiento?",
+      "options": [
+        "Aumentar la longitud de la salida para que el modelo pueda explicar su recuerdo",
+        "Tratar la redacción pulida como evidencia de que la política ya se conoce",
+        "Añadir la política aprobada vigente como evidencia y repetir las comprobaciones de soporte de afirmaciones",
+        "Pedir la misma respuesta otra vez con un umbral de confianza más alto"
+      ],
+      "correct": 2,
+      "explanation": "Un vacío de conocimiento necesita contexto autoritativo actual y validación. Un reintento genérico no cambia la información disponible para el flujo de trabajo."
+    },
+    {
+      "stage": "check",
+      "question": "Una puntuación agregada de evaluación es del 95 por ciento, pero los casos de excepción de alto impacto solo aprueban el 40. ¿Qué debe controlar el despliegue?",
+      "options": [
+        "Una media ponderada que asigne a los casos de excepción solo su frecuencia de tráfico esperada",
+        "La puntuación del caso normal más un plan de monitorizar las excepciones tras el despliegue completo",
+        "La puntuación agregada, siempre que los casos de excepción representen menos del 5 por ciento del tráfico",
+        "El fallo por segmento de riesgo y el umbral de release requerido"
+      ],
+      "correct": 3,
+      "explanation": "El rendimiento debe segmentarse por consecuencia. Una media alta no puede ocultar un comportamiento inaceptable en casos críticos."
+    },
+    {
+      "stage": "post",
+      "question": "Una respuesta afirma que el entrenamiento causó menores rendimientos, pero la fuente solo muestra que el entrenamiento ocurrió primero. ¿Qué defecto es este?",
+      "options": [
+        "Un salto excesivo de correlación a causalidad",
+        "Un fallo de completitud porque la respuesta no citó cada evento del cronograma",
+        "Un fallo de audiencia porque un lenguaje causal solo es aceptable en informes técnicos",
+        "Un fallo de procedencia porque el orden temporal no puede representarse en una cita"
+      ],
+      "correct": 0,
+      "explanation": "La conclusión es más fuerte que la evidencia, así que la relación afirmación-evidencia falla aunque ambos eventos sean reales."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la respuesta más fuerte ante un fallo material en producción?",
+      "options": [
+        "Subir el umbral de confianza del modelo sin localizar la capa que causó el fallo",
+        "Añadir un caso de evaluación durable y reparar el criterio, la fuente, el prompt o el control del flujo de trabajo relevante",
+        "Corregir la salida afectada y añadir un paso de revisión manual para solicitudes similares esta semana",
+        "Excluir el ejemplo fallido del reporting agregado porque las entradas de producción no están controladas"
+      ],
+      "correct": 1,
+      "explanation": "Cerrar el bucle previene la recurrencia haciendo del fallo parte de las pruebas y del diseño del sistema futuros."
+    }
+  ]
+}

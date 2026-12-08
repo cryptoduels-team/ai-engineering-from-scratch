@@ -1,63 +1,65 @@
-A decoder makes one token at a time. Without a cache, each new token computes the keys and values of the whole prefix again. A KV cache stores the key and the value of each step once. Then each new token needs only one query against the stored keys and values.
+Un decoder hace un token cada vez. Sin cache, cada token nuevo calcula las keys y values de todo el prefijo otra vez. Una KV cache guarda la key y el value de cada paso una sola vez. Así, cada token nuevo solo necesita una query contra las keys y values almacenadas.
 
-## Task
+## Tarea
 
-Write a class `KVCache` and a function `decode_step`.
+Escribe una clase `KVCache` y una función `decode_step`.
 
-`KVCache(max_len, d_k, d_v)` makes an empty cache with room for `max_len` steps. It has these methods:
+`KVCache(max_len, d_k, d_v)` crea una cache vacía con sitio para `max_len` pasos. Tiene estos métodos:
 
-1. `append(k, v)` adds one or more steps after the steps that are already in the cache. A 1D `k` of shape `(d_k,)` is one step. A 2D `k` of shape `(n, d_k)` is `n` steps. The same rule applies to `v`.
-2. `keys()` returns the stored keys, in the order of the appends, with shape `(len, d_k)`.
-3. `values()` returns the stored values with shape `(len, d_v)`.
-4. `len(cache)` returns the number of stored steps.
+1. `append(k, v)` añade uno o más pasos después de los que ya están en la cache. Un `k` 1D de forma `(d_k,)` es un paso. Un `k` 2D de forma `(n, d_k)` son `n` pasos. La misma regla aplica a `v`.
+2. `keys()` devuelve las keys almacenadas, en el orden de los appends, con forma `(len, d_k)`.
+3. `values()` devuelve los values almacenados con forma `(len, d_v)`.
+4. `len(cache)` devuelve el número de pasos almacenados.
 
-`append` raises `ValueError` in two cases:
+`append` lanza `ValueError` en dos casos:
 
-- the new steps do not fit, that is, `len(cache) + n > max_len`;
-- `k` and `v` have different numbers of steps.
+- los pasos nuevos no caben, es decir, `len(cache) + n > max_len`;
+- `k` y `v` tienen distinto número de pasos.
 
-When `append` raises, the cache does not change.
+Cuando `append` lanza el error, la cache no cambia.
 
-`decode_step(q, cache)` computes the attention of one query over the cache. Let $K$ be `cache.keys()` and $V$ be `cache.values()`. The scores are $s = K q / \sqrt{d_k}$. The weights are the softmax of $s$. The output is the weights times $V$.
+`decode_step(q, cache)` calcula la atención de una query sobre la cache. Sea $K$ = `cache.keys()` y $V$ = `cache.values()`. Las puntuaciones son $s = K q / \sqrt{d_k}$. Los pesos son el softmax de $s$. La salida es los pesos por $V$.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `max_len` | int | | the number of steps that the cache can hold |
-| `d_k`, `d_v` | int | | the size of one key and of one value |
-| `k` | float array | `(d_k,)` or `(n, d_k)` | the keys of one or `n` new steps |
-| `v` | float array | `(d_v,)` or `(n, d_v)` | the values of the same steps |
-| `q` | float array | `(d_k,)` | the query of the current step |
-| `cache` | `KVCache` | | a cache with at least one step |
+| `max_len` | int | | el número de pasos que la cache puede guardar |
+| `d_k`, `d_v` | int | | el tamaño de una key y de un value |
+| `k` | array float | `(d_k,)` o `(n, d_k)` | las keys de uno o `n` pasos nuevos |
+| `v` | array float | `(d_v,)` o `(n, d_v)` | los values de los mismos pasos |
+| `q` | array float | `(d_k,)` | la query del paso actual |
+| `cache` | `KVCache` | | una cache con al menos un paso |
 
-- `append` returns `None`.
-- `decode_step` returns a tuple `(output, weights)`.
-- `output` is a float array of shape `(d_v,)`.
-- `weights` is a float array of shape `(len(cache),)`.
+- `append` devuelve `None`.
+- `decode_step` devuelve una tupla `(output, weights)`.
+- `output` es un array float de forma `(d_v,)`.
+- `weights` es un array float de forma `(len(cache),)`.
 
-## Constraints
+## Restricciones
 
-- `1 <= max_len <= 256` and `1 <= d_k, d_v <= 64`.
-- Scores can be larger than 1000. The output must stay finite.
-- The cache stores a copy of the data. A later change to the caller's `k` or `v` does not change the cache.
-- Do not change the input arrays.
-- Use numpy only.
+- `1 <= max_len <= 256` y `1 <= d_k, d_v <= 64`.
+- Las puntuaciones pueden superar 1000. La salida debe permanecer finita.
+- La cache guarda una copia de los datos. Un cambio posterior del `k` o `v` del llamador no cambia la cache.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 cache = KVCache(4, 2, 2)
-cache.append(np.array([[1.0, 0.0], [0.0, 1.0]]), np.array([[1.0, 2.0], [3.0, 4.0]]))
+cache.append(np.array([1.0, 0.0]), np.array([1.0, 2.0]))
+cache.append(np.array([[0.0, 1.0], [1.0, 1.0]]), np.array([[3.0, 4.0], [5.0, 6.0]]))
 len(cache)
-cache.append(np.array([1.0, 1.0]), np.array([5.0, 6.0]))
-len(cache)
+cache.keys()
 cache.values()
 ```
 
 ```text
-2
 3
+[[1. 0.]
+ [0. 1.]
+ [1. 1.]]
 [[1. 2.]
  [3. 4.]
  [5. 6.]]
@@ -79,7 +81,7 @@ cache.append(np.zeros((2, 2)), np.zeros((2, 2)))
 ```
 
 ```text
-ValueError: the cache is full
+ValueError: la cache está llena
 ```
 
-After the error, `len(cache)` is still `3`.
+Después del error, `len(cache)` sigue siendo `3`.

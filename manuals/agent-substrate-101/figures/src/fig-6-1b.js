@@ -13,35 +13,35 @@ function probes(dataplane) {
 }
 const envoy = probes('envoy');
 const agw = probes('agentgateway');
-const served = p => [`200 in ${p['https-443'].s} s`, `${p['connect-8444'].s} s through 8444`, 'green'];
+const served = p => [`200 en ${p['https-443'].s} s`, `${p['connect-8444'].s} s a través de 8444`, 'green'];
 const missing = (p, key, body) => [`${p[key].code} in ${p[key].s} s`, body, 'rose'];
 
 const groups = [
   {
-    name: 'Refused in the TLS layer: no HTTP status',
+    name: 'Rechazado en la capa TLS: sin status HTTP',
     rows: [
-      { caller: ['no client certificate', 'a pod with no certificate'], envoy: ['connection cut', 'curl: Broken pipe', 'rose'], agw: ['TLS alert', 'certificate required', 'rose'] },
-      { caller: ['identity not on the list', 'ns/probe/sa/default'], envoy: ['TLS alert', 'certificate unknown', 'rose'], agw: ['connection reset', 'reset by peer, no alert', 'rose'] },
+      { caller: ['sin certificado de cliente', 'un pod sin certificado'], envoy: ['conexión cortada', 'curl: Broken pipe', 'rose'], agw: ['alerta TLS', 'certificate required', 'rose'] },
+      { caller: ['identidad no en la lista', 'ns/probe/sa/default'], envoy: ['alerta TLS', 'certificate unknown', 'rose'], agw: ['conexión reset', 'reset by peer, sin alerta', 'rose'] },
     ],
   },
   {
-    name: 'Allowed identity atenet-client: an HTTP answer',
+    name: 'Identidad permitida atenet-client: una respuesta HTTP',
     rows: [
       { caller: ['actor my-counter-1', 'ACTOR_STATE_RUNNING'], envoy: served(envoy), agw: served(agw) },
       { caller: ['actor does-not-exist', 'no such actor in the atespace'], envoy: missing(envoy, 'unknown-actor', 'body: actor not found'), agw: missing(agw, 'unknown-actor', 'body: ingress failed') },
-      { caller: ['no routing header', 'ate-target-actor is absent'], envoy: missing(envoy, 'no-header', 'body: invalid actor reference'), agw: missing(agw, 'no-header', 'body: ingress failed') },
+      { caller: ['sin routing header', 'ate-target-actor está ausente'], envoy: missing(envoy, 'no-header', 'body: invalid actor reference'), agw: missing(agw, 'no-header', 'body: ingress failed') },
     ],
   },
 ];
 
 module.exports = figure('fig-6-1b', {
   height: 358,
-  title: 'What a caller of atenet-router sees on each dataplane',
-  desc: `Five rows in two groups, with the outcome on the Envoy dataplane and on the agentgateway dataplane. In the first group the router refuses the caller in the TLS layer and the caller gets no HTTP status: with no client certificate, Envoy cuts the connection and agentgateway sends the alert certificate required. With an identity that is not on the list, Envoy sends the alert certificate unknown and agentgateway resets the connection. In the second group the caller has the allowed identity atenet-client and gets an HTTP answer: 200 from my-counter-1 in ${envoy['https-443'].s} seconds on Envoy and ${agw['https-443'].s} seconds on agentgateway, 404 for an actor that does not exist, and 404 for a request with no routing header.`,
+  title: 'Qué ve un llamador de atenet-router en cada dataplane',
+  desc: `Cinco filas en dos grupos, con el resultado en el dataplane Envoy y en el dataplane agentgateway. En el primer grupo el router rechaza al caller en la capa TLS y el caller no recibe status HTTP: sin certificado de cliente, Envoy corta la conexión y agentgateway manda la alerta certificate required. Con una identidad que no está en la lista, Envoy manda la alerta certificate unknown y agentgateway resetea la conexión. En el segundo grupo el caller tiene la identidad permitida atenet-client y recibe una respuesta HTTP: 200 de my-counter-1 en ${envoy['https-443'].s} segundos en Envoy y ${agw['https-443'].s} segundos en agentgateway, 404 para un actor que no existe, y 404 para una petición sin routing header.`,
 }, f => {
-  f.kicker(16, 18, 'The request');
-  f.kicker(232, 18, 'Envoy dataplane');
-  f.kicker(438, 18, 'agentgateway dataplane');
+  f.kicker(16, 18, 'La petición');
+  f.kicker(232, 18, 'Dataplane Envoy');
+  f.kicker(438, 18, 'Dataplane agentgateway');
   let y = 30;
   groups.forEach((group, g) => {
     f.rule(16, y + 4, 624, y + 4, { opacity: 0.5 });

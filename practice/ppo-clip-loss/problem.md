@@ -1,43 +1,43 @@
-PPO trains a policy for several epochs on one batch of samples. The importance ratio compares the new policy with the policy that collected the samples. PPO clips this ratio, so that one update cannot move the policy too far. The same clipped loss is the core of many RLHF pipelines.
+PPO entrena una política varias épocas sobre un lote de muestras. La razón de importancia compara la política nueva con la que recogió las muestras. PPO recorta esa razón, de modo que una actualización no pueda mover la política demasiado. La misma pérdida recortada es el núcleo de muchas pipelines de RLHF.
 
-## Task
+## Tarea
 
-Write three functions. Each takes the new log probabilities, the old log probabilities and the advantages of $N$ samples, and the clip size `eps`.
+Escribe tres funciones. Cada una recibe las log-probabilidades nuevas, las antiguas y las ventajas de $N$ muestras, y el tamaño de clip `eps`.
 
-1. `ppo_clip_loss(logp_new, logp_old, advantages, eps=0.2)` returns the loss to minimize.
-2. `clip_fraction(logp_new, logp_old, advantages, eps=0.2)` returns the fraction of clipped samples.
-3. `ppo_clip_grad(logp_new, logp_old, advantages, eps=0.2)` returns the gradient of the loss with respect to `logp_new`.
+1. `ppo_clip_loss(logp_new, logp_old, advantages, eps=0.2)` devuelve la pérdida a minimizar.
+2. `clip_fraction(logp_new, logp_old, advantages, eps=0.2)` devuelve la fracción de muestras recortadas.
+3. `ppo_clip_grad(logp_new, logp_old, advantages, eps=0.2)` devuelve el gradiente de la pérdida respecto de `logp_new`.
 
-The ratio of sample $t$ is $r_t = \exp(\log\pi_{new,t} - \log\pi_{old,t})$. The loss is:
+La razón de la muestra $t$ is $r_t = \exp(\log\pi_{new,t} - \log\pi_{old,t})$. La pérdida es:
 
 $$L = -\frac{1}{N} \sum_t \min\left(r_t A_t,\ \mathrm{clip}(r_t, 1 - \epsilon, 1 + \epsilon) A_t\right)$$
 
-Sample $t$ is clipped when $A_t > 0$ and $r_t > 1 + \epsilon$, or when $A_t < 0$ and $r_t < 1 - \epsilon$. Both comparisons are strict. A sample with $A_t = 0$ is not clipped.
+La muestra $t$ está recortada cuando $A_t > 0$ y $r_t > 1 + \epsilon$, o cuando $A_t < 0$ y $r_t < 1 - \epsilon. Ambas comparaciones son estrictas. Una muestra con $A_t = 0$ no está recortada.
 
-The gradient of a clipped sample is 0. The gradient of any other sample is $-r_t A_t / N$.
+El gradiente de una muestra recortada es 0. El de cualquier otra muestra es $-r_t A_t / N$.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `logp_new` | float array | `(N,)` | the log probability of each action under the new policy |
-| `logp_old` | float array | `(N,)` | the log probability of each action under the old policy |
-| `advantages` | float array | `(N,)` | the advantage of each sample, used as given |
-| `eps` | float | | the clip size, from 0 to 1 |
+| `logp_new` | array float | `(N,)` | la log-probabilidad de cada acción bajo la política nueva |
+| `logp_old` | array float | `(N,)` | la log-probabilidad de cada acción bajo la política antigua |
+| `advantages` | array float | `(N,)` | la ventaja de cada muestra, usada tal como viene |
+| `eps` | float | | el tamaño del clip, de 0 a 1 |
 
-- `ppo_clip_loss` returns a float.
-- `clip_fraction` returns a float from 0 to 1.
-- `ppo_clip_grad` returns a float array of shape `(N,)`.
+- `ppo_clip_loss` devuelve un float.
+- `clip_fraction` devuelve un float de 0 a 1.
+- `ppo_clip_grad` devuelve un array float de forma `(N,)`.
 
-## Constraints
+## Restricciones
 
 - `1 <= N <= 4096`.
-- Log probabilities are from -1000 to 0.
-- Do not normalize the advantages.
-- Do not change the input arrays.
-- Use numpy only.
+- Las log-probabilidades van de -1000 a 0.
+- No normalices las ventajas.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 logp_old = np.log(np.array([0.5, 0.5, 0.5, 0.5]))
@@ -54,4 +54,4 @@ ppo_clip_grad(logp_new, logp_old, advantages)
 [ 0.     -0.55    0.      0.1125]
 ```
 
-The ratios are `[1.4, 1.1, 0.6, 0.9]`. Sample 0 has $A > 0$ and $r > 1.2$. Sample 2 has $A < 0$ and $r < 0.8$. These two samples are clipped.
+Las razones son `[1.4, 1.1, 0.6, 0.9]`. La muestra 0 tiene $A > 0$ y $r > 1.2$. La muestra 2 tiene $A < 0$ y $r < 0.8$. Estas dos muestras están recortadas.

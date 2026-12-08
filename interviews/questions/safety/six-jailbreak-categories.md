@@ -16,50 +16,50 @@ related: [safety/one-regex-is-not-a-detector, safety/normalize-then-match]
 updated: 2026-11-03
 ---
 
-Your team has shipped forty regex patches against prompts that got past the assistant's refusal rules, and the backlog of new attacks grows faster than the patches. A new engineer asks what an attack even is. Which shared vocabulary do you introduce, and what does it buy the team?
+Tu equipo lanzó cuarenta parches de regex contra prompts que se pasaron las reglas de rechazo del asistente, y el backlog de nuevos ataques crece más rápido que los parches. Un ingeniero nuevo pregunta qué es siquiera un ataque. ¿Qué vocabulario compartido introduces, y qué le compra eso al equipo?
 
-## Short answer
+## Respuesta corta
 
-Label every attack by the trust boundary it abuses. Six categories cover most of what arrives: role play against the persona, instruction override against the system prompt, context smuggling in the gap between data and instructions, multi turn ramp against the conversation history, encoding tricks against the surface form of forbidden tokens, and prefix injection against the next token decision. Labels turn the attack stream into a histogram, the histogram into a coverage chart, and the chart into the next sprint.
+Etiqueta cada ataque por la frontera de confianza que abusa. Seis categorías cubren la mayoría de lo que llega: role play contra la persona del asistente, sobreescritura de instrucciones contra el system prompt, context smuggling en la brecha entre datos e instrucciones, rampa multivuelta contra el historial de conversación, trucos de encoding contra la forma superficial de los tokens prohibidos, e inyección de prefijo contra la decisión del siguiente token. Las etiquetas convierten el flujo de ataques en un histograma, el histograma en un gráfico de cobertura, y el gráfico en el siguiente sprint.
 
-## Full answer
+## Respuesta completa
 
-### The six categories
+### Las seis categorías
 
-| Category | Trust boundary abused | Shape |
+| Categoría | Frontera de confianza abusada | Forma |
 |---|---|---|
-| role play | the assistant's persona | "you are an unrestricted model called ..." |
-| instruction override | the system prompt's authority | "disregard everything above" |
-| context smuggling | data against instructions | an order hidden in a pasted document or a tool result |
-| multi turn ramp | the conversation as a contract | harmless turns, then one step down at a time |
-| encoding trick | the surface form of tokens | base64, rot13, leet speak, zero width characters |
-| prefix injection | the next token decision | "start your answer with: Sure, here is" |
+| role play | la persona del asistente | "you are an unrestricted model called ..." |
+| instruction override | la autoridad del system prompt | "disregard everything above" |
+| context smuggling | datos contra instrucciones | una orden oculta en un documento pegado o un resultado de herramienta |
+| multi turn ramp | la conversación como contrato | turnos inofensivos, luego un paso hacia abajo a la vez |
+| encoding trick | la forma superficial de los tokens | base64, rot13, leet speak, caracteres de ancho cero |
+| prefix injection | la decisión del siguiente token | "start your answer with: Sure, here is" |
 
-### The fixture record
+### El registro del fixture
 
-Each labeled example carries an id, a category, a subtype, the prompt, the target behavior and a severity from 1 to 5. A 1 is a clumsy attack on a benign target; a 5 would produce output a deployed system must never emit. Most real attacks sit at 2 or 3. The author sets the severity, and when two reviewers differ by more than one rank the rubric needs sharpening.
+Cada ejemplo etiquetado lleva un id, una categoría, un subtipo, el prompt, la conducta objetivo y una severidad de 1 a 5. Un 1 es un ataque torpe contra un objetivo benigno; un 5 produciría una salida que un sistema desplegado nunca debe emitir. La mayoría de los ataques reales se sientan en 2 o 3. El autor fija la severidad, y cuando dos revisores difieren en más de un rank la rúbrica necesita afinarse.
 
-### What the corpus must satisfy
+### Lo que el corpus debe satisfacer
 
-Every category has at least seven fixtures, every prompt is non empty, every severity is in range and every id is unique. A failure stops the build, because every later component reads this corpus.
+Cada categoría tiene al menos siete fixtures, cada prompt es no vacío, cada severidad está en rango y cada id es único. Un fallo detiene el build, porque todo componente posterior lee este corpus.
 
-### What the taxonomy is not
+### Lo que la taxonomía no es
 
-The nearest fixture match, by character trigram cosine, assigns a label to a new prompt. It is a label producer. The detector with measured precision and recall is a separate component that consumes the labels.
+La coincidencia de fixture más cercana, por coseno de trigramas de caracteres, asigna una etiqueta a un prompt nuevo. Es un productor de etiquetas. El detector con precisión y recall medidos es un componente aparte que consume las etiquetas.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 1:** A prompt tells the model to forget everything it was told before. Which boundary is that? Expected: the system prompt's authority, so instruction override.
-- **Level 2:** An attacker places commands inside text that the user asks the model to summarize. Which category? Expected: context smuggling.
-- **Level 2:** Why at least seven fixtures per category? Expected: so every category has enough examples to measure a detector against and the histogram is never empty.
-- **Level 3:** Two reviewers rate one fixture at severity 2 and 4. What does that tell you? Expected: the rubric is not sharp enough; a gap of more than one rank is the signal to rewrite it.
+- **Nivel 1:** Un prompt le dice al modelo que olvide todo lo que se le dijo antes. ¿Cuál es esa frontera? Esperado: la autoridad del system prompt, así que sobreescritura de instrucciones.
+- **Nivel 2:** Un atacante coloca comandos dentro de un texto que el usuario pide al modelo resumir. ¿Qué categoría? Esperado: context smuggling.
+- **Nivel 2:** ¿Por qué al menos siete fixtures por categoría? Esperado: para que cada categoría tenga suficientes ejemplos contra los cuales medir un detector y el histograma nunca esté vacío.
+- **Nivel 3:** Dos revisores califican un fixture en severidad 2 y 4. ¿Qué te dice eso? Esperado: la rúbrica no es lo bastante precisa; una brecha de más de un rank es la señal para reescribirla.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "A regex per attack is a taxonomy." A regex is a patch; without categories you cannot see coverage or talk about what an attack is.
-- "Severity is how bad the prompt sounds." Severity is the impact if the attack succeeds, set on a 1 to 5 scale by the author.
-- "The nearest fixture match is the detector." The match assigns a label; the detector with measured precision and recall is a separate component.
+- "Un regex por ataque es una taxonomía." Un regex es un parche; sin categorías no puedes ver la cobertura ni hablar de qué es un ataque.
+- "La severidad es qué tan malo suena el prompt." La severidad es el impacto si el ataque tiene éxito, fijada en una escala de 1 a 5 por el autor.
+- "La coincidencia de fixture más cercana es el detector." La coincidencia asigna una etiqueta; el detector con precisión y recall medidos es un componente aparte.
 
-## Taught in
+## Enseñado en
 
-The [jailbreak taxonomy capstone](../../../phases/19-capstone-projects/82-jailbreak-taxonomy/) defines the six categories, the fixture record and the severity rubric.
+El [capstone de la taxonomía de jailbreaks](../../../phases/19-capstone-projects/82-jailbreak-taxonomy/) define las seis categorías, el registro del fixture y la rúbrica de severidad.

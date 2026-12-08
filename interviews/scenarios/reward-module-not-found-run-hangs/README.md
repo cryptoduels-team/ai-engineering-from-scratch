@@ -26,56 +26,56 @@ source:
   - manuals/miles-101/sections/1-2-add-a-watchdog.md
 ---
 
-## Situation
+## Situación
 
-A team adds its own reward function to a GRPO run. The function lives in a file in the lab folder on the host, and the run names it with `--custom-rm-path my_rewards.custom_rm`. A run queue starts the job at night. In the morning the queue shows that the job reached its time limit and came back with code 124, and that it completed zero steps. The container had been up for about two hours.
+Un equipo agrega su propia reward function a una corrida GRPO. La función vive en un archivo en la carpeta del laboratorio en el host, y la corrida la nombra con `--custom-rm-path my_rewards.custom_rm`. Una cola de runs arranca el job de noche. En la mañana la cola muestra que el job alcanzó su límite de tiempo y volvió con código 124, y que completó cero pasos. El container había estado arriba unas dos horas.
 
-The host also runs the watchdog from an earlier incident, the script that stops a run whose rollout engine died. It did not fire. A teammate reads that as proof that the engine was healthy, blames a slow GPU, and proposes to double the time limit and start the job again.
+El host también corre el watchdog de un incidente anterior, el script que detiene una corrida cuyo rollout engine murió. No disparó. Un compañero lee eso como prueba de que el engine estaba sano, culpa a una GPU lenta, y propone duplicar el límite de tiempo y arrancar el job de nuevo.
 
-## Evidence
+## Evidencia
 
-- [what the run queue recorded for this run](evidence/queue-record.txt)
-- [the first and the last timestamped line, and the size of the log](evidence/log-span-and-size.txt)
-- [every minute of the log that held a 503 line](evidence/errors-by-minute.txt)
-- [the exception from the rollout executor](evidence/the-exception.txt)
-- [the summary that the capture kit wrote for this run](evidence/kit-summary.txt)
-- [the counting rule of the watchdog](evidence/watchdog-rule.txt)
+- [lo que la cola de runs registró para esta corrida](evidence/queue-record.txt)
+- [la primera y la última línea con timestamp, y el tamaño del log](evidence/log-span-and-size.txt)
+- [cada minuto del log que contenía una línea 503](evidence/errors-by-minute.txt)
+- [la excepción del rollout executor](evidence/the-exception.txt)
+- [el summary que el capture kit escribió para esta corrida](evidence/kit-summary.txt)
+- [la regla de conteo del watchdog](evidence/watchdog-rule.txt)
 
-## Questions
+## Preguntas
 
-1. The exit code is 124 and the step count is zero. What does that pair tell you before you open the log?
-2. The log holds 183,248 lines. Is this a hang, a crash, or something else? Where in the log do you read first?
-3. Count the 503 lines per minute and apply the watchdog rule by hand. Was the watchdog wrong not to stop this run?
-4. Read the exception. Which process raised it, and why does one missing environment variable reach that process?
-5. Miles kept running after the error. Which second guard would have caught this run, and what does it watch?
-6. What do you run before the next attempt, and which log line proves that the fix worked?
+1. El exit code es 124 y el conteo de pasos es cero. ¿Qué te dice esa pareja antes de abrir el log?
+2. El log contiene 183,248 líneas. ¿Es un hang, un crash, o algo más? ¿Dónde lees primero en el log?
+3. Cuenta las líneas 503 por minuto y aplica la regla del watchdog a mano. ¿El watchdog estuvo mal en no detener esta corrida?
+4. Lee la excepción. ¿Qué proceso la levantó, y por qué una variable de entorno faltante llega a ese proceso?
+5. Miles siguió corriendo después del error. ¿Qué segundo guard habría capturado esta corrida, y qué vigila?
+6. ¿Qué corres antes del próximo intento, y qué línea del log prueba que el fix funcionó?
 
-## Walkthrough
+## Recorrido
 
-1. **Read the queue record.** The queue started the job at 00:19:01 and recorded RC 124 at 02:17:10 with `steps=0`. Code 124 is what the queue writes when its own time limit stops a job. So the run did not end by itself, and it did not finish a step in two hours. More time would not have changed the count.
-2. **Read the span and the size.** The first timestamped line is at 00:19:02 and the last at 02:17:06, and the file holds 183,248 lines. A run that writes a log of that size for two hours is not asleep. It is busy with something that is not training. The reason is near the start, not at the end.
-3. **Run the watchdog arithmetic yourself.** The log holds 44 lines of `503 Service Unavailable`, 40 of them in the minute of 00:24 and 4 in the minute of 00:25. The watchdog reads the last 60 s every 30 s and adds a strike only if the count is above 100. It needs 10 strikes in a row. This run never gave it one strike. The watchdog was correct. The rollout engine did not die, and a short burst like this can come from a healthy engine.
-4. **Read the exception.** At 00:21:09 the rollout executor logged that a rollout task raised `ModuleNotFoundError: No module named 'my_rewards'`. The scoring of answers runs in the Ray workers, and that is where the import failed. After this line no `rollout 0` line ever appears, because no answer can be scored. The 503 burst three minutes later is noise next to this line.
-5. **Find what the run did not pass.** The kit summary says it: the run passed `--custom-rm-path my_rewards.custom_rm` and not `-e PYTHONPATH=/root/lab`. The container sees the lab folder as `/root/lab`, but Python does not search that folder unless the variable names it. The launcher passes the variable on to the Ray workers, so the one setting fixes the import in the process that needs it.
-6. **See why nothing stopped the run.** The manual records the same test: after this error the job stayed up for two hours with no rollout step, and the watchdog did not stop it because the engine wrote only 44 error lines. The watchdog watches for one failure shape, a dead engine. A run that cannot score its answers has a different shape, almost no errors and no progress.
+1. **Lee el registro de la cola.** La cola arrancó el job a las 00:19:01 y registró RC 124 a las 02:17:10 con `steps=0`. El código 124 es lo que la cola escribe cuando su propio límite de tiempo detiene un job. Así que la corrida no terminó por sí sola, y no completó un paso en dos horas. Más tiempo no habría cambiado el conteo.
+2. **Lee el span y el tamaño.** La primera línea con timestamp está a las 00:19:02 y la última a las 02:17:06, y el archivo contiene 183,248 líneas. Una corrida que escribe un log de ese tamaño por dos horas no está dormida. Está ocupada con algo que no es entrenamiento. La razón está cerca del inicio, no al final.
+3. **Corre la aritmética del watchdog tú mismo.** El log contiene 44 líneas de `503 Service Unavailable`, 40 de ellas en el minuto de 00:24 y 4 en el minuto de 00:25. El watchdog lee los últimos 60 s cada 30 s y agrega un strike solo si el conteo está arriba de 100. Necesita 10 strikes en fila. Esta corrida nunca le dio uno. El watchdog fue correcto. El rollout engine no murió, y una ráfaga corta como esta puede venir de un engine sano.
+4. **Lee la excepción.** A las 00:21:09 el rollout executor loggeó que un rollout task levantó `ModuleNotFoundError: No module named 'my_rewards'`. El scoring de respuestas corre en los workers de Ray, y ahí fue donde falló el import. Después de esta línea nunca aparece una línea `rollout 0`, porque ninguna respuesta puede ser scoreada. La ráfaga de 503 tres minutos después es ruido al lado de esta línea.
+5. **Encuentra lo que la corrida no pasó.** El summary del kit lo dice: la corrida pasó `--custom-rm-path my_rewards.custom_rm` y no `-e PYTHONPATH=/root/lab`. El container ve la carpeta del laboratorio como `/root/lab`, pero Python no busca esa carpeta a menos que la variable la nombre. El launcher pasa la variable a los workers de Ray, así que la única setting arregla el import en el proceso que la necesita.
+6. **Ve por qué nada detuvo la corrida.** El manual registra el mismo test: después de este error el job se quedó arriba dos horas sin paso de rollout, y el watchdog no lo detuvo porque el engine escribió solo 44 líneas de error. El watchdog vigila una forma de fallo, un engine muerto. Una corrida que no puede scorear sus respuestas tiene una forma diferente, casi ningún error y ningún progreso.
 
-## Resolution
+## Resolución
 
-The run failed at its first rollout because the reward module was not on the Python path of the Ray workers. Stop the container, add `-e PYTHONPATH=/root/lab` next to `MILES_EXTRA_ARGS`, and start again. Before that, test the import in the container with the one-line command from the manual, which scores one answer and should print `1.0`, and run the function on ten answers that you scored by hand, including an empty answer and an answer cut at the length limit.
+La corrida falló en su primer rollout porque el módulo de reward no estaba en el Python path de los workers de Ray. Detén el container, agrega `-e PYTHONPATH=/root/lab` junto a `MILES_EXTRA_ARGS`, y arranca de nuevo. Antes de eso, prueba el import en el container con el comando de una línea del manual, que scorea una respuesta y debería imprimir `1.0`, y corre la función sobre diez respuestas que hayas scoreado a mano, incluida una respuesta vacía y una respuesta cortada en el límite de longitud.
 
-The line that proves the fix is the first `rollout 0` line, which shows a `rollout/raw_reward` that your function computed. Then give the queue two rules. Treat a time-limit exit with `steps=0` as a failure, not as a slow run. Stop a run that shows no `rollout 0` line within ten minutes of its start, which is the manual's sign that the engine or the trainer did not start.
+La línea que prueba el fix es la primera línea `rollout 0`, que muestra un `rollout/raw_reward` que tu función computó. Luego dale a la cola dos reglas. Trata una salida por límite de tiempo con `steps=0` como un fallo, no como una corrida lenta. Detén una corrida que no muestre una línea `rollout 0` dentro de los diez minutos de su arranque, que es la señal del manual de que el engine o el trainer no arrancó.
 
-## Wrong turns
+## Desvíos
 
-- "The watchdog missed a dead engine, so lower its limit." The run wrote 44 error lines in two hours, all inside two minutes. A healthy run with 16 answers per prompt wrote 2,209 in one minute. A limit low enough to catch 44 fires on every healthy burst, and still misses this run, which went quiet for the rest of the two hours.
-- "Double the time limit and start it again." The log grew to 183,248 lines with no finished step. More time buys more lines and the same count.
-- "Rebuild the image with the reward file inside." That works until the next change to the reward. The launcher already passes `PYTHONPATH` to the Ray workers, so one variable on the run command is the fix.
-- "Write the reward as a plain function so the import gets simpler." The import failed on the module name, before any function ran. A plain function fails later and in a different way, because Miles awaits the result.
+- "El watchdog se perdió un engine muerto, así que baja su límite." La corrida escribió 44 líneas de error en dos horas, todas dentro de dos minutos. Una corrida sana con 16 respuestas por prompt escribió 2,209 en un minuto. Un límite lo bastante bajo para capturar 44 dispara en cada ráfaga sana, y aún así se pierde esta corrida, que se puso quieta por el resto de las dos horas.
+- "Duplica el límite de tiempo y arráncala de nuevo." El log creció a 183,248 líneas sin un paso terminado. Más tiempo compra más líneas y el mismo conteo.
+- "Reconstruye la imagen con el archivo de reward dentro." Eso funciona hasta el próximo cambio al reward. El launcher ya pasa `PYTHONPATH` a los workers de Ray, así que una variable en el comando de la corrida es el fix.
+- "Escribe el reward como una función simple para que el import sea más simple." El import falló en el nombre del módulo, antes de que corriera cualquier función. Una función simple falla después y de manera diferente, porque Miles espera el resultado.
 
-## Generalize
+## Generaliza
 
-A job that cannot start its work and does not stop is the most expensive failure, because it spends its whole time limit and gives no signal. Every guard watches for one failure shape. The dead-engine guard counts errors, and an import error produces almost none. Add a guard for progress, such as a first step by a deadline, read the exit code of the queue as data, and read a log from its start, where the first exception sits.
+Un job que no puede arrancar su trabajo y no se detiene es el fallo más caro, porque gasta todo su límite de tiempo y no da señal. Cada guard vigila una forma de fallo. El guard de engine muerto cuenta errores, y un error de import produce casi ninguno. Agrega un guard para el progreso, como un primer paso antes de una deadline, lee el exit code de la cola como dato, y lee un log desde su inicio, donde se sienta la primera excepción.
 
-## Taught in
+## Enseñado en
 
-The Miles manual gives the two settings for a custom reward and records this hang in [the custom reward page](../../../manuals/miles-101/sections/3-5-write-a-custom-reward.md), lists the symptom in [the troubleshooting page](../../../manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md), builds the error-count rule in [the watchdog page](../../../manuals/miles-101/sections/1-2-add-a-watchdog.md), and names the ten-minute rule for a missing first step in [the first ten steps page](../../../manuals/miles-101/sections/1-3-read-your-first-ten-steps.md).
+El manual de Miles da las dos settings para un reward custom y registra este hang en [la página de custom reward](../../../manuals/miles-101/sections/3-5-write-a-custom-reward.md), lista el síntoma en [la página de troubleshooting](../../../manuals/miles-101/sections/7-1-troubleshoot-by-symptom.md), construye la regla de conteo de errores en [la página del watchdog](../../../manuals/miles-101/sections/1-2-add-a-watchdog.md), y nombra la regla de los diez minutos para un primer paso faltante en [la página de los primeros diez pasos](../../../manuals/miles-101/sections/1-3-read-your-first-ten-steps.md).

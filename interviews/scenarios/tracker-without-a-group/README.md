@@ -23,52 +23,52 @@ source:
   - manuals/miles-101/sections/5-1-read-the-run.md
 ---
 
-## Situation
+## Situación
 
-A team has read its first runs from the log with `grep`. For the first long run they want a dashboard, so they add `--use-wandb --wandb-mode offline --wandb-project miles-lab` to the run's extra arguments. The run stops at start with a `TypeError` about `NoneType` and `str`. No step line was written.
+Un equipo ha leído sus primeras corridas del log con `grep`. Para el primer run largo quieren un dashboard, así que agregan `--use-wandb --wandb-mode offline --wandb-project miles-lab` a los argumentos extra de la corrida. La corrida se para al arrancar con un `TypeError` sobre `NoneType` y `str`. Ninguna línea de paso fue escrita.
 
-One teammate blames the image and wants the tracker removed for good. Another wants to paste the team's API key into the extra arguments to force an online run, because "offline mode is what broke it".
+Un compañero culpa a la imagen y quiere remover el tracker para siempre. Otro quiere pegar la API key del equipo en los argumentos extra para forzar una corrida online, porque "el modo offline es lo que lo rompió".
 
-## Evidence
+## Evidencia
 
-- [the run with the tracker on and no group name](evidence/the-crash.txt)
-- [the same run with a group name](evidence/with-the-group.txt)
-- [the same run with the other tracker](evidence/tensorboard.txt)
-- [the tracker flags the manual uses, and the rule about the group](evidence/the-command-and-the-rule.txt)
-- [where the key for an online run goes](evidence/the-key-rule.txt)
-- [the flags for the other tracker](evidence/tensorboard-command.txt)
+- [la corrida con el tracker encendido y sin nombre de grupo](evidence/the-crash.txt)
+- [la misma corrida con un nombre de grupo](evidence/with-the-group.txt)
+- [la misma corrida con el otro tracker](evidence/tensorboard.txt)
+- [las flags de tracker que usa el manual, y la regla sobre el grupo](evidence/the-command-and-the-rule.txt)
+- [dónde va la key para una corrida online](evidence/the-key-rule.txt)
+- [las flags para el otro tracker](evidence/tensorboard-command.txt)
 
-## Questions
+## Preguntas
 
-1. What kind of bug produces this `TypeError`, and what does it tell you about the GPU, the engine and the image?
-2. Which flag was missing, and which two log signs show that the tracker then worked?
-3. The teammate wants to paste the API key into the run arguments. Name two places where that key would then appear.
-4. Which tracker needs no account and no network, and what does it need instead?
-5. The team now has a dashboard. What do they keep as well, and why?
+1. ¿Qué tipo de bug produce este `TypeError`, y qué te dice sobre la GPU, el engine y la imagen?
+2. ¿Qué flag faltó, y qué dos señales del log muestran que el tracker entonces funcionó?
+3. El compañero quiere pegar la API key en los argumentos de la corrida. Nombra dos lugares donde esa key aparecería entonces.
+4. ¿Qué tracker no necesita cuenta ni red, y qué necesita en vez de eso?
+5. El equipo ahora tiene un dashboard. ¿Qué mantiene también, y por qué?
 
-## Walkthrough
+## Recorrido
 
-1. **Read the error.** `TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'` is Python adding a string to a value that is `None`. A setting that nobody gave is being joined into a name. Nothing in that line concerns the GPU, the engine or the weights. The run never reached its first step, so the tracker setup is the only code that ran.
-2. **Read the run that worked.** The same recipe with `--wandb-group plain` logged `step 0` and `step 1`. The log printed `W&B offline mode enabled. Data will be saved locally.`, and the tracker folder holds `offline-run-` folders next to its debug logs. The manual names the rule: keep `--wandb-group`, because without it a run ends at startup with exactly this error.
-3. **Read the other tracker.** The same recipe with `-e TENSORBOARD_DIR=/root/lab/runs/plain/tb` and `--use-tensorboard` logged `Saving tensorboard log to /root/lab/runs/plain/tb.` and wrote two event files. This tracker needs a folder and one flag, and neither an account nor a network, and you read it on the host with `tensorboard --logdir`.
-4. **Read the key rule.** For an online run, leave out `--wandb-mode offline`. Keep the key out of the command line, because commands go to the shell history and the process list, and the launcher prints the full command in the log. Put `WANDB_API_KEY=<your key>` in a file with mode 600 and pass it with `--env-file`. The extra arguments are the one place the key must never go.
+1. **Lee el error.** `TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'` es Python sumando un string a un valor que es `None`. Una setting que nadie dio está siendo junta a un nombre. Nada en esa línea concierne la GPU, el engine o los pesos. La corrida nunca alcanzó su primer paso, así que el setup del tracker es el único código que corrió.
+2. **Lee la corrida que funcionó.** La misma receta con `--wandb-group plain` loggeó `step 0` y `step 1`. El log imprimió `W&B offline mode enabled. Data will be saved locally.`, y la carpeta del tracker contiene carpetas `offline-run-` junto a sus debug logs. El manual nombra la regla: mantén `--wandb-group`, porque sin él una corrida termina en el startup con exactamente este error.
+3. **Lee el otro tracker.** La misma receta con `-e TENSORBOARD_DIR=/root/lab/runs/plain/tb` y `--use-tensorboard` loggeó `Saving tensorboard log to /root/lab/runs/plain/tb.` y escribió dos event files. Este tracker necesita una carpeta y una flag, y ni una cuenta ni una red, y lo lees en el host con `tensorboard --logdir`.
+4. **Lee la regla de la key.** Para una corrida online, deja fuera `--wandb-mode offline`. Mantén la key fuera de la línea de comandos, porque los comandos van al shell history y a la lista de procesos, y el launcher imprime el comando completo en el log. Pon `WANDB_API_KEY=<your key>` en un archivo con modo 600 y pásalo con `--env-file`. Los argumentos extra son el único lugar donde la key nunca debe ir.
 
-## Resolution
+## Resolución
 
-The crash came from one missing flag, `--wandb-group`. Add it, keep offline mode until an account and a network are wanted, and check the two signs: the `W&B offline mode enabled` line and the `offline-run-` folder. The run then reaches `step 0` and `step 1` as the check did. For a team with no tracker account, use TensorBoard with a folder and one flag, and open the folder on the host.
+El crash vino de una flag faltante, `--wandb-group`. Agrega la flag, mantén el modo offline hasta que se quieran una cuenta y una red, y chequea las dos señales: la línea `W&B offline mode enabled` y la carpeta `offline-run-`. La corrida entonces alcanza `step 0` y `step 1` como hizo el chequeo. Para un equipo sin cuenta de tracker, usa TensorBoard con una carpeta y una flag, y abre la carpeta en el host.
 
-Keep the log in any case. The manual read every number in it from the log, and the log is where the first exception of a broken run sits.
+Mantén el log en cualquier caso. El manual leyó cada número en él desde el log, y el log es donde se sienta la primera excepción de una corrida rota.
 
-## Wrong turns
+## Desvíos
 
-- "The image is broken, drop the tracker." The same image ran the same recipe to `step 1` with one more flag. The error names a missing value, not a missing library.
-- "Paste the API key into the extra arguments to force online mode." Offline mode was not the cause, and the launcher prints the full command into the log, so the key would sit in the log, the shell history and the process list.
-- "A dashboard replaces the log." The dashboard shows the metrics. The log holds the startup lines, the engine lines and the first exception when a run breaks.
+- "La imagen está rota, suelta el tracker." La misma imagen corrió la misma receta hasta `step 1` con una flag más. El error nombra un valor faltante, no una librería faltante.
+- "Pega la API key en los argumentos extra para forzar el modo online." El modo offline no era la causa, y el launcher imprime el comando completo en el log, así que la key se sentaría en el log, el shell history y la lista de procesos.
+- "Un dashboard reemplaza el log." El dashboard muestra las métricas. El log sostiene las líneas de arranque, las líneas del engine y la primera excepción cuando una corrida se rompe.
 
-## Generalize
+## Generaliza
 
-A type error on a `None` at startup is a missing setting, and the fastest check is the documented command next to yours. Secrets go in a file that only you can read and reach the process through the environment, never through arguments that a launcher echoes. A dashboard adds a view, and the log stays the record.
+Un type error sobre un `None` en el startup es una setting faltante, y el chequeo más rápido es el comando documentado junto al tuyo. Los secrets van en un archivo que solo tú puedes leer y alcanzan al proceso a través del environment, nunca a través de argumentos que un launcher hace echo. Un dashboard agrega una vista, y el log se queda como el registro.
 
-## Taught in
+## Enseñado en
 
-The Miles manual gives the tracker commands, the group rule and the key rule in [the read the run page](../../../manuals/miles-101/sections/5-1-read-the-run.md).
+El manual de Miles da los comandos de tracker, la regla del grupo y la regla de la key en [la página de read the run](../../../manuals/miles-101/sections/5-1-read-the-run.md).

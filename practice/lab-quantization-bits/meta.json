@@ -1,15 +1,30 @@
 {
   "id": "lab-quantization-bits",
-  "title": "Sweep the quantization bit width",
+  "title": "Barrido del ancho de bits de cuantización",
   "kind": "lab",
-  "summary": "Sweep symmetric absmax quantization from 2 to 8 bits on weights with outliers, compare one scale per tensor with one scale per row.",
+  "summary": "Barre la cuantización absmax simétrica de 2 a 8 bits sobre pesos con outliers, comparando una escala por tensor con una por fila.",
   "difficulty": "medium",
-  "tags": ["quantization", "inference", "outliers"],
+  "tags": [
+    "quantization",
+    "inference",
+    "outliers"
+  ],
   "lesson": "phases/10-llms-from-scratch/11-quantization",
   "cheatsheet": "quantization",
   "minutes": 30,
-  "entry": ["quantize_symmetric", "quantize_per_row", "dequantize", "relative_error", "bit_sweep", "smallest_bits", "answers"],
-  "collections": ["experiment-labs", "llm-inference"],
+  "entry": [
+    "quantize_symmetric",
+    "quantize_per_row",
+    "dequantize",
+    "relative_error",
+    "bit_sweep",
+    "smallest_bits",
+    "answers"
+  ],
+  "collections": [
+    "experiment-labs",
+    "llm-inference"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "columns_not_rows": "Takes the maximum over axis 0, so it gives one scale for each column, not for each row.",

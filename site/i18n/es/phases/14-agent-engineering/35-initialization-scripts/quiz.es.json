@@ -1,0 +1,90 @@
+{
+  "lesson": "35-initialization-scripts",
+  "title": "Initialization Scripts for Agents",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué elimina un script de inicialización?",
+      "options": [
+        "Tokens de autenticación",
+        "Límites de tasa del proveedor",
+        "La latencia de la inferencia",
+        "El costo de configuración por sesión: sondear el runtime, listar el repo, repetir las mismas comprobaciones en cada nueva sesión"
+      ],
+      "correct": 3,
+      "explanation": "El script paga ese costo una sola vez y escribe las respuestas en init_report.json, que es lo que el agente lee."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el contrato de modo de falla del script de inicialización?",
+      "options": [
+        "Fallar de forma ruidosa, fallar rápido, fallar en un solo lugar; negarse a iniciar cuando el entorno de trabajo está roto",
+        "Siempre tener éxito",
+        "Reintentar infinitamente",
+        "Fallar de forma suave y continuar"
+      ],
+      "correct": 0,
+      "explanation": "El objetivo es negarse a iniciar cuando el entorno de trabajo está roto; un fallback silencioso anula el propósito."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál NO es una de las sondas que lista la lección?",
+      "options": [
+        "Temperatura de muestreo token por token",
+        "Resolvibilidad del comando de pruebas",
+        "Disponibilidad de dependencias",
+        "Versiones del runtime"
+      ],
+      "correct": 0,
+      "explanation": "Las sondas incluyen versiones del runtime, dependencias, comando de pruebas, rutas, variables de entorno, frescura del estado y el último commit conocido bueno."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué dice la lección que init debe ser idempotente?",
+      "options": [
+        "Cumple con SOC 2",
+        "JSON Schema lo requiere",
+        "La idempotencia ahorra dinero",
+        "Ejecutarlo dos veces debería ser un no-op, salvo por un timestamp nuevo, para poder integrarlo en CI, hooks o un comando slash previo a la tarea"
+      ],
+      "correct": 3,
+      "explanation": "La idempotencia hace seguro llamar a init desde muchos puntos de entrada (hooks, CI, comando slash)."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué es el anclaje al último commit bueno conocido (last-known-good)?",
+      "options": [
+        "El commit más antiguo del repo",
+        "Sondear el commit actual contra un archivo LKG; negarse a iniciar si el diff supera un límite sin la ratificación de una persona",
+        "El commit más reciente del líder del equipo",
+        "La merge base entre HEAD y main"
+      ],
+      "correct": 1,
+      "explanation": "La revisión de código con IA de Cloudflare define el alcance de los revisores con base en el LKG para evitar que la deriva se acumule entre sesiones."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué hace el patrón de archivo de bloqueo con TTL?",
+      "options": [
+        "Escribe prereqs.lock tras una pasada de sondeo exitosa; las ejecuciones siguientes confían en el bloqueo durante 24 h y omiten los sondeos costosos si el hash del manifiesto coincide",
+        "Bloquea las ediciones en el repo",
+        "Desactiva el CI",
+        "Bloquea todas las escrituras durante 24 horas"
+      ],
+      "correct": 0,
+      "explanation": "La misma estructura que los Docker layer caches: sondeo idempotente + hash del contenido = omitir."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué NUNCA debería aparecer en el hot path de init?",
+      "options": [
+        "Llamadas de red, llamadas a LLM, verificaciones externas de licencia; los sondeos son infraestructura determinista que se resuelve en menos de tres segundos",
+        "Leer el lockfile",
+        "Lecturas del sistema de archivos local",
+        "Leer variables de entorno"
+      ],
+      "correct": 0,
+      "explanation": "Un sondeo que llama a un LLM es un flujo de trabajo, no un sondeo; mantén init determinista."
+    }
+  ]
+}

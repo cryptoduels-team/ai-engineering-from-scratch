@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "id": "logreg-pre-1",
+      "stage": "pre",
+      "question": "¿Cuál es el rango de la salida de la función sigmoide?",
+      "options": [
+        "De 0 a 1 (exclusivo)",
+        "De -1 a 1",
+        "De infinito negativo a infinito positivo",
+        "De 0 a infinito positivo"
+      ],
+      "correct": 0,
+      "explanation": "La función sigmoide 1/(1+e^(-z)) produce valores estrictamente entre 0 y 1, que pueden interpretarse como probabilidades."
+    },
+    {
+      "id": "logreg-pre-2",
+      "stage": "pre",
+      "question": "¿Por qué la regresión logística se llama 'regresión' aunque se usa para clasificación?",
+      "options": [
+        "Minimiza el error cuadrático medio como la regresión lineal",
+        "Predice valores continuos que luego se redondean",
+        "El nombre proviene de la función logística (sigmoide) que utiliza, no del análisis de regresión",
+        "Fue diseñada originalmente para regresión y luego adaptada"
+      ],
+      "correct": 2,
+      "explanation": "El nombre proviene de la función logística (sigmoide). A pesar del nombre, la regresión logística es un algoritmo de clasificación que produce probabilidades de clase."
+    },
+    {
+      "id": "logreg-post-1",
+      "stage": "post",
+      "question": "¿Por qué se usa la entropía cruzada binaria en lugar del MSE para la regresión logística?",
+      "options": [
+        "El MSE solo se puede usar con modelos lineales",
+        "La entropía cruzada solo funciona cuando el conjunto de datos está balanceado",
+        "La entropía cruzada es más rápida de calcular",
+        "El MSE con sigmoide crea una superficie de costo no convexa con mínimos locales, mientras que la entropía cruzada es convexa"
+      ],
+      "correct": 3,
+      "explanation": "El MSE combinado con la activación sigmoide crea una superficie de costo no convexa con muchos mínimos locales. La entropía cruzada binaria con sigmoide es convexa, lo que garantiza un único mínimo global."
+    },
+    {
+      "id": "logreg-post-2",
+      "stage": "post",
+      "question": "Un filtro de spam tiene precisión = 0.95 y recall = 0.60. ¿Qué significa esto en términos prácticos?",
+      "options": [
+        "El 60% de los correos marcados son spam, y se detecta el 95% de todo el spam",
+        "Cuando marca un correo como spam, acierta el 95% de las veces, pero solo detecta el 60% del spam real",
+        "El 95% de todos los correos se clasifican correctamente y se detecta el 60% del spam",
+        "El modelo tiene un 95% de exactitud en el conjunto de prueba y un 60% en el conjunto de entrenamiento"
+      ],
+      "correct": 1,
+      "explanation": "Precisión = 0.95 significa que el 95% de los correos predichos como spam son realmente spam (pocas falsas alarmas). Recall = 0.60 significa que solo se detecta el 60% del spam real (el 40% se escapa)."
+    },
+    {
+      "id": "logreg-post-3",
+      "stage": "post",
+      "question": "En la regresión softmax para 4 clases, ¿qué es verdadero acerca de las probabilidades de salida?",
+      "options": [
+        "Solo las 2 clases principales reciben probabilidades distintas de cero",
+        "Las salidas son puntajes brutos, no probabilidades",
+        "Las cuatro probabilidades de salida suman 1, y la clase con la probabilidad más alta es la predicción",
+        "Cada clase recibe una probabilidad independiente entre 0 y 1"
+      ],
+      "correct": 2,
+      "explanation": "Softmax convierte un vector de puntajes brutos en probabilidades que suman 1. La clase predicha es la que tiene la mayor probabilidad."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un archivo en disco se decodifica en un array de NumPy con forma (224, 224, 3) y dtype uint8. ¿Qué representa cada número?",
+      "options": [
+        "Un valor de brillo en punto flotante listo para alimentarse a una red convolucional",
+        "Una muestra de intensidad de luz en una posición de la cuadrícula, cuantizada a uno de 256 niveles por canal",
+        "Un conteo de fotones por detector, normalizado al rango dinámico completo del sensor",
+        "La probabilidad de que un píxel tenga ese color, entre 0 y 1"
+      ],
+      "correct": 1,
+      "explanation": "Una imagen uint8 almacena enteros de 8 bits en [0, 255]. Cada entero es una muestra cuantizada de intensidad de luz en una posición (fila, columna, canal). No es ni una probabilidad ni un float; debes dividir entre 255 y estandarizarla antes de alimentarla a un modelo preentrenado."
+    },
+    {
+      "stage": "pre",
+      "question": "Cargas una imagen con Pillow y obtienes un array de forma (480, 640, 3). Lo pasas como tensor con batch (1, 480, 640, 3) a una Conv2d de PyTorch con in_channels=3. ¿Qué sucede?",
+      "options": [
+        "PyTorch lanza un RuntimeError: Conv2d espera NCHW, ve 480 canales donde el peso espera 3, y se niega a ejecutarse",
+        "La precisión baja unos pocos puntos porcentuales, pero la inferencia sigue funcionando",
+        "Nada: PyTorch detecta automáticamente el layout",
+        "La primera capa convolucional trata la altura como el eje de canales y produce mapas de características sin sentido"
+      ],
+      "correct": 0,
+      "explanation": "Conv2d de PyTorch exige una verificación estricta del número de canales frente al tensor de pesos. Una entrada HWC con batch (1, 480, 640, 3) se interpreta como NCHW con C=480, que no coincide con los 3 canales que espera el peso, y PyTorch lanza un RuntimeError antes de cualquier cálculo. Este fallo ruidoso es una ventaja: te obliga a corregir el layout. Debes permutar a NCHW (`.permute(0, 3, 1, 2)`) antes de alimentarlo a PyTorch."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué los modelos preentrenados en ImageNet esperan entradas estandarizadas con mean=[0.485, 0.456, 0.406] y std=[0.229, 0.224, 0.225]?",
+      "options": [
+        "Las requiere la función de activación ReLU",
+        "Son los valores RGB de una escena natural promedio",
+        "Hacen que la entrada tenga media cero y varianza unitaria estricta para cualquier imagen",
+        "Son la media y la desviación estándar por canal del conjunto de entrenamiento de ImageNet en el espacio [0, 1], así que restarlos centra la distribución sobre la que se entrenó el modelo"
+      ],
+      "correct": 3,
+      "explanation": "Esos números son estadísticas del corpus de entrenamiento de ImageNet calculadas después de dividir los píxeles entre 255. Usarlos alinea la distribución de tu entrada con la que la red vio durante el entrenamiento. Para un modelo entrenado con otro conjunto de datos, deberías recalcular las estadísticas sobre ese conjunto."
+    },
+    {
+      "stage": "post",
+      "question": "Redimensionas una máscara de segmentación (IDs de clase enteros 0..20) de 500x500 a 224x224. ¿Qué método de interpolación es el correcto?",
+      "options": [
+        "Bicúbica: conserva la nitidez",
+        "Bilineal: suaviza las fronteras entre clases",
+        "Vecino más cercano: conserva IDs de clase enteros válidos en lugar de inventar valores fraccionarios",
+        "Lanczos: la máxima calidad"
+      ],
+      "correct": 2,
+      "explanation": "Bilineal, bicúbica y lanczos promedian los valores vecinos. En una máscara de IDs de clase eso genera valores no enteros como 4.7 entre la clase 4 y la clase 5, que no son clases reales. El vecino más cercano elige el píxel original más cercano y mantiene intacto el espacio de etiquetas. Esta regla también aplica a cualquier canal que codifique IDs o índices."
+    },
+    {
+      "stage": "post",
+      "question": "La conversión de RGB a escala de grises usa los pesos 0.299 R + 0.587 G + 0.114 B en lugar de 0.333 R + 0.333 G + 0.333 B. ¿Por qué?",
+      "options": [
+        "Porque los fotones verdes transportan más energía que los fotones rojos o azules",
+        "Porque la visión humana es más sensible al verde y menos sensible al azul, de modo que la suma ponderada coincide con la luminancia percibida",
+        "Para igualar el comportamiento del filtro Bayer en los sensores de las cámaras",
+        "Para compensar los artefactos de compresión JPEG en cada canal"
+      ],
+      "correct": 1,
+      "explanation": "Los pesos de ITU-R BT.601 (0.299/0.587/0.114) provienen de la eficiencia luminosa del ojo humano. Un promedio con pesos iguales haría que las imágenes con tinte verde se vieran demasiado oscuras y las rojas demasiado brillantes para un observador humano. La mayor parte del código clásico de visión por computadora para escala de grises usa estos pesos; BT.709 (0.2126/0.7152/0.0722) es la variante moderna de HDTV para entradas con luz lineal."
+    }
+  ]
+}

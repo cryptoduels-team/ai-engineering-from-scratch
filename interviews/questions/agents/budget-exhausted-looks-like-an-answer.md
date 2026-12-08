@@ -16,7 +16,7 @@ related: [agents/the-agent-loops-forever]
 updated: 2026-11-03
 ---
 
-Read this run method from the toy agent loop. A caller shows the returned string to the user as the answer. What is wrong with the contract, and how would you change it?
+Lee este método run del loop de agent de juguete. Un caller muestra el string devuelto al usuario como si fuera la respuesta. ¿Qué está mal con el contrato, y cómo lo cambiarías?
 
 ```python
 def run(self, user_message: str) -> str:
@@ -35,39 +35,39 @@ def run(self, user_message: str) -> str:
     return "budget exhausted"
 ```
 
-## Short answer
+## Respuesta corta
 
-The method returns a plain string in both cases, so the caller cannot tell a real answer from a run that hit the cap. The text `budget exhausted` goes to the user as if the model said it. The fix is to return a typed result with a reason, or to yield control the way the harness contract does, so that the caller decides whether to extend the budget or stop.
+El método devuelve un string plano en ambos casos, así que el caller no puede distinguir una respuesta real de una corrida que choco con el cap. El texto `budget exhausted` le llega al usuario como si lo hubiera dicho el modelo. El arreglo es devolver un resultado tipado con un reason, o ceder el control como hace el contrato del harness, para que el caller decida si extender el presupuesto o parar.
 
-## Full answer
+## Respuesta completa
 
-### What the code does
+### Lo que hace el código
 
-The loop runs at most `max_turns` iterations. Each iteration asks the model for one reply. A `finish` reply ends the run and returns its content. Any other reply is an action: the loop records the thought, dispatches the tool, and appends the observation. When the loop runs out of iterations, it appends a final turn with the text `budget exhausted` and returns that text.
+El loop corre a lo más `max_turns` iteraciones. Cada iteración le pide al modelo una respuesta. Una respuesta `finish` termina la corrida y devuelve su contenido. Cualquier otra respuesta es una acción: el loop registra el thought, despacha la herramienta, y agrega la observación. Cuando al loop se le acaban las iteraciones, agrega un turno final con el texto `budget exhausted` y devuelve ese texto.
 
-### The three problems
+### Los tres problemas
 
-1. **One return type for two outcomes.** A finished run and a capped run both return `str`. The caller has no field to test. Any code that shows the result to the user shows the cap message as an answer.
-2. **The cap is a dead end.** The partial state is in `self.history`, but nothing tells the caller that the run can continue. The harness contract treats the budget as a yield: it emits `budget.warn`, fires `on_budget_exceeded`, and returns a pull request with a reason. The caller inspects the state and calls `resume`.
-3. **A reply with no action and no finish is a crash.** The code reads `reply["action"]` for every non-finish reply. A model that answers in prose without a tool call raises a `KeyError`. The lesson lists a turn with no tool calls as a normal stop condition.
+1. **Un tipo de retorno para dos resultados.** Una corrida terminada y una corrida capped ambas devuelven `str`. El caller no tiene ningún campo que testear. Cualquier código que muestre el resultado al usuario muestra el mensaje del cap como respuesta.
+2. **El cap es un callejón sin salida.** El estado parcial está en `self.history`, pero nada le dice al caller que la corrida puede continuar. El contrato del harness trata el presupuesto como un yield: emite `budget.warn`, dispara `on_budget_exceeded`, y devuelve un pull request con un reason. El caller inspecciona el estado y llama a `resume`.
+3. **Una respuesta sin acción y sin finish es un crash.** El código lee `reply["action"]` para toda respuesta que no sea finish. Un modelo que responde en prosa sin una llamada a herramienta lanza un `KeyError`. La lección lista un turno sin llamadas a herramienta como condición de parada normal.
 
-### The change
+### El cambio
 
-Return a small result object with the final text, a reason such as `finished`, `budget` or `no_tool_call`, and the turn count. Keep the history on the object so that the caller can resume or hand off. Treat a reply without an action as a stop, not as an error. Keep the budget as a cap on this call, and let the caller decide what to do after it.
+Devuelve un objeto de resultado pequeño con el texto final, un reason como `finished`, `budget` o `no_tool_call`, y el conteo de turnos. Mantén el historial en el objeto para que el caller pueda reanudar o hacer handoff. Trata una respuesta sin acción como una parada, no como un error. Mantén el presupuesto como un cap de esta llamada, y deja que el caller decida qué hacer después.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Where is the observation formatter in this code? Expected: inside `tools.dispatch`, which returns an error string for an unknown tool, bad arguments, or an exception, so the model always gets a string back.
-- **Level 2:** A tool raises an exception. What does the model see on the next turn? Expected: an observation that starts with `error:` and carries the exception type and text, which lets it correct the call.
-- **Level 3:** How does the harness know which state to return to after a budget pause? Expected: it records the previous state before it pauses, resets the counters on resume, and re-enters executing or reflecting from that record.
-- **Level 3:** What property of the harness makes a saved trace replayable without a model? Expected: the state machine is deterministic, so the same event log re-enters the same state.
+- **Nivel 2:** ¿Dónde está el observation formatter en este código? Expected: dentro de `tools.dispatch`, que devuelve un string de error para una herramienta desconocida, argumentos malos, o una excepción, así que el modelo siempre recibe un string de vuelta.
+- **Nivel 2:** Una herramienta lanza una excepción. ¿Qué ve el modelo en el turno siguiente? Expected: una observación que empieza con `error:` y lleva el tipo y el texto de la excepción, lo que le permite corregir la llamada.
+- **Nivel 3:** ¿Cómo sabe el harness a qué estado volver después de una pausa por presupuesto? Expected: registra el estado previo antes de pausar, resetea los contadores al reanudar, y re-entra a executing o reflecting desde ese registro.
+- **Nivel 3:** ¿Qué propiedad del harness hace que un trace guardado sea reproducible sin el modelo? Expected: la máquina de estados es determinista, así que el mismo log de eventos re-entra al mismo estado.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Return an empty string at the cap, and the caller will handle it." An empty string is still a string, and the caller still has no reason code to test.
-- "Raise an exception at the cap." The partial history is useful, and an exception forces the caller to restart from zero instead of resuming.
-- "Set the maximum turns high enough that the cap is never reached." The cap exists for the run that does not converge, and a high cap only makes that run longer.
+- "Devuelve un string vacío en el cap, y el caller lo maneja." Un string vacío sigue siendo un string, y el caller sigue sin tener un reason code que testear.
+- "Lanza una excepción en el cap." El historial parcial es útil, y una excepción obliga al caller a reiniciar de cero en vez de reanudar.
+- "Ajusta los turnos máximos tan alto que el cap nunca se alcance." El cap existe para la corrida que no converge, y un cap alto solo hace esa corrida más larga.
 
-## Taught in
+## Enseñado en
 
-The [agent loop lesson](../../../phases/14-agent-engineering/01-the-agent-loop/) ships this loop, and the [harness loop contract](../../../phases/19-capstone-projects/20-agent-harness-loop-contract/) replaces the string with a pull point that the caller resumes.
+La [lección del agent loop](../../../phases/14-agent-engineering/01-the-agent-loop/) despacha este loop, y el [contrato del loop del harness](../../../phases/19-capstone-projects/20-agent-harness-loop-contract/) reemplaza el string con un pull point que el caller reanuda.

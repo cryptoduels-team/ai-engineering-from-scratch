@@ -25,59 +25,59 @@ source:
   - manuals/vllm-101/sections/4-2-use-n-gram-speculation-for-copy-heavy-work.md
 ---
 
-## Situation
+## Situación
 
-An inference team serves `Qwen/Qwen3-8B` on L4 cards to three internal products: a support chat, a math tutor and a code assistant. To pick one decode setting for all three, they benchmark the engine on the random dataset of the benchmark client at 8 users. EAGLE3 roughly halves the time between tokens, and the n-gram method changes nothing. They turn EAGLE3 on for every product and close the n-gram ticket as "no gain".
+Un equipo de inference sirve `Qwen/Qwen3-8B` en tarjetas L4 a tres productos internos: un chat de soporte, un tutor de matemáticas y un assistant de código. Para escoger una setting de decode para los tres, benchmarkean el engine en el dataset random del benchmark client con 8 usuarios. EAGLE3 reduce aproximadamente a la mitad el tiempo entre tokens, y el método n-gram no cambia nada. Encienden EAGLE3 para cada producto y cierran el ticket de n-gram como "no gain".
 
-Two weeks later the support chat reports that at busy hours the first token comes seconds later than before the change, with no more answers per minute. The math tutor reports the opposite: the service got much faster under load. The code assistant team, which never got n-gram, reads a paper that says n-gram pays on code and asks why it was rejected. You are asked whether one setting can serve all three.
+Dos semanas después el chat de soporte reporta que en horas ocupadas el primer token llega segundos más tarde que antes del cambio, sin más respuestas por minuto. El tutor de matemáticas reporta lo contrario: el servicio se puso mucho más rápido bajo carga. El equipo del assistant de código, que nunca recibió n-gram, lee un paper que dice que n-gram paga en código y pregunta por qué fue rechazado. Te preguntan si una setting puede servir a los tres.
 
-## Evidence
+## Evidencia
 
-- [the machine, the model, the two drafts and the four datasets](evidence/the-test.txt)
-- [median time per output token at 8 users, by dataset and method](evidence/time-per-token-at-8-users.txt)
-- [mean acceptance length at 8 users, by dataset](evidence/acceptance-by-dataset.txt)
-- [output tokens per second at 32 users, by dataset and method](evidence/output-at-32-users.txt)
-- [the first token with EAGLE3 and the worst gap with NGRAM at 32 users](evidence/first-token-and-tail-at-32.txt)
-- [what the random dataset is, and what other studies found on real prompts](evidence/what-random-means.txt)
-- [the four numbers to compare on your own traffic](evidence/the-check-on-your-traffic.txt)
+- [la máquina, el modelo, los dos drafts y los cuatro datasets](evidence/the-test.txt)
+- [tiempo mediano por token de output con 8 usuarios, por dataset y método](evidence/time-per-token-at-8-users.txt)
+- [acceptance length media con 8 usuarios, por dataset](evidence/acceptance-by-dataset.txt)
+- [tokens de output por segundo con 32 usuarios, por dataset y método](evidence/output-at-32-users.txt)
+- [el primer token con EAGLE3 y el peor gap con NGRAM con 32 usuarios](evidence/first-token-and-tail-at-32.txt)
+- [de qué está hecho el dataset random, y qué encontraron otros estudios en prompts reales](evidence/what-random-means.txt)
+- [los cuatro números a comparar en tu propio tráfico](evidence/the-check-on-your-traffic.txt)
 
-## Questions
+## Preguntas
 
-1. Before the tables, say why one benchmark dataset cannot decide a speculation setting for three different products.
-2. From the acceptance table, which dataset gives the draft the fewest accepted tokens, and what in that traffic explains it?
-3. At 32 users, where does EAGLE3 lose output, and what does it cost there besides output?
-4. The n-gram method had no gain on the random set. On which traffic did it pay, and what did it do to the tail?
-5. What is the random dataset made of, and why did it hide both the loss and the gain?
-6. Give one setting per product, and the measurement on production traffic that confirms each.
+1. Antes de las tablas, di por qué un dataset de benchmark no puede decidir una setting de speculation para tres productos diferentes.
+2. De la tabla de acceptance, ¿qué dataset le da al draft los menos tokens aceptados, y qué en ese tráfico lo explica?
+3. Con 32 usuarios, ¿dónde pierde EAGLE3 output, y qué cuesta ahí además del output?
+4. El método n-gram no tuvo gain en el set random. ¿En qué tráfico pagó, y qué le hizo a la cola?
+5. ¿De qué está hecho el dataset random, y por qué escondió tanto la pérdida como el gain?
+6. Da una setting por producto, y la medición en tráfico de producción que confirma cada una.
 
-## Walkthrough
+## Recorrido
 
-1. **Check the method before the result.** The test ran on one L4 with the clock locked at 900 MHz, the cache flushed before each run, two seeds, and 128 output tokens with ignore-eos. Only runs at a median clock of 900 MHz count. Four datasets: the random set, ShareGPT, GSM8K and code. So a difference between rows is the dataset and nothing else.
-2. **Read the time per token at 8 users.** EAGLE3 cut the median TPOT on every dataset: 67.6 to 68.2 ms fell to 33.8 to 39.4 on random, 66.4 to 68.6 fell to 39.5 to 43.1 on ShareGPT, 65.5 fell to 33.3 to 34.3 on GSM8K, and 65.9 to 66.4 fell to 36.8 on code. At this load the gain holds for everyone. N-gram is another story. On random and ShareGPT it was a little slower than the default, 68.2 to 71.4 and 69.5 to 72.4 ms. On GSM8K it gave 54.6 to 55.0 and on code 58.2 to 58.8. The random-set result for n-gram was the one result that did not transfer.
-3. **Read the acceptance.** EAGLE3 committed 2.69 to 2.78 tokens per step on GSM8K and 2.35 to 2.43 on ShareGPT. N-gram committed 1.44 to 1.46 on GSM8K and only 1.22 to 1.25 on ShareGPT. Chat answers repeat little of the prompt, so a method that copies from the prompt finds almost nothing there, and a learned draft guesses worse too. Math and code repeat structure, so both methods guess better. The acceptance column predicts every later column.
-4. **Read the output at 32 users.** On random, EAGLE3 gave 239 to 242 tokens per second against 250 to 254 for the default. On ShareGPT, 277 to 283 against 281 to 288. On both chat-like sets it lost output under load. On GSM8K it gave 648 to 660 against 397, and on code 566 to 581 against 365 to 366. The manual calls that 1.6 times the output on GSM8K and code, and no more output on the other two. At a full batch every rejected draft token is compute taken from another user, so the gain survives only where the acceptance is high.
-5. **Read the first token and the tail.** At 32 users EAGLE3 moved the median first token on random from 3.2 to 3.5 s up to 8.6 to 8.7 s, and on ShareGPT from 2.7 to 3.0 s up to 5.7 to 7.0 s. The manual's reading is that the draft took pool space that the queue needed, so requests waited longer for a slot. That is the support chat's complaint. N-gram at 32 users raised the P99 ITL to 244 to 779 ms against 83 to 106 ms for the default: a smoother median hid a rougher stream. The one-user default runs throttled below 300 MHz and were left out, which is the right call.
-6. **Ask what random is.** The random dataset takes the first turn of ShareGPT conversations and cuts or repeats it to 512 tokens. It is real text, but it is not any product's traffic, and the repetition inside a cut-and-repeated prompt is not the repetition of a math answer. The studies the manual cites agree: synthetic prompts overstated speculative throughput by 23 percent on average, the best draft length fell to 1 as the batch grew, and on long answers the acceptance fell from about 3.7 to about 1.5.
-7. **Use the manual's check.** Run a sample of your own traffic with and without speculation, with real output lengths and `--disable-ignore-eos`. Compare the acceptance length from `sglang:spec_accept_length`, the output and the median time per token, the P99 ITL and the P99 TTFT, and the acceptance of your longest answers alone, which each `/generate` response gives in `meta_info`.
+1. **Chequea el método antes del resultado.** El test corrió en una L4 con el clock locked a 900 MHz, la cache flushada antes de cada corrida, dos semillas, y 128 tokens de output con ignore-eos. Solo corridas con un clock mediano de 900 MHz cuentan. Cuatro datasets: el set random, ShareGPT, GSM8K y código. Así que una diferencia entre filas es el dataset y nada más.
+2. **Lee el tiempo por token con 8 usuarios.** EAGLE3 cortó el TPOT mediano en cada dataset: 67.6 a 68.2 ms cayó a 33.8 a 39.4 en random, 66.4 a 68.6 cayó a 39.5 a 43.1 en ShareGPT, 65.5 cayó a 33.3 a 34.3 en GSM8K, y 65.9 a 66.4 cayó a 36.8 en código. A esta carga el gain sostiene para todos. N-gram es otra historia. En random y ShareGPT fue un poco más lento que el default, 68.2 a 71.4 y 69.5 a 72.4 ms. En GSM8K dio 54.6 a 55.0 y en código 58.2 a 58.8. El resultado del set random para n-gram fue el único resultado que no transfirió.
+3. **Lee la acceptance.** EAGLE3 cometió 2.69 a 2.78 tokens por paso en GSM8K y 2.35 a 2.43 en ShareGPT. N-gram cometió 1.44 a 1.46 en GSM8K y solo 1.22 a 1.25 en ShareGPT. Las respuestas de chat repiten poco del prompt, así que un método que copia del prompt casi no encuentra nada ahí, y un draft aprendido adivina peor también. Matemáticas y código repiten estructura, así que ambos métodos adivinan mejor. La columna de acceptance predice cada columna posterior.
+4. **Lee el output con 32 usuarios.** En random, EAGLE3 dio 239 a 242 tokens por segundo contra 250 a 254 para el default. En ShareGPT, 277 a 283 contra 281 a 288. En ambos sets tipo chat perdió output bajo carga. En GSM8K dio 648 a 660 contra 397, y en código 566 a 581 contra 365 a 366. El manual llama a eso 1.6 veces el output en GSM8K y código, y no más output en los otros dos. A un batch completo cada token de draft rechazado es compute tomado de otro usuario, así que el gain sobrevive solo donde la acceptance es alta.
+5. **Lee el primer token y la cola.** Con 32 usuarios EAGLE3 movió el primer token mediano en random de 3.2 a 3.5 s hasta 8.6 a 8.7 s, y en ShareGPT de 2.7 a 3.0 s hasta 5.7 a 7.0 s. La lectura del manual es que el draft tomó espacio de pool que la cola necesitaba, así que los requests esperaron más por un slot. Esa es la queja del chat de soporte. N-gram con 32 usuarios subió el P99 ITL a 244 a 779 ms contra 83 a 106 ms para el default: una mediana más suave escondió un stream más áspero. Los defaults de un usuario corrieron throttled bajo 300 MHz y fueron dejados fuera, que es la llamada correcta.
+6. **Pregunta qué es random.** El dataset random toma el primer turno de conversaciones ShareGPT y lo corta o repite a 512 tokens. Es texto real, pero no es el tráfico de ningún producto, y la repetición dentro de un prompt cortado-y-repetido no es la repetición de una respuesta matemática. Los estudios que el manual cita coinciden: los prompts sintéticos exageraron el throughput de speculation en un 23 percent en promedio, la mejor longitud de draft cayó a 1 a medida que el batch creció, y en respuestas largas la acceptance cayó de unos 3.7 a unos 1.5.
+7. **Usa el chequeo del manual.** Corre una muestra de tu propio tráfico con y sin speculation, con longitudes de output reales y `--disable-ignore-eos`. Compara la acceptance length desde `sglang:spec_accept_length`, el output y el tiempo mediano por token, el P99 ITL y el P99 TTFT, y la acceptance de tus respuestas más largas solo, que cada respuesta `/generate` da en `meta_info`.
 
-## Resolution
+## Resolución
 
-One setting cannot serve the three products, because the gain of speculation is a property of the traffic, not of the engine. For the math tutor, EAGLE3 stays on: 648 to 660 tokens per second against 397 at 32 users, and 33.3 to 34.3 ms per token against 65.5 at 8 users. For the code assistant, EAGLE3 is the first choice, 566 to 581 against 365 to 366 at 32 users, and n-gram is a cheaper second that pays on code at 8 users, 58.2 to 58.8 against 65.9 to 66.4, if its P99 ITL stays inside the product's target. For the support chat, EAGLE3 comes off at busy hours: on ShareGPT at 32 users it gave no more output and moved the median first token from 2.7 to 3.0 s up to 5.7 to 7.0 s. If the chat wants the 8-user gain, it needs a user cap per replica low enough that the pool is never the limit.
+Una setting no puede servir a los tres productos, porque el gain de speculation es una propiedad del tráfico, no del engine. Para el tutor de matemáticas, EAGLE3 se queda encendido: 648 a 660 tokens por segundo contra 397 con 32 usuarios, y 33.3 a 34.3 ms por token contra 65.5 con 8 usuarios. Para el assistant de código, EAGLE3 es la primera opción, 566 a 581 contra 365 a 366 con 32 usuarios, y n-gram es un segundo más barato que paga en código con 8 usuarios, 58.2 a 58.8 contra 65.9 a 66.4, si su P99 ITL se queda dentro del target del producto. Para el chat de soporte, EAGLE3 se apaga en horas ocupadas: en ShareGPT con 32 usuarios no dio más output y movió el primer token mediano de 2.7 a 3.0 s hasta 5.7 a 7.0 s. Si el chat quiere el gain de 8 usuarios, necesita un cap de usuarios por réplica lo bastante bajo para que el pool nunca sea el límite.
 
-Each product confirms its setting on its own traffic: the acceptance from the counter, the median and the P99 ITL, the P99 TTFT, and the acceptance of the longest answers, with the clock recorded. The random set is retired as a decision tool and kept as a smoke test.
+Cada producto confirma su setting en su propio tráfico: la acceptance desde el counter, el ITL mediano y el P99, el P99 TTFT, y la acceptance de las respuestas más largas, con el clock registrado. El set random se retira como herramienta de decisión y se mantiene como smoke test.
 
-## Wrong turns
+## Desvíos
 
-- "EAGLE3 halved the time per token, so it helps everyone." At 8 users it did, on every dataset. At 32 users on ShareGPT it gave 277 to 283 tokens per second against 281 to 288 and a first token of 5.7 to 7.0 s against 2.7 to 3.0 s. The gain is a function of load and acceptance.
-- "N-gram showed no gain, close the ticket." It showed no gain on a dataset that copies nothing. On code it cut the time per token from 65.9 to 66.4 ms down to 58.2 to 58.8 at 8 users, and on GSM8K down to 54.6 to 55.0.
-- "The random set is real text, so it is representative." It is the first turn of ShareGPT conversations, cut or repeated to 512 tokens. It behaved like ShareGPT for the draft and like nothing in particular for n-gram.
-- "Fix the chat's first token with a deeper draft." The first token grew because the draft took pool space the queue needed. A deeper draft takes more pool space, not less.
-- "Compare medians, the tail takes care of itself." N-gram raised the P99 ITL at 32 users to 244 to 779 ms against 83 to 106 ms while its median looked fine on two datasets.
+- "EAGLE3 redujo a la mitad el tiempo por token, así que ayuda a todos." Con 8 usuarios sí, en cada dataset. Con 32 usuarios en ShareGPT dio 277 a 283 tokens por segundo contra 281 a 288 y un primer token de 5.7 a 7.0 s contra 2.7 a 3.0 s. El gain es una función de la carga y la acceptance.
+- "N-gram no mostró gain, cierra el ticket." No mostró gain en un dataset que no copia nada. En código cortó el tiempo por token de 65.9 a 66.4 ms hasta 58.2 a 58.8 con 8 usuarios, y en GSM8K hasta 54.6 a 55.0.
+- "El set random es texto real, así que es representativo." Es el primer turno de conversaciones ShareGPT, cortado o repetido a 512 tokens. Se comportó como ShareGPT para el draft y como nada en particular para n-gram.
+- "Arregla el primer token del chat con un draft más profundo." El primer token creció porque el draft tomó espacio de pool que la cola necesitaba. Un draft más profundo toma más espacio de pool, no menos.
+- "Compara medianas, la cola se encarga sola." N-gram subió el P99 ITL con 32 usuarios a 244 a 779 ms contra 83 a 106 ms mientras su mediana lucía bien en dos datasets.
 
-## Generalize
+## Generaliza
 
-A decode optimization that depends on guessing right has a value that depends on what it guesses about, so its benchmark must use the traffic it will serve, at the load it will serve, and report the tail and the first token next to the median. One synthetic dataset gives one point in that space, and a decision for several products needs one measurement per product.
+Una optimización de decode que depende de adivinar bien tiene un valor que depende de sobre qué adivina, así que su benchmark debe usar el tráfico que va a servir, a la carga que va a servir, y reportar la cola y el primer token al lado de la mediana. Un dataset sintético da un punto en ese espacio, y una decisión para varios productos necesita una medición por producto.
 
-## Taught in
+## Enseñado en
 
-The SGLang manual runs the four datasets in [the speculative decoding page](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md#real-prompts-on-the-l4), and the vLLM manual gives the limits of a random-prompt gain in [the EAGLE3 page](../../../manuals/vllm-101/sections/4-1-speed-up-decode-with-eagle3.md) and the copy-heavy case in [the n-gram page](../../../manuals/vllm-101/sections/4-2-use-n-gram-speculation-for-copy-heavy-work.md).
+El manual de SGLang corre los cuatro datasets en [la página de speculative decoding](../../../manuals/sglang-101/sections/4-4-speculative-decoding.md#real-prompts-on-the-l4), y el manual de vLLM da los límites de un gain de prompt random en [la página de EAGLE3](../../../manuals/vllm-101/sections/4-1-speed-up-decode-with-eagle3.md) y el caso copy-heavy en [la página de n-gram](../../../manuals/vllm-101/sections/4-2-use-n-gram-speculation-for-copy-heavy-work.md).

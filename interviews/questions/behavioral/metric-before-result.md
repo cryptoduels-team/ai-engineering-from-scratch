@@ -16,57 +16,57 @@ related: [behavioral/smallest-slice-that-decides, behavioral/feedback-ratchet-ow
 updated: 2026-11-03
 ---
 
-Tell me about a time you defined how a project would be judged before you had any results. What did you write down, and what did you refuse to leave open until later?
+Cuéntame sobre una vez que definiste cómo se juzgaría un proyecto antes de tener ningún resultado. ¿Qué escribiste y qué te negaste a dejar abierto para después?
 
-## Short answer
+## Respuesta corta
 
-I start from the goal, derive the questions it raises, and only then pick the smallest metrics that answer them. Each metric gets a direction, a threshold, a window, a source and a population before any value is observed, and each outcome metric is paired with a guardrail and a counter-metric. I also write the pass, fail and ambiguous decisions in advance, because a team that sees the result first moves the threshold to protect the build.
+Empiezo desde el objetivo, derivo las preguntas que plantea, y solo entonces elijo las métricas más pequeñas que las responden. Cada métrica recibe una dirección, un umbral, una ventana, una fuente y una población antes de que se observe ningún valor, y cada métrica de resultado se empareja con un guardrail y una counter-metric. También escribo de antemano las decisiones de pass, fail y ambiguous, porque un equipo que ve el resultado primero mueve el umbral para proteger el build.
 
-## Full answer
+## Respuesta completa
 
-### Goal, question, metric
+### Objetivo, pregunta, métrica
 
-For an incident tool the goal was to cut the time to identify the affected service without raising unsafe actions. The questions followed: how fast is the correct service found, how often is it correct, does diagnosis stay read-only, and does the workflow raise alert dismissal or operator load. The metrics made each question operational.
+Para una herramienta de incidentes el objetivo era recortar el tiempo para identificar el servicio afectado sin aumentar acciones inseguras. Las preguntas siguieron: qué tan rápido se encuentra el servicio correcto, con qué frecuencia es correcto, el diagnóstico permanece de solo lectura, y el workflow aumenta el descarte de alertas o la carga del operador. Las métricas hicieron operacional cada pregunta.
 
-### A metric needs a contract
+### Una métrica necesita un contrato
 
-| Field | Example |
+| Campo | Ejemplo |
 |---|---|
-| Name | median identification seconds |
-| Direction | at most |
-| Threshold | 120 |
-| Window | ten incident replays |
-| Source | the replay event log |
-| Population | the on-call engineers in the pilot |
-| Kind | outcome or guardrail |
+| Nombre | segundos medianos de identificación |
+| Dirección | como máximo |
+| Umbral | 120 |
+| Ventana | diez replays de incidentes |
+| Fuente | el log de eventos del replay |
+| Población | los engineers on-call del piloto |
+| Tipo | outcome o guardrail |
 
-Without a source and a window a number cannot be reproduced. Without a threshold it cannot drive a decision.
+Sin una fuente y una ventana un número no se puede reproducir. Sin un umbral no puede manejar una decisión.
 
-### Three kinds of metric
+### Tres tipos de métrica
 
-- Outcome: did the desired state improve?
-- Guardrail: did a fixed constraint stay true?
-- Counter-metric: did the local gain shift cost or harm somewhere else?
+- Outcome: ¿mejoró el estado deseado?
+- Guardrail: ¿se mantuvo verdadera una restricción fija?
+- Counter-metric: ¿la ganancia local movió costo o daño a otra parte?
 
-Speed alone is not enough. Correctness, production writes, operator workload and missed alerts protect against a fast but unsafe result. A plan without a guardrail is invalid even when the outcome metrics look complete.
+La velocidad sola no basta. La corrección, las escrituras a producción, la carga del operador y las alertas perdidas protegen contra un resultado rápido pero inseguro. Un plan sin guardrail es inválido incluso cuando las métricas de resultado parecen completas.
 
-### Decide before you measure
+### Decide antes de medir
 
-The lesson's example: pass when the correct-service rate is at least 0.9 and the median time is at most 120 seconds; fail on any production write or a correct rate below 0.75; ambiguous when the gain is small with wide variance, which calls for a larger replay set. A stable correct rate between 0.75 and 0.9 matches none of the three rules, so I also write a rule for it before the replay: it does not pass, and it names the next test. Offline replay gives repeatability and edge coverage. A bounded pilot gives real behavior and trust. I use the cheapest evidence that answers the current decision and do not expose real users only because the code is ready.
+El ejemplo de la lección: pass cuando la tasa de servicio correcto es al menos 0.9 y el tiempo mediano es como máximo 120 segundos; fail ante cualquier escritura a producción o una tasa correcta por debajo de 0.75; ambiguous cuando la ganancia es pequeña con varianza amplia, lo que exige un conjunto de replays más grande. Una tasa correcta estable entre 0.75 y 0.9 no coincide con ninguna de las tres reglas, así que también escribo una regla para eso antes del replay: no pasa, y nombra el siguiente test. El replay offline da repetibilidad y cobertura de bordes. Un piloto acotado da comportamiento real y confianza. Uso la evidencia más barata que responde la decisión actual y no expongo usuarios reales solo porque el código está listo.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** A metric is easy to collect but cannot change the decision. What do you do with it? Expected: remove it; measurement answers a decision, it does not decorate a dashboard.
-- **Level 2:** Give a counter-metric for the incident tool. Expected: review time added for the incident commander, or escalations that moved to another team.
-- **Level 3:** The outcome metric passes and the guardrail fails. What is the verdict? Expected: fail; a fixed constraint that broke means the outcome was not reached.
-- **Level 3:** Results come back ambiguous. What was already written for that case? Expected: the next step, such as a larger replay set, decided before the result so nobody argues the threshold afterwards.
+- **Nivel 2:** Una métrica es fácil de recolectar pero no puede cambiar la decisión. ¿Qué haces con ella? Expected: quítala; la medición responde una decisión, no decora un dashboard.
+- **Nivel 2:** Da una counter-metric para la herramienta de incidentes. Expected: el tiempo de revisión agregado para el incidente commander, o las escalaciones que se movieron a otro equipo.
+- **Nivel 3:** La métrica de resultado pasa y el guardrail falla. ¿Cuál es el veredicto? Expected: fail; una restricción fija que se rompió significa que el resultado no se alcanzó.
+- **Nivel 3:** Los resultados vuelven ambiguous. ¿Qué se escribió ya para ese caso? Expected: el siguiente paso, como un conjunto de replays más grande, decidido antes del resultado para que nadie discuta el umbral después.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Pick the metric after you see what the system can do." The threshold then moves to protect the build and the measurement decides nothing.
-- "One good outcome metric is enough." Without a guardrail, a fast but unsafe result passes.
-- "Run a live pilot since the implementation is ready." Readiness is not a reason to expose users; the cheapest evidence that answers the decision comes first.
+- "Elige la métrica después de ver lo que el sistema puede hacer." El umbral entonces se mueve para proteger el build y la medición no decide nada.
+- "Una buena métrica de resultado basta." Sin un guardrail, un resultado rápido pero inseguro pasa.
+- "Corre un piloto en vivo ya que la implementación está lista." La disposición no es razón para exponer usuarios; primero viene la evidencia más barata que responde la decisión.
 
-## Taught in
+## Enseñado en
 
-The [success metrics lesson](../../../phases/14-agent-engineering/52-design-success-metrics/) gives the metric contract, the three kinds of metric and the rule to decide before measuring.
+La [lección de métricas de éxito](../../../phases/14-agent-engineering/52-design-success-metrics/) da el contrato de métrica, los tres tipos de métrica y la regla de decidir antes de medir.

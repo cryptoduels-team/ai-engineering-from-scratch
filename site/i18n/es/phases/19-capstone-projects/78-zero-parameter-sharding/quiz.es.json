@@ -1,0 +1,78 @@
+{
+  "lesson": "78-zero-parameter-sharding",
+  "title": "ZeRO Optimizer State Sharding",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué ZeRO fragmenta primero el estado del optimizador en lugar de los parámetros?",
+      "options": [
+        "El estado del optimizador es el término de memoria más grande y solo se toca durante el paso, no en la fase forward ni en la backward",
+        "DeepSpeed lo exige",
+        "El optimizador es más importante",
+        "Los parámetros son más fáciles"
+      ],
+      "correct": 0,
+      "explanation": "Para Adam en precisión mixta, la copia maestra fp32 más dos momentos son 12P bytes por rank frente a 4P para parámetros + gradientes en fp16. Fragmentar primero el término más grande gana más memoria por unidad de complejidad."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el patrón de tráfico de red por paso en la etapa 1 de ZeRO?",
+      "options": [
+        "Nada",
+        "Un broadcast",
+        "Un allreduce",
+        "Un reduce_scatter sobre los gradientes más un allgather sobre los parámetros actualizados"
+      ],
+      "correct": 3,
+      "explanation": "Reduce_scatter entrega a cada rank solo su fragmento de gradientes; allgather distribuye de vuelta los fragmentos de parámetros actualizados. El total de bytes es igual al de allreduce, pero la memoria se divide entre N."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el ancho de banda por paso es el mismo que en DDP?",
+      "options": [
+        "No es el mismo",
+        "Magia",
+        "ZeRO usa compresión",
+        "En ancho de banda, allreduce equivale a reduce_scatter más allgather; ZeRO divide eso en dos mitades sobre datos distintos"
+      ],
+      "correct": 3,
+      "explanation": "Ring allreduce se implementa como reduce_scatter seguido de allgather. ZeRO hace las mismas dos operaciones, pero el allgather rota los parámetros actualizados, no el gradiente sumado."
+    },
+    {
+      "stage": "check",
+      "question": "Para un modelo de 7B con Adam en precisión mixta sobre 8 ranks, ¿cuál es la reducción de memoria frente a DDP convencional?",
+      "options": [
+        "99%",
+        "0%",
+        "10%",
+        "Alrededor del 65% (DDP convencional 16P frente a ZeRO-1 4P + 12P/N = 5.5P)"
+      ],
+      "correct": 3,
+      "explanation": "DDP convencional: 2P + 2P + 4P + 4P + 4P = 16P. ZeRO-1: 2P + 2P + (4P+4P+4P)/8 = 5.5P. La reducción es (16-5.5)/16 = 65.6%."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué añade ZeRO-2 respecto a ZeRO-1?",
+      "options": [
+        "Elimina el optimizador",
+        "También descarta los gradientes que no corresponden a su fragmento después de reduce_scatter, liberando la memoria de gradientes por rank; el ancho de banda se mantiene igual",
+        "Nada",
+        "Cambia el backend a NCCL"
+      ],
+      "correct": 1,
+      "explanation": "ZeRO-2 pone a cero la porción de gradientes que no corresponden a su fragmento después de reduce_scatter; el mismo ancho de banda que ZeRO-1, pero con menos memoria de gradientes."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué ZeRO requiere que el checkpoint del estado del optimizador registre qué rank posee qué fragmento?",
+      "options": [
+        "No lo requiere",
+        "Estético",
+        "Compresión",
+        "Sin la propiedad por rank, el estado guardado resulta ilegible al reiniciar; reanudar con el mismo world size exige volver a colocar el fragmento correcto en el rank correcto"
+      ],
+      "correct": 3,
+      "explanation": "La lección 80 construye el manifest del checkpoint fragmentado precisamente para que una ejecución de ZeRO pueda reanudarse sobre la misma topología."
+    }
+  ]
+}

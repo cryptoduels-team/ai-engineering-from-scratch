@@ -1,22 +1,22 @@
-# Messages and content blocks
+# Mensajes y content blocks
 
-> Every model input and output is a list of four message types, and `content_blocks` reads any provider's content as the same typed blocks.
+> Toda entrada y salida del modelo es una lista de cuatro tipos de mensaje, y `content_blocks` lee el contenido de cualquier proveedor como los mismos bloques tipados.
 
-You switch an agent from one provider to another, and the code that read the reasoning text of the model breaks. One provider puts it in a `thinking` block and the other in a `reasoning` block. Both are still the `content` of an `AIMessage`, in two shapes.
+Cambias un agente de un proveedor a otro, y el código que leía el texto de reasoning del modelo se rompe. Un proveedor lo pone en un bloque `thinking` y el otro en un bloque `reasoning`. Ambos siguen siendo el `content` de un `AIMessage`, en dos formas.
 
-When you finish this section, you can build each message type and read a tool call from an `AIMessage`. You can also read content through standard blocks that stay the same across providers.
+Al terminar esta sección puedes construir cada tipo de mensaje y leer una llamada a herramienta desde un `AIMessage`. También puedes leer contenido a través de bloques estándar que se mantienen iguales entre proveedores.
 
-## The four message types
+## Los cuatro tipos de mensaje
 
-**Message:** one entry in the conversation, with a type, a `content`, and an optional `id`.
+**Mensaje:** una entrada en la conversación, con un tipo, un `content` y un `id` opcional.
 
-`SystemMessage` holds instructions, `HumanMessage` holds the user turn, `AIMessage` holds the model output, and `ToolMessage` holds a tool result. This is one conversation in their dict form:
+`SystemMessage` contiene instrucciones, `HumanMessage` contiene el turno del usuario, `AIMessage` contiene la salida del modelo y `ToolMessage` contiene un resultado de herramienta. Esta es una conversación en su forma de dict:
 
 ```listing
-title: one conversation as message objects
+title: una conversación como objetos de mensaje
 source: capture/out/02-messages.txt
 lang: json
-note: The first section of the file. The SystemMessage is cut.
+note: La primera sección del archivo. El SystemMessage está cortado.
 ---
   {
     "type": "HumanMessage",
@@ -55,22 +55,22 @@ note: The first section of the file. The SystemMessage is cut.
   }
 ```
 
-**Tool call:** an entry in `AIMessage.tool_calls` with a `name`, parsed `args`, and an `id`. The `ToolMessage` that answers it carries the same id in `tool_call_id`.
+**Llamada a herramienta:** una entrada en `AIMessage.tool_calls` con un `name`, `args` parseados y un `id`. El `ToolMessage` que la responde trae el mismo id en `tool_call_id`.
 
-The `AIMessage` that asks for a tool has empty `content`. Its request is in `tool_calls`, already parsed from the JSON text of the provider. `usage_metadata` holds the token counts when the provider reports them. [Figure](#fig-3-3) shows where each field is.
+El `AIMessage` que pide una herramienta tiene `content` vacío. Su petición está en `tool_calls`, ya parseada desde el texto JSON del proveedor. `usage_metadata` contiene los conteos de tokens cuando el proveedor los reporta. [La figura](#fig-3-3) muestra dónde está cada campo.
 
 ```figure
 id: fig-3-3
 kind: structure
-title: the fields of an AIMessage and its ToolMessage
-claim: A tool call lives in AIMessage.tool_calls, not in content, and the ToolMessage that answers it repeats its id in tool_call_id.
-caption: The left card is the AIMessage that asks for add, and the right card is the ToolMessage that answers it. The line joins the two fields that hold call_1. From capture/out/02-messages.txt and capture/out/06-agent-run.txt.
+title: los campos de un AIMessage y su ToolMessage
+claim: Una llamada a herramienta vive en AIMessage.tool_calls, no en content, y el ToolMessage que la responde repite su id en tool_call_id.
+caption: La tarjeta de la izquierda es el AIMessage que pide add, y la tarjeta de derecha es el ToolMessage que la responde. La línea une los dos campos que contienen call_1. De capture/out/02-messages.txt y capture/out/06-agent-run.txt.
 ```
 
-You can also pass plain dicts and tuples. `create_agent` and every chat model turn `{"role": "user", "content": "hi"}` into a `HumanMessage`, and `("assistant", "hello")` into an `AIMessage`:
+También puedes pasar dicts y tuplas simples. `create_agent` y cada chat model convierten `{"role": "user", "content": "hi"}` en un `HumanMessage`, y `("assistant", "hello")` en un `AIMessage`:
 
 ```listing
-title: dicts and tuples after convert_to_messages
+title: dicts y tuplas después de convert_to_messages
 source: capture/out/02-messages.txt
 lang: json
 ---
@@ -90,14 +90,14 @@ lang: json
 
 ## Content blocks
 
-**Content block:** one typed part of a message, a dict with a `type` such as `text`, `reasoning`, `image`, `file`, or `tool_call`.
+**Content block:** una parte tipada de un mensaje, un dict con un `type` como `text`, `reasoning`, `image`, `file` o `tool_call`.
 
-The documentation says that every message has a `content_blocks` property, which parses `content` into standard typed blocks when you read it {{docs oss/python/langchain/messages}}. The same page says that content blocks add to `content` and do not replace it {{docs oss/python/langchain/messages}}. So `content` keeps the shape of the provider, and `content_blocks` gives you the standard shape.
+La documentación dice que cada mensaje tiene una propiedad `content_blocks`, que parsea `content` en bloques tipados estándar cuando la lees {{docs oss/python/langchain/messages}}. La misma página dice que los content blocks agregan a `content` y no lo reemplazan {{docs oss/python/langchain/messages}}. Así que `content` conserva la forma del proveedor, y `content_blocks` te da la forma estándar.
 
-The kit builds an `AIMessage` with content in the Anthropic shape: a `thinking` block with a signature, then a text block. `content_blocks` reads it as standard blocks:
+El kit construye un `AIMessage` con contenido en la forma de Anthropic: un bloque `thinking` con una firma, luego un bloque de texto. `content_blocks` lo lee como bloques estándar:
 
 ```listing
-title: provider content read as standard blocks
+title: contenido de proveedor leído como bloques estándar
 source: capture/out/02-messages.txt
 lang: json
 ---
@@ -117,19 +117,19 @@ lang: json
 .text -> 'The sum is 5.'
 ```
 
-The `thinking` block became `reasoning`, and the field of the provider that has no standard name went to `extras`. `.text` joins the text blocks into one string. It is a property at the pin. Code that calls `.text()` still works, and it warns.
+El bloque `thinking` se convirtió en `reasoning`, y el campo del proveedor que no tiene nombre estándar fue a `extras`. `.text` une los bloques de texto en un solo string. Es una propiedad en el pin. El código que llama `.text()` sigue funcionando, y avisa.
 
-On an `AIMessage` with tool calls and empty content, `content_blocks` has one `tool_call` block for each call. So one loop over `content_blocks` reads text, reasoning, and tool calls in their order.
+En un `AIMessage` con llamadas a herramienta y contenido vacío, `content_blocks` tiene un bloque `tool_call` por cada llamada. Así que un solo bucle sobre `content_blocks` lee texto, reasoning y llamadas a herramienta en su orden.
 
-## Multimodal input
+## Entrada multimodal
 
-A `HumanMessage` can hold a list of standard blocks in `content`. The kit sends a text block, an image by URL, and a PDF as base64:
+Un `HumanMessage` puede contener una lista de bloques estándar en `content`. El kit envía un bloque de texto, una imagen por URL y un PDF como base64:
 
 ```listing
-title: a multimodal human message
+title: un mensaje human multimodal
 source: capture/out/02-messages.txt
 lang: json
-note: The content list of the message.
+note: La lista de content del mensaje.
 ---
       {
         "type": "text",
@@ -146,16 +146,16 @@ note: The content list of the message.
       }
 ```
 
-Each provider package converts these blocks to its own request format. The model profile says which inputs a model accepts, such as `image_inputs` and `pdf_inputs`. [Section 3.2](#s-init-chat-model-and-model-profiles) shows one profile.
+Cada paquete de proveedor convierte estos bloques a su propio formato de request. El perfil del modelo dice qué entradas acepta un modelo, como `image_inputs` y `pdf_inputs`. [La sección 3.2](#s-init-chat-model-and-model-profiles) muestra un perfil.
 
 ## Chunks
 
-**Chunk:** a part of a message that a model streams, such as `AIMessageChunk`. Chunks add with `+` into one message.
+**Chunk:** una parte de un mensaje que un modelo transmite, como `AIMessageChunk`. Los chunks se suman con `+` en un solo mensaje.
 
-Tool calls also stream in parts. Each `tool_call_chunk` holds a piece of the arguments as text. When the chunks are added, the parts join, and the parsed call appears in `tool_calls`:
+Las llamadas a herramienta también se transmite en partes. Cada `tool_call_chunk` contiene un pedazo de los argumentos como texto. Cuando los chunks se suman, las partes se unen, y la llamada parseada aparece en `tool_calls`:
 
 ```listing
-title: tool call chunks after they are added
+title: chunks de llamada a herramienta después de sumarse
 source: capture/out/02-messages.txt
 lang: json
 ---
@@ -183,14 +183,14 @@ lang: json
 }
 ```
 
-`langchain-core` 1.7.0 changed how a stream reports the arguments of a tool call while they arrive. Part 5 shows the stream events of the pin.
+`langchain-core` 1.7.0 cambió cómo un stream reporta los argumentos de una llamada a herramienta a medida que llegan. La Parte 5 muestra los stream events del pin.
 
-## Trimming
+## Recorte
 
-`trim_messages` keeps the last messages that fit a token budget. With `max_tokens=3` and a counter that counts one per message, it kept the system message and the last two messages. With `start_on="human"` it kept only the system message, because no kept slice started on a human message:
+`trim_messages` conserva los últimos mensajes que caben en un presupuesto de tokens. Con `max_tokens=3` y un contador que cuenta uno por mensaje, conservó el mensaje de sistema y los dos últimos mensajes. Con `start_on="human"` conservó solo el mensaje de sistema, porque ningún slice conservado empezaba en un mensaje human:
 
 ```listing
-title: trim_messages with start_on human
+title: trim_messages con start_on human
 source: capture/out/02-messages.txt
 lang: json
 ---
@@ -203,14 +203,14 @@ the same with start_on='human':
 ]
 ```
 
-The first result starts with a `ToolMessage` whose `AIMessage` was cut. Most providers reject a tool result without its call. So trim on a turn boundary, and test what your trim returns.
+El primer resultado empieza con un `ToolMessage` cuyo `AIMessage` fue cortado. La mayoría de los proveedores rechaza un resultado de herramienta sin su llamada. Así que recorta en un límite de turno, y prueba lo que tu recorte devuelve.
 
 ```takeaways
-- Read tool calls from AIMessage.tool_calls, not from content.
-- Read content through content_blocks when the code must work with more than one provider.
-- Keep each ToolMessage with the AIMessage whose tool call it answers.
-- Use .text as a property, without parentheses.
-- Check the model profile before you send an image or a file.
+- Lee las llamadas a herramienta desde AIMessage.tool_calls, no desde content.
+- Lee el contenido a través de content_blocks cuando el código deba funcionar con más de un proveedor.
+- Mantén cada ToolMessage con el AIMessage cuya llamada a herramienta responde.
+- Usa .text como propiedad, sin paréntesis.
+- Comprueba el perfil del modelo antes de enviar una imagen o un archivo.
 ```
 
 Sources: capture/out/02-messages.txt, capture/out/06-agent-run.txt; docs.langchain.com at docs commit 04d4d4a (oss/python/langchain/messages, oss/python/releases/changelog); libs/core/langchain_core/messages at langchain==1.5.0.

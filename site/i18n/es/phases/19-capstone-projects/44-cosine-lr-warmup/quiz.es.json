@@ -1,0 +1,78 @@
+{
+  "lesson": "44-cosine-lr-warmup",
+  "title": "Cosine LR with Linear Warmup",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué el esquema de coseno con warmup empieza en cero en lugar de en lr_max?",
+      "options": [
+        "Tradición aleatoria",
+        "Porque lr_max es ilegal en el paso cero",
+        "Las primeras mil actualizaciones son ruidosas; una rampa lineal de cero a lr_max le da al optimizador un tamaño de paso efectivo pequeño mientras las estimaciones en curso se estabilizan",
+        "Porque Adam lo requiere"
+      ],
+      "correct": 2,
+      "explanation": "El warmup mantiene pequeñas las actualizaciones iniciales, que son frágiles; de lo contrario, el modelo diverge o se estanca."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué el esquema se implementa como una sola función sobre el paso en lugar de tres segmentos pegados?",
+      "options": [
+        "Un esquema pegado pierde un límite la primera vez que se cambia lr_max; la función única evalúa la misma expresión de forma cerrada y conserva la continuidad en los extremos de warmup y total",
+        "Los linters lo requieren",
+        "Aleatorio",
+        "Las funciones únicas son más pequeñas"
+      ],
+      "correct": 0,
+      "explanation": "La continuidad en lr(warmup_steps) y lr(total_steps) se deriva de la forma cerrada."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué ocurre para paso > total_steps en el esquema?",
+      "options": [
+        "Devuelve nan",
+        "Lanza una excepción",
+        "Da la vuelta",
+        "Se queda fijado en lr_min; el esquema no extrapola, y los entrenadores que necesitan extender el entrenamiento cambian total_steps explícitamente"
+      ],
+      "correct": 3,
+      "explanation": "Un piso fijado mantiene a un entrenador que se excede en un estado documentado en lugar de bloquearse."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué registrar la norma L2 del gradiente junto con la tasa de aprendizaje?",
+      "options": [
+        "Tradición",
+        "La norma es la otra mitad de la salud del entrenamiento: una corrida divergente dispara su norma antes que la pérdida; un pico demasiado agresivo se nota como una norma que se mantiene alta después del warmup",
+        "Se ve bonito",
+        "Adam lo requiere"
+      ],
+      "correct": 1,
+      "explanation": "Registrarlos juntos hace visibles los esquemas patológicos en tiempo de ejecución, no después."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué configurar warmup_steps como una fracción de total_steps en producción?",
+      "options": [
+        "Las fracciones son más limpias",
+        "Un número fijo de pasos de warmup que resulta adecuado para una ejecución de 20k pasos es prácticamente ningún warmup en una ejecución de 200M de pasos; la fracción (típicamente del 1-3 %) escala con la duración del entrenamiento",
+        "Requisito de hardware",
+        "Preferencia aleatoria"
+      ],
+      "correct": 1,
+      "explanation": "Los conteos absolutos de warmup se comportan mal a distintas escalas de duración del entrenamiento."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué es típico usar un lr_min distinto de cero en producción?",
+      "options": [
+        "Un piso cercano al 10 % de lr_max mantiene al optimizador aprendiendo durante la cola larga; un lr_min de cero produce una curva que se ve bien y un modelo que no ha terminado de entrenarse",
+        "Estabilidad numérica",
+        "Compatibilidad hacia atrás",
+        "Adam requiere un valor distinto de cero"
+      ],
+      "correct": 0,
+      "explanation": "La cola de la programación de lr es donde aterrizan los refinamientos de las etapas finales; anularla desperdicia esa señal."
+    }
+  ]
+}

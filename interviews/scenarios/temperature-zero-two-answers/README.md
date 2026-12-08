@@ -28,59 +28,59 @@ source:
   - manuals/vllm-101/capture/gpu/out-l4/livecheck-2026-10-22.txt
 ---
 
-## Situation
+## Situación
 
-An evaluation team runs its benchmark twice against the team's serving endpoint, at temperature 0, with an identical prompt list in an identical order. The two scores differ by about a point. They take one question whose answer changed and send it alone, twice. The two texts are identical. Then they send it alone five times and inside a batch of 16 five times, against a GB10 server that runs a model with mixture-of-experts layers. The first of the five single requests gives one text. The next four give another text, which leaves the first after a few hundred characters. All five batched requests give the first text again.
+Un equipo de evaluación corre su benchmark dos veces contra el endpoint de serving del equipo, a temperature 0, con una lista de prompts idéntica en un orden idéntico. Los dos scores difieren en unos punto. Toman una pregunta cuya respuesta cambió y la envían sola, dos veces. Los dos textos son idénticos. Luego la envían sola cinco veces y dentro de un batch de 16 cinco veces, contra un servidor GB10 que corre un modelo con capas mixture-of-experts. El primero de los cinco requests singles da un texto. Los siguientes cuatro dan otro texto, que abandona el primero después de unos cientos de caracteres. Los cinco requests batched dan el primer texto de nuevo.
 
-The ticket says that the weights or the tokenizer must be corrupt, because temperature 0 is deterministic by definition.
+El ticket dice que los pesos o el tokenizer deben estar corruptos, porque temperature 0 es determinista por definición.
 
-## Evidence
+## Evidencia
 
-- [the summary of the probe on the default GB10 server](evidence/probe-summary-default.txt)
-- [the same probe on the L4, default server against the deterministic flag](evidence/probe-on-the-l4.txt)
-- [three startup lines of the GB10 server with the deterministic flag](evidence/what-the-flag-switched.txt)
-- [the summary of the probe with the deterministic flag on the GB10](evidence/probe-summary-deterministic.txt)
-- [how many greedy outputs changed with the cache state and with the batch, both engines](evidence/cache-and-batch.txt)
-- [how many greedy outputs changed between BF16 and FP16](evidence/dtype.txt)
-- [the speed cost of the batch-invariant mode on vLLM, clock locked](evidence/batch-invariant-cost.txt)
+- [el summary de la probe en el servidor GB10 default](evidence/probe-summary-default.txt)
+- [la misma probe en la L4, servidor default contra la flag determinista](evidence/probe-on-the-l4.txt)
+- [tres líneas de arranque del servidor GB10 con la flag determinista](evidence/what-the-flag-switched.txt)
+- [el summary de la probe con la flag determinista en la GB10](evidence/probe-summary-deterministic.txt)
+- [cuántos greedy outputs cambiaron con el estado de la cache y con el batch, ambos motores](evidence/cache-and-batch.txt)
+- [cuántos greedy outputs cambiaron entre BF16 y FP16](evidence/dtype.txt)
+- [el costo de velocidad del modo batch-invariant en vLLM, clock locked](evidence/batch-invariant-cost.txt)
 
-## Questions
+## Preguntas
 
-1. Temperature 0 takes the token with the highest logit. What can change the logits of one prompt between two requests on a serving engine, when nothing in the request changes?
-2. In the GB10 probe the first of the five single requests differed from the next four, and the batched requests matched the first. Explain both facts with one mechanism.
-3. On the L4 the default server gave three texts: A, B, B, B, B, then C, B, B, B, B. What did the batch add?
-4. The deterministic flag made all ten requests match. List what it switched, and what each switch costs.
-5. The counts table separates three causes. Which one does a cache reset fix, which one needs batch-invariant kernels, and which one is neither a bug nor fixable by a flag?
-6. Write the protocol for an evaluation that must repeat exactly, and say what you give up for it.
+1. Temperature 0 toma el token con el logit más alto. ¿Qué puede cambiar los logits de un prompt entre dos requests en un motor de serving, cuando nada en el request cambia?
+2. En la probe de la GB10 el primero de los cinco requests singles difería de los siguientes cuatro, y los requests batched matchearon el primero. Explica ambos hechos con un mecanismo.
+3. En la L4 el servidor default dio tres textos: A, B, B, B, B, luego C, B, B, B, B. ¿Qué agregó el batch?
+4. La flag determinista hizo que los diez requests matchearan. Lista lo que switchó, y qué cuesta cada switch.
+5. La tabla de conteos separa tres causas. ¿Cuál arregla un cache reset, cuál necesita kernels batch-invariant, y cuál no es un bug ni arreglable por una flag?
+6. Escribe el protocolo para una evaluación que debe repetirse exactamente, y di qué sacrificas por eso.
 
-## Walkthrough
+## Recorrido
 
-Floating-point addition is not associative. A matrix multiply, a softmax or a norm splits its sums into tiles, and many kernels pick the split from the batch size and from the path that the prompt takes. A difference in the last bit can change which token has the highest logit, and after one different token every later token is conditioned on a different text. So the request did not change, the arithmetic around it did.
+La suma de punto flotante no es asociativa. Una multiplicación de matriz, un softmax o una norm parten sus sumas en tiles, y muchos kernels escogen el split desde el tamaño del batch y desde el path que toma el prompt. Una diferencia en el último bit puede cambiar qué token tiene el logit más alto, y después de un token diferente cada token posterior está condicionado a un texto diferente. Así que el request no cambió, la aritmética alrededor de él sí.
 
-The first summary has three counts. Five requests alone gave two distinct texts, five requests in a batch gave one, and all five batched texts matched the first request alone. Our reading, from the manual: the first request computed its prompt from nothing, and the four later ones found the prompt in the radix cache and ran a different prefill path. The 238 characters that the two texts share are the tokens before the first bit flipped. The L4 probe adds the batch. On the default server the pattern was A, B, B, B, B, C, B, B, B, B: the first request alone differed from the four later ones, and one batched request landed on a third text. The batch changed the tile split once more.
+El primer summary tiene tres conteos. Cinco requests solos dieron dos textos distintos, cinco requests en un batch dieron uno, y los cinco textos batched matchearon el primer request solo. Nuestra lectura, desde el manual: el primer request computó su prompt desde cero, y los cuatro posteriores encontraron el prompt en la radix cache y corrieron un path de prefill diferente. Los 238 caracteres que los dos textos comparten son los tokens antes de que el primer bit volteara. La probe de la L4 agrega el batch. En el servidor default el patrón fue A, B, B, B, B, C, B, B, B, B: el primer request solo difería de los cuatro posteriores, y un request batched aterrizó en un tercer texto. El batch cambió el split de tiles una vez más.
 
-The third listing shows what the flag did at startup on the GB10. The sampling backend moved to the PyTorch sampler. With no attention backend given, the server fell back to FlashInfer and listed the six backends that the mode accepts. And the radix cache went off, because at this version the cache is not compatible with FlashInfer in deterministic mode. On the L4 the same flag fell back to `fa3`, which keeps the radix cache on. The fourth summary is the result on the GB10: one distinct text alone, one in the batch, and all five batched matching alone. The price on the GB10 was 18 percent of the throughput at a concurrency of 8, from 78.92 to 64.83 tokens per second, with the median time per token up from 97.30 to 117.43 ms, and the workload paid again for every repeated prefix.
+El tercer listado muestra lo que hizo la flag al arranque en la GB10. El backend de sampling se movió al PyTorch sampler. Sin un attention backend dado, el servidor cayó a FlashInfer y listó los seis backends que el modo acepta. Y la radix cache se fue off, porque en esta versión la cache no es compatible con FlashInfer en modo determinista. En la L4 la misma flag cayó a `fa3`, que mantiene la radix cache encendida. El cuarto summary es el resultado en la GB10: un texto distinto solo, uno en el batch, y los cinco batched matcheando solo. El precio en la GB10 fue 18 percent del throughput con una concurrencia de 8, de 78.92 a 64.83 tokens por segundo, con el tiempo mediano por token subiendo de 97.30 a 117.43 ms, y el workload pagó de nuevo por cada prefijo repetido.
 
-The fifth listing separates the causes at one user. A repeat after a cache flush changed 0 of 32 outputs, and so did a repeat with the cache off, on both engines. The same prompts against a warm cache changed 21 of 32 outputs on one engine and 11 of 32 on the other. At 64 requests sent at once, two runs with the cache off still differed in 27 of 64 and 50 of 64 outputs, so the batch alone changed most outputs and the cache effect could not be separated at that load. The dtype listing is the third cause: BF16 against FP16 changed 51 of 64 and 48 of 64 outputs for the small model, and a repeat in the same dtype changed none. The last listing is the cost of the other engine's fix. With the clock locked, the batch-invariant mode made the time per token 2.4 times longer at one user on the small model and 1.4 times at 8 users on the 8B model, with 58 and 27 percent less output. The probe on that engine gave identical text alone and in a batch of 32 with the mode on, and different text with it off.
+El quinto listado separa las causas con un usuario. Un repeat después de un cache flush cambió 0 de 32 outputs, y también un repeat con la cache off, en ambos motores. Los mismos prompts contra una cache caliente cambiaron 21 de 32 outputs en un motor y 11 de 32 en el otro. Con 64 requests enviados a la vez, dos corridas con la cache off aún diferían en 27 de 64 y 50 de 64 outputs, así que el batch solo cambió la mayoría de los outputs y el efecto de la cache no podía separarse a esa carga. El listado de dtype es la tercera causa: BF16 contra FP16 cambió 51 de 64 y 48 de 64 outputs para el modelo pequeño, y un repeat en el mismo dtype cambió ninguno. El último listado es el costo del fix del otro motor. Con el clock locked, el modo batch-invariant hizo el tiempo por token 2.4 veces más largo con un usuario en el modelo pequeño y 1.4 veces con 8 usuarios en el modelo 8B, con 58 y 27 percent menos output. La probe en ese motor dio texto idéntico solo y en un batch de 32 con el modo encendido, y texto diferente con él off.
 
-## Resolution
+## Resolución
 
-The weights and the tokenizer were fine. A repeat after a cache flush gave identical text for every prompt. Three causes changed the scores: the prefix cache, which ran a different prefill path for a warm prompt, the batch that each request landed in, and the dtype, which the team had not held fixed between the two endpoints.
+Los pesos y el tokenizer estaban bien. Un repeat después de un cache flush dio texto idéntico para cada prompt. Tres causas cambiaron los scores: la prefix cache, que corrió un path de prefill diferente para un prompt caliente, el batch en el que cayó cada request, y el dtype, que el equipo no había mantenido fijo entre los dos endpoints.
 
-When an evaluation must repeat exactly, flush the cache or restart the server between the two runs, keep the dtype, the engine version and the hardware the same, and run one request at a time. That gives an exact repeat with no flag. Under load, turn on the deterministic mode or the batch-invariant mode and pay for it: 18 percent of the throughput on the GB10 at a concurrency of 8, and 1.4 to 2.4 times the time per token on the other engine. Set a sampling seed on every request that samples. Compare outputs token by token, not only scores, and run the engine's determinism test on your model, your backend and your parallel layout before you rely on it. Leave the mode off for production traffic, where the cache and the faster kernels are worth more than identical bits.
+Cuando una evaluación debe repetirse exactamente, haz flush a la cache o reinicia el servidor entre las dos corridas, mantén el dtype, la versión del engine y el hardware iguales, y corre un request a la vez. Eso da un repeat exacto sin ninguna flag. Bajo carga, enciende el modo determinista o el modo batch-invariant y paga por él: 18 percent del throughput en la GB10 con una concurrencia de 8, y 1.4 a 2.4 veces el tiempo por token en el otro motor. Setea una semilla de sampling en cada request que samples. Compara outputs token por token, no solo scores, y corre el test de determinismo del motor en tu modelo, tu backend y tu layout de paralelismo antes de confiar en él. Deja el modo off para tráfico de producción, donde la cache y los kernels más rápidos valen más que bits idénticos.
 
-## Wrong turns
+## Desvíos
 
-- "The weights or the tokenizer are corrupt." A repeat after a cache flush changed 0 of 32 outputs on both engines, so every text matched. Corrupt weights do not heal with a flush.
-- "Set a seed and the problem goes away." Greedy decoding samples nothing, and the engine already fixes a seed. The order of the sums changed, and a seed does not touch it.
-- "Turn the deterministic flag on in production." It cost 18 percent of the throughput at a concurrency of 8 and turned the radix cache off on the default backend. Pay that for evaluations and rollouts, not for users.
-- "The scores are within a point, so the runs agree." Two runs can land on the same score with different outputs, and the next run can land elsewhere. Compare the tokens.
-- "Temperature 0 is deterministic by definition." It picks the largest logit, and the logits changed with the cache state, the batch and the dtype. The GB10 gave two texts from one prompt with nothing in the request changed.
+- "Los pesos o el tokenizer están corruptos." Un repeat después de un cache flush cambió 0 de 32 outputs en ambos motores, así que cada texto matcheó. Los pesos corruptos no sanan con un flush.
+- "Setea una semilla y el problema se va." El greedy decoding no samples nada, y el engine ya fija una semilla. El orden de las sumas cambió, y una semilla no lo toca.
+- "Enciende la flag determinista en producción." Costó 18 percent del throughput con una concurrencia de 8 y apagó la radix cache en el backend default. Paga eso por evaluaciones y rollouts, no por usuarios.
+- "Los scores están dentro de un punto, así que las corridas concuerdan." Dos corridas pueden aterrizar en el mismo score con outputs diferentes, y la siguiente corrida puede aterrizar en otro lado. Compara los tokens.
+- "Temperature 0 es determinista por definición." Escoge el logit más grande, y los logits cambiaron con el estado de la cache, el batch y el dtype. La GB10 dio dos textos desde un prompt sin nada cambiado en el request.
 
-## Generalize
+## Generaliza
 
-Determinism is a property of the whole execution, not of the sampling rule. Any change in the batch, the cache state, the data type, the kernel or the hardware can move a logit by one bit and the text by a paragraph. Decide which of those you hold fixed, measure what the fix costs, and write the cache setting and the cached tokens next to every evaluation result.
+El determinismo es una propiedad de toda la ejecución, no de la regla de sampling. Cualquier cambio en el batch, el estado de la cache, el tipo de dato, el kernel o el hardware puede mover un logit por un bit y el texto por un párrafo. Decide cuáles de esos mantienes fijos, mide lo que cuesta el fix, y escribe la setting de cache y los tokens en cache al lado de cada resultado de evaluación.
 
-## Taught in
+## Enseñado en
 
-The SGLang manual runs the probe and lists the switches in [the deterministic inference page](../../../manuals/sglang-101/sections/4-6-deterministic-inference-and-logprobs.md) and gives the flush route in [its benchmark page](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md), and the vLLM manual counts the three causes and prices its own fix in [the reproducibility page](../../../manuals/vllm-101/sections/3-8-get-reproducible-outputs.md).
+El manual de SGLang corre la probe y lista los switches en [la página de deterministic inference](../../../manuals/sglang-101/sections/4-6-deterministic-inference-and-logprobs.md) y da la ruta de flush en [su página de benchmark](../../../manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md), y el manual de vLLM cuenta las tres causas y precio su propio fix en [la página de reproducibilidad](../../../manuals/vllm-101/sections/3-8-get-reproducible-outputs.md).

@@ -1,86 +1,86 @@
-# How to read this manual
+# Cómo leer este manual
 
-> This manual explains the LangChain Python stack at one pin, and every listing in it comes from a capture of a real run that you can check yourself.
+> Este manual explica el stack de LangChain Python en un pin, y cada listing en él viene de una captura de un run real que puedes comprobar tú mismo.
 
-## Who this manual is for
+## Para quién es este manual
 
-You write Python and you have called a chat model API. You have seen LangChain code, maybe from the 0.x years, with chains, `AgentExecutor`, and `langchain_community` imports. Today `pip install langchain` on Python 3.11 gives you version 1.5.0, and most of that code no longer imports.
+Escribes Python y has llamado una API de modelo de chat. Has visto código de LangChain, quizá de los años 0.x, con chains, `AgentExecutor`, e imports de `langchain_community`. Hoy `pip install langchain` en Python 3.11 te da la versión 1.5.0, y la mayor parte de ese código ya no importa.
 
-This manual is for the engineer who must decide if the 1.x stack fits, and then build on it. It starts with that decision, measured on a task suite with local and Claude models. Each part then opens with a position that our runs support, and most parts end with a small program that applies it.
+Este manual es para quien debe decidir si el stack 1.x le sirve, y luego construir sobre él. Empieza con esa decisión, medida en una suite de tareas con modelos locales y de Claude. Cada parte luego abre con una posición que apoyan nuestros runs, y la mayoría termina con un programa pequeño que la aplica.
 
-Four projects share the LangChain name: LangChain, LangGraph, LangSmith, and Deep Agents. Their packages have their own version numbers. So this manual names the package with each version, such as `langchain` 1.5.0 and `langchain-core` 1.8.0. [Section 1.1](#s-langchain-langgraph-langsmith-and-deep-agents) says what each project does.
+Cuatro proyectos comparten el nombre LangChain: LangChain, LangGraph, LangSmith, y Deep Agents. Sus paquetes tienen sus propios números de versión. Así que este manual nombra el paquete con cada versión, como `langchain` 1.5.0 y `langchain-core` 1.8.0. [La sección 1.1](#s-langchain-langgraph-langsmith-and-deep-agents) dice qué hace cada proyecto.
 
-## What you can do after this manual
+## Lo que puedes hacer después de este manual
 
-- Install the stack from a lockfile on Python 3.11 or later, and say which package each import comes from.
-- Build an agent with `create_agent`, and predict each model call, tool call, and checkpoint of a run.
-- Choose a structured output strategy and a set of middleware, and predict the order in which their hooks run.
-- Stream a run in the mode you need, and keep a conversation across turns and restarts with a checkpointer.
-- Pause a run for human approval, resume it, and say which code runs again on the resume.
-- Count the attempts of each retry layer, and make a side effect safe when a crash replays it.
-- Connect MCP tools, a retriever, Deep Agents, and LangSmith tracing, and find the cause of a failure from its message.
-- Serve an agent from FastAPI with Postgres, approvals, spans, and evals, and size it from the model server.
+- Instala el stack desde un lockfile en Python 3.11 o posterior, y di de qué paquete viene cada import.
+- Construye un agente con `create_agent`, y predice cada llamada de modelo, tool call, y checkpoint de un run.
+- Elige una estrategia de structured output y un conjunto de middleware, y predice el orden en que corren sus hooks.
+- Transmite un run en el modo que necesites, y mantén una conversación entre turnos y reinicios con un checkpointer.
+- Pausa un run para aprobación humana, reanúdalo, y di qué código corre de nuevo en la reanudación.
+- Cuenta los intentos de cada capa de retry, y vuelve seguro un side effect cuando un crash lo reproduce.
+- Conecta herramientas MCP, un retriever, Deep Agents, y tracing de LangSmith, y encuentra la causa de un fallo desde su mensaje.
+- Sirve un agente desde FastAPI con Postgres, aprobaciones, spans, y evals, y diménsionalo a partir del model server.
 
-## How this manual was made
+## Cómo se hizo este manual
 
-We pinned the stack at the `langchain` 1.5.0 release of 2026-11-11 and checked every fact again on 2026-11-14. We read the source code of each package at its tag. We read the documentation at one commit of its repository, and we ran what both of them say.
+Fijamos el stack en el release de `langchain` 1.5.0 del 2026-11-11 y comprobamos cada hecho de nuevo el 2026-11-14. Leímos el código fuente de cada paquete en su tag. Leímos la documentación en un commit de su repositorio, y ejecutamos lo que ambos dicen.
 
-| Package | Version | Commit |
+| Paquete | Versión | Commit |
 |---|---|---|
 | `langchain` | 1.5.0 | `c2f4036e` |
-| `langchain-core` | 1.8.0 | `a4b4a7b9`, the same `libs/core` tree as `c2f4036e` |
+| `langchain-core` | 1.8.0 | `a4b4a7b9`, el mismo árbol `libs/core` que `c2f4036e` |
 | `langgraph` | 1.2.22 | `08a20169` |
 | `langgraph-checkpoint`, `langgraph-prebuilt` | 4.3.2, 1.1.2 | `08a20169` |
 | `langgraph-checkpoint-sqlite` | 3.1.3 | `5bd231cb` |
 | `deepagents` | 0.7.38 | `c858b364` |
 | `langsmith` | 0.14.17 | `15dd2a78` |
-| `langchain-openai`, `langchain-anthropic`, `langchain-ollama` | 1.8.0, 1.7.10, 1.1.0 | their own tags |
+| `langchain-openai`, `langchain-anthropic`, `langchain-ollama` | 1.8.0, 1.7.10, 1.1.0 | sus propios tags |
 
-The sources have a rank. When two of them disagree, the higher one wins, and the section says so.
+Las fuentes tienen un rango. Cuando dos discrepan, gana la de mayor rango, y la sección lo dice.
 
-| Rank | Source | What the manual takes from it | Cited as |
+| Rango | Fuente | Lo que el manual toma de ella | Citada como |
 |---|---|---|---|
-| 1 | The source code at the tags above | every class, parameter, default, and error text | `code` |
-| 2 | The documentation at docs.langchain.com, built from commit `04d4d4a` of its repository, MIT license | the documented behaviour, in our own words | `docs` |
-| 3 | The changelog and the release notes of each package | when a change came, and in which package | `docs` for the changelog page, `code` for a release |
-| 4 | The capture kit in `capture/` | every listing | the file name |
-| 5 | The lab recordings in `capture/lab/` | every measured number | the file name |
+| 1 | El código fuente en los tags de arriba | cada clase, parámetro, default, y texto de error | `code` |
+| 2 | La documentación en docs.langchain.com, construida desde el commit `04d4d4a` de su repositorio, licencia MIT | el comportamiento documentado, con nuestras palabras | `docs` |
+| 3 | El changelog y las release notes de cada paquete | cuándo llegó un cambio, y en qué paquete | `docs` para la página del changelog, `code` para un release |
+| 4 | El kit de captura en `capture/` | cada listing | el nombre del archivo |
+| 5 | Las grabaciones del lab en `capture/lab/` | cada número medido | el nombre del archivo |
 
-GitHub issues and pull requests are evidence for a behaviour at the pin, and the text names each one by its number. The product pages at www.langchain.com have no open license. Section 1.1 states their claims in our words and sets each one beside our result.
+Los issues y pull requests de GitHub son evidencia de un comportamiento en el pin, y el texto nombra cada uno por su número. Las páginas de producto en www.langchain.com no tienen licencia abierta. La sección 1.1 dice sus afirmaciones con nuestras palabras y pone cada una junto a nuestro resultado.
 
-The documentation site serves its main branch, and no docs tag matches a package release. A page can describe a newer or an older behaviour than the pin. Where a page and the code disagree, the code wins, and the section shows both.
+El sitio de documentación sirve su rama main, y ningún tag de docs coincide con un release de paquete. Una página puede describir un comportamiento más nuevo o más viejo que el pin. Cuando una página y el código discrepan, gana el código, y la sección muestra ambos.
 
-## The capture kit and the lab
+## El kit de captura y el lab
 
-**Capture kit:** the program in `capture/` that drives the stack in one Python process and writes what it sees to `capture/out/`. It covers LangChain, LangGraph, Deep Agents, `langchain.mcp`, and the LangSmith SDK.
+**Kit de captura:** el programa en `capture/` que maneja el stack en un proceso Python y escribe lo que ve en `capture/out/`. Cubre LangChain, LangGraph, Deep Agents, `langchain.mcp`, y el SDK de LangSmith.
 
-The kit uses no fake chat model. Where a scenario needs a model, it calls Qwen3 4B Instruct, `qwen3:4b-instruct-2507-q4_K_M`, through `ChatOllama`. The settings are temperature 0, seed 42, `num_ctx` 16384, and `num_predict` 512. We recorded those captures on the x86 server guest, on CPU, on 2026-11-14. Each file names its model, its settings, the machine, and the date.
+El kit no usa un modelo de chat falso. Cuando un escenario necesita un modelo, llama a Qwen3 4B Instruct, `qwen3:4b-instruct-2507-q4_K_M`, por `ChatOllama`. Los ajustes son temperature 0, seed 42, `num_ctx` 16384, y `num_predict` 512. Grabamos esas capturas en el guest de servidor x86, en CPU, el 2026-11-14. Cada archivo nombra su modelo, sus ajustes, la máquina, y la fecha.
 
-The other captures call no model, such as the versions, the messages, the graph structure, and the store. They run offline with no keys, and they give the same bytes on every run. The kit masks values that change on every run, such as message ids and the timings in each reply. A real model answers in its own words. So a listing shows what the model did on our run, even where the prompt asked for more.
+Las otras capturas no llaman a ningún modelo, como las versiones, los mensajes, la estructura del graph, y el store. Corren offline sin claves, y dan los mismos bytes en cada run. El kit enmascara valores que cambian en cada run, como los message ids y los tiempos en cada respuesta. Un modelo real responde con sus propias palabras. Así que un listing muestra lo que el modelo hizo en nuestro run, incluso donde el prompt pedía más.
 
-**Lab recording:** a run against a real model or a real database on one of our machines, kept as raw files in `capture/lab/`. `capture/run.py` computes a summary of each data set into `capture/lab/summary/`, and each chart reads one summary.
+**Grabación del lab:** un run contra un modelo real o una base de datos real en una de nuestras máquinas. Se guarda como archivos crudos en `capture/lab/`. `capture/run.py` calcula un resumen de cada set de datos en `capture/lab/summary/`, y cada gráfico lee un resumen.
 
-We recorded on two machines. The Mac is an Apple M1 Max with 10 cores and 64 GiB, with Ollama and PostgreSQL 14. The x86 server guest has 32 vCPU and 48 GiB, with PostgreSQL 16, Redis 7, and Ollama 0.31.1 on CPU. The two machines differ, so this manual never sets a number from one beside a number from the other.
+Grabamos en dos máquinas. La Mac es una Apple M1 Max con 10 cores y 64 GiB, con Ollama y PostgreSQL 14. El guest de servidor x86 tiene 32 vCPU y 48 GiB, con PostgreSQL 16, Redis 7, y Ollama 0.31.1 en CPU. Las dos máquinas difieren, así que este manual nunca pone un número de una junto a un número de la otra.
 
-The Mac is a shared laptop, and other work ran on it during every timed run. Read each time from the Mac as an upper bound for that machine. The local models of the lab were Qwen3 0.6B, 1.7B, 4B, 8B, 14B, and 30B-A3B, and gpt-oss 20B, on Ollama, with `nomic-embed-text` for embeddings. The capture kit used Qwen3 4B Instruct on the x86 server guest. So did the failure drill of [section 8.7](#s-a-failure-drill) and the crash matrix of [section 5.3](#s-durability-modes-and-a-crash-between-two-steps). So did the lab runs T05, T07, T08, T11, T17, T18, and T19.
+La Mac es una laptop compartida, y otro trabajo corría en ella durante cada run cronometrado. Lee cada tiempo de la Mac como un límite superior para esa máquina. Los modelos locales del lab fueron Qwen3 0.6B, 1.7B, 4B, 8B, 14B, y 30B-A3B, y gpt-oss 20B, en Ollama, con `nomic-embed-text` para embeddings. El kit de captura usó Qwen3 4B Instruct en el guest de servidor x86. Igual que el drill de fallos de [la sección 8.7](#s-a-failure-drill) y la matriz de crashes de [la sección 5.3](#s-durability-modes-and-a-crash-between-two-steps). Igual que los runs del lab T05, T07, T08, T11, T17, T18, y T19.
 
-**Task-suite bench:** the 99 tasks of [section 1.2](#s-do-you-need-langchain), each checked by the state that its tools leave. Claude Haiku 5.5 (`claude-haiku-5-5`) and Claude Sonnet 5.5 (`claude-sonnet-5-5`) ran through the Anthropic API from the Mac. The budget had a cap, and every call is in a cost ledger. [The bench method](#s-ref-the-bench-method) gives the tasks, the settings, and the rows not to use.
+**Bench de la suite de tareas:** las 99 tareas de [la sección 1.2](#s-do-you-need-langchain), cada una comprobada por el estado que dejan sus herramientas. Claude Haiku 5.5 (`claude-haiku-5-5`) y Claude Sonnet 5.5 (`claude-sonnet-5-5`) corrieron por la API de Anthropic desde la Mac. El presupuesto tenía un tope, y cada llamada está en un ledger de costos. [El método del bench](#s-ref-the-bench-method) da las tareas, los ajustes, y las filas que no se usan.
 
-Claude Haiku 5.5 also ran the 20 evals of the production service in [section 9.6](#s-evals-that-check-state), with every call in the same kind of ledger. It also ran 60 attacks on the file rules of [section 8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses), for $0.021. The rule matrix of that section has no model. A scripted caller drives the permission layer, and the section says so. Every other model time in this manual is the time of a local model.
+Claude Haiku 5.5 también corrió los 20 evals del servicio de producción en [la sección 9.6](#s-evals-that-check-state). Cada llamada está en el mismo tipo de ledger. También corrió 60 ataques sobre las reglas de archivo de [la sección 8.4](#s-security-deserialization-store-isolation-approvals-and-mcp-subprocesses), por $0.021. La matriz de reglas de esa sección no tiene modelo. Un caller con script maneja la capa de permisos, y la sección lo dice. Todo otro tiempo de modelo en este manual es el tiempo de un modelo local.
 
-## Conventions
+## Convenciones
 
-- A citation such as `{{docs oss/python/langchain/models}}` stays in the source of a section and renders nothing. The reader view shows no file paths.
-- Every source is stated in our own words. Quote marks hold only literal strings, such as output and error text.
-- A citation with the key `docs` names the page path at docs.langchain.com, read at docs commit `04d4d4a`.
-- A listing is cut from one capture file. `…` on its own line marks lines we cut, and the note under the title says what.
-- `<uuid-1>`, `<hex-1>`, and `<time>` in a listing are masks. The same token means the same value inside one file.
-- A paragraph that starts with **We measured** names the machine and the number of runs. Its numbers come from one summary file.
-- A run is one call of `invoke` or `stream`. A step is one superstep of the LangGraph loop. A turn is one human message and everything up to the reply.
+- Una cita como `{{docs oss/python/langchain/models}}` se queda en el fuente de una sección y no renderiza nada. La vista del lector no muestra rutas de archivo.
+- Cada fuente se dice con nuestras palabras. Las comillas guardan solo cadenas literales, como salida y texto de error.
+- Una cita con la clave `docs` nombra la ruta de página en docs.langchain.com, leída en el commit de docs `04d4d4a`.
+- Un listing se recorta de un archivo de captura. `…` en su propia línea marca líneas que recortamos, y la nota bajo el título dice cuáles.
+- `<uuid-1>`, `<hex-1>`, y `<time>` en un listing son máscaras. El mismo token significa el mismo valor dentro de un archivo.
+- Un párrafo que empieza con **Medimos** nombra la máquina y el número de runs. Sus números vienen de un archivo de resumen.
+- Un run es una llamada de `invoke` o `stream`. Un step es un superstep del loop de LangGraph. Un turno es un mensaje humano y todo hasta la respuesta.
 
-## A first run, offline
+## Una primera ejecución, offline
 
-You need Python 3.13 for the kit, because the captures were made with it. The stack itself needs Python 3.11 or later. From the manual directory, create the virtual environment and run the check:
+Necesitas Python 3.13 para el kit, porque las capturas se hicieron con él. El stack mismo necesita Python 3.11 o posterior. Desde el directorio del manual, crea el entorno virtual y corre la comprobación:
 
 ```bash
 python3.13 -m venv capture/.venv
@@ -88,15 +88,15 @@ capture/.venv/bin/pip install -r capture/requirements.txt
 python3 capture/run.py --check
 ```
 
-The check runs the 19 model-free scenarios again into a temporary folder and compares each file with `capture/out/`. It checks that each of the 36 recorded files names its model. It also checks the structure that the manual relies on, such as the message types and the tool names. It then rebuilds the lab summaries from the raw recordings and compares them too. It does not call a model, so it prints one `skipped:` line for the recorded scenarios. `python3 capture/run.py --check --live` records them again when Ollama runs on your machine.
+La comprobación ejecuta los 19 escenarios sin modelo de nuevo en una carpeta temporal y compara cada archivo con `capture/out/`. Comprueba que cada uno de los 36 archivos grabados nombre su modelo. También comprueba la estructura en la que el manual se apoya, como los tipos de mensaje y los nombres de herramienta. Luego reconstruye los resúmenes del lab desde las grabaciones crudas y los compara también. No llama a un modelo, así que imprime una línea `skipped:` por los escenarios grabados. `python3 capture/run.py --check --live` los graba de nuevo cuando Ollama corre en tu máquina.
 
-This is the scenario behind [section 1.3](#s-one-create-agent-run). It builds an agent with one tool and a system prompt, and it asks one question:
+Este es el escenario detrás de [la sección 1.3](#s-one-create-agent-run). Construye un agente con una herramienta y un system prompt, y hace una pregunta:
 
 ```listing
-title: the agent of the first run
+title: el agente de la primera ejecución
 source: capture/s_start.py
 lang: python
-note: The scenario function from the kit. llm(), the add tool, and ASK come from capture/common.py.
+note: La función de escenario del kit. llm(), la herramienta add, y ASK vienen de capture/common.py.
 ---
 def agent_run(cap):
     m = llm()
@@ -104,13 +104,13 @@ def agent_run(cap):
     out = agent.invoke(ASK)
 ```
 
-`llm()` builds `ChatOllama` on Qwen3 4B with the settings above. The model called `add` with 2 and 3 and then said the sum. The run ended with four messages:
+`llm()` construye `ChatOllama` sobre Qwen3 4B con los ajustes de arriba. El modelo llamó a `add` con 2 y 3 y luego dijo la suma. El run terminó con cuatro mensajes:
 
 ```listing
-title: the messages at the end of the first run
+title: los mensajes al final de la primera ejecución
 source: capture/out/06-agent-run.txt
 lang: json
-note: Each message is cut to its type and content. The ids and the tool call are cut.
+note: Cada mensaje se recorta a su tipo y contenido. Los ids y el tool call están recortados.
 ---
     "type": "HumanMessage",
     "content": "What is 2 + 3?",
@@ -125,38 +125,38 @@ note: Each message is cut to its type and content. The ids and the tool call are
     "content": "2 + 3 = 5.",
 ```
 
-To use another model, pass a model string such as `"openai:gpt-4.1"` in place of `m`, and install the provider package. [Section 3.2](#s-init-chat-model-and-model-profiles) shows how the string resolves.
+Para usar otro modelo, pasa un string de modelo como `"openai:gpt-4.1"` en lugar de `m`, e instala el paquete del provider. [La sección 3.2](#s-init-chat-model-and-model-profiles) muestra cómo resuelve el string.
 
-## How the parts are ordered
+## Cómo se ordenan las partes
 
-Part 1 is the decision. It sets each project and its claims beside our results, compares harnesses on the task suite, and follows one agent run to the last checkpoint. Part 2 goes inside the runtime: supersteps, channels, the checkpoint write path, interrupts, streams, and checkpoint growth, from traces of real runs. Part 3 installs the stack and explains the model, the messages, the tools, and the prompt.
+La parte 1 es la decisión. Pone cada proyecto y sus afirmaciones junto a nuestros resultados. Compara harnesses en la suite de tareas, y sigue un run de agente hasta el último checkpoint. La parte 2 entra en el runtime: supersteps, channels, la ruta de escritura del checkpoint, interrupts, streams, y el crecimiento del checkpoint. Usa trazas de runs reales. La parte 3 instala el stack y explica el modelo, los mensajes, las herramientas, y el prompt.
 
-Part 4 is the agent that `create_agent` builds: its graph, structured output on each provider, many tools, and middleware. Part 5 is state, memory, and durability: streams, checkpointers, crashes, stores, long threads, and serialization. Part 6 is LangGraph control flow: state and reducers, `Send` and `Command`, the functional API, interrupts, approvals, time travel, subgraphs, and error handlers.
+La parte 4 es el agente que `create_agent` construye: su graph, structured output en cada provider, muchas herramientas, y middleware. La parte 5 es state, memory, y durability: streams, checkpointers, crashes, stores, threads largos, y serialization. La parte 6 es el control flow de LangGraph: state y reducers, `Send` y `Command`, la functional API. Cubre interrupts, aprobaciones, time travel, subgraphs, y error handlers.
 
-Part 7 connects retrieval, MCP, Deep Agents, and LangSmith. Part 8 operates and debugs: Agent Server, Agent Chat UI, cost, security, migration from 0.x, symptoms, a failure drill, and the limits at the pin. Part 9 builds one production service end to end, with FastAPI, Postgres, approvals, OpenTelemetry spans, faults, evals, and several workers. It runs that service on Qwen3 4B, Qwen3 14B, and Claude Haiku 5.5. The table below lists every part:
+La parte 7 conecta retrieval, MCP, Deep Agents, y LangSmith. La parte 8 opera y depura: Agent Server, Agent Chat UI, costo, seguridad, y migración desde 0.x. También cubre síntomas, un drill de fallos, y los límites en el pin. La parte 9 construye un servicio de producción end to end, con FastAPI, Postgres, aprobaciones, spans de OpenTelemetry, faultes, evals, y varios workers. Ejecuta ese servicio con Qwen3 4B, Qwen3 14B, y Claude Haiku 5.5. La tabla de abajo lista cada parte:
 
 ```parts
 ```
 
-Each section ends with a short list of actions. Read those first when you need an answer today. Read the rest when you want the reason.
+Cada sección termina con una lista corta de acciones. Léelas primero cuando necesites una respuesta hoy. Lee el resto cuando quieras el motivo.
 
-Four lessons go deeper into the ideas that this manual applies. [The LangGraph state machines lesson](phases/11-llm-engineering/16-langgraph-state-machines) and [the stateful graphs lesson](phases/14-agent-engineering/13-langgraph-stateful-graphs) build graphs from first principles. [The agent framework tradeoffs lesson](phases/11-llm-engineering/17-agent-framework-tradeoffs) compares frameworks. [The durable execution lesson](phases/15-autonomous-systems/12-durable-execution) explains checkpoints and replay. This manual stays with LangChain.
+Cuatro lecciones van más a fondo sobre las ideas que este manual aplica. [La lección de máquinas de estado de LangGraph](phases/11-llm-engineering/16-langgraph-state-machines) y [la lección de graphs con estado](phases/14-agent-engineering/13-langgraph-stateful-graphs) construyen graphs desde primeros principios. [La lección de tradeoffs de frameworks de agentes](phases/11-llm-engineering/17-agent-framework-tradeoffs) compara frameworks. [La lección de ejecución durable](phases/15-autonomous-systems/12-durable-execution) explica checkpoints y replay. Este manual se queda con LangChain.
 
-## Colour in figures
+## El color en las figuras
 
-Each hue keeps one meaning in every figure:
+Cada tono mantiene un significado en todas las figuras:
 
 ```palette
 ```
 
-[Figure](#fig-0-1) teaches the arrow styles with exchanges from our captures. A solid arrow is a call, and a dashed arrow in the same ink is its reply. The other six styles each mark one kind of event, and the colour of the arrow matches the table above.
+[La figura](#fig-0-1) enseña los estilos de flecha con intercambios de nuestras capturas. Una flecha sólida es una llamada, y una flecha discontinua del mismo tono es su respuesta. Los otros seis estilos marcan cada uno un tipo de evento, y el color de la flecha coincide con la tabla de arriba.
 
 ```figure
 id: fig-0-1
 kind: sequence
-title: reading a sequence figure in this manual
-claim: Each arrow style marks one kind of exchange, and every label is a real name, message, or count from the capture kit.
-caption: Read each numbered row from the tail of the arrow to its head. The note under each label names the style. From capture/out/06-agent-run.txt, capture/out/03-tools.txt, capture/out/04-tool-errors.txt, capture/out/30-state-history-forks.txt, and capture/out/42-langsmith.txt.
+title: cómo leer una figura de secuencia en este manual
+claim: Cada estilo de flecha marca un tipo de intercambio, y cada etiqueta es un nombre, mensaje, o conteo real del kit de captura.
+caption: Lee cada fila numerada desde la cola de la flecha hasta su cabeza. La nota bajo cada etiqueta nombra el estilo. Las filas provienen de capture/out/06-agent-run.txt, capture/out/03-tools.txt, capture/out/04-tool-errors.txt, capture/out/30-state-history-forks.txt, y capture/out/42-langsmith.txt.
 ```
 
 Sources: manual.json; capture/README.md, capture/run.py, capture/s_start.py, capture/common.py, capture/out/06-agent-run.txt, capture/out/03-tools.txt, capture/out/04-tool-errors.txt, capture/out/30-state-history-forks.txt, capture/out/42-langsmith.txt; capture/lab/, capture/lab/bench/summary-mac.json, capture/lab/bench/runs/cost-ledger.jsonl, capture/lab/prodapp-mac/runs/cost-ledger.jsonl; docs.langchain.com at docs commit 04d4d4a.

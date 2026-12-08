@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué los modelos SOTA de texto a imagen de 2024 en adelante (SD3, FLUX, Z-Image) reemplazaron el denoiser U-Net por un Diffusion Transformer (DiT)?",
+      "options": [
+        "Ya no se admite U-Net en GPUs",
+        "DiT escala de forma más predecible que U-Net (mismo régimen de scaling laws que los LLM), maneja mejor las dependencias espaciales de largo alcance para una generación fiel al prompt, y se combina de forma natural con los encoders de texto mediante atención cruzada o conjunta",
+        "Los transformers son más fáciles de escribir",
+        "DiT tiene menos parámetros"
+      ],
+      "correct": 1,
+      "explanation": "DiT trata la difusión como una tarea de modelado de secuencias más. Escala como los modelos de lenguaje, evita el sesgo inductivo fijo de las convoluciones, que puede limitar la estructura de largo alcance, y se integra limpiamente con encoders de texto basados en transformers. Todos los modelos SOTA de 2026 — SD3, FLUX.1, FLUX.2, SD4, Z-Image, Qwen-Image — son un DiT."
+    },
+    {
+      "stage": "pre",
+      "question": "Rectified flow entrena al modelo para predecir la velocidad `v = epsilon - x_0` a lo largo de una interpolación lineal entre los datos y el ruido. ¿Por qué esto permite un muestreo de 20 pasos en lugar de 1000?",
+      "options": [
+        "Requiere un modelo más grande",
+        "La ODE aprendida es más parecida a una línea recta que la SDE curva de DDPM, así que la integración de Euler en pocos pasos produce muestras precisas; combinado con destilación obtienes variantes de 1-4 pasos como FLUX schnell",
+        "Euler es estrictamente mejor que DDIM",
+        "No lo hace; rectified flow también necesita 1000 pasos"
+      ],
+      "correct": 1,
+      "explanation": "El proceso inverso de DDPM es una trayectoria curva y estocástica que necesita muchos pasos pequeños. Rectified flow define una interpolación lineal; la velocidad aprendida es aproximadamente constante a lo largo de la trayectoria. Integrar una ODE casi recta toma pocos pasos. SD3 y FLUX muestrean con 20-30 pasos a calidad completa; schnell/turbo/LCM destilan esto aún más hasta 1-4 pasos."
+    },
+    {
+      "stage": "post",
+      "question": "MMDiT (SD3) usa dos conjuntos de pesos, uno para los tokens de texto y otro para los tokens de imagen, que comparten una única capa de atención conjunta. ¿Por qué?",
+      "options": [
+        "Para ahorrar memoria",
+        "Los embeddings de texto e imagen son distribuciones conceptualmente distintas; los pesos separados permiten que cada modalidad procese su propia representación, mientras la atención conjunta les permite interactuar; el resultado es una mejor alineación texto-imagen y un mejor seguimiento del prompt que con un único flujo compartido",
+        "Es un diseño heredado",
+        "Solo los tokens de imagen pasan realmente por la atención"
+      ],
+      "correct": 1,
+      "explanation": "El MMDiT de Stable Diffusion 3 mantiene flujos de pesos por modalidad para preservar las estadísticas diferentes de los tokens de texto y de imagen, mientras una capa de autoatención conjunta les permite fusionarse. Esto es estructuralmente más expresivo que concatenar y compartir (lo que usaban SD1/2), y empíricamente mejora la adherencia al prompt y el renderizado de texto. FLUX extiende esto a bloques alternados de doble flujo / flujo único por eficiencia."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué significa AdaLN-Zero en un bloque DiT, y por qué ayuda?",
+      "options": [
+        "Una LayerNorm que solo se aplica el 50% del tiempo",
+        "Una LayerNorm adaptativa cuyo MLP de modulación se inicializa en cero, de modo que el bloque empieza como identidad; durante el entrenamiento se aprenden la escala/desplazamiento/gate, lo que estabiliza transformers de difusión muy profundos",
+        "Una layer norm con epsilon cero",
+        "Una LayerNorm con media cero"
+      ],
+      "correct": 1,
+      "explanation": "AdaLN predice escala, desplazamiento y gate a partir del vector de condicionamiento. 'Cero' significa que el MLP se inicializa en cero, así que el gate empieza en 0 y el bloque actúa como identidad. Los gradientes alejan lentamente la modulación de cero, lo que evita que la pila profunda diverja al inicio del entrenamiento. Es el equivalente en DiT del residual zero-init de ResNet y se usa en todos los transformers de difusión modernos."
+    },
+    {
+      "stage": "post",
+      "question": "FLUX.1-schnell puede generar una imagen en 4 pasos. ¿Qué técnica le permite hacerlo?",
+      "options": [
+        "Pesos de menor precisión",
+        "Menor cantidad de parámetros",
+        "Destilación — schnell se entrena a partir de un teacher lento de muchos pasos usando objetivos de tipo adversarial o de consistencia, de modo que 1-4 pasos de denoising igualen la salida de 20-30 pasos del teacher",
+        "Una arquitectura base distinta a la de FLUX.1-dev"
+      ],
+      "correct": 2,
+      "explanation": "Las variantes Schnell / Turbo / LCM usan destilación de pasos. Un estudiante de pocos pasos aprende a igualar la salida del teacher de muchos pasos. La arquitectura base y la cantidad de parámetros suelen ser idénticas (FLUX.1-dev y schnell ambos tienen 12B). La destilación es lo que hace práctica la inferencia en menos de 1 segundo. Es la misma idea que en SDXL Turbo, SD Turbo y Latent Consistency Models."
+    }
+  ]
+}

@@ -21,9 +21,9 @@ const items = [
 
 module.exports = figure('fig-7-2c', {
   height: 330,
-  title: 'One GRPO step on a GB10, by phase',
-  desc: 'Median seconds per phase over 12 plain GRPO steps of Miles with Qwen3-0.6B on one NVIDIA GB10, with SGLang and FSDP colocated. SGLang rollout takes 57.2 s, the trainer recomputes log probabilities in 25.2 s and trains in 80.3 s, the weight update takes 0.65 s, and sleep and wake take 1.7 s.',
+  title: 'Un paso GRPO en un GB10, por fase',
+  desc: 'Segundos medianos por fase en 12 pasos GRPO plain de Miles con Qwen3-0.6B en una NVIDIA GB10, con SGLang y FSDP colocated. El rollout de SGLang toma 57.2 s, el entrenador recalcula log probabilities en 25.2 s y entrena en 80.3 s, el update de pesos toma 0.65 s, y sleep y wake toman 1.7 s.',
 }, f => {
-  const c = chart(f, { x: 66, y: 40, w: 540, h: 230, xDomain: [0, 1], yDomain: [0, 100], yTicks: [0, 25, 50, 75, 100], yLabel: 'median seconds per step', yFormat: v => `${v}` });
+  const c = chart(f, { x: 66, y: 40, w: 540, h: 230, xDomain: [0, 1], yDomain: [0, 100], yTicks: [0, 25, 50, 75, 100], yLabel: 'segundos medianos por paso', yFormat: v => `${v}` });
   c.bars(items.map(i => ({ ...i, label: `${i.value < 10 ? i.value.toFixed(2) : i.value.toFixed(1)} s` })));
 });

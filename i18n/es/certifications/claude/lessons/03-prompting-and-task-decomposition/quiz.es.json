@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué deberías definir antes de optimizar la redacción de un prompt complejo?",
+      "options": [
+        "Criterios de éxito observables ligados a entradas representativas y condiciones de fallo",
+        "El formato de salida deseado y la longitud máxima sin definir la corrección",
+        "Un experto detallado (persona) pensado para mejorar la confianza y el vocabulario del dominio",
+        "La familia de modelos y el presupuesto máximo de contexto disponible para el flujo de producción"
+      ],
+      "correct": 0,
+      "explanation": "Sin criterios observables, los cambios al prompt no pueden evaluarse y un fallo fluído puede parecer un éxito."
+    },
+    {
+      "stage": "check",
+      "question": "Un informe tiene una extracción precisa pero recomendaciones sin sustento. ¿Dónde está el límite de descomposición más útil?",
+      "options": [
+        "Combinar extracción y análisis después de la recuperación",
+        "Entre la extracción y el análisis, con una puerta de evidencia",
+        "Entre cada párrafo para que cada sección reciba su propia llamada de modelo independiente",
+        "Entre el análisis y el formato, después de que las recomendaciones ya hayan sido aceptadas"
+      ],
+      "correct": 1,
+      "explanation": "Verificar la evidencia extraída antes de la interpretación localiza el fallo y evita que un análisis sin sustento fluya hacia aguas abajo."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué hace más útil un ejemplo few-shot para una tarea de clasificación?",
+      "options": [
+        "Que muestre un ejemplo positivo típico con su etiqueta",
+        "Que coincida con la longitud media de entrada y use el estilo de respuesta preferido del modelo",
+        "Que muestre un caso de frontera importante o ambiguo con una etiqueta correcta",
+        "Que repita un ejemplo previamente correcto con otra redacción pero la misma distinción fácil"
+      ],
+      "correct": 2,
+      "explanation": "Los ejemplos de frontera enseñan la distinción que el modelo debe aplicar, mientras que los ejemplos fáciles repetitivos aportan poca señal."
+    },
+    {
+      "stage": "check",
+      "question": "Dos fuentes facilitadas se contradicen. ¿Qué debería especificar el prompt?",
+      "options": [
+        "Un proceso que combine ambas afirmaciones siempre que ninguna de las fuentes pueda descartarse",
+        "Una regla de citación que reporte solo la fuente seleccionada y suprima el desacuerdo",
+        "Una regla de recencia primero que siempre seleccione el documento modificado más recientemente",
+        "Un orden de autoridad y un comportamiento de reporte de conflictos"
+      ],
+      "correct": 3,
+      "explanation": "Una jerarquía de fuentes separa autoridad de recencia y le dice a Claude cómo exponer los conflictos no resueltos."
+    },
+    {
+      "stage": "post",
+      "question": "Ediciones repetidas del prompt no corrigen una excepción de política que falta. ¿Cuál es la mejor acción siguiente?",
+      "options": [
+        "Diagnosticar si la fuente autoritativa está ausente o enterrada",
+        "Añadir un recordatorio explícito de precisión y exigir una puntuación de confianza para cada afirmación de política",
+        "Reducir el número de restricciones para que el modelo infiera las excepciones con más libertad",
+        "Escalar a un modelo mayor antes de inspeccionar la evidencia facilitada y la colocación del contexto"
+      ],
+      "correct": 0,
+      "explanation": "El fallo puede estar en la capa de fuente o de contexto. Cambiar la redacción no puede recuperar con fiabilidad evidencia no disponible."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué instrucción de prompt crea el comportamiento más seguro ante la incertidumbre?",
+      "options": [
+        "Devolver una respuesta vacía siempre que cualquier campo solicitado carezca de evidencia de soporte directa",
+        "Enunciar lo que no está establecido, nombrar la fuente que falta y evitar inferencias sin sustento",
+        "Proporcionar la respuesta completa más probable y etiquetar los valores de baja confianza para revisión posterior",
+        "Estimar los valores que faltan a partir de evidencia vecina, pero separar esas estimaciones de los hechos con fuente"
+      ],
+      "correct": 1,
+      "explanation": "La abstención diseñada mantiene visibles los vacíos de evidencia y evita que la fluidez convierta la incertidumbre en hecho."
+    }
+  ]
+}

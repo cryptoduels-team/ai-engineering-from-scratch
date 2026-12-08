@@ -16,52 +16,52 @@ related: [production-mlops/shadow-mode-is-a-smoke-test, production-mlops/canary-
 updated: 2026-11-03
 ---
 
-You run a canary for a new model. The team wants a rule that stops the rollout when the canary and the baseline differ on any metric. Design the gates so that they catch a real regression and let a healthy rollout through.
+Corres un canary para un modelo nuevo. El equipo quiere una regla que detenga el rollout cuando el canary y el baseline difieran en cualquier métrica. Diseña las puertas para que atrapen una regresión real y dejen pasar un rollout saludable.
 
-## Short answer
+## Respuesta corta
 
-Write each gate as a multiplier above the baseline, never as equality. Gate on five metrics: latency percentiles, cost per request, error and refusal rate, output length distribution and user feedback rate. Put every threshold above the run-to-run variance, which the lesson measured at up to 15 percent on identical inputs, and hold each step long enough to collect the samples the gate needs.
+Escribe cada puerta como un multiplicador por encima del baseline, nunca como igualdad. Haz puerta sobre cinco métricas: percentiles de latencia, costo por request, tasa de error y de rechazo, distribución de longitud de salida y tasa de feedback de usuarios. Pon cada umbral por encima de la varianza run-to-run, que la lección midió en hasta 15 por ciento en entradas idénticas, y mantén cada paso lo bastante largo para recolectar los samples que la puerta necesita.
 
-## Full answer
+## Respuesta completa
 
-### Why equality fails
+### Por qué la igualdad falla
 
-Identical inputs produce different outputs. Floating-point reductions on the GPU run in a different order for each batch shape, the batch size changes between runs, and sampling above temperature zero adds its own randomness. The lesson reports up to 15 percent accuracy variation between runs on the same eval set. "Stable" therefore means inside the expected variance, not identical to the baseline.
+Entradas idénticas producen salidas distintas. Las reducciones de punto flotante en la GPU corren en un orden distinto para cada shape de batch, el batch size cambia entre runs, y el muestreo por encima de temperatura cero añade su propia aleatoriedad. La lección reporta hasta 15 por ciento de variación de precisión entre runs en el mismo set de eval. "Estable" significa por tanto dentro de la varianza esperada, no idéntico al baseline.
 
-### The five gates
+### Las cinco puertas
 
-| Metric | Breach |
+| Métrica | Brecha |
 |---|---|
-| Latency P50, P95, P99 | canary P99 above 1.5x the baseline |
-| Cost per request | more than 20 percent above the baseline |
-| Error and refusal rate | 2x the baseline |
-| Output length, mean and P99 | a shift in the distribution |
-| User feedback, thumbs-down and tickets | 1.5x the baseline |
+| Latencia P50, P95, P99 | P99 del canary por encima de 1.5x el baseline |
+| Costo por request | más de 20 por ciento por encima del baseline |
+| Tasa de error y de rechazo | 2x el baseline |
+| Longitud de salida, media y P99 | un desplazamiento en la distribución |
+| Feedback de usuarios, no-me-gusta y tickets | 1.5x el baseline |
 
-### Measure the noise floor first
+### Mide el piso de ruido primero
 
-Before the canary, run two arms of the same baseline model and record the spread of each metric between them. That spread is the floor. A gate below it halts every rollout, including a good one. The lesson's exercise asks for the multipliers when the eval noise is plus or minus 7 percent, and the answer is a gate above that band.
+Antes del canary, corre dos brazos del mismo modelo baseline y registra la dispersión de cada métrica entre ellos. Esa dispersión es el piso. Una puerta por debajo de él detiene cada rollout, incluido uno bueno. El ejercicio de la lección pide los multiplicadores cuando el ruido del eval es más o menos 7 por ciento, y la respuesta es una puerta por encima de esa banda.
 
-### Hold each step long enough
+### Mantén cada paso lo bastante largo
 
-The progression runs 1, 10, 25, 50, 75 and 100 percent. Gates check every 5 to 15 minutes. At 1 percent of a load of 1,000 per minute, the canary sees 10 requests per minute, which is 50 to 150 data points per window. That is enough to read latency and errors, but one or two samples decide the P99, so the P99 gate must hold for more than one window. It is too few for user feedback. Each step must pause until the gate has its samples.
+La progresión corre 1, 10, 25, 50, 75 y 100 por ciento. Las puertas revisan cada 5 a 15 minutos. Al 1 por ciento de una carga de 1,000 por minuto, el canary ve 10 requests por minuto, que son 50 a 150 puntos de datos por ventana. Eso basta para leer latencia y errores, pero una o dos muestras deciden el P99, así que la puerta del P99 debe mantenerse más de una ventana. Son demasiado pocos para el feedback de usuarios. Cada paso debe pausar hasta que la puerta tenga sus samples.
 
-### Keep the exit cheap
+### Mantén la salida barata
 
-A halt is only useful when the rollback is fast. Keep the traffic share in a policy flag and the model in a registry with a pinned digest, so that a breach reverts in seconds.
+Una parada solo es útil cuando el rollback es rápido. Mantén la porción de tráfico en un policy flag y el modelo en un registry con un digest fijado, para que una brecha revierta en segundos.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** How do you learn the size of the noise before the canary starts? Expected: run two canary arms of the same baseline and record the spread of each metric between them.
-- **Level 3:** User feedback at the first step is too thin to gate on. What do you do? Expected: gate the early steps on latency, cost, errors and length, and apply the feedback gate from the step that has enough samples.
-- **Level 4:** A gate fires at one step, and the metric is normal again on the next check. Continue or halt? Expected: halt and look. A gate that flaps sits inside the noise or sees an intermittent regression, and both need a decision before more users see the model.
+- **Nivel 3:** ¿Cómo aprendes el tamaño del ruido antes de que arranque el canary? Esperado: corre dos brazos canary del mismo baseline y registra la dispersión de cada métrica entre ellos.
+- **Nivel 3:** El feedback de usuarios en el primer paso es demasiado flaco para hacer puerta. ¿Qué haces? Esperado: haz puerta en los pasos tempranos sobre latencia, costo, errores y longitud, y aplica la puerta de feedback desde el paso que tenga samples suficientes.
+- **Nivel 4:** Una puerta dispara en un paso, y la métrica está normal de nuevo en la siguiente revisión. ¿Continúas o paras? Esperado: para y mira. Una puerta que titila está dentro del ruido o ve una regresión intermitente, y ambas necesitan una decisión antes de que más usuarios vean el modelo.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Stop on any difference from the baseline." Two runs of the same model differ, so that rule stops every rollout.
-- "Gate on the mean latency." A mean hides the tail. Gate on the percentiles.
-- "Allow zero cost increase." A better model can cost more. The lesson sets the breach at 20 percent, and the product decides whether the gain pays for it.
+- "Para ante cualquier diferencia con el baseline." Dos runs del mismo modelo difieren, así que esa regla detiene cada rollout.
+- "Haz puerta sobre la latencia media." Una media esconde la cola. Haz puerta sobre los percentiles.
+- "Permite cero aumento de costo." Un modelo mejor puede costar más. La lección fija la brecha en 20 por ciento, y el producto decide si la ganancia la paga.
 
-## Taught in
+## Enseñado en
 
-The [progressive delivery lesson](../../../phases/17-infrastructure-and-production/20-shadow-canary-progressive/) lists the five gates, the non-determinism ceiling and the step cadence.
+La [lección de progressive delivery](../../../phases/17-infrastructure-and-production/20-shadow-canary-progressive/) lista las cinco puertas, el techo de no-determinismo y la cadencia de pasos.

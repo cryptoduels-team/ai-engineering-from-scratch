@@ -1,20 +1,20 @@
 # rea capabilities
 
-> rea capabilities groups every operation with its declared side effects, so you know before a call whether it starts a process, writes files, or edits the session database.
+> rea capabilities agrupa cada operación con sus efectos secundarios declarados, así sabes antes de la llamada si inicia un proceso, escribe archivos o edita la base de datos.
 
-An agent is about to call a tool on a file you gave it. Some rea operations start a Java process, and some write a runtime directory. Three edit the names in the analysis database, and a Hopper operation would open a window. You want that list before the call, not after. `rea capabilities` prints it, and the same record reaches an agent as the MCP tool `binary_session`.
+Un agent está por llamar una herramienta sobre un archivo que le diste. Algunas operaciones de rea inician un proceso Java, y algunas escriben un directorio de runtime. Tres editan los nombres en la base de datos de análisis, y una operación de Hopper abriría una ventana. Quieres esa lista antes de la llamada, no después. `rea capabilities` la imprime, y el mismo registro llega a un agent como la herramienta MCP `binary_session`.
 
-When you finish this section, you can read a capability group, name the seven effect flags, and pick the operations that change nothing.
+Al terminar esta sección puedes leer un capability group, nombrar los siete flags de efectos, y elegir las operaciones que no cambian nada.
 
-## The command and its record
+## El comando y su registro
 
-`capabilities` and `providers` are registered together, and the help describes `capabilities` as the list of provider capabilities and side effects. Both print the session status, the same object that `binary_session` returns over MCP. With no target open it starts `open: false`:
+`capabilities` y `providers` se registran juntos, y la ayuda describe `capabilities` como la lista de capacidades y efectos secundarios de los proveedores. Ambos imprimen el status de la sesión, el mismo objeto que `binary_session` devuelve sobre MCP. Sin ningún objetivo abierto empieza con `open: false`:
 
 ```listing
-title: the head of the status record
+title: la cabeza del registro de status
 source: capture/out/02-capabilities.json
 lang: json
-note: Cut to the first group of the first provider block and the first fields of the ghidra candidate. The other three groups of that block, the other three target-free blocks, and the other three candidates are cut.
+note: Cortado a la primera agrupación del primer bloque de proveedor y a los primeros campos del candidato ghidra. Las otras tres agrupaciones de ese bloque, los otros tres bloques sin objetivo y los otros tres candidatos están cortados.
 ---
 {
   "open": false,
@@ -61,55 +61,55 @@ note: Cut to the first group of the first provider block and the first fields of
 …
 ```
 
-The record has nine top-level fields in the capture: `open`, `cleanup_pending`, `capabilities`, `analysis_provider_binding`, `analysis_provider_candidates`, `analysis_run`, `analysis_activity`, `provider_operation_health`, and `server_identity`. `capabilities` holds the 19 operations that need no bound provider, in four provider blocks: `native-macos`, `rea-artifact-graph`, `rea-dotnet-static`, and `sqlite`. Examples are `inspect_artifact`, `inspect_macho`, and the managed .NET readers. `analysis_provider_candidates` holds the four deep providers with their availability and their own provider blocks. `analysis_provider_binding` is `null` because no target is open, and every candidate reports `target_support.status: "unknown"` with the reason `No target is open.`.
+El registro tiene nueve campos de primer nivel en la captura: `open`, `cleanup_pending`, `capabilities`, `analysis_provider_binding`, `analysis_provider_candidates`, `analysis_run`, `analysis_activity`, `provider_operation_health` y `server_identity`. `capabilities` guarda las 19 operaciones que no necesitan un proveedor bindeado, en cuatro bloques de proveedor: `native-macos`, `rea-artifact-graph`, `rea-dotnet-static` y `sqlite`. Los ejemplos son `inspect_artifact`, `inspect_macho` y los lectores .NET gestionados. `analysis_provider_candidates` guarda los cuatro proveedores profundos con su disponibilidad y sus propios bloques de proveedor. `analysis_provider_binding` es `null` porque no hay ningún objetivo abierto, y cada candidato reporta `target_support.status: "unknown"` con la razón `No target is open.`.
 
-`cleanup_pending` is false in the capture. It turns true while the session holds a provider process or a file that it could not clean up. It can be true with `open: false` {{mcp Identity and discovery}}. Read it before you open the next target, because a closed target does not prove that its resources were released.
+`cleanup_pending` es false en la captura. Se vuelve true mientras la sesión guarda un proceso de proveedor o un archivo que no pudo limpiar. Puede ser true con `open: false` {{mcp Identity and discovery}}. Léelo antes de abrir el siguiente objetivo, porque un objetivo cerrado no prueba que sus recursos fueran liberados.
 
-One target-free operation is not available on the capture Mac. `inspect_sqlite_database` has `available: false` and the code `unsupported_version`. Its reason says that it needs Node.js 24.15 or a later 24.x release, or Node.js 26 or later. The capture Mac runs Node 22.22.0.
+Una operación sin objetivo no está disponible en el Mac de la captura. `inspect_sqlite_database` tiene `available: false` y el código `unsupported_version`. Su razón dice que necesita Node.js 24.15 o una release 24.x posterior, o Node.js 26 o posterior. El Mac de la captura corre Node 22.22.0.
 
-**Capability group:** a list of operations that share one `available` flag, one list of effects, and one list of limitations. The `effects` list names only the flags that are true. The full limitation list of an operation is the block's `shared_limitations` followed by the group's `limitations`. When a group is not available, `reason` and `availability_code` say why. The session builds the groups from each provider's descriptors, so the field names are the same for every provider. [Figure](#fig-2-3) shows one.
+**Capability group:** una lista de operaciones que comparten un flag `available`, una lista de efectos y una lista de limitaciones. La lista `effects` nombra solo los flags que son true. La lista de limitaciones completa de una operación es el `shared_limitations` del bloque seguido de las `limitations` de la agrupación. Cuando una agrupación no está disponible, `reason` y `availability_code` dicen por qué. La sesión construye las agrupaciones desde los descriptors de cada proveedor, así que los nombres de campo son los mismos para todo proveedor. [La figura](#fig-2-3) muestra una.
 
 ```figure
 id: fig-2-3
 kind: structure
-title: one capability group, analyze_function under ghidra
-claim: A capability group answers four questions before any call: is the operation available, what does it start, what does it write, and what does it change.
-caption: Read the field, its value for the analyze_function group in the ghidra block, and the note. From capture/out/02-capabilities.json, with the schema from src/contracts/toolOutputSchemaPrimitives.ts at the tag.
+title: un capability group, analyze_function bajo ghidra
+claim: Un capability group responde cuatro preguntas antes de cualquier llamada: si la operación está disponible, qué inicia, qué escribe y qué cambia.
+caption: Lee el campo, su valor para la agrupación analyze_function en el bloque ghidra, y la nota. De capture/out/02-capabilities.json, con el schema de src/contracts/toolOutputSchemaPrimitives.ts en el tag.
 ```
 
-## The seven effects
+## Los siete efectos
 
-The `effects` list of a group names flags from a fixed set of seven. A flag that the list does not name is false for every operation of the group.
+La lista `effects` de una agrupación nombra flags de un set fijo de siete. Un flag que la lista no nombra es false para toda operación de la agrupación.
 
-| Flag | Meaning | True in the capture for |
+| Flag | Significado | True en la captura para |
 |---|---|---|
-| `mutates_artifact` | the operation edits the analysis database: names or comments | 3 Ghidra operations, 6 Hopper operations |
-| `launches_process` | the operation starts a program, here the Ghidra JVM or a macOS tool | every Ghidra, Hopper, and Kuna operation, 12 target-free ones |
-| `may_show_ui` | a window can open | every Hopper operation, 4 IDA operations, 2 target-free ones |
-| `may_access_network` | the operation can open a connection | every IDA adapter operation, 2 target-free ones |
-| `may_write_filesystem` | the operation writes files, here the runtime root and the project | every Ghidra and Kuna operation, 6 Hopper operations, 6 target-free ones |
-| `changes_permissions` | the operation changes file or process permissions | nothing |
-| `requires_root` | the operation needs root | nothing |
+| `mutates_artifact` | la operación edita la base de datos de análisis: nombres o comentarios | 3 operaciones de Ghidra, 6 de Hopper |
+| `launches_process` | la operación inicia un programa, aquí la JVM de Ghidra o una herramienta de macOS | toda operación de Ghidra, Hopper y Kuna, 12 sin objetivo |
+| `may_show_ui` | puede abrirse una ventana | toda operación de Hopper, 4 de IDA, 2 sin objetivo |
+| `may_access_network` | la operación puede abrir una conexión | toda operación del adapter de IDA, 2 sin objetivo |
+| `may_write_filesystem` | la operación escribe archivos, aquí la raíz de runtime y el proyecto | toda operación de Ghidra y Kuna, 6 de Hopper, 6 sin objetivo |
+| `changes_permissions` | la operación cambia permisos de archivo o de proceso | nada |
+| `requires_root` | la operación necesita root | nada |
 
-Two flags need a second look. `mutates_artifact` sounds like a write to your file, and it is not. A shared limitation of the Ghidra block says: "The imported Program and temporary project are ephemeral and deleted on close. Annotation operations edit session database metadata; original executable bytes are never written." ([the capture](manuals/reverse-engineering-101/capture/out/02-capabilities.json)). The three operations that set it, `annotate_native_function`, `set_address_name`, and `set_addresses_names`, rename symbols in Ghidra's database, and the edit dies with the session.
+Dos flags necesitan una segunda mirada. `mutates_artifact` suena a una escritura sobre tu archivo, y no lo es. Una limitation compartida del bloque de Ghidra dice: "The imported Program and temporary project are ephemeral and deleted on close. Annotation operations edit session database metadata; original executable bytes are never written." ([la captura](manuals/reverse-engineering-101/capture/out/02-capabilities.json)). Las tres operaciones que lo fijan, `annotate_native_function`, `set_address_name` y `set_addresses_names`, renombran símbolos en la base de datos de Ghidra. La edición muere con la sesión.
 
-`may_write_filesystem` is true for every Ghidra operation, even `list_documents`. The first call writes the runtime root, the private copy, and the project ([section 1.2](#s-rea-function-end-to-end)). [Figure](#fig-2-4) counts the flags per provider.
+`may_write_filesystem` es true para toda operación de Ghidra, incluso `list_documents`. La primera llamada escribe la raíz de runtime, la copia privada y el proyecto ([la sección 1.2](#s-rea-function-end-to-end)). [La figura](#fig-2-4) cuenta los flags por proveedor.
 
 ```figure
 id: fig-2-4
 kind: comparison
-title: declared effects by provider in the capture
-claim: Every Ghidra operation declares launches_process and may_write_filesystem, three also declare mutates_artifact, and no operation in the capture declares changes_permissions or requires_root.
-caption: Read one column per provider and one row per flag, and each cell counts the operations that declare the flag. Counted from the capabilities capture.
+title: efectos declarados por proveedor en la captura
+claim: Toda operación de Ghidra declara launches_process y may_write_filesystem, tres también declaran mutates_artifact, y ninguna operación en la captura declara changes_permissions o requires_root.
+caption: Lee una columna por proveedor y una fila por flag, y cada celda cuenta las operaciones que declaran el flag. Contado desde la captura de capabilities.
 ```
 
-## Four candidates, one bound
+## Cuatro candidatos, uno bindeado
 
 ```listing
-title: the three candidates that are not available
+title: los tres candidatos que no están disponibles
 source: capture/out/02-capabilities.json
 lang: json
-note: Cut to the provider and availability of hopper, ida, and kuna. Their diagnostics, their target support, and their provider blocks are cut.
+note: Cortado al provider y la disponibilidad de hopper, ida y kuna. Sus diagnósticos, su target support y sus bloques de proveedor están cortados.
 ---
     {
       "provider": {
@@ -146,29 +146,29 @@ note: Cut to the provider and availability of hopper, ida, and kuna. Their diagn
 …
 ```
 
-The `ghidra` candidate is `available`, and its `diagnostics` repeat the eight checks of [section 2.2](#s-rea-doctor-and-the-ghidra-provider) with the same paths. Its block has 22 groups and 30 operations. One group is `read_binary_inventory_summary`, the operation behind the counts of [section 3.4](#s-analyze-overview). `hopper` is unavailable with the code `executable_missing`, and `ida` and `kuna` with `not_configured`.
+El candidato `ghidra` está `available`, y sus `diagnostics` repiten las ocho comprobaciones de [la sección 2.2](#s-rea-doctor-and-the-ghidra-provider) con los mismos paths. Su bloque tiene 22 agrupaciones y 30 operaciones. Una agrupación es `read_binary_inventory_summary`, la operación detrás de los conteos de [la sección 3.4](#s-analyze-overview). `hopper` no está disponible con el código `executable_missing`, e `ida` y `kuna` con `not_configured`.
 
-Each unavailable candidate still lists its operations, 37 for Hopper, 13 for IDA, and 13 for Kuna. The Hopper and IDA groups have `available: true` except Hopper's `search_bytes`, which has `available: false` and the reason "Masked byte search has not been verified for Hopper.". Every Kuna group has `available: false` with the code `not_configured` and the reason of the candidate. Kuna was not run for this manual, because its recorded coverage is on Linux only and the capture host is a Mac.
+Cada candidato no disponible aún lista sus operaciones, 37 para Hopper, 13 para IDA y 13 para Kuna. Las agrupaciones de Hopper e IDA tienen `available: true` excepto el `search_bytes` de Hopper, que tiene `available: false` y la razón "Masked byte search has not been verified for Hopper.". Toda agrupación de Kuna tiene `available: false` con el código `not_configured` y la razón del candidato. Kuna no se corrió para este manual, porque su cobertura registrada es solo en Linux y el host de captura es un Mac.
 
-Availability of the engine and availability of an operation are two different facts. The docs keep the two apart: these commands describe the providers of binary sessions and the auxiliary capabilities {{cli Choose a provider}}. With `--provider ghidra` or `provider_id: "ghidra"`, only the Ghidra block applies.
+La disponibilidad del motor y la disponibilidad de una operación son dos hechos distintos. Los docs mantienen las dos separadas: estos comandos describen los proveedores de sesiones binarias y las capacidades auxiliares {{cli Choose a provider}}. Con `--provider ghidra` o `provider_id: "ghidra"`, solo aplica el bloque de Ghidra.
 
-## Limitations are part of the declaration
+## Las limitaciones son parte de la declaración
 
-Every Ghidra operation carries four shared limitations before its own. The session serves operations only after default auto-analysis completes. The Program and the project are ephemeral. Cancelling a request terminates the database and discards annotations. Addresses are lowercase `0x` hexadecimal in the default space ([the capture](manuals/reverse-engineering-101/capture/out/02-capabilities.json)).
+Toda operación de Ghidra lleva cuatro limitaciones compartidas antes de las suyas. La sesión sirve operaciones solo después de que el auto-análisis por defecto completa. El Program y el proyecto son efímeros. Cancelar una petición termina la base de datos y descarta anotaciones. Las direcciones son hexadecimales `0x` en minúsculas en el espacio por defecto ([la captura](manuals/reverse-engineering-101/capture/out/02-capabilities.json)).
 
-Then each group adds its own, and these are the sentences to read before you trust an empty list. `list_strings` says that an empty search does not prove the text is missing from the file. `procedure_callers` declares no limitation of its own.
+Luego cada agrupación agrega las suyas, y estas son las oraciones que debes leer antes de confiar en una lista vacía. `list_strings` dice que una búsqueda vacía no prueba que el texto falte en el archivo. `procedure_callers` no declara ninguna limitation propia.
 
-Its answer carries `relationship_coverage`. The Ghidra diagnostic in that field says that rea returns only resolved call references. Computed or indirect calls that Ghidra did not resolve stay unknown ([the capture](manuals/reverse-engineering-101/capture/out/06-function-percent-change.json)). The design rule behind all of them: missing coverage means unknown, not absent {{design Define the contract}}.
+Su respuesta lleva `relationship_coverage`. El diagnóstico de Ghidra en ese campo dice que rea devuelve solo referencias de llamadas resueltas. Las llamadas computadas o indirectas que Ghidra no resolvió quedan desconocidas ([la captura](manuals/reverse-engineering-101/capture/out/06-function-percent-change.json)). La regla de diseño detrás de todas ellas: la cobertura que falta significa desconocido, no ausente {{design Define the contract}}.
 
-## A second vocabulary in tools/list
+## Un segundo vocabulario en tools/list
 
-The record ends with `server_identity`. Its `catalog` holds two things: the counts, and three SHA-256 digests of the catalog:
+El registro termina con `server_identity`. Su `catalog` guarda dos cosas: los conteos, y tres digests SHA-256 del catálogo:
 
 ```listing
-title: the catalog in server_identity
+title: el catálogo en server_identity
 source: capture/out/02-capabilities.json
 lang: json
-note: Cut to the catalog. The digests are cut to eight hex digits, and the other fields of server_identity are cut.
+note: Cortado al catálogo. Los digests están cortados a ocho dígitos hex, y los otros campos de server_identity están cortados.
 ---
     "catalog": {
       "counts": {
@@ -184,13 +184,13 @@ note: Cut to the catalog. The digests are cut to eight hex digits, and the other
     },
 ```
 
-The catalog has no per-tool entries. The side effects of each MCP tool are in the tool annotations that `tools/list` returns:
+El catálogo no tiene entradas por herramienta. Los efectos secundarios de cada herramienta MCP están en las anotaciones de herramienta que devuelve `tools/list`:
 
 ```listing
-title: the tools/list entry for xrefs
+title: la entrada de tools/list para xrefs
 source: capture/out/10-mcp-02-tools-list.json
 lang: json
-note: Cut to the name, the title, and the annotations. The description and the two schemas are cut.
+note: Cortado al nombre, el título y las anotaciones. La descripción y los dos schemas están cortados.
 ---
         {
           "name": "xrefs",
@@ -205,13 +205,13 @@ note: Cut to the name, the title, and the annotations. The description and the t
           …
 ```
 
-In the source, `xrefs` has `mutatesSession: true`, because each answer goes into the Evidence ledger. rea derives the annotations from those effects, so `readOnlyHint` is false. The provider capability of `xrefs` still does not name `mutates_artifact`. The two vocabularies answer two questions. The capability says what the engine does to your machine, and the annotations say what the tool does to the MCP session. Read the one that matches your question, and do not mix them.
+En el fuente, `xrefs` tiene `mutatesSession: true`, porque cada respuesta entra al ledger de Evidence. De ahí, rea deriva las anotaciones desde esos efectos, así que `readOnlyHint` es false. La capability de proveedor de `xrefs` aún no nombra `mutates_artifact`. Los dos vocabularios responden dos preguntas. La capability dice qué hace el motor a tu máquina, y las anotaciones dicen qué hace la herramienta a la sesión MCP. Lee la que coincide con tu pregunta, y no las mezcles.
 
 ```takeaways
-- Run `rea capabilities --format json` before the first call on a new machine.
-- Treat `launches_process` and `may_write_filesystem` as the cost of every Ghidra operation.
-- Avoid `annotate_native_function`, `set_address_name`, and `set_addresses_names` unless you want session renames.
-- Read the shared limitations and each group's `limitations` before you read an empty result as absence.
+- Corre `rea capabilities --format json` antes de la primera llamada en una máquina nueva.
+- Trata `launches_process` y `may_write_filesystem` como el costo de toda operación de Ghidra.
+- Evita `annotate_native_function`, `set_address_name` y `set_addresses_names` salvo que quieras renombres de sesión.
+- Lee las limitaciones compartidas y las `limitations` de cada agrupación antes de leer un resultado vacío como ausencia.
 ```
 
 Sources: cli Choose a provider (rea docs/cli.md); mcp Identity and discovery (rea docs/mcp-contracts.md); design Define the contract (rea docs/tool-design.md); rea at 27dc42d: src/cli/utilityCommands.ts, src/application/binary/BinarySessionStatus.ts, src/contracts/toolOutputSchemaPrimitives.ts, src/contracts/toolEffects.ts, src/serverIdentity.ts, src/catalogIdentity.ts, src/domain/relationshipCoverage.ts, src/ghidra/GhidraProviderCapabilities.ts, src/kuna/KunaProvider.ts, docs/kuna-provider.md, bridge/ghidra/ReaGhidraBridge.java; capture/out/02-capabilities.json, 06-function-percent-change.json, 10-mcp-02-tools-list.json

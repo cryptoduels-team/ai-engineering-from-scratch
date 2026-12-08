@@ -1,13 +1,13 @@
-## What the sweep shows
+## Qué muestra el barrido
 
-Degrees 1 and 2 have a bias squared above 0.42. A line cannot follow the sine. From degree 3 the bias drops, and at degree 5 it is 0.0022. Degree 5 has the lowest test error, 0.302. From degree 9 the variance grows fast: at degree 12 it is 27.7. With 30 points, a degree 12 polynomial follows the noise of each training set and swings far between the training points.
+Los grados 1 y 2 tienen un sesgo al cuadrado superior a 0.42. Una línea no puede seguir el seno. A partir del grado 3 el sesgo cae, y en el grado 5 es 0.0022. El grado 5 tiene el menor error de prueba, 0.302. A partir del grado 9 la varianza crece rápido: en el grado 12 es 27.7. Con 30 puntos, un polinomio de grado 12 sigue el ruido de cada conjunto de entrenamiento y oscila mucho entre los puntos de entrenamiento.
 
-The crossover is at degree 4. The best degree is one step past the crossover, where the bias has fallen and the variance is still small.
+El cruce está en el grado 4. El mejor grado está un paso después del cruce, donde el sesgo ha caído y la varianza todavía es pequeña.
 
-## Why the identity is exact
+## Por qué la identidad es exacta
 
-For each test point, $\frac{1}{B} \sum_b (p_b - f)^2 = (\bar p - f)^2 + \frac{1}{B} \sum_b (p_b - \bar p)^2$. The cross term sums to 0 because the deviations from the mean sum to 0. This only holds when the variance divides by $B$. With $B - 1$, the parts do not add up to the error.
+Para cada punto de prueba, $\frac{1}{B} \sum_b (p_b - f)^2 = (\bar p - f)^2 + \frac{1}{B} \sum_b (p_b - \bar p)^2$. El término cruzado suma 0 porque las desviaciones respecto a la media suman 0. Esto solo se sostiene cuando la varianza divide por $B$. Con $B - 1$, las partes no suman el error.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The same tradeoff controls regularization, the size of a neural network and early stopping. The regularization lesson adds a penalty that lowers the variance and raises the bias, and you can run this sweep again to see the curve move.
+El mismo tradeoff controla la regularización, el tamaño de una red neuronal y el early stopping. La lección de regularización añade una penalización que baja la varianza y sube el sesgo, y puedes ejecutar este barrido de nuevo para ver mover la curva.

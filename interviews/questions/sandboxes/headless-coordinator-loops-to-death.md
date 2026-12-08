@@ -16,53 +16,53 @@ related: [sandboxes/permissions-are-not-a-boundary]
 updated: 2026-11-03
 ---
 
-A coordinator agent runs in CI with `--exec --json`. The event stream shows the same `run_background_agent` call five times, each answered with `The user rejected the tool call.`, then `Error: Agent terminated: detected 5 consecutive identical calls to run_background_agent`. The same agent file worked on a laptop that morning. Explain the chain, fix it for unattended runs, and add the check that would have caught the change before CI did.
+Un agente coordinador corre en CI con `--exec --json`. El stream de eventos muestra la misma llamada `run_background_agent` cinco veces, cada una respondida con `The user rejected the tool call.`, y luego `Error: Agent terminated: detected 5 consecutive identical calls to run_background_agent`. El mismo archivo de agente funcionó en una laptop esa mañana. Explica la cadena, arréglalo para corridas no atendidas, y agrega el chequeo que habría atrapado el cambio antes de que lo hiciera CI.
 
-## Short answer
+## Respuesta corta
 
-Headless means nobody is there to answer a `tool_call_confirmation`, so the runtime turned the prompt into a rejection; `run_background_agent` prompted because its label is `unknown`, the file set no safety mode, and no `allow` pattern named it, and the model repeated the call until `max_consecutive_tool_calls`, whose default is 5, ended the run with exit 1. Fix it with `--safety restricted` plus `allow` rules for `run_background_agent` and for the tools the background sub-agent itself calls, because inside a running task a call that would ask is denied automatically; `transfer_task` needs nothing, since it is the one tool always approved without a prompt. Guard it with two recorded sessions and `docker-agent sessions diff --fail-on-divergence -- -1 -2`, which compares tool calls, ignores prose and stops at the first divergence.
+Headless significa que nadie está ahí para responder un `tool_call_confirmation`, así que el runtime convirtió el prompt en un rechazo; `run_background_agent` pidió confirmación porque su etiqueta es `unknown`, el archivo no fija ningún modo de seguridad, y ningún patrón `allow` lo nombraba, y el modelo repitió la llamada hasta que `max_consecutive_tool_calls`, cuyo default es 5, terminó la corrida con exit 1. Arréglalo con `--safety restricted` más reglas `allow` para `run_background_agent` y para las herramientas que el sub-agente background mismo llama, porque dentro de una tarea en ejecución una llamada que pediría se niega automáticamente; `transfer_task` no necesita nada, ya que es la única herramienta siempre aprobada sin prompt. Guárdalo con dos sesiones grabadas y `docker-agent sessions diff --fail-on-divergence -- -1 -2`, que compara llamadas de herramienta, ignora prosa y se detiene en la primera divergencia.
 
-## Full answer
+## Respuesta completa
 
-### Three ways to involve another agent
+### Tres formas de involucrar a otro agente
 
-| Mechanism | Added by | What happens |
+| Mecanismo | Agregado por | Qué pasa |
 |---|---|---|
-| `transfer_task` | `sub_agents` | the child runs in a clean sub-session with a system message holding the task, returns its answer as the tool response, and never sees the user's history |
-| `handoff` | `handoffs` | the named agent becomes the active agent for the rest of the conversation and sees the whole history |
-| `run_background_agent` | the `background_agents` toolset | starts a task and returns an id at once; `list`, `view` and `stop` follow it |
+| `transfer_task` | `sub_agents` | el hijo corre en una sub-sesión limpia con un mensaje de sistema que porta la tarea, devuelve su respuesta como la respuesta de la herramienta, y nunca ve el historial del usuario |
+| `handoff` | `handoffs` | el agente nombrado se convierte en el agente activo por el resto de la conversación y ve todo el historial |
+| `run_background_agent` | el toolset `background_agents` | inicia una tarea y devuelve un id al instante; `list`, `view` y `stop` la siguen |
 
-`transfer_task` is always approved without a prompt. A delegation to an agent already in the chain fails, and nesting is capped at 10. A `sub_agents` entry that is a registry reference resolves its tag again on every run unless pinned to a digest, which is a second way a laptop run and a CI run differ.
+`transfer_task` siempre se aprueba sin prompt. Una delegación a un agente ya presente en la cadena falla, y el anidamiento tiene tope en 10. Una entrada `sub_agents` que es una referencia a un registry resuelve su tag de nuevo en cada corrida salvo que se fije a un digest, lo cual es una segunda forma en que una corrida de laptop y una de CI difieren.
 
-### Why the laptop passed
+### Por qué la laptop pasó
 
-The laptop had a terminal. The same confirmation appeared and a person approved it, or the session had been given a mode. A session that never chooses a mode keeps the old default: read-only tools run and every other tool asks. In CI the ask has no answerer, the rejection goes back to the model as a tool result, the model does not change its plan, and the loop detector stops the run. `session.db` stores `safety_policy` per session, so you can read afterwards which mode each failed run had.
+La laptop tenía un terminal. La misma confirmación apareció y una persona la aprobó, o la sesión había recibido un modo. Una sesión que nunca escoge un modo mantiene el default viejo: las herramientas de solo lectura corren y toda otra herramienta pregunta. En CI el pedido no tiene respondedor, el rechazo vuelve al modelo como resultado de herramienta, el modelo no cambia su plan, y el detector de loop detiene la corrida. `session.db` guarda `safety_policy` por sesión, así que puedes leer después qué modo tenía cada corrida fallida.
 
-### The fix, in order
+### La corrección, en orden
 
-1. `--safety restricted`, so unmatched `safe` calls run and `destructive` and `unknown` calls fail closed instead of prompting.
-2. `allow` patterns for `run_background_agent` and for the tools the background sub-agent uses, because inside a running task a call that would normally ask is denied automatically.
-3. Keep `deny` for anything destructive; no mode and no hook allow overrides a deny.
-4. Pin external sub-agent references to a digest.
-5. Run the agent in a sandbox for isolation, because permissions are enforced by the client.
+1. `--safety restricted`, para que las llamadas `safe` sin match corran y las llamadas `destructive` y `unknown` fallen cerrado en vez de pedir.
+2. Patrones `allow` para `run_background_agent` y para las herramientas que usa el sub-agente background, porque dentro de una tarea en ejecución una llamada que normalmente pediría se niega automáticamente.
+3. Mantén `deny` para todo lo destructivo; ningún modo ni hook allow sobreescribe un deny.
+4. Fija las referencias externas de sub-agente a un digest.
+5. Corre el agente en un sandbox para aislamiento, porque los permisos los hace cumplir el cliente.
 
-### The regression check
+### El chequeo de regresión
 
-Record a run with `--record=PATH` and `--models-gateway`, replay with `--fake`, and compare two sessions with `sessions diff`. The help's own example fails because the parser reads `-1` as a flag; put `--` before the references. A recorded pair of identical replays reports identical behaviour across all turns, and a run that called a different tool first diverges at turn 0 and exits 1 with `--fail-on-divergence`. Ask for one tool call per message when you record, because a turn with two parallel calls appends results in completion order and the replay answers with `requested interaction not found`.
+Graba una corrida con `--record=PATH` y `--models-gateway`, reproduce con `--fake`, y compara dos sesiones con `sessions diff`. El ejemplo propio de la ayuda falla porque el parser lee `-1` como una bandera; pon `--` antes de las referencias. Un par grabado de reproducciones idénticas reporta comportamiento idéntico en todos los turnos, y una corrida que llamó primero a una herramienta distinta diverge en el turno 0 y sale con 1 con `--fail-on-divergence`. Pide una llamada de herramienta por mensaje cuando grabes, porque un turno con dos llamadas paralelas agrega resultados en orden de completación y la reproduce responde con `requested interaction not found`.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why does `transfer_task` not need an `allow` while `run_background_agent` does? Expected: delegation is always approved by design, and a background start is a normal tool call that the mode and the patterns decide.
-- **Level 3:** `sessions diff -1 -2` fails with an unknown shorthand flag. Why, and what do you type? Expected: the parser reads `-1` as a flag; `sessions diff -- -1 -2`.
-- **Level 4:** The writer sub-agent is pulled from a registry by tag rather than read from a file. What can change between the laptop and CI? Expected: the tag resolves again on every run, so pin a digest.
-- **Level 4:** Why compare tool calls and not the assistant text? Expected: a live model words every answer differently, while the sequence of tool calls is the behaviour you shipped.
+- **Nivel 3:** ¿Por qué `transfer_task` no necesita un `allow` mientras `run_background_agent` sí? Esperado: la delegación siempre se aprueba por diseño, y un inicio en background es una llamada de herramienta normal que el modo y los patrones deciden.
+- **Nivel 3:** `sessions diff -1 -2` falla con una bandera abreviada desconocida. ¿Por qué, y qué escribes? Esperado: el parser lee `-1` como una bandera; `sessions diff -- -1 -2`.
+- **Nivel 4:** El sub-agente writer se toma de un registry por tag en vez de leerse de un archivo. ¿Qué puede cambiar entre la laptop y CI? Esperado: el tag se resuelve de nuevo en cada corrida, así que fija un digest.
+- **Nivel 4:** ¿Por qué se comparan llamadas de herramienta y no el texto del asistente? Esperado: un modelo en vivo redacta cada respuesta de forma distinta, mientras la secuencia de llamadas de herramienta es el comportamiento que lanzaste.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Use `--yolo` in CI so nothing prompts." That is `autonomous`; destructive calls run too. `restricted` fails closed on them.
-- "Raise `max_consecutive_tool_calls`." It hides the loop; the rejection is the fault, and the detector did its job.
-- "Diff the transcripts." Prose varies between runs; `sessions diff` compares the tool-call sequence and stops at the first divergence.
+- "Usa `--yolo` en CI para que nada pida confirmación." Eso es `autonomous`; las llamadas destructivas también corren. `restricted` falla cerrado en ellas.
+- "Sube `max_consecutive_tool_calls`." Esconde el loop; el rechazo es la falla, y el detector hizo su trabajo.
+- "Diffa las transcripciones." La prosa varía entre corridas; `sessions diff` compara la secuencia de llamadas de herramienta y se detiene en la primera divergencia.
 
-## Taught in
+## Enseñado en
 
-The [sub-agents section](../../../manuals/docker-sandboxes-101/sections/5-4-sub-agents-transfer-task-and-background-agents.md) records the rejected background call and the loop detector, the [permissions section](../../../manuals/docker-sandboxes-101/sections/5-5-permissions-safety-and-hooks.md) gives the mode table and the order, and the [sessions section](../../../manuals/docker-sandboxes-101/sections/5-6-session-db-sessions-diff-and-eval.md) shows `sessions diff` and the replay rules.
+La [sección de sub-agents](../../../manuals/docker-sandboxes-101/sections/5-4-sub-agents-transfer-task-and-background-agents.md) registra la llamada de background rechazada y el detector de loop, la [sección de permisos](../../../manuals/docker-sandboxes-101/sections/5-5-permissions-safety-and-hooks.md) da la tabla de modos y el orden, y la [sección de sessions](../../../manuals/docker-sandboxes-101/sections/5-6-session-db-sessions-diff-and-eval.md) muestra `sessions diff` y las reglas de reproducción.

@@ -1,15 +1,15 @@
 ## Hint 1
 
-`predictions.mean(axis=0)` gives the mean prediction at each test point. It has shape `(T,)`.
+`predictions.mean(axis=0)` da la predicción media en cada punto de prueba. Tiene forma `(T,)`.
 
 ## Hint 2
 
-`np.var` divides by $B$ by default. That choice makes the error split exactly into bias squared plus variance plus noise. Test the identity on your own random arrays.
+`np.var` divide por $B$ de forma predeterminada. Esa elección hace que el error se separe exactamente en sesgo al cuadrado más varianza más ruido. Prueba la identidad con tus propios arreglos aleatorios.
 
 ## Hint 3
 
-In `sweep_degrees`, fill an array of shape `(n_rounds, X_TEST.size)` for each degree. Use the seed `seed + b` for round `b`, so that every degree sees the same training sets.
+En `sweep_degrees`, llena un arreglo de forma `(n_rounds, X_TEST.size)` para cada grado. Usa la semilla `seed + b` para la ronda `b`, para que cada grado vea los mismos conjuntos de entrenamiento.
 
 ## Hint 4
 
-For the ties in `best_degree`, visit the degrees in increasing order and keep the first minimum.
+Para los empates en `best_degree`, visita los grados en orden creciente y conserva el primer mínimo.

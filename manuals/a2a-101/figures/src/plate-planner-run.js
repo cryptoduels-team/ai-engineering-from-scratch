@@ -23,16 +23,16 @@ function pill(f, x, y, w, title, lines, hue, laterBeat) {
 
 module.exports = figure('plate-planner-run', {
   height: 756,
-  title: 'One planner, three remote agents',
-  desc: 'The planner of the kit is a tall machine on the left with a slot for each of three lanes, in the order that the planner log records. In each lane the planner calls a remote agent, drawn as a machine with its port and skills, and the agent puts its task on a tray, one slip per state. test-runner completes with 13 passed, drawn as 13 cells on its top. code-reviewer asks which base branch to use, the planner answers main, and the task completes with one finding. deployer waits in TASK_STATE_AUTH_REQUIRED, the planner follows the task with SubscribeToTask, an operator outside A2A approves, and the task completes.',
+  title: 'Un planner, tres agentes remotos',
+  desc: 'El planner del kit es una máquina alta a la izquierda con una ranura para cada uno de los tres carriles, en el orden que registra el log del planner. En cada carril el planner llama a un agente remoto, dibujado como una máquina con su puerto y sus skills, y el agente pone su tarea en una bandeja, una tarjeta por estado. test-runner se completa con 13 passed, dibujado como 13 celdas en su parte superior. code-reviewer pregunta qué rama base usar, el planner responde main, y la tarea se completa con un finding. deployer queda en TASK_STATE_AUTH_REQUIRED, el planner sigue la tarea con SubscribeToTask, un operator fuera de A2A la aprueba, y la tarea se completa.',
 }, f => {
   const face = (part, points, hue, opacity) => f.polygon(points.map(([u, v, k]) => part.P(u, v, k)), { fill: color(hue), fillOpacity: opacity });
 
-  f.kicker(20, 18, 'client agent');
-  f.kicker(196, 18, 'remote agent');
-  f.kicker(380, 18, 'the task it runs');
+  f.kicker(20, 18, 'agente cliente');
+  f.kicker(196, 18, 'agente remoto');
+  f.kicker(380, 18, 'la tarea que ejecuta');
 
-  const planner = f.box({ x: 20, y: 32, w: 130, hue: 'violet', title: 'planner', sub: ['client agent', 'reads 3 cards'] });
+  const planner = f.box({ x: 20, y: 32, w: 130, hue: 'violet', title: 'planner', sub: ['agente cliente', 'lee 3 tarjetas'] });
   const towerView = f.isoView({ ox: 0, oy: TOWER.oy, angle: 'true' });
   const [tx, ty] = towerView.at(TOWER.cx, 0);
   const s = TOWER.size;
@@ -90,7 +90,7 @@ module.exports = figure('plate-planner-run', {
   const [one, two, three] = lanes;
 
   f.beat(1);
-  const tests = agent(one, 'test-runner', ['port 41241', 'skill run-tests'], 'blue');
+  const tests = agent(one, 'test-runner', ['puerto 41241', 'skill run-tests'], 'blue');
   [5, 5, 3].forEach((count, row) => {
     for (let i = 0; i < count; i += 1) {
       const u = 5 + i * 8;
@@ -103,32 +103,32 @@ module.exports = figure('plate-planner-run', {
   task(one, tests, '954267b7', [['done', 'TASK_STATE_COMPLETED'], ['note', 'summary.json: 13 passed']], [[500, 'green']]);
 
   f.beat(3);
-  const review = agent(two, 'code-reviewer', ['port 41242', 'skills review-diff,', 'answer-question'], 'blue');
+  const review = agent(two, 'code-reviewer', ['puerto 41242', 'skills review-diff,', 'answer-question'], 'blue');
   face(review, [[6, 46, 6], [40, 46, 6], [40, 46, 26], [6, 46, 26]], 'blue-ink', 0.85);
   [[21, 'paper', 26], [16, 'rose-fill', 18], [11, 'paper', 22]].forEach(([k, hue, end]) => face(review, [[10, 46, k], [10 + end, 46, k], [10 + end, 46, k - 2.4], [10, 46, k - 2.4]], hue, 0.95));
   call(two, review, -30, 'SendMessage');
   f.beat(4);
   task(two, review, '80bc7784', [['wait', 'TASK_STATE_INPUT_REQUIRED'], ['done', 'TASK_STATE_COMPLETED'], ['note', 'review.json: 1 finding']], [[450, 'amber'], [550, 'green']], 6);
   f.beat(5);
-  call(two, review, -12, 'answer: main');
+  call(two, review, -12, 'respuesta: main');
 
   f.beat(7);
-  const deploy = agent(three, 'deployer', ['port 41243', 'skill deploy', 'bearer token required'], 'blue');
+  const deploy = agent(three, 'deployer', ['puerto 41243', 'skill deploy', 'requiere bearer token'], 'blue');
   face(deploy, [[15, 46, 8], [31, 46, 8], [31, 46, 22], [15, 46, 22]], 'amber-fill', 0.95);
   face(deploy, [[21.5, 46, 12], [24.5, 46, 12], [24.5, 46, 18], [21.5, 46, 18]], 'amber-ink', 0.9);
   call(three, deploy, -30, 'SendMessage');
   f.beat(8);
-  const [auth] = task(three, deploy, 'a31361b3', [['wait', 'TASK_STATE_AUTH_REQUIRED'], ['done', 'TASK_STATE_COMPLETED'], ['note', 'build live on staging']], [[450, 'amber'], [550, 'green']], 10);
+  const [auth] = task(three, deploy, 'a31361b3', [['wait', 'TASK_STATE_AUTH_REQUIRED'], ['done', 'TASK_STATE_COMPLETED'], ['note', 'build en vivo en staging']], [[450, 'amber'], [550, 'green']], 10);
   f.beat(8);
   call(three, deploy, -12, 'SubscribeToTask');
 
   f.beat(9);
   const yard = f.isoView({ ox: 0, oy: 694, angle: 'true' });
   const operator = unit(yard, 450, 34, 22, 'grey', 0);
-  const person = f.box({ x: 250, y: 652, w: 140, hue: 'grey', title: 'operator', sub: 'outside A2A' });
+  const person = f.box({ x: 250, y: 652, w: 140, hue: 'grey', title: 'operator', sub: 'fuera de A2A' });
   f.leader([person.x + person.w, person.cy], operator.P(0, 34, 11), { hue: 'ink-mute' });
-  f.arrow([450, operator.top[1] - 22], [450, three.oy + 18], { style: 'effect', label: 'approves' });
+  f.arrow([450, operator.top[1] - 22], [450, three.oy + 18], { style: 'effect', label: 'aprueba' });
 
   f.beat(0);
-  f.text(20, 744, 'Task ids shortened to 8 characters', { size: 11, serif: true, hue: 'ink-mute' });
+  f.text(20, 744, 'Ids de tarea acortados a 8 caracteres', { size: 11, serif: true, hue: 'ink-mute' });
 });

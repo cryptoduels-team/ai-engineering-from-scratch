@@ -1,72 +1,72 @@
-# `com.docker.sandbox/*` capabilities
+# Las capabilities `com.docker.sandbox/*`
 
-> A kit grants itself nothing: each capability is typed and versioned, the resolver unions one workload with its mixins, and any widening on update stops for approval.
+> Un kit no se concede nada a sí mismo: cada capability está tipada y versionada, el resolver une un workload con sus mixins, y cualquier ampliación en una actualización se detiene para aprobación.
 
-The `gh` mixin a colleague published reaches `api.github.com` with your token. You want to know exactly which requests it can make with that token, and what changes when version 2 arrives. Both answers are in its `capabilities` list.
+El mixin `gh` que publicó un colega alcanza `api.github.com` con tu token. Quieres saber exactamente qué peticiones puede hacer con ese token, y qué cambia cuando llega la versión 2. Ambas respuestas están en su lista `capabilities`.
 
-When you finish this section, you can read that list, predict the merged grant set, and say which update will stop and ask.
+Al terminar esta sección puedes leer esa lista, predecir el conjunto de concesiones fusionado y decir qué actualización detendrá y pedirá aprobación.
 
-## Typed, versioned requests
+## Peticiones tipadas y versionadas
 
-**Capability:** one typed request in the `capabilities` list of a kit, for something that the kit needs and cannot supply itself {{kitspec §7}}. The host answers each one: granted, refused, or prompted.
+**Capability:** una petición tipada en la lista `capabilities` de un kit, para algo que el kit necesita y no puede suministrar por sí mismo {{kitspec §7}}. El host responde cada una: concedida, rechazada o con prompt.
 
-Each entry has a `type` of the form `<namespace>/<name>@<version>`, an optional display `name`, and an `optional` flag {{kitspec §7}}. Its `config` is decoded strictly for the types the specification defines, so an unknown key is an error {{kitspec §7}}. The version names the config schema, so `network-policy@1` and `@2` both exist and a descriptor states one of them {{kitspec §7.1}}. A type that describes a policy appears once {{kitspec §7.1}}, while instance-shaped types repeat once per thing requested, such as `credential@1` per service and phase.
+Cada entrada tiene un `type` de la forma `<namespace>/<name>@<version>`, un `name` de display opcional y una flag `optional` {{kitspec §7}}. Su `config` se decodifica estrictamente para los tipos que define la especificación, así que una clave desconocida es un error {{kitspec §7}}. La versión nombra el esquema de config, así que `network-policy@1` y `@2` existen ambos y un descriptor declara una de ellos {{kitspec §7.1}}. Un tipo que describe una política aparece una sola vez {{kitspec §7.1}}, mientras que los tipos con forma de instancia se repiten una vez por cosa pedida, como `credential@1` por servicio y fase.
 
-Unknown types are allowed by design, because new types are how the format grows {{kitspec §7.3}}. A required unknown type fails resolution, and an optional one is skipped and recorded.
+Los tipos desconocidos se permiten por diseño, porque los tipos nuevos son como crece el formato {{kitspec §7.3}}. Un tipo desconocido requerido falla la resolución, y uno opcional se salta y se registra.
 
-## The nineteen types at the pin
+## Los diecinueve tipos en el pin
 
-| Type | Shape | What it asks for |
+| Tipo | Forma | Qué pide |
 |---|---|---|
-| `network-policy@1` | singleton | hosts the sandbox can reach, per phase |
-| `network-policy@2` | singleton, exclusive with `@1` | hosts plus HTTP methods and paths |
-| `credential@1` | per service and phase | one service the workload authenticates to |
-| `ssh-agent@1` | per phase | what the forwarded SSH agent signs |
-| `volume@1` | per path | persistent or tmpfs storage |
-| `host-mount@1` | per path | a host directory, sharing the storage key with `volume@1` |
-| `port@1` | per container port and transport | a published port |
-| `usb-device@1` | instance | a USB device match |
-| `resources@1` | singleton | CPU, memory, and GPU limits, a constraint rather than a grant |
-| `privileged@1` | singleton, no config | a privileged container |
-| `long-running@1` | singleton, no config | keep running with no session attached |
-| `lifecycle@1` | singleton | install hooks, startup hooks, files, the interactive argv |
-| `agent-context@1` | singleton | the instruction file for the agent |
-| `agent-sessions@1` | singleton | headless prompt and resume verbs |
-| `agent-skills@1` | per path | where the agent reads skills |
-| `agent-skill@1` | per effective name | one bundled skill |
-| `git-identity@1` | singleton, no config | the runtime's git name and email |
-| `kit-registry@1` | singleton, no config | reach the runtime's own kit registry, where builds push and pull |
-| `sbx@1` | singleton, no config | launch the workload a particular way, with the identity the image states |
+| `network-policy@1` | singleton | hosts que la sandbox puede alcanzar, por fase |
+| `network-policy@2` | singleton, exclusivo con `@1` | hosts más métodos HTTP y paths |
+| `credential@1` | por servicio y fase | un servicio al que se autentica el workload |
+| `ssh-agent@1` | por fase | lo que firma el agente SSH reenviado |
+| `volume@1` | por path | almacenamiento persistente o tmpfs |
+| `host-mount@1` | por path | un directorio del host, que comparte la clave de almacenamiento con `volume@1` |
+| `port@1` | por puerto de contenedor y transporte | un puerto publicado |
+| `usb-device@1` | instancia | una coincidencia de dispositivo USB |
+| `resources@1` | singleton | límites de CPU, memoria y GPU, una restricción más que una concesión |
+| `privileged@1` | singleton, sin config | un contenedor privilegiado |
+| `long-running@1` | singleton, sin config | seguir corriendo sin ninguna sesión adjunta |
+| `lifecycle@1` | singleton | hooks de instalación, hooks de arranque, archivos, el argv interactivo |
+| `agent-context@1` | singleton | el archivo de instrucciones del agente |
+| `agent-sessions@1` | singleton | los verbos headless prompt y resume |
+| `agent-skills@1` | por path | dónde lee el agente las skills |
+| `agent-skill@1` | por nombre efectivo | una skill incluida |
+| `git-identity@1` | singleton, sin config | el nombre y el email de git del runtime |
+| `kit-registry@1` | singleton, sin config | alcanzar el registry de kits propio del runtime, donde los builds hacen push y pull |
+| `sbx@1` | singleton, sin config | lanzar el workload de una manera particular, con la identidad que declara la imagen |
 
-The table is `kitspec §7.2` at the `v3.0.0-m.8` tag. The main branch adds a twentieth, `com.docker.sandbox/agent-interactive-sessions@1`, as a singleton {{kitspec-main §7.2}}, unreleased at the pin. The newest type in sbx itself arrived with the pinned release. A kit can declare `com.docker.sandbox/long-running@1` to keep a local sandbox running after all its sessions disconnect {{rel-sbx v0.47.0}}.
+La tabla es `kitspec §7.2` en el tag `v3.0.0-m.8`. La rama principal agrega un vigésimo, `com.docker.sandbox/agent-interactive-sessions@1`, como singleton {{kitspec-main §7.2}}, sin lanzar en el pin. El tipo más nuevo en sbx mismo llegó con la versión fijada. Un kit puede declarar `com.docker.sandbox/long-running@1` para mantener una sandbox local corriendo después de que todas sus sesiones se desconectan {{rel-sbx v0.47.0}}.
 
-## network-policy@2 and credential@1
+## network-policy@2 y credential@1
 
-A `network-policy@2` entry is a plain host string or an object with `hosts`, `methods`, and `paths` {{kitcap network-policy@2}}. A host string grants the connection for any protocol, as `@1` did. An entry with `methods` or `paths` is bounded: it grants those HTTP requests and nothing else on that host. Deny entries list what to refuse, and a deny wins {{kitcap network-policy@2}}. A refused request gets a status, because a runtime must answer it with HTTP status `403` {{kitcap network-policy@2}}. The proxy that enforces this is the one in [the policy log section](#s-sbx-policy-log-and-the-proxy).
+Una entrada `network-policy@2` es una cadena de host simple o un objeto con `hosts`, `methods` y `paths` {{kitcap network-policy@2}}. Una cadena de host concede la conexión para cualquier protocolo, como hacía `@1`. Una entrada con `methods` o `paths` está acotada: concede esas peticiones HTTP y nada más en ese host. Las entradas deny listan qué rechazar, y un deny gana {{kitcap network-policy@2}}. Una petición rechazada recibe un status, porque un runtime debe responderla con el status HTTP `403` {{kitcap network-policy@2}}. El proxy que aplica esto es el de [la sección del log de política](#s-sbx-policy-log-and-the-proxy).
 
-A `credential@1` entry names a `service` and a `phase`, and never the place where the secret is kept {{kitcap credential@1}}. With `apiKey.proxyManaged`, the real value stays on the host {{kitcap credential@1}}. Every `inject` domain must appear in the allow list of the same phase {{kitcap credential@1}}. The binding that answers it is the one [the secret section](#s-sbx-secret-set-import-and-set-custom) stores.
+Una entrada `credential@1` nombra un `service` y un `phase`, y nunca el lugar donde se guarda el secreto {{kitcap credential@1}}. Con `apiKey.proxyManaged`, el valor real se queda en el host {{kitcap credential@1}}. Cada dominio `inject` debe aparecer en la lista de allow de la misma fase {{kitcap credential@1}}. El binding que lo responde es el que guarda [la sección de secretos](#s-sbx-secret-set-import-and-set-custom).
 
-## Resolution and the merged set
+## Resolución y el conjunto fusionado
 
-A runtime must include exactly one `workload` kit in each composition {{kitspec §5.3}}. It must fail when two kits provide the same normalized name {{kitspec §5.3}}, so `claude` plus `claude-mixin` is refused. Across the set, allow entries union per phase, deny entries union per phase, and deny wins on the result {{kitcap network-policy@2}}. When one kit allows a host outright, another kit's bounded entry for that host is dropped, because the union is the unbounded grant {{kitspec §9.5}}. [Figure](#fig-4-2) runs that arithmetic on three kits.
+Un runtime debe incluir exactamente un kit `workload` en cada composición {{kitspec §5.3}}. Debe fallar cuando dos kits proveen el mismo nombre normalizado {{kitspec §5.3}}, así que `claude` más `claude-mixin` se rechaza. A lo largo del conjunto, las entradas allow se unen por fase, las entradas deny se unen por fase, y el deny gana en el resultado {{kitcap network-policy@2}}. Cuando un kit permite un host sin reservas, la entrada acotada de otro kit para ese host se descarta, porque la unión es la concesión sin reservas {{kitspec §9.5}}. [La figura](#fig-4-2) ejecuta esa aritmética sobre tres kits.
 
 ```figure
 id: fig-4-2
 kind: tree
-title: three kits resolve into one grant set
-claim: One workload and two mixins merge into one grant set where allows union, deny wins, and a removed deny on the next version stops for approval.
-caption: Read top down. The three kits are the captured hello-kit, the gh example of kitspec §2, and the network-policy@2 config example of its capability page. The teal block is the lock. From capture/fixtures/kits/hello-kit/kit.yaml, kitspec §5.3, §7.4, §9.5, and the kitcap pages.
+title: tres kits se resuelven en un conjunto de concesiones
+claim: Un workload y dos mixins se fusionan en un conjunto de concesiones donde los allows se unen, el deny gana, y un deny eliminado en la siguiente versión se detiene para aprobación.
+caption: Lee de arriba hacia abajo. Los tres kits son el hello-kit capturado, el ejemplo gh de kitspec §2 y el ejemplo de config network-policy@2 de su página de capability. El bloque teal es el lock. De capture/fixtures/kits/hello-kit/kit.yaml, kitspec §5.3, §7.4, §9.5 y las páginas de kitcap.
 ```
 
-## What a grant looks like inside sbx
+## Cómo se ve una concesión dentro de sbx
 
-The recording host ran a v2 mixin, so the captured rows come from `permissions.network.allow` rather than a v3 entry. The daemon stores the grant as a policy rule the sandbox owner cannot edit:
+El host de la grabación corrió un mixin v2, así que las filas capturadas vienen de `permissions.network.allow` en lugar de una entrada v3. El daemon guarda la concesión como una regla de política que el dueño de la sandbox no puede editar:
 
 ```listing
-title: the kit's allow rule on sandbox m101-kit
+title: la regla allow del kit en la sandbox m101-kit
 source: capture/out/12-policy-kit.json
 lang: json
-note: The rules array has one element, cut to the fields named in the text.
+note: El array rules tiene un elemento, cortado a los campos nombrados en el texto.
 ---
       "name": "kit:m101-kit",
 …
@@ -83,18 +83,18 @@ note: The rules array has one element, cut to the fields named in the text.
         "created_via": "provisioned",
 ```
 
-`sbx policy check network example.com --sandbox m101-kit --json` then answers `"allowed": true` ([the capture](manuals/docker-sandboxes-101/capture/out/12-check-kit.json)). The rule carries `created_via: provisioned` and answers to `--source kit`, which is how [the policy section](#s-sbx-policy-init-allow-deny-and-check-network) tells a kit rule from one you added.
+`sbx policy check network example.com --sandbox m101-kit --json` responde entonces `"allowed": true` ([la captura](manuals/docker-sandboxes-101/capture/out/12-check-kit.json)). La regla lleva `created_via: provisioned` y responde a `--source kit`, que es como [la sección de política](#s-sbx-policy-init-allow-deny-and-check-network) distingue una regla del kit de una que agregaste tú.
 
-## Updates and the lock
+## Actualizaciones y el lock
 
-Every grant maps onto one normalized set. A consumer that controls updates stores that set in its lock file and compares each candidate against it {{kitspec §7.4}}. A new version whose set stays inside the stored one can apply silently. Any widening must stop for approval.
+Cada concesión se mapea a un conjunto normalizado. Un consumidor que controla actualizaciones guarda ese conjunto en su archivo de lock y compara cada candidato contra él {{kitspec §7.4}}. Una versión nueva cuyo conjunto se queda dentro del guardado puede aplicarse en silencio. Cualquier ampliación debe detenerse para aprobación.
 
-The list is explicit. It holds a new allow entry, a removed deny entry, and a new credential, path, or port. Write access over a read-only skills path is also on it. A removed deny counts, because the deny was part of what made the grant acceptable {{kitspec §7.4}}. `optional` does not change the set {{kitspec §7.4}}. Six types contribute nothing to it: `resources@1`, `lifecycle@1`, `agent-context@1`, `agent-sessions@1`, `sbx@1`, and `long-running@1` {{kitspec §7.4}}.
+La lista es explícita. Guarda una entrada allow nueva, una entrada deny eliminada, y una credential, path o port nueva. El acceso de escritura sobre un path de skills de solo lectura también está en ella. Un deny eliminado cuenta, porque el deny era parte de lo que hacía aceptable la concesión {{kitspec §7.4}}. `optional` no cambia el conjunto {{kitspec §7.4}}. Seis tipos no aportan nada a él: `resources@1`, `lifecycle@1`, `agent-context@1`, `agent-sessions@1`, `sbx@1` y `long-running@1` {{kitspec §7.4}}.
 
 ```takeaways
-- Read a kit's `capabilities` list before you run it, and treat each entry as a request you answer.
-- Expect allows to union across kits, and write a `deny` when another kit must not widen a host.
-- Review every update that adds an allow, a credential, a path, or a port, or removes a deny.
+- Lee la lista `capabilities` de un kit antes de ejecutarlo, y trata cada entrada como una petición que respondes tú.
+- Espera que los allows se unan entre kits, y escribe un `deny` cuando otro kit no debe ampliar un host.
+- Revisa cada actualización que agregue un allow, una credential, un path o un port, o elimine un deny.
 ```
 
 Sources: kitspec §5.3, §7, §7.1, §7.2, §7.3, §7.4, §9.5 (research/sources/SPEC-v3-at-v3.0.0-m.8.md); kitspec-main §7.2 (research/sources/SPEC-v3.md, unreleased); kitcap network-policy@2, credential@1 (research/sources/kit-capabilities.md); rel-sbx v0.47.0 (research/sources/sbx-releases.md); capture/fixtures/kits/hello-kit/kit.yaml; capture/out/12-policy-kit.json, 12-policy-kit.txt, 12-check-kit.json

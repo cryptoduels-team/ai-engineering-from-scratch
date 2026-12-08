@@ -1,0 +1,78 @@
+{
+  "lesson": "04-context-knowledge-memory-and-caching",
+  "title": "Pon cada hecho en el tipo correcto de contexto",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué mecanismo debe tratarse como fuente autoritativa para una política operativa vigente?",
+      "options": [
+        "Una fuente de registro aprobada y mantenida",
+        "El chat completo de política más reciente",
+        "Una preferencia recordada que ha producido respuestas correctas en sesiones anteriores",
+        "Una respuesta en caché generada cuando se sabía que la fuente de la política estaba al día"
+      ],
+      "correct": 0,
+      "explanation": "La verdad operativa debe salir de una fuente actual, aprobada y con propietario, no de mecanismos de continuidad o reutilización."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué establece la recuperación (retrieval) por sí sola?",
+      "options": [
+        "Que el chunk con mayor ranking es autoritativo",
+        "Que un chunk seleccionado parece relevante para la consulta",
+        "Que la fuente es completa, actual y aplicable a la jurisdicción del usuario",
+        "Que el usuario autenticado puede realizar cualquier acción descrita por el texto recuperado"
+      ],
+      "correct": 1,
+      "explanation": "La recuperación selecciona material. Autoridad, completitud, frescura, permiso y derechos de acción requieren comprobaciones separadas."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué contenido es el candidato más fuerte para prompt caching?",
+      "options": [
+        "Una tabla de inventario en vivo actualizada cada minuto",
+        "Un bloque de credenciales estático reutilizado por código de integración en varias sesiones de usuario",
+        "Un gran prefijo estable de instrucciones y referencias reutilizado en muchas llamadas",
+        "Una solicitud específica de un cliente y un snapshot de su cuenta que cambia en cada llamada"
+      ],
+      "correct": 2,
+      "explanation": "La caché es más útil para grandes prefijos estables que se repiten. El contenido dinámico o sensible requiere un manejo diferente."
+    },
+    {
+      "stage": "check",
+      "question": "Un chat largo contiene planes abandonados y fechas corregidas. ¿Cuál es la continuación más segura?",
+      "options": [
+        "Mantener el historial completo pero añadir una instrucción final diciendo que las fechas más nuevas prevalecen",
+        "Usar un resumen automático que prefiere las decisiones repetidas",
+        "Mover el mismo historial a un modelo de mayor contexto para no descartar razonamiento previo",
+        "Empezar un contexto nuevo con un breve de decisiones verificado y la evidencia requerida"
+      ],
+      "correct": 3,
+      "explanation": "Un breve verificado elimina el historial contradictorio conservando las decisiones y la evidencia vigentes."
+    },
+    {
+      "stage": "post",
+      "question": "Un conector devuelve un borrador reciente que choca con una política aprobada más antigua. ¿Qué debe hacer el flujo de trabajo?",
+      "options": [
+        "Aplicar la jerarquía de fuentes documentada y exponer el conflicto",
+        "Combinar cláusulas no superpuestas y elegir en silencio la redacción más nueva en los conflictos",
+        "Preferir el borrador porque la recencia es el valor por defecto más fuerte cuando las fuentes discrepan",
+        "Aceptar el borrador porque los permisos del conector implican que su contenido está aprobado"
+      ],
+      "correct": 0,
+      "explanation": "Recencia, acceso y autoridad son cosas distintas. El flujo de trabajo debe seguir la gobernanza explícita y hacer visible el conflicto no resuelto."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué campos del registro apoyan de forma más directa el control del ciclo de vida del conocimiento?",
+      "options": [
+        "Formato de fuente, número de páginas, tamaño de chunk, puntuación de recuperación y versión del embedding",
+        "Propietario, autoridad, fecha de vigencia, fecha de revisión, sensibilidad y supersesión",
+        "Identificador de conversación, rol de usuario, tono de escritura, formato de salida y estado de caché",
+        "Familia de modelos, versión del prompt, temperature, tokens de salida y latencia de respuesta"
+      ],
+      "correct": 1,
+      "explanation": "Esos campos hacen observables la aprobación, la frescura, los permisos, la rendición de cuentas y el retiro."
+    }
+  ]
+}

@@ -1,18 +1,35 @@
 {
   "id": "grpo-advantages",
-  "title": "GRPO group advantages and clipped objective",
+  "title": "Ventajas de grupo GRPO y objetivo recortado",
   "kind": "research",
-  "summary": "Normalize rewards within each group, estimate the KL with k3, and compute the clipped GRPO objective averaged per answer over valid tokens.",
+  "summary": "Normaliza recompensas dentro de cada grupo, estima la KL con k3 y calcula el objetivo GRPO recortado promediado por respuesta sobre tokens válidos.",
   "difficulty": "medium",
-  "tags": ["grpo", "reinforcement-learning", "policy-gradient", "kl-divergence"],
+  "tags": [
+    "grpo",
+    "reinforcement-learning",
+    "policy-gradient",
+    "kl-divergence"
+  ],
   "lesson": "phases/09-reinforcement-learning/12-rl-for-games",
   "cheatsheet": "reinforcement-learning",
   "minutes": 30,
-  "entry": ["group_advantages", "kl_k3", "grpo_objective"],
-  "collections": ["papers-to-code", "rl-basics"],
+  "entry": [
+    "group_advantages",
+    "kl_k3",
+    "grpo_objective"
+  ],
+  "collections": [
+    "papers-to-code",
+    "rl-basics"
+  ],
   "time_limit_s": 10,
   "method": "grpo",
-  "paper": {"title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models", "authors": "Shao et al.", "year": 2024, "url": "https://arxiv.org/abs/2402.03300"},
+  "paper": {
+    "title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models",
+    "authors": "Shao et al.",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2402.03300"
+  },
   "mutants": {
     "k3_ratio_reversed": "Uses pi_theta / pi_ref inside k3, so the estimate is no longer unbiased for KL(pi_theta || pi_ref).",
     "kl_added": "Adds beta times k3 to the objective instead of subtracting it.",

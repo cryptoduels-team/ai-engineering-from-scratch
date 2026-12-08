@@ -1,40 +1,40 @@
-Rotary position embedding (RoPE) puts the position of a token into its query and key vectors. It turns each pair of coordinates by an angle that grows with the position. Then the attention score of a query and a key depends only on the distance between their positions. Most open language models use RoPE.
+El embedding posicional rotatorio (RoPE) mete la posición de un token en sus vectores de query y key. Rota cada par de coordenadas por un ángulo que crece con la posición. Así, la puntuación de atención de una query y una key depende solo de la distancia entre sus posiciones. La mayoría de los modelos de lenguaje abiertos usan RoPE.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `rope_frequencies(d, base=10000.0)` returns the frequency of each coordinate pair.
-2. `apply_rope(x, positions, base=10000.0)` returns a rotated copy of `x`.
+1. `rope_frequencies(d, base=10000.0)` devuelve la frecuencia de cada par de coordenadas.
+2. `apply_rope(x, positions, base=10000.0)` devuelve una copia rotada de `x`.
 
-The frequency of pair `i` is $\theta_i = \text{base}^{-2i/d}$, for $i = 0, 1, \dots, \lfloor d/2 \rfloor - 1$.
+La frecuencia del par `i` es $\theta_i = \text{base}^{-2i/d}$, para $i = 0, 1, \dots, \lfloor d/2 \rfloor - 1$.
 
-Pair `i` is the two adjacent coordinates `2i` and `2i + 1`. For the token at position $p$, let $a = x_{2i}$, $b = x_{2i+1}$ and $\phi = p \, \theta_i$. The output pair is:
+El par `i` son las dos coordenadas adyacentes `2i` y `2i + 1`. Para el token en la posición $p$, sea $a = x_{2i}$, $b = x_{2i+1}$ y $\phi = p \, \theta_i$. El par de salida es:
 
 $$a' = a \cos\phi - b \sin\phi, \qquad b' = a \sin\phi + b \cos\phi$$
 
-When `d` is odd, the last coordinate has no partner. Copy it to the output without a change.
+Cuando `d` es impar, la última coordenada no tiene pareja. Cópiala a la salida sin cambios.
 
 ## Input and output
 
 | Name | Type | Shape | Meaning |
 |---|---|---|---|
-| `d` | int | | the size of the last axis |
-| `base` | float | | the base of the frequencies |
-| `x` | float array | `(..., T, d)` | the vectors of `T` tokens, with zero or more leading batch axes |
-| `positions` | int or float array | `(T,)` | the position of each token |
+| `d` | int | | el tamaño del último eje |
+| `base` | float | | la base de las frecuencias |
+| `x` | array float | `(..., T, d)` | los vectores de `T` tokens, con cero o más ejes de lote iniciales |
+| `positions` | array int o float | `(T,)` | la posición de cada token |
 
-- `rope_frequencies` returns a float array of shape `(d // 2,)`.
-- `apply_rope` returns a new float array with the shape of `x`.
+- `rope_frequencies` devuelve un array float de forma `(d // 2,)`.
+- `apply_rope` devuelve un array float nuevo con la forma de `x`.
 
 ## Constraints
 
-- `1 <= T <= 64` and `2 <= d <= 128`.
-- Positions are from 0 to 1000000.
-- The positions go with the second to last axis of `x`. Every leading axis gets the same rotation.
-- Use the pairs `(0, 1), (2, 3), ...`. Do not pair coordinate `i` with coordinate `i + d/2`.
-- Do not change the input arrays.
-- Use numpy only.
+- `1 <= T <= 64` y `2 <= d <= 128`.
+- Las posiciones van de 0 a 1000000.
+- Las posiciones van con el penúltimo eje de `x`. Cada eje inicial recibe la misma rotación.
+- Usa los pares `(0, 1), (2, 3), ...`. No emparejes la coordenada `i` con la `i + d/2`.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
 ## Examples
 

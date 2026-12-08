@@ -16,57 +16,57 @@ related: [system-design/batched-inference-api-budget, system-design/streaming-an
 updated: 2026-11-03
 ---
 
-A chat feature expects 10,000 daily active users with 5 queries each, about 1,500 input tokens and 400 output tokens per query, at $2.50 per million input tokens and $10.00 per million output tokens. Measured cache metrics give a 35% hit rate. Walk me through the monthly estimate, and say which number you would attack first.
+Una función de chat espera 10,000 usuarios activos diarios con 5 consultas cada uno, unos 1,500 tokens de entrada y 400 tokens de salida por consulta, a $2.50 por millón de tokens de entrada y $10.00 por millón de tokens de salida. Las métricas de cache medidas dan un 35% de tasa de hit. Recórreme la estimación mensual, y di qué número atacarías primero.
 
-## Short answer
+## Respuesta corta
 
-The traffic is 50,000 queries a day, and a 35% cache hit rate leaves 32,500 that reach the model. Over 30 days that is $3,656 of input and $3,900 of output, about $7,556 a month, against $11,625 without the cache, so the cache saves about $4,070. Output tokens cost four times more per token, so after the hit rate the output length is the number to attack, with a maximum output tokens limit and tighter prompts.
+El tráfico es de 50,000 consultas al día, y una tasa de hit de cache del 35% deja 32,500 que llegan al modelo. En 30 días eso son $3,656 de entrada y $3,900 de salida, unos $7,556 al mes, contra $11,625 sin el cache, así que el cache ahorra unos $4,070. Los tokens de salida cuestan cuatro veces más por token, así que después de la tasa de hit la longitud de salida es el número a atacar, con un límite de máximo output tokens y prompts más ajustados.
 
-## Full answer
+## Respuesta completa
 
-### The sheet
+### La hoja
 
-| Variable | Value |
+| Variable | Valor |
 |---|---|
-| Daily active users | 10,000 |
-| Queries per user per day | 5 |
-| Input tokens per query | 1,500 |
-| Output tokens per query | 400 |
-| Input price per million | $2.50 |
-| Output price per million | $10.00 |
-| Cache hit rate | 35% |
-| Effective daily queries | 32,500 |
+| Usuarios activos diarios | 10,000 |
+| Consultas por usuario por día | 5 |
+| Tokens de entrada por consulta | 1,500 |
+| Tokens de salida por consulta | 400 |
+| Precio de entrada por millón | $2.50 |
+| Precio de salida por millón | $10.00 |
+| Tasa de hit de cache | 35% |
+| Consultas diarias efectivas | 32,500 |
 
-Input: 32,500 queries a day times 1,500 tokens times 30 days, divided by a million, times $2.50 gives $3,656. Output: the same with 400 tokens and $10.00 gives $3,900. The total is $7,556 a month.
+Entrada: 32,500 consultas al día por 1,500 tokens por 30 días, dividido entre un millón, por $2.50 da $3,656. Salida: lo mismo con 400 tokens y $10.00 da $3,900. El total es $7,556 al mes.
 
-### Why the cache matters this much
+### Por qué el cache importa tanto
 
-The same traffic without caching costs $11,625. A 35% hit rate removes 35% of the model calls, so it removes 35% of the token cost. The cache is an embedding lookup with a similarity threshold and a time to live, so two differently phrased versions of one question return one answer. The hit rate is measured from the cache metrics, not assumed.
+El mismo tráfico sin caching cuesta $11,625. Una tasa de hit del 35% elimina el 35% de las llamadas al modelo, así que elimina el 35% del costo de tokens. El cache es una búsqueda de embedding con un umbral de similitud y un time to live, así que dos versiones formuladas distinto de una misma pregunta devuelven una respuesta. La tasa de hit se mide desde las métricas del cache, no se supone.
 
-### Which number to attack
+### Qué número atacar
 
-- Hit rate first: every point of hit rate is a point off the whole bill.
-- Output length second: output tokens are priced four times higher than input, and a maximum output tokens limit per template bounds the worst case.
-- Input length third: the system prompt and retrieved context sit in every call; a provider-side cache of the fixed prefix and tighter retrieval cut it.
-- Model routing last: a smaller model for simple templates cuts the per-token price, with an eval to prove quality holds.
+- Tasa de hit primero: cada punto de tasa de hit es un punto menos de toda la factura.
+- Longitud de salida segundo: los tokens de salida se precian cuatro veces más alto que la entrada, y un límite de máximo output tokens por plantilla acota el peor caso.
+- Longitud de entrada tercero: el system prompt y el contexto recuperado están en cada llamada; un cache del prefijo fijo del lado del provider y una recuperación más ajustada la recortan.
+- Routing de modelo al final: un modelo más pequeño para plantillas simples recorta el precio por token, con una eval para probar que la calidad se sostiene.
 
-### Where the estimate goes wrong
+### Dónde la estimación se equivoca
 
-The averages hide a tail. A few users who paste long documents or run scripts can dominate the bill, which is why the production checklist tracks cost per user and per request, and why the cost alerting exercise moves a heavy user to a cheaper model past a daily threshold. The target in the lesson's dashboard is a cost per request under $0.01.
+Los promedios esconden una cola. Unos pocos usuarios que pegan documentos largos o corren scripts pueden dominar la factura, que es por lo que el checklist de producción rastrea costo por usuario y por solicitud, y por lo que el ejercicio de alertas de costo mueve a un usuario pesado a un modelo más barato al pasar un umbral diario. El objetivo en el dashboard de la lección es un costo por solicitud bajo $0.01.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 2:** Which single metric on the dashboard tells you the estimate holds? Expected: cost per request, which combines token counts and prices and has a target under $0.01.
-- **Level 2:** The cache hit rate drops to zero after a prompt template change. Why? Expected: the cache key is the query embedding and the response was generated with the old template; stale entries are invalid or the time to live cleared them.
-- **Level 3:** How does prompt caching on the stable prefix change the input line? Expected: the system prompt and fixed instructions are billed at a discount when they repeat, so the effective input price per query falls without changing the token count.
-- **Level 3:** What does a per-user daily cap protect that a per-request cost target does not? Expected: the total from one heavy user; many cheap requests still sum to a large bill.
+- **Nivel 2:** ¿Qué métrica única del dashboard te dice que la estimación se sostiene? Esperado: costo por solicitud, que combina conteos de tokens y precios y tiene un objetivo bajo $0.01.
+- **Nivel 2:** La tasa de hit de cache cae a cero después de un cambio de plantilla de prompt. ¿Por qué? Esperado: la cache key es el embedding de la consulta y la respuesta se generó con la plantilla vieja; las entradas viejas son inválidas o el time to live las limpió.
+- **Nivel 3:** ¿Cómo cambia la línea de entrada el prompt caching sobre el prefijo estable? Esperado: el system prompt y las instrucciones fijas se facturan con descuento cuando se repiten, así que el precio de entrada efectivo por consulta baja sin cambiar el conteo de tokens.
+- **Nivel 3:** ¿Qué protege un tope diario por usuario que un objetivo de costo por solicitud no protege? Esperado: el total de un usuario pesado; muchas solicitudes baratas igual suman una factura grande.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Multiply users by a cost per user from a vendor page." The bill comes from tokens per query, queries per user and the hit rate; each is measured.
-- "Caching saves money only on exact repeats." A semantic cache matches similar queries by embedding, which is why the hit rate reaches a third of traffic.
-- "Input tokens dominate because there are more of them." At these prices and lengths the output line is larger even though there are fewer output tokens.
+- "Multiplica usuarios por un costo por usuario de una página del vendor." La factura viene de tokens por consulta, consultas por usuario y la tasa de hit; cada uno se mide.
+- "El caching ahorra dinero solo en repeticiones exactas." Un cache semántico matchea consultas similares por embedding, que es por lo que la tasa de hit alcanza un tercio del tráfico.
+- "Los tokens de entrada dominan porque hay más." Con estos precios y longitudes la línea de salida es mayor aunque haya menos tokens de salida.
 
-## Taught in
+## Enseñado en
 
-The [production LLM application lesson](../../../phases/11-llm-engineering/13-production-app/) works through this cost projection and the metrics dashboard.
+La [lección de aplicación LLM en producción](../../../phases/11-llm-engineering/13-production-app/) trabaja esta proyección de costos y el dashboard de métricas.

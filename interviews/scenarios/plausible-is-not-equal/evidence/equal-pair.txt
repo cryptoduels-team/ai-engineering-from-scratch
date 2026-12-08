@@ -1,8 +1,8 @@
-title: the equal pair over the grid
+title: el par igual sobre la rejilla
 source: manuals/reverse-engineering-101/capture/out/17-harness-execute-equal.json
 lines: 1-13
 lang: json
-note: No mismatch and no oracle disagreement on the same 92 cells.
+note: Sin mismatch y sin desacuerdo del oracle en las mismas 92 celdas.
 ---
 {
   "candidates": {

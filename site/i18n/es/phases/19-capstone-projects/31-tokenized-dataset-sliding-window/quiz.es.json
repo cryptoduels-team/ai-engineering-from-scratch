@@ -1,0 +1,78 @@
+{
+  "lesson": "31-tokenized-dataset-sliding-window",
+  "title": "Tokenized Dataset with Sliding Window",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Cuál es el contrato de formas para un lote de entrenamiento de un LM causal?",
+      "options": [
+        "(B, T) de input ids y (B, T) de target ids, donde target es el input desplazado una posición a la izquierda",
+        "(B, V) de vectores one-hot sobre el vocabulario",
+        "(B, T, T) de attention masks con los input ids en la diagonal",
+        "(B, 2) de pares de input id y label"
+      ],
+      "correct": 0,
+      "explanation": "El entrenamiento de un LM causal lee (B, T) de input ids y predice target ids con la misma forma, donde target[t] = input[t+1]."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuántas ventanas de longitud T+1 caben en un flujo de ids de longitud N con stride S?",
+      "options": [
+        "max(0, 1 + (N - (T + 1)) // S)",
+        "N - T - S",
+        "(N - T) * S",
+        "N // (T + 1)"
+      ],
+      "correct": 0,
+      "explanation": "La primera ventana empieza en 0. Las ventanas siguientes empiezan en múltiplos de S. La última ventana aún debe cubrir T+1 ids."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué efecto tiene reducir el stride a la mitad en el dataset?",
+      "options": [
+        "Reduce a la mitad la cantidad de ejemplos de entrenamiento por época",
+        "Elimina la superposición entre ventanas consecutivas",
+        "Aproximadamente duplica la cantidad de ejemplos de entrenamiento por época",
+        "No tiene efecto porque las ventanas nunca se superponen"
+      ],
+      "correct": 2,
+      "explanation": "Un stride más pequeño genera más ventanas superpuestas, lo que aumenta la cantidad de ejemplos y la diversidad de fronteras a costa de más cómputo por época."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué se pasa un torch.Generator explícito al DataLoader?",
+      "options": [
+        "Hace que el shuffle sea determinista entre ejecuciones con la misma seed",
+        "Elimina la necesidad de relleno de los lotes",
+        "Permite el entrenamiento multi-GPU",
+        "Acelera la carga de datos"
+      ],
+      "correct": 0,
+      "explanation": "Un generador con seed reproduce el mismo shuffle. Las ejecuciones repetidas con la misma seed ven los lotes en el mismo orden, lo cual es necesario para una comparación justa de los hiperparámetros."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué el dataset devuelve (input[:-1], input[1:]) de cada ventana de tamaño T+1?",
+      "options": [
+        "Descarta un id para ahorrar memoria",
+        "Elimina un token especial de la entrada",
+        "Es una peculiaridad del indexado de tensores en PyTorch",
+        "Implementa el objetivo desplazado en uno para que la pérdida mida la predicción del siguiente token"
+      ],
+      "correct": 3,
+      "explanation": "El objetivo en la posición t es la entrada en la posición t+1. Dividir la ventana en [:-1] y [1:] expresa ese contrato."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la lección descarta las ventanas finales incompletas en lugar de rellenarlas?",
+      "options": [
+        "Descartarlas mantiene todos los ejemplos con la misma longitud, así no se necesita una máscara de pérdida",
+        "Los datos descartados se recuperan en la siguiente época",
+        "El relleno cambiaría el tamaño del vocabulario",
+        "El modelo no admite los tokens de relleno"
+      ],
+      "correct": 0,
+      "explanation": "Por construcción, todos los ejemplos tienen exactamente T tokens, así que el batch es un tensor rectangular limpio y la pérdida se aplica de forma uniforme sin máscara."
+    }
+  ]
+}

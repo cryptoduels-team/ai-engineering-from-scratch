@@ -1,12 +1,12 @@
-# Watch vLLM in production
+# Vigila vLLM en producción
 
-> Five metrics show most problems before users report them.
+> Cinco métricas muestran la mayoría de los problemas antes de que los usuarios los reporten.
 
-Your server is in production and you must know when it is in trouble. When you finish this section, you can pick the metrics to alert on.
+Tu servidor está en producción y debes saber cuándo tiene problemas. Al terminar esta sección puedes elegir las métricas sobre las que alertar.
 
-## Scrape the endpoint
+## Haz scrape del endpoint
 
-vLLM exports Prometheus metrics at `/metrics` on the same port as the API. No flag is needed. Add a job like this one to the `scrape_configs` list of your Prometheus config, and change the target to your server:
+vLLM exporta métricas de Prometheus en `/metrics` en el mismo puerto que la API. No se necesita ningún flag. Agrega un job como este a la lista `scrape_configs` de tu configuración de Prometheus, y cambia el target por tu servidor:
 
 ```yaml
 scrape_configs:
@@ -17,54 +17,54 @@ scrape_configs:
       - targets: ["vllm-host:8000"]
 ```
 
-We did not run Prometheus against our servers.
+No corrimos Prometheus contra nuestros servidores.
 
-## Alert on five metrics
+## Alerta sobre cinco métricas
 
-| Metric | Alert when | What it usually means |
+| Métrica | Alerta cuando | Normalmente significa |
 |---|---|---|
-| `vllm:num_requests_waiting` | above 0 for more than a minute | the server cannot admit all the traffic |
-| `vllm:kv_cache_usage_perc` | above 0.95 for more than a minute | the pool is full, so new requests wait or preempt |
-| `vllm:num_preemptions_total` | the rate is above 0 | requests are stopped and computed again |
-| `vllm:time_to_first_token_seconds` | the 99th percentile passes your target | users wait for the first word |
-| `vllm:inter_token_latency_seconds` | the 99th percentile passes your target | the stream has long gaps between tokens |
+| `vllm:num_requests_waiting` | por encima de 0 por más de un minuto | el servidor no puede admitir todo el tráfico |
+| `vllm:kv_cache_usage_perc` | por encima de 0.95 por más de un minuto | el pool está lleno, así que las peticiones nuevas esperan o hacen preempt |
+| `vllm:num_preemptions_total` | la tasa está por encima de 0 | las peticiones se detienen y se calculan de nuevo |
+| `vllm:time_to_first_token_seconds` | el percentil 99 pasa tu meta | los usuarios esperan la primera palabra |
+| `vllm:inter_token_latency_seconds` | el percentil 99 pasa tu meta | el stream tiene intervalos largos entre tokens |
 
-Set the latency targets from your product, not from the defaults of a dashboard. Our sweeps used 1,000 ms for the first token and 100 ms for each output token.
+Fija las metas de latencia desde tu producto, no desde los valores por defecto de un dashboard. Nuestras barridas usaron 1,000 ms para el primer token y 100 ms por cada token de salida.
 
-The two latency metrics are histograms, so the 99th percentile comes from a PromQL query. This expression is above 0 when the P99 of the first-token time over the last five minutes is more than 1 second:
+Las dos métricas de latencia son histogramas, así que el percentil 99 viene de una consulta PromQL. Esta expresión está por encima de 0 cuando el P99 del tiempo hasta el primer token en los últimos cinco minutos es más de 1 segundo:
 
 ```text
 histogram_quantile(0.99, sum by (le) (rate(vllm:time_to_first_token_seconds_bucket[5m]))) > 1
 ```
 
-Use the same form with `vllm:inter_token_latency_seconds_bucket` and a target of 0.1 for the token gaps.
+Usa la misma forma con `vllm:inter_token_latency_seconds_bucket` y una meta de 0.1 para los intervalos entre tokens.
 
-## Read them together
+## Léelas juntas
 
-One metric alone misleads. Read them in pairs:
+Una métrica sola engaña. Léelas en pares:
 
-- **Waiting above 0 with the cache usage below 0.9.** The pool has room, but the batch is full. `--max-num-seqs` or `--max-num-batched-tokens` limits the admission.
-- **Waiting above 0 with the cache usage near 1.** The pool limits the admission. Add memory, or serve fewer users on this GPU.
-- **A slow first token with no waiting requests.** The prompts are long, or the tokenizer in the API server is slow. Compare the queue time, `vllm:request_queue_time_seconds`, with the first-token time.
-- **Preemptions with long answers.** Running requests grow until the pool runs out. Lower the concurrency, or use an FP8 KV cache.
+- **Waiting por encima de 0 con el uso de caché por debajo de 0.9.** El pool tiene espacio, pero el lote está lleno. `--max-num-seqs` o `--max-num-batched-tokens` limita la admisión.
+- **Waiting por encima de 0 con el uso de caché cerca de 1.** El pool limita la admisión. Agrega memoria, o sirve menos usuarios en esta GPU.
+- **Un primer token lento sin peticiones en espera.** Los prompts son largos, o el tokenizador en el API server es lento. Compara el tiempo de cola, `vllm:request_queue_time_seconds`, con el tiempo hasta el primer token.
+- **Preemptions con respuestas largas.** Las peticiones activas crecen hasta que el pool se queda sin espacio. Baja la concurrencia, o usa una caché KV en FP8.
 
-## Watch the cache and speculation
+## Vigila la caché y la especulación
 
-Two more pairs of counters tell you whether a feature pays:
+Dos pares más de contadores te dicen si una función paga:
 
-- The prefix cache hits divided by the queries give the hit rate. A rate that falls after a release of your application often means a change at the start of the prompt.
-- With speculative decoding, the accepted tokens divided by the draft tokens give the acceptance rate. A falling rate means the proposer guesses badly on the current traffic.
+- Los aciertos de la caché de prefijos divididos entre las consultas dan la tasa de aciertos. Una tasa que cae tras un release de tu aplicación suele significar un cambio al inicio del prompt.
+- Con decodificación especulativa, los tokens aceptados divididos entre los tokens draft dan la tasa de aceptación. Una tasa que cae significa que el proponente adivina mal sobre el tráfico actual.
 
-## Watch the GPU too
+## Vigila también la GPU
 
-The vLLM metrics do not show the GPU clock or temperature. A hot or shared GPU runs slower, and every latency rises with no change in the vLLM metrics. Export `nvidia-smi` data or use the NVIDIA DCGM exporter next to the vLLM metrics.
+Las métricas de vLLM no muestran el clock ni la temperatura de la GPU. Una GPU caliente o compartida corre más lento, y toda latencia sube sin ningún cambio en las métricas de vLLM. Exporta datos de `nvidia-smi` o usa el exporter de NVIDIA DCGM junto a las métricas de vLLM.
 
-Not measured on our hardware. Our sweeps did not scrape `/metrics`. Our run with a small pool made requests wait in the queue, but we did not save its log or its metrics. [The chat page](#s-tune-chat-for-many-users) shows that run.
+Sin medir en nuestro hardware. Nuestras barridas no hicieron scrape de `/metrics`. Nuestro run con un pool pequeño hizo que las peticiones esperaran en la cola, pero no guardamos su log ni sus métricas. [La página de chat](#s-tune-chat-for-many-users) muestra ese run.
 
 ```takeaways
-- Alert on the waiting count, the cache usage, preemptions, and the 99th percentile of TTFT and ITL.
-- Read the waiting count together with the cache usage to find the limit.
-- Export the GPU clock and temperature next to the vLLM metrics.
+- Alerta sobre el conteo de en espera, el uso de caché, las preemptions, y el percentil 99 de TTFT e ITL.
+- Lee el conteo de en espera junto con el uso de caché para encontrar el límite.
+- Exporta el clock y la temperatura de la GPU junto a las métricas de vLLM.
 ```
 
 Sources: vLLM documentation at v0.31.0 (docs/design/metrics.md), the vLLM source at v0.31.0 (vllm/v1/metrics/loggers.py), capture/gpu/summary/l4.json (slo).

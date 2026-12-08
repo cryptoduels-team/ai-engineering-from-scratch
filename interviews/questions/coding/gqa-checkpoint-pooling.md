@@ -16,15 +16,15 @@ related: [coding/gqa-repeat-not-tile, coding/split-heads-reshape]
 updated: 2026-11-03
 ---
 
-You have a trained model with 64 query heads and 64 key and value heads, and you want to serve it with 8 key and value heads to shrink the cache. Write the function that pools the key projection of the checkpoint into groups, say by what factor the cache memory for keys and values falls, and explain why the pooled model needs more training before it is usable.
+Tienes un modelo entrenado con 64 query heads y 64 key y value heads, y quieres servirlo con 8 key y value heads para encoger el cache. Escribe la función que agrupa la proyección de key del checkpoint en grupos, di por qué factor cae la memoria del cache para keys y values, y explica por qué el modelo agrupado necesita más entrenamiento antes de ser usable.
 
-## Short answer
+## Respuesta corta
 
-Group `g` of the new projection is the mean of the consecutive heads `g r` to `g r + r - 1`, where `r` is the number of query heads per group, taken over the columns of the projection matrix. The cache holds keys and values for 8 heads instead of 64, so that memory falls by a factor of eight. The mean of several heads is not a head the model was trained with, so quality drops until a short continued training run adapts the query heads to their shared group.
+El grupo `g` de la nueva proyección es la media de los heads consecutivos `g r` hasta `g r + r - 1`, donde `r` es el número de query heads por grupo, tomada sobre las columnas de la matriz de proyección. El cache sostiene keys y values de 8 heads en vez de 64, así que esa memoria cae por un factor de ocho. La media de varios heads no es un head con el que el modelo fue entrenado, así que la calidad baja hasta que un cortísimo run de entrenamiento continuado adapta los query heads a su grupo compartido.
 
-## Full answer
+## Respuesta completa
 
-### The pooling
+### El pooling
 
 ```python
 def mean_pool_kv_heads(w, n_heads, n_kv_heads):
@@ -37,32 +37,32 @@ def mean_pool_kv_heads(w, n_heads, n_kv_heads):
     return grouped.mean(axis=2).reshape(D, n_kv_heads * d_head)
 ```
 
-The reshape puts the groups first and the heads inside a group next, because the heads of one group are consecutive blocks of columns. Reshaping as `(D, r, G, d_head)` pools heads that are `G` apart, which gives a correct shape with the wrong groups. The mean, not the sum, keeps the scale of the projected keys close to the original, so the attention scores stay in range.
+El reshape pone los grupos primero y los heads dentro de un grupo después, porque los heads de un grupo son bloques consecutivos de columnas. Redimensionar como `(D, r, G, d_head)` agrupa heads que están `G` separados, lo que da una forma correcta con los grupos incorrectos. La media, no la suma, mantiene la escala de las keys proyectadas cerca de la original, así que los scores de atención permanecen en rango.
 
-### The memory factor
+### El factor de memoria
 
-The cache stores one key and one value vector per layer, per head, per token. The number of query heads does not enter. Going from 64 to 8 key and value heads divides the stored bytes per token by eight, which is the example the multi-head lesson gives for a large open model. Weights fall much less, because the query and output projections are unchanged and only the key and value projections shrink.
+El cache almacena un vector de key y uno de value por capa, por head, por token. El número de query heads no entra. Pasar de 64 a 8 key y value heads divide los bytes almacenados por token por ocho, que es el ejemplo que da la lección de multi-head para un modelo abierto grande. Los pesos bajan mucho menos, porque las proyecciones de query y de salida no cambian y solo se encogen las de key y value.
 
-### Why it needs training
+### Por qué necesita entrenamiento
 
-The query heads were trained against their own key heads. After pooling, eight query heads read one averaged key head that none of them saw in training. The lesson's lineage describes converting multi-head checkpoints to grouped-query checkpoints as a recipe with a continued training step; the pooling gives a starting point close to the original, and the uptraining recovers most of the quality. Serving the pooled weights directly works, but the eval must be rerun before shipping.
+Los query heads fueron entrenados contra sus propios key heads. Después del pooling, ocho query heads leen una key head promediada que ninguno de ellos vio en entrenamiento. El linaje de la lección describe convertir checkpoints multi-head a checkpoints grouped-query como una receta con un paso de entrenamiento continuado; el pooling da un punto de partida cercano al original, y el uptraining recupera la mayor parte de la calidad. Servir los pesos agrupados directamente funciona, pero el eval debe re-correrse antes de lanzar.
 
-### What does not change
+### Lo que no cambia
 
-The head size, the query projection, the output projection and the attention function itself are the same. Only the key and value projections and the repeat inside attention change, so the rest of the loader and the block are untouched.
+El tamaño de head, la proyección de query, la proyección de salida y la función de atención misma son los mismos. Solo cambian las proyecciones de key y value y el repeat dentro de la atención, así que el resto del loader y del bloque quedan intactos.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Why pool consecutive heads and not every eighth head? Expected: the attention reads group `h` floor-divided by `r` for query head `h`, so the pooled heads must be the ones that will share a group.
-- **Level 4:** How does the cache saving change when the model is served with a longer context? Expected: it does not change as a factor; the saving is per token, so the absolute bytes saved grow with the number of tokens held.
-- **Level 4:** The multi-head latent variant compresses keys and values into a low-rank latent. What does it trade for the extra saving? Expected: compute, because the latent must be projected back to full keys and values at attention time.
+- **Nivel 3:** ¿Por qué agrupas heads consecutivos y no cada octavo head? Expected: la atención lee el grupo `h` dividido piso por `r` para el query head `h`, así que los heads agrupados deben ser los que compartirán grupo.
+- **Nivel 4:** ¿Cómo cambia el ahorro del cache cuando el modelo se sirve con contexto más largo? Expected: no cambia como factor; el ahorro es por token, así que los bytes absolutos ahorrados crecen con el número de tokens retenidos.
+- **Nivel 4:** La variante multi-head latent comprime keys y values en un latent de bajo rango. ¿A qué cambia por el ahorro extra? Expected: a cómputo, porque el latent debe proyectarse de vuelta a keys y values completas en tiempo de atención.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Pooling is lossless since the mean preserves the average key." The individual heads are lost; the queries were trained against them, so quality drops until the model is adapted.
-- "The cache shrinks by the ratio of query heads to total heads." Only key and value heads live in the cache; the factor is the old count of key and value heads over the new count.
-- "Sum the heads so no information is lost." The sum scales the keys by the group size and pushes the scores out of the range the softmax was trained for.
+- "El pooling es sin pérdida ya que la media conserva la key promedio." Los heads individuales se pierden; los queries fueron entrenados contra ellos, así que la calidad baja hasta que el modelo se adapta.
+- "El cache se encoge por la razón de query heads sobre heads totales." Solo las key y value heads viven en el cache; el factor es el conteo viejo de key y value heads sobre el nuevo.
+- "Suma los heads para no perder información." La suma escala las keys por el tamaño del grupo y empuja los scores fuera del rango para el que fue entrenado el softmax.
 
-## Taught in
+## Enseñado en
 
-The [multi-head attention lesson](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) gives the grouped-query lineage and the cache factor, and the [grouped-query practice](../../../practice/grouped-query-attention/) implements the pooling of a multi-head checkpoint.
+La [lección de multi-head attention](../../../phases/07-transformers-deep-dive/03-multi-head-attention/) da el linaje grouped-query y el factor del cache, y la [práctica de grouped-query](../../../practice/grouped-query-attention/) implementa el pooling de un checkpoint multi-head.

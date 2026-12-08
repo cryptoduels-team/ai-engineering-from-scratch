@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Para la multiplicación de matrices (m x n) @ (n x p), ¿qué debe cumplirse acerca de las dimensiones?",
+      "options": [
+        "Las filas de la primera matriz deben ser iguales a las columnas de la segunda matriz",
+        "Las dimensiones externas m y p deben coincidir",
+        "Las columnas de la primera matriz deben ser iguales a las filas de la segunda matriz",
+        "Todas las dimensiones m, n y p deben ser iguales"
+      ],
+      "correct": 2,
+      "explanation": "La multiplicación de matrices requiere que el número de columnas de la primera matriz (n) sea igual al número de filas de la segunda matriz (n). El resultado tiene forma (m x p)."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo se define la matriz identidad?",
+      "options": [
+        "Una matriz cuadrada que deja sin cambios una matriz compatible al multiplicarla",
+        "Una matriz cuadrada cuyas entradas son todas iguales a uno",
+        "Una matriz traspuesta cuyas filas y columnas están intercambiadas",
+        "Una matriz cuadrada cuyas entradas en la diagonal son todas distintas"
+      ],
+      "correct": 0,
+      "explanation": "La matriz identidad I tiene unos en la diagonal y ceros en el resto. Multiplicar cualquier matriz por I devuelve la matriz original sin cambios, como multiplicar un número por 1."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la diferencia clave entre la multiplicación elemento a elemento y la multiplicación de matrices?",
+      "options": [
+        "La multiplicación elemento a elemento se aplica solo a vectores; la multiplicación de matrices se aplica solo a matrices",
+        "La multiplicación elemento a elemento usa las entradas correspondientes; la multiplicación de matrices usa productos punto entre filas y columnas",
+        "La multiplicación elemento a elemento requiere dimensiones internas; la multiplicación de matrices requiere formas idénticas",
+        "La multiplicación elemento a elemento cambia las formas; la multiplicación de matrices siempre las conserva"
+      ],
+      "correct": 1,
+      "explanation": "El producto elemento a elemento (Hadamard) multiplica los elementos correspondientes y requiere formas idénticas. La multiplicación de matrices calcula productos punto entre filas y columnas con la regla (m,n)@(n,p)=(m,p)."
+    },
+    {
+      "stage": "check",
+      "question": "En la expresión 'output = relu(W @ x + b)', ¿qué papel desempeña el broadcasting?",
+      "options": [
+        "Distribuye el cálculo entre los dispositivos de cómputo disponibles",
+        "Convierte W y x para que usen el mismo tipo de datos numérico",
+        "Aplica ReLU por separado a cada posición de la salida",
+        "Expande b a lo largo de las dimensiones de batch compatibles antes de la suma"
+      ],
+      "correct": 3,
+      "explanation": "Para una sola entrada, W @ x y b deben tener la misma forma de salida. Para un batch orientado por columnas con forma (features, batch), usa b[:, None] para que el sesgo tenga forma (outputs, 1) y haga broadcasting a lo largo de las columnas. Un b unidimensional sigue la alineación de las dimensiones finales y no hace broadcasting de manera confiable a lo largo del eje del batch."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué propiedad se deduce de un determinante cero?",
+      "options": [
+        "La matriz es singular y no puede tener inversa",
+        "La matriz preserva las longitudes mientras rota la entrada",
+        "La matriz es una transformación identidad sin escalado",
+        "La matriz contiene cero en cada fila y columna"
+      ],
+      "correct": 0,
+      "explanation": "Un determinante cero significa que la transformación colapsa el espacio en al menos una dimensión (por ejemplo, mapear 2D a una línea). La matriz no tiene inversa, y los sistemas lineales que la utilizan no tienen solución o tienen infinitas."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cómo afecta la operación de transponer a una matriz?",
+      "options": [
+        "Reemplaza cada entrada fuera de la diagonal por cero",
+        "Intercambia las filas y columnas de la matriz",
+        "Garantiza que la matriz tiene inversa",
+        "Preserva tanto el ángulo como la longitud de cada vector"
+      ],
+      "correct": 1,
+      "explanation": "La transposición intercambia filas y columnas, de modo que una entrada en la fila i y la columna j se mueve a la fila j y la columna i."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "lesson": "15-indirect-prompt-injection",
+  "title": "Indirect Prompt Injection - Production Attack Surface",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué distingue la inyección indirecta de prompt (IPI) de la inyección directa de prompt?",
+      "options": [
+        "IPI es un sinónimo de jailbreaking",
+        "IPI incrusta instrucciones dentro de contenido externo (páginas web, correos electrónicos, salidas de herramientas) que el agente consume durante su funcionamiento normal, sin que el atacante toque el prompt del usuario",
+        "IPI solo funciona en modelos multimodales",
+        "IPI requiere ajuste fino del modelo objetivo"
+      ],
+      "correct": 1,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál de estas NO es uno de los tres vectores de entrega de IPI enumerados en la lección?",
+      "options": [
+        "Ediciones directas del prompt del sistema por parte del usuario",
+        "Salida de herramientas",
+        "Flujos de trabajo de bandeja de entrada / documentos",
+        "Generación aumentada por recuperación (recuperación envenenada)"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué los filtros de entrada del usuario pasan por alto IPI?",
+      "options": [
+        "Los filtros no pueden leer JSON",
+        "Los filtros solo se ejecutan después de que el modelo responde",
+        "Los filtros de entrada del usuario distinguen entre mayúsculas y minúsculas",
+        "La carga útil nunca aparece en la entrada del usuario; aparece en contenido recuperado o proporcionado por herramientas"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es el principio central del Control de Flujo de Información (IFC) para agentes de IA?",
+      "options": [
+        "Desactivar todas las herramientas de forma predeterminada",
+        "Cifrar todo el contenido recuperado",
+        "Etiquetar el contenido según su origen como confiable o no confiable; las acciones activadas por contenido no confiable deben ser ratificadas por una entrada confiable antes de ejecutarse",
+        "Usar solo prompts de un solo turno"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué encontraron Nasr et al. (octubre de 2025, 'The Attacker Moves Second') sobre 12 defensas de IPI publicadas al someterlas a ataques adaptativos?",
+      "options": [
+        "Los ataques adaptativos eran demasiado costosos de evaluar",
+        "La ASR cercana a cero que reportaron se mantuvo bajo ataque adaptativo",
+        "Los ataques adaptativos (gradiente, RL, búsqueda aleatoria, red team humano) rompieron más del 90 % de ellas, a pesar de sus afirmaciones originales de ASR cercana a cero",
+        "Solo se rompió una defensa"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿En qué puesto queda la inyección de prompt en el Top 10 de LLM de OWASP 2025?",
+      "options": [
+        "LLM10 (el último)",
+        "LLM01 (el primero, amenaza n.º 1 de la capa de aplicación)",
+        "No aparece en la lista",
+        "LLM05"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

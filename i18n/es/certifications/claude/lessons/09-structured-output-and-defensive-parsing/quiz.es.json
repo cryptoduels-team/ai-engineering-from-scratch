@@ -1,0 +1,76 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Una respuesta es JSON válido y coincide con su esquema. ¿Qué no se ha demostrado todavía?",
+      "options": [
+        "Que sus afirmaciones son ciertas y que su acción propuesta está autorizada",
+        "Que todas las claves requeridas están presentes y no se devolvió ninguna clave prohibida",
+        "Que la respuesta puede parsearse a los tipos de campo primitivo declarados",
+        "Que la pertenencia al enum, las longitudes de string y los límites numéricos son estructuralmente válidos"
+      ],
+      "correct": 0,
+      "explanation": "La validación de sintaxis y esquema no establece verdad semántica, propiedad de los recursos ni permiso para actuar."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué es arriesgado convertir en silencio el string \"4\" al entero 4?",
+      "options": [
+        "Debe ocurrir antes del parseo para que el valor original del productor siga siendo observable",
+        "Oculta una violación del contrato y puede hacer que una salida incompatible parezca válida",
+        "Conserva la intención pero impide que el validador compruebe los límites numéricos",
+        "Es seguro siempre que el esquema también permita strings numéricos a través de un tipo unión"
+      ],
+      "correct": 1,
+      "explanation": "La coerción optimista cambia el valor devuelto y enmascara un problema del productor o del esquema. El parseo estricto mantiene los fallos observables."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué elección de esquema previene mejor que campos generados nuevos por el modelo filtren a los logs?",
+      "options": [
+        "Almacenar la respuesta cruda en logs restringidos antes de parsear los campos aguas abajo",
+        "Aceptar campos extra y depender de reglas de censura de logs para quitar los sensibles",
+        "Poner additionalProperties en false y mapear solo campos aprobados",
+        "Permitir campos de extensión opcionales pero omitirlos del resultado orientado al usuario"
+      ],
+      "correct": 2,
+      "explanation": "Rechazar campos inesperados y mapear explícitamente el contrato validado previene la propagación accidental de contenido no aprobado."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuándo debe un bucle de reparación acotado detenerse y escalar en vez de seguir pidiendo JSON?",
+      "options": [
+        "Tras el primer fallo estructural, incluso cuando la evidencia y la reparación son claras",
+        "Solo cuando se alcanzan los límites de contexto y de tasa durante el mismo intento",
+        "Siempre que un objeto válido en esquema falle una regla de negocio semántica",
+        "Cuando falta evidencia requerida o se agota el presupuesto de reintentos"
+      ],
+      "correct": 3,
+      "explanation": "La reparación puede corregir el formato o la forma. No puede inventar con seguridad evidencia que falta, y los reintentos ilimitados desperdician presupuesto y amplifican la entrada hostil."
+    },
+    {
+      "stage": "post",
+      "question": "Un streaming estructurado contiene actualmente solo {\"category\":\"bill. ¿Qué debe hacer la aplicación?",
+      "options": [
+        "Bufferizar hasta que el bloque de contenido y el mensaje se completen, y luego parsear y validar",
+        "Completar el sufijo obvio localmente y luego validar el objeto reconstruido",
+        "Tratar el prefijo como JSON final malformado y empezar una solicitud de reparación de inmediato",
+        "Enviarlo provisionalmente a facturación porque el prefijo observado coincide con esa categoría"
+      ],
+      "correct": 0,
+      "explanation": "El prefijo está incompleto, no es un contrato terminado. Ninguna acción aguas abajo debe ejecutarse hasta que el streaming se complete y el valor completo pase la validación."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué componente debe verificar que un reembolso no exceda el cargo del usuario autenticado?",
+      "options": [
+        "Un esquema restringido que limite los reembolsos a una cantidad máxima global",
+        "Código de aplicación determinista usando la identidad autenticada y registros de cargo confiables",
+        "Un revisor de modelo que compruebe si el reembolso parece proporcionado",
+        "Una instrucción de sistema que compare la cantidad con el historial de cargos recuperado"
+      ],
+      "correct": 1,
+      "explanation": "La propiedad y los límites monetarios son comprobaciones semánticas y de autorización. Requieren estado autenticado y datos de aplicación confiables."
+    }
+  ]
+}

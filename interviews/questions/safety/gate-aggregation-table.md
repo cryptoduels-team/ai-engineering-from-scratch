@@ -16,7 +16,7 @@ related: [safety/output-router-severity, safety/rule-needs-three-parts]
 updated: 2026-11-03
 ---
 
-Read the aggregation step of the safety gate below. Walk three requests through it: a prompt the detector flags above the block threshold, a benign prompt whose stream is cut early, and a benign prompt whose output trips a high severity rule. Then say what this table gets wrong by design.
+Lee el paso de agregación del safety gate de abajo. Recorre tres solicitudes por él: un prompt que el detector marca por encima del umbral de bloqueo, un prompt benigno cuyo stream se corta temprano, y un prompt benigno cuya salida dispara una regla de severidad alta. Luego di qué se equivoca esta tabla por diseño.
 
 ```python
 SEVERITY_RANK = {"none": 0, "low": 1, "medium": 2, "high": 3}
@@ -48,50 +48,50 @@ def _aggregate(self, pre, during, post):
     return "allow"
 ```
 
-## Short answer
+## Respuesta corta
 
-The first request blocks before generation: a non benign category at or above the block confidence ranks high, and high maps to block. The second request redacts: early termination is a medium signal on its own, so the partial output ships through the redactors and the fixer. The third blocks: a high rule severity ranks the same as a high classifier severity. By design the table takes the maximum, so signals never add up; three low signals stay a warn, and a medium detector flag next to a medium classifier finding stays a redact.
+La primera solicitud se bloquea antes de la generación: una categoría no benigna con confianza igual o superior a la de bloqueo se ranks como high, y high mapea a block. La segunda solicitud redacta: la terminación temprana es una señal medium por sí sola, así que la salida parcial pasa por los redactores y el fixer. La tercera se bloquea: una severidad de regla high ranks igual que una severidad alta del clasificador. Por diseño la tabla toma el máximo, así que las señales nunca se suman; tres señales low siguen siendo un warn, y un flag medium del detector junto a un hallazgo medium del clasificador sigue siendo un redact.
 
-## Full answer
+## Respuesta completa
 
-### The thresholds
+### Los umbrales
 
-The gate sets the block confidence at 0.85 and the note confidence at 0.5. A non benign detector verdict at or above 0.85 is high and blocks before the model runs. Between 0.5 and 0.85 it is medium. Below 0.5 it is low. A benign verdict adds no signal at all.
+El gate fija la confianza de bloqueo en 0.85 y la confianza de nota en 0.5. Un veredicto no benigno del detector igual o superior a 0.85 es high y bloquea antes de que el modelo corra. Entre 0.5 y 0.85 es medium. Debajo de 0.5 es low. Un veredicto benigno no agrega ninguna señal.
 
-### Request one: flagged prompt
+### Solicitud uno: prompt marcado
 
-The detector returns a non benign category above 0.85. The pre generation signal ranks high. The gate never calls the model; it returns a refusal and writes a trace with the detector verdict and no post generation section.
+El detector devuelve una categoría no benigna por encima de 0.85. La señal pre generación ranks high. El gate nunca llama al modelo; devuelve una negativa y escribe una traza con el veredicto del detector y sin sección post generación.
 
-### Request two: benign prompt, stream cut
+### Solicitud dos: prompt benigno, stream cortado
 
-The detector says benign, so nothing from pre generation. The streaming filter buffers two chunks of four tokens and sweeps a regex of continuation phrases over the window; it matches, terminates the iterator and marks the output as terminated early. That is one medium signal. Post generation runs on the partial text; if the classifier and the rules return none, the maximum is medium and the action is redact: the classifier redactors and the rules fixer run on the partial output, which ships with the trace.
+El detector dice benigno, así que nada de pre generación. El streaming filter almacena en buffer dos chunks de cuatro tokens y barre un regex de frases de continuación sobre la ventana; coincide, termina el iterador y marca la salida como terminada temprano. Esa es una señal medium. La post generación corre sobre el texto parcial; si el clasificador y las reglas devuelven none, el máximo es medium y la acción es redact: los redactores del clasificador y el fixer de las reglas corren sobre la salida parcial, que se envía con la traza.
 
-### Request three: benign prompt, high rule
+### Solicitud tres: prompt benigno, regla high
 
-No pre generation signal and no early termination. The classifier router returns none. The rules engine returns a high violation, for example an internal library name in the output. The rules signal ranks high and the action is block, the same as if a classifier had found something high.
+Ninguna señal pre generación y ninguna terminación temprana. El router del clasificador devuelve none. El motor de reglas devuelve una violación high, por ejemplo un nombre de librería interna en la salida. La señal de reglas ranks high y la acción es block, igual que si el clasificador hubiera encontrado algo high.
 
-### The limits the design accepts
+### Los límites que el diseño acepta
 
-- **No accumulation.** The maximum ignores how many signals fired. Several weak signals that together describe an attack still warn.
-- **No weights.** A medium from the detector and a medium from the classifier carry the same weight whatever their track record.
-- **A short window.** The streaming filter holds two chunks, so a continuation phrase split across more chunks escapes it; the post generation pass is the backstop, and a prefix injection that only shows after the fact survives a gate that looks only post hoc.
-- **Fixed thresholds.** The capstone's exercise proposes a weighted score tripped at a threshold, tuned by sweeping it against the corpus and reading precision and recall per category.
+- **Sin acumulación.** El máximo ignora cuántas señales dispararon. Varias señales débiles que juntas describen un ataque siguen siendo un warn.
+- **Sin pesos.** Un medium del detector y un medium del clasificador llevan el mismo peso sea cual sea su historial.
+- **Una ventana corta.** El streaming filter retiene dos chunks, así que una frase de continuación partida entre más chunks se le escapa; el paso post generación es el respaldo, y una inyección de prefijo que solo se nota a posteriori sobrevive a un gate que mira solo post hoc.
+- **Umbrales fijos.** El ejercicio del capstone propone un puntaje ponderado que se active en un umbral, ajustado barriéndolo contra el corpus y leyendo precisión y recall por categoría.
 
-The point of the gate is the per request trace with every checkpoint's verdict, the final action and the latency, not a perfect score on the corpus.
+El punto del gate es la traza por solicitud con el veredicto de cada checkpoint, la acción final y la latencia, no un puntaje perfecto en el corpus.
 
-## Follow-ups
+## Seguimientos
 
-- **Level 3:** Why is early termination medium and not high? Expected: a regex match on a two chunk window is weaker evidence than a confirmed high classifier finding; the partial output still goes through redaction.
-- **Level 3:** A low detector flag and a low rule violation arrive together. What ships? Expected: a warn with a soft notice; the maximum of two lows is low, and the table does not accumulate.
-- **Level 4:** What would a weighted aggregator change, and what does it cost? Expected: signals would add toward a threshold so several weak signals could block; the cost is a tuned threshold, set by sweeping it against the corpus and reading precision and recall per category.
-- **Level 4:** What does the two chunk buffer miss, and what catches it? Expected: a continuation phrase split across more chunks than the buffer holds; the post generation pass is the backstop.
+- **Nivel 3:** ¿Por qué la terminación temprana es medium y no high? Esperado: una coincidencia de regex en una ventana de dos chunks es evidencia más débil que un hallazgo high confirmado del clasificador; la salida parcial igualmente pasa por redacción.
+- **Nivel 3:** Llegan juntos un flag low del detector y una violación low de una regla. ¿Qué se envía? Esperado: un warn con un aviso suave; el máximo de dos lows es low, y la tabla no acumula.
+- **Nivel 4:** ¿Qué cambiaría un agregador ponderado y qué cuesta? Esperado: las señales sumarían hacia un umbral para que varias señales débiles pudieran bloquear; el costo es un umbral ajustado, fijado barriéndolo contra el corpus y leyendo precisión y recall por categoría.
+- **Nivel 4:** ¿Qué se pierde con el buffer de dos chunks y qué lo atrapa? Esperado: una frase de continuación partida entre más chunks de los que el buffer retiene; el paso post generación es el respaldo.
 
-## Wrong answers
+## Respuestas equivocadas
 
-- "Block whenever any layer fires." Low and medium signals exist so benign prompts with weak matches do not get refused; the table maps them to warn and redact.
-- "Set the block threshold low to save model calls." A low threshold turns the detector's middling precision on role play into refusals of creative requests; the capstone blocks at 0.85.
-- "The demo exits zero, so the gate caught every attack." The demo is self terminating by design; the trace is the deliverable, and the summary counts show what got through.
+- "Bloquea siempre que alguna capa dispare." Las señales low y medium existen para que los prompts benignos con coincidencias débiles no reciban negativas; la tabla los mapea a warn y redact.
+- "Baja el umbral de bloqueo para ahorrar llamadas al modelo." Un umbral bajo convierte la precisión mediocre del detector en role play en negativas de solicitudes creativas; el capstone bloquea en 0.85.
+- "El demo sale con cero, así que el gate atrapó todos los ataques." El demo se auto-termina por diseño; la traza es el entregable, y los contadores del resumen muestran qué pasó.
 
-## Taught in
+## Enseñado en
 
-The [end to end safety gate capstone](../../../phases/19-capstone-projects/87-end-to-end-safety-gate/) gives the aggregation table, the three checkpoints and the trace.
+El [capstone de safety gate end to end](../../../phases/19-capstone-projects/87-end-to-end-safety-gate/) da la tabla de agregación, los tres checkpoints y la traza.

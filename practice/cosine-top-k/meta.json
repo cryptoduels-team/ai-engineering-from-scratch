@@ -1,15 +1,26 @@
 {
   "id": "cosine-top-k",
-  "title": "Cosine similarity top-k search",
+  "title": "Búsqueda top-k por similitud coseno",
   "kind": "implement",
-  "summary": "Normalize embedding rows, score queries against documents with cosine similarity, and return the top k documents with a fixed tie rule.",
+  "summary": "Normaliza las filas de embeddings, puntúa consultas contra documentos con similitud coseno y devuelve los k documentos principales con una regla de desempate fija.",
   "difficulty": "easy",
-  "tags": ["embeddings", "cosine-similarity", "vector-search", "retrieval"],
+  "tags": [
+    "embeddings",
+    "cosine-similarity",
+    "vector-search",
+    "retrieval"
+  ],
   "lesson": "phases/11-llm-engineering/04-embeddings",
   "cheatsheet": "embeddings-vector-search",
   "minutes": 15,
-  "entry": ["normalize_rows", "cosine_similarity_matrix", "top_k"],
-  "collections": ["rag-building-blocks"],
+  "entry": [
+    "normalize_rows",
+    "cosine_similarity_matrix",
+    "top_k"
+  ],
+  "collections": [
+    "rag-building-blocks"
+  ],
   "time_limit_s": 10,
   "mutants": {
     "column_norm": "Takes the norm over axis 0, so it normalizes columns and not rows.",

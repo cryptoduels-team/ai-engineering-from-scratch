@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué mide la similitud del coseno entre dos vectores?",
+      "options": [
+        "El ángulo entre ellos, ignorando sus magnitudes",
+        "La distancia euclidiana entre ellos",
+        "La diferencia máxima en una sola dimensión",
+        "La suma de sus productos elemento a elemento"
+      ],
+      "correct": 0,
+      "explanation": "La similitud del coseno mide el coseno del ángulo entre dos vectores, normalizado por sus magnitudes. Va de -1 (opuestos) a +1 (misma dirección) e ignora la longitud del vector, por eso domina en NLP, donde la longitud del documento es ruido."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Por qué la distancia L1 se llama 'distancia de Manhattan'?",
+      "options": [
+        "Solo funciona en exactamente dos dimensiones",
+        "Calcula la diferencia máxima a lo largo de todas las dimensiones",
+        "Se inventó en Manhattan",
+        "Mide la distancia a lo largo de una cuadrícula, como si caminaras por manzanas de una ciudad"
+      ],
+      "correct": 3,
+      "explanation": "La distancia L1 suma las diferencias absolutas a lo largo de cada eje, lo que corresponde al camino más corto en una cuadrícula donde solo puedes moverte a lo largo de los ejes (sin diagonales) — como caminar por la cuadrícula de calles de una ciudad."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la regularización L1 (Lasso) produce pesos dispersos mientras que la regularización L2 (Ridge) no lo hace?",
+      "options": [
+        "L1 usa una constante de penalización mayor que L2",
+        "La restricción en rombo de L1 tiene esquinas sobre los ejes, donde los pesos son cero; las curvas de nivel de la pérdida probablemente tocan esas esquinas",
+        "La regularización L2 solo se aplica a los términos de sesgo",
+        "La regularización L1 recorta a cero los pesos por debajo de un umbral"
+      ],
+      "correct": 1,
+      "explanation": "La región de restricción de L1 tiene forma de rombo con esquinas alineadas con los ejes. Es más probable que las elipses de las curvas de nivel de la función de pérdida toquen por primera vez el rombo en una esquina, donde uno o más pesos son exactamente cero. La restricción de L2 es un círculo sin esquinas, por lo que el punto de contacto tiene todos los pesos distintos de cero."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué ventaja tiene la distancia de Wasserstein sobre la divergencia KL al comparar distribuciones de probabilidad?",
+      "options": [
+        "Wasserstein es siempre menor que la divergencia KL",
+        "Wasserstein proporciona gradientes significativos incluso cuando las distribuciones no se solapan, mientras que KL tiende a infinito",
+        "Wasserstein es simétrica pero KL no",
+        "Tanto B como C son correctas"
+      ],
+      "correct": 3,
+      "explanation": "La distancia de Wasserstein es una verdadera métrica (simétrica, satisface la desigualdad triangular) y proporciona gradientes incluso para distribuciones que no se solapan. La divergencia KL es asimétrica y tiende a infinito cuando las distribuciones no se solapan; por eso las WGAN reemplazaron a las GAN basadas en KL."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo usarías la distancia de Mahalanobis en lugar de la distancia euclidiana?",
+      "options": [
+        "Cuando las características tienen escalas diferentes y están correlacionadas entre sí",
+        "Cuando necesitas un cálculo más rápido que L2",
+        "Cuando las características son todas binarias (0 o 1)",
+        "Cuando estás comparando cadenas en lugar de vectores"
+      ],
+      "correct": 0,
+      "explanation": "La distancia de Mahalanobis tiene en cuenta la estructura de covarianza de los datos, decorrelacionando y normalizando las características antes de calcular la distancia L2. Maneja correctamente características a diferentes escalas y con correlaciones, mientras que la distancia euclidiana trata todas las dimensiones por igual."
+    }
+  ]
+}

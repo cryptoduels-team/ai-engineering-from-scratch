@@ -1,19 +1,19 @@
-# Index of figures
+# Índice de figuras
 
-> Every figure of this manual, in order, by the one claim its caption makes.
+> Cada figura de este manual, en orden, por la única afirmación que hace su caption.
 
-Each row links to its figure, and the claim is the bold sentence that opens the caption. Every number in a figure comes from [our captured runs](manuals/reverse-engineering-101/capture/out), and the source of each figure is linked from its section. The colours follow the palette of the front matter:
+Cada fila enlaza a su figura, y la afirmación es la frase en negrita que abre el caption. Cada número de una figura proviene de [nuestros runs capturados](manuals/reverse-engineering-101/capture/out), y la fuente de cada figura se enlaza desde su sección. Los colores siguen la paleta de la portada:
 
-- blue is rea, its CLI, its MCP server, and its domain layer
-- violet is the Ghidra provider
-- green is the fixture files and their bytes
-- plum is the agent and its model calls
-- olive is scripted and managed code
-- indigo is MCP messages and sessions
-- amber is a lifecycle state, such as a claim status
-- teal is a durable record, such as an Evidence bundle
-- rose is a failure or a refused claim
-- grey is the host, the compiler, and the reader
+- blue es rea, su CLI, su servidor MCP y su capa de dominio
+- violet es el proveedor de Ghidra
+- green son los archivos fixture y sus bytes
+- plum es el agent y sus llamadas al modelo
+- olive es el código con scripts y gestionado
+- indigo son los mensajes y las sesiones MCP
+- amber es un estado del ciclo de vida, como el status de un claim
+- teal es un registro duradero, como un Evidence bundle
+- rose es un fallo o un claim rechazado
+- grey es el host, el compilador y el lector
 
 ```figure-index
 ```

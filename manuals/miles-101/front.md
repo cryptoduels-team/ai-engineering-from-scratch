@@ -1,10 +1,10 @@
-# How to read this manual
+# Cómo leer este manual
 
-> This manual gets a GRPO run going on one GPU first, then shows how to size it, check it, and fix it.
+> Este manual pone un run de GRPO en una GPU primero, y luego muestra cómo dimensionarlo, comprobarlo, y arreglarlo.
 
-## What you run in the first 30 minutes
+## Lo que ejecutas en los primeros 30 minutos
 
-Five commands start a run of reinforcement learning on one GPU. They are the same commands as in [section 1.1](#s-run-grpo-on-one-gpu), which explains each one. A small model learns grade-school math, and the log shows its reward go up. The fourth command keeps its terminal busy until the run ends. While it runs, start the watchdog from [section 1.2](#s-add-a-watchdog) in a second terminal, because a run whose engine dies does not stop by itself.
+Cinco comandos inician un run de reinforcement learning en una GPU. Son los mismos comandos de [la sección 1.1](#s-run-grpo-on-one-gpu), que explica cada uno. Un modelo pequeño aprende matemáticas de primaria, y el log muestra su reward subir. El cuarto comando mantiene su terminal ocupada hasta que el run termina. Mientras corre, inicia el watchdog de [la sección 1.2](#s-add-a-watchdog) en una segunda terminal, porque un run cuyo engine muere no se detiene solo.
 
 ```bash
 docker pull radixark/miles:latest
@@ -14,45 +14,45 @@ docker run --rm --name miles-plain --gpus all --ipc=host --shm-size 32g --ulimit
 grep -o "'rollout/raw_reward': [0-9.]*" runs/plain.log
 ```
 
-## What you can do after this manual
+## Lo que puedes hacer después de este manual
 
-You can serve a model and you know what a reward is. You want to train a model with reinforcement learning, and you want to know which settings matter before you rent a cluster.
+Puedes servir un modelo y sabes qué es un reward. Quieres entrenar un modelo con reinforcement learning, y quieres saber qué ajustes importan antes de rentar un cluster.
 
-After the manual, you can:
+Después del manual, puedes:
 
-- Run GRPO on one GPU and read the first ten steps.
-- Stop a run that keeps going after its rollout engine died.
-- Pick a model size that fits training and rollout on one GPU.
-- Check that a run is correct, and not only that it runs.
-- Find the cause of a failed run from its first symptom.
+- Ejecutar GRPO en una GPU y leer los primeros diez steps.
+- Detener un run que sigue corriendo después de que su rollout engine murió.
+- Elegir un tamaño de modelo que le quepa al training y al rollout en una GPU.
+- Comprobar que un run es correcto, y no solo que corre.
+- Encontrar la causa de un run fallido desde su primer síntoma.
 
-## What we found
+## Lo que encontramos
 
-Every result in this manual comes from runs on one machine, so each page says how far the result goes. Five results change what you do:
+Cada resultado en este manual viene de runs en una máquina, así que cada página dice hasta dónde llega el resultado. Cinco resultados cambian lo que haces:
 
-- A run whose engine dies keeps going and never fails. On our machine it logged 200,533 errors in 63 minutes. Start every run with a watchdog ([section 1.2](#s-add-a-watchdog)).
-- On one 128 GB machine, a 1.7B model fits for short steps of 256 tokens, and a 4B model does not ([section 2.1](#s-pick-a-model-size)).
-- The weight update between the trainer and the engine takes under one percent of a step. Tune training and rollout first ([section 2.4](#s-size-the-weight-update)).
-- Deterministic inference makes the engine repeat itself. It does not lower the gap between the trainer and the engine ([section 4.5](#s-use-deterministic-inference)).
-- A machine that pauses for heat adds time that is not work. Compare runs on the same step numbers, and leave out the steps that a pause touched ([section 5.3](#s-repeat-a-run)).
+- Un run cuyo engine muere sigue corriendo y nunca falla. En nuestra máquina registró 200,533 errores en 63 minutos. Inicia cada run con un watchdog ([la sección 1.2](#s-add-a-watchdog)).
+- En una máquina de 128 GB, un modelo 1.7B cabe para steps cortos de 256 tokens. Un modelo 4B no ([la sección 2.1](#s-pick-a-model-size)).
+- La weight update entre el trainer y el engine toma menos de un percent de un step. Ajusta training y rollout primero ([la sección 2.4](#s-size-the-weight-update)).
+- La inference determinista hace que el engine se repita. No baja la brecha entre el trainer y el engine ([la sección 4.5](#s-use-deterministic-inference)).
+- Una máquina que pausa por calor agrega tiempo que no es trabajo. Compara runs en los mismos números de step, y deja fuera los steps que una pausa tocó ([la sección 5.3](#s-repeat-a-run)).
 
-## How we tested it
+## Cómo lo probamos {#s-front-how-we-tested-it}
 
-We ran every command on one NVIDIA DGX Spark, with a GB10 chip and 128 GB of memory that the CPU and the GPU share. The model was Qwen3-0.6B, and the data was GSM8K. The lab notes in the reference part give the image, the versions, the seeds, and the full tables.
+Ejecutamos cada comando en un NVIDIA DGX Spark, con un chip GB10 y 128 GB de memoria que el CPU y la GPU comparten. El modelo fue Qwen3-0.6B, y los datos fueron GSM8K. Las notas del lab en la parte de referencia dan la imagen, las versiones, las seeds, y las tablas completas.
 
-Our GB10 got hot under hours of load, so a small script guarded it. Three terms come from that script, and many timing numbers in this manual depend on them:
+Nuestro GB10 se calentó bajo horas de carga, así que un script pequeño lo cuidó. Tres términos vienen de ese script, y muchos números de tiempo en este manual dependen de ellos:
 
-**Heat guard:** a script that pauses the Miles container when the GPU reaches 84 C, and resumes it when the GPU cools. [Section 1.2](#s-add-a-watchdog-guard-the-gpu-heat) shows how to run it.
+**Heat guard:** un script que pausa el container de Miles cuando la GPU llega a 84 C, y lo reanuda al enfriarse. [La sección 1.2](#s-add-a-watchdog-guard-the-gpu-heat) muestra cómo ejecutarlo.
 
-**Pause:** the time that the heat guard holds the container still. A pause adds wall-clock time to the phase that it falls in.
+**Pause:** el tiempo que el heat guard mantiene el container quieto. Una pausa agrega wall-clock time a la fase en la que cae.
 
-**Clean step:** a step whose timed window overlapped no pause. We report times from clean steps, or from runs made before we added the heat guard. [The lab notes](#s-ref-lab-notes) give the exact rule.
+**Clean step:** un step cuya ventana de tiempo medida no se solapó con ninguna pausa. Reportamos tiempos de clean steps, o de runs hechos antes de agregar el heat guard. [Las notas del lab](#s-ref-lab-notes) dan la regla exacta.
 
-Miles is built for large mixture-of-experts runs on many GPUs. One GPU cannot show all of it. Each page says what we measured and what we could only read in the source.
+Miles está hecho para runs grandes de mixture-of-experts en muchas GPUs. Una GPU no puede mostrar todo eso. Cada página dice qué medimos y qué solo pudimos leer en el fuente.
 
-The overview of one Miles step is in the [Inside Miles guide](https://rohitghumare.com/guides/inside-miles), and the colocated loop is in [SGLang 101, section 7.2](https://aiengineeringfromscratch.com/manual-sglang-101.html#s-sglang-as-an-rl-rollout-engine). This manual does not repeat them.
+La visión general de un step de Miles está en [la guía Inside Miles](https://rohitghumare.com/guides/inside-miles). El loop colocated está en [SGLang 101, sección 7.2](https://aiengineeringfromscratch.com/manual-sglang-101.html#s-sglang-as-an-rl-rollout-engine). Este manual no los repite.
 
-## How the parts are ordered
+## Cómo se ordenan las partes
 
 ```parts
 ```

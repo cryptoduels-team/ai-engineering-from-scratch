@@ -1,15 +1,15 @@
 ## Hint 1
 
-The reply is JSON text, and each `arguments` field inside it is JSON text too. Call `json.loads` on the body, then call it again on each `arguments` string.
+La respuesta es texto JSON, y cada campo `arguments` dentro de ella también es texto JSON. Llama a `json.loads` sobre el cuerpo, y luego llámalo de nuevo sobre cada cadena `arguments`.
 
 ## Hint 2
 
-Write one recursive function that takes a schema, a value, a path and the list of errors. It appends to the list and returns nothing. `validate_args` starts it at the empty path and shows the empty path as `/`.
+Escribe una función recursiva que tome un schema, un valor, una ruta y la lista de errores. Añade a la lista y no devuelve nada. `validate_args` la arranca desde la ruta vacía y muestra la ruta vacía como `/`.
 
 ## Hint 3
 
-Test `bool` before `int` when you name the JSON type of a value. In Python, `isinstance(True, int)` is true.
+Comprueba `bool` antes que `int` cuando asignes el tipo JSON de un valor. En Python, `isinstance(True, int)` es true.
 
 ## Hint 4
 
-Return right after a type error or an enum error. For an object, finish the `required` loop before you walk the keys of the value. Escape `~` before `/` in a path segment, or the `~` of `~1` changes again.
+Devuelve justo después de un error de tipo o de enum. Para un objeto, termina el bucle de `required` antes de recorrer las keys del valor. Escapa `~` antes que `/` en un segmento de ruta, o el `~` de `~1` se escaparía una segunda vez.

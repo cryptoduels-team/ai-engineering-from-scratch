@@ -1,0 +1,90 @@
+{
+  "lesson": "20-agent-harness-loop-contract",
+  "title": "Agent Harness Loop Contract",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué se modela el bucle del harness como una máquina de estados explícita en lugar de un bucle while con banderas?",
+      "options": [
+        "Es la única estructura que el modelo puede invocar",
+        "Evita la necesidad de pruebas",
+        "Permite que el harness rechace transiciones ilegales en un solo lugar y reproduzca sesiones desde el registro de eventos",
+        "Es más rápido en CPython"
+      ],
+      "correct": 2,
+      "explanation": "Una máquina de estados reúne las reglas de legalidad en una sola función de transición. La misma secuencia de entrada reproduce el mismo estado, y eso es lo que hace posible la reproducción de sesiones."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué representa un punto de extracción en el bucle?",
+      "options": [
+        "Un temporizador que se activa cada N segundos",
+        "Un punto donde el bucle cede el control y espera a que quien llama proporcione una entrada",
+        "Un suscriptor de hook que modifica el payload",
+        "Una llamada al modelo que devuelve un nombre de herramienta"
+      ],
+      "correct": 1,
+      "explanation": "Los puntos de extracción son retornos, no excepciones. Quien llama obtiene lo que el harness pidió y llama a resume()."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál estado es el único punto de extracción legal para una llamada a herramienta?",
+      "options": [
+        "PLANNING",
+        "AWAITING_TOOL",
+        "EXECUTING",
+        "REFLECTING"
+      ],
+      "correct": 1,
+      "explanation": "Solo AWAITING_TOOL genera un punto de extracción de herramienta. EXECUTING transiciona hacia él cuando un paso requiere una herramienta."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué sucede cuando un hook lanza HookAbort en before_tool_call?",
+      "options": [
+        "El hook se desregistra",
+        "Se omite la llamada a herramienta, se dispara on_error y el bucle pasa a REFLECTING",
+        "La sesión transiciona inmediatamente a DONE",
+        "El presupuesto se restablece"
+      ],
+      "correct": 1,
+      "explanation": "HookAbort cancela el despacho de herramienta en curso, dispara on_error con el motivo de la cancelación y continúa."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué los hooks y los eventos se mantienen como responsabilidades separadas?",
+      "options": [
+        "Porque los tipos de eventos son bytes y los hooks son strings",
+        "Los hooks son imperativos y pueden mutar o abortar. Los eventos son observacionales y de solo agregado.",
+        "Porque el script de auditoría prohíbe los suscriptores",
+        "Porque el registro de eventos no puede almacenar dicts"
+      ],
+      "correct": 1,
+      "explanation": "Los hooks cambian el comportamiento. Los eventos describen el comportamiento. Mezclarlos acopla la política con la telemetría, y ese es justamente el error que estamos evitando."
+    },
+    {
+      "stage": "post",
+      "question": "Cuando se excede el presupuesto de tiempo real (wall-clock), ¿cuál es el siguiente estado?",
+      "options": [
+        "DONE — la sesión se termina",
+        "IDLE — se devuelve un pull point con el motivo budget_exceeded",
+        "PLANNING — se elabora un plan nuevo",
+        "EXECUTING — el bucle reintenta"
+      ],
+      "correct": 1,
+      "explanation": "El agotamiento del presupuesto es un yield. El harness pasa a IDLE, dispara on_budget_exceeded y devuelve un PullRequest para que quien llama decida si extender o cerrar."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué esta lección deja el planner como stub en lugar de llamar a un modelo?",
+      "options": [
+        "Porque los modelos son lentos de invocar localmente",
+        "Para mantener el contrato del bucle verificable y determinista antes de vincular ningún modelo",
+        "Para ahorrar tokens",
+        "Porque los modelos no pueden devolver llamadas a herramientas"
+      ],
+      "correct": 1,
+      "explanation": "Fijar primero el contrato del bucle permite que las lecciones posteriores sustituyan los planners, registros y despachadores reales sin renegociar la máquina de estados."
+    }
+  ]
+}

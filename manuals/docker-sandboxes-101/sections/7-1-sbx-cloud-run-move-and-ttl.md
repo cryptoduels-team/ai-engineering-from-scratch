@@ -1,20 +1,20 @@
-# sbx --cloud run, sbx move, and sbx ttl
+# sbx --cloud run, sbx move y sbx ttl
 
-> A cloud sandbox is the same microVM on Docker's compute, billed by the second in five shapes, with a 24 hour TTL ceiling and its own secrets and policies.
+> Una sandbox en la nube es la misma microVM en la infraestructura de cómputo de Docker, facturada por segundo en cinco formas, con un techo de TTL de 24 horas y sus propios secretos y políticas.
 
-The agent in `m101-demo` is halfway through a long build, your laptop goes into a bag, and the sandbox stops with it. `sbx move m101-demo --to cloud` captures its filesystem and starts it again on Docker's compute, where a clock ends it and the lid does not. The build process does not move with it, so the agent runs the build again. When you finish this section, you can start a sandbox in the cloud, move one in either direction, and set the clock that ends it.
+El agente en `m101-demo` va a mitad de un build largo, tu laptop se guarda en un bolso, y la sandbox se detiene con ella. `sbx move m101-demo --to cloud` captura su sistema de archivos y lo reinicia en la infraestructura de cómputo de Docker, donde un reloj lo termina y la tapa no. El proceso del build no se mueve con él, así que el agente ejecuta el build otra vez. Al terminar esta sección puedes iniciar una sandbox en la nube, mover una en cualquier dirección y fijar el reloj que la termina.
 
-This edition recorded no cloud run, because a cloud sandbox costs money and that run was not approved. Every fact below comes from the help text and the documentation.
+Esta edición no registró ningún run en la nube, porque una sandbox en la nube cuesta dinero y ese run no fue aprobado. Cada hecho de abajo viene del help text y la documentación.
 
-## The --cloud flag and what it hides
+## La flag --cloud y lo que esconde
 
-**Cloud sandbox:** a sandbox that `sbx` creates through the Cloud Sandboxes API instead of the local `sandboxd`, selected with the global `--cloud` flag {{help-sbx sbx}}.
+**Sandbox en la nube:** una sandbox que `sbx` crea a través de la API de Cloud Sandboxes en lugar del `sandboxd` local, seleccionada con la flag global `--cloud` {{help-sbx sbx}}.
 
 ```listing
-title: the verbs that answer to --cloud
+title: los verbos que responden a --cloud
 source: research/sources/help-sbx-cloud.md
 lang: text
-note: The output of sbx --cloud --help on 2026-10-08, cut to two groups. Absent are daemon, prune, settings, and skills. Only here are attach, ttl, and volume.
+note: La salida de sbx --cloud --help del 2026-10-08, cortada a dos grupos. Ausentes: daemon, prune, settings y skills. Solo aquí: attach, ttl y volume.
 ---
 Sandbox Commands:
   attach      Attach to a cloud sandbox, starting it first if it is stopped
@@ -32,53 +32,53 @@ Sandbox Commands:
   volume      Manage persistent volumes (cloud-only)
 ```
 
-The cloud tree drops `daemon`, `prune`, `settings`, and `skills`, and `rm --all` is refused with `--cloud` {{help-sbx sbx rm}} ([conflict C47](#s-ref-sources-and-the-conflicts-register)). Sandboxes, templates, secrets, volumes, and network policy live in a separate cloud store {{docs-sbx Compare local and cloud sandboxes}}.
+El árbol de nube descarta `daemon`, `prune`, `settings` y `skills`, y `rm --all` se rechaza con `--cloud` {{help-sbx sbx rm}} ([el conflicto C47](#s-ref-sources-and-the-conflicts-register)). Sandboxes, plantillas, secretos, volúmenes y política de red viven en un almacén de nube separado {{docs-sbx Compare local and cloud sandboxes}}.
 
-You need `sbx` 0.45.1 or later and a pay-as-you-go plan on a Personal or Pro account. The docs page says 0.45.0 and the launch blog says 0.45.1 ([conflict C36](#s-ref-sources-and-the-conflicts-register)), and Team and Business accounts are not mentioned ([conflict C103](#s-ref-sources-and-the-conflicts-register)). `sbx --cloud diagnose` checks sign-in, the cloud API, and account access without a local daemon {{docs-sbx Use cloud sandboxes}}. Docker Offload, a remote daemon for Docker Desktop, is a different product with no sandbox path ([conflicts C98 and C99](#s-ref-sources-and-the-conflicts-register)).
+Necesitas `sbx` 0.45.1 o posterior y un plan pay-as-you-go en una cuenta Personal o Pro. La página de docs dice 0.45.0 y el blog de lanzamiento dice 0.45.1 ([el conflicto C36](#s-ref-sources-and-the-conflicts-register)), y no se mencionan cuentas Team ni Business ([el conflicto C103](#s-ref-sources-and-the-conflicts-register)). `sbx --cloud diagnose` comprueba el inicio de sesión, la API de nube y el acceso a la cuenta sin un daemon local {{docs-sbx Use cloud sandboxes}}. Docker Offload, un daemon remoto para Docker Desktop, es otro producto sin vía de sandbox ([los conflictos C98 y C99](#s-ref-sources-and-the-conflicts-register)).
 
-## Shapes, prices, and quotas
+## Formas, precios y cuotas
 
-Without `--cpus` and `--memory` a cloud sandbox gets 2 CPUs and 4 GiB {{help-sbx sbx create}}. The pair must name one of five billable shapes {{help-sbx sbx template load}}. Prices come from the launch blog of 2026-09-24, and the docs tree prints none ([conflict C101](#s-ref-sources-and-the-conflicts-register)).
+Sin `--cpus` y `--memory`, una sandbox en la nube recibe 2 CPUs y 4 GiB {{help-sbx sbx create}}. El par debe nombrar una de cinco formas facturables {{help-sbx sbx template load}}. Los precios vienen del blog de lanzamiento del 2026-09-24, y el árbol de docs no imprime ninguno ([el conflicto C101](#s-ref-sources-and-the-conflicts-register)).
 
-| Shape | vCPU | Memory | Price per hour, blog of 2026-09-24 |
+| Forma | vCPU | Memoria | Precio por hora, blog del 2026-09-24 |
 |---|---|---|---|
 | `micro` | 1 | 2048 MiB | $0.07 |
-| `small`, the default | 2 | 4096 MiB | $0.14 |
+| `small`, la por defecto | 2 | 4096 MiB | $0.14 |
 | `medium` | 4 | 8192 MiB | $0.28 |
 | `large` | 8 | 16384 MiB | $0.56 |
 | `xl` | 16 | 32768 MiB | $1.12 |
 
-The blog meters compute per second, and the docs confirm half of that: a stopped sandbox is not billed for compute {{docs-sbx Use cloud sandboxes}}. The $250 credit in the same blog is promotional. An account starts with 10 concurrent sandboxes, 50 stored sandboxes, 100 volumes, 100 secrets, and 3 images in preparation {{docs-sbx-api Account quotas}}.
+El blog mide el cómputo por segundo, y las docs confirman la mitad de eso: una sandbox detenida no se factura por cómputo {{docs-sbx Use cloud sandboxes}}. El crédito de $250 del mismo blog es promocional. Una cuenta empieza con 10 sandboxes concurrentes, 50 sandboxes guardadas, 100 volúmenes, 100 secretos y 3 imágenes en preparación {{docs-sbx-api Account quotas}}.
 
-## sbx --cloud run and attach
+## sbx --cloud run y attach
 
-`sbx --cloud run claude --name cloud-project` creates the sandbox and attaches to its agent, or restarts the named sandbox when it exists {{help-sbx sbx run}}. `Ctrl-\` detaches, and `sbx --cloud attach cloud-project` joins the session again {{help-sbx sbx attach}}. `sbx --cloud ports cloud-project --publish 8080` returns a public HTTPS URL, so the service behind it needs its own authentication {{docs-sbx Use cloud sandboxes}}. Secrets come from `sbx --cloud secret set anthropic`, and rules from `sbx --cloud policy init`, which can be run again {{help-sbx sbx policy init}}. HTTP method rules, `--protocol`, and governance profiles are refused in the cloud {{docs-sbx Manage cloud network policy}}.
+`sbx --cloud run claude --name cloud-project` crea la sandbox y se adjunta a su agente, o reinicia la sandbox con ese nombre cuando existe {{help-sbx sbx run}}. `Ctrl-\` se desconecta, y `sbx --cloud attach cloud-project` vuelve a unirse a la sesión {{help-sbx sbx attach}}. `sbx --cloud ports cloud-project --publish 8080` devuelve una URL HTTPS pública, así que el servicio detrás de ella necesita su propia autenticación {{docs-sbx Use cloud sandboxes}}. Los secretos vienen de `sbx --cloud secret set anthropic`, y las reglas de `sbx --cloud policy init`, que se puede volver a ejecutar {{help-sbx sbx policy init}}. Las reglas de métodos HTTP, `--protocol` y los perfiles de gobernanza se rechazan en la nube {{docs-sbx Manage cloud network policy}}.
 
-## sbx ttl and --on-timeout
+## sbx ttl y --on-timeout
 
-**TTL:** the time a cloud sandbox lives before its timeout action, one hour by default and at most 24 hours from creation {{help-sbx sbx ttl}}.
+**TTL:** el tiempo que vive una sandbox en la nube antes de su acción de timeout, una hora por defecto y como máximo 24 horas desde la creación {{help-sbx sbx ttl}}.
 
-`sbx --cloud ttl +2h cloud-project` extends the expiration under that ceiling and never shortens it {{help-sbx sbx ttl}}. `--on-timeout` chooses `stop`, `restart`, or `delete` {{help-sbx sbx create}}. Omit it, and the server stops a sandbox it can resume and deletes the rest. `restart` needs a `--ttl` of at least one hour, and a volume-backed sandbox must use `delete` {{docs-sbx Use cloud sandboxes}}. Since v0.47.0 a stopped sandbox reports `stopped`, and its clock restarts on resume {{rel-sbx v0.47.0}}. A volume is a snapshot taken when the sandbox exits, and the last sandbox to exit overwrites it {{help-sbx sbx volume}}.
+`sbx --cloud ttl +2h cloud-project` extiende la expiración bajo ese techo y nunca la acorta {{help-sbx sbx ttl}}. `--on-timeout` elige `stop`, `restart` o `delete` {{help-sbx sbx create}}. Omítela, y el servidor detiene una sandbox que puede reanudar y borra el resto. `restart` necesita un `--ttl` de al menos una hora, y una sandbox con volumen debe usar `delete` {{docs-sbx Use cloud sandboxes}}. Desde v0.47.0 una sandbox detenida reporta `stopped`, y su reloj se reinicia al reanudarla {{rel-sbx v0.47.0}}. Un volumen es un snapshot tomado cuando la sandbox sale, y la última sandbox en salir lo sobrescribe {{help-sbx sbx volume}}.
 
 ## sbx move
 
 ```figure
 id: fig-7-1
 kind: flow
-title: what sbx move carries to the cloud
-claim: sbx move copies the sandbox filesystem as one image and nothing else, so secrets, mounts, local rules, and processes stay behind while the destination starts a TTL clock.
-caption: Read left to right along the top, then down. Green boxes travel inside the image, dashed grey boxes stay on the host, and the amber box is the destination's clock. From research/sources/help-sbx.md (sbx move) and docs-sandboxes.md (Move a sandbox), because no cloud run was recorded.
+title: lo que sbx move lleva a la nube
+claim: sbx move copia el sistema de archivos de la sandbox como una sola imagen y nada más, así que secretos, mounts, reglas locales y procesos se quedan atrás mientras el destino inicia un reloj TTL.
+caption: Lee de izquierda a derecha por arriba, y luego hacia abajo. Las cajas verdes viajan dentro de la imagen, las cajas grises discontinuas se quedan en el host, y la caja amber es el reloj del destino. De research/sources/help-sbx.md (sbx move) y docs-sandboxes.md (Move a sandbox), porque no se registró ningún run en la nube.
 ```
 
-`sbx move m101-demo --to cloud` captures the filesystem as a template image, uploads it, and creates a sandbox with a new id, named `moved-m101-demo` plus a suffix {{help-sbx sbx move}}. Kit network rules and the local environment travel inside the image. The host bind mount, the secrets in the store, local policy rules, host port bindings, and running processes stay behind {{help-sbx sbx move}}. Credential files written by an interactive sign-in are ordinary files, so they travel unless you delete them first {{docs-sbx Move a sandbox}}.
+`sbx move m101-demo --to cloud` captura el sistema de archivos como una imagen de plantilla, la sube, y crea una sandbox con un id nuevo, nombrada `moved-m101-demo` más un sufijo {{help-sbx sbx move}}. Las reglas de red del kit y el entorno local viajan dentro de la imagen. El bind mount del host, los secretos en el almacén, las reglas locales de política, los bindings de puertos del host y los procesos en marcha se quedan atrás {{help-sbx sbx move}}. Los archivos de credencial escritos por un inicio de sesión interactivo son archivos ordinarios, así que viajan salvo que los borres primero {{docs-sbx Move a sandbox}}.
 
-HTTP method rules prompt before the move, because the cloud cannot apply them, and `--force` answers the prompt and keeps the warning. The destination expires after the server's default of one hour unless `--ttl` and `--on-timeout` say otherwise. Moving to local can stage up to 32 GiB in the host's temporary directory {{help-sbx sbx move}}. The docs also warn that `docker exec` inside a cloud sandbox can read the VM filesystem instead of the container's ([conflict C104](#s-ref-sources-and-the-conflicts-register)). This edition did not confirm it.
+Las reglas de métodos HTTP preguntan antes del move, porque la nube no puede aplicarlas, y `--force` responde el prompt y conserva la advertencia. El destino expira después del defecto de una hora del servidor salvo que `--ttl` y `--on-timeout` digan lo contrario. Mover a local puede preparar hasta 32 GiB en el directorio temporal del host {{help-sbx sbx move}}. Las docs también advierten que `docker exec` dentro de una sandbox en la nube puede leer el sistema de archivos de la VM en lugar del del contenedor ([el conflicto C104](#s-ref-sources-and-the-conflicts-register)). Esta edición no lo confirmó.
 
 ```takeaways
-- Set `--ttl` and `--on-timeout stop` on every cloud create or move that holds work you want back.
-- Configure `sbx --cloud secret` and `sbx --cloud policy` before the first cloud run, because the local stores do not apply.
-- Treat a published cloud port as a public endpoint and unpublish it when the demo ends.
-- Delete in-sandbox credential files before `sbx move` or `template save`, because snapshots copy them.
+- Define `--ttl` y `--on-timeout stop` en cada create o move de nube que guarde trabajo que quieras de vuelta.
+- Configura `sbx --cloud secret` y `sbx --cloud policy` antes del primer run en la nube, porque los almacenes locales no aplican.
+- Trata un puerto de nube publicado como un endpoint público y despublícalo cuando termine la demo.
+- Borra los archivos de credencial dentro de la sandbox antes de `sbx move` o `template save`, porque los snapshots los copian.
 ```
 
 Sources: help-sbx sbx, sbx create, sbx run, sbx attach, sbx rm, sbx move, sbx ttl, sbx volume, sbx policy init, sbx template load (research/sources/help-sbx.md); research/sources/help-sbx-cloud.md; docs-sbx Cloud sandboxes, Authenticate cloud agents, Compare local and cloud sandboxes, Move a sandbox, Manage cloud network policy, Use cloud sandboxes (research/sources/docs-sandboxes.md); docs-sbx-api Compute sizes and limits, Account quotas (research/sources/docs-sandboxes-api.md); rel-sbx v0.45.0, v0.45.1, v0.47.0 (research/sources/sbx-releases.md); blog 2026-09-24 and research/conflicts-register.md rows C36, C47, C98, C99, C101, C103, C104; capture/out/01-help-sbx.txt

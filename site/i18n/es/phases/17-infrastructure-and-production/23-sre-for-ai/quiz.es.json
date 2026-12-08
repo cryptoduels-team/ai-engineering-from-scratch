@@ -1,0 +1,78 @@
+{
+  "lesson": "23-sre-for-ai",
+  "title": "SRE for AI — Multi-Agent Incident Response, Runbooks, Predictive Detection",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué arquitectura multiagente recomienda la lección para el AI SRE?",
+      "options": [
+        "Un agente supervisor que divide el incidente en subconsultas para agentes especializados en logs, métricas y runbooks, y luego sintetiza y presenta el resultado a un humano",
+        "Un único agente monolítico que se hace cargo de todo",
+        "Selección aleatoria de uno de tres agentes",
+        "Dos agentes en serie sin supervisor"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué conjunto de auto-remediación considera seguro la lección?",
+      "options": [
+        "Modificar políticas de IAM",
+        "Alterar bases de datos",
+        "Rediseñar la topología de los servicios",
+        "Reiniciar un pod, revertir un despliegue específico, escalar un pool dentro de límites preaprobados, habilitar una feature flag preaprobada"
+      ],
+      "correct": 3,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo usa NeuBird Hawkeye la evaluación adversarial para filtrar causas raíz alucinadas?",
+      "options": [
+        "Siempre elige la respuesta del modelo con mayor confianza",
+        "Ejecuta el mismo modelo dos veces con la misma entrada",
+        "Dos modelos analizan de forma independiente el mismo incidente; coincidencia = alta confianza, desacuerdo = escalar a un humano con ambas hipótesis",
+        "Usa entrenamiento estilo GAN"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué problema resuelve la memoria operativa en el AI SRE?",
+      "options": [
+        "La pérdida de conocimiento tribal cuando los equipos rotan: los runbooks y los post-mortems viven en una base de datos vectorial de la que los agentes recuperan información en cada incidente",
+        "Filtrado del tráfico saliente de la red",
+        "Arranque en frío de los pods de inferencia",
+        "Atribución de costos de tokens"
+      ],
+      "correct": 0,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué resultado del MIT de 2025 cita la lección sobre la predicción previa a los incidentes?",
+      "options": [
+        "Las predicciones siguen sin resolverse",
+        "100% de predicción con 1 segundo de antelación",
+        "El 89% de las caídas se predice con 10-15 minutos de antelación usando logs + temperaturas de GPU + patrones de errores de API",
+        "10% sin tiempo de antelación"
+      ],
+      "correct": 2,
+      "explanation": ""
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué restricción operativa enfatiza la lección sobre la detección predictiva?",
+      "options": [
+        "Las predicciones reemplazan a los runbooks",
+        "Las predicciones sin capacidad de acción son solo paneles: la pregunta operativa es qué acción (pre-drain, aviso al equipo de guardia, autoescalado) desencadena la predicción",
+        "Las predicciones nunca deben conectarse a una acción",
+        "Las predicciones siempre son precisas"
+      ],
+      "correct": 1,
+      "explanation": ""
+    }
+  ]
+}

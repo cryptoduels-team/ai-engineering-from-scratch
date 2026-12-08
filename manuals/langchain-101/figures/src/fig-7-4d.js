@@ -32,11 +32,11 @@ const BLOCK = 4 * RH + 56;
 
 module.exports = figure('fig-7-4d', {
   height: Y0 + 2 * BLOCK + 40,
-  title: 'Dollars per task, plain loop and deep agent, with and without prompt caching',
-  desc: `Dot strips of the dollars of each task on a log scale, for Claude Haiku 5.5 on 99 tasks and Claude Sonnet 5.5 on 30. List price is the input and output tokens at the base price. Billed is the cost with the prompt cache reads that the API reported. Over all tasks the deep agent cost ${ratio('claude-haiku-5-5', 'cost_u').toFixed(2)} times the plain loop at list price and ${ratio('claude-haiku-5-5', 'cost').toFixed(2)} times billed on Haiku, and ${ratio('claude-sonnet-5-5', 'cost_u').toFixed(2)} and ${ratio('claude-sonnet-5-5', 'cost').toFixed(2)} times on Sonnet.`,
+  title: 'Dólares por task, loop plain y deep agent, con y sin prompt caching',
+  desc: `Tiras de puntos de los dólares de cada task en escala log, para Claude Haiku 5.5 en 99 tasks y Claude Sonnet 5.5 en 30. El list price es el input y output tokens al precio base. El billed es el costo con las lecturas del prompt cache que reportó la API. Sobre todas las tasks el deep agent costó ${ratio('claude-haiku-5-5', 'cost_u').toFixed(2)} veces el loop plain al list price y ${ratio('claude-haiku-5-5', 'cost').toFixed(2)} veces billed en Haiku, y ${ratio('claude-sonnet-5-5', 'cost_u').toFixed(2)} y ${ratio('claude-sonnet-5-5', 'cost').toFixed(2)} veces en Sonnet.`,
 }, f => {
-  f.kicker(20, 22, 'dollars per task, log scale');
-  f.kicker(620, 22, 'all tasks', { anchor: 'end' });
+  f.kicker(20, 22, 'dólares por task, escala log');
+  f.kicker(620, 22, 'todas las tasks', { anchor: 'end' });
   [['$0.0001', 1e-4], ['$0.001', 1e-3], ['$0.01', 1e-2], ['$0.1', 1e-1]].forEach(([label, v]) => {
     f.rule(px(v), 52, px(v), Y0 + 2 * BLOCK - 30, { hue: 'ink-mute', opacity: 0.25 });
     f.text(px(v), 46, label, { size: 11, anchor: 'middle', hue: 'ink-soft' });
@@ -55,9 +55,9 @@ module.exports = figure('fig-7-4d', {
       f.text(620, y + 4, `$${total(m, h, k).toFixed(3)}`, { size: 11, hue: 'ink', anchor: 'end', weight: k === 'cost' ? 700 : 400 });
       y += RH;
     });
-    f.text(20, y + 6, `deep over plain: ${ratio(m, 'cost_u').toFixed(2)}x at list price, ${ratio(m, 'cost').toFixed(2)}x billed`, { size: 11, serif: true, hue: 'ink', knock: true });
+    f.text(20, y + 6, `deep sobre plain: ${ratio(m, 'cost_u').toFixed(2)}x al list price, ${ratio(m, 'cost').toFixed(2)}x billed`, { size: 11, serif: true, hue: 'ink', knock: true });
     y += 38;
   });
   f.beat(0);
-  f.text(20, y + 4, 'Black tick: the median task. Every task passed in all eight rows.', { size: 11, serif: true, hue: 'ink-soft' });
+  f.text(20, y + 4, 'La marca negra: la task mediana. Todas las tasks pasaron en las ocho filas.', { size: 11, serif: true, hue: 'ink-soft' });
 });

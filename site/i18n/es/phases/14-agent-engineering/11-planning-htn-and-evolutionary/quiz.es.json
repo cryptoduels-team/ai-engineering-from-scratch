@@ -1,0 +1,90 @@
+{
+  "lesson": "11-planning-htn-and-evolutionary",
+  "title": "Planning with HTN and Evolutionary Search",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué aporta un HTN frente a un plan de LLM de texto libre?",
+      "options": [
+        "Mejores embeddings",
+        "Inferencia más barata",
+        "Correctitud demostrable cuando se aplican las precondiciones y los efectos de los operadores",
+        "Prompts más cortos"
+      ],
+      "correct": 2,
+      "explanation": "Los operadores simbólicos de un HTN, con sus precondiciones y efectos, garantizan por construcción que el plan sea sólido."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Para qué clase de problemas está diseñado AlphaEvolve?",
+      "options": [
+        "Memoria de chat de varios turnos",
+        "Generación de prosa libre",
+        "Ranking de búsqueda vectorial",
+        "Optimizaciones con una función de aptitud determinista y verificable por máquina"
+      ],
+      "correct": 3,
+      "explanation": "La búsqueda evolutiva necesita un evaluador determinista; AlphaEvolve apunta a dominios donde existe uno."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cómo garantiza ChatHTN la solidez del plan mientras usa un LLM?",
+      "options": [
+        "Usa una base de datos vectorial",
+        "Las sugerencias del LLM solo entran como descomposiciones candidatas, validadas contra el esquema del operador; la capa simbólica es la responsable de la correctitud",
+        "No lo hace; la solidez no está garantizada",
+        "Realiza un ajuste fino del LLM con trazas de HTN"
+      ],
+      "correct": 1,
+      "explanation": "El LLM amplía la biblioteca de métodos, pero no puede omitir las precondiciones ni los efectos de los operadores."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué resultado de AlphaEvolve cita la lección?",
+      "options": [
+        "La primera mejora sobre Strassen para la multiplicación de matrices complejas de 4x4 en 56 años",
+        "La primera prueba de P=NP",
+        "Superar a GPT-4 en HumanEval",
+        "Una aceleración de 10x en la inferencia de Gemini"
+      ],
+      "correct": 0,
+      "explanation": "AlphaEvolve encontró 48 multiplicaciones escalares para la multiplicación de matrices complejas de 4x4, la primera mejora sobre Strassen en 56 años."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué elemento de un HTN es una acción primitiva ejecutable directamente, con precondiciones y efectos?",
+      "options": [
+        "Estado",
+        "Tarea",
+        "Método",
+        "Operador"
+      ],
+      "correct": 3,
+      "explanation": "Los operadores son las primitivas; los métodos descomponen tareas compuestas; el estado es un conjunto de hechos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es la advertencia de la lección sobre AlphaEvolve sin un evaluador real?",
+      "options": [
+        "Es lento",
+        "No puede ejecutarse en GPUs",
+        "Pedirle a un LLM que diga si el código es mejor no es una función de aptitud; el evaluador debe ser determinista y rápido",
+        "Viola la licencia Apache 2.0"
+      ],
+      "correct": 2,
+      "explanation": "Sin un evaluador determinista, la búsqueda no tiene ninguna señal sobre la cual converger."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo conviene recurrir a ReAct o ReWOO en lugar de HTN o AlphaEvolve?",
+      "options": [
+        "Nunca; HTN es estrictamente mejor",
+        "Cuando no necesitas solidez formal ni una función de aptitud verificable por máquina; la mayoría de las tareas de agentes caen aquí",
+        "Cuando tienes disponible un clúster de GPUs",
+        "Cuando la latencia es inferior a 100 ms"
+      ],
+      "correct": 1,
+      "explanation": "La lección advierte explícitamente contra la sobreingeniería: la mayoría de las tareas no necesitan planificación formal ni búsqueda evolutiva."
+    }
+  ]
+}

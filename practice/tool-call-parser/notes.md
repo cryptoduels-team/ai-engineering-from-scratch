@@ -1,15 +1,15 @@
-## Why the arguments are a string
+## Por qué los arguments son una cadena
 
-The function calling lesson shows that one provider sends `arguments` as a JSON string, and the others send an object. A string lets the provider stream the arguments token by token. The cost is a second `json.loads`, and that call can fail when the model writes bad JSON. A parser that raises `ValueError` lets the agent send the error back to the model.
+La lección de function calling muestra que un proveedor envía `arguments` como una cadena JSON, y los demás envían un objeto. Una cadena permite al proveedor enviar los arguments en streaming, token por token. El costo es un segundo `json.loads`, y esa llamada puede fallar cuando el modelo escribe JSON malo. Un parser que lanza `ValueError` le permite al agente enviar el error de vuelta al modelo.
 
-## Why paths and a fixed order
+## Por qué las rutas y un orden fijo
 
-The tool registry lesson returns JSON pointer paths, because a model fixes `/lines/1/qty: expected integer, got number` faster than a sentence. A fixed error order makes the output the same on each run. Then a test can compare it, and a retry loop can see when the model makes no progress.
+La lección del registro de herramientas devuelve rutas de JSON pointer, porque un modelo corrige `/lines/1/qty: expected integer, got number` más rápido que una frase. Un orden de errores fijo hace que la salida sea la misma en cada ejecución. Así un test puede compararla, y un bucle de reintento puede ver cuándo el modelo no progresa.
 
-## The boolean trap
+## La trampa del booleano
 
-In Python, `bool` is a subclass of `int`. Without a separate check, `true` passes as an integer and as a number. JSON Schema keeps these types apart, so the validator must too.
+En Python, `bool` es una subclase de `int`. Sin una comprobación separada, `true` pasa como entero y como número. JSON Schema mantiene estos tipos separados, así que el validador también debe hacerlo.
 
-## Where this goes next
+## Hacia dónde va esto
 
-The registry lesson adds `minLength`, `maxLength` and `pattern`, and suggests `$ref` next. The MCP lessons validate tool input with the same kind of schema before a server runs the tool.
+La lección del registro añade `minLength`, `maxLength` y `pattern`, y sugiere `$ref` después. Las lecciones de MCP validan la entrada de las herramientas con el mismo tipo de schema antes de que un servidor ejecute la herramienta.

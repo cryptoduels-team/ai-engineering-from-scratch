@@ -1,0 +1,78 @@
+{
+  "lesson": "20-reliable-extraction-batch-and-reviewers",
+  "title": "Extracción confiable, batch y revisores independientes",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "Un pipeline de extracción devuelve siempre JSON válido según el esquema, pero inventa fechas faltantes. ¿Cuál es la brecha principal?",
+      "options": [
+        "Un estado nulo de ausencia más validación semántica y de evidencia",
+        "Un paso de descubrimiento que da al modelo acceso a herramientas de normalización de fechas",
+        "Un parser más estricto para formatos de fecha no válidos",
+        "Un modelo de extracción mayor que infiere fechas probables desde el contexto del documento circundante"
+      ],
+      "correct": 0,
+      "explanation": "El esquema obliga a un valor y solo comprueba la forma. Representar explícitamente lo desconocido y verificar las afirmaciones contra la evidencia de la fuente previene invenciones con formato válido."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué ejemplo few-shot es el más útil para reducir obligaciones falsas positivas?",
+      "options": [
+        "Otra obligación clara con redacción nueva pero el mismo límite sencillo",
+        "Una declaración de contexto casi-positiva etiquetada como que no es obligación, con el límite explicado",
+        "Un extracto de contrato más largo que contiene varias obligaciones pero sin casos negativos etiquetados",
+        "Un ejemplo de extracción similar en estilo de otra categoría sin nota de límite"
+      ],
+      "correct": 1,
+      "explanation": "Los ejemplos de límite enseñan el juicio que separa un casi-positivo verosímil de la clase objetivo. Repetir positivos fáciles añade poca información."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué debe ocurrir tras un fallo repetido de validación semántica en una fuente ambigua?",
+      "options": [
+        "Relajar la validación semántica para este registro manteniendo las comprobaciones de esquema y evidencia",
+        "Aumentar el presupuesto de razonamiento para otro reintento acotado",
+        "Devolver un estado explícito de sin resolver y escalar a revisión cualificada",
+        "Seleccionar el candidato más frecuente entre reintentos acotados y marcarlo con baja confianza"
+      ],
+      "correct": 2,
+      "explanation": "El reintento acotado impide que los bucles de coste y latencia conviertan la ambigüedad en una fabricación confiable. La fuente necesita revisión o evidencia adicional."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué usar IDs personalizados estables en el procesamiento por lotes?",
+      "options": [
+        "Llevan la autoridad de herramientas del usuario autenticado a cada solicitud asíncrona",
+        "Garantizan que cada solicitud reciba el mismo precio y el mismo plazo de finalización",
+        "Permiten que el modelo correlacione solicitudes cercanas y mejore la consistencia en el lote",
+        "Los resultados pueden completarse fuera de orden y necesitan una conciliación fiable"
+      ],
+      "correct": 3,
+      "explanation": "Los IDs estables unen cada resultado con su fuente, versión y salida esperada, sin depender del orden de finalización, los reintentos ni el fallo parcial del trabajo."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo es el procesamiento en tiempo real más fuerte que el lote?",
+      "options": [
+        "Una tarea interactiva cuyo modelo debe llamar y observar herramientas externas antes de continuar",
+        "Una reclasificación nocturna cuyos resultados pueden conciliarse antes del día siguiente",
+        "Un archivo de extracción estática sin dependencia inmediata de usuario o de consumo aguas abajo",
+        "Un relleno de evaluación grande de solicitudes independientes con identificadores personalizados estables"
+      ],
+      "correct": 0,
+      "explanation": "Los bucles de herramientas adaptativos a mitad de solicitud necesitan observaciones inmediatas y continuidad. El lote encaja con trabajo asíncrono e independiente de herramientas cuando la ventana del servicio es aceptable."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué debe recibir un revisor independiente de extracción?",
+      "options": [
+        "La categoría final, la confianza y la explicación sin el texto de fuente para evitar el anclaje",
+        "La fuente, el registro candidato, la evidencia y una rúbrica explícita en un contexto nuevo",
+        "La fuente y el registro final sin rúbrica, permitiendo que surja un criterio independiente",
+        "El registro completo del razonamiento del generador para que el revisor pueda evaluar su intención"
+      ],
+      "correct": 1,
+      "explanation": "Entradas controladas y un contexto nuevo ayudan al revisor a comprobar el respaldo de la evidencia y los criterios sin heredar el encuadre del generador."
+    }
+  ]
+}

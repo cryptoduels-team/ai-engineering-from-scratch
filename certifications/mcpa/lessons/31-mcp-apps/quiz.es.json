@@ -1,0 +1,78 @@
+{
+  "lesson": "31-mcp-apps",
+  "title": "Interfaces interactivas dentro de la conversación",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué un servidor recurriría a una interfaz interactiva en vez de devolver contenido de tool ordinario?",
+      "options": [
+        "Para dejar que la persona explore o configure algo que un párrafo de texto no puede",
+        "Para exigir un paso de login que se complete antes de que pueda correr cualquier llamada a una tool",
+        "Para dejar que el modelo reescriba en silencio los propios argumentos de la tool antes de cada llamada",
+        "Para reemplazar cada respuesta de texto de la conversación por un único bloque binario"
+      ],
+      "correct": 0,
+      "explanation": "MCP Apps existe para resultados que la persona quiere explorar o configurar directamente, como bajar dentro de un gráfico o rellenar un formulario, no para contenido que una respuesta en texto simple ya sirve bien."
+    },
+    {
+      "stage": "check",
+      "question": "¿Dónde declara un cliente que soporta interfaces interactivas antes de que se fetchee ningún resource?",
+      "options": [
+        "En una llamada dedicada `ui/register` que el cliente envía antes de cualquier lista de tools",
+        "En `io.modelcontextprotocol/clientCapabilities.extensions` de la petición",
+        "En el encabezado HTTP `Accept`, listado siempre junto a `text/event-stream`",
+        "En un handshake `initialize` de una vez que ambos lados completan antes de cualquier petición"
+      ],
+      "correct": 1,
+      "explanation": "El soporte de extensión se declara por petición en clientCapabilities.extensions, el mismo patrón stateless que sigue cada capacidad del protocolo de 2026-07-28; no hay handshake ni llamada de registro de una vez."
+    },
+    {
+      "stage": "check",
+      "question": "Una definición de tool lleva `_meta.ui.resourceUri`. ¿Qué hace un host con ese campo?",
+      "options": [
+        "Lo trata como una ruta de plantilla local empaquetada con la aplicación del host",
+        "Lo almacena como la clave de caché para el siguiente resultado `structuredContent` de la tool",
+        "Fetchea el resource `ui://` que nombra a través de un `resources/read` ordinario",
+        "Abre la dirección en una pestaña nueva del navegador, por completo fuera de la conversación"
+      ],
+      "correct": 2,
+      "explanation": "El campo apunta a un resource ui://, y un host lo resuelve igual que resuelve cualquier otro resource MCP, a través de resources/read, no a través de un método de fetch especial."
+    },
+    {
+      "stage": "check",
+      "question": "Un host obtiene un resource `ui://` y su `mimeType` vuelve como `text/html` simple. ¿Qué debe concluir el host?",
+      "options": [
+        "El resource ya es una app válida, porque su scheme es `ui://` en absoluto",
+        "El resource es válido mientras todos los dominios de su `_meta.ui.csp` sean de confianza",
+        "El resource es válido porque `text/html` simple es un tipo por defecto seguro",
+        "El resource no es una app válida; falta el parámetro de perfil obligatorio"
+      ],
+      "correct": 3,
+      "explanation": "Solo text/html;profile=mcp-app marca un resource obtenido como una app renderizable; el text/html simple es un documento HTML ordinario que el host no debe tratar como una, lo que diga el scheme."
+    },
+    {
+      "stage": "post",
+      "question": "Un host que nunca declaró la extensión de interfaz interactiva llama de todos modos a una tool con capacidad de interfaz. ¿Qué pasa?",
+      "options": [
+        "La tool sigue devolviendo un resultado normal cuyo contenido de texto se mantiene útil",
+        "El servidor actualiza la petición en silencio como si la extensión estuviera declarada",
+        "La llamada falla de inmediato con el error de método desconocido `-32601`",
+        "El host recibe un resultado `input_required` pidiéndole que añada la extensión"
+      ],
+      "correct": 0,
+      "explanation": "Una tool con capacidad de interfaz conserva un resultado de texto con sentido para los hosts que nunca declaren la extensión, y el lado sin soporte simplemente vuelve al comportamiento central en vez de que la petición falle."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué una interfaz interactiva se renderiza dentro de un iframe con sandbox en vez de en una página incrustada directamente?",
+      "options": [
+        "Para que la app pueda alcanzar libremente las cookies y el almacenamiento local de la página del host",
+        "Para que la app se mantenga aislada del host mientras las acciones privilegiadas necesitan consentimiento",
+        "Para que el modelo pueda ejecutar el propio JavaScript de la app en el contexto del host",
+        "Para que el servidor pueda saltarse a devolver cualquier contenido de texto"
+      ],
+      "correct": 1,
+      "explanation": "El sandbox impide que la app alcance las cookies, el almacenamiento o el DOM de la página del host directamente, de modo que un host puede renderizar la app de un servidor sin auditarla línea a línea, mientras cualquier acción privilegiada sigue cruza un puente acotado por consentimiento."
+    }
+  ]
+}

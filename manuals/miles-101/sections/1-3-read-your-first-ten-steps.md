@@ -1,22 +1,22 @@
-# Read your first ten steps
+# Lee tus primeros diez pasos
 
-> Ten steps are enough to tell a healthy GRPO run from a broken one, if you read five numbers and not only the reward.
+> Diez pasos bastan para distinguir un run de GRPO sano de uno roto, si lees cinco números y no solo el reward.
 
-The reward goes up and down in the first steps, and it is easy to read too much into one step. Five numbers in the log tell you more. Each one has a healthy range on this setup, and each one breaks in a different way.
+En los primeros pasos el reward sube y baja, y es fácil interpretar demasiado un solo paso. Cinco números del log dicen más. Cada uno tiene un rango sano en esta configuración, y cada uno se rompe de una manera distinta.
 
-When you finish this section, you can pull five numbers out of a run log. You can then compare them with our ranges and decide if the run is healthy.
+Al terminar esta sección puedes extraer cinco números de un log de run. Luego puedes compararlos con nuestros rangos y decidir si el run está sano.
 
-**Our result:** in the first ten steps of three seeds, the reward per step was 0.53 to 0.74. The log probability gap was 0.0141 to 0.0164.
+**Nuestro resultado:** en los primeros diez pasos de tres semillas, el reward por paso fue de 0.53 a 0.74. La brecha de log probabilidades fue de 0.0141 a 0.0164.
 
-## Pull the numbers out of the log
+## Saca los números del log
 
-Each step writes its numbers on two lines: a `rollout N` line for the samples and a `step N` line for the training update. Go to the folder of the log from [section 1.1](#s-run-grpo-on-one-gpu) with `cd ~/miles-lab/runs`. Then use `grep` to read one number over the steps:
+Cada paso escribe sus números en dos líneas: una línea `rollout N` con las muestras y una línea `step N` con la actualización de entrenamiento. Ve a la carpeta del log de [la sección 1.1](#s-run-grpo-on-one-gpu) con `cd ~/miles-lab/runs`. Luego usa `grep` para leer un número a lo largo de los pasos:
 
 ```listing
-title: two numbers over the first ten steps
+title: dos números sobre los primeros diez pasos
 source: capture/gpu/out-gb10/read-steps.txt
 lang: text
-note: The reward and the log probability gap from our 12-step run. One line is one step.
+note: El reward y la brecha de log probabilidades de nuestro run de 12 pasos. Una línea es un paso.
 ---
 $ grep -o "'rollout/raw_reward': [0-9.]*" plain.log | head -10
 'rollout/raw_reward': 0.62890625
@@ -30,13 +30,13 @@ $ grep -o "'train/train_rollout_logprob_abs_diff': [0-9.]*" plain.log | head -10
 …
 ```
 
-Change the metric name in the pattern to read any other number.
+Cambia el nombre de la métrica del patrón para leer cualquier otro número.
 
-## Compare with the healthy ranges
+## Compara con los rangos sanos
 
-**KL:** the Kullback-Leibler divergence, a distance between two probability distributions. It is 0 when the two distributions are the same.
+**KL:** la divergencia de Kullback-Leibler, una distancia entre dos distribuciones de probabilidad. Vale 0 cuando las dos distribuciones son iguales.
 
-We ran the same 48-step job with three seeds. These are the values over the first ten steps of all three:
+Ejecutamos el mismo trabajo de 48 pasos con tres semillas. Estos son los valores de los primeros diez pasos en las tres:
 
 | Metric | Log name | Healthy range in steps 0 to 9 | What it tells you |
 |---|---|---|---|
@@ -46,31 +46,31 @@ We ran the same 48-step job with three seeds. These are the values over the firs
 | log probability gap | `train/train_rollout_logprob_abs_diff` | 0.0141 to 0.0164 | how far the trainer and the engine disagree on the same tokens |
 | KL between trainer and engine | `train/train_rollout_kl` | 0.00063 to 0.00075 | the same disagreement, as a distance between two probability distributions |
 
-**Log probability gap:** the mean absolute difference between the log probability that the engine gave each sampled token and the one the trainer computes. It is never zero, because the two sides run different kernels.
+**Brecha de log probabilidades:** la diferencia absoluta media entre la log probabilidad que el motor asignó a cada token muestreado y la que calcula el entrenador. Nunca es cero, porque los dos lados ejecutan kernels distintos.
 
-From one step to the next, the reward moved by up to 0.14 in the first ten steps. Over 48 steps, it moved by up to 0.21. Read the mean over five or more steps, not one step.
+De un paso al siguiente, el reward se movió hasta 0.14 en los primeros diez pasos. En 48 pasos se movió hasta 0.21. Lee la media de cinco o más pasos, no la de uno solo.
 
-## Read the trend over the full run
+## Lee la tendencia del run completo
 
-Over 48 steps, all three seeds moved the same way. The reward rose, the answers got shorter, fewer answers hit the length limit, and the log probability gap stayed flat. [Section 5.3](#s-repeat-a-run) gives the numbers for each seed.
+En 48 pasos, las tres semillas se movieron igual: el reward subió, las respuestas se hicieron más cortas, menos respuestas golpearon el límite de longitud y la brecha de log probabilidades se mantuvo plana. [La sección 5.3](#s-repeat-a-run) da los números de cada semilla.
 
 ```figure
 id: fig-1-3
 kind: chart
-title: Reward over 48 steps, three seeds
-claim: The reward of one step jumps around, and the trend over 48 steps goes up for every seed.
-caption: Mean reward per step for three seeds of the same run.
+title: Reward en 48 pasos, tres semillas
+claim: El reward de un paso salta, pero la tendencia en 48 pasos sube en las tres semillas.
+caption: Reward medio por paso para tres semillas del mismo run.
 ```
 
 ```figure
 id: fig-1-3b
 kind: chart
-title: Answers get shorter as the model learns
-claim: The mean answer length falls from about 720 to about 460 tokens, so fewer answers hit the 1,024-token cap.
-caption: Mean answer length per step for the same three seeds.
+title: Las respuestas se acortan a medida que el modelo aprende
+claim: La longitud media de respuesta cae de unos 720 a unos 460 tokens, así que menos respuestas golpean el límite de 1,024 tokens.
+caption: Longitud media de respuesta por paso para las mismas tres semillas.
 ```
 
-## Know the signs of a broken run
+## Conoce las señales de un run roto
 
 | What you see | What it means | Where to go |
 |---|---|---|
@@ -79,13 +79,13 @@ caption: Mean answer length per step for the same three seeds.
 | the log probability gap grows step after step | the trainer and the engine hold different weights | [section 5.2](#s-check-the-first-step) |
 | the reward stays flat and many groups score the same | most groups give no learning signal | [section 3.1](#s-train-math-on-gsm8k) |
 
-The last row needs one more number. The rollout side writes a `perf N` line for each step, and it counts groups where every answer got the same reward. In our first step, `rollout/zero_std/count_1` was 7 and `rollout/zero_std/count_0` was 3. So 10 of the 32 groups had every answer right or every answer wrong, and GRPO learns nothing from those groups.
+La última fila necesita un número más. El lado de rollout escribe una línea `perf N` por paso, y cuenta los grupos en los que todas las respuestas recibieron el mismo reward. En nuestro primer paso, `rollout/zero_std/count_1` fue 7 y `rollout/zero_std/count_0` fue 3. Así, 10 de los 32 grupos tenían todas las respuestas correctas o todas incorrectas, y GRPO no aprende nada de ellos.
 
 ```takeaways
-- Read the reward as a mean over five or more steps.
-- Check the log probability gap and the KL on every run, next to the reward.
-- Count groups with one reward for every answer, because they teach nothing.
-- Compare each new run with the ranges from your own seeds.
+- Lee el reward como una media de cinco o más pasos.
+- Revisa la brecha de log probabilidades y la KL en cada run, junto con el reward.
+- Cuenta los grupos con un solo reward para todas las respuestas, porque no enseñan nada.
+- Compara cada run nuevo con los rangos de tus propias semillas.
 ```
 
 Sources: capture/gpu/out-gb10/read-steps.txt; capture/gpu/out-gb10/plain-first-step.log; capture/gpu/summary/miles-gb10-lab.json (runs.plain-48, runs.plain-48-s2, runs.plain-48-s3); Miles rollout metrics at main 08752a12.

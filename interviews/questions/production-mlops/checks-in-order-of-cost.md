@@ -16,64 +16,64 @@ related: [production-mlops/stream-fails-after-200]
 updated: 2026-11-03
 ---
 
-You are about to share a public link to a model demo. Every request that reaches the model costs money. Design the sequence of checks a request passes before the model runs, and give the HTTP status for each refusal.
+Estás por compartir un link público a una demo de modelos. Cada request que llega al modelo cuesta dinero. Diseña la secuencia de verificaciones que pasa una request antes de que el modelo corra, y da el status HTTP de cada rechazo.
 
-## Short answer
+## Respuesta corta
 
-Run the cheap checks first and the paid step last. Refuse an oversized body from its `Content-Length` header before you read it, check the access token, take one token from the client's rate bucket, parse and validate the JSON, charge the daily usage cap, and only then call the model. Each refusal returns a JSON error with a stable code, a message and a hint, and the statuses in that order are 413, 401, 429, 422 and 503.
+Corre las verificaciones baratas primero y el paso pagado al final. Rechaza un body demasiado grande desde su header `Content-Length` antes de leerlo, revisa el access token, toma un token del bucket de rate del cliente, parsea y valida el JSON, cobra el tope de uso diario, y solo entonces llama al modelo. Cada rechazo devuelve un error JSON con un código estable, un mensaje y una pista, y los statuses en ese orden son 413, 401, 429, 422 y 503.
 
-## Full answer
+## Respuesta completa
 
-### Why the order matters
+### Por qué importa el orden
 
-A bad request stops at the first check that it fails, and that check should cost the server almost nothing. The model call is the only step that costs money, so it comes last. The browser can repeat some checks with `maxlength` and `required`, but those help honest users only. Any client can send a request without the page, so the server repeats every check.
+Una request mala se detiene en la primera verificación que falla, y esa verificación debería costarle casi nada al servidor. La llamada al modelo es el único paso que cuesta dinero, así que viene al final. El navegador puede repetir algunas verificaciones con `maxlength` y `required`, pero esas ayudan solo a los usuarios honestos. Cualquier cliente puede enviar una request sin la página, así que el servidor repite cada verificación.
 
-### The sequence
+### La secuencia
 
-| Step | Refusal | Status |
+| Paso | Rechazo | Status |
 |---|---|---|
-| route exists | unknown endpoint | 404 |
-| `Content-Length` present and numeric | missing, or not a number | 411, 400 |
-| body size under the limit | over 4,096 bytes, refused before the read | 413 |
-| body arrives in time | client stops sending | 408 |
-| access token, when configured | missing or wrong | 401 |
-| token bucket per client | bucket empty, with `Retry-After` | 429 |
-| content type and JSON object | wrong type, or not an object | 415, 400 |
-| fields | missing, empty, too long, control characters | 422 |
-| daily usage cap | the day's budget is spent, with `Retry-After` | 503 |
-| model call | | 200 |
+| la ruta existe | endpoint desconocido | 404 |
+| `Content-Length` presente y numérico | faltante, o no es un número | 411, 400 |
+| tamaño del body bajo el límite | más de 4,096 bytes, rechazado antes de la lectura | 413 |
+| el body llega a tiempo | el cliente deja de enviar | 408 |
+| access token, cuando está configurado | faltante o incorrecto | 401 |
+| token bucket por cliente | bucket vacío, con `Retry-After` | 429 |
+| content type y objeto JSON | tipo equivocado, o no es un objeto | 415, 400 |
+| campos | faltantes, vacíos, demasiado largos, caracteres de control | 422 |
+| tope de uso diario | el presupuesto del día está gastado, con `Retry-After` | 503 |
+| llamada al modelo | | 200 |
 
-The cap is charged after validation, so that only valid requests count against the day.
+El tope se cobra después de la validación, para que solo las requests válidas cuenten contra el día.
 
-### The error shape
+### La shape del error
 
-Every refusal has the same JSON body: a `code` that client code and tests compare, a `message` that states the fact with its numbers, a `hint` with one action, and a `request_id` that joins a user report to one log record.
+Cada rechazo tiene el mismo body JSON: un `code` que el código del cliente y los tests comparan, un `message` que enuncia el hecho con sus números, un `hint` con una acción, y un `request_id` que une un reporte de usuario con un registro de log.
 
-### Two limits, not one
+### Dos límites, no uno
 
-The token bucket bounds each client: a capacity for the burst and a refill rate for the long run. It does not bound the total. A hundred clients that each stay under the limit can still spend the whole budget, so the usage cap counts all model calls in a day and refuses after a fixed number.
+El token bucket acota a cada cliente: una capacidad para la ráfaga y una tasa de recarga para el largo plazo. No acota el total. Cien clientes que cada uno se queda bajo el límite aún pueden gastar todo el presupuesto, así que el tope de uso cuenta todas las llamadas al modelo en un día y rechaza después de un número fijo.
 
-### Behind a proxy
+### Detrás de un proxy
 
-The bucket key is the client address. Behind a reverse proxy every request arrives from the proxy, so all clients share one bucket. Read the client address from the header that your own proxy sets, and trust that header from the proxy only.
+La key del bucket es la dirección del cliente. Detrás de un reverse proxy cada request llega desde el proxy, así que todos los clientes comparten un bucket. Lee la dirección del cliente desde el header que tu propio proxy fija, y confía en ese header solo desde el proxy.
 
-### Log every request
+### Registra cada request
 
-One record per request, in the `finally` block, including the refused ones: the route, the status, the error code, the latency and the input length. The client address becomes a keyed hash. The text is never stored, and the page says so.
+Un registro por request, en el bloque `finally`, incluyendo las rechazadas: la ruta, el status, el código de error, la latencia y la longitud de entrada. La dirección del cliente se vuelve un hash con key. El texto nunca se almacena, y la página lo dice.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 2:** Why does the usage cap come after the field checks? Expected: so that only valid requests count against the day's total.
-- **Level 2:** Why refuse on the header before reading the body? Expected: it stops a large upload before the server spends memory and time on it.
-- **Level 3:** Behind a reverse proxy one heavy user gets everyone rate limited. Why? Expected: every request arrives from the proxy address, so all clients share one bucket. Read the client address from the proxy's header, and trust it from the proxy only.
-- **Level 3:** What does the server do with a refused body before it answers 413? Expected: it reads and discards up to 64 KiB, because a close with unread data can trigger a TCP reset and the client loses the reply.
+- **Nivel 2:** ¿Por qué el tope de uso viene después de las verificaciones de campos? Esperado: para que solo las requests válidas cuenten contra el total del día.
+- **Nivel 2:** ¿Por qué rechazar por el header antes de leer el body? Esperado: detiene una subida grande antes de que el servidor gaste memoria y tiempo en ella.
+- **Nivel 3:** Detrás de un reverse proxy un usuario pesado pone a todos con rate limit. ¿Por qué? Esperado: cada request llega desde la dirección del proxy, así que todos los clientes comparten un bucket. Lee la dirección del cliente desde el header del proxy, y confía en él solo desde el proxy.
+- **Nivel 3:** ¿Qué hace el servidor con un body rechazado antes de responder 413? Esperado: lee y descarta hasta 64 KiB, porque un close con datos sin leer puede disparar un reset TCP y el cliente pierde la respuesta.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "Validate the text first, then check the size." Reading the body before the size check spends the cost that the check exists to avoid.
-- "A rate limit is enough, skip the cap." A per-client limit bounds each client. A hundred clients under the limit still spend the whole budget.
-- "Return 500 with the stack trace, developers can read it." A stranger cannot act on a stack trace. An error needs a code, a fact and one next action.
+- "Valida el texto primero, luego revisa el tamaño." Leer el body antes de la verificación de tamaño gasta el costo que la verificación existe para evitar.
+- "Un rate limit basta, sáltate el tope." Un límite por cliente acota a cada cliente. Cien clientes bajo el límite aún gastan todo el presupuesto.
+- "Devuelve 500 con el stack trace, los desarrolladores pueden leerlo." Un desconocido no puede actuar sobre un stack trace. Un error necesita un código, un hecho y una próxima acción.
 
-## Taught in
+## Enseñado en
 
-The [model demo interfaces lesson](../../../phases/17-infrastructure-and-production/29-model-demo-interfaces/) orders the checks by cost and defines the error shape, the token bucket and the usage cap.
+La [lección de interfaces de demo de modelos](../../../phases/17-infrastructure-and-production/29-model-demo-interfaces/) ordena las verificaciones por costo y define la shape del error, el token bucket y el tope de uso.

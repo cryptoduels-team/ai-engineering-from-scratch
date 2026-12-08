@@ -1,0 +1,102 @@
+{
+  "lesson": "21-nli-textual-entailment",
+  "title": "Natural Language Inference — Textual Entailment",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Qué tres etiquetas asigna NLI a un par (premisa, hipótesis)?",
+      "options": [
+        "Verdadero / falso / desconocido",
+        "Causa / efecto / sin relación",
+        "Implicación / contradicción / neutral",
+        "Positivo / negativo / neutral"
+      ],
+      "correct": 2,
+      "explanation": "NLI es una clasificación de tres clases entre implicación, contradicción y neutral."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Cómo se usa NLI como clasificador de texto zero-shot?",
+      "options": [
+        "Al formular un prompt a un LLM",
+        "Expresa cada etiqueta candidata como una hipótesis (por ejemplo, «Este texto trata sobre deportes») y elige la etiqueta con la puntuación de implicación más alta",
+        "Al calcular TF-IDF",
+        "Al promediar embeddings"
+      ],
+      "correct": 1,
+      "explanation": "NLI como clasificador convierte las etiquetas en hipótesis; el modelo elige la etiqueta con la máxima implicación."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué NLI es una verificación de fidelidad para las salidas de RAG?",
+      "options": [
+        "Es barato",
+        "Comprobar si el contexto recuperado implica cada afirmación de la respuesta es exactamente la formulación sobre la que se entrenó NLI",
+        "Es multilingüe",
+        "Usa tokenizers"
+      ],
+      "correct": 1,
+      "explanation": "Alucinación = afirmaciones de la respuesta que no están implicadas por el contexto recuperado; NLI mide directamente la implicación."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué expone la línea base de solo hipótesis?",
+      "options": [
+        "Deriva del tokenizer",
+        "Inferencia lenta",
+        "Brechas multilingües",
+        "Conjuntos de datos donde la hipótesis por sí sola (sin la premisa) resulta predictiva de la etiqueta, lo que señala fuga de etiquetas"
+      ],
+      "correct": 3,
+      "explanation": "Una puntuación alta de solo hipótesis en SNLI reveló artefactos de anotación; útil para depurar tus datos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué familia de modelos NLI encabeza los leaderboards de 2026 como el caballo de batalla estándar?",
+      "options": [
+        "Variantes de DeBERTa-v3 con ajuste fino en MNLI/FEVER/ANLI",
+        "Word2Vec simple",
+        "GPT-2",
+        "fastText"
+      ],
+      "correct": 0,
+      "explanation": "DeBERTa-v3 con ajuste fino en MNLI y corpus relacionados es el caballo de batalla del NLI abierto en 2026."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué los modelos NLI a nivel de oración pierden precisión en premisas de longitud de documento?",
+      "options": [
+        "Se entrenaron con premisas cortas y fallan en la inferencia multi-oración y multi-salto; los modelos ajustados con DocNLI manejan entradas más largas",
+        "Las entradas más largas se procesan más lento",
+        "La similitud coseno decae",
+        "Los documentos provocan deriva del tokenizer"
+      ],
+      "correct": 0,
+      "explanation": "Desajuste de la distribución de entrenamiento: los modelos NLI de una sola oración pierden más de 20 puntos de F1 en entradas de longitud de documento."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué la precisión zero-shot puede variar más de 10 puntos según la plantilla de la hipótesis?",
+      "options": [
+        "Las plantillas cambian el conjunto de etiquetas",
+        "Los modelos son sensibles a la redacción; por ejemplo, 'This text is about {label}' frente a '{label}' a solas altera las probabilidades de implicación",
+        "Las plantillas cambian el comportamiento del tokenizer",
+        "Las plantillas afectan los pesos del modelo"
+      ],
+      "correct": 1,
+      "explanation": "La redacción de la plantilla altera de forma significativa las puntuaciones de implicación; ajústala en un pequeño conjunto reservado."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuál es el límite razonable de lo que se puede afirmar sobre el NLI en la detección de alucinaciones?",
+      "options": [
+        "Reduce la alucinación como señal de fidelidad, pero no la elimina; combínalo con el recall de la recuperación y la revisión humana",
+        "Solo funciona en inglés",
+        "Elimina la alucinación",
+        "Requiere LLM"
+      ],
+      "correct": 0,
+      "explanation": "El NLI es una señal útil, pero no una solución completa; combínalo con métricas de recuperación y verificaciones puntuales humanas."
+    }
+  ]
+}

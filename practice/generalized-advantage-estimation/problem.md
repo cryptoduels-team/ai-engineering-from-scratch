@@ -1,43 +1,43 @@
-An actor critic needs an advantage for each step: how much better the action was than the critic expected. Generalized advantage estimation (GAE) mixes the one-step TD error with longer returns. The parameter $\lambda$ controls the mix. A2C and PPO use GAE on every rollout.
+Un actor-critic necesita una ventaja por cada paso: cuánto mejor fue la acción de lo que el critic esperaba. La estimación de ventaja generalizada (GAE) mezcla el error TD de un paso con retornos más largos. El parámetro $\lambda$ controla la mezcla. A2C y PPO usan GAE en cada rollout.
 
-## Task
+## Tarea
 
-Write two functions.
+Escribe dos funciones.
 
-1. `td_errors(rewards, values, dones, gamma)` returns the TD error of each step: $\delta_t = r_t + \gamma (1 - d_t) V_{t+1} - V_t$.
-2. `gae(rewards, values, dones, gamma, lam)` returns a tuple `(advantages, returns)`.
+1. `td_errors(rewards, values, dones, gamma)` devuelve el error TD de cada paso: $\delta_t = r_t + \gamma (1 - d_t) V_{t+1} - V_t$.
+2. `gae(rewards, values, dones, gamma, lam)` devuelve una tupla `(advantages, returns)`.
 
-The advantages follow the recursion from the last step to the first step:
+Las ventajas siguen la recursión desde el último paso hasta el primero:
 
-$A_{T-1} = \delta_{T-1}$ and $A_t = \delta_t + \gamma \lambda (1 - d_t) A_{t+1}$ for $t < T - 1$.
+$A_{T-1} = \delta_{T-1}$ y $A_t = \delta_t + \gamma \lambda (1 - d_t) A_{t+1}$ para $t < T - 1$.
 
-The returns are the targets for the critic: $R_t = A_t + V_t$.
+Los retornos son los objetivos del critic: $R_t = A_t + V_t$.
 
-Here $d_t$ is 1 when `dones[t]` is `True` and 0 otherwise. A done flag at step $t$ means that step $t$ is the last step of its episode. The next value and the next advantage are then 0.
+Aquí $d_t$ es 1 cuando `dones[t]` es `True` y 0 en caso contrario. Un flag done en el paso $t$ significa que ese paso es el último de su episodio. El siguiente valor y la siguiente ventaja son entonces 0.
 
-The array `values` has $T + 1$ entries. `values[t]` is the critic value of the state at step $t$. `values[T]` is the bootstrap value: the critic value of the state after the last step. It is used only when the last step has no done flag.
+El array `values` tiene $T + 1$ entradas. `values[t]` es el valor del critic para el estado del paso $t$. `values[T]` es el valor de bootstrap: el valor del critic del estado posterior al último paso. Se usa solo cuando el último paso no tiene flag done.
 
-## Input and output
+## Entrada y salida
 
-| Name | Type | Shape | Meaning |
+| Nombre | Tipo | Forma | Significado |
 |---|---|---|---|
-| `rewards` | float array | `(T,)` | the reward at each step |
-| `values` | float array | `(T + 1,)` | the critic value of each state, then the bootstrap value |
-| `dones` | bool array | `(T,)` | `True` at the last step of each episode |
-| `gamma` | float | scalar | the discount factor, from 0 to 1 |
-| `lam` | float | scalar | the GAE parameter $\lambda$, from 0 to 1 |
+| `rewards` | array float | `(T,)` | la recompensa en cada paso |
+| `values` | array float | `(T + 1,)` | el valor del critic de cada estado, y después el valor de bootstrap |
+| `dones` | array bool | `(T,)` | `True` en el último paso de cada episodio |
+| `gamma` | float | escalar | el factor de descuento, de 0 a 1 |
+| `lam` | float | escalar | el parámetro $\lambda$ de GAE, de 0 a 1 |
 
-- `td_errors` returns a float array of shape `(T,)`.
-- `gae` returns a tuple of two float arrays, each of shape `(T,)`: the advantages, then the returns.
+- `td_errors` devuelve un array float de forma `(T,)`.
+- `gae` devuelve una tupla de dos arrays float, cada uno de forma `(T,)`: las ventajas y los retornos.
 
-## Constraints
+## Restricciones
 
 - `1 <= T <= 1000`.
-- Do not normalize the advantages. Normalization is a separate step.
-- Do not change the input arrays.
-- Use numpy only.
+- No normalices las ventajas. La normalización es un paso aparte.
+- No cambies los arrays de entrada.
+- Usa solo numpy.
 
-## Examples
+## Ejemplos
 
 ```python
 rewards = np.array([1.0, 0.0, 1.0])

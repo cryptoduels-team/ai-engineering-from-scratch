@@ -16,61 +16,61 @@ related: [prompting-structured-output/take-home-two-tier-memory, prompting-struc
 updated: 2026-11-03
 ---
 
-You own the memory layer for three products on one platform: a consumer chat assistant, a compliance review agent and a research retrieval agent. The memory system runs a vector store, a key-value store and a graph store in parallel and fuses their results. How do you configure the fusion for each product, and which one scoping mistake would get you paged?
+Tú posees la capa de memoria para tres productos en una sola plataforma: un asistente de chat de consumidor, un agente de revisión de compliance y un agente de recuperación de investigación. El sistema de memoria corre un vector store, un key-value store y un graph store en paralelo y fusiona sus resultados. ¿Cómo configuras la fusión para cada producto, y qué error de scoping te conseguiría un page?
 
-## Short answer
+## Respuesta corta
 
-The fused score is a weighted sum of relevance, importance and recency, and the weights are tuned per product: recency up for the chat assistant, importance up for the compliance agent, relevance up for the retrieval agent. Each store wins a query class the others miss, so the weights steer which class dominates without dropping a store. The paging mistake is a scope leak: every write picks the user, the session or the agent scope, and a retrieval that mixes scopes without per-scope weights tells one user about another user's project.
+El score fusionado es una suma ponderada de relevancia, importancia y recencia, y los pesos se ajustan por producto: recencia arriba para el asistente de chat, importancia arriba para el agente de compliance, relevancia arriba para el agente de recuperación. Cada store gana una clase de query que las otras pierden, así que los pesos dirigen qué clase domina sin soltar un store. El error que pagea es una fuga de scope: cada escritura escoge el scope de usuario, de sesión o de agente, y una recuperación que mezcla scopes sin pesos por scope le cuenta a un usuario sobre el proyecto de otro usuario.
 
-## Full answer
+## Respuesta completa
 
-### Why three stores
+### Por qué tres stores
 
-| Query class | Example | Winner |
+| Clase de query | Ejemplo | Ganador |
 |---|---|---|
-| Semantic similarity | what did we discuss about drift last week | vector |
-| Fact lookup | the user's phone number | key-value, keyed on user, fact type and entity |
-| Relationship reasoning | which customers share a billing entity | graph, as typed edges |
+| Similitud semántica | de qué hablamos sobre drift la semana pasada | vector |
+| Búsqueda de hecho | el número de teléfono del usuario | key-value, con key en usuario, tipo de hecho y entidad |
+| Razonamiento de relación | qué clientes comparten una entidad de facturación | graph, como aristas tipadas |
 
-A single store is wrong for two of the three classes. A write extracts facts from the text and writes each one to all three stores; a search runs all three and fuses.
+Un solo store está mal para dos de las tres clases. Una escritura extrae hechos del texto y escribe cada uno en los tres stores; una búsqueda corre los tres y fusiona.
 
-### The fusion
+### La fusión
 
-The score is `w_relevance * relevance + w_importance * importance + w_recency * recency`. Relevance is the cosine, the exact key match or the graph path weight. Importance is tagged at write time or learned. Recency decays with time since the last write or read. It is a weighted sum and not a hierarchy, because a hierarchy would make two of the three classes wait on the wrong store.
+El score es `w_relevance * relevance + w_importance * importance + w_recency * recency`. La relevancia es el coseno, el match exacto de key o el peso del path en el graph. La importancia se etiqueta en la escritura o se aprende. La recencia decae con el tiempo desde la última escritura o lectura. Es una suma ponderada y no una jerarquía, porque una jerarquía haría que dos de las tres clases esperen en el store equivocado.
 
-| Product | Weight to raise | Why |
+| Producto | Peso a subir | Por qué |
 |---|---|---|
-| Chat assistant | recency | the last few turns matter most |
-| Compliance agent | importance | names, ids and policies outrank chatter |
-| Retrieval agent | relevance | the question decides, not the clock |
+| Asistente de chat | recencia | los últimos turnos importan más |
+| Agente de compliance | importancia | nombres, ids y políticas superan al chatter |
+| Agente de recuperación | relevancia | decide la pregunta, no el reloj |
 
-### Temporal truth for compliance
+### Verdad temporal para compliance
 
-When a new fact contradicts a graph edge, the old edge is marked invalid and never deleted. A question about what was true in March traverses the edges valid at that time. The compliance agent depends on this.
+Cuando un hecho nuevo contradice una arista del graph, la arista vieja se marca inválida y nunca se borra. Una pregunta sobre qué era verdadero en marzo traversea las aristas válidas en ese momento. El agente de compliance depende de esto.
 
-### The scope rule
+### La regla de scope
 
-Each write picks one scope: user memory persists across sessions, session memory lives in one thread, agent memory is per instance. Retrieval can read across scopes with per-scope weights, but a search that mixes them without thought is how an assistant tells one user about another user's project.
+Cada escritura escoge un scope: la memoria de usuario persiste entre sesiones, la memoria de sesión vive en un thread, la memoria de agente es por instancia. La recuperación puede leer entre scopes con pesos por scope, pero una búsqueda que los mezcla sin pensar es como un asistente le cuenta a un usuario sobre el proyecto de otro usuario.
 
-### Maintenance that scales with the corpus
+### Mantenimiento que escala con el corpus
 
-- Vector results drift as the corpus grows; re-embed the most used records on a schedule.
-- The key-value type set creeps as teams add types; audit it quarterly.
-- A noisy extractor adds dozens of edges per message; cap graph writes per add and drop low-confidence edges.
+- Los resultados del vector derivan a medida que el corpus crece; re-embebe los registros más usados en un schedule.
+- El set de tipos del key-value crece a medida que los equipos añaden tipos; audítalo trimestralmente.
+- Un extractor ruidoso añade docenas de aristas por mensaje; pon un tope a las escrituras de graph por add y suelta las aristas de baja confianza.
 
-## Follow-ups
+## Preguntas de seguimiento
 
-- **Level 3:** Which query class does each store win? Expected: vector for semantic similarity, key-value for a fact lookup, graph for relationship reasoning.
-- **Level 4:** Why a weighted sum and not vector first with fallbacks? Expected: each store wins a different class; a hierarchy makes two of three classes wait on the wrong store.
-- **Level 4:** The compliance agent asks what was true in March. Which store answers, and how? Expected: the graph, by traversing the edges valid at that time; contradicted edges are marked invalid and kept.
-- **Level 4:** Which failure grows with the corpus, and what is the maintenance? Expected: embedding drift in the vector store; re-embed the most used records periodically, audit the key-value type set quarterly, and cap graph writes per add.
+- **Nivel 3:** ¿Qué clase de query gana cada store? Esperado: vector para similitud semántica, key-value para una búsqueda de hecho, graph para razonamiento de relación.
+- **Nivel 4:** ¿Por qué una suma ponderada y no vector primero con fallbacks? Esperado: cada store gana una clase distinta; una jerarquía hace que dos de tres clases esperen en el store equivocado.
+- **Nivel 4:** El agente de compliance pregunta qué era verdadero en marzo. ¿Qué store responde, y cómo? Esperado: el graph, traverseando las aristas válidas en ese momento; las aristas contradictorias se marcan inválidas y se conservan.
+- **Nivel 4:** ¿Qué falla crece con el corpus, y cuál es el mantenimiento? Esperado: la deriva de embeddings en el vector store; re-embebe los registros más usados periódicamente, audita el set de tipos del key-value trimestralmente, y pon un tope a las escrituras de graph por add.
 
-## Wrong answers
+## Respuestas incorrectas
 
-- "One vector store is enough, embeddings capture everything." A fact lookup is wasteful on a vector store and a relationship query is impossible on one.
-- "Set the weights once for the platform." Chat wants recency, compliance wants importance, retrieval wants relevance; one setting is wrong for two of the three.
-- "Delete the old fact when a new one contradicts it." Mark it invalid and keep it, or the temporal query loses its history.
+- "Un vector store basta, los embeddings capturan todo." Una búsqueda de hecho es wasteful en un vector store y una query de relación es imposible en uno.
+- "Fija los pesos una vez para la plataforma." El chat quiere recencia, compliance quiere importancia, retrieval quiere relevancia; una sola setting está mal para dos de los tres.
+- "Borra el hecho viejo cuando uno nuevo lo contradice." Márcalo inválido y consérvalo, o la query temporal pierde su historial.
 
-## Taught in
+## Enseñado en
 
-The lesson [hybrid memory](../../../phases/14-agent-engineering/09-hybrid-memory-mem0/) gives the three stores, the fusion formula, the scope taxonomy and the maintenance list, and the lesson [virtual context](../../../phases/14-agent-engineering/07-memory-virtual-context-memgpt/) places the pattern among the memory types.
+La lección de [memoria híbrida](../../../phases/14-agent-engineering/09-hybrid-memory-mem0/) da los tres stores, la fórmula de fusión, la taxonomía de scope y la lista de mantenimiento, y la lección de [contexto virtual](../../../phases/14-agent-engineering/07-memory-virtual-context-memgpt/) sitúa el patrón entre los tipos de memoria.

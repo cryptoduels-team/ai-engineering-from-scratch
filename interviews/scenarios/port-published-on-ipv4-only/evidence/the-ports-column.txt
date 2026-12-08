@@ -1,7 +1,7 @@
-title: the binding in the PORTS column of sbx ls
+title: el binding en la columna PORTS de sbx ls
 source: manuals/docker-sandboxes-101/capture/out/05-ports-ls.txt
 lang: console
-note: The column names the host address and the protocol.
+note: La columna nombra la dirección del host y el protocol.
 ---
 $ sbx ls
 SANDBOX     AGENT   STATUS    PORTS                        WORKSPACE

@@ -1,0 +1,102 @@
+{
+  "lesson": "20-structured-outputs-constrained-decoding",
+  "title": "Structured Outputs & Constrained Decoding",
+  "questions": [
+    {
+      "stage": "pre",
+      "question": "¿Por qué 'devuelve JSON' solo en el prompt no es suficiente para producción?",
+      "options": [
+        "Los prompts son demasiado largos",
+        "El prompting no puede describir esquemas",
+        "JSON es demasiado verboso",
+        "Los modelos de frontera cumplen la mayoría de las veces, pero no siempre; esa pequeña fracción de salidas mal formadas rompe los parsers posteriores"
+      ],
+      "correct": 3,
+      "explanation": "La estructura lograda solo con el prompt funciona ~80% de las veces en modelos de frontera; producción necesita garantías más sólidas."
+    },
+    {
+      "stage": "pre",
+      "question": "¿Qué modifica la decodificación con restricciones en cada paso de generación?",
+      "options": [
+        "El vector de logits, enmascarando los tokens que invalidarían la gramática objetivo para que solo se puedan muestrear continuaciones válidas",
+        "La pérdida del entrenamiento",
+        "El tokenizador",
+        "La cache KV"
+      ],
+      "correct": 0,
+      "explanation": "Un procesador de logits asigna -inf a los tokens inválidos para que el softmax no pueda muestrearlos."
+    },
+    {
+      "stage": "check",
+      "question": "¿Por qué la decodificación con restricciones puede ser más rápida que la generación libre?",
+      "options": [
+        "El modelo es más pequeño",
+        "Evita por completo el softmax",
+        "Omite la retropropagación",
+        "Los tokens de estructura forzada (por ejemplo, '{\"name\": \"') pueden emitirse directamente sin muestreo, y el espacio de búsqueda de tokens válidos se reduce"
+      ],
+      "correct": 3,
+      "explanation": "Los tokens determinados omiten el muestreo y los conjuntos de tokens válidos reducidos disminuyen el costo de decodificación."
+    },
+    {
+      "stage": "check",
+      "question": "¿Qué decisión de diseño del esquema evita que el modelo se comprometa demasiado pronto?",
+      "options": [
+        "Pon 'answer' primero",
+        "Coloca los campos de razonamiento antes del campo de respuesta/decisión para que el modelo piense antes de comprometerse",
+        "Usa claves más cortas",
+        "Usa snake_case"
+      ],
+      "correct": 1,
+      "explanation": "El orden de los campos es lógica: poner el razonamiento primero permite que el modelo piense antes de fijar una respuesta."
+    },
+    {
+      "stage": "check",
+      "question": "¿Cuál es la limitación de las herramientas de decodificación restringida basadas en FSM, como Outlines?",
+      "options": [
+        "Solo admiten enums",
+        "Te atan a OpenAI",
+        "Los esquemas recursivos deben aplanarse; las estructuras verdaderamente recursivas necesitan motores basados en CFG, como XGrammar",
+        "No son deterministas"
+      ],
+      "correct": 2,
+      "explanation": "Las FSM no pueden representar recursión no acotada; los motores CFG sí lo manejan."
+    },
+    {
+      "stage": "post",
+      "question": "¿Por qué se dice que Instructor no modifica los logits?",
+      "options": [
+        "Instructor da formato al esquema dentro del prompt y analiza o reintenta la salida; el enmascarado de logits ocurre en el servidor o no ocurre en absoluto",
+        "Edita el prompt",
+        "Usa actualizaciones de gradiente",
+        "Lo requiere Anthropic"
+      ],
+      "correct": 0,
+      "explanation": "Instructor usa salida estructurada del lado del proveedor, más validación y reintentos del lado del cliente, no enmascarado de logits."
+    },
+    {
+      "stage": "post",
+      "question": "¿Qué problema puede introducir una expresión regular estricta como date='YYYY-MM-DD'?",
+      "options": [
+        "Rompe el análisis de JSON",
+        "Elimina cualquier vía de escape para valores desconocidos, así que el modelo inventa una fecha en lugar de devolver null/sentinel",
+        "Requiere soporte de CFG",
+        "Las expresiones regulares son lentas"
+      ],
+      "correct": 1,
+      "explanation": "Las gramáticas demasiado estrictas obligan al modelo a inventar valores; siempre permite null/sentinel para los casos desconocidos."
+    },
+    {
+      "stage": "post",
+      "question": "¿Cuándo conviene usar la decodificación guiada de vLLM en lugar de una API de salida estructurada de un proveedor?",
+      "options": [
+        "Solo con BPE a nivel de bytes",
+        "Siempre con el proveedor",
+        "Inferencia autoalojada en la que controlas el modelo y quieres garantías a nivel de logits sin reintentos",
+        "Solo para esquemas muy pequeños"
+      ],
+      "correct": 2,
+      "explanation": "La decodificación guiada de vLLM encaja en el servicio autoalojado con restricciones a nivel de logits; las API de los proveedores te atan a su stack."
+    }
+  ]
+}
